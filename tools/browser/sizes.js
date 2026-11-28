@@ -144,8 +144,9 @@ function inspect(o) {
     const settle = async (ms = 700) => {
       await wait(ms);
       await page.evaluate(() => document.fonts.ready).catch(() => {});
-      // every window, box or card risen: its own animations and those inside it done, an endless one (a pulse) aside, a pending one not
-      await page.waitForFunction(() => [...document.querySelectorAll('.ui-win, .mo-stage, .ev-win, .fr-win, .epilogue, .box')].every(e => e.getAnimations({ subtree: true }).every(a => {
+      // every window, box or card risen, and what arrives in it (the Office's visitors): its animations and those inside it done, an
+      // endless one (a pulse, the drifting stars) aside, a pending one not
+      await page.waitForFunction(() => [...document.querySelectorAll('.ui-win, .mo-stage, .ev-win, .fr-win, .epilogue, .box, .screen.window')].every(e => e.getAnimations({ subtree: true }).every(a => {
         const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return a.playState === 'finished' || a.playState === 'idle' || (t && t.iterations === Infinity); })), null, { timeout: 15000 }).catch(() => {});
       const spot = await page.evaluate(() => { const c = document.querySelector('.gs-shell.game .console'); const r = c && c.getBoundingClientRect(); return r && r.height > 0 ? [innerWidth - 3, Math.max(4, r.top - 7)] : [innerWidth - 3, Math.round(innerHeight / 2)]; });
       await page.mouse.move(spot[0], spot[1]); await wait(250);
