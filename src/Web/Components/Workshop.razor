@@ -70,7 +70,8 @@
         </div>
     </div>
 
-    <div class="ui-wbody fades fr-body ws-body">
+    @* keyed by the tab, so a tab opens at its top and not where the last one was left *@
+    <div class="ui-wbody fades fr-body ws-body" @key="_tab">
         @if (_fileError != null) { <p class="error fr-err">@_fileError</p> }
 
     @if (_tab == "person")
