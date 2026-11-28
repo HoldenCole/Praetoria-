@@ -5,10 +5,11 @@
    below, a round face of 22px and under (a chip). The dead are greyscale with a black ribbon; a condition (an illness, a wound,
    prison) is a small ember badge at the top right; an empty post is a hatched well with the post's glyph (EmptyGlyph). Sizes are
    given in px at the normal text size and written in rem; Height makes a plate taller than wide (150 by 188, 46 by 56).
-   A portrait (docs/ART_DIRECTION.md, "Portraits and profiles"): drawn by js/portrait.js from the person's id, sex, age and house
-   colour, dressed for their service and rank, its face set by what they think of you; stable everywhere the person appears. Small
-   ones are the head alone, large ones the bust. Clicking one opens that person's profile. The <img> is filled after render by
-   praetoriaBust.paint(), which this component calls for itself so any screen may place a portrait without a paint hook of its own. *@
+   A portrait (docs/ART_DIRECTION.md, "Portraits" and "Who wears which face"): the painted face the person wears (FaceCast: their own,
+   never the player's unless they are the player) at the picture for their age; stable everywhere the person appears. Small ones are
+   the face drawn in, large ones the bust. Where no painted face fits (an infant; a child of a pool with no child painted; no library)
+   the <img> is filled after render by praetoriaBust.paint() with the drawn stand-in (js/portrait.js), which this component calls for
+   itself so any screen may place a portrait without a paint hook of its own. Clicking one opens that person's profile. *@
 @if (EmptyGlyph.Length > 0)
 {
     <span class="portrait pf-empty @Tier" style="width:@Rem(Size); height:@Rem(Height ?? Size)" title="@(Titled ? Name : null)"><Icon Name="@EmptyGlyph" Tone="ivory" Size="@(Math.Max(10, Size * 11 / 20))" /></span>
@@ -16,7 +17,7 @@
 else
 {
 <span class="portrait @(Alive ? "" : "dead") @(Age >= 60 ? "elder" : "") @(CanOpen ? "opens" : "") @(Size <= CloseBelow ? "close" : "") @Tier" style="--ring:@Accent; width:@Rem(Size); height:@Rem(Height ?? Size)" title="@(!Titled ? null : CanOpen ? Name + " · open their profile" : Name)"
-      @onclick="Open" @onclick:stopPropagation="CanOpen">
+      data-who="@(Id.Length > 0 ? Id : null)" @onclick="Open" @onclick:stopPropagation="CanOpen">
     @if (Painted is { } url) { <img @key="url" class="lib" src="@url" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" loading="eager" decoding="async" onerror="this.onerror=null;this.removeAttribute('src');this.classList.remove('lib');window.praetoriaBust&&praetoriaBust.paint()" /> }
     else { <img @key="SpecNow" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" /> }
     @if (Size > 22) { <i class="pf-band"></i> }
@@ -53,17 +54,19 @@ else
     [Parameter] public string? Career { get; set; }
     /// <summary>The ancestry to paint someone the world does not hold yet from (the creation screen); null reads the world.</summary>
     [Parameter] public string? Ancestry { get; set; }
-    /// <summary>The painted picture of this person, if the library holds one.</summary>
-    private string? Painted => PaintedUrl(G, Id, Sex, Age, Look ?? G.World?.Cosmetics.GetValueOrDefault("look:" + Id), Ancestry);
-    public static string? PaintedUrl(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null)
+    /// <summary>A face this one must not wear, by its name or one of its pictures: the player's own while the creator is open, for the
+    /// family it shows beside them (the world, once it holds the player, keeps their face off everyone else by itself).</summary>
+    [Parameter] public string? Avoid { get; set; }
+    /// <summary>The painted picture of this person, if one fits.</summary>
+    private string? Painted => PaintedUrl(G, Id, Sex, Age, Look ?? G.World?.Cosmetics.GetValueOrDefault("look:" + Id), Ancestry, Alive, Avoid);
+    public static string? PaintedUrl(GameClient g, string id, string sex, int age, string? look = null, string? ancestry = null, bool alive = true, string? avoid = null)
     {
         if (g.Portraits == null || sex.Length == 0) return null;
-        var c = g.World?.Char(id);
+        var w = g.World; var c = w?.Char(id); var cat = g.Content?.Ancestries;
         // a house's people are painted from its ancestry; someone married in keeps their own; a child takes after a parent (Lineage)
-        string blood = ancestry ?? (c != null && g.Content != null ? Lineage.Of(g.World!, g.Content.Ancestries, c) : "");
-        return g.Portraits.Url(id, sex, age, blood, Chosen(look));
+        string blood = ancestry ?? (c != null && cat != null ? Lineage.Of(w!, cat, c) : "");
+        return FaceCast.Picture(w, cat, g.Portraits.Book, id, sex, age, blood, FaceCast.Chosen(look), c?.Alive ?? alive, avoid);
     }
-    private static int Chosen(string? look) { if (look != null) foreach (var part in look.Split(',')) if (part.StartsWith("face=") && int.TryParse(part[5..], out int f)) return f; return -1; }
     private bool CanOpen => Opens && G.World?.Char(Id) != null && G.ProfileId != Id;
     private void Open() { if (CanOpen) G.ShowProfile(Id); }
     private string SpecNow => Spec(G.World, Id, Sex, Age, Accent, Alive, Look ?? G.World?.Cosmetics.GetValueOrDefault("look:" + Id), Size <= CloseBelow, Career);
