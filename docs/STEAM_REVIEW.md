@@ -105,6 +105,17 @@ Still open from item 10: more faces (with six for each ancestry and sex, the fam
 in a long game), about 60 scenes with space in them, and the decision on saying on a store page that the art is made by an
 image model.
 
+## Built after the review: item 11, the web-page feel and offline (2026-11-28)
+
+| # | What was built | Where |
+|---|---|---|
+| 11 | Nothing selects, drags or opens the browser's menu: Ctrl+A, a double-click and a drag across words select nothing, pictures and links do not drag, the right button opens no menu (an alert's right-click still puts it away), the pointer over words is the arrow, no tap highlight, no rubber band or swipe back, no ring after a click (the keyboard's stay), and Ctrl with the wheel, + or - no longer zooms the page (the game has its text size); the browser's find, print, save-page, open-file, help and caret keys, its Back and Forward (by the keys and a mouse's side buttons), a file let fall on the page (it would open in the game's place), the middle button's scrolling, the spell checker and the offer to translate are gone too. A field to type in keeps all of its own. three.js and the three faces are kept in the game (the very files the CDN and Google Fonts served; 0.8 MB, and a first visit fetches less than before), so offline the map draws and the words are in the game's faces. The Saves window says plainly that clearing the browser's data deletes every saga not exported, with Export beside it, and the game asks the browser to keep its storage once it has saved. | docs/WEB_CLIENT.md ("Saves", "Offline", "It handles like a game"); tests/OfflineTests.cs; tools/browser/offline.js; CREDITS.md |
+
+Still to do for this item: the desktop wrapper with saves as files, Steam Cloud and achievements. Until then a pinch on a
+touch screen still zooms the page, and a reload or a closed tab loses what was done since the last save: the game saves when
+a year opens, on Save and on Quit, not when the page is left (saving on `pagehide` would close that, but a save takes about
+half a second and would change what a reload does, so it is for the owner to decide).
+
 ## The order of work
 
 1. A week of the small fixes anyone could screenshot: the web-page feel, the map offline, the player's face on others,

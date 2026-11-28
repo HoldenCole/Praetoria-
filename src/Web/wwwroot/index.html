@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Praetoria</title>
     <base href="/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- three faces (docs/VISUAL_SYSTEM.md 2.3): Cinzel for titles, Alegreya for reading, IBM Plex Sans for figures and controls -->
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- three faces (docs/VISUAL_SYSTEM.md 2.3): Cinzel for titles, Alegreya for reading, IBM Plex Sans for figures and controls,
+         kept in the game so it draws in them with no internet (css/fonts.css, fonts/README.md) -->
+    <link href="css/fonts.css" rel="stylesheet" />
+    <!-- the page handles like a game, not a web page (docs/WEB_CLIENT.md, "It handles like a game"; js/handling.js) -->
+    <link href="css/handling.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />
     <!-- each window's own rules, after the shared sheet (docs/VISUAL_SYSTEM.md) -->
     <link href="css/win/laws.css" rel="stylesheet" />
@@ -232,7 +233,9 @@
         }
       };
     </script>
-    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+    <!-- three.js r160 and the addons the scripts import, kept in the game so the map draws with no internet (js/vendor/README.md) -->
+    <script type="importmap">{"imports":{"three":"./js/vendor/three/build/three.module.min.js","three/addons/":"./js/vendor/three/examples/jsm/"}}</script>
+    <script src="js/handling.js"></script>
     <script type="module" src="js/space.js"></script>
     <script type="module" src="js/office.js"></script>
     <script type="module" src="js/portrait.js"></script>

@@ -728,9 +728,9 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
 
 | asset | source | licence |
 |---|---|---|
-| Cinzel (500, 600, 700), latin, woff2 | Google Fonts (Natanael Gama) | SIL Open Font License 1.1 |
-| Alegreya roman and italic (variable 400 to 900), latin, woff2 | Google Fonts (Huerta Tipográfica) | SIL Open Font License 1.1 |
-| IBM Plex Sans (400, 400 italic, 500, 600), latin, woff2 | Google Fonts (IBM) | SIL Open Font License 1.1 |
+| Cinzel (500, 600, 700), latin, woff2 | Google Fonts (Natanael Gama), kept in `wwwroot/fonts` from Fontsource (`css/fonts.css`) | SIL Open Font License 1.1 |
+| Alegreya roman (variable, 400 500 700) and italic (400), latin, woff2 | Google Fonts (Huerta Tipográfica), kept in `wwwroot/fonts` from Fontsource | SIL Open Font License 1.1 |
+| IBM Plex Sans (400, 400 italic, 500, 600), latin, woff2 | Google Fonts (IBM), kept in `wwwroot/fonts` from Fontsource | SIL Open Font License 1.1 |
 | Icons by Lorc: ringed-planet, eagle-emblem, trade, scales, flying-flag, scroll-unfurled, swap-bag, laurels, cowled, crown, compass, target-arrows, cannon, brain, heart-organ, open-book, sundial, pill, hourglass, cog, padlock, wax-seal, world, trophy, sprout, sun, checked-shield, gears, tied-scroll, rally-the-troops, crossed-sabres, crowned-heart, bleeding-heart, wolf-head, plain-dagger, dove, spyglass, medal, charm, sticking-plaster, candle-light | game-icons.net (raw SVGs from github.com/game-icons/icons) | CC BY 3.0, credit Lorc |
 | Icons by Delapouite: roman-toga, family-tree, castle, greek-temple, desk, stone-bust, public-speaker, scroll-quill, office-chair, vote, spaceship, podium, podium-winner, position-marker, expand, fuel-tank, info, anticlockwise-rotation, money-stack, rolled-cloth, abacus, three-friends, round-table, throne-king, upgrade, stairs-goal, heart-beats, shaking-hands, wooden-chair, caduceus, cargo-crate, smart, coins-pile, flag-objective, family-house, receive-money, factory | game-icons.net | CC BY 3.0, credit Delapouite |
 | The game's own icons (credits, materials, manpower, exotics, legitimacy, population, report, fleet, planet, region, build) | `src/Web/Services/Icons.cs`, game-icons.net paths | CC BY 3.0, as in CREDITS.md |

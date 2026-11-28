@@ -42,6 +42,15 @@ before saving over a kept save, before loading over a game in play, and before d
 characters in year 1 and grows; a browser allows about five million for the whole site. When a save does not fit, the
 window says so and points to Delete and to **Export** (a JSON file, loaded again from "Load a save file" on the title).
 
+**What the browser can take away** (2026-11-28, docs/STEAM_REVIEW.md 11). Nothing but the browser keeps these saves, so
+clearing its data (history, cookies and site data) deletes every saga not exported. The Saves window says so in a warn strip,
+"Saves live in this browser. Clearing the browser's data deletes every saga you have not exported.", with **Export** on the
+strip in a game (`[data-saves-warn]`, `[data-saves-export]`; the same file the game menu's Export writes) and, on the title,
+the note that Export is in the game menu. And once the game has saved anything, `js/handling.js` asks the browser to keep the
+site's storage (`navigator.storage.persist()`), so a browser short of disk does not clear it by itself. Chromium grants or
+refuses that by its own measure of the site, Firefox asks the player once, and either way nothing else changes: clearing the
+browser's data still deletes the saves. Saves as files, beyond the browser, wait for the desktop wrapper.
+
 **Undo.** The top bar shows **Undo** once something has been done in the year. It takes the last act back, and pressed
 again the one before it, as far as the year's opening; nothing can be taken back once the year has ended. Making a save
 takes about half a second in a browser, too long to do before every click, so the client does not keep a save per act.
@@ -211,6 +220,84 @@ Both ways were tried in a headless browser by taking the context away with `WEBG
 
 Found while in that file and fixed: the map's "Back to your seat" button had done nothing since the seat was first
 stored under the same name as the function that goes to it.
+
+## Offline
+
+Built 2026-11-28 from the review against Steam (docs/STEAM_REVIEW.md 11). three.js came from jsDelivr and the three faces
+from Google Fonts, so with no internet the map stayed black and every word was in the browser's plain serif. Both are now
+kept in the game, and the page asks nothing of any host but the one that serves it:
+
+- **three.js r160** (MIT) in `wwwroot/js/vendor/three/`: the project's own minified module build
+  (`build/three.module.min.js`, the same 416 exports as the module the page loaded before) and the ten addon files the
+  scripts import and those import in turn, at their package paths (`examples/jsm/postprocessing/`, `shaders/`,
+  `environments/`, `renderers/`). The import map in `index.html` points `three` and `three/addons/` at them with
+  `./` addresses, which resolve against the page's `<base href>`, so the GitHub Pages build finds them too.
+- **The fonts** (SIL Open Font License 1.1) in `wwwroot/fonts/`, declared by `css/fonts.css`: byte for byte the latin
+  files Google Fonts served for the old link, from the Fontsource packages on npm. A variable file where several weights are
+  asked for (Alegreya roman, Cinzel, IBM Plex Sans roman, the last the file the digits of Cinzel titles already came from), a
+  fixed one where one is (the two italics), each weight declared on its own as Google declared it, so nothing on the screen
+  changes. Only the latin subset: no letter in the game's text is outside it. `fonts/README.md` lists each file, its package
+  and its hash; each licence is beside the files.
+
+The site grows by about 0.8 MB: three.js 671 KB and its addons 34 KB (174 KB compressed, as a server sends them), and four
+font files 117 KB (a woff2 is compressed already). A first visit fetches less than before: the minified three.js is 166 KB
+compressed against 256 KB for the module jsDelivr sent, and the fonts are the same files.
+
+"Offline" means the game needs nothing from the internet once it is served from this machine (a local server, a desktop
+wrapper): it is not yet a web app a browser installs, so a browser that has never loaded it needs its server once.
+`tests/OfflineTests.cs` holds that nothing in the page, its sheets or its scripts is loaded from another host, that every
+module the map and the rooms import is in the game, and that every face is declared from a file that is there.
+`tools/browser/offline.js` plays it in a browser with every request to another host refused (below).
+
+## It handles like a game
+
+Built 2026-11-28 (docs/STEAM_REVIEW.md 11): Ctrl+A turned the whole screen blue, pictures and words could be dragged, and the
+right button opened the browser's menu. `css/handling.css` (linked before `app.css`; its rules carry the weight they need) and
+`js/handling.js` (after the import map) take away what gives a web page away. The script only ever says no to the browser's own
+action and never stops an event, so every listener of the game still hears it.
+
+- **Selecting words** by a drag, a double-click or Ctrl+A: `user-select: none` on the page, and Ctrl+A and `selectstart` refused
+  outside a field. Nothing turns blue; what is selected in a field is brass (`::selection`).
+- **Dragging** a picture or a link: `dragstart` refused, `-webkit-user-drag: none`.
+- **The browser's menu** on the right button (`contextmenu` refused), and the callout of a long press on a touch screen.
+- **The I-beam** over words: the page's pointer is the arrow (`cursor: default`); a field keeps its I-beam.
+- **The tap highlight**; the page's rubber band and the swipe back a page on a touch pad (`overscroll-behavior: none`); a touch
+  on the map or the minimap is the map's own (`touch-action: none`), so a finger drags it.
+- **The ring left after a click**: only `:focus-visible` draws one, so every ring the keyboard brings stays, and so does a field's.
+- **Zooming the page** by Ctrl with the wheel, by a pinch on a touch pad (which comes as the same), by Safari's pinch, and by Ctrl
+  (or Cmd) with + or -: the game has its own text size in Options. Ctrl+0 is left alone, so a page zoomed before goes back to
+  its own size. A pinch on a touch screen still zooms: that is the desktop wrapper's to stop.
+- **The browser's own keys**: find (Ctrl+F, Ctrl+G, F3), print (Ctrl+P), save the page (Ctrl+S), open a file (Ctrl+O), help
+  (F1) and caret browsing (F7). Reload, full screen (F11), the developer tools and the keys a browser keeps for itself (a new
+  tab, closing one) are left alone.
+- **Back and Forward**, which would leave the game and what was done since the last save: Alt with Left or Right outside a
+  field (on a Mac, Cmd with an arrow or a bracket), and a mouse's side buttons (refused on `mouseup`, which Chromium honours; in
+  a field the keys move the caret as ever). A reload or a closed tab still leaves the game (see the review's record).
+- **A file let fall on the page** (an exported save, say), which the browser would open in the game's place: refused, except on
+  "Load a save file" on the title, which loads it as a click would; words dragged out of a field may still fall in a field.
+- **The middle button's scrolling**, the spell checker's red line under a name, and the offer to translate the page (a
+  translation rewrites the words under Blazor and breaks the page): `translate="no"` and `spellcheck` off on the page.
+
+What stays: a field to type in (the name, the seed, the handbook's search, a fleet's new name, the workshop's fields) keeps the
+I-beam, selecting by mouse and keys, Ctrl+A within it, copy, cut, paste and its own right-click menu. The right button on an
+alert still puts its kind away for the year (`AlertsRow`, Blazor's `@oncontextmenu`). On the map the wheel zooms and any button
+drags, and a right-click picks what a left click would, as before (`js/space.js`); Page Up and Page Down zoom; the digits,
+Enter, Esc and ? are the game's as before (`index.html`, `js/shell.js`). The one cost: as the page may refuse a turn of the
+wheel, the browser asks it before it scrolls a window, and the answer is one comparison.
+
+`tools/browser/offline.js` checks all of it with every request to another host refused: the title, the creator, the map and
+the House window in the game's three faces (each face the page has met is loaded, none failed, and a line set in each measures
+as that face and not as the fallback), the map drawn (lit points on the free map, not black) and still zoomed by the wheel and
+panned by a drag; Ctrl+A, a double-click and a drag across words selecting nothing, a portrait not dragging, a right-click on
+the title, the map and a face opening no menu, the arrow over words, Ctrl with the wheel, + and - held; typing, Ctrl+A,
+copy, paste, Shift+End and a double-click in the name field, a number typed over the seed; no ring after a click and one for
+the keyboard; a file let fall on the title refused and taken by "Load a save file"; the request to keep the storage, the Saves
+window's warning and its Export; a right-click on an alert putting it away for the year (the first year of The Old Lion has
+none, so the script ends it first); Alt with Left and a mouse's Back button (sent through the DevTools protocol) leaving the
+game where it is; every face loaded from the game's own files, nothing asked of another host, and no error in the page. On the
+original build 38 of its 58 checks fail, and its mouse's Back button leaves the game for the blank page behind it.
+Pictures: `offline-title.png`, `offline-creator.png`, `offline-name-field.png`, `offline-map.png`, `offline-window.png`,
+`offline-saves.png`.
 
 ## Tooltips
 
@@ -400,6 +487,7 @@ nothing is Earth; everything is rendered or drawn in-fiction at runtime (`src/We
   nose, lips, chin, jaw, neck), hair and beard shapes, a uniform collar and brass gorget in the house colour, relief
   shading, on a plate with the house's diagonal stripe; stable per character, greying and lined with age.
 - **Planet sprites** (`fx.js`, canvas): noise-shaded spheres with lighting, atmosphere, clouds, bands or rock scatter.
-- **Chrome**: smoked-glass panels with brass hairlines and corner brackets; Cinzel, Cormorant, Plex Sans.
+- **Chrome**: smoked-glass panels with brass hairlines and corner brackets; Cinzel, Alegreya, IBM Plex Sans (kept in the game:
+  see "Offline").
 
 Both WebGL scenes run at a frame budget (about 15–20 fps) and stop while the tab is hidden.

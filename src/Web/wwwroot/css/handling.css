@@ -1,0 +1,18 @@
+/* Praetoria: the page handles like a game, not a web page (docs/WEB_CLIENT.md, "It handles like a game"; docs/STEAM_REVIEW.md 11).
+   Linked last, after every window's sheet. Words cannot be selected by a drag, a double-click or Ctrl+A (js/handling.js says no to the
+   last), so the game never turns blue; pictures and links do not drag; the pointer over words is the arrow, not the I-beam; a tap on
+   a touch screen leaves no highlight and a long press opens no callout; the page does not rubber-band or swipe back a page; the map
+   takes every touch for itself. A field to type in keeps all of its own: the I-beam, selecting, copying and pasting. */
+html { -webkit-user-select: none; user-select: none; cursor: default; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+img, a, svg, canvas, video { -webkit-user-drag: none; }
+input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], textarea { cursor: text; }
+/* the map and the minimap are dragged by a finger too, so a touch on them is theirs and never the page's */
+.gl-host canvas, .console .mm canvas { touch-action: none; }
+/* a ring for the keyboard, none after a click: a click that focuses a control (a select, a tick box) leaves no outline behind.
+   :focus-visible keeps every ring the keyboard brings, and a field to type in counts as the keyboard's. */
+html :focus:not(:focus-visible) { outline: none; }
+/* what is selected in a field is the game's brass, not the system's blue */
+::selection { background: rgba(201, 162, 74, .45); color: #fff8e4; }
