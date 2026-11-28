@@ -31,7 +31,10 @@
             </div>
         }
         @if (_note.Length > 0) { <div class="notice" data-saves-note>@_note</div> }
-        <div class="box-note saves-note">Saves live in this browser. A save now holds the year as it stands, with what you have done in it, and loading one opens that year where it was left. To carry a saga to another machine, or to keep it past a cleared browser, use Export in the game menu and "Load a save file" on the title.</div>
+        @* the browser keeps the saves and nothing else does (docs/WEB_CLIENT.md, "Saves"): said plainly, with the way to keep one safe *@
+        <WarnStrip Icon="export" Lead="Saves live in this browser." Class="saves-warn" data-saves-warn="1" Action="@(InGame ? ExportPlate : null)"
+                   Note="Export is in the game menu" NoteTip="Begin or continue a saga, then use Export in the game menu: it puts the saga in a file of your own.">Clearing the browser's data deletes every saga you have not exported.</WarnStrip>
+        <div class="box-note saves-note">A save holds the year as it stands, with what you have done in it, and loading one opens that year where it was left. To carry a saga to another machine, export it and use "Load a save file" on the title there.</div>
 </Box>
 @code {
     [Parameter] public EventCallback OnClose { get; set; }
@@ -43,6 +46,18 @@
     [Parameter] public EventCallback OnChanged { get; set; }
     private readonly string[] _labels = Enumerable.Repeat("", GameClient.Slots + 1).ToArray();
     private string _note = "";
+    private const string ExportTip = "Put the saga you are playing in a file of your own. \"Load a save file\" on the title plays it again, in this browser or another.";
+    /// <summary>The way to keep a saga past a cleared browser, on the strip that says so (only with a saga in play).</summary>
+    private RenderFragment ExportPlate => @<Plate Label="Export" Icon="export" Small="true" Tip="@ExportTip" OnClick="Export" data-saves-export="1" />;
+    /// <summary>The running saga as a file, named as the game menu's Export names it (Index.razor, Download).</summary>
+    private async Task Export()
+    {
+        if (G.World == null) return;
+        string file = $"praetoria-year{G.World.Turn}.json";
+        try { await JS.InvokeVoidAsync("praetoria.download", file, G.SaveJson()); _note = "Exported as " + file + ": look in your downloads. It can be loaded again from the title screen."; }
+        catch { _note = "The export could not be written."; }
+        StateHasChanged();
+    }
 
     protected override async Task OnInitializedAsync() => await Read();
     private async Task Read()
