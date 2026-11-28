@@ -13,7 +13,7 @@
 /* the stage: no card, the painting is the ground; only the frame-less column of type and plates */
 .overlay.succ-veil .epilogue.succession { position: relative; max-width: 74rem; width: calc(100% - 2rem); margin: 0 auto; padding: clamp(1rem, 3.4vh, 2.4rem) 1rem 1.6rem; min-height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: center; animation: rise .3s ease-out both;
-  --heir: clamp(170px, 30vh, 274px); }
+  --heir: clamp(11.3333rem, 30vh, 18.2667rem); }
 
 .succ-kick { display: flex; justify-content: center; align-items: center; gap: .6667rem; font: 600 .8667rem/1 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--brass-ink); text-shadow: 0 1px 3px #000; }
 .succ-kick .ln { width: 3.2rem; height: 1px; background: linear-gradient(90deg, transparent, var(--brass)); } .succ-kick .ln.r { transform: scaleX(-1); }
@@ -91,16 +91,13 @@
 .succ-go.btn.primary.ui-btn:hover { filter: none; background: linear-gradient(#fbe9b0, #dcb862 45%, #ab8436); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 0 16px rgba(232,196,110,.4); }
 .succ-go .icon { width: 1.2rem; height: 1.2rem; }
 
-/* a short screen (1366 by 768): the type closes up so the gold plate stands with the rest */
-@media (max-height: 820px) {
-  .epilogue.succession .succ-title { font-size: 2.1333rem; margin-top: .4rem; } .succ-rule { margin-top: .6667rem; }
-  .succ-row { padding: .3333rem .8rem; } .succ-row .v { line-height: 1.34; } .succ-lines { line-height: 1.38; padding: .4667rem 1rem .5333rem; }
-  .succ-who b { margin-top: .4rem; }
-}
-@media (max-width: 1100px) { .succ-main { grid-template-columns: 1fr; justify-items: center; } .succ-side { width: min(40rem, 100%); } }
-@media (max-width: 720px) {
-  .succ-plinth { flex-wrap: wrap; row-gap: .6rem; } .succ-who { width: auto; }
-  .overlay.succ-veil .epilogue.succession { --heir: 180px; }
-}
+/* a short screen (1366 by 768; 820 of the interface's pixels or less, ui-h820): the type closes up so the gold plate stands with the rest */
+:where(.ui-h820) .epilogue.succession .succ-title { font-size: 2.1333rem; margin-top: .4rem; } :where(.ui-h820) .succ-rule { margin-top: .6667rem; }
+:where(.ui-h820) .succ-row { padding: .3333rem .8rem; } :where(.ui-h820) .succ-row .v { line-height: 1.34; } :where(.ui-h820) .succ-lines { line-height: 1.38; padding: .4667rem 1rem .5333rem; }
+:where(.ui-h820) .succ-who b { margin-top: .4rem; }
+/* a narrow screen, counted in the interface's pixels */
+:where(.ui-w1100) .succ-main { grid-template-columns: 1fr; justify-items: center; } :where(.ui-w1100) .succ-side { width: min(40rem, 100%); }
+:where(.ui-w720) .succ-plinth { flex-wrap: wrap; row-gap: .6rem; } :where(.ui-w720) .succ-who { width: auto; }
+:where(.ui-w720) .overlay.succ-veil .epilogue.succession { --heir: 12rem; }
 @media (prefers-reduced-motion: reduce) { .overlay.succ-veil .epilogue.succession { animation: none; } }
 .succ-row .pic.faces { max-width: 4.6667rem; overflow: hidden; }

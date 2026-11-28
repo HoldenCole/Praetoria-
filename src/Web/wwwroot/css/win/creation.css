@@ -79,18 +79,29 @@
 .fr-plate.selected .fr-plate-pic { filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 10px rgba(246,226,160,.4)); }
 .fr-plate.selected .sc-name { color: var(--brass-hi); }
 
+/* a short screen (860 of the interface's pixels or less, ui-h860 on <html>: 1280 by 720 to 1366 by 768 at 100 percent): the logotype,
+   the line under it and the menu close up, so the starts stand whole along the foot under the menu, saved sagas and all */
+:where(.ui-h860) .fr-hero { margin-top: 1.6rem; }
+:where(.ui-h860) .fr-logo-t { font-size: 3rem; }
+:where(.ui-h860) .fr-logo::after { margin-top: .6rem; }
+:where(.ui-h860) .fr-tag { margin-top: .6rem; font-size: 1.0667rem; }
+:where(.ui-h860) .fr-menu { margin-top: 1.2rem; gap: 0; }
+:where(.ui-h860) .fr-mi { min-height: 2.4rem; padding-top: .45rem; padding-bottom: .45rem; }
+:where(.ui-h860) .fr-mi::before { top: 1.2rem; }
+:where(.ui-h860) .fr-ver { margin-top: .8rem; }
+:where(.ui-h860) .fr-starts { padding-top: 1.2rem; margin-bottom: 1.2rem; }
+:where(.ui-h860) .fr-starts-head { margin-bottom: .6rem; }
+
 /* ---- the creator: one framed window over the dimmed title ---- */
 .fr-veil { position: fixed; inset: 0; z-index: 24; background: radial-gradient(ellipse at 60% 40%, rgba(3,4,8,.45), rgba(3,4,8,.72)); animation: fr-fade .18s ease-out; }
 @keyframes fr-fade { from { opacity: 0; } to { opacity: 1; } }
-.fr-win { position: fixed; z-index: 30; top: 1.6rem; bottom: 1.6rem; right: 1.6rem; width: min(1080px, calc(100vw - 32rem)); max-height: none; container: fr / inline-size; animation: fr-in .2s ease-out; }
+.fr-win { position: fixed; z-index: 30; top: 1.6rem; bottom: 1.6rem; right: 1.6rem; width: min(72rem, calc(100vw - 32rem)); max-height: none; container: fr / inline-size; animation: fr-in .2s ease-out; }
 @keyframes fr-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fr-win > .ui-win-body { display: flex; flex-direction: column; }
 .fr-win > .ui-close { position: absolute; right: 1.0667rem; top: 1.0667rem; z-index: 6; }
 .fr-open .fr-starts { display: none; }
-@media (max-width: 1499px) {
-  .fr-win { left: 0; right: 0; margin: 0 auto; width: min(1080px, calc(100vw - 3.2rem)); }
-  .fr-open .fr-hero { opacity: 0; pointer-events: none; }
-}
+:where(.ui-w1500) .fr-win { left: 0; right: 0; margin: 0 auto; width: min(72rem, calc(100vw - 3.2rem)); }
+:where(.ui-w1500) .fr-open .fr-hero { opacity: 0; pointer-events: none; }
 .fr-win .workshop { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .fr-body { flex: 1 1 auto; min-height: 0; padding-bottom: 2.4rem; }
 .fr-win .ui-lede.fr-lede { margin-top: 1rem; }
@@ -106,15 +117,13 @@
 .fr-fact-hard.good { color: var(--good); } .fr-fact-hard.warn { color: var(--warn); } .fr-fact-hard[title] { cursor: help; }
 .fr-win .ui-plinth { justify-content: flex-start; }
 .fr-win .ui-plinth .ui-fig + .ui-fig { margin-left: 1.6rem; padding-left: 1.6rem; }
-@media (max-height: 860px) {
-  .fr-win .ui-head.tall { height: 14.6667rem; }
-  .fr-win .ui-head-who .portrait { width: 7.3333rem !important; height: 9.0667rem !important; }
-  .fr-win .ui-head-who .portrait::after { border-width: 16px; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; }
-  .fr-win .ui-head.portrait-head .ui-head-text { left: 10.4rem; top: 1.3333rem; }
-  .fr-win .ui-title { font-size: 1.7333rem; }
-  .fr-win .ui-lede-head { font-size: 1rem; margin-top: .3rem; }
-  .fr-win .ui-facts { margin-top: .4rem; }
-}
+:where(.ui-h860) .fr-win .ui-head.tall { height: 14.6667rem; }
+:where(.ui-h860) .fr-win .ui-head-who .portrait { width: 7.3333rem !important; height: 9.0667rem !important; }
+:where(.ui-h860) .fr-win .ui-head-who .portrait::after { border-width: 16px; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; }
+:where(.ui-h860) .fr-win .ui-head.portrait-head .ui-head-text { left: 10.4rem; top: 1.3333rem; }
+:where(.ui-h860) .fr-win .ui-title { font-size: 1.7333rem; }
+:where(.ui-h860) .fr-win .ui-lede-head { font-size: 1rem; margin-top: .3rem; }
+:where(.ui-h860) .fr-win .ui-facts { margin-top: .4rem; }
 
 /* the foot: what a year asks of you, or what still stands in the way, and the gold plate that begins the saga */
 .fr-foot > .fr-begin { margin-left: auto; }
@@ -320,14 +329,12 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 /* the old rules of the title, kept for the windows that still use the names */
 .setting-boosts { grid-column: 1 / -1; }
 
-/* a narrow screen: the starts in rows of five, the creator across the width */
-@media (max-width: 1100px) {
-  .fr-plates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .fr-hero { margin: 2rem 1.6rem 0; width: auto; }
-  .fr-starts { margin: auto 1.6rem 2rem; }
-  .fr-win { left: .8rem; right: .8rem; width: auto; top: .8rem; bottom: .8rem; }
-}
-@media (max-width: 620px) { .fr-plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fr-logo-t { font-size: 2.6rem; } }
+/* a narrow screen (1100 of the interface's pixels or less, ui-w1100): the starts in rows of five, the creator across the width */
+:where(.ui-w1100) .fr-plates { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:where(.ui-w1100) .fr-hero { margin: 2rem 1.6rem 0; width: auto; }
+:where(.ui-w1100) .fr-starts { margin: auto 1.6rem 2rem; }
+:where(.ui-w1100) .fr-win { left: .8rem; right: .8rem; width: auto; top: .8rem; bottom: .8rem; }
+:where(.ui-w620) .fr-plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } :where(.ui-w620) .fr-logo-t { font-size: 2.6rem; }
 
 /* ---- the creator on the shared parts (docs/VISUAL_SYSTEM.md 4.12, 4.18): the name an editable title, the choices plates, selects and
    joined steppers, the treasury as stocks, each relative a row ---- */
@@ -395,31 +402,29 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .fr-boost-t .fr-boost-does { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container fr (max-width: 900px) { .fr-who { grid-template-columns: minmax(0, 1fr); } }
 
-/* a short screen (under 800px): the header closes to a strip, the portrait small, the title and lede on one line, the plinth inline,
-   so the body has the room (as You collapses to a strip) */
-@media (max-height: 800px) {
-  .fr-win .ui-head, .fr-win .ui-head.tall { height: 10.4rem; }
-  .fr-win .ui-head-who .portrait { width: 5.0667rem !important; height: 6.4rem !important; }
-  .fr-win .ui-head-who { top: .9333rem !important; }
-  /* the text column: the kicker, then the title with its lede on the same line, then the mode switch and the rating (the facts, kept:
-     they are the only place to choose Standard or Free) */
-  .fr-win .ui-head.portrait-head .ui-head-text, .fr-win .ui-head-text { left: 8rem; top: .8rem; right: 4.4rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.0667rem; }
-  .fr-win .ui-head-text > .ui-kick { flex: 0 0 100%; }
-  .fr-win .ui-head-mark { top: .8rem; transform: scale(.72); transform-origin: top left; }
-  .fr-win .ui-title { flex: 0 1 auto; max-width: 60%; font-size: 1.4667rem; margin-top: .2rem; }
-  .fr-win .ui-lede-head { flex: 1 1 0; min-width: 0; font-size: .9333rem; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fr-win .ui-facts { flex: 0 0 100%; margin-top: .4rem; flex-wrap: nowrap; }
-  .fr-win .ui-facts .chip { min-height: 1.7333rem; padding-top: 0; padding-bottom: 0; }
-  /* the plinth: one row of the five figures along the painting's foot, starting under the text column */
-  .fr-win .ui-plinth { left: 6.9333rem; height: 3.0667rem; padding: 0 4.4rem 0 1.0667rem; flex-wrap: nowrap; justify-content: flex-start; }
-  .fr-win .ui-plinth::after { display: none; }
-  .fr-win .ui-plinth .ui-fig > .icon { width: 1.2rem; height: 1.2rem; }
-  .fr-win .ui-plinth .ui-fig { gap: .4rem; }
-  .fr-win .ui-plinth .ui-fig-vv { flex-direction: row; align-items: baseline; gap: .4rem; }
-  .fr-win .ui-plinth .ui-fig-v { font-size: 1.1333rem; }
-  .fr-win .ui-plinth .ui-fig-l { font-size: .8333rem; }
-  .fr-win .ui-plinth .ui-fig + .ui-fig { margin-left: 1.0667rem; padding-left: 1.0667rem; }
-}
+/* a short screen (800 of the interface's pixels or less, ui-h800): the header closes to a strip, the portrait small, the title and lede
+   on one line, the plinth inline, so the body has the room (as You collapses to a strip) */
+:where(.ui-h800) .fr-win .ui-head, :where(.ui-h800) .fr-win .ui-head.tall { height: 10.4rem; }
+:where(.ui-h800) .fr-win .ui-head-who .portrait { width: 5.0667rem !important; height: 6.4rem !important; }
+:where(.ui-h800) .fr-win .ui-head-who { top: .9333rem !important; }
+/* the text column: the kicker, then the title with its lede on the same line, then the mode switch and the rating (the facts, kept:
+   they are the only place to choose Standard or Free) */
+:where(.ui-h800) .fr-win .ui-head.portrait-head .ui-head-text, :where(.ui-h800) .fr-win .ui-head-text { left: 8rem; top: .8rem; right: 4.4rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.0667rem; }
+:where(.ui-h800) .fr-win .ui-head-text > .ui-kick { flex: 0 0 100%; }
+:where(.ui-h800) .fr-win .ui-head-mark { top: .8rem; transform: scale(.72); transform-origin: top left; }
+:where(.ui-h800) .fr-win .ui-title { flex: 0 1 auto; max-width: 60%; font-size: 1.4667rem; margin-top: .2rem; }
+:where(.ui-h800) .fr-win .ui-lede-head { flex: 1 1 0; min-width: 0; font-size: .9333rem; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.ui-h800) .fr-win .ui-facts { flex: 0 0 100%; margin-top: .4rem; flex-wrap: nowrap; }
+:where(.ui-h800) .fr-win .ui-facts .chip { min-height: 1.7333rem; padding-top: 0; padding-bottom: 0; }
+/* the plinth: one row of the five figures along the painting's foot, starting under the text column */
+:where(.ui-h800) .fr-win .ui-plinth { left: 6.9333rem; height: 3.0667rem; padding: 0 4.4rem 0 1.0667rem; flex-wrap: nowrap; justify-content: flex-start; }
+:where(.ui-h800) .fr-win .ui-plinth::after { display: none; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig > .icon { width: 1.2rem; height: 1.2rem; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig { gap: .4rem; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig-vv { flex-direction: row; align-items: baseline; gap: .4rem; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig-v { font-size: 1.1333rem; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig-l { font-size: .8333rem; }
+:where(.ui-h800) .fr-win .ui-plinth .ui-fig + .ui-fig { margin-left: 1.0667rem; padding-left: 1.0667rem; }
 
 /* the workshop's house: two columns, the facts at the left, the colour and the arms at the right */
 .ws-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 1.0667rem; align-items: start; }
@@ -443,7 +448,7 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 /* the start plates are sized by the height of the screen as well as its width, so their names and their era and hardness lines stand
    above the screen's foot at every text size */
 .fr-plate-pic { max-height: clamp(8rem, 26vh, 16rem); }
-@media (max-height: 820px) { .fr-plate .sc-name { margin-top: .4rem; } }
+:where(.ui-h820) .fr-plate .sc-name { margin-top: .4rem; }
 
 /* ==== The boxes the title opens (and the game menu): the settings and the handbook (SettingsBox.razor, Primer.razor) ====
    The settings: each option one 58px row (docs/VISUAL_SYSTEM.md 4.7), its glyph, its name, an "i" with what it does, its plates at the
@@ -458,6 +463,11 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .box.settings .set-sw > i { width: .6rem; height: .6rem; border-radius: 50%; flex: none; background: #2a2f3a; box-shadow: 0 0 0 1px #000, inset 0 1px 1px rgba(255,255,255,.1); }
 .box.settings .set-sw.on > i { background: radial-gradient(circle at 40% 35%, #fff0bc, #d6ae55 60%, #8f6a26); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(246,226,160,.55); }
 .box.settings .set-none { font: italic 400 .9333rem/1 var(--f-ui); color: var(--ink-mute); }
+/* the interface's size: Fit the screen and the six sizes as joined plates, and under them what it is now when that is not the plate
+   lit (the size that fits this screen, or as much of a choice as the screen holds); a size the screen cannot hold is dark, and says why */
+.box.settings .set-row > .set-scale-r { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: .3333rem; min-width: 0; }
+.box.settings .set-scale-r .set-auto { margin: 0; text-align: right; }
+.box.settings .set-pick .opt.over:not(.on) { color: var(--ink-mute); background: linear-gradient(#1a1e28, #10131a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); cursor: not-allowed; }
 .box.settings .set-keys-head { margin-top: 1.0667rem; }
 .box.settings .set-keys-head h3 { margin: 0; font: 600 .9rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
 .box.settings .set-keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 0 1.0667rem; margin-top: .4rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
@@ -482,7 +492,7 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .box.handbook .hb-def-t { margin: .4rem 0 .6rem; font: 600 1.4667rem/1.15 var(--f-display); letter-spacing: .03em; color: #f5e9c9; text-transform: none; }
 .box.handbook .hb-def-p { margin: 0 0 1rem; max-width: 34em; font: 400 1.1333rem/1.55 var(--f-prose); color: #e3d9c0; }
 .box.handbook .hb-go { gap: .4rem; }
-@media (max-width: 760px) { .box.handbook .hb-codex { grid-template-columns: minmax(0, 1fr); height: auto; } .box.handbook .hb-list { max-height: 40vh; } }
+:where(.ui-w760) .box.handbook .hb-codex { grid-template-columns: minmax(0, 1fr); height: auto; } :where(.ui-w760) .box.handbook .hb-list { max-height: 40vh; }
 
 /* ==== The workshop's tab row and its map (Workshop.razor) ==== */
 /* "Start from" is one plate at the right of the tab row that opens a framed menu (the menu is always in the page, shown when open) */

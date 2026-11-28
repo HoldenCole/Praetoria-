@@ -197,10 +197,8 @@
 .profile-x:hover { border-color: var(--brass); color: var(--brass2); }
 .pk { display: flex; align-items: center; gap: .55rem; text-align: left; background: rgba(5,7,12,.4); border: 1px solid var(--line); border-radius: 3px; padding: .25rem .5rem .25rem .25rem; }
 .pk:hover { border-color: var(--brass); background: #1d1a12; } .pk span { display: grid; min-width: 0; line-height: 1.2; } .pk b { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pk em { font-style: normal; color: var(--ink-dim); font-size: .8rem; }
-@media (max-width: 760px) {
-  .profile-head { grid-template-columns: 1fr; justify-items: start; } .profile-frame .portrait { width: 11.2rem !important; height: 11.2rem !important; }
-  .regards { grid-template-columns: 1fr; } .profile-body { grid-template-columns: 1fr; } .profile-who h2 { font-size: 1.6rem; }
-}
+:where(.ui-w760) .profile-head { grid-template-columns: 1fr; justify-items: start; } :where(.ui-w760) .profile-frame .portrait { width: 11.2rem !important; height: 11.2rem !important; }
+:where(.ui-w760) .regards { grid-template-columns: 1fr; } :where(.ui-w760) .profile-body { grid-template-columns: 1fr; } :where(.ui-w760) .profile-who h2 { font-size: 1.6rem; }
 .hero-frame { padding: .2667rem; }
 /* the profile is a window too */
 .profile { border-radius: 0; border: 1px solid #000; box-shadow: 0 0 0 1px var(--brass3), 0 0 0 2px #000, 0 0 0 5px rgba(201,162,74,.22), 0 40px 100px rgba(0,0,0,.85); background: #0f1219 var(--noise); }

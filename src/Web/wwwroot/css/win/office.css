@@ -59,7 +59,7 @@
 .or-visitor:nth-child(2) { animation-delay: .08s; } .or-visitor:nth-child(3) { animation-delay: .16s; } .or-visitor:nth-child(4) { animation-delay: .24s; } .or-visitor:nth-child(5) { animation-delay: .32s; }
 @keyframes or-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .or-visitor .nm, .or-visitor .biz { pointer-events: none; }   /* the visitor's own tooltip (their business); the plate inside carries no title of its own (Portrait Titled) */
-.or-visitor .portrait { width: 12.2cqh !important; height: 15.2cqh !important; min-width: 74px; min-height: 92px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.7)); transition: filter .18s; }
+.or-visitor .portrait { width: 12.2cqh !important; height: 15.2cqh !important; min-width: 4.9333rem; min-height: 6.1333rem; filter: drop-shadow(0 10px 14px rgba(0,0,0,.7)); transition: filter .18s; }
 .or-visitor::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -.4rem; height: .8rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.6), transparent 70%); z-index: -1; }
 .or-visitor .nm { position: relative; margin-top: .4rem; padding: .3rem .6667rem .2667rem; max-width: 100%; font: 600 .8667rem/1.1 var(--f-display); letter-spacing: .03em; color: #1d1506; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(#f3dd9a, #c9a24a 55%, #8f6c2a); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.55), 0 2px 4px rgba(0,0,0,.7); text-shadow: 0 1px 0 rgba(255,240,200,.45); }
@@ -153,6 +153,6 @@
 /* ---- the room's width: wider than the other windows (it is a room, not a list), but never so wide that less than a third of the screen
    stays map (docs/VISUAL_SYSTEM.md 3.10); the shell's free rectangle for the alerts follows the room's own edge. The shell gives every
    wide window a fixed 250px of free map (app.css, --free-l): a local variant here until the shell measures the window. ---- */
-.gs-shell.game .screen.window.wide[data-screen="office"] { width: min(980px, calc(100vw - var(--rail) - var(--ol-w) - 260px), calc(66vw - var(--rail))); }
-.gs-shell.game.in-window:has(.screen.window.wide[data-screen="office"]) { --free-l: calc(var(--rail) + 4px + min(980px, calc(100vw - var(--rail) - var(--ol-w) - 260px), calc(66vw - var(--rail)))); }
+.gs-shell.game .screen.window.wide[data-screen="office"] { width: min(65.3333rem, calc(100vw - var(--rail) - var(--ol-w) - 17.3333rem), calc(66vw - var(--rail))); }
+.gs-shell.game.in-window:has(.screen.window.wide[data-screen="office"]) { --free-l: calc(var(--rail) + 4px + min(65.3333rem, calc(100vw - var(--rail) - var(--ol-w) - 17.3333rem), calc(66vw - var(--rail)))); }
 @container (max-width: 54rem) { .game .win-body .or-who h2, .or-who h2 { font-size: 1.0667rem; } .or-who { gap: .6667rem; } }

@@ -315,7 +315,7 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-appoint .ui-menu button small { white-space: normal; }
 /* the strategic goods bought at once from their own row: "Buy 3", the good's icon, the cost after the hairline */
 .hs-stores .ui-table td.hs-buycol { width: 1%; white-space: nowrap; text-align: right; }
-@media (max-width: 1500px) { .hs-head .ui-facts .hs-culture { display: none; } }   /* the least useful fact steps out, so the facts keep to one line */
+:where(.ui-w1500) .hs-head .ui-facts .hs-culture { display: none; }   /* the least useful fact steps out, so the facts keep to one line (under 1500 of the interface's pixels) */
 
 /* a part of a tab under its own heading (the Purse's Seat and estates): the title in Cinzel on a gilt rule, one figure at the right */
 .hs-part { position: relative; display: flex; align-items: baseline; gap: 1rem; margin: 2rem 1.6rem .2rem 1.8667rem; padding: 0 0 .5333rem; }

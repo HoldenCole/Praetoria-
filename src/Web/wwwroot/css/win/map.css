@@ -179,10 +179,10 @@
 @container crumbs (max-width: 46rem) { .crumbs .crumb-w { display: none; } }
 @container crumbs (max-width: 40rem) { .crumbs .region { display: none; } }
 @container crumbs (max-width: 27rem) { .crumbs .reach, .crumbs .crumb.sys:not(.here) + .sep, .crumbs .crumb.sys:not(.here) { display: none; } .crumbs .crumb.back { display: inline-flex; } }
-/* the world strip docks at the foot of the free map, left of the console, inside the free map (it is shown only while no window is
-   open); its facts wrap onto a second row rather than run over anything */
-.gs-shell.game .galaxy .world-strip { position: absolute; left: auto; right: calc(var(--edge, 8px) + var(--cs-w) + 1rem); bottom: 1.2rem; transform: none; z-index: 24; width: max-content;
-  max-width: min(46rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--edge, 8px) - 3rem)); padding: .7rem 1rem; background: linear-gradient(180deg, rgba(24,28,38,.97), rgba(10,12,17,.97));
+/* the world strip docks at the foot of the free map, left of the console and End Year beside it, inside the free map (it is shown
+   only while no window is open); its facts wrap onto a second row rather than run over anything */
+.gs-shell.game .galaxy .world-strip { position: absolute; left: auto; right: calc(var(--edge, 8px) + var(--cs-w) + var(--ey-out, 0px) + 1rem); bottom: 1.2rem; transform: none; z-index: 24; width: max-content;
+  max-width: min(46rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--ey-out, 0px) - var(--edge, 8px) - 3rem)); padding: .7rem 1rem; background: linear-gradient(180deg, rgba(24,28,38,.97), rgba(10,12,17,.97));
   border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; box-shadow: var(--sh-drop); }
 .world-strip .ws-name b { font: 600 1.2rem/1.1 var(--f-display); color: #f3e6c4; letter-spacing: .04em; margin-right: .5rem; } .world-strip .ws-name .muted { color: var(--ink-dim); font-size: .9333rem; }
 .world-strip .ws-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .45rem 0; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink); }
@@ -190,16 +190,16 @@
 .world-strip .ws-note { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .minimap.away { display: none; }
 /* the legend, opened from the console: a framed strip over the free map's foot */
-.gs-shell.game .galaxy .legend { left: calc(var(--free-l) + 12px); bottom: calc(var(--edge) + 4px); max-width: min(46rem, calc(100vw - var(--free-l) - var(--cs-w) - 150px)); z-index: 22; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem;
+.gs-shell.game .galaxy .legend { left: calc(var(--free-l) + .8rem); bottom: calc(var(--edge) + 4px); max-width: min(46rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--edge) - var(--ey-out, 0px) - 1.6rem)); z-index: 22; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem;
   padding: .45rem .8rem; font: 500 .8667rem/1.3 var(--f-ui); color: var(--ink-dim); background: linear-gradient(180deg, rgba(24,28,38,.97), rgba(10,12,17,.97));
   border: 16px solid transparent; border-image: url(../../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; border-radius: 0; box-shadow: var(--sh-drop); }
-.gs-shell.game.legend-on .galaxy .legend { left: auto; right: var(--edge); bottom: calc(var(--edge) + var(--cs-h) + 14px); width: min(27rem, calc(100vw - var(--free-l) - 2 * var(--edge) - 12px)); max-width: none; z-index: 31;
+.gs-shell.game.legend-on .galaxy .legend { left: auto; right: var(--edge); bottom: calc(var(--edge) + var(--cs-h) + .9333rem); width: min(27rem, calc(100vw - var(--free-l) - 2 * var(--edge) - .8rem)); max-width: none; z-index: 31;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; padding: .7rem .9rem .75rem; }
 .gs-shell.game.legend-on .galaxy .legend .lg-h, .gs-shell.game.legend-on .galaxy .legend .hint, .gs-shell.game.legend-on .galaxy .legend .muted { grid-column: 1 / -1; }
 .gs-shell.game.legend-on .galaxy .legend .lg-h { padding-bottom: .3rem; border-bottom: 1px solid rgba(201,162,74,.3); }
-/* on a short screen the outliner comes down to the console, and the map's layer lies under it: the legend stands beside the console
-   instead, clear of End Year, its foot on the console's */
-@media (max-height: 900px) { .gs-shell.game.legend-on .galaxy .legend { right: calc(var(--edge) + var(--cs-w) + 64px); bottom: var(--edge); width: min(27rem, calc(100vw - var(--free-l) - var(--cs-w) - 2 * var(--edge) - 80px)); } }
+/* on a short screen (900 of the interface's pixels or less) the outliner comes down to the console, and the map's layer lies under it:
+   the legend stands beside the console instead, clear of End Year, its foot on the console's */
+:where(.ui-h900) .gs-shell.game.legend-on .galaxy .legend { right: calc(var(--edge) + var(--cs-w) + var(--ey-out, 0px) + .8rem); bottom: var(--edge); width: min(27rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--ey-out, 0px) - 2 * var(--edge) - 1.6rem)); }
 .galaxy .legend > span { display: inline-flex; align-items: center; gap: .3rem; } .galaxy .legend .icon { width: .9333rem; height: .9333rem; }
 .galaxy .legend .lg-h { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
 .galaxy .legend .hint { color: var(--brass-hi); flex-basis: 100%; } .galaxy .legend .muted { color: var(--ink-mute); flex-basis: 100%; }
@@ -214,7 +214,7 @@
 /* with the legend not asked for, a picked fleet's hint is all it shows */
 .gs-shell.game:not(.legend-on) .galaxy .legend > :not(.hint) { display: none; }
 .gs-shell.game:not(.legend-on) .galaxy .legend { padding: .45rem .8rem; }
-@media (max-width: 1500px) { .sys-win .ui-plinth .ui-fig + .ui-fig { margin-left: .7rem; padding-left: .7rem; } .sys-win .ui-plinth { padding: 0 1.2rem 0 1.3333rem; } }
+:where(.ui-w1500) .sys-win .ui-plinth .ui-fig + .ui-fig { margin-left: .7rem; padding-left: .7rem; } :where(.ui-w1500) .sys-win .ui-plinth { padding: 0 1.2rem 0 1.3333rem; }
 .mw-globe { display: grid; place-items: center; width: 3.6rem; height: 2.5333rem; } .mw-globe img { width: 2.9333rem; height: 2.9333rem; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
 
 /* round 3: the breadcrumb stays inside the free map (between the docked window and the outliner) and under the alerts row, which now
@@ -244,4 +244,4 @@
 .sys-win .mw-globe .ui-globe { margin: 0 auto; }
 /* an empty state's glyph is faint (4.17) */
 .gs-shell .sys-win .ui-empty > svg.icon { opacity: .3; }
-@media (max-width: 1500px) { .mw-figs { column-gap: .8rem; padding-left: 1.6rem; } }
+:where(.ui-w1500) .mw-figs { column-gap: .8rem; padding-left: 1.6rem; }

@@ -1,7 +1,7 @@
 /* The goal under the top bar (docs/GOALS.md; docs/VISUAL_SYSTEM.md 3.12): a plate at the top left of the free map, in the windows'
    brass on dark steel. The medal's ring fills with the goal's progress; the steps tick as they are done; a red band warns before
    ruin. Shown on the map only, so it never sits under a docked window; the alerts row starts after it. */
-.gs-shell.game .aim-plate { position: absolute; left: calc(var(--free-l) + 12px); top: calc(var(--top) + 10px); z-index: 25; width: 22rem;
+.gs-shell.game .aim-plate { position: absolute; left: calc(var(--free-l) + .8rem); top: calc(var(--top) + .6667rem); z-index: 25; width: 22rem;
   display: flex; gap: .8rem; align-items: flex-start; padding: .7333rem .9333rem .8rem .7333rem; color: var(--ink); font: 400 .8667rem/1.35 var(--f-ui);
   background: linear-gradient(180deg, rgba(23,28,39,.95), rgba(9,12,18,.95)); border: 1px solid rgba(201,162,74,.6); border-radius: 2px;
   box-shadow: 0 0 0 1px #000, 0 8px 20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,225,150,.14); }
@@ -38,4 +38,4 @@
 /* the alerts row starts after the plate, so a badge never sits on it */
 .gs-shell.game:has(.aim-plate) .alerts-row { left: calc(var(--free-l) + 23.4rem); }
 .gs-shell.game:has(.aim-plate.folded) .alerts-row { left: calc(var(--free-l) + 20.4rem); }
-@media (max-width: 760px) { .gs-shell.game .aim-plate { display: none; } }
+:where(.ui-w760) .gs-shell.game .aim-plate { display: none; }

@@ -197,13 +197,41 @@
         <a class="dismiss">🗙</a>
     </div>
     <script>
+      // the size of the interface (docs/WEB_CLIENT.md, "Settings"; the same rule as Core's Presentation/InterfaceScale.cs, and
+      // tests/InterfaceScaleTests.cs holds the two together). Every size in the stylesheets is in rem, so the root's font size (15px at
+      // 100 percent) scales the whole interface; the map's own drawing does not change. The size is the player's choice, 80 to 150
+      // percent, or else the one that fits the screen: the share of it the interface was drawn to take at 1600 by 1000, to the nearest
+      // 5, never under 100 (the text would go under its 12px floor) and never over what the screen holds, which is 1280 by 720 counted
+      // in the interface's own pixels. A choice is kept within that too. A screen too small to hold even 80 keeps 100, and its narrow
+      // layouts take over. The screen counted in the interface's pixels also sets the classes ui-w1500, ui-h820 and the like on <html>
+      // (width or height at most that): the stylesheets read them where a media query would read the screen in its own pixels.
+      window.praetoriaScale = (() => {
+        const S = { root: 15, min: 80, max: 150, drawn: [1600, 1000], least: [1280, 720] }, OLD = { small: 90, large: 110, larger: 120 };
+        const W = [1500, 1100, 900, 760, 720, 700, 640, 620], H = [900, 860, 820, 800, 700];
+        const near5 = x => Math.floor(x / 5 + 0.5) * 5, down5 = x => Math.floor(x / 5 + 1e-9) * 5;
+        const hold = (w = innerWidth, h = innerHeight) => Math.min(S.max, down5(100 * Math.min(w / S.least[0], h / S.least[1])));
+        const fit = (w = innerWidth, h = innerHeight) => { const most = hold(w, h); return most < S.min ? 100 : Math.min(most, Math.max(100, Math.min(S.max, near5(100 * Math.min(w / S.drawn[0], h / S.drawn[1]))))); };
+        // the player's choice: a size kept as `scale` (null: fit the screen), or else the text size this replaced, whose Normal was its default
+        const chosen = s => { if (s && 'scale' in s) { const v = Number(s.scale); return s.scale != null && v >= S.min && v <= S.max ? Math.round(v) : null; } return (s && OLD[s.text]) || null; };
+        const of = s => { const c = chosen(s), most = hold(); return c == null ? fit() : most < S.min ? c : Math.min(c, most); };
+        let last = {};
+        const apply = s => {
+          last = s || {}; const k = of(last), root = document.documentElement, w = innerWidth * 100 / k, h = innerHeight * 100 / k;
+          root.style.fontSize = S.root * k / 100 + 'px'; root.dataset.scale = k;
+          for (const n of W) root.classList.toggle('ui-w' + n, w <= n);
+          for (const n of H) root.classList.toggle('ui-h' + n, h <= n);
+        };
+        addEventListener('resize', () => apply(last));
+        return { apply, screen: () => JSON.stringify([innerWidth, innerHeight]), now: () => of(last) };
+      })();
       // settings kept in this browser (docs/WEB_CLIENT.md, "Settings"): read once here so the title screen is already at the chosen size
       window.praetoriaSettings = (() => {
-        const KEY = 'praetoria.settings', SIZES = { small: '13.5px', normal: '15px', large: '16.5px', larger: '18px' };
+        const KEY = 'praetoria.settings';
         const read = () => { try { return Object.assign({ text: 'normal', enterEnds: true, numberKeys: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { text: 'normal', enterEnds: true, numberKeys: true }; } };
-        const apply = (s) => { document.documentElement.style.fontSize = SIZES[s.text] || SIZES.normal; };
+        const apply = (s) => window.praetoriaScale.apply(s);
         apply(read());
-        return { get: () => JSON.stringify(read()), set: (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); return JSON.stringify(s); } };
+        // a new size reaches the map's names and the tooltips as a resize would
+        return { get: () => JSON.stringify(read()), set: (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); if (k === 'scale') dispatchEvent(new Event('resize')); return JSON.stringify(s); } };
       })();
       window.praetoria = {
         save: (k, v) => { const t = performance.now(); try { localStorage.setItem(k, v); return true; } catch { return false; } finally { const d = performance.now() - t; if (d > 30 && location.search.includes('perf')) console.log('PERF localStorage.setItem ' + Math.round(d) + ' ms for ' + v.length + ' chars'); } },
