@@ -62,10 +62,9 @@
         {
             <div class="lw-target">
                 <span class="ui-seg-l">The house to be named</span>
-                <span class="lw-selwrap"><select class="sel lw-sel" data-edict-target @onchange="SetTarget">
-                    <option value="">choose a house</option>
-                    @foreach (var h in others) { <option value="@h.Id" selected="@(h.Id == _target)">@h.Name</option> }
-                </select><Icon Name="chev" Tone="brass" Size="12" /></span>
+                @* the shared Select (docs/VISUAL_SYSTEM.md 4.12, 4.19), its list in the medium frame, the house's arms beside it once named *@
+                @if (others.FirstOrDefault(h => h.Id == _target) is { } named) { <Sigil HouseId="@named.Id" Accent="@named.AccentColor" Size="22" /> }
+                <span class="lw-selwrap" data-edict-target><Select Value="@_target" Class="lw-target-sel" Placeholder="Choose a house" Tip="The house the edict names" Options="@others.Select(h => new Select.Option(h.Id, h.Name, c.Titles.NameOf(h.Title, w.Era))).ToList()" OnChange="v => _target = v" /></span>
             </div>
         }
         @foreach (var d in mayIssue)
@@ -101,7 +100,6 @@
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;
     private string _target = string.Empty;
-    private void SetTarget(ChangeEventArgs e) => _target = e.Value?.ToString() ?? string.Empty;
     private string Who(Edict e) => (G.World!.Char(e.IssuerId)?.Name ?? G.World.House(e.IssuerHouseId)?.Name ?? "a magistrate") + ", " + e.Position;
     private string Named(Edict e) => G.World!.House(e.TargetId) is { } t ? " against " + t.Name : GoodName(e) is { } g ? " on " + g : string.Empty;
     private string? GoodName(Edict e) => e.TargetId.Length > 0 && G.Content!.Market.Good(e.TargetId) is { } g ? g.Name.ToLowerInvariant() : null;

@@ -335,6 +335,9 @@ p.sn-say { margin: .2667rem 0; }
 .sn-pledge-pick.off { color: #8f8a7e; background: linear-gradient(#171b25, #10131a); cursor: not-allowed; }
 .sn-pledge-pick.off .sigil, .sn-pledge-pick.off svg { opacity: .55; }
 .sn-row.sn-stand { border-top: 0; }
+/* a legate to name: the shared Select (4.12), each one free to command with their face */
+.sn-legate-pick .ui-select-btn { min-width: 14rem; }
+.sn-legate-pick .ui-menu { min-width: 22rem; max-height: 22rem; overflow-y: auto; }
 .sn-row.sn-stand .ui-row-sub > span { display: block; }
 .sn-row.sn-stand .sn-bench-say .icon { vertical-align: -.1333rem; margin-right: .3333rem; }
 .sn-row.sn-stand .sn-bench-say b { color: var(--ink); font-weight: 600; }

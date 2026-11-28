@@ -27,9 +27,9 @@
                 <div class="sn-ent-main">
                     <div class="sn-hd"><b class="sn-nm">@f.Name</b><span class="sn-sub">@Counted.Hulls(f.Strength) · @(f.Office ? "the Reach's own" : "your house's") · @(adm?.Name ?? "no admiral")</span></div>
                     <div class="sn-form">
-                        <span class="sn-selwrap"><select class="sel" data-legate-pick="@fid" @onchange="e => _pick[fid] = e.Value?.ToString() ?? string.Empty">
-                            @foreach (var k in cands) { <option value="@k.Id" selected="@(k.Id == pick)">@k.Name of @(w.House(k.HouseId)?.Name) · tactics @k.Skill("tactics")</option> }
-                        </select><Icon Name="chev" Tone="brass" Size="12" /></span>
+                        @* the shared Select (docs/VISUAL_SYSTEM.md 4.12, 4.19): each one free to command with their face, their house and their tactics *@
+                        <span class="sn-legate-pick" data-legate-pick="@fid"><Select Value="@pick" Placeholder="Nobody free" Tip="Whom to name as the fleet's legate"
+                            Options="@cands.Select(k => new Select.Option(k.Id, k.Name, $"{w.House(k.HouseId)?.Name} · tactics {k.Skill("tactics")}", k.Id, k.Sex, k.Age, w.House(k.HouseId)?.AccentColor ?? "#888")).ToList()" OnChange="v => _pick[fid] = v" /></span>
                         <Plate Label="Name legate" Small="true" Icon="eagle-emblem" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? NameHelp(f.Name))" CostIcon="cowled" CostText="@ServiceSystem.AgentCost.ToString()" OnClick="() => G.Execute(new NameLegateCommand(pid, fid, pick, c.Offices))" data-name-legate="@fid" />
                         @if (no != null && pick.Length > 0) { <span class="sn-no">@SenateScreen.Cap(no)</span> }
                     </div>

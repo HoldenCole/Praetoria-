@@ -19,7 +19,7 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
   linked from `index.html` after `app.css`, so a window's rule wins over a shared one of the same weight.
 - **The shared window parts**: `src/Web/Components/Ui/` (WindowFrame, WindowHeader with its plinth, Tabs, Section, Row and Cell,
   Meter, Plate, Link, Segmented, Select, Check, Stepper, WarnStrip, EmptyState, Globe, Slots, DataTable with its order bar and
-  Spark), every class prefixed `ui-`; `Portrait.razor` (the plate of 4.15 by size), `Sigil.razor` (the arms, `Mode="seal"`,
+  Spark, and PickTile and PickCard, the choices of 4.19), every class prefixed `ui-`; `Portrait.razor` (the plate of 4.15 by size), `Sigil.razor` (the arms, `Mode="seal"`,
   `Mode="standard"`), `Icon.razor` (`Tone`: brass, ivory, ivory-hi, steel, ember, good, dark). Open the client with `?parts` for
   the sheet of every part, drawn by the real components, to set beside [components.jpg](ui/components.jpg).
 - **Icons**: `src/Web/Services/Icons.cs` holds every glyph; `python3 tools/icons.py` writes the sprite and the six ramps into
@@ -482,6 +482,31 @@ section folds to that line and loses its heading.
   career's glyph and its name in Cinzel, the rest hollow on a faint line.
 - **Kin**: four plates beside the portrait in a two-by-two grid, the heir's label in brass.
 
+### 4.19 Choices as tiles and cards
+Whatever is chosen and has a glyph of its own (a trait, an ambition, a background, a service, a skill, a party, a nominee's arms) is
+chosen by its glyph or its face, never from a list of words, a native select or a column of labels (2026-11-28, the forms of section 15).
+- **A tile** (`Ui/PickTile.razor`, `.ui-pick` in a `.ui-picks` grid): the trait tile of 4.18 made a button. A 44px recessed tile in a
+  dull brass ring with a 4px band by kind (nature steel blue, aptitude green, an ambition gold on a warm ground, a skill brass), its
+  glyph in the ivory ramp, the name under it in Plex 13px (one word is never broken), and one short note under the name ("4 points").
+  Chosen: the ring and the glyph lit in brass, a soft glow and a brass tick at the top right. Full (as many of its kind are chosen as
+  may be): dimmed, with no padlock, and a click does nothing until one is put back. Locked (barred): dark, with a red padlock badge;
+  the reason, in "you", is in the tooltip, which still opens. A mark, a small brass diamond at the top left with its own tooltip, says
+  where a choice came from: a quill for what a start wrote, a background's glyph for what it gives.
+- **A card** (`Ui/PickCard.razor`, `.ui-card` in a `.ui-cards` grid): for a choice with more to say than a name. A plate with a 36px
+  brass medallion holding the glyph, the name in Plex 600 14px, one line under it, a word or two in small capitals at the top right
+  ("as written", "3 points"), and what it does as effect chips under the line. Chosen: pressed in on a warm ground, the medallion's ring
+  bright, the name in brass, a tick. `Big` sets the name in Cinzel, for a choice of two (the age, where the story opens).
+- **An effect chip** (`.ui-fx`): a 22px recessed well with a 14px glyph and a signed figure, green or red by whether it is good for you,
+  or a word (`.word`, a trait a background gives, a skill a service teaches); the whole of it in its tooltip.
+- **Pips** (`.ws-pips`): a level from nothing to its cap as a row of brass segments, each a button: the lit ones are what it holds, a
+  click sets it there, a click on the last lit one takes it a step back. Skills and a house's legitimacy in the workshop.
+- **Who**: a sex is chosen by the face it would wear (two portrait plates, the start's own marked "as written"), a name on an engraved
+  line in Cinzel (an input with only a brass underline), a relative as a card with their face.
+- A block of choices is headed by a small-capital label with what it now holds beside it in brass ink (`.cc-k`: "Service · The Navy"),
+  never by a label column at its left; related blocks stand side by side, two to a row where the window is wide.
+- A choice that opens more (what a grown relative may be asked to study, a relative's nature or gift) opens it as a strip or a card
+  under its row, in the well's colour with a brass rule at the left, not as a list in a popover.
+
 ## 5. The windows
 
 ### 5.1 House (`house.png`)
@@ -497,12 +522,19 @@ replaces the old subtitle and lede ("Commander in the Navy at 38, Proconsul, and
 fleet, and you do."), the traits and the ambition; the kin to the right; the plinth with four skills and health,
 renown and strain. Tabs start at y 362 of 1000, under 45% of the window at 1366 by 768. Tabs: A life, Family,
 Relations, Learning, Record. When the body scrolls, the header collapses to a 64px sticky strip (a 40px portrait, the
-name, the close).
+name, the close). On Learning each skill's meter row is itself what the study is chosen on (a click puts the study there, a second takes
+it off; `button.learn-row[data-study]`), and the teacher is a ladder of three plates with the fee small on each, not two selects (4.19).
 
 ### 5.3 Every other window
 Each takes the same parts: its painting (4.2), its kicker, at most five plinth figures, at most six tabs, a lede per
-tab, sections, rows, meters and tables. Dynasty: the tree as portrait plates on brass lines. Senate: the hemicycle
-graphic stays, under the painted header. Exchange: the goods table (4.13). Military: fleets as rows with the fleet token
+tab, sections, rows, meters and tables. Dynasty: the tree as portrait plates on brass lines; on Upbringing a grown relative's row
+has, under the name as a child's does, the plate that opens what they may be asked to study (`[data-study-open]`) beside their
+teacher's ladder, and opened, a card under the row holds each subject as its glyph with how far they have and can go and the ways to ask
+on it (`[data-way]`: for the asking, for a price, for a word; a refused one locked with why), then the house's own who could teach them,
+with their faces (`[data-teach]`). Senate: the hemicycle graphic stays, under the painted header; at an election your seats are a row
+of their own, the count in a medal and where they go as joined plates under the name, your bench's and each nominee's with its arms and
+its votes (`[data-pledge]`, `[data-pledge-to]`), and standing for consul is the row under it, with what your bench would do in its line.
+Exchange: the goods table (4.13). Military: fleets as rows with the fleet token
 and the admiral's face. Houses: the standings table with each house's arms. Chronicle: the timeline strip, then rows.
 Worlds: rows of globes by region. Laws: the estates as diverging meters.
 
@@ -713,7 +745,24 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
   Pictures: `tools/browser/moments.js` (`shots/moments-death.png`, `moments-birth.png`, `moments-brief-band.png`,
   `moments-funeral.png`, each also at 1366 by 768).
 - **System view and world view**: the standard painted header and plinth; no stretched sprite.
-- **The creator**: the same window parts at 1080px, with a house colour picker that offers the house list (2.2) and gold.
+- **The creator**: the same window parts at 1080px, with a house colour picker that offers the house list (2.2) and gold. A written
+  start's character (2026-11-28) is chosen as a strategy game's creator chooses, with the parts of 4.19: who (the protagonist's face as a
+  man and as a woman, the start's own marked "as written", and the name on an engraved line), then the services as cards with the
+  skills each teaches beside the ambitions as gold tiles, the backgrounds as cards with what each gives as effect chips, and the natures
+  and aptitudes side by side as trait tiles (the start's own marked with a quill, a background's marked with its glyph and lit, the
+  count beside the label; those chosen take the place of the start's own, as `CharacterCreation` has it). The header follows the
+  choices: the portrait wears the chosen sex, the line under the title the chosen name and rank, the trait and ambition tiles stand under
+  the facts as on You (where the header has the height, over 860px), and the plinth gives the house's legitimacy with a background's part
+  as its change. A start left alone is begun exactly as before. The workshop's tabs (a character of one's own) are built of the same:
+  The person (the faces, the name and the age; services, the ladder of the rank, ambitions; backgrounds with their price; trait tiles
+  with theirs; each skill as pips), The house (the seal beside the name and the colours; a new or an old name as two cards; the rank as
+  joined plates; legitimacy as pips; the parties as cards in their colour; the culture's Select with the customs it keeps; the treasury
+  as the top bar's wells, each with a plus over a minus; the Republic's seat as a card and the patron's arms beside its Select), What it
+  holds (the fleet as a well, each venture a plate with its kind and system as Selects and what it brings as chips), The family (each
+  relative a card: the face, the tie, the sex where it is a choice, the age, the name, and from sixteen their service as icon plates,
+  their step on the ladder, and their nature and gift as tiles that open their choices in a strip; a parent dead before the saga opens
+  is their plate in grey), and The world (the age and where the story opens as two pairs of large cards; a friend and a rival with the
+  house's arms beside the Select). `tools/browser/workshop.js` drives every tab of it.
 
 ## 11. Assets
 
@@ -847,9 +896,18 @@ The rebuild is merged and every window follows the parts above: the shell, the s
 Office as a painted room, and every tab of You, Dynasty, House, Houses, Exchange, Laws, Senate, Military, Worlds and Chronicle.
 All 34 scripts in `tools/browser` drive the new windows. The last critics, at 1600 by 1000 and 1366 by 768 in three starts and
 after seven years of play, still saw these, and they are the next to mend:
-- **Forms left.** The creator's character section (an input, selects and three walls of text plates where trait tiles belong),
-  the Workshop's person, house and family tabs (a label column and controls; the treasury's eight steppers), the Upbringing of
-  grown kin (two selects a row), and the Senate's pledge (a select under prose).
+- **Forms left.** Mended on 2026-11-28 with the choices of 4.19: the creator's character section (the faces, an engraved name, the
+  services as cards, the ambitions and traits as tiles, the backgrounds as cards with what each gives; the header follows the choices),
+  every tab of the Workshop (no label column, no native select; skills and legitimacy as pips, the treasury as the top bar's wells, each
+  relative a card), the Upbringing of grown kin (a plate that opens a study card, the teacher a ladder), the Senate's pledge and standing
+  for consul (rows, the nominees' arms as plates), the study on You's Learning (chosen on its skill's row), Begin with as cards, and an
+  edict's target on Laws and a legate on the Senate's offices (the Select part in place of native selects, the legates with their faces).
+  Still a form: the motion form on the Senate's Motions tab (native selects for a house, a region, an office, a law and what it is set
+  to, the laws grouped by category; laws.js and imperator.js set them by value). They are drawn as plates but open the browser's own
+  list; the Select part would need groups first, and the two scripts a new way to choose.
+  Looked at and kept: the Select part where one is chosen from many people, houses or fleets (appointing to the council and the court,
+  a patron, a friend, a war's object, the chronicle's volume), the purse's sum on a stepper, the rules of the world as rows of joined
+  plates, the year in brief's one box, the handbook's search line.
 - **The Academy.** This term has one short column and empty space beside it; The Reach is a list of labels with boxed chips;
   So far is plain lines; the plinth reads three zeros at the start.
 - **The event's outcome.** "What came of it" is a plain box with no painting, and what changed is a line of text rather than the
