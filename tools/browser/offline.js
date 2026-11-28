@@ -273,7 +273,8 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
     await park(); await page.waitForTimeout(2500); await settle(); await shot('offline-saves.png');
     const exp = await page.$('[data-saves-export]');
     if (exp) {
-      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), exp.click()]);
+      // the wait starts with the click, and on a page drawing a frame every few seconds the click itself can take a while
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: scale > 1 ? 180000 : 60000 }).catch(() => null), exp.click()]);
       const n = dl ? dl.suggestedFilename() : ''; check(/^praetoria-year\d+\.json$/.test(n), `Export on that line puts the saga in a file (${n || 'no download'})`);
     } else check(false, 'the Saves window offers Export beside the warning');
     const now = await page.$('[data-save-now]');
