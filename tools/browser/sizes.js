@@ -144,7 +144,9 @@ function inspect(o) {
     const settle = async (ms = 700) => {
       await wait(ms);
       await page.evaluate(() => document.fonts.ready).catch(() => {});
-      await page.waitForFunction(() => [...document.querySelectorAll('.ui-win, .mo-stage, .ev-win, .fr-win, .epilogue')].every(e => e.getAnimations().every(a => a.playState !== 'running')), null, { timeout: 8000 }).catch(() => {});
+      // every window, box or card risen: its own animations and those inside it done, an endless one (a pulse) aside, a pending one not
+      await page.waitForFunction(() => [...document.querySelectorAll('.ui-win, .mo-stage, .ev-win, .fr-win, .epilogue, .box')].every(e => e.getAnimations({ subtree: true }).every(a => {
+        const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return a.playState === 'finished' || a.playState === 'idle' || (t && t.iterations === Infinity); })), null, { timeout: 15000 }).catch(() => {});
       const spot = await page.evaluate(() => { const c = document.querySelector('.gs-shell.game .console'); const r = c && c.getBoundingClientRect(); return r && r.height > 0 ? [innerWidth - 3, Math.max(4, r.top - 7)] : [innerWidth - 3, Math.round(innerHeight / 2)]; });
       await page.mouse.move(spot[0], spot[1]); await wait(250);
     };
@@ -153,7 +155,10 @@ function inspect(o) {
     const still = on => page.evaluate(on => { if (on) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); else delete document.hidden; }, on).catch(() => {});
     const look = async (name, o) => {
       await still(true); await wait(300);
-      const r = await page.evaluate(inspect, o);
+      let r = await page.evaluate(inspect, o);
+      // nothing on the screen yet (a window still rising on a slow machine): look again before saying so
+      for (let i = 0; i < 4 && r.faults.length <= 1 && (r.controls || 0) + (r.texts || 0) === 0; i++) { await still(false); await wait(1500); await still(true); await wait(300); r = await page.evaluate(inspect, o); }
+      if ((r.controls || 0) + (r.texts || 0) === 0 && r.faults.length === 0) r.faults.push('nothing to see on the screen in ' + (o.scope || 'the page'));
       const head = `${tag} ${name}`.padEnd(34) + `${String(r.scale).padStart(3)}% (root ${r.root})`;
       if (r.faults.length === 0) console.log(`ok    ${head}  ${r.controls || 0} controls and ${r.texts || 0} lines on the screen, nothing off, cut, covered or overlapping`);
       else { console.log(`FAIL  ${head}`); for (const f of r.faults.slice(0, 14)) console.log('        ' + f); if (r.faults.length > 14) console.log(`        and ${r.faults.length - 14} more`); }
