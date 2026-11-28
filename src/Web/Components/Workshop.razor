@@ -107,7 +107,7 @@
             </div>
             <div class="cc-two">
                 <div class="cc-block" data-setting="track">
-                    <div class="cc-k">Service<span>@(content.Careers.RankName(c.Track, c.Academy ? 0 : c.Rank, era) ?? "")</span></div>
+                    <div class="cc-k">Service<span>@(Cap(track?.NameIn(era) ?? c.Track) + (content.Careers.RankName(c.Track, c.Academy ? 0 : c.Rank, era) is { } rankNow ? ", " + rankNow : ""))</span></div>
                     <div class="cc-tracks">
                         @foreach (var t in content.Careers.Defs)
                         {
