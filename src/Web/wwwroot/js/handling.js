@@ -1,9 +1,10 @@
 // Praetoria: the page handles like a game, not a web page (docs/WEB_CLIENT.md, "It handles like a game"; docs/STEAM_REVIEW.md 11).
 // css/handling.css takes away what a stylesheet can: selecting words by a drag, a double-click or Ctrl+A, a picture or a link that
 // drags, the I-beam over words, the tap highlight, the ring left after a click. This script takes away the rest: the browser's menu on
-// the right button, Ctrl+A, a drag of anything, the page zoomed by Ctrl with the wheel (a pinch on a touch pad arrives as that too) or
-// by Ctrl with + or -, the browser's find, print, save-page, open-file, help and caret-browsing keys, the middle button's scrolling,
-// the spell checker's red lines and the offer to translate the page (which would also break the page's drawing).
+// the right button, Ctrl+A, a drag of anything, a file or a link let fall on the page (the browser would open it in the game's
+// place), the page zoomed by Ctrl with the wheel (a pinch on a touch pad arrives as that too) or by Ctrl with + or -, the browser's
+// find, print, save-page, open-file, help and caret-browsing keys, its Back and Forward keys (which would leave the game), the middle
+// button's scrolling, the spell checker's red lines and the offer to translate the page (which would also break the page's drawing).
 //
 // A field to type in (a text input, a number, a text area) keeps everything a field has: selecting, Ctrl+A within it, copy, cut,
 // paste, its own right-click menu. The game's own uses of these keep working, as nothing here stops an event, it only says no to
@@ -24,12 +25,27 @@
   on('dragstart', e => { if (!field(e.target)) e.preventDefault(); });
   on('selectstart', e => { if (!field(e.target)) e.preventDefault(); });
   on('mousedown', e => { if (e.button === 1 && !field(e.target)) e.preventDefault(); });   // the middle button scrolls a page, not a game
+  // a mouse's side buttons are the browser's Back and Forward, and would leave the game: Chromium lets a page refuse them on mouseup
+  // (refusing the auxclick that follows is too late). The map still hears their pointer events, as it hears every button's.
+  on('mouseup', e => { if (e.button === 3 || e.button === 4) e.preventDefault(); });
+  // a file let fall on the page (an exported save, say) would be opened in the game's place, and the saga with it: only a file field
+  // takes a file (the title's "Load a save file" loads one so), and only a field takes words dragged out of a field
+  const takes = e => {
+    const t = e.target; if (t && t.closest && t.closest('input[type="file"]')) return true;
+    return field(t) && !(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  };
+  on('dragover', e => { if (!takes(e)) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'none'; } });
+  on('drop', e => { if (!takes(e)) e.preventDefault(); });
   on('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
   for (const g of ['gesturestart', 'gesturechange']) on(g, e => e.preventDefault(), { passive: false });   // Safari's pinch
 
   const zoom = new Set(['+', '=', '-', '_']), browserKeys = new Set(['f', 'g', 'o', 'p', 's']), fKeys = new Set(['F1', 'F3', 'F7']);
   on('keydown', e => {
     if (fKeys.has(e.key)) { e.preventDefault(); return; }   // the browser's help, find next, caret browsing
+    // Back and Forward (Alt with an arrow; on a Mac, Cmd with an arrow or a bracket) would leave the game, with what was done since
+    // the last save; in a field the same keys move the caret, so there they are the field's
+    const arrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (!field(e.target) && ((e.altKey && !e.ctrlKey && !e.metaKey && arrow) || (e.metaKey && !e.ctrlKey && !e.altKey && (arrow || e.key === '[' || e.key === ']')))) { e.preventDefault(); return; }
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;      // AltGr arrives as Ctrl and Alt together: it types, it is not a command
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (zoom.has(k) || e.code === 'NumpadAdd' || e.code === 'NumpadSubtract') e.preventDefault();
