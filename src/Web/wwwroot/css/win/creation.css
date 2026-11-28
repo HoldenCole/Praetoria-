@@ -130,17 +130,9 @@
 /* notes and sayings under a section's band */
 .fr-note { margin: .5333rem 1.6rem 0 1.8667rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
 .fr-note.lone { margin-top: 1.0667rem; }
-.fr-says { display: flex; gap: .6667rem; align-items: flex-start; margin: .7333rem 1.6rem 0 1.8667rem; padding: .5333rem .8rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim);
-  background: linear-gradient(90deg, rgba(201,162,74,.08), rgba(201,162,74,0) 80%); box-shadow: inset 2px 0 0 var(--brass-mid); }
-.fr-says > .icon { flex: none; margin-top: .1rem; width: 1.2rem; height: 1.2rem; }
-.fr-says b { color: var(--ink); font-weight: 600; }
 .fr-win .ui-sec-r { font-size: .8667rem; color: var(--ink-mute); text-align: right; }
 
-/* fields: a label in small capitals over a native control drawn as a plate (a select) or a well (an input) */
-.fr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.6rem; padding: .8rem 1.6rem .2rem 1.8667rem; }
-.fr-fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fr-field { display: flex; flex-direction: column; gap: .4rem; min-width: 0; text-transform: none; letter-spacing: 0; font-size: inherit; color: inherit; }
-.fr-fl { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+/* a line to type into (a seed, a name) drawn as a well; the old native select's plate, kept for any window that still has one */
 .fr-in, .fr-sel { -webkit-appearance: none; appearance: none; height: 2.1333rem; min-width: 0; padding: 0 .7333rem; border: 0; border-radius: 2px; font: 500 .9333rem/1 var(--f-ui); color: var(--ink); text-transform: none; letter-spacing: 0; }
 .fr-in { background: #05070a; box-shadow: var(--sh-inset), 0 0 0 1px rgba(201,162,74,.26); }
 .fr-in[type=number] { font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
@@ -200,7 +192,7 @@
   .fr-fields.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---- the workshop: the header's facts (the mode and the points), the tools strip, each tab's sections ---- */
+/* ---- the workshop: the header's facts (the mode and the points), each tab's sections ---- */
 .ws-head .ui-facts { gap: .5333rem 1.0667rem; }
 .ws-head .ws-modes { display: inline-flex; }
 .ws-power { display: inline-flex; align-items: center; gap: .4667rem; font: 500 .9333rem/1 var(--f-ui); color: var(--ink-dim); cursor: help; }
@@ -210,11 +202,6 @@
 .ws-power.formidable .ws-rating, .ws-power.overpowered .ws-rating { color: var(--warn); } .ws-power.absurd .ws-rating { color: var(--bad); }
 .ws-bar.ui-trk { display: inline-block; width: 7.4667rem; }
 .ws-tabs .ui-tab { padding: 0 .8rem; }
-.fr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .8rem 1.6rem .6rem 1.8667rem; border-bottom: 1px solid rgba(255,255,255,.05);
-  background: linear-gradient(90deg, rgba(201,162,74,.06), rgba(201,162,74,0) 60%); }
-.fr-tools-l { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); margin-right: .3rem; }
-.fr-tools .chip { height: 1.8667rem; padding: 0 .6667rem; font-size: .8667rem; }
-.fr-tools-div { width: .3333rem; height: .3333rem; transform: rotate(45deg); background: var(--brass-mid); margin: 0 .4rem; box-shadow: 0 0 0 1px #000; }
 .fr-inline { display: inline-flex; gap: .3rem; } .fr-inline .chip { height: 1.7333rem; padding: 0 .6rem; font-size: .8667rem; }
 
 /* skills: thirteen in three columns, each its glyph in a small tile, its name and level, and a row of pips to click (a pip a step; the
@@ -236,14 +223,6 @@
 .ws-pips:hover button.on { filter: brightness(1.08); }
 @container fr (max-width: 900px) { .ws-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* lines: a label column and its controls, for the drawn stand-in, the Senate, the fleet */
-.fr-lines { padding: .3rem 1.6rem 0 1.8667rem; }
-.fr-line { display: grid; grid-template-columns: 10.6667rem minmax(0, 1fr); align-items: center; gap: .8rem; min-height: 3rem; padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,.05);
-  text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); }
-label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; justify-content: start; }
-.fr-ll { display: inline-flex; align-items: center; gap: .5333rem; font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
-.fr-line .chips { display: flex; flex-wrap: wrap; gap: .3333rem; align-items: center; }
-.fr-line .fr-sel { max-width: 26rem; }
 
 /* the face: the ancestry, the painted faces as framed plates, the face across a life */
 .face-pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; padding: .8rem 1.6rem 0 1.8667rem; }
@@ -265,16 +244,6 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .fr-win .swatch:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 1px var(--brass-mid); }
 .fr-win .swatch.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 2px var(--brass-hi), 0 0 10px rgba(246,226,160,.45); }
 
-/* the house: its seal in the chosen colour beside the colours; the treasury as rows of a glyph, a name and a figure */
-.fr-colour { display: flex; align-items: center; gap: 1.0667rem; padding: .8rem 1.6rem 0 1.8667rem; }
-.fr-colour .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.fr-colour .house-seal { filter: drop-shadow(0 3px 5px rgba(0,0,0,.8)); }
-.ws-goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.1333rem; padding: .3rem 1.6rem 0 1.8667rem; }
-.fr-good { display: grid; grid-template-columns: 1.4667rem minmax(0, 1fr) 8rem; align-items: center; gap: .6667rem; min-height: 2.9333rem; border-bottom: 1px solid rgba(255,255,255,.05);
-  text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); }
-.fr-good > .icon { width: 1.3333rem; height: 1.3333rem; }
-.fr-good-nm { font: 600 .9333rem/1 var(--f-ui); }
-.fr-good .fr-in { text-align: right; }
 
 /* what it holds: the map beside the account of the world under the pointer, kept as rows, not a card */
 .ws-map-wrap { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); gap: 1.0667rem; padding: .8rem 1.6rem 0 1.8667rem; }
@@ -303,17 +272,7 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ws-worlds .chip { height: auto; min-height: 2rem; padding: .3rem .6667rem; white-space: normal; text-align: left; font-weight: 500; }
 .ws-worlds .chip b { font-weight: 600; } .ws-worlds .chip .ui-dim { font-size: .8667rem; }
 
-/* ventures and kin: one row each, a picture at the left, the controls, and a line under it */
-.ws-line { display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem; min-height: 3.2rem; padding: .4667rem 1.6rem .4667rem 1.8667rem; border-bottom: 1px solid rgba(255,255,255,.05); }
-.ws-line > .icon { width: 1.3333rem; height: 1.3333rem; }
-.ws-line .fr-in { width: 14rem; } .ws-line .fr-in[type=number] { width: 4.8rem; }
-.ws-line .fr-sel { max-width: 22rem; }
-.ws-line > .fr-note.sub { flex-basis: 100%; margin: .2rem 0 0 1.8667rem; font-size: .9333rem; }
-.ws-line.sub { min-height: 0; padding: 0 1.6rem .6667rem 5.8667rem; border-bottom: 1px solid rgba(255,255,255,.05); margin-top: -1px; }
-.ws-line.sub .fr-sel { height: 1.8667rem; font-size: .8667rem; max-width: 13rem; }
-.ws-line.sub > .ui-dim { font-size: .8667rem; }
 .ws-kin-what { min-width: 4.2667rem; font: 600 .9333rem/1 var(--f-ui); }
-.fr-win .ws-line.ws-wide, .fr-win label.ws-wide { display: grid; grid-template-columns: 10.6667rem minmax(0, 26rem); }
 .fr-add { padding: .6667rem 1.6rem 0 1.8667rem; }
 .fr-add .chip .icon { width: .8rem; height: .8rem; }
 .fr-win .hint { color: var(--ink-dim); }
@@ -339,20 +298,13 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 }
 @media (max-width: 620px) { .fr-plates { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fr-logo-t { font-size: 2.6rem; } }
 
-/* ---- the creator on the shared parts (docs/VISUAL_SYSTEM.md 4.12, 4.18): the name an editable title, the choices plates, selects and
-   joined steppers, the treasury as stocks, each relative a row ---- */
+/* ---- the creator on the shared parts (docs/VISUAL_SYSTEM.md 4.12, 4.18, 4.19): a name an engraved line, the career ladder ---- */
 .ws-namerow { display: flex; align-items: baseline; gap: .6667rem; margin: .5333rem var(--fr-gut-r, 1.6rem) .4rem var(--fr-gut-l, 1.8667rem); }
 .ws-title-pre { font: 600 1.4667rem/1 var(--f-display); color: var(--ink-dim); letter-spacing: .04em; }
 .fr-in.ws-title-in { flex: 1; min-width: 0; height: auto; padding: .1333rem .2667rem; border: 0; border-bottom: 1px solid rgba(201,162,74,.35); background: transparent; box-shadow: none;
   font: 600 1.6rem/1.2 var(--f-display); letter-spacing: .04em; color: #f5e9c9; }
 .fr-in.ws-title-in:focus { outline: 0; border-bottom-color: var(--brass-hi); background: rgba(5,7,10,.4); }
 .fr-in.ws-title-in::placeholder { color: var(--ink-mute); font-style: normal; }
-.ws-grid { display: grid; grid-template-columns: 9.3333rem minmax(0, 1fr); align-items: center; gap: .5333rem .8rem; margin: .2667rem var(--fr-gut-r, 1.6rem) .6667rem var(--fr-gut-l, 1.8667rem); }
-.ws-grid .ws-k { font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
-.ws-grid .ws-v { font: 600 1rem/1 var(--f-ui); color: var(--ink); }
-.ws-grid > .ui-select, .ws-grid > .ui-seg-wrap, .ws-grid > .ui-step-wrap { justify-self: start; }
-.ws-tracks { margin: 0; }
-.ws-grid .ws-tracks.fr-picks { padding: 0; }   /* the service plates on the same control column as Sex, Age and Ambition */
 .ws-ladder { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem; }
 .ws-rung { display: inline-flex; align-items: center; gap: .4rem; height: 1.8667rem; padding: 0 .3333rem; border: 0; background: none; color: var(--ink); cursor: pointer; font: 600 .9333rem/1 var(--f-display); letter-spacing: .03em; }
 .ws-rung i { width: .6667rem; height: .6667rem; transform: rotate(45deg); background: #0a0c11; box-shadow: inset 0 0 0 1px rgba(201,162,74,.6); }
@@ -361,7 +313,6 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ws-rung.on span { color: var(--brass-hi); }
 .ws-rung:hover:not(:disabled) i { box-shadow: inset 0 0 0 1px var(--brass-hi), 0 0 6px rgba(246,226,160,.4); }
 .ws-ladder.off { opacity: .7; }
-.ws-legit { display: flex; align-items: center; gap: .8rem; } .ws-legit .ui-meter { flex: 1; max-width: 18rem; }
 /* the house: the seal beside the name and the colours; the name new or old as two cards; its rank as joined plates and its legitimacy as a
    bar of pips; the parties as cards in their colour; the culture's Select with the customs it keeps under it */
 .ws-arms { display: flex; align-items: center; gap: 1.2rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
@@ -404,10 +355,6 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ws-patron-none { width: 1.7333rem; height: 1.7333rem; display: grid; place-items: center; border-radius: 50%; background: #090b10; box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(165,129,58,.3); }
 .ws-patron-sel .ui-select-btn { min-width: 17rem; }
 .ws-patron-sel .ui-menu { max-height: 22rem; overflow-y: auto; min-width: 22rem; }
-.ws-kin .ws-kin-row .ui-row-sub { margin-top: .2rem; }
-.fr-in.ws-kin-nm { height: 1.8667rem; width: 13rem; max-width: 100%; font: 500 .9333rem/1 var(--f-ui); }
-.ws-kin .ui-menu { right: 0; left: auto; min-width: 18rem; max-height: 22rem; overflow-y: auto; }
-.ws-kin .ws-kin-sel .ui-select-btn { min-width: 7rem; }
 .face-pick .face { position: relative; }
 .face-pick .face.on { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 10px rgba(246,226,160,.4); }
 /* the points meter: the rating, a gap, the track, the budget (4.10) */
@@ -437,12 +384,10 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .fr-rule-v .ui-step { flex: none; }
 .fr-dice { width: 2.1333rem; height: 2.1333rem; padding: 0; display: inline-grid; place-items: center; }
 .fr-rules .fr-rule.money { grid-column: auto; grid-template-columns: 1.2rem minmax(0, 1fr) auto; }
-.fr-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Begin with: four check rows, the name and one line of what it gives (the whole in its tooltip) */
 .fr-boosts .boost { grid-template-columns: auto minmax(0, 1fr); min-height: 3.2rem; cursor: pointer; }
 .fr-boost-t { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; }
 .fr-boost-t .fr-boost-does { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container fr (max-width: 900px) { .fr-who { grid-template-columns: minmax(0, 1fr); } }
 
 /* a short screen (under 800px): the header closes to a strip, the portrait small, the title and lede on one line, the plinth inline,
    so the body has the room (as You collapses to a strip) */
@@ -470,10 +415,6 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
   .fr-win .ui-plinth .ui-fig + .ui-fig { margin-left: 1.0667rem; padding-left: 1.0667rem; }
 }
 
-/* the workshop's house: two columns, the facts at the left, the colour and the arms at the right */
-.ws-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 1.0667rem; align-items: start; }
-.ws-two .fr-colour { flex-direction: column; align-items: flex-start; }
-@container fr (max-width: 760px) { .ws-two { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- the character, chosen as a strategy game's creator chooses it (docs/VISUAL_SYSTEM.md 4.19, 10): each choice by its face or its
    glyph, never from a list of words. Who (the face as each sex would wear it, the name an engraved line); the service as cards with what
@@ -552,9 +493,6 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ui-pick.open .ui-pick-face { box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass-hi), 0 0 0 3px #000, 0 0 12px rgba(246,226,160,.45); }
 .ui-picks.ws-kin-pick { grid-template-columns: repeat(auto-fill, minmax(5.0667rem, 1fr)); padding: .8rem .6667rem .6rem; border-radius: 2px; background: rgba(4,6,10,.55); box-shadow: var(--sh-inset); }
 .ws-kin-house { display: flex; flex-direction: column; gap: .4rem; margin-top: .2667rem; padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.06); }
-.ws-parent { display: flex; align-items: center; gap: .8rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
-.ws-parent .ws-kin-what { min-width: 4.4rem; font: 600 1rem/1 var(--f-display); letter-spacing: .03em; color: var(--ink); }
-.ws-parent .ui-seg button { height: 1.8667rem; }
 /* what it holds: the fleet as a stock well; each venture a plate with its medallion, its kind and its system as Selects, Remove, and what it
    brings and needs as chips */
 .ws-stocks.ws-fleet { grid-template-columns: minmax(0, 15rem); }
