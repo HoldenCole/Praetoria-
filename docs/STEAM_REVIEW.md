@@ -43,7 +43,7 @@ hours, and most reviews are written early.
 | 9 | Nothing moves | End Year, pressed hundreds of times, has no beat; buttons barely react when pressed (145 style rules for hovering, 3 for pressing). | A second of ceremony at the turn of the year, buttons that press, figures that count to their new value, fleets that glide, a loading screen before the map. |
 | 10 | Too few pictures, faces that repeat | 18 scene paintings serve 540 events, half of them marble halls. With 6 faces for each ancestry and sex, a first advisor can wear the player's own face, and some grown women are painted as girls. The art is made by an image model, which Steam asks a store page to disclose. | Never show the player's face on anyone else (small); more faces and about 60 scenes with space in them; a decision on the disclosure before any store page. |
 | 11 | It handles like a web page | Ctrl+A turns the game blue, text and pictures drag, right-click opens the browser's menu. Offline the map is black and the fonts plain (the 3D library and the fonts load from the internet). Saves live in the browser, so clearing its data deletes every saga not exported. | About a day to block selection, dragging and the browser's menu; the library and fonts copied into the game; later a desktop wrapper with saves as files, Steam Cloud and achievements. |
-| 12 | Common screen sizes break | At 1280 by 720 (close to a Steam Deck) the start cards are cut in half; the text size option grows the interface by only a fifth, too little for 2560 by 1440; End Year sits over the minimap. | An interface scale from 80 to 150 percent, and the browser scripts run at five sizes every time. |
+| 12 | Common screen sizes break | At 1280 by 720 (close to a Steam Deck) the start cards are cut in half; the text size option grows the interface by only a fifth, too little for 2560 by 1440; End Year sits over the minimap. | An interface scale from 80 to 150 percent, and the browser scripts run at five sizes every time. Built 2026-11-28: see "Built after the review: item 12". |
 | 13 | War happens off screen and can drag on | Years of "no battle was fought"; one war stood at 0 to 10 in its 16th year with both peace terms locked. A late-game rules problem more than a look problem. | A battle report card when the score moves, sieges drawn on the map, and war weariness that ends a decided war. |
 
 Two points were dropped as not borne out: the map's use of the processor while still (the cost came from the test
@@ -80,6 +80,43 @@ Admiral that year), and three cards that lost an answer to money spent earlier t
 Found while building them and not yet done: an answer the game is waiting for (an ultimatum, a suitor's offer, kin asking
 leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons; newborns are painted
 with a child's face; at 1366 by 768 the first-steps list and three reports overflow the outliner a little.
+
+## Built after the review: item 12 (2026-11-28)
+
+**An interface size** took the place of the text size in Options: Fit the screen, or 80, 90, 100, 110, 125 or 150 percent. The
+root font size is still the lever, but the shell's own widths were in pixels and did not follow it (the rail, the console, End
+Year, the outliner, the docked window), so the old Larger text grew the words and left the frame behind; they are in rem now, with
+everything else. Fitting the screen gives 100 percent at 1280 by 720, 1280 by 800 and 1366 by 768, 110 at 1920 by 1080 and 145 at
+2560 by 1440: the share of the screen the interface was drawn to take at 1600 by 1000, never under 100 (the smallest words would go
+under their 12-pixel floor) and never more than the screen holds, which is 1280 by 720 counted in the interface's own pixels. A
+choice is kept within that too, and the sizes a screen cannot hold are dark plates that say why. The breakpoints of the layout read
+the screen in those pixels, so 150 percent on 1920 by 1080 is laid out as 1280 by 720 is. docs/WEB_CLIENT.md ("The interface's
+size") has the measurements and the reasons; Core's `InterfaceScale` and the page hold the same rule (tests/InterfaceScaleTests.cs).
+
+**Checked every time:** `tools/browser/sizes.js` opens each of the five screens in a browser that has never played, at the size
+that fits it, and looks at the title, the creator, the primer, the map, every window from the rail, a report, the year in brief,
+what comes after End Year and the title with a saga saved. It fails on any control or line of text off the screen, cut by a box that
+does not scroll, or under something else at its middle; on a page or a card that has to scroll; and on End Year over the minimap,
+the outliner over the console and the other parts that must not meet. What it found, and what was mended:
+
+- At 1280 by 720 the title's starts fell below the screen's foot. On a short screen the logotype, its line and the menu close up,
+  and the starts stand whole, a saved saga's Continue and Saved sagas included.
+- End Year stood over a third of the minimap. It stands beside the console's lower-left corner now, its ring on the console's frame.
+- In a first game, with the rail's names on, the Office socket ran below a 720 screen's foot, and pressing it (or reaching it by
+  Tab) scrolled the whole game screen up and left it there. The named rail closes up on a short screen, and the game's screen cannot
+  be scrolled at all.
+- A portrait whose face is drawn close, larger than its frame, took the clicks meant for what lies beside it: the top half of the
+  rail's first socket under the ruler's portrait (it opened the profile instead), a kin's name in the You window. A portrait's
+  picture takes no pointer now; its plate does.
+- In the Office at 1280 by 720 the panel covered the desk's middle, and with it a letter. Letters take the desk's left half first.
+- At 720 the outliner holds less than the first years and three reports; its foot now fades while more lies below.
+
+Checked on the finished build: at each of the five sizes the title, the creator, the primer, the map, the eleven windows (their
+first tabs), a report, the year in brief before and after End Year, the seat passing, a birth's card and the title with a saga saved,
+21 screens a size, with nothing off the screen, cut, covered or overlapping and no error in the page; windows.js went through every
+tab of every window at 1600 by 1000, and keys.js passed; CI clean, 1,821 tests. Not done: at 145 percent the event window is about
+1,300 pixels wide and its paintings, drawn 768 wide, are stretched past the 1.2 of the visual system (a set at 1536 wide is wanted,
+docs/VISUAL_SYSTEM.md 14); sizes.js looks at each window's first tab unless asked for every tab; Firefox has not been run.
 
 ## The order of work
 

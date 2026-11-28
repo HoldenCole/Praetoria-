@@ -59,6 +59,9 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
   but its close then carries `.win-close`, which the scripts' `closeWindows()` clicks; the host's own close is
   `[data-close-window]`, so the scripts leave docked windows open as before.
 - **Sizes**: `python3 tools/rem.py <sheet>` converts px to rem as 2.4 says (media queries, the map's geometry and hairlines stay px).
+  The interface's size (Options) sets the root font size, and a breakpoint reads the screen counted in the interface's own pixels:
+  `:where(.ui-w1500)`, `:where(.ui-h820)` and the like, classes the page sets on `<html>` (`praetoriaScale` in `index.html`), in
+  place of a media query; `tools/browser/sizes.js` checks the main screens at five common sizes (3.10).
 - **Assets**: `src/Web/wwwroot/img/ui/` (the three frames) and `img/tex/` (the two tiles); credits in `CREDITS.md`.
 - `assets/ui.css`, `assets/shell.js` and `tools/` below name the mockups' own reference implementation, which is not in the
   repository; the client's equivalents are the files above.
@@ -204,18 +207,22 @@ The scale, in px at the 15px root and in rem:
 
 Never more than four words in spaced capitals. Tabs, buttons and kin labels are sentence case.
 
-### 2.4 Units and the text-size setting
+### 2.4 Units and the interface's size
 
-The client's text-size setting changes `html` font-size (13.5, 15, 16.5 or 18px, `wwwroot/index.html`). So every type
-size, padding, gap and component size is written in rem on a 15px root. These stay in px: hairlines and anything under
-3px, borders, shadows, filters, clip-path chamfers, background and mask sizes, the 9-slice frame widths, and the map's
-geometry (stars, labels' offsets, the canvas). `tools/rem.py` converts a stylesheet this way and the mock renders are
-unchanged by it.
+The client's interface size (Options; docs/WEB_CLIENT.md, "Settings") changes `html` font-size: 15px at 100 percent, from
+80 to 150 percent, fitting the screen unless the player chooses (`praetoriaScale` in `wwwroot/index.html`, the same rule as
+Core's `Presentation/InterfaceScale.cs`). So every type size, padding, gap and component size is written in rem on a 15px
+root. These stay in px: hairlines and anything under 3px, borders, shadows, filters, clip-path chamfers, background and mask
+sizes, the 9-slice frame widths, and the map's geometry (stars, labels' offsets, the canvas). `tools/rem.py` converts a
+stylesheet this way and the mock renders are unchanged by it.
 
-The shell's widths are layout, not text: the docked window is `min(740px, 46vw)` (620px under 1500px wide), the rail
-76px, the outliner 262px, the console 318 by 232px. At the "larger" setting (18px root, `tools/larger.js`) the window
-content fits but the top bar is 281px too wide: below 1500px, or at the larger setting, the bar folds the pools well
-(influence, treasury actions, agents) and the strategic well into one "pools" plate that opens a popover, drops the
+The shell's widths are in rem too (2026-11-28; they were px, and a larger text left the rail, the console and End Year
+behind): at 100 percent the docked window is `min(740px, 46vw)` (620px under 1500 wide), the rail 76px, the outliner 262px,
+the console 318 by 232px, End Year 104px. "Under 1500 wide" is the screen counted in the interface's own pixels (its pixels
+over the size): the page sets classes on `<html>` for it, `ui-w1500` while it is 1500 wide or less, `ui-w1100`, `ui-h900`,
+`ui-h820` and the like, and every breakpoint of the shell and the windows reads them inside `:where()` (so a breakpoint
+weighs no more than a media query did) in place of a media query, whose pixels are the screen's. Under 1500, the bar folds the
+pools well (influence, treasury actions, agents) and the strategic well into one "pools" plate that opens a popover, drops the
 yearly changes to the tooltip, and the date plate loses its second line. Tabs drop their icons before they wrap.
 
 ### 2.5 Spacing and sizes
@@ -328,17 +335,29 @@ in ivory, the viewport as a 1px brass outline with a dot at each corner). Under 
 brass at the left, the system nearest the centre of the view at the right. Zoom is on the wheel and keys.
 
 ### 3.9 End Year
-A 104px medallion overlapping the console's lower-left corner: a radial brass face (`#fff0bc`, `#e0bd68`, `#b88b33`,
+A 104px medallion beside the console's lower-left corner, its outer ring just on the console's frame and clear of the minimap
+(2026-11-28: it used to stand 52px inside the console, over a third of the minimap; `--ey-out` is how far it now stands out to
+the left of the console, and the legend and the world strip keep clear of it): a radial brass face (`#fff0bc`, `#e0bd68`, `#b88b33`,
 `#6b4d17`), a 2px black ring, an inner light ring, an engraved outer ring on a dark band, a 44px hourglass in dark
 bronze, an oxblood ribbon with "END YEAR" in Cinzel 13px, and the count of unanswered reports on a 28px brass disc on
 its rim (brass: a decision, not a danger). Enter opens each unanswered report in turn, then ends the year (docs/WEB_CLIENT.md, "Settings").
 
-### 3.10 By screen width
+### 3.10 By screen size
+The interface takes the size that fits the screen (2.4; docs/WEB_CLIENT.md, "The interface's size"): 100 percent up to 1366 by
+768, then the share of the screen it was drawn to take at 1600 by 1000, 110 at 1920 by 1080 and 145 at 2560 by 1440, and never
+more than the screen holds, which is 1280 by 720 counted in its own pixels. The widths and heights below are in those pixels.
 - 1600 and up: as in the mocks.
-- Under 1500px: the window narrows to 620px, the outliner folds to its heads, the bar folds its pools (2.4).
+- Under 1500: the window narrows to 620, the outliner folds to its heads, the bar folds its pools (2.4).
+- 860 tall or less: the title closes up (the logotype, the line under it and the menu), so its starts stand whole along its
+  foot under the menu, a saved saga's Continue and Saved sagas included; the creator's header shortens, and at 800 or less it
+  is a strip. The rail closes up at 900 or less, and with its names under the sockets at 800 or less closes up again, so all
+  eleven stand above the screen's foot.
 - 1366 by 768: a third of the width or more stays map. The event window keeps every choice on screen: the painting is
   `clamp(150px, 28vh, 352px)` (215px here), so the window is about 620px tall for three two-line choices.
-- 1280 by 720, and 125% and 150% OS scaling: checked by `tools/browser` (section 13).
+- 1280 by 720 and 1280 by 800 (a Steam Deck), at 100 percent: the least the layouts are made for.
+- `tools/browser/sizes.js` runs the title, the creator, the primer, the map, every window, the event window, the year in brief,
+  the year's moments and the title with a saga saved at 1280 by 720, 1280 by 800, 1366 by 768, 1920 by 1080 and 2560 by 1440,
+  each at the size that fits it, and fails on anything off the screen, cut, under something else or overlapping (section 13).
 
 ### 3.11 The aim
 A plate at the top left of the free map, under the top bar, on the map only (a docked window never covers it): 22rem wide,
@@ -820,7 +839,8 @@ quote block, the digit keys, the lock line and the lapse line.
 
 ## 13. Checks before calling it done
 Added to `tools/browser` and run on every window and tab (`windows.js`), at 1600 by 1000, 1366 by 768 and 1280 by 720,
-at 125% and 150% scaling, and at every text-size setting:
+at 125% and 150% scaling, and at every interface size; the main screens at the five common sizes of 3.10 by `sizes.js`
+(check 10):
 1. The computed `backgroundImage` of `.topbar`, `.rail` and every window body is not `none`.
 2. No text under 12px; nothing read as text under 14px (`tools/lint.js` is the start of it).
 3. No map label overlaps another label, a star or any interface rectangle, with a window open and closed.
@@ -830,6 +850,10 @@ at 125% and 150% scaling, and at every text-size setting:
 7. Icon gradients and symbols exist once in the document.
 8. Every action plate has a tooltip.
 9. No rival house colour breaks the rule of 2.2.
+10. At 1280 by 720, 1280 by 800, 1366 by 768, 1920 by 1080 and 2560 by 1440, each at the size that fits it: no control or line
+    of text runs off the screen, is cut by a box that does not scroll, or has anything over its middle; the title and a year's
+    card do not scroll; End Year stands clear of the minimap and the outliner, and the docked window of the outliner, the console
+    and End Year (`sizes.js`).
 
 ## 14. Risks
 - The scene paintings are 768 by 352; the event window stretches them 1.17 times, the limit. Larger windows need a
@@ -855,8 +879,10 @@ after seven years of play, still saw these, and they are the next to mend:
 - **The event's outcome.** "What came of it" is a plain box with no painting, and what changed is a line of text rather than the
   chips the choice showed.
 - **The map.** Regions mode tints nothing and names no region on the map; at the far zoom a nation's name can sit on a star or
-  cross the Reach's edge; in the world view the province plates can overlap one another and the system's name; the End Year
-  medallion covers about a third of the minimap, nearer half at 1366 by 768.
+  cross the Reach's edge; in the world view the province plates can overlap one another and the system's name. (The End Year
+  medallion no longer covers the minimap: it stands beside the console, 3.9.)
+- **Paintings at a large size.** The interface fits a 2560 by 1440 screen at 145 percent, so the event window is about 1300 pixels
+  wide and its painting, drawn 768 wide, is stretched 1.7 times, past the 1.2 of rule 7 (section 14: a set at 1536 wide).
 - **Long tabs.** Worlds scrolls about five screens after seven years, the House Ledger two, a house's page on Houses two; the
   Senate's motions are tall rows whose names can end in an ellipsis.
 - **Caps.** Some section titles and kickers of more than four words are set in capitals ("The dead, and what they left",
