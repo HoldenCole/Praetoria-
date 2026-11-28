@@ -81,15 +81,15 @@
 
 /* a short screen (860 of the interface's pixels or less, ui-h860 on <html>: 1280 by 720 to 1366 by 768 at 100 percent): the logotype,
    the line under it and the menu close up, so the starts stand whole along the foot under the menu, saved sagas and all */
-:where(.ui-h860) .fr-hero { margin-top: 1.6rem; }
-:where(.ui-h860) .fr-logo-t { font-size: 3rem; }
-:where(.ui-h860) .fr-logo::after { margin-top: .6rem; }
-:where(.ui-h860) .fr-tag { margin-top: .6rem; font-size: 1.0667rem; }
-:where(.ui-h860) .fr-menu { margin-top: 1.2rem; gap: 0; }
-:where(.ui-h860) .fr-mi { min-height: 2.4rem; padding-top: .45rem; padding-bottom: .45rem; }
-:where(.ui-h860) .fr-mi::before { top: 1.2rem; }
-:where(.ui-h860) .fr-ver { margin-top: .8rem; }
-:where(.ui-h860) .fr-starts { padding-top: 1.2rem; margin-bottom: 1.2rem; }
+:where(.ui-h860) .fr-hero { margin-top: 1.0667rem; }
+:where(.ui-h860) .fr-logo-t { font-size: 2.8rem; }
+:where(.ui-h860) .fr-logo::after { margin-top: .5333rem; }
+:where(.ui-h860) .fr-tag { margin-top: .5333rem; font-size: 1.0667rem; }
+:where(.ui-h860) .fr-menu { margin-top: .8rem; gap: 0; }
+:where(.ui-h860) .fr-mi { min-height: 2.2667rem; padding-top: .4rem; padding-bottom: .4rem; }
+:where(.ui-h860) .fr-mi::before { top: 1.1333rem; }
+:where(.ui-h860) .fr-ver { margin-top: .6rem; }
+:where(.ui-h860) .fr-starts { padding-top: .8rem; margin-bottom: .8rem; }
 :where(.ui-h860) .fr-starts-head { margin-bottom: .6rem; }
 
 /* ---- the creator: one framed window over the dimmed title ---- */
@@ -467,7 +467,7 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
    lit (the size that fits this screen, or as much of a choice as the screen holds); a size the screen cannot hold is dark, and says why */
 .box.settings .set-row > .set-scale-r { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: .3333rem; min-width: 0; }
 .box.settings .set-scale-r .set-auto { margin: 0; text-align: right; }
-.box.settings .set-pick .opt.over:not(.on) { color: var(--ink-mute); background: linear-gradient(#1a1e28, #10131a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); cursor: not-allowed; }
+.box.settings .set-pick .opt.over:not(.on) { opacity: 1; color: var(--ink-mute); background: linear-gradient(#1a1e28, #10131a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); cursor: not-allowed; }
 .box.settings .set-keys-head { margin-top: 1.0667rem; }
 .box.settings .set-keys-head h3 { margin: 0; font: 600 .9rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
 .box.settings .set-keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 0 1.0667rem; margin-top: .4rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }

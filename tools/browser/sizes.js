@@ -16,7 +16,8 @@
 //
 // Needs the build served locally (see README.md here). PRAETORIA_SIZES=1280x720,2560x1440 looks at some sizes only;
 // PRAETORIA_ONLY=title,creator,primer,map,windows,event,brief,year,again looks at some screens only (the game is played to reach the
-// later ones either way); PRAETORIA_SCALE_SET=125 sets the interface's size as Options would. Exits 1 on a fault or an error in the page.
+// later ones either way); PRAETORIA_SCALE_SET=125 sets the interface's size as Options would; PRAETORIA_YEARS (8) is how many years
+// it may play for a moment of the house to come. Exits 1 on a fault or an error in the page.
 const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const title = args.find(a => !['quick', 'tabs'].includes(a)) || 'The Old Lion';
@@ -27,6 +28,7 @@ const SIZES = (process.env.PRAETORIA_SIZES || '1280x720,1280x800,1366x768,1920x1
 const only = (process.env.PRAETORIA_ONLY || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
 const wants = s => only.length === 0 || only.includes(s);
 const setScale = process.env.PRAETORIA_SCALE_SET ? +process.env.PRAETORIA_SCALE_SET : null;
+const maxYears = +(process.env.PRAETORIA_YEARS || 8);
 
 // ---- in the page: what runs off, what is cut, what covers a control, what overlaps ----
 function inspect(o) {
@@ -211,22 +213,27 @@ function inspect(o) {
       if (await page.$('[data-year-brief]')) await look('brief', { scope: '[data-year-brief] .ui-win', noScroll: ['document'], mayScroll: ['[data-year-brief] .box-body'] });
       await closeBoxes();
     }
-    // End Year, and what stands in front of the next: the seat passing, the year's moments, the year in brief
+    // End Year, and what stands in front of the next: the seat passing, the year's moments, the year in brief. A year need not bring
+    // a moment of the house, so the years go on (PRAETORIA_YEARS at most, 8) until one has come.
     if (wants('year') || wants('again')) {
-      await closeBoxes(); const before = await turn();
-      await page.evaluate(() => document.querySelector('button.endturn')?.click());
-      for (let i = 0; i < 300 && (await turn()) === before; i++) { await page.evaluate(() => document.querySelector('.confirm-box [data-confirm="yes"]')?.click()); await wait(200); }
-      await wait(1500);
-      if (wants('year')) {
-        if (await page.$('.epilogue.succession')) { await settle(900); await look('succession', { scope: '.overlay:has(.epilogue.succession)', noScroll: ['document', '.overlay:has(.epilogue.succession)'] }); await page.keyboard.press('Enter'); await wait(900); }
-        for (let n = 0; n < 4 && await page.$('.mo-veil[data-moment]'); n++) {
-          const kind = await page.evaluate(() => document.querySelector('.mo-veil[data-moment]').dataset.moment);
-          await settle(900); await look(`moment-${kind}`, { scope: '.mo-veil', noScroll: ['document', '.mo-veil'] });
-          await page.evaluate(() => document.querySelector('[data-moment-go]')?.click()); await wait(900);
+      let cards = 0, briefAfter = false; const kinds = new Set();
+      for (let y = 0; y < maxYears && (y === 0 || (wants('year') && cards === 0)); y++) {
+        await closeBoxes(); const before = await turn();
+        await page.evaluate(() => document.querySelector('button.endturn')?.click());
+        for (let i = 0; i < 300 && (await turn()) === before; i++) { await page.evaluate(() => document.querySelector('.confirm-box [data-confirm="yes"]')?.click()); await wait(200); }
+        await wait(1500);
+        if (wants('year')) {
+          if (await page.$('.epilogue.succession')) { await settle(900); await look('succession', { scope: '.overlay:has(.epilogue.succession)', noScroll: ['document', '.overlay:has(.epilogue.succession)'] }); await page.keyboard.press('Enter'); await wait(900); }
+          for (let n = 0; n < 4 && await page.$('.mo-veil[data-moment]'); n++) {
+            const kind = await page.evaluate(() => document.querySelector('.mo-veil[data-moment]').dataset.moment); cards++;
+            if (!kinds.has(kind)) { kinds.add(kind); await settle(900); await look(`moment-${kind}`, { scope: '.mo-veil', noScroll: ['document', '.mo-veil'] }); }
+            await page.evaluate(() => document.querySelector('[data-moment-go]')?.click()); await wait(900);
+          }
+          if (!briefAfter && await page.$('[data-year-brief]')) { briefAfter = true; await settle(900); await look('brief-after', { scope: '[data-year-brief] .ui-win', noScroll: ['document'], mayScroll: ['[data-year-brief] .box-body'] }); }
         }
-        if (await page.$('[data-year-brief]')) { await settle(900); await look('brief-after', { scope: '[data-year-brief] .ui-win', noScroll: ['document'], mayScroll: ['[data-year-brief] .box-body'] }); }
+        await closeBoxes();
       }
-      await closeBoxes();
+      if (wants('year') && cards === 0) console.log(`      ${tag}: no moment of the house came in ${maxYears} years, so no card was looked at`);
     }
     // the title again, with the saga saved: Continue and Saved sagas join the menu
     if (wants('again')) {

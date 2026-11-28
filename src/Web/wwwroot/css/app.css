@@ -588,6 +588,9 @@ details.orders { margin-top: .3rem; border-top: 1px dotted var(--line); padding-
 /* the outliner floats on the map */
 /* painted portraits: the bust at size, the face when small */
 .portrait img.lib { object-fit: cover; object-position: 50% 22%; } .portrait.close img.lib { transform: scale(1.5); transform-origin: 50% 26%; }
+/* the plate takes the pointer, never its picture: a face drawn close is larger than its frame, and Chromium let it take the clicks meant
+   for what lies beside the plate (the rail's first socket under the ruler, a kin's name under a neighbour's face) */
+.portrait img { pointer-events: none; }
 .game .portrait { border-radius: 0; box-shadow: none; }
 .game .ladder { display: flex; flex-wrap: wrap; gap: 0; margin: .3rem 0 .6rem; } .game .ladder .rung { border: 0; background: none; border-radius: 0; padding: 0; font-size: .82rem; color: var(--muted); }
 .game .ladder .rung + .rung::before { content: "›"; margin: 0 .5rem; color: var(--line2); } .game .ladder .rung.past { color: var(--ink2); } .game .ladder .rung.here { color: var(--brass2); font-weight: 600; font-family: var(--display); letter-spacing: .06em; }
@@ -998,7 +1001,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
               linear-gradient(#000 0 1px, #d9bd78 1px, #a5813a 2px, #7a5c24 3.5px, #2a1d08 4.5px, #000); }
 /* the ruler's portrait (3.2): over the rail's corner, in the medium frame, the house's wax seal on its lower-left corner */
 .topbar .tb-ruler { position: absolute; left: .2rem; top: .2667rem; width: 4.6667rem; height: 5.8667rem; z-index: 50; filter: drop-shadow(0 4px 8px rgba(0,0,0,.7)); }
-.topbar .tb-ruler .portrait { width: 4.6667rem !important; height: 5.8667rem !important; clip-path: inset(0); }   /* the face drawn close is larger than its frame: clipped, it takes no click meant for the rail's first socket under it */
+.topbar .tb-ruler .portrait { width: 4.6667rem !important; height: 5.8667rem !important; }
 .topbar .tb-seal { position: absolute; left: -.2rem; bottom: -.4667rem; width: 1.8667rem; height: 1.8667rem; z-index: 4; filter: drop-shadow(0 2px 2px rgba(0,0,0,.8)); pointer-events: none; }
 .topbar .tb-seal .sigil { width: 1.8667rem; height: 1.8667rem; }
 .topbar .tb-arms { flex: none; margin-right: -.2667rem; display: flex; filter: drop-shadow(0 1px 2px #000); }

@@ -20,6 +20,7 @@
                 </div>
                 @if (_chosen == null) { <span class="set-auto" data-scale-now>Now @(_scale)%, to fit this screen</span> }
                 else if (_scale < _chosen) { <span class="set-auto" data-scale-now>Your screen holds @(_scale)% at most, so it is @(_scale)% for now</span> }
+                else if (!InterfaceScale.Steps.Contains(_chosen.Value)) { <span class="set-auto" data-scale-now>Now @(_scale)%, the size kept from before</span> }
             </div>
         </div>
         <div class="set-row">
