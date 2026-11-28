@@ -753,7 +753,9 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
   count beside the label; those chosen take the place of the start's own, as `CharacterCreation` has it). The header follows the
   choices: the portrait wears the chosen sex, the line under the title the chosen name and rank, the trait and ambition tiles stand under
   the facts as on You (where the header has the height, over 860px), and the plinth gives the house's legitimacy with a background's part
-  as its change. A start left alone is begun exactly as before. The workshop's tabs (a character of one's own) are built of the same:
+  as its change. What the choices make of the protagonist is `Core/Creation/CreationPreview.cs`, held to what `CharacterCreation.Apply`
+  makes of them in every start by `tests/CreationPreviewTests.cs`; a start left alone, or with its own traits put back, is begun exactly
+  as before (no creation options at all). The workshop's tabs (a character of one's own) are built of the same:
   The person (the faces, the name and the age; services, the ladder of the rank, ambitions; backgrounds with their price; trait tiles
   with theirs; each skill as pips), The house (the seal beside the name and the colours; a new or an old name as two cards; the rank as
   joined plates; legitimacy as pips; the parties as cards in their colour; the culture's Select with the customs it keeps; the treasury
