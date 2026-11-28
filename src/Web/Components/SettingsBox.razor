@@ -7,7 +7,7 @@
 <Box data-settings-box="1" BoxClass="settings" Glyph="cog" Kicker="Options" Title="Settings" Width="min(45.3333rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
         @* the interface's size (docs/WEB_CLIENT.md, "Settings"): fit the screen, or a size of the player's own; a size the screen cannot hold is refused, and says why *@
         <div class="set-row set-scale" data-set-scale="@_scale">
-            <Icon Name="expand" Tone="brass" Size="20" /><b>Interface size</b><span class="ui-info" title="@ScaleTip" tabindex="0" aria-label="What it does">i</span>
+            <Icon Name="spyglass" Tone="brass" Size="20" /><b>Interface size</b><span class="ui-info" title="@ScaleTip" tabindex="0" aria-label="What it does">i</span>
             <div class="set-scale-r">
                 <div class="set-pick" data-set="scale">
                     <button class="opt inline @(_chosen == null ? "on" : "")" data-scale="fit" aria-pressed="@(_chosen == null)" title="@($"The size that fits this screen, now {_fit}%. It follows the window when the window changes size.")" @onclick="() => SetScale(null)">Fit the screen</button>

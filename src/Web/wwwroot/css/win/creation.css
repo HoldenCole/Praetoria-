@@ -466,7 +466,7 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 /* the interface's size: Fit the screen and the six sizes as joined plates, and under them what it is now when that is not the plate
    lit (the size that fits this screen, or as much of a choice as the screen holds); a size the screen cannot hold is dark, and says why */
 .box.settings .set-row > .set-scale-r { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: .3333rem; min-width: 0; }
-.box.settings .set-scale-r .set-auto { margin: 0; text-align: right; }
+.box.settings .set-scale-r .set-auto { align-self: flex-end; margin: 0; text-align: right; }
 .box.settings .set-pick .opt.over:not(.on) { opacity: 1; color: var(--ink-mute); background: linear-gradient(#1a1e28, #10131a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); cursor: not-allowed; }
 .box.settings .set-keys-head { margin-top: 1.0667rem; }
 .box.settings .set-keys-head h3 { margin: 0; font: 600 .9rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
