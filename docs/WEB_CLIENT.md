@@ -60,7 +60,7 @@ played in it; the page reads them before the game starts, so the title is alread
 | setting | what it does |
 |---|---|
 | Text size | Small, Normal, Large, Larger: the root size is 13.5, 15, 16.5 or 18 pixels. Every size in the stylesheet is in `rem`, and so are the widths of the rail, the windows and the outliner, so the layout grows with the words. The map does not change. |
-| Enter ends the year | On by default. On, Enter first opens each unanswered report that can be answered, one at a time and once each, and with none left it ends the year (a click on End Year still sets the unanswered ones aside). With a report open it does nothing. While a box is open over the game (the question asked before something that cannot be taken back, or what came of an answer) no key reaches the game behind it: the question takes Esc for its "no" and wants a click for its "yes", and what came of an answer takes Enter or Esc. So do the cards that stand in front of a year (the seat passing, the year's moments: see "After End Year"): Enter or Esc closes each. Off, a year ends only by the End Year medallion. |
+| Enter ends the year | On by default. On, Enter first opens each unanswered report that can be answered, one at a time and once each, and with none left it ends the year (a click on End Year still sets the unanswered ones aside). With a report open and not yet answered it does nothing; once it is answered, its window says what came of it and Enter goes on as the window's one button does, to the next unanswered report in the same window, or with none left back to where you were (see "What came of an answer"). While a box is open over the game (the question asked before something that cannot be taken back, or what came of an act from another window) no key reaches the game behind it: the question takes Esc for its "no" and wants a click for its "yes", and what came of an act takes Enter or Esc. So do the cards that stand in front of a year (the seat passing, the year's moments: see "After End Year"): Enter or Esc closes each. Off, a year ends only by the End Year medallion. |
 | Number keys open windows | On by default, in the order of the rail. |
 | Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). Until the player chooses, a first game shows them by themselves for its first three years and Options says "On for your first years"; every other game leaves them off. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`; `GameClient.LabelsByThemselves`). |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
@@ -102,6 +102,64 @@ there are no cards. The cards are drawn from what the year recorded (the deaths,
 the wars' accounts, the sieges, the docket, and the house's rank as each year opened); `tests/YearMomentsTests.cs` holds
 them, and `tools/browser/moments.js` plays a start until a death and a birth have come and checks the order, the names and
 the faces in a browser.
+
+## What came of an answer
+
+Built 2026-11-28 from the review against Steam (docs/STEAM_REVIEW.md, item 7: "the answer box is plainer than the question"). After a
+choice the painted window used to give way to a small dark box, "What came of it", which ended in "So be it" and read only the treasury,
+legitimacy and strain, so it often confirmed fewer effects than the answer's chips had shown; and every report took three clicks (open
+it, answer it, close the box) before the next could be opened from the list.
+
+- **The answer stays in its window.** The painting, the cast and the head stay where they were; under them stand the answer given ("You
+  answered"), **what came of it** as the same chips the choice showed but with the real figures that applied, and **what the chronicle
+  wrote** in a quote block. Each chip has its own tooltip: the effect in words and what it stood at before and after. With nothing a chip
+  can show changed, one line says so. "Read the report again" brings the prose back over it.
+- **The figures are measured, not foretold.** `GameClient.Resolve` takes a picture of the house and the head before the answer and after it
+  (Core's `Changes.Take` and `Changes.Since`): the year's pools, every store and the treasury to the single credit, the purse, legitimacy,
+  strain, health, skills, the step in the service, the house's rank and its claims, wars begun and ended, worlds and provinces gained and
+  lost, the house's people (a death, one taken in or gone, a wedding), each estate's regard, the magistrates' trust, and what each person
+  thinks of you. The chips are `StakeItem`s, the kinds a choice's chips are drawn from (`ChoiceStakes.Items`), drawn by
+  `Components/EffectChips.razor` for both; `tests/AnswersTests.cs` holds that every chip a choice showed whose figure was to move is said
+  again in what came of it.
+- **One way on.** Under it, one gold plate: **Next report** with the next unanswered report's title (the next in the list's order that can
+  be answered, after this one and then from the top), which opens in the same window; on the last, **Back to the map** (or to the window
+  that was open behind it, "Back to the Office"). Enter does the same; Escape closes the window, as it closes any report. A report opened by
+  Next counts as shown for Enter's walk of the year.
+- **Kept for the year.** What came of each answer is kept with its report (`GameClient.AnsweredOf`), so an answered report opened again from
+  the list says it again. It goes when the year ends or a save is loaded; Undo, which loads the year as it opened and does the other acts
+  again, has each answer done again say what came of it afresh. A report answered before a save was loaded shows its answer and the way on.
+- **An act from another window** (`GameClient.ExecuteTold`: a duty done, a fleet laid up) still says what came of it in the box over the
+  game (`ConfirmBox`), now with the same chips and the chronicle's lines.
+
+Counted in a browser on The Old Lion (seed 1), the year after the first End Year, three reports (`tools/browser/answers.js count`, on the
+build before this work and after it): **10 clicks before, 8 after**, and the same by the keys (Enter, a digit, Enter). Before: close the
+year in brief, then for each report open it, answer it and close the box. After: close the year in brief, open the first report, then
+answer, Next, answer, Next, answer, Back to the map. Hooks: `[data-outcome]` (what came of it, in the window), `[data-outcome-chips]` and
+each chip's `[data-chip]` (its kind), `[data-written]`, `[data-outcome-ok]` (the way on, `data-next` "report" or "back"), `[data-read-again]`.
+
+## The answers the game waits on
+
+Built 2026-11-28 with item 7 (docs/EVENTS.md, "Answers the game waits on", says what they are and how Core builds them). Many things the
+game waits for were only alerts: a house that asks you to step down, a suitor's offer, kin asking leave to marry, a suit or a charge
+awaiting a plea, and the rest the table in docs/EVENTS.md lists. Each is now a report of the year:
+
+- It stands in the outliner's list and the Office with the year's reports (`[data-report][data-question]`, the key of what it is about),
+  its state line its deadline ("Answer by the end of year 34") and its tooltip what comes of leaving it. It opens in the event window like any
+  report, its kicker "Waiting on your answer", the other party in the painting; its answers are numbered choices with their chips, and a
+  locked one says why. Under them: Set it aside, the deadline (`[data-due]`), and a link to the window where it is answered in full
+  (`[data-question-go]`: other terms for a match in Dynasty, the courts on the Senate, a world on the map).
+- Its answers are the commands its window uses (`TurnController.Answer`, carried out through the command bus as the window's are), so
+  answering in the report or in the window is the same act, and what came of it stands in the window as for any answer. Answered in its
+  own window instead, it leaves the list.
+- The alert for it opens its report (an alert's `Go` is `report:` and the question's key; `Index.Go`), and Enter's walk of the year opens
+  it as it opens a report.
+- Undo takes an answer back as it takes a report's back: the year is loaded as it opened and the acts are done again, an answer to a
+  question found again by its key. A save made in the middle of the year keeps the questions in their order, an answered one with what it
+  said (`World.MidYear.Questions`).
+
+`tools/browser/answers.js` answers three reports in a row in one window, by a click, a digit and Enter, reopens one, takes the last back
+with Undo and walks it by Enter; then plays on until the game waits on an answer, opens it from its alert, reads its deadline, answers it
+in its report, and checks it is still answered after a save, a reload and Continue. Pictures: `answers-*.png`.
 
 ## The first years
 
