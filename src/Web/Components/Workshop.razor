@@ -8,6 +8,7 @@
    sections and rows; and at the foot what still stands in the way, beside the gold plate the creator gives (Foot). *@
 @{
     var c = Spec; var content = G.Content!; var blank = G.BlankWorld(c.Imperium); var lim = WorkshopLimits.For(c.Mode); bool free = c.Mode == CustomCharacter.Free;
+    string he = c.Sex == "female" ? "she" : "he", him = c.Sex == "female" ? "her" : "him";
     string era = c.Imperium ? World.EraImperium : World.EraRepublic;
     var (total, lines) = CharacterWorkshop.Cost(c, content); var problems = CharacterWorkshop.Problems(c, content, blank);
     var track = content.Careers.ById(c.Track); int maxRank = Math.Min(lim.MaxRank, track?.MaxRank ?? lim.MaxRank);
@@ -94,7 +95,7 @@
                     }
                 </div>
                 <div class="ws-id">
-                    <label class="cc-name" title="Given name and family name; left empty, the dice name them">
+                    <label class="cc-name" title="@($"Given name and family name; left empty, the dice name {him}")">
                         <span class="cc-k">Name</span>
                         <span class="cc-name-row"><Icon Name="scroll-quill" Tone="brass" Size="20" /><input class="fr-in ws-title-in cc-name-in" value="@c.Name" aria-label="Name" maxlength="40" @onchange="e => { string was = Surname(c.Name); c.Name = Text(e); /* the family name follows the person's until it is set by hand */ if (c.HouseName.Length == 0 || c.HouseName == was || !_houseNamed) c.HouseName = Surname(c.Name); Changed(); }" placeholder="A name by the dice" /></span>
                         <small>The house takes the family name, until you give it one of its own.</small>
@@ -122,7 +123,7 @@
                     @* the career ladder (docs/VISUAL_SYSTEM.md 4.18): the ranks below as brass diamonds, the one chosen lit, the rest hollow *@
                     <div class="ws-rankrow">
                         <span class="cc-k">Rank in it @if (!free && c.Rank > 1) { <span>@Counted.Of((c.Rank - 1) * 4, "point")</span> }</span>
-                        <span class="ws-ladder @(c.Academy ? "off" : "")" title="@(c.Academy ? "A cadet holds no rank yet" : "How far up the service they have got. The first two steps are free, each after costs 4 points.")">
+                        <span class="ws-ladder @(c.Academy ? "off" : "")" title="@(c.Academy ? "A cadet holds no rank yet" : $"How far up the service {he} has got. The first two steps are free, each after costs 4 points.")">
                             @for (int r = 0; r <= maxRank; r++) { int rr = r; string rn = content.Careers.RankName(c.Track, rr, era) ?? "rank " + rr; <button class="ws-rung @(rr < c.Rank ? "past" : rr == c.Rank ? "on" : "")" disabled="@c.Academy" title="@rn" @onclick="() => { c.Rank = rr; Changed(); }"><i></i>@if (rr == c.Rank) { <span>@rn</span> }</button> }
                         </span>
                     </div>
@@ -157,7 +158,7 @@
             </div>
             </ChildContent>
         </Section>
-        <Section Title="Nature and aptitude" Info="@($"Nature is how they are, and what costs them sleep: up to {lim.MaxNature}, and free. Aptitude is what they are good at: up to {lim.MaxAptitude}, four points each.")">
+        <Section Title="Nature and aptitude" Info="@($"Nature is how {he} is, and what costs {him} sleep: up to {lim.MaxNature}, and free. Aptitude is what {he} is good at: up to {lim.MaxAptitude}, four points each.")">
             <ChildContent>
             <div class="cc-two cc-traits">
                 @foreach (var (title, kind, defs, set, max) in new[] { ("Nature", "nat", content.Traits.Nature, c.Nature, lim.MaxNature), ("Aptitude", "apt", content.Traits.Aptitude, c.Aptitude, lim.MaxAptitude) })
@@ -525,12 +526,12 @@
                 </div>
                 @if (c.Spouse is { } sp)
                 {
-                    var sph = sp.HouseId.Length > 0 ? blank.House(sp.HouseId) : null; string spSex = c.Sex == "female" ? "male" : "female";
+                    var sph = sp.HouseId.Length > 0 ? blank.House(sp.HouseId) : null; string spSex = c.Sex == "female" ? "male" : "female"; string spHe = spSex == "female" ? "she" : "he";
                     RenderFragment houseLine = @<div class="ws-kin-house" data-spouse-house>
-                            <span class="cc-k">Of the house<span>@(sph != null ? $"a tie to {sph.Name}" : "your own: they took your name")@(sph != null && !free ? $", {Counted.Of(CharacterWorkshop.SpouseHouseCost, "point")}" : "")</span></span>
+                            <span class="cc-k">Of the house<span>@(sph != null ? $"a tie to {sph.Name}" : $"your own: {spHe} took your name")@(sph != null && !free ? $", {Counted.Of(CharacterWorkshop.SpouseHouseCost, "point")}" : "")</span></span>
                             <span class="ws-patron">
                                 @if (sph != null) { <Sigil HouseId="@sph.Id" Accent="@sph.AccentColor" Size="24" /> } else { <Sigil HouseId="@CharacterWorkshop.HouseId" Accent="@c.Accent" Size="24" /> }
-                                <Select Value="@sp.HouseId" Class="ws-patron-sel" Placeholder="Your own: they took your name" Tip="The house they come from. Name one and the marriage is a tie to it: its head thinks well of you from the first day." Options="@(new[] { new Select.Option("", "Your own: they took your name") }.Concat(houses.Select(h => new Select.Option(h.Id, h.Name, content.Titles.NameOf(h.Title, era)))).ToList())" OnChange="v => { sp.HouseId = v; Changed(); }" />
+                                <Select Value="@sp.HouseId" Class="ws-patron-sel" Placeholder="@($"Your own: {spHe} took your name")" Tip="@($"The house {spHe} comes from. Name one and the marriage is a tie to it: its head thinks well of you from the first day.")" Options="@(new[] { new Select.Option("", $"Your own: {spHe} took your name") }.Concat(houses.Select(h => new Select.Option(h.Id, h.Name, content.Titles.NameOf(h.Title, era)))).ToList())" OnChange="v => { sp.HouseId = v; Changed(); }" />
                             </span>
                         </div>;
                     @KinCard(sp, "spouse", CharacterWorkshop.SelfId + "_spouse", spSex == "female" ? "Your wife" : "Your husband", null, spSex, CharacterWorkshop.MinAge, CharacterWorkshop.MaxAge, null, sph?.AccentColor ?? c.Accent, houseLine)
@@ -843,7 +844,7 @@
         string service = k.Track.Length > 0 ? k.Track : Spec.Track; int top = Math.Min(WorkshopLimits.For(Spec.Mode).MaxKinRank, careers.MaxRank(service) ?? 0);
         bool grown = k.Age >= DynastySystem.AgeOfMajority, stepped = k.Age >= CharacterWorkshop.KinRankAge;
         var nat = traits.Nature.FirstOrDefault(t => t.Id == k.Nature); var gift = traits.Aptitude.FirstOrDefault(t => t.Id == k.Aptitude);
-        string openNat = pid + ":nature", openGift = pid + ":gift";
+        string openNat = pid + ":nature", openGift = pid + ":gift"; string he = sex == "female" ? "she" : "he", his = sex == "female" ? "her" : "his";
         <div class="ws-kin-card" data-kin-detail="@what">
             <div class="ws-kin-face"><Portrait Id="@pid" Name="@(k.Name.Length > 0 ? k.Name : label)" Sex="@sex" Age="@k.Age" Accent="@accent" Size="58" Height="70" Opens="false" Ancestry="@Spec.Ancestry" /></div>
             <div class="ws-kin-main">
@@ -859,15 +860,15 @@
                     <Stepper Value="@k.Age" Min="@minAge" Max="@maxAge" Format="@(v => v + (v == 1 ? " year" : " years"))" FewerTip="A year younger" MoreTip="A year older" OnChange="v => { k.Age = v; if (v < CharacterWorkshop.KinRankAge) k.Rank = 0; Changed(); }" />
                     @if (remove != null) { <span class="ws-kin-x"><Plate Label="Remove" Small="true" Icon="close" Tip="@($"Remove this {(what == "child" ? "child" : "brother or sister")}")" OnClick="remove" /></span> }
                 </div>
-                <input class="fr-in ws-kin-nm" value="@k.Name" aria-label="Their name" maxlength="40" placeholder="A name by the dice" @onchange="e => { k.Name = Text(e); Changed(); }" />
+                <input class="fr-in ws-kin-nm" value="@k.Name" aria-label="@(Cap(his) + " name")" maxlength="40" placeholder="A name by the dice" @onchange="e => { k.Name = Text(e); Changed(); }" />
                 @if (!grown)
                 {
-                    <small class="ws-hint">Under sixteen: what they will be comes with the years.</small>
+                    <small class="ws-hint">Under sixteen: what @he will be comes with the years.</small>
                 }
                 else
                 {
                     <div class="ws-kin-is">
-                        <span class="ui-seg ws-kin-track" role="radiogroup" aria-label="Their service">
+                        <span class="ui-seg ws-kin-track" role="radiogroup" aria-label="@(Cap(his) + " service")">
                             <button type="button" class="@(k.Track.Length == 0 ? "on" : "")" role="radio" aria-checked="@(k.Track.Length == 0 ? "true" : "false")" title="@($"In your service, {careers.ById(Spec.Track)?.NameIn(Era)}")" @onclick="() => { k.Track = string.Empty; k.Rank = 0; Changed(); }">Yours</button>
                             @foreach (var t in careers.Defs)
                             {
@@ -875,17 +876,17 @@
                                 <button type="button" class="@(k.Track == tid ? "on" : "")" role="radio" aria-checked="@(k.Track == tid ? "true" : "false")" aria-label="@($"In {t.NameIn(Era)}")" title="@($"In {t.NameIn(Era)}")" @onclick="() => { k.Track = tid; k.Rank = 0; Changed(); }"><Icon Name="@TrackIcon(tid)" Tone="@(k.Track == tid ? "brass" : "ivory")" Size="16" /></button>
                             }
                         </span>
-                        <span class="ws-ladder ws-kin-ladder @(stepped ? "" : "off")" title="@(stepped ? $"How far up {careers.ById(service)?.NameIn(Era)} they have got{(free ? "" : $": {Counted.Of(CharacterWorkshop.KinRankCost, "point")} a step")}" : $"Nobody has a step in a service before {CharacterWorkshop.KinRankAge}")">
+                        <span class="ws-ladder ws-kin-ladder @(stepped ? "" : "off")" title="@(stepped ? $"How far up {careers.ById(service)?.NameIn(Era)} {he} has got{(free ? "" : $": {Counted.Of(CharacterWorkshop.KinRankCost, "point")} a step")}" : $"Nobody has a step in a service before {CharacterWorkshop.KinRankAge}")">
                             @for (int r = 0; r <= top; r++) { int rr = r; string rn = careers.RankName(service, rr, Era) ?? "step " + rr; <button type="button" class="ws-rung @(rr < k.Rank ? "past" : rr == k.Rank ? "on" : "")" disabled="@(!stepped)" title="@rn" @onclick="() => { k.Rank = rr; Changed(); }"><i></i>@if (rr == k.Rank) { <span>@rn</span> }</button> }
                         </span>
                         <PickTile Small="true" Kind="nat" Icon="@(nat != null ? TraitIcon(nat.Id) : "rolling-dices")" Label="@(nat?.Name ?? "By the dice")" On="@(nat != null)" Class="@(_kinOpen == openNat ? "open" : "")"
-                                  Tip="@($"What they are known for: {(nat != null ? nat.Name + ". " + nat.Description : "left to the dice")}\nClick to choose.")" OnClick="() => _kinOpen = _kinOpen == openNat ? string.Empty : openNat" data-kin-nature="@what" />
+                                  Tip="@($"What {he} is known for: {(nat != null ? nat.Name + ". " + nat.Description : "left to the dice")}\nClick to choose.")" OnClick="() => _kinOpen = _kinOpen == openNat ? string.Empty : openNat" data-kin-nature="@what" />
                         <PickTile Small="true" Kind="apt" Icon="@(gift != null ? TraitIcon(gift.Id) : "plus")" Label="@(gift?.Name ?? "No gift")" On="@(gift != null)" Class="@(_kinOpen == openGift ? "open" : "")" Note="@(gift != null && !free ? Counted.Of(CharacterWorkshop.KinAptitudeCost, "point") : "")"
                                   Tip="@($"A gift: {(gift != null ? gift.Name + ". " + gift.Description : "none in particular")}\nClick to choose{(free ? "" : $"; a gift is {Counted.Of(CharacterWorkshop.KinAptitudeCost, "point")}")}.")" OnClick="() => _kinOpen = _kinOpen == openGift ? string.Empty : openGift" data-kin-gift="@what" />
                     </div>
                     @if (_kinOpen == openNat)
                     {
-                        <div class="ui-picks ws-kin-pick" role="radiogroup" aria-label="What they are known for">
+                        <div class="ui-picks ws-kin-pick" role="radiogroup" aria-label="@($"What {he} is known for")">
                             <PickTile Small="true" Icon="rolling-dices" Label="By the dice" On="@(k.Nature.Length == 0)" Tip="Leave it to the dice" OnClick="() => { k.Nature = string.Empty; _kinOpen = string.Empty; Changed(); }" />
                             @foreach (var t in traits.Nature) { var tid = t.Id; <PickTile Small="true" Kind="nat" Icon="@TraitIcon(tid)" Label="@t.Name" On="@(k.Nature == tid)" Tip="@($"[{TraitIcon(tid)}] {t.Name}\n{t.Description}")" OnClick="() => { k.Nature = tid; _kinOpen = string.Empty; Changed(); }" /> }
                         </div>

@@ -132,7 +132,7 @@
                                                 </button>
                                             }
                                         </div>
-                                        <label class="cc-name" title="Their name. Leave it, and they keep the one the start wrote.">
+                                        <label class="cc-name" title="@(made.Sex == "female" ? "Her name. Leave it, and she keeps the one the start wrote." : "His name. Leave it, and he keeps the one the start wrote.")">
                                             <span class="cc-k">Name</span>
                                             <span class="cc-name-row"><Icon Name="scroll-quill" Tone="brass" Size="20" /><input class="fr-in ws-title-in cc-name-in" @bind="_name" @bind:event="oninput" placeholder="@_protagonistName" aria-label="Name" maxlength="40" /></span>
                                             <small>@(_name.Trim().Length > 0 ? $"In place of {_protagonistName}, the name the start wrote." : "The name the start wrote. Write another to change it.")</small>
@@ -191,7 +191,7 @@
                             </Section>
 
                             @* the traits as tiles, the two kinds side by side; what the start wrote is marked, what a background adds is marked and lit *@
-                            <Section Title="Nature and aptitude" Info="@($"Nature is how they are, and what costs them sleep; aptitude is what they are good at. Choose up to {CharacterCreation.MaxPickedNature} of each: those you choose take the place of the start's own. A background adds its own on top.")">
+                            <Section Title="Nature and aptitude" Info="@($"Nature is how {(made.Sex == "female" ? "she is, and what costs her sleep; aptitude is what she is" : "he is, and what costs him sleep; aptitude is what he is")} good at. Choose up to {CharacterCreation.MaxPickedNature} of each: those you choose take the place of the start's own. A background adds its own on top.")">
                                 <Right><span>@TraitsRight(written, made)</span></Right>
                                 <ChildContent>
                                     <div class="cc-two cc-traits">
