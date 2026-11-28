@@ -188,6 +188,7 @@ public class FaceTests
             if (DynastySystem.Spouse(w, me) is { } spouse) Assert.Contains(circle, m => m.Id == spouse.Id && m.Group == FaceCast.Family);
             Assert.All(w.LivingCharacters().Where(c => c.HouseId == me.HouseId && c.Id != me.Id), c => Assert.Contains(circle, m => m.Id == c.Id));
             Assert.All(w.House(me.HouseId)!.Court, r => Assert.Contains(circle, m => m.Id == (r.KinId.Length > 0 ? r.KinId : r.Id)));
+            if (w.InAcademy) Assert.All(w.Academy!.Cohort.Where(id => w.Char(id) is { Alive: true, Sex.Length: > 0 }), id => Assert.Contains(circle, m => m.Id == id));   // the cadet's cohort
             foreach (var group in new[] { FaceCast.Family, FaceCast.Household, FaceCast.Rivals })
                 foreach (var pool in circle.Where(m => m.Group == group).GroupBy(m => string.Join(",", Book.Pool(m.Sex, m.Ancestry, m.Id).Select(f => f.Name))))
                 {

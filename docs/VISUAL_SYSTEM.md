@@ -457,7 +457,8 @@ medium frame from 64px, the small frame below. A mild unifying grade (`contrast(
 Sizes: 150 by 188 (profile), 132 by 164 (event cast), 70 by 88 (the ruler), 58 by 70 (kin), 52 by 62 (toast), 46 by
 56 (rows), 24 by 28 (menus), 20px round in a chip. Variants: **the dead** (greyscale, a black ribbon across the top
 right corner), **an empty post** (a hatched well with the post's glyph at half strength), **a condition** (a 20px badge
-at the top right: illness, a wound, prison). No circles and no thin coloured outlines anywhere, the Dynasty tree and
+at the top right: illness, a wound, prison), **an infant** (under three, whom no painted face fits: a babe swaddled, drawn
+dark on the house colour like the other stand-ins; docs/ART_DIRECTION.md, "Ageing"). No circles and no thin coloured outlines anywhere, the Dynasty tree and
 `ProfileCard` included.
 
 ### 4.16 House marks
@@ -730,7 +731,7 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
 | Leather tile `tex/leather-dark.jpg` | ambientCG Leather026 (1K JPG), tinted, softened | CC0 1.0 |
 | Frames `ui/frame.svg`, `frame-md.svg`, `frame-sm.svg` | drawn for this design | the project's own |
 | Wax seal, arms, standard, laurel sprays, globes, End Year, alert badges, pips, close and check glyphs | drawn in SVG and CSS for this design (`shell.js`, `ui.css`); the laurel sprays are halves of lorc/laurels | the project's own; laurels CC BY 3.0 Lorc |
-| Portraits mr11_adult, fr02_adult, fme01_child, mme01_child, fr07_child, mme00_older, mme00_elder, fr07_elder | `src/Web/wwwroot/img/portraits`, picked by the game's own `PortraitLibrary` rule (Bastien and Helene by computing it) | the project's own, AI-generated with Lykon/dreamshaper-8-lcm (CreativeML OpenRAIL-M) |
+| Portraits mr11_adult, fr02_adult, fme01_child, mme01_child, fr07_child, mme00_older, mme00_elder, fr07_elder | `src/Web/wwwroot/img/portraits`, picked by the game's own rule (`PortraitLibrary` then, `FaceCast` now) (Bastien and Helene by computing it) | the project's own, AI-generated with Lykon/dreamshaper-8-lcm (CreativeML OpenRAIL-M) |
 | Scene paintings world, bridge, court, funeral, dispatch, audience, family, senate, shipyard | `src/Web/wwwroot/img/scenes` | the project's own, AI-generated (as above) |
 | Building paintings farm_complex, power_plant, mine, rare_earth_diggings | `src/Web/wwwroot/img/works` | the project's own, AI-generated (as above) |
 | Nebula plates `map-plate-win.png`, `map-plate-open.png` | rendered by the game's own `space.js` at localhost:8112 with its objects hidden (`tools/plate.js`) | the project's own |

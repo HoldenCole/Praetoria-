@@ -169,20 +169,25 @@ public static class FaceCast
 
     /// <summary>The people the player sees most, nearest first: the player; the spouse, the house's own (children, parents, brothers and
     /// sisters, grandchildren, the rest) and those wed to them; the council and the court (its commons are not people of the world, so they
-    /// come with their own sex and the dice's ancestry); those who think ill or well of the head, the heads of houses at war or in feud with
-    /// it, a rival for a suit, then the head of every other house of the Reach.</summary>
+    /// come with their own sex and the dice's ancestry); the cohort while at the Academy, those who think ill or well of the head, the heads
+    /// of houses at war or in feud with it, a rival for a suit, then the head of every other house of the Reach.</summary>
     public static IReadOnlyList<Member> Circle(World w, AncestryCatalog cat)
     {
         var list = new List<Member>(); var seen = new HashSet<string>(StringComparer.Ordinal);
         if (w.Protagonist is not { } me) return list;
         void Add(Character? c, int group) { if (c is { Alive: true } && c.Sex.Length > 0 && seen.Add(c.Id)) list.Add(new Member(c.Id, c.Sex, Lineage.Of(w, cat, c), group, c.Age)); }
+        // the living spouse of each, as DynastySystem.Spouse reads it, from one pass over the bonds rather than one a person
+        var wed = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var r in w.Relationships)
+            if (r.Bond == BondType.Marriage) foreach (var (a, b) in new[] { (r.FromId, r.ToId), (r.ToId, r.FromId) }) { if (!wed.TryGetValue(a, out var l)) wed[a] = l = new(); l.Add(b); }
+        Character? Spouse(Character c) => wed.TryGetValue(c.Id, out var l) ? l.Select(w.Char).FirstOrDefault(x => x is { Alive: true }) : null;
         Add(me, Player);
         var house = w.House(me.HouseId);
-        Add(DynastySystem.Spouse(w, me), Family);
+        Add(Spouse(me), Family);
         var kin = w.LivingCharacters().Where(c => c.HouseId == me.HouseId && c.Id != me.Id).OrderBy(c => Near(w, me, c)).ThenByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
         foreach (var k in kin) Add(k, Family);
         foreach (var id in new[] { me.FatherId, me.MotherId }) Add(w.Char(id), Family);
-        foreach (var k in kin) Add(DynastySystem.Spouse(w, k), Family);
+        foreach (var k in kin) Add(Spouse(k), Family);
         if (house != null)
         {
             foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal)) Add(w.Char(d.HolderId), Household);
@@ -194,6 +199,7 @@ public static class FaceCast
             }
         }
         var them = new List<string>();
+        if (w.InAcademy) them.AddRange(w.Academy!.Cohort);   // at the Academy the cohort is who the cadet sees most
         if (me.Life != null) them.AddRange(me.Life.Enemies.OrderBy(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key).Concat(me.Life.Friends.OrderBy(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key)));
         foreach (var id in them) Add(w.Char(id), Rivals);
         var against = w.EnemiesOf(me.HouseId).Concat(w.Feuds.Where(f => f.WrongedId == me.HouseId).Select(f => f.OwingId)).Concat(w.Feuds.Where(f => f.OwingId == me.HouseId).Select(f => f.WrongedId)).Distinct().OrderBy(h => h, StringComparer.Ordinal);
@@ -217,12 +223,12 @@ public static class FaceCast
     }
 
     /// <summary>Write down the faces of the circle and of anyone who would wear the player's. The player's own first. Then each of the circle
-    /// who has none yet: at the saga's first settling, an infant, or one who wore the face that has become the player's is given the face of
-    /// their pool that fewest of their own group wear, then the one the heir does not (unless they are family), then fewest of the circle,
-    /// then by their own dice; anyone else who joins the circle has been seen already, and keeps the face they were seen with. Last, anyone
-    /// else alive who would wear the player's face is given their next. A face once written is kept, so nothing changes from year to year
-    /// but the picture of an age, and the seat passing changes only the faces of those who wore the new head's; the dead keep theirs.
-    /// Returns how many entries it wrote.</summary>
+    /// who has none yet: at the saga's first settling, an infant, one of the commons sworn to the court, or one who wore the face that has
+    /// become the player's is given the face of their pool that fewest of their own group wear, then the one the heir does not (unless they
+    /// are family), then fewest of the circle, then by their own dice; anyone else who joins the circle has been seen already, and keeps the
+    /// face they were seen with. Last, anyone else alive who would wear the player's face is given their next. A face once written is kept,
+    /// so nothing changes from year to year but the picture of an age, and the seat passing changes only the faces of those who wore the
+    /// new head's; the dead keep theirs. Returns how many entries it wrote.</summary>
     public static int Settle(World w, AncestryCatalog cat, FaceBook book)
     {
         if (w.Protagonist is not { } me || book.Count == 0) return 0;
@@ -246,12 +252,13 @@ public static class FaceCast
             if (own != null && own != mine) { Write(m.Id, own); Wear(own, m); }
             else waiting.Add((m, pool, own != null));
         }
-        // a face is chosen afresh only where nobody has seen one yet: the saga's first settling, an infant, or one who wore the face that
-        // is now the player's; anyone else who joins the circle has been seen with the face the dice gave them, and keeps it
+        // a face is chosen afresh only where nobody has seen one yet: the saga's first settling, an infant, one of the commons sworn to the
+        // court (seen before only as a passing name in a list), or one who wore the face that is now the player's; anyone else who joins
+        // the circle has been seen with the face the dice gave them, and keeps it
         bool first = !w.Cosmetics.ContainsKey(SettledKey);
         foreach (var (m, pool, lost) in waiting)
         {
-            if (!first && !lost && m.Age >= Infant && FaceOf(w, cat, book, m.Id, m.Sex, m.Ancestry) is { } seen && seen != mine) { Write(m.Id, seen); Wear(seen, m); continue; }
+            if (!first && !lost && m.Age >= Infant && w.Char(m.Id) != null && FaceOf(w, cat, book, m.Id, m.Sex, m.Ancestry) is { } seen && seen != mine) { Write(m.Id, seen); Wear(seen, m); continue; }
             var options = pool.Where(f => f != mine).ToList(); if (options.Count == 0) continue;
             string band = Band(m.Age, m.Sex) ?? "child";   // an infant is given a face for when they are a child
             if (options.Where(f => f.Has(band)).ToList() is { Count: > 0 } painted) options = painted;

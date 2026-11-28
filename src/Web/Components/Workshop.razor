@@ -629,12 +629,14 @@
     }
     private static string Sgn(int n) => (n > 0 ? "+" : "") + Counted.Figure(n);
     private static string BackgroundPrice(BackgroundDef b) { int pts = CharacterWorkshop.BackgroundCost(b); return pts > 0 ? $"It costs {pts} point{(pts == 1 ? "" : "s")}." : pts < 0 ? $"It gives {-pts} point{(pts == -1 ? "" : "s")} back." : "It costs nothing."; }
+    /// <summary>The face being chosen, as the header shows it: the family shown beside it never wears it (docs/ART_DIRECTION.md, "Who wears which face").</summary>
+    private string? SelfFace => Portrait.PaintedUrl(G, CharacterWorkshop.SelfId, Spec.Sex, Spec.Academy ? CharacterWorkshop.AcademyAge : Spec.Age, Spec.Face.Encode(), Spec.Ancestry);
     /// <summary>What one relative is, on the line under their name: a service, a step in it, a nature and a gift.</summary>
     /// <summary>A relative as a row (docs/VISUAL_SYSTEM.md 4.7): their face, a name they may be given, their age on a stepper, what they
     /// are in one Select popover (sex, service, rank, nature, gift) and one action, Remove.</summary>
     private RenderFragment KinRow(KinSpec k, string what, string pid, (string m, string f) word, int maxAge, Action remove) => @<div class="ws-kin" data-kin-detail="@what">
         <Row Name="@(k.Name.Length > 0 ? k.Name : Cap(k.Sex == "female" ? word.f : word.m))" Class="ws-kin-row">
-            <Picture><Portrait Id="@pid" Name="@(k.Name.Length > 0 ? k.Name : word.m)" Sex="@k.Sex" Age="@k.Age" Accent="@Spec.Accent" Size="46" Height="56" Opens="false" Ancestry="@Spec.Ancestry" /></Picture>
+            <Picture><Portrait Id="@pid" Name="@(k.Name.Length > 0 ? k.Name : word.m)" Sex="@k.Sex" Age="@k.Age" Accent="@Spec.Accent" Size="46" Height="56" Opens="false" Ancestry="@Spec.Ancestry" Avoid="@SelfFace" /></Picture>
             <Sub><input class="fr-in ws-kin-nm" value="@k.Name" aria-label="Their name" placeholder="A name by the dice" @onchange="e => { k.Name = Text(e); Changed(); }" /></Sub>
             <Cells><Stepper Value="@k.Age" Min="0" Max="@maxAge" Format="@(v => v + " yrs")" OnChange="v => { k.Age = v; Changed(); }" /></Cells>
             <Action><span class="hs-acts">

@@ -228,21 +228,84 @@ on a CPU at about half a minute a picture.
   with a parent on record takes after the father or the mother, by the dice of their own id; someone with none
   takes the ancestry of the house they were born to, so **whoever marries in keeps their own face** and the
   children of a mixed marriage take after one side or the other. Nothing is stored but a house's own choice.
-- **The library** is 80 faces and 392 pictures (8 MB): six men and six women of each ancestry of the Reach, four
-  and four of the Steppe, each at every age (the Steppe has no children painted). A face whose first throw came
-  out wrong (a gilt picture frame painted into the picture is the usual fault) is thrown again from another seed,
-  and the list of those is in `tools/art/portraits.py`.
-- **Ageing.** A face is painted five times from one seed, as a child, in youth, grown, in middle age and in old
-  age, and the game shows the one for the person's age (under 13, under 20, under 46, under 62, and after). The
-  person stays recognisable; they are not swapped for someone else.
+- **The library** is 79 faces and 385 pictures (8 MB): six men and six women of each ancestry of the Reach (five
+  Northern women), four and four of the Steppe, each at every age it was painted at (the Steppe has no children
+  painted, and two faces lost their child's picture to the audit below). A face whose first throw came out wrong (a
+  gilt picture frame painted into the picture is the usual fault) is thrown again from another seed, and the list of
+  those is in `tools/art/portraits.py`, beside the list of pictures the audit took out (`OUT`).
+- **Ageing.** A face is painted five times from one seed: as a child of about nine, at seventeen, grown (35), in
+  middle age (55) and in old age (78). The game shows the one for the person's age (`FaceCast.Band`): none under 3;
+  the child from 3 to 12; youth to 17 for a woman and to 19 for a man; grown to 45; middle age to 61; old age after.
+  The young women were painted younger than the young men (they look 13 to 16, the young men 15 to 19), so a woman
+  is shown grown from 18: a wife of 19 is no longer painted as a girl. The person stays recognisable; they are not
+  swapped for someone else. Where a face was not painted at an age (a child of mr05 or of fr08), that age is shown by
+  another face of the same pool, never the player's; where no face of the pool was (a child of the Steppe), and for an
+  infant, the plate draws a stand-in.
+- **An infant** (under three) has no painted face: the youngest painted is a child of about nine, and no picture is
+  better than a wrong one. The plate draws a babe in swaddling instead, in the same dark, featureless style as every
+  stand-in (`js/portrait.js`): a hooded bundle, the face an opening onto the house's colour, the wrapping crossed over
+  it, a rim of light along the hood; grey with the ribbon when the babe is dead. It is on the parts sheet (`?parts`),
+  on the family tree and large on the card for a birth.
 - **Your own look.** In the workshop's Face tab you choose the ancestry of your house, then a face among those
-  painted for it and your sex, and you are shown that face at all five ages before you begin. A face is a choice
-  among painted ones, not a set of sliders: each further thing to choose (hair, a beard, a scar) would multiply the
-  library, or wants a model that paints on request.
+  painted for it and your sex, and you are shown that face at every age it was painted at before you begin. A face is
+  a choice among painted ones, not a set of sliders: each further thing to choose (hair, a beard, a scar) would
+  multiply the library, or wants a model that paints on request. The face you choose is written down with the saga
+  and kept off everyone else (below), the brothers, sisters and children the workshop shows beside it included.
 - Small portraits (72px and under) are the same picture drawn in to the face.
 - The house's colour is the frame. Rank, office and mood are not in the picture. The profile says what someone is.
-- Where the library has no picture, the old canvas painter (`js/portrait.js`) still draws one. It is the fallback
-  only, and should go when the library covers everyone.
+- Where no painted face fits (an infant, a child of a pool with no child painted, or the library failed to load), the
+  canvas painter (`js/portrait.js`) draws the stand-in: the swaddled babe, or the head and shoulders as one dark shape
+  on the house's colour, smaller for a child.
+
+#### Who wears which face (2026-11-28)
+
+Review item 10 (docs/STEAM_REVIEW.md): with six faces for each ancestry and sex, the dice gave a first advisor or a
+rival the player's own face, and a family of seven could show one face twice. `FaceCast` (`src/Core/Presentation/
+Faces.cs`, with the library as `FaceBook`) now decides who wears which face under three rules, and `tests/FaceTests.cs`
+holds them against the library the client ships:
+
+1. **Nobody alive but the player wears the player's face**: the protagonist's, the new head's once the seat passes,
+   and the face chosen in the creator. Whoever the dice would have given it is shown the next face of their pool.
+2. **The people the player sees most each have a face of their own, as far as the pool allows**: the spouse, the
+   house's own (children, parents, brothers and sisters, grandchildren, the rest) and those wed to them; the council
+   and the court; the cohort while at the Academy; those who think ill or well of the head, the heads of houses at war
+   or in feud with it, a rival for a suit, and the head of every other house of the Reach. A face is given where fewest of the same group wear it,
+   then (outside the family) where the heir's is not, since the heir's face becomes the player's, then where fewest
+   of them all do.
+3. **A face once seen holds.** The face given is written down with the saga (`face:<id>` in the world's cosmetics), so
+   it does not change from year to year; the picture changes only as its wearer ages into the next band. A face is
+   given afresh only where nobody has seen one yet: at a saga's first settling (an old save's first load included), to
+   an infant, to one of the commons sworn to the court (seen before only as a name in a list), and to whoever wore the
+   face that has just become the player's, who must change when the seat passes.
+   Anyone else who joins the circle keeps the face they were seen with, and the dead keep theirs. A face written down
+   stays its wearer's even if their blood is read differently later (one who leaves to found a house of their own is
+   read by the new house's ancestry).
+
+The client settles the faces after every change to the world (`GameClient.Settled`). `tools/browser/faces.js` checks
+the creator, and the council, the court and the family tree in two starts, and photographs them.
+
+#### The audit of the faces (2026-11-28)
+
+Every picture of the library was looked at on contact sheets, one for each ancestry and sex with a face to a row and
+its ages across, and every doubtful one again at full size. What was found and done:
+
+| picture | what it shows | done |
+|---|---|---|
+| fr04_adult (Northern woman, grown) | a girl of about fifteen, round-cheeked, much as at seventeen | taken out, and fr04 with it: grown is most of a life |
+| mr05_child (African man, a child) | a girl, with a bob, a pinafore and a lace collar | taken out: a boy of mr05 is shown another boy of his pool until he is 13 |
+| fr08_child (Northern woman, a child) | a dark-skinned girl, where the woman she grows into is pale and fair | taken out, as above |
+| the youths of the women | girls of 13 to 16, where the young men look 15 to 19 | kept, and a woman is shown grown from 18 |
+| fea01, fea05 and fr06 in middle age | women of 30 to 40 | kept: grown women, if young for 46 to 61; for the next repaint |
+| hooded or long-haired boys (mr00, mr06, mr08, mea03, mle01, maf03) | read as girls at a glance on the sheet | kept: at full size each is a boy |
+| mr05 in youth, grown and middle age; mr04 as a child | the edge of a gilt frame along the top | kept: the label is right; for the next repaint |
+| mr07 as a child and in youth | a framed painting on the wall behind | kept |
+
+No other picture is labelled with the wrong age or sex. The pictures taken out are listed in `tools/art/portraits.py`
+(`OUT`), so a repack leaves them out. Nothing new was painted.
+
+A saga saved before these rules is settled on its first load like a new one: the faces of the circle are given anew, so
+some change once, and then hold. With fr04 out the Northern women's dice fall among five faces, and a Northern woman
+who chose the fourth, fifth or sixth face in the creator wears another.
 - The pictures are **AI-generated**. Steam's content survey asks a store page to say so, and purely AI-made images
   are not copyrightable in the United States; the code, the writing and the selection are.
 
