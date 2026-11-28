@@ -34,6 +34,12 @@ DRESS = ["a dark navy high-collared officer's coat with brass buttons", "a black
          "a charcoal high-collared coat with silver embroidery", "a deep red mantle over a white tunic with a gold clasp", "a dark blue robe with a gold-trimmed collar"]
 RESEED = {"fr00": 1, "fr03": 1, "mr05": 1, "faf02": 1}   # identities whose first throw came out wrong (a picture frame painted into the picture): thrown again
 REDO = {"fx01_older": 2, "faf02_youth": 1}                      # one picture of an identity thrown again, the rest of that identity kept
+# Pictures taken out of use by the audit of 2026-11-28 (docs/ART_DIRECTION.md, "The audit of the faces"): each shows someone other than its
+# label says, and no picture is better than a wrong one. `pack` leaves them out; a face whose grown picture is out is left out whole, since
+# being grown is most of a life, while one without a child's picture keeps the rest and a child of it is shown another child of its pool.
+OUT = {"fr04_adult": "a girl of about fifteen, labelled a grown woman",
+       "mr05_child": "a girl in a pinafore and a lace collar, labelled a boy",
+       "fr08_child": "a dark-skinned girl, where the woman she grows into is pale and Northern"}
 FOREIGN = ["furs over lamellar armour with a gold torque", "an embroidered silk robe with heavy gold jewellery", "ornate bronze scale armour with a crimson cloak", "a quilted leather coat with bone toggles and a fur collar"]
 
 # ---- ancestry (docs/ART_DIRECTION.md, "Portraits"; the game's names for these are in content/ancestries/ancestries.json) ----
@@ -113,6 +119,8 @@ def pack(a):
     rejected = set(open(os.path.join(a.work, "rejected.txt")).read().split()) if os.path.exists(os.path.join(a.work, "rejected.txt")) else set()
     for name, sex, anc, seed, d, bands in identities():
         if name in rejected or not all(os.path.exists(os.path.join(a.work, f"{name}_{b}.png")) for b in bands): continue   # only a face painted at all its ages
+        bands = [b for b in bands if f"{name}_{b}" not in OUT]   # less the pictures the audit took out
+        if "adult" not in bands: continue
         for b in bands:
             im = Image.open(os.path.join(a.work, f"{name}_{b}.png")).convert("RGB"); w, h = im.size; m = int(w * a.trim)   # trim the edges: a stray frame or a cut-off shoulder lives there
             im.crop((m, m // 2, w - m, h - m - m // 2)).resize((a.size, a.size), Image.LANCZOS).save(os.path.join(a.out, f"{name}_{b}.webp"), "WEBP", quality=a.quality, method=6)

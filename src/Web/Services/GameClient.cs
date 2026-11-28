@@ -220,7 +220,7 @@ public sealed class GameClient
         LoadJson(json);
         _base = json;
         bool whole = true;
-        foreach (var step in keep) { Changing(); bool ok = step.again(); Turn!.SyncRng(); if (ok) _done.Add(step); else whole = false; }
+        foreach (var step in keep) { Changing(); bool ok = step.again(); Turn!.SyncRng(); SettleFaces(); if (ok) _done.Add(step); else whole = false; }
         ScenarioId = scenario; Seed = seed; ActedThisYear = _done.Count > 0 || ActedThisYear; Told = null;
         if (World != null) FirstStepsSystem.Carry(learnt, World);   // the act is taken back; having found where it is done is not
         what = Plain(what);
@@ -324,7 +324,10 @@ public sealed class GameClient
     // and Settled() after; nothing else in the client may change it.
     private CourtModel? _court; private AcademyModel? _academy; private bool _academyBuilt; private Goal? _goal; private bool _goalBuilt;
     private void Changing() { ReadCache.Close(); _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; }
-    private void Settled() { _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; if (Turn != null) ReadCache.Open(); }
+    private void Settled() { _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; SettleFaces(); if (Turn != null) ReadCache.Open(); }
+    /// <summary>Who wears which face (docs/ART_DIRECTION.md, "Who wears which face"), written down after every change: the player's face on
+    /// nobody else, and a face of their own for each of those the player sees most, kept from year to year. Only the portraits read it.</summary>
+    private void SettleFaces() { if (World != null && Portraits != null && Content != null) FaceCast.Settle(World, Content.Ancestries, Portraits.Book); }
     /// <summary>The goal under the top bar (docs/GOALS.md), built once for each state of the world.</summary>
     public Goal? Goal()
     {

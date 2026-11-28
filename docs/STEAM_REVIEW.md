@@ -79,7 +79,22 @@ Admiral that year), and three cards that lost an answer to money spent earlier t
 
 Found while building them and not yet done: an answer the game is waiting for (an ultimatum, a suitor's offer, kin asking
 leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons; newborns are painted
-with a child's face; at 1366 by 768 the first-steps list and three reports overflow the outliner a little.
+with a child's face (since drawn swaddled: item 10, below); at 1366 by 768 the first-steps list and three reports overflow
+the outliner a little.
+
+## Built after the review: item 10, the faces (2026-11-28)
+
+The small fixes of item 10, with no picture painted:
+
+| What was built | Where |
+|---|---|
+| Nobody alive but the player wears the player's face: the protagonist's, the new head's after the seat passes, and the face chosen in the creator (kept off the family the creator shows beside it too). The people the player sees most (the family and those wed to it, the council and the court, those against the head, the heads of the other houses) each have a face of their own as far as the pool allows; it is written down with the saga, so it holds from year to year and only the picture changes with age. In The Old Lion the dice had given Corvin, the son and heir, his father's face, which is the player's; the seven of Aurel's house now wear seven faces. | docs/ART_DIRECTION.md ("Who wears which face"); `src/Core/Presentation/Faces.cs`; tests/FaceTests.cs; tools/browser/faces.js |
+| The ages: a woman is shown grown from 18 and a man from 20 (the young women were painted as girls of 13 to 16), so a grown woman is no longer painted as a girl, and a grown person is never shown a child's picture; an infant under three is drawn swaddled in the house's colour, in the style of the other stand-ins, instead of with a child of nine's face. | docs/ART_DIRECTION.md ("Ageing", "An infant"); `src/Web/wwwroot/js/portrait.js` |
+| The audit: every picture looked at by ancestry, sex and age. Three that show someone other than their label says are out: a grown woman painted as a girl of fifteen (that face is out whole), a boy painted as a girl, a pale woman's child painted dark. A few faces in middle age look young for it and a few have a frame's edge painted in; they are kept and listed for the next repaint. | docs/ART_DIRECTION.md ("The audit of the faces"); `tools/art/portraits.py` (`OUT`) |
+
+Still open from item 10: more faces (with six for each ancestry and sex, the family and the heads of the houses share them
+in a long game), about 60 scenes with space in them, and the decision on saying on a store page that the art is made by an
+image model.
 
 ## The order of work
 

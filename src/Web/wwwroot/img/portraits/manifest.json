@@ -264,17 +264,6 @@
 "ancestry": "south_asian",
 "sex": "female"
 },
-"fr04": {
-"ages": [
-"adult",
-"older",
-"elder",
-"youth",
-"child"
-],
-"ancestry": "northern",
-"sex": "female"
-},
 "fr05": {
 "ages": [
 "adult",
@@ -313,8 +302,7 @@
 "adult",
 "older",
 "elder",
-"youth",
-"child"
+"youth"
 ],
 "ancestry": "northern",
 "sex": "female"
@@ -716,8 +704,7 @@
 "adult",
 "older",
 "elder",
-"youth",
-"child"
+"youth"
 ],
 "ancestry": "african",
 "sex": "male"
