@@ -1,0 +1,41 @@
+@* A choice as a tile with its glyph (docs/VISUAL_SYSTEM.md 4.19): the trait tile of 4.18 made a button, for every choice that has a
+   glyph of its own (a trait, an ambition, a skill to study). A recessed square in a dull brass ring with a band at its foot by Kind
+   ("nat" steel blue, "apt" green, "amb" gold, "skill" brass), the name under it and one short Note under the name (a price, a level).
+   On: the ring and the glyph lit in brass, a tick at the corner. Locked: dark with a padlock; it can still be pointed at, so its
+   tooltip opens, but a click does nothing (the reason is in Tip, in "you"). Full: the choice is not barred, but as many are chosen as
+   may be: the tile is dimmed, with no padlock, and a click does nothing until one is put back. Mark puts a small brass badge at the top left with its own
+   tooltip (what the start wrote, what a background gives). Any other attribute (a data-* hook for the scripts) lands on the button. *@
+<button type="button" class="ui-pick @Kind @(On ? "on" : "") @(Locked ? "off" : "") @(Full && !On ? "full" : "") @(Small ? "sm" : "") @Class"
+        title="@Tip" aria-pressed="@(On ? "true" : "false")" aria-disabled="@(Locked || (Full && !On) ? "true" : "false")" @onclick="Click" @attributes="Attrs">
+    <span class="ui-pick-face">
+        <Icon Name="@Icon" Tone="@(On || Kind == "amb" ? "brass" : Locked ? "steel" : "ivory")" Size="@(Small ? 22 : 27)" />
+        @if (On) { <i class="ui-pick-tick"><Icon Name="check" Size="10" Class="flat" /></i> }
+        else if (Locked) { <i class="ui-pick-lock"><Icon Name="padlock" Size="10" Class="flat" /></i> }
+        @if (Mark.Length > 0) { <i class="ui-pick-mark" title="@(MarkTip.Length > 0 ? MarkTip : null)"><Icon Name="@Mark" Size="10" Class="flat" /></i> }
+    </span>
+    <span class="ui-pick-nm">@Label</span>
+    @if (Note.Length > 0) { <small class="ui-pick-note @NoteTone">@Note</small> }
+</button>
+@code {
+    [Parameter] public string Icon { get; set; } = "medal";
+    [Parameter] public string Label { get; set; } = "";
+    /// <summary>"nat", "apt", "amb", "skill" or nothing: the colour of the band at the tile's foot.</summary>
+    [Parameter] public string Kind { get; set; } = "";
+    /// <summary>One short line under the name: a price ("4 points"), a level ("3 of 6"), "as written".</summary>
+    [Parameter] public string Note { get; set; } = "";
+    /// <summary>"up", "down", "warn" or nothing: the colour of the note.</summary>
+    [Parameter] public string NoteTone { get; set; } = "";
+    [Parameter] public bool On { get; set; }
+    [Parameter] public bool Locked { get; set; }
+    /// <summary>As many of its kind are chosen as may be: dimmed, no padlock, a click does nothing.</summary>
+    [Parameter] public bool Full { get; set; }
+    [Parameter] public bool Small { get; set; }
+    /// <summary>A glyph for the small badge at the top left (scroll-quill for what the start wrote), and its tooltip.</summary>
+    [Parameter] public string Mark { get; set; } = "";
+    [Parameter] public string MarkTip { get; set; } = "";
+    [Parameter] public string Tip { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attrs { get; set; }
+    private Task Click() => Locked || (Full && !On) ? Task.CompletedTask : OnClick.InvokeAsync();
+}

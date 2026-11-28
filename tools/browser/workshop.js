@@ -39,7 +39,8 @@ require('fs').mkdirSync(shots, { recursive: true });
   await click('.workshop .ui-tab', 'The face'); await page.evaluate(() => { const f = document.querySelector('.workshop .face-pick .face'); if (f) f.click(); }); await page.waitForTimeout(400);
   await page.screenshot({ path: shots + '/workshop-face.png' });
   if (process.argv[4] === 'academy') {
-    await click('.workshop .ui-tab', 'The world'); await click('.workshop .chip', 'At the'); await page.waitForTimeout(300); console.log('academy start: problems ' + (await problems()).length);
+    // where the story opens is a pair of cards on The world (docs/VISUAL_SYSTEM.md 4.19); the Academy's carries data-opening
+    await click('.workshop .ui-tab', 'The world'); await click('.workshop [data-opening=academy]'); await page.waitForTimeout(300); console.log('academy start: problems ' + (await problems()).length);
     await click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 90000 }); await page.waitForTimeout(800);
     const text = await page.evaluate(() => document.body.innerText.replace(/\n/g, ' ').slice(0, 160)); console.log('academy screen: ' + (await page.$('.academy-shell') ? 'up' : 'MISSING') + ' · ' + text);
     await page.screenshot({ path: shots + '/custom-academy.png' }); console.log('errors: ' + errors.length); errors.slice(0, 5).forEach(e => console.log('   ' + e)); await browser.close(); return;

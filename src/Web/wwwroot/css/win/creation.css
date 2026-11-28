@@ -217,13 +217,23 @@
 .fr-tools-div { width: .3333rem; height: .3333rem; transform: rotate(45deg); background: var(--brass-mid); margin: 0 .4rem; box-shadow: 0 0 0 1px #000; }
 .fr-inline { display: inline-flex; gap: .3rem; } .fr-inline .chip { height: 1.7333rem; padding: 0 .6rem; font-size: .8667rem; }
 
-/* skills: thirteen rows in three columns, each its glyph, its name and a stepper */
-.ws-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.6rem; padding: .4rem 1.6rem 0 1.8667rem; }
-.ws-skill { display: grid; grid-template-columns: 1.4667rem minmax(0, 1fr) auto auto; align-items: center; gap: .5333rem; min-height: 2.6667rem; border-bottom: 1px solid rgba(255,255,255,.05); }
-.ws-skill > .icon { width: 1.3333rem; height: 1.3333rem; }
-.ws-skill > span:not(.ui-step) { font: 500 .9333rem/1 var(--f-ui); text-transform: capitalize; color: var(--ink-dim); }
-.ws-skill.has > span:not(.ui-step) { color: var(--ink); font-weight: 600; }
-.ws-skill .ui-step > b { font-size: .9333rem; }
+/* skills: thirteen in three columns, each its glyph in a small tile, its name and level, and a row of pips to click (a pip a step; the
+   lit ones are what it has) */
+.ws-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2667rem 1.6rem; padding: .6667rem 1.6rem 0 1.8667rem; }
+.ws-skill { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: .6667rem; row-gap: .3333rem; padding: .4rem 0; border-bottom: 1px solid rgba(255,255,255,.05); cursor: default; }
+.ws-skill-ico { grid-row: 1 / span 2; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #263045, #0b0e15 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #5b4719, 0 0 0 3px #000, inset 0 1px 0 rgba(255,255,255,.08); }
+.ws-skill-ico .icon { width: 1.3333rem; height: 1.3333rem; }
+.ws-skill.has .ws-skill-ico { background: radial-gradient(circle at 50% 35%, #3a3018, #120e06 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #a5813a, 0 0 0 3px #000, inset 0 1px 0 rgba(255,255,255,.08); }
+.ws-skill-nm { font: 500 .9333rem/1.1 var(--f-ui); color: var(--ink-dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-skill.has .ws-skill-nm { color: var(--ink); font-weight: 600; }
+.ws-skill-v { font: 600 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--brass-hi); }
+.ws-skill-v.ui-mute { color: var(--ink-mute); }
+.ws-pips { grid-column: 2 / -1; display: flex; gap: 2px; }
+.ws-pips button { flex: 1 1 0; max-width: 3.2rem; height: .6667rem; padding: 0; margin: 0; border: 0; border-radius: 1px; cursor: pointer; background: #05070a; box-shadow: inset 0 1px 2px #000, 0 0 0 1px rgba(165,129,58,.35); transition: background .1s, box-shadow .1s; }
+.ws-pips button.on { background: linear-gradient(#f3dd9a, #c9a24a 55%, #8f6c2a); box-shadow: 0 0 0 1px #000, 0 0 5px rgba(246,226,160,.25); }
+.ws-pips button:hover { box-shadow: inset 0 1px 2px #000, 0 0 0 1px var(--brass-hi); }
+.ws-pips button.on:hover { box-shadow: 0 0 0 1px var(--brass-hi), 0 0 6px rgba(246,226,160,.5); }
+.ws-pips:hover button.on { filter: brightness(1.08); }
 @container fr (max-width: 900px) { .ws-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* lines: a label column and its controls, for the drawn stand-in, the Senate, the fleet */
@@ -352,9 +362,48 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ws-rung:hover:not(:disabled) i { box-shadow: inset 0 0 0 1px var(--brass-hi), 0 0 6px rgba(246,226,160,.4); }
 .ws-ladder.off { opacity: .7; }
 .ws-legit { display: flex; align-items: center; gap: .8rem; } .ws-legit .ui-meter { flex: 1; max-width: 18rem; }
-.ws-stocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.6rem; }
-.ws-stock { display: grid; grid-template-columns: 1.4667rem minmax(0, 1fr) auto; align-items: center; gap: .5333rem; padding: .2667rem 0; border-bottom: 1px solid rgba(255,255,255,.05); }
-.ws-stock .fr-good-nm { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); }
+/* the house: the seal beside the name and the colours; the name new or old as two cards; its rank as joined plates and its legitimacy as a
+   bar of pips; the parties as cards in their colour; the culture's Select with the customs it keeps under it */
+.ws-arms { display: flex; align-items: center; gap: 1.2rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.ws-arms > .house-seal, .ws-arms > svg { flex: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.8)); }
+.ws-arms-r { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
+.ws-arms-r .ws-namerow { margin: 0; }
+.ws-swatches { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ws-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.ws-pair .ui-card { min-height: 4.2667rem; }
+.ws-titles .ui-seg { flex-wrap: wrap; }
+.ws-titles .ui-seg button { height: 2.1333rem; padding: 0 .8rem; font-size: .9333rem; }
+.cc-k.ws-k2 { margin-top: .5333rem; }
+.ws-pips.ws-legit-pips { display: flex; max-width: 26rem; }
+.ws-pips.ws-legit-pips button { height: .8rem; }
+.ws-parties { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .4rem; }
+.ws-parties .ui-card { min-height: 3.0667rem; }
+.ws-party .ui-card-ico { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--party, #8c9bb8), inset 0 2px 5px rgba(0,0,0,.85); }
+.ws-culture .ui-select-btn { min-width: 14rem; }
+.ws-culture .ui-menu { min-width: 26rem; }
+.ws-hint { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-mute); }
+/* the treasury: the stocks as the top bar shows them, a well each with its glyph, its figure over its name, and a plus over a minus */
+.ws-stocks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5333rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.ws-stock { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6667rem; min-height: 3.4667rem; padding: .3333rem .3333rem .3333rem .8rem; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.2)), var(--well); box-shadow: var(--sh-inset), 0 0 0 1px rgba(165,129,58,.22); cursor: default; }
+.ws-stock > .icon { width: 1.4667rem; height: 1.4667rem; }
+.ws-stock-v { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.ws-stock-v b { font: 600 1.1333rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.ws-stock-v small { font: 500 .8rem/1.1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-stock-step { display: flex; flex-direction: column; border: 1px solid #000; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ws-stock-step button { width: 1.7333rem; height: 1.3333rem; display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 0; cursor: pointer; color: var(--ink);
+  background: linear-gradient(#323b50, #1c2231); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.ws-stock-step button + button { border-top: 1px solid #000; }
+.ws-stock-step button:hover:not(:disabled) { background: linear-gradient(#3a4560, #212839); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px var(--brass-mid); }
+.ws-stock-step button:active:not(:disabled) { background: #0b0e14; box-shadow: inset 0 2px 3px #000; }
+.ws-stock-step button:disabled { cursor: not-allowed; opacity: .45; }
+.ws-stock-step .icon { width: .6667rem; height: .6667rem; }
+@container fr (max-width: 900px) { .ws-stocks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the Republic: the seat as a card, the patron's arms beside its Select */
+.ws-patron { display: flex; align-items: center; gap: .6667rem; }
+.ws-patron-none { width: 1.7333rem; height: 1.7333rem; display: grid; place-items: center; border-radius: 50%; background: #090b10; box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(165,129,58,.3); }
+.ws-patron-sel .ui-select-btn { min-width: 17rem; }
+.ws-patron-sel .ui-menu { max-height: 22rem; overflow-y: auto; min-width: 22rem; }
 .ws-kin .ws-kin-row .ui-row-sub { margin-top: .2rem; }
 .fr-in.ws-kin-nm { height: 1.8667rem; width: 13rem; max-width: 100%; font: 500 .9333rem/1 var(--f-ui); }
 .ws-kin .ui-menu { right: 0; left: auto; min-width: 18rem; max-height: 22rem; overflow-y: auto; }
@@ -425,6 +474,105 @@ label.fr-line:has(input[type=number]) { grid-template-columns: 16rem 7rem auto; 
 .ws-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 1.0667rem; align-items: start; }
 .ws-two .fr-colour { flex-direction: column; align-items: flex-start; }
 @container fr (max-width: 760px) { .ws-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- the character, chosen as a strategy game's creator chooses it (docs/VISUAL_SYSTEM.md 4.19, 10): each choice by its face or its
+   glyph, never from a list of words. Who (the face as each sex would wear it, the name an engraved line); the service as cards with what
+   each teaches and the house's estate it feeds, beside the ambitions as gold tiles; the backgrounds as cards with what each gives; the
+   traits as tiles, the start's own marked, a background's marked and lit. A block is headed by a small-capital label with what it now
+   holds beside it, not by a column of labels. ---- */
+.cc-k { display: flex; align-items: baseline; gap: .6667rem; font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+.cc-k > span { font: 500 .9333rem/1.2 var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--brass-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.6rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.cc-sexes { display: flex; gap: .8rem; }
+.cc-sex { display: flex; flex-direction: column; align-items: center; gap: .3333rem; padding: 0; margin: 0; background: none; border: 0; color: var(--ink-dim); cursor: pointer; text-transform: none; letter-spacing: 0; }
+.cc-sex .portrait { transition: filter .12s, transform .12s; filter: saturate(.6) brightness(.72); }
+.cc-sex:hover .portrait, .cc-sex:focus-visible .portrait { filter: saturate(.9) brightness(.95); transform: translateY(-1px); }
+.cc-sex.on .portrait { filter: drop-shadow(0 0 1.5px var(--brass-hi)) drop-shadow(0 0 8px rgba(246,226,160,.45)); }
+.cc-sex:focus-visible { outline: 0; }
+.cc-sex-nm { font: 600 .8667rem/1.1 var(--f-ui); color: var(--ink-dim); }
+.cc-sex.on .cc-sex-nm { color: var(--brass-hi); }
+.cc-sex small { margin-top: -.2rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--brass-ink); }
+.cc-name { display: flex; flex-direction: column; gap: .3333rem; min-width: 0; text-transform: none; letter-spacing: 0; font-size: inherit; color: inherit; cursor: text; }
+.cc-name-row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.cc-name-row .icon { width: 1.3333rem; height: 1.3333rem; flex: none; }
+.fr-in.cc-name-in { flex: 1 1 auto; min-width: 0; max-width: 34rem; }
+.cc-name > small { font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-mute); }
+.cc-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.0667rem 1.6rem; align-items: start; margin: 1.0667rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.cc-two.cc-traits { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+.cc-block { display: flex; flex-direction: column; gap: .6667rem; min-width: 0; }
+.cc-tracks { display: flex; flex-direction: column; gap: .4rem; }
+.cc-tracks .ui-card { min-height: 3.6rem; padding-top: .4667rem; padding-bottom: .4667rem; }
+.cc-tracks .ui-card-fx { margin-top: .3333rem; }
+.cc-tracks .ui-fx:not(.word) { padding: 0 .3333rem; }
+.ui-picks.cc-ambitions { grid-template-columns: repeat(auto-fill, minmax(5.4667rem, 1fr)); padding-top: .4rem; }
+.ui-picks.cc-trait-tiles { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); padding-top: .4rem; }
+.ui-cards.cc-backgrounds { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.cc-backgrounds .ui-card { align-content: start; }
+/* the header: the character's traits and ambition as the You window shows them, where the header has the height for them */
+.fr-win .cc-head-traits { margin-top: .8rem; }
+.fr-win .cc-head-traits .you-trait { cursor: help; }
+@media (max-height: 860px) { .fr-win .cc-head-traits { display: none; } }
+@container fr (max-width: 900px) {
+  .cc-two, .cc-two.cc-traits { grid-template-columns: minmax(0, 1fr); }
+  .ui-cards.cc-backgrounds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container fr (max-width: 560px) { .cc-who { grid-template-columns: minmax(0, 1fr); } .ui-cards.cc-backgrounds { grid-template-columns: minmax(0, 1fr); } }
+/* the workshop's person: the faces, then the name over the age; under the service cards the ladder of its ranks */
+.ws-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.6rem; min-width: 0; }
+.ws-age { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.5rem; }
+.ws-age-v { font: 600 1.3333rem/1 var(--f-ui); color: var(--ink); display: flex; align-items: baseline; gap: .4rem; }
+.ws-age-v small { font: 500 .8667rem/1 var(--f-ui); color: var(--ink-mute); }
+.ws-rankrow { display: flex; flex-direction: column; gap: .4rem; margin-top: .2667rem; }
+.ws-rankrow .ws-ladder { min-height: 1.8667rem; }
+@container fr (max-width: 760px) { .ws-id { grid-template-columns: minmax(0, 1fr); } .ws-age { padding-bottom: 0; } }
+/* the family: a card a relative, their face at the left; at the top what they are to you, their sex where it is a choice, their age and
+   Remove; under it their name as an engraved line; then, from sixteen, their service as icon plates, their step on the ladder, and what
+   they are known for and their gift as two small tiles, each opening its choices in a strip under the card */
+.ws-pair.ws-wed { margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); max-width: 40rem; }
+.ws-kin-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.0667rem; align-items: start; margin: .6667rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); padding: .8rem 1.0667rem .8rem .8rem;
+  border: 1px solid #000; border-radius: 2px; background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.16)), linear-gradient(90deg, rgba(201,162,74,.06), rgba(201,162,74,0) 60%); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(165,129,58,.18); }
+.ws-kin-main { display: flex; flex-direction: column; gap: .5333rem; min-width: 0; }
+.ws-kin-head { display: flex; align-items: center; flex-wrap: wrap; gap: .5333rem .8rem; }
+.ws-kin-card .ws-kin-what { min-width: 0; font: 600 1.0667rem/1.1 var(--f-display); letter-spacing: .03em; color: #f0e4c4; }
+.ws-kin-x { margin-left: auto; }
+.ws-kin-sex button { height: 1.7333rem; padding: 0 .6rem; }
+.fr-in.ws-kin-nm { width: 100%; max-width: 24rem; height: auto; padding: .1333rem .2667rem; border: 0; border-bottom: 1px solid rgba(201,162,74,.35); border-radius: 0; background: transparent; box-shadow: none;
+  font: 600 1.0667rem/1.2 var(--f-display); letter-spacing: .03em; color: #f5e9c9; }
+.fr-in.ws-kin-nm:focus { outline: 0; border-bottom-color: var(--brass-hi); background: rgba(5,7,10,.4); }
+.fr-in.ws-kin-nm::placeholder, .fr-in.cc-name-in::placeholder { font: italic 400 .9333rem/1.2 var(--f-ui); letter-spacing: 0; color: var(--ink-mute); }
+.ws-kin-card.dead { background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.2)); }
+.ws-kin-card.dead .ws-kin-what { color: var(--ink-dim); }
+.ws-kin-life button { height: 1.7333rem; padding: 0 .6rem; }
+.ws-kin-is { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .6667rem 1.0667rem; margin-top: .2667rem; }
+.ws-kin-track { align-self: center; }
+.ws-kin-track button { height: 2rem; min-width: 2.1333rem; padding: 0 .5333rem; }
+.ws-kin-track button .icon { width: 1.0667rem; height: 1.0667rem; }
+.ws-kin-ladder { align-self: center; min-height: 2rem; }
+.ws-kin-is .ui-pick { width: auto; min-width: 5.0667rem; }
+.ui-pick.open .ui-pick-face { box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass-hi), 0 0 0 3px #000, 0 0 12px rgba(246,226,160,.45); }
+.ui-picks.ws-kin-pick { grid-template-columns: repeat(auto-fill, minmax(5.0667rem, 1fr)); padding: .8rem .6667rem .6rem; border-radius: 2px; background: rgba(4,6,10,.55); box-shadow: var(--sh-inset); }
+.ws-kin-house { display: flex; flex-direction: column; gap: .4rem; margin-top: .2667rem; padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.06); }
+.ws-parent { display: flex; align-items: center; gap: .8rem; margin: .8rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); }
+.ws-parent .ws-kin-what { min-width: 4.4rem; font: 600 1rem/1 var(--f-display); letter-spacing: .03em; color: var(--ink); }
+.ws-parent .ui-seg button { height: 1.8667rem; }
+/* what it holds: the fleet as a stock well; each venture a plate with its medallion, its kind and its system as Selects, Remove, and what it
+   brings and needs as chips */
+.ws-stocks.ws-fleet { grid-template-columns: minmax(0, 15rem); }
+.ws-venture { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; align-items: start; margin: .6667rem var(--fr-gut-r, 1.6rem) 0 var(--fr-gut-l, 1.8667rem); padding: .6667rem .8rem;
+  border: 1px solid #000; border-radius: 2px; background: linear-gradient(#202736, #141923); box-shadow: var(--sh-plate); }
+.ws-venture-main { display: flex; flex-direction: column; gap: .5333rem; min-width: 0; }
+.ws-venture-head { display: flex; align-items: center; flex-wrap: wrap; gap: .5333rem; }
+.ws-venture-at { font: italic 400 .9333rem/1 var(--f-prose); color: var(--ink-dim); }
+.ws-venture-kind .ui-select-btn { min-width: 15rem; } .ws-venture-kind .ui-menu { min-width: 24rem; max-height: 22rem; overflow-y: auto; }
+.ws-venture-sys .ui-select-btn { min-width: 12rem; }
+.ws-venture-fx { display: flex; flex-wrap: wrap; align-items: center; gap: .2667rem .3333rem; }
+.ws-venture-fx .ws-hint { flex-basis: 100%; margin-top: .1333rem; }
+/* Begin with: each boost a card that is pressed in when taken (4.19), its check well at the left, not a list of ticked lines */
+.fr-boosts { gap: .5333rem 1.0667rem; padding-top: .8rem; }
+.fr-boosts .boost { min-height: 3.4667rem; padding: .5333rem .8rem; border: 1px solid #000; border-bottom: 1px solid #000; border-radius: 2px; background: linear-gradient(#242b3b, #151a25); box-shadow: var(--sh-plate); transition: box-shadow .12s, background .12s; }
+.fr-boosts .boost:hover { background: linear-gradient(#2d3548, #1a1f2c); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid), 0 0 10px rgba(232,196,110,.16); }
+.fr-boosts .boost.on { background: linear-gradient(#2b2413, #15110a); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px rgba(201,162,74,.7), inset 0 -2px 0 var(--brass), 0 0 12px rgba(232,196,110,.18); }
+.fr-boosts .boost .ui-check-box { width: 1.4667rem; height: 1.4667rem; }
 /* the face: plates of 96 by 120 in a grid that fills the body, the name under the plate on a caption line, never over the picture */
 .face-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .9333rem .8rem; }
 .face-pick .face, .face-pick .chip.dice { width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 0; background: none; overflow: visible; }

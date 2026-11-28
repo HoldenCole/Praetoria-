@@ -86,69 +86,121 @@
                     var house = p != null ? sc.Houses.FirstOrDefault(h => h.Id == p.HouseId) : null;
                     string era = sc.Era == "imperium" ? World.EraImperium : World.EraRepublic;
                     var hard = Hardness(_scenario);
+                    var made = p != null ? Made(p) : null;
                     <WindowHeader Scene="@SceneOf(_scenario)" Kicker="@KickerOf(sc)" Title="@Title(_scenario)" Figures="FiguresOf(sc)" Class="fr-head">
                         <Who>
-                            @if (p != null) { <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Accent="@Palette.Player" Size="150" Height="188" Opens="false" Ancestry="@AncestryOf(_scenario)" /> }
+                            @if (p != null && made != null) { <Portrait Id="@p.Id" Name="@made.Name" Sex="@made.Sex" Age="@p.Age" Accent="@Palette.Player" Size="150" Height="188" Opens="false" Ancestry="@AncestryOf(_scenario)" /> }
                         </Who>
-                        <Lede>@if (p != null) { @LedeOf(sc, p, house) }</Lede>
+                        <Lede>@if (p != null && made != null) { @LedeOf(sc, p, house, made) }</Lede>
                         <Facts>
                             <span><Icon Name="@(sc.Era == "imperium" ? "throne-king" : "greek-temple")" Tone="ivory" Size="16" />@(sc.Era == "imperium" ? "The Imperium" : "The Republic")</span>
                             @if (house != null) { <span><Icon Name="castle" Tone="ivory" Size="16" />@house.Name</span> }
                             @if (hard is { } hh) { <span class="fr-fact-hard @hh.tone" title="@hh.why"><Icon Name="@(hh.tone == "warn" ? "threat" : "laurels")" Tone="@(hh.tone == "warn" ? "ember" : "good")" Size="16" />@Cap(hh.word)</span> }
                         </Facts>
+                        <ChildContent>
+                            @* the character as the choices so far make them: their traits and ambition as the You window shows them, changing as
+                               the tiles below are pressed *@
+                            @if (made != null)
+                            {
+                                var ambNow = G.Content!.Traits.Ambitions.FirstOrDefault(a => a.Id == made.Ambition);
+                                <div class="you-traits cc-head-traits" data-made-traits="@string.Join(",", made.Nature.Concat(made.Aptitude))">
+                                    @foreach (var t in made.Nature) { <div class="you-trait" title="@($"[{Workshop.TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile nat"><Icon Name="@Workshop.TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
+                                    @foreach (var t in made.Aptitude) { <div class="you-trait" title="@($"[{Workshop.TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile apt"><Icon Name="@Workshop.TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
+                                    @if (ambNow != null) { <i class="you-tsep"></i><div class="you-trait amb" title="@($"[{Workshop.AmbitionIcon(ambNow.Id)}] Ambition: {ambNow.Name}\n{ambNow.Description}")"><span class="you-tile amb"><Icon Name="@Workshop.AmbitionIcon(ambNow.Id)" Tone="brass" Size="27" /></span><span>@ambNow.Name</span></div> }
+                                </div>
+                            }
+                        </ChildContent>
                     </WindowHeader>
                     <div class="ui-wbody fades fr-body">
                         <p class="ui-lede fr-lede">@BodyLede(sc)</p>
 
-                        <Section Title="The character" Info="Leave anything blank to play the scenario's protagonist as written. A name, a sex, a service, an ambition, a background and the traits you pick replace what the scenario wrote.">
-                            <Right><span>as written: <b>@_protagonistName</b></span></Right>
-                            <ChildContent>
-                                <div class="fr-rules fr-who">
-                                    <div class="fr-rule" title="Their name; blank keeps the scenario's"><Icon Name="scroll-quill" Tone="ivory" Size="18" /><span class="fr-rule-nm">Name</span>
-                                        <span class="fr-rule-v"><input class="fr-in ui-input" @bind="_name" placeholder="@_protagonistName" aria-label="Name" /></span></div>
-                                    @(Rule("sex", "three-friends", "ivory", "Sex", "As written keeps the scenario's", _sex, v => _sex = v, ("", "As written", "As the scenario wrote them"), ("male", "Male", "A man"), ("female", "Female", "A woman")))
-                                    <div class="fr-rule" data-setting="track"><Icon Name="@(_track != "" ? Workshop.TrackIcon(_track) : "upgrade")" Tone="ivory" Size="18" /><span class="fr-rule-nm" title="The service they rise in">Career track</span>
-                                        <span class="fr-rule-v"><Select Options="@(new[] { new Select.Option("", "As written") }.Concat(G.Content!.Careers.Defs.Select(t => new Select.Option(t.Id, t.Name))).ToList())" Value="@_track" Tip="The service they rise in; as written keeps the scenario's" OnChange="v => _track = v" /></span></div>
-                                    <div class="fr-rule" data-setting="ambition"><Icon Name="@(_ambition != "" ? Workshop.AmbitionIcon(_ambition) : "stairs-goal")" Tone="brass" Size="18" /><span class="fr-rule-nm" title="What they are after">Ambition</span>
-                                        <span class="fr-rule-v"><Select Options="@(new[] { new Select.Option("", "As written") }.Concat(G.Content!.Traits.Ambitions.Select(a => new Select.Option(a.Id, a.Name))).ToList())" Value="@_ambition" Tip="What they are after; as written keeps the scenario's" OnChange="v => _ambition = v" /></span></div>
-                                </div>
-                                @if (_track != "") { <p class="fr-says" data-track-says><Icon Name="@Workshop.TrackIcon(_track)" Tone="brass" Size="18" /><span>@TrackSays(_track)</span></p> }
-                                @if (_ambition != "" && G.Content!.Traits.Ambitions.FirstOrDefault(a => a.Id == _ambition) is { } amb) { <p class="fr-says" data-ambition-says><Icon Name="@Workshop.AmbitionIcon(amb.Id)" Tone="brass" Size="18" /><span><b>@amb.Name.</b> @amb.Description Reports that speak to what you want come to you more often, and the You window shows how near you are.</span></p> }
-                            </ChildContent>
-                        </Section>
+                        @if (p != null && made != null)
+                        {
+                            var written = Written(p);
+                            <Section Title="The character" Info="Leave a choice as it stands to play the start's own protagonist. A name, a sex, a service, an ambition and a background replace what the start wrote, and the traits you choose take the place of the start's own.">
+                                <Right><span>as written: <b>@_protagonistName</b></span></Right>
+                                <ChildContent>
+                                    @* who: the face as each sex would wear it, the written one marked, and the name as an engraved line *@
+                                    <div class="cc-who">
+                                        <div class="cc-sexes" role="radiogroup" aria-label="Sex">
+                                            @foreach (var (sx, word) in new[] { ("male", "A man"), ("female", "A woman") })
+                                            {
+                                                string sv = sx; bool on = made.Sex == sx; bool asWritten = p.Sex == sx;
+                                                <button type="button" class="cc-sex @(on ? "on" : "")" role="radio" aria-checked="@(on ? "true" : "false")" data-sex="@sx" title="@(asWritten ? $"{word}, as the start wrote {_protagonistName}" : $"{word}: the start's {_protagonistName} made {(sx == "female" ? "a woman" : "a man")}")" @onclick="() => _sex = sv == p.Sex ? string.Empty : sv">
+                                                    <Portrait Id="@p.Id" Name="@made.Name" Sex="@sx" Age="@p.Age" Accent="@Palette.Player" Size="58" Height="70" Opens="false" Ancestry="@AncestryOf(_scenario)" />
+                                                    <span class="cc-sex-nm">@word</span>@if (asWritten) { <small>as written</small> }
+                                                </button>
+                                            }
+                                        </div>
+                                        <label class="cc-name" title="Their name. Leave it, and they keep the one the start wrote.">
+                                            <span class="cc-k">Name</span>
+                                            <span class="cc-name-row"><Icon Name="scroll-quill" Tone="brass" Size="20" /><input class="fr-in ws-title-in cc-name-in" @bind="_name" @bind:event="oninput" placeholder="@_protagonistName" aria-label="Name" maxlength="40" /></span>
+                                            <small>@(_name.Trim().Length > 0 ? $"In place of {_protagonistName}, the name the start wrote." : "The name the start wrote. Write another to change it.")</small>
+                                        </label>
+                                    </div>
 
-                        <Section Title="Background" Count="@G.Content!.Backgrounds.Defs.Count.ToString()" Info="Where the protagonist comes from: it moves the house's standing and purse, and gives a little of what that life teaches.">
-                            <div class="fr-picks">
-                                <button class="fr-pick @(_background == "" ? "on" : "")" title="Keep the background the scenario wrote" @onclick='() => _background = ""'><Icon Name="scroll-unfurled" Tone="@(_background == "" ? "brass" : "ivory")" Size="18" />As written</button>
-                                @foreach (var b in G.Content!.Backgrounds.Defs)
-                                {
-                                    <button class="fr-pick @(_background == b.Id ? "on" : "")" @onclick="() => _background = b.Id" title="@b.Description"><Icon Name="@Workshop.BackgroundIcon(b.Id)" Tone="@(_background == b.Id ? "brass" : "ivory")" Size="18" />@b.Name</button>
-                                }
-                            </div>
-                            @if (_background != "" && G.Content!.Backgrounds.ById(_background) is { } bgd)
-                            {
-                                <p class="fr-says bg-desc"><Icon Name="@Workshop.BackgroundIcon(bgd.Id)" Tone="brass" Size="18" /><span>@bgd.Description <span class="ui-dim">@BackgroundEffects(bgd)</span></span></p>
-                            }
-                        </Section>
+                                    @* the service and the ambition side by side: a card for each service with what it teaches, a gold tile for each ambition *@
+                                    <div class="cc-two">
+                                        <div class="cc-block" data-setting="track">
+                                            <div class="cc-k">Service<span>@Cap(G.Content!.Careers.ById(made.Track)?.NameIn(era) ?? made.Track)</span></div>
+                                            <div class="cc-tracks">
+                                                @foreach (var t in G.Content!.Careers.Defs)
+                                                {
+                                                    string tid = t.Id; bool on = made.Track == tid; string deflt = written.TrackOr(made.Bg);
+                                                    <PickCard Icon="@Workshop.TrackIcon(tid)" Label="@Cap(t.NameIn(era))" Sub="@Workshop.TrackLine(tid)" On="on" Class="cc-track"
+                                                              Mark="@(p.CareerTrack == tid ? "as written" : made.Bg?.TrackHint == tid ? "your background" : "")"
+                                                              MarkTip="@(p.CareerTrack == tid ? $"The service the start wrote for {_protagonistName}" : $"{made.Bg?.Name} leans this way: unless you choose another, it is this service")"
+                                                              Tip="@($"[{Workshop.TrackIcon(tid)}] {Cap(t.NameIn(era))}\n{TrackSays(tid)}")" OnClick="() => _track = tid == deflt ? string.Empty : tid" data-track="@tid">
+                                                        @foreach (var sk in EducationSystem.TrackSkills(tid)) { <span class="ui-fx word" title="@($"[{Workshop.SkillIcon(sk)}] {Cap(sk)}\nThe service teaches it.")"><Icon Name="@Workshop.SkillIcon(sk)" Tone="ivory" Size="14" />@Cap(sk)</span> }
+                                                    </PickCard>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="cc-block" data-setting="ambition">
+                                            <div class="cc-k">Ambition<span>@(G.Content!.Traits.Ambitions.FirstOrDefault(a => a.Id == made.Ambition)?.Name ?? "none")</span></div>
+                                            <div class="ui-picks cc-ambitions">
+                                                @foreach (var a in G.Content!.Traits.Ambitions)
+                                                {
+                                                    string aid = a.Id; bool on = made.Ambition == aid; string deflt = written.AmbitionOr(made.Bg);
+                                                    <PickTile Icon="@Workshop.AmbitionIcon(aid)" Label="@a.Name" Kind="amb" On="on"
+                                                              Mark="@(p.Ambition == aid ? "scroll-quill" : made.Bg?.AmbitionHint == aid ? Workshop.BackgroundIcon(made.Bg.Id) : "")"
+                                                              MarkTip="@(p.Ambition == aid ? "The ambition the start wrote" : $"{made.Bg?.Name} leans this way")"
+                                                              Tip="@($"[{Workshop.AmbitionIcon(aid)}] {a.Name}\n{a.Description}\nReports that speak to what you want come to you more often, and the You window shows how near you are.")"
+                                                              OnClick="() => _ambition = aid == deflt || (on && _ambition == aid) ? string.Empty : aid" data-ambition="@aid" />
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </ChildContent>
+                            </Section>
 
-                        <Section Title="Nature" Count="@($"{_nature.Count} of {CharacterCreation.MaxPickedNature}")" Info="How they are, and what costs them sleep. Up to two, added to what the scenario wrote.">
-                            <div class="fr-picks">
-                                @foreach (var t in G.Content!.Traits.Nature)
-                                {
-                                    bool on = _nature.Contains(t.Id); bool full = !on && _nature.Count >= CharacterCreation.MaxPickedNature;
-                                    <button class="fr-pick tn @(on ? "on" : "") @(full ? "full" : "")" title="@(full ? $"Up to {CharacterCreation.MaxPickedNature}: un-pick one first. {t.Description}" : t.Description)" @onclick="() => Toggle(_nature, t.Id, CharacterCreation.MaxPickedNature)"><Icon Name="@Workshop.TraitIcon(t.Id)" Tone="@(on ? "brass" : "ivory")" Size="18" />@t.Name</button>
-                                }
-                            </div>
-                        </Section>
-                        <Section Title="Aptitude" Count="@($"{_aptitude.Count} of {CharacterCreation.MaxPickedAptitude}")" Info="What they are good at. Up to two, added to what the scenario wrote.">
-                            <div class="fr-picks">
-                                @foreach (var t in G.Content!.Traits.Aptitude)
-                                {
-                                    bool on = _aptitude.Contains(t.Id); bool full = !on && _aptitude.Count >= CharacterCreation.MaxPickedAptitude;
-                                    <button class="fr-pick ta @(on ? "on" : "") @(full ? "full" : "")" title="@(full ? $"Up to {CharacterCreation.MaxPickedAptitude}: un-pick one first. {t.Description}" : t.Description)" @onclick="() => Toggle(_aptitude, t.Id, CharacterCreation.MaxPickedAptitude)"><Icon Name="@Workshop.TraitIcon(t.Id)" Tone="@(on ? "brass" : "ivory")" Size="18" />@t.Name</button>
-                                }
-                            </div>
-                        </Section>
+                            <Section Title="Background" Count="@G.Content!.Backgrounds.Defs.Count.ToString()" Info="Where the protagonist comes from: it moves the house's standing and purse, gives a little of what that life teaches, and may lean toward a service and an ambition.">
+                                <Right><span>@(made.Bg != null ? made.Bg.Name : "as written: none added")</span></Right>
+                                <ChildContent>
+                                    <div class="ui-cards cc-backgrounds">
+                                        <PickCard Icon="scroll-unfurled" Label="As written" Sub="Nothing added to the start" On="@(made.Bg == null)" Tip="Keep the start as it was written: no background added" OnClick='() => _background = ""' data-background="" />
+                                        @foreach (var b in G.Content!.Backgrounds.Defs)
+                                        {
+                                            string bid = b.Id;
+                                            <PickCard Icon="@Workshop.BackgroundIcon(bid)" Label="@b.Name" On="@(made.Bg?.Id == bid)" Tip="@($"[{Workshop.BackgroundIcon(bid)}] {b.Name}\n{b.Description}")" OnClick="() => _background = _background == bid ? string.Empty : bid" data-background="@bid">
+                                                @Workshop.BackgroundFx(b, G.Content!.Traits)
+                                            </PickCard>
+                                        }
+                                    </div>
+                                </ChildContent>
+                            </Section>
+
+                            @* the traits as tiles, the two kinds side by side; what the start wrote is marked, what a background adds is marked and lit *@
+                            <Section Title="Nature and aptitude" Info="@($"Nature is how they are, and what costs them sleep; aptitude is what they are good at. Choose up to {CharacterCreation.MaxPickedNature} of each: those you choose take the place of the start's own. A background adds its own on top.")">
+                                <Right><span>@TraitsRight(written, made)</span></Right>
+                                <ChildContent>
+                                    <div class="cc-two cc-traits">
+                                        @TraitGroup("Nature", "nat", G.Content!.Traits.Nature, _nature, written.Nature, made.Bg?.Nature, CharacterCreation.MaxPickedNature)
+                                        @TraitGroup("Aptitude", "apt", G.Content!.Traits.Aptitude, _aptitude, written.Aptitude, made.Bg?.Aptitude, CharacterCreation.MaxPickedAptitude)
+                                    </div>
+                                </ChildContent>
+                            </Section>
+                        }
 
                         @Rules()
                     </div>
@@ -246,6 +298,8 @@
     private void Pick(string id)
     {
         _custom = false;
+        // the traits chosen begin from the start's own protagonist (ToggleTrait), so they belong to that start and not the next
+        if (id != _scenario) { _nature.Clear(); _aptitude.Clear(); }
         _scenario = id;
         var sc = _scenarios[id];
         _protagonistName = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId)?.Name ?? "";
@@ -303,44 +357,94 @@
         return $"{(hard is { } h ? h.why + " " : "")}{sc.Holdings.Count} holdings, {sc.Fleets.Count} fleets in play.";
     }
     private static string KickerOf(Scenario sc) => sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
-    private string LedeOf(Scenario sc, Character p, House? house)
+    /// <summary>The header's line: the protagonist as the choices so far make them (their name, their rank in the service they rise in).</summary>
+    private string LedeOf(Scenario sc, Character p, House? house, MadeOf m)
     {
-        var rank = G.Content!.Careers.RankName(p.CareerTrack, p.CareerRank, sc.Era) ?? "";
+        var rank = G.Content!.Careers.RankName(m.Track, p.CareerRank, sc.Era) ?? "";
         string title = house != null ? G.Content!.Titles.NameOf(house.Title, sc.Era) : "";
-        return sc.Academy ? $"{p.Name}, a cadet of sixteen, of {house?.Name ?? p.HouseId}." : $"{p.Name}, {p.Age}, {(rank.Length > 0 ? rank + " of " : "of ")}{house?.Name ?? p.HouseId}{(title.Length > 0 ? ", " + title : "")}.";
+        return sc.Academy ? $"{m.Name}, a cadet of sixteen, of {house?.Name ?? p.HouseId}." : $"{m.Name}, {p.Age}, {(rank.Length > 0 ? rank + " of " : "of ")}{house?.Name ?? p.HouseId}{(title.Length > 0 ? ", " + title : "")}.";
     }
-    /// <summary>The plinth: what the start holds, in five figures.</summary>
+    /// <summary>The plinth: the protagonist and their house as the start writes them, the background's part in the legitimacy shown as a
+    /// change. The treasury is left to the background's own card: the first year's takings come in before the map opens, so a figure here
+    /// would not be the one the top bar shows a moment later.</summary>
     private IReadOnlyList<WindowHeader.Figure> FiguresOf(Scenario sc)
     {
-        var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId);
-        var mine = p != null ? sc.Holdings.Count(h => h.OwnerId == p.HouseId) : 0;
+        var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId); var house = p != null ? sc.Houses.FirstOrDefault(h => h.Id == p.HouseId) : null;
+        var bg = _background.Length > 0 ? G.Content?.Backgrounds.ById(_background) : null;
+        int worlds = p != null ? sc.Holdings.Count(h => h.OwnerId == p.HouseId) : 0, fleets = p != null ? sc.Fleets.Count(f => f.OwnerId == p.HouseId) : 0;
+        int legit = house?.Legitimacy ?? 0, legitNow = Math.Clamp(legit + (bg?.Legitimacy ?? 0), 0, 100);
         return new List<WindowHeader.Figure>
         {
             new("roman-toga", (p?.Age ?? 0).ToString(), "Age", "ivory", Tip: $"[roman-toga] The protagonist's age\n{p?.Name} is {p?.Age} when the saga opens."),
-            new("castle", sc.Houses.Count.ToString(), "Houses", "brass", Tip: "[castle] Houses\nThe houses of the Reach at the start, yours among them."),
-            new("three-friends", sc.Characters.Count.ToString(), "Souls", "ivory", Tip: "[three-friends] Souls\nThe people written into the start: the houses' heads, their kin and their rivals."),
-            new("ringed-planet", sc.Holdings.Count.ToString(), "Holdings", "ivory", Tip: $"[ringed-planet] Holdings\nThe worlds and stations held at the start, {mine} of them by the protagonist's house."),
-            new("fleet", sc.Fleets.Count.ToString(), "Fleets", "steel", Tip: "[fleet] Fleets\nThe fleets in play at the start, of every house and office.")
+            new("legitimacy", legitNow.ToString(), "Legitimacy", "ivory", Delta: legitNow != legit ? Signed(legitNow - legit) : "",
+                Tip: $"[legitimacy] Legitimacy\nHow far the Reach accepts your house's right to what it holds, as the start writes it: {legit}.{(bg != null && bg.Legitimacy != 0 ? $"\n{bg.Name}: {Signed(bg.Legitimacy)}." : "")}"),
+            new("ringed-planet", worlds.ToString(), "Holdings", "ivory", Tip: $"[ringed-planet] Holdings\nThe worlds and stations your house holds at the start, of {sc.Holdings.Count} in play."),
+            new("fleet", fleets.ToString(), "Fleets", "steel", Tip: $"[fleet] Fleets\nThe fleets your house commands at the start, of {sc.Fleets.Count} in play."),
+            new("castle", sc.Houses.Count.ToString(), "Houses", "brass", Tip: "[castle] Houses\nThe houses of the Reach at the start, yours among them.")
         };
-    }
-
-    private static string BackgroundEffects(BackgroundDef b)
-    {
-        var parts = new List<string>();
-        if (b.Legitimacy != 0) parts.Add($"legitimacy {Signed(b.Legitimacy)}");
-        if (!b.Treasury.IsEmpty()) parts.Add("treasury " + CourtProjection.Bundle(b.Treasury));
-        if (b.Nature.Count > 0) parts.Add("nature +" + string.Join(", ", b.Nature));
-        if (b.Aptitude.Count > 0) parts.Add("aptitude +" + string.Join(", ", b.Aptitude));
-        if (b.Skills.Count > 0) parts.Add(string.Join(", ", b.Skills.Select(s => $"{s.Key} {Signed(s.Value)}")));
-        if (b.Stress != 0) parts.Add($"strain {Signed(b.Stress)}");
-        return parts.Count == 0 ? "" : ": " + string.Join(" · ", parts);
     }
     private static string Signed(int n) => (n > 0 ? "+" : "") + Counted.Figure(n);
 
-    private static void Toggle(List<string> set, string id, int max)
+    /// <summary>The protagonist as the start wrote them: what "as written" means for each choice.</summary>
+    private sealed record WrittenOf(string Track, string Ambition, IReadOnlyCollection<string> Nature, IReadOnlyCollection<string> Aptitude)
     {
-        if (set.Contains(id)) set.Remove(id);
-        else if (set.Count < max) set.Add(id);
+        /// <summary>The service with nothing chosen: the background's leaning, else the start's own (CharacterCreation.Apply).</summary>
+        public string TrackOr(BackgroundDef? bg) => bg?.TrackHint ?? Track;
+        public string AmbitionOr(BackgroundDef? bg) => bg?.AmbitionHint ?? Ambition;
+    }
+    private static WrittenOf Written(Character p) => new(p.CareerTrack, p.Ambition, p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(), p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).ToList());
+    /// <summary>The protagonist as the choices so far would make them, by the same rules CharacterCreation.Apply follows: a name, a sex, a
+    /// service and an ambition replace the start's (a background's leaning stands in for a service or an ambition not chosen); traits chosen
+    /// take the place of the start's own, and a background adds its own on top. Read here only to show it.</summary>
+    private sealed record MadeOf(string Name, string Sex, string Track, string Ambition, IReadOnlyList<string> Nature, IReadOnlyList<string> Aptitude, BackgroundDef? Bg);
+    private MadeOf Made(Character p)
+    {
+        var bg = _background.Length > 0 ? G.Content!.Backgrounds.ById(_background) : null; var w = Written(p);
+        List<string> Traits(List<string> picks, IReadOnlyCollection<string> written, IReadOnlyList<string>? added) => (picks.Count > 0 ? picks : written).Concat(added ?? Array.Empty<string>()).Distinct().ToList();
+        return new(_name.Trim().Length > 0 ? _name.Trim() : p.Name, _sex.Length > 0 ? _sex : p.Sex, _track.Length > 0 ? _track : w.TrackOr(bg), _ambition.Length > 0 ? _ambition : w.AmbitionOr(bg),
+            Traits(_nature, w.Nature, bg?.Nature), Traits(_aptitude, w.Aptitude, bg?.Aptitude), bg);
+    }
+    private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
+    private string TraitDesc(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Description ?? "";
+
+    /// <summary>A trait chosen or put back. The first choice starts from what the start wrote, since a choice takes its place; a trait a
+    /// background gives is not the player's to take away.</summary>
+    private static void ToggleTrait(List<string> picks, IReadOnlyCollection<string> written, string id, int max, bool given)
+    {
+        bool mine = (picks.Count > 0 ? (IReadOnlyCollection<string>)picks : written).Contains(id);
+        if (given && !mine) return;
+        if (picks.Count == 0) picks.AddRange(written);
+        if (!picks.Remove(id) && picks.Count < max) picks.Add(id);
+    }
+    /// <summary>What goes to CharacterCreation: nothing when the choice is the start's own, so a start left alone is begun exactly as before.</summary>
+    private static List<string> Chosen(List<string> picks, IReadOnlyCollection<string> written) => picks.Count == 0 || (picks.Count == written.Count && picks.All(written.Contains)) ? new List<string>() : picks.ToList();
+
+    /// <summary>One kind of trait as tiles: the ones held lit, the start's own marked with a quill, a background's marked with its glyph.</summary>
+    private RenderFragment TraitGroup(string title, string kind, IReadOnlyList<TraitDef> defs, List<string> picks, IReadOnlyCollection<string> written, IReadOnlyList<string>? given, int max) => __builder =>
+    {
+        var shown = picks.Count > 0 ? (IReadOnlyCollection<string>)picks : written; var bg = _background.Length > 0 ? G.Content!.Backgrounds.ById(_background) : null;
+        <div class="cc-block" data-traits="@kind">
+            <div class="cc-k">@title<span>@($"{shown.Count} of {max}{(picks.Count == 0 && written.Count > 0 ? ", as written" : "")}")</span></div>
+            <div class="ui-picks cc-trait-tiles">
+                @foreach (var t in defs)
+                {
+                    string tid = t.Id; bool mine = shown.Contains(tid); bool gives = given?.Contains(tid) == true; bool on = mine || gives;
+                    bool full = !on && shown.Count >= max; bool wrote = written.Contains(tid);
+                    string tip = $"[{Workshop.TraitIcon(tid)}] {t.Name}\n{t.Description}"
+                        + (gives ? $"\nYour background, {bg?.Name}, gives it." : wrote && picks.Count == 0 ? (written.Count == 1 ? "\nAs the start wrote it. Choose another first to put it in its place." : "\nAs the start wrote it. Click to put another in its place.") : "")
+                        + (full ? $"\nYou have {max}: put one back first." : "");
+                    <PickTile Icon="@Workshop.TraitIcon(tid)" Label="@t.Name" Kind="@kind" On="on" Full="full"
+                              Mark="@(gives && bg != null ? Workshop.BackgroundIcon(bg.Id) : wrote ? "scroll-quill" : "")" MarkTip="@(gives ? $"Given by {bg?.Name}" : "As the start wrote it")"
+                              Tip="@tip" OnClick="() => ToggleTrait(picks, written, tid, max, gives)" data-trait="@tid" />
+                }
+            </div>
+        </div>
+    };
+    private string TraitsRight(WrittenOf w, MadeOf m)
+    {
+        var added = (m.Bg?.Nature ?? Array.Empty<string>()).Concat(m.Bg?.Aptitude ?? Array.Empty<string>()).Where(t => !w.Nature.Contains(t) && !w.Aptitude.Contains(t)).ToList();
+        string mine = Chosen(_nature, w.Nature).Count == 0 && Chosen(_aptitude, w.Aptitude).Count == 0 ? "as written" : "your own choice";
+        return added.Count > 0 ? $"{mine}; {m.Bg!.Name} adds {string.Join(" and ", added.Select(TraitName))}" : mine;
     }
 
     /// <summary>What a turn is, in three steps, beside the plate that begins the saga.</summary>
@@ -439,6 +543,7 @@
             catch (Exception ex) { _error = ex.Message; }
             return;
         }
+        var sc = _scenarios[_scenario]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId); var written = p != null ? Written(p) : null;
         var creation = new CreationOptions
         {
             Name = string.IsNullOrWhiteSpace(_name) ? null : _name,
@@ -446,7 +551,8 @@
             BackgroundId = _background == "" ? null : _background,
             CareerTrack = _track == "" ? null : _track,
             Ambition = _ambition == "" ? null : _ambition,
-            Nature = _nature.ToList(), Aptitude = _aptitude.ToList()
+            // traits the same as the start's own are no choice at all: the start begins as written
+            Nature = written != null ? Chosen(_nature, written.Nature) : _nature.ToList(), Aptitude = written != null ? Chosen(_aptitude, written.Aptitude) : _aptitude.ToList()
         };
         try
         {
