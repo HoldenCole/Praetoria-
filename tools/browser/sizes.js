@@ -148,14 +148,19 @@ function inspect(o) {
       const spot = await page.evaluate(() => { const c = document.querySelector('.gs-shell.game .console'); const r = c && c.getBoundingClientRect(); return r && r.height > 0 ? [innerWidth - 3, Math.max(4, r.top - 7)] : [innerWidth - 3, Math.round(innerHeight / 2)]; });
       await page.mouse.move(spot[0], spot[1]); await wait(250);
     };
+    // the map draws itself about twenty times a second, which under software drawing can starve the page: while a screen is looked at
+    // and photographed it is held still on its last frame (the map draws nothing while the tab is hidden, so the page is told it is)
+    const still = on => page.evaluate(on => { if (on) Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); else delete document.hidden; }, on).catch(() => {});
     const look = async (name, o) => {
+      await still(true); await wait(300);
       const r = await page.evaluate(inspect, o);
       const head = `${tag} ${name}`.padEnd(34) + `${String(r.scale).padStart(3)}% (root ${r.root})`;
       if (r.faults.length === 0) console.log(`ok    ${head}  ${r.controls || 0} controls and ${r.texts || 0} lines on the screen, nothing off, cut, covered or overlapping`);
       else { console.log(`FAIL  ${head}`); for (const f of r.faults.slice(0, 14)) console.log('        ' + f); if (r.faults.length > 14) console.log(`        and ${r.faults.length - 14} more`); }
       for (const n of r.notes) console.log('      note: ' + n);
       faults += r.faults.length; table.push([tag, name, r.scale, r.faults.length]);
-      if (!quick) await page.screenshot({ path: `${shots}/sizes-${name}-${tag}.png` });
+      if (!quick) await page.screenshot({ path: `${shots}/sizes-${name}-${tag}.png`, timeout: 300000 }).catch(e => console.log(`      ${tag}: no picture of ${name} (${String(e.message).split('\n')[0].slice(0, 80)})`));
+      await still(false);
       return r;
     };
     const turn = () => page.evaluate(() => { const d = document.querySelector('[data-turn]'); return d ? +d.dataset.turn : -1; });
