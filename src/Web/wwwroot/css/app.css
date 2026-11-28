@@ -1105,7 +1105,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 :where(.ui-h700) .rail .rail-standard { display: none; }
 /* the rail with its names under the sockets (a first game, or Show rail labels) on a screen 800 of the interface's pixels tall or less:
    the sockets keep less padding and the groups close up, so all eleven with their names stand above the screen's foot at 1280 by 720 */
-:where(.ui-h800) .gs-shell.rail-labels .rail .rail-stack { top: 2.1333rem; }
+:where(.ui-h800) .gs-shell.rail-labels .rail .rail-stack { top: calc(2.4rem - var(--trim) + 1px); }   /* just under the ruler's portrait, whose foot is 2.4rem under the bar's, at any size (the trim stays 5px) */
 :where(.ui-h800) .gs-shell.rail-labels .rail .sock { padding: .2rem 0 .1333rem; gap: .1333rem; }
 :where(.ui-h800) .gs-shell.rail-labels .rail .rail-grp { gap: .1333rem; } :where(.ui-h800) .gs-shell.rail-labels .rail .rail-div { margin: .3rem auto; }
 
