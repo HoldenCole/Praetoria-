@@ -39,10 +39,11 @@ require('fs').mkdirSync(shots, { recursive: true });
   await shot('.panel.wealth', 'family-wealth');
   const eduOn = await find('.panel.education'); console.log('education panel on: ' + (eduOn || 'NOT FOUND'));
   t = await text('.panel.education'); console.log('education: ' + (/NaN|undefined|Exception|@\(/.test(t) ? 'SUSPICIOUS TEXT' : 'ok'));
-  // a grown relative is a row with a Study select (docs/VISUAL_SYSTEM.md 4.12): open it and take the first thing they may be asked
-  const openStudy = () => page.evaluate(() => { const b = document.querySelector('.panel.education .dy-study .ui-select:not(.dy-tutor) .ui-select-btn'); if (b) b.click(); return !!b; });
+  // a grown relative's row has a plate that opens a card of what they may be asked to study (docs/VISUAL_SYSTEM.md 4.19): each subject
+  // with its ways (data-way: ask, pay, word; a refused one disabled), and the house's own who could teach them (data-teach, "Have ... teach")
+  const openStudy = () => page.evaluate(() => { const b = document.querySelector('.panel.education [data-study-open]'); if (b) b.click(); return !!b; });
   await openStudy(); await page.waitForTimeout(300);
-  const asked = await page.evaluate(() => { const m = document.querySelector('.panel.education .dy-study .ui-menu'); if (!m) return 'NO ASK ROW'; const b = [...m.querySelectorAll('button')].find(e => !/cannot/.test(e.innerText) && !/^Have /.test(e.innerText.trim())); if (b) b.click(); return b ? b.innerText.replace(/\s+/g, ' ').trim() : 'nothing could be asked'; });
+  const asked = await page.evaluate(() => { const card = document.querySelector('.panel.education [data-study-card]'); if (!card) return 'NO ASK ROW'; const b = [...card.querySelectorAll('button[data-way]')].find(e => !e.disabled && e.dataset.way !== 'x'); if (!b) return 'nothing could be asked'; const s = b.closest('[data-subject]'); const said = (s ? s.dataset.subject + ': ' : '') + b.innerText.replace(/\s+/g, ' ').trim(); b.click(); return said; });
   console.log('asked to study: ' + asked); await page.waitForTimeout(400);
   await openStudy(); await page.waitForTimeout(300);
   console.log('teach: ' + (await press('.panel.education', 'Have ') || 'nobody has anything to teach another')); await page.waitForTimeout(300);

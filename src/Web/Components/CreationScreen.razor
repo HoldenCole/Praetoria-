@@ -146,10 +146,10 @@
                                             <div class="cc-tracks">
                                                 @foreach (var t in G.Content!.Careers.Defs)
                                                 {
-                                                    string tid = t.Id; bool on = made.Track == tid; string deflt = written.TrackOr(made.Bg);
+                                                    string tid = t.Id; bool on = made.Track == tid; string deflt = written.TrackOr(made.Background);
                                                     <PickCard Icon="@Workshop.TrackIcon(tid)" Label="@Cap(t.NameIn(era))" Sub="@Workshop.TrackLine(tid)" On="on" Class="cc-track"
-                                                              Mark="@(p.CareerTrack == tid ? "as written" : made.Bg?.TrackHint == tid ? "your background" : "")"
-                                                              MarkTip="@(p.CareerTrack == tid ? $"The service the start wrote for {_protagonistName}" : $"{made.Bg?.Name} leans this way: unless you choose another, it is this service")"
+                                                              Mark="@(p.CareerTrack == tid ? "as written" : made.Background?.TrackHint == tid ? "your background" : "")"
+                                                              MarkTip="@(p.CareerTrack == tid ? $"The service the start wrote for {_protagonistName}" : $"{made.Background?.Name} leans this way: unless you choose another, it is this service")"
                                                               Tip="@($"[{Workshop.TrackIcon(tid)}] {Cap(t.NameIn(era))}\n{TrackSays(tid)}")" OnClick="() => _track = tid == deflt ? string.Empty : tid" data-track="@tid">
                                                         @foreach (var sk in EducationSystem.TrackSkills(tid)) { <span class="ui-fx word" title="@($"[{Workshop.SkillIcon(sk)}] {Cap(sk)}\nThe service teaches it.")"><Icon Name="@Workshop.SkillIcon(sk)" Tone="ivory" Size="14" />@Cap(sk)</span> }
                                                     </PickCard>
@@ -161,10 +161,10 @@
                                             <div class="ui-picks cc-ambitions">
                                                 @foreach (var a in G.Content!.Traits.Ambitions)
                                                 {
-                                                    string aid = a.Id; bool on = made.Ambition == aid; string deflt = written.AmbitionOr(made.Bg);
+                                                    string aid = a.Id; bool on = made.Ambition == aid; string deflt = written.AmbitionOr(made.Background);
                                                     <PickTile Icon="@Workshop.AmbitionIcon(aid)" Label="@a.Name" Kind="amb" On="on"
-                                                              Mark="@(p.Ambition == aid ? "scroll-quill" : made.Bg?.AmbitionHint == aid ? Workshop.BackgroundIcon(made.Bg.Id) : "")"
-                                                              MarkTip="@(p.Ambition == aid ? "The ambition the start wrote" : $"{made.Bg?.Name} leans this way")"
+                                                              Mark="@(p.Ambition == aid ? "scroll-quill" : made.Background?.AmbitionHint == aid ? Workshop.BackgroundIcon(made.Background.Id) : "")"
+                                                              MarkTip="@(p.Ambition == aid ? "The ambition the start wrote" : $"{made.Background?.Name} leans this way")"
                                                               Tip="@($"[{Workshop.AmbitionIcon(aid)}] {a.Name}\n{a.Description}\nReports that speak to what you want come to you more often, and the You window shows how near you are.")"
                                                               OnClick="() => _ambition = aid == deflt || (on && _ambition == aid) ? string.Empty : aid" data-ambition="@aid" />
                                                 }
@@ -175,14 +175,14 @@
                             </Section>
 
                             <Section Title="Background" Count="@G.Content!.Backgrounds.Defs.Count.ToString()" Info="Where the protagonist comes from: it moves the house's standing and purse, gives a little of what that life teaches, and may lean toward a service and an ambition.">
-                                <Right><span>@(made.Bg != null ? made.Bg.Name : "as written: none added")</span></Right>
+                                <Right><span>@(made.Background != null ? made.Background.Name : "as written: none added")</span></Right>
                                 <ChildContent>
                                     <div class="ui-cards cc-backgrounds">
-                                        <PickCard Icon="scroll-unfurled" Label="As written" Sub="Nothing added to the start" On="@(made.Bg == null)" Tip="Keep the start as it was written: no background added" OnClick='() => _background = ""' data-background="" />
+                                        <PickCard Icon="scroll-unfurled" Label="As written" Sub="Nothing added to the start" On="@(made.Background == null)" Tip="Keep the start as it was written: no background added" OnClick='() => _background = ""' data-background="" />
                                         @foreach (var b in G.Content!.Backgrounds.Defs)
                                         {
                                             string bid = b.Id;
-                                            <PickCard Icon="@Workshop.BackgroundIcon(bid)" Label="@b.Name" On="@(made.Bg?.Id == bid)" Tip="@($"[{Workshop.BackgroundIcon(bid)}] {b.Name}\n{b.Description}")" OnClick="() => _background = _background == bid ? string.Empty : bid" data-background="@bid">
+                                            <PickCard Icon="@Workshop.BackgroundIcon(bid)" Label="@b.Name" On="@(made.Background?.Id == bid)" Tip="@($"[{Workshop.BackgroundIcon(bid)}] {b.Name}\n{b.Description}")" OnClick="() => _background = _background == bid ? string.Empty : bid" data-background="@bid">
                                                 @Workshop.BackgroundFx(b, G.Content!.Traits)
                                             </PickCard>
                                         }
@@ -195,8 +195,8 @@
                                 <Right><span>@TraitsRight(written, made)</span></Right>
                                 <ChildContent>
                                     <div class="cc-two cc-traits">
-                                        @TraitGroup("Nature", "nat", G.Content!.Traits.Nature, _nature, written.Nature, made.Bg?.Nature, CharacterCreation.MaxPickedNature)
-                                        @TraitGroup("Aptitude", "apt", G.Content!.Traits.Aptitude, _aptitude, written.Aptitude, made.Bg?.Aptitude, CharacterCreation.MaxPickedAptitude)
+                                        @TraitGroup("Nature", "nat", G.Content!.Traits.Nature, _nature, written.Nature, made.Background?.Nature, CharacterCreation.MaxPickedNature)
+                                        @TraitGroup("Aptitude", "apt", G.Content!.Traits.Aptitude, _aptitude, written.Aptitude, made.Background?.Aptitude, CharacterCreation.MaxPickedAptitude)
                                     </div>
                                 </ChildContent>
                             </Section>
@@ -358,7 +358,7 @@
     }
     private static string KickerOf(Scenario sc) => sc.Academy ? (sc.Era == "imperium" ? "A new saga · begins at the Institute" : "A new saga · begins at the Academy") : "A new saga · " + (sc.Era == "imperium" ? "the Imperium" : "the Republic");
     /// <summary>The header's line: the protagonist as the choices so far make them (their name, their rank in the service they rise in).</summary>
-    private string LedeOf(Scenario sc, Character p, House? house, MadeOf m)
+    private string LedeOf(Scenario sc, Character p, House? house, CreationPreview.Made m)
     {
         var rank = G.Content!.Careers.RankName(m.Track, p.CareerRank, sc.Era) ?? "";
         string title = house != null ? G.Content!.Titles.NameOf(house.Title, sc.Era) : "";
@@ -393,17 +393,23 @@
         public string AmbitionOr(BackgroundDef? bg) => bg?.AmbitionHint ?? Ambition;
     }
     private static WrittenOf Written(Character p) => new(p.CareerTrack, p.Ambition, p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(), p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).ToList());
-    /// <summary>The protagonist as the choices so far would make them, by the same rules CharacterCreation.Apply follows: a name, a sex, a
-    /// service and an ambition replace the start's (a background's leaning stands in for a service or an ambition not chosen); traits chosen
-    /// take the place of the start's own, and a background adds its own on top. Read here only to show it.</summary>
-    private sealed record MadeOf(string Name, string Sex, string Track, string Ambition, IReadOnlyList<string> Nature, IReadOnlyList<string> Aptitude, BackgroundDef? Bg);
-    private MadeOf Made(Character p)
+    /// <summary>The choices as they go to CharacterCreation: nothing for a choice left as the start wrote it, so a start left alone is begun
+    /// exactly as before (CreationPreview.Chosen for the traits).</summary>
+    private CreationOptions Options(Character? p)
     {
-        var bg = _background.Length > 0 ? G.Content!.Backgrounds.ById(_background) : null; var w = Written(p);
-        List<string> Traits(List<string> picks, IReadOnlyCollection<string> written, IReadOnlyList<string>? added) => (picks.Count > 0 ? picks : written).Concat(added ?? Array.Empty<string>()).Distinct().ToList();
-        return new(_name.Trim().Length > 0 ? _name.Trim() : p.Name, _sex.Length > 0 ? _sex : p.Sex, _track.Length > 0 ? _track : w.TrackOr(bg), _ambition.Length > 0 ? _ambition : w.AmbitionOr(bg),
-            Traits(_nature, w.Nature, bg?.Nature), Traits(_aptitude, w.Aptitude, bg?.Aptitude), bg);
+        var w = p != null ? Written(p) : null;
+        return new CreationOptions
+        {
+            Name = string.IsNullOrWhiteSpace(_name) ? null : _name,
+            Sex = _sex == "" ? null : _sex,
+            BackgroundId = _background == "" ? null : _background,
+            CareerTrack = _track == "" ? null : _track,
+            Ambition = _ambition == "" ? null : _ambition,
+            Nature = w != null ? CreationPreview.Chosen(_nature, w.Nature) : _nature.ToList(), Aptitude = w != null ? CreationPreview.Chosen(_aptitude, w.Aptitude) : _aptitude.ToList()
+        };
     }
+    /// <summary>The protagonist as the choices so far would make them (CreationPreview, held by tests to what CharacterCreation.Apply does).</summary>
+    private CreationPreview.Made Made(Character p) => CreationPreview.Of(p, Options(p), G.Content!);
     private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
     private string TraitDesc(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Description ?? "";
 
@@ -416,8 +422,6 @@
         if (picks.Count == 0) picks.AddRange(written);
         if (!picks.Remove(id) && picks.Count < max) picks.Add(id);
     }
-    /// <summary>What goes to CharacterCreation: nothing when the choice is the start's own, so a start left alone is begun exactly as before.</summary>
-    private static List<string> Chosen(List<string> picks, IReadOnlyCollection<string> written) => picks.Count == 0 || (picks.Count == written.Count && picks.All(written.Contains)) ? new List<string>() : picks.ToList();
 
     /// <summary>One kind of trait as tiles: the ones held lit, the start's own marked with a quill, a background's marked with its glyph.</summary>
     private RenderFragment TraitGroup(string title, string kind, IReadOnlyList<TraitDef> defs, List<string> picks, IReadOnlyCollection<string> written, IReadOnlyList<string>? given, int max) => __builder =>
@@ -440,11 +444,11 @@
             </div>
         </div>
     };
-    private string TraitsRight(WrittenOf w, MadeOf m)
+    private string TraitsRight(WrittenOf w, CreationPreview.Made m)
     {
-        var added = (m.Bg?.Nature ?? Array.Empty<string>()).Concat(m.Bg?.Aptitude ?? Array.Empty<string>()).Where(t => !w.Nature.Contains(t) && !w.Aptitude.Contains(t)).ToList();
-        string mine = Chosen(_nature, w.Nature).Count == 0 && Chosen(_aptitude, w.Aptitude).Count == 0 ? "as written" : "your own choice";
-        return added.Count > 0 ? $"{mine}; {m.Bg!.Name} adds {string.Join(" and ", added.Select(TraitName))}" : mine;
+        var added = (m.Background?.Nature ?? Array.Empty<string>()).Concat(m.Background?.Aptitude ?? Array.Empty<string>()).Where(t => !w.Nature.Contains(t) && !w.Aptitude.Contains(t)).ToList();
+        string mine = CreationPreview.Chosen(_nature, w.Nature).Count == 0 && CreationPreview.Chosen(_aptitude, w.Aptitude).Count == 0 ? "as written" : "your own choice";
+        return added.Count > 0 ? $"{mine}; {m.Background!.Name} adds {string.Join(" and ", added.Select(TraitName))}" : mine;
     }
 
     /// <summary>What a turn is, in three steps, beside the plate that begins the saga.</summary>
@@ -543,17 +547,8 @@
             catch (Exception ex) { _error = ex.Message; }
             return;
         }
-        var sc = _scenarios[_scenario]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId); var written = p != null ? Written(p) : null;
-        var creation = new CreationOptions
-        {
-            Name = string.IsNullOrWhiteSpace(_name) ? null : _name,
-            Sex = _sex == "" ? null : _sex,
-            BackgroundId = _background == "" ? null : _background,
-            CareerTrack = _track == "" ? null : _track,
-            Ambition = _ambition == "" ? null : _ambition,
-            // traits the same as the start's own are no choice at all: the start begins as written
-            Nature = written != null ? Chosen(_nature, written.Nature) : _nature.ToList(), Aptitude = written != null ? Chosen(_aptitude, written.Aptitude) : _aptitude.ToList()
-        };
+        var sc = _scenarios[_scenario];
+        var creation = Options(sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId));   // traits the same as the start's own are no choice at all
         try
         {
             G.Start(_scenario, (ulong)Math.Max(1, _seed), creation, _mode,

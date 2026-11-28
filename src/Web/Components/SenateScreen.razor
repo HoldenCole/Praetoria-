@@ -467,44 +467,59 @@
                 </Section>
                 @if (el.Nominees.Count > 0 && !el.Standing && !el.AmConsul)
                 {
-                    /* your seats can be pledged to a nominee (docs/PLAYTHROUGH.md, Medium, The Senate, P59) */
-                    string? pledged = ElectionSystem.PledgedTo(w, house.Id);
-                    <div class="sn-acts sn-pad suit-acts" data-pledge="@(pledged ?? "")">
-                        <span class="sn-say">@(pledged != null ? "Your seats are pledged to " + (w.House(pledged)?.Name ?? pledged) + "." : "Your " + Counted.Seats(G.Turn!.Senate.Weight(w, house.Id)) + " " + Counted.Go(G.Turn!.Senate.Weight(w, house.Id)) + " as your bench or your patron has it. Pledge them to:")</span>
-                        @if (pledged != null)
-                        {
-                            var back = new PledgeVotesCommand(pid, string.Empty, c.Offices, G.Turn!.Senate);
-                            <Plate Label="Take the pledge back" Small="true" Tip="@($"Its head thinks {ElectionSystem.UnpledgeRegard} the worse of you for it.")" OnClick="() => G.Execute(back)" />
-                        }
-                        else
-                        {
-                            var pick = el.Nominees.Where(x => x.HouseId != house.Id).ToList();
-                            if (pick.Count > 0)
+                    /* your seats can be pledged to a nominee (docs/PLAYTHROUGH.md, Medium, The Senate, P59): a row of the window's make, your
+                       seats as its figure and where they go as joined plates, your bench's and each nominee's with its arms and its count
+                       (docs/VISUAL_SYSTEM.md 4.19), not a select under a sentence. A pledge is asked first; taking it back is the bench's plate */
+                    string? pledged = ElectionSystem.PledgedTo(w, house.Id); int mySeats = G.Turn!.Senate.Weight(w, house.Id);
+                    var pick = el.Nominees.Where(x => x.HouseId != house.Id).OrderByDescending(x => x.Tally).ToList();
+                    var back = new PledgeVotesCommand(pid, string.Empty, c.Offices, G.Turn!.Senate);
+                    <div class="ui-row sn-row sn-pledge acts-under @(pledged != null ? "mine" : "")" data-pledge="@(pledged ?? "")" title="@($"Your {Counted.Seats(mySeats)} in the chamber. Unless you pledge them, they vote as your bench or your patron has it; pledged, they are counted for that nominee.")">
+                        <div><span class="ui-medal sn-pledge-medal"><Icon Name="vote" Tone="brass" Size="20" /><b>@mySeats</b></span></div>
+                        <div class="sn-rmain"><div class="ui-row-nm">Your seats</div>
+                            <div class="ui-row-sub">@(pledged != null ? "Pledged to " + (w.House(pledged)?.Name ?? pledged) + ": they are counted for its candidate." : $"{Counted.Seats(mySeats)} {Counted.Go(mySeats)} as your bench or your patron has it, unless you pledge them.")</div></div>
+                        <div class="ui-cols"></div>
+                        <div><span class="sn-pledge-picks" role="radiogroup" aria-label="Where your seats go">
+                            <button type="button" class="sn-pledge-pick bench @(pledged == null ? "on" : "")" role="radio" aria-checked="@(pledged == null ? "true" : "false")" data-pledge-to=""
+                                    title="@(pledged != null ? $"Take the pledge back: your seats go as your bench or your patron has it again. Its head thinks {ElectionSystem.UnpledgeRegard} the worse of you for it." : "Your seats go as your bench or your patron has it")"
+                                    @onclick="() => { if (pledged != null) G.Execute(back); }"><Icon Name="flying-flag" Tone="@(pledged == null ? "brass" : "ivory")" Size="16" /><span>@(pledged != null ? "Take it back" : "Your bench")</span></button>
+                            @foreach (var n in pick)
                             {
-                                var chosen = pick.Any(x => x.HouseId == _pledgeTo) ? pick.First(x => x.HouseId == _pledgeTo) : pick[0];
-                                var pl = new PledgeVotesCommand(pid, chosen.HouseId, c.Offices, G.Turn!.Senate); string? plNo = pl.Refusal(G.Ctx); string nname = chosen.HouseName;
-                                <Select Value="@chosen.HouseId" Options="@pick.Select(x => new Select.Option(x.HouseId, x.HouseName, $"{x.Tally} votes")).ToList()" OnChange="v => _pledgeTo = v" Class="sn-pledge-sel" />
-                                <Plate Label="Pledge" Small="true" Icon="vote" Locked="@(plNo != null)" Disabled="@(plNo != null)" Need="@(plNo ?? "")" Tip="@(plNo ?? pl.Says(w))" OnClick='() => G.Ask("Pledge your seats to " + nname + "?", pl.Says(w), "Pledge them", () => G.Execute(pl))' data-pledge-to="@chosen.HouseId" />
+                                var pl = new PledgeVotesCommand(pid, n.HouseId, c.Offices, G.Turn!.Senate); string? plNo = pl.Refusal(G.Ctx); string nname = n.HouseName; bool on = pledged == n.HouseId;
+                                <button type="button" class="sn-pledge-pick @(on ? "on" : "") @(plNo != null && !on ? "off" : "")" role="radio" aria-checked="@(on ? "true" : "false")" aria-disabled="@(plNo != null && !on ? "true" : "false")" data-pledge-to="@n.HouseId"
+                                        title="@(on ? $"Your seats are pledged to {nname}." : plNo != null ? $"{nname}: {LifePanel.Say(plNo)}" : $"Pledge your seats to {nname} ({n.Tally} votes). {pl.Says(w)}")"
+                                        @onclick='() => { if (plNo == null && !on) G.Ask("Pledge your seats to " + nname + "?", pl.Says(w), "Pledge them", () => G.Execute(pl)); }'><Sigil HouseId="@n.HouseId" Accent="@n.Accent" Size="16" /><span>@ShortHouse(nname)</span><small>@n.Tally</small></button>
                             }
-                        }
+                        </span></div>
                     </div>
                 }
-                @if (!el.AmConsul && FactionSystem.Of(w, house.Id) is { } ownBench && ElectionSystem.BenchContest(w, c.Offices, id => G.Turn!.Senate.Weight(w, id), ownBench) is { rivalId.Length: > 0 } bc)
-                {
-                    /* whom the bench would put forward, you or another of it (docs/PLAYTHROUGH.md, Medium, The Senate, P87) */
-                    string rivalName = w.House(bc.rivalId)?.Name ?? bc.rivalId; string Names(List<string> ids) => ids.Count == 0 ? "its own seats only" : "with " + string.Join(", ", ids.Select(x => w.House(x)?.Name ?? x));
-                    <div class="sn-note sn-pad" data-bench-nomination="@(bc.won ? "yours" : "theirs")"><Icon Name="flying-flag" Tone="@(bc.won ? "good" : "brass")" Size="15" />
-                        <span><b>Inside @ownBench.Name.</b>@(" ")
-                        @if (ownBench.LeaderHouseId == house.Id) { <span>You lead the bench: its nomination is yours when you stand.</span> }
-                        else
-                        {
-                            <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of." + (bc.won ? "" : $" You may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@(el.Standing ? "You have declared, and the bench" : "If you declared, the bench") @(bc.won ? "puts you forward" : "puts " + rivalName + " forward, not you"): @bc.mine seats to @bc.rival. <Icon Name="info" Tone="ivory" Size="12" /></span>
-                        }</span>
-                    </div>
+                @{
+                    /* standing for consul as a row of the same make as your seats (docs/VISUAL_SYSTEM.md 4.19): the podium in a medal, whom your
+                       bench would put forward under the name (docs/PLAYTHROUGH.md, Medium, The Senate, P87) and why you may not stand, if you may
+                       not, and the plate at the right; not a line of prose with a plate dropped under it */
+                    var benchOf = !el.AmConsul ? FactionSystem.Of(w, house.Id) : null;
+                    var bcFound = benchOf != null ? ElectionSystem.BenchContest(w, c.Offices, id => G.Turn!.Senate.Weight(w, id), benchOf) : null;
+                    bool contest = bcFound is { rivalId.Length: > 0 }; var bc = bcFound ?? default;
+                    string rivalName = contest ? w.House(bc.rivalId)?.Name ?? bc.rivalId : "";
+                    string Names(List<string> ids) => ids.Count == 0 ? "its own seats only" : "with " + string.Join(", ", ids.Select(x => w.House(x)?.Name ?? x));
                 }
-                <div class="sn-acts sn-pad sn-stand">
-                    <Plate Label="@(el.AmConsul ? ConsulIs(c.Offices) : StandWord(c.Offices, el.Standing))" Icon="podium" Locked="@(el.StandRefusal != null)" Disabled="@(el.StandRefusal != null)" Tip="@(el.StandRefusal ?? StandSays(c.Offices))" CostIcon="@(el.AmConsul || el.Standing ? "" : "public-speaker")" CostText="@(el.AmConsul || el.Standing ? "" : ElectionSystem.StandInfluence.ToString())" OnClick="() => G.Execute(new StandForConsulCommand(pid, c.Offices))" />
-                    @if (el.StandRefusal != null) { <span class="sn-no">@(Cap(el.StandRefusal.TrimEnd('.')) + ".")</span> }
+                <div class="ui-row sn-row sn-pledge sn-stand @(el.Standing || el.AmConsul ? "mine" : "")" data-bench-nomination="@(contest ? (bc.won ? "yours" : "theirs") : "")">
+                    <div><span class="ui-medal sn-pledge-medal"><Icon Name="podium" Tone="brass" Size="20" /></span></div>
+                    <div class="sn-rmain"><div class="ui-row-nm">@(el.AmConsul ? "Your consulship" : el.Standing ? "You stand for consul" : "The consulship")</div>
+                        <div class="ui-row-sub">
+                            @if (contest && benchOf != null)
+                            {
+                                <span class="sn-bench-say"><Icon Name="flying-flag" Tone="@(bc.won ? "good" : "brass")" Size="14" /><b>Inside @benchOf.Name.</b>@(" ")
+                                @if (benchOf.LeaderHouseId == house.Id) { <span>You lead the bench: its nomination is yours when you stand.</span> }
+                                else
+                                {
+                                    <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of." + (bc.won ? "" : $" You may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@(el.Standing ? "You have declared, and the bench" : "If you declared, the bench") @(bc.won ? "puts you forward" : "puts " + rivalName + " forward, not you"): @bc.mine seats to @bc.rival. <Icon Name="info" Tone="ivory" Size="12" /></span>
+                                }</span>
+                            }
+                            else if (el.StandRefusal == null && !el.AmConsul) { <span>@(el.Standing ? "Your name is down: the houses are counted at the election." : "Put your name down for the next election.")</span> }
+                            @if (el.StandRefusal != null) { <span class="sn-no">@(Cap(el.StandRefusal.TrimEnd('.')) + ".")</span> }
+                        </div></div>
+                    <div class="ui-cols"></div>
+                    <div><Plate Label="@(el.AmConsul ? ConsulIs(c.Offices) : StandWord(c.Offices, el.Standing))" Icon="podium" Small="true" Locked="@(el.StandRefusal != null)" Disabled="@(el.StandRefusal != null)" Tip="@(el.StandRefusal ?? StandSays(c.Offices))" CostIcon="@(el.AmConsul || el.Standing ? "" : "public-speaker")" CostText="@(el.AmConsul || el.Standing ? "" : ElectionSystem.StandInfluence.ToString())" OnClick="() => G.Execute(new StandForConsulCommand(pid, c.Offices))" /></div>
                 </div>
                 @if (el.AmConsul)
                 {
@@ -756,8 +771,8 @@
         }
         @text[at..]
     };
-    /// <summary>The nominee chosen in the pledge's select, until the seats are pledged.</summary>
-    private string? _pledgeTo;
+    /// <summary>A house's name on a plate where room is short: "Harker" for House Harker.</summary>
+    private static string ShortHouse(string name) => name.StartsWith("House ", StringComparison.Ordinal) ? name[6..] : name;
     /// <summary>A cost written in words ("2 treasury actions, 1 agent", "2 influence of this year's") as icons and numbers inside a plate
     /// (VISUAL_SYSTEM.md 4.11).</summary>
     private static RenderFragment CostIcons(string cost) => __builder =>

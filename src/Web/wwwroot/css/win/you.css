@@ -211,9 +211,17 @@
 .profile-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
 
 /* your study as one row with two selects (docs/VISUAL_SYSTEM.md 4.12) */
-.you-study .you-study-acts { display: inline-flex; align-items: center; gap: .4rem; }
-.you-study .ui-select-btn { min-width: 8.5333rem; justify-content: space-between; }
-.you-study .ui-menu { left: 0; right: auto; min-width: 16rem; max-height: 22rem; overflow-y: auto; }
+.you-study .you-study-acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+/* the teacher as a ladder of plates with the fee small beside each; the skill rows above are what the study is chosen on (4.19) */
+.you-tutors { align-items: stretch; }
+.you-tutors button { height: 1.7333rem; padding: 0 .5333rem; font-size: .8667rem; }
+.you-tutors button small { margin-left: .3333rem; font: 600 .8rem/1 var(--f-ui); color: var(--ink-mute); }
+.you-tutors button.on small { color: var(--brass-ink); }
+button.learn-row { width: 100%; margin: 0; padding: 0 .4rem; border: 0; border-radius: 2px; background: none; color: inherit; font: inherit; text-align: left; text-transform: none; letter-spacing: 0; cursor: pointer; position: relative; }
+button.learn-row:hover:not(.full), button.learn-row:focus-visible { background: linear-gradient(90deg, rgba(201,162,74,.12), rgba(255,255,255,.02)); outline: 0; }
+button.learn-row:hover:not(.full) .nm { color: var(--ink); }
+button.learn-row.studied { background: linear-gradient(90deg, rgba(201,162,74,.16), rgba(201,162,74,.02)); box-shadow: inset 2px 0 0 var(--brass); }
+button.learn-row.full { cursor: default; }
 .you-study .ui-medal { width: 3.0667rem; height: 3.0667rem; } .you-study .ui-medal .icon { width: 1.3333rem; height: 1.3333rem; }
 
 /* the header fades as the page moves, so once the 64px strip holds at the top nothing of the portrait, the seal, the traits or the kin
