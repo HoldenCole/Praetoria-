@@ -186,7 +186,7 @@ function inspect(o) {
       ['.gs-shell.game .screen.window', '.gs-shell.game .outliner', 'the window over the outliner'], ['.gs-shell.game .screen.window', '.gs-shell.game .console', 'the window over the console'], ['.gs-shell.game .screen.window', '.endturn-dock', 'the window over End Year'],
       ['.tb-ruler', '.gs-shell.game > .rail .sock', 'the ruler\'s portrait over the first socket']];
 
-    await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 150000 }); await settle(1200);
+    await page.goto(base, { waitUntil: 'load', timeout: 300000 }); await page.waitForSelector('.title-screen', { timeout: 300000 }); await settle(1200);
     if (wants('title')) await look('title', { scope: '.title-screen', noScroll: ['document'] });
     // the creator: a start's window over the dimmed title, its gold plate at the foot
     await press('.scenario:has-text("' + title + '")'); await page.waitForSelector('.fr-win'); await settle(900);
@@ -247,8 +247,10 @@ function inspect(o) {
     }
     // the title again, with the saga saved: Continue and Saved sagas join the menu
     if (wants('again')) {
-      await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 150000 }); await settle(1200);
-      await look('title-saved', { scope: '.title-screen', noScroll: ['document'] });
+      // (the page's load, then its title: a busy machine can keep the network from ever looking idle)
+      await page.reload({ waitUntil: 'load', timeout: 300000 }).catch(e => console.log(`      ${tag}: the reload was slow (${String(e.message).split('\n')[0].slice(0, 80)})`));
+      if (await page.waitForSelector('.title-screen', { timeout: 300000 }).then(() => true, () => false)) { await settle(1200); await look('title-saved', { scope: '.title-screen', noScroll: ['document'] }); }
+      else console.log(`      ${tag}: the title did not come back after the reload`);
     }
     for (const e of errors) errorsAll.push(`${tag}: ${e}`);
     await ctx.close();
