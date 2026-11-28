@@ -537,7 +537,13 @@ Worlds: rows of globes by region. Laws: the estates as diverging meters.
 - **Locked choices**: the plate darkens, the disc goes grey, the chips drop to half strength, the label stays at full
   ink, and the requirement is a warn line with a lock: "Needs one who is Honorable. You are Ambitious, Proud and a
   Tactician."
-- **Set it aside**: a small underlined line under the choices with an hourglass and when it lapses.
+- **Set it aside**: a small underlined line under the choices with an hourglass and when it lapses. A question the game is waiting on
+  (docs/EVENTS.md, "Answers the game waits on") says its deadline there instead ("Answer by the end of year 34"), with a link to the window
+  where it is answered in full; its kicker is "Waiting on your answer".
+- **Answered**: the painting, the cast and the head stay; the prose and the choices give way to the answer given (a check, "You answered",
+  the words in Alegreya italic), what came of it as the same recessed chips at 34px with the real figures, each with its tooltip of before
+  and after, what the chronicle wrote in a quote block, and one gold plate across the window: "Next report" with the next one's title in
+  Cinzel and its key, or on the last "Back to the map". A small underlined "Read the report again" brings the prose back.
 - **What this needs from Core**: `ChoiceCard.Stakes` is one string today (`EventWindow.razor` renders it whole). Core
   must expose each choice's stakes as items: kind, icon key, signed amount, before and after where known, person id,
   and requirement. Until then the window shows the string in one plate; the client never parses the text.
@@ -855,8 +861,10 @@ after seven years of play, still saw these, and they are the next to mend:
   grown kin (two selects a row), and the Senate's pledge (a select under prose).
 - **The Academy.** This term has one short column and empty space beside it; The Reach is a list of labels with boxed chips;
   So far is plain lines; the plinth reads three zeros at the start.
-- **The event's outcome.** "What came of it" is a plain box with no painting, and what changed is a line of text rather than the
-  chips the choice showed.
+- **The event's outcome** (mended 2026-11-28, docs/WEB_CLIENT.md, "What came of an answer"). An answer says what came of it inside the
+  event window, under its painting, cast and title: the answer given, what it did as the same chips the choice showed with the real
+  figures, what the chronicle wrote, and one gold plate to the next report or back. What still differs: the box for an act from another
+  window (a duty done, a fleet laid up) has the chips and the chronicle's lines but no painting.
 - **The map.** Regions mode tints nothing and names no region on the map; at the far zoom a nation's name can sit on a star or
   cross the Reach's edge; in the world view the province plates can overlap one another and the system's name; the End Year
   medallion covers about a third of the minimap, nearer half at 1366 by 768.

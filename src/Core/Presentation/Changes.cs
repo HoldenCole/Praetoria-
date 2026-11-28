@@ -1,0 +1,174 @@
+using System.Globalization;
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// What an answer, or any act of the head's, really did to what the player can see (docs/WEB_CLIENT.md, "What came of an answer"; the
+/// review against Steam, item 7: the box after an answer read only the treasury, legitimacy and strain, and so often confirmed fewer
+/// effects than the answer's chips had shown). <see cref="Take"/> is a picture of the player's house and person before the act;
+/// <see cref="Since"/> is the difference after it, as the same items a choice's chips are drawn from (<see cref="ChoiceStakes.Items"/>),
+/// with the real figures that applied: the year's pools, every store and the treasury to the single credit, the purse, legitimacy,
+/// strain, health, skills, the step in the service, the house's rank and its claims, wars begun and ended, worlds and provinces gained and
+/// lost, the house's people (a death, one taken in or gone, a wedding), what each estate thinks of the house, the Reach's trust in its
+/// magistrates, and what each person thinks of you. Read only.
+/// </summary>
+public static class Changes
+{
+    /// <summary>The player's house and person as they stood: only what a chip can show.</summary>
+    public sealed class Picture
+    {
+        internal string Head = "", HouseId = "";
+        internal long Credits, Purse;
+        internal readonly Dictionary<string, int> Goods = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, int> Pools = new(StringComparer.Ordinal);
+        internal int Legitimacy, Stress, Health, Rank, Trust;
+        internal string Track = "", Title = "";
+        internal readonly Dictionary<string, int> Skills = new(StringComparer.Ordinal);
+        internal readonly HashSet<string> Claims = new(StringComparer.Ordinal), Enemies = new(StringComparer.Ordinal), Worlds = new(StringComparer.Ordinal),
+            Provinces = new(StringComparer.Ordinal), People = new(StringComparer.Ordinal), Weddings = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, int> Estates = new(StringComparer.Ordinal), Regard = new(StringComparer.Ordinal);
+        /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
+        public int History { get; internal set; }
+    }
+
+    private static readonly string[] PoolKeys = { Pool.Influence, Pool.Treasury, Pool.Agents };
+
+    /// <summary>A picture of the player's house and person now.</summary>
+    public static Picture Take(World w, ContentDatabase? content)
+    {
+        var p = new Picture { History = w.History.Count };
+        if (w.Protagonist is not { } me || w.House(me.HouseId) is not { } house) return p;
+        p.Head = me.Id; p.HouseId = house.Id;
+        p.Credits = house.Treasury.Total; p.Purse = me.Purse;
+        foreach (var k in Resource.All) if (k != Resource.Credits) p.Goods[k] = house.Treasury.Get(k);
+        var pools = w.Pools.TryGetValue(me.Id, out var pl) ? pl : null;
+        foreach (var k in PoolKeys) p.Pools[k] = pools?.Get(k) ?? 0;
+        p.Legitimacy = house.Legitimacy; p.Stress = me.Stress; p.Health = me.Health; p.Track = me.CareerTrack; p.Rank = me.CareerRank; p.Title = house.Title;
+        foreach (var (k, v) in me.Skills) p.Skills[k] = v;
+        p.Claims.UnionWith(house.Claims);
+        p.Enemies.UnionWith(w.EnemiesOf(house.Id));
+        p.Worlds.UnionWith(w.HoldingsOf(house.Id).Select(h => h.Id));
+        p.Provinces.UnionWith(w.ProvincesOf(house.Id).Where(x => x.h.OwnerId != house.Id).Select(x => x.h.Id + "#" + x.i));
+        p.People.UnionWith(w.Characters.Values.Where(c => c.Alive && c.HouseId == house.Id).Select(c => c.Id));
+        p.Weddings.UnionWith(w.Marriages.Where(m => w.Char(m.A)?.HouseId == house.Id || w.Char(m.B)?.HouseId == house.Id).Select(m => m.A + "|" + m.B));
+        if (content != null) foreach (var e in content.Policies.Estates) p.Estates[e.Id] = PolicySystem.Approval(w, house.Id, e.Id);
+        p.Trust = LadderSystem.Trust(w);
+        foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
+        return p;
+    }
+
+    /// <summary>What the chronicle has written since the picture was taken, each line once, at most <paramref name="max"/>.</summary>
+    public static List<string> Written(World w, Picture before, int max = 4) =>
+        w.History.Skip(before.History).Select(h => h.Text).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(max).ToList();
+
+    /// <summary>What changed since the picture was taken, as chip items with their real figures, before and after. Empty when nothing
+    /// a chip can show has moved (what it changed between people who are not you shows in time).</summary>
+    public static List<StakeItem> Since(World w, ContentDatabase? content, Picture b)
+    {
+        var items = new List<StakeItem>();
+        if (b.Head.Length == 0 || w.Char(b.Head) is not { } me || w.House(b.HouseId) is not { } house) return items;
+        string era = w.Era;
+
+        // the year's pools, as the choice's own cost was shown first
+        var pools = w.Pools.TryGetValue(me.Id, out var pl) ? pl : null;
+        foreach (var k in PoolKeys)
+        {
+            int was = b.Pools.GetValueOrDefault(k), now = pools?.Get(k) ?? 0, d = now - was; if (d == 0) continue;
+            string what = k == Pool.Treasury ? Counted.TreasuryActions(Math.Abs(d)) : k == Pool.Agents ? Counted.Agents(Math.Abs(d)) : Math.Abs(d) + " " + k;
+            items.Add(new StakeItem("pool:" + k, ChoiceStakes.PoolIcon(k), d, Sign(d), (d > 0 ? "Gained: " : "Spent: ") + what + " this year", d > 0, Num(was), Num(now)));
+        }
+        // the treasury to the single credit, then every other store
+        long dc = house.Treasury.Total - b.Credits;
+        if (dc != 0) { string fig = (dc > 0 ? "+" : "−") + Money.Exact(Math.Abs(dc)); items.Add(new StakeItem("resource:" + Resource.Credits, "credits", (int)Math.Clamp(dc, int.MinValue, int.MaxValue), fig, fig + " credits", dc > 0, Held(b.Credits), Held(house.Treasury.Total))); }
+        foreach (var k in Resource.All)
+        {
+            if (k == Resource.Credits) continue;
+            int was = b.Goods.GetValueOrDefault(k), now = house.Treasury.Get(k), d = now - was; if (d == 0) continue;
+            items.Add(new StakeItem("resource:" + k, ChoiceStakes.ResourceIcon(k), d, Sign(d), Sign(d) + " " + Resource.Label(k), d > 0, N(was), N(now)));
+        }
+        long dp = me.Purse - b.Purse;
+        if (dp != 0) { string fig = (dp > 0 ? "+" : "−") + Money.Show(Math.Abs(dp)); items.Add(new StakeItem("purse", "coins-pile", (int)Math.Clamp(dp, int.MinValue, int.MaxValue), fig, fig + " credits in your own purse", dp > 0, Money.Show(b.Purse), Money.Show(me.Purse))); }
+        if (house.Legitimacy != b.Legitimacy) { int d = house.Legitimacy - b.Legitimacy; items.Add(new StakeItem("legitimacy", "legitimacy", d, Sign(d), "Legitimacy " + Sign(d), d > 0, b.Legitimacy.ToString(CultureInfo.InvariantCulture), house.Legitimacy.ToString(CultureInfo.InvariantCulture))); }
+        if (me.Stress != b.Stress) { int d = me.Stress - b.Stress; items.Add(new StakeItem("stress", "brain", d, Sign(d), "Strain " + Sign(d), d < 0, b.Stress.ToString(CultureInfo.InvariantCulture), me.Stress.ToString(CultureInfo.InvariantCulture))); }
+        if (me.Health != b.Health) { int d = me.Health - b.Health; items.Add(new StakeItem("health", "heart-organ", d, Sign(d), "Health " + Sign(d), d > 0, b.Health.ToString(CultureInfo.InvariantCulture), me.Health.ToString(CultureInfo.InvariantCulture))); }
+        foreach (var k in me.Skills.Keys.Union(b.Skills.Keys).OrderBy(k => k, StringComparer.Ordinal))
+        {
+            int was = b.Skills.GetValueOrDefault(k), now = me.Skill(k), d = now - was; if (d == 0) continue;
+            items.Add(new StakeItem("skill:" + k, ChoiceStakes.SkillIcon(k), d, Sign(d), Cap(k.Replace('_', ' ')) + " " + Sign(d), d > 0, was.ToString(CultureInfo.InvariantCulture), now.ToString(CultureInfo.InvariantCulture)));
+        }
+        if (me.CareerTrack == b.Track && me.CareerRank != b.Rank)
+        {
+            bool up = me.CareerRank > b.Rank;
+            string was = content?.Careers.RankName(b.Track, b.Rank, era) ?? "", now = content?.Careers.RankName(me.CareerTrack, me.CareerRank, era) ?? "";
+            items.Add(new StakeItem("career", "upgrade", me.CareerRank - b.Rank, up ? "Step up" : "Step down", up ? "A step up in the service" : "A step down in the service", up, was, now));
+        }
+        if (house.Title != b.Title)
+        {
+            bool up = (content?.Titles.RankOf(house.Title) ?? 0) >= (content?.Titles.RankOf(b.Title) ?? 0);
+            string was = Progression.Title.StyleOf(b.Title, era), now = Progression.Title.StyleOf(house.Title, era);
+            items.Add(new StakeItem("rank", "crown", up ? 1 : -1, up ? "Risen" : "Fallen", "The house is " + Article(now) + " now", up, Cap(was), Cap(now)));
+        }
+        foreach (var c in house.Claims.Except(b.Claims).OrderBy(c => c, StringComparer.Ordinal)) items.Add(new StakeItem("claim", "claim", 1, "Claim", "A claim to the rank of " + Progression.Title.StyleOf(c, era), true));
+        foreach (var c in b.Claims.Except(house.Claims).OrderBy(c => c, StringComparer.Ordinal)) if (house.Title != c) items.Add(new StakeItem("claim", "claim", -1, "Claim gone", "The claim to the rank of " + Progression.Title.StyleOf(c, era) + " is gone", false));
+        // wars begun and ended
+        var enemies = w.EnemiesOf(house.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var e in enemies.Except(b.Enemies).OrderBy(e => e, StringComparer.Ordinal)) items.Add(new StakeItem("war", "war", 0, "War", "War with " + (w.House(e)?.Name ?? "another house"), false));
+        foreach (var e in b.Enemies.Except(enemies).OrderBy(e => e, StringComparer.Ordinal)) items.Add(new StakeItem("peace", "peace", 0, "Peace", "Peace with " + (w.House(e)?.Name ?? "another house"), true));
+        // worlds and provinces gained and lost
+        var worlds = w.HoldingsOf(house.Id).Select(h => h.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in worlds.Except(b.Worlds).OrderBy(x => x, StringComparer.Ordinal)) items.Add(new StakeItem("world", "ringed-planet", 1, "+1", (w.Holding(id)?.Name ?? "A world") + " is yours", true));
+        foreach (var id in b.Worlds.Except(worlds).OrderBy(x => x, StringComparer.Ordinal)) items.Add(new StakeItem("world", "ringed-planet", -1, "−1", (w.Holding(id)?.Name ?? "A world") + " is no longer yours", false));
+        var provinces = w.ProvincesOf(house.Id).Where(x => x.h.OwnerId != house.Id).Select(x => x.h.Id + "#" + x.i).ToHashSet(StringComparer.Ordinal);
+        foreach (var key in provinces.Except(b.Provinces).OrderBy(x => x, StringComparer.Ordinal)) items.Add(new StakeItem("province", "planet", 1, "+1", ProvinceName(w, key) + " is yours, under another house", true));
+        foreach (var key in b.Provinces.Except(provinces).OrderBy(x => x, StringComparer.Ordinal)) items.Add(new StakeItem("province", "planet", -1, "−1", ProvinceName(w, key) + " is no longer yours", false));
+        // the house's people: a death, one taken in or gone, a wedding
+        var people = w.Characters.Values.Where(c => c.Alive && c.HouseId == house.Id).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in b.People.Except(people).OrderBy(x => x, StringComparer.Ordinal))
+        {
+            if (w.Char(id) is not { } c) continue;
+            items.Add(c.Alive ? new StakeItem("left", "family-tree", -1, "Leaves", c.Name + " leaves the house", false, PersonId: c.Id) : new StakeItem("death", "candle-light", 0, "Dies", c.Name + " is dead", false, PersonId: c.Id));
+        }
+        foreach (var id in people.Except(b.People).OrderBy(x => x, StringComparer.Ordinal))
+            if (w.Char(id) is { } c) items.Add(new StakeItem("joined", "family-tree", 1, "Joins", c.Name + (c.Age == 0 ? " is born to the house" : " joins the house"), true, PersonId: c.Id));
+        foreach (var m in w.Marriages.Where(m => !b.Weddings.Contains(m.A + "|" + m.B)))
+        {
+            var a = w.Char(m.A); var c = w.Char(m.B); if (a == null || c == null) continue;
+            var ours = a.HouseId == house.Id ? a : c.HouseId == house.Id ? c : null; if (ours == null) continue; var other = ours == a ? c : a;
+            items.Add(new StakeItem("marriage", "marriage", 1, "Weds", (ours.Id == me.Id ? "You wed " : ours.Name + " weds ") + other.Name, true, PersonId: other.Id));
+        }
+        // what each estate thinks of the house, and the Reach's trust in its magistrates
+        if (content != null)
+            foreach (var e in content.Policies.Estates)
+            {
+                int was = b.Estates.GetValueOrDefault(e.Id), now = PolicySystem.Approval(w, house.Id, e.Id), d = now - was; if (d == 0) continue;
+                items.Add(new StakeItem("estate:" + e.Id, ChoiceStakes.EstateIcon(e.Id), d, Sign(d), e.Name + " " + Sign(d), d > 0, Counted.Figure(was), Counted.Figure(now)));
+            }
+        int trust = LadderSystem.Trust(w);
+        if (trust != b.Trust) { int d = trust - b.Trust; items.Add(new StakeItem("trust", "tied-scroll", d, Sign(d), "Trust in the magistrates " + Sign(d), d > 0, b.Trust.ToString(CultureInfo.InvariantCulture), trust.ToString(CultureInfo.InvariantCulture))); }
+        // what each person thinks of you, the largest moves first
+        var regard = new List<StakeItem>();
+        foreach (var r in w.Relationships)
+        {
+            if (r.ToId != me.Id || r.FromId == me.Id) continue;
+            int was = b.Regard.TryGetValue(r.FromId, out var v) ? v : 0, d = r.Disposition - was; if (d == 0 || w.Char(r.FromId) is not { } who) continue;
+            regard.Add(new StakeItem("regard", "shaking-hands", d, Sign(d), who.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(was), Counted.Figure(r.Disposition), who.Id));
+        }
+        items.AddRange(regard.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal));
+        return items;
+    }
+
+    private static string Sign(long n) => (n > 0 ? "+" : "−") + Math.Abs(n).ToString(CultureInfo.InvariantCulture);
+    private static string Num(int n) => Counted.Figure(n);
+    private static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
+    private static string Held(long credits) => credits < 0 ? "−" + Money.Exact(-credits) : Money.Exact(credits);
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Article(string style) => style.Length == 0 ? "of no rank" : ("aeiouAEIOU".Contains(style[0]) ? "an " : "a ") + style + " house";
+    private static string ProvinceName(World w, string key)
+    {
+        int at = key.LastIndexOf('#'); var h = w.Holding(key[..at]); int i = int.Parse(key[(at + 1)..], CultureInfo.InvariantCulture);
+        return h != null && i < h.Provinces.Count ? h.Provinces[i].Name + " on " + h.Name : "A province";
+    }
+}

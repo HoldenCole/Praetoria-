@@ -20,7 +20,9 @@
         </div>
     </div>
 }
-@* What came of an answer to a report: said once, after it is given (docs/PLAYTHROUGH.md 8). *@
+@* What came of an act from another window (GameClient.ExecuteTold: a duty done, a fleet laid up), said once after it is done
+   (docs/PLAYTHROUGH.md 8). It says it as a report's answer says it in its own window: what was chosen, what it did as the same chips with
+   the real figures (Core's Changes), and what the chronicle wrote. An answer to a report says what came of it in the report's window. *@
 @if (G.Asking == null && G.Told is { } t)
 {
     <div class="confirm-veil" @onclick="G.Dismiss">
@@ -29,7 +31,9 @@
                 <div class="outcome-kicker ui-kick"><Icon Name="wax-seal" Tone="brass" Size="14" />What came of it</div>
                 <h3>@t.Title</h3>
                 @if (t.Chose.Length > 0) { <p class="outcome-chose">“@t.Chose”</p> }
-                @foreach (var line in t.Lines) { <p>@line</p> }
+                @if (t.Items.Count > 0) { <div class="outcome-came"><EffectChips Items="t.Items" Tips="true" Max="12" Class="ev-fx-out" data-outcome-chips="1" /></div> }
+                else { <p class="outcome-none">Nothing that can be counted changed by it. What it changed between people will show in time.</p> }
+                @if (t.Lines.Count > 0) { <div class="outcome-wrote" data-written="1"><div class="qh">What the chronicle wrote</div>@foreach (var line in t.Lines) { <p>@line</p> }</div> }
                 <div class="confirm-row">
                     <button class="btn primary" data-outcome-ok="1" @onclick="G.Dismiss">So be it</button>
                 </div>

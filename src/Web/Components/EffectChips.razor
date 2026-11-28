@@ -1,0 +1,51 @@
+@inject GameClient G
+@* The effect chips (docs/VISUAL_SYSTEM.md 6): a recessed chip for each thing an answer does to you or your house, an 18px glyph and a
+   signed figure, green or red by whether it is good for you; a person's effect is their face, ringed in their house's colour. The event
+   window's choices draw what an answer would do with them, and what came of an answer draws what it did, with the real figures, in the
+   same chips (EventWindow's outcome, and the box ConfirmBox shows for an act from another window). With Tips, each chip carries its own
+   tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "+N" chip whose tooltip names them. *@
+@{
+    var w = G.World; var shown = Max > 0 && Items.Count > Max ? Items.Take(Max - 1).ToList() : Items.ToList(); var rest = Items.Skip(shown.Count).ToList();
+}
+<span class="fx ev-fx @Class" @attributes="Extra">
+    @foreach (var it in shown)
+    {
+        string? tip = Tips ? Tip(it) : null;
+        @if (it.PersonId.Length > 0 && w?.Char(it.PersonId) is { } pc)
+        {
+            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
+        }
+        else
+        {
+            <span class="chip" title="@tip" data-chip="@it.Kind"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
+        }
+    }
+    @if (rest.Count > 0) { <span class="chip more" title="@(Tips ? "[plus] " + rest.Count + " more\n" + string.Join("\n", rest.Select(Line)) : null)" data-chip="more"><b>+@rest.Count</b></span> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<StakeItem> Items { get; set; } = Array.Empty<StakeItem>();
+    /// <summary>How many chips at most, the last of them "+N" for the rest; 0 for all.</summary>
+    [Parameter] public int Max { get; set; }
+    /// <summary>Each chip its own tooltip (what came of an answer); off where a choice's tooltip already says every effect.</summary>
+    [Parameter] public bool Tips { get; set; }
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Extra { get; set; }
+
+    /// <summary>A chip's tooltip: its glyph and the effect in words, then what it stood at before and after.</summary>
+    private static string Tip(StakeItem it) => "[" + it.Icon + "] " + Head(it) + (Change(it) is { Length: > 0 } c ? "\n" + Cap(c) : "");
+    private static string Line(StakeItem it) => Head(it) + (Change(it) is { Length: > 0 } c ? " (" + c + ")" : "");
+    /// <summary>The effect in words, as a choice's tooltip says it: a pool with its figure, the rest as they are.</summary>
+    public static string Head(StakeItem it) => it.Kind.StartsWith("pool:") ? Cap(it.Words) + " (" + it.Figure + ")" : Cap(it.Words);
+    /// <summary>What it stood at before and after: "from 2,500 to 1,900", "Commander to Captain".</summary>
+    public static string Change(StakeItem it) =>
+        it.Before.Length == 0 || it.After.Length == 0 || it.Before == it.After ? "" : it.Kind is "career" or "rank" ? $"{it.Before} to {it.After}" : $"from {it.Before} to {it.After}";
+    /// <summary>The ramp a stake's glyph takes (docs/VISUAL_SYSTEM.md 8.3): the goods by their own, strain and war ember, a step up green.</summary>
+    public static string ToneOf(StakeItem it) => it.Kind switch
+    {
+        "stress" or "war" or "death" or "left" => "ember", "career" or "peace" or "rank" or "joined" or "marriage" => it.Good ? "good" : "ember", "claim" or "purse" => "brass",
+        "resource:credits" or "resource:coin" => "brass", "resource:materials" or "resource:exotics" or "resource:helium3" => "steel", "resource:isotopes" => "ember",
+        _ => "ivory"
+    };
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

@@ -148,6 +148,62 @@ every report; "different of answered" is the different events among those answer
   years' answers were different. 10 was kept, and with "new, or news, before old" it gives 83.4%. Every head may meet a card
   again: a five-year memory across heads was tried and made no difference (79.8%).
 
+## Answers the game waits on (2026-11-28)
+
+The review against Steam (docs/STEAM_REVIEW.md, item 7) found that much of what the game waits on was only an alert: a house that asks
+you to step down (to stand, or to leave it unanswered, is war), a suitor's offer, kin asking your leave to marry, a suit or a charge
+awaiting a plea. Each is now a **question**, a report of the year that is not drawn from the deck but built from what the world holds,
+with its deadline said plainly and the commands its window uses for answers. Core's `Questions.Of` (`src/Core/Presentation/Questions.cs`)
+gathers them for the player's house; none at the Academy or once the line has ended.
+
+| Kind (key) | What it is about | Answer by the end of | Left unanswered | Answers: the window's commands | Its window |
+|---|---|---|---|---|---|
+| A Demand to Step Down (`seat:`) | a house asks you to give up a world or a province | the year after it was asked | taken for defiance: war | step down, stand and fight (`AnswerSeatDemandCommand`); buy them off, the praetor's court in the Republic, your bench (`AnswerDemandOtherwiseCommand`) | the world on the map |
+| A Suit Against the House (`suit:`) | a suit another house has brought, and nobody of yours to plead it | the year it is heard | heard as it stands | send one of your two best pleaders, come to terms, counter-sue (`SuitCommand`) | the Senate's courts |
+| A Charge Against ... (`charge:`) | a charge against you or one of your house, and nobody to answer it | the year it is heard | heard as it stands | send one of your two best pleaders, admit it (`ChargeCommand`) | the Senate's courts |
+| A Hearing, An Appeal Before Your Bench (`bench:`) | the year's matter before your bench, as a judge | this year | it is noticed | the bench's own rulings (`DutyCommand`) | the Senate, your duties |
+| A Case for Your Ruling, The Works, The Accounts of Your Office (`office:`) | the year's business of your seat as praetor, aedile or quaestor | this year | the clerks close it, and it is noticed | the office's own choices (`LadderCommand`, decide) | the Senate, the ladder |
+| A Suitor for ... (`suitor:`) | another house asks for your hand, or a relative's | the year the suit is withdrawn | withdrawn, and their head thinks the worse of you | accept on custom's terms, refuse (`SettleSuitCommand`) | Dynasty, Marriages (other terms) |
+| ... Asks Your Leave to Marry (`leave:`) | one of your house asks your blessing for a match of their own | the year they give it up | they give it up, and hold it against you | give your blessing on custom's terms, ask them to wait (once), forbid it (`SettleSuitCommand`) | Dynasty, Marriages |
+| ... Asks Something of You (`request:`) | what one of your house asks for their ambition | the year they take silence for a no | a no | grant it, not yet (once), say no (`AmbitionCommand`) | Dynasty, Ambitions |
+| A Place in the Household, A Ward for the House (`door:`) | someone at the door | the year they look elsewhere | they look elsewhere | take them in, there is no place (`HouseholdCommand`) | House, Household |
+| A Triumph Voted (`triumph:`) | the Senate has voted you a triumph | this year | taken as declined | come home for it, decline it and keep the fleet (`TriumphCommand`) | Military |
+| The Senate Votes Peace (`peace:`) | a peace beyond the Reach waits on your answer | this year | your fleets keep the peace | come home, fight on (`AnswerPeaceCommand`) | Military, Beyond |
+| A Venture Offered (`venture:`) | a house offers you one of its ventures | this year | the offer lapses | take it (`AcceptVentureOfferCommand`); let it pass (no command) | the Exchange, Ventures |
+
+- **The deadline** is the last year the world lets it be answered, by the rule that ends it (`ProvinceSystem.Tick` for a demand, the
+  courts' hearing for a suit or a charge, `CourtshipSystem.Tick` for a suitor and for kin asking leave, the ambitions' and the household's
+  years for a request and a petition), and is said as "Answer by the end of the year" or "Answer by the end of year 34" (`Question.DueSays`).
+- **Each answer is a command** with its own refusal, its chips (`StakeItem`s, the kinds a report's choice shows: what it costs in the year's
+  pools and the treasury, legitimacy, a war, a wedding, a face for whoever thinks better or worse of you) and its tooltip in words.
+  `TurnController.Answer` takes the answers as the world stands now and carries out the chosen one's command through the command bus, on the
+  same context a window's command has, so the answer in the report and in the window are one act.
+- **Kept apart from the deck.** `TurnController.Questions` holds them as `BriefingItem`s with their `Question`, apart from `Briefing`, the
+  deck's reports, so nothing that draws, answers or counts the deck's cards (the events audit, the soak, the scripted runs, the tests of
+  the deck) meets them, and none of the deck's rules (waiting times, two answers open) applies to them. Each stands in for its views as an
+  event `question:<kind>` with its painting and its cast, so the outliner, the Office and the event window draw it as a report. They are
+  gathered afresh each time they are asked for: one answered in its report stays, saying how; one answered another way, in its own window,
+  leaves the list; the year's end clears them, and what still stands is asked again in the new year. `CourtProjection.Build` puts them in
+  the year's list after the deck's reports (`BriefingCard.Waiting`, `Due`, `Lapse`, `Go`), and the alert for one opens its report.
+- **Saves and undo.** A save made in the middle of the year keeps them in their order (`World.MidYear.Questions`): one still standing by
+  its key, gathered again from the world on loading; one answered with its words and the answer given, for the thing it was about may be
+  gone. The client's undo loads the year as it opened and does the acts again, an answer to a question found again by its key.
+- **Not yet questions:** the Senate's recall (its one answer is to come home; the other is to cross the line, on the Caesar panel), a
+  charge against the powerful (trial, exile or crossing the line, on the courts' panel), the year's charge of an office and a junior's
+  post (the Senate's duties), a command asked of you by service, the civil war's call to declare, and an undeclared vote. Their alerts
+  go to their windows as before.
+
+**Measured.** Kept apart from the deck, the questions change nothing the tools read: the events audit (`events --scenario all --years 20
+--seeds 3`) prints the same report to the line before and after (the one known misfire, *The Empty Command* (`the_field_promotion`); no card back within its
+wait), and the soak (`qa --scenario all --seeds 2`) passes with no failures, its report the same to the line.
+
+`tests/AnswersTests.cs` holds it: a demand to step down as a report with its deadline and the window's commands, answered by standing (war)
+and said so for the rest of the year; one answered in its window leaving the list, and building the questions changing nothing in the
+world; a suitor refused through the report surviving a save, a load and the undo's replay to the last character of the save; kin asking
+leave, a suit and a charge with their answers, and the alert that opens the charge's report; a judge's hearing answered by the duty's own
+command; and six starts played ten years, every
+question plainly worded, not past its deadline, and every open answer a command that can be carried out.
+
 ## No new verbs
 
 None of the four sets added a condition or an effect verb. Everything is said with the verbs already in

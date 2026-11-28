@@ -88,18 +88,19 @@
 }
 @media (prefers-reduced-motion: reduce) { .ev-ch .req.flash { animation: none; background: rgba(214,104,64,.3); box-shadow: 0 0 0 1px rgba(232,140,96,.9); } }
 .ev-ch .fx { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; max-width: 22rem; }
-/* the recessed chip (6): the well's colour and inset, 30px high, an 18px glyph and the signed figure in Plex 600 14.5px. Written with
-   .fx so it outweighs the old .game span.chip, which strips every span chip bare */
-.ev-ch .fx .chip { display: inline-flex; align-items: center; gap: .4rem; height: 2rem; padding: 0 .6667rem 0 .5333rem; background: var(--well); border: 0; border-radius: 2px;
+/* the recessed chip (6): the well's colour and inset, 30px high, an 18px glyph and the signed figure in Plex 600 14.5px. The chips are
+   EffectChips.razor's (.ev-fx), drawn for what a choice would do and for what an answer did; written with .fx so they outweigh the old
+   .game span.chip, which strips every span chip bare */
+.fx.ev-fx .chip { display: inline-flex; align-items: center; gap: .4rem; height: 2rem; padding: 0 .6667rem 0 .5333rem; background: var(--well); border: 0; border-radius: 2px;
   box-shadow: var(--sh-inset); font: 600 .9667rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; color: var(--ink); }
 /* a person's effect: their face at 22px, round, ringed in their house's colour */
-.ev-ch .fx .chip.face .portrait { width: 1.4667rem !important; height: 1.4667rem !important; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 2.5px var(--ring, #a5813a); }
-.ev-ch .fx .chip.face .portrait::after, .ev-ch .fx .chip.face .portrait .pf-band { display: none; }
-.ev-ch .chip .icon { width: 1.2rem; height: 1.2rem; stroke-width: 26px; }
-.ev-ch .chip .up { color: var(--good); } .ev-ch .chip .down { color: var(--bad); }
-.ev-ch .fx .chip.face { padding-left: .4rem; }
-.ev-ch .chip.more b { color: var(--ink-dim); }
-.ev-ch .fx .chip.words { height: auto; min-height: 2rem; padding: .3333rem .6667rem; white-space: normal; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink); max-width: 20rem; }
+.fx.ev-fx .chip.face .portrait { width: 1.4667rem !important; height: 1.4667rem !important; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 2.5px var(--ring, #a5813a); }
+.fx.ev-fx .chip.face .portrait::after, .fx.ev-fx .chip.face .portrait .pf-band { display: none; }
+.ev-fx .chip .icon { width: 1.2rem; height: 1.2rem; stroke-width: 26px; }
+.ev-fx .chip .up { color: var(--good); } .ev-fx .chip .down { color: var(--bad); }
+.fx.ev-fx .chip.face { padding-left: .4rem; }
+.ev-fx .chip.more b { color: var(--ink-dim); }
+.fx.ev-fx .chip.words { height: auto; min-height: 2rem; padding: .3333rem .6667rem; white-space: normal; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink); max-width: 20rem; }
 .ev-ch.choice:hover, .ev-ch.choice.hov, .ev-ch.choice:focus-visible { outline: 0; background: linear-gradient(#2f3850, #1b2131); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 18px rgba(232,196,110,.16); }
 .ev-ch.choice:hover::before, .ev-ch.choice.hov::before, .ev-ch.choice:focus-visible::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: .2rem; background: linear-gradient(#f6e2a0, #a5813a); }
 /* a locked choice: the plate darkens, the disc goes grey, the chips drop to half strength, the label keeps full ink */
@@ -116,9 +117,48 @@
 .ev-aside span { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink-dim); font-weight: 400; font-size: .9rem; } .ev-aside span .icon { width: 1rem; height: 1rem; }
 .ev-aside .dot { width: .3333rem; height: .3333rem; transform: rotate(45deg); background: var(--brass-mid); }
 /* answered: what was said */
-.ev-done.done { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .8rem 1rem 1.6rem; font: italic 400 1.1333rem/1.4 var(--f-prose); color: var(--ink); }
+.ev-done.done { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .8rem 1rem .4rem; font: italic 400 1.1333rem/1.4 var(--f-prose); color: var(--ink); }
 .ev-done .icon { flex: none; }
 .ev-win:has(.ev-done) .ev-choices { padding-bottom: .4rem; }
+
+/* ---- what came of the answer, in the same window (docs/WEB_CLIENT.md, "What came of an answer"): the answer given, what it did as the
+   same chips with the real figures, what the chronicle wrote, and one way on ---- */
+.ev-out { display: flex; flex-direction: column; gap: 1.0667rem; padding-top: .6667rem; }
+.ev-said { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: .4rem .6667rem; text-align: center; }
+.ev-said .icon { flex: none; align-self: center; }
+.ev-said .k { font: 600 .8rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
+.ev-said q { font: italic 400 1.2333rem/1.4 var(--f-prose); color: #f1e8cf; quotes: "\201C" "\201D"; text-wrap: balance; }
+.ev-came { display: flex; flex-direction: column; align-items: center; gap: .6667rem; }
+.ev-came .qh, .ev-wrote .qh { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
+.fx.ev-fx-out { display: flex; flex-wrap: wrap; justify-content: center; gap: .5333rem; max-width: 46rem; }
+.fx.ev-fx-out .chip { height: 2.2667rem; padding: 0 .8rem 0 .6rem; font-size: 1.0333rem; }
+.fx.ev-fx-out .chip .icon { width: 1.3333rem; height: 1.3333rem; }
+.fx.ev-fx-out .chip.face .portrait { width: 1.6rem !important; height: 1.6rem !important; }
+.ev-none { margin: 0; font: italic 400 1.0667rem/1.45 var(--f-prose); color: var(--ink-dim); text-align: center; }
+.ev-wrote { margin-top: 0; }
+.ev-wrote p { margin: 0 0 .3333rem; } .ev-wrote p:last-child { margin-bottom: 0; }
+.ev-again { align-self: center; padding: 0 0 2px; border: 0; background: none; color: var(--ink-dim); border-bottom: 1px dotted rgba(233,224,200,.4); cursor: pointer; font: 600 .8667rem/1 var(--f-ui); }
+.ev-again:hover { color: var(--brass-hi); border-bottom-color: var(--brass); }
+/* the one way on: the gold plate (4.11), the next report's title in it, and its key */
+.ev-next { position: relative; display: flex; align-items: center; justify-content: center; gap: .8rem; width: 100%; min-height: 3.4667rem; margin: .2667rem 0 1.4rem; padding: .5333rem 1.2rem;
+  border: 1px solid #000; border-radius: 2px; cursor: pointer; color: var(--ink-dark); text-shadow: 0 1px 0 rgba(255,240,200,.45);
+  background: linear-gradient(#f6e2a0, #d2ad58 45%, #a07a30); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 3px #000; }
+.ev-next:hover, .ev-next:focus-visible { outline: 0; filter: brightness(1.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 1px #000, 0 0 18px rgba(232,196,110,.35); }
+.ev-next:active { filter: brightness(.96); box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+.ev-next .ev-next-t { font: 600 .8667rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; }
+.ev-next b { font: 600 1.2rem/1.2 var(--f-display); letter-spacing: .04em; text-wrap: balance; }
+.ev-next kbd { font: 600 .8rem/1 var(--f-ui); padding: 3px .4rem; border: 1px solid rgba(40,28,8,.45); border-radius: 2px; background: rgba(255,248,220,.35); }
+.ev-win.answered .ev-choices.win-choices { padding-top: .2667rem; }
+/* a question the game is waiting on: its deadline under the answers, and the link to its own window */
+.ev-aside .ev-go { color: var(--brass-ink); border-bottom-color: rgba(201,162,74,.5); }
+.ev-tip .line.says { color: var(--ink); }
+/* what came of an act from another window, in the box: the same chips, and what the chronicle wrote */
+.confirm-box .outcome-came { margin: .2667rem 0 .9333rem; }
+.confirm-box .outcome-came .fx.ev-fx-out { justify-content: flex-start; }
+.confirm-box .outcome-none { font-style: italic; color: var(--ink-dim); }
+.confirm-box .outcome-wrote { margin: 0 0 1rem; padding: .5333rem .8rem; font: 400 .9rem/1.45 var(--f-ui); background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.18)); box-shadow: inset 2px 0 0 var(--brass); }
+.confirm-box .outcome-wrote .qh { font: 600 .7333rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); margin-bottom: .4rem; }
+.confirm-box .outcome-wrote p { margin: 0 0 .3333rem; font-size: .9rem; } .confirm-box .outcome-wrote p:last-child { margin-bottom: 0; }
 
 /* ---- the choice's tooltip: every effect in words with its before and after, any requirement against what is there now, the key.
    It stands beside the window, anchored to the choice (CSS anchor positioning); where there is no room beside, above the choice. ---- */

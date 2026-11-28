@@ -191,12 +191,23 @@ public sealed record ChoiceCard(string Id, string Label, string Cost, bool Avail
   /// house and the player, each with its icon, signed figure, before and after, and the person it is about.</summary>
   public IReadOnlyList<StakeItem> Items { get; init; } = Array.Empty<StakeItem>();
   /// <summary>Its requirements in words and whether each holds now, for the choice's tooltip.</summary>
-  public IReadOnlyList<StakeNeed> Needs { get; init; } = Array.Empty<StakeNeed>(); }
+  public IReadOnlyList<StakeNeed> Needs { get; init; } = Array.Empty<StakeNeed>();
+  /// <summary>What the answer does, in words, for the tooltip: an answer to a question the game is waiting on says it, as its window does.</summary>
+  public string Says { get; init; } = ""; }
 public sealed record BriefingCard(BriefingItem Item, string Title, string Tier, bool Setpiece, string Body, bool Resolved, IReadOnlyList<ChoiceCard> Choices)
 { /// <summary>The words of the answer that was given, once it has been.</summary>
   public string Answer { get; init; } = "";
   /// <summary>Which occasion this report is of: the battle, the ruling and its sum, the office, the world (docs/PLAYTHROUGH.md, reports).</summary>
-  public string Facts { get; init; } = ""; }
+  public string Facts { get; init; } = "";
+  /// <summary>A question the game is waiting on (docs/EVENTS.md, "Answers the game waits on"), not a report drawn from the deck: its answers
+  /// are commands, and it has a deadline of its own.</summary>
+  public bool Waiting { get; init; }
+  /// <summary>Its deadline, said plainly ("Answer by the end of year 34"), and what comes of leaving it; "" for a report of the deck.</summary>
+  public string Due { get; init; } = "";
+  public string Lapse { get; init; } = "";
+  /// <summary>Where it is answered in full, and the link's words ("dynasty:marriages", "Set other terms in Dynasty, under Marriages").</summary>
+  public string Go { get; init; } = "";
+  public string GoSays { get; init; } = ""; }
 public sealed record MemberLine(string Name, string Detail, bool Alive, int Disposition, string Bond);
 public sealed record ConnectionLine(string Id, string Name, string HouseName, string Detail, int Disposition, string Bond, IReadOnlyList<string> Flags, bool Hostile,
     IReadOnlyList<Option> Actions);
@@ -433,6 +444,16 @@ public static class CourtProjection
             briefing.Add(new BriefingCard(item, TextRenderer.Substitute(text?.TitleOf(fired.Version) ?? fired.Def.Id, ectx), fired.Def.Tier.ToString().ToUpperInvariant(),
                 fired.Def.Tier == EventTier.Setpiece, string.IsNullOrWhiteSpace(text?.BodyOf(fired.Version)) ? "" : TextRenderer.Substitute(text!.BodyOf(fired.Version), ectx), item.Resolved, choices)
                 { Facts = ReportFacts.For(w, fired.Def, content, fired.Binding), Answer = item.Resolved && item.ChosenId.Length > 0 ? (text?.ChoiceOf(item.ChosenId, fired.Version) is { } answered ? TextRenderer.Substitute(answered, ectx) : item.ChosenId) : "" });
+        }
+        // the questions the game is waiting on, after the year's reports (docs/EVENTS.md, "Answers the game waits on"): each answer a command
+        foreach (var item in tc.Questions)
+        {
+            var q = item.Question!;
+            var choices = item.Resolved ? new List<ChoiceCard>() : q.Answers.Select(a => new ChoiceCard(a.Id, a.Label, "", a.Refusal == null, a.Refusal, string.Join(" · ", a.Items.Select(i => i.Words)), a.Warn)
+                { Items = a.Items, Says = a.Says }).ToList();
+            briefing.Add(new BriefingCard(item, q.Title, "SITUATION", false, q.Body, item.Resolved, choices)
+                { Facts = q.Facts, Waiting = true, Due = Question.DueSays(q.Due, w.Turn), Lapse = q.Lapse, Go = q.Go, GoSays = q.GoSays,
+                  Answer = item.Resolved ? q.Answers.FirstOrDefault(a => a.Id == item.ChosenId)?.Label ?? "" : "" });
         }
 
         var members = house.Members.Select(w.Char).Where(c => c != null && c!.Id != p.Id).Select(c => c!)

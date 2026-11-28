@@ -44,7 +44,7 @@ else if (G.World!.InAcademy && G.Academy() is { } am)
         @if (_savedFlash) { <div class="endturn-dock"><span class="notice">@_flashText</span></div> }
         @if (_openReport != null && m.Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item)) is { } card)
         {
-            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" />
+            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="the Academy" OnNext="GoOn" />
         }
         @if (am.Tutorial.Length == 0)
         {
@@ -77,6 +77,8 @@ else
 {
     var m = G.Court(); var alerts = Alerts.For(G.World!, G.Content!, m, G.Turn!.Progression);
     var unanswered = m.Briefing.Count(b => !b.Resolved);
+    // the questions the game waits on whose time is up with this year: left, each comes to what it says (a demand to step down is war)
+    var dueNow = m.Briefing.Where(b => !b.Resolved && b.Waiting && b.Item.Question!.Due <= m.Turn).ToList();
     bool front = _openReport != null || _succession != null || _primer || _saves || _settings || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
     front |= _cards.Count > 0;   // the year's moments stand in front too: the toasts' clock waits for them
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
@@ -171,7 +173,7 @@ else
         @if (!m.DynastyDead)
         {
             <div class="endturn-dock">
-                <button class="endturn" title="@((unanswered > 0 ? $"[hourglass] End the year\n{Counted.Reports(unanswered)} still unanswered: ending the year sets them aside." : "[hourglass] End the year\nThe year ends and the next begins.") + (!_set.EnterEnds ? "" : unanswered > 0 ? "\nkey: [Enter] opens each of them in turn, then ends the year" : "\nkey: Press [Enter] to end the year"))" @onclick="EndTurn">
+                <button class="endturn" title="@((unanswered > 0 ? $"[hourglass] End the year\n{Counted.Reports(unanswered)} still unanswered: ending the year sets them aside." + string.Concat(dueNow.Select(d => "\n* " + d.Title + ": " + d.Lapse)) : "[hourglass] End the year\nThe year ends and the next begins.") + (!_set.EnterEnds ? "" : unanswered > 0 ? "\nkey: [Enter] opens each of them in turn, then ends the year" : "\nkey: Press [Enter] to end the year"))" @onclick="EndTurn">
                     <i class="ring" aria-hidden="true"></i><span class="med"><Icon Name="hourglass" Tone="dark" Size="44" /></span><span class="rib">End Year</span>
                     @if (unanswered > 0) { <span class="cnt" data-n="@unanswered" aria-label="@Counted.Reports(unanswered) unanswered"></span> }
                 </button>
@@ -180,7 +182,7 @@ else
 
         @if (_openReport != null && m.Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item)) is { } card)
         {
-            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" />
+            <EventWindow @ref="_eventWin" Card="card" OnClose="() => _openReport = null" OnChoose="Choose" NextTitle="@(NextReport(card)?.Title ?? "")" BackTo="@BackTo" OnNext="GoOn" OnGo="QuestionGo" />
         }
         @if (m.EpilogueText != null && !_epilogueDismissed)
         {
@@ -352,6 +354,9 @@ else
         // Escape closes what is in front, a step at a time; with nothing in front it opens the game menu (docs/VISUAL_SYSTEM.md 3.1)
         else if (key == "Escape") { if (G.ProfileId != null) G.CloseProfile(); else if (_openReport != null || _succession != null) { _openReport = null; _succession = null; } else if (_screen == "galaxy" && _map?.Up() == true) { } else if (_screen != "galaxy") _screen = "galaxy"; else _menu = true; }
         else if (key == "Enter" && _brief) _brief = false;
+        // an answered report stands in its window saying what came of it: Enter goes on as its one button does, to the next unanswered
+        // report in the same window, or on the last back to where you were (Escape closes it, as it closes any report)
+        else if (key == "Enter" && _openReport != null && G.ProfileId == null && OpenCard() is { Resolved: true }) GoOn();
         else if (key == "Enter" && _openReport == null && _succession == null)
         {
             if (!_set.EnterEnds) return;
@@ -403,6 +408,13 @@ else
     private string _tab = ""; private int _tabStamp;
     private void Go(string id)
     {
+        // an alert for a question the game is waiting on opens its report (docs/EVENTS.md, "Answers the game waits on")
+        if (id.StartsWith(Alerts.Report, StringComparison.Ordinal))
+        {
+            string key = id[Alerts.Report.Length..];
+            if (G.Court().Briefing.FirstOrDefault(b => b.Item.Question?.Key == key) is { } asked) { _enterShown.Add(asked.Item); _openReport = asked; }
+            return;
+        }
         int i = id.IndexOf(':'); string screen = i < 0 ? id : id[..i], tab = i < 0 ? "" : id[(i + 1)..];
         if (screen == "you") screen = "character"; if (screen == "worlds") screen = "planets";
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
@@ -425,7 +437,28 @@ else
     private async Task ClosePrimer() { _primer = false; try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.primer.seen", "1"); } catch { } }
     private void FocusSystem(string systemId) { _screen = "galaxy"; if (!string.IsNullOrEmpty(systemId)) _ = _map?.Select(systemId); }
     private void OpenReport(BriefingCard card) => _openReport = card;
-    private void Choose((BriefingCard card, string choiceId) pick) { G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? ""); _openReport = null; }
+    /// <summary>An answer is given: the report stays open in its window, which now says what came of it (docs/WEB_CLIENT.md, "What came of an answer").</summary>
+    private void Choose((BriefingCard card, string choiceId) pick) => G.Resolve(pick.card.Item, pick.choiceId, pick.card.Title, pick.card.Choices.FirstOrDefault(c => c.Id == pick.choiceId)?.Label ?? "");
+    /// <summary>The report open in the event window, as the world now has it.</summary>
+    private BriefingCard? OpenCard() => _openReport == null ? null : G.Court().Briefing.FirstOrDefault(b => ReferenceEquals(b.Item, _openReport.Item));
+    /// <summary>The next unanswered report that can be answered, after this one in the list's order and then from its start: what an
+    /// answered report's one button opens.</summary>
+    private BriefingCard? NextReport(BriefingCard from)
+    {
+        var all = G.Court().Briefing; int at = -1; for (int i = 0; i < all.Count; i++) if (ReferenceEquals(all[i].Item, from.Item)) { at = i; break; }
+        return all.Skip(at + 1).Concat(all.Take(Math.Max(0, at))).FirstOrDefault(b => !b.Resolved && b.Choices.Any(c => c.Available));
+    }
+    /// <summary>Where an answered report's last button goes back to: the map, or the window that was open behind it.</summary>
+    private string BackTo => _screen == "galaxy" ? "the map" : _screen == "office" ? "the Office" : "the " + (Screens.FirstOrDefault(x => x.id == _screen).label ?? "map") + " window";   // "the House window", as the docs name them
+    /// <summary>The one way on from an answered report: the next unanswered report opens in the same window (and Enter's walk counts it as
+    /// shown), or with none left the window closes and you are where you were.</summary>
+    private void GoOn()
+    {
+        if (OpenCard() is { } card && NextReport(card) is { } next) { _enterShown.Add(next.Item); _openReport = next; }
+        else _openReport = null;
+    }
+    /// <summary>A question's link to its own window, where it is answered in full: the report closes and the window opens there.</summary>
+    private void QuestionGo(string target) { _openReport = null; Go(target); }
 
     /// <summary>End Turn asks first when the year would end with the treasury below nought (docs/PLAYTHROUGH.md 6).</summary>
     private async Task EndTurn()

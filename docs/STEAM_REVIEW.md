@@ -38,7 +38,7 @@ hours, and most reviews are written early.
 | 4 | The biggest moments arrive as a line in a list | A former head's death was the third line of the year's summary, under a stale "is ill, a physician can be sent for". The funeral card says "One of the house is dead" and never says who. Births and marriages are one line each. | One moment card built like the succession screen (a large portrait, the family, a fitting painting, one line of prose, its own sound) for deaths in the main line, births, marriages, coming of age, war declared on you and a world lost. Name the dead. |
 | 5 | It teaches by reading | The Academy is four terms of lectures on a screen of its own; the real map is not seen until passing out. The primer is pages of text that point at nothing, and its three first steps vanish when it closes; for The New Man the third cannot be done. | Lessons on the real screen: a few small tasks a term that light up the control and tick off, lectures behind "read more", and the first steps pinned as a checklist for the first years, written for each start. |
 | 6 | No goal on screen | Ten years as The New Man were 30 report cards: three lawsuits lost to the same house, the treasury down from 4,700 to 980, still a Citizen, and nothing on screen said the run was failing or what to aim for. The ambition sits inside the You window. (The game does have endings: "The line ends" and "A saga's turning".) | A goal for each start under the top bar, with steps and a bar (for The New Man, a seat in the Senate); a warning before ruin with the cause and two ways out. |
-| 7 | The answer box is plainer than the question | After a choice the painted window gives way to a small dark box and "So be it", which often confirms fewer effects than the answer showed. A year with three reports is about eleven clicks before anything of your own. | The result inside the same window with the same chips, then the next report opening by itself. A small job for something seen after every answer. |
+| 7 | The answer box is plainer than the question (built: see below) | After a choice the painted window gives way to a small dark box and "So be it", which often confirms fewer effects than the answer showed. A year with three reports is about eleven clicks before anything of your own. | The result inside the same window with the same chips, then the next report opening by itself. A small job for something seen after every answer. |
 | 8 | Numbers disagree | Credits move −100 in the top bar and −200 in the summary at the same moment; one wedding answer gives two treasury figures; the House window counts 30 houses and the Senate 35. | Say which year a change belongs to; tooltips that add up to the bar; one way of counting houses. |
 | 9 | Nothing moves | End Year, pressed hundreds of times, has no beat; buttons barely react when pressed (145 style rules for hovering, 3 for pressing). | A second of ceremony at the turn of the year, buttons that press, figures that count to their new value, fleets that glide, a loading screen before the map. |
 | 10 | Too few pictures, faces that repeat | 18 scene paintings serve 540 events, half of them marble halls. With 6 faces for each ancestry and sex, a first advisor can wear the player's own face, and some grown women are painted as girls. The art is made by an image model, which Steam asks a store page to disclose. | Never show the player's face on anyone else (small); more faces and about 60 scenes with space in them; a decision on the disclosure before any store page. |
@@ -78,9 +78,18 @@ fitted and answered later in the same year after another answer had changed thin
 Admiral that year), and three cards that lost an answer to money spent earlier that year.
 
 Found while building them and not yet done: an answer the game is waiting for (an ultimatum, a suitor's offer, kin asking
-leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons; newborns are painted
-with a child's face (since drawn swaddled: item 10, below); at 1366 by 768 the first-steps list and three reports overflow
-the outliner a little.
+leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons (built since: item 7,
+below); newborns are painted with a child's face (since drawn swaddled: item 10, below); at 1366 by 768 the first-steps list and
+three reports overflow the outliner a little.
+
+## Built after the review: item 7 (2026-11-28)
+
+| # | What was built | Where |
+|---|---|---|
+| 7 | The answer stays in its window: under the same painting, cast and title, the answer given, what came of it as the same chips the choice showed with the real figures that applied (every store and pool, legitimacy, strain, skills, the house's people and worlds, wars, regard: measured before and after, not foretold), and what the chronicle wrote; then one gold plate, and Enter, to the next unanswered report in the same window, on the last back to the map. A year of three reports after End Year took 10 clicks (and 10 keys) and takes 8. An act from another window keeps its box, with the same chips. And what the game waits on is a report of the year with its deadline and the window's commands for answers: a demand to step down, a suit or a charge awaiting a plea, a suitor's offer, kin asking leave, a request of kin, someone at the door, a hearing before your bench or the business of your office, the Senate's triumph, a peace that waits on you, a venture offered; its alert opens it, and it survives a save, a load and Undo. | docs/WEB_CLIENT.md ("What came of an answer", "The answers the game waits on"), docs/EVENTS.md ("Answers the game waits on"); tests/AnswersTests.cs; tools/browser/answers.js |
+
+Not yet questions: the Senate's recall, a charge against the powerful, an office's yearly charge and a junior's post, a command asked
+by service, the civil war's call and an undeclared vote; their alerts go to their windows as before.
 
 ## Built after the review: item 10, the faces (2026-11-28)
 

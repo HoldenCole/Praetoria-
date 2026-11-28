@@ -1,5 +1,6 @@
 // The keys and the seed (docs/WEB_CLIENT.md, "Settings" and "The seed of a new saga"): two new sagas roll different seeds and
-// ?seed=N is kept; Enter opens each unanswered report, closes what came of an answer and ends the year only when nothing is
+// ?seed=N is kept; Enter opens each unanswered report, goes on from what came of an answer (in the report's own window: to the next
+// report there, or on the last back to the map) and ends the year only when nothing is
 // waiting; the question asked before Quit takes Esc for its no and ignores Enter; a click on End Year and then Enter ends one year.
 //
 //   node keys.js                 the published game must be served on :8112 (or PRAETORIA_URL)
@@ -22,7 +23,7 @@ const seeded = require('./address')();
   check(s1 !== s2, 'two new sagas without a seed in the address roll different seeds');
   check(s3 === '1' && s4 === '4242', 'a seed in the address is the seed');
 
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } }); page.setDefaultTimeout(180000);   // a busy machine draws the map slowly, and a click waits for the page to settle
   const errors = []; page.on('pageerror', e => errors.push(e.message.slice(0, 200))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   await page.goto(seeded, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
   await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) {} });
@@ -36,17 +37,18 @@ const seeded = require('./address')();
   const t0 = await turn(); let st = await state(); out.push(`start: year ${t0} ${JSON.stringify(st)}`);
   if (st.brief) { await press('Enter'); st = await state(); }
 
-  // walk the year by the keyboard: Enter opens each report, a digit answers it, Enter closes what came of it; the year turns only at the end
+  // walk the year by the keyboard: Enter opens each report, a digit answers it, Enter goes on from what came of it (the next report in the
+  // same window, or on the last back to the map); the year turns only at the end
   let sawOutcomeEnter = false, steps = 0, endedAt = -1;
   while (steps++ < 30) {
     st = await state(); const t = await turn();
     if (t !== t0) { endedAt = steps; break; }
-    if (st.outcome) { await press('Enter'); const after = await state(); check(!after.outcome && (await turn()) === t0, `Enter on "What came of it" closes it and the year stands (step ${steps})`); sawOutcomeEnter = true; continue; }
+    if (st.outcome) { await press('Enter'); const after = await state(); check(!after.outcome && (await turn()) === t0, `Enter on what came of an answer goes on from it, ${after.ev ? 'to the next report in the same window' : 'back to the map'}, and the year stands (step ${steps})`); sawOutcomeEnter = true; continue; }
     if (st.ev) { let answered = false; for (const d of ['1', '2', '3', '4']) { await press(d); const a = await state(); if (a.outcome || !a.ev) { answered = true; break; } } if (!answered) { await press('Escape'); } continue; }
     const before = st.open; await press('Enter'); const a = await state();
     if (before > 0) check(a.ev || (await turn()) !== t0, `Enter with ${before} unanswered opens a report (step ${steps}): ${JSON.stringify(a)}`);
   }
-  check(sawOutcomeEnter, 'the walk met at least one outcome box');
+  check(sawOutcomeEnter, 'the walk met what came of an answer at least once');
   check(endedAt > 0, `the year ended by Enter once the reports were done (after ${steps} steps), now year ${await turn()}`);
 
   // the question box: Enter does nothing, Esc says no (first Enter closes each of the year's cards and the year in brief, one by one)

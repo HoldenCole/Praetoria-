@@ -41,7 +41,7 @@
         {
             var (card, sealedUp) = onDesk[i]; var (sx, sy, rot) = slots[i];
             <button class="or-letter @(sealedUp ? "sealed" : "opened") @card.Tier.ToLowerInvariant()" data-letter="@card.Title" style="left:@P(sx);top:@P(sy);--r:@(F(rot))deg"
-                    title="@($"[{(sealedUp ? "wax-seal" : "scroll-unfurled")}] {card.Title}\n{(sealedUp ? (card.Setpiece || card.Tier == "AMBIENT" ? "Sealed: it lapses at the year's end" : "Sealed: answer it by the year's end") : "Answered" + (card.Answer.Length > 0 ? ": " + card.Answer : ""))}\nkey: Click to open it")"
+                    title="@($"[{(sealedUp ? "wax-seal" : "scroll-unfurled")}] {card.Title}\n{(sealedUp ? (card.Waiting ? "Sealed: " + card.Due.ToLowerInvariant() : card.Setpiece || card.Tier == "AMBIENT" ? "Sealed: it lapses at the year's end" : "Sealed: answer it by the year's end") : "Answered" + (card.Answer.Length > 0 ? ": " + card.Answer : ""))}\nkey: Click to open it")"
                     @onclick="() => OnOpenReport.InvokeAsync(card)">
                 <i class="env"></i>@if (sealedUp) { <Icon Name="wax-seal" Tone="brass" Size="14" /> }
             </button>
@@ -51,7 +51,7 @@
             @foreach (var v in visitors)
             {
                 var vc = v.ch.ch!; var vh = w.House(vc.HouseId); var card = v.card;
-                <button class="or-visitor @card.Tier.ToLowerInvariant()" data-visitor="@vc.Id" title="@($"[report] {card.Title}\n{vc.Name}{(vh != null ? ", " + vh.Name : "")} · {v.ch.role.Replace('_', ' ')}\n{(card.Setpiece || card.Tier == "AMBIENT" ? "It lapses at the year's end" : "Answer by the year's end")}\nkey: Click to hear their business")"
+                <button class="or-visitor @card.Tier.ToLowerInvariant()" data-visitor="@vc.Id" title="@($"[report] {card.Title}\n{vc.Name}{(vh != null ? ", " + vh.Name : "")} · {v.ch.role.Replace('_', ' ')}\n{(card.Waiting ? card.Due : card.Setpiece || card.Tier == "AMBIENT" ? "It lapses at the year's end" : "Answer by the year's end")}\nkey: Click to hear their business")"
                         @onclick="() => OnOpenReport.InvokeAsync(card)">
                     <Portrait Id="@vc.Id" Name="@vc.Name" Sex="@vc.Sex" Age="@vc.Age" Alive="@vc.Alive" Accent="@(vh?.AccentColor ?? "#888")" Size="110" Height="137" Opens="false" Titled="false" />
                     <span class="nm">@vc.Name</span>

@@ -7,12 +7,18 @@ const scenario = process.argv[2] || 'The Fallen House', years = +(process.argv[3
 const shots = process.env.PRAETORIA_SHOTS || __dirname + '/shots';
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization'] });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(60000);
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }); page.setDefaultTimeout(240000);
   const errors = []; page.on('pageerror', e => errors.push(e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   await page.goto(require('./address')(), { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
   await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) {} });
   await page.click(`.scenario:has-text("${scenario}")`); await page.click('button.begin'); await page.waitForTimeout(3000);
   const has = async sel => (await page.locator(sel).count()) > 0;
+  // the map stops drawing while a picture is taken (js/space.js draws nothing while the page is hidden): on a busy machine one frame of it
+  // under SwiftShader can outlast the picture's wait; what it last drew stays on the screen
+  const shot = async path => {
+    await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
+    try { await page.screenshot({ path }); } finally { await page.evaluate(() => { delete document.hidden; }); }
+  };
   // close whatever stands over the game but a report: the year in brief, what came of an answer, the primer
   const clear = async () => {
     for (let k = 0; k < 6; k++) {
@@ -38,13 +44,13 @@ const shots = process.env.PRAETORIA_SHOTS || __dirname + '/shots';
       if (open < 2) fewer++;
       if (locked > 0) {
         const choice = page.locator('.ev-ch.choice.locked').first(); const id = await choice.getAttribute('data-choice');
-        await page.screenshot({ path: `${shots}/locked-before.png` });
+        await shot(`${shots}/locked-before.png`);
         await choice.click({ force: true }); await page.waitForTimeout(250);   // (forced: Playwright waits on aria-disabled; a person's click on it lands)
         const flashed = await page.locator(`.ev-ch.locked [data-why="${id}"].flash`).count();
         const said = (await page.locator('[data-locked-said]').innerText()).trim();
         const why = (await page.locator(`[data-why="${id}"]`).innerText()).trim();
         const answered = await page.locator('.ev-win .ev-done').count();
-        await page.screenshot({ path: `${shots}/locked-after.png` });
+        await shot(`${shots}/locked-after.png`);
         console.log(`year ${y + 1}: clicked the locked answer "${id}": its line flashed ${flashed ? 'yes' : 'NO'}; the line says "${why}"; a reader hears "${said}"; answered by it: ${answered ? 'YES (wrong)' : 'no'}`);
         if (!flashed) fails.push('the requirement line did not flash');
         if (said.length < 3 || !said.toLowerCase().startsWith(why.toLowerCase().replace(/\.$/, '').slice(0, 12))) fails.push('what a reader hears is not what the line says');

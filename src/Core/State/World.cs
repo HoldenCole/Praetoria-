@@ -449,6 +449,37 @@ public sealed class World
 public sealed class MidYear
 {
     public List<PendingReport> Reports { get; set; } = new();
+    /// <summary>The questions the game was waiting on this year, in their order (docs/EVENTS.md, "Answers the game waits on"): one still
+    /// standing by its key, to be gathered again from the world; one answered with the words it was answered in.</summary>
+    public List<PendingQuestion> Questions { get; set; } = new();
+}
+/// <summary>A question of the year as a save holds it: its key, and once it is answered, what it said and how it was answered, for the
+/// thing it was about may be gone.</summary>
+public sealed class PendingQuestion
+{
+    public string Key { get; set; } = "";
+    public string Kind { get; set; } = "";
+    public bool Resolved { get; set; }
+    public string ChosenId { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Body { get; set; } = "";
+    public string Facts { get; set; } = "";
+    public string Scene { get; set; } = "";
+    public int Due { get; set; }
+    public string Answer { get; set; } = "";
+    public Dictionary<string, string> Cast { get; set; } = new();
+    public static PendingQuestion Of(Presentation.Question q, bool resolved, string chosenId) => new()
+    {
+        Key = q.Key, Kind = q.Kind, Resolved = resolved, ChosenId = chosenId,
+        Title = resolved ? q.Title : "", Body = resolved ? q.Body : "", Facts = resolved ? q.Facts : "", Scene = resolved ? q.Scene : "", Due = q.Due,
+        Answer = resolved ? q.Answers.FirstOrDefault(a => a.Id == chosenId)?.Label ?? "" : "", Cast = resolved ? new Dictionary<string, string>(q.Cast) : new(),
+    };
+    /// <summary>The question as it was answered: its words, and the one answer given.</summary>
+    public Presentation.Question Asked() => new()
+    {
+        Key = Key, Kind = Kind, Title = Title, Body = Body, Facts = Facts, Scene = Scene.Length > 0 ? Scene : "audience", Due = Due, Cast = new Dictionary<string, string>(Cast),
+        Answers = new[] { new Presentation.QuestionAnswer(ChosenId, Answer, null, null, Array.Empty<Presentation.StakeItem>()) },
+    };
 }
 /// <summary>One report of the year: the event, who it was about, and the answer given if one was.</summary>
 public sealed class PendingReport
