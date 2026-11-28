@@ -236,7 +236,7 @@ the keyboard; a file let fall on the title refused and taken by "Load a save fil
 window's warning and its Export; a right-click on an alert putting it away for the year (the first year of The Old Lion has
 none, so the script ends it first); Alt with Left and a mouse's Back button (sent through the DevTools protocol) leaving the
 game where it is; every face loaded from the game's own files, nothing asked of another host, and no error in the page. On the
-original build 30 of its checks failed.
+original build 38 of its 58 checks fail, and its mouse's Back button leaves the game for the blank page behind it.
 Pictures: `offline-title.png`, `offline-creator.png`, `offline-name-field.png`, `offline-map.png`, `offline-window.png`,
 `offline-saves.png`.
 
