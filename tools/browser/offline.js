@@ -244,11 +244,11 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
   if (face) {
     await clearFeel(); const b = await face.boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 90, b.y + b.height / 2 + 90, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(300);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(300);   // the press may have opened the profile: shut it
+    if (await page.$('.pc-veil')) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }   // the press may have opened the profile: shut it (Esc on the map would open the game menu)
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' }); await page.waitForTimeout(300); f = await feel();
     check(f.drag.every(d => d.prevented), `the ruler's face does not drag (${f.drag.length ? JSON.stringify(f.drag) : 'no drag began'})`);
     check(f.menu.length > 0 && f.menu.every(m => m.prevented), 'a right-click on the ruler\'s face opens no browser menu');
-    for (let i = 0; i < 3 && await page.$('.profile-card, [data-profile]'); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    for (let i = 0; i < 3 && await page.$('.pc-veil'); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   } else check(false, 'the top bar has the ruler\'s face');
 
   // a window, in the game's faces
@@ -268,7 +268,9 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
     const text = await box.evaluate(e => e.innerText.replace(/\s+/g, ' '));
     const line = (text.match(/[^.]*clear[^.]*\./i) || [''])[0].trim();
     check(/clear/i.test(line) && /delete/i.test(line) && /export/i.test(line), `the Saves window says plainly what clearing the browser's data does ("${line}")`);
-    await park(); await shot('offline-saves.png');
+    // the box rises in a fifth of a second, under two drop shadows: over the live map a software compositor needs a moment more
+    await page.waitForFunction(() => { const w = document.querySelector('[data-saves-box] .ui-win'); return !!w && w.getAnimations().every(a => a.playState !== 'running'); }, null, { timeout: 10000 }).catch(() => null);
+    await park(); await page.waitForTimeout(2500); await settle(); await shot('offline-saves.png');
     const exp = await page.$('[data-saves-export]');
     if (exp) {
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), exp.click()]);
