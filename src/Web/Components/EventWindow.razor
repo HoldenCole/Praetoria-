@@ -10,7 +10,13 @@
    The cast rules: the subject takes the large plate; the dead are greyscale with the black ribbon; when the report is about someone
    else (one of your own house, or the dead) you are a smaller plate marked "yours to decide"; when it is about you, your line reads
    "You · yours to decide" in brass. More than one other party: the first stands in the painting, the rest are named under the prose
-   with their faces. *@
+   with their faces.
+
+   Answered, the same window says what came of it (docs/WEB_CLIENT.md, "What came of an answer"; the review against Steam, item 7): the
+   painting, the cast and the head stay; under them the answer given, what it did as the same chips the choice showed but with the real
+   figures that applied (GameClient.AnsweredOf, Core's Changes), and what the chronicle wrote; then one button, and Enter, to the next
+   unanswered report, which opens in this window, or on the last back to where you were. A question the game is waiting on (Core's
+   Question) is drawn the same way, its answers the commands its window uses, with its deadline under them. *@
 @{
     var w = G.World!; var b = Card; var me = w.Protagonist;
     var others = b.Item.Fired.Binding.All.Where(kv => kv.Key != "self").Select(kv => (role: kv.Key, ch: w.Char(kv.Value)))
@@ -21,12 +27,13 @@
     string scene = others.Any(o => o.role == "superior") ? "bridge" : SceneArt.For(b.Item.Fired.Def, b.Title);
     var paras = (b.Body ?? "").Replace("\r", "").Split("\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
     bool dropCap = (b.Body ?? "").Length > 200;
-    string tier = b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
+    string tier = b.Waiting ? "Waiting on your answer" : b.Setpiece ? "A turning point" : b.Tier == "AMBIENT" ? "In passing" : "A situation";
+    var told = b.Resolved ? G.AnsweredOf(b.Item) : null; bool outcome = told != null && !_reread;
     string voice = Voice(RoleTheme.Kicker(RoleTheme.Of(w)));
     string titleSize = b.Title.Length <= 14 ? "t1" : b.Title.Length <= 20 ? "t2" : b.Title.Length <= 28 ? "t3" : "t4";
 }
 <div class="ev-veil" @onclick="OnClose">
-    <section class="ui-win event ev-win @b.Tier.ToLowerInvariant() @(lead.ch == null ? "solo" : "")" role="dialog" aria-modal="true" aria-label="@b.Title" @onclick:stopPropagation="true">
+    <section class="ui-win event ev-win @b.Tier.ToLowerInvariant() @(lead.ch == null ? "solo" : "") @(b.Resolved ? "answered" : "") @(b.Waiting ? "waiting" : "")" role="dialog" aria-modal="true" aria-label="@b.Title" @onclick:stopPropagation="true" data-question="@(b.Item.Question?.Key)">
         <div class="ui-win-body ev-body">
             <div class="ev-art"><i style="background-image:url('img/scenes/@(scene).webp')"></i></div>
             @if (lead.ch is { } o)
@@ -50,6 +57,25 @@
                 <h2 class="ev-title @titleSize">@b.Title</h2>
                 <div class="ev-rule"></div>
             </div>
+            @if (outcome)
+            {
+                @* what came of the answer: the answer given, what it did as chips with the real figures, and what the chronicle wrote *@
+                <div class="ev-mid ev-out" data-outcome="1">
+                    <div class="ev-said" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span class="k">You answered</span><q>@(b.Answer.Length > 0 ? b.Answer : told!.Chose)</q></div>
+                    <div class="ev-came" data-came="@told!.Items.Count">
+                        <div class="qh">What came of it</div>
+                        @if (told.Items.Count > 0) { <EffectChips Items="told.Items" Tips="true" Max="14" Class="ev-fx-out" data-outcome-chips="1" /> }
+                        else { <p class="ev-none">Nothing that can be counted changed by it. What it changed between people will show in time.</p> }
+                    </div>
+                    @if (told.Lines.Count > 0)
+                    {
+                        <div class="ev-quote ev-wrote" data-written="1"><div class="qh">What the chronicle wrote</div>@foreach (var line in told.Lines) { <p>@line</p> }</div>
+                    }
+                    <button class="ev-again" data-read-again="1" @onclick="() => _reread = true">Read the report again</button>
+                </div>
+            }
+            else
+            {
             <div class="ev-mid">
                 @for (int i = 0; i < paras.Count; i++)
                 {
@@ -72,17 +98,21 @@
                     <div class="ev-quote" data-facts="1"><div class="qh">What it concerns</div>@b.Facts</div>
                 }
             </div>
+            }
             <div class="win-choices ev-choices">
                 @if (b.Resolved)
                 {
-                    <div class="done ev-done" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span>Answered@(b.Answer.Length > 0 ? ": “" + b.Answer + "”" : ".")</span></div>
+                    @if (!outcome) { <div class="done ev-done" data-answer="1"><Icon Name="check" Tone="good" Size="18" /><span>Answered@(b.Answer.Length > 0 ? ": “" + b.Answer + "”" : ".")</span></div> }
+                    @* one way on: the next unanswered report in this window, or on the last back to where you were; Enter does the same *@
+                    <button class="ev-next" data-outcome-ok="1" data-next="@(NextTitle.Length > 0 ? "report" : "back")" @onclick="OnNext">
+                        <span class="ev-next-t">@(NextTitle.Length > 0 ? "Next report" : "Back to " + BackTo)</span>@if (NextTitle.Length > 0) { <b>@NextTitle</b> }<kbd>Enter</kbd>
+                    </button>
                 }
                 else
                 {
                     @for (int i = 0; i < b.Choices.Count; i++)
                     {
                         var ch = b.Choices[i]; int n = i + 1; int at = i;
-                        var shown = ch.Items.Take(ch.Items.Count > 4 ? 3 : 4).ToList(); int more = ch.Items.Count - shown.Count;
                         <button class="choice ev-ch @(ch.Available ? "" : "locked") @(_tip == at ? "hov" : "")" aria-disabled="@(ch.Available ? "false" : "true")" data-choice="@ch.Id"
                                 aria-keyshortcuts="@(n <= 9 ? n.ToString() : null)" style="anchor-name:--evc@(at)"
                                 @onclick="() => Choose(ch)" @onmouseenter="() => _tip = at" @onmouseleave="() => Leave(at)" @onfocus="() => _tip = at" @onblur="() => Leave(at)">
@@ -92,31 +122,25 @@
                                 @if (!ch.Available) { <span class="req @(_flash == ch.Id ? "flash" : "")" data-why="@ch.Id" @key="@(ch.Id + ":" + (_flash == ch.Id ? _flashes : 0))"><Icon Name="padlock" Tone="ember" Size="14" />@Cap(ch.Reason ?? "")</span> }
                                 @if (ch.Warn != null) { <span class="req" data-warn="@ch.Id"><Icon Name="threat" Tone="ember" Size="14" />@Cap(ch.Warn)</span> }
                             </span>
-                            @if (ch.Items.Count > 0 || ch.Stakes.Length > 0)
-                            {
-                                <span class="fx" data-stakes="@ch.Id">
-                                    @if (ch.Items.Count == 0) { <span class="chip words">@ch.Stakes</span> }
-                                    @foreach (var it in shown)
-                                    {
-                                        @if (it.PersonId.Length > 0 && w.Char(it.PersonId) is { } pc)
-                                        {
-                                            <span class="chip face"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
-                                        }
-                                        else
-                                        {
-                                            <span class="chip"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
-                                        }
-                                    }
-                                    @if (more > 0) { <span class="chip more"><b>+@more</b></span> }
-                                </span>
-                            }
+                            @if (ch.Items.Count > 0) { <EffectChips Items="ch.Items" Max="4" data-stakes="@ch.Id" /> }
+                            else if (ch.Stakes.Length > 0) { <span class="fx ev-fx" data-stakes="@ch.Id"><span class="chip words">@ch.Stakes</span></span> }
                         </button>
                     }
                 }
             </div>
             @* what a locked answer needs, said aloud when it is clicked: the line under it flashes, and a reader hears it *@
             <span class="sr-only" role="status" aria-live="polite" data-locked-said="1">@_said</span>
-            @if (!b.Resolved)
+            @if (!b.Resolved && b.Waiting)
+            {
+                @* a question the game is waiting on: its deadline, what comes of leaving it, and the window where it is answered in full *@
+                <div class="ev-aside" data-due="1">
+                    <button class="ev-later" title="@("It waits in the list at the right. " + b.Lapse)" @onclick="OnClose">Set it aside for now</button>
+                    <i class="dot"></i>
+                    <span title="@b.Lapse"><Icon Name="hourglass" Tone="brass" Size="15" />@b.Due</span>
+                    @if (b.Go.Length > 0) { <i class="dot"></i><button class="ev-later ev-go" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">@b.GoSays</button> }
+                </div>
+            }
+            else if (!b.Resolved)
             {
                 <div class="ev-aside">
                     <button class="ev-later" title="It waits in the list at the right until you end the year. Left unanswered then, it lapses: nothing is chosen for you, and an offer in it is gone." @onclick="OnClose">Set it aside for now</button>
@@ -142,15 +166,16 @@
                     {
                         <Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" />
                     }
-                    else { <Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="20" /> }
+                    else { <Icon Name="@it.Icon" Tone="@EffectChips.ToneOf(it)" Size="20" /> }
                     <span class="w">
                         @if (it.Kind == "regard") { <b class="@(it.Good ? "up" : "down")">@it.Figure</b>@(" " + it.Words) }
-                        else { <b class="@(it.Good ? "up" : "down")">@Head(it)</b> }
-                        @if (Change(it) is { Length: > 0 } c) { <small>@c</small> }
+                        else { <b class="@(it.Good ? "up" : "down")">@EffectChips.Head(it)</b> }
+                        @if (EffectChips.Change(it) is { Length: > 0 } c) { <small>@c</small> }
                     </span>
                 </div>
             }
-            @if (ch.Items.Count == 0 && ch.Stakes.Length == 0) { <div class="line dim">What it brings is told in the story.</div> }
+            @if (ch.Items.Count == 0 && ch.Stakes.Length == 0 && ch.Says.Length == 0) { <div class="line dim">What it brings is told in the story.</div> }
+            @if (ch.Says.Length > 0) { <div class="line says">@ch.Says</div> }
             @foreach (var need in ch.Needs)
             {
                 <div class="need @(need.Met ? "met" : "")"><Icon Name="@(need.Met ? "check" : "padlock")" Tone="@(need.Met ? "good" : "ember")" Size="14" /><span>@Cap(need.Words)</span></div>
@@ -166,6 +191,14 @@
     [Parameter, EditorRequired] public BriefingCard Card { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<(BriefingCard card, string choiceId)> OnChoose { get; set; }
+    /// <summary>The way on from an answered report: the next unanswered one (its title, or "" on the last), and where you go back to.</summary>
+    [Parameter] public string NextTitle { get; set; } = "";
+    [Parameter] public string BackTo { get; set; } = "the map";
+    [Parameter] public EventCallback OnNext { get; set; }
+    /// <summary>A question's window, where it is answered in full ("dynasty:marriages").</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    /// <summary>The answered report is being read again: its prose stands over what came of it.</summary>
+    private bool _reread;
 
     /// <summary>The choice whose tooltip is open (hovered or focused), or -1.</summary>
     private int _tip = -1;
@@ -190,7 +223,7 @@
     protected override void OnParametersSet()
     {
         if (ReferenceEquals(_shown, Card.Item)) return;
-        _shown = Card.Item; _flash = ""; _said = "";
+        _shown = Card.Item; _flash = ""; _said = ""; _reread = false; _tip = -1;
     }
 
     /* The digits 1 to 9 pick a choice (docs/VISUAL_SYSTEM.md 6): the shell's keys (index.html, Index.Key) give them to the open report,
@@ -209,18 +242,7 @@
         if (s.Length <= 52) return s;
         int sp = s.LastIndexOf(' ', 48); return (sp > 20 ? s[..sp] : s[..48]).TrimEnd(',', ' ') + "…";
     }
-    /// <summary>What a tooltip line says in bold: the effect in words.</summary>
-    private static string Head(StakeItem it) => it.Kind.StartsWith("pool:") ? Cap(it.Words) + " (" + it.Figure + ")" : Cap(it.Words);
-    /// <summary>Its before and after under it: "from 2,500 to 1,900", "Commander to Captain".</summary>
-    private static string Change(StakeItem it) =>
-        it.Before.Length == 0 || it.After.Length == 0 || it.Before == it.After ? "" : it.Kind == "career" ? $"{it.Before} to {it.After}" : $"from {it.Before} to {it.After}";
-    /// <summary>The ramp a stake's glyph takes (docs/VISUAL_SYSTEM.md 8.3): the goods by their own, strain and war ember, a step up green.</summary>
-    private static string ToneOf(StakeItem it) => it.Kind switch
-    {
-        "stress" or "war" or "death" => "ember", "career" or "peace" => "good", "claim" => "brass",
-        "resource:credits" or "resource:coin" => "brass", "resource:materials" or "resource:exotics" or "resource:helium3" => "steel", "resource:isotopes" => "ember",
-        _ => "ivory"
-    };
+    /* what a tooltip line says in bold, its before and after, and the ramp of its glyph are the chips' own (EffectChips.Head, Change, ToneOf) */
     /// <summary>Half of Lorc's laurels, the spray each side of the kicker.</summary>
     private static RenderFragment Laurel(bool flip) => __builder =>
     {

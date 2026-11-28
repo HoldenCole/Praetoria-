@@ -10,14 +10,29 @@ namespace Praetoria.Core.Systems;
 /// <summary>The three phases of a turn (GDD §9).</summary>
 public enum TurnPhase { Idle, Briefing, Action, Resolve }
 
-/// <summary>One report in the turn's briefing: a fired event plus whether the player has acted on it.</summary>
+/// <summary>One report in the turn's briefing: a fired event plus whether the player has acted on it. Or a question the game is waiting
+/// on (<see cref="Question"/>, docs/EVENTS.md, "Answers the game waits on"): something the world holds until the head answers it, whose
+/// answers are commands. Its <see cref="Fired"/> is a stand-in that carries its painting and who it is about, so a question is drawn as a
+/// report is; it has no choices of its own.</summary>
 public sealed class BriefingItem
 {
     public FiredEvent Fired { get; }
     public bool Resolved { get; internal set; }
     /// <summary>The choice that was taken, so a report opened again says how it was answered (docs/PLAYTHROUGH.md, reports).</summary>
     public string ChosenId { get; internal set; } = "";
+    /// <summary>The question, for one the game is waiting on; null for a report drawn from the deck. Its words are as the world stands now,
+    /// and once it is answered, as they stood when it was.</summary>
+    public Presentation.Question? Question { get; internal set; }
     public BriefingItem(FiredEvent fired) => Fired = fired;
+    /// <summary>A question the game is waiting on, as an item of the year's reports.</summary>
+    public BriefingItem(Presentation.Question question, string protagonistId)
+    {
+        Question = question;
+        var binding = new Binding(protagonistId); foreach (var (role, id) in question.Cast) binding = binding.With(role, id);
+        Fired = new FiredEvent(new EventDef { Id = QuestionPrefix + question.Kind, Tier = EventTier.Situation, Scene = question.Scene }, binding);
+    }
+    /// <summary>The stand-in event of a question is "question:" and its kind.</summary>
+    public const string QuestionPrefix = "question:";
 }
 
 /// <summary>
@@ -65,6 +80,43 @@ public sealed class TurnController
     private readonly HashSet<string> _drawnOn = new(StringComparer.Ordinal);
 
     public IReadOnlyList<BriefingItem> Briefing => _briefing;
+
+    // ---- the questions the game is waiting on (docs/EVENTS.md, "Answers the game waits on") ----
+    // Apart from the deck's reports, so nothing that draws, answers or counts the deck's cards meets them. Gathered from the world as it
+    // stands each time they are asked for (nothing that does not ask pays for them), and kept as one item a thing for the year: an answered
+    // one stays, saying how it was answered; one answered another way, in its own window, leaves the list.
+    private readonly List<BriefingItem> _questions = new();
+    /// <summary>The questions waiting on the head this year, as items of the year's reports (each with its <see cref="BriefingItem.Question"/>):
+    /// those still standing, and those answered this year in their report.</summary>
+    public IReadOnlyList<BriefingItem> Questions { get { RefreshQuestions(); return _questions; } }
+    /// <summary>The question of this key in this year's list, or null.</summary>
+    public BriefingItem? QuestionOf(string key) => Questions.FirstOrDefault(q => q.Question!.Key == key);
+    private void RefreshQuestions()
+    {
+        if (Phase != TurnPhase.Action || World.InAcademy) { _questions.Clear(); return; }
+        var now = Presentation.Questions.Of(this, _content); var byKey = now.ToDictionary(q => q.Key, StringComparer.Ordinal);
+        for (int i = _questions.Count - 1; i >= 0; i--)
+        {
+            var item = _questions[i]; if (item.Resolved) continue;
+            if (byKey.TryGetValue(item.Question!.Key, out var q)) item.Question = q; else _questions.RemoveAt(i);
+        }
+        foreach (var q in now) if (!_questions.Any(x => x.Question!.Key == q.Key)) _questions.Add(new BriefingItem(q, World.ProtagonistId));
+    }
+
+    /// <summary>The head answers a question the game is waiting on: the answer's command is carried out through the command bus, as the
+    /// window it belongs to would (the same command, on the same context), and the item says how it was answered for the rest of the year.
+    /// The answers are taken as the world stands now. Returns false when that answer is not open, or the question has gone.</summary>
+    public bool Answer(BriefingItem item, string answerId)
+    {
+        if (Phase != TurnPhase.Action || item.Question is not { } asked || item.Resolved) return false;
+        var fresh = Presentation.Questions.Of(this, _content).FirstOrDefault(q => q.Key == asked.Key);
+        var answer = fresh?.Answers.FirstOrDefault(a => a.Id == answerId);
+        if (fresh == null || answer == null || answer.Refusal != null) return false;
+        bool ok = answer.Command == null || Executor.TryExecute(answer.Command, new CommandContext(World, WorldBuilder.RngFor(World)));
+        if (ok) { item.Question = fresh; item.Resolved = true; item.ChosenId = answerId; }
+        SyncRng();
+        return ok;
+    }
 
     /// <summary>The domain economy (GDD §17), or null when the content set defines no holdings catalog.</summary>
     public Economy? Economy => _economy;
@@ -232,6 +284,7 @@ public sealed class TurnController
 
         Presentation.YearInBrief.Mark(World);   // where the treasury stands as the year opens, and how it moved over the last (the year in brief)
         Phase = TurnPhase.Action;
+        _questions.Clear();   // the year's questions are gathered when they are asked for
         SyncRng();
         // the reports as the year opens: a report a moment of the year brings on later joins Briefing, not this list, so a caller may
         // answer these in a loop over them (docs/EVENTS.md, "Moments in the year")
@@ -247,7 +300,9 @@ public sealed class TurnController
         if (Phase != TurnPhase.Action) return SaveSystem.Serialize(World);
         World.MidYear = new MidYear
         {
-            Reports = _briefing.Select(b => new PendingReport { EventId = b.Fired.Def.Id, Roles = new Dictionary<string, string>(b.Fired.Binding.All), Resolved = b.Resolved, ChosenId = b.ChosenId, Version = b.Fired.Version }).ToList()
+            Reports = _briefing.Select(b => new PendingReport { EventId = b.Fired.Def.Id, Roles = new Dictionary<string, string>(b.Fired.Binding.All), Resolved = b.Resolved, ChosenId = b.ChosenId, Version = b.Fired.Version }).ToList(),
+            // the questions in their order: one still standing is gathered again from the world; one answered keeps what it said
+            Questions = Questions.Select(q => PendingQuestion.Of(q.Question!, q.Resolved, q.ChosenId)).ToList()
         };
         try { return SaveSystem.Serialize(World); }
         finally { World.MidYear = null; }
@@ -268,6 +323,14 @@ public sealed class TurnController
         }
         NoteMoments();   // what was marked this year before the save has had its reports drawn already
         Phase = TurnPhase.Action;
+        // the questions as they stood, in their order: an answered one as it was answered, a standing one as the world has it now
+        _questions.Clear(); var standing = Presentation.Questions.Of(this, _content);
+        foreach (var q in mid.Questions)
+        {
+            if (q.Resolved) _questions.Add(new BriefingItem(q.Asked(), World.ProtagonistId) { Resolved = true, ChosenId = q.ChosenId });
+            else if (standing.FirstOrDefault(x => x.Key == q.Key) is { } still && !_questions.Any(x => x.Question!.Key == still.Key)) _questions.Add(new BriefingItem(still, World.ProtagonistId));
+        }
+        // and any that has come since is added when they are next asked for
         return _briefing.ToArray();
     }
 
@@ -318,7 +381,7 @@ public sealed class TurnController
     public void EndTurn()
     {
         if (World.InAcademy) { Phase = TurnPhase.Resolve; _academy.EndTerm(World); SyncRng(); Phase = TurnPhase.Idle; return; }   // the term closes; the world has not moved
-        Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq;   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
+        Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear();   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
         Presentation.YearInBrief.MarkActed(World);   // where the treasury stood when the head had done with the year: last year's accounts split the head's own acts from the year's turn
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free
         using (Perf.Time("end:household")) { _household.Tick(World, Executor, Context()); CourtSystem.Tick(World, _content.Policies); PayrollSystem.Tick(World, _content.ShipClasses); }   // those the head has handed work to do it; the household's own lives go on (docs/HOUSEHOLD.md)

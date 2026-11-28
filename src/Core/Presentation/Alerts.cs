@@ -75,6 +75,8 @@ public static class Alerts
         var list = new List<Alert>();
         if (w.Protagonist is not { } me || w.House(me.HouseId) is not { } house) return list;
         void Add(string kind, string severity, string text, string? go) => list.Add(new Alert(kind, severity, Plain(text), go ?? "office"));
+        // an alert for a question the game is waiting on opens its report, where it is answered (docs/EVENTS.md, "Answers the game waits on")
+        string Asks(string key, string otherwise) => m.Briefing.Any(b => !b.Resolved && b.Item.Question?.Key == key) ? Report + key : otherwise;
 
         /* the council is not on the screen all the time (the owner, 2026-11-22): a seat speaks here only when it warns; all six, with
            who holds each and what they did, are under House, the Household */
@@ -91,8 +93,8 @@ public static class Alerts
             Add(Holdings, Danger, (w.House(wh.Provinces[wi].HolderId)?.Name ?? "A house") + " is withholding the dues of " + wh.Provinces[wi].Name, "galaxy:" + wh.SystemId);
         foreach (var nw in w.NewsNow().Reverse().Take(8)) list.Add(FromNews(w, nw));
         foreach (var su in LadderSystem.SuitsNaming(w, house.Id))
-            Add(Court, su.RightId == house.Id ? Info : Danger, (LadderSystem.PlaintiffOf(w, su) == house.Id ? $"Your suit against {w.House(LadderSystem.OtherIn(su, house.Id))?.Name}" : $"{w.House(LadderSystem.OtherIn(su, house.Id))?.Name} sues your house") + $" over {LadderSystem.MatterOf(su)}: {Praetoria.Core.Money.Credits(LadderSystem.StakeOf(su))}, heard {LadderSystem.HeardSays(w, su.Turn)}", "senate:ladder");
-        foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), "senate:ladder");
+            Add(Court, su.RightId == house.Id ? Info : Danger, (LadderSystem.PlaintiffOf(w, su) == house.Id ? $"Your suit against {w.House(LadderSystem.OtherIn(su, house.Id))?.Name}" : $"{w.House(LadderSystem.OtherIn(su, house.Id))?.Name} sues your house") + $" over {LadderSystem.MatterOf(su)}: {Praetoria.Core.Money.Credits(LadderSystem.StakeOf(su))}, heard {LadderSystem.HeardSays(w, su.Turn)}", Asks(Questions.Suit + ":" + su.Id, "senate:ladder"));
+        foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Charge + ":" + ch.Id, "senate:ladder"));
         foreach (var jr in w.Judgments.Where(j => j.Turn == w.Turn - 1 && !(j.Kind == "charge" && j.Judge.Length == 0)))
             Add(Court, jr.WinnerId == house.Id ? Good : Danger, jr.WinnerId == house.Id ? $"The court found for you: {w.House(jr.LoserId)?.Name} paid {Praetoria.Core.Money.Credits(jr.Sum)}" : $"The court found against you: you paid {w.House(jr.WinnerId)?.Name} {Praetoria.Core.Money.Credits(jr.Sum)}", "senate:ladder");
         foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : "")}", "military");
@@ -107,7 +109,7 @@ public static class Alerts
         else if (w.HasFlag("foreign_war") && NationSystem.AtWar(w) is { WarOf.Length: > 0 } own)
             Add(Beyond, own.Defied ? Danger : Info, own.WarOf == me.HouseId ? $"Your house is at war with {NationName("foreign_war:")} on its own account{(own.Defied ? ", against a peace the Senate voted" : ": the Senate voted nothing")}" : $"{w.House(own.WarOf)?.Name ?? own.WarOf} is at war with {NationName("foreign_war:")} on its own account{(own.Defied ? ", against a peace the Senate voted" : "")}: no other house is", "military:abroad");
         else if (w.HasFlag("foreign_war")) Add(Beyond, Info, $"The Reach is at war with {NationName("foreign_war:")}{(w.HasFlag("expedition_away") ? ": your fleet is in their space" : ": send a fleet, or let others win the triumph")}", "military:abroad");
-        if (w.HasFlag("peace_awaits_us")) Add(Beyond, Decision, "The Senate has voted peace beyond the Reach, and waits on your answer: come home, or fight on", "military:abroad");
+        if (w.HasFlag("peace_awaits_us")) Add(Beyond, Decision, "The Senate has voted peace beyond the Reach, and waits on your answer: come home, or fight on", Asks(Questions.Peace + ":" + w.Turn, "military:abroad"));
         if (w.HasFlag("expedition_victory")) Add(Beyond, Good, "Your fleet beat them in their own space", "military:abroad");
         if (w.HasFlag("expedition_defeat")) Add(Beyond, Danger, "Your fleet was beaten beyond the Reach", "military:abroad");
         if (w.HasFlag("expedition_lost")) Add(Beyond, Danger, "Your expedition is broken and limping home", "military:abroad");
@@ -126,7 +128,7 @@ public static class Alerts
         if (w.HasFlag("dividend_cut")) Add(Exchange, Info, "A company you hold has passed its dividend", "exchange:shares");
         if (w.HasFlag("bonds_offered")) Add(Exchange, Info, "The Reach is selling war bonds", "exchange:shares");
         if (w.HasFlag("shares_seized_mine")) Add(Exchange, Danger, "The throne has declared your shares forfeit", "exchange:shares");
-        if (w.HasFlag("venture_offered") && (m.Assets?.Offers.Count ?? 1) > 0) Add(Exchange, Decision, "A venture is offered to you: the offer stands for the year", "exchange:ventures");
+        if (w.HasFlag("venture_offered") && (m.Assets?.Offers.Count ?? 1) > 0) Add(Exchange, Decision, "A venture is offered to you: the offer stands for the year", Asks(Questions.Venture + ":" + (m.Assets?.Offers.FirstOrDefault()?.Id ?? ""), "exchange:ventures"));
         if (w.HasFlag("project_stalled")) Add(Exchange, Danger, "A building site has stalled: the year's instalment was not met", "exchange:projects");
         if (w.HasFlag("project_done")) Add(Exchange, Good, "A project of yours is finished", "exchange:projects");
         if (w.HasFlag("first_refusal_taken")) Add(Exchange, Info, "The world's holder matched your price and took the venture first", "exchange:ventures");
@@ -147,7 +149,7 @@ public static class Alerts
         if (w.HasFlag("office_granted")) Add(Office, Good, "The Senate has commissioned you to an office", "senate:offices");
         if (w.HasFlag("office_lost")) Add(Office, Danger, w.HasFlag("treason") ? "Stripped of office for treason" : "Relieved of office by the Senate", "senate:offices");
         foreach (var sd in w.SeatDemands.Where(x => x.AgainstId == me.HouseId))
-            Add(Holdings, Decision, (w.House(sd.ById)?.Name ?? "A house") + " asks you to give up " + (w.Holding(sd.HoldingId) is { } sh ? ProvinceSystem.What(sh, sd.Province) : "a seat") + ": step down, or stand. To stand, or to leave it unanswered, is war with them", "galaxy:" + (w.Holding(sd.HoldingId)?.SystemId ?? ""));
+            Add(Holdings, Decision, (w.House(sd.ById)?.Name ?? "A house") + " asks you to give up " + (w.Holding(sd.HoldingId) is { } sh ? ProvinceSystem.What(sh, sd.Province) : "a seat") + ": step down, or stand. To stand, or to leave it unanswered, is war with them", Asks(Questions.Seat + ":" + sd.Id, "galaxy:" + (w.Holding(sd.HoldingId)?.SystemId ?? "")));
         foreach (var (ph, pi) in w.ProvincesOf(me.HouseId).Where(x => x.i < x.h.Provinces.Count && x.h.Provinces[x.i].Dues >= ProvinceSystem.Heavy && !x.h.Provinces[x.i].Withheld).Take(1))
             Add(Holdings, Info, (w.House(ph.OwnerId)?.Name ?? "A house") + " asks heavy dues of " + ph.Provinces[pi].Name, "galaxy:" + ph.SystemId);
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("office_vacant:")).Take(1)) Add(Office, Info, "An office of the Reach stands vacant", "senate:offices");
@@ -179,12 +181,12 @@ public static class Alerts
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("house_fell:"))) Add(Houses, Info, $"{f["house_fell:".Length..]} has passed out of the rolls", "houses");
         if (m.GreatCrisis is { Stage: not null, Resolved: false } gc) Add(Crisis, Info, $"{gc.Name}: {gc.Stage}", "houses");
         if (!w.Characters.Values.Any(c => c.Alive && c.HouseId == house.Id && c.Id != w.ProtagonistId)) Add(Family, Danger, "No heir: the line hangs by a thread", "dynasty");
-        foreach (var su in w.Courtships.Where(x => x.Incoming)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks for {w.Char(su.TargetId)?.Name}'s hand: answer it", "dynasty:marriages");
+        foreach (var su in w.Courtships.Where(x => x.Incoming)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks for {w.Char(su.TargetId)?.Name}'s hand: answer it", Asks(Questions.Suitor + ":" + su.Id, "dynasty:marriages"));
         foreach (var su in w.Courtships.Where(x => !x.Incoming && !x.Betrothed && x.SuitorId == w.ProtagonistId && x.RivalId.Length > 0 && x.RivalStanding > CourtshipSystem.Standing(w, x))) Add(Family, Danger, $"A rival is ahead in the suit for {w.Char(su.TargetId)?.Name}", "dynasty:marriages");
         if (w.Courtships.Any(x => !x.Incoming && !x.Betrothed && x.SuitorId == w.ProtagonistId && x.ActedTurn < w.Turn)) Add(Family, Decision, "Your suit waits on this year's attention", "dynasty:marriages");
-        foreach (var su in w.Courtships.Where(x => !x.Incoming && x.Own && x.SuitorId != w.ProtagonistId && x.AskingSince >= 0 && !x.Forbidden)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks your leave to marry {w.Char(su.TargetId)?.Name}", "dynasty:marriages");
+        foreach (var su in w.Courtships.Where(x => !x.Incoming && x.Own && x.SuitorId != w.ProtagonistId && x.AskingSince >= 0 && !x.Forbidden)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks your leave to marry {w.Char(su.TargetId)?.Name}", Asks(Questions.Leave + ":" + su.Id, "dynasty:marriages"));
         if (w.HasFlag(EducationSystem.ResistsFlag)) Add(Family, Info, "A child of the house is set against their bent", "dynasty:upbringing");
-        foreach (var ask in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 })) Add(Family, Decision, $"{ask.Name} {AmbitionSystem.RequestSays(w, ask)}", "dynasty:ambitions");
+        foreach (var ask in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 })) Add(Family, Decision, $"{ask.Name} {AmbitionSystem.RequestSays(w, ask)}", Asks(Questions.Request + ":" + ask.Id, "dynasty:ambitions"));
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } benchWork)
             Add(Duty, Decision, benchWork.Kind == LadderSystem.Appeal ? "An appeal waits before your bench" : "A hearing waits before your bench", "senate:duties");
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Charge) is { } chargeWork)
@@ -198,7 +200,7 @@ public static class Alerts
             Add(Office, Info, $"You could stand for {nextRung.Name.ToLowerInvariant()}: the election is {(LadderSystem.CountIn(w, content.Offices) is var cin && cin == 0 ? "at the end of this year" : "in " + Counted.Years(cin))}", "senate:ladder");
         if (w.HasFlag(PolitySystem.WarFlag)) Add(War, Danger, "Your state is at war for its independence: hold the region", "senate:orders");
         else if (w.HasFlag(PolitySystem.RefuseFlag)) Add(War, Decision, "You fought the one who now holds the throne, and you hold a region: you need not kneel", "senate:orders");
-        if (TriumphSystem.Waiting(w, me.Id) != null) Add(Military, Decision, "The Senate has voted you a triumph: come home for it, or decline it and keep the fleet", "military");
+        if (TriumphSystem.Waiting(w, me.Id) is { } triumph) Add(Military, Decision, "The Senate has voted you a triumph: come home for it, or decline it and keep the fleet", Asks(Questions.Triumph + ":" + triumph.Turn, "military"));
         if (w.Recalls.FirstOrDefault(r => r.HouseId == me.HouseId) is { } recall)
             Add(Military, Decision, $"The Senate has ordered {(recall.CharacterId == w.ProtagonistId ? "you" : w.Char(recall.CharacterId)?.Name)} home by year {recall.Deadline}: answer it", "military");
         if (w.CivilWar is { } civil)
@@ -212,13 +214,16 @@ public static class Alerts
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", "you");
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", "you:life");
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
-        foreach (var pe in house.Petitions) Add(Household, Decision, $"{w.Char(pe.PersonId)?.Name} asks for a place in your household", "house:household");
+        foreach (var pe in house.Petitions) Add(Household, Decision, $"{w.Char(pe.PersonId)?.Name} asks for a place in your household", Asks(Questions.Door + ":" + pe.PersonId, "house:household"));
         if (house.Duties.Any(du => w.Char(du.HolderId)?.Flags.Contains(HouseholdSystem.SkimmingChar) == true)) Add(Household, Danger, "The steward's accounts do not add up", "house:household");
         if (house.Court.Any(r => r.UnpaidYears > 0)) Add(Household, Danger, "The household's wages are unpaid", "house:court");
         if (w.MarriageOf(w.ProtagonistId) is { Estranged: true }) Add(Family, Danger, "You and your spouse live apart", "dynasty:marriages");
         if (m.Crises != null) foreach (var c in m.Crises.Active) Add(Crisis, Danger, $"Crisis: {c.Name} (severity {c.Severity})", "senate:offices");
         return list.Select((a, i) => (a, i)).OrderBy(x => Rank(x.a.Severity)).ThenBy(x => x.i).Select(x => x.a).ToList();
     }
+
+    /// <summary>Where an alert for a question the game is waiting on goes: "report:" and the question's key opens its report.</summary>
+    public const string Report = "report:";
 
     /// <summary>"The rank of Legate is within reach: by petition, the house's standing being enough, or by force, the house having the ships"</summary>
     public static string RankWithinReach(string rank, List<string> roads, bool voted = false)

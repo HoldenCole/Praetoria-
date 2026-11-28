@@ -1,0 +1,398 @@
+using System.Globalization;
+using Praetoria.Core.Commands;
+using Praetoria.Core.Data;
+using Praetoria.Core.Rng;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// A question the game is waiting on (docs/EVENTS.md, "Answers the game waits on"; the review against Steam, item 7): something the world
+/// holds until the head answers it, or until its time runs out: a house that asks you to step down, a suitor's offer, kin who ask your leave
+/// to marry, a suit or a charge awaiting a plea, someone at the door, a request of kin, the Senate's triumph, a peace that waits on you, a
+/// venture offered. It stands in the year's reports like a report, with its deadline said plainly; its answers are the commands the windows
+/// use (<see cref="QuestionAnswer.Command"/>), so an answer given in the report or in the window is the same act. Built from the world as it
+/// stands (<see cref="Questions.Of"/>), so a save and an undo carry it with the world; read only.
+/// </summary>
+public sealed class Question
+{
+    /// <summary>The kind and the thing it is about ("seat:demand_3"): one question a thing, in a year.</summary>
+    public string Key { get; init; } = "";
+    public string Kind { get; init; } = "";
+    public string Title { get; init; } = "";
+    public string Body { get; init; } = "";
+    /// <summary>What the game adds under the prose: the figures the answer turns on.</summary>
+    public string Facts { get; init; } = "";
+    /// <summary>The painting it opens on (img/scenes).</summary>
+    public string Scene { get; init; } = "audience";
+    /// <summary>The last year it can be answered in.</summary>
+    public int Due { get; init; }
+    /// <summary>What comes of leaving it unanswered.</summary>
+    public string Lapse { get; init; } = "";
+    /// <summary>Who it is about, by the part they play, the other party first: the event window stands them in the painting.</summary>
+    public IReadOnlyDictionary<string, string> Cast { get; init; } = new Dictionary<string, string>();
+    public IReadOnlyList<QuestionAnswer> Answers { get; init; } = Array.Empty<QuestionAnswer>();
+    /// <summary>Where it is answered in full ("dynasty:marriages"), and how a link there is worded.</summary>
+    public string Go { get; init; } = "";
+    public string GoSays { get; init; } = "";
+
+    /// <summary>The deadline, said plainly: "Answer by the end of the year", "Answer by the end of year 34".</summary>
+    public static string DueSays(int due, int turn) => due <= turn ? "Answer by the end of the year" : "Answer by the end of year " + due.ToString(CultureInfo.InvariantCulture);
+}
+
+/// <summary>One answer to a question: the command it carries out (null for an answer that only lets the thing lie, as letting an offer pass),
+/// why it is not open now (null when it is), what it does as chip items, its tooltip in words, and a warning to read before it is given.</summary>
+public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, string? Refusal, IReadOnlyList<StakeItem> Items, string Says = "", string? Warn = null);
+
+/// <summary>The questions the game is waiting on for the player's house, gathered from the world as it stands.</summary>
+public static class Questions
+{
+    public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture";
+    /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
+    public static readonly string[] Kinds = { Seat, Suit, Charge, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
+    /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
+    public const string LetItLie = "let_it_lie";
+    private static readonly IRng NoRng = new SplitMix64Rng(0);
+
+    /// <summary>Every question waiting on the player's house now, in the order of <see cref="Kinds"/>. None at the Academy or once the line
+    /// has ended.</summary>
+    public static List<Question> Of(TurnController tc, ContentDatabase content)
+    {
+        var list = new List<Question>(); var w = tc.World;
+        if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } house) return list;
+        var ctx = new CommandContext(w, NoRng);
+        Seats(w, tc, content, ctx, me, house, list);
+        Docket(w, content, ctx, me, house, list);
+        Suitors(w, ctx, me, house, list);
+        Leaves(w, ctx, me, house, list);
+        Requests(w, tc, ctx, me, house, list);
+        AtTheDoor(w, ctx, me, house, list);
+        Triumphs(w, tc, ctx, me, list);
+        PeaceAbroad(w, ctx, me, house, list);
+        Ventures(w, tc, content, ctx, me, house, list);
+        return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
+    }
+
+    // ---------------- a house asks you to step down ----------------
+    private static void Seats(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        var cat = content.Holdings;
+        foreach (var d in w.SeatDemands.Where(x => x.AgainstId == house.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            var planet = w.Holding(d.HoldingId); var asker = w.House(d.ById); if (planet == null || asker == null || d.Province >= planet.Provinces.Count) continue;
+            bool world = d.Province == 0; string what = ProvinceSystem.What(planet, d.Province); var head = Economy.HeadOf(w, asker);
+            string forWhom = d.ForId == d.ById ? "itself" : d.ForId == house.Id ? "you" : w.House(d.ForId)?.Name ?? "another house";
+            int due = d.Turn + cat.Provinces.AnswerYears, mine = FleetSystem.StrengthOf(w, house.Id), theirs = FleetSystem.StrengthOf(w, asker.Id);
+            var answers = new List<QuestionAnswer>();
+            var step = new AnswerSeatDemandCommand(me.Id, d.Id, true, cat);
+            var stepItems = new List<StakeItem> { world ? new StakeItem("world", "ringed-planet", -1, "−1", planet.Name + " is no longer yours", false) : new StakeItem("province", "planet", -1, "−1", what + " is no longer yours", false) };
+            if (world) { stepItems.Add(Legitimacy(house, cat.Provinces.StepDownLegitimacy)); stepItems.Add(new StakeItem("rank", "crown", -1, "Fallen", "The house is a rung the lower", false)); }
+            answers.Add(new QuestionAnswer("step_down", "Step down", step, step.Refusal(ctx), stepItems,
+                world ? $"You give up {planet.Name} to {forWhom}, and hold a province of it under the house that rises. Your house is a rung the lower, and your name the less for it." : $"You give up {what} to {forWhom}. It is gone."));
+            var stand = new AnswerSeatDemandCommand(me.Id, d.Id, false, cat);
+            answers.Add(new QuestionAnswer("stand", "Stand, and fight", stand, stand.Refusal(ctx), new[] { War(asker) },
+                $"You keep {what}, and it is war with {asker.Name}: {Counted.Hulls(theirs)} to your {mine}.", Warn: theirs > mine ? $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}" : null));
+            foreach (var (how, label) in new[] { (ProvinceSystem.Coin, "Buy them off"), (ProvinceSystem.Court, "Take it to the praetor's court"), (ProvinceSystem.Bench, "Have your bench stand behind you") })
+            {
+                if (how == ProvinceSystem.Court && w.IsImperium) continue;   // there is no praetor's court under a throne
+                var other = new AnswerDemandOtherwiseCommand(me.Id, d.Id, how, cat, tc.Senate); string? no = other.Refusal(ctx);
+                var items = how == ProvinceSystem.Coin ? new List<StakeItem> { Credits(house, -ProvinceSystem.BuyOffPrice(planet, d)) }
+                    : how == ProvinceSystem.Court ? new List<StakeItem> { PoolCost(w, me, Pool.Influence, ProvinceSystem.CourtInfluence), Credits(house, -ProvinceSystem.CourtFee) }
+                    : head != null ? new List<StakeItem> { Regard(w, head, me, -ProvinceSystem.BenchRegard) } : new List<StakeItem>();
+                answers.Add(new QuestionAnswer(how, label, other, no, items, no == null ? other.Says(w) : ""));
+            }
+            list.Add(new Question
+            {
+                Key = Seat + ":" + d.Id, Kind = Seat, Title = "A Demand to Step Down", Scene = "audience", Due = due,
+                Body = $"{asker.Name} asks you to give up {what}{(world ? "" : ", a province of " + planet.Name)}, for {forWhom}. It was yours for life.{(d.Why.Length > 0 ? " " + Cap(d.Why) + "." : "")}\n"
+                     + (world ? "Step down, and you hold a province under the house that rises, your name is the less for it and your house a rung the lower." : "Step down, and it is gone.")
+                     + $" Stand, and it is war with {asker.Name}. Or answer it another way: with coin, {(w.IsImperium ? "" : "in the praetor's court, ")}or with your bench behind you.",
+                Facts = $"{asker.Name} has {Counted.Hulls(theirs)} to your {mine}.",
+                Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, it is taken for defiance, and that too is war with {asker.Name}.",
+                Cast = Roles(("asker", head?.Id)), Answers = answers, Go = "galaxy:" + planet.SystemId, GoSays = "See " + planet.Name + " on the map",
+            });
+        }
+    }
+
+    // ---------------- a suit or a charge awaiting a plea ----------------
+    private static void Docket(World w, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        var offices = content.Offices; if (!LadderSystem.Active(w, offices)) return;
+        var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList();
+        foreach (var e in Presentation.Docket.Of(w, offices, house.Id))
+        {
+            if (e.Kind == Presentation.Docket.Against && e.Pleader.Length == 0 && w.OfficeWork.FirstOrDefault(x => x.Id == e.Id) is { } b)
+            {
+                var other = w.House(e.OtherId); string otherName = other?.Name ?? "another house"; bool forUs = e.Good; int stake = e.Sum, half = stake / 2;
+                var answers = new List<QuestionAnswer>();
+                foreach (var a in pleaders)
+                {
+                    var plead = new SuitCommand(me.Id, SuitCommand.Plead, b.Id, a.Id); string? no = plead.Refusal(ctx);
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Plead it yourself" : "Send " + a.Name + " to plead", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                        Cap(a.Id == me.Id ? "you" : a.Name) + ": " + LadderSystem.PleadSays(w, b, a) + "."));
+                }
+                var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id);
+                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, settle.Refusal(ctx), new[] { Credits(house, forUs ? half : -half) },
+                    forUs ? $"{otherName} pays you {Money.Credits(half)} now and the suit is withdrawn: half, but certain." : $"You pay {otherName} {Money.Credits(half)} now and the suit is withdrawn: half of what a ruling on the law would cost."));
+                if (!b.Countered)
+                {
+                    var counter = new SuitCommand(me.Id, SuitCommand.Counter, b.Id); string? no = counter.Refusal(ctx);
+                    answers.Add(new QuestionAnswer("counter", "Counter-sue", counter, no, new[] { Credits(house, -LadderSystem.FeeOf(stake)), Clout(house, -LadderSystem.CounterClout) },
+                        $"Your own claim on the same matter. What turns on it doubles to {Money.Credits(stake * 2)}: if you win, {otherName} pays you that, and if you lose you pay it."));
+                }
+                var plaintiff = other != null ? Economy.HeadOf(w, other) : null;
+                list.Add(new Question
+                {
+                    Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
+                    Body = $"{otherName} has brought a suit against your house over {e.Over}: {Money.Credits(stake)} turn on it. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
+                         + (forUs ? $"If the praetor rules on the law, {otherName} pays you {Money.Credits(stake)}." : $"If the praetor rules on the law, you pay {otherName} {Money.Credits(stake)}."),
+                    Facts = $"Nobody of your house is to plead it yet. Pleading costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
+                    Lapse = "Left unanswered, it is heard as it stands, with nobody to plead for you.",
+                    Cast = Roles(("plaintiff", plaintiff?.Id), ("judge", w.Char(b.HolderId)?.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
+                });
+            }
+            else if (e.Kind == Presentation.Docket.Charge && e.Pleader.Length == 0 && w.Indictments.FirstOrDefault(x => x.Id == e.Id) is { } c && w.Char(c.AccusedId) is { } who)
+            {
+                bool you = who.Id == me.Id; var accuser = w.House(c.AccuserId); var d = LadderSystem.DeedOf(w, c);
+                string over = you && d != null ? "that you " + LadderSystem.DeedSays(w, offices, d) : e.Over;
+                var answers = new List<QuestionAnswer>();
+                foreach (var a in pleaders)
+                {
+                    var plead = new ChargeCommand(me.Id, ChargeCommand.Plead, c.Id, offices, a.Id); string? no = plead.Refusal(ctx);
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Answer it yourself" : "Send " + a.Name + " to answer it", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                        no == null ? Cap(LadderSystem.ChargePleadSays(w, c, a)) : ""));
+                }
+                var admit = new ChargeCommand(me.Id, ChargeCommand.Admit, c.Id, offices);
+                var admitItems = new List<StakeItem> { Credits(house, -LadderSystem.FineCredits), Legitimacy(house, -LadderSystem.AdmitLegitimacy) };
+                if (accuser != null && Economy.HeadOf(w, accuser) is { } ah) admitItems.Add(Regard(w, ah, me, -LadderSystem.AdmitRegard));
+                answers.Add(new QuestionAnswer("admit", "Admit it", admit, admit.Refusal(ctx), admitItems, Cap(LadderSystem.AdmitSays(w, who))));
+                list.Add(new Question
+                {
+                    Key = Charge + ":" + c.Id, Kind = Charge, Title = you ? "A Charge Against You" : "A Charge Against " + First(who), Scene = "court", Due = c.Turn + 1,
+                    Body = $"{accuser?.Name ?? "A house"} has brought a charge against {(you ? "you" : Kinship.Said(w, who))}: {over}. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law}",
+                    Facts = $"Nobody is to answer it yet. Answering it costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
+                    Lapse = "Left unanswered, it is heard as it stands, with nobody to answer for " + (you ? "you" : Him(who)) + ".",
+                    Cast = Roles(("accuser", accuser != null ? Economy.HeadOf(w, accuser)?.Id : null), ("accused", you ? null : who.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
+                });
+            }
+        }
+    }
+
+    // ---------------- a suitor asks for a hand ----------------
+    private static void Suitors(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var s in w.Courtships.Where(x => x.Incoming).OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            var suitor = w.Char(s.SuitorId); var kin = w.Char(s.TargetId); if (suitor == null || kin == null) continue;
+            var sh = w.House(suitor.HouseId); bool you = kin.Id == me.Id; int due = s.Since + CourtshipSystem.SuitLapseYears;
+            var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
+            bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, wePay ? house.Id : suitor.HouseId, CourtshipSystem.Customary);
+            var accept = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
+            var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, "Weds", (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
+            if (dowry > 0) acceptItems.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay"));
+            string? acceptNo = accept.Refusal(ctx) ?? (ok ? null : Cap(why));
+            string? unwilling = !you && s.Favour < 25 ? $"{First(kin)} does not want this match, and will hold it against you" : null;
+            var refuse = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Refuse);
+            var refuseItems = new List<StakeItem>(); if (sh != null && Economy.HeadOf(w, sh) is { } theirHead) refuseItems.Add(Regard(w, theirHead, me, -8));
+            if (!you && s.Favour >= CourtshipSystem.LoveAt) refuseItems.Add(Regard(w, kin, me, -15));
+            string wish = you ? "" : s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wants the match." : s.Favour < 25 ? $" {First(kin)} does not want it, and would hold it against you if it were made." : $" {First(kin)} is willing.";
+            list.Add(new Question
+            {
+                Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
+                Body = $"{suitor.Name} of {sh?.Name ?? "another house"} asks for {(you ? "your hand" : Kinship.Said(w, kin) + "'s hand")}. {Cap(He(suitor))} is {suitor.Age}, of a {(sh == null ? "" : Progression.Title.StyleOf(sh.Title, w.Era) + " ")}house with a legitimacy of {sh?.Legitimacy ?? 0}.{wish}\n"
+                     + $"On custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
+                Facts = ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + ".",
+                Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, the suit is withdrawn, and {sh?.Name ?? "their house"} thinks the worse of you for it.",
+                Cast = Roles(("suitor", suitor.Id), ("kin", you ? null : kin.Id)), Go = "dynasty:marriages", GoSays = "Set other terms in Dynasty, under Marriages",
+                Answers = new[]
+                {
+                    new QuestionAnswer("accept", "Accept the suit, on custom's terms", accept, acceptNo, acceptItems, (you ? "You marry " : kin.Name + " marries ") + suitor.Name + " of " + (sh?.Name ?? "another house") + ".", unwilling),
+                    new QuestionAnswer("refuse", "Refuse", refuse, refuse.Refusal(ctx), refuseItems, $"Their head thinks a little worse of you.{(!you && s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wanted it, and will hold it against you." : "")}"),
+                },
+            });
+        }
+    }
+
+    // ---------------- kin ask your leave to marry ----------------
+    private static void Leaves(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var s in w.Courtships.Where(x => !x.Incoming && x.Own && x.SuitorId != me.Id && x.AskingSince >= 0 && !x.Forbidden && !x.Betrothed).OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            var kin = w.Char(s.SuitorId); var t = w.Char(s.TargetId); if (kin == null || t == null) continue;
+            var th = w.House(t.HouseId); int due = s.AskingSince + CourtshipSystem.BlessingWaitYears;
+            var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
+            bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, wePay ? house.Id : t.HouseId, CourtshipSystem.Customary);
+            var bless = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
+            var blessItems = new List<StakeItem>();
+            if (ok) { blessItems.Add(new StakeItem("marriage", "marriage", 1, "Weds", kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (dowry > 0) blessItems.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay")); }
+            var wait = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Wait);
+            var forbid = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.BreakOff);
+            bool loyal = kin.NatureTraits.Contains("Loyal"); bool mayElope = CourtshipSystem.Wilful(kin) && s.Favour >= CourtshipSystem.ElopeAt && w.FamilyAutonomy >= 1;
+            list.Add(new Question
+            {
+                Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
+                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your blessing. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
+                     + $"With your blessing the match is put to {th?.Name ?? "the other family"} on custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it.",
+                Facts = ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".",
+                Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
+                Cast = Roles(("kin", kin.Id), ("beloved", t.Id)), Go = "dynasty:marriages", GoSays = "Set other terms in Dynasty, under Marriages",
+                Answers = new[]
+                {
+                    new QuestionAnswer("bless", "Give your blessing", bless, bless.Refusal(ctx), blessItems, ok ? "They will agree, and the two are married." : "They will refuse, and think a little less of the match for being asked too soon.", ok ? null : "Asked now, " + why),
+                    new QuestionAnswer("wait", "Ask them to wait", wait, wait.Refusal(ctx), new[] { Regard(w, kin, me, -CourtshipSystem.WaitRegard) }, $"Neither yes nor no: {First(kin)} waits {Counted.Years(CourtshipSystem.BlessingWaitYears)} more for your answer. It can be said once."),
+                    new QuestionAnswer("forbid", "Forbid it", forbid, forbid.Refusal(ctx), new[] { Regard(w, kin, me, loyal ? -8 : -20) }, $"{First(kin)} will hold it against you{(loyal ? ", a little" : "")}.", mayElope ? $"{First(kin)} is wilful and it has gone far: {He(kin)} may marry anyway" : null),
+                },
+            });
+        }
+    }
+
+    // ---------------- what kin ask of you ----------------
+    private static void Requests(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        var sys = tc.Ambitions;
+        foreach (var c in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 }).OrderBy(x => x.Id, StringComparer.Ordinal))
+        {
+            var u = c.Pursuit!; int due = u.RequestSince + AmbitionSystem.RequestYears; bool heir = u.Request.Contains("heir");
+            var grant = new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, sys); var later = new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, sys); var no = new AmbitionCommand(me.Id, AmbitionCommand.Refuse, c.Id, sys);
+            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), Array.Empty<StakeItem>(), "It costs " + AmbitionSystem.GrantCosts(w, c) + ".") };
+            if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
+            answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
+            list.Add(new Question
+            {
+                Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
+                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.",
+                Facts = "Granting it costs " + AmbitionSystem.GrantCosts(w, c) + ".",
+                Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
+                Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
+            });
+        }
+    }
+
+    // ---------------- someone at the door asks for a place in the household ----------------
+    private static void AtTheDoor(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var pe in house.Petitions.OrderBy(x => x.PersonId, StringComparer.Ordinal))
+        {
+            if (w.Char(pe.PersonId) is not { } who) continue;
+            var wh = w.House(who.HouseId); int due = pe.Since + HouseholdSystem.PetitionYears; bool ward = pe.As == HouseholdSystem.Ward;
+            var take = new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, who.Id, pe.As); var decline = new HouseholdCommand(me.Id, HouseholdCommand.Decline, who.Id);
+            list.Add(new Question
+            {
+                Key = Door + ":" + who.Id, Kind = Door, Title = ward ? "A Ward for the House" : "A Place in the Household", Scene = "audience", Due = due,
+                Body = (ward ? $"{wh?.Name ?? "A house"} asks you to take {who.Name} as a ward." : $"{who.Name} of {wh?.Name ?? "no house"} asks for a place in your household, as a {HouseholdSystem.KindName(pe.As)}.")
+                     + $" {Cap(He(who))} is {who.Age}{(Best(who) is { Length: > 0 } best ? ", and best at " + best : "")}.",
+                Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {He(who)} goes to look elsewhere.",
+                Cast = Roles(("petitioner", who.Id)), Go = "house:household", GoSays = "See the household, in House",
+                Answers = new[]
+                {
+                    new QuestionAnswer("take_in", "Take " + Him(who) + " in", take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
+                    new QuestionAnswer("decline", "There is no place", decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), "Turn " + Him(who) + " away."),
+                },
+            });
+        }
+    }
+
+    // ---------------- the Senate's triumph ----------------
+    private static void Triumphs(World w, TurnController tc, CommandContext ctx, Character me, List<Question> list)
+    {
+        if (TriumphSystem.Waiting(w, me.Id) is not { } asked) return;
+        var home = new TriumphCommand(me.Id, TriumphSystem.Home, tc.Caesar); var keep = new TriumphCommand(me.Id, TriumphSystem.Keep, tc.Caesar);
+        list.Add(new Question
+        {
+            Key = Triumph + ":" + asked.Turn.ToString(CultureInfo.InvariantCulture), Kind = Triumph, Title = "A Triumph Voted", Scene = "triumph", Due = w.Turn,
+            Body = "The Senate has voted you a triumph. It is had at the gate: to have it you come home and lay the command down.\n" + TriumphSystem.HomeSays(w, me),
+            Lapse = "Left unanswered by the end of the year, it is taken as declined.",
+            Go = "military", GoSays = "See the general, in Military",
+            Answers = new[]
+            {
+                new QuestionAnswer("home", "Come home for the triumph", home, home.Refusal(ctx), new[] { Legitimacy(w.House(me.HouseId)!, 6) }, "The honours now; the command laid down until the end of next year, then taken up again if it is still yours."),
+                new QuestionAnswer("keep", "Decline it and keep the fleet", keep, keep.Refusal(ctx), Array.Empty<StakeItem>(), TriumphSystem.KeepSays),
+            },
+        });
+    }
+
+    // ---------------- a peace beyond the Reach that waits on you ----------------
+    private static void PeaceAbroad(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (!w.HasFlag("peace_awaits_us") || w.HasFlag(NationSystem.PeaceObeyFlag) || w.HasFlag(NationSystem.PeaceDefyFlag)) return;
+        var obey = new AnswerPeaceCommand(me.Id, true); var defy = new AnswerPeaceCommand(me.Id, false);
+        if (obey.Refusal(ctx) != null && defy.Refusal(ctx) != null) return;
+        list.Add(new Question
+        {
+            Key = Peace + ":" + w.Turn.ToString(CultureInfo.InvariantCulture), Kind = Peace, Title = "The Senate Votes Peace", Scene = "senate", Due = w.Turn,
+            Body = "The Senate has voted peace beyond the Reach, and waits on your answer: bring your fleets home and keep the peace it voted, or fight on, and make the war your house's own.",
+            Lapse = "Left unanswered by the end of the year, your fleets are taken to keep the peace the Senate voted.",
+            Go = "military:abroad", GoSays = "See the war beyond the Reach, in Military",
+            Answers = new[]
+            {
+                new QuestionAnswer("obey", "Come home, and keep the peace", obey, obey.Refusal(ctx), new[] { new StakeItem("peace", "peace", 0, "Peace", "Your fleets come home, and the peace the Senate voted is kept", true) }, "Your fleets come home, and the peace the Senate voted is kept."),
+                new QuestionAnswer("defy", "Fight on", defy, defy.Refusal(ctx), new[] { new StakeItem("war", "war", 0, "War", "The war becomes your house's own", false) }, "The war becomes your house's own: it costs your name at once and every year, and the Senate may recall your general."),
+            },
+        });
+    }
+
+    // ---------------- a venture offered ----------------
+    private static void Ventures(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (tc.Ventures is not { } vs) return;
+        foreach (var o in w.Offers.Where(o => o.ToHouseId == house.Id).OrderBy(o => o.Id, StringComparer.Ordinal))
+        {
+            var b = w.Business(o.BusinessId); var from = w.House(o.FromHouseId); if (b == null) continue;
+            var ghost = new Business { Id = b.Id, OwnerId = house.Id, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level };
+            int perYear = (int)Math.Round(Economy.WorthOf(w, vs.Economy.VentureLine(w, ghost)));
+            var take = new AcceptVentureOfferCommand(me.Id, o.Id, vs);
+            string kind = content.Businesses.Def(b.Kind)?.Name ?? b.Kind.Replace('_', ' ');
+            list.Add(new Question
+            {
+                Key = Venture + ":" + o.Id, Kind = Venture, Title = "A Venture Offered", Scene = "market", Due = w.Turn,
+                Body = $"{from?.Name ?? "A house"} offers you {b.Name}, {Article(kind)}{(w.Galaxy?.System(b.SystemId)?.Name is { } sys ? " at " + sys : "")}, for {Money.Credits(o.Price)}. {Cap(o.Reason)}.",
+                Facts = $"A year of what it yields is worth about {Money.Credits(perYear)} at today's prices, after its keep and the charter. What it yields is goods, not coin.",
+                Lapse = "Left unanswered by the end of the year, the offer lapses.",
+                Cast = Roles(("seller", from != null ? Economy.HeadOf(w, from)?.Id : null)), Go = "exchange:ventures", GoSays = "See the ventures, on the Exchange",
+                Answers = new[]
+                {
+                    new QuestionAnswer("take", "Take it", take, take.Refusal(ctx), new[] { Credits(house, -o.Price), new StakeItem("venture", "receive-money", perYear, "+" + Money.Show(perYear), $"About {Money.Credits(perYear)} a year from {b.Name}", true) }, $"{b.Name} is yours for {Money.Credits(o.Price)}."),
+                    new QuestionAnswer(LetItLie, "Let it pass", null, null, Array.Empty<StakeItem>(), "The offer lapses at the year's end; nothing is paid and nothing is lost."),
+                },
+            });
+        }
+    }
+
+    // ---------------- the chips an answer shows: the same kinds a report's choice shows (ChoiceStakes.Items) ----------------
+    private static StakeItem Credits(House house, int units, string? words = null)
+    {
+        long held = house.Treasury.Total, after = held + (long)units * Money.PerUnit; string fig = (units > 0 ? "+" : "−") + Money.Show(Math.Abs(units));
+        return new StakeItem("resource:" + Resource.Credits, "credits", units, fig, fig + " credits" + (words != null ? ", " + words : ""), units > 0, Money.Exact(held), after < 0 ? "−" + Money.Exact(-after) : Money.Exact(after));
+    }
+    private static StakeItem Clout(House house, int n) => new("resource:" + Resource.Influence, ChoiceStakes.ResourceIcon(Resource.Influence), n, Counted.Figure(n), Counted.Figure(n) + " clout", n > 0,
+        house.Treasury.Influence.ToString(CultureInfo.InvariantCulture), Math.Max(0, house.Treasury.Influence + n).ToString(CultureInfo.InvariantCulture));
+    private static StakeItem Legitimacy(House house, int d) => new("legitimacy", "legitimacy", d, (d > 0 ? "+" : "−") + Math.Abs(d), "Legitimacy " + (d > 0 ? "+" : "−") + Math.Abs(d), d > 0,
+        house.Legitimacy.ToString(CultureInfo.InvariantCulture), Math.Clamp(house.Legitimacy + d, 0, 100).ToString(CultureInfo.InvariantCulture));
+    private static StakeItem PoolCost(World w, Character me, string pool, int n)
+    {
+        int now = w.Pools.TryGetValue(me.Id, out var p) ? p.Get(pool) : 0;
+        return new StakeItem("pool:" + pool, ChoiceStakes.PoolIcon(pool), -n, Counted.Figure(-n), (pool == Pool.Treasury ? Counted.TreasuryActions(n) : pool == Pool.Agents ? Counted.Agents(n) : n + " " + pool) + " this year", false, Counted.Figure(now), Counted.Figure(now - n));
+    }
+    private static StakeItem Regard(World w, Character from, Character me, int d)
+    {
+        int now = w.GetRelationship(from.Id, me.Id)?.Disposition ?? 0;
+        return new StakeItem("regard", "shaking-hands", d, (d > 0 ? "+" : "−") + Math.Abs(d), from.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(now), Counted.Figure(Math.Clamp(now + d, -100, 100)), from.Id);
+    }
+    private static StakeItem War(House against) => new("war", "war", 0, "War", "War with " + against.Name, false);
+
+    private static IReadOnlyDictionary<string, string> Roles(params (string role, string? id)[] cast)
+    {
+        var d = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (role, id) in cast) if (!string.IsNullOrEmpty(id) && !d.ContainsValue(id)) d[role] = id;
+        return d;
+    }
+    /// <summary>"the end of the year" or "the end of year 34" without its first words, for a sentence.</summary>
+    private static string YearSays(int due, int turn) => due <= turn ? "the year" : "year " + due.ToString(CultureInfo.InvariantCulture);
+    private static string First(Character c) => c.Name.Split(' ')[0];
+    private static string He(Character c) => c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : c.Name.Split(' ')[0];
+    private static string Him(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : c.Name.Split(' ')[0];
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Article(string noun) => noun.Length == 0 ? noun : ("aeiouAEIOU".Contains(noun[0]) ? "an " : "a ") + noun.ToLowerInvariant();
+    private static string Best(Character c) => c.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key.Replace('_', ' ')).FirstOrDefault() ?? "";
+}

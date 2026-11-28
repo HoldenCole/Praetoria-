@@ -146,7 +146,7 @@ public sealed class GameClient
         if (FirstGame || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md)
         Turn = new TurnController(world, content);
         Turn.SyncRng();
-        _base = null; _done.Clear();
+        _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
         LastNotice = null;
         Settled(); Notify();
@@ -177,7 +177,7 @@ public sealed class GameClient
         Turn = new TurnController(world, content);
         CharacterWorkshop.Finish(Turn, spec);
         Turn.SyncRng();
-        _base = null; _done.Clear();
+        _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
         LastNotice = null;
         Settled(); Notify();
@@ -221,7 +221,7 @@ public sealed class GameClient
         _base = json;
         bool whole = true;
         foreach (var step in keep) { Changing(); bool ok = step.again(); Turn!.SyncRng(); if (ok) _done.Add(step); else whole = false; }
-        ScenarioId = scenario; Seed = seed; ActedThisYear = _done.Count > 0 || ActedThisYear; Told = null;
+        ScenarioId = scenario; Seed = seed; ActedThisYear = _done.Count > 0 || ActedThisYear; Told = null;   // the answers done again have told what came of them afresh (AnswerNow)
         if (World != null) FirstStepsSystem.Carry(learnt, World);   // the act is taken back; having found where it is done is not
         what = Plain(what);
         LastNotice = whole ? "Taken back: " + what + "." : "Taken back: " + what + ". Something done before it could not be done again and is undone too.";
@@ -232,7 +232,7 @@ public sealed class GameClient
     public void EndTurn()
     {
         if (Turn == null || World == null) return;
-        Asking = null; Told = null;   // a question or an outcome still open belongs to the year that is ending
+        Asking = null; Told = null; _answered.Clear();   // a question or an outcome still open belongs to the year that is ending
         Changing();
         using (Perf.Time("client:resolve the year")) Turn.EndTurn();
         Turn.SyncRng();
@@ -243,60 +243,61 @@ public sealed class GameClient
         Settled(); Notify();
     }
 
-    /// <summary>What came of the last answer given to a report: what the house gained and lost by it and what was written down
-    /// (docs/PLAYTHROUGH.md 8). Shown once, then dismissed.</summary>
-    public sealed record Outcome(string Title, string Chose, IReadOnlyList<string> Lines);
+    /// <summary>What came of an answer or an act (docs/WEB_CLIENT.md, "What came of an answer"): what was asked, the answer given, what it
+    /// really did as the chips a choice shows (Core's <see cref="Changes"/>: every store and pool, legitimacy, strain, skills, people, worlds,
+    /// regard), and what the chronicle wrote.</summary>
+    public sealed record Outcome(string Title, string Chose, IReadOnlyList<StakeItem> Items, IReadOnlyList<string> Lines);
+    /// <summary>What came of an act from another window (<see cref="ExecuteTold"/>): said once in a box over the game, then dismissed. An
+    /// answer to a report says what came of it inside its own window instead (<see cref="AnsweredOf"/>).</summary>
     public Outcome? Told { get; private set; }
     public void Dismiss() { Told = null; Notify(); }
+    /// <summary>What came of each report answered this year, for its window: kept until the year ends, a save is loaded, or the answer is
+    /// taken back (an answer done again by <see cref="Undo"/> tells it afresh).</summary>
+    private readonly Dictionary<BriefingItem, Outcome> _answered = new(ReferenceEqualityComparer.Instance);
+    public Outcome? AnsweredOf(BriefingItem item) => _answered.TryGetValue(item, out var o) ? o : null;
 
+    /// <summary>Answer a report of the year, or a question the game is waiting on (a standing question: its answer is a command, docs/EVENTS.md,
+    /// "Answers the game waits on"). What came of it is kept for the report's window.</summary>
     public bool Resolve(BriefingItem item, string choiceId, string title = "", string chose = "")
     {
         if (Turn == null || World == null) return false;
         Changing();
-        var me = World.Char(World.ProtagonistId); var house = me != null ? World.House(me.HouseId) : null;
-        var before = house?.Treasury.Clone(); int legit = house?.Legitimacy ?? 0, stress = me?.Stress ?? 0, told = World.History.Count;
         Base();
-        int at = Turn.Briefing.ToList().IndexOf(item);
-        bool ok = Turn.Resolve(item, choiceId);
+        // a report is found again by its place in the year's list, a standing question by its key: the list a save is loaded with is in
+        // the same order, and a question answered elsewhere since leaves the questions' list
+        int at = Turn.Briefing.ToList().IndexOf(item); string key = item.Question?.Key ?? "";
+        bool ok = AnswerNow(item, choiceId, title, chose);
         if (ok)
         {
             LastNotice = null;
-            if (at >= 0) _done.Add(("your answer to " + (title.Length > 0 ? "\u201c" + title + "\u201d" : "a report"), () => Turn != null && at < Turn.Briefing.Count && Turn.Resolve(Turn.Briefing[at], choiceId)));
+            if (key.Length > 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && Turn.QuestionOf(key) is { } again && AnswerNow(again, choiceId, title, chose)));
+            else if (at >= 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && at < Turn.Briefing.Count && AnswerNow(Turn.Briefing[at], choiceId, title, chose)));
             else { _base = null; _done.Clear(); }
             ActedThisYear = true;
-            var lines = new List<string>();
-            if (house != null && before != null)
-            {
-                var changed = Praetoria.Core.Money.Changed(before, house.Treasury);
-                if (house.Legitimacy != legit) changed.Add("legitimacy " + (house.Legitimacy > legit ? "+" : "−") + Math.Abs(house.Legitimacy - legit));
-                if (me != null && me.Stress != stress) changed.Add("strain " + (me.Stress > stress ? "+" : "−") + Math.Abs(me.Stress - stress));
-                if (changed.Count > 0) lines.Add(string.Join(" · ", changed));
-            }
-            lines.AddRange(World.History.Skip(told).Select(h => h.Text).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(4));
-            Told = new Outcome(title, chose, lines.Count > 0 ? lines : new List<string> { "Nothing in the house's accounts changed by it. What it changed between people will show in time." });
         }
         Settled(); Notify();
         return ok;
     }
+    private static string Quoted(string title) => title.Length > 0 ? "\u201c" + title + "\u201d" : "a report";
+    /// <summary>The answer itself, between a picture of the house before and after: what came of it is what changed.</summary>
+    private bool AnswerNow(BriefingItem item, string choiceId, string title, string chose)
+    {
+        var before = Changes.Take(World!, Content);
+        bool ok = item.Question != null ? Turn!.Answer(item, choiceId) : Turn!.Resolve(item, choiceId);
+        if (ok) _answered[item] = new Outcome(title, chose, Changes.Since(World!, Content, before), Changes.Written(World!, before));
+        return ok;
+    }
 
-    /// <summary>Carry out a command and say what came of it in the outcome box, as a report's choice does: what moved in the treasury, the
-    /// year's pools, legitimacy and strain, and what the chronicle wrote. For acts whose whole result used to be one line in another
-    /// window (docs/PLAYTHROUGH.md, Easy: "Read the accounts shows its finding where it was asked").</summary>
+    /// <summary>Carry out a command and say what came of it in the outcome box, as a report's answer does in its window: the same chips with
+    /// the real figures (every store, the year's pools, legitimacy, strain, people, worlds, regard), and what the chronicle wrote. For acts
+    /// whose whole result used to be one line in another window (docs/PLAYTHROUGH.md, Easy: "Read the accounts shows its finding where it
+    /// was asked").</summary>
     public bool ExecuteTold(ICommand command, string title, string chose)
     {
         if (Turn == null || World == null) return false;
-        var me = World.Char(World.ProtagonistId); var house = me != null ? World.House(me.HouseId) : null;
-        var before = house?.Treasury.Clone(); int legit = house?.Legitimacy ?? 0, stress = me?.Stress ?? 0, told = World.History.Count;
-        var pools = me != null ? World.PoolsFor(me.Id) : null; int pi = pools?.Influence ?? 0, pt = pools?.Treasury ?? 0, pa = pools?.Agents ?? 0;
+        var before = Changes.Take(World, Content);
         if (!Execute(command)) return false;
-        var changed = new List<string>();
-        if (house != null && before != null) changed.AddRange(Praetoria.Core.Money.Changed(before, house.Treasury));
-        if (pools != null) foreach (var (name, was, now) in new[] { ("influence this year", pi, pools.Influence), ("treasury this year", pt, pools.Treasury), ("agents this year", pa, pools.Agents) }) if (now != was) changed.Add((now > was ? "+" : "−") + Math.Abs(now - was) + " " + name);
-        if (house != null && house.Legitimacy != legit) changed.Add("legitimacy " + (house.Legitimacy > legit ? "+" : "−") + Math.Abs(house.Legitimacy - legit));
-        if (me != null && me.Stress != stress) changed.Add("strain " + (me.Stress > stress ? "+" : "−") + Math.Abs(me.Stress - stress));
-        var lines = new List<string>(); if (changed.Count > 0) lines.Add(string.Join(" · ", changed));
-        lines.AddRange(World.History.Skip(told).Select(h => h.Text).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().Take(4));
-        Told = new Outcome(title, chose, lines.Count > 0 ? lines : new List<string> { "Nothing that can be counted changed by it. What it changed between people will show in time." });
+        Told = new Outcome(title, chose, Changes.Since(World, Content, before), Changes.Written(World, before));
         Notify();
         return true;
     }
@@ -405,7 +406,7 @@ public sealed class GameClient
         Turn = new TurnController(world, Content!);
         ScenarioId = "(saved game)"; Seed = world.RngState;
         if (!world.IsDynastyDead) Turn.Resume(); else world.MidYear = null;
-        Told = null;
+        Told = null; _answered.Clear();
         Settled(); Notify();
     }
 }

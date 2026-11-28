@@ -27,9 +27,12 @@
                     int nth = seen.TryGetValue(scene, out var k) ? k : 0; seen[scene] = nth + 1;
                     string pos = CropAt[nth % CropAt.Length];
                     bool lapses = b.Setpiece || b.Tier == "AMBIENT";
-                    <button class="ol-row ol-report rep @b.Tier.ToLowerInvariant() @(b.Resolved ? "done" : "")" data-report title="@(b.Resolved ? "Answered: open it again to read what was said" : lapses ? "Open this report. Left unanswered, it lapses at the year's end." : "Open this report. Answer it before the year ends.")" @onclick="() => OnOpenReport.InvokeAsync(b)">
+                    @* a question the game is waiting on says its own deadline (docs/EVENTS.md, "Answers the game waits on") *@
+                    string state = b.Resolved ? "Answered" : b.Waiting ? b.Due : lapses ? "Lapses at year's end" : "Answer this year";
+                    string tip = b.Resolved ? "Answered: open it again to read what was said" : b.Waiting ? "It waits on your answer. " + b.Due + ". " + b.Lapse : lapses ? "Open this report. Left unanswered, it lapses at the year's end." : "Open this report. Answer it before the year ends.";
+                    <button class="ol-row ol-report rep @b.Tier.ToLowerInvariant() @(b.Resolved ? "done" : "") @(b.Waiting ? "waits" : "")" data-report data-question="@(b.Item.Question?.Key)" title="@tip" @onclick="() => OnOpenReport.InvokeAsync(b)">
                         <span class="crop"><img src="img/scenes/@(scene).webp" alt="" loading="eager" decoding="async" style="object-position:@pos" /></span>
-                        <span class="nm"><span class="title">@b.Title</span><span class="k">@if (!b.Resolved && lapses) { <Icon Name="hourglass" Tone="ember" Size="13" /> }@(b.Resolved ? "Answered" : lapses ? "Lapses at year's end" : "Answer this year")</span></span>
+                        <span class="nm"><span class="title">@b.Title</span><span class="k">@if (!b.Resolved && (lapses || b.Waiting)) { <Icon Name="hourglass" Tone="ember" Size="13" /> }@state</span></span>
                         @if (b.Resolved) { <Icon Name="check" Tone="good" Size="14" Class="tick" /> }
                         else { <Icon Name="wax-seal" Tone="brass" Size="20" Class="wseal" /> }
                     </button>
