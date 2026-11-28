@@ -69,6 +69,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   const kin = await page.evaluate(() => [...document.querySelectorAll('.ws-kin .portrait img')].map(e => e.getAttribute('src') || ''));
   const wearing = kin.map(face).filter(f => f === chosen).length;
   check(kin.length >= 8 && wearing === 0, `none of the ${kin.length} relatives in the creator wears the face being chosen, ${chosen} (${wearing} do)`);
+  await page.evaluate(() => document.querySelector('[data-kin-detail="sibling"]')?.scrollIntoView({ block: 'start' })); await wait(400);   // the brothers and sisters, grown, in view
   await shot('faces-family-tab');
 
   // ---- 2. two starts: the advisors, the court and the family tree

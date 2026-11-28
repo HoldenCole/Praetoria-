@@ -205,6 +205,26 @@ public class FaceTests
     }
 
     [Fact]
+    public void CommonsSwornToTheCourt_AreGivenFacesOfTheirOwn_ButOneOfTheWorldKeepsTheFaceSeen()
+    {
+        var (w, _) = Start("the_old_lion"); var house = w.House(w.Protagonist!.HouseId)!;
+        // two commons hired in a later year whose dice give them one face: they were seen only as names in a list, so each has a face
+        var byFace = Enumerable.Range(0, 3000).Select(i => "ret_probe" + i).GroupBy(id => { var pool = Book.Pool("female", "", id); return pool.Count == 0 ? "" : FaceCast.Prefs(id, pool).First().Name; }).First(g => g.Key.Length > 0 && g.Count() >= 2);
+        var two = byFace.Take(2).ToList();
+        foreach (var (id, role) in two.Zip(CourtSystem.Positions.Take(2))) house.Court.Add(new Retainer { Id = id, Role = role, Name = "Commoner " + id, Sex = "female", Age = 30, Since = w.Turn });
+        FaceCast.Settle(w, Cat, Book);
+        Assert.NotEqual(w.Cosmetics[FaceCast.Key + two[0]], w.Cosmetics[FaceCast.Key + two[1]]);
+        // one of the world who joins the circle later (a new head of a house, say) keeps the face the player has seen
+        var circle = FaceCast.Circle(w, Cat).Select(m => m.Id).ToHashSet();
+        var stranger = w.LivingCharacters().First(c => c.HouseId != house.Id && c.Sex.Length > 0 && c.Age >= FaceCast.Infant && !circle.Contains(c.Id) && !w.Cosmetics.ContainsKey(FaceCast.Key + c.Id));
+        string seen = Worn(w, stranger);
+        w.Protagonist!.Life ??= new Life(); w.Protagonist.Life.Enemies[stranger.Id] = w.Turn;   // now they stand against the head
+        FaceCast.Settle(w, Cat, Book);
+        Assert.Contains(FaceCast.Circle(w, Cat), m => m.Id == stranger.Id);
+        Assert.Equal(seen, w.Cosmetics[FaceCast.Key + stranger.Id]);
+    }
+
+    [Fact]
     public void TheFacesOfTheFamily_Differ_InTheOldLion()
     {
         // Aurel and his house: four men and three women of the Mediterranean, six faces a sex; nobody's face is another's
@@ -212,6 +232,10 @@ public class FaceTests
         var family = w.LivingCharacters().Where(c => c.HouseId == me.HouseId).ToList();
         Assert.True(family.Count >= 6);
         foreach (var sex in family.GroupBy(c => c.Sex)) Assert.Equal(sex.Count(), sex.Select(c => Worn(w, c)).Distinct().Count());
+        // the case the review saw: the dice of his id give Corvin, the son and heir, his father's face, which is the player's
+        var corvin = w.Char("corvin_castellan")!; var pool = Book.Pool(corvin.Sex, Lineage.Of(w, Cat, corvin), corvin.Id);
+        Assert.Equal(Worn(w, me), FaceCast.Prefs(corvin.Id, pool).First().Name);
+        Assert.NotEqual(Worn(w, me), Worn(w, corvin));
     }
 
     [Fact]

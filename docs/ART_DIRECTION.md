@@ -217,8 +217,9 @@ on a CPU at about half a minute a picture.
 
 - A person is one **identity** — a face, a colouring, a way of dressing — painted at **five ages** from the same
   seed: child, youth, adult, older, elder. The game gives each character an identity by a hash of their id, among
-  those of their sex (and of the Reach, or of a nation beyond it), and shows the picture for their age, so a face
-  grows old with its owner. Old World ships four portraits a character switched by age; this is that.
+  those of their sex (and of the Reach, or of a nation beyond it), unless the rules of "Who wears which face" below give
+  them another, and shows the picture for their age, so a face grows old with its owner. Old World ships four
+  portraits a character switched by age; this is that.
 - **A house has an ancestry, and its people are painted from it** (the owner, 2026-11-20: "certain houses will
   have certain genetics ... the portraits match with what you would imagine the house to look like. Wouldn't make
   sense to have a mix of different kinds of ethnicities in a house. Unless they were brought into the house").
@@ -256,30 +257,39 @@ on a CPU at about half a minute a picture.
 - Where no painted face fits (an infant, a child of a pool with no child painted, or the library failed to load), the
   canvas painter (`js/portrait.js`) draws the stand-in: the swaddled babe, or the head and shoulders as one dark shape
   on the house's colour, smaller for a child.
+- The pictures are **AI-generated**. Steam's content survey asks a store page to say so, and purely AI-made images
+  are not copyrightable in the United States; the code, the writing and the selection are.
+
+What would be better, and what it costs (researched the same day): a hosted image model with reference-image
+editing (OpenAI's image models, Google's, or FLUX) holds one face across five ages far better than a shared seed
+does, can dress the same person for each career, and paints at a higher finish. A library of about 100 identities at
+five ages with career outfits is roughly 2,000 to 2,800 calls, **$40 to $140**; with event paintings and
+experiment, **$100 to $300** in all. It needs an API key from the owner. Commissioned portraits run $35 to $180 each
+before commercial rights, so the same library by hand is $17,000 and up. For UI art: game-icons.net (CC BY 3.0,
+about 4,000 SVG icons, needs a credits screen), Kenney's CC0 frame kits, ambientCG and Poly Haven textures (CC0).
 
 #### Who wears which face (2026-11-28)
 
 Review item 10 (docs/STEAM_REVIEW.md): with six faces for each ancestry and sex, the dice gave a first advisor or a
-rival the player's own face, and a family of seven could show one face twice. `FaceCast` (`src/Core/Presentation/
-Faces.cs`, with the library as `FaceBook`) now decides who wears which face under three rules, and `tests/FaceTests.cs`
-holds them against the library the client ships:
+rival the player's own face (in The Old Lion they gave it to Corvin, the son and heir), and a family of seven could show
+one face twice. `FaceCast` (in `src/Core/Presentation/Faces.cs`, with the library as `FaceBook`) now decides who wears
+which face under three rules, and `tests/FaceTests.cs` holds them against the library the client ships:
 
 1. **Nobody alive but the player wears the player's face**: the protagonist's, the new head's once the seat passes,
    and the face chosen in the creator. Whoever the dice would have given it is shown the next face of their pool.
 2. **The people the player sees most each have a face of their own, as far as the pool allows**: the spouse, the
    house's own (children, parents, brothers and sisters, grandchildren, the rest) and those wed to them; the council
    and the court; the cohort while at the Academy; those who think ill or well of the head, the heads of houses at war
-   or in feud with it, a rival for a suit, and the head of every other house of the Reach. A face is given where fewest of the same group wear it,
-   then (outside the family) where the heir's is not, since the heir's face becomes the player's, then where fewest
-   of them all do.
+   or in feud with it, a rival for a suit, and the head of every other house of the Reach. A face is given where
+   fewest of the same group wear it, then (outside the family) where the heir's is not, since the heir's face becomes
+   the player's, then where fewest of them all do.
 3. **A face once seen holds.** The face given is written down with the saga (`face:<id>` in the world's cosmetics), so
    it does not change from year to year; the picture changes only as its wearer ages into the next band. A face is
    given afresh only where nobody has seen one yet: at a saga's first settling (an old save's first load included), to
    an infant, to one of the commons sworn to the court (seen before only as a name in a list), and to whoever wore the
-   face that has just become the player's, who must change when the seat passes.
-   Anyone else who joins the circle keeps the face they were seen with, and the dead keep theirs. A face written down
-   stays its wearer's even if their blood is read differently later (one who leaves to found a house of their own is
-   read by the new house's ancestry).
+   face that has just become the player's, who must change when the seat passes. Anyone else who joins the circle keeps
+   the face they were seen with, and the dead keep theirs. A face written down stays its wearer's even if their blood is
+   read differently later (one who leaves to found a house of their own is read by the new house's ancestry).
 
 The client settles the faces after every change to the world (`GameClient.Settled`). `tools/browser/faces.js` checks
 the creator, and the council, the court and the family tree in two starts, and photographs them.
@@ -306,16 +316,6 @@ No other picture is labelled with the wrong age or sex. The pictures taken out a
 A saga saved before these rules is settled on its first load like a new one: the faces of the circle are given anew, so
 some change once, and then hold. With fr04 out the Northern women's dice fall among five faces, and a Northern woman
 who chose the fourth, fifth or sixth face in the creator wears another.
-- The pictures are **AI-generated**. Steam's content survey asks a store page to say so, and purely AI-made images
-  are not copyrightable in the United States; the code, the writing and the selection are.
-
-What would be better, and what it costs (researched the same day): a hosted image model with reference-image
-editing (OpenAI's image models, Google's, or FLUX) holds one face across five ages far better than a shared seed
-does, can dress the same person for each career, and paints at a higher finish. A library of about 100 identities at
-five ages with career outfits is roughly 2,000 to 2,800 calls, **$40 to $140**; with event paintings and
-experiment, **$100 to $300** in all. It needs an API key from the owner. Commissioned portraits run $35 to $180 each
-before commercial rights, so the same library by hand is $17,000 and up. For UI art: game-icons.net (CC BY 3.0,
-about 4,000 SVG icons, needs a credits screen), Kenney's CC0 frame kits, ambientCG and Poly Haven textures (CC0).
 
 ### The event window
 

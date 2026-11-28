@@ -285,8 +285,8 @@ public static class FaceCast
         if (first) { w.Cosmetics[SettledKey] = "1"; wrote++; }
         return wrote;
     }
-    /// <summary>Marks a saga whose faces have been settled once: after it, only infants and whoever wore the face that became the player's
-    /// are given a face afresh.</summary>
+    /// <summary>Marks a saga whose faces have been settled once: after it, only infants, the commons sworn to the court and whoever wore the
+    /// face that became the player's are given a face afresh.</summary>
     public const string SettledKey = "faces";
 
     /// <summary>The dice of a name (FNV-1a, mixed): the same everywhere, in every build.</summary>
