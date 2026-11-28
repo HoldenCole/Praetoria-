@@ -30,7 +30,10 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
       await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint()); await wait(400);
       // the card rises as it opens: the picture is of it standing
       await page.waitForFunction(() => [...document.querySelectorAll('.mo-stage, .ev-win, .yb')].every(e => e.getAnimations().every(a => a.playState !== 'running') && getComputedStyle(e).opacity === '1'), null, { timeout: 15000 }).catch(() => {});
-      await page.screenshot({ path: `${shots}/${name}${tag}.png` });
+      // the map stops drawing while the picture is taken (js/space.js draws nothing while the page is hidden): on a busy machine one frame
+      // of it under SwiftShader can outlast the wait; what it last drew stays on the screen
+      await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
+      try { await page.screenshot({ path: `${shots}/${name}${tag}.png` }); } finally { await page.evaluate(() => { delete document.hidden; }); }
       if (tag && el) { const fits = await page.evaluate(sel => { const b = document.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.top >= -1; }, el); check(fits !== false, `${name} at 1366 by 768: ${el} is on the screen without scrolling`); }
     }
     await page.setViewportSize(BIG); await wait(400); console.log('  saved ' + name + '.png and ' + name + '-1366.png');

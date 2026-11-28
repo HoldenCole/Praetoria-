@@ -23,7 +23,7 @@ const seeded = require('./address')();
   check(s1 !== s2, 'two new sagas without a seed in the address roll different seeds');
   check(s3 === '1' && s4 === '4242', 'a seed in the address is the seed');
 
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } }); page.setDefaultTimeout(180000);   // a busy machine draws the map slowly, and a click waits for the page to settle
   const errors = []; page.on('pageerror', e => errors.push(e.message.slice(0, 200))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
   await page.goto(seeded, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
   await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) {} });

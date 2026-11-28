@@ -448,7 +448,7 @@ else
         return all.Skip(at + 1).Concat(all.Take(Math.Max(0, at))).FirstOrDefault(b => !b.Resolved && b.Choices.Any(c => c.Available));
     }
     /// <summary>Where an answered report's last button goes back to: the map, or the window that was open behind it.</summary>
-    private string BackTo => _screen == "galaxy" ? "the map" : "the " + (Screens.FirstOrDefault(x => x.id == _screen).label ?? "map");
+    private string BackTo => _screen == "galaxy" ? "the map" : _screen == "office" ? "the Office" : "the " + (Screens.FirstOrDefault(x => x.id == _screen).label ?? "map") + " window";   // "the House window", as the docs name them
     /// <summary>The one way on from an answered report: the next unanswered report opens in the same window (and Enter's walk counts it as
     /// shown), or with none left the window closes and you are where you were.</summary>
     private void GoOn()

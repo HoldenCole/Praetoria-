@@ -193,6 +193,10 @@ gathers them for the player's house; none at the Academy or once the line has en
   post (the Senate's duties), a command asked of you by service, the civil war's call to declare, and an undeclared vote. Their alerts
   go to their windows as before.
 
+**Measured.** Kept apart from the deck, the questions change nothing the tools read: the events audit (`events --scenario all --years 20
+--seeds 3`) prints the same report to the line before and after (the one known misfire, *The Empty Command* (`the_field_promotion`); no card back within its
+wait), and the soak (`qa --scenario all --seeds 2`) passes with no failures, its report the same to the line.
+
 `tests/AnswersTests.cs` holds it: a demand to step down as a report with its deadline and the window's commands, answered by standing (war)
 and said so for the rest of the year; one answered in its window leaving the list, and building the questions changing nothing in the
 world; a suitor refused through the report surviving a save, a load and the undo's replay to the last character of the save; kin asking
