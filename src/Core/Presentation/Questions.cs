@@ -132,7 +132,7 @@ public static class Questions
                 {
                     var plead = new SuitCommand(me.Id, SuitCommand.Plead, b.Id, a.Id); string? no = plead.Refusal(ctx);
                     answers.Add(new QuestionAnswer("plead:" + a.Id, a.Id == me.Id ? "Plead it yourself" : "Send " + a.Name + " to plead", plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
-                        Cap(a.Id == me.Id ? "you" : a.Name) + ": " + LadderSystem.PleadSays(w, b, a) + "."));
+                        (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
                 var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id);
                 answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, settle.Refusal(ctx), new[] { Credits(house, forUs ? half : -half) },

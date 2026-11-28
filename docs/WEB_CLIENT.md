@@ -152,7 +152,7 @@ awaiting a plea, and the rest the table in docs/EVENTS.md lists. Each is now a r
   answering in the report or in the window is the same act, and what came of it stands in the window as for any answer. Answered in its
   own window instead, it leaves the list.
 - The alert for it opens its report (an alert's `Go` is `report:` and the question's key; `Index.Go`), and Enter's walk of the year opens
-  it as it opens a report.
+  it as it opens a report. End Year's tooltip names each one whose time runs out with the year, and what comes of leaving it.
 - Undo takes an answer back as it takes a report's back: the year is loaded as it opened and the acts are done again, an answer to a
   question found again by its key. A save made in the middle of the year keeps the questions in their order, an answered one with what it
   said (`World.MidYear.Questions`).

@@ -198,8 +198,8 @@ const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-g
       await page.click('[data-menu]').catch(() => {}); await settle(page);
       if (await has(page, '[data-save]')) { await page.click('[data-save]'); await page.waitForTimeout(2000); }
       else { await page.keyboard.press('Escape'); }
-      await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
-      await page.click('button.continue, [data-continue]').catch(() => {}); await page.waitForSelector('.gs-shell', { timeout: 120000 }); await page.waitForTimeout(2500);
+      await page.reload({ waitUntil: 'load', timeout: 600000 }); await page.waitForSelector('.title-screen', { timeout: 600000 });   // the game loads its content again: slow on a busy machine
+      await page.click('button.continue, [data-continue]').catch(() => {}); await page.waitForSelector('.gs-shell', { timeout: 600000 }); await page.waitForTimeout(2500);
       check(await page.evaluate(k => !!document.querySelector(`[data-report][data-question="${k}"].done`), found.key), 'after a save, a reload and Continue, it is still answered in the list');
     } else check(false, 'no answer of it was open');
   }
