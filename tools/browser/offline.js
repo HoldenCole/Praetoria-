@@ -3,13 +3,15 @@
 //  - the title, a window and the map draw in the game's own three faces (document.fonts says each is loaded, and a line set in
 //    each measures as that face, not as the fallback), and the map draws (lit pixels on the free map, not black);
 //  - Ctrl+A selects nothing, a double-click selects no word, a drag across words selects none, a picture does not drag, a
-//    right-click opens no browser menu, the pointer over words is the arrow and not the I-beam, and Ctrl with the wheel, + or -
-//    does not zoom the page;
+//    right-click opens no browser menu, the pointer over words is the arrow and not the I-beam, Ctrl with the wheel, + or -
+//    does not zoom the page, a file let fall on the page is refused (and taken by "Load a save file"), and neither Alt with
+//    Left nor a mouse's Back button leaves the game;
 //  - the name field and the seed still take typing, selecting, copying and pasting; a focus ring shows for the keyboard and
 //    not after a click;
-//  - the map still zooms on the wheel and pans on a drag, and a right-click on an alert still puts its kind away for the year;
+//  - the map still zooms on the wheel and pans on a drag, and a right-click on an alert still puts its kind away for the year
+//    (the script ends the first year to find one);
 //  - the game asks the browser to keep its storage once it has saved, and the Saves window says what clearing the browser's
-//    data does.
+//    data does and exports from there.
 //
 //   node offline.js [shots-dir]     the published game must be served on :8112 (or PRAETORIA_URL); exits 1 on a failed check
 //
@@ -257,9 +259,8 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
   await page.evaluate(() => { const c = document.querySelector('[data-close-window]'); if (c) c.click(); });
   await page.waitForTimeout(600);
 
-  // the saves: the game asked the browser to keep its storage, and the window says what clearing the browser's data does
-  const asked = await page.evaluate(async () => ({ asked: window.__persistAsked || 0, kept: navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null }));
-  check(asked.asked > 0, `the game asked the browser to keep its storage (${asked.asked} times; the browser ${asked.kept === true ? 'keeps it' : asked.kept === false ? 'did not promise to' : 'cannot say'})`);
+  // the saves: the window says what clearing the browser's data does, exports from there, and once the game has saved (the first
+  // save is at the end of the first year, or on Save) it has asked the browser to keep its storage
   await page.evaluate(() => { const m = document.querySelector('[data-menu]'); if (m) m.click(); }); await page.waitForTimeout(500);
   await page.evaluate(() => { const s = document.querySelector('[data-saves]'); if (s) s.click(); });
   const box = await page.waitForSelector('[data-saves-box]', { timeout: 10000 }).catch(() => null);
@@ -273,6 +274,10 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }).catch(() => null), exp.click()]);
       const n = dl ? dl.suggestedFilename() : ''; check(/^praetoria-year\d+\.json$/.test(n), `Export on that line puts the saga in a file (${n || 'no download'})`);
     } else check(false, 'the Saves window offers Export beside the warning');
+    const now = await page.$('[data-save-now]');
+    if (now) { await now.click(); await page.waitForFunction(() => (window.__persistAsked || 0) > 0, null, { timeout: 30000 }).catch(() => null); }
+    const asked = await page.evaluate(async () => ({ asked: window.__persistAsked || 0, kept: navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null }));
+    check(!!now && asked.asked > 0, `on Save now the game asks the browser to keep its storage (asked ${asked.asked} times; the browser ${asked.kept === true ? 'keeps it' : asked.kept === false ? 'did not promise to, as a headless one does not' : 'cannot say'})`);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   } else check(false, 'the Saves window opens from the game menu');
 
