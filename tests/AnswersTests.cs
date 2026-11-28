@@ -221,6 +221,22 @@ public class AnswersTests
         }
     }
 
+    /* A judge's bench: the year's hearing waits on a ruling, and it is a question whose answers are the duties' own. */
+    [Fact]
+    public void AHearingBeforeYourBench_IsAQuestionAnsweredByTheDutysCommand()
+    {
+        var (w, tc, house, me) = Start("the_circling_heir");
+        for (int year = 0; year < 4 && LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) == null; year++) { tc.EndTurn(); tc.BeginTurn(); }
+        var bench = LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal); Assert.NotNull(bench);
+        var q = tc.QuestionOf(Questions.Bench + ":" + bench!.Id)!; Assert.NotNull(q);
+        Assert.Equal(w.Turn, q.Question!.Due); Assert.Equal(LadderSystem.DutyChoices(bench.Kind), q.Question.Answers.Select(a => a.Id));
+        Assert.All(q.Question.Answers, a => Assert.IsType<DutyCommand>(a.Command));
+        var m = CourtProjection.Build(tc, Content);
+        Assert.Equal(Alerts.Report + q.Question.Key, Alerts.For(w, Content, m, tc.Progression).First(a => a.Kind == Alerts.Duty && a.Text.Contains("bench")).Go);
+        var open = q.Question.Answers.First(a => a.Refusal == null);
+        Assert.True(tc.Answer(q, open.Id)); Assert.Equal(open.Id, bench.Choice); Assert.True(tc.QuestionOf(q.Question.Key)!.Resolved);
+    }
+
     /* Every start, ten years: whatever the game waits on is a question with words a player can read, a deadline not past, every answer's
        refusal true to its command, and at least one way to answer it or to let it lie; and answering one, by its first open answer, does
        what its command does and leaves the year whole. */

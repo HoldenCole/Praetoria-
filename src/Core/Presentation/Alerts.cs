@@ -188,14 +188,14 @@ public static class Alerts
         if (w.HasFlag(EducationSystem.ResistsFlag)) Add(Family, Info, "A child of the house is set against their bent", "dynasty:upbringing");
         foreach (var ask in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 })) Add(Family, Decision, $"{ask.Name} {AmbitionSystem.RequestSays(w, ask)}", Asks(Questions.Request + ":" + ask.Id, "dynasty:ambitions"));
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } benchWork)
-            Add(Duty, Decision, benchWork.Kind == LadderSystem.Appeal ? "An appeal waits before your bench" : "A hearing waits before your bench", "senate:duties");
+            Add(Duty, Decision, benchWork.Kind == LadderSystem.Appeal ? "An appeal waits before your bench" : "A hearing waits before your bench", Asks(Questions.Bench + ":" + benchWork.Id, "senate:duties"));
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Charge) is { } chargeWork)
             Add(Duty, Decision, "The year's charge of your office waits on you: " + (content.Offices.Def(chargeWork.RungId)?.Name ?? "an office of the Reach"), "senate:duties");
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Desk, LadderSystem.Posting, LadderSystem.Brief, LadderSystem.Ledgers, LadderSystem.Watch) is { } rankWork)
             Add(Duty, Info, rankWork.Kind switch { LadderSystem.Desk => "The year's returns are on your desk", LadderSystem.Posting => "You have a year ashore to spend", LadderSystem.Brief => "A brief has come to you", LadderSystem.Ledgers => "The year's ledgers are yours to keep", _ => "Your year as a junior officer is yours to spend" }, "senate:duties");
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.SeatKind) != null) Add(Duty, Info, "Your year in the Senate is not yet spent", "senate:duties");
         if (LadderSystem.BusinessOf(w, me.Id) is { } officeWork)
-            Add(Duty, Decision, officeWork.Kind == LadderSystem.Case ? "A case waits for your ruling as praetor" : officeWork.Kind == LadderSystem.Works ? "The works wait on you as aedile" : "The year's accounts wait on you as quaestor", "senate:ladder");
+            Add(Duty, Decision, officeWork.Kind == LadderSystem.Case ? "A case waits for your ruling as praetor" : officeWork.Kind == LadderSystem.Works ? "The works wait on you as aedile" : "The year's accounts wait on you as quaestor", Asks(Questions.Office + ":" + officeWork.Id, "senate:ladder"));
         if (LadderSystem.Active(w, content.Offices) && w.Emergency == null && LadderSystem.CountIn(w, content.Offices) <= 2 && !w.Candidacies.Any(x => x.CharacterId == me.Id) && LadderSystem.Next(w, content.Offices, me) is { } nextRung)
             Add(Office, Info, $"You could stand for {nextRung.Name.ToLowerInvariant()}: the election is {(LadderSystem.CountIn(w, content.Offices) is var cin && cin == 0 ? "at the end of this year" : "in " + Counted.Years(cin))}", "senate:ladder");
         if (w.HasFlag(PolitySystem.WarFlag)) Add(War, Danger, "Your state is at war for its independence: hold the region", "senate:orders");
