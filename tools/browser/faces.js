@@ -63,10 +63,10 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   await shot('faces-workshop');
   // the family beside the face being chosen: brothers, sisters and children, none of them wearing it
   await click('.ws-modes .chip', 'Free'); await click('.workshop .ui-tab', 'The family'); await wait(500);
-  for (let i = 0; i < 6; i++) { await click('.workshop .fr-add .chip', 'Add a brother or sister'); await wait(150); }
-  for (let i = 0; i < 4; i++) { await click('.workshop .fr-add .chip', 'Add a child'); await wait(150); }
+  for (let i = 0; i < 6; i++) { await click('.workshop .fr-add button', 'Add a brother or sister'); await wait(150); }
+  for (let i = 0; i < 4; i++) { await click('.workshop .fr-add button', 'Add a child'); await wait(150); }
   await wait(500); await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint());
-  const kin = await page.evaluate(() => [...document.querySelectorAll('.ws-kin .portrait img')].map(e => e.getAttribute('src') || ''));
+  const kin = await page.evaluate(() => [...document.querySelectorAll('.ws-kin-card:not(.dead) .portrait img')].map(e => e.getAttribute('src') || ''));
   const wearing = kin.map(face).filter(f => f === chosen).length;
   check(kin.length >= 8 && wearing === 0, `none of the ${kin.length} relatives in the creator wears the face being chosen, ${chosen} (${wearing} do)`);
   await page.evaluate(() => document.querySelector('[data-kin-detail="sibling"]')?.scrollIntoView({ block: 'start' })); await wait(400);   // the brothers and sisters, grown, in view
