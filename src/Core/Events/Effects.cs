@@ -462,6 +462,14 @@ public sealed class SellAtMarketEffect : IEffect
         if (ctx.Content?.Trade is { } t && !t.Market.IsEmpty && ctx.World.Market != null) { var q = Systems.MarketSystem.QuoteSell(ctx.World, t, house.Id, ResourceKey, n); if (q.Refusal == null) return q.Credits; }
         return (int)Math.Floor(Systems.Economy.WorthOf(ctx.World, ResourceKey) * n * 0.8);
     }
+    /// <summary>The same in single credits: the Exchange pays a sale to the single credit (docs/MONEY.md).</summary>
+    public long ProceedsExact(EvalContext ctx)
+    {
+        var c = ctx.Actor(Role); var house = c == null ? null : ctx.World.House(c.HouseId); if (house == null) return 0;
+        int n = Math.Min(Units, house.Treasury.Get(ResourceKey)); if (n <= 0) return 0;
+        if (ctx.Content?.Trade is { } t && !t.Market.IsEmpty && ctx.World.Market != null) { var q = Systems.MarketSystem.QuoteSell(ctx.World, t, house.Id, ResourceKey, n); if (q.Refusal == null) return q.Exact; }
+        return (long)Proceeds(ctx) * Money.PerUnit;
+    }
     public void Apply(EvalContext ctx)
     {
         var c = ctx.Actor(Role); var house = c == null ? null : ctx.World.House(c.HouseId); if (house == null) return;

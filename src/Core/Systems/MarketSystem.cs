@@ -3,8 +3,18 @@ using Praetoria.Core.State;
 
 namespace Praetoria.Core.Systems;
 
-/// <summary>What an order would cost or fetch, and why it cannot be placed if it cannot.</summary>
-public sealed record TradeQuote(int Credits, double UnitPrice, string? Refusal);
+/// <summary>What an order would cost or fetch, and why it cannot be placed if it cannot. <see cref="UnitPrice"/> is the price a unit with
+/// the order's own weight, in the books' hundreds and not rounded. An order is paid in single credits (docs/MONEY.md): every unit of the
+/// lot at <see cref="Unit"/> credits, rounded up for a purchase and down for a sale, so the lot is <see cref="Exact"/> = the unit's price
+/// times the count, to the credit (docs/STEAM_REVIEW.md 8: "7,500 for five" against "1,489 a unit"). <see cref="Credits"/> is the lot in
+/// whole hundreds (up for a purchase, down for a sale), for what reckons in the books' units.</summary>
+public sealed record TradeQuote(int Credits, double UnitPrice, string? Refusal)
+{
+    /// <summary>The price of each unit of the lot, in single credits.</summary>
+    public int Unit { get; init; }
+    /// <summary>What the lot costs or fetches, in single credits: <see cref="Unit"/> times the count.</summary>
+    public long Exact { get; init; }
+}
 
 /// <summary>
 /// The Reach's commodity market (docs/ECONOMY_MARKET.md stage A; the owner's direction: prices that react to what is really happening —
@@ -219,9 +229,17 @@ public sealed class MarketSystem
         t.Policies.IsEmpty ? 1 : Math.Max(0.1, 1 + (PolicySystem.ReachModifierFor(w, t.Policies, "market_price_pct", houseId)   // the law of the Reach, and its edicts, fall only on the houses of the Reach (docs/BREAKAWAY.md, docs/EDICTS.md)
             + PolicySystem.Modifier(w, t.Policies, houseId, "market_price_pct")) / 100.0);
 
-    /// <summary>The price a house would pay for the next unit, with its spread and the tariff, before its order's own weight.</summary>
+    /// <summary>The price a house would pay for the next unit, with its spread and the tariff, before its order's own weight. Never less
+    /// than what the merchants would pay the house for one (<see cref="SellPrice"/>): a law of trade that takes more off a purchase than
+    /// the half of the spread used to leave the price to buy below the price to sell, so that a good bought and sold again at once made
+    /// money (docs/STEAM_REVIEW.md 8: "buy 1,186, sell 1,309"). The law's saving stops at the merchants' own price.</summary>
     public static double BuyPrice(World w, TradeRules t, string houseId, string good) =>
-        t.Market.Good(good) is { } d ? EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 + Spread(w, houseId, t) / 2) * Tariff(w, houseId, t) : double.MaxValue;   // under an edict of maximum prices, no dearer than its ceiling (docs/EDICTS.md)
+        t.Market.Good(good) is { } d ? Math.Max(EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 + Spread(w, houseId, t) / 2) * Tariff(w, houseId, t), SellPrice(w, t, houseId, good)) : double.MaxValue;   // under an edict of maximum prices, no dearer than its ceiling (docs/EDICTS.md)
+    /// <summary>What the law of trade and its edicts add to a purchase or take off it, as a share of the price ("−18" in the hundred), for
+    /// the Exchange's words.</summary>
+    public static int TariffPct(World w, TradeRules t, string houseId) => (int)Math.Round((Tariff(w, houseId, t) - 1) * 100);
+    /// <summary>The spread the house trades at, in the hundred: its own market's, or the caravaneers'.</summary>
+    public static int SpreadPct(World w, TradeRules t, string houseId) => HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct;
     public static double SellPrice(World w, TradeRules t, string houseId, string good) =>
         t.Market.Good(good) is { } d ? EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 - Spread(w, houseId, t) / 2) : 0;
 
@@ -239,8 +257,10 @@ public sealed class MarketSystem
         if (g.Stock < units) return new TradeQuote(0, 0, g.Stock < 1 ? $"the merchants have no {Resource.Label(good)} to sell" : $"the merchants hold only {Math.Floor(g.Stock):0}");
         double unit = BuyPrice(w, t, houseId, good); double reference = Math.Max(4, g.StockRef); double already = Math.Max(0, g.Bought - g.Sold);
         double cost = unit * (units + t.Market.Rules.ImpactPct / 100.0 * (units * already + units * units / 2.0) / reference);
-        int credits = Math.Max(1, (int)Math.Ceiling(cost - 1e-9));
-        return new TradeQuote(credits, cost / units, house.Treasury.Credits < credits ? $"needs {Money.Credits(credits)}" : null);
+        // every unit at the same price, to the single credit and rounded up: the lot is that price times the count
+        int each = Math.Max(1, (int)Math.Ceiling(cost * Money.PerUnit / units - 1e-6)); long exact = (long)each * units;
+        int credits = (int)((exact + Money.PerUnit - 1) / Money.PerUnit);
+        return new TradeQuote(credits, cost / units, house.Treasury.Total < exact ? $"needs {Money.Exact(exact)} credits" : null) { Unit = each, Exact = exact };
     }
 
     /// <summary>What selling <paramref name="units"/> would fetch: each unit cheaper than the last by the order's weight; never less than
@@ -256,15 +276,16 @@ public sealed class MarketSystem
         var g = Of(w, t.Market).Goods[d.Id];
         double unit = SellPrice(w, t, houseId, good); double reference = Math.Max(4, g.StockRef) + Math.Max(0, g.Sold - g.Bought); double already = Math.Max(0, g.Sold - g.Bought);
         double fetched = unit * Math.Max(0.3 * units, units - t.Market.Rules.ImpactPct / 100.0 * (units * already + units * units / 2.0) / (reference + units));
-        int credits = Math.Max(0, (int)Math.Floor(fetched + 1e-9));
-        return new TradeQuote(credits, fetched / units, null);
+        // every unit at the same price, to the single credit and rounded down: the lot is that price times the count
+        int each = Math.Max(0, (int)Math.Floor(fetched * Money.PerUnit / units + 1e-6)); long exact = (long)each * units;
+        return new TradeQuote((int)(exact / Money.PerUnit), fetched / units, null) { Unit = each, Exact = exact };
     }
 
     public static bool Buy(World w, TradeRules t, string houseId, string good, int units)
     {
         var q = QuoteBuy(w, t, houseId, good, units); if (q.Refusal != null) return false;
         var house = w.House(houseId)!; var g = Of(w, t.Market).Goods[good];
-        house.Treasury.Credits -= q.Credits; house.Treasury.Add(good, units);
+        house.Treasury.AddCoin((int)-q.Exact); house.Treasury.Add(good, units);   // paid to the single credit (docs/MONEY.md)
         g.Stock -= units; g.Bought += units;
         double mine = w.Counter($"market_buy:{w.Turn}:{houseId}:{good}") + units; w.WorldCounters[$"market_buy:{w.Turn}:{houseId}:{good}"] = (int)mine;
         if (mine > g.TopBought) { g.TopBought = mine; g.TopBuyer = houseId; }
@@ -277,7 +298,7 @@ public sealed class MarketSystem
     {
         var q = QuoteSell(w, t, houseId, good, units); if (q.Refusal != null) return false;
         var house = w.House(houseId)!; var g = Of(w, t.Market).Goods[good];
-        house.Treasury.Credits += q.Credits; house.Treasury.Add(good, -units);
+        house.Treasury.AddCoin((int)q.Exact); house.Treasury.Add(good, -units);   // paid to the single credit (docs/MONEY.md)
         g.Stock += units; g.Sold += units;
         w.WorldCounters[SoldCounter] = w.Counter(SoldCounter) + units;
         return true;

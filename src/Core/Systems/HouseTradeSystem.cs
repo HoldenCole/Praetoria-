@@ -182,7 +182,7 @@ public sealed class HouseTradeSystem
         int spare = Spare(w, theirs!, good); string label = Resource.Label(good);
         if (spare < units) return new HouseQuote(0, 0, spare == 0 ? $"{theirs!.Name} has no {label} to spare: {KeepsSays(w, theirs, good)}" : $"{theirs!.Name} would spare only {spare}: {KeepsSays(w, theirs, good)}");
         int cost = LotCost(w, theirs!, mine, good, units);
-        return new HouseQuote(cost, cost / (double)units, mine.Treasury.Credits >= cost ? null : $"needs {Money.Credits(cost)} and the house has {Money.Show(mine.Treasury.Credits)}");
+        return new HouseQuote(cost, cost / (double)units, mine.Treasury.Credits >= cost ? null : $"needs {Money.Credits(cost)} and the house has {Money.Held(mine.Treasury)}");
     }
     public string? BuyRefusal(World w, Character? me, House? theirs, string good, int units) => BuyQuote(w, me, theirs, good, units).Refusal;
     /// <summary>What the purchase is and what makes its price, said before it is made.</summary>
@@ -231,7 +231,7 @@ public sealed class HouseTradeSystem
         if (wants < units) return new HouseQuote(0, 0, wants == 0 ? $"{theirs.Name} has no use for more {label}: {use}" : $"{theirs.Name} would take only {wants}: {use}");
         int fetch = LotFetches(w, theirs, mine, good, units);
         if (fetch < 1) return new HouseQuote(0, 0, "too small a lot to be worth a hundred credits to it");
-        if (theirs.Treasury.Credits - fetch < CoinKept) return new HouseQuote(0, 0, $"{theirs.Name} has not the coin: it holds {Money.Show(theirs.Treasury.Credits)}, this is {Money.Show(fetch)}, and it keeps {Money.Show(CoinKept)} by");
+        if (theirs.Treasury.Credits - fetch < CoinKept) return new HouseQuote(0, 0, $"{theirs.Name} has not the coin: it holds {Money.Held(theirs.Treasury)}, this is {Money.Show(fetch)}, and it keeps {Money.Show(CoinKept)} by");
         return new HouseQuote(fetch, fetch / (double)units, null);
     }
     public string? SellRefusal(World w, Character? me, House? theirs, string good, int units) => SellQuote(w, me, theirs, good, units).Refusal;

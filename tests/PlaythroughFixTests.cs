@@ -860,13 +860,13 @@ public class PlaythroughFixTests
         // docs/PLAYTHROUGH.md, Medium: "last year's accounts in the ledger, one-off lines included, so that the change in the treasury adds up"
         var (w, tc, house, me, ctx) = Start(); tc.BeginTurn();
         Assert.Null(Praetoria.Core.Presentation.YearInBrief.Accounts(w, Resource.Credits));   // no whole year has been played yet
-        int opened = house.Treasury.Credits;
+        long opened = house.Treasury.Total;
         house.Treasury.Credits -= 7;                                                          // the head spends in the year
         tc.EndTurn(); if (w.IsDynastyDead) return; tc.BeginTurn();
-        var acc = Praetoria.Core.Presentation.YearInBrief.Accounts(w, Resource.Credits)!.Value;
-        Assert.Equal(opened, acc.open); Assert.Equal(house.Treasury.Credits, acc.close);
-        Assert.Equal(acc.close - acc.open, acc.lines.Sum(l => l.By));
-        Assert.Equal(-7, acc.lines[0].By); Assert.Equal(w.Counter(Praetoria.Core.Presentation.YearInBrief.LedgerKey(Resource.Credits)), acc.lines[1].By);
+        var acc = Praetoria.Core.Presentation.YearInBrief.Accounts(w, Resource.Credits)!;   // to the single credit (docs/STEAM_REVIEW.md 8)
+        Assert.Equal(opened, acc.Open); Assert.Equal(house.Treasury.Total, acc.Close);
+        Assert.Equal(acc.Close - acc.Open, acc.Lines.Sum(l => l.By));
+        Assert.Equal(-700, acc.Lines[0].By); Assert.True(acc.Foretold);   // the second part is what the top bar foretold as the year was ended (NumbersAgreeTests)
     }
     [Fact]
     public void Reports_fit_the_house_they_come_to()

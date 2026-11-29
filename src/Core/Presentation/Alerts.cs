@@ -79,7 +79,9 @@ public static class Alerts
         /* the council is not on the screen all the time (the owner, 2026-11-22): a seat speaks here only when it warns; all six, with
            who holds each and what they did, are under House, the Household */
         foreach (var seat in m.Advisors.Where(a => a.Urgent)) Add(Council, Danger, seat.Seat + ": " + seat.Line.Split(". ")[0].TrimEnd('.'), "house:council");
-        if (m.Treasury.Insolvent) Add(Money, Danger, $"Insolvent: {Praetoria.Core.Money.Held(house.Treasury)} credits" + (me.Purse > 0 ? $". Your own purse holds {Praetoria.Core.Money.Show(me.Purse)}: it can be put into the treasury" : ""), me.Purse > 0 ? "house:purse" : "house:ledger");
+        // the house below nought: said while it lasts, as it always was, and whether the head's own purse could clear it in one act (docs/STEAM_REVIEW.md 8)
+        if (m.Treasury.Insolvent) Add(Money, Danger, $"Insolvent: the treasury holds {Praetoria.Core.Money.HeldCredits(house.Treasury)}"
+            + (WealthSystem.PurseCouldClear(w, me) != null ? $". Your own purse holds {Praetoria.Core.Money.Show(me.Purse)}, enough to clear it: Clear the debt, under House, Purse" : me.Purse > 0 ? $". Your own purse holds {Praetoria.Core.Money.Show(me.Purse)}: it can be put into the treasury" : ""), me.Purse > 0 ? "house:purse" : "house:ledger");
         foreach (var bt in w.Battles.Where(b => b.Turn == w.Turn - 1 && b.Involves(me.HouseId)).Take(3))
             Add(War, bt.WinnerId == me.HouseId ? Good : Danger, $"{(bt.WinnerId == me.HouseId ? "Won" : "Lost")}: the battle of {bt.Place} ({Counted.Hulls(bt.AttackerHulls)} against {bt.DefenderHulls})", "military:battles");
         foreach (var ask in w.ServiceAsks.Where(a => a.Turn >= w.Turn - 1).Take(2)) Add(Military, Decision, ServiceSystem.AskSays(w, ask).TrimEnd('.'), "military:service");   /* a command by service, asked of the head (docs/MILITARY.md) */

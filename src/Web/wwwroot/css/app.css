@@ -1007,6 +1007,11 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .topbar .res .v { font: 600 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
 .topbar .res .v small { font-size: .8333rem; color: var(--ink-mute); font-weight: 500; }
 .topbar .res .d { font: 600 .8rem/1 var(--f-ui); font-variant-numeric: tabular-nums; } .topbar .res .d.up { color: var(--good); } .topbar .res .d.down { color: var(--bad); }
+/* which year the small figures belong to, in words on the bar (docs/STEAM_REVIEW.md 8): "The year / ahead" at the end of the treasury
+   well, in the labels' muted ink; it goes with the small figures when the bar folds */
+.topbar .tb-ahead { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; height: 2rem; padding: 0 .5rem 0 .6rem; position: relative; cursor: help; white-space: nowrap; }
+.topbar .tb-ahead::before { content: ""; position: absolute; left: 0; top: .4667rem; bottom: .4667rem; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,.09), transparent); }
+.topbar .tb-ahead b { font: 600 .8rem/1 var(--f-ui); color: var(--ink-mute); letter-spacing: .02em; } .topbar .tb-ahead i { font: italic 500 .8rem/1 var(--f-prose); color: var(--ink-mute); }
 .topbar .strat.dry { box-shadow: var(--sh-inset), 0 0 0 1px rgba(224,85,63,.6); } .topbar .strat.dry .res:first-child .v { color: var(--bad); }
 .topbar .stud { width: .6rem; height: .6rem; transform: rotate(45deg); flex: none; background: linear-gradient(135deg, #f3dfa6, #b8923f 50%, #5e4318); box-shadow: 0 0 0 1px #000, 0 1px 3px #000; }
 .topbar .tb-pools-wrap { display: contents; }
@@ -1037,7 +1042,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
    changes go to the tooltips, and the date plate loses its second line */
 @media (max-width: 1499px) {
   .gs-shell.game .topbar { gap: .6rem; }
-  .gs-shell.game .topbar .res .d { display: none; }
+  .gs-shell.game .topbar .res .d, .gs-shell.game .topbar .tb-ahead { display: none; }
   .gs-shell.game .topbar .dateplate { width: 9.6rem; } .gs-shell.game .topbar .dateplate .e { display: none; } .gs-shell.game .topbar .dateplate .y { margin-top: 0; }
   .gs-shell.game .topbar .tb-pools-wrap { display: block; position: relative; flex: none; }
   .gs-shell.game .topbar .tb-more-btn { display: flex; }
@@ -1046,7 +1051,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
   .gs-shell.game .topbar.more-open .tb-more { display: flex; }
   .gs-shell.game .topbar .tb-more .res .d { display: inline; }
 }
-.gs-shell.game.tb-fold .topbar .res .d { display: none; }
+.gs-shell.game.tb-fold .topbar .res .d, .gs-shell.game.tb-fold .topbar .tb-ahead { display: none; }
 .gs-shell.game.tb-fold .topbar .dateplate .e { display: none; }
 .gs-shell.game.tb-fold .topbar .tb-pools-wrap { display: block; position: relative; flex: none; }
 .gs-shell.game.tb-fold .topbar .tb-more-btn { display: flex; }
@@ -1301,6 +1306,15 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .yb .ui-win-foot .brief-opt { font: 500 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); }
 .yb .ui-win-foot .btn.primary { margin-left: auto; }
 .ui-win.box.yb .ui-plinth .ui-fig .d { margin-left: .3333rem; font: 600 .8333rem/1 var(--f-ui); }
+/* the treasury over the year just ended, in the three parts of last year's accounts, and the line that says the top bar is the year ahead */
+.yb .yb-acc { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.2rem; row-gap: .4rem; padding: .6667rem 1.0667rem .2667rem 1.0667rem; align-items: center; }
+.yb .yb-acc-l { display: flex; align-items: center; gap: .5333rem; font: 500 .9333rem/1.25 var(--f-ui); color: var(--ink); cursor: help; }
+.yb .yb-acc-l .icon { width: 1rem; height: 1rem; flex: none; opacity: .85; }
+.yb .yb-acc-v { font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; text-align: right; }
+.yb .yb-acc-l.sum, .yb .yb-acc-v.sum { padding-top: .4rem; border-top: 1px solid rgba(165,129,58,.35); font-weight: 600; color: var(--brass-ink); cursor: default; }
+.yb .yb-acc-v.sum.ui-up { color: var(--good); } .yb .yb-acc-v.sum.ui-down { color: var(--bad); }
+.yb .yb-ahead { display: flex; align-items: center; gap: .5333rem; margin: .5333rem 1.0667rem .2667rem; font: italic 500 .9333rem/1.35 var(--f-prose); color: var(--ink-dim); }
+.yb .yb-ahead .icon { width: 1rem; height: 1rem; flex: none; } .yb .yb-ahead b { font: 600 .9333rem/1 var(--f-ui); font-style: normal; }
 /* the handbook */
 .box.handbook .hb-tab { text-transform: none; letter-spacing: 0; border-bottom: 0; }
 .box.handbook .hb-count { margin-bottom: .6rem; }

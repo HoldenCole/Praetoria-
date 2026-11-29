@@ -205,6 +205,66 @@ public static partial class WealthSystem
         w.Log(amount > 0 ? $"{head.Name} takes {Money.Credits(amount)} from the treasury of {house.Name} for their own purse." : $"{head.Name} puts {Money.Credits(-amount)} of their own into the treasury of {house.Name}.");
     }
 
+    /// <summary>A sum to move between the head's purse and the house's treasury, chosen in one click (docs/STEAM_REVIEW.md 8: "moving 20,000
+    /// between them took 39 clicks"): what it is called, the sum in the books' hundreds (more than nought takes it into the purse, less
+    /// puts it into the treasury), and what it does.</summary>
+    public sealed record PurseMove(string Id, string Label, int Amount, string Says);
+    public const string PutAll = "put_all", PutHalf = "put_half", PutToClear = "put_to_clear", TakeHalf = "take_half", TakeAll = "take_all";
+
+    /// <summary>What the head's purse would have to put into the treasury for the house to owe nothing it cannot pay at once: what the
+    /// treasury is below nought, and the loan, less what the treasury holds toward it. Nought when the house owes nothing of the kind.</summary>
+    public static int DebtToClear(House house) => Math.Max(0, house.Debt - house.Treasury.Credits);
+
+    /// <summary>The sums a head can move in one click: all or half of the purse into the treasury, enough to clear the debt, half or all of the
+    /// treasury into the purse. Only those that can be moved now.</summary>
+    public static IReadOnlyList<PurseMove> MoveChoices(World w, Character head)
+    {
+        var list = new List<PurseMove>(); var house = w.House(head.HouseId);
+        if (house == null || !head.Alive || Economy.HeadOf(w, house)?.Id != head.Id) return list;
+        int purse = head.Purse, held = house.Treasury.Credits, clear = DebtToClear(house);
+        if (clear > 0 && purse >= clear) list.Add(new(PutToClear, "Clear the debt", -clear, house.Debt > 0
+            ? $"Put {Money.Show(clear)} of your purse into the treasury and repay the {Money.Show(house.Debt)} owed with it: the house owes nothing after."
+            : $"Put {Money.Show(clear)} of your purse into the treasury: enough to bring it above nought."));
+        if (purse > 0) list.Add(new(PutAll, "All of your purse", -purse, $"Put all your purse holds, {Money.Show(purse)}, into the treasury."));
+        if (purse >= 2) list.Add(new(PutHalf, "Half of your purse", -(purse / 2), $"Put half your purse, {Money.Show(purse / 2)}, into the treasury."));
+        if (held >= 2) list.Add(new(TakeHalf, "Half the treasury", held / 2, $"Take half the treasury, {Money.Show(held / 2)}, into your own purse."));
+        if (held > 0) list.Add(new(TakeAll, "All the treasury", held, $"Take all the treasury's hundreds, {Money.Show(held)}, into your own purse. The odd credits under a hundred stay."));
+        return list;
+    }
+
+    /// <summary>Clear the house's debt out of the head's own purse in one act: put in what <see cref="DebtToClear"/> says, then repay the
+    /// loan whole. Refused when there is nothing to clear or the purse does not hold enough.</summary>
+    public static string? ClearRefusal(World w, Character? head)
+    {
+        var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null) return "nothing to clear";
+        if (Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of the house has its purse";
+        int need = DebtToClear(house); if (need == 0 && house.Debt == 0) return "the house owes nothing it cannot pay";
+        return head.Purse >= need ? null : $"it takes {Money.Credits(need)} and your purse holds {Money.Show(head.Purse)}";
+    }
+    public static void Clear(World w, Character head)
+    {
+        var house = w.House(head.HouseId)!; int need = DebtToClear(house);
+        if (need > 0) Move(w, head, -need);
+        if (house.Debt > 0)
+        {
+            int owed = house.Debt; house.Treasury.Credits -= owed; house.Debt = 0; house.LenderId = ""; house.LoanInstalment = 0;
+            w.Log($"{house.Name} repays the {Money.Credits(owed)} it owed, and clears its debt.");
+        }
+    }
+
+    /// <summary>When the house is in debt and the head's own purse could clear it, the line that says so (docs/STEAM_REVIEW.md 8: "the house
+    /// ran in debt in 15 of 54 years while the head's own purse held up to 43,400"); null otherwise.</summary>
+    public static string? PurseCouldClear(World w, Character head)
+    {
+        var house = w.House(head.HouseId); if (house == null || Economy.HeadOf(w, house)?.Id != head.Id) return null;
+        // only a debt the treasury cannot clear by itself: a loan it could repay from what it holds is the Ledger's Repay all
+        int need = DebtToClear(house); if (need == 0 || head.Purse < need) return null;
+        string owes = house.Treasury.Total < 0 && house.Debt > 0 ? $"The treasury is {Money.Exact(-house.Treasury.Total)} below nought and the house owes {Money.Show(house.Debt)} to {Lending.LenderName(w, house.LenderId)}"
+            : house.Treasury.Total < 0 ? $"The treasury is {Money.Exact(-house.Treasury.Total)} below nought"
+            : $"The house owes {Money.Show(house.Debt)} to {Lending.LenderName(w, house.LenderId)}, and the treasury holds {Money.Held(house.Treasury)}";
+        return $"{owes}. Your own purse holds {Money.Show(head.Purse)}, enough to clear it: {Money.Show(need)} of it into the treasury{(house.Debt > 0 ? $", and the {Money.Show(house.Debt)} repaid" : "")}.";
+    }
+
     public static string? SettleRefusal(World w, Character? head, Character? debtor, bool fromPurse)
     {
         if (head?.Alive != true || debtor?.Alive != true || debtor.HouseId != head.HouseId || debtor.Purse >= 0) return "they owe nothing";

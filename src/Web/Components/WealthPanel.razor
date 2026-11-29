@@ -38,20 +38,45 @@
     </div>
 
     <div class="hs-pane" data-pane="purses" hidden="@(PartNow != "purses")">
-    @* the purse and the allowance first (docs/VISUAL_SYSTEM.md 4.7): one row each, a joined stepper for the sum (4.12), never a free box *@
+    @* the purse and the allowance first (docs/VISUAL_SYSTEM.md 4.7): one row each; a sum typed in credits and the sums in one click (docs/STEAM_REVIEW.md 8) *@
     <div data-purse-sec="purse">
     <Section Title="Your own purse" Info="It is yours, not the house's: it goes by your will, and the house's creditors cannot touch it. The house's books are kept in hundreds of credits, so a sum moved is a whole number of hundreds.">
         <ChildContent>
-        @{ int moveSum = Math.Max(1, _move); var noTake = new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()).Refusal(G.Ctx); var noPut = new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()).Refusal(G.Ctx); }
+        @{
+            // any sum in two clicks or three (docs/STEAM_REVIEW.md 8: "moving 20,000 between them took 39 clicks"): a sum typed in credits, or
+            // one of the sums chosen in one click (all, half, enough to clear the debt); the books move whole hundreds
+            long typedCredits = long.TryParse(_typed, System.Globalization.NumberStyles.AllowThousands, System.Globalization.CultureInfo.InvariantCulture, out var tc) ? Math.Max(0, tc) : 0;
+            int moveSum = Money.ToBooks(typedCredits); bool rounded = typedCredits > 0 && typedCredits % Money.PerUnit != 0;
+            var noTake = moveSum <= 0 ? "type a sum in credits" : new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()).Refusal(G.Ctx);
+            var noPut = moveSum <= 0 ? "type a sum in credits" : new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()).Refusal(G.Ctx);
+            var picks = WealthSystem.MoveChoices(w, p);
+        }
         <Row Name="Your purse" SubText="@(income > 0 ? $"Takes in {Money.Show(income)} a year from your service and estates" : "Takes in nothing of its own each year")" Class="hs-purse-row">
             <Picture><span class="ui-medal hs-medal lit"><Icon Name="swap-bag" Tone="brass" Size="22" /></span></Picture>
             <Cells><Cell Icon="swap-bag" Tone="brass" Value="@Money.Show(p.Purse)" Tip="@($"{Money.Credits(p.Purse)} in your own purse")" /><Cell Icon="credits" Value="@Money.Held(house.Treasury)" Tip="The house's treasury" /></Cells>
         </Row>
-        <div class="hs-order" data-purse-any="1">
-            <Stepper Value="@_move" Min="1" Max="2000" Step="5" Format="@(v => Money.Show(v))" Label="Sum" FewerTip="@($"Less, by {Money.Show(5)}")" MoreTip="@($"More, by {Money.Show(5)}")" OnChange="v => _move = v" />
-            <Plate Label="@($"Take {Money.Show(moveSum)}")" Icon="receive-money" Locked="@(noTake != null)" Disabled="@(noTake != null)" ShowNeed="false" Need="@(noTake ?? "")" Tip="@(house.Allowance == WealthSystem.Mean ? $"Take {Money.Show(moveSum)} from the treasury into your purse. The family, kept on a mean allowance, will notice." : $"Take {Money.Show(moveSum)} from the treasury into your purse")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()))" />
-            <Plate Label="@($"Put {Money.Show(moveSum)}")" Icon="credits" Locked="@(noPut != null)" Disabled="@(noPut != null)" ShowNeed="false" Need="@(noPut ?? "")" Tip="@($"Put {Money.Show(moveSum)} from your purse into the treasury")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()))" />
+        <div class="hs-order hs-move" data-purse-any="1">
+            <label class="ui-step-wrap hs-move-sum" title="Any sum, in credits. The books move whole hundreds, so it is taken to the nearest hundred."><span class="ui-seg-l">Sum</span>
+                <span class="ui-step input"><input type="number" min="0" step="100" inputmode="numeric" placeholder="credits" value="@_typed" aria-label="The sum to move, in credits" data-purse-sum="@moveSum" onfocus="this.select()" @oninput="e => _typed = e.Value?.ToString() ?? string.Empty" /></span></label>
+            <Plate Label="@(moveSum > 0 ? $"Put {Money.Show(moveSum)} in the treasury" : "Put in the treasury")" Icon="credits" Locked="@(noPut != null)" Disabled="@(noPut != null)" ShowNeed="false" Need="@(noPut ?? "")" Tip="@($"Put {Money.Show(moveSum)} from your purse into the treasury")" data-purse-put="@moveSum" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()))" />
+            <Plate Label="@(moveSum > 0 ? $"Take {Money.Show(moveSum)} into your purse" : "Take into your purse")" Icon="receive-money" Locked="@(noTake != null)" Disabled="@(noTake != null)" ShowNeed="false" Need="@(noTake ?? "")" Tip="@(house.Allowance == WealthSystem.Mean ? $"Take {Money.Show(moveSum)} from the treasury into your purse. The family, kept on a mean allowance, will notice." : $"Take {Money.Show(moveSum)} from the treasury into your purse")" data-purse-take="@moveSum" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()))" />
+            @if (rounded) { <span class="hs-note hs-move-note" data-purse-rounded>@($"{Money.Exact(typedCredits)} is moved as {Money.Show(moveSum)}: the books keep whole hundreds.")</span> }
         </div>
+        @if (picks.Count > 0)
+        {
+            @* the sums in one click: each moves at once, and says what it moves *@
+            <div class="hs-order hs-move-picks" data-purse-picks="@picks.Count">
+                <span class="ui-seg-l">At once</span>
+                @foreach (var pk in picks)
+                {
+                    var pick = pk; bool clear = pick.Id == WealthSystem.PutToClear;
+                    var act = clear ? new WealthCommand(pid, WealthCommand.ClearDebt, string.Empty, string.Empty) : new WealthCommand(pid, WealthCommand.Move, string.Empty, pick.Amount.ToString());
+                    var no = act.Refusal(G.Ctx);
+                    <Plate Label="@pick.Label" Small="true" Icon="@(pick.Amount < 0 ? "credits" : "receive-money")" CostIcon="@(pick.Amount < 0 ? "swap-bag" : "credits")" CostText="@Money.Show(Math.Abs(pick.Amount))" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")"
+                           Tip="@(clear ? WealthSystem.PurseCouldClear(w, p) ?? pick.Says : pick.Says)" data-purse-pick="@pick.Id" data-purse-pick-sum="@pick.Amount" OnClick="() => G.Execute(act)" />
+                }
+            </div>
+        }
         @* the allowance is a row of the same section: what the house gives its own, and its three settings as joined plates *@
         <div data-purse-sec="allowance">
         <Row Name="The allowance" SubText="@($"What the house gives its own: {Money.Show(bill)} a year{keepLine}")" Class="hs-allow-row" Tip="@($"Every grown member's allowance, paid from the treasury each year. {WealthSystem.AllowanceSays(house.Allowance)}")">
@@ -333,7 +358,7 @@
     };
     private bool _willOpen; private string? _shareSel;
     private bool _all; private string? _legatee, _confirm, _break, _money, _item;
-    private int _move = 5;   // the sum to move between the treasury and your purse, in hundreds (docs/MONEY.md)
+    private string _typed = "500";   // the sum to move between the treasury and your purse, as typed, in credits: the books are given the nearest hundred (docs/MONEY.md)
     private readonly Dictionary<string, int> _sums = new(), _lots = new();
     /// <summary>What a person may have of the purse by the will: a legacy (a tenth, a quarter) or the purse as the chief legatee (a
     /// quarter, half, all); a legacy the will cannot hold beside the rest is shown with why.</summary>

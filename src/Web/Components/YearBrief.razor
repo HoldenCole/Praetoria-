@@ -9,10 +9,14 @@
 @{
     var w = G.World!; var lines = YearInBrief.For(w, G.Content!); var house = w.House(w.Protagonist!.HouseId)!;
     var worst = YearInBrief.Worst(lines); var banded = new HashSet<BriefLine>(worst, ReferenceEqualityComparer.Instance);
-    var groups = YearInBrief.Order.Select(k => (k, list: lines.Where(l => !banded.Contains(l) && l.Kind == k && !(l.Kind == YearInBrief.Money && l.Target == "house:ledger" && l.Text.StartsWith("Over the year"))).ToList()))
+    // the treasury's line and the stores' are drawn as the block of the year's accounts and the plinth, not as rows
+    var groups = YearInBrief.Order.Select(k => (k, list: lines.Where(l => !banded.Contains(l) && l.Kind == k && !Accounted(l)).ToList()))
         .Where(g => g.list.Count > 0).ToList();
     var moves = YearInBrief.Moves(w);
-    int year = w.Turn - 1; bool any = groups.Count > 0 || worst.Count > 0;
+    // the year just ended in the three parts of last year's accounts, and the year ahead the top bar shows (docs/STEAM_REVIEW.md 8)
+    var acc = YearInBrief.Accounts(w, Resource.Credits); var ya = G.YearAhead();
+    int year = w.Turn - 1; bool money = acc != null && (acc.Change != 0 || acc.Lines.Any(l => l.By != 0));
+    bool any = groups.Count > 0 || worst.Count > 0 || money;
 }
 <div class="overlay box-veil yb-veil" data-year-brief="1">
     <WindowFrame Class="@("box brief yb" + (any ? "" : " quiet"))" Scrolls="@any" role="dialog" aria-modal="true" aria-label="The year in brief">
@@ -27,6 +31,30 @@
                 @* the worst of the year first, on a band with a red rim: the words stay in ink (docs/VISUAL_SYSTEM.md 1, rule 4) *@
                 <Section Title="The worst of it" Count="@worst.Count.ToString()" Class="yb-sec yb-worst" data-worst="@worst.Count">
                     @foreach (var l in worst) { @Line(l, l.Kind, true) }
+                </Section>
+            }
+            @if (money)
+            {
+                @* the treasury over the year just ended, in the three parts the House window's ledger gives last year's accounts, so a player
+                   sees which part the top bar foretold; and what the top bar shows now, which is the year ahead (docs/STEAM_REVIEW.md 8) *@
+                <Section Title="@($"The treasury over year {Roman(year)}")" Class="yb-sec yb-money" data-brief-treasury="@acc!.Change">
+                    <Right><span title="Where the treasury opened the year just ended, where it closed it, and the change">@YearInBrief.SaysAt(Resource.Credits, acc.Open) to <b>@YearInBrief.SaysAt(Resource.Credits, acc.Close)</b> <b class="@(acc.Change > 0 ? "ui-up" : acc.Change < 0 ? "ui-down" : "")" data-brief-change="@acc.Change">@YearInBrief.SaysBy(Resource.Credits, acc.Change)</b></span></Right>
+                    <ChildContent>
+                    <div class="yb-acc" role="list">
+                        @for (int i = 0; i < acc.Lines.Count; i++)
+                        {
+                            var part = acc.Lines[i];
+                            <span class="yb-acc-l" role="listitem" title="@part.Says"><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@part.What</span>
+                            <span class="yb-acc-v @(part.By > 0 ? "ui-up" : part.By < 0 ? "ui-down" : "ui-mute")" data-brief-part="@i" data-by="@part.By">@YearInBrief.SaysBy(Resource.Credits, part.By)</span>
+                        }
+                        <span class="yb-acc-l sum">In all, over year @Roman(year)</span>
+                        <span class="yb-acc-v sum @(acc.Change > 0 ? "ui-up" : acc.Change < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(Resource.Credits, acc.Change)</span>
+                    </div>
+                    @if (ya != null)
+                    {
+                        <p class="yb-ahead" data-brief-ahead="@ya.Net.Credits"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it: credits <b class="@(ya.Net.Credits > 0 ? "ui-up" : ya.Net.Credits < 0 ? "ui-down" : "")">@Money.Signed(ya.Net.Credits)</b>.</p>
+                    }
+                    </ChildContent>
                 </Section>
             }
             @foreach (var g in groups)
@@ -72,19 +100,31 @@
         </Row>
     };
 
-    /// <summary>The year's stocks on the plinth: credits, materials, manpower and helium-3, where each stands and its signed change.</summary>
+    /// <summary>The line of the treasury and of the stores: drawn as the block of the year's accounts and on the plinth, not as rows.</summary>
+    private static bool Accounted(BriefLine l) => l.Kind == YearInBrief.Money && l.Target == "house:ledger" && (l.Text.StartsWith(YearInBrief.TreasuryLead) || l.Text.StartsWith(YearInBrief.StoresLead));
+    /// <summary>The glyph of each of the three parts of last year's accounts: your own acts, the year's turn as foretold, the turn besides.</summary>
+    private static string PartIcon(int i) => i switch { 0 => "scroll-quill", 1 => "sundial", _ => "hourglass" };
+
+    /// <summary>The year's stocks on the plinth: credits, materials, manpower and helium-3, where each stands and its signed change over the
+    /// year just ended; the tooltip gives the change in the three parts of last year's accounts, which add up to it.</summary>
     private static IReadOnlyList<WindowHeader.Figure> Figures(Praetoria.Core.State.World w, Praetoria.Core.State.House house, List<YearInBrief.StockMove> moves)
     {
-        var list = new List<WindowHeader.Figure>();
+        var list = new List<WindowHeader.Figure>(); int year = w.Turn - 1;
         foreach (var (r, label, tone) in new[] { (Resource.Credits, "Credits", "brass"), (Resource.Materials, "Materials", "steel"), (Resource.Manpower, "Manpower", "ivory"), (Resource.Helium3, "Helium-3", "steel") })
         {
             var m = moves.FirstOrDefault(x => x.Resource == r);
             string now = r == Resource.Credits ? Praetoria.Core.Money.Held(house.Treasury) : Praetoria.Core.Money.Of(r, house.Treasury.Get(r));
-            string tip = m != null ? $"{Cap(m.Label)}: {m.Before} when the year opened, {m.After} now ({m.Change})" : $"{label}: {now}, as the year opened";
-            list.Add(new WindowHeader.Figure(r, now, label, tone, Delta: m?.Change ?? "", Tip: tip));
+            string tip;
+            if (YearInBrief.Accounts(w, r) is { } a && (a.Change != 0 || m != null))
+                tip = $"[{ResourceIcon(r)}] {label} over year {Roman(year)}, the year just ended\nOpened the year at: {YearInBrief.SaysAt(r, a.Open)}\n"
+                    + string.Join("\n", a.Lines.Select((l, i) => $"[{PartIcon(i)}] {l.What} = {YearInBrief.SaysBy(r, l.By)}"))
+                    + $"\nClosed the year at: {YearInBrief.SaysAt(r, a.Close)}\nIn all: {YearInBrief.SaysBy(r, a.Change)}";
+            else tip = m != null ? $"{Cap(m.Label)}: {m.Before} when the year opened, {m.After} now ({m.Change})" : $"{label}: {now}, as the year opened";
+            list.Add(new WindowHeader.Figure(r, now, label, tone, Delta: m?.Change ?? "", Tip: tip, Attrs: new Dictionary<string, object> { ["data-brief-stock"] = r }));
         }
         return list;
     }
+    private static string ResourceIcon(string r) => ChoiceStakes.ResourceIcon(r);
 
     /// <summary>The occasion's painting when no one is named on the line.</summary>
     private static string SceneOf(string kind, BriefLine l) => kind switch

@@ -203,11 +203,13 @@ public sealed class EducationCommand : ICommand
 /// <see cref="Sell"/>: an heirloom.</summary>
 public sealed class WealthCommand : ICommand
 {
-    public const string Allowance = "allowance", Inheritance = "inheritance", Move = "move", Settle = "settle", Will = "will", Legacy = "legacy", Bequeath = "bequeath", Give = "give", Sell = "sell", Gift = "gift", Lend = "lend", Forgive = "forgive", Dowries = "dowries", EntailItem = "entail_item", BreakEntail = "break_entail", LendAtInterest = "lend_interest", Borrow = "borrow", Repay = "repay", Commission = "commission", Ransom = "ransom", Favour = "favour";
+    public const string Allowance = "allowance", Inheritance = "inheritance", Move = "move", Settle = "settle", Will = "will", Legacy = "legacy", Bequeath = "bequeath", Give = "give", Sell = "sell", Gift = "gift", Lend = "lend", Forgive = "forgive", Dowries = "dowries", EntailItem = "entail_item", BreakEntail = "break_entail", LendAtInterest = "lend_interest", Borrow = "borrow", Repay = "repay", ClearDebt = "clear_debt", Commission = "commission", Ransom = "ransom", Favour = "favour";
     private readonly string _what, _targetId, _value;
     public WealthCommand(string actorId, string what, string targetId, string value) { ActorId = actorId; _what = what; _targetId = targetId; _value = value; }
     public string ActorId { get; }
-    public string Describe() => $"{_what} {_targetId} {(_what is Move or Gift or Lend or LendAtInterest or Borrow && int.TryParse(_value, out int sum) ? Money.Show(sum) : _value)}".Trim();
+    public string Describe() => _what == ClearDebt ? "clear the house's debt from your purse"
+        : _what == Move && int.TryParse(_value, out int moved) ? (moved > 0 ? $"take {Money.Credits(moved)} into your purse" : $"put {Money.Credits(-moved)} into the treasury")
+        : $"{_what} {_targetId} {(_what is Gift or Lend or LendAtInterest or Borrow && int.TryParse(_value, out int sum) ? Money.Show(sum) : _value)}".Trim();
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var me = w.Char(ActorId); var house = me != null ? w.House(me.HouseId) : null; if (me?.Alive != true || house == null) return "no house";
@@ -217,6 +219,7 @@ public sealed class WealthCommand : ICommand
             case Allowance: return WealthSystem.Allowances.Contains(_value) ? null : "no such allowance";
             case Inheritance: return _value is WealthSystem.Entail or WealthSystem.Portions ? null : "no such custom";
             case Move: return int.TryParse(_value, out int amount) ? WealthSystem.MoveRefusal(w, me, amount) : "not a sum";
+            case ClearDebt: return WealthSystem.ClearRefusal(w, me);
             case Settle: return WealthSystem.SettleRefusal(w, me, w.Char(_targetId), _value == "purse");
             case Will: return WealthSystem.WillRefusal(w, me, _targetId, int.TryParse(_value, out int pct) ? pct : -1);
             case Legacy: return WealthSystem.LegacyRefusal(w, me, _targetId, int.TryParse(_value, out int part) ? part : -1);
@@ -244,6 +247,7 @@ public sealed class WealthCommand : ICommand
             case Allowance: house.Allowance = _value; w.Log($"{house.Name} keeps a {_value} house from now on."); break;
             case Inheritance: house.Inheritance = _value; break;
             case Move: WealthSystem.Move(w, me, int.Parse(_value)); break;
+            case ClearDebt: WealthSystem.Clear(w, me); break;
             case Settle: WealthSystem.Settle(w, me, w.Char(_targetId)!, _value == "purse"); break;
             case Will: me.Will ??= new State.Will(); me.Will.LegateeId = int.Parse(_value) == 0 ? "" : _targetId; me.Will.SharePct = _targetId.Length == 0 ? 0 : int.Parse(_value);
                 /* the one given the larger share has no smaller one besides, and the smaller ones give way where the whole would be overrun */

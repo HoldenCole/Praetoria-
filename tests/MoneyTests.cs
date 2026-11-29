@@ -15,9 +15,9 @@ public class MoneyTests
         Assert.Equal(100, Money.PerUnit);
         Assert.Equal("2,800", Money.Show(28)); Assert.Equal("0", Money.Show(0)); Assert.Equal("-400", Money.Show(-4)); Assert.Equal("1,234,500", Money.Show(12345));
         Assert.Equal("125", Money.Show(1.25)); Assert.Equal("70", Money.Show(0.7));
-        Assert.Equal("+800", Money.Signed(8)); Assert.Equal("-200", Money.Signed(-2)); Assert.Equal("0", Money.Signed(0));
+        Assert.Equal("+800", Money.Signed(8)); Assert.Equal("−200", Money.Signed(-2)); Assert.Equal("0", Money.Signed(0));
         Assert.Equal("2,800 credits", Money.Credits(28)); Assert.Equal("100 credits", Money.Credits(1));
-        Assert.Equal("300", Money.Of(Resource.Credits, 3)); Assert.Equal("3", Money.Of(Resource.Materials, 3)); Assert.Equal("+300", Money.SignedOf(Resource.Credits, 3)); Assert.Equal("-3", Money.SignedOf(Resource.Manpower, -3));
+        Assert.Equal("300", Money.Of(Resource.Credits, 3)); Assert.Equal("3", Money.Of(Resource.Materials, 3)); Assert.Equal("+300", Money.SignedOf(Resource.Credits, 3)); Assert.Equal("−3", Money.SignedOf(Resource.Manpower, -3));
         Assert.Equal("1 credit", Money.Coin(1)); Assert.Equal("14 credits", Money.Coin(14));
     }
 

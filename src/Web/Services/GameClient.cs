@@ -323,14 +323,24 @@ public sealed class GameClient
     // ask (Senate weights, law tables) are memoised (ReadCache). Every method here that changes the world calls Changing() first
     // and Settled() after; nothing else in the client may change it.
     private CourtModel? _court; private AcademyModel? _academy; private bool _academyBuilt; private Goal? _goal; private bool _goalBuilt;
-    private void Changing() { ReadCache.Close(); _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; }
-    private void Settled() { _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; if (Turn != null) ReadCache.Open(); }
+    private void Changing() { ReadCache.Close(); _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; }
+    private void Settled() { _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; if (Turn != null) ReadCache.Open(); }
     /// <summary>The goal under the top bar (docs/GOALS.md), built once for each state of the world.</summary>
     public Goal? Goal()
     {
         if (Turn == null || Content == null) return null;
         if (!_goalBuilt) { _goal = Goals.For(Turn, Content); _goalBuilt = true; }
         return _goal;
+    }
+
+    private YearAhead? _ahead; private bool _aheadBuilt;
+    /// <summary>The year ahead of the player's house (docs/MONEY.md, "Which year a figure belongs to"): the top bar's small figures and
+    /// every "the year ahead" of the windows, built once for each state of the world so that they are one figure.</summary>
+    public YearAhead? YearAhead()
+    {
+        if (Turn == null || Content == null || World is not { InAcademy: false }) return null;
+        if (!_aheadBuilt) { using (Perf.Time("client:the year ahead")) _ahead = Praetoria.Core.Presentation.YearAhead.For(Turn, Content); _aheadBuilt = true; }
+        return _ahead;
     }
 
     public CourtModel Court()

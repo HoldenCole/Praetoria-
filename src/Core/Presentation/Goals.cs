@@ -87,7 +87,7 @@ public static class Goals
                 steps.Add(new GoalStep("Make the house notable in commerce", seated || OrderSystem.Tier(house, OrderSystem.Commerce) >= 1,
                     $"Its standing in commerce is {standing} of the {OrderSystem.NotableAt} the census asks. Ventures, companies and paper on the Exchange raise it.", "exchange"));
                 steps.Add(new GoalStep($"Put {Money.Credits(OrderSystem.CensusFee)} by for the census", seated || house.Treasury.Credits >= OrderSystem.CensusFee,
-                    $"The treasury holds {Money.Credits(house.Treasury.Credits)}.", "house:ledger"));
+                    $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
                 steps.Add(new GoalStep("Enrol at the census and take the seat", seated,
                     seated ? $"The house sits in the Senate by {door}." : "The census is under Senate, Orders.", "senate:orders"));
                 break;

@@ -106,7 +106,7 @@ public sealed class DealingsSystem
         if (!GiftSizes.Contains(amount)) return "not a sum that is sent";
         if (WealthSystem.WontTake(w, me!, head) is { } wont) return wont;
         if (w.Counter(GiftKey(mine.Id, theirs!.Id)) == w.Turn + 1) return "you have sent them a gift this year";
-        return mine.Treasury.Credits >= amount ? null : $"needs {Money.Credits(amount)} and the house has {Money.Show(mine.Treasury.Credits)}";
+        return mine.Treasury.Credits >= amount ? null : $"needs {Money.Credits(amount)} and the house has {Money.Held(mine.Treasury)}";
     }
     /// <summary>What the gift would do, said before it is sent.</summary>
     public string GiftSays(World w, House theirs, int amount)
@@ -158,7 +158,7 @@ public sealed class DealingsSystem
         if (last > 0 && w.Turn - last < AskAbove.EveryYears) return $"you asked {theirs.Name} in year {last}: not again before year {last + AskAbove.EveryYears}";
         if (what == Vote) return VoteRefusal(w, mine, theirs, motionId);
         int coin = AskAbove.CoinOf(theirs);
-        return coin < AskCoinLeast || theirs.Treasury.Credits - coin < AskCoinKeeps ? $"{theirs.Name} has no coin to spare: it holds {Money.Show(theirs.Treasury.Credits)}, gives a sixth of that, and keeps {Money.Show(AskCoinKeeps)} by" : null;
+        return coin < AskCoinLeast || theirs.Treasury.Credits - coin < AskCoinKeeps ? $"{theirs.Name} has no coin to spare: it holds {Money.Held(theirs.Treasury)}, gives a sixth of that, and keeps {Money.Show(AskCoinKeeps)} by" : null;
     }
     public string AskSays(World w, House theirs, string what) =>
         (what == Coin ? $"{theirs.Name} gives you {Money.Credits(AskAbove.CoinOf(theirs))}." : $"{theirs.Name} declares its vote as yours is, on the motion you name.")
@@ -280,7 +280,7 @@ public sealed class DealingsSystem
     {
         if (Parties(w, me, theirs, out var mine, out _) is { } no) return no;
         if (!Called(w, mine.Id, theirs!.Id)) return "they have asked nothing of you";
-        return !honour || mine.Treasury.Credits >= WealthSystem.FavourCredits ? null : $"needs {Money.Credits(WealthSystem.FavourCredits)} and the house has {Money.Show(mine.Treasury.Credits)}";
+        return !honour || mine.Treasury.Credits >= WealthSystem.FavourCredits ? null : $"needs {Money.Credits(WealthSystem.FavourCredits)} and the house has {Money.Held(mine.Treasury)}";
     }
     /// <summary>The favour is called in for coin, and the house that owes it pays, or will not.</summary>
     public void Answer(World w, House mine, House theirs, bool honour, bool unanswered = false)
@@ -503,11 +503,11 @@ public sealed class DealingsSystem
         if (SenateActs.LendRefusal(w, mine.Id, ratePct) is { } usury) return usury;   // the cap binds a lender of the Reach, whoever it lends to
         if (WealthSystem.WontTake(w, me!, head) is { } wont) return wont;
         if (LoanOwedBy(w, theirs!.Id) is { } has) return has.LenderId == mine.Id ? $"they owe you {Money.Credits(has.Owed)} already" : $"they owe {Money.Credits(has.Owed)} to {w.House(has.LenderId)?.Name ?? "another house"}: a second lender wants the first paid";
-        if (theirs.Treasury.Credits >= ShortAt) return $"{theirs.Name} is not short of coin: it holds {Money.Show(theirs.Treasury.Credits)}, and borrows only under {Money.Show(ShortAt)}";
-        if (ratePct > Bears(theirs)) return $"{head.Name} will not pay {ratePct} in the hundred: with {Money.Show(theirs.Treasury.Credits)} in hand, {Bears(theirs)} is the most it bears";
+        if (theirs.Treasury.Credits >= ShortAt) return $"{theirs.Name} is not short of coin: it holds {Money.Held(theirs.Treasury)}, and borrows only under {Money.Show(ShortAt)}";
+        if (ratePct > Bears(theirs)) return $"{head.Name} will not pay {ratePct} in the hundred: with {Money.Held(theirs.Treasury)} in hand, {Bears(theirs)} is the most it bears";
         int owed = Lending.Owed(w, amount, ratePct, mine.Id, theirs.Id), income = Income(w, theirs);
         if (owed > LoanIncomeYears * income) return $"{theirs.Name} takes in {Money.Credits(income)} a year and could not repay {Money.Show(owed)}: {(LendMost(w, theirs, ratePct, mine) is > 0 and var most ? $"it would borrow {Money.Show(most)} at the most" : "it can borrow nothing")}";
-        return mine.Treasury.Credits >= amount ? null : $"needs {Money.Credits(amount)} and the house has {Money.Show(mine.Treasury.Credits)}";
+        return mine.Treasury.Credits >= amount ? null : $"needs {Money.Credits(amount)} and the house has {Money.Held(mine.Treasury)}";
     }
     public string LendSays(World w, House theirs, int amount, int ratePct)
     {

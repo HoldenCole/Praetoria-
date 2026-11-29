@@ -23,15 +23,22 @@ public static class Money
     public static string Show(long units) => N(units * PerUnit);
     /// <summary>The same for a reckoned figure that is not whole (an average, a worth a year): 1.25 is "125".</summary>
     public static string Show(double units) => N((long)Math.Round(units * PerUnit));
-    /// <summary>With its sign, for a change: "+800", "-200", "0".</summary>
-    public static string Signed(long units) => (units > 0 ? "+" : "") + Show(units);
+    /// <summary>With its sign, for a change: "+800", "−200" (the true minus), "0".</summary>
+    public static string Signed(long units) => units > 0 ? "+" + Show(units) : units < 0 ? "−" + Show(-units) : "0";
     /// <summary>With the word: "2,800 credits".</summary>
     public static string Credits(long units) => Show(units) + " credits";
     /// <summary>For a loop over every resource: credits as credits, anything else as the count it is.</summary>
     public static string Of(string resource, long n) => resource == Resource.Credits ? Show(n) : n.ToString(CultureInfo.InvariantCulture);
-    public static string SignedOf(string resource, long n) => (n > 0 ? "+" : "") + Of(resource, n);
-    /// <summary>What a treasury holds, to the single credit: its hundreds and its odd coin.</summary>
-    public static string Held(Resources t) => N(t.Total);
+    public static string SignedOf(string resource, long n) => n > 0 ? "+" + Of(resource, n) : n < 0 ? "−" + Of(resource, -n) : "0";
+    /// <summary>What a treasury holds, to the single credit: its hundreds and its odd coin, with the true minus below nought ("1,925",
+    /// "−575"). The one way any screen, report or answer says what a treasury holds (docs/STEAM_REVIEW.md 8: a wedding's answer said
+    /// 1,900 from the hundreds and 1,925 two lines down); a test reads the source for a treasury written from its hundreds alone.</summary>
+    public static string Held(Resources t) => Exact(t.Total);
+    /// <summary>The same with the word: "1,925 credits".</summary>
+    public static string HeldCredits(Resources t) => Held(t) + " credits";
+    /// <summary>What a treasury would hold after a change of <paramref name="units"/> in the books (a cost is negative), to the single
+    /// credit and with the true minus: what a treasury of 1,925 would hold after −2,500 is "−575".</summary>
+    public static string HeldAfter(Resources t, long units) => Exact(t.Total + units * PerUnit);
     /// <summary>What moved between two states of a treasury, a part for each resource: "−205 credits", "+3 materials". Credits are to the
     /// single credit, so a scene that paid a servant's purse says so.</summary>
     public static List<string> Changed(Resources before, Resources after)
@@ -41,8 +48,11 @@ public static class Money
         foreach (var k in Resource.All) { if (k == Resource.Credits) continue; int by = after.Get(k) - before.Get(k); if (by != 0) parts.Add((by > 0 ? "+" : "−") + Math.Abs(by).ToString(CultureInfo.InvariantCulture) + " " + Resource.Label(k)); }
         return parts;
     }
+    /// <summary>A sum a player typed in credits, as the books' hundreds: to the nearest hundred, half up (20,000 is 200; 20,049 is 200;
+    /// 20,050 is 201). A box that takes credits gives its command this.</summary>
+    public static int ToBooks(long credits) => (int)Math.Clamp((credits + PerUnit / 2) / PerUnit, int.MinValue, int.MaxValue);
     /// <summary>A sum already reckoned in single credits, as a bare number: 2595 is "2,595".</summary>
-    public static string Exact(long credits) => N(credits);
+    public static string Exact(long credits) => credits < 0 ? "−" + N(-credits) : N(credits);
     /// <summary>An amount that is already in single credits (a servant's wage): "1 credit", "6 credits".</summary>
     public static string Coin(long credits) => credits == 1 ? "1 credit" : N(credits) + " credits";
 }

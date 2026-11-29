@@ -294,6 +294,12 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 /* ---- the Purse rebuilt on the row grid (docs/VISUAL_SYSTEM.md 4.7, 4.12): one row a person with one action; the sum on a joined
    stepper; the ways of a row (give, lend, borrow; entail, sell, leave) under it only when its plate is pressed ---- */
 .hs-order { display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem; margin: .2667rem var(--hs-gut-r) .6667rem calc(var(--hs-gut-l) + 3.6rem + .9333rem); }
+/* the purse's move (docs/STEAM_REVIEW.md 8): a sum typed in credits, Put and Take; under it the sums in one click */
+.hs-move .hs-move-sum .ui-step input[type="number"] { width: 7.2rem; text-align: right; }
+.hs-move .hs-move-sum .ui-step input::placeholder { color: var(--ink-mute); font-weight: 500; }
+.hs-move .hs-move-note { flex-basis: 100%; margin: 0; }
+.hs-move-picks { margin-top: -.2667rem; gap: .4rem; }
+.hs-move-picks .ui-seg-l { margin-right: .2667rem; }
 .purse-row .hs-drawer, .purse-item .hs-drawer { display: none; }
 .purse-row.open .hs-drawer, .purse-item.open .hs-drawer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; margin: -.1333rem var(--hs-gut-r) .6667rem calc(var(--hs-gut-l) + 3.6rem + .9333rem);
   padding: .5333rem .6667rem; background: rgba(5,7,10,.55); box-shadow: inset 0 1px 3px rgba(0,0,0,.8), inset 2px 0 0 var(--brass-mid); }
