@@ -54,12 +54,14 @@ const pairs = text => {
   // of the map at deviceScaleFactor 2 can take minutes, and the picture is of the window's words, not of the map behind it
   const shot = async (page, name, sel = '.screen.window') => {
     if (!wantShots) return; await page.mouse.move(1598, 990); await page.waitForTimeout(600);
-    await page.evaluate(() => document.querySelectorAll('canvas').forEach(c => { c.dataset.factsVis = c.style.visibility; c.style.visibility = 'hidden'; }));
+    // and the smoked glass's blur off: with the map hidden it blurs black into black, and drawn in software at this size it is most of the cost
+    await page.evaluate(() => { document.querySelectorAll('canvas').forEach(c => { c.dataset.factsVis = c.style.visibility; c.style.visibility = 'hidden'; });
+      const s = document.createElement('style'); s.id = 'facts-shot'; s.textContent = '*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }'; document.head.appendChild(s); });
     await page.waitForTimeout(300);
     // the window's box, clipped from the page: an element's own picture waits for it to stand still, and a window with a pulse in it never does
     const clip = sel ? await page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top), width: Math.min(r.width, innerWidth - Math.max(0, r.left)), height: Math.min(r.height, innerHeight - Math.max(0, r.top)) }; }, sel) : null;
     await page.screenshot({ path: `${shots}/${prefix}-${name}.png`, timeout: 600000, animations: 'disabled', ...(clip ? { clip } : {}) });
-    await page.evaluate(() => document.querySelectorAll('canvas').forEach(c => { c.style.visibility = c.dataset.factsVis || ''; }));
+    await page.evaluate(() => { document.querySelectorAll('canvas').forEach(c => { c.style.visibility = c.dataset.factsVis || ''; }); document.getElementById('facts-shot')?.remove(); });
     console.log(`  saved ${prefix}-${name}.png`);
   };
   const rail = async (page, id) => { await page.evaluate(i => document.querySelector(`[data-rail="${i}"]`)?.click(), id); await page.waitForTimeout(1500); };
