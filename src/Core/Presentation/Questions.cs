@@ -49,9 +49,9 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful";
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
+    public static readonly string[] Kinds = { CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -63,6 +63,7 @@ public static class Questions
         var list = new List<Question>(); var w = tc.World;
         if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } house) return list;
         var ctx = new CommandContext(w, NoRng);
+        TakeASide(w, tc, ctx, me, house, list);
         Recalls(w, tc, ctx, me, house, list);
         PowerfulCharges(w, tc, ctx, me, house, list);
         Seats(w, tc, content, ctx, me, house, list);
@@ -76,6 +77,39 @@ public static class Questions
         PeaceAbroad(w, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
         return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
+    }
+
+    // ---------------- another house has crossed the line: declare, or stand aside ----------------
+    private static void TakeASide(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        var cw = w.CivilWar; if (cw == null || cw.HouseId == house.Id || cw.Declared.ContainsKey(house.Id)) return;
+        if (w.Turn > cw.Since + 1) return;   // asked as the war opens and the year after; standing aside after that is the panel's to change
+        var g = w.Char(cw.GeneralId); var gHouse = w.House(cw.HouseId); if (gHouse == null) return;
+        string gName = g?.Name ?? "the general", gh = gHouse.Name;
+        var forGeneral = new CaesarCommand(me.Id, CaesarCommand.Join, CaesarSystem.General, tc.Caesar); var forSenate = new CaesarCommand(me.Id, CaesarCommand.Join, CaesarSystem.Senate, tc.Caesar);
+        if (forGeneral.Refusal(ctx) != null && forSenate.Refusal(ctx) != null) return;
+        int mine = FleetSystem.StrengthOf(w, house.Id);
+        int withG = cw.With.Prepend(cw.HouseId).Distinct().Sum(id => FleetSystem.StrengthOf(w, id)), againstG = cw.Against.Distinct().Sum(id => FleetSystem.StrengthOf(w, id));
+        var gHead = Economy.HeadOf(w, gHouse); var sword = cw.SwordHouseId.Length > 0 ? w.House(cw.SwordHouseId) : null;
+        var forGItems = new List<StakeItem>(); if (gHead != null) forGItems.Add(Regard(w, gHead, me, 20)); if (mine > 0 && sword != null) forGItems.Add(War(sword));
+        var forSItems = new List<StakeItem>(); if (gHead != null) forSItems.Add(Regard(w, gHead, me, -20)); if (mine > 0) forSItems.Add(War(gHouse)); if (sword == null) forSItems.Add(Legitimacy(house, 2));
+        list.Add(new Question
+        {
+            Key = CivilWar + ":" + cw.Since.ToString(CultureInfo.InvariantCulture), Kind = CivilWar, Title = gName + " Crosses the Line", Scene = "unrest", Due = w.Turn,
+            Body = $"{gName} of {gh} has marched on the capital, and the Republic is at war with itself. Every house declares for {(g != null ? Pronoun.Him(g) : "the general")}, declares for the Senate, or stands aside, and is remembered for it when it ends.\n"
+                 + (mine > 0 ? $"Declare, and your {Counted.Hulls(mine)} fight on that side." : "Your house has no fleet to send: a declaration is a name on one side, and the other side remembers it.")
+                 + (sword != null ? $" The Senate has given its war to {sword.Name}." : " Nobody has taken up the Senate's war yet: the first house to declare for it is given the Reach's own fleet."),
+            Facts = $"With {gName}: {Counted.Hulls(withG)}. For the Senate: {Counted.Hulls(againstG)}. Yours: {Counted.Hulls(mine)}.",
+            Lapse = "Left unanswered, your house stands aside, and is remembered for that when the war ends. You may still declare, on the general's panel in Military.",
+            Cast = Roles(("crosses_the_line", g?.Id), ("the_senates_sword", sword != null ? Economy.HeadOf(w, sword)?.Id : null)),
+            Go = "military:general", GoSays = "See the civil war, in Military",
+            Answers = new[]
+            {
+                new QuestionAnswer("for_the_general", "Declare for " + gName, forGeneral, forGeneral.Refusal(ctx), forGItems, $"Your house stands with {gName}: if {(g != null ? Pronoun.He(g) : "the general")} takes the capital, it is remembered; if {(g != null ? Pronoun.He(g) : "the general")} falls, so is that."),
+                new QuestionAnswer("for_the_senate", "Declare for the Senate", forSenate, forSenate.Refusal(ctx), forSItems, sword == null ? "Your house stands for the Republic, and is given its war and the Reach's own fleet." : $"Your house stands for the Republic, beside {sword.Name}."),
+                new QuestionAnswer(LetItLie, "Stand aside", null, null, Array.Empty<StakeItem>(), "Your house waits to see who wins. Neither side will thank you for it."),
+            },
+        });
     }
 
     // ---------------- the Senate recalls the house's general ----------------

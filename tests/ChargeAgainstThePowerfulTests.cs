@@ -662,4 +662,19 @@ public class ChargeAgainstThePowerfulTests
         Assert.DoesNotContain(now, x => x.Kind == Questions.Powerful);                                                              // answered: it is to be tried
         Assert.Contains(now, x => x.Key == Questions.Charge + ":" + c.Id);                                                          // and who pleads it is the court's question, as for any charge
     }
+
+    [Fact]
+    public void Another_house_crossing_the_line_asks_the_player_to_declare_or_stand_aside_as_the_war_opens()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var o = Others(w, mine); var marcher = o[0];
+        var g = Economy.HeadOf(w, marcher)!; Name(w, g); Legion(w, marcher, g);
+        w.CivilWar = new CivilWar { GeneralId = g.Id, HouseId = marcher.Id, Since = w.Turn };
+        var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.CivilWar);
+        Assert.Equal(g.Name + " Crosses the Line", q.Title); Assert.Equal(g.Id, q.Cast["crosses_the_line"]); Assert.Contains("Yours:", q.Facts);
+        Assert.Equal(new[] { "for_the_general", "for_the_senate", Questions.LetItLie }, q.Answers.Select(a => a.Id));
+        Assert.Contains(q.Answers[1].Items, i => i.Kind == "legitimacy");                                                           // the first for the Senate is given its war
+        Assert.True(tc.Executor.TryExecute(q.Answers[1].Command!, ctx)); Assert.Equal(CaesarSystem.Senate, w.CivilWar.Declared[mine.Id]);
+        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.CivilWar);                                         // declared: nothing left to ask
+        w.CivilWar.Declared.Clear(); w.Turn += 2; Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.CivilWar);   // asked as it opens, not every year
+    }
 }

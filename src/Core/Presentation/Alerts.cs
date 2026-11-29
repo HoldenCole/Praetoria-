@@ -206,7 +206,7 @@ public static class Alerts
         if (w.CivilWar is { } civil)
         {
             if (civil.HouseId == me.HouseId) Add(War, Danger, "Your house has crossed the line: hold the capital's orbit or break the Senate's fleets", "military");
-            else if (!civil.Declared.ContainsKey(me.HouseId)) Add(War, Decision, $"{w.Char(civil.GeneralId)?.Name} marches on the capital: declare for a side, or stand aside", "military");
+            else if (!civil.Declared.ContainsKey(me.HouseId)) Add(War, Decision, $"{w.Char(civil.GeneralId)?.Name} marches on the capital: declare for a side, or stand aside", Asks(Questions.CivilWar + ":" + civil.Since.ToString(System.Globalization.CultureInfo.InvariantCulture), "military:general"));
         }
         else if (w.HasFlag(CaesarSystem.GreatNameFlag) && w.Characters.Values.FirstOrDefault(c => c.Alive && c.Flags.Contains(CaesarSystem.GreatNameChar)) is { } rising)
             Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military");
