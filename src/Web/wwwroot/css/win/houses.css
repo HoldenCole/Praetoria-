@@ -85,6 +85,10 @@
 .hu-disp.big { flex-direction: column; align-items: flex-end; gap: .1333rem; font: 600 1.3333rem/1 var(--f-ui); color: var(--ink); }
 .hu-disp.big.ui-up { color: var(--good); } .hu-disp.big.ui-down { color: var(--bad); }
 .hu-disp.big small { font: 500 .8333rem/1 var(--f-ui); color: var(--ink-dim); }
+/* the second figure of a house, the rest of its people's, smaller than the head's, which the house acts on (docs/STEAM_REVIEW.md, item 8) */
+.hu-disp.ppl { flex-direction: column; align-items: flex-end; gap: .1333rem; font: 600 1rem/1 var(--f-ui); color: var(--ink-dim); }
+.hu-disp.ppl.ui-up { color: var(--good); } .hu-disp.ppl.ui-down { color: var(--bad); }
+.hu-disp.ppl small { font: 500 .8rem/1 var(--f-ui); color: var(--ink-mute); }
 .hu-kv { min-height: 2.6667rem; }
 .hu-kv .v b.ui-up { color: var(--good); }
 .hu-acts { padding-top: .5333rem; padding-bottom: .5333rem; }

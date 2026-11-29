@@ -635,7 +635,7 @@
         "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, the consulship and its nominees."
       ],
       "imperiumFull": [
-        "The Reach is an Imperium. One house holds the throne and with it every office: the fleet, the purse and the order of business are the Emperor's, lent to whom the Emperor pleases. There are no consuls and no elections.",
+        "The Reach is an Imperium. One house holds the throne and with it every office of the Reach, the two consulships among them: the fleet, the purse and the order of business are the Emperor's. No consul is elected, and no election is held.",
         "The Senate still sits and still votes by weight: a house's influence in the chamber, its title, the Emperor's favour. Motions still come before it: censure, recognition, a levy, relief for a lawless region, peace imposed on a war, an embargo, an Act that changes the law everywhere, war beyond the Reach. A motion sits on the docket for a year and is voted at the end of the next.",
         "The parties remain as habits of voting: the Optimates for the throne and the old order, the Populares for the squares and the frontier, the Sword for the fleets, the Factors for trade. The Emperor's own law, the Imperial Edict, sets the throne's temper toward the houses: clemency or proscription.",
         "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, and who holds the throne."
@@ -707,12 +707,12 @@
       "id": "beyond_the_reach",
       "term": 3,
       "title": "The rings, the raiders and the nations beyond",
-      "brief": "The rim is lawless and breaks away; five nations lie off the map, and the Senate makes war on them by vote.",
+      "brief": "The rim is lawless and breaks away; five nations lie beyond it on the map, and the Senate makes war on them by vote.",
       "full": [
         "The Reach is three rings. The core is rich and loyal to the capital; the middle leans either way; the rim is poor, lawless and restless. Each region has a lawlessness and an allegiance. Where lawlessness is high, raiders gather on the lanes and plunder. Where allegiance is low and a world is pushed too hard, it rises, and a risen world may break away as a Free March.",
-        "Beyond the rim are other nations. They are not on the map. The Ardent Concord is the one strong neighbour, with a fleet half the size of the Reach's. The Free Cities of Thessar are rich and would rather pay than fight. The Vashti Khanates raid for crews and cargo. The Outer Compact is small and far and fights hard at home. The Hollow Crown is an old empire in decay with full vaults.",
-        "Aggressive nations raid the rim when their regard for the Reach falls. The Senate may make war on a nation by motion, one war at a time. Then any house may send a fleet as an expedition: it leaves the map, sails for years, fights a season in the nation's space, and comes home with plunder and fewer hulls.",
-        "A war abroad ends one of three ways. If the Reach's tally clears the nation's by enough, the nation sues for peace and pays tribute to the chair for twenty years, and the house whose fleets won most takes the triumph. If the nation's tally clears the Reach's, the chair buys peace and is shamed. If nobody fights for twelve years, it gutters out.",
+        "Beyond the rim are five nations, each with worlds and fleets of its own on the map's edge and a march where it meets the Reach. The Ardent Concord is the one strong neighbour, and begins wars of its own. The Free Cities of Thessar are rich and would rather pay than fight. The Vashti Khanates raid for crews and cargo. The Outer Compact is small and far and fights hard at home. The Hollow Crown is an old empire in decay with full vaults.",
+        "Aggressive nations raid the rim when their regard for the Reach falls. The Senate may make war on a nation by motion, one war at a time, and a house may make war on its own account. Then fleets sail through the march to the nation's worlds: another house sacks a world and goes home, or, in a war the nation began, takes it and holds it, and your own fleets take and hold, or raid, as you order.",
+        "A war abroad ends by its score. Won outright, the nation sues for peace and pays tribute to the chair for twenty years, and the house whose fleets won most takes the triumph. Lost outright, the Reach cedes what the nation holds, or pays it for ten years. Between the two a peace can be made on the terms the score allows. If nobody fights for twelve years, it gutters out.",
         "Generals who win abroad come home with a name, and a name is a kind of power. Every state that has fallen to one man fell to a general first."
       ]
     },

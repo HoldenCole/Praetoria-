@@ -22,7 +22,7 @@
     bool Own(HistoryEntry h) => h.Text.Contains(surname, StringComparison.Ordinal);
     int lastYear = w.History.Count > 0 ? w.History.Max(h => h.Turn) : 0;
     var thisYear = w.History.Where(h => h.Turn == lastYear).ToList(); var ownThis = thisYear.Where(Own).ToList();
-    int ownAll = w.History.Count(Own), standing = w.Houses.Values.Count(h => h.Id != PirateSystem.HouseId && Economy.HeadOf(w, h) != null);
+    int ownAll = w.History.Count(Own), standing = TheHouses.Count(w);   // the houses as every screen counts them (docs/STEAM_REVIEW.md, item 8)
     int battles = w.Counter(FleetSystem.BattlesCounter), won = w.Counter(FleetSystem.BattlesWonCounter), gen = w.Counter("generation") + 1;
     int wars = w.Counter(FleetSystem.WarsDeclaredCounter), motions = w.Counter("motions_passed"), fallen = w.Counter("houses_fallen");
     string story = w.History.Count == 0 ? "Nothing is written yet. The chronicle fills as the years pass: what your house did, and what the Reach did around it."
@@ -42,14 +42,14 @@
     var zeros = new List<string>(); if (wars == 0) zeros.Add("no war declared"); if (battles == 0) zeros.Add("no battle fought"); if (fallen == 0) zeros.Add("no house fallen");
     var figures = new List<WindowHeader.Figure>
     {
-        new("scroll-quill", w.History.Count.ToString(), "Written", "ivory", Tip: $"[scroll-quill] Written\n{w.History.Count} entries over {Counted.Years(w.Turn)}, about {w.History.Count / Math.Max(1, w.Turn)} a year.\n{ownAll} of them of your house ({(w.History.Count > 0 ? 100 * ownAll / w.History.Count : 0)}%)." + (zeros.Count > 0 ? $"\nSo far {string.Join(", ", zeros)}." : "") + $"\n{standing} houses still stand."),
+        new("scroll-quill", w.History.Count.ToString(), "Written", "ivory", Tip: $"[scroll-quill] Written\n{w.History.Count} entries over {Counted.Years(w.Turn)}, about {w.History.Count / Math.Max(1, w.Turn)} a year.\n{ownAll} of them of your house ({(w.History.Count > 0 ? 100 * ownAll / w.History.Count : 0)}%)." + (zeros.Count > 0 ? $"\nSo far {string.Join(", ", zeros)}." : "") + $"\n{Counted.Houses(standing)} still stand{(fallen > 0 ? $", and {fallen} {(fallen == 1 ? "has" : "have")} fallen" : "")}."),
         new("castle", ownAll.ToString(), "Of your house", "brass", Tip: $"[castle] Of your house\n{ownAll} of the {w.History.Count} entries name your house: the Your house tab reads them."),
         new("greek-temple", motions.ToString(), "Senate carried", "ivory", Tip: $"[greek-temple] The Senate carried\n{motions} motions, {w.Counter("acts_passed")} of them Acts. {Counted.Laws(w.Counter("laws_enacted"))} changed by houses.")
     };
     var more = new List<WindowHeader.Figure>();
     if (wars > 0) more.Add(new("war", wars.ToString(), "Wars declared", w.Wars.Count > 0 ? "ember" : "ivory", Tip: $"[war] Wars declared\n{(w.Wars.Count == 0 ? "None being fought now." : $"{w.Wars.Count} being fought now.")}"));
     if (battles > 0) more.Add(new("crossed-sabres", battles.ToString(), "Battles", "ivory", Tip: $"[crossed-sabres] Battles\nYour house won {won} of the {battles} fought."));
-    if (fallen > 0) more.Add(new("flying-flag", fallen.ToString(), "Houses fallen", "ember", Tip: $"[flying-flag] Houses fallen\n{standing} still stand."));
+    if (fallen > 0) more.Add(new("flying-flag", fallen.ToString(), "Houses fallen", "ember", Tip: $"[flying-flag] Houses fallen\n{Counted.Houses(fallen)} {(fallen == 1 ? "has" : "have")} passed out of the rolls, and {Counted.Houses(standing)} still stand."));
     more.Add(new("candle-light", deaths.ToString(), deaths == 1 ? "Death" : "Deaths", "ivory", Tip: $"[candle-light] Deaths written\n{deaths} in the Reach, {ownDeaths} of them of your house."));
     figures.AddRange(more.Take(2));
     var tabs = new List<Tabs.Tab>

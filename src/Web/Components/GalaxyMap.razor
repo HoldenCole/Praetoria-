@@ -328,7 +328,7 @@
     }
     else if (_regions)
     {
-        var rising = regions.Sum(r => r.Rebellions); int beyondN = regions.Count(r => r.Ring == "beyond"), houseN = w.Houses.Keys.Count(h => !Praetoria.Core.State.World.Outsider(h));
+        var rising = regions.Sum(r => r.Rebellions); int beyondN = regions.Count(r => r.Ring == "beyond"), houseN = TheHouses.Count(w);
         var rfigs = new List<WindowHeader.Figure>
         {
             new("region", regions.Count(r => r.Ring != "beyond").ToString(), "Regions", Tip: "[region] Regions\nThe regions of the Reach, by ring: the core, the middle and the rim."),

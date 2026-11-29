@@ -139,7 +139,7 @@ public static class CharacterWorkshop
     public static readonly string[] Skills = { "administration", "charisma", "diplomacy", "discipline", "economics", "engineering", "gunnery", "intrigue", "law", "leadership", "logistics", "oratory", "tactics" };
     public static readonly string[] Goods = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Influence, Resource.Exotics, Resource.Helium3, Resource.RareEarths, Resource.Isotopes };
     public static readonly string[] Accents = Presentation.Palette.Choices.Take(10).ToArray();   // gold, then the house list (docs/VISUAL_SYSTEM.md 10)
-    public const int MinAge = 16, MaxAge = 80, AcademyAge = 16;
+    public const int MinAge = 16, MaxAge = 80, AcademyAge = AcademySystem.EntryAge;   // one age for a cadet, the one AcademySystem.Enter gives
     /// <summary>A spouse from a named house (docs/CHARACTER.md): what it costs in a standard start, and what the head of that house and
     /// the new head think of each other on the first day.</summary>
     public const int SpouseHouseCost = 1, SpouseHouseRegard = 25, SpouseHouseRegardBack = 20;

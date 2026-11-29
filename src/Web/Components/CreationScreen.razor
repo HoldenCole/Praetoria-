@@ -50,7 +50,7 @@
                     <span class="fr-plate-pic"><i class="fr-plate-bg"></i>
                         @if (face != null) { <img src="@face" alt="" loading="eager" decoding="async" /> } else { <Icon Name="roman-toga" Tone="ivory" Size="44" /> }
                         <i class="fr-plate-band"></i>
-                        @if (pro != null) { <span class="fr-age"><small>Age</small>@pro.Age</span> }
+                        @if (pro != null) { <span class="fr-age" data-start-age="@sco.AgeAtStart"><small>Age</small>@sco.AgeAtStart</span> }
                     </span>
                     <span class="sc-name">@Title(id)</span>
                     <span class="fr-plate-sub">@(sco.Era == "imperium" ? "The Imperium" : "The Republic")@if (hard is { } h) { <b class="fr-hard @h.tone" data-hardness="@id">@h.word</b> }</span>
@@ -88,7 +88,7 @@
                     var hard = Hardness(_scenario);
                     <WindowHeader Scene="@SceneOf(_scenario)" Kicker="@KickerOf(sc)" Title="@Title(_scenario)" Figures="FiguresOf(sc)" Class="fr-head">
                         <Who>
-                            @if (p != null) { <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Accent="@Palette.Player" Size="150" Height="188" Opens="false" Ancestry="@AncestryOf(_scenario)" /> }
+                            @if (p != null) { <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@sc.AgeAtStart" Accent="@Palette.Player" Size="150" Height="188" Opens="false" Ancestry="@AncestryOf(_scenario)" /> }
                         </Who>
                         <Lede>@if (p != null) { @LedeOf(sc, p, house) }</Lede>
                         <Facts>
@@ -273,7 +273,7 @@
     {
         if (_faces.TryGetValue(id, out var u)) return u;
         var sc = _scenarios[id]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId);
-        string? url = p == null || G.Portraits == null ? null : Portrait.PaintedUrl(G, p.Id, p.Sex, p.Age, null, AncestryOf(id));
+        string? url = p == null || G.Portraits == null ? null : Portrait.PaintedUrl(G, p.Id, p.Sex, sc.AgeAtStart, null, AncestryOf(id));
         if (G.Portraits != null) _faces[id] = url;
         return url;
     }
@@ -285,7 +285,7 @@
         var house = sc.Houses.FirstOrDefault(h => h.Id == p.HouseId);
         var title = house != null ? G.Content!.Titles.NameOf(house.Title, sc.Era) : "";
         var rank = G.Content!.Careers.RankName(p.CareerTrack, p.CareerRank, sc.Era) ?? "";
-        if (sc.Academy) return $"{p.Name}, sixteen, of {house?.Name ?? p.HouseId} ({title}), enters {G.Content!.Academy.Register(sc.Era == "imperium" ? "imperium" : "republic").Name}. A year of four terms apart from the world, then a commission and the first turn.";
+        if (sc.Academy) return $"{p.Name}, {Counted.Word(sc.AgeAtStart)}, of {house?.Name ?? p.HouseId} ({title}), enters {G.Content!.Academy.Register(sc.Era == "imperium" ? "imperium" : "republic").Name}. A year of four terms apart from the world, then a commission and the first turn.";
         return $"{p.Name}, {p.Age}, {rank} of {house?.Name ?? p.HouseId} ({title}). {sc.Holdings.Count} holdings, {sc.Fleets.Count} fleets in play.";
     }
     /// <summary>What a plate says when the pointer rests on it: the start in a sentence, how hard it is and why, and what it holds.</summary>
@@ -293,7 +293,7 @@
     {
         var hard = Hardness(id);
         return $"[{(sc.Era == "imperium" ? "throne-king" : "greek-temple")}] {Title(id)}\n{(hard is { } h ? Cap(h.word) + ". " : "")}{Describe(sc)}{(hard is { } hw ? "\n" + hw.why : "")}\n"
-            + $"{(sc.Academy ? (sc.Era == "imperium" ? "Begins at the Institute · " : "Begins at the Academy · the tutorial · ") : "")}{(sc.Era == "imperium" ? "the Imperium" : "the Republic")} · {sc.Houses.Count} houses · {sc.Characters.Count} souls{(sc.Galaxy != null ? $" · {sc.Galaxy.Systems.Count} systems" : "")}";
+            + $"{(sc.Academy ? (sc.Era == "imperium" ? "Begins at the Institute · " : "Begins at the Academy · the tutorial · ") : "")}{(sc.Era == "imperium" ? "the Imperium" : "the Republic")} · {sc.Houses.Count(h => TheHouses.Counts(h.Id))} houses · {sc.Characters.Count} souls{(sc.Galaxy != null ? $" · {sc.Galaxy.Systems.Count} systems" : "")}";
     }
     /// <summary>The creator's opening line, under the header that already names the protagonist: how hard the start is and what is in play.</summary>
     private string BodyLede(Scenario sc)
@@ -307,7 +307,7 @@
     {
         var rank = G.Content!.Careers.RankName(p.CareerTrack, p.CareerRank, sc.Era) ?? "";
         string title = house != null ? G.Content!.Titles.NameOf(house.Title, sc.Era) : "";
-        return sc.Academy ? $"{p.Name}, a cadet of sixteen, of {house?.Name ?? p.HouseId}." : $"{p.Name}, {p.Age}, {(rank.Length > 0 ? rank + " of " : "of ")}{house?.Name ?? p.HouseId}{(title.Length > 0 ? ", " + title : "")}.";
+        return sc.Academy ? $"{p.Name}, a cadet of {Counted.Word(sc.AgeAtStart)}, of {house?.Name ?? p.HouseId}." : $"{p.Name}, {p.Age}, {(rank.Length > 0 ? rank + " of " : "of ")}{house?.Name ?? p.HouseId}{(title.Length > 0 ? ", " + title : "")}.";
     }
     /// <summary>The plinth: what the start holds, in five figures.</summary>
     private IReadOnlyList<WindowHeader.Figure> FiguresOf(Scenario sc)
@@ -316,8 +316,8 @@
         var mine = p != null ? sc.Holdings.Count(h => h.OwnerId == p.HouseId) : 0;
         return new List<WindowHeader.Figure>
         {
-            new("roman-toga", (p?.Age ?? 0).ToString(), "Age", "ivory", Tip: $"[roman-toga] The protagonist's age\n{p?.Name} is {p?.Age} when the saga opens."),
-            new("castle", sc.Houses.Count.ToString(), "Houses", "brass", Tip: "[castle] Houses\nThe houses of the Reach at the start, yours among them."),
+            new("roman-toga", sc.AgeAtStart.ToString(), "Age", "ivory", Tip: $"[roman-toga] The protagonist's age\n{p?.Name} is {sc.AgeAtStart} when the saga opens{(sc.Academy ? ", the age every cadet enters at" : "")}."),
+            new("castle", sc.Houses.Count(h => TheHouses.Counts(h.Id)).ToString(), "Houses", "brass", Tip: "[castle] Houses\nThe houses of the Reach at the start, yours among them: the count the House window, the Houses window and the Senate give. The nations beyond the Reach are not houses, and are not counted."),
             new("three-friends", sc.Characters.Count.ToString(), "Souls", "ivory", Tip: "[three-friends] Souls\nThe people written into the start: the houses' heads, their kin and their rivals."),
             new("ringed-planet", sc.Holdings.Count.ToString(), "Holdings", "ivory", Tip: $"[ringed-planet] Holdings\nThe worlds and stations held at the start, {mine} of them by the protagonist's house."),
             new("fleet", sc.Fleets.Count.ToString(), "Fleets", "steel", Tip: "[fleet] Fleets\nThe fleets in play at the start, of every house and office.")

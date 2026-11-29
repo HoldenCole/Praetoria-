@@ -31,4 +31,12 @@ public sealed class Scenario
 
     /// <summary>The galaxy this scenario is played on (GDD §19), resolved from its "galaxy" id at load; null = no map.</summary>
     public Galaxy.Galaxy? Galaxy { get; init; }
+
+    /// <summary>The protagonist as the start writes them, or null.</summary>
+    public Character? Protagonist => Characters.FirstOrDefault(c => c.Id == ProtagonistId);
+
+    /// <summary>How old the protagonist is when the saga opens, as the world will have it: a start at the Academy enters its cadet at
+    /// <see cref="Systems.AcademySystem.EntryAge"/>, whatever the file says. The title's start card, its words and the creator all read this,
+    /// so they give the age the game then plays (docs/STEAM_REVIEW.md, item 8: the card said 17 and its words sixteen).</summary>
+    public int AgeAtStart => Academy ? Systems.AcademySystem.EntryAge : Protagonist?.Age ?? 0;
 }

@@ -4,46 +4,55 @@
     var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var mine = w.House(p.HouseId)!;
     var ctx = new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0)); var senate = G.Turn!.Senate;
     var conns = m.Connections.ToDictionary(x => x.Id);
-    var housesAll = w.Houses.Values.Where(h => h.Id != mine.Id && h.Id != PirateSystem.HouseId);
-    int Disp(House h) { var ms = w.LivingCharacters().Where(x => x.HouseId == h.Id).ToList(); return ms.Count == 0 ? 0 : (int)ms.Average(x => w.GetRelationship(x.Id, pid)?.Disposition ?? 0); }
+    // the houses as every screen counts them (TheHouses): no nation beyond the Reach and no raiders; the nations are listed apart, under the
+    // standings (docs/STEAM_REVIEW.md, item 8: this window counted 36 houses where the House window counted 31, the five nations among them)
+    var housesAll = TheHouses.Of(w).Where(h => h.Id != mine.Id).ToList(); int allHouses = TheHouses.Count(w);
+    var nations = TheHouses.Nations(w).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
+    // what each house thinks of you: its head's figure, the one the house acts on, and the rest of the house's beside it (Core's Regard)
+    var regardOf = housesAll.ToDictionary(h => h.Id, h => Regard.Of(w, h, mine));
+    int Disp(House h) => regardOf.TryGetValue(h.Id, out var r) ? r.Head : 0;
     var houses = (_sort switch { "wealth" => housesAll.OrderByDescending(h => h.Wealth), "senate" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Senate)), "arms" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Arms)), "commerce" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Commerce)), "disposition" => housesAll.OrderByDescending(Disp), "hulls" => housesAll.OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)), "seats" => housesAll.OrderByDescending(h => senate.Weight(w, h.Id)), "worlds" => housesAll.OrderByDescending(h => w.HoldingsOf(h.Id).Count(x => x.IsPlanet)), _ => housesAll.OrderByDescending(h => c.Titles.RankOf(h.Title)).ThenByDescending(h => h.Legitimacy) }).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
     _focus ??= houses.FirstOrDefault()?.Id;
-    int great = houses.Count(h => w.HoldingsOf(h.Id).Any(x => x.IsPlanet));
+    int great = TheHouses.Of(w).Count(h => w.HoldingsOf(h.Id).Any(x => x.IsPlanet)), nameOnly = allHouses - great;
     var fh = _focus != null ? w.House(_focus) : null;
-    int maxHulls = Math.Max(1, w.Houses.Values.Where(h => h.Id != PirateSystem.HouseId).Max(h => FleetSystem.StrengthOf(w, h.Id))), maxSeats = Math.Max(1, w.Houses.Values.Where(h => h.Id != PirateSystem.HouseId).Max(h => senate.Weight(w, h.Id))), maxWorlds = Math.Max(1, w.Houses.Values.Max(h => w.HoldingsOf(h.Id).Count(x => x.IsPlanet)));
+    int maxHulls = Math.Max(1, TheHouses.Of(w).Concat(nations).Max(h => FleetSystem.StrengthOf(w, h.Id))), maxSeats = Math.Max(1, TheHouses.Of(w).Max(h => senate.Weight(w, h.Id))), maxWorlds = Math.Max(1, TheHouses.Of(w).Concat(nations).Max(h => w.HoldingsOf(h.Id).Count(x => x.IsPlanet)));
     int myRank = 1 + housesAll.Count(h => c.Titles.RankOf(h.Title) > c.Titles.RankOf(mine.Title) || (c.Titles.RankOf(h.Title) == c.Titles.RankOf(mine.Title) && h.Legitimacy > mine.Legitimacy));
 
-    // The picture (docs/DASHBOARDS.md): where you stand among the houses, who is with you and against you, and who is strongest.
+    // The picture (docs/DASHBOARDS.md): where you stand among the houses, who is with you and against you, and who is strongest. Who thinks
+    // well or ill of you is by the head, whose figure the house acts on, and by the words' own marks: well disposed and above, cool and below
     var regard = houses.ToDictionary(h => h.Id, Disp);
-    var warring = houses.Where(h => w.AtWar(mine.Id, h.Id)).ToList(); var friends = houses.Where(h => regard[h.Id] > 20).ToList(); var enemies = houses.Where(h => regard[h.Id] < -20).ToList();
-    var warmest = houses.OrderByDescending(h => regard[h.Id]).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(); var coldest = houses.OrderBy(h => regard[h.Id]).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+    var warring = houses.Where(h => w.AtWar(mine.Id, h.Id)).ToList(); var friends = houses.Where(h => regardOf[h.Id].HasHead && regard[h.Id] >= Regard.Disposed).ToList(); var enemies = houses.Where(h => regardOf[h.Id].HasHead && regard[h.Id] <= -Regard.Disposed).ToList();
+    var coldest = houses.Where(h => regardOf[h.Id].HasHead).OrderBy(h => regard[h.Id]).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     var strongest = houses.OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(); int myHulls = FleetSystem.StrengthOf(w, mine.Id), theirHulls = strongest != null ? FleetSystem.StrengthOf(w, strongest.Id) : 0;
     var richest = houses.OrderByDescending(h => h.Wealth).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     string by = w.IsImperium ? "title" : "rank";
+    string HeadOf(House h) => regardOf.TryGetValue(h.Id, out var r) && r.HeadName != null ? $"{r.HeadName} of {h.Name}" : h.Name;
     string story;
-    if (warring.Count > 0) story = $"You are at war with {string.Join(" and ", warring.Take(2).Select(h => h.Name))}{(warring.Count > 2 ? $" and {warring.Count - 2} more" : "")}. You stand {Ordinal(myRank)} of {houses.Count + 1} houses by {by}, with {Counted.Hulls(myHulls)} to {(strongest != null ? $"{strongest.Name}'s {theirHulls}, the most of any" : "nobody's")}.";
-    else if (enemies.Count > friends.Count && coldest != null) story = $"More houses think ill of you than well: {enemies.Count} against {friends.Count}. {coldest.Name} think worst of you ({Signed(regard[coldest.Id])}). You stand {Ordinal(myRank)} of {houses.Count + 1} by {by}.";
-    else story = $"You stand {Ordinal(myRank)} of {houses.Count + 1} houses by {by}, at war with none. {(friends.Count == 0 ? "None" : friends.Count.ToString())} think well of you and {(enemies.Count == 0 ? "none" : enemies.Count.ToString())} ill"
+    if (warring.Count > 0) story = $"You are at war with {string.Join(" and ", warring.Take(2).Select(h => h.Name))}{(warring.Count > 2 ? $" and {warring.Count - 2} more" : "")}. You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, with {Counted.Hulls(myHulls)} to {(strongest != null ? $"{strongest.Name}'s {theirHulls}, the most of any" : "nobody's")}.";
+    else if (enemies.Count > friends.Count && coldest != null) story = $"More heads of houses think ill of you than well: {enemies.Count} against {friends.Count}. {HeadOf(coldest)} {Regard.Thinks(regard[coldest.Id])} ({Signed(regard[coldest.Id])}). You stand {Ordinal(myRank)} of the {allHouses} houses by {by}.";
+    else story = $"You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, at war with none. The heads of {(friends.Count == 0 ? "none" : friends.Count.ToString())} think well of you and of {(enemies.Count == 0 ? "none" : enemies.Count.ToString())} ill"
             + (strongest != null ? (theirHulls > myHulls ? $"; {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)} to your {myHulls}." : $"; no house has more hulls than your {myHulls}.") : ".");
+    string Names(List<House> hs) => hs.Count == 0 ? "None." : string.Join(", ", hs.Select(h => $"{h.Name} ({Signed(regard[h.Id])})")) + ".";
 
     var figures = new List<WindowHeader.Figure>
     {
-        new("trophy", Ordinal(myRank), $"Of {houses.Count + 1}, by {by}", myRank * 3 <= houses.Count + 1 ? "brass" : "ivory", Tip: $"[trophy] Your standing\n{Ordinal(myRank)} of {houses.Count + 1} houses by {by}, then by legitimacy. {houses.Count + 1 - myRank} stand below you."),
+        new("trophy", Ordinal(myRank), $"Of {allHouses}, by {by}", myRank * 3 <= allHouses ? "brass" : "ivory", Tip: $"[trophy] Your standing\n{Ordinal(myRank)} of the {allHouses} houses by {by}, then by legitimacy. {allHouses - myRank} stand below you.{(nations.Count > 0 ? $" The {Counted.Nations(nations.Count)} beyond the Reach are not houses, and are not counted." : "")}"),
         new("crossed-sabres", warring.Count.ToString(), "At war with you", warring.Count > 0 ? "ember" : "ivory", Tip: $"[crossed-sabres] At war with you\n{(warring.Count == 0 ? "No house is in arms against you." : string.Join(", ", warring.Select(h => h.Name)) + ".")}"),
-        new("shaking-hands", friends.Count.ToString(), "Think well of you", friends.Count > enemies.Count ? "good" : "ivory", Of: houses.Count.ToString(), Tip: $"[shaking-hands] Think well of you\nHouses whose people regard you at more than +20, on average.{(warmest != null ? $" Warmest, {warmest.Name} at {Signed(regard[warmest.Id])}." : "")}"),
-        new("threat", enemies.Count.ToString(), "Think ill of you", enemies.Count > friends.Count ? "ember" : "ivory", Of: houses.Count.ToString(), Tip: $"[threat] Think ill of you\nHouses whose people regard you at less than −20, on average.{(coldest != null ? $" Coldest, {coldest.Name} at {Signed(regard[coldest.Id])}." : "")}"),
-        new("fleet", myHulls.ToString(), "Your hulls", strongest != null && myHulls * 2 < theirHulls ? "ember" : "steel", Of: theirHulls > myHulls ? theirHulls.ToString() : "", Tip: $"[fleet] Your hulls against the strongest\nYou have {Counted.Hulls(myHulls)}.{(strongest != null ? $" {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)}." : "")}")
+        new("shaking-hands", friends.Count.ToString(), "Think well of you", friends.Count > enemies.Count ? "good" : "ivory", Of: houses.Count.ToString(), Tip: $"[shaking-hands] Think well of you\nOf the other {houses.Count} houses, those whose head is well disposed to you or better, +{Regard.Disposed} and above: what the head thinks is what the house acts on.\n{Names(friends)}"),
+        new("threat", enemies.Count.ToString(), "Think ill of you", enemies.Count > friends.Count ? "ember" : "ivory", Of: houses.Count.ToString(), Tip: $"[threat] Think ill of you\nOf the other {houses.Count} houses, those whose head is cool toward you or worse, {Counted.Figure(-Regard.Disposed)} and below: what the head thinks is what the house acts on.\n{Names(enemies)}"),
+        // the strongest's hulls are said in words, not as "12/40": they are another house's, not a ceiling of yours (docs/STEAM_REVIEW.md, item 8)
+        new("fleet", myHulls.ToString(), strongest != null && theirHulls > myHulls ? $"Your hulls; {strongest.Name.Replace("House ", "")} {theirHulls}" : "Your hulls", strongest != null && myHulls * 2 < theirHulls ? "ember" : "steel", Tip: $"[fleet] Your hulls against the strongest\nYou have {Counted.Hulls(myHulls)}.{(strongest != null ? $" {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)}." : "")}")
     };
     var facts = new List<(string icon, string text, string tip)>
     {
-        ("flying-flag", $"{houses.Count + 1} houses, {great} hold worlds", $"{houses.Count - great} hold stations or a name"),
+        ("flying-flag", $"{allHouses} houses, {great} hold worlds", $"{allHouses} houses, yours among them: {great} hold worlds, and {nameOnly} hold stations or a name.{(nations.Count > 0 ? $" The {Counted.Nations(nations.Count)} beyond the Reach ({string.Join(", ", nations.Select(n => n.Name))}) are not houses, and are listed apart under the standings." : "")}"),
         ("crown", m.Capital == null ? "No capital" : $"{m.Capital.SystemName}: {(m.Capital.Mine ? "yours" : m.Capital.HolderName ?? "masterless")}", "The capital, the Senate's chair, and a target"),
         ("money-stack", richest != null ? $"Richest: {richest.Name.Replace("House ", "")}, {Money.Show(richest.Wealth)}" : "Richest: you", $"You have {Money.Show(mine.Wealth)}"),
-        ("castle", $"{houses.Count - great} hold stations or a name", "Houses with no world to their name")
+        ("castle", $"{nameOnly} hold stations or a name", "Houses with no world to their name")
     };
     var tabs = new List<Tabs.Tab>
     {
-        new("standings", "The standings", "flying-flag", (houses.Count + 1).ToString(), Tip: "Every house of the Reach, ranked; click one to open its page"),
+        new("standings", "The standings", "flying-flag", allHouses.ToString(), Tip: "Every house, ranked, and the nations beyond the Reach apart; click one to open its page"),
         new("house", fh?.Name ?? "A house", "castle", fh != null && w.AtWar(mine.Id, fh.Id) ? "!" : "", fh != null && w.AtWar(mine.Id, fh.Id), Hidden: fh == null, Tip: "The house picked in the standings: its people, its dealings with yours, its trade and its domain")
     };
 }
@@ -61,7 +70,7 @@
     @if (_tab != "house" || fh == null)
     {
         <p class="ui-lede hu-lede @(warring.Count > 0 ? "bad" : "")">@LawsScreen.Bold(story)</p>
-        <Section Title="The standings" Count="@((houses.Count + 1).ToString())" Info="Every house of the Reach, the nations beyond it among them. Click a head to sort by it; click a house to open its page. Worlds, hulls and seats carry a short bar against the most any house has.">
+        <Section Title="The standings" Count="@allHouses.ToString()" Info="@($"Every house, yours among them: {Counted.Houses(allHouses)}, the same count as the House window and the Senate. The nations beyond the Reach are not houses and are listed apart, under the standings. Click a head to sort by it; click a house to open its page. Worlds, hulls and seats carry a short bar against the most any house or nation has.")" data-house-count="@allHouses">
             <Right><span>By @SortName(_sort, w.IsImperium)</span></Right>
             <ChildContent>
             <div class="ui-table-wrap hu-table">
@@ -80,7 +89,7 @@
                             <button class="hu-ord-b @(_sort == "commerce" ? "here" : "")" title="@("[trade] Commerce\nIts standing in commerce, one of the three orders. Sort by it.")" @onclick='() => _sort = "commerce"'><Icon Name="trade" Tone="ivory" Size="14" /></button>
                         </span>
                     </th>
-                    <th class="sortable hu-c-to @(_sort == "disposition" ? "here" : "")" title="Toward you: what its people think of you, on average, from −100 to +100. Sort by it." @onclick='() => _sort = "disposition"'>To you</th>
+                    <th class="sortable hu-c-to @(_sort == "disposition" ? "here" : "")" title="@($"Toward you: what its head thinks of you, from −100 to +100. {Regard.Decides} What the rest of the house think of you is in each figure's tooltip. Sort by it.")" @onclick='() => _sort = "disposition"'>To you</th>
                     <th class="hu-bench">Bench</th>
                 </tr></thead>
                 <tbody>
@@ -100,7 +109,7 @@
                         <td class="hu-c-seats"><span class="hu-bar"><i style="width:@(100 * seats / maxSeats)%"></i></span>@seats</td>
                         <td class="hu-c-wealth">@if (w.Foreign(h.Id)) { <span class="hu-dim" title="A nation beyond the Reach: its wealth is its own treasury and trade, and is not ranked among the houses.">·</span> } else { int lit = WealthMarks(wtier); <span class="hu-tier hu-wpips @wtier" title="@($"{CharacterScreen.Cap(wtier)}: wealth {Money.Show(h.Wealth)}, ranked among the houses of the Reach (the top sixth opulent, the next quarter rich, the bottom quarter poor)")">@for (int k = 0; k < 4; k++) { <i class="@(k < lit ? "on" : "")"></i> }</span> }</td>
                         <td class="ord hu-ord hu-c-ord"><span class="hu-ords">@foreach (var o in OrderSystem.All) { int tier = OrderSystem.Tier(h, o); <span class="ordglyph t@(tier) @(h.Calling == o ? "calling" : "")" title="@($"{OrderSystem.CallingName(h.Calling)}: {OrderSystem.Name(o)} {h.Order(o)}, {OrderSystem.TierName(tier)}")"><Icon Name="@(o == OrderSystem.Senate ? "greek-temple" : o == OrderSystem.Arms ? "eagle-emblem" : "trade")" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="14" /></span> }</span></td>
-                        <td class="hu-c-to">@if (h.Id != mine.Id) { <span class="hu-disp @(atWar || disp < -20 ? "ui-down" : disp > 20 ? "ui-up" : "")">@if (atWar) { <Icon Name="crossed-sabres" Tone="ember" Size="14" /> }@Signed(disp)</span> } else { <span class="hu-dim" title="Your own house">·</span> }</td>
+                        <td class="hu-c-to">@if (h.Id != mine.Id) { var rg = regardOf[h.Id]; <span class="hu-disp @(atWar || Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{(atWar ? "At war with you. " : "")}{Regard.Line(rg)}\n{Regard.Decides}")" data-regard-head="@rg.Head" data-regard-people="@rg.People">@if (atWar) { <Icon Name="crossed-sabres" Tone="ember" Size="14" /> }@Signed(disp)</span> } else { <span class="hu-dim" title="Your own house">·</span> }</td>
                         <td class="hu-bench hu-dim">@(bench?.Name ?? "")</td>
                     </tr>
                 }
@@ -109,18 +118,47 @@
             </div>
             </ChildContent>
         </Section>
+        @if (nations.Count > 0)
+        {
+            <Section Title="Beyond the Reach" Count="@nations.Count.ToString()" Info="The nations beyond the Reach, on the map's rim. They are not houses: no family, no seat in the Senate, no marriages and no place in the wealth of the houses, so no screen counts them among the houses. What each thinks of the Reach, its ruler and its fleets are on its card under Military, Beyond." data-nation-count="@nations.Count">
+                <div class="ui-table-wrap hu-table">
+                <table class="ui-table standings nations">
+                    <thead><tr><th class="hu-c-hn">Nation</th><th class="hu-c-worlds">Worlds</th><th class="hu-c-n">Hulls</th><th class="hu-c-to" title="What the nation thinks of the Reach, from −100 to +100">Of the Reach</th><th class="hu-bench"></th></tr></thead>
+                    <tbody>
+                    @foreach (var nh in nations)
+                    {
+                        var nat = w.NationOfHouse(nh.Id); int nWorlds = w.HoldingsOf(nh.Id).Count(x => x.IsPlanet), nHulls = FleetSystem.StrengthOf(w, nh.Id), nd = nat?.Disposition ?? 0; string nid = nh.Id;
+                        <tr class="@(nh.Id == _focus ? "on here" : "") @(nat?.AtWar == true ? "hostile" : "")" style="--hc:@nh.AccentColor" @onclick='() => { _focus = nid; _tab = "house"; }' title="@($"{nh.Name}: {Counted.Worlds(nWorlds)}, {Counted.Hulls(nHulls)}{(nat?.AtWar == true ? ", at war with the Reach" : "")}. Click to open its page.")">
+                            <td class="hn"><span class="hu-hn"><Sigil HouseId="@nh.Id" Accent="@nh.AccentColor" Size="20" /><b>@nh.Name</b></span></td>
+                            <td class="hu-c-worlds"><span class="hu-bar"><i style="width:@(100 * nWorlds / maxWorlds)%"></i></span>@nWorlds</td>
+                            <td class="hu-c-n"><span class="hu-bar"><i style="width:@(100 * nHulls / maxHulls)%"></i></span>@nHulls</td>
+                            <td class="hu-c-to"><span class="hu-disp @(nat?.AtWar == true || Regard.Tone(nd) == "down" ? "ui-down" : Regard.Tone(nd) == "up" ? "ui-up" : "")" title="@($"What {nh.Name} thinks of the Reach: {Signed(nd)}")">@if (nat?.AtWar == true) { <Icon Name="crossed-sabres" Tone="ember" Size="14" /> }@Signed(nd)</span></td>
+                            <td class="hu-bench hu-dim">@(nat?.AtWar == true ? "at war with the Reach" : "")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            </Section>
+        }
     }
     else
     {
         var members = w.LivingCharacters().Where(x => x.HouseId == fh.Id).OrderByDescending(x => x.CareerRank).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
-        var head = members.FirstOrDefault(); int disp = members.Count == 0 ? 0 : (int)members.Average(x => w.GetRelationship(x.Id, pid)?.Disposition ?? 0);
+        // its head is the head the engine knows (Economy.HeadOf), not its highest in rank; what it thinks of you is the head's figure, said
+        // first because the house acts on it, and the rest of the house's beside it (Core's Regard; docs/STEAM_REVIEW.md, item 8)
+        var head = Economy.HeadOf(w, fh); bool foreignPage = w.Foreign(fh.Id); var natPage = foreignPage ? w.NationOfHouse(fh.Id) : null;
+        var rgPage = fh.Id == mine.Id || foreignPage ? null : regardOf.TryGetValue(fh.Id, out var rgx) ? rgx : Regard.Of(w, fh, mine);
+        int disp = rgPage?.Head ?? natPage?.Disposition ?? 0;
         var worlds = w.HoldingsOf(fh.Id).Where(x => x.IsPlanet).ToList(); var stations = w.HoldingsOf(fh.Id).Where(x => !x.IsPlanet).ToList(); bool atWar = w.AtWar(mine.Id, fh.Id);
         var offDefault = c.Policies.Laws.Where(l => PolicySystem.HoldsScope(w, fh.Id, l.Scope) && PolicySystem.OptionId(w, c.Policies, fh.Id, l.Id) != l.DefaultOption.Id).Select(l => c.Policies.Law(l.Id)!.Option(PolicySystem.OptionId(w, c.Policies, fh.Id, l.Id))?.Name.ToLowerInvariant()).Where(x => x != null).ToList();
         var moods = c.Policies.Estates.Select(e => (e, a: PolicySystem.Approval(w, fh.Id, e.Id))).Where(x => x.a <= PolicySystem.Hostile || x.a >= PolicySystem.Loyal).ToList();
         <div class="focus-house hu-page" style="--hc:@fh.AccentColor" data-house-page="@fh.Id">
             @if (_menu != null) { <div class="hu-mp-scrim" @onclick="() => _menu = null"></div> }
-            @{ var fb0 = FactionSystem.Of(w, fh.Id); int seats0 = senate.Weight(w, fh.Id); string thinks = disp > 20 ? "thinks well of you" : disp < -20 ? "thinks ill of you" : "thinks nothing of you"; }
-            <p class="ui-lede hu-lede">@LawsScreen.Bold($"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}, {(fh.Id == mine.Id ? "is your own house" : atWar ? "is at war with you" : thinks)}; it {(fb0 == null ? "sits with no bench" : fb0.LeaderHouseId == fh.Id ? $"leads {The(fb0.Name)}" : $"sits with {The(fb0.Name)}")} with {Counted.Seats(seats0)}.")</p>
+            @{ var fb0 = FactionSystem.Of(w, fh.Id); int seats0 = senate.Weight(w, fh.Id); string bench0 = fb0 == null ? "sits with no bench" : fb0.LeaderHouseId == fh.Id ? $"leads {The(fb0.Name)}" : $"sits with {The(fb0.Name)}"; }
+            <p class="ui-lede hu-lede">@LawsScreen.Bold(fh.Id == mine.Id ? $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}, is your own house; it {bench0} with {Counted.Seats(seats0)}."
+                : foreignPage ? $"{fh.Name}, a nation beyond the Reach{(natPage?.AtWar == true ? ", at war with the Reach" : "")}: not a house, with no seat in the Senate. It thinks {Signed(disp)} of the Reach."
+                : $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}{(atWar ? ", is at war with you" : "")}. {Regard.Line(rgPage!)} It {bench0} with {Counted.Seats(seats0)}.")</p>
             <div class="hu-id">
                 <Sigil HouseId="@fh.Id" Accent="@fh.AccentColor" Size="58" Mode="seal" />
                 <div class="hu-id-who">
@@ -128,7 +166,12 @@
                     <div class="hu-id-sub">@(c.Titles.NameOf(fh.Title, G.World!.Era)) · @CharacterScreen.Cap(fh.Culture) culture@(fh.Bloc.Length > 0 ? $" · bloc {fh.Bloc}" : "")</div>
                 </div>
                 <div class="hu-id-r">
-                    @if (fh.Id != mine.Id) { <span class="hu-disp big @(disp < -20 ? "ui-down" : disp > 20 ? "ui-up" : "")" title="What its people think of you, on average">@Signed(disp)<small>toward you</small></span> }
+                    @if (rgPage != null)
+                    {
+                        <span class="hu-disp big @(Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{Regard.Line(rgPage)}\n{Regard.Decides}")" data-regard-head="@rgPage.Head">@Signed(disp)<small>@(rgPage.HasHead ? "its head toward you" : "toward you")</small></span>
+                        @if (rgPage.HasHead && rgPage.Others > 0) { <span class="hu-disp ppl @(Regard.Tone(rgPage.People) == "down" ? "ui-down" : Regard.Tone(rgPage.People) == "up" ? "ui-up" : "")" title="@($"What the rest of the house think of you, on average: {Signed(rgPage.People)}, {Regard.Word(rgPage.People)}. It moves nothing by itself: what the house does follows its head.")" data-regard-people="@rgPage.People">@Signed(rgPage.People)<small>the rest of the house</small></span> }
+                    }
+                    else if (natPage != null) { <span class="hu-disp big @(Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"What {fh.Name} thinks of the Reach: {Signed(disp)}")">@Signed(disp)<small>of the Reach</small></span> }
                     @if (atWar) { <span class="dy-tag bad"><Icon Name="crossed-sabres" Tone="ember" Size="13" />At war</span> }
                     <Link Label="All the houses" Tip="Back to the standings" OnClick='() => _tab = "standings"' Class="back" />
                 </div>
@@ -139,7 +182,7 @@
                 @{ int hullsN = FleetSystem.StrengthOf(w, fh.Id), seatsN = senate.Weight(w, fh.Id); }
                 <div class="hu-plinth" data-legitimacy-of="@fh.Id">
                     <button class="ui-fig hu-fig" title="@($"[legitimacy] Legitimacy {fh.Legitimacy}\nClick for what it is made of")" @onclick="() => _made = !_made"><Icon Name="legitimacy" Tone="ivory" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@fh.Legitimacy</span><span class="ui-fig-l">Legitimacy<Icon Name="chev" Tone="brass" Size="10" Class="@(_made ? "hu-chev open" : "hu-chev")" /></span></span></button>
-                    <span class="ui-fig hu-fig" title="@($"{CharacterScreen.Cap(Counted.Worlds(worlds.Count))} and {Counted.Stations(stations.Count)}")"><Icon Name="ringed-planet" Tone="ivory" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@worlds.Count<small>/@stations.Count</small></span><span class="ui-fig-l">Worlds, stations</span></span></span>
+                    <span class="ui-fig hu-fig" title="@($"{CharacterScreen.Cap(Counted.Worlds(worlds.Count))} and {Counted.Stations(stations.Count)}")"><Icon Name="ringed-planet" Tone="ivory" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@worlds.Count</span><span class="ui-fig-l">@(stations.Count > 0 ? $"Worlds, {Counted.Stations(stations.Count)}" : "Worlds")</span></span></span>
                     <span class="ui-fig hu-fig" title="@($"{CharacterScreen.Cap(Counted.Hulls(hullsN))}{(FleetSystem.CampaignTarget(w, fh.Id) is { } ct0 ? $", campaigning on {w.Galaxy?.System(ct0)?.Name ?? ct0}" : "")}")"><Icon Name="fleet" Tone="steel" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@hullsN</span><span class="ui-fig-l">Hulls</span></span></span>
                     <span class="ui-fig hu-fig" title="@($"{Money.Show(fh.Wealth)}{(w.Foreign(fh.Id) ? ": a nation, not ranked among the houses" : ", " + Wealth.TierFor(w, fh.Id))}{(fh.Debt > 0 ? ", in debt" : "")}")"><Icon Name="money-stack" Tone="brass" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@Money.Show(fh.Wealth)</span><span class="ui-fig-l">Wealth</span></span></span>
                     <span class="ui-fig hu-fig" title="@($"{CharacterScreen.Cap(Counted.Seats(seatsN))}{(FactionSystem.Of(w, fh.Id) is { } fb1 ? $", {fb1.Name}{(fb1.LeaderHouseId == fh.Id ? " (leads)" : "")}" : "")}{(w.Counter("motions_passed:" + fh.Id) > 0 ? $", {Counted.Motions(w.Counter("motions_passed:" + fh.Id))} carried" : "")}{(SenateSystem.Embargoed(w, fh.Id) ? ", under embargo" : "")}")"><Icon Name="greek-temple" Tone="ivory" Size="24" /><span class="ui-fig-vv"><span class="ui-fig-v">@seatsN</span><span class="ui-fig-l">Seats</span></span></span>
@@ -356,7 +399,7 @@
                 <div class="person hu-person">
                     <Row Name="@ch.Name" Tip="@(string.Join("\n", (cn != null && cn.Flags.Count > 0 ? cn.Flags.Select(f => Marks.Label(f) + ": " + Marks.Tip(f)) : Enumerable.Empty<string>()).Concat(more.Select(o => "Also: " + ActOf(o).verb + (o.Refusal is { Length: > 0 } rr ? " (" + LawsScreen.Say(rr) + ")" : "")))))">
                         <Picture><Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Accent="@fh.AccentColor" Size="46" Height="56" /></Picture>
-                        <Sub>@(crn != null ? crn + " · " : "")@ch.Age@(ch == head ? " · head" : "")@(ch.Flags.Contains(FleetSystem.AchillesFlag) ? " · Achilles" : "")@if (cn != null && cn.Flags.Count > 0) { <span class="you-marks hu-marks">@foreach (var f in cn.Flags.Take(2)) { <em title="@Marks.Tip(f)">@Marks.Label(f)</em> }</span> }</Sub>
+                        <Sub>@(crn != null ? crn + " · " : "")@ch.Age@(ch.Id == head?.Id ? " · head" : "")@(ch.Flags.Contains(FleetSystem.AchillesFlag) ? " · Achilles" : "")@if (cn != null && cn.Flags.Count > 0) { <span class="you-marks hu-marks">@foreach (var f in cn.Flags.Take(2)) { <em title="@Marks.Tip(f)">@Marks.Label(f)</em> }</span> }</Sub>
                         <Cells>@if (ch.Id != pid) { <span class="ui-cell @(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="What they think of you">@Signed(d)@if (rel?.Bond is { } bnd && bnd != BondType.None) { <small>&nbsp;@bnd.ToString().ToLowerInvariant()</small> }</span> }</Cells>
                         <Action><span class="hs-acts hu-acts">
                             @if (first != null)

@@ -186,7 +186,7 @@
                                 <td>@h.HeadName <span class="ui-dim">@h.HeadRank</span></td>
                                 <td><span class="ac-party" style="--pc:@h.PartyAccent"><i></i>@h.Party.Replace("The ", "")</span></td>
                                 <td class="n">@h.Weight</td><td class="n">@h.Worlds</td><td class="n">@h.Hulls</td>
-                                <td class="n"><b class="@(h.Disposition < -20 ? "ui-down" : h.Disposition > 20 ? "ui-up" : "")">@Signed(h.Disposition)</b></td>
+                                <td class="n"><b class="@(Regard.Tone(h.Disposition) == "down" ? "ui-down" : Regard.Tone(h.Disposition) == "up" ? "ui-up" : "")" title="@($"{h.HeadName} {Regard.Thinks(h.Disposition)} ({Regard.Signed(h.Disposition)})")">@Signed(h.Disposition)</b></td>
                             </tr>
                         }
                         </ChildContent>
