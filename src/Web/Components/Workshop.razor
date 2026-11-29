@@ -75,7 +75,7 @@
 
     @if (_tab == "person")
     {
-        <Section Title="The person" Info="Who you are when the saga opens. Age is fixed at sixteen for a start at the Academy.">
+        <Section Title="The person" Info="@($"Who you are when the saga opens. Age is fixed at {Counted.Word(CharacterWorkshop.AcademyAge)} for a start at the Academy.")">
             <div class="ws-namerow">
                 <input class="fr-in ws-title-in" value="@c.Name" aria-label="Name" title="Given name and family name; left empty, the dice name them" @onchange="e => { string was = Surname(c.Name); c.Name = Text(e); /* the family name follows the person's until it is set by hand */ if (c.HouseName.Length == 0 || c.HouseName == was || !_houseNamed) c.HouseName = Surname(c.Name); Changed(); }" placeholder="A name by the dice" />
             </div>
@@ -83,7 +83,7 @@
                 <span class="ws-k">Sex</span>
                 <Segmented Value="@c.Sex" Options="@(new[] { ("male", "Male", "A man"), ("female", "Female", "A woman") })" OnChange="v => { c.Sex = v; Changed(); }" />
                 <span class="ws-k">Age</span>
-                @if (c.Academy) { <span class="ws-v" title="A cadet at the Academy is sixteen">16</span> }
+                @if (c.Academy) { <span class="ws-v" title="@($"A cadet at the Academy is {Counted.Word(CharacterWorkshop.AcademyAge)}")">@CharacterWorkshop.AcademyAge</span> }
                 else { <Stepper Value="@c.Age" Min="@CharacterWorkshop.MinAge" Max="@CharacterWorkshop.MaxAge" Format="@(v => v + " years")" OnChange="v => { c.Age = v; Changed(); }" /> }
                 <span class="ws-k">Service</span>
                 <span class="fr-picks ws-tracks">@foreach (var t in content.Careers.Defs) { var tid = t.Id; <button class="fr-pick @(c.Track == tid ? "on" : "")" title="@t.NameIn(era)" @onclick="() => { c.Track = tid; c.Rank = Math.Min(c.Rank, content.Careers.MaxRank(tid) ?? 0); Changed(); }"><Icon Name="@TrackIcon(tid)" Tone="@(c.Track == tid ? "brass" : "ivory")" Size="18" />@Cap(t.NameIn(era))</button> }</span>
@@ -380,7 +380,7 @@
     }
     else if (_tab == "family")
     {
-        @if (c.Academy) { <p class="fr-note hint lone">A cadet of sixteen has no spouse or children. Brothers and sisters may be set.</p> }
+        @if (c.Academy) { <p class="fr-note hint lone">A cadet of @Counted.Word(CharacterWorkshop.AcademyAge) has no spouse or children. Brothers and sisters may be set.</p> }
         else
         {
             <Section Title="Spouse" Info="A husband or a wife; name a house and the marriage is a tie to it.">
@@ -442,7 +442,7 @@
         <Section Title="The age" Info="The Republic of houses, or the Imperium under a living Emperor.">
             <div class="chips fr-picks"><button class="chip @(c.Imperium ? "" : "on")" @onclick="() => SetEra(false)"><Icon Name="greek-temple" Tone="@(c.Imperium ? "ivory" : "brass")" Size="18" />The Republic</button><button class="chip @(c.Imperium ? "on" : "")" @onclick="() => SetEra(true)"><Icon Name="throne-king" Tone="@(c.Imperium ? "brass" : "ivory")" Size="18" />The Imperium, under a living Emperor</button></div>
         </Section>
-        <Section Title="Where the story opens" Info="In the world at the age you chose, or a year at the Academy (the Institute, in the Imperium) at sixteen.">
+        <Section Title="Where the story opens" Info="@($"In the world at the age you chose, or a year at the Academy (the Institute, in the Imperium) at {Counted.Word(CharacterWorkshop.AcademyAge)}.")">
             <div class="chips fr-picks"><button class="chip @(c.Academy ? "" : "on")" @onclick="() => { c.Academy = false; Changed(); }"><Icon Name="ringed-planet" Tone="@(c.Academy ? "ivory" : "brass")" Size="18" />In the world, at the age chosen</button><button class="chip @(c.Academy ? "on" : "")" @onclick="StartAtAcademy"><Icon Name="open-book" Tone="@(c.Academy ? "brass" : "ivory")" Size="18" />At @(c.Imperium ? "the Institute" : "the Academy"), at sixteen</button></div>
         </Section>
         <Section Title="Friends and rivals" Info="A friend's head thinks well of you from the first day; a rival's does not, and that is worth two points back.">
@@ -665,7 +665,7 @@
         Changed();
     }
     private RenderFragment KinDetail(KinSpec k, string what) => @<div class="ws-line sub" data-kin-detail="@what">
-        @if (k.Age < DynastySystem.AgeOfMajority) { <span class="ui-dim">Under sixteen: what they will be comes with the years.</span> }
+        @if (k.Age < DynastySystem.AgeOfMajority) { <span class="ui-dim">Under @Counted.Word(DynastySystem.AgeOfMajority): what they will be comes with the years.</span> }
         else
         {
             var careers = G.Content!.Careers; string service = k.Track.Length > 0 ? k.Track : Spec.Track; int top = Math.Min(WorkshopLimits.For(Spec.Mode).MaxKinRank, careers.MaxRank(service) ?? 0);

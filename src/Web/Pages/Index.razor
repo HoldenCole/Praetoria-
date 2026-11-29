@@ -49,7 +49,7 @@ else if (G.World!.InAcademy && G.Academy() is { } am)
         @if (am.Tutorial.Length == 0)
         {
             @* the first morning at the Academy (docs/ACADEMY.md): a box over the hall, how the lectures are to be given *@
-            <Box BoxClass="epilogue-box ac-welcome" Glyph="@(am.Register == "imperium" ? "eagle-emblem" : "open-book")" Kicker="@((am.Register == "imperium" ? "Under the Imperium" : "In the Republic") + " · age sixteen")" Title="@am.SchoolName" Width="min(52rem, calc(100vw - 2rem))">
+            <Box BoxClass="epilogue-box ac-welcome" Glyph="@(am.Register == "imperium" ? "eagle-emblem" : "open-book")" Kicker="@((am.Register == "imperium" ? "Under the Imperium" : "In the Republic") + $" · age {Counted.Word(G.World!.Protagonist?.Age ?? AcademySystem.EntryAge)}")" Title="@am.SchoolName" Width="min(52rem, calc(100vw - 2rem))">
                 <ChildContent>
                     <p class="epi-text">@am.Blurb</p>
                     <p class="epi-text">@(_beenBefore ? "You have passed out of here before. The lectures can be the short course: the state of the Reach, the houses that matter, and who is in your year." : "If this is your first time in the Reach, the lectures will teach you how all of it works, a little each term: the Senate, the houses, the law, coin, fleets, and what lies beyond.")</p>
@@ -220,7 +220,7 @@ else
         <ProfileCard />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
-            <Box BoxClass="epilogue-box" Glyph="laurels" Kicker="Passing out · age seventeen" Title="@($"{AcademySystem.Ordinal(grad.Place)} of {grad.Of}")" Width="min(46rem, calc(100vw - 2rem))">
+            <Box BoxClass="epilogue-box" Glyph="laurels" Kicker="@($"Passing out · age {Counted.Word(G.World!.Protagonist?.Age ?? AcademySystem.EntryAge + 1)}")" Title="@($"{AcademySystem.Ordinal(grad.Place)} of {grad.Of}")" Width="min(46rem, calc(100vw - 2rem))">
                 <ChildContent>
                     <p class="epi-text">@G.World!.Protagonist!.Name passes out of @grad.SchoolName @(grad.Place == 1 ? "first of the year" : grad.Place <= Math.Max(1, grad.Of / 3) ? "with honours" : "in the body of the year") and is commissioned @grad.RankName in @grad.ServiceName.</p>
                     @if (grad.Friends.Count > 0) { <p class="epi-text">Friends made: @string.Join(", ", grad.Friends).</p> }

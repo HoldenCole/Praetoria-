@@ -271,7 +271,7 @@
             }
         </ChildContent>
         <Foot>
-                <span class="ac-foot-t">@(a.FinalTerm ? $"You leave at seventeen, commissioned into {(asked != null ? asked.Name : "the service")}. The world begins." : $"{Counted.Terms(termsLeft)} {Counted.Remain(termsLeft)} after this one.")</span>
+                <span class="ac-foot-t">@(a.FinalTerm ? $"You leave at {Counted.Word(AcademySystem.EntryAge + 1)}, commissioned into {(asked != null ? asked.Name : "the service")}. The world begins." : $"{Counted.Terms(termsLeft)} {Counted.Remain(termsLeft)} after this one.")</span>
                 <button class="ui-btn primary ac-end" @onclick="OnEndTerm" title="@(open > 0 ? $"{Counted.Matters(open)} unanswered: ending the term sets them aside" : a.FinalTerm ? "Pass out of the Academy and begin" : "End the term")">@(a.FinalTerm ? "Pass out" : "End the term")<Icon Name="chev" Tone="dark" Size="13" />@if (open > 0) { <span class="ac-badge">@open</span> }</button>
         </Foot>
     </WindowFrame>
