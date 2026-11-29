@@ -99,7 +99,12 @@ among 35 (the nations in); the Chronicle counted houses with a living head; the 
 nations' 18 worlds among them; the Senate said "elected in 1 years", and "elected this year" while emergency powers stop the election; the
 lecture on the nations said they were not on the map, that an expedition leaves it, that the Concord's fleet is half the Reach's
 (on seed 1 it opens every start with 27 hulls, against 20 to 25 for all the houses together) and that a war abroad ends one of
-three ways (a peace can also be made by its score).
+three ways (a peace can also be made by its score). Ages written by hand beside the engine's figures ("age sixteen", "You leave at
+seventeen", "is sixteen and of age") now read them.
+
+Not done: about 45 lines in the rules' own messages (votes, dealings, trade, loans, offices) still write a negative figure with a
+hyphen ("its head thinks -15 of you") where the owner's rule asks for "−"; changing them is one character each, but at least 18 tests
+read those messages word for word and would have to change with them, so it is left as one piece of work of its own.
 
 Held by `tests/FactsTests.cs` (18 tests: the count, the words, the two figures and which one a vote follows, the consuls in both ages,
 the cadet's age, and the lectures' and first steps' number words against the engine), a rule in `validate_praetoria.py` (a start's

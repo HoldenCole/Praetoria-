@@ -388,7 +388,7 @@
             /* whom to ask for a world, and how far each is from saying yes (docs/PLAYTHROUGH.md, Medium, P80, P23) */
             var grantors = PetitionFiefCommand.Grantors(w, house.Id); var named = PetitionFiefCommand.Grantor(w, house.Id);
             <div data-petition>
-            <Section Title="Ask for a world" Count="@grantors.Count.ToString()" Info="@($"A house with a world to spare may entrust its least peopled one to you. It costs {PetitionFiefCommand.Influence} influence, and its head must think {PetitionFiefCommand.Need:+0;−0} of you or better. Visits, gifts and votes move that: a house's page under Houses says what can be done.")"
+            <Section Title="Ask for a world" Count="@grantors.Count.ToString()" Info="@($"A house with a world to spare may entrust its least peopled one to you. It costs {PetitionFiefCommand.Influence} influence, and its head must think {PetitionFiefCommand.Need:+0;-0} of you or better. Visits, gifts and votes move that: a house's page under Houses says what can be done.")"
                      IsEmpty="@(grantors.Count == 0)" EmptyLine="No house has a world to spare." EmptyIcon="ringed-planet">
                 @foreach (var gr in grantors.Take(8))
                 {

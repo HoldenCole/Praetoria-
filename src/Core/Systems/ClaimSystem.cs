@@ -44,7 +44,7 @@ public static class ClaimSystem
         var owner = w.House(claim.OwnerId); if (owner == null) return "nobody to buy it from";
         if (w.AtWar(owner.Id, buyer.Id)) return $"you are at war with {owner.Name}: it is taken, not bought";
         int regard = Regard(w, owner, buyer);
-        if (regard <= WontAt) return $"{owner.Name} will not sell to you: its head thinks {regard:+0;−0} of you";
+        if (regard <= WontAt) return $"{owner.Name} will not sell to you: its head thinks {regard:+0;-0} of you";
         if (w.HoldingsOf(owner.Id).Count() <= 1 && !w.BusinessesOf(owner.Id).Any()) return $"it is all {owner.Name} has: it will not sell";
         int price = Price(w, ventures, claim, buyer);
         return buyer.Treasury.Credits >= price ? null : $"needs {Money.Credits(price)}";

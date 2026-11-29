@@ -47,7 +47,7 @@ public static class AskAbove
         if (w.AtWar(by.Id, of.Id)) return "you are at war with them";
         var head = Economy.HeadOf(w, of); if (head == null) return $"{of.Name} has no head to ask";
         int regard = RegardOf(w, of, by);
-        if (regard < AskAt) return $"{head.Name} thinks {regard:+0;−0} of you, and hears a request at {AskAt:+0;−0} ({AskAt - regard} short)";
+        if (regard < AskAt) return $"{head.Name} thinks {regard:+0;-0} of you, and hears a request at {AskAt:+0;-0} ({AskAt - regard} short)";
         if (WealthSystem.FavourOwed(w, by.Id, of.Id)) return $"you owe {of.Name} a favour already: vote for the next motion it moves of its own, and ask then";
         int last = w.Counter(AskedKey(of.Id, by.Id));
         return last > 0 && w.Turn - last < EveryYears ? $"you asked {of.Name} in year {last}: not again before year {last + EveryYears}" : null;

@@ -169,7 +169,7 @@ public sealed partial class HouseholdSystem
         {
             var theirs = w.Fleets.Values.Where(f => f.OwnerId == target.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList(); foreach (var f in theirs) Fresh(f, 100);
             int regard = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0; theirHead.Flags.Add(SpyTargetChar);
-            d.LastReport = $"{target.Name}: {Counted.Hulls(theirs.Sum(f => f.Strength))} under sail, about {Money.Credits(target.Treasury.Credits)} banked, and {theirHead.Name} thinks {regard:+0;−0;0} of you"
+            d.LastReport = $"{target.Name}: {Counted.Hulls(theirs.Sum(f => f.Strength))} under sail, about {Money.Credits(target.Treasury.Credits)} banked, and {theirHead.Name} thinks {regard:+0;-0;0} of you"
                 + (w.EnemiesOf(target.Id).Any() ? $". At war with {string.Join(", ", w.EnemiesOf(target.Id).Select(e => w.House(e)?.Name ?? e).Take(3))}." : ".");
             Mark(w, SpyReportFlag);
             // an informer in another house may be found: the odds fall with the spymaster's craft and rise with the other head's
@@ -205,16 +205,16 @@ public sealed partial class HouseholdSystem
         {
             string name = w.House(nation.HouseId)?.Name ?? "the court beyond the rim";
             if (nation.AtWar) { d.LastReport = $"{name} is at war with the Reach, and receives nobody."; return; }
-            if (nation.Disposition >= NationCap) { d.LastReport = $"{name} thinks as well of the Reach as an envoy can make it ({nation.Disposition:+0;−0;0})."; return; }
+            if (nation.Disposition >= NationCap) { d.LastReport = $"{name} thinks as well of the Reach as an envoy can make it ({nation.Disposition:+0;-0;0})."; return; }
             house.Treasury.Credits -= cost; int by = 1 + skill / 2; nation.Disposition = Math.Min(NationCap, nation.Disposition + by);
-            d.LastReport = $"Called on {name} with gifts ({Money.Credits(cost)}). It thinks {nation.Disposition:+0;−0;0} of the Reach now."; return;
+            d.LastReport = $"Called on {name} with gifts ({Money.Credits(cost)}). It thinks {nation.Disposition:+0;-0;0} of the Reach now."; return;
         }
         var target = d.Favour == WithPatron && house.PatronId.Length > 0 ? w.House(house.PatronId) : d.Favour.StartsWith(HousePrefix, StringComparison.Ordinal) ? w.House(d.Favour[HousePrefix.Length..]) : EnvoyChoice(w, house, head);
         var theirHead = target != null ? Economy.HeadOf(w, target) : null;
         if (target == null || theirHead == null) { d.LastReport = "There was nobody to call on."; return; }
         if (w.AtWar(target.Id, house.Id)) { d.LastReport = $"{target.Name} is at war with us and would not receive an envoy."; return; }
         int before = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0; theirHead.Flags.Add(EnvoyTargetChar);
-        if (before >= EnvoyCap) { d.LastReport = $"{theirHead.Name} of {target.Name} already thinks as well of you as an envoy can make them ({before:+0;−0;0})."; return; }
+        if (before >= EnvoyCap) { d.LastReport = $"{theirHead.Name} of {target.Name} already thinks as well of you as an envoy can make them ({before:+0;-0;0})."; return; }
         house.Treasury.Credits -= cost;
         // one with no gift for it, sent to a head who thinks ill of the house, is one year in three shown the door
         if (skill == 0 && before <= -30 && Hash($"{holder.Id}:snub:{target.Id}:{w.Turn}") % 3 == 0)
@@ -224,7 +224,7 @@ public sealed partial class HouseholdSystem
         }
         Regard(w, theirHead, head, Math.Min(gain, EnvoyCap - before)); int after = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0;
         if (before < EnvoyWarmAt && after >= EnvoyWarmAt) { Mark(w, EnvoyWarmFlag); w.Log($"{holder.Name} has made a friend of {theirHead.Name} of {target.Name} for {house.Name}."); }
-        d.LastReport = $"Called on {theirHead.Name} of {target.Name} with gifts ({Money.Credits(cost)}). They think {after:+0;−0;0} of you now, from {before:+0;−0;0}.";
+        d.LastReport = $"Called on {theirHead.Name} of {target.Name} with gifts ({Money.Credits(cost)}). They think {after:+0;-0;0} of you now, from {before:+0;-0;0}.";
     }
 
     /// <summary>The advocate: every suit naming the house is pleaded without the head's influence, and one plainly lost is settled

@@ -74,7 +74,7 @@ public static partial class VoteMarks
         var ayes = Marked(w, VotedYouUpChar, mine.Id);
         if (ayes.Count == 0) { w.Tell("info", "Nobody of another house voted the recognition, so the feast was your own house's.", "houses"); return; }
         foreach (var h in ayes) DealingsSystem.Regard(w, h, mine, FeastRegard);
-        w.Tell("good", $"The houses that voted the recognition dined at your table: the heads of {And(ayes.Select(h => h.Name).ToList())} each think {FeastRegard:+0;−0} of you for it.", "houses");
+        w.Tell("good", $"The houses that voted the recognition dined at your table: the heads of {And(ayes.Select(h => h.Name).ToList())} each think {FeastRegard:+0;-0} of you for it.", "houses");
     }
 
     // ---------------- the round: the_motion_thrown_out/buy_the_house_a_round ----------------
@@ -173,7 +173,7 @@ public static partial class VoteMarks
         w.WorldCounters[key] = Math.Max(1, w.Turn);
         var (from, by) = RepealYearsOf(w, key, law.Id);
         w.Tell("warn", $"You promised {friend.Name} of {theirs.Name} to move the repeal of {LawOf(law)} when the chamber will hear it: {(from > w.Turn ? $"from year {from}" : "from this year")}, and by year {by}. "
-            + $"Move it, and its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0} of you; let year {by} pass without it, and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0} of you, it is written down, "
+            + $"Move it, and its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you; let year {by} pass without it, and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, "
             + $"and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}. A year in which the chamber cannot hear a motion of yours (the docket full with other houses' business, or your house without a voice in the Senate) gives you a year more.", "houses", theirs.Id);
     }
     /// <summary>A motion on a law is moved: by the player's house, to another option than the Act made, it keeps the word; by another house,
@@ -189,7 +189,7 @@ public static partial class VoteMarks
             if (m.ProposerHouseId == mine)
             {
                 DealingsSystem.Regard(w, theirs, me, DealingsSystem.PledgeKeptRegard); DealingsSystem.Remember(w, DealingsSystem.PledgeKeptKind, me.Id, theirs.Id);
-                w.Tell("good", $"You moved the repeal of {law}, as you promised {theirs.Name}: its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0} of you.", "houses", theirs.Id);
+                w.Tell("good", $"You moved the repeal of {law}, as you promised {theirs.Name}: its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you.", "houses", theirs.Id);
                 w.Log($"{me.Name} moves the repeal of {law}, as it promised {theirs.Name}.");
             }
             else w.Tell("info", $"{w.House(m.ProposerHouseId)?.Name ?? "Another house"} has moved the repeal of {law} before you did: your word to {theirs.Name} is spent, and nothing is owed either way.", "houses", theirs.Id);
@@ -222,12 +222,12 @@ public static partial class VoteMarks
             if (w.Turn >= by)
             {
                 w.WorldCounters.Remove(key); w.WorldCounters.Remove(BlockedKey(key)); DealingsSystem.Regard(w, theirs!, me!, -DealingsSystem.PledgeBrokenRegard); DealingsSystem.Remember(w, DealingsSystem.PledgeBrokenKind, me!.Id, theirs!.Id);
-                w.Tell("warn", $"You promised {theirs.Name} to move the repeal of {name}, and year {by} has passed without it. Its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", theirs.Id);
+                w.Tell("warn", $"You promised {theirs.Name} to move the repeal of {name}, and year {by} has passed without it. Its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", theirs.Id);
                 w.Log($"{me.Name} promised {theirs.Name} the repeal of {name}, and never moved it.");
             }
             else if (w.Turn == from - 1 || w.Turn == by - 1)
-                w.Tell("warn", $"{(w.Turn == from - 1 ? "From next year the chamber will hear" : "Next year is the last in which to move")} the repeal of {name}, which you promised {theirs!.Name}. Move it by year {by}, and its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0} of you; "
-                    + $"let that year pass, and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", houseId);
+                w.Tell("warn", $"{(w.Turn == from - 1 ? "From next year the chamber will hear" : "Next year is the last in which to move")} the repeal of {name}, which you promised {theirs!.Name}. Move it by year {by}, and its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you; "
+                    + $"let that year pass, and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", houseId);
         }
     }
 

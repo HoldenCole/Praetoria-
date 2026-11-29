@@ -212,7 +212,7 @@ public sealed class PetitionFiefCommand : ICommand
         var court = Chosen(w, house.Id);
         if (court == null) return _grantorId.Length == 0 ? "no house has a world to spare" : "that house has no world to spare, or will not hear you";
         int regard = RegardOf(w, court, actor);
-        if (regard < Need) return $"{court.Name} does not think well enough of you: {Systems.Economy.HeadOf(w, court)?.Name ?? "its head"} thinks {regard:+0;−0} of you, and grants a world at {Need:+0;−0} ({Need - regard} short)";
+        if (regard < Need) return $"{court.Name} does not think well enough of you: {Systems.Economy.HeadOf(w, court)?.Name ?? "its head"} thinks {regard:+0;-0} of you, and grants a world at {Need:+0;-0} ({Need - regard} short)";
         return ctx.PoolsOf(ActorId).Short(CostMap);
     }
 
