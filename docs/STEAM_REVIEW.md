@@ -155,6 +155,18 @@ tests. Not done: at 145 percent the event window is about
 1,300 pixels wide and its paintings, drawn 768 wide, are stretched past the 1.2 of the visual system (a set at 1536 wide is wanted,
 docs/VISUAL_SYSTEM.md 14); sizes.js looks at each window's first tab unless asked for every tab; Firefox has not been run.
 
+## Built after the review: guidance, the last forms and item 13 (2026-11-28 and 29)
+
+| What | What was built | Where |
+|---|---|---|
+| Guided or sandbox (the owner: "the goal on screen should be able to be disabled") | The aim helps a new player who wants guidance; a player who wants the sandbox can turn it off in three places: Guidance in Options, a Guidance section on the new-saga screen, and a close on the aim itself, after which a note says how to have it back. The choice is the browser's and holds for every saga. A sandbox still shows the warning before ruin, alone; a newcomer's saga begun as a sandbox has no first steps pinned. | docs/GOALS.md ("Guided or sandbox"); tests/GoalTests.cs; tools/browser/aim.js (17 checks) |
+| The screens that looked like forms (docs/VISUAL_SYSTEM.md 15) | The creator's character section, every tab of the workshop, the upbringing of grown kin and the Senate's pledge are tiles, cards and plates (two new parts, PickTile and PickCard, 4.19); the motion form on the Senate's Motions tab, the last, chooses its law from the Select part with the laws under their categories and what the law would be set to from cards. No native select is left in the game. | docs/VISUAL_SYSTEM.md 4.12, 4.19, 15; tests/CreationPreviewTests.cs |
+| 13: a decided war ends | A war past six years is weary: the side ahead takes tribute or a world for a peace instead of refusing every one; a house ahead of the player's sends its terms ("The Victor's Terms": pay, give up a world, or fight on), and one behind or level sues. The battles the house fought in a year are a card after End Year, with the hulls, the losses and the score. Sieges were already drawn on the map (the siege clock on a system's name). In 20 years of every start the new report came 5 times with no misfire, and the soak of 22 games had no failure. | docs/MILITARY.md ("A decided war ends"); tests/WarWearinessTests.cs, YearMomentsTests.cs |
+
+Where the thirteen stand: 2 to 7 and 11 to 13 are built; 10 is built in its small part (no new picture is painted); 1 (sound)
+waits on the owner's choice of licences; 8 (numbers that disagree) and 9 (motion) are next. Small things done on the way: Ctrl+S
+saves the saga.
+
 ## The order of work
 
 1. A week of the small fixes anyone could screenshot: the web-page feel, the map offline, the player's face on others,

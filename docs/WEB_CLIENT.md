@@ -75,7 +75,8 @@ played in it; the page reads them before the game starts, so the title is alread
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
 
-The window also lists the keys. They cannot be changed to others; that is not built.
+The window also lists the keys. They cannot be changed to others; that is not built. Ctrl+S (Cmd+S on a Mac) saves the saga as
+Save in the game menu does, from anywhere in a game; the browser's own save of the page never happens (js/handling.js refuses it).
 
 **Sound.** The game has no music and no sound, so the window says so and offers no switch. A dead slider would be a lie.
 

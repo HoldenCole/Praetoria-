@@ -1,7 +1,8 @@
 // The keys and the seed (docs/WEB_CLIENT.md, "Settings" and "The seed of a new saga"): two new sagas roll different seeds and
 // ?seed=N is kept; Enter opens each unanswered report, goes on from what came of an answer (in the report's own window: to the next
 // report there, or on the last back to the map) and ends the year only when nothing is
-// waiting; the question asked before Quit takes Esc for its no and ignores Enter; a click on End Year and then Enter ends one year.
+// waiting; the question asked before Quit takes Esc for its no and ignores Enter; a click on End Year and then Enter ends one year;
+// Ctrl+S saves the saga.
 //
 //   node keys.js                 the published game must be served on :8112 (or PRAETORIA_URL)
 const { chromium } = require('playwright');
@@ -71,6 +72,15 @@ const seeded = require('./address')();
   out.push(`after a click on End Year: year ${await turn()}, focus on ${st.focus}, ${JSON.stringify(st)}`);
   await press('Enter'); await page.waitForTimeout(1500);
   const t3 = await turn(); check(t3 === t2 + 1, `a click on End Year then Enter ends one year (was ${t2}, now ${t3})`);
+
+  // Ctrl+S saves the saga, as Save in the game menu does, and the browser's own "save the page" never opens
+  await clear();
+  const savedBefore = await page.evaluate(() => { try { return localStorage.getItem('praetoria.autosave') || ''; } catch (e) { return ''; } });
+  await page.keyboard.press('Control+s'); await page.waitForTimeout(400);
+  const flashed = await page.evaluate(() => [...document.querySelectorAll('.toast.note')].some(t => /Saved/.test(t.innerText)));
+  await page.waitForTimeout(1600);
+  const savedAfter = await page.evaluate(() => { try { return localStorage.getItem('praetoria.autosave') || ''; } catch (e) { return ''; } });
+  check(flashed && savedAfter.length > 0 && (savedAfter !== savedBefore || savedBefore.length > 0), `Ctrl+S saves the saga and says so (toast ${flashed}, a save of ${savedAfter.length} characters)`);
   check(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `${fails.length} FAILED` : 'all passed');
   await browser.close();

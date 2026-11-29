@@ -334,6 +334,8 @@ else
     public async Task Key(string key)
     {
         if (G.Turn == null) return;
+        // Ctrl+S (Cmd+S) saves the saga as the Save in the game menu does; the browser's own save of the page is refused (js/handling.js)
+        if (key == "save") { if (G.World is { IsDynastyDead: false } && G.Asking == null) await SaveLocal(); return; }
         // a box over everything (ConfirmBox.razor) holds the keys, so none reaches the desk behind it and ends the year there: the question
         // takes Escape for its "no" (its "yes" wants a click, as it cannot be taken back), and what came of an answer takes Enter or Escape
         if (G.Asking != null) { if (key == "Escape") G.Answer(false); return; }

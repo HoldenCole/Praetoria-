@@ -253,6 +253,8 @@
           // again (a click on End Year, then Enter to close the brief, ended a second year)
           window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement) b.blur(); } }, true);
           window.addEventListener('keydown', e => {
+            // Ctrl+S (Cmd+S on a Mac) saves the saga, anywhere in the game; js/handling.js refuses the browser's own save of the page
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.repeat && (e.key === 's' || e.key === 'S')) { e.preventDefault(); ref.invokeMethodAsync('Key', 'save'); return; }
             if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return; if (e.ctrlKey || e.metaKey || e.altKey) return;
             // Enter on a control the keyboard went to (by Tab) presses that control, and only that
             if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, a[href], [role=button]')) return;
