@@ -82,7 +82,7 @@
   .ex-shares .ui-table th:nth-child(5), .ex-shares .ui-table td:nth-child(5) { display: none; }
   .ex-found .ui-table th:nth-child(5), .ex-found .ui-table td:nth-child(5) { display: none; }
   .ex-table .ui-spark { width: 3.2rem; }
-  .ex-table .ex-quote { display: none; }
+  .ex-table .ex-quote { flex-basis: 100%; order: 9; white-space: normal; }   /* whose each price is stays said: under the plates in a narrow window, not hidden (docs/STEAM_REVIEW.md 8) */
 }
 
 /* who holds what: one line a good, the holders as marks of their house's colour */
