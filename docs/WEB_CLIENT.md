@@ -73,6 +73,7 @@ played in it; the page reads them before the game starts, so the title is alread
 | Number keys open windows | On by default, in the order of the rail. |
 | Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). Until the player chooses, a first game shows them by themselves for its first three years and Options says "On for your first years"; every other game leaves them off. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`; `GameClient.LabelsByThemselves`). |
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
+| Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the year turns with a moment of ceremony, the top bar's figures count to their new values, fleets glide along their lanes, and the buttons lift under the pointer and press when held. Reduced: nothing moves by itself, and the new year, the new figures and the fleets' new places are there at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`), and `css/motion.css`, `js/motion.js` and `js/space.js` read that. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
 
 The window also lists the keys. They cannot be changed to others; that is not built. Ctrl+S (Cmd+S on a Mac) saves the saga as
@@ -138,6 +139,38 @@ there are no cards. The cards are drawn from what the year recorded (the deaths,
 the wars' accounts, the sieges, the docket, and the house's rank as each year opened); `tests/YearMomentsTests.cs` holds
 them, and `tools/browser/moments.js` plays a start until a death and a birth have come and checks the order, the names and
 the faces in a browser.
+
+**The turn of the year** (2026-11-29, docs/STEAM_REVIEW.md 9; docs/VISUAL_SYSTEM.md 3.12) comes before all of these, while the engine
+works: End Year presses in and its hourglass turns over, a light crosses the top bar, the map dims and the year rolls over on the date
+plate, about a second in all. It takes no time of its own: `EndTurnNow` asks `praetoriaMotion.turn` (`js/motion.js`) to stage it, waits
+the one frame that draws its start, and the engine works the year as before while the browser plays the rest on its own thread (every
+part of it is a transform or an opacity). The page draws nothing in that frame, End Year or Enter pressed in it ends no second year, and
+a key pressed in it is read once the new year stands. A click or a key while it plays ends it at once, and is not taken from the game:
+the script's listeners are passive and refuse nothing, so Enter still closes the year in brief and still opens each unanswered report in
+turn. Then the top bar's figures count to their new values (the figure in the page is the true one throughout; the count is drawn over
+it) and a fleet that moved glides when the map is seen. `<html data-settled>` says when all of it is over. Reduced motion (Settings)
+leaves it all out.
+
+## The loading screen
+
+Built 2026-11-29 (docs/STEAM_REVIEW.md 9). When a saga was begun, continued or loaded, the title stood frozen under the pressed button
+while the engine made or read the world, and then the screen went straight to a half-built page, the map black until it had drawn. Now
+`Components/LoadingScreen.razor` (`css/win/loading.css`) stands in front from the press: the saga's painting in the window frame (a
+start's own, as the creator shows it; a world of the Reach for a saga continued or loaded; the title's art for a character of one's
+own), the house's wax seal in a brass ring that turns, the kicker ("A new saga · The Republic", "Continue the saga"), the house's name
+and a line about the saga (the protagonist as the creator makes them; for a saved saga, who heads the house and the year), and under it
+the real steps with a brass bar that follows them: the Reach made (or the saga read), the map laid out, the map drawn. For a saved saga
+the house is not known until it is read, so a brass medallion stands in the ring until then.
+
+How it goes (`Index.razor`, `Loading` and `FinishLoading`; the creator's `Begin` asks for it through `OnLoading`): the loading screen is
+drawn once before the engine takes the page's thread (`praetoriaMotion.frame`), so its ring and bar go on turning and creeping on the
+browser's own thread while the world is made; once the world stands the shell is drawn under it and the first step ticks; the map's two
+steps tick as the map is laid out and draws (`praetoriaMotion.drawn` reads `praetoriaSpace` and writes `data-at` on the screen), and it
+fades away (`--mo-fade`) once the map has drawn its first frame (space.js says so with the event `praetoria:map-drawn`), or a second and a
+half after the shell stood at the most, so a slow machine never keeps the game behind it (a graphics card draws the first frame well within
+that; software drawing may not, and then the map draws in under the player's eyes). While it stands it holds the pointer, so nothing
+behind it is pressed unseen; keys still reach the game. Hooks: `[data-loading-screen]` ("making", then "built"), `data-at` (2, 3),
+`<html data-loading>` while it stands. `tools/browser/motion.js` checks it for a new saga and for Continue.
 
 ## What came of an answer
 

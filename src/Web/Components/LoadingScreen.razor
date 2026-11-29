@@ -1,0 +1,57 @@
+@* The loading screen (docs/WEB_CLIENT.md, "The loading screen"; docs/STEAM_REVIEW.md 9): when a saga is begun, continued or loaded, the
+   screen used to go straight from the title to a half-built page while the world was made and the map drawn for the first time. This
+   stands in front instead, built of the game's own parts: the saga's painting in the window frame (the start's own for a new saga, as the
+   creator shows it; a world of the Reach for one continued or loaded) over the same painting faint across the screen; on its foot the
+   house's wax seal in a brass ring that turns while the work goes on, the kicker, the house's name in Cinzel and a line about the saga;
+   under it the real steps, each lit as it is reached and ticked when done (the Reach made or the saga read, the map laid out, the map
+   drawn), with a brass bar that follows them. js/motion.js (praetoriaMotion.drawn) ticks the map's two steps on the element itself; the
+   shell's Index takes it away once the map has drawn its first frame, fading. The ring turns on the browser's own thread, so it keeps
+   turning while the engine makes the world. It holds the pointer, so nothing behind it is pressed unseen; a key still reaches the game. *@
+<div class="ld-veil @(Out ? "out" : "")" data-loading-screen="@(Built ? "built" : "making")" role="status" aria-live="polite" aria-label="@(Title.Length > 0 ? Title : "The saga") is being made ready">
+    <i class="ld-back" style="background-image:url('img/scenes/@(Scene).webp')" aria-hidden="true"></i>
+    <div class="ld-card">
+        <div class="ld-art" aria-hidden="true"><i style="background-image:url('img/scenes/@(Scene).webp')"></i></div>
+        <div class="ld-foot">
+            <div class="ld-seal" aria-hidden="true">
+                <i class="ld-ring"></i>
+                @if (HouseId.Length > 0) { <Sigil HouseId="@HouseId" Accent="@Accent" Size="64" Mode="seal" /> }
+                else { <span class="ld-medal"><Icon Name="hourglass" Tone="brass" Size="30" /></span> }
+            </div>
+            <div class="ld-words">
+                <div class="ui-kick">@Kicker</div>
+                <h1 class="ld-title">@(Title.Length > 0 ? Title : "The saga")</h1>
+                @if (Line.Length > 0) { <p class="ld-line">@Line</p> }
+            </div>
+        </div>
+        <i class="ui-win-frame" aria-hidden="true"></i>
+    </div>
+    <ol class="ld-steps" aria-hidden="true">
+        <li class="ld-step s1">@(Built ? FirstDone : FirstDoing)</li>
+        <li class="ld-step s2">Laying out the map</li>
+        <li class="ld-step s3">Drawing the map</li>
+    </ol>
+    <div class="ld-bar" aria-hidden="true"><i></i></div>
+</div>
+@code {
+    /// <summary>What a loading screen says before the world stands: the painting, the kicker, the house, the line, the house's arms and
+    /// colour (none for a save not yet read), and whether it is a saga begun or one saved.</summary>
+    public sealed record Info(string Scene, string Kicker, string Title, string Line, string HouseId, string Accent, bool Saved);
+    /// <summary>The painting, by its name in img/scenes.</summary>
+    [Parameter] public string Scene { get; set; } = "title";
+    [Parameter] public string Kicker { get; set; } = "A new saga";
+    /// <summary>The house's name, as the top bar writes it.</summary>
+    [Parameter] public string Title { get; set; } = "";
+    /// <summary>One line about the saga: who it is about, or where it was left.</summary>
+    [Parameter] public string Line { get; set; } = "";
+    /// <summary>The house whose seal stands on the painting, and its colour; with none yet (a save not yet read) a brass medallion.</summary>
+    [Parameter] public string HouseId { get; set; } = "";
+    [Parameter] public string Accent { get; set; } = "#d4a23e";
+    /// <summary>A saga begun (the Reach to be made) or one continued or loaded (to be read).</summary>
+    [Parameter] public bool Saved { get; set; }
+    /// <summary>The world stands: the first step is done and the map's two follow (js/motion.js ticks them).</summary>
+    [Parameter] public bool Built { get; set; }
+    /// <summary>Giving way to the map.</summary>
+    [Parameter] public bool Out { get; set; }
+    private string FirstDoing => Saved ? "Reading the saga" : "Making the Reach";
+    private string FirstDone => Saved ? "The saga is read" : "The Reach is made";
+}

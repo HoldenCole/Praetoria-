@@ -181,6 +181,8 @@ const scale = +(process.env.PRAETORIA_SCALE || 1);
   // ---- the game: the map, a window, the right button, the wheel ----
   await page.click('button.begin');
   await page.waitForSelector('.gs-shell', { timeout: 120000 });
+  // the loading screen gives way once the map has drawn (docs/WEB_CLIENT.md, "The loading screen"): the map is looked at under it
+  await page.waitForFunction(() => !document.documentElement.dataset.loading, null, { timeout: 60000 }).catch(() => {});
   const mapCame = await page.waitForFunction(() => { const s = window.praetoriaSpace; return !!(s && s.galaxies && s.galaxies.size > 0); }, null, { timeout: 30000 }).then(() => true, () => false);
   check(mapCame, 'the map is built (praetoriaSpace has a galaxy)');
   for (let i = 0; i < 8; i++) {   // the first visitor and any card that stands in front of the year step aside

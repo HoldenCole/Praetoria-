@@ -312,6 +312,7 @@ export class Galaxy {
 
   // ---------------- the model ----------------
   setModel(model) {
+    if (model) this.learnGlides(model);
     this.model = model;
     for (const l of this.labels) l.element.remove(); this.labels = []; this.pins = []; this.tokens = []; this.regionPins = []; this.realmPins = [];
     for (const grp of [this.objects, this.glowObjects]) while (grp.children.length) { const o = grp.children[0]; grp.remove(o); o.traverse?.(c => { if (c === this.terrMesh) return; c.geometry?.dispose?.(); if (c.material && !c.material.__shared) c.material.dispose?.(); }); }
@@ -487,7 +488,9 @@ export class Galaxy {
     }
   }
 
-  /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, with "?". */
+  /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, with "?".
+   *  A fleet that glides (learnGlides) stands in a pin of its own, where its glide has brought it, with the place it will take among the
+   *  fleets of the system it is bound for kept for it there. */
   buildFleets(model, byId) {
     const at = {}; for (const f of model.fleets) (at[f.systemId] ||= []).push(f);
     const spots = [[13, -33], [-45, -33], [13, -58], [-45, -58], [22, 6], [-54, 6]];
@@ -500,11 +503,92 @@ export class Galaxy {
         const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
         t.style.left = spots[k][0] + 'px'; t.style.top = spots[k][1] + 'px'; t.style.setProperty('--fc', f.isPlayer ? '#e9b949' : pirate ? '#a3324a' : f.accent);
         t.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${f.strength}${known ? '' : '?'}</b>`;
-        el.appendChild(t); this.tokens.push({ f, el: t, sx: s.x, sy: -s.y, dx: spots[k][0], dy: spots[k][1] });
+        const tok = { f, el: t, sx: s.x, sy: -s.y, dx: spots[k][0], dy: spots[k][1] };
+        const g = this.glides.get(f.id);
+        if (g && !g.done) {
+          // on its way: a pin of its own at the point of its glide
+          const own = document.createElement('div'); own.className = 'fleet-pin gliding'; own.appendChild(t);
+          const p = this.glidePoint(g); tok.sx = p.x; tok.sy = p.y; tok.glide = g;
+          const gl = new CSS2DObject(own); gl.position.set(p.x, p.y, 0); this.objects.add(gl); this.labels.push(gl); g.lab = gl; g.tok = tok;
+        } else el.appendChild(t);
+        this.tokens.push(tok);
       });
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
     }
   }
+
+  // ---------------- fleets that glide (docs/VISUAL_SYSTEM.md 7.3; docs/STEAM_REVIEW.md 9) ----------------
+  // A fleet that moved in the turn of a year goes along its lanes from the system it stood in to the one it stands in now, over about a
+  // second (--mo-glide in css/motion.css for one lane; a longer way a little longer), instead of being there at once. Only a fleet seen
+  // both before and after glides: the player's own, or one whose place is known for certain; one only reported, or one not seen before,
+  // is simply where it is now, so a glide never shows what the player does not know. A saga loaded is not a year turned: nothing glides.
+  // The glide waits while a box, a card or a report stands over the map (the year in brief, the year's moments), and while the map looks
+  // into a system, so it is seen; then it plays. A click on a fleet on its way picks it where it is (pick reads the glide's point).
+  // Reduced motion (Options): no glide. tools/browser/motion.js reads a fleet's place through praetoriaSpace.fleetAt.
+  /** The way between two systems along the lanes, as points on the map (the shortest by jumps), or a straight line if there is none. */
+  wayBetween(model, from, to) {
+    const byId = {}; for (const s of model.systems) byId[s.id] = s;
+    if (!byId[from] || !byId[to]) return null;
+    const next = {}; for (const l of model.lanes) { (next[l.a] ||= []).push(l.b); (next[l.b] ||= []).push(l.a); }
+    const back = { [from]: null }, queue = [from];
+    while (queue.length && !(to in back)) { const at = queue.shift(); for (const n of next[at] || []) if (!(n in back)) { back[n] = at; queue.push(n); } }
+    const ids = []; if (to in back) { for (let at = to; at != null; at = back[at]) ids.unshift(at); } else ids.push(from, to);
+    if (ids.length > 7) return null;   // so far in one year is no voyage to watch
+    return ids.map(id => ({ x: byId[id].x, y: -byId[id].y }));
+  }
+  /** On a new model: which fleets moved since the year before, and how. */
+  learnGlides(model) {
+    this.glides ||= new Map();
+    const seen = f => f.isPlayer || (f.confidence || 0) >= 100;
+    const before = this.placed, turned = before && before.key === model.key && model.turn === before.turn + 1;
+    let reduced = document.documentElement.dataset.motion === 'reduced';
+    const base = (() => { const v = getComputedStyle(document.documentElement).getPropertyValue('--mo-glide').trim(), n = parseFloat(v); return isNaN(n) ? 1000 : /ms$/.test(v) ? n : /s$/.test(v) ? n * 1000 : n; })();
+    if (base <= 0) reduced = true;
+    const now = new Map(model.fleets.map(f => [f.id, f]));
+    for (const id of [...this.glides.keys()]) { const g = this.glides.get(id), f = now.get(id); if (!f || f.systemId !== g.to || reduced || g.done) this.glides.delete(id); }
+    if (turned && !reduced) for (const f of model.fleets) {
+      const was = before.at.get(f.id); if (!was || was.systemId === f.systemId || !was.seen || !seen(f) || this.glides.has(f.id)) continue;
+      const way = this.wayBetween(model, was.systemId, f.systemId); if (!way) continue;
+      let len = 0; for (let i = 1; i < way.length; i++) len += Math.hypot(way[i].x - way[i - 1].x, way[i].y - way[i - 1].y);
+      if (len < 1) continue;
+      const jumps = way.length - 1, dur = base * Math.min(2.2, 1 + .35 * (jumps - 1));
+      this.glides.set(f.id, { id: f.id, to: f.systemId, way, len, dur, t0: null, done: false });
+    }
+    this.placed = { key: model.key, turn: model.turn, at: new Map(model.fleets.map(f => [f.id, { systemId: f.systemId, seen: seen(f) }])) };
+    if ([...this.glides.values()].some(g => !g.done)) this.startGliding();
+  }
+  /** Where a glide stands now: along its way by the distance covered, in and out at the ends (--ease-turn). */
+  glidePoint(g) {
+    const t = g.done ? 1 : g.pose != null ? g.pose : g.t0 == null ? 0 : Math.min(1, (performance.now() - g.t0) / g.dur);
+    const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // the cubic in and out, as --ease-turn (.65, 0, .35, 1)
+    let d = e * g.len; const w = g.way;
+    for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], l = Math.hypot(b.x - a.x, b.y - a.y); if (d <= l || i === w.length - 1) { const k = l > 0 ? Math.min(1, d / l) : 1; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, t }; } d -= l; }
+    return { x: w[w.length - 1].x, y: w[w.length - 1].y, t };
+  }
+  /** Whether the map can be seen: no box, card or report over it, the page shown, the Reach looked at (not the close map of a system). */
+  mapInView() { return !document.hidden && !this.sys && !document.querySelector('.box-veil, .mo-veil, .succ-veil, .ev-veil, .confirm-veil, .pc-veil, .ld-veil:not(.out)'); }
+  startGliding() {
+    if (this.gliding) return; this.gliding = true;
+    this.glideHold = window.praetoriaMotion?.hold?.('glide') || null;
+    const tick = () => {
+      if (this.disposed) { this.stopGliding(); return; }
+      const live = [...this.glides.values()].filter(g => !g.done);
+      if (!live.length) { this.stopGliding(); return; }
+      const seen = this.mapInView(), now = performance.now(); let moved = false;
+      for (const g of live) {
+        if (g.t0 == null && g.pose == null) { if (!seen) continue; g.t0 = now; }
+        const p = this.glidePoint(g);
+        if (g.lab) g.lab.position.set(p.x, p.y, 0);
+        if (g.tok) { g.tok.sx = p.x; g.tok.sy = p.y; }
+        moved = true;
+        if (p.t >= 1 && g.pose == null) { g.done = true; this.relabel = true; this.dirty = true; }
+      }
+      if (moved && !this.lost) { try { this.labelRenderer.render(this.scene, this.camera); } catch { /* the next frame draws it */ } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  stopGliding() { this.gliding = false; if (this.glideHold) { this.glideHold(); this.glideHold = null; } }
 
   /** The names of the regions (the middle distance) and of the realms (from far off), placed later by a search round their centres. */
   buildNames(model) {
@@ -770,7 +854,7 @@ export class Galaxy {
         el.innerHTML = `<div class="hd">${globe(s.planetClass, 30)}<div><div class="nm">${esc(s.name)}</div><div class="sb">${esc(kind)}</div></div></div><div class="kv">${kv}</div><div class="foot">Click to open the system · twice to go into it</div><i class="arr"></i>`;
       }
     } else {
-      const f = this.model.fleets.find(x => x.id === hit.id), s = f && this.byId[f.systemId]; if (!f || !s) return; const tk = this.tokens.find(t => t.f.id === f.id); const p = this.screenOf(s.x, -s.y); ax = p.x + (tk ? tk.dx + 11 : 0); ay = p.y + (tk ? tk.dy + 11 : 0);
+      const f = this.model.fleets.find(x => x.id === hit.id), s = f && this.byId[f.systemId]; if (!f || !s) return; const tk = this.tokens.find(t => t.f.id === f.id); const p = tk ? this.screenOf(tk.sx, tk.sy) : this.screenOf(s.x, -s.y); ax = p.x + (tk ? tk.dx + 11 : 0); ay = p.y + (tk ? tk.dy + 11 : 0);
       if (this.tipFor !== key) {
         const row = (icon, t, k, v) => `${ico(icon, t)}<span class="k">${k}</span><span class="v">${v}</span>`; const dest = f.moving && this.byId[f.destId] ? this.byId[f.destId].name : '';
         let kv = row('flying-flag', 'ivory', 'Of', `<i class="own" style="background:${f.isPlayer ? '#e9b949' : esc(f.accent)}"></i><b>${esc(f.ownerName || '')}</b>`) + row('fleet', 'ivory', 'Hulls', `<b>${f.strength}</b>`);
@@ -830,7 +914,7 @@ export class Galaxy {
     const stars = []; for (const p of this.pins) { const q = this.screenOf(p.s.x, -p.s.y); p.at = q; if (q.z < 1 && q.x > host.left - 20 && q.x < host.right + 20 && q.y > host.top - 20 && q.y < host.bottom + 20) { stars.push({ x: q.x - 12, y: q.y - 12, w: 24, h: 24, s: p.s }); if (p.s.capital) stars.push({ x: q.x - 9, y: q.y - 32, w: 18, h: 20, s: p.s }); } }
     const placed = [];
     // fleets first: they stand beside their stars
-    for (const t of this.tokens) { const b = rect(t.el); const show = b.w > 0 && inView(b) && !ui.some(u => hits(b, u, 4)); t.el.style.visibility = show ? '' : 'hidden'; if (show) placed.push(b); }
+    for (const t of this.tokens) { const b = rect(t.el); const show = b.w > 0 && ((t.glide && !t.glide.done) || (inView(b) && !ui.some(u => hits(b, u, 4)))); t.el.style.visibility = show ? '' : 'hidden'; if (show) placed.push(b); }   // a fleet on its way is not hidden for where it stood a moment ago
     // the names of systems: yours first, the capital, then the most peopled
     const order = this.pins.slice().sort((a, b) => (b.s.isPlayer ? 4 : 0) + (b.s.capital ? 2 : 0) - (a.s.isPlayer ? 4 : 0) - (a.s.capital ? 2 : 0) || (b.s.pop || 0) - (a.s.pop || 0));
     for (const p of order) {
@@ -1003,7 +1087,7 @@ export class Galaxy {
     const t = this.clock.getElapsedTime(); this.nebula.material.uniforms.uTime.value = t; this.stars.material.uniforms.uTime.value = t; const wasSettled = this.settled();
     const now = performance.now(), dt = Math.min(0.3, (now - (this.lastT || now)) / 1000); this.lastT = now; this.applyCamera(1 - Math.exp(-dt / 0.11));
     const pr = this.renderer.getPixelRatio();
-    if (this.sys) { this.tickSystem(t); this.final.uniforms.uGlow.value = 0; this.composer.render(); this.labelRenderer.render(this.scene, this.camera); if (this.sysRelabel) { this.sysRelabel = false; this.declutterSystem(); } if ((this.miniTick = (this.miniTick || 0) + 1) % 6 === 0) { this.drawMinimap(); this.declutterSystem(); } return; }
+    if (this.sys) { this.tickSystem(t); this.final.uniforms.uGlow.value = 0; this.composer.render(); this.labelRenderer.render(this.scene, this.camera); this.firstDrawn(); if (this.sysRelabel) { this.sysRelabel = false; this.declutterSystem(); } if ((this.miniTick = (this.miniTick || 0) + 1) % 6 === 0) { this.drawMinimap(); this.declutterSystem(); } return; }
     // which drawing of the territory shows (7.2), and what the names and the systems show: far, the realms; the middle, the houses; close, the systems
     const d = this.cur ? this.cur.d : this.distance, far = ss(1750, 2300, d), near = 1 - ss(560, 780, d), mid = Math.max(0, 1 - far - near);
     if (this.terrMesh) { this.terrMesh.material.uniforms.uTier.value.set(far, mid, near); this.terrMesh.material.uniforms.uDpr.value = pr; }
@@ -1016,7 +1100,7 @@ export class Galaxy {
     if (!this.dirty && !this.relabel && !this.tierChanged && wasSettled && now - (this.lastRender || 0) < 250) return;
     this.dirty = false; this.lastRender = now;
     this.glowComposer.render(); this.final.uniforms.tGlow.value = this.glowComposer.readBuffer.texture; this.final.uniforms.uGlow.value = 1;
-    this.composer.render(); this.labelRenderer.render(this.scene, this.camera);
+    this.composer.render(); this.labelRenderer.render(this.scene, this.camera); this.firstDrawn();
     // the names are placed when the camera stops, and again when the interface moves
     const settled = this.settled(); if (!settled) this.moving = true;
     if (settled && now - (this.lastFurn || 0) > 450) { this.lastFurn = now; const fk = this.furnitureKey(); if (fk !== this.furnKey) { if (this.furnKey != null) this.relabel = true; this.furnKey = fk; } }
@@ -1028,6 +1112,8 @@ export class Galaxy {
   // The Reach is hidden and the system is drawn where it lies, large: its sun, each thing on its own orbit where it is this year,
   // the belt, the gates where its lanes leave toward the neighbours they lead to, and who is in it. The chart comes from the game
   // (SystemCharts.For); nothing about where a thing is is decided here.
+  /** The first frame drawn with the world on it: said once, so the loading screen can give way (docs/WEB_CLIENT.md, "The loading screen"). */
+  firstDrawn() { if (this.drawnOnce || !this.model) return; this.drawnOnce = true; try { window.dispatchEvent(new CustomEvent('praetoria:map-drawn')); } catch { /* nobody listening */ } }
   applyMode() {
     const inside = !!this.sys; this.objects.visible = !inside; for (const l of this.labels) l.visible = !inside; if (inside) this.hideTip();
     if (this.sysGroup) this.sysGroup.visible = inside; this.bloom.enabled = inside;
@@ -1259,5 +1345,23 @@ window.praetoriaSpace = {
   cover(c) { lastCover = c; for (const g of this.galaxies.values()) g.setCover(c); },
   // pick a system as a click on it would, and look at it close to: for the keyboard, and for the scripts in tools/browser (the first map when no id is given)
   select(systemId, id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model) return false; const s = g.model.systems.find(x => x.id === systemId || x.name === systemId); if (!s) return false; g.dotnet?.invokeMethodAsync('OnPick', 'system', s.id); g.focus(s.x, s.y); return s.id; },
-  destroy(id) { const g = this.galaxies.get(id); if (g) { g.dispose(); this.galaxies.delete(id); } }
+  destroy(id) { const g = this.galaxies.get(id); if (g) { g.dispose(); this.galaxies.delete(id); } },
+  /** For the scripts in tools/browser, read-only: where a fleet's marker stands on the screen now (client pixels, its chevron's middle),
+   *  where it is on the map, whether it is on its way (a glide under way, or waiting for the map to be seen) and the system it stands in. */
+  fleetAt(fleetId, id) {
+    const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.model) return null;
+    const t = (g.tokens || []).find(x => x.f.id === fleetId); if (!t) return null;
+    const p = g.screenOf(t.sx, t.sy), r = t.el.getBoundingClientRect();
+    return { x: Math.round((r.width ? r.left + 11 : p.x + t.dx + 11) * 10) / 10, y: Math.round((r.height ? r.top + 11 : p.y + t.dy + 11) * 10) / 10, mapX: t.sx, mapY: t.sy,
+      gliding: !!(t.glide && !t.glide.done), waiting: !!(t.glide && !t.glide.done && t.glide.t0 == null), systemId: t.f.systemId, shown: t.el.style.visibility !== 'hidden' };
+  },
+  /** For the pictures of tools/browser/motion.js: every fleet on its way stood still at a share of its way (0 to 1); null lets them go on
+   *  from there. */
+  poseGlides(f, id) {
+    const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; if (!g || !g.glides) return 0; let n = 0;
+    for (const x of g.glides.values()) { if (x.done) continue; n++; if (f == null) { if (x.pose != null) x.t0 = performance.now() - x.pose * x.dur; x.pose = null; } else x.pose = f; }
+    return n;
+  },
+  /** For the scripts: how many fleets are on their way now. */
+  gliding(id) { const g = id ? this.galaxies.get(id) : [...this.galaxies.values()][0]; return g && g.glides ? [...g.glides.values()].filter(x => !x.done).length : 0; }
 };

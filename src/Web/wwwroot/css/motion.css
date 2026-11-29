@@ -1,0 +1,169 @@
+/* Praetoria: motion (docs/VISUAL_SYSTEM.md 2.8 and 3.12; docs/STEAM_REVIEW.md 9, "Nothing moves"). Linked last, after every window's
+   sheet, so a part's pressed state wins over a window's own hover. What is here:
+   - the motion tokens: every timing and curve the client moves by, read by js/motion.js and js/space.js too;
+   - buttons that press: every button part of the shared parts takes a slight lift under the pointer and goes down a pixel into a
+     deeper bevel while it is held, quickly; a disabled or locked part neither lifts nor presses;
+   - the turn of the year: the light across the top bar, the year rolling over on the date plate, the map dimmed while the year
+     turns, End Year's ring catching the light (js/motion.js stages them);
+   - a figure of the top bar counting to its new value (js/motion.js);
+   - Motion: reduced (Options, or the system's own preference until Options is chosen): no lift and no transition; js/motion.js and
+     js/space.js leave out the ceremony, the counting and the gliding. Nothing else changes.
+   A part moves by its own `translate`, so every `transform` a window gives it stays (a select's chevron, a centred badge). While it is
+   under the pointer or held, a transparent band at its foot or its head (`::after`, outside its own box, so nothing inside it is
+   covered) keeps the pointer on it as it moves: a click on its very edge still lands on it, and its lift does not flicker. A part cut
+   to a shape (a tab) or a row in a list with no gap (the game menu, a select's list) keeps its place and moves what is inside it. */
+:root {
+  --mo-press: 60ms;        /* a part going down when it is pressed */
+  --mo-release: 150ms;     /* a part coming back up, and the lift under the pointer */
+  --mo-count: 520ms;       /* a figure of the top bar counting to its new value */
+  --mo-flash: 700ms;       /* the small change beside it catching the eye */
+  --mo-turn: 1000ms;       /* the turn of the year: the press of End Year to the new numeral standing */
+  --mo-settle: 420ms;      /* the map coming back up from its dimming once the new year stands */
+  --mo-glide: 1000ms;      /* a fleet along its lane from the old system to the new, for one lane; a longer way takes a little longer */
+  --mo-fade: 360ms;        /* the loading screen giving way to the map */
+  --ease-brass: cubic-bezier(.2, .7, .25, 1);    /* out: quick, then settling, as a weighted lever does */
+  --ease-press: cubic-bezier(.4, 0, .6, 1);      /* in: a part pressed down */
+  --ease-turn: cubic-bezier(.65, 0, .35, 1);     /* in and out: the hourglass turning over, a fleet from one star to the next */
+  --lift: -1px;            /* a part under the pointer */
+  --press: 1px;            /* a part held down */
+}
+/* reduced: no lift, and every change of state at once; a part held down still shows that it is (a pixel and its bevel) */
+html[data-motion="reduced"] { --mo-press: 0ms; --mo-release: 0ms; --mo-count: 0ms; --mo-flash: 0ms; --mo-turn: 0ms; --mo-settle: 0ms; --mo-glide: 0ms; --mo-fade: 0ms; --lift: 0px; }
+
+/* ---- buttons that press (4.11) ---- */
+/* the parts that move as a whole, placed so their band can stand at their edge */
+:where(.ui-btn, .ui-round, .ui-card, .ui-select-btn, .btn, .opt, .console .tool, .tb-more-btn) { position: relative; }
+/* the band: under the pointer, at the foot (the lift leaves the pointer where the foot was); held, at the head (the press leaves it
+   where the head was) */
+:is(.ui-btn, .ui-round, .ui-card, .ui-select-btn, .ev-ch.choice, .btn, .opt, .console .tool, .ev-next, .tb-more-btn, .alert-badge):hover::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 2px; }
+:is(.ui-btn, .ui-round, .ui-card, .ui-select-btn, .ev-ch.choice, .btn, .opt, .console .tool, .ev-next, .tb-more-btn, .alert-badge):active::after {
+  content: ""; position: absolute; left: 0; right: 0; top: auto; bottom: 100%; height: 3px; }
+/* quick: down at once, back up a touch slower, as metal does */
+:is(.ui-btn, .ui-round, .ui-card, .ui-select-btn, .btn, .opt, .console .tool, .ev-next, .tb-more-btn, .alert-badge) {
+  transition: translate var(--mo-release) var(--ease-brass), box-shadow var(--mo-release) var(--ease-brass), filter var(--mo-release) var(--ease-brass), border-color var(--mo-release) var(--ease-brass); }
+.ev-ch.choice { transition: translate var(--mo-release) var(--ease-brass), box-shadow var(--mo-release) var(--ease-brass); }
+:is(.ui-btn, .ui-round, .ui-card, .ui-select-btn, .ev-ch.choice, .btn, .opt, .console .tool, .ev-next, .tb-more-btn, .alert-badge):active { transition-duration: var(--mo-press); transition-timing-function: var(--ease-press); }
+
+/* the action plate and the gold plate (Plate): a lift under the pointer; held, down a pixel into a deeper bevel */
+.ui-btn:hover:not(:disabled):not(.off):not([aria-disabled="true"]) { translate: 0 var(--lift); }
+.ui-btn:active:not(:disabled):not(.off):not([aria-disabled="true"]), .ui-btn.down { translate: 0 var(--press); color: #fff6dc;
+  background: linear-gradient(#141923, #1f2636); box-shadow: inset 0 2px 5px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.6), 0 0 0 1px var(--brass-mid), 0 1px 0 rgba(255,255,255,.05); }
+.ui-btn.primary:hover:not(:disabled):not(.off):not([aria-disabled="true"]) { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.7), 0 0 12px rgba(232,196,110,.35); }
+.ui-btn.primary:active:not(:disabled):not(.off):not([aria-disabled="true"]) { color: var(--ink-dark);
+  background: linear-gradient(#a07a30, #c9a24a 40%, #e6c77c); box-shadow: inset 0 2px 5px rgba(58,34,4,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+
+/* the round brass roundel (a window's close, Undo, the game menu, a box's close) */
+.ui-round:hover:not(:disabled) { translate: 0 var(--lift); }
+.ui-round:active:not(:disabled) { translate: 0 var(--press); filter: brightness(.92);
+  box-shadow: 0 0 0 1px #000, 0 1px 2px rgba(0,0,0,.7), inset 0 2px 4px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.4); }
+
+/* the top bar: the game menu's rows (no gap between them, so the row keeps its place and its glyph and words go down a pixel), the
+   folded pools plate, the date plate */
+.topbar .tb-item:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(201,162,74,.28), rgba(255,255,255,.03)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 5px rgba(0,0,0,.6); color: #fff6dc; }
+.topbar .tb-more-btn:hover { translate: 0 var(--lift); }
+.topbar .tb-more-btn:active { translate: 0 var(--press); background: #0b0e14; box-shadow: inset 0 2px 5px #000, inset 0 -2px 0 var(--brass); }
+.topbar .dateplate > .y, .topbar .dateplate > .e { transition: translate var(--mo-release) var(--ease-brass); }
+.topbar .dateplate:active { filter: brightness(.94); box-shadow: inset 0 2px 6px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.6); }
+.topbar .dateplate:active > .y, .topbar .dateplate:active > .e { translate: 0 var(--press); transition-duration: var(--mo-press); }
+
+/* the rail's sockets: recessed, so the socket keeps its place; its glyph lifts under the pointer and is pushed in when held */
+.rail .sock > .icon, .rail .sock > .rl { transition: translate var(--mo-release) var(--ease-brass), scale var(--mo-release) var(--ease-brass); }
+.rail .sock:hover > .icon { translate: 0 var(--lift); }
+.rail .sock:active > .icon, .rail .sock:active > .rl { translate: 0 var(--press); transition-duration: var(--mo-press); }
+.rail .sock:active > .icon { scale: .93; }
+.rail .sock:active { background: radial-gradient(circle at 50% 46%, #161c28, #05070b 78%);
+  box-shadow: inset 0 3px 6px #000, inset 0 0 0 1px #000, 0 0 0 1px var(--brass-mid), 0 0 10px rgba(232,196,110,.18); }
+.rail .sock.on:active { background: linear-gradient(180deg, #a07a30, #c9a24a 45%, #e6c77c); box-shadow: 0 0 0 1px #000, inset 0 2px 5px rgba(58,34,4,.7), inset 0 -1px 0 rgba(255,248,220,.4); }
+.rail .rail-standard:active { filter: brightness(.9) drop-shadow(0 0 6px rgba(232,196,110,.3)); }
+
+/* the tabs: cut to their chamfer, so a tab keeps its place; its glyph lifts under the pointer, and held, what is on it goes down a pixel
+   inside a darker plate. The chosen tab does nothing more when pressed. */
+.ui-tab .icon { transition: translate var(--mo-release) var(--ease-brass); }
+.ui-tab:hover:not(.on) .icon { translate: 0 var(--lift); }
+.ui-tab:active:not(.on) { padding-top: calc(var(--press) * 2); color: var(--ink); background: linear-gradient(#11151e, #1b212e); box-shadow: inset 0 2px 4px rgba(0,0,0,.8), inset 0 1px 0 rgba(0,0,0,.5); }
+.ui-tab:active:not(.on) .icon { translate: 0 0; }
+
+/* the choices as tiles and cards (PickTile, PickCard; 4.19): a tile's face lifts and presses, a card as a whole */
+.ui-pick-face { transition: box-shadow var(--mo-release) var(--ease-brass), transform var(--mo-release) var(--ease-brass); }
+.ui-pick:hover:not(.off):not(.full) .ui-pick-face { transform: translateY(var(--lift)); }
+.ui-pick:active:not(.off):not(.full) .ui-pick-face { transform: translateY(var(--press)); transition-duration: var(--mo-press);
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass), 0 0 0 3px #000, 0 1px 2px rgba(0,0,0,.8), inset 0 2px 6px rgba(0,0,0,.9); }
+.ui-pick.full:active .ui-pick-face, .ui-pick.off:active .ui-pick-face { transform: none; }
+.ui-card:hover:not(.off):not([aria-disabled="true"]) { translate: 0 var(--lift); }
+.ui-card:active:not(.off):not([aria-disabled="true"]) { translate: 0 var(--press); background: linear-gradient(#121620, #1d2331);
+  box-shadow: inset 0 2px 5px #000, inset 0 0 0 1px rgba(201,162,74,.55); }
+.ui-card.on:active:not(.off):not([aria-disabled="true"]) { background: linear-gradient(#15110a, #2b2413); }
+
+/* the select part: its plate, and the options of its list (rows with no gap, so what is on a row goes down a pixel) */
+.ui-select-btn:hover { translate: 0 var(--lift); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 10px rgba(232,196,110,.16); }
+.ui-select-btn:active { translate: 0 var(--press); background: linear-gradient(#11151e, #1c2230); box-shadow: inset 0 2px 5px #000, 0 0 0 1px var(--brass); }
+.ui-menu button:active { padding-top: calc(var(--press) * 2); background: linear-gradient(90deg, rgba(201,162,74,.24), rgba(201,162,74,.04)); box-shadow: inset 3px 0 0 var(--brass-hi), inset 0 2px 4px rgba(0,0,0,.55); }
+
+/* the joined plates (segmented, a stepper) and the console's tools: held, a plate is the well it would be when chosen */
+.ui-seg button:active:not(:disabled):not(.on) { background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -1px 0 var(--brass-mid); color: var(--ink); }
+.ui-step button:active:not(:disabled) { background: #0b0e14; box-shadow: inset 0 2px 4px #000; }
+.console .tool:hover { translate: 0 var(--lift); }
+.console .tool:active { translate: 0 var(--press); background: #0a0d13; box-shadow: inset 0 2px 4px #000, inset 0 -1px 0 var(--brass-mid); }
+
+/* the plates of the boxes (the year in brief, the saves, the settings, the question) and the option plates */
+.btn:hover:not(:disabled), .opt:hover:not(:disabled) { translate: 0 var(--lift); }
+.btn:active:not(:disabled), .opt:active:not(:disabled) { translate: 0 var(--press); filter: brightness(.94); box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 0 0 1px var(--brass-mid); }
+.box .btn:active:not(:disabled), .confirm-box .btn:active:not(:disabled), .box .opt:active:not(:disabled) { filter: none; background: linear-gradient(#141923, #1f2636); box-shadow: inset 0 2px 5px rgba(0,0,0,.95), 0 0 0 1px var(--brass-mid); }
+.btn.primary:active:not(:disabled), .box .btn.primary:active:not(:disabled), .confirm-box .btn.primary:active:not(:disabled) { filter: none;
+  background: linear-gradient(#a07a30, #c9a24a 40%, #e6c77c); box-shadow: inset 0 2px 5px rgba(58,34,4,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+
+/* the event window's answers (6): a lift under the pointer, the lit bar at the left kept; held, the plate goes down into its frame and
+   its gold disc with it. A locked answer neither lifts nor presses: a click on it flashes what it needs (docs/EVENTS.md). */
+.ev-ch.choice:hover:not(.locked) { translate: 0 var(--lift); }
+.ev-ch.choice:active:not(.locked) { translate: 0 var(--press); background: linear-gradient(#141923, #20283a);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.9), 0 0 0 1px var(--brass), 0 0 14px rgba(232,196,110,.14); }
+.ev-ch.choice:active:not(.locked) .n { box-shadow: 0 0 0 1px #000, inset 0 2px 3px rgba(60,35,5,.7); filter: brightness(.92); }
+/* the one way on from an answer: the gold plate */
+.ev-next:hover { translate: 0 var(--lift); }
+.ev-next:active { translate: 0 var(--press); filter: none; background: linear-gradient(#a07a30, #c9a24a 40%, #e6c77c); box-shadow: inset 0 2px 5px rgba(58,34,4,.75), inset 0 -1px 0 rgba(255,248,220,.45), 0 0 0 1px #000; }
+
+/* the alerts' badges */
+.alert-badge:hover, .alert-badge:focus-visible { transform: none; translate: 0 var(--lift); }
+.alert-badge:active { translate: 0 var(--press); filter: brightness(.9); box-shadow: 0 0 0 1px #000, 0 1px 3px rgba(0,0,0,.75), inset 0 3px 6px rgba(0,0,0,.95); }
+
+/* End Year (3.9): the medallion lifts a pixel under the pointer and goes down into its ring when pressed (the button keeps its place) */
+.endturn .med { transition: translate var(--mo-release) var(--ease-brass), scale var(--mo-release) var(--ease-brass), box-shadow var(--mo-release) var(--ease-brass), filter var(--mo-release) var(--ease-brass); }
+.endturn:hover .med { translate: 0 var(--lift); }
+.endturn:active .med { transform: none; translate: 0 calc(var(--press) * 2); scale: .97; transition-duration: var(--mo-press); transition-timing-function: var(--ease-press);
+  box-shadow: 0 0 0 2px #000, inset 0 0 0 2px rgba(255,255,255,.2), inset 0 0 0 7px rgba(0,0,0,.25), inset 0 0 0 8px rgba(255,240,200,.25), inset 0 6px 14px rgba(60,35,5,.75), 0 2px 6px rgba(0,0,0,.8), 0 0 18px rgba(232,190,100,.2); }
+
+/* the title's menu: held, what is on the line goes down a pixel */
+.fr-mi > * { transition: translate var(--mo-release) var(--ease-brass); }
+.fr-mi:active > * { translate: 0 var(--press); transition-duration: var(--mo-press); }
+
+/* ---- the turn of the year (3.12): staged by js/motion.js over the shell; none of it takes the pointer ---- */
+/* the map dimmed while the year turns: over the map, under every part of the interface */
+.mo-dim { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; will-change: opacity;
+  background: radial-gradient(ellipse at 50% 46%, rgba(4,5,10,.28), rgba(4,5,10,.7)); }
+/* the light across the top bar, from the left to the right: a soft sheen on the steel and a brighter glint along the brass trim */
+.mo-sweep { position: fixed; z-index: 41; pointer-events: none; overflow: hidden; }
+.mo-sweep > i { position: absolute; top: 0; bottom: 5px; left: 0; will-change: transform;
+  background: linear-gradient(100deg, rgba(255,236,190,0) 0%, rgba(255,236,190,.07) 30%, rgba(255,246,222,.24) 50%, rgba(255,236,190,.07) 70%, rgba(255,236,190,0) 100%); }
+.mo-sweep > b { position: absolute; bottom: 0; height: 5px; left: 0; will-change: transform;
+  background: linear-gradient(90deg, rgba(255,240,200,0), rgba(255,248,226,.95) 50%, rgba(255,240,200,0)); }
+/* the year rolling over on the date plate: the old year up and out, the new one up into its place, behind the plate's face */
+.mo-year { position: fixed; z-index: 42; pointer-events: none; overflow: hidden; }
+.mo-year > span { position: absolute; left: 0; right: 0; top: 0; text-align: center; white-space: nowrap; will-change: transform, opacity; }
+html[data-year-roll] .topbar .dateplate .y { color: transparent !important; text-shadow: none !important; }
+/* End Year's ring catching the light once round as it is pressed */
+.mo-glint { position: fixed; z-index: 33; border-radius: 50%; pointer-events: none; opacity: 0; will-change: opacity, transform;
+  background: conic-gradient(from 0deg, rgba(255,240,200,0) 0deg, rgba(255,244,214,.85) 22deg, rgba(255,240,200,0) 58deg, rgba(255,240,200,0) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 63%, #000 64%, #000 71%, transparent 72%); mask: radial-gradient(circle, transparent 63%, #000 64%, #000 71%, transparent 72%); }
+
+/* ---- a figure of the top bar counting to its new value: the figure the page holds stays where it is, unseen, and the count is drawn
+   over it; the moment the count ends the figure itself is what shows ---- */
+.topbar .res .v[data-count] { position: relative; -webkit-text-fill-color: transparent; min-width: var(--count-w, auto); }
+.topbar .res .v[data-count] small { -webkit-text-fill-color: currentColor; }
+.topbar .res .v[data-count]::after { content: attr(data-count); position: absolute; left: 0; top: 0; -webkit-text-fill-color: currentColor; white-space: nowrap; pointer-events: none; }
+.topbar .res .v[data-count-way="up"]::after { color: #eaf6e2; text-shadow: 0 0 8px rgba(140,196,126,.55); }
+.topbar .res .v[data-count-way="down"]::after { color: #ffe0d6; text-shadow: 0 0 8px rgba(224,85,63,.5); }
+
+/* ---- reduced: no lift under the pointer, nothing that moves by itself ---- */
+html[data-motion="reduced"] .ui-pick:hover .ui-pick-face, html[data-motion="reduced"] .alert-badge:hover { transform: none; }
+html[data-motion="reduced"] :is(.mo-dim, .mo-sweep, .mo-year, .mo-glint) { display: none; }

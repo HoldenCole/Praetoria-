@@ -32,6 +32,9 @@
     <link href="css/win/firstyears.css" rel="stylesheet" />
     <link href="css/win/map.css" rel="stylesheet" />
     <link href="css/win/goal.css" rel="stylesheet" />
+    <link href="css/win/loading.css" rel="stylesheet" />
+    <!-- motion, last, so a part's pressed state wins over a window's own hover (docs/VISUAL_SYSTEM.md 2.8; js/motion.js) -->
+    <link href="css/motion.css" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -229,8 +232,13 @@
       window.praetoriaSettings = (() => {
         const KEY = 'praetoria.settings';
         const read = () => { try { return Object.assign({ text: 'normal', enterEnds: true, numberKeys: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { text: 'normal', enterEnds: true, numberKeys: true }; } };
-        const apply = (s) => window.praetoriaScale.apply(s);
+        // the motion (docs/WEB_CLIENT.md, "Settings"): Full or Reduced as chosen in Options, or else as the system asks; css/motion.css and
+        // js/motion.js read <html data-motion>
+        const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch { return null; } })();
+        const motion = s => { document.documentElement.dataset.motion = s.motion === 'reduced' || (s.motion !== 'full' && still && still.matches) ? 'reduced' : 'full'; };
+        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); };
         apply(read());
+        if (still && still.addEventListener) still.addEventListener('change', () => motion(read()));
         // a new size reaches the map's names and the tooltips as a resize would
         return { get: () => JSON.stringify(read()), set: (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); if (k === 'scale') dispatchEvent(new Event('resize')); return JSON.stringify(s); } };
       })();
@@ -276,6 +284,7 @@
     <script src="js/tips.js"></script>
     <script src="js/shell.js"></script>
     <script src="js/guide.js"></script>
+    <script src="js/motion.js"></script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
 </html>
