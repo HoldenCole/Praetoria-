@@ -165,9 +165,10 @@ docs/VISUAL_SYSTEM.md 14); sizes.js looks at each window's first tab unless aske
 
 | The leftovers of wave 1 (the lead) | A named person is he or she in the lines the engine writes itself as well as in the stories: the chronicle, refusals, the words of a confirmation (about 120 lines: the disowning and the will suits, study and teaching, money between relatives, the ladder and the word to speak for kin, the consuls' vetoes, charges, debts paid in votes), through one helper, `Pronoun`. Three more answers the game waits on came out of their panels into the year's reports: the Senate's recall (come home, or cross the line), a charge against one of the house who is among the powerful (stand trial, exile, cross; or, convicted, lay the command down), and another house crossing the line (declare for the general or the Senate, or stand aside). Crossing the line on the general's panel is asked in the game's question box with the stakes and the forecast of who would declare. | docs/CONTENT_GUIDE.md ("How a person is said"); docs/EVENTS.md ("Answers the game waits on"); tests/ChargeAgainstThePowerfulTests.cs |
 
-Where the thirteen stand: 2 to 7 and 11 to 13 are built; 10 is built in its small part (no new picture is painted); 1 (sound)
-waits on the owner's choice of licences; 8 (numbers that disagree) and 9 (motion) are next. Small things done on the way: Ctrl+S
-saves the saga.
+Where the thirteen stand (2026-11-29): 2 to 8 and 11 to 13 are built; 9 (motion) is built in part, buttons that press and a
+Motion setting, with the turn of the year, the counting figures, the glide and the loading screen kept in docs/wip as a patch until
+they are checked on a quiet machine; 10 is built in its small part (no new picture is painted); 1 (sound) waits on the owner's
+choice of licences. Small things done on the way: Ctrl+S saves the saga.
 
 ## Built after the review: item 8, the counts and facts (L)
 
