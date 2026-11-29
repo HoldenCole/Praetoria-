@@ -15,19 +15,24 @@
    The class "panel learning" and the .learn-row rows and [data-study] plates are what tools/browser reads. *@
 <div class="panel learning you-learning">
     <p class="ui-lede you-lede">@LawsScreen.Bold(p.Study.Length > 0 ? $"You study {p.Study}{(p.Tutor > 0 ? " with a tutor" : "")}, and {fed} {(fed == 1 ? "skill grows" : "skills grow")} this year." : fed > 0 ? $"You study nothing, but {fed} {(fed == 1 ? "skill grows" : "skills grow")} this year by what you do." : "Nothing is feeding any skill this year. Choose something to study.")</p>
-    <Section Title="Skills" Count="@rows.Count(r => r.level > 0).ToString()" Info="Each bar runs to ten. The brass mark is as far as you can go in that skill: it is set by what you are, and an aptitude moves it. The lighter part is how far you are toward the next step. Every step costs more than the last.">
+    <Section Title="Skills" Count="@rows.Count(r => r.level > 0).ToString()" Info="Each bar runs to ten. The brass mark is as far as you can go in that skill: it is set by what you are, and an aptitude moves it. The lighter part is how far you are toward the next step. Every step costs more than the last. Click a skill to study it.">
         <Right><span><i class="you-key now"></i>have <i class="you-key next"></i>toward the next <i class="you-key top"></i>can reach</span></Right>
         <ChildContent>
-        <div class="learn-rows">
+        @* each skill a row of the meter that is also the way to study it (docs/VISUAL_SYSTEM.md 4.19): a click puts your study on it, a
+           second click takes it off; one at the top of what you can reach cannot be studied further *@
+        <div class="learn-rows" role="radiogroup" aria-label="What you study">
             @foreach (var r in rows)
             {
                 double fill = (r.level + (r.level < r.top ? Math.Min(0.95, r.have / (double)EducationSystem.Need(r.level)) : 0)) * 10;
-                <div class="learn-row @(p.Study == r.skill ? "studied" : "") @(r.level == 0 ? "none" : "")" title="@($"[{CharacterScreen.SkillIcon(r.skill)}] {CharacterScreen.Cap(r.skill)}: {r.level}, {EducationSystem.LevelName(r.level)}\nCan reach {r.top}." + (r.level < r.top ? $" {r.have} of {EducationSystem.Need(r.level)} toward the next step." : " As far as you can go.") + " " + SkillWords.For(r.skill))">
-                    <Icon Name="@CharacterScreen.SkillIcon(r.skill)" Tone="@(p.Study == r.skill ? "brass" : "ivory")" Size="17" />
+                string skill = r.skill; bool studied = p.Study == r.skill, room = r.level < r.top;
+                <button type="button" class="learn-row @(studied ? "studied" : "") @(r.level == 0 ? "none" : "") @(room || studied ? "" : "full")" role="radio" aria-checked="@(studied ? "true" : "false")" data-study="@r.skill"
+                        title="@($"[{CharacterScreen.SkillIcon(r.skill)}] {CharacterScreen.Cap(r.skill)}: {r.level}, {EducationSystem.LevelName(r.level)}\nCan reach {r.top}." + (room ? $" {r.have} of {EducationSystem.Need(r.level)} toward the next step." : " As far as you can go.") + " " + SkillWords.For(r.skill) + (studied ? "\nYou study it. Click again to study nothing." : room ? "\nClick to study it." : ""))"
+                        @onclick="() => { if (studied || room) G.Execute(new EducationCommand(pid, EducationCommand.Study, pid, studied ? string.Empty : skill)); }">
+                    <Icon Name="@CharacterScreen.SkillIcon(r.skill)" Tone="@(studied ? "brass" : "ivory")" Size="17" />
                     <span class="nm">@CharacterScreen.Cap(r.skill)</span>
                     <span class="ui-trk"><i class="ui-fill" style="width:@Pct(r.level * 10)%;--mc:#c9a24a"></i><i class="ui-fill nx" style="left:@Pct(r.level * 10)%;width:@Pct(Math.Max(0, fill - r.level * 10))%;--mc:#6f5a2e"></i><i class="ui-tick" style="left:@(r.top * 10)%"></i></span>
                     <em>@r.level<small>/@r.top</small></em>
-                </div>
+                </button>
             }
         </div>
         </ChildContent>
@@ -45,15 +50,21 @@
     <Section Title="Your study" Info="What you study takes points toward its next step every year. A tutor adds to it, from the house treasury. Studying hard gives a season to nothing else, for an agent.">
         <Right>@if (hard != null) { <Plate Label="Study hard" Icon="open-book" Small="true" CostIcon="cowled" CostText="1" Locked="@(!canHard)" Disabled="@(!canHard)" Need="You have no agent to spare this year." ShowNeed="false" Tip="@($"[open-book] Study {p.Study} hard\nA season given to nothing else: +{EducationSystem.TrainPoints} toward the next step. It costs an agent.")" OnClick="() => G.Execute(new TrainCommand(pid, p.Study))" /> }</Right>
         <ChildContent>
-        @* one row, a Select for the study (each skill with its ceiling as a dim note) and a second for the teacher (4.12), not a wall of plates *@
-        @{ var studyOpts = new List<Select.Option> { new("", "Nothing", "you learn by doing") }.Concat(rows.Where(r => r.level < r.top || r.skill == p.Study).OrderBy(r => r.skill, StringComparer.Ordinal).Select(r => new Select.Option(r.skill, CharacterScreen.Cap(r.skill), $"{r.level} now, can reach {r.top}"))).ToList(); }
-        <Row Name="@(p.Study.Length > 0 ? "Your study: " + CharacterScreen.Cap(p.Study) : "Your study: nothing")" SubText="@(p.Study.Length > 0 ? SkillWords.For(p.Study) : "Choose a study")" Tip="@(p.Study.Length > 0 ? SkillWords.For(p.Study) : "What you learn, you learn by doing. Choose a study and it takes points toward its next step every year.")" Class="you-study acts-under">
+        @* one row: what you study (chosen on its skill above, so no list of words here) and your teacher as a short ladder of plates, each
+           with what it adds and costs in its tooltip (docs/VISUAL_SYSTEM.md 4.19) *@
+        <Row Name="@(p.Study.Length > 0 ? "Your study: " + CharacterScreen.Cap(p.Study) : "Your study: nothing")" SubText="@(p.Study.Length > 0 ? SkillWords.For(p.Study) : "Click a skill above to study it")" Tip="@(p.Study.Length > 0 ? SkillWords.For(p.Study) : "What you learn, you learn by doing. Click a skill above and it takes points toward its next step every year.")" Class="you-study acts-under">
             <Picture><span class="ui-medal"><Icon Name="@(p.Study.Length > 0 ? CharacterScreen.SkillIcon(p.Study) : "open-book")" Tone="brass" Size="22" /></span></Picture>
             <Action><span class="you-study-acts">
-                <Select Value="@p.Study" Placeholder="Study…" Tip="Choose what you study" Options="@studyOpts" OnChange="v => G.Execute(new EducationCommand(pid, EducationCommand.Study, pid, v))" />
-                <Select Value="@p.Tutor.ToString()" Class="you-tutor" Tip="A teacher of your own, paid from the house treasury at the year's end; a teacher the treasury cannot pay leaves"
-                        Options="@Tutors.Select(t => new Select.Option(t.ToString(), t == 0 ? "No teacher" : t == 1 ? "A good teacher" : "The best teacher", t == 0 ? "" : $"+{EducationSystem.TutorPoints(t)} a year · {Money.Show(EducationSystem.TutorCost(t))}")).ToList()"
-                        OnChange="v => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, pid, v))" />
+                <span class="ui-seg you-tutors" role="radiogroup" aria-label="Your teacher" title="A teacher of your own, paid from the house treasury at the year's end; a teacher the treasury cannot pay leaves">
+                    <i class="dy-seg-l" aria-hidden="true"><Icon Name="public-speaker" Tone="brass" Size="14" /></i>
+                    @foreach (int t in Tutors)
+                    {
+                        int lv = t; var no = new EducationCommand(pid, EducationCommand.Tutor, pid, lv.ToString()).Refusal(G.Ctx);
+                        <button type="button" class="@(p.Tutor == t ? "on" : "")" role="radio" aria-checked="@(p.Tutor == t ? "true" : "false")" data-tutor="@t" disabled="@(no != null && p.Tutor != t)" title="@(no != null && p.Tutor != t ? LifePanel.Say(no) : t == 0 ? "No teacher: you learn by doing and by your own study." : $"{(t == 1 ? "A good teacher" : "The best teacher")}: +{EducationSystem.TutorPoints(t)} a year toward the next step of what you study, for {Money.Credits(EducationSystem.TutorCost(t))} a year from the house treasury.")"
+                                @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, pid, lv.ToString()))">@(t == 0 ? "No teacher" : t == 1 ? "A good teacher" : "The best")@if (t > 0) { <small>@Money.Show(EducationSystem.TutorCost(t))</small> }</button>
+                    }
+                </span>
+                @if (p.Study.Length > 0) { <Plate Label="Study nothing" Small="true" Icon="close" Tip="Give up your study: you learn by doing" OnClick="() => G.Execute(new EducationCommand(pid, EducationCommand.Study, pid, string.Empty))" /> }
             </span></Action>
         </Row>
         </ChildContent>

@@ -284,6 +284,9 @@ select.lw-sel { -webkit-appearance: none; appearance: none; min-width: 15rem; he
   background: linear-gradient(#262e40, #161b27); border: 1px solid #000; border-radius: 2px; box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); }
 select.lw-sel:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 select.lw-sel option { background: #12161f; color: var(--ink); }
+/* the house an edict names: the shared Select (4.12), the named house's arms before it */
+.lw-target-sel .ui-select-btn { min-width: 15rem; }
+.lw-target-sel .ui-menu { max-height: 22rem; overflow-y: auto; min-width: 20rem; }
 @container lw (max-width: 46rem) {
   .lw-edicts { --ed-term: 3.3333rem; --ed-act: 9.0667rem; }
   .lw-issue .lw-iss-ic { display: none; }

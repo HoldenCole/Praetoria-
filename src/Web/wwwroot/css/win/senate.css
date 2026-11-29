@@ -316,6 +316,32 @@ p.sn-say { margin: .2667rem 0; }
 .sn-win .sn-need.warn b { color: #ef8a74; } .sn-win .sn-need.met b { color: var(--good); }
 .sn-win .sn-need b:has(em.n) { color: var(--ink-dim); font-weight: 500; } .sn-win .sn-need b em.n { font-style: normal; font-weight: 600; } .sn-win .sn-need.warn b em.n { color: #ef8a74; } .sn-win .sn-need.met b em.n { color: var(--good); }
 .sn-pledge-sel { min-width: 12rem; }
+/* your seats at an election (4.19): a row with the seats as its figure in a medal, and under the name where they go as joined plates, your
+   bench's first and then each nominee's with its arms and its count; the one they go to recessed with a brass foot, a refused one dark */
+.sn-row.sn-pledge { border-top: 1px solid rgba(201,162,74,.18); background: linear-gradient(90deg, rgba(201,162,74,.06), rgba(201,162,74,0) 70%); }
+.sn-pledge-medal { width: 2.9333rem; height: 2.9333rem; border-width: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.sn-pledge-medal .icon { width: 1.0667rem; height: 1.0667rem; }
+.sn-pledge-medal b { font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--brass-hi); }
+.sn-row.sn-pledge .ui-row-sub { white-space: normal; display: block; }
+.sn-pledge-picks { display: inline-flex; flex-wrap: wrap; border: 1px solid #000; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.sn-pledge-pick { display: inline-flex; align-items: center; gap: .4rem; height: 2rem; padding: 0 .7333rem; margin: 0; border: 0; border-radius: 0; cursor: pointer;
+  font: 600 .8667rem/1 var(--f-ui); color: #c9c2b0; background: linear-gradient(#262d3e, #181d29); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.sn-pledge-pick + .sn-pledge-pick { border-left: 1px solid #000; }
+.sn-pledge-pick small { font: 600 .8rem/1 var(--f-ui); color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+.sn-pledge-pick:hover:not(.off):not(.on) { color: var(--ink); background: linear-gradient(#303850, #1c2231); }
+.sn-pledge-pick.on { color: var(--brass-hi); background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); cursor: default; }
+.sn-pledge-pick.on small { color: var(--brass-ink); }
+.sn-pledge-pick.bench:not(.on) { color: var(--ink); }
+.sn-pledge-pick.off { color: #8f8a7e; background: linear-gradient(#171b25, #10131a); cursor: not-allowed; }
+.sn-pledge-pick.off .sigil, .sn-pledge-pick.off svg { opacity: .55; }
+.sn-row.sn-stand { border-top: 0; }
+/* a legate to name: the shared Select (4.12), each one free to command with their face */
+.sn-legate-pick .ui-select-btn { min-width: 14rem; }
+.sn-legate-pick .ui-menu { min-width: 22rem; max-height: 22rem; overflow-y: auto; }
+.sn-row.sn-stand .ui-row-sub > span { display: block; }
+.sn-row.sn-stand .sn-bench-say .icon { vertical-align: -.1333rem; margin-right: .3333rem; }
+.sn-row.sn-stand .sn-bench-say b { color: var(--ink); font-weight: 600; }
+.sn-row.sn-stand .sn-no { margin-top: .2rem; }
 .sn-win > .sn-body .sn-need:not(.sn-needs .sn-need):not(.sn-tests .sn-need) { margin: 0 var(--sn-gr) 0 var(--sn-gl); }
 .sn-paths { display: grid; gap: .4rem; padding: .6rem var(--sn-gr) .2rem var(--sn-gl); }
 .sn-path { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem .8rem; }

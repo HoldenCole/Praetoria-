@@ -922,6 +922,70 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .ui-step input::-webkit-inner-spin-button, .ui-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .ui-step input[type="number"]:focus { outline: none; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px var(--brass); }
 
+/* choices as tiles and cards (4.19, PickTile and PickCard): what has a glyph of its own is chosen by its glyph, not from a list of words.
+   A tile is the trait tile of 4.18 made a button, its name under it and a short note under that; a card is a plate with a medallion, a
+   name, a line and what it does as effect chips. On is pressed in and lit in brass with a tick; Locked is dark with a padlock and keeps
+   its tooltip. .ui-picks and .ui-cards lay them out in a grid that fills its width. */
+.ui-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.8667rem, 1fr)); gap: .8rem .2667rem; justify-items: center; }
+.ui-pick { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3333rem; width: 100%; max-width: 7.2rem; min-width: 0; padding: .1333rem .1333rem .2rem; margin: 0;
+  background: none; border: 0; border-radius: 2px; color: var(--ink-dim); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.ui-pick-face { position: relative; width: 2.9333rem; height: 2.9333rem; flex: none; display: grid; place-items: center; --tb: #a5813a;
+  background: radial-gradient(circle at 50% 35%, #263045, #0b0e15 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #7a5c24, 0 0 0 3px #000, 0 3px 6px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1); transition: box-shadow .12s, transform .12s; }
+.ui-pick-face > .icon { width: 1.8rem; height: 1.8rem; }
+.ui-pick.sm .ui-pick-face { width: 2.4rem; height: 2.4rem; } .ui-pick.sm .ui-pick-face > .icon { width: 1.4667rem; height: 1.4667rem; }
+.ui-pick-face::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .2667rem; background: var(--tb); box-shadow: 0 -1px 0 #000; }
+.ui-pick.nat .ui-pick-face { --tb: #7fa8d6; } .ui-pick.apt .ui-pick-face { --tb: #8cc47e; } .ui-pick.skill .ui-pick-face { --tb: #a5813a; }
+.ui-pick.amb .ui-pick-face { --tb: #c9a24a; background: radial-gradient(circle at 50% 35%, #3a3018, #120e06 80%); }
+.ui-pick-nm { font: 500 .8667rem/1.15 var(--f-ui); color: var(--ink-dim); text-align: center; text-shadow: 0 1px 2px #000; }
+.ui-pick:not(.amb) .ui-pick-nm { white-space: nowrap; }   /* a trait is one word: never broken, it may run into the gutter */
+.ui-pick-note { margin-top: -.1333rem; max-width: 100%; font: 500 .8rem/1.15 var(--f-ui); color: var(--ink-mute); text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.ui-pick-note.up { color: var(--good); } .ui-pick-note.down { color: #f07a62; } .ui-pick-note.warn { color: var(--warn); }
+.ui-pick:hover .ui-pick-face, .ui-pick:focus-visible .ui-pick-face { box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass), 0 0 0 3px #000, 0 0 10px rgba(232,196,110,.28), inset 0 1px 0 rgba(255,255,255,.12); transform: translateY(-1px); }
+.ui-pick:hover .ui-pick-nm { color: var(--ink); }
+.ui-pick:focus-visible { outline: 0; } .ui-pick:active:not(.off) .ui-pick-face { transform: translateY(1px); }
+.ui-pick.on .ui-pick-face { background: radial-gradient(circle at 50% 35%, #3a3018, #120e06 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #e2c477, 0 0 0 3px #000, 0 0 12px rgba(226,196,119,.4), inset 0 2px 5px rgba(0,0,0,.7); }
+.ui-pick.on .ui-pick-nm { color: var(--brass-hi); font-weight: 600; }
+.ui-pick.off { cursor: not-allowed; }
+.ui-pick.off .ui-pick-face { background: radial-gradient(circle at 50% 35%, #161a23, #07090d 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #3c3322, 0 0 0 3px #000; transform: none; }
+.ui-pick.off .ui-pick-face > .icon { opacity: .55; }
+.ui-pick.off .ui-pick-nm { color: var(--ink-mute); }
+.ui-pick.full { cursor: default; } .ui-pick.full .ui-pick-face { filter: saturate(.5) brightness(.7); } .ui-pick.full .ui-pick-nm { color: var(--ink-mute); }
+.ui-pick.full:hover .ui-pick-face { transform: none; box-shadow: 0 0 0 1px #000, 0 0 0 2px #7a5c24, 0 0 0 3px #000, 0 3px 6px rgba(0,0,0,.8); }
+/* the tick of what is chosen, the padlock of what cannot be, the badge of where a choice came from */
+.ui-pick-tick, .ui-pick-lock { position: absolute; right: -.4667rem; top: -.4667rem; z-index: 2; width: 1.1333rem; height: 1.1333rem; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 1px #000; }
+.ui-pick-tick { background: radial-gradient(circle at 40% 35%, #fff0bc, #c9a24a 65%, #8a6a2a); color: #1d1506; }
+.ui-pick-lock { background: radial-gradient(circle at 40% 35%, #3a4152, #12151c); color: #ec6c4c; }
+.ui-pick-tick .icon, .ui-pick-lock .icon { width: .6667rem; height: .6667rem; }
+.ui-pick-mark { position: absolute; left: -.4667rem; top: -.4667rem; z-index: 2; width: 1.1333rem; height: 1.1333rem; display: grid; place-items: center; transform: rotate(45deg); background: #0b0e14; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px var(--brass-mid); color: var(--brass-hi); cursor: help; }
+.ui-pick-mark .icon { width: .6667rem; height: .6667rem; transform: rotate(-45deg); }
+.ui-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.4667rem, 1fr)); gap: .5333rem; }
+.ui-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: .7333rem; min-height: 3.8667rem; padding: .5333rem .8rem .5333rem .6rem; margin: 0; text-align: left;
+  font: inherit; color: var(--ink); text-transform: none; letter-spacing: 0; cursor: pointer; border: 1px solid #000; border-radius: 2px; background: linear-gradient(#242b3b, #151a25); box-shadow: var(--sh-plate); transition: box-shadow .12s, background .12s; }
+.ui-card-ico { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle at 50% 38%, #2a3142, #090b10 74%) padding-box, conic-gradient(from 210deg, #c9ad6a, #6f5020, #b8975a, #4a3510, #c9ad6a) border-box; border: 2px solid transparent; box-shadow: 0 0 0 1px #000, inset 0 2px 5px rgba(0,0,0,.85); }
+.ui-card-ico .icon { width: 1.3333rem; height: 1.3333rem; }
+.ui-card-t { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.ui-card-t > b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
+.ui-card-t > small { font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-dim); }
+.ui-card-fx { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .2667rem; margin-top: .4rem; }
+.ui-card-fx:empty { display: none; }
+.ui-card-mark { grid-column: 3; grid-row: 1; align-self: start; margin: .1333rem 0 0 .4rem; font: 600 .8rem/1 var(--f-ui); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); white-space: nowrap; cursor: help; }
+.ui-card > .ui-pick-tick { right: -.4rem; top: -.4rem; }
+.ui-card:hover:not(.off), .ui-card:focus-visible { background: linear-gradient(#2d3548, #1a1f2c); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid), 0 0 10px rgba(232,196,110,.16); outline: 0; }
+.ui-card:active:not(.off) { box-shadow: inset 0 2px 4px #000; }
+.ui-card.on { background: linear-gradient(#2b2413, #15110a); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px rgba(201,162,74,.7), inset 0 -2px 0 var(--brass), 0 0 12px rgba(232,196,110,.18); }
+.ui-card.on .ui-card-t > b { color: var(--brass-hi); }
+.ui-card.on .ui-card-ico { background: radial-gradient(circle at 50% 38%, #3a3018, #120e06 74%) padding-box, conic-gradient(from 210deg, #f0d996, #8a6a2a, #dcc07a, #5b4316, #f0d996) border-box; box-shadow: 0 0 0 1px #000, 0 0 8px rgba(246,226,160,.35), inset 0 2px 5px rgba(0,0,0,.85); }
+.ui-card.off { cursor: not-allowed; background: linear-gradient(#141821, #0f121a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 0 0 1px #000; }
+.ui-card.off .ui-card-t > b { color: var(--ink-dim); }
+.ui-card.big { min-height: 4.8rem; } .ui-card.big .ui-card-ico { width: 3.0667rem; height: 3.0667rem; } .ui-card.big .ui-card-ico .icon { width: 1.7333rem; height: 1.7333rem; }
+.ui-card.big .ui-card-t > b { font: 600 1.0667rem/1.2 var(--f-display); letter-spacing: .03em; }
+/* an effect chip: a recessed well with a glyph and a figure (green or red by whether it is good for you) or a word */
+.ui-fx { display: inline-flex; align-items: center; gap: .2667rem; height: 1.4667rem; padding: 0 .4667rem 0 .3333rem; border-radius: 2px; background: var(--well); box-shadow: var(--sh-inset);
+  font: 600 .8333rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); white-space: nowrap; }
+.ui-fx .icon { width: .9333rem; height: .9333rem; flex: none; }
+.ui-fx.up { color: var(--good); } .ui-fx.down { color: #f07a62; } .ui-fx.word { font-weight: 500; color: var(--ink-dim); }
+
 /* building slots: the building's painting; a free slot is a hatched well with a faint plus */
 .ui-slots { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
 .ui-slot { width: 4.2667rem; height: 2.8rem; position: relative; flex: none; border-radius: 1px; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.6), 0 2px 4px #000; }

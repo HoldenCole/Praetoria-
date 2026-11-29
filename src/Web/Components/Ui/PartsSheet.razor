@@ -85,6 +85,21 @@
             <div class="line" style="margin-top:9.4rem"><span class="lbl">check</span><Check Value="@_check" Label="Show the year in brief at its start" OnChange="v => _check = v" /></div>
             <div class="line"><span class="lbl">stepper</span><Stepper Label="Lot" Value="@_lot" Min="1" Max="20" OnChange="v => _lot = v" /></div>
         </div>
+        @* the choices of 4.19: tiles (chosen, written by the start, full, locked) and a card with its effect chips *@
+        <div class="blk"><h4>Choices: tiles and cards</h4>
+            <div class="ui-picks" style="grid-template-columns:repeat(5, minmax(0, 1fr))">
+                <PickTile Icon="scales" Label="Just" Kind="nat" On="true" Tip="Chosen" />
+                <PickTile Icon="crown" Label="Proud" Kind="nat" Mark="scroll-quill" MarkTip="As the start wrote it" Tip="As written" />
+                <PickTile Icon="dove" Label="Diplomat" Kind="apt" Note="4 points" Full="true" Tip="Full: put one back first" />
+                <PickTile Icon="podium" Label="Master the Senate" Kind="amb" On="true" Tip="An ambition" />
+                <PickTile Icon="cowled" Label="Schemer" Kind="apt" Locked="true" Tip="Locked, with why" />
+            </div>
+            <div class="ui-cards" style="margin-top:.8rem">
+                <PickCard Icon="laurels" Label="Old Blood" On="true" Mark="3 points" Tip="A background">
+                    <span class="ui-fx up"><Icon Name="legitimacy" Tone="ivory" Size="14" />+12</span><span class="ui-fx up"><Icon Name="credits" Tone="brass" Size="14" />+200</span><span class="ui-fx word"><Icon Name="crown" Tone="ivory" Size="14" />Proud</span><span class="ui-fx down"><Icon Name="brain" Tone="ember" Size="14" />+5</span>
+                </PickCard>
+            </div>
+        </div>
         <div class="blk"><h4>Meters</h4>
             <div style="display:grid;gap:.3333rem">
                 <Meter Label="Loyalty" Value="100" Color="#8cc47e" />

@@ -186,7 +186,8 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
 /* ---- Upbringing (docs/VISUAL_SYSTEM.md 4.7): the young and the grown as rows on the one grid, so faces and names line up in both
    sections. A child: the name and age, one line of their bent and what they know, two figures at the right (the lesson, what they
    think of you), and under the name the course and the tutor as two short ladders of plates with a glyph and no label. A grown one:
-   their best skills, what they study as a short meter to what they can reach, and the two selects stacked at the right. ---- */
+   their best skills, what they study as a short meter to what they can reach, and under the name the plate that opens their study card
+   beside their teacher's ladder. ---- */
 .dyn-win .panel .ui-row.dy-up { --ui-row-gl: var(--yg-l); --ui-row-gr: var(--yg-r); grid-template-columns: 3.0667rem minmax(0, 1fr) auto auto; padding: .5333rem var(--yg-r) .5333rem var(--yg-l); border-top: 0; min-height: 4.4rem; }
 .dy-up .ui-row-nm { display: flex; align-items: baseline; gap: .5333rem; }
 .dy-up .dy-age { font: 500 .9333rem/1 var(--f-ui); color: var(--ink-mute); font-variant-numeric: tabular-nums; }
@@ -210,9 +211,37 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
 .dy-studying .ui-trk { position: relative; display: block; height: .4rem; }
 .dy-studying > b { font: 600 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink); } .dy-studying > b small { font-size: .8rem; color: var(--ink-mute); font-weight: 500; }
 .dy-studying.none { grid-template-columns: auto auto; } .dy-studying.none em { color: var(--ink-mute); font-style: italic; }
-.dy-grown-row .dy-study { display: flex; flex-direction: column; align-items: stretch; gap: .2667rem; margin: 0; }
-.dy-grown-row .dy-study .ui-select-btn { height: 1.7333rem; min-width: 8.5333rem; justify-content: space-between; font-size: .8667rem; }
-.dy-grown-row .ui-menu { right: 0; left: auto; min-width: 20rem; }
+/* a grown relative's row: under the name, as a child's, the plate that opens what they may be asked to study and their teacher's ladder */
+.dyn-win .ui-row.dy-up.dy-grown-row.acts-under > div:nth-child(4) > span.dy-up-ctl { align-items: center; }
+.dy-up-ctl .ui-btn.sm { height: 1.7333rem; font-size: .8667rem; }
+/* the card under an open row (4.19): each subject a plate with its glyph in a tile, how far they have and can go as a short meter, and the
+   ways to ask on it; refused ways locked with why. Then the house's own who could teach them, each with their face */
+.dy-study-card { display: flex; flex-direction: column; gap: .6rem; margin: 0 var(--yg-r) .6667rem calc(var(--yg-l) + 3.0667rem + .9333rem); padding: .8rem .9333rem .9333rem;
+  background: linear-gradient(180deg, rgba(201,162,74,.05), rgba(0,0,0,.18)), var(--well); box-shadow: var(--sh-inset), inset 2px 0 0 var(--brass); border-radius: 2px; }
+.dy-study-card .cc-k { display: flex; align-items: baseline; gap: .6667rem; font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+.dy-study-card .cc-k > span { font: 500 .9333rem/1.2 var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--brass-ink); }
+.dy-subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.4667rem, 1fr)); gap: .4rem; }
+.dy-subject { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .6667rem; row-gap: .4667rem; align-items: center; padding: .5333rem .6667rem .6rem .5333rem;
+  border: 1px solid #000; border-radius: 2px; background: linear-gradient(#242b3b, #151a25); box-shadow: var(--sh-plate); cursor: default; }
+.dy-subject-face { grid-row: 1 / span 2; align-self: start; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; position: relative;
+  background: radial-gradient(circle at 50% 35%, #263045, #0b0e15 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #7a5c24, 0 0 0 3px #000, inset 0 1px 0 rgba(255,255,255,.1); }
+.dy-subject-face::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .2rem; background: #a5813a; box-shadow: 0 -1px 0 #000; }
+.dy-subject-face .icon { width: 1.4667rem; height: 1.4667rem; }
+.dy-subject-t { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.dy-subject-t > b { font: 600 .9333rem/1.1 var(--f-ui); color: var(--ink); }
+.dy-subject-t > small { display: flex; align-items: center; gap: .5333rem; font: 500 .8333rem/1 var(--f-ui); color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dy-subject-t .ui-trk { position: relative; display: block; width: 5.3333rem; height: .4rem; flex: none; }
+.dy-subject-ways { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem .4rem; }
+.dy-subject-ways .ui-btn.sm { height: 1.7333rem; font-size: .8667rem; }
+.dy-subject-say { font: 400 .8667rem/1.25 var(--f-ui); color: var(--ink-mute); }
+.dy-subject-say.ui-up { color: var(--good); } .dy-subject-say.ui-warn-t { color: var(--warn); }
+.dy-teachers { display: flex; flex-direction: column; gap: .4rem; }
+.dy-teacher { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6667rem; }
+.dy-teacher-t { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.dy-teacher-t > b { font: 600 .9333rem/1.1 var(--f-ui); color: var(--ink); }
+.dy-teacher-t > small { font: 400 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); }
+.dyn-win .ui-row.dy-grown-row:has(+ .dy-study-card) { border-bottom: 0; }
+@container dw (max-width: 44rem) { .dy-study-card { margin-left: var(--yg-l); } .dy-subjects { grid-template-columns: minmax(0, 1fr); } }
 .dyn-win .dy-under { display: flex; align-items: center; gap: .6667rem; margin: 0; padding: .1333rem var(--yg-r) .5333rem calc(var(--yg-l) + 3.0667rem + .9333rem); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); border-bottom: 1px solid rgba(255,255,255,.05); }
 .dyn-win .ui-row.dy-up:has(+ .dy-under) { border-bottom: 0; }
 @container dw (max-width: 44rem) {
@@ -234,9 +263,9 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
 .dyn-win .dy-match + .suit-head.dy-note { padding-top: .8rem; }
 .dyn-win thead[data-prospect-legend] { cursor: help; }
 /* a ladder's words shrink where the window is narrow, so the two ladders keep to one line under the name */
-.dy-up-ctl .sm { display: none; }
+.dy-up-ctl .ui-seg .sm { display: none; }
 @container dw (max-width: 44rem) {
-  .dy-up-ctl .lg { display: none; } .dy-up-ctl .sm { display: inline; }
+  .dy-up-ctl .ui-seg .lg { display: none; } .dy-up-ctl .ui-seg .sm { display: inline; }
   .dy-up-ctl .ui-seg button { padding: 0 .4333rem; }
   .dyn-win .ui-row.dy-up.acts-under > div:nth-child(4) > span.dy-up-ctl { gap: .4rem .6rem; }
 }

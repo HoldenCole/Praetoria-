@@ -1,0 +1,32 @@
+@* A choice as a card (docs/VISUAL_SYSTEM.md 4.19): for a choice with more to say than a name (a background, a service, an age, where
+   a story opens, a relative's way of life). A plate with a brass medallion holding its glyph, the name in Plex 600, one line under it,
+   and what it does as effect chips (ChildContent, each a .ui-fx: an icon and a signed figure, green or red by whether it is good for
+   you). On: pressed in, the medallion and the name lit, a tick. Locked: dark, a padlock in the medallion; it can still be pointed at,
+   so its tooltip opens, but a click does nothing. Mark is a word or two in small capitals at the top right ("as written"). Any other
+   attribute lands on the button. *@
+<button type="button" class="ui-card @(On ? "on" : "") @(Locked ? "off" : "") @(Big ? "big" : "") @Class" title="@Tip"
+        aria-pressed="@(On ? "true" : "false")" aria-disabled="@(Locked ? "true" : "false")" @onclick="Click" @attributes="Attrs">
+    <span class="ui-card-ico"><Icon Name="@(Locked ? "padlock" : Icon)" Tone="@(On ? "brass" : Locked ? "steel" : Tone)" Size="@(Big ? 26 : 20)" /></span>
+    <span class="ui-card-t"><b>@Label</b>@if (Sub.Length > 0) { <small>@Sub</small> }</span>
+    @if (Mark.Length > 0) { <i class="ui-card-mark" title="@(MarkTip.Length > 0 ? MarkTip : null)">@Mark</i> }
+    @if (ChildContent != null) { <span class="ui-card-fx">@ChildContent</span> }
+    @if (On) { <i class="ui-pick-tick"><Icon Name="check" Size="10" Class="flat" /></i> }
+</button>
+@code {
+    [Parameter] public string Icon { get; set; } = "medal";
+    [Parameter] public string Tone { get; set; } = "ivory";
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Sub { get; set; } = "";
+    [Parameter] public bool On { get; set; }
+    [Parameter] public bool Locked { get; set; }
+    /// <summary>A larger medallion and name, for a choice of two or three (the age, where the story opens).</summary>
+    [Parameter] public bool Big { get; set; }
+    [Parameter] public string Mark { get; set; } = "";
+    [Parameter] public string MarkTip { get; set; } = "";
+    [Parameter] public string Tip { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attrs { get; set; }
+    private Task Click() => Locked ? Task.CompletedTask : OnClick.InvokeAsync();
+}

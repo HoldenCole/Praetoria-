@@ -13,10 +13,12 @@
    sections, so the faces and names line up. A child at their lessons is one row: the face, the name and age, one line of what they
    show a bent for and have learned, and at the right two figures: this year's lesson (its glyph, the points it gains, how far toward
    the next step) and what they think of you; under the name, their course and their tutor as two short ladders of plates with no
-   label (the meaning is in each plate's tooltip). A grown relative is one row: the face, the name and age, their two best skills, what
-   they study as a short meter toward as far as they can reach, and the two selects (4.12) for what to ask them to study and the
-   teacher they are paid. "panel education", its .suit rows and .suit-who lines and the data-course and data-tutor plates are what
-   tools/browser reads. *@
+   label (the meaning is in each plate's tooltip). A grown relative is one row of the same make: the face, the name and age, their two
+   best skills, what they study as a short meter toward as far as they can reach, and under the name the plate that opens what they may
+   be asked to study (data-study-open) beside their teacher as a ladder of plates. Open, a card under the row holds each subject as its
+   glyph and how far they have and can go, with the ways to ask on it (data-way: ask, pay, word; a refused one locked with why), and the
+   house's own who could teach them (data-teach). Not two selects (docs/VISUAL_SYSTEM.md 4.19). "panel education", its .suit rows and
+   .suit-who lines and the data-course, data-tutor, data-study-open, data-way and data-teach plates are what tools/browser reads. *@
 <div class="panel education dy-edu">
     <p class="ui-lede dy-lede">@LawsScreen.Bold($"{(atLessons == 0 ? "No child of the house is at their lessons" : $"{atLessons} {(atLessons == 1 ? "child is" : "children are")} at their lessons")}{(bill > 0 ? $", and teachers cost the house {Money.Show(bill)} a year" : "")}. Nobody has to be managed: a child is brought up toward what they show a bent for, and a grown person studies what they choose.")</p>
     <Section Title="The young" Count="@young.Count.ToString()" Info="@($"Lessons begin at {EducationSystem.SchoolAge}. A child is brought up toward what they show a bent for; you can set them a different course, and pay for a tutor. Set against their bent they learn a third as fast, and hold it against you a little more each year. What a child thinks of you follows how they are raised: a point a year when they are brought up as their own bent runs, a point more for a tutor, a point lost each year they are set against it; upbringing alone takes it no higher than {EducationSystem.RaisedCap}.")"
@@ -68,25 +70,13 @@
             <ChildContent>
             @foreach (var c in grown.Take(_all ? 40 : 6))
             {
-                string cid = c.Id; var practice = EducationSystem.Practice(w, c);
+                string cid = c.Id; var practice = EducationSystem.Practice(w, c); bool open = _open == cid; var (he, him, his) = Pro(c.Sex);
                 var mentor = c.MentorId.Length > 0 ? w.Char(c.MentorId) : null; string under = mentor is { Alive: true } ? "Under the wing of " + mentor.Name + (mentor.HouseId == house.Id ? "" : " of " + w.House(mentor.HouseId)?.Name) + "." : "";
                 var subjects = Suggest(c); var teachers = grown.Where(t => t.Id != c.Id && new EducationCommand(pid, EducationCommand.Teach, cid, t.Id).Refusal(G.Ctx) == null).Take(2).ToList();
-                var opts = new List<Select.Option>();
-                foreach (var sk in subjects)
-                {
-                    var no = new EducationCommand(pid, EducationCommand.Ask, cid, sk).Refusal(G.Ctx); bool would = EducationSystem.WouldStudy(w, p, c, sk);
-                    if (no != null) { opts.Add(new Select.Option("x:" + sk, CharacterScreen.Cap(sk), "cannot: " + LifePanel.Say(no))); continue; }
-                    if (would) { opts.Add(new Select.Option("ask:" + sk, CharacterScreen.Cap(sk), "they would, for the asking")); continue; }
-                    int price = EducationSystem.StudyPrice(w, p, c, sk);
-                    if (price <= 0) { opts.Add(new Select.Option("ask:" + sk, CharacterScreen.Cap(sk), "they would refuse")); continue; }
-                    opts.Add(new Select.Option("pay:" + sk, CharacterScreen.Cap(sk) + ", pay " + Money.Show(price) + " of your own", new EducationCommand(pid, EducationCommand.AskAndPay, cid, sk).Refusal(G.Ctx) is { } np ? "cannot: " + LifePanel.Say(np) : "a bargain"));
-                    opts.Add(new Select.Option("word:" + sk, CharacterScreen.Cap(sk) + ", a word for them", new EducationCommand(pid, EducationCommand.AskAndSpeak, cid, sk).Refusal(G.Ctx) is { } nw ? "cannot: " + LifePanel.Say(nw) : EducationSystem.FavourPrice(w, p, c, sk) + " influence"));
-                }
-                foreach (var t in teachers) opts.Add(new Select.Option("teach:" + t.Id, "Have " + First(t.Name) + " teach them " + EducationSystem.Lesson(t, c), "a step every third year", t.Id, t.Sex, t.Age, house.AccentColor));
                 int lvl = c.Study.Length > 0 ? c.Skill(c.Study) : 0, top = c.Study.Length > 0 ? EducationSystem.Ceiling(c, c.Study) : 0;
                 string studyLine = c.Study.Length > 0 ? $"Studying {c.Study}: {lvl} now, can reach {top}." : "Has not settled on a study.";
-                string workLine = practice.Count > 0 ? "Learning " + string.Join(", ", practice.Select(x => x.skill).Distinct()) + " by their work." : "";
-                <Row Name="@c.Name" Class="suit dy-up dy-grown-row" Tip="@($"Best at: {Best(c)}\n{studyLine}" + (workLine.Length > 0 ? "\n" + workLine : "") + (under.Length > 0 ? "\n" + under : ""))" data-grown="@cid">
+                string workLine = practice.Count > 0 ? "Learning " + string.Join(", ", practice.Select(x => x.skill).Distinct()) + $" by {his} work." : "";
+                <Row Name="@c.Name" Class="suit dy-up dy-grown-row acts-under" On="open" Tip="@($"Best at: {Best(c)}\n{studyLine}" + (workLine.Length > 0 ? "\n" + workLine : "") + (under.Length > 0 ? "\n" + under : ""))" data-grown="@cid">
                     <Picture><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
                     <NameExtra><small class="dy-age">@c.Age</small></NameExtra>
                     <Sub><span class="suit-who">@BestShort(c)</span></Sub>
@@ -96,19 +86,69 @@
                             <span class="dy-studying" title="@($"[{CharacterScreen.SkillIcon(c.Study)}] {CharacterScreen.Cap(c.Study)}\n{studyLine}")"><Icon Name="@CharacterScreen.SkillIcon(c.Study)" Tone="brass" Size="17" />
                                 <span class="dy-studying-t"><em>@CharacterScreen.Cap(c.Study)</em><span class="ui-trk"><i class="ui-fill" style="width:@Pct(lvl * 10);--mc:#c9a24a"></i><i class="ui-tick" style="left:@Pct(top * 10)"></i></span></span><b>@lvl<small>/@top</small></b></span>
                         }
-                        else if (practice.Count > 0) { <span class="dy-studying none work" title="@($"{studyLine}\n{workLine}")"><Icon Name="@CharacterScreen.SkillIcon(practice[0].skill)" Tone="ivory" Size="17" /><em>@CharacterScreen.Cap(practice[0].skill)<span class="lg"> by their work</span></em></span> }
+                        else if (practice.Count > 0) { <span class="dy-studying none work" title="@($"{studyLine}\n{workLine}")"><Icon Name="@CharacterScreen.SkillIcon(practice[0].skill)" Tone="ivory" Size="17" /><em>@CharacterScreen.Cap(practice[0].skill)<span class="lg"> by @his work</span></em></span> }
                         else { <span class="dy-studying none" title="@studyLine"><Icon Name="open-book" Tone="ivory" Size="17" /><em>No study</em></span> }
                     </Cells>
-                    <Action><span class="hs-acts dy-study suit-acts">
-                        <span class="you-lbl visually-hidden">Ask them to study</span>
-                        <Select Value="" Placeholder="Set study" Tip="Ask them to study something, or have one of the house teach them. Each choice carries its price." Options="@opts" OnChange="v => AskStudy(cid, v)" />
-                        <Select Value="@c.Tutor.ToString()" Class="dy-tutor" Tip="@($"Their teacher, paid from the house treasury. {TutorTip(c.Tutor)}")" Options="@Tutors.Select(t => new Select.Option(t.ToString(), t == 0 ? "No teacher" : t == 1 ? "A good teacher" : "The best teacher", t == 0 ? "" : Money.Show(EducationSystem.TutorCost(t)) + " a year")).ToList()" OnChange="v => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, cid, v))" />
+                    @* under the name, as the children's rows have them: the plate that opens what they may be asked to study, and their teacher
+                       as a short ladder of plates (the fee in each plate's tooltip) *@
+                    <Action><span class="dy-up-ctl suit-acts dy-study">
+                        <Plate Label="Ask to study" Icon="open-book" Small="true" Class="@(open ? "down" : "")" Tip="@(open ? $"Close what {he} may be asked" : $"What {he} may be asked to study, and at what price, or which of the house could teach {him}")" OnClick="() => _open = open ? string.Empty : cid" data-study-open="@cid" />
+                        <span class="ui-seg dy-seg dy-tutors" role="radiogroup" title="@($"{Cap(his)} teacher, paid from the house treasury")">
+                            <i class="dy-seg-l" aria-hidden="true"><Icon Name="public-speaker" Tone="brass" Size="14" /></i>
+                            @foreach (int t in Tutors) { int lv = t; var no = new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()).Refusal(G.Ctx); <button class="@(c.Tutor == t ? "on" : "")" data-tutor="@t" disabled="@(no != null)" title="@(no != null ? LifePanel.Say(no) : GrownTutorTip(t, c.Sex))" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()))">@if (t == 0) { <span class="lg">No teacher</span><span class="sm">None</span> } else { @TutorWord(t) }</button> }
+                        </span>
                     </span></Action>
                 </Row>
+                @if (open)
+                {
+                    @* what they may be asked to study: each subject its glyph, how far they have and can go, and the ways to ask (for the asking,
+                       for a price out of your own purse, for a word said for them), refused ones locked with why; then the house's own teachers *@
+                    <div class="dy-study-card" data-study-card="@cid">
+                        <div class="cc-k">Ask @him to study<span>@(c.Study.Length > 0 ? $"now {c.Study}" : "nothing as yet")</span></div>
+                        <div class="dy-subjects">
+                            @foreach (var sk in subjects)
+                            {
+                                string skill = sk; var no = new EducationCommand(pid, EducationCommand.Ask, cid, sk).Refusal(G.Ctx); bool would = EducationSystem.WouldStudy(w, p, c, sk);
+                                int price = no == null && !would ? EducationSystem.StudyPrice(w, p, c, sk) : 0; int now = c.Skill(sk), can = EducationSystem.Ceiling(c, sk);
+                                <div class="dy-subject" data-subject="@sk" title="@($"[{CharacterScreen.SkillIcon(sk)}] {CharacterScreen.Cap(sk)}: {now} now, can reach {can}.\n{SkillWords.For(sk)}")">
+                                    <span class="dy-subject-face"><Icon Name="@CharacterScreen.SkillIcon(sk)" Tone="ivory" Size="22" /></span>
+                                    <span class="dy-subject-t"><b>@CharacterScreen.Cap(sk)</b><small><span class="ui-trk"><i class="ui-fill" style="width:@Pct(now * 10);--mc:#c9a24a"></i><i class="ui-tick" style="left:@Pct(can * 10)"></i></span>@now of @can</small></span>
+                                    <span class="dy-subject-ways">
+                                        @if (no != null) { <Plate Label="Ask" Small="true" Locked="true" Disabled="true" Need="@LifePanel.Say(no)" ShowNeed="false" Tip="@($"Ask {him} to study it")" data-way="x" /> <small class="dy-subject-say">@Cap(LifePanel.Say(no).TrimEnd('.'))</small> }
+                                        else if (would) { <Plate Label="Ask" Icon="check" Small="true" Tip="@AskYes(c.Sex)" OnClick="() => Ask(cid, EducationCommand.Ask, skill)" data-way="ask" /> <small class="dy-subject-say ui-up">@Cap(he) would, for the asking</small> }
+                                        else if (price <= 0) { <Plate Label="Ask" Small="true" Tip="@AskNo(c.Sex)" OnClick="() => Ask(cid, EducationCommand.Ask, skill)" data-way="ask" /> <small class="dy-subject-say ui-warn-t">@Cap(he) would refuse</small> }
+                                        else
+                                        {
+                                            var np = new EducationCommand(pid, EducationCommand.AskAndPay, cid, sk).Refusal(G.Ctx); var nw = new EducationCommand(pid, EducationCommand.AskAndSpeak, cid, sk).Refusal(G.Ctx);
+                                            <Plate Label="Pay" Small="true" CostIcon="credits" CostText="@Money.Show(price)" Locked="@(np != null)" Disabled="@(np != null)" Need="@LifePanel.Say(np)" ShowNeed="false" Tip="@PayTip(c.Sex)" OnClick="() => Ask(cid, EducationCommand.AskAndPay, skill)" data-way="pay" />
+                                            <Plate Label="A word" Small="true" CostIcon="public-speaker" CostText="@EducationSystem.FavourPrice(w, p, c, sk).ToString()" Locked="@(nw != null)" Disabled="@(nw != null)" Need="@LifePanel.Say(nw)" ShowNeed="false" Tip="@WordTip(c.Sex)" OnClick="() => Ask(cid, EducationCommand.AskAndSpeak, skill)" data-way="word" />
+                                        }
+                                    </span>
+                                </div>
+                            }
+                            @if (subjects.Count == 0) { <span class="dy-subject-say">There is nothing more of @his service or of rule that @he has room to learn.</span> }
+                        </div>
+                        @if (teachers.Count > 0)
+                        {
+                            <div class="cc-k">Or one of the house teaches @him<span>a step every third year</span></div>
+                            <div class="dy-teachers">
+                                @foreach (var t in teachers)
+                                {
+                                    string tid = t.Id;
+                                    <div class="dy-teacher" data-teacher="@tid">
+                                        <Portrait Id="@t.Id" Name="@t.Name" Sex="@t.Sex" Age="@t.Age" Accent="@house.AccentColor" Size="40" Height="48" />
+                                        <span class="dy-teacher-t"><b>@t.Name</b><small>would teach @him @EducationSystem.Lesson(t, c)</small></span>
+                                        <Plate Label="@("Have " + First(t.Name) + " teach")" Icon="open-book" Small="true" Tip="@TeachTip(t.Sex, c.Sex)" OnClick="() => Ask(cid, EducationCommand.Teach, tid)" data-teach="@tid" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
                 @if (under.Length > 0 && mentor is { Alive: true } && mentor.HouseId == house.Id && mentor.Id != pid)
                 {
                     var noThanks = new EducationCommand(pid, EducationCommand.Thank, cid, string.Empty).Refusal(G.Ctx);
-                    <div class="hs-note dy-under">@under <Plate Label="@("Thank " + First(mentor.Name))" Small="true" CostIcon="credits" CostText="@Money.Show(EducationSystem.ThanksCredits)" Locked="@(noThanks != null)" Disabled="@(noThanks != null)" Need="@LifePanel.Say(noThanks)" ShowNeed="false" Tip="@ThankTip" OnClick="() => G.Execute(new EducationCommand(pid, EducationCommand.Thank, cid, string.Empty))" /></div>
+                    <div class="hs-note dy-under">@under <Plate Label="@("Thank " + First(mentor.Name))" Small="true" CostIcon="credits" CostText="@Money.Show(EducationSystem.ThanksCredits)" Locked="@(noThanks != null)" Disabled="@(noThanks != null)" Need="@LifePanel.Say(noThanks)" ShowNeed="false" Tip="@ThankTip(c.Sex, mentor.Sex)" OnClick="() => G.Execute(new EducationCommand(pid, EducationCommand.Thank, cid, string.Empty))" /></div>
                 }
             }
             </ChildContent>
@@ -118,25 +158,27 @@
 
 @code {
     private bool _all;
-    /// <summary>A choice from a grown relative's Study select: ask, pay, a word, or a teacher of the house. A refused one does nothing.</summary>
-    private void AskStudy(string cid, string v)
-    {
-        var pid = G.World!.ProtagonistId; int at = v.IndexOf(':'); if (at < 0) return; string what = v[..at], arg = v[(at + 1)..];
-        string? kind = what switch { "ask" => EducationCommand.Ask, "pay" => EducationCommand.AskAndPay, "word" => EducationCommand.AskAndSpeak, "teach" => EducationCommand.Teach, _ => null };
-        if (kind != null) G.Execute(new EducationCommand(pid, kind, cid, arg));
-    }
+    /// <summary>The grown relative whose study card is open under their row, or none.</summary>
+    private string _open = "";
+    /// <summary>A way of asking a grown relative to study (ask, pay, a word) or a teacher of the house; the card closes on it.</summary>
+    private void Ask(string cid, string kind, string arg) { G.Execute(new EducationCommand(G.World!.ProtagonistId, kind, cid, arg)); _open = string.Empty; }
+    /// <summary>A grown relative's teacher: one word on the plate, what it does and costs in its tooltip.</summary>
+    private static string GrownTutorTip(int t, string sex) { var (he, _, his) = Pro(sex); return t == 0 ? $"No teacher: {he} learns by {his} work and {his} own study." : $"{(t == 1 ? "A good teacher" : "The best teacher")}: +{EducationSystem.TutorPoints(t)} a year toward the next step of what {he} studies, for {Money.Credits(EducationSystem.TutorCost(t))} a year from the house treasury."; }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>Their two best skills as a figure: "Tactics 4 · Law 3".</summary>
     private static string BestShort(Character x) => x.Skills.Count(kv => kv.Value > 0) == 0 ? "no skill yet" : string.Join(" · ", x.Skills.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(2).Select(kv => $"{CharacterScreen.Cap(kv.Key)} {kv.Value}"));
     private static readonly int[] Tutors = { 0, 1, 2 };
     /// <summary>A tutor's plate in a child's row: one word, the fee in its tooltip.</summary>
     private static string TutorWord(int t) => t == 0 ? "No tutor" : t == 1 ? "Good" : "The best";
     private static string Pct(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
-    private const string AskYes = "They would do it for the asking.";
-    private const string AskNo = "They would refuse, and think the less of you for asking.";
-    private const string PayTip = "They name a price, you pay it out of your own purse, and they turn to it. A bargain: nobody thinks the worse of anybody.";
-    private const string WordTip = "Not money: you have a word said for them in the right place. They turn to it, and think a little better of you.";
-    private const string ThankTip = "A purse out of your own, to the one of the house who is bringing them on. They will think the better of you for noticing.";
-    private const string TeachTip = "They take them under their wing and pass on a step every third year.";
+    /// <summary>He, him and his, or she, her and her, by sex: a named person is he or she, never they.</summary>
+    private static (string he, string him, string his) Pro(string sex) => sex == "female" ? ("she", "her", "her") : ("he", "him", "his");
+    private static string AskYes(string sex) => $"{Cap(Pro(sex).he)} would do it for the asking.";
+    private static string AskNo(string sex) => $"{Cap(Pro(sex).he)} would refuse, and think the less of you for asking.";
+    private static string PayTip(string sex) { var (he, _, _) = Pro(sex); return $"{Cap(he)} names a price, you pay it out of your own purse, and {he} turns to it. A bargain: nobody thinks the worse of anybody."; }
+    private static string WordTip(string sex) { var (he, him, _) = Pro(sex); return $"Not money: you have a word said for {him} in the right place. {Cap(he)} turns to it, and thinks a little better of you."; }
+    private static string ThankTip(string sex, string mentorSex) => $"A purse out of your own, to the one of the house who is bringing {Pro(sex).him} on. {Cap(Pro(mentorSex).he)} will think the better of you for noticing.";
+    private static string TeachTip(string teacherSex, string sex) { var (he, _, his) = Pro(teacherSex); return $"{Cap(he)} takes {Pro(sex).him} under {his} wing and passes on a step every third year."; }
     private static string First(string name) => name.Split(' ')[0];
     /// <summary>Three things worth asking of them: the skills of their service and of rule that they have most room left in.</summary>
     private static List<string> Suggest(Character c)
