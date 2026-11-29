@@ -186,7 +186,7 @@ public static partial class LadderSystem
                     // they stood, the head said nothing for them, and they lost: it is the head they blame (a word broken to them is that blame, counted once)
                     if (!wordBroken.Contains(c.Id)) { var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition - BlameRegard, -100, 100); }
                     c.Flags.Add(BlamesChar); Mark(w, BlamedFlag);
-                    w.Log($"{c.Name} stood alone and lost, and says so: {p.Name} did not speak one word for them.");
+                    w.Log($"{c.Name} stood alone and lost, and says so: {p.Name} did not speak one word for {Pronoun.Him(c)}.");
                 }
                 w.Log($"{c.Name} stood for {rung.Name.ToLowerInvariant()} and was not chosen ({tally[c.Id]} against {(winners.Count > 0 ? tally[winners[^1].Id] : 0)}).");
             }
@@ -242,10 +242,10 @@ public static partial class LadderSystem
         if (CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0)
         {
             r.Disposition = Math.Clamp(r.Disposition - 5, -100, 100);
-            w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} hears it out, and leaves their name where it is."); return false;
+            w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} hears it out, and leaves {Pronoun.His(who)} name where it is."); return false;
         }
         w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); who.Flags.Remove(StandingChar); r.Disposition = Math.Clamp(r.Disposition - 8, -100, 100);
-        w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} takes their name down, and does not pretend to be glad of it."); return true;
+        w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} takes {Pronoun.His(who)} name down, and does not pretend to be glad of it."); return true;
     }
 
     public static string? GamesRefusal(World w, OfficeCatalog offices, Character? who)
@@ -261,7 +261,7 @@ public static partial class LadderSystem
         var seat = Seat(w, who.Id)!; var rung = offices.Rung(seat.OfficeId)!; who.Purse -= rung.Games; w.WorldCounters["games:" + who.Id] = seat.SinceTurn + 1;
         if (w.House(who.HouseId) is { } h) LegitimacyBook.Move(w, h, 2, LegitimacyBook.Offices, "Games given by an aedile of the house");
         LifeSystem.Note(w, who, "office", "Gave games as aedile that the city remembered."); if (who.HouseId == w.Protagonist?.HouseId) Mark(w, GamesFlag);
-        w.Log($"{who.Name}, aedile, gives games at their own cost. The city talks of nothing else for a month.");
+        w.Log($"{who.Name}, aedile, gives games at {Pronoun.His(who)} own cost. The city talks of nothing else for a month.");
     }
 
     /// <summary>What the rungs its people have climbed add to a house's standing in the Senate.</summary>
@@ -682,7 +682,7 @@ public static partial class LadderSystem
                 if (c.HouseId != house.Id || c.Id == p.Id || w.Candidacies.Any(cd => cd.CharacterId == c.Id) || w.Counter(AskedKey(c.Id)) == Term(w, offices)) continue;
                 var rung = Next(w, offices, c); if (rung == null) continue;
                 w.Candidacies.Add(new Candidacy { RungId = rung.Id, CharacterId = c.Id });
-                w.Log($"{c.Name} has put their name down for {rung.Name.ToLowerInvariant()}.");
+                w.Log($"{c.Name} has put {Pronoun.His(c)} name down for {rung.Name.ToLowerInvariant()}.");
             }
         // an aedile of the house with the money gives their games without being told
         foreach (var m in w.Magistrates.Where(m => m.HouseId == house.Id && m.CharacterId != p.Id).ToList())

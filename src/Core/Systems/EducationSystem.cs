@@ -118,7 +118,7 @@ public static class EducationSystem
                 if (s == skill && !c.AptitudeTraits.Contains(trait))
                 {
                     c.AptitudeTraits.Add(trait);
-                    if (ours) w.Log($"{c.Name} has shown what was in them: {trait}.");
+                    if (ours) w.Log($"{c.Name} has shown what was in {Pronoun.Him(c)}: {trait}.");
                     break;
                 }
     }
@@ -181,7 +181,7 @@ public static class EducationSystem
     {
         who.Study = skill; who.Flags.Remove(StudyRefusedChar); w.WorldCounters[AskedKey(who.Id)] = w.Turn;
         var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 2, -100, 100);
-        w.Log($"{who.Name} turns to {skill}. {head.Name} had a word said for them in the right place, and it was understood what the word was for.");
+        w.Log($"{who.Name} turns to {skill}. {head.Name} had a word said for {Pronoun.Him(who)} in the right place, and it was understood what the word was for.");
     }
 
     private static string ThankedKey(string id) => "thanked_for_teaching:" + id;
@@ -198,7 +198,7 @@ public static class EducationSystem
     {
         var teacher = w.Char(pupil.MentorId)!; head.Purse -= ThanksCredits; teacher.Purse += ThanksCredits; w.WorldCounters[ThankedKey(teacher.Id)] = w.Turn;
         var r = w.Relationship(teacher.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + ThanksRegard, -100, 100);
-        w.Log($"{head.Name} thanks {teacher.Name} for what they are doing for {pupil.Name}, and not only in words.");
+        w.Log($"{head.Name} thanks {teacher.Name} for what {Pronoun.He(teacher)} {Pronoun.Is(teacher)} doing for {pupil.Name}, and not only in words.");
     }
 
     /// <summary>The head asks one of the house to turn their study to something. It is theirs to say yes to.</summary>
@@ -208,11 +208,11 @@ public static class EducationSystem
         if (!WouldStudy(w, head, who, skill))
         {
             var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - 3, -100, 100); who.Flags.Add(StudyRefusedChar); Mark(w, StudyRefusedFlag);
-            w.Log($"{head.Name} asks {who.Name} to give their time to {skill}. {who.Name} says that what they study is their own affair."); return false;
+            w.Log($"{head.Name} asks {who.Name} to give {Pronoun.His(who)} time to {skill}. {who.Name} says that what {Pronoun.He(who)} {Pronoun.Verb(who, "study", "studies")} is {Pronoun.His(who)} own affair."); return false;
         }
         who.Study = skill;
         if (Bent(who, skill) < 0) { var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - 2, -100, 100); }
-        w.Log($"{who.Name} turns to {skill}, because {head.Name} asked it{(Bent(who, skill) < 0 ? ", though it is not where their mind runs" : "")}."); return true;
+        w.Log($"{who.Name} turns to {skill}, because {head.Name} asked it{(Bent(who, skill) < 0 ? $", though it is not where {Pronoun.His(who)} mind runs" : "")}."); return true;
     }
 
     /// <summary>What a teacher of the house could pass on to this pupil: the skill they are furthest ahead in that the pupil can still learn.</summary>
@@ -224,16 +224,16 @@ public static class EducationSystem
         if (pupil.Id == head.Id || teacher.Id == head.Id || pupil.Id == teacher.Id) return "it is between two others of the house";
         if (teacher.Age < Adult) return "the teacher is a child";
         if (pupil.Age < SchoolAge) return "too young for lessons";
-        if (pupil.MentorId.Length > 0 && w.Char(pupil.MentorId) is { Alive: true }) return "they are under someone's wing already";
-        if (Lesson(teacher, pupil).Length == 0) return "they have nothing to teach them";
-        return RegardOf(w, teacher, head) >= 0 ? null : "they will not do it for you";
+        if (pupil.MentorId.Length > 0 && w.Char(pupil.MentorId) is { Alive: true }) return $"{pupil.Name} is under someone's wing already";
+        if (Lesson(teacher, pupil).Length == 0) return $"{teacher.Name} has nothing to teach {pupil.Name}";
+        return RegardOf(w, teacher, head) >= 0 ? null : $"{teacher.Name} will not do it for you";
     }
     /// <summary>The head asks one of the house to take another under their wing.</summary>
     public static void SetToTeach(World w, Character head, Character pupil, Character teacher)
     {
         pupil.MentorId = teacher.Id; pupil.JoinedTurn = w.Turn;
         foreach (var (a, b) in new[] { (pupil.Id, teacher.Id), (teacher.Id, pupil.Id) }) { var r = w.Relationship(a, b); r.Disposition = Math.Clamp(r.Disposition + 5, -100, 100); }
-        w.Log($"{teacher.Name} takes {pupil.Name} in hand, at {head.Name}'s asking, and will teach them {Lesson(teacher, pupil)}.");
+        w.Log($"{teacher.Name} takes {pupil.Name} in hand, at {head.Name}'s asking, and will teach {Pronoun.Him(pupil)} {Lesson(teacher, pupil)}.");
     }
 
     /// <summary>What a grown person sets themselves to study when nobody tells them: what their ambition wants, or failing that

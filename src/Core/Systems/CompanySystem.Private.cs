@@ -162,7 +162,7 @@ public sealed partial class CompanySystem
             int buy = 0; while (buy < InvestMost && QuotePrivateBuy(w, c, pick, buy + 1) is { Refusal: null } q && c.Purse - q.Credits >= InvestKeeps) buy++;
             if (buy == 0 || !BuyPrivately(w, c, pick, buy)) continue;
             c.LastSpend = $"Bought {buy} share{(buy == 1 ? "" : "s")} of {pick.Name}."; c.Flags.Add(InvestedChar); w.WorldFlags.Add(KinInvestedFlag);
-            w.Log($"{c.Name} buys {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with their own money.");
+            w.Log($"{c.Name} buys {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with {Pronoun.His(c)} own money.");
         }
     }
 }

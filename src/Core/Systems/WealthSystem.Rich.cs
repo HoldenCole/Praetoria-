@@ -65,7 +65,7 @@ public static partial class WealthSystem
         if (DynastySystem.Spouse(w, to) is { } spouse && spouse.Id != head.Id) Regard(w, spouse, head, EstateSpouseRegard);
         LifeSystem.Note(w, to, "deed", $"Was settled with {name} by {head.Name}.");
         if (house.Id == w.Protagonist?.HouseId)
-            w.Log($"{head.Name} buys {name} for {Money.Credits(cost)} and settles it on {to.Name}: {Money.Show(EstatePays)} a year for life{(to.Age < Adult ? ", kept for them until they are of age" : "")}, and theirs to leave.");
+            w.Log($"{head.Name} buys {name} for {Money.Credits(cost)} and settles it on {to.Name}: {Money.Show(EstatePays)} a year for life{(to.Age < Adult ? $", kept for {Pronoun.Him(to)} until {Pronoun.He(to)} {Pronoun.Is(to)} of age" : "")}, and {Pronoun.Hers(to)} to leave.");
         return item;
     }
 
@@ -213,7 +213,7 @@ public static partial class WealthSystem
         if (w.FamilyAutonomy <= 0 || AtTheCapital(w, c.Id) || !(w.Candidacies.Any(cd => cd.CharacterId == c.Id) || LadderSystem.Seat(w, c.Id) != null)) return false;
         int cost = TownHouseCost(w, c); if (c.Purse < cost + KinHouseKeepsBack) return false;
         c.Purse -= cost; MakeTownHouse(w, house, c, cost); c.LastSpend = $"Bought a house at {CapitalName(w)} for {Money.Credits(cost)}.";
-        LifeSystem.Note(w, c, "deed", $"Took a house at {CapitalName(w)}."); w.Log($"{c.Name} buys a house at {CapitalName(w)} out of their own purse."); return true;
+        LifeSystem.Note(w, c, "deed", $"Took a house at {CapitalName(w)}."); w.Log($"{c.Name} buys a house at {CapitalName(w)} out of {Pronoun.His(c)} own purse."); return true;
     }
 
     // ---------------- other houses, and the year ----------------

@@ -210,6 +210,11 @@ claim"), so the verb after the word still agrees.
   still one person.
 - **Unknown or unnamed people stay "they"**: the seller who will not give a name, the painter, the
   houses, the crowd. Do not give a sex to someone the game has not given one.
+- **The same holds for lines the engine writes itself** (the chronicle, the news, a refusal, the words of
+  a confirmation): `Pronoun.He`, `Him`, `His`, `Hers`, `HeCap`, `HisCap`, `Is`, `Was`, `Verb` and `Spouse`
+  (src/Core/Presentation/Pronoun.cs) give he or she by the person's sex, with a verb that agrees ("he
+  studies", "they study" only for one whose sex is not known). "Corvin Varro puts 200 credits of his own
+  into the treasury", not "of their own".
 - **Introduce one of the player's family as family.** "{petitioner.Rel}, {petitioner.first}, comes
   before you" reads "Your son and heir, Corvin, comes before you". Use `rel` only for a role bound so
   that it is kin (a `bond` of blood or marriage, `inLine`, or of the house), since for anyone else it

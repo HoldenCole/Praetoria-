@@ -213,7 +213,7 @@ public sealed partial class HouseholdSystem
         me.MentorId = mentor.Id; me.JoinedTurn = w.Turn;
         foreach (var (a, b) in new[] { (me.Id, mentor.Id), (mentor.Id, me.Id) })
         { var r = w.Relationship(a, b); if (r.Bond == BondType.None) { r.Bond = BondType.Sworn; r.BondStrength = 30; } r.Disposition = Math.Clamp(r.Disposition + 10, -100, 100); }
-        w.Log($"{mentor.Name} of {w.House(mentor.HouseId)?.Name} takes {me.Name} under their wing.");
+        w.Log($"{mentor.Name} of {w.House(mentor.HouseId)?.Name} takes {me.Name} under {Pronoun.His(mentor)} wing.");
     }
 
     public const int SeeksMentorUntil = 32; public const string KinMentorFlag = "kin_found_a_mentor", FoundMentorChar = "found_a_mentor";
@@ -222,7 +222,7 @@ public sealed partial class HouseholdSystem
     {
         if (w.Turn <= pupil.JoinedTurn || (w.Turn - pupil.JoinedTurn) % MentorEvery != 0) return;
         string skill = EducationSystem.Lesson(mentor, pupil); if (skill.Length == 0) skill = mentor.Skills.Where(kv => kv.Value > pupil.Skill(kv.Key) && pupil.Skill(kv.Key) < EducationSystem.Ceiling(pupil, kv.Key)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault() ?? "";
-        if (skill.Length == 0) { pupil.MentorId = ""; w.Log($"{mentor.Name} has taught {pupil.Name} what they had to teach."); return; }
+        if (skill.Length == 0) { pupil.MentorId = ""; w.Log($"{mentor.Name} has taught {pupil.Name} what {Pronoun.He(mentor)} had to teach."); return; }
         if (!EducationSystem.Step(w, pupil, skill)) return;
         Regard(w, pupil, mentor, 3); w.Log($"{pupil.Name} has learned something of {skill} from {mentor.Name}.");
         // one of the house bringing on another of it is the head's to notice, or not
@@ -292,7 +292,7 @@ public sealed partial class HouseholdSystem
     public static void Assign(World w, Character head, string role, Character? holder, int reserve)
     {
         var house = w.House(head.HouseId)!; var d = house.Duty(role);
-        if (holder == null) { if (d != null) { house.Duties.Remove(d); w.Log($"{head.Name} takes the {RoleName(role).ToLowerInvariant()}'s work back into their own hands."); } return; }
+        if (holder == null) { if (d != null) { house.Duties.Remove(d); w.Log($"{head.Name} takes the {RoleName(role).ToLowerInvariant()}'s work back into {Pronoun.His(head)} own hands."); } return; }
         if (d != null && d.HolderId == holder.Id) { d.Reserve = Math.Max(0, reserve); return; }
         if (d != null) house.Duties.Remove(d);
         house.Duties.Add(new Duty { Role = role, HolderId = holder.Id, Since = w.Turn, Reserve = Math.Max(0, reserve) });
@@ -482,7 +482,7 @@ public sealed partial class HouseholdSystem
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
         {
             var holder = w.Char(d.HolderId);
-            if (holder?.Id == p.Id) { house.Duties.Remove(d); w.Log($"{p.Name} is head of {house.Name} now, and the {RoleName(d.Role).ToLowerInvariant()}'s work wants someone else or their own hand."); continue; }
+            if (holder?.Id == p.Id) { house.Duties.Remove(d); w.Log($"{p.Name} is head of {house.Name} now, and the {RoleName(d.Role).ToLowerInvariant()}'s work wants someone else or {Pronoun.His(p)} own hand."); continue; }
             if (holder?.Alive != true || holder.HouseId != house.Id || holder.Flags.Contains(DynastySystem.HiddenFlag))
             { house.Duties.Remove(d); w.Log($"{house.Name} has no {RoleName(d.Role).ToLowerInvariant()}: the work is the head's again."); continue; }
             if (holder.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow)

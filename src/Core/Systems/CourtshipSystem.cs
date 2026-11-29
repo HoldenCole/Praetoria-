@@ -491,7 +491,7 @@ public static class CourtshipSystem
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {
                 var r = w.Relationship(bride.Id, giver.Id); r.Disposition = Math.Clamp(r.Disposition + WealthSystem.DowryRegard, -100, 100);
-                if (log) w.Log($"{giver.Name} pays {Money.Credits(own)} of {bride.Name}'s dowry out of their own purse.");
+                if (log) w.Log($"{giver.Name} pays {Money.Credits(own)} of {bride.Name}'s dowry out of {Pronoun.His(giver)} own purse.");
             }
         }
         bool first = string.CompareOrdinal(a.Id, b.Id) < 0;

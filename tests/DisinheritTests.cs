@@ -65,8 +65,8 @@ public class DisinheritTests
         Assert.Equal($"{third.Name} is the heir you named: name another, or leave it to the law, first", Try(ctx, head.Id, DisownCommand.CastOut, third.Id));
         h.NamedHeirId = "";
         h.Legitimacy = 2;
-        Assert.Equal("striking them out would cost 3 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.Strike, eldest.Id));
-        Assert.Equal("casting them out would cost 5 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.CastOut, eldest.Id));
+        Assert.Equal("striking him out would cost 3 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.Strike, eldest.Id));
+        Assert.Equal("casting him out would cost 5 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.CastOut, eldest.Id));
         h.Legitimacy = 50;
         Do(ctx, head.Id, DisownCommand.Strike, eldest.Id);
         Assert.Equal($"{eldest.Name} is struck from the line already", Try(ctx, head.Id, DisownCommand.Strike, eldest.Id));
@@ -110,7 +110,7 @@ public class DisinheritTests
         // each thing the record holds is a cause
         var (w, h, head, eldest, _, _, _) = Small();
         Assert.Null(DisownSystem.Cause(w, eldest));
-        eldest.Flags.Add(FamilySystem.DefiantFlag); Assert.Equal("have grown defiant of the head", DisownSystem.Cause(w, eldest)); eldest.Flags.Remove(FamilySystem.DefiantFlag);
+        eldest.Flags.Add(FamilySystem.DefiantFlag); Assert.Equal("has grown defiant of the head", DisownSystem.Cause(w, eldest)); eldest.Flags.Remove(FamilySystem.DefiantFlag);
         w.WorldCounters[DisownSystem.DefiedKey(eldest.Id)] = 4; Assert.Equal("defied the head in year 4", DisownSystem.Cause(w, eldest));
         w.Turn = 4 + DisownSystem.CauseYears + 1; Assert.Null(DisownSystem.Cause(w, eldest)); w.Turn = 10;   // it does not count for ever
         w.WorldCounters.Remove(DisownSystem.DefiedKey(eldest.Id));
@@ -118,7 +118,7 @@ public class DisinheritTests
         w.WorldCounters[DisownSystem.WedKey(eldest.Id)] = 8; Assert.Equal("married without the head's leave in year 8", DisownSystem.Cause(w, eldest)); w.WorldCounters.Remove(DisownSystem.WedKey(eldest.Id));
         eldest.Flags.Add(FamilySystem.DefectedFlag); Assert.Equal("once left the house for a rival", DisownSystem.Cause(w, eldest)); eldest.Flags.Remove(FamilySystem.DefectedFlag);
         eldest.Flags.Add(FeudSystem.RefusedFieldChar); Assert.Contains("did not come", DisownSystem.Cause(w, eldest)); eldest.Flags.Remove(FeudSystem.RefusedFieldChar);
-        w.WorldCounters[LadderSystem.BarredKey(eldest.Id)] = 9 + LadderSystem.BarYears; Assert.Equal("were put out of office for what they did in it, in year 9", DisownSystem.Cause(w, eldest));
+        w.WorldCounters[LadderSystem.BarredKey(eldest.Id)] = 9 + LadderSystem.BarYears; Assert.Equal("was put out of office for what he did in it, in year 9", DisownSystem.Cause(w, eldest));
         // a failure is not a cause: losing an election is no shame on the house
         w.WorldCounters.Remove(LadderSystem.BarredKey(eldest.Id)); AmbitionSystem.Setback(w, eldest, "Stood for quaestor and was not chosen."); Assert.Null(DisownSystem.Cause(w, eldest));
 
@@ -126,7 +126,7 @@ public class DisinheritTests
         Assert.Contains("The record holds cause", DisownSystem.StrikeSays(w2, eldest2));
         Do(ctx2, head2.Id, DisownCommand.Strike, eldest2.Id);
         Assert.Equal(50, h2.Legitimacy); Assert.Equal(0, Regard(w2, second2, head2)); Assert.Equal(-DisownSystem.StrikeSelfWithCause, Regard(w2, eldest2, head2));
-        var d = Assert.Single(w2.Disownings); Assert.Equal("have grown defiant of the head", d.Cause); Assert.Equal(0, d.Legitimacy);
+        var d = Assert.Single(w2.Disownings); Assert.Equal("has grown defiant of the head", d.Cause); Assert.Equal(0, d.Legitimacy);
         // and undoing it costs the nothing it cost
         Do(ctx2, head2.Id, DisownCommand.Restore, eldest2.Id); Assert.Equal(50, h2.Legitimacy); Assert.Equal(0, Regard(w2, second2, head2));
     }
@@ -137,7 +137,7 @@ public class DisinheritTests
         var (w, h, head, eldest, second, _, ctx) = Small();
         Do(ctx, head.Id, DisownCommand.Strike, eldest.Id);
         Assert.Contains("3 legitimacy", DisownSystem.RestoreSays(w, eldest));
-        h.Legitimacy = 2; Assert.Equal("restoring them, at the price striking them out cost, would cost 3 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.Restore, eldest.Id)); h.Legitimacy = 47;
+        h.Legitimacy = 2; Assert.Equal("restoring him, at the price striking him out cost, would cost 3 legitimacy and the house has 2", Try(ctx, head.Id, DisownCommand.Restore, eldest.Id)); h.Legitimacy = 47;
         Assert.Equal("only the head of a house decides who stands in its line", Try(ctx, second.Id, DisownCommand.Restore, eldest.Id));
         Do(ctx, head.Id, DisownCommand.Restore, eldest.Id);
         Assert.Equal(44, h.Legitimacy); Assert.Equal(-2 * DisownSystem.StrikeKin, Regard(w, second, head));
@@ -183,7 +183,7 @@ public class DisinheritTests
         var fleet = new Fleet { Id = "f", Name = "The Varro Guard", OwnerId = h.Id, AdmiralId = eldest.Id }; w.Fleets[fleet.Id] = fleet;
         var sword = new Heirloom { Id = "sword", Name = "the Varro sword", Kind = "sword", HolderId = eldest.Id, OfHouseId = h.Id, Value = 10 }; var seal = new Heirloom { Id = "seal", Name = "the Varro seal", Kind = "signet", HolderId = eldest.Id, OfHouseId = h.Id, Value = 10, Entailed = true };
         w.Heirlooms.Add(sword); w.Heirlooms.Add(seal); h.Duties.Add(new Duty { Role = "steward", HolderId = eldest.Id });
-        Assert.Contains("They go to House Oriel, their wife's house", DisownSystem.CastOutSays(w, eldest));
+        Assert.Contains("He goes to House Oriel, his wife's house", DisownSystem.CastOutSays(w, eldest));
         Do(ctx, head.Id, DisownCommand.CastOut, eldest.Id);
         Assert.Equal("o", eldest.HouseId); Assert.DoesNotContain(eldest.Id, h.Members); Assert.Contains(eldest.Id, w.House("o")!.Members);
         Assert.Equal(h.Id, eldest.BornHouseId); Assert.True(HouseholdSystem.IsFound(eldest));   // living there as one taken in
@@ -205,7 +205,7 @@ public class DisinheritTests
 
         // alone: the first of a new name, whose treasury is their purse
         var (w4, h4, head4, eldest4, _, _, ctx4) = Small(); eldest4.Purse = 9;
-        Assert.Contains("found a name of their own", DisownSystem.CastOutSays(w4, eldest4));
+        Assert.Contains("founds a name of his own", DisownSystem.CastOutSays(w4, eldest4));
         Do(ctx4, head4.Id, DisownCommand.CastOut, eldest4.Id);
         var mine = w4.House(eldest4.HouseId)!; Assert.Equal("House Corvin", mine.Name); Assert.Equal("landless", mine.Title); Assert.Equal(9, mine.Treasury.Credits); Assert.Equal(0, eldest4.Purse);
         Assert.Equal(eldest4.Id, mine.HeadId); Assert.Equal("", eldest4.BornHouseId); Assert.Equal(DisownSystem.Alone, w4.Disownings[0].WentHow); Assert.Equal(1, w4.Counter(DisownSystem.NewNamesKey));
@@ -222,7 +222,7 @@ public class DisinheritTests
         var (w, h, head, eldest, second, _, ctx) = Small(); eldest.Purse = 9;
         Do(ctx, head.Id, DisownCommand.CastOut, eldest.Id); var founded = w.House(eldest.HouseId)!;
         w.Relationship(eldest.Id, head.Id).Disposition = -61;
-        Assert.Equal($"{eldest.Name} will not come back: they think −61 of you, and it would take −60 or better", Try(ctx, head.Id, DisownCommand.TakeBack, eldest.Id));
+        Assert.Equal($"{eldest.Name} will not come back: he thinks −61 of you, and it would take −60 or better", Try(ctx, head.Id, DisownCommand.TakeBack, eldest.Id));
         w.Relationship(eldest.Id, head.Id).Disposition = -30;
         var son = Add(w, founded, "newson", "Gaius Corvin", 2, "male", eldest);
         Assert.Equal($"{eldest.Name} leads {founded.Name} now, and will not leave its people", Try(ctx, head.Id, DisownCommand.TakeBack, eldest.Id));
@@ -322,7 +322,7 @@ public class DisinheritTests
         var (w, h, heir, child, s) = Will(""); var ctx = new CommandContext(w, TestContent.Rng()); w.PoolsFor(heir.Id).Influence = 5;
         var third = w.Char("third")!; third.Skills["law"] = 4; third.Skills["oratory"] = 3;
         // answering it
-        Assert.Equal("they are the one who brings it", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, child.Id).Refusal(ctx));
+        Assert.Equal($"{child.Name} is the one who brings it", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, child.Id).Refusal(ctx));
         Assert.Equal("there is no one of age in the house to send", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, "grandchild").Refusal(ctx));
         Assert.Equal("only the head of a house sends its pleader", new WillSuitCommand(third.Id, WillSuitCommand.Plead, s.Id, third.Id).Refusal(ctx));
         Assert.Equal("no such suit is waiting", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, "none", third.Id).Refusal(ctx));
@@ -330,7 +330,7 @@ public class DisinheritTests
         var plead = new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, third.Id); Assert.Null(plead.Refusal(ctx)); plead.Execute(ctx);
         Assert.Equal("send third to answer eldest's suit over the will", plead.Describe());   // what the undo button says, by names it can read (GameClient.Plain)
         Assert.Equal(third.Id, s.PleaderId); Assert.Equal(4, w.PoolsFor(heir.Id).Influence); Assert.Equal(third.Id, DisownSystem.AnswersFor(w, s)!.Id); Assert.Equal(7, DisownSystem.DefenceOf(w, s));
-        Assert.Equal("they are already to answer it", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, third.Id).Refusal(ctx));
+        Assert.Equal($"{third.Name} is already to answer it", new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, third.Id).Refusal(ctx));
         Assert.Equal(third.Name, Assert.Single(Docket.Of(w, Content.Offices, h.Id)).Pleader);
         w.PoolsFor(heir.Id).Influence = 0; Assert.NotNull(new WillSuitCommand(heir.Id, WillSuitCommand.Plead, s.Id, heir.Id).Refusal(ctx));
         // coming to terms
@@ -386,7 +386,7 @@ public class DisinheritTests
         {
             var head = w.Char(d.HeadId)!; var kin = w.Char(d.PersonId)!; Assert.StartsWith("nkin", kin.Id);
             Assert.Equal(head.NatureTraits.Contains("Proud") ? DisownSystem.CastOut : DisownSystem.Struck, d.Kind);
-            Assert.Equal("were put out of office for what they did in it, in year 10", d.Cause); Assert.Equal(0, d.Legitimacy);
+            Assert.Equal("was put out of office for what he did in it, in year 10", d.Cause); Assert.Equal(0, d.Legitimacy);
             if (d.Kind == DisownSystem.Struck) { Assert.True(DisownSystem.IsStruck(kin)); Assert.Equal("seize_the_throne", kin.Ambition); }
             else Assert.NotEqual(d.HouseId, kin.HouseId);
         }
@@ -473,9 +473,9 @@ public class DisinheritTests
         DynastySystem.Die(w, head.Id, "of age"); Assert.Equal(eldest.Id, Assert.Single(w.WillSuits).PlaintiffId);
         // the screen says so before it is done
         var (w2, _, _, _, second2, _, _) = Small();
-        Assert.Contains("may sue that your will was undutiful, unless it leaves them something", DisownSystem.StrikeSays(w2, second2));
+        Assert.Contains("may sue that your will was undutiful, unless it leaves her something", DisownSystem.StrikeSays(w2, second2));
         w2.House("h")!.Inheritance = WealthSystem.Portions;
-        Assert.Contains("By the custom of the house they still take a portion of the treasury at your death", DisownSystem.StrikeSays(w2, second2));
+        Assert.Contains("By the custom of the house she still takes a portion of the treasury at your death", DisownSystem.StrikeSays(w2, second2));
         Assert.Contains("may sue that your will was undutiful", DisownSystem.CastOutSays(w2, second2));   // one cast out takes no portion
     }
 
@@ -485,7 +485,7 @@ public class DisinheritTests
         var (w, h, head, eldest, second, _, ctx) = Small(); head.Purse = 40;
         Do(ctx, head.Id, DisownCommand.CastOut, eldest.Id); var founded = eldest.HouseId;   // alone: House Corvin
         DynastySystem.Die(w, head.Id, "of age"); var s = Assert.Single(w.WillSuits);
-        Assert.Equal($"If the praetor finds the will undutiful, {eldest.Name} takes what the suit asks. The casting out stands: they may still be taken back, at the price it cost.", DisownSystem.WinSays(w, s));
+        Assert.Equal($"If the praetor finds the will undutiful, {eldest.Name} takes what the suit asks. The casting out stands: he may still be taken back, at the price it cost.", DisownSystem.WinSays(w, s));
         Assert.EndsWith("The casting out stands.", DisownSystem.TermsSays(w, s));
         NextYear(w);
         Assert.Equal(DisownSystem.Undutiful, s.Outcome); Assert.Equal(10, eldest.Purse); Assert.Equal(founded, eldest.HouseId);
@@ -542,8 +542,8 @@ public class DisinheritTests
         Assert.Equal("law and oratory 0: the praetor is upright and will go by the record, and no pleading will change the verdict", DisownSystem.PleadSays(w, s, w.Char("third")!));
         // the tooltip promises a suit only to a child of the head
         var (w2, h2, _, eldest2, second2, _, _) = Small(); var nephew = Add(w2, h2, "nephew", "Gaius Varro", 20, "male", eldest2);
-        Assert.Contains("They are not your child, so they cannot sue over your will.", DisownSystem.StrikeSays(w2, nephew));
-        Assert.Contains("They are not your child, so they cannot sue over your will.", DisownSystem.CastOutSays(w2, nephew));
+        Assert.Contains("He is not your child, so he cannot sue over your will.", DisownSystem.StrikeSays(w2, nephew));
+        Assert.Contains("He is not your child, so he cannot sue over your will.", DisownSystem.CastOutSays(w2, nephew));
         Assert.DoesNotContain("may sue", DisownSystem.StrikeSays(w2, nephew));
         Assert.Contains("may sue that your will was undutiful", DisownSystem.StrikeSays(w2, second2));
     }
@@ -566,7 +566,7 @@ public class DisinheritTests
         var (w, h, head, eldest, _, third, ctx) = Small();
         // cast out to a wife of the house the fleet is at war with: the command ends that day, before any battle
         var of1 = LentToOriel(w, eldest, "of1"); var wife = Add(w, w.Houses["t"], "wife", "Aemilia Third", 32, "female"); Wed(w, eldest, wife);
-        Assert.Contains("Their command of The of1 of House Oriel by service ends.", DisownSystem.CastOutSays(w, eldest));
+        Assert.Contains("His command of The of1 of House Oriel by service ends.", DisownSystem.CastOutSays(w, eldest));
         Do(ctx, head.Id, DisownCommand.CastOut, eldest.Id);
         Assert.Equal("t", eldest.HouseId); Assert.True(w.AtWar(eldest.HouseId, of1.OwnerId));
         Assert.Null(ServiceSystem.Held(w, eldest)); Assert.Equal("", of1.AdmiralId); Assert.Equal("t", ServiceSystem.Serves(w, eldest));
@@ -574,7 +574,7 @@ public class DisinheritTests
         Assert.Contains(w.News, n => n.Text == "Corvin Varro no longer commands The of1 of House Oriel by service: Corvin Varro was cast out of House Varro.");
         // cast out to a wife of the house whose fleet it is: they keep it, by right and not by service; taken back, they leave it
         var of2 = LentToOriel(w, third, "of2"); Wed(w, third, w.Char("oriel")!);
-        Assert.Contains("They keep the command of The of2, of House Oriel, by right and not by service.", DisownSystem.CastOutSays(w, third));
+        Assert.Contains("He keeps the command of The of2, of House Oriel, by right and not by service.", DisownSystem.CastOutSays(w, third));
         Do(ctx, head.Id, DisownCommand.CastOut, third.Id);
         Assert.Equal("o", third.HouseId); Assert.Null(ServiceSystem.Held(w, third)); Assert.Equal(third.Id, of2.AdmiralId);
         Assert.Equal("Tiber Varro was cast out of House Varro", w.PastService.Single(p => p.CommanderId == third.Id).How);

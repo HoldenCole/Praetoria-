@@ -354,7 +354,7 @@ public sealed class AmbitionSystem
         if (fromPurse) w.WorldCounters[VentureSystem.OwnMoneyPrefix + FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = 1;
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {def.Name}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {def.Name} for the house.");
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it
-        w.Log($"{who.Name} founds {def.Name} for {house.Name}{(fromPurse ? " with their own money" : " with the house's stake")}.");
+        w.Log($"{who.Name} founds {def.Name} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
         return true;
     }
 
@@ -398,7 +398,7 @@ public sealed class AmbitionSystem
                 string[] other = { "amass_a_fortune", "restore_house_fortunes", "outshine_all_rivals", "master_the_senate", "win_a_great_love" };
                 string was = u.Goal; c.Ambition = other.First(n => n != was); c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = "Gave the old hope up, and has taken another." };
                 LifeSystem.Note(w, c, "failure", $"Gave up on what they had wanted: {Wants(was)}."); if (u.Helped == 0) Regard(w, c, p, -4, floor: -50); Mark(w, GaveUpFlag);
-                w.Log($"{c.Name} has failed {GiveUpAfter} times at what they wanted ({Wants(was)}) and gives it up.");
+                w.Log($"{c.Name} has failed {GiveUpAfter} times at what {Pronoun.He(c)} wanted ({Wants(was)}) and gives it up.");
                 continue;
             }
             if (u.Fulfilled)
@@ -496,7 +496,7 @@ public sealed class AmbitionSystem
             {
                 u.Fulfilled = true; u.FulfilledTurn = w.Turn; u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); c.Flags.Add(FulfilledChar); Mark(w, FulfilledFlag);
                 Regard(w, c, p, 4 + 6 * Math.Min(2, u.Helped)); LifeSystem.Note(w, c, "fulfilled", $"Had what they had wanted: {Wants(u.Goal)}.");
-                w.Log($"{c.Name} has what they wanted: {Wants(u.Goal)}.{(u.Helped > 0 ? $" They know what {p.Name} did toward it." : "")}");
+                w.Log($"{c.Name} has what {Pronoun.He(c)} wanted: {Wants(u.Goal)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knows")} what {p.Name} did toward it." : "")}");
             }
             else if (!u.Fulfilled && w.Turn - u.Since >= ThwartedAfter && u.Progress < 30 && u.Refused > u.Helped)
             {

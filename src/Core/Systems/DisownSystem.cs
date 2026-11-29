@@ -79,12 +79,12 @@ public static class DisownSystem
     {
         int? At(string key) => w.WorldCounters.TryGetValue(key, out var t) ? t : null;
         bool Lately(int? t) => t is { } y && w.Turn - y <= CauseYears;
-        if (c.Flags.Contains(FamilySystem.DefiantFlag)) return "have grown defiant of the head";
+        if (c.Flags.Contains(FamilySystem.DefiantFlag)) return $"{Pronoun.Verb(c, "have", "has")} grown defiant of the head";
         if (Lately(At(DefiedKey(c.Id)))) return $"defied the head in year {At(DefiedKey(c.Id))}";
         if (c.Flags.Contains(CourtshipSystem.ElopedChar) || Lately(At(WedKey(c.Id)))) return "married without the head's leave" + (At(WedKey(c.Id)) is { } y ? $" in year {y}" : "");
         if (c.Flags.Contains(FamilySystem.DefectedFlag)) return "once left the house for a rival";
-        if (c.Flags.Contains(FeudSystem.RefusedFieldChar)) return "were called out over a death and did not come, to the house's shame";
-        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && w.Turn - (until - LadderSystem.BarYears) <= CauseYears) return $"were put out of office for what they did in it, in year {until - LadderSystem.BarYears}";
+        if (c.Flags.Contains(FeudSystem.RefusedFieldChar)) return $"{Pronoun.Was(c)} called out over a death and did not come, to the house's shame";
+        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && w.Turn - (until - LadderSystem.BarYears) <= CauseYears) return $"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did in it, in year {until - LadderSystem.BarYears}";
         return null;
     }
 
@@ -92,9 +92,9 @@ public static class DisownSystem
     /// from another house by defection. Only a fresh one: a head acts within <see cref="FreshYears"/> of it, or lets it lie.</summary>
     public static (string says, int since, bool grave)? PlainCause(World w, Character c)
     {
-        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && until - LadderSystem.BarYears >= w.Turn - FreshYears) return ("were put out of office for what they did in it", until - LadderSystem.BarYears, true);
-        if (c.Flags.Contains(FeudSystem.RefusedFieldChar) && w.WorldCounters.TryGetValue(ShamedKey(c.Id), out var shamed) && shamed >= w.Turn - FreshYears) return ("were called out over a death and did not come", shamed, true);
-        if (c.Flags.Contains(FamilySystem.DefectedFlag) && w.WorldCounters.TryGetValue(DefectedKey(c.Id), out var came) && came >= w.Turn - FreshYears) return ("came over from another house, which they had left", came, false);
+        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && until - LadderSystem.BarYears >= w.Turn - FreshYears) return ($"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did in it", until - LadderSystem.BarYears, true);
+        if (c.Flags.Contains(FeudSystem.RefusedFieldChar) && w.WorldCounters.TryGetValue(ShamedKey(c.Id), out var shamed) && shamed >= w.Turn - FreshYears) return ($"{Pronoun.Was(c)} called out over a death and did not come", shamed, true);
+        if (c.Flags.Contains(FamilySystem.DefectedFlag) && w.WorldCounters.TryGetValue(DefectedKey(c.Id), out var came) && came >= w.Turn - FreshYears) return ($"came over from another house, which {Pronoun.He(c)} had left", came, false);
         return null;
     }
 
@@ -123,7 +123,7 @@ public static class DisownSystem
         if (who is not { Alive: true } || who.HouseId != house.Id) return "they are not of your house";
         if (who.Id == head.Id) return act.StartsWith("strike") ? "you cannot strike yourself from your own line" : "you cannot cast yourself out of your own house";
         if (who.Age < Adult) return $"{who.Name} is a child: only someone grown can be {(act.StartsWith("strike") ? "struck from the line" : "cast out")}";
-        if (!OfTheBlood(who)) return $"{who.Name} is not of the blood of the house: they stand in the line only after everyone who is, and can be sent home instead";
+        if (!OfTheBlood(who)) return $"{who.Name} is not of the blood of the house: {Pronoun.He(who)} {Pronoun.Verb(who, "stand", "stands")} in the line only after everyone who is, and can be sent home instead";
         if (house.NamedHeirId == who.Id) return $"{who.Name} is the heir you named: name another, or leave it to the law, first";
         return null;
     }
@@ -136,21 +136,21 @@ public static class DisownSystem
         if (RelativeRefusal(w, head!, house, who, "strike out") is { } not) return not;
         if (IsStruck(who!)) return $"{who!.Name} is struck from the line already";
         if (!DynastySystem.Line(w, head!).Any(c => c.Id != who!.Id && !IsStruck(c))) return $"there is nobody else to stand in the line: struck out, {who!.Name} would still be your heir";
-        return Afford(house, PriceOf(w, who!, Struck).Legitimacy, "striking them out");
+        return Afford(house, PriceOf(w, who!, Struck).Legitimacy, $"striking {Pronoun.Him(who!)} out");
     }
     public static string? RestoreRefusal(World w, Character? head, Character? who)
     {
         if (HeadRefusal(w, head, out var house) is { } no) return no;
         if (who is not { Alive: true } || who.HouseId != house.Id) return "they are not of your house";
         var d = Standing(w, who, Struck); if (d == null || d.HouseId != house.Id) return $"{who.Name} stands in the line";
-        return Afford(house, d.Legitimacy, "restoring them, at the price striking them out cost,");
+        return Afford(house, d.Legitimacy, $"restoring {Pronoun.Him(who!)}, at the price striking {Pronoun.Him(who!)} out cost,");
     }
     public static string? CastOutRefusal(World w, Character? head, Character? who)
     {
         if (HeadRefusal(w, head, out var house) is { } no) return no;
         if (RelativeRefusal(w, head!, house, who, "cast out") is { } not) return not;
         if (!DynastySystem.Line(w, head!).Any(c => c.Id != who!.Id)) return $"{who!.Name} is the only one who could follow you: cast out, the house would have nobody";
-        return Afford(house, PriceOf(w, who!, CastOut).Legitimacy, "casting them out");
+        return Afford(house, PriceOf(w, who!, CastOut).Legitimacy, $"casting {Pronoun.Him(who!)} out");
     }
     public static string? TakeBackRefusal(World w, Character? head, Character? who)
     {
@@ -161,8 +161,8 @@ public static class DisownSystem
         var theirs = w.House(who.HouseId);
         if (theirs != null && Economy.HeadOf(w, theirs)?.Id == who.Id && w.LivingCharacters().Any(c => c.HouseId == theirs.Id && c.Id != who.Id)) return $"{who.Name} leads {theirs.Name} now, and will not leave its people";
         int regard = w.GetRelationship(who.Id, head!.Id)?.Disposition ?? 0;
-        if (regard < ComeBackAt) return $"{who.Name} will not come back: they think {Counted.Figure(regard)} of you, and it would take {Counted.Figure(ComeBackAt)} or better";
-        return Afford(house, d.Legitimacy, "taking them back, at the price casting them out cost,");
+        if (regard < ComeBackAt) return $"{who.Name} will not come back: {Pronoun.He(who)} {Pronoun.Verb(who, "think", "thinks")} {Counted.Figure(regard)} of you, and it would take {Counted.Figure(ComeBackAt)} or better";
+        return Afford(house, d.Legitimacy, $"taking {Pronoun.Him(who!)} back, at the price casting {Pronoun.Him(who!)} out cost,");
     }
 
     // ---------------- what the screen says before it is done ----------------
@@ -173,38 +173,38 @@ public static class DisownSystem
     {
         if (p.Cause != null) return "";
         var house = w.House(who.HouseId); var head = house != null ? Economy.HeadOf(w, house) : null;
-        if (head == null || !IsChildOf(who, head)) return " They are not your child, so they cannot sue over your will.";
-        if (kind == Struck && house!.Inheritance == WealthSystem.Portions) return " By the custom of the house they still take a portion of the treasury at your death, and one who does cannot sue over your will.";
-        return " Should they outlive you, they may sue that your will was undutiful, unless it leaves them something.";
+        if (head == null || !IsChildOf(who, head)) return $" {Pronoun.HeCap(who)} {Pronoun.Is(who)} not your child, so {Pronoun.He(who)} cannot sue over your will.";
+        if (kind == Struck && house!.Inheritance == WealthSystem.Portions) return $" By the custom of the house {Pronoun.He(who)} still {Pronoun.Verb(who, "take", "takes")} a portion of the treasury at your death, and one who does cannot sue over your will.";
+        return $" Should {Pronoun.He(who)} outlive you, {Pronoun.He(who)} may sue that your will was undutiful, unless it leaves {Pronoun.Him(who)} something.";
     }
-    private static string PriceSays(Price p, string kind) => p.Cause != null
-        ? $"The record holds cause: they {p.Cause}. It costs no legitimacy and the kin do not hold it against you."
-        : $"There is no cause on the record against them: it costs {p.Legitimacy} legitimacy, and each of the kin thinks {p.Kin} the less of you.";
+    private static string PriceSays(Character who, Price p, string kind) => p.Cause != null
+        ? $"The record holds cause: {Pronoun.He(who)} {p.Cause}. It costs no legitimacy and the kin do not hold it against you."
+        : $"There is no cause on the record against {Pronoun.Him(who)}: it costs {p.Legitimacy} legitimacy, and each of the kin thinks {p.Kin} the less of you.";
     public static string StrikeSays(World w, Character who)
     {
         var p = PriceOf(w, who, Struck);
-        return $"Strike {who.Name} out of the line of succession. They stay of the house. {PriceSays(p, Struck)} {who.Name} thinks {p.Self} the less of you" + (Grieves(w, who) ? ", wants their place back, and may strike back." : ", and takes it quietly.")
+        return $"Strike {who.Name} out of the line of succession. {Pronoun.HeCap(who)} {Pronoun.Verb(who, "stay", "stays")} of the house. {PriceSays(who, p, Struck)} {who.Name} thinks {p.Self} the less of you" + (Grieves(w, who) ? $", wants {Pronoun.His(who)} place back, and may strike back." : ", and takes it quietly.")
             + SueSays(w, who, p, Struck) + " It can be undone at the same price.";
     }
     public static string CastOutSays(World w, Character who)
     {
         var p = PriceOf(w, who, CastOut); var house = w.House(who.HouseId); var (to, how) = house != null ? WhereTo(w, house, who) : (null, Alone);
-        string goes = how switch { BySpouse => $"They go to {to!.Name}, their {(who.Sex == "female" ? "husband" : who.Sex == "male" ? "wife" : "spouse")}'s house", ByPatron => $"They go to {to!.Name}, their patron's house", ByParent => $"They go to {to!.Name}, the house of a parent born to it", _ => "They have nowhere to go, and found a name of their own" };
+        string goes = how switch { BySpouse => $"{Pronoun.HeCap(who)} {Pronoun.Verb(who, "go", "goes")} to {to!.Name}, {Pronoun.His(who)} {Pronoun.Spouse(who)}'s house", ByPatron => $"{Pronoun.HeCap(who)} {Pronoun.Verb(who, "go", "goes")} to {to!.Name}, {Pronoun.His(who)} patron's house", ByParent => $"{Pronoun.HeCap(who)} {Pronoun.Verb(who, "go", "goes")} to {to!.Name}, the house of a parent born to it", _ => $"{Pronoun.HeCap(who)} {Pronoun.Verb(who, "have", "has")} nowhere to go, and {Pronoun.Verb(who, "found", "founds")} a name of {Pronoun.His(who)} own" };
         // a command by service they hold ends with it, unless they go into the house whose fleet it is
         string service = ServiceSystem.Held(w, who) is { } s
-            ? (to != null && s.OwnerId == to.Id ? $" They keep the command of {s.FleetName}, of {to.Name}, by right and not by service." : $" Their command of {s.FleetName} of {w.House(s.OwnerId)?.Name ?? s.OwnerId} by service ends.") : "";
-        return $"Cast {who.Name} out of the house. {goes}, and take their purse ({Money.Credits(Math.Max(0, who.Purse))}).{service} {PriceSays(p, CastOut)} {who.Name} thinks {p.Self} the less of you."
-            + SueSays(w, who, p, CastOut) + " They can be taken back at the same price, if they will come.";
+            ? (to != null && s.OwnerId == to.Id ? $" {Pronoun.HeCap(who)} {Pronoun.Verb(who, "keep", "keeps")} the command of {s.FleetName}, of {to.Name}, by right and not by service." : $" {Pronoun.HisCap(who)} command of {s.FleetName} of {w.House(s.OwnerId)?.Name ?? s.OwnerId} by service ends.") : "";
+        return $"Cast {who.Name} out of the house. {goes}, and {Pronoun.Verb(who, "take", "takes")} {Pronoun.His(who)} purse ({Money.Credits(Math.Max(0, who.Purse))}).{service} {PriceSays(who, p, CastOut)} {who.Name} thinks {p.Self} the less of you."
+            + SueSays(w, who, p, CastOut) + $" {Pronoun.HeCap(who)} can be taken back at the same price, if {Pronoun.He(who)} will come.";
     }
     public static string RestoreSays(World w, Character who)
     {
         var d = Standing(w, who, Struck); if (d == null) return "";
-        return $"Restore {who.Name} to the line. It costs what striking them out cost: " + (d.Legitimacy > 0 ? $"{d.Legitimacy} legitimacy, and each of the kin thinks {d.KinRegard} the less of you for changing your mind." : "nothing, for there was cause.") + $" {who.Name} thinks {RestoreSelf} the better of you.";
+        return $"Restore {who.Name} to the line. It costs what striking {Pronoun.Him(who)} out cost: " + (d.Legitimacy > 0 ? $"{d.Legitimacy} legitimacy, and each of the kin thinks {d.KinRegard} the less of you for changing your mind." : "nothing, for there was cause.") + $" {who.Name} thinks {RestoreSelf} the better of you.";
     }
     public static string TakeBackSays(World w, Character who)
     {
         var d = Standing(w, who, CastOut); if (d == null) return "";
-        return $"Take {who.Name} back into the house, from {w.House(who.HouseId)?.Name}. It costs what casting them out cost: " + (d.Legitimacy > 0 ? $"{d.Legitimacy} legitimacy, and each of the kin thinks {d.KinRegard} the less of you for changing your mind." : "nothing, for there was cause.") + $" {who.Name} thinks {TakeBackSelf} the better of you.";
+        return $"Take {who.Name} back into the house, from {w.House(who.HouseId)?.Name}. It costs what casting {Pronoun.Him(who)} out cost: " + (d.Legitimacy > 0 ? $"{d.Legitimacy} legitimacy, and each of the kin thinks {d.KinRegard} the less of you for changing your mind." : "nothing, for there was cause.") + $" {who.Name} thinks {TakeBackSelf} the better of you.";
     }
 
     // ---------------- doing it ----------------
@@ -238,10 +238,10 @@ public static class DisownSystem
         who.Flags.Add(StruckChar);
         Pay(w, house, head, d, p.Legitimacy, p.Kin, $"{who.Name} struck from the line with no cause on the record");
         Regard(w, who, head, -p.Self); Aggrieve(w, who, d, "seize_the_throne");
-        LifeSystem.Note(w, who, "failure", $"Was struck from the line of {house.Name} by {head.Name}" + (p.Cause != null ? $", who said they {p.Cause}." : ", with no cause given."));
+        LifeSystem.Note(w, who, "failure", $"Was struck from the line of {house.Name} by {head.Name}" + (p.Cause != null ? $", who said {Pronoun.He(who)} {p.Cause}." : ", with no cause given."));
         LifeSystem.Note(w, head, "struck", $"Struck {who.Name} from the line.");
         Count(w, StruckKey); if (!Mine(w, house.Id)) Count(w, StruckByOthersKey); else if (who.Id != w.ProtagonistId) Mark(w, StruckFlag);
-        w.Log($"{head.Name} strikes {who.Name} out of the line of {house.Name}" + (p.Cause != null ? $": they {p.Cause}." : ", and gives no cause."));
+        w.Log($"{head.Name} strikes {who.Name} out of the line of {house.Name}" + (p.Cause != null ? $": {Pronoun.He(who)} {p.Cause}." : ", and gives no cause."));
         return d;
     }
 
@@ -302,7 +302,7 @@ public static class DisownSystem
         var d = Record(w, CastOut, head, house, who, p); w.Disownings.Add(d);
         Pay(w, house, head, d, p.Legitimacy, p.Kin, $"{who.Name} cast out of the house with no cause on the record");
         Regard(w, who, head, -p.Self);
-        LifeSystem.Note(w, who, "failure", $"Was cast out of {house.Name} by {head.Name}" + (p.Cause != null ? $", who said they {p.Cause}." : ", with no cause given."));
+        LifeSystem.Note(w, who, "failure", $"Was cast out of {house.Name} by {head.Name}" + (p.Cause != null ? $", who said {Pronoun.He(who)} {p.Cause}." : ", with no cause given."));
         LifeSystem.Note(w, head, "struck", $"Cast {who.Name} out of the house.");
         var (to, how) = WhereTo(w, house, who); d.WasBornHouseId = who.BornHouseId; d.WentHow = how;
         Leave(w, house, head, who);
@@ -313,9 +313,9 @@ public static class DisownSystem
         if (!w.Pools.ContainsKey(who.Id)) w.Pools[who.Id] = ActionPools.ForNpc();
         who.Flags.Add(CastOutChar); who.Flags.Remove(FamilySystem.DefiantFlag); Aggrieve(w, who, d, "outshine_all_rivals");
         Count(w, CastKey); if (!Mine(w, house.Id)) Count(w, CastByOthersKey); else Mark(w, CastFlag);
-        string went = how switch { BySpouse => $"to {to.Name}, where their husband or wife is", ByPatron => $"to {to.Name}, their patron's house", ByParent => $"to {to.Name}, a parent's people", _ => $"alone, and are the first of a new name, {to.Name}" };
-        w.Log($"{head.Name} casts {who.Name} out of {house.Name}" + (p.Cause != null ? $": they {p.Cause}." : ", and gives no cause.") + $" They go {went}, and take their purse with them.");
-        if (!Mine(w, house.Id) && to.Id == w.Protagonist?.HouseId) w.Tell("info", $"{who.Name}, cast out of {house.Name}, comes to live in your house with their husband or wife.", "dynasty", who.Id);
+        string went = how switch { BySpouse => $"to {to.Name}, where {Pronoun.His(who)} {Pronoun.Spouse(who)} is", ByPatron => $"to {to.Name}, {Pronoun.His(who)} patron's house", ByParent => $"to {to.Name}, a parent's people", _ => $"alone, and {Pronoun.Verb(who, "are", "is")} the first of a new name, {to.Name}" };
+        w.Log($"{head.Name} casts {who.Name} out of {house.Name}" + (p.Cause != null ? $": {Pronoun.He(who)} {p.Cause}." : ", and gives no cause.") + $" {Pronoun.HeCap(who)} {Pronoun.Verb(who, "go", "goes")} {went}, and {Pronoun.Verb(who, "take", "takes")} {Pronoun.His(who)} purse with {Pronoun.Him(who)}.");
+        if (!Mine(w, house.Id) && to.Id == w.Protagonist?.HouseId) w.Tell("info", $"{who.Name}, cast out of {house.Name}, comes to live in your house with {Pronoun.His(who)} {Pronoun.Spouse(who)}.", "dynasty", who.Id);
         return d;
     }
 
@@ -399,9 +399,9 @@ public static class DisownSystem
                 Share = Math.Max(0, previous.Purse) * SharePct / 100, Items = things.Take(things.Count == 0 ? 0 : Math.Max(1, things.Count / ItemsOneIn)).Select(i => i.Id).ToList()
             };
             w.WillSuits.Add(s); Count(w, SuitsKey); if (Mine(w, house.Id)) Mark(w, SuitFlag);
-            w.Log($"{child.Name} brings a suit before {judge.Name}, praetor, that the will of {previous.Name} was undutiful: they were {(d.Kind == Struck ? "struck from the line" : "cast out")} with no cause on the record. {AsksSays(w, s)}");
+            w.Log($"{child.Name} brings a suit before {judge.Name}, praetor, that the will of {previous.Name} was undutiful: {Pronoun.He(child)} {Pronoun.Was(child)} {(d.Kind == Struck ? "struck from the line" : "cast out")} with no cause on the record. {AsksSays(w, s)}");
             // the year named outright: a head who dies at the year's end is read of in the next, and the suit is heard at the end of that one
-            if (Mine(w, house.Id)) w.Tell("warn", $"{child.Name} sues that {previous.Name}'s will was undutiful: they were {(d.Kind == Struck ? "struck from the line" : "cast out")} with no cause on the record. {AsksSays(w, s)} {judge.Name}, praetor, who is {Verdict(w, s, judge).why}, hears it at the end of year {s.Turn + 1}. Until then you may come to terms or send someone to answer it.", "senate:ladder", child.Id);
+            if (Mine(w, house.Id)) w.Tell("warn", $"{child.Name} sues that {previous.Name}'s will was undutiful: {Pronoun.He(child)} {Pronoun.Was(child)} {(d.Kind == Struck ? "struck from the line" : "cast out")} with no cause on the record. {AsksSays(w, s)} {judge.Name}, praetor, who is {Verdict(w, s, judge).why}, hears it at the end of year {s.Turn + 1}. Until then you may come to terms or send someone to answer it.", "senate:ladder", child.Id);
         }
     }
 
@@ -415,18 +415,18 @@ public static class DisownSystem
         return names.Count == 0 ? "" : string.Join(", ", names);
     }
     public static string AsksSays(World w, WillSuit s) =>
-        $"They ask a quarter of the purse, {Money.Credits(s.Share)}" + (ItemsSays(w, s) is { Length: > 0 } items ? $", and {items}" : "") + ".";
+        $"{(w.Char(s.PlaintiffId) is { } plaintiff ? Pronoun.HeCap(plaintiff) + " " + Pronoun.Verb(plaintiff, "ask", "asks") : "The suit asks")} a quarter of the purse, {Money.Credits(s.Share)}" + (ItemsSays(w, s) is { Length: > 0 } items ? $", and {items}" : "") + ".";
     /// <summary>What a win would do, for the docket: one struck out stands in the line again; one cast out stays out, and may be taken back.</summary>
     public static string WinSays(World w, WillSuit s)
     {
-        string child = w.Char(s.PlaintiffId)?.Name ?? "the child";
-        return Over(w, s)?.Kind == CastOut ? $"If the praetor finds the will undutiful, {child} takes what the suit asks. The casting out stands: they may still be taken back, at the price it cost."
+        var plaintiff = w.Char(s.PlaintiffId); string child = plaintiff?.Name ?? "the child";
+        return Over(w, s)?.Kind == CastOut ? $"If the praetor finds the will undutiful, {child} takes what the suit asks. The casting out stands: {(plaintiff != null ? Pronoun.He(plaintiff) : "the child")} may still be taken back, at the price it cost."
             : $"If the praetor finds the will undutiful, {child} takes what the suit asks and stands in the line again.";
     }
     /// <summary>What coming to terms would do, for the docket.</summary>
     public static string TermsSays(World w, WillSuit s) =>
         $"Pay {w.Char(s.PlaintiffId)?.Name ?? "the child"} what the suit asks now, and it is withdrawn. {AsksSays(w, s)} " + (Over(w, s)?.Kind == CastOut ? "The casting out stands." : "The striking stands.");
-    public static string LawSays(WillSuit s) => "The record shows no cause for putting them out: the law, read plainly, is with them.";
+    public static string LawSays(World w, WillSuit s) => w.Char(s.PlaintiffId) is { } pl ? $"The record shows no cause for putting {Pronoun.Him(pl)} out: the law, read plainly, is with {Pronoun.Him(pl)}." : "The record shows no cause for putting the child out: the law, read plainly, is with the child.";
     /// <summary>The standing record of how the plaintiff was put out of the house the suit is against, or null.</summary>
     public static Disowning? Over(World w, WillSuit s) => w.Disownings.LastOrDefault(d => d.Stands && d.PersonId == s.PlaintiffId && d.HouseId == s.HouseId);
 
@@ -523,14 +523,14 @@ public static class DisownSystem
         if (HeadRefusal(w, head, out var house) is { } no) return "only the head of a house sends its pleader";
         if (s == null || s.Outcome.Length > 0 || s.HouseId != house.Id) return "no such suit is waiting";
         if (pleader is not { Alive: true } || pleader.HouseId != house.Id || pleader.Age < Adult) return "there is no one of age in the house to send";
-        if (pleader.Id == s.PlaintiffId) return "they are the one who brings it";
+        if (pleader.Id == s.PlaintiffId) return $"{pleader.Name} is the one who brings it";
         if (ChargeSystem.AbroadSays(w, pleader, pleader.Id == w.ProtagonistId) is { } away) return away;   // an exile pleads in no court
-        return s.PleaderId == pleader.Id ? "they are already to answer it" : null;
+        return s.PleaderId == pleader.Id ? $"{pleader.Name} is already to answer it" : null;
     }
     public static void SendPleader(World w, Character head, WillSuit s, Character pleader)
     {
         s.PleaderId = pleader.Id;
-        w.Log($"{pleader.Name} is to answer {w.Char(s.PlaintiffId)?.Name}'s suit over the will of {s.DeceasedName} (law and oratory {LadderSystem.Craft(pleader)}; theirs is {LadderSystem.Craft(w.Char(s.PlaintiffId))}).");
+        w.Log($"{pleader.Name} is to answer {w.Char(s.PlaintiffId)?.Name}'s suit over the will of {s.DeceasedName} (law and oratory {LadderSystem.Craft(pleader)}; {(w.Char(s.PlaintiffId) is { } pl ? Pronoun.Hers(pl) : "theirs")} is {LadderSystem.Craft(w.Char(s.PlaintiffId))}).");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
     public static string PleadSays(World w, WillSuit s, Character pleader)
@@ -538,7 +538,7 @@ public static class DisownSystem
         var judge = JudgeOf(w, s); int ours = LadderSystem.Craft(pleader); if (judge == null) return $"law and oratory {ours}";
         string ground = Grounds(w, s, judge, ours).ground;
         return $"law and oratory {ours}: " + (ground == ByRecord ? "the praetor is upright and will go by the record, and no pleading will change the verdict"
-            : ground == ByPleading ? $"against their {LadderSystem.Craft(w.Char(s.PlaintiffId))}, about {Chance(w, s, ours)} in a hundred that the will is found undutiful"
+            : ground == ByPleading ? $"against {(w.Char(s.PlaintiffId) is { } plt ? Pronoun.His(plt) : "their")} {LadderSystem.Craft(w.Char(s.PlaintiffId))}, about {Chance(w, s, ours)} in a hundred that the will is found undutiful"
             : "the praetor will not go by the pleading");
     }
 
@@ -567,7 +567,7 @@ public static class DisownSystem
                 LegitimacyBook.Move(w, house, -UndutifulLegitimacy, LegitimacyBook.Courts, "A late head's will found undutiful in the courts");
                 Regard(w, child, head, WonRegard); Count(w, SuitsWonKey);
                 LifeSystem.Note(w, child, "office", $"Sued that the will of {s.DeceasedName} was undutiful, and won.");
-                if (Mine(w, house.Id)) { Mark(w, UndutifulFlag); w.Tell("warn", $"{judge.Name}, praetor, finds the will of {s.DeceasedName} undutiful: {child.Name} takes {Got(paid, things)}" + (castOut ? ". The casting out stands: they may still be taken back, at the price it cost." : child.HouseId == house.Id ? ", and stands in the line again." : "."), "senate:ladder", child.Id); }
+                if (Mine(w, house.Id)) { Mark(w, UndutifulFlag); w.Tell("warn", $"{judge.Name}, praetor, finds the will of {s.DeceasedName} undutiful: {child.Name} takes {Got(paid, things)}" + (castOut ? $". The casting out stands: {Pronoun.He(child)} may still be taken back, at the price it cost." : child.HouseId == house.Id ? ", and stands in the line again." : "."), "senate:ladder", child.Id); }
                 w.Log($"{judge.Name}, praetor, finds that the will of {s.DeceasedName} did not do its duty by {child.Name}, who takes {Got(paid, things)}.");
             }
             else
@@ -648,7 +648,7 @@ public static class DisownSystem
                 if (done == null) continue;
                 var p = w.Protagonist;
                 bool known = p != null && (w.GetRelationship(head.Id, p.Id) != null || w.Dealings.Any(x => x.FromHouseId == h.Id || x.ToHouseId == h.Id));
-                if (known) w.Tell("info", $"{head.Name} of {h.Name} has {(done.Kind == Struck ? "struck" : "cast")} {c.Name} {(done.Kind == Struck ? "out of the line" : "out of the house")}: they {cause.says}.", "houses", h.Id);
+                if (known) w.Tell("info", $"{head.Name} of {h.Name} has {(done.Kind == Struck ? "struck" : "cast")} {c.Name} {(done.Kind == Struck ? "out of the line" : "out of the house")}: {Pronoun.He(c)} {cause.says}.", "houses", h.Id);
                 break;
             }
         }

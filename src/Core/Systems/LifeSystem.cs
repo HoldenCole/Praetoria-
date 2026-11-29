@@ -226,7 +226,7 @@ public static class LifeSystem
                 {
                     foreach (var d in house!.Duties.Where(d => d.HolderId == c.Id).ToList()) { house.Duties.Remove(d); laidDown = true; }
                     foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == c.Id)) { h.GovernorId = ""; laidDown = true; }
-                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? "Laid down their work, their health gone." : "Laid down their work, full of years."); w.Log($"{c.Name} lays down their work."); } }
+                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? "Laid down their work, their health gone." : "Laid down their work, full of years."); w.Log($"{c.Name} lays down {Pronoun.His(c)} work."); } }
                 }
             }
 
@@ -337,13 +337,13 @@ public static class LifeSystem
         if (what is not (AskPeace or AskEase or AskSpeak)) return "no such thing to ask";
         var e = ElderOf(w, house); if (e == null) return "the house has no elder";
         if (e.Flags.Contains(IllChar) || e.Health < Frail) return "they are too unwell to be asked";
-        if ((w.GetRelationship(e.Id, head.Id)?.Disposition ?? 0) < 0) return "they keep their own counsel where you are concerned";
+        if ((w.GetRelationship(e.Id, head.Id)?.Disposition ?? 0) < 0) return $"{e.Name} {Pronoun.Verb(e, "keep", "keeps")} {Pronoun.His(e)} own counsel where you are concerned";
         return e.Life?.Asked == what ? "you have asked it" : null;
     }
     public static void AskElder(World w, Character head, string what)
     {
         var e = ElderOf(w, w.House(head.HouseId)!)!; e.Life ??= new Life(); e.Life.Asked = what;
-        w.Log($"{head.Name} asks {e.Name} to {(what == AskPeace ? "make peace in the house" : what == AskEase ? "take some of the work" : "speak for them where the old name still counts")}.");
+        w.Log($"{head.Name} asks {e.Name} to {(what == AskPeace ? "make peace in the house" : what == AskEase ? "take some of the work" : "speak for the house where the old name still counts")}.");
     }
 
     /// <summary>Old ties at the count (docs/LIFE.md): those who have been the head's friends for years canvass for the people of

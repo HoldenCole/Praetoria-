@@ -36,7 +36,7 @@ public static partial class WealthSystem
         var house = w.House(who.HouseId)!; who.Purse -= CommissionCost(kind);
         var item = Make(w, house, who, kind, CommissionCost(kind) * MadeWorthPct / 100);
         LifeSystem.Note(w, who, "deed", $"Had {item.Name} made.");
-        w.Log($"{who.Name} has {item.Name} made, out of their own purse. It is theirs, and the house's after them.");
+        w.Log($"{who.Name} has {item.Name} made, out of {Pronoun.His(who)} own purse. It is {Pronoun.Hers(who)}, and the house's after {Pronoun.Him(who)}.");
         return item;
     }
 
@@ -143,7 +143,7 @@ public static partial class WealthSystem
         Count(w, SoldKey);
         if (item.Kind != Plate || w.House(item.FromHouseId) is not { } from || from.Id == seller.HouseId) return;
         var giver = Economy.HeadOf(w, from); if (giver?.Alive != true) return;
-        Regard(w, giver, seller, -SoldGiftRegard); w.Log($"{giver.Name} of {from.Name} hears what became of the plate they sent.");
+        Regard(w, giver, seller, -SoldGiftRegard); w.Log($"{giver.Name} of {from.Name} hears what became of the plate {Pronoun.He(giver)} sent.");
     }
 
     // ---------------- a standard asked back, a relative's own commission, a gift to mend a quarrel (docs/WEALTH.md, W9) ----------------

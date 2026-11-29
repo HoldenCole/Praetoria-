@@ -74,7 +74,7 @@
             string iOwe = c.LentHead > 0 ? "you owe them " + Money.Show(c.LentHead) + (w.Turn - c.LentSince >= WealthSystem.LoanSoursAfter ? ", and they mind it" : "") : "";
             @* the line under the name is what they last did with their money; until there is something to note it is what they take in of
                their own, so no sentence repeats down the list (4.13), and "Nothing to note yet" stays in the row's tooltip *@
-            string spent = c.LastSpend.Length > 0 ? c.LastSpend : $"{Kin(w, p, c)} · takes in {Money.Show(WealthSystem.YearlyIncome(w, c))} a year of their own";
+            string spent = c.LastSpend.Length > 0 ? c.LastSpend : $"{Kin(w, p, c)} · takes in {Money.Show(WealthSystem.YearlyIncome(w, c))} a year of {Pronoun.His(c)} own";
             <div class="purse-row @(open ? "open" : "")" data-purse="@c.Id">
                 <Row Name="@c.Name" Tip="@((c.LastSpend.Length > 0 ? c.LastSpend : "Nothing to note yet.") + OwnsLine(w, c))">
                     <Picture><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>

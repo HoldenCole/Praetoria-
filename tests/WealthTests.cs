@@ -57,7 +57,7 @@ public class WealthTests
         var loyal = Kin(w, mine, me, "loyal", "Loyal"); var proud = Kin(w, mine, me, "proud", "Proud"); var plain = Kin(w, mine, me, "plain", "Honorable");
         loyal.Purse = 40; proud.Purse = 40; plain.Purse = 90; mine.Treasury.Credits = -30;
         WealthSystem.Tick(w);
-        Assert.Contains("of their own into the house", loyal.LastSpend); Assert.True(mine.Treasury.Credits > -30); Assert.True(w.HasFlag(WealthSystem.KinGaveFlag)); Assert.Contains(WealthSystem.GaveChar, loyal.Flags);
+        Assert.Contains("of his own into the house", loyal.LastSpend); Assert.True(mine.Treasury.Credits > -30); Assert.True(w.HasFlag(WealthSystem.KinGaveFlag)); Assert.Contains(WealthSystem.GaveChar, loyal.Flags);
         mine.Treasury.Credits = 100; proud.Purse = 40; plain.Purse = 90; WealthSystem.Tick(w);
         Assert.Contains("being seen", proud.LastSpend); Assert.True(proud.Purse < 40 + WealthSystem.Pay(proud) + 1);
         Assert.Equal("Lived within their means.", plain.LastSpend); Assert.Equal(WealthSystem.ComfortablePurse, plain.Purse);

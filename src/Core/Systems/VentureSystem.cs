@@ -295,7 +295,7 @@ public sealed class VentureSystem
         var head = Economy.HeadOf(w, from); if (head == null || head.Id == founder.Id) return;
         int cut = price * FounderCutPct / 100; from.Treasury.Credits -= cut; founder.Purse += cut; Bump(w, FounderCutCounter, cut);
         var r = w.Relationship(founder.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - (b.LosingYears > 0 ? SoldFailingRegard : SoldOverRegard), -100, 100);
-        w.Log($"{founder.Name} founded the {b.Name}; {Money.Credits(cut)} of its price are theirs, and they are {(b.LosingYears > 0 ? "sorry" : "not glad")} to see it go.");
+        w.Log($"{founder.Name} founded the {b.Name}; {Money.Credits(cut)} of its price are {Pronoun.Hers(founder)}, and {Pronoun.He(founder)} {Pronoun.Is(founder)} {(b.LosingYears > 0 ? "sorry" : "not glad")} to see it go.");
     }
     /// <summary>The year's earnings of every venture that is someone's own are paid over to them, as far as the treasury goes.
     /// One whose holder is dead or has left the house is the house's again unless a will has said otherwise.</summary>

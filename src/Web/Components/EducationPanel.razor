@@ -51,7 +51,7 @@
             <Action><span class="dy-up-ctl suit-acts">
                 <span class="ui-seg dy-seg dy-course" role="radiogroup" title="Their course: what they are brought up toward">
                     <i class="dy-seg-l" aria-hidden="true"><Icon Name="open-book" Tone="brass" Size="14" /></i>
-                    <button class="@(c.Upbringing.Length == 0 ? "on" : "")" data-course="" title="Their own bent" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Upbringing, cid, string.Empty))">Their bent</button>
+                    <button class="@(c.Upbringing.Length == 0 ? "on" : "")" data-course="" title="@(Pronoun.HisCap(c) + " own bent: what " + Pronoun.He(c) + " " + Pronoun.Verb(c, "take", "takes") + " to of " + Pronoun.His(c) + " own")" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Upbringing, cid, string.Empty))">@(Pronoun.HisCap(c)) bent</button>
                     @foreach (var g in EducationSystem.Groups) { string grp = g; <button class="@(c.Upbringing == g ? "on" : "")" data-course="@grp" title="@(g == bent ? "their bent" : "against their bent")" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Upbringing, cid, grp))"><span class="lg">@CharacterScreen.Cap(EducationSystem.GroupName(g))</span><span class="sm">@CharacterScreen.Cap(EducationSystem.GroupName(g).Replace("the ", ""))</span></button> }
                 </span>
                 <span class="ui-seg dy-seg dy-tutors" role="radiogroup" title="Their tutor, paid from the house treasury">

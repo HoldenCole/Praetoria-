@@ -114,7 +114,7 @@ public static partial class LadderSystem
         who.CareerRank++; Bump(w, SpokenCounter); LifeSystem.Note(w, who, "office", $"Was spoken for by {above.Name}, and went up a step.");
         if (who.HouseId == w.Protagonist?.HouseId)
         {
-            w.Log($"{above.Name} speaks for {who.Name}, who goes up a step in the service sooner than the years alone would have taken them.");
+            w.Log($"{above.Name} speaks for {who.Name}, who goes up a step in the service sooner than the years alone would have taken {Pronoun.Him(who)}.");
             if (who.Id != w.ProtagonistId) { who.Flags.Add(SpokenForChar); Mark(w, SpokenForFlag); }
         }
     }
@@ -424,7 +424,7 @@ public static partial class LadderSystem
                     {
                         AmbitionSystem.Setback(w, who, "Was reprimanded for a padded account."); if (ours && who.Id == p!.Id) Mark(w, JuniorCaughtFlag);
                         Noticed(w, b, who, -8);
-                        if (ours) w.Log($"{who.Name}'s ledgers are gone through, and an account is found padded. It is written against them.");
+                        if (ours) w.Log($"{who.Name}'s ledgers are gone through, and an account is found padded. It is written against {Pronoun.Him(who)}.");
                     }
                 }
                 SpokenFor(w, b, who, choice != Pad);

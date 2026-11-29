@@ -217,7 +217,7 @@ public static partial class WealthSystem
     {
         int owed = -debtor.Purse; if (fromPurse) head.Purse -= owed; else w.House(head.HouseId)!.Treasury.Credits -= owed;
         debtor.Purse = 0; debtor.Flags.Remove(InDebtChar); Regard(w, debtor, head, fromPurse ? 15 : 10);
-        w.Log($"{head.Name} pays the {Money.Credits(owed)} {debtor.Name} owed{(fromPurse ? ", out of their own purse" : "")}.");
+        w.Log($"{head.Name} pays the {Money.Credits(owed)} {debtor.Name} owed{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}.");
     }
 
     // ---------------- a sum to a relative: given, or lent ----------------
@@ -238,7 +238,7 @@ public static partial class WealthSystem
     public static void Gift(World w, Character head, Character to, int amount)
     {
         head.Purse -= amount; to.Purse += amount; w.WorldCounters[GiftKey(to.Id)] = w.Turn; if (to.Purse > DebtAt) to.Flags.Remove(InDebtChar);
-        Regard(w, to, head, Math.Min(10, 2 + amount / 2)); w.Log($"{head.Name} gives {to.Name} {Money.Credits(amount)} of their own.");
+        Regard(w, to, head, Math.Min(10, 2 + amount / 2)); w.Log($"{head.Name} gives {to.Name} {Money.Credits(amount)} of {Pronoun.His(head)} own.");
     }
     /// <summary>The head lends one of the house a sum. They pay it back as they can; a debt that sits too long sits between the two.</summary>
     public static void Lend(World w, Character head, Character to, int amount)
@@ -274,7 +274,7 @@ public static partial class WealthSystem
     public static void Borrow(World w, Character head, Character from, int amount)
     {
         from.Purse -= amount; head.Purse += amount; from.LentHead = BorrowOwed(from, amount); from.LentSince = w.Turn;
-        w.Log($"{from.Name} lends {head.Name} {Money.Credits(amount)} of their own{(from.LentHead > amount ? $", to be paid back as {Money.Show(from.LentHead)}" : "")}.");
+        w.Log($"{from.Name} lends {head.Name} {Money.Credits(amount)} of {Pronoun.His(from)} own{(from.LentHead > amount ? $", to be paid back as {Money.Show(from.LentHead)}" : "")}.");
     }
     public static string? RepayRefusal(World w, Character? head, Character? to) =>
         head?.Alive != true || to?.Alive != true || to.HouseId != head.HouseId ? "not of your house" : to.LentHead <= 0 ? "you owe them nothing" : head.Purse <= 0 ? "your purse is empty" : null;
@@ -282,7 +282,7 @@ public static partial class WealthSystem
     public static void Repay(World w, Character head, Character to)
     {
         int pay = Math.Min(to.LentHead, head.Purse); head.Purse -= pay; to.Purse += pay; to.LentHead -= pay;
-        if (to.LentHead == 0) { bool late = w.Turn - to.LentSince >= LoanSoursAfter; to.LentSince = -1; to.Flags.Remove(HeadOwesChar); Regard(w, to, head, late ? 2 : 5); w.Log($"{head.Name} pays {to.Name} back the last of what they lent."); }
+        if (to.LentHead == 0) { bool late = w.Turn - to.LentSince >= LoanSoursAfter; to.LentSince = -1; to.Flags.Remove(HeadOwesChar); Regard(w, to, head, late ? 2 : 5); w.Log($"{head.Name} pays {to.Name} back the last of what {Pronoun.He(to)} lent."); }
         else w.Log($"{head.Name} pays {to.Name} back {Money.Credits(pay)}, and owes {Money.Show(to.LentHead)} still.");
     }
 
@@ -290,7 +290,7 @@ public static partial class WealthSystem
         head?.Alive != true || to?.Alive != true || to.HouseId != head.HouseId ? "not of your house" : to.OwesHead <= 0 ? "they owe you nothing" : null;
     public static void Forgive(World w, Character head, Character to)
     {
-        int owed = to.OwesHead; to.OwesHead = 0; to.OwesSince = -1; Regard(w, to, head, 8); w.Log($"{head.Name} forgives {to.Name} the {Money.Credits(owed)} they owed.");
+        int owed = to.OwesHead; to.OwesHead = 0; to.OwesSince = -1; Regard(w, to, head, 8); w.Log($"{head.Name} forgives {to.Name} the {Money.Credits(owed)} {Pronoun.He(to)} owed.");
     }
 
     // ---------------- the will, and what happens when a head dies ----------------
@@ -416,7 +416,7 @@ public static partial class WealthSystem
             {
                 int gift = Math.Min(c.Purse / 2, -house.Treasury.Credits); c.Purse -= gift; house.Treasury.Credits += gift;
                 c.Flags.Add(GaveChar); Mark(w, KinGaveFlag); Regard(w, p, c, 3);
-                c.LastSpend = $"Put {Money.Credits(gift)} of their own into the house."; w.Log($"{c.Name} puts {Money.Credits(gift)} of their own into the treasury of {house.Name}, unasked.");
+                c.LastSpend = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house."; w.Log($"{c.Name} puts {Money.Credits(gift)} of {Pronoun.His(c)} own into the treasury of {house.Name}, unasked.");
             }
             else if (KinCommission(w, c, h) != null) { }
             else if (!steady && c.Skill("discipline") < 2 && h < 12) { int lost = 5 + h % 8; c.Purse -= lost; c.LastSpend = $"Lost {Money.Credits(lost)} at the tables."; }
@@ -435,7 +435,7 @@ public static partial class WealthSystem
                 if (c.Purse >= 4 && (steady || h < 60))
                 {
                     int pay = Math.Min(c.OwesHead, Math.Max(1, c.Purse / 3)); c.Purse -= pay; p.Purse += pay; c.OwesHead -= pay;
-                    if (c.OwesHead == 0) { c.OwesSince = -1; Regard(w, c, p, 2); Mark(w, LoanRepaidFlag); w.Log($"{c.Name} has paid back the last of what {p.Name} lent them."); }
+                    if (c.OwesHead == 0) { c.OwesSince = -1; Regard(w, c, p, 2); Mark(w, LoanRepaidFlag); w.Log($"{c.Name} has paid back the last of what {p.Name} lent {Pronoun.Him(c)}."); }
                 }
                 else if (w.Turn - c.OwesSince >= LoanSoursAfter)
                 {
@@ -472,7 +472,7 @@ public static partial class WealthSystem
                 {
                     int sum = Math.Min(-c.Purse, lender.Purse / 2); lender.Purse -= sum; c.Purse += sum; c.OwesKinId = lender.Id; c.OwesKin = Grasping(lender) ? WithInterest(sum) : sum;
                     Regard(w, c, lender, 6); c.Flags.Add(KinLentChar); lender.Flags.Add(KinLentChar); Mark(w, KinLentFlag);
-                    w.Log($"{lender.Name} lends {c.Name} {Money.Credits(sum)} of their own, without being asked to.");
+                    w.Log($"{lender.Name} lends {c.Name} {Money.Credits(sum)} of {Pronoun.His(lender)} own, without being asked to.");
                 }
             }
 

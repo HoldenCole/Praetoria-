@@ -288,7 +288,7 @@ public static class ElectionSystem
         {
             var r = w.Relationship(c.Id, mine.Id); r.Disposition = Math.Clamp(r.Disposition - DivisionBroken, -100, 100);
             w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with them is broken: they think {-DivisionBroken:+0;-0} of you, and are free to strike yours.", "senate:chamber", c.HouseId);
-            w.Log($"{c.Name} sees their business struck by their colleague, and holds the division of the consulship broken.");
+            w.Log($"{c.Name} sees {Pronoun.His(c)} business struck by {Pronoun.His(c)} colleague, and holds the division of the consulship broken.");
         }
     }
     /// <summary>The colleague who divided the consulship's business with the player, if they have moved this motion.</summary>
@@ -353,7 +353,7 @@ public static class ElectionSystem
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Contains(DividedChar)) continue;   // the player's business, by the division: left alone, and nothing spent
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Remove(DinedChar))
                 {
-                    w.Log($"{consul.Name}, as {d.Name}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. They remember who came to their table.");
+                    w.Log($"{consul.Name}, as {d.Name}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.");
                     w.Tell("good", $"{consul.Name}, as {d.Name}, lets your motion stand that they would have struck with the veto: {senate.Describe(w, m)} They remember who came to their table.", "senate:chamber", h.HouseId);
                     continue;
                 }

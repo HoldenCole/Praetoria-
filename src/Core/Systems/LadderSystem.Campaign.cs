@@ -66,7 +66,7 @@ public static partial class LadderSystem
         fund.RungId = cd.RungId; fund.Size = size; fund.Spent = CampaignCost(size); fund.Votes = CampaignVotes(size);
         if (who.Id != head.Id) { var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + CampaignRegard * (SizeRank(size) - was), -100, 100); }
         bool recorded = SenateActs.CanvassRecorded(w, size); if (recorded) BoughtVotes(w, who, house.Id, cd.RungId);
-        w.Log($"{head.Name} puts {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? "their own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that will be talked of" : "")}.");
+        w.Log($"{head.Name} puts {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? Pronoun.His(head) + " own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that will be talked of" : "")}.");
         return fund;
     }
     private static void BoughtVotes(World w, Character who, string houseId, string rungId)
