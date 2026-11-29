@@ -627,4 +627,39 @@ public class ChargeAgainstThePowerfulTests
             }
         }
     }
+
+    /// <summary>A recall and a charge against the powerful stand in the year's reports like the other answers the game waits on
+    /// (docs/EVENTS.md, "Answers the game waits on"): each with its painting, its deadline, its cast and its answers as the commands the
+    /// windows use, so an answer given in the report is the same act.</summary>
+    [Fact]
+    public void A_recall_is_a_question_in_the_years_reports_and_its_answer_brings_the_general_home()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var kin = Person(w, mine, "kin"); Legion(w, mine, kin);
+        w.Recalls.Add(new Recall { CharacterId = kin.Id, HouseId = mine.Id, Since = w.Turn, Deadline = w.Turn + 1 });
+        var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Recall);
+        Assert.Equal("recall:" + kin.Id, q.Key); Assert.Equal("The Senate Recalls " + kin.Name, q.Title); Assert.Equal(w.Turn + 1, q.Due);
+        Assert.Equal(kin.Id, q.Cast["recalled"]); Assert.Contains("lay down the command", q.Body); Assert.Contains("6 legitimacy", q.Lapse);
+        Assert.Equal(new[] { "obey", "cross" }, q.Answers.Select(a => a.Id));
+        var obey = q.Answers[0]; Assert.Equal("Order him home", obey.Label); Assert.Null(obey.Refusal); Assert.Contains(obey.Items, i => i.Kind == "legitimacy" && i.Amount == 4);
+        Assert.NotNull(q.Answers[1].Warn);                                                                                            // crossing says what it is before it is given
+        Assert.True(tc.Executor.TryExecute(obey.Command!, ctx));
+        Assert.Empty(w.Recalls); Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.Recall);                    // answered, the thing it was about is gone
+    }
+
+    [Fact]
+    public void A_charge_against_one_of_the_house_who_is_powerful_is_a_question_and_its_answers_are_the_panels()
+    {
+        var (tc, w, me, mine, ctx) = Start(); var o = Others(w, mine); var judge = Judge(w, o[1]);
+        var kin = Person(w, mine, "kin"); Name(w, kin); Legion(w, mine, kin);
+        var c = Charged(tc, w, o[0], kin, judge); Assert.True(c.Powerful);
+        var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Powerful);
+        Assert.Equal("powerful:" + c.Id, q.Key); Assert.Equal(o[0].Name + " Charges " + kin.Name, q.Title); Assert.Equal(kin.Id, q.Cast["accused"]);
+        Assert.Equal(new[] { ChargeSystem.Trial, ChargeSystem.ExileAnswer, ChargeSystem.Cross }, q.Answers.Select(a => a.Id));
+        Assert.Equal("Have him stand trial", q.Answers[0].Label); Assert.Equal("Send him abroad", q.Answers[1].Label);
+        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Key == Questions.Charge + ":" + c.Id);                               // one report for one charge: whether to stand trial comes first
+        Assert.True(tc.Executor.TryExecute(q.Answers[0].Command!, ctx)); Assert.Equal(ChargeSystem.Trial, c.Answer);
+        var now = Questions.Of(tc, Content);
+        Assert.DoesNotContain(now, x => x.Kind == Questions.Powerful);                                                              // answered: it is to be tried
+        Assert.Contains(now, x => x.Key == Questions.Charge + ":" + c.Id);                                                          // and who pleads it is the court's question, as for any charge
+    }
 }

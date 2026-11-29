@@ -315,7 +315,7 @@ public sealed class ChargeSystem
         if (answer == LayDown)
         {
             if (c.Sentence != LayDown) return "no court has ordered a command laid down";
-            return wilful ? $"{who.Name} will not lay it down for the asking: they wait to hear whether the house will cross with them" : null;
+            return wilful ? $"{who.Name} will not lay it down for the asking: {Pronoun.He(who)} {Pronoun.Verb(who, "wait", "waits")} to hear whether the house will cross with {Pronoun.Him(who)}" : null;
         }
         if (answer == Cross)
         {

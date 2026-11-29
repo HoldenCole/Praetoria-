@@ -49,9 +49,9 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office";
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
+    public static readonly string[] Kinds = { Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -63,6 +63,8 @@ public static class Questions
         var list = new List<Question>(); var w = tc.World;
         if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } house) return list;
         var ctx = new CommandContext(w, NoRng);
+        Recalls(w, tc, ctx, me, house, list);
+        PowerfulCharges(w, tc, ctx, me, house, list);
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
         Benches(w, content, ctx, me, list);
@@ -74,6 +76,85 @@ public static class Questions
         PeaceAbroad(w, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
         return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
+    }
+
+    // ---------------- the Senate recalls the house's general ----------------
+    private static void Recalls(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var r in w.Recalls.Where(x => x.HouseId == house.Id).OrderBy(x => x.CharacterId, StringComparer.Ordinal))
+        {
+            var g = w.Char(r.CharacterId); if (g is not { Alive: true }) continue;
+            bool self = g.Id == me.Id; string who = self ? "you" : g.Name;
+            var obey = new CaesarCommand(me.Id, CaesarCommand.Obey, string.Empty, tc.Caesar); var cross = new CaesarCommand(me.Id, CaesarCommand.Cross, string.Empty, tc.Caesar);
+            int hulls = w.Fleets.Values.Where(f => f.AdmiralId == g.Id).Sum(f => f.Strength);
+            var obeyItems = new List<StakeItem> { Legitimacy(house, 4), new("barred", "padlock", -CaesarSystem.BarredYears, Counted.Years(CaesarSystem.BarredYears), (self ? "You hold" : g.Name + " holds") + " no command for " + Counted.Years(CaesarSystem.BarredYears), false) };
+            if (!self && CourtshipSystem.Wilful(g)) obeyItems.Add(Regard(w, g, me, -15));
+            list.Add(new Question
+            {
+                Key = Recall + ":" + g.Id, Kind = Recall, Title = self ? "The Senate Orders You Home" : "The Senate Recalls " + g.Name, Scene = "senate", Due = r.Deadline,
+                Body = $"The Senate has ordered {who} to lay down the command and come home.{(hulls > 0 ? $" {(self ? "Your" : Pronoun.HisCap(g))} {Counted.Hulls(hulls)} would be left without an admiral." : "")}\n"
+                     + (self ? "Come home, and the house is seen to keep the law, though you may hold no command for " + Counted.Years(CaesarSystem.BarredYears) + "."
+                             : CourtshipSystem.Wilful(g) ? g.Name + " has not come home, and is waiting to hear what you will do. Order " + Pronoun.Him(g) + " home, and the house is seen to keep the law." : g.Name + " keeps the law, and will come home unless the house crosses the line first.")
+                     + " Or the house crosses the line, and marches on the capital.",
+                Facts = CaesarSystem.Sway(w, g) is var sway && sway > 0 ? $"{(self ? "Your" : Pronoun.HisCap(g))} sway with the crews and the city is {sway}." : "",
+                Lapse = $"Left unanswered by the end of {YearSays(r.Deadline, w.Turn)}, the Senate's officers take the command, and the house loses 6 legitimacy for it.",
+                Cast = Roles(("recalled", self ? null : g.Id)), Go = "military:general", GoSays = "See the general, in Military",
+                Answers = new[]
+                {
+                    new QuestionAnswer("obey", self ? "Come home" : "Order " + Pronoun.Him(g) + " home", obey, obey.Refusal(ctx), obeyItems, "The command is laid down and the general comes home, as the Senate ordered."),
+                    new QuestionAnswer("cross", "Cross the line", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
+                        "A civil war. The houses declare for you, for the Senate, or stand aside. Hold the capital's orbit for two years or break the Senate's fleets and the Republic ends with your house on the throne. Lose, and the general dies and the house is ruined for a generation.",
+                        Warn: "This cannot be taken back: it is war with the Senate"),
+                },
+            });
+        }
+    }
+
+    // ---------------- one of the house is charged, as one of the powerful ----------------
+    private static void PowerfulCharges(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var c in ChargeSystem.Touching(w, house.Id).Where(x => x.HouseId == house.Id))
+        {
+            var who = w.Char(c.AccusedId); if (who is not { Alive: true }) continue;
+            bool self = who.Id == me.Id, sentenced = c.Sentence == ChargeSystem.LayDown; string name = self ? "you" : who.Name;
+            if (!sentenced && c.Answer == ChargeSystem.Trial) continue;   // answered: it is to be tried, and who pleads it is the docket's question
+            var accuser = w.House(c.AccuserId); string by = accuser?.Name ?? "A house";
+            var answers = new List<QuestionAnswer>();
+            QuestionAnswer A(string answer, string label, IReadOnlyList<StakeItem> items, string says, string? warn = null)
+            {
+                var cmd = new AnswerChargeCommand(me.Id, c.Id, answer, tc.Charges);
+                return new QuestionAnswer(answer, label, cmd, cmd.Refusal(ctx), items, says, warn);
+            }
+            var crossItems = new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) };
+            const string CrossSays = "The house marches on the capital with its general, and the Republic's courts do not hear the charge.";
+            if (sentenced)
+            {
+                answers.Add(A(ChargeSystem.LayDown, "Lay the command down", new[] { new StakeItem("barred", "padlock", -CaesarSystem.BarredYears, Counted.Years(CaesarSystem.BarredYears), "No command for " + Counted.Years(CaesarSystem.BarredYears), false) },
+                    "The fleets are left without an admiral, and no command may be held for " + Counted.Years(CaesarSystem.BarredYears) + "."));
+                answers.Add(A(ChargeSystem.Cross, "Cross the line", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
+            }
+            else
+            {
+                answers.Add(A(ChargeSystem.Trial, self ? "Stand trial" : "Have " + Pronoun.Him(who) + " stand trial", Array.Empty<StakeItem>(), "It is heard at the end of the year by the praetor named, as any charge is."));
+                answers.Add(A(ChargeSystem.ExileAnswer, self ? "Go into exile" : "Send " + Pronoun.Him(who) + " abroad", new[] { Legitimacy(house, -(ChargeSystem.ExileLegitimacy * (who.Id == Economy.HeadOf(w, house)?.Id ? 2 : 1))) },
+                    "The charge is not heard. " + (self ? "Your" : Pronoun.HisCap(who)) + " offices and commands lapse at once, and " + (self ? "you live" : Pronoun.He(who) + " " + Pronoun.Verb(who, "live", "lives")) + " at a nation's court beyond the Reach until the Senate votes " + (self ? "you" : Pronoun.Him(who)) + " home."));
+                answers.Add(A(ChargeSystem.Cross, "Cross the line", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
+            }
+            if (answers.All(x => x.Refusal != null)) continue;   // nothing the head can say to it (one who answers it as they think fit): it stays on the courts' panel
+            list.Add(new Question
+            {
+                Key = Powerful + ":" + c.Id, Kind = Powerful, Scene = "court", Due = sentenced ? c.AnswerBy : w.Turn,
+                Title = sentenced ? (self ? "Convicted in Command" : who.Name + " Is Convicted in Command") : self ? "Charged as One of the Powerful" : by + " Charges " + who.Name,
+                Body = sentenced
+                    ? $"The court has found against {name}, and ordered the command laid down by the end of year {c.AnswerBy}. Lay it down, or the house crosses the line."
+                    : $"{by} charges {name}. {(self ? "You are" : who.Name + " is")} {ChargeSystem.PowerfulWhy(w, who)}, and a charge against one of the powerful waits a year.\n"
+                      + "Stand trial, go into exile beyond the Reach, or cross the line: it is a cause for it, as a recall is.",
+                Lapse = sentenced ? $"Left alone by the end of year {c.AnswerBy}, the court's officers take the command and the house loses {ChargeSystem.TakenLegitimacy} legitimacy."
+                                  : "Left unanswered, the charge is heard at the end of the year by the praetor named.",
+                Cast = Roles(("accused", self ? null : who.Id), ("accuser", accuser != null ? Economy.HeadOf(w, accuser)?.Id : null)),
+                Go = "senate:ladder", GoSays = "See the courts, in the Senate", Answers = answers,
+            });
+        }
     }
 
     // ---------------- a house asks you to step down ----------------
@@ -154,7 +235,8 @@ public static class Questions
                     Cast = Roles(("brings_the_suit", plaintiff?.Id), ("praetor", w.Char(b.HolderId)?.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
                 });
             }
-            else if (e.Kind == Presentation.Docket.Charge && e.Pleader.Length == 0 && w.Indictments.FirstOrDefault(x => x.Id == e.Id) is { } c && w.Char(c.AccusedId) is { } who)
+            else if (e.Kind == Presentation.Docket.Charge && e.Pleader.Length == 0 && w.Indictments.FirstOrDefault(x => x.Id == e.Id) is { } c && w.Char(c.AccusedId) is { } who
+                     && !(c.Powerful && c.Answer != ChargeSystem.Trial))   // a charge against the powerful asks first whether to stand trial at all (PowerfulCharges)
             {
                 bool you = who.Id == me.Id; var accuser = w.House(c.AccuserId); var d = LadderSystem.DeedOf(w, c);
                 string over = you && d != null ? "that you " + LadderSystem.DeedSays(w, offices, d) : e.Over;

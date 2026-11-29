@@ -94,7 +94,7 @@ public static class Alerts
         foreach (var nw in w.NewsNow().Reverse().Take(8)) list.Add(FromNews(w, nw));
         foreach (var su in LadderSystem.SuitsNaming(w, house.Id))
             Add(Court, su.RightId == house.Id ? Info : Danger, (LadderSystem.PlaintiffOf(w, su) == house.Id ? $"Your suit against {w.House(LadderSystem.OtherIn(su, house.Id))?.Name}" : $"{w.House(LadderSystem.OtherIn(su, house.Id))?.Name} sues your house") + $" over {LadderSystem.MatterOf(su)}: {Praetoria.Core.Money.Credits(LadderSystem.StakeOf(su))}, heard {LadderSystem.HeardSays(w, su.Turn)}", Asks(Questions.Suit + ":" + su.Id, "senate:ladder"));
-        foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Charge + ":" + ch.Id, "senate:ladder"));
+        foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Powerful + ":" + ch.Id, Asks(Questions.Charge + ":" + ch.Id, "senate:ladder")));
         foreach (var jr in w.Judgments.Where(j => j.Turn == w.Turn - 1 && !(j.Kind == "charge" && j.Judge.Length == 0)))
             Add(Court, jr.WinnerId == house.Id ? Good : Danger, jr.WinnerId == house.Id ? $"The court found for you: {w.House(jr.LoserId)?.Name} paid {Praetoria.Core.Money.Credits(jr.Sum)}" : $"The court found against you: you paid {w.House(jr.WinnerId)?.Name} {Praetoria.Core.Money.Credits(jr.Sum)}", "senate:ladder");
         foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", "military");
@@ -202,7 +202,7 @@ public static class Alerts
         else if (w.HasFlag(PolitySystem.RefuseFlag)) Add(War, Decision, "You fought the one who now holds the throne, and you hold a region: you need not kneel", "senate:orders");
         if (TriumphSystem.Waiting(w, me.Id) is { } triumph) Add(Military, Decision, "The Senate has voted you a triumph: come home for it, or decline it and keep the fleet", Asks(Questions.Triumph + ":" + triumph.Turn, "military"));
         if (w.Recalls.FirstOrDefault(r => r.HouseId == me.HouseId) is { } recall)
-            Add(Military, Decision, $"The Senate has ordered {(recall.CharacterId == w.ProtagonistId ? "you" : w.Char(recall.CharacterId)?.Name)} home by year {recall.Deadline}: answer it", "military");
+            Add(Military, Decision, $"The Senate has ordered {(recall.CharacterId == w.ProtagonistId ? "you" : w.Char(recall.CharacterId)?.Name)} home by year {recall.Deadline}: answer it", Asks(Questions.Recall + ":" + recall.CharacterId, "military:general"));
         if (w.CivilWar is { } civil)
         {
             if (civil.HouseId == me.HouseId) Add(War, Danger, "Your house has crossed the line: hold the capital's orbit or break the Senate's fleets", "military");

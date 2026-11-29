@@ -158,6 +158,8 @@ gathers them for the player's house; none at the Academy or once the line has en
 
 | Kind (key) | What it is about | Answer by the end of | Left unanswered | Answers: the window's commands | Its window |
 |---|---|---|---|---|---|
+| The Senate Recalls ... (`recall:`) | the Senate has ordered the house's general to lay down the command and come home | the recall's deadline | the Senate's officers take the command, and the house loses 6 legitimacy | come home or order them home, cross the line (`CaesarCommand`), crossing said before it is given | Military, General |
+| ... Charges ..., Convicted in Command (`powerful:`) | a charge against one of the house who is among the powerful, before an answer is given; or a conviction that orders the command laid down | this year; or the year the court set | heard at the end of the year; or the court's officers take the command | stand trial, go into exile, cross the line; or lay the command down, cross the line (`AnswerChargeCommand`). Once trial is chosen, who pleads it is the `charge:` question, as for any charge; one who answers a charge as they think fit has no question | the Senate, the courts |
 | A Demand to Step Down (`seat:`) | a house asks you to give up a world or a province | the year after it was asked | taken for defiance: war | step down, stand and fight (`AnswerSeatDemandCommand`); buy them off, the praetor's court in the Republic, your bench (`AnswerDemandOtherwiseCommand`) | the world on the map |
 | A Suit Against the House (`suit:`) | a suit another house has brought, and nobody of yours to plead it | the year it is heard | heard as it stands | send one of your two best pleaders, come to terms, counter-sue (`SuitCommand`) | the Senate's courts |
 | A Charge Against ... (`charge:`) | a charge against you or one of your house, and nobody to answer it | the year it is heard | heard as it stands | send one of your two best pleaders, admit it (`ChargeCommand`) | the Senate's courts |
@@ -188,8 +190,7 @@ gathers them for the player's house; none at the Academy or once the line has en
 - **Saves and undo.** A save made in the middle of the year keeps them in their order (`World.MidYear.Questions`): one still standing by
   its key, gathered again from the world on loading; one answered with its words and the answer given, for the thing it was about may be
   gone. The client's undo loads the year as it opened and does the acts again, an answer to a question found again by its key.
-- **Not yet questions:** the Senate's recall (its one answer is to come home; the other is to cross the line, on the Caesar panel), a
-  charge against the powerful (trial, exile or crossing the line, on the courts' panel), the year's charge of an office and a junior's
+- **Not yet questions:** the year's charge of an office and a junior's
   post (the Senate's duties), a command asked of you by service, the civil war's call to declare, and an undeclared vote. Their alerts
   go to their windows as before.
 
