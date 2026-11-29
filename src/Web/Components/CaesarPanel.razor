@@ -131,12 +131,7 @@
                     }
                     <p class="mc-note">@forecastLine</p>
                     <div class="suit-acts mc-acts">
-                        @if (_confirm)
-                        {
-                            <Plate Label="Yes: march on the capital" Small="true" Icon="eagle-emblem" Class="veto" Tip="@("[eagle-emblem] March on the capital\n" + CrossTip)" OnClick="() => { _confirm = false; G.Execute(new CaesarCommand(pid, CaesarCommand.Cross, string.Empty, cz)); }" />
-                            <Plate Label="No" Small="true" Tip="[close] Do not march" OnClick="() => _confirm = false" />
-                        }
-                        else { <Plate Label="Cross the line" Small="true" Icon="eagle-emblem" Locked="@(noCross != null)" Disabled="@(noCross != null)" ShowNeed="false" Need="@Cap(Mine(noCross))" Tip="@("[eagle-emblem] Cross the line\n" + CrossTip)" OnClick="() => _confirm = true" /> }
+                        <Plate Label="Cross the line" Small="true" Icon="eagle-emblem" Locked="@(noCross != null)" Disabled="@(noCross != null)" ShowNeed="false" Need="@Cap(Mine(noCross))" Tip="@("[eagle-emblem] Cross the line\n" + CrossTip)" OnClick='() => G.Ask("Cross the line?", CrossTip + (forecastLine.Length > 0 ? " " + forecastLine : ""), "March on the capital", () => G.Execute(new CaesarCommand(pid, CaesarCommand.Cross, string.Empty, cz)), "Do not march")' />
                         @if (noCross != null) { <span class="ui-need">@Cap(Mine(noCross)).</span> }
                     </div>
                 </Section>
@@ -170,7 +165,6 @@
 </div>
 
 @code {
-    private bool _confirm;
     private const string GoodPill = "good", Met = "met", NotMet = "not yet";
     private const string MotionTriumph = "triumph", GoodClass = "high", Plus = "+", ComeHome = "Come home", OrderHome = "Order them home";
     private const string TriumphTip = "The Senate votes next session. If it carries, the general must come home and lay the command down for a year to have it (legitimacy, the crews' regard, and the general's name), or may decline it and keep the fleet. If it is refused, that is a cause.";
