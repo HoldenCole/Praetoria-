@@ -266,7 +266,9 @@ flat chrome: `app.css` writes `background: gradient var(--noise)` (two images in
 3. Three recessed wells split by brass diamond studs: the treasury (credits, purse, materials, manpower with its cap as
    `41/85`, clout, exotics), the strategic goods (helium-3, rare earths, isotopes), and the year's pools (influence,
    treasury actions, agents). A stock is a 21px icon, a 15px figure and a 12px coloured change. The breakdown is the
-   tooltip.
+   tooltip, every line of it adding up to the change. The change is the year ahead, and the treasury's well ends on the words
+   "The year ahead" in the labels' muted ink, so it is not read as the year just ended (docs/MONEY.md, "Which year a figure
+   belongs to").
 4. Right: Undo as a 30px roundel; the date plate (192 by 46, small frame, laurel sprays at each end, "YEAR III" in
    Cinzel 17px, "The Republic · second head" in Alegreya italic 13px; click opens the year in brief); one 36px brass
    roundel with a cog for the game menu (Save, Saves, Export, Options, Help, Quit; Esc opens it). No text links.

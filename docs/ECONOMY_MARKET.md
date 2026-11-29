@@ -66,6 +66,13 @@ A spread of about a tenth between buy and sell. Orders have weight: an order lar
 the price against you for that order and nudges next year's price. This is what stops a rich house emptying the market
 in one click, and it is what makes cornering a scarce good a real, visible, expensive act.
 
+Since 2026-11-29 (docs/STEAM_REVIEW.md 8; docs/MONEY.md, "Which year a figure belongs to"): an order is paid to the single
+credit, every unit of the lot at one price (rounded up to buy, down to sell), so a lot is its unit's price times its count; and
+the price to buy is never below the price to sell. The tariff law and its edicts can take more off a purchase than half the
+spread (free trade and an edict took 18 in the hundred, the spread at a market of one's own is 10), which left the price to buy
+below the price to sell, so that a good bought and sold again at once made money. The law's saving now stops at the merchants'
+own price (`MarketSystem.BuyPrice`).
+
 **Screen**: a Markets tab on the House screen. One row a good: price, a ten-year sparkline, cover, and one line of
 cause ("up 30%: two wars, Tessaly under siege"). Buy and sell boxes with the price impact shown before you confirm.
 

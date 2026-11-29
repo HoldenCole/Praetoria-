@@ -397,7 +397,7 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-led-amt.end { margin-top: .4rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.45); font-size: 1.0667rem; color: var(--brass-hi); align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
 /* last year as a waterfall: a label, a track on which each bar starts where the last ended, the figure */
 .hs-fall { padding: .6667rem var(--hs-gut-r) .2667rem var(--hs-gut-l); display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 2fr) 5.4667rem; row-gap: .4667rem; align-items: center; }
-.hs-fall-l { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .6667rem; cursor: help; }
+.hs-fall-l { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); padding-right: .6667rem; cursor: help; text-wrap: pretty; }   /* the parts of last year are named in full: they wrap rather than lose their ends */
 .hs-fall-l.open, .hs-fall-l.close { font-weight: 600; color: var(--brass-ink); }
 .hs-fall-l.nil { color: var(--ink-dim); }
 .hs-fall-t { position: relative; height: .8rem; background: linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.015)); box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
