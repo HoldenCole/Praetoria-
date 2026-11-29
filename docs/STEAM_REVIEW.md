@@ -113,8 +113,10 @@ the outliner over the console and the other parts that must not meet. What it fo
 
 Checked on the finished build: at each of the five sizes the title, the creator, the primer, the map, the eleven windows (their
 first tabs), a report, the year in brief before and after End Year, the seat passing, a birth's card and the title with a saga saved,
-21 screens a size, with nothing off the screen, cut, covered or overlapping and no error in the page; windows.js went through every
-tab of every window at 1600 by 1000, and keys.js passed; CI clean, 1,821 tests. Not done: at 145 percent the event window is about
+21 screens a size, with nothing off the screen, cut, covered or overlapping and no error in the page; 150 percent chosen on a 1920
+by 1080 screen is laid out as 1280 by 720 is and holds too (it found the last fault, a pixel of the ruler's portrait over the first
+socket); windows.js went through every tab of every window at 1600 by 1000, and keys.js and firststeps.js passed; CI clean, 1,821
+tests. Not done: at 145 percent the event window is about
 1,300 pixels wide and its paintings, drawn 768 wide, are stretched past the 1.2 of the visual system (a set at 1536 wide is wanted,
 docs/VISUAL_SYSTEM.md 14); sizes.js looks at each window's first tab unless asked for every tab; Firefox has not been run.
 
