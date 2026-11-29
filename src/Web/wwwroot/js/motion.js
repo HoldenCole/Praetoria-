@@ -24,8 +24,9 @@
   const ms = (name, fallback) => { const v = getComputedStyle(root).getPropertyValue(name).trim(), n = parseFloat(v); return isNaN(n) ? fallback : /ms$/.test(v) ? n : /s$/.test(v) ? n * 1000 : n; };
   /** A curve token of css/motion.css. */
   const curve = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
-  /** Resolves once a frame has been drawn and handed on: what was started before it then plays while the page's thread is busy. */
-  const frame = () => new Promise(res => requestAnimationFrame(() => setTimeout(res, 0)));
+  /** Resolves once a frame has been drawn and handed on: what was started before it then plays while the page's thread is busy. A page
+   *  that draws no frames (a tab in the background) waits a quarter of a second at most. */
+  const frame = () => new Promise(res => { let done = false; const go = () => { if (!done) { done = true; res(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 250); });
 
   // ---- what is moving now ----
   const holds = new Set();
@@ -55,7 +56,7 @@
   function turn() {
     if (cer) end();
     const shell = document.querySelector('.gs-shell.game'), plate = shell && shell.querySelector('.topbar .dateplate');
-    if (!shell || reduced()) return frame();
+    if (!shell || reduced()) return Promise.resolve(false);   // nothing to stage: the engine begins at once
     const T = ms('--mo-turn', 1000), turnCurve = curve('--ease-turn', 'ease-in-out'), brass = curve('--ease-brass', 'ease-out');
     const from = plate ? +plate.dataset.turn : NaN;
     const c = cer = { t0: performance.now(), T, from, anims: [], els: [], let_go: hold('year'), turned: !plate, settling: false, swapped: true, skipped: false };
@@ -108,7 +109,7 @@
     // and the plate's own words take back from the roll once it has ended on the new numeral
     if (c.turned && !c.swapped && (c.skipped || !c.roll || c.roll.playState === 'finished')) { c.swapped = true; delete root.dataset.yearRoll; c.box && c.box.remove(); }
     const playing = c.anims.some(a => a.playState === 'running' || a.playState === 'pending');
-    if ((c.turned && c.settling && c.swapped && !playing) || (t > 12000 && !c.posed)) { end(); return; }   // done; or the year never turned: nothing is left standing
+    if ((c.turned && c.settling && c.swapped && !playing) || (!c.turned && t > 20000 && !c.posed)) { end(); return; }   // done; or the year never turned: nothing is left standing
     requestAnimationFrame(watch);
   }
   /** A click or a key while the ceremony plays: it goes to its end at once (the event itself goes on to the game, untouched). */

@@ -31,6 +31,9 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
 - **Textures and paths**: `--tex-steel` and `--tex-leather` are registered as urls (`@property`), so a window's sheet in
   `css/win/` may use them; any other `url()` written in a window's sheet is relative to `css/win/` (`../../img/...`).
 - **Scripts**: WindowFrame's close keeps the class `win-close` and Tabs' buttons carry `data-tab`, so `tools/browser` finds them.
+- **Motion** (2.8): `css/motion.css`, linked last (the tokens, every part's lift and press, the parts of the turn of the year, the count
+  drawn over a figure); `js/motion.js` (the turn of the year, the counting, the loading screen's wait, `<html data-settled>`);
+  `js/space.js` (fleets that glide); `Components/LoadingScreen.razor` with `css/win/loading.css`; `tools/browser/motion.js` checks them.
 - **What the parts take** (added when the windows were merged, 2026-11-27, from what each window had to build for itself): any
   `data-*` attribute on Link, Section (the band), WarnStrip, DataTable (its wrap, with the order bar), Slots, Stepper (the figure)
   and Plate, and on one tab through `Tabs.Tab(Attrs:)`; `Tabs.Tab(CountTip:)` and `Tabs Sticky StickyTop`; `WindowHeader.Figure`
@@ -829,6 +832,13 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
 ## 10. Other screens, in brief
 - **Title screen**: full-bleed key art that is not Earth, a Cinzel logotype with a brass bevel, a short column of menu
   items in Cinzel 20px, scenarios as framed portrait plates with the year in large numerals.
+- **The loading screen** (2026-11-29; `LoadingScreen.razor`, `css/win/loading.css`; docs/WEB_CLIENT.md, "The loading screen"): between
+  the title and the map while a saga is begun, continued or loaded. On the dark, the saga's painting faint across the screen and again in
+  the window frame at its own proportion (at most 864 wide, so never stretched past rule 7), the start's own painting as the creator
+  shows it (a world for a saga saved); on its foot under a gilt rule, the house's wax seal in a brass ring that turns, the kicker, the
+  house's name in Cinzel 30px and one line in Alegreya italic; under the painting the three real steps in small capitals (each lit while
+  under way, a filled diamond when done) and a 4px brass bar that follows them. It fades as the map shows (`--mo-fade`). Picture:
+  `motion-loading-screen.png` from `tools/browser/motion.js`.
 - **Succession**: the funeral painting full-bleed, the old head at 140px in greyscale with the ribbon, the heir at 220px
   in the window frame, "The seat passes" in Cinzel 40px between laurel sprays, what is inherited as an icon row, one gold
   plate. It is the first of the year's moments when the head has died.

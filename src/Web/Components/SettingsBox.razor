@@ -51,8 +51,8 @@
             <Icon Name="gears" Tone="brass" Size="20" /><b>Motion</b><span class="ui-info" title="@MotionTip" tabindex="0" aria-label="What it does">i</span>
             <div class="set-pick" data-set="motion">
                 @if (_motionChosen == null) { <span class="set-auto" data-motion-auto>As your system asks</span> }
-                <button class="opt inline @(_reduced ? "" : "on")" data-motion="full" aria-pressed="@(!_reduced)" title="The year turns with a moment of ceremony, the figures count to their new values, the fleets glide and the buttons lift and press" @onclick='() => SetMotion("full")'>Full</button>
-                <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@_reduced" title="Nothing moves by itself: the new year, the new figures and the fleets' new places are there at once" @onclick='() => SetMotion("reduced")'>Reduced</button>
+                <button class="opt inline @(_reduced ? "" : "on")" data-motion="full" aria-pressed="@(_reduced ? "false" : "true")" title="The year turns with a moment of ceremony, the figures count to their new values, the fleets glide and the buttons lift and press" @onclick='() => SetMotion("full")'>Full</button>
+                <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="Nothing moves by itself: the new year, the new figures and the fleets' new places are there at once" @onclick='() => SetMotion("reduced")'>Reduced</button>
             </div>
         </div>
         <div class="set-row" data-set-sound>

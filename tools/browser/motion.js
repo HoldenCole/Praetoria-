@@ -34,7 +34,7 @@ const note = what => console.log('      ' + what);
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization'] });
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: scale });
   await ctx.addInitScript(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) { /* none */ } });
-  const page = await ctx.newPage(); page.setDefaultTimeout(240000);
+  const page = await ctx.newPage(); page.setDefaultTimeout(600000);   // a busy machine under software drawing can take minutes to make a world
   const errors = []; page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
   const wait = ms => page.waitForTimeout(ms);
   const turn = () => page.evaluate(() => { const d = document.querySelector('[data-turn]'); return d ? +d.dataset.turn : -1; });
@@ -62,6 +62,7 @@ const note = what => console.log('      ' + what);
   };
   // what stands in front of the map after End Year: what came of an answer, the year in brief, the year's moments, a report, a box
   const closeFront = async () => {
+    await page.evaluate(() => { if (document.querySelector('.topbar.menu-open')) document.querySelector('.menu-veil')?.click(); });   // the game menu, if open
     for (let i = 0; i < 10; i++) {
       const had = await page.evaluate(() => { const c = document.querySelector('[data-outcome-ok]') || document.querySelector('[data-brief-close]') || document.querySelector('[data-moment-go]') || document.querySelector('.epilogue.succession .ui-btn.primary, .epilogue.succession .btn.primary') || document.querySelector('.ev-x') || document.querySelector('.box-veil .box-x'); if (c) c.click(); return !!c; });
       if (!had) break; await wait(400);
@@ -108,7 +109,7 @@ const note = what => console.log('      ' + what);
     window.praetoriaMotion.drawn = cap => new Promise(res => { const go = () => window.__held ? setTimeout(go, 100) : real(cap).then(res); go(); });
   });
   await page.click('button.begin');
-  await page.waitForSelector('.gs-shell.game', { timeout: 300000 });
+  await page.waitForSelector('.gs-shell.game', { timeout: 600000 });
   await page.waitForSelector('[data-loading-screen="built"]', { timeout: 60000 }).catch(() => {});
   if (!quick) { await still(true); await wait(400); await shot(null, 'motion-loading-screen.png'); note('picture motion-loading-screen.png'); await still(false); }
   await page.evaluate(() => { window.__held = false; });
@@ -124,7 +125,11 @@ const note = what => console.log('      ' + what);
   await wait(1500); await closeFront();
 
   // ---- buttons that press ----
-  const styleOf = (sel, what) => page.evaluate(([s, w]) => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); return w.map(k => cs[k]); }, [sel, what]);
+  // a part's style once its transition has run (a slow machine may not have drawn the frames of a 150ms transition by the time it is read)
+  const styleOf = async (sel, what) => {
+    await page.waitForFunction(s => { const e = document.querySelector(s); return !e || e.getAnimations().every(a => a.playState !== 'running'); }, sel, { timeout: 15000, polling: 100 }).catch(() => {});
+    return page.evaluate(([s, w]) => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); return w.map(k => cs[k]); }, [sel, what]);
+  };
   const centre = async sel => { const r = await rectOf(sel); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; };
   // a rail socket: its glyph lifts under the pointer and is pushed in when held; the socket's well deepens
   const sock = '.gs-shell.game .rail [data-rail="house"]', sockIcon = sock + ' > .icon';
@@ -138,7 +143,7 @@ const note = what => console.log('      ' + what);
   if (!quick) railShots.push(await shot(await rectOf(sock, 10)));
   await page.mouse.move(800, 700); await page.mouse.up(); await wait(300);
   check(/-1px/.test(sockHover[0]), `a rail socket's glyph lifts under the pointer (translate ${sockHover[0]})`);
-  check(/ 1px/.test(sockDown[0]) && /inset 0px 3px/.test(sockWell[0]), `held, it is pushed in (translate ${sockDown[0]}, scale ${sockDown[1]}) and its well deepens`);
+  check(/ 1px/.test(sockDown[0]) && /0px 3px 6px 0px inset/.test(sockWell[0]), `held, it is pushed in (translate ${sockDown[0]}, scale ${sockDown[1]}) and its well deepens`);
   if (!quick) await strip('motion-pressed-rail.png', railShots, 3, 220, ['At rest', 'Under the pointer', 'Held down']);
   // Undo with nothing to take back: disabled, it neither lifts nor presses
   const undo = '.topbar [data-undo]';
@@ -165,17 +170,18 @@ const note = what => console.log('      ' + what);
     if (!quick) plateShots.push(await shot(await rectOf(plateSel, 16)));
     await page.mouse.move(800, 950); await page.mouse.up(); await wait(300);
     check(/-1px/.test(hover[0]), `a Plate lifts under the pointer (translate ${rest[0]} at rest, ${hover[0]} under the pointer)`);
-    check(/ 1px/.test(down[0]) && /inset 0px 2px 5px/.test(down[1]), `held, a Plate goes down a pixel into a deeper bevel (translate ${down[0]}; an inset shadow)`);
+    check(/ 1px/.test(down[0]) && /0px 2px 5px 0px inset/.test(down[1]), `held, a Plate goes down a pixel into a deeper bevel (translate ${down[0]}; an inset shadow)`);
     if (!quick) await strip('motion-pressed-plate.png', plateShots, 3, 360, ['At rest', 'Under the pointer', 'Held down']);
   } else check(false, 'a Plate to press in the House window');
   await page.evaluate(() => document.querySelector('[data-close-window]')?.click()); await wait(800);
   // End Year's medallion: up a pixel under the pointer, down into its ring when held (and released away from it: no year ends)
-  at = await centre('button.endturn'); await page.mouse.move(at[0], at[1]); await wait(400);
+  at = await centre('.endturn .med'); await page.mouse.move(at[0] - 6, at[1] - 6, { steps: 4 }); await wait(400);
   const medHover = await styleOf('.endturn .med', ['translate']);
+  const medWhy = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return { at: e ? (e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) : '', hover: !!document.querySelector('.endturn:hover') }; }, [at[0] - 6, at[1] - 6]);
   await page.mouse.down(); await wait(400);
   const medDown = await styleOf('.endturn .med', ['translate', 'scale']);
   await page.mouse.move(800, 950); const t0 = await turn(); await page.mouse.up(); await wait(600);
-  check(/-1px/.test(medHover[0]) && / 2px/.test(medDown[0]) && /0\.97/.test(medDown[1]) && (await turn()) === t0, `End Year's medallion lifts (${medHover[0]}) and goes down into its ring when held (${medDown[0]}, scale ${medDown[1]}), and a press let go elsewhere ends no year`);
+  check(/-1px/.test(medHover[0]) && / 2px/.test(medDown[0]) && /0\.97/.test(medDown[1]) && (await turn()) === t0, `End Year's medallion lifts (${medHover[0]}; under the pointer ${medWhy.at}, hovered ${medWhy.hover}) and goes down into its ring when held (${medDown[0]}, scale ${medDown[1]}), and a press let go elsewhere ends no year`);
 
   // ---- a fleet sent one lane, to glide there at the turn of the year ----
   const send = async () => {
@@ -186,7 +192,7 @@ const note = what => console.log('      ' + what);
     await wait(1500);
     const sent = await page.evaluate(() => { const b = document.querySelector('.order-bar [data-send]'); if (b) b.click(); return !!b; });
     await wait(600); await page.evaluate(() => document.querySelector('.confirm-box [data-confirm="yes"]')?.click()); await wait(800);
-    await page.evaluate(() => document.querySelector('.galaxy .map-side .win-close, .galaxy .map-side [data-close-side]')?.click()); await page.keyboard.press('Escape').catch(() => {}); await wait(500);
+    await page.evaluate(() => document.querySelector('.map-side .win-close')?.click()); await wait(500);   // the system's window, by its own close (Esc on the map opens the game menu)
     return sent ? { ...fleet, to } : null;
   };
   const fleet = await send();
@@ -195,6 +201,8 @@ const note = what => console.log('      ' + what);
   // ---- the turn of the year: caught while it plays, the year advances, the credits count and end on the true figure ----
   await closeFront(); await page.mouse.move(800, 950);
   const year0 = await turn(); const credits0 = await page.evaluate(() => document.querySelector('.topbar .tb-res > .res:first-child .v')?.firstChild?.nodeValue || '');
+  // this year's glide is made slow (the token is the map's own), so a machine short of frames still draws enough of it to measure
+  await page.evaluate(() => document.documentElement.style.setProperty('--mo-glide', '8000ms'));
   await logStart();
   // the count is stood still at its start for its pictures, the moment it begins
   if (!quick) await page.evaluate(() => { const tick = () => { if (window.praetoriaMotion.counting().length) { window.praetoriaMotion.pose(0, 'count'); window.__countPosed = true; return; } if (!window.__countGiveUp) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
@@ -218,7 +226,7 @@ const note = what => console.log('      ' + what);
   note(later ? `and after the year turned (at ${later.t} ms, ${later.cer.at} ms into it, the map coming back up)` : 'the ceremony had ended by the first frame after the engine\'s work');
   check(year1 === year0 + 1, `the year advances (${year0} to ${year1})`);
   const last = log[log.length - 1] || {};
-  check(!last.cer && !last.dim && !last.sweep && !last.roll && last.settled === '1' || /glide/.test(last.moving), `nothing of it is left on the screen after (${JSON.stringify({ cer: last.cer, dim: last.dim, sweep: last.sweep, roll: last.roll, settled: last.settled, moving: last.moving })})`);
+  check(!last.cer && !last.dim && !last.sweep && !last.roll && !/year/.test(last.moving), `nothing of it is left on the screen after (${JSON.stringify({ cer: last.cer, dim: last.dim, sweep: last.sweep, roll: last.roll, moving: last.moving || 'nothing' })})`);
   const shown = [...new Set(after.map(x => x.count).filter(Boolean))], held = [...new Set(after.map(x => x.credits))];
   check(held.length === 1, `the figure the page holds is the true one at every frame after the turn (${held.join(' | ')})`);
   check(credits0 === held[0] || shown.length > 0, `the credits count from ${credits0} to ${held[0]} (${shown.length} values drawn over the figure: ${shown.slice(0, 4).join(', ')}${shown.length > 4 ? ', ...' : ''})`);
@@ -245,12 +253,14 @@ const note = what => console.log('      ' + what);
         for (const f of [0, .2, .4, .6, .8, 1]) { await page.evaluate(f => window.praetoriaSpace.poseGlides(f), f); await wait(700); frames.push(await shot(clipOf)); labels.push(`${Math.round(f * 100)}% of the way`); }
         await strip('motion-fleet-glide.png', frames, 3, 520, labels);
       }
-      // half-way, stood still: a real click where it is picks it
+      // half-way, stood still: no fleet picked, then a real click where it is picks it
       await page.evaluate(() => window.praetoriaSpace.poseGlides(.5)); await wait(900);
-      const mid = await page.evaluate(id => window.praetoriaSpace.fleetAt(id), fleet.id);
-      await page.mouse.click(mid.x, mid.y); await wait(2500);
-      const picked = await page.evaluate(id => !!document.querySelector('.fl-tok.sel') && !!document.querySelector(`.order-bar[data-order="${id}"]`), fleet.id);
-      check(picked, `a click on the fleet half-way along its lane picks it (at ${Math.round(mid.x)}, ${Math.round(mid.y)})`);
+      const empty = await page.evaluate(() => { const g = [...window.praetoriaSpace.galaxies.values()][0]; for (let y = Math.round(innerHeight * .4); y < innerHeight - 280; y += 24) for (let x = Math.round(innerWidth * .35); x < innerWidth - 520; x += 24) { const e = document.elementFromPoint(x, y); if (e && e.tagName === 'CANVAS' && !g.pick(x, y)) return { x, y }; } return null; });
+      if (empty && await page.$('.fl-tok.sel')) { await page.mouse.click(empty.x, empty.y); await page.waitForFunction(() => !document.querySelector('.fl-tok.sel'), null, { timeout: 30000 }).catch(() => {}); }
+      const mid = await page.evaluate(id => window.praetoriaSpace.fleetAt(id), fleet.id), unpicked = !(await page.$('.fl-tok.sel'));
+      await page.mouse.click(mid.x, mid.y);
+      const picked = await page.waitForFunction(id => !!document.querySelector('.fl-tok.sel') && !!document.querySelector(`.order-bar[data-order="${id}"]`), fleet.id, { timeout: 30000 }).then(() => true, () => false);
+      check(unpicked && picked, `a click on the fleet half-way along its lane picks it (at ${Math.round(mid.x)}, ${Math.round(mid.y)}; no fleet picked before: ${unpicked})`);
       // then it goes on from there: its place read every frame until it stands at its new system
       await page.evaluate(id => {
         window.__glide = []; window.praetoriaSpace.poseGlides(null);
@@ -259,6 +269,7 @@ const note = what => console.log('      ' + what);
       }, fleet.id);
       await page.waitForFunction(() => window.__glide && window.__glide.length && !window.__glide[window.__glide.length - 1].gliding, null, { timeout: 60000 }).catch(() => {});
       const path = await page.evaluate(() => window.__glide);
+      await page.evaluate(() => document.documentElement.style.removeProperty('--mo-glide'));
       const end = await page.evaluate(f => { const g = [...window.praetoriaSpace.galaxies.values()][0]; const b = g.model.systems.find(s => s.id === f.to); return { x: b.x, y: -b.y }; }, fleet);
       const dist = p => Math.hypot(p.x - end.x, p.y - end.y), d0 = dist(path[0]), steps = path.map(dist);
       const distinct = new Set(path.map(p => Math.round(p.x) + ',' + Math.round(p.y))).size, nearer = steps.every((d, i) => i === 0 || d <= steps[i - 1] + 0.5);
@@ -267,6 +278,7 @@ const note = what => console.log('      ' + what);
       check(dist(lastP) < 1 && !lastP.gliding, `and stands at its new system once there (${Math.round(dist(lastP))} from it)`);
     } else check(false, `the fleet sent glides (it ${g0 ? 'stands at ' + g0.systemId + ', not gliding' : 'is not on the map'})`);
   }
+  await page.evaluate(() => document.documentElement.style.removeProperty('--mo-glide'));
 
   // ---- the ceremony's pictures: a turn of the year stood still at six moments ----
   if (!quick) {

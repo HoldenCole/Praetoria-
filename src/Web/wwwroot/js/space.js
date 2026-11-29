@@ -525,14 +525,15 @@ export class Galaxy {
   // The glide waits while a box, a card or a report stands over the map (the year in brief, the year's moments), and while the map looks
   // into a system, so it is seen; then it plays. A click on a fleet on its way picks it where it is (pick reads the glide's point).
   // Reduced motion (Options): no glide. tools/browser/motion.js reads a fleet's place through praetoriaSpace.fleetAt.
-  /** The way between two systems along the lanes, as points on the map (the shortest by jumps), or a straight line if there is none. */
+  /** The way between two systems along the lanes, as points on the map (the shortest by jumps); none if no lane leads there. */
   wayBetween(model, from, to) {
     const byId = {}; for (const s of model.systems) byId[s.id] = s;
     if (!byId[from] || !byId[to]) return null;
     const next = {}; for (const l of model.lanes) { (next[l.a] ||= []).push(l.b); (next[l.b] ||= []).push(l.a); }
     const back = { [from]: null }, queue = [from];
     while (queue.length && !(to in back)) { const at = queue.shift(); for (const n of next[at] || []) if (!(n in back)) { back[n] = at; queue.push(n); } }
-    const ids = []; if (to in back) { for (let at = to; at != null; at = back[at]) ids.unshift(at); } else ids.push(from, to);
+    if (!(to in back)) return null;   // no lane leads there that the map knows: the fleet is simply there
+    const ids = []; for (let at = to; at != null; at = back[at]) ids.unshift(at);
     if (ids.length > 7) return null;   // so far in one year is no voyage to watch
     return ids.map(id => ({ x: byId[id].x, y: -byId[id].y }));
   }
@@ -569,12 +570,15 @@ export class Galaxy {
   mapInView() { return !document.hidden && !this.sys && !document.querySelector('.box-veil, .mo-veil, .succ-veil, .ev-veil, .confirm-veil, .pc-veil, .ld-veil:not(.out)'); }
   startGliding() {
     if (this.gliding) return; this.gliding = true;
-    this.glideHold = window.praetoriaMotion?.hold?.('glide') || null;
     const tick = () => {
       if (this.disposed) { this.stopGliding(); return; }
       const live = [...this.glides.values()].filter(g => !g.done);
       if (!live.length) { this.stopGliding(); return; }
       const seen = this.mapInView(), now = performance.now(); let moved = false;
+      // the screen is not still while a fleet is on its way (one waiting for the map to be seen is not yet on its way)
+      const going = live.some(g => g.t0 != null || g.pose != null || seen);
+      if (going && !this.glideHold) this.glideHold = window.praetoriaMotion?.hold?.('glide') || null;
+      else if (!going && this.glideHold) { this.glideHold(); this.glideHold = null; }
       for (const g of live) {
         if (g.t0 == null && g.pose == null) { if (!seen) continue; g.t0 = now; }
         const p = this.glidePoint(g);
