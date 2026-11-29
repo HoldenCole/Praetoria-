@@ -39,6 +39,9 @@ paid). Single credits are used only for what is truly small:
 
 A scene pays single credits with `adjustResource` on the resource `coin`.
 
+Since 2026-11-29 an order on the Exchange is paid to the single credit too: every unit of a lot at one price, rounded up for a
+purchase and down for a sale, so a lot is its unit's price times its count (see "Which year a figure belongs to" below).
+
 ## What this means when reading the files
 
 | Where | A number of credits is |
@@ -48,6 +51,26 @@ A scene pays single credits with `adjustResource` on the resource `coin`.
 | The rules (`Treasury.Credits`, `Purse`, `Debt`, `Wealth`, a cost, a price) | hundreds |
 | `Treasury.Coin`, `Retainer.Wage`, an effect on `coin` | single credits |
 | The docs written before this page | were in the old figures; the amounts in them have been multiplied through, and a figure given "in the books" is in hundreds |
+
+## Which year a figure belongs to, and figures that add up
+
+Built 2026-11-29 from the review against Steam (docs/STEAM_REVIEW.md 8: "In a game about money and standing, two numbers for one
+thing make players distrust all of them"). What was wrong, and the cause of each:
+
+| What a critic saw | The cause | What it is now |
+|---|---|---|
+| Credits −100 in the top bar and −200 in the year in brief at the same moment | Two years. The bar's small figure is the year ahead (the ledger less what goes out this year only), before anything the player does; the brief's is the year just ended, the player's own acts in it. Neither said so. The bar's tooltip listed the ledger with `.Take(12)` and left out the fleets' fuel and what goes out this year only, so it could not add up | The bar says "The year ahead" in words beside its figures; each store's tooltip lists every line of the year ahead (the smallest together, with their sum) and ends with the small figure itself. The brief gives the treasury over the year just ended, named by its year, in three parts that add up to the change: your own acts, the year's turn as the top bar foretold it as you ended the year, and the year's turn besides; and it says the top bar's figure is the next year's |
+| A wedding's answer said the treasury holds 1,900, and two lines down 1,925 | A requirement said "it holds" from the treasury's hundreds; the effect chip from the hundreds and the single credits | `Money.Held` is the one way to say what a treasury holds, to the single credit with the true minus; `Money.HeldAfter` what it would hold after a change. A test reads the source for a treasury written from its hundreds alone |
+| The House window gave the yearly income as +1,000, +1,200 and +900 | Three figures, one name. The story said "After that it clears" the ledger's net (after the loan's instalment); the plinth's figure was the year ahead; the Estate's land section put the house's net beside the land's | Each has its own name and adds up from the lines under it: what the house **clears a year** (every line of the ledger, the instalment among them), the same **before the instalment**, and **the year ahead** (clears a year less what goes out this year only), which is the top bar's |
+| Helium-3 at 1,378, "buy 1,186, sell 1,309", 7,500 for five, 1,489 a unit | Four prices with no owner: the market's price, what the house pays and gets for one unit, a lot rounded up to the whole hundred, and the average unit with the order's weight. The law of trade (free trade, an edict) took 18 in the hundred off a purchase, more than half the spread, so the price to buy fell below the price to sell: bought and sold at once, a good made money | Each figure says whose it is ("the market's price", "you pay 1,309 a unit", "you get 1,309 a unit"); a lot is paid to the single credit, every unit at one price, so it is the unit's price times its count; the plate's tooltip says "5 at 1,489: 7,445". The price to buy is never below the price to sell: the law's saving stops at the merchants' own price |
+| The house in debt 15 years in 54 while the head's purse held up to 43,400; moving 20,000 took 39 clicks | A stepper of 500 a click from 500 | A sum typed in credits (the nearest hundred is moved) and Put or Take: two clicks. In one click: clear the debt (put in what clears it and repay the loan), all or half of the purse, half or all of the treasury. When the house is in debt and the purse could clear it, a line on every tab of the House window says so with the one plate that does it; the alert for a treasury below nought says it too. No new alert |
+
+**The year ahead** is `YearAhead` (`src/Core/Presentation/YearAhead.cs`): the standing ledger with the fleets and their fuel, less what
+goes out this year only (`HouseAccounts.Outgoings`), manpower kept to what the worlds can muster. The top bar, the House window's plinth
+and Ledger, the Exchange's plinth, the question End Year asks and the warning before ruin read it, built once for each state of the
+world (`GameClient.YearAhead`). As the head ends a year the turn keeps what it foretold (`YearInBrief.MarkActed`), and last year's
+accounts (`YearInBrief.Accounts`, to the single credit) read it as their second part. `tests/NumbersAgreeTests.cs` holds all of it, and
+`tools/browser/numbers.js` checks it on the screen.
 
 ## Settings: how easy money is, and boosts
 
@@ -124,4 +147,7 @@ The figures (the four settings, what each boost gives) are mine.
   the books' units (200 credits a year), a physician sent for from a purse still costs what it did (now shown ×100),
   and so do tutors paid for one child, bribes, gifts and dowries. Those are what people of rank pay each other.
 - **House-level amounts still move in whole hundreds.** A yield is 300 or 400, never 350, because the rules were not
-  rewritten. See M1 in docs/GAPS.md.
+  rewritten. See M1 in docs/GAPS.md. The one exception is an order on the Exchange (2026-11-29): its lot is paid to the single
+  credit, so that a lot is its unit's price times its count. So the year ahead is in whole hundreds, and the year just ended, which
+  holds what was bought and sold, is to the single credit; what the forecast cannot see, the court's wages among it, is in "the
+  year's turn besides".

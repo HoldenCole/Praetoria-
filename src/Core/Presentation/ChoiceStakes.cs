@@ -24,7 +24,7 @@ public static class ChoiceStakes
             switch (e)
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
-                case SellAtMarketEffect sm when Mine(sm.Role): { int got = sm.Proceeds(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + got; break; }
+                case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0: parts.Add(k.Skill.Replace('_', ' ') + " " + Signed(k.Delta)); break;
@@ -58,8 +58,10 @@ public static class ChoiceStakes
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
             }
-        var money = Resource.All.Where(k => sums.GetValueOrDefault(k) != 0).Select(k => (sums[k] > 0 ? "+" : "−") + Money.Of(k, Math.Abs(sums[k])) + " " + Resource.Label(k)).ToList();
-        if (sums.GetValueOrDefault(Resource.Coin) is var coin && coin != 0) money.Add((coin > 0 ? "+" : "−") + Money.Coin(Math.Abs(coin)));   // single credits (docs/MONEY.md): not one of Resource.All
+        // credits in hundreds and in single credits are said as one sum (docs/MONEY.md): "−614 credits", not "−600 credits · −14 credits"
+        long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
+        var money = Resource.All.Where(k => k != Resource.Credits && sums.GetValueOrDefault(k) != 0).Select(k => (sums[k] > 0 ? "+" : "−") + Money.Of(k, Math.Abs(sums[k])) + " " + Resource.Label(k)).ToList();
+        if (creditsExact != 0) money.Insert(0, (creditsExact > 0 ? "+" : "−") + Money.Coin(Math.Abs(creditsExact)));
         if (legit != 0) money.Add("legitimacy " + Signed(legit));
         if (stress != 0) money.Add("strain " + Signed(stress));
         return string.Join(" · ", money.Concat(parts));
@@ -80,7 +82,7 @@ public static class ChoiceStakes
             switch (e)
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
-                case SellAtMarketEffect sm when Mine(sm.Role): { int got = sm.Proceeds(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + got; break; }
+                case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0:
@@ -135,19 +137,22 @@ public static class ChoiceStakes
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
             }
-        foreach (var k in Resource.All.Where(k => sums.GetValueOrDefault(k) != 0))
+        // what the treasury holds is said one way (Money.Held, to the single credit), here and in a requirement's "it holds" alike
+        // (docs/STEAM_REVIEW.md 8: a wedding's answer said 1,900 and two lines down 1,925); credits in hundreds and in single credits are one sum
+        var treasury = house?.Treasury ?? new Resources(); int hundreds = sums.GetValueOrDefault(Resource.Credits), coin = sums.GetValueOrDefault(Resource.Coin);
+        long exact = (long)hundreds * Money.PerUnit + coin;
+        foreach (var k in Resource.All.Where(k => sums.GetValueOrDefault(k) != 0 || k == Resource.Credits && coin != 0))
         {
-            int d = sums[k]; long held = k == Resource.Credits ? house?.Treasury.Total ?? 0 : house?.Treasury.Get(k) ?? 0;
-            string before = k == Resource.Credits ? Money.Exact(held) : held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-            string after = k == Resource.Credits ? (held + (long)d * Money.PerUnit is var a && a < 0 ? "−" + Money.Exact(-a) : Money.Exact(a)) : Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+            if (k == Resource.Credits)
+            {
+                string cf = (exact > 0 ? "+" : "−") + (coin == 0 ? Money.Of(k, Math.Abs(hundreds)) : Money.Exact(Math.Abs(exact)));
+                items.Add(new StakeItem(hundreds != 0 ? "resource:" + k : "resource:" + Resource.Coin, ResourceIcon(k), hundreds != 0 ? hundreds : coin, cf, (exact > 0 ? "+" : "−") + Money.Coin(Math.Abs(exact)), exact > 0,
+                    Money.Held(treasury), Money.Exact(treasury.Total + exact)));
+                continue;
+            }
+            int d = sums[k]; long held = house?.Treasury.Get(k) ?? 0;
             string fig = (d > 0 ? "+" : "−") + Money.Of(k, Math.Abs(d));
-            items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, before, after));
-        }
-        if (sums.GetValueOrDefault(Resource.Coin) is var coin && coin != 0)
-        {
-            long held = house?.Treasury.Total ?? 0;
-            items.Add(new StakeItem("resource:" + Resource.Coin, "credits", coin, (coin > 0 ? "+" : "−") + Money.Exact(Math.Abs(coin)), (coin > 0 ? "+" : "−") + Money.Coin(Math.Abs(coin)), coin > 0,
-                Money.Exact(held), held + coin is var a && a < 0 ? "−" + Money.Exact(-a) : Money.Exact(held + coin)));
+            items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
         }
         if (legit != 0) { int now = house?.Legitimacy ?? 0; items.Add(new StakeItem("legitimacy", "legitimacy", legit, Signed(legit), "Legitimacy " + Signed(legit), legit > 0, now.ToString(), Math.Clamp(now + legit, 0, 100).ToString())); }
         if (stress != 0) items.Add(new StakeItem("stress", "brain", stress, Signed(stress), "Strain " + Signed(stress), stress < 0, player.Stress.ToString(), Math.Clamp(player.Stress + stress, 0, 100).ToString()));
@@ -239,7 +244,7 @@ public static class ChoiceStakes
             case AnyCondition any: return want ? "one of: " + string.Join(", or ", any.Of.Select(x => Say(x, ctx, true)).Where(x => x.Length > 0)) : string.Join("; ", any.Of.Where(x => x.Evaluate(ctx)).Select(x => Say(x, ctx, false)).Where(x => x.Length > 0));
             case NotCondition not: return Say(not.Of, ctx, !want, met);
             case SkillCondition s: { var a = ctx.Actor(s.Role); return want ? $"needs {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value} ({Who(ctx, s.Role)} {(a == null ? "have none" : "have " + a.Skill(s.Skill))})" : $"not for one with {s.Skill.Replace('_', ' ')} {Op(s.Op)} {s.Value}"; }
-            case ResourceCondition r: { var a = ctx.Actor(r.Role); var h = a != null ? ctx.World.House(a.HouseId) : null; return want ? $"needs {Op(r.Op)} {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)} in the treasury (it holds {Money.Of(r.ResourceKey, h?.Treasury.Get(r.ResourceKey) ?? 0)})" : $"only with fewer than {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)}"; }
+            case ResourceCondition r: { var a = ctx.Actor(r.Role); var h = a != null ? ctx.World.House(a.HouseId) : null; return want ? $"needs {Op(r.Op)} {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)} in the treasury (it holds {(r.ResourceKey == Resource.Credits ? Money.Held(h?.Treasury ?? new Resources()) : Money.Of(r.ResourceKey, h?.Treasury.Get(r.ResourceKey) ?? 0))})" : $"only with fewer than {Money.Of(r.ResourceKey, r.Value)} {Resource.Label(r.ResourceKey)}"; }
             case TraitCondition t:
             {
                 string trait = TraitWord(ctx, t.Trait); var who = ctx.Actor(t.Role);

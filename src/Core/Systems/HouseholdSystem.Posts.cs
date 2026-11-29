@@ -169,7 +169,7 @@ public sealed partial class HouseholdSystem
         {
             var theirs = w.Fleets.Values.Where(f => f.OwnerId == target.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList(); foreach (var f in theirs) Fresh(f, 100);
             int regard = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0; theirHead.Flags.Add(SpyTargetChar);
-            d.LastReport = $"{target.Name}: {Counted.Hulls(theirs.Sum(f => f.Strength))} under sail, about {Money.Credits(target.Treasury.Credits)} banked, and {theirHead.Name} thinks {regard:+0;-0;0} of you"
+            d.LastReport = $"{target.Name}: {Counted.Hulls(theirs.Sum(f => f.Strength))} under sail, about {Money.HeldCredits(target.Treasury)} banked, and {theirHead.Name} thinks {regard:+0;-0;0} of you"
                 + (w.EnemiesOf(target.Id).Any() ? $". At war with {string.Join(", ", w.EnemiesOf(target.Id).Select(e => w.House(e)?.Name ?? e).Take(3))}." : ".");
             Mark(w, SpyReportFlag);
             // an informer in another house may be found: the odds fall with the spymaster's craft and rise with the other head's

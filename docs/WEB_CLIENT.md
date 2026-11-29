@@ -366,9 +366,38 @@ A house's books are in hundreds of credits and every screen shows credits (docs/
 number of credits itself: `Money.Show(n)` for a figure, `Money.Signed(n)` for a change, `Money.Credits(n)` with the
 word, `Money.Of(key, n)` in a loop over every resource, `Money.Held(treasury)` for a treasury to the single credit,
 and `Money.Coin(n)` only for what is already single credits (the court's wages). Where an amount is typed (a sum moved
-between purse and treasury, an offer for a venture, the creator's starting credits) the box takes credits in steps of
-100 and the command is given hundreds. A test (`MoneyTests`) reads every `.cs` and `.razor` file and fails on an amount
-written beside the word "credits" without `Money`. Picture: `tools/browser/shots/money-ledger.png`.
+between purse and treasury, an offer for a venture, the creator's starting credits) the box takes credits and the command is
+given hundreds (the purse's box takes any sum and moves the nearest hundred, `Money.ToBooks`). A test (`MoneyTests`) reads every
+`.cs` and `.razor` file and fails on an amount written beside the word "credits" without `Money`. Picture:
+`tools/browser/shots/money-ledger.png`.
+
+**One figure for one thing** (2026-11-29, docs/STEAM_REVIEW.md 8; docs/MONEY.md, "Which year a figure belongs to"):
+
+- **What a treasury holds** is written by `Money.Held` (to the single credit, the true minus below nought), and what it would hold
+  after a change by `Money.HeldAfter`. `Money.Signed`, `Money.SignedOf` and `Money.Exact` write a loss with the true minus. A test
+  (`NumbersAgreeTests`) fails on a treasury written from its hundreds alone.
+- **The top bar's small figures are the year ahead** (`GameClient.YearAhead()`, Core's `YearAhead`), and say so in words at the end of
+  the treasury's well, "The year ahead" (`[data-year-ahead]`, gone with the small figures when the bar folds). Each store
+  (`.res[data-res]`) has every line of its year ahead in its tooltip, the smallest together with their sum, ending "The year ahead:" and
+  the small figure. The well itself has no tooltip of its own any more.
+- **The year in brief** draws the treasury over the year just ended as its own section (`[data-brief-treasury]`): the three parts of last
+  year's accounts (`[data-brief-part]`, with `data-by` to the single credit), the change (`[data-brief-change]`), and a line that the top
+  bar's figures are the next year's, the year ahead (`[data-brief-ahead]`). The plinth's stores give the same three parts in their tooltips.
+- **The House window** names its three yearly figures: the plinth is "Treasury · year ahead" (`[data-house-ahead]`, `data-house-clears`)
+  with a tooltip that adds up (takes in, spends, clears a year, this year only, the year ahead); the Ledger's "Clears a year"
+  (`[data-led-clears]`), "The year ahead" (`[data-led-ahead]`) and "At the year's end" to the single credit (`data-yearend`); the
+  Estate's land section ends on the land, everything else, what the house clears and the year ahead (`[data-land]`,
+  `[data-estate-clears]`, `[data-estate-ahead]`); the stores' column is "The year ahead", as the bar has it. "Last year" gives the same
+  three parts as the brief (`[data-last-year]`).
+- **The Exchange** heads its price column "Market price"; a good's tooltip gives the market's price, what you pay a unit and what you
+  get for one, and how each is made from it; the order bar says "you pay N a unit · you get N a unit" (`data-quote-pay`,
+  `data-quote-get`); Buy and Sell carry the lot to the credit (`data-lot-buy`, `data-lot-sell`, `data-lot-unit`, `data-lot-count`).
+- **The purse** (House, Purse): a sum typed in credits (`[data-purse-sum]`), "Put N in the treasury" (`[data-purse-put]`) and "Take N
+  into your purse" (`[data-purse-take]`), and the sums in one click (`[data-purse-pick]`: clear the debt, all or half of the purse, half
+  or all of the treasury). When the house is in debt and the purse could clear it, a line heads every tab of the House window
+  (`[data-purse-could-clear]`) with its Clear the debt plate (`[data-clear-debt]`).
+
+`tools/browser/numbers.js` plays The Old Lion and The New Man and checks each of these on the screen.
 
 ## The court's page
 

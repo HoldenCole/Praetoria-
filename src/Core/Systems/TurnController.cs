@@ -382,7 +382,9 @@ public sealed class TurnController
     {
         if (World.InAcademy) { Phase = TurnPhase.Resolve; _academy.EndTerm(World); SyncRng(); Phase = TurnPhase.Idle; return; }   // the term closes; the world has not moved
         Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear();   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
-        Presentation.YearInBrief.MarkActed(World);   // where the treasury stood when the head had done with the year: last year's accounts split the head's own acts from the year's turn
+        // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
+        // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
+        Presentation.YearInBrief.MarkActed(World, World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine) : null);
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free
         using (Perf.Time("end:household")) { _household.Tick(World, Executor, Context()); CourtSystem.Tick(World, _content.Policies); PayrollSystem.Tick(World, _content.ShipClasses); }   // those the head has handed work to do it; the household's own lives go on (docs/HOUSEHOLD.md)
         using (Perf.Time("end:ambitions")) { _ambitions.Tick(World, Executor, Context()); _ventures?.PayHolders(World); }   // the people of the house go after what they want (docs/AMBITIONS.md) — RNG-free

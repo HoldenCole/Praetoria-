@@ -221,7 +221,7 @@
                 var lasting = dl.Lasting(w, mine, fh); var noCoin = Deal(DealingsCommand.AskCoin, did).Refusal(G.Ctx); var noThreat = Deal(DealingsCommand.Threat, did).Refusal(G.Ctx);
                 string headName = theirHead?.Name ?? fh.Name;
                 <Section Title="Dealings" Info="A gift, a favour asked and called in, a vote pledged, a threat, a loan, and what lasts between your houses. What each would do is in its tooltip, said before it is done.">
-                    <Right><span data-dealings="@did">@headName thinks <b class="@(headRegard < -20 ? "ui-down" : headRegard > 20 ? "ui-up" : "")">@Signed(headRegard)</b> of you · your treasury <b>@Money.Show(mine.Treasury.Credits)</b></span></Right>
+                    <Right><span data-dealings="@did">@headName thinks <b class="@(headRegard < -20 ? "ui-down" : headRegard > 20 ? "ui-up" : "")">@Signed(headRegard)</b> of you · your treasury <b>@Money.Held(mine.Treasury)</b></span></Right>
                     <ChildContent>
                     @if (!w.IsImperium)
                     {
@@ -496,7 +496,7 @@
         if (G.Turn!.Senate.Owes(G.World!, m, h.Id)) return "it votes for it: it owes your house a favour";   // as the Senate window's whip count has it (SenateSystem.Owes)
         int lean = G.Turn!.Senate.Lean(G.World!, m, h.Id); return lean > 0 ? $"it leans for (+{lean})" : lean < 0 ? $"it leans against (−{-lean})" : "it leans neither way";
     }
-    private static string RateSays(House h) => $"The rate it bears follows how short it is: {DealingsSystem.BearsShort} in the hundred while it holds under {Money.Show(DealingsSystem.ShortAt)}, {DealingsSystem.BearsPinched} under {Money.Show(DealingsSystem.PinchedAt)}, {DealingsSystem.BearsInTheRed} in the red. It holds {Money.Show(h.Treasury.Credits)}. A low rate is taken as a kindness, a high one as business.";
+    private static string RateSays(House h) => $"The rate it bears follows how short it is: {DealingsSystem.BearsShort} in the hundred while it holds under {Money.Show(DealingsSystem.ShortAt)}, {DealingsSystem.BearsPinched} under {Money.Show(DealingsSystem.PinchedAt)}, {DealingsSystem.BearsInTheRed} in the red. It holds {Money.Held(h.Treasury)}. A low rate is taken as a kindness, a high one as business.";
     private static string ForgiveSays(HouseLoan l) => $"Let the {Money.Credits(l.Owed)} go. Its head thinks +{DealingsSystem.ForgiveRegard} of you, and the house owes you a favour.";
     private static string PressSays => $"Say you want your money. Its head thinks −{DealingsSystem.PressRegard} of you. From now on it pays what it has each year; {Counted.Years(DealingsSystem.DefaultYears)} running short of the instalment and it is a default: the rest is written off, its standing falls by {DealingsSystem.DefaultLegitimacy}, and every lender in the Reach charges it more.";
     private static string CallMoneySays => "They pay it into your treasury, and owe you nothing more.";

@@ -25,56 +25,119 @@ public static class YearInBrief
     /// <summary>Where a good stood when the head ended the year (after their own acts, before the year turned), and what the standing ledger brought.</summary>
     public static string ActedKey(string resource) => "year_acted:" + resource;
     public static string LedgerKey(string resource) => "year_ledger:" + resource;
+    /// <summary>What the top bar's small figure said the turn would bring, as the head ended the year (<see cref="YearAhead"/>).</summary>
+    public static string ForetoldKey(string resource) => "year_foretold:" + resource;
+    /// <summary>The year the forecast was last kept in (as its head ended it), and whether last year's accounts have it: a counter is
+    /// written over and never removed, so a world saved in the middle of a year and loaded keeps its counters in the same order as the
+    /// one that was never closed (the save is the same to the last character).</summary>
+    public const string ForetoldAtKey = "year_foretold_at";
     public static string LastKey(string part, string resource) => $"year_last:{part}:{resource}";
 
-    /// <summary>Called as the head ends the year: where each counted good stands now their own acts are done.</summary>
-    public static void MarkActed(World w)
+    /// <summary>Called as the head ends the year: where each counted good stands now their own acts are done (the odd coin beside the
+    /// hundreds), and what the top bar says the turn of the year will add or take (<paramref name="ahead"/>: what it foretold).</summary>
+    public static void MarkActed(World w, YearAhead? ahead = null)
     {
         var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
-        foreach (var r in Counted) w.WorldCounters[ActedKey(r)] = house.Treasury.Get(r);
+        foreach (var r in Counted)
+        {
+            w.WorldCounters[ActedKey(r)] = house.Treasury.Get(r);
+            if (ahead != null) w.WorldCounters[ForetoldKey(r)] = ahead.Net.Get(r);
+        }
+        w.WorldCounters[ActedKey(Resource.Coin)] = house.Treasury.Coin;
+        w.WorldCounters[ForetoldAtKey] = ahead != null ? w.Turn : -1;
     }
 
-    /// <summary>One line of last year's accounts for a good: what it was, and by how much.</summary>
-    public sealed record AccountLine(string What, int By, string Says);
+    /// <summary>One part of last year's accounts for a good: what it was, by how much (credits to the single credit, a good in units),
+    /// and what is in it.</summary>
+    public sealed record AccountLine(string What, long By, string Says);
+    /// <summary>Last year's accounts for a good: where it opened and closed the year (credits to the single credit, as the treasury is
+    /// shown), and the three parts that add up to the change. <see cref="Foretold"/> is false for a year whose turn was played before the
+    /// top bar's forecast was kept: its second part is then what the standing ledger brought.</summary>
+    public sealed record YearAccounts(string Resource, long Open, long Close, IReadOnlyList<AccountLine> Lines, bool Foretold)
+    {
+        public long Change => Close - Open;
+        /// <summary>The three parts: your own acts, the year's turn as the top bar foretold it, the year's turn besides.</summary>
+        public long Acts => Lines[0].By;
+        public long AsForetold => Lines[1].By;
+        public long Besides => Lines[2].By;
+    }
+    /// <summary>The names of the three parts, as the year in brief and the House window's ledger both say them, and what is in each.</summary>
+    public const string OwnActs = "Your own acts", AsTheBarSaid = "The year's turn as the top bar foretold it", TurnBesides = "The year's turn besides";
+    public const string OwnActsSays = "What you bought, sold, built, gave, bribed and answered reports with, while the year was yours.";
+    public const string AsTheBarSaidSays = "The small figure in the top bar as you ended the year: the standing ledger (worlds, ventures, fleets and their fuel, the loan's instalment) and what went out that year only (the share of what is being built, tutors, allowances, the household's keep).";
+    public const string TurnBesidesSays = "What the turn of the year took or gave that no forecast sees: fines and damages, dowries, tribute, the court's wages, the steward's and the marshal's spending, what relatives were paid of their own, yields and prices that moved, a world won or lost.";
 
     /// <summary>Last year's accounts for a good (docs/PLAYTHROUGH.md, Medium: "last year's accounts in the ledger, one-off lines included,
-    /// so that the change in the treasury adds up"). Three parts that sum to the change: what the head did with it in the year, what the
-    /// standing ledger brought, and everything else the year's turn took or gave. Null before a whole year has been played.</summary>
-    public static (int open, int close, List<AccountLine> lines)? Accounts(World w, string resource)
+    /// so that the change in the treasury adds up"; docs/STEAM_REVIEW.md 8: "say which year a change belongs to"). Three parts that sum to
+    /// the change: what the head did with it in the year, what the top bar foretold the turn of the year would bring as the head ended
+    /// it, and what the turn brought besides. Credits are to the single credit. Null before a whole year has been played.</summary>
+    public static YearAccounts? Accounts(World w, string resource)
     {
-        if (!w.WorldCounters.TryGetValue(LastKey("open", resource), out int open) || !w.WorldCounters.TryGetValue(LastKey("close", resource), out int close)) return null;
-        int acted = w.Counter(LastKey("acted", resource)), ledger = w.Counter(LastKey("ledger", resource));
-        var lines = new List<AccountLine>
+        if (!w.WorldCounters.TryGetValue(LastKey("open", resource), out int openUnits) || !w.WorldCounters.TryGetValue(LastKey("close", resource), out int closeUnits)) return null;
+        bool credits = resource == Resource.Credits, exact = credits && w.WorldCounters.ContainsKey(LastKey("open", Resource.Coin));
+        long Of(int units, string part) => credits ? (long)units * Praetoria.Core.Money.PerUnit + (exact ? w.Counter(LastKey(part, Resource.Coin)) : 0) : units;
+        long open = Of(openUnits, "open"), close = Of(closeUnits, "close");
+        long acted = w.WorldCounters.TryGetValue(LastKey("acted", resource), out int actedUnits) ? Of(actedUnits, "acted") : open;
+        if (w.Counter(LastKey("foretold", "kept")) == 1 && w.WorldCounters.TryGetValue(LastKey("foretold", resource), out int foretoldUnits))
         {
-            new("Your own acts in the year", acted - open, "What you bought, sold, built, gave, bribed and answered reports with, while the year was yours."),
-            new("The standing ledger", ledger, "What the worlds, ventures, fleets and the rest of the ledger above brought and cost when the year turned."),
-            new("The year's turn besides", close - acted - ledger, "Everything else the turn of the year took or gave: the year's shares of what is building and hastening, tutors, allowances, the household's keep and wages, the steward's and the marshal's spending, fines and damages, dowries, tribute, what was paid over to relatives for their own ventures."),
-        };
-        return (open, close, lines);
+            long foretold = credits ? (long)foretoldUnits * Praetoria.Core.Money.PerUnit : foretoldUnits;
+            return new YearAccounts(resource, open, close, new List<AccountLine>
+            {
+                new(OwnActs, acted - open, OwnActsSays),
+                new(AsTheBarSaid, foretold, AsTheBarSaidSays),
+                new(TurnBesides, close - acted - foretold, TurnBesidesSays),
+            }, true);
+        }
+        // a year turned before the forecast was kept (a save from before it): the standing ledger as it was reckoned, and the rest
+        long ledger = credits ? (long)w.Counter(LastKey("ledger", resource)) * Praetoria.Core.Money.PerUnit : w.Counter(LastKey("ledger", resource));
+        return new YearAccounts(resource, open, close, new List<AccountLine>
+        {
+            new(OwnActs, acted - open, OwnActsSays),
+            new("The standing ledger", ledger, "What the worlds, ventures and the rest of the standing ledger brought when the year turned."),
+            new(TurnBesides, close - acted - ledger, "Everything else the turn of the year took or gave: the fleets' keep, the year's shares of what is building, tutors, allowances, the household's keep and wages, fines and damages, dowries, tribute."),
+        }, false);
     }
+    /// <summary>A part of the accounts as it is written: credits to the single credit, a good as its count, with its sign and the true minus.</summary>
+    public static string SaysBy(string resource, long by) => (by > 0 ? "+" : by < 0 ? "−" : "") + Figure(resource, Math.Abs(by));
+    /// <summary>A stock as it is written in the accounts: credits to the single credit, the true minus below nought.</summary>
+    public static string SaysAt(string resource, long at) => (at < 0 ? "−" : "") + Figure(resource, Math.Abs(at));
+    private static string Figure(string resource, long n) => resource == Resource.Credits ? Praetoria.Core.Money.Exact(n) : n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
     private static readonly string[] Counted = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Helium3 };
+    /// <summary>The goods last year's accounts are kept for, credits first.</summary>
+    public static IReadOnlyList<string> Kept => Counted;
 
     /// <summary>Called as a year opens: what each counted good did over the year just ended, and where it stands now.</summary>
     public static void Mark(World w)
     {
         var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
         // the odd coin beside the hundreds, so that the year's account of credits is right to the single credit (docs/MONEY.md)
-        if (w.WorldCounters.TryGetValue(OpenKey(Resource.Coin), out int coinOpen)) w.WorldCounters[DeltaKey(Resource.Coin)] = house.Treasury.Coin - coinOpen; else w.WorldCounters.Remove(DeltaKey(Resource.Coin));
+        if (w.WorldCounters.TryGetValue(OpenKey(Resource.Coin), out int coinOpen))
+        {
+            w.WorldCounters[DeltaKey(Resource.Coin)] = house.Treasury.Coin - coinOpen;
+            w.WorldCounters[LastKey("open", Resource.Coin)] = coinOpen; w.WorldCounters[LastKey("close", Resource.Coin)] = house.Treasury.Coin;
+            w.WorldCounters[LastKey("acted", Resource.Coin)] = w.WorldCounters.TryGetValue(ActedKey(Resource.Coin), out int coinActed) ? coinActed : coinOpen;
+        }
+        else w.WorldCounters.Remove(DeltaKey(Resource.Coin));
         w.WorldCounters[OpenKey(Resource.Coin)] = house.Treasury.Coin;
+        // what the top bar foretold counts only when it was kept as this year's head ended the year just gone
+        bool foretoldKept = w.WorldCounters.TryGetValue(ForetoldAtKey, out int foretoldAt) && foretoldAt == w.Turn - 1;
         foreach (var r in Counted)
         {
             int now = house.Treasury.Get(r);
             if (w.WorldCounters.TryGetValue(OpenKey(r), out int open))
             {
                 w.WorldCounters[DeltaKey(r)] = now - open;
-                /* last year's accounts: where it opened and closed, where it stood when the head ended the year, and what the ledger brought */
+                /* last year's accounts: where it opened and closed, where it stood when the head ended the year, what the top bar foretold
+                   then, and what the standing ledger brought */
                 w.WorldCounters[LastKey("open", r)] = open; w.WorldCounters[LastKey("close", r)] = now;
                 w.WorldCounters[LastKey("acted", r)] = w.WorldCounters.TryGetValue(ActedKey(r), out int acted) ? acted : open;
+                w.WorldCounters[LastKey("foretold", r)] = foretoldKept ? w.Counter(ForetoldKey(r)) : 0;
                 w.WorldCounters[LastKey("ledger", r)] = w.Counter(LedgerKey(r));
             }
             else w.WorldCounters.Remove(DeltaKey(r));
             w.WorldCounters[OpenKey(r)] = now;
         }
+        w.WorldCounters[LastKey("foretold", "kept")] = foretoldKept ? 1 : 0;
         // the house's rank as the year opens, and as the last one opened: a rank lost in the year is one of its moments (YearMoments)
         if (w.WorldCounters.TryGetValue(OpenKey(RankKey), out int rankWas)) w.WorldCounters[LastKey("open", RankKey)] = rankWas; else w.WorldCounters.Remove(LastKey("open", RankKey));
         w.WorldCounters[OpenKey(RankKey)] = Progression.Title.RankOf(house.Title);
@@ -136,9 +199,9 @@ public static class YearInBrief
         foreach (var c in w.Counts.Where(c => c.Turn == year && c.HouseId == mine).OrderBy(c => c.RungId, StringComparer.Ordinal))
             lines.Add(new BriefLine(Senate, c.Won ? "good" : "info", $"{c.Name} {(c.Won ? "was elected " : "stood for ")}{c.Rung.ToLowerInvariant()}{(c.Won ? "" : " and was not chosen")}, with {c.Votes} votes.", "senate:ladder", c.CharacterId));
 
-        // where the treasury stood and stands
-        var moved = Moves(w).Select(m => $"{m.Label} {m.Before} → {m.After} ({m.Change})").ToList();
-        if (moved.Count > 0) lines.Add(new BriefLine(Money, house.Treasury.Credits < 0 ? "warn" : "info", "Over the year, with everything you spent and everything that came in: " + string.Join("; ", moved) + ".", "house:ledger", Grave: house.Treasury.Credits < 0 ? GraveInsolvent : 0));
+        // where the treasury stood and stands, in the three parts of last year's accounts; and the stores
+        if (TreasurySays(w) is { } treasury) lines.Add(new BriefLine(Money, house.Treasury.Credits < 0 ? "warn" : "info", treasury, "house:ledger", Grave: house.Treasury.Credits < 0 ? GraveInsolvent : 0));
+        if (StoresSay(w) is { } stores) lines.Add(new BriefLine(Money, "info", stores, "house:ledger"));
 
         // the year's moments (YearMoments): a bad one makes the line that says it grave, and one that no line says yet is said here
         foreach (var m in YearMoments.For(w, content))
@@ -166,6 +229,30 @@ public static class YearInBrief
     private static bool Stale(World w, NewsItem n) =>
         n.Tone == "warn" && n.Target.StartsWith("dynasty", StringComparison.Ordinal) && n.SubjectId.Length > 0 && w.Char(n.SubjectId) is { Alive: false };
 
+    /// <summary>How the line of the treasury opens: the year in brief draws it as its own block (YearBrief.razor).</summary>
+    public const string TreasuryLead = "Over year ", StoresLead = "The stores over year ";
+    /// <summary>The treasury over the year just ended, said with its year and in the three parts of last year's accounts, so that it is
+    /// not read as the top bar's figure, which is the year ahead (docs/STEAM_REVIEW.md 8: "Credits move −100 in the top bar and −200 in
+    /// the summary at the same moment"): "Over year 4, the year just ended, the treasury went from 2,005 to 1,794 credits (−211): your own acts
+    /// −300, the year's turn as the top bar foretold it −100, and the year's turn besides +189." Null when it did not move.</summary>
+    public static string? TreasurySays(World w)
+    {
+        var credits = Moves(w).FirstOrDefault(m => m.Resource == Resource.Credits); var acc = Accounts(w, Resource.Credits);
+        if (credits == null && (acc == null || acc.Change == 0)) return null;
+        string head = acc != null ? $"{TreasuryLead}{w.Turn - 1}, the year just ended, the treasury went from {Praetoria.Core.Money.Exact(acc.Open)} to {Praetoria.Core.Money.Exact(acc.Close)} credits ({SaysBy(Resource.Credits, acc.Change)})"
+            : $"{TreasuryLead}{w.Turn - 1}, the year just ended, the treasury went from {credits!.Before} to {credits.After} ({credits.Change})";
+        if (acc == null) return head + ".";
+        return head + ": " + Cap(acc.Lines[0].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[0].By) + ", " + Cap(acc.Lines[1].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[1].By)
+            + ", and " + Cap(acc.Lines[2].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[2].By) + ".";
+    }
+    /// <summary>The stores over the year just ended: "The stores over year 4: materials 25 to 30 (+5), helium-3 16 to 14 (−2)." Null when none moved.</summary>
+    public static string? StoresSay(World w)
+    {
+        var goods = Moves(w).Where(m => m.Resource != Resource.Credits).Select(m => $"{m.Label} {m.Before} to {m.After} ({m.Change})").ToList();
+        return goods.Count == 0 ? null : $"{StoresLead}{w.Turn - 1}: {string.Join(", ", goods)}.";
+    }
+    private static string Cap(string s, bool upper) => s.Length == 0 ? s : (upper ? char.ToUpperInvariant(s[0]) : char.ToLowerInvariant(s[0])) + s[1..];
+
     /// <summary>One stock as the year moved it: what it was when the year opened, what it is now, and the change with its sign (the true
     /// minus for a loss), for the brief's stock chips.</summary>
     public sealed record StockMove(string Resource, string Label, string Before, string After, string Change, bool Up);
@@ -178,7 +265,7 @@ public static class YearInBrief
             if (r == Resource.Credits)
             {
                 long by = (long)w.Counter(DeltaKey(r)) * Praetoria.Core.Money.PerUnit + w.Counter(DeltaKey(Resource.Coin));
-                if (by != 0) list.Add(new StockMove(r, "credits", Praetoria.Core.Money.Exact(house.Treasury.Total - by), Praetoria.Core.Money.Held(house.Treasury), (by > 0 ? "+" : "−") + Praetoria.Core.Money.Exact(Math.Abs(by)), by > 0));
+                if (by != 0) list.Add(new StockMove(r, "credits", SaysAt(r, house.Treasury.Total - by), SaysAt(r, house.Treasury.Total), (by > 0 ? "+" : "−") + Praetoria.Core.Money.Exact(Math.Abs(by)), by > 0));
                 continue;
             }
             if (w.WorldCounters.TryGetValue(DeltaKey(r), out int d) && d != 0)
