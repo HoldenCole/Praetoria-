@@ -262,7 +262,7 @@
                                                 else
                                                 {
                                                     <div class="row">
-                                                        <Select Class="sysp-pick" Placeholder="Choose a house" Value="@toG" Tip="The house to give the province to" Options="@takers.Select(tk => new Select.Option(tk.Id, tk.Name, $"its head thinks {RegardFor(tk):+0;-0} of you")).ToList()" OnChange="v => _grantTo[gkey] = v" />
+                                                        <Select Class="sysp-pick" Placeholder="Choose a house" Value="@toG" Tip="The house to give the province to" Options="@takers.Select(tk => new Select.Option(tk.Id, tk.Name, $"its head thinks {RegardFor(tk):+0;−0} of you")).ToList()" OnChange="v => _grantTo[gkey] = v" />
                                                         <Plate Label="Give it" Small="true" Icon="castle" Locked="@(gno != null)" Disabled="@(gno != null)" Need="@(gno != null ? Cap(gno) : "")" ShowNeed="false" Tip="@("[castle] Give it\n" + grantRule)" OnClick="() => AskGrant(grant, pv.Name, planet.Name, toG)" data-grant-go="" />
                                                     </div>
                                                 }

@@ -105,9 +105,9 @@ public static class AdvisorReports
         // Envoy — who thinks ill of the head
         var envoy = Post(HouseholdSystem.Envoy);
         var coldest = HouseholdSystem.EnvoyChoice(w, house, p); var coldHead = coldest != null ? Economy.HeadOf(w, coldest) : null; int cold = coldHead != null ? w.GetRelationship(coldHead.Id, p.Id)?.Disposition ?? 0 : 0;
-        int illWishers = w.Houses.Values.Count(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) is { } oh && (w.GetRelationship(oh.Id, p.Id)?.Disposition ?? 0) <= -30);
+        int illWishers = TheHouses.Of(w).Count(h => h.Id != house.Id && Economy.HeadOf(w, h) is { } oh && (w.GetRelationship(oh.Id, p.Id)?.Disposition ?? 0) <= -30);
         string envoyLine = coldest == null ? "There is no house to call on."
-            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({cold:+0;-0;0}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more think ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name} ({cold:+0;-0;0}).")
+            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({Regard.Signed(cold)}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more think ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name}, who {Regard.Thinks(cold)} ({Regard.Signed(cold)}).")
               + (envoy == null ? " Nobody calls on anybody for the house." : house.Duty(HouseholdSystem.Envoy)!.LastReport.Length > 0 ? " " + house.Duty(HouseholdSystem.Envoy)!.LastReport : "");
         list.Add(new AdvisorReport("Envoy", envoy?.Name, envoyLine, cold <= -50 && envoy == null) { Role = HouseholdSystem.Envoy, Vacant = envoy == null, AdvisorId = envoy?.Id });
 

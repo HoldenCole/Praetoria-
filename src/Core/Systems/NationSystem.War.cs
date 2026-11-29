@@ -285,7 +285,7 @@ public sealed partial class NationSystem
         if (n.WarOf != house.Id) return n.WarOf.Length > 0 ? "it is another house's war" : "it is the Reach's war: its peace is the Senate's to vote";
         if (!Terms.Contains(terms)) return "no such terms";
         int score = WarScore(n, d), needs = Needs(n, terms);
-        return score >= needs ? null : $"they will not hear of it: the war score is {score:+0;-0;0}, and that wants {needs:+0;-0;0}";
+        return score >= needs ? null : $"they will not hear of it: the war score is {score:+0;−0;0}, and that wants {needs:+0;−0;0}";
     }
 
     /// <summary>A house makes its own peace in its own war, on terms the war score allows. No vote: it was never the Senate's war. If

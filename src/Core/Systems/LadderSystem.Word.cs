@@ -29,7 +29,7 @@ public static partial class LadderSystem
         var p = w.Protagonist; if (p == null || kin.HouseId != p.HouseId || kin.Id == p.Id || !kin.Alive) return;
         w.WorldCounters[SpeakKey(kin.Id)] = Math.Max(1, w.Turn); w.WorldCounters.Remove(SpeakRemindedKey(kin.Id));
         w.Tell("warn", $"You told {kin.Name} you would speak for them the next time they stand. When they stand for an office of the ladder again, speak for them among the houses or put coin behind their canvass before the count: "
-            + $"do, and they think {SpeakKept:+0;-0} of you; let the count come with neither, and they think {-SpeakBroken:+0;-0} of you, and it is written in their life. Whether they stand is their own affair: if they have not within {Counted.Years(SpeakYears)}, the word lapses, and nothing is owed.", "senate:ladder", kin.Id);
+            + $"do, and they think {SpeakKept:+0;−0} of you; let the count come with neither, and they think {-SpeakBroken:+0;−0} of you, and it is written in their life. Whether they stand is their own affair: if they have not within {Counted.Years(SpeakYears)}, the word lapses, and nothing is owed.", "senate:ladder", kin.Id);
     }
 
     /// <summary>Each year, after the house's people have put their names down: a word that can no longer be kept lapses, with a notice; the
@@ -47,7 +47,7 @@ public static partial class LadderSystem
             if (cd == null || w.Counter(SpeakRemindedKey(id)) == w.Turn + NextIn(w, offices)) continue;
             int count = w.Turn + NextIn(w, offices); w.WorldCounters[SpeakRemindedKey(id)] = count;
             w.Tell("warn", $"{kin!.Name} stands for {offices.Rung(cd.RungId)?.Name.ToLowerInvariant() ?? "office"} at the count in year {count}, and you told them you would speak for them. Speak for them among the houses, or put coin behind their canvass, before then: "
-                + $"they think {SpeakKept:+0;-0} of you for it; let the count come with neither, and they think {-SpeakBroken:+0;-0} of you, and it is written in their life.", "senate:ladder", id);
+                + $"they think {SpeakKept:+0;−0} of you for it; let the count come with neither, and they think {-SpeakBroken:+0;−0} of you, and it is written in their life.", "senate:ladder", id);
         }
     }
     private static void SpeakForget(World w, string id) { w.WorldCounters.Remove(SpeakKey(id)); w.WorldCounters.Remove(SpeakRemindedKey(id)); }
@@ -61,12 +61,12 @@ public static partial class LadderSystem
         var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition + (kept ? SpeakKept : -SpeakBroken), -100, 100);
         if (kept)
         {
-            w.Tell("good", $"You kept your word to {c.Name}: you spoke for them when they stood for {rung}. They think {SpeakKept:+0;-0} of you for it.", "senate:ladder", c.Id);
+            w.Tell("good", $"You kept your word to {c.Name}: you spoke for them when they stood for {rung}. They think {SpeakKept:+0;−0} of you for it.", "senate:ladder", c.Id);
             w.Log($"{p.Name} spoke for {c.Name} at the count for {rung}, as promised.");
             return false;
         }
         LifeSystem.Note(w, c, "senate:ladder", $"Stood for {rung}; {p.Name} had promised to speak for them, and did not.");
-        w.Tell("warn", $"You told {c.Name} you would speak for them the next time they stood, and they stood for {rung} with neither your word among the houses nor your coin behind their canvass. They think {-SpeakBroken:+0;-0} of you, and it is written in their life.", "senate:ladder", c.Id);
+        w.Tell("warn", $"You told {c.Name} you would speak for them the next time they stood, and they stood for {rung} with neither your word among the houses nor your coin behind their canvass. They think {-SpeakBroken:+0;−0} of you, and it is written in their life.", "senate:ladder", c.Id);
         w.Log($"{c.Name} stood for {rung} without a word from {p.Name}, who had promised one.");
         return true;
     }

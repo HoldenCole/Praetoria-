@@ -56,8 +56,9 @@ const pairs = text => {
     if (!wantShots) return; await page.mouse.move(1598, 990); await page.waitForTimeout(600);
     await page.evaluate(() => document.querySelectorAll('canvas').forEach(c => { c.dataset.factsVis = c.style.visibility; c.style.visibility = 'hidden'; }));
     await page.waitForTimeout(300);
-    const el = sel ? await page.$(sel) : null;
-    if (el) await el.screenshot({ path: `${shots}/${prefix}-${name}.png`, timeout: 600000 }); else await page.screenshot({ path: `${shots}/${prefix}-${name}.png`, timeout: 600000 });
+    // the window's box, clipped from the page: an element's own picture waits for it to stand still, and a window with a pulse in it never does
+    const clip = sel ? await page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top), width: Math.min(r.width, innerWidth - Math.max(0, r.left)), height: Math.min(r.height, innerHeight - Math.max(0, r.top)) }; }, sel) : null;
+    await page.screenshot({ path: `${shots}/${prefix}-${name}.png`, timeout: 600000, animations: 'disabled', ...(clip ? { clip } : {}) });
     await page.evaluate(() => document.querySelectorAll('canvas').forEach(c => { c.style.visibility = c.dataset.factsVis || ''; }));
     console.log(`  saved ${prefix}-${name}.png`);
   };
@@ -92,10 +93,10 @@ const pairs = text => {
     const rank = figs.find(f => /^Of \d+/i.test(f.label)); if (rank) said.push(['Houses, the plinth ("' + rank.label + '")', num(rank.label)]);
     const lede = await page.evaluate(() => (document.querySelector('.screen.window .hu-lede') || {}).innerText || '');
     const ledeOf = lede.match(/of (\d+)(?: houses)? by/); if (ledeOf) said.push(['Houses, the lede', +ledeOf[1]]);
-    const nationRows = await page.evaluate(() => [...document.querySelectorAll('.screen.window table.standings tbody tr')].filter(r => /^(The Outer Compact|The Ardent Concord|The Hollow Crown|The Free Cities of Thessar|The Vashti Khanates)/.test((r.querySelector('.hn') || {}).innerText?.trim() || '')).length);
+    const nationRows = await page.evaluate(() => [...document.querySelectorAll('.screen.window table.standings:not(.nations) tbody tr')].filter(r => /^(The Outer Compact|The Ardent Concord|The Hollow Crown|The Free Cities of Thessar|The Vashti Khanates)/.test((r.querySelector('.hn') || {}).innerText?.trim() || '')).length);
     check(nationRows === 0, `${start}: the standings of the houses list no nation beyond the Reach (${nationRows} listed)`);
     // the standings: each row's figure, and the word its tooltip gives
-    const table = await page.evaluate(() => [...document.querySelectorAll('.screen.window table.standings tbody tr:not(.mine)')].map(r => ({
+    const table = await page.evaluate(() => [...document.querySelectorAll('.screen.window table.standings:not(.nations) tbody tr:not(.mine)')].map(r => ({
       name: (r.querySelector('.hn') || {}).innerText?.trim() || '', figure: ((r.querySelector('.hu-c-to') || {}).innerText || '').trim(), tip: (r.querySelector('.hu-c-to [title]') || r).getAttribute('title') || '' })));
     for (const r of table) for (const p of pairs(r.tip)) check(fits(lean(p.word), p.figure), `${start}: the standings, ${r.name}: "${p.word}" beside ${p.figure}`);
     await shot(page, start + '-houses');
@@ -104,7 +105,7 @@ const pairs = text => {
     if (pick.length === 0 && table.length) pick.push(table[0].name);
     let shotCard = false;
     for (const name of pick) {
-      await page.evaluate(n => { const r = [...document.querySelectorAll('.screen.window table.standings tbody tr')].find(x => (x.querySelector('.hn') || {}).innerText?.trim() === n); r?.click(); }, name);
+      await page.evaluate(n => { const r = [...document.querySelectorAll('.screen.window table.standings:not(.nations) tbody tr')].find(x => (x.querySelector('.hn') || {}).innerText?.trim() === n); r?.click(); }, name);
       await page.waitForTimeout(1200);
       const card = await page.evaluate(() => ({ lede: (document.querySelector('.screen.window .hu-page .hu-lede') || {}).innerText || '',
         big: (document.querySelector('.screen.window .hu-disp.big') || {}).innerText || '', bigTip: (document.querySelector('.screen.window .hu-disp.big') || {}).getAttribute?.('title') || '',

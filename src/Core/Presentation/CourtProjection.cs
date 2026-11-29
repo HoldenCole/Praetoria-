@@ -350,7 +350,7 @@ public static class CourtProjection
             }
             var honors = new HonorSystem(content.Honors).Held(p).Select(h => h.Name).ToList();
             var laws = SetSuccessionLawCommand.Laws.Select(l => new Option(l, l, new SetSuccessionLawCommand(p.Id, l).CanExecute(ctx) ? null : (house.SuccessionLaw == l ? "current law" : "no influence"))).ToList();
-            var taxes = content.Holdings.TaxPolicies.Select(t => new Option(t.Id, $"{t.Name} ({Money.Signed(t.CreditsBonus)} credits/holding, unrest {t.UnrestDrift:+#;-#;0})", new SetTaxPolicyCommand(p.Id, t.Id, content.Holdings).CanExecute(ctx) ? null : "current")).ToList();
+            var taxes = content.Holdings.TaxPolicies.Select(t => new Option(t.Id, $"{t.Name} ({Money.Signed(t.CreditsBonus)} credits a holding, unrest {t.UnrestDrift:+#;−#;0})", new SetTaxPolicyCommand(p.Id, t.Id, content.Holdings).CanExecute(ctx) ? null : "current")).ToList();
             var exchange = content.Holdings.Rates.Select(r => new Option($"{r.Give}>{r.Get}", $"{Money.Of(r.Give, r.GiveAmount)} {Resource.Label(r.Give)} → {Money.Of(r.Get, ExchangeCommand.Received(w, house.Id, r, content.Holdings, 1))} {Resource.Label(r.Get)}" + (ExchangeCommand.HasExchange(w, house.Id, content.Holdings) ? "" : " (half: the house has no exchange of its own)"),
                 new ExchangeCommand(p.Id, r, content.Holdings).CanExecute(ctx) ? null : $"needs {Money.Of(r.Give, r.GiveAmount)} {Resource.Label(r.Give)} (the house has {Money.Of(r.Give, house.Treasury.Get(r.Give))})")).ToList();
             var emperor = ThroneSystem.Emperor(w);

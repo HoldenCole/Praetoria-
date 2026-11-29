@@ -349,7 +349,7 @@ public static partial class WealthSystem
         w.WorldCounters[FavourKey(owerHouseId, toHouseId)] = Math.Max(1, w.Turn); Count(w, FavoursOwedKey);
         // the player comes to owe a house whose motion is already before the Senate: SenateSystem.Add told them nothing, so they are told now
         if (owerHouseId == w.Protagonist?.HouseId && w.House(toHouseId) is { } to && CalledOn(w, owerHouseId, toHouseId) != null)
-            w.Tell("warn", $"You owe {to.Name} a favour, and its motion is before the Senate: the favour is called in at that count. Vote for it and the account is even, and its head thinks {FavourKept:+0;-0} of you; vote otherwise and its head thinks {-FavourBroken:+0;-0} of you.", "senate:chamber", to.Id);
+            w.Tell("warn", $"You owe {to.Name} a favour, and its motion is before the Senate: the favour is called in at that count. Vote for it and the account is even, and its head thinks {FavourKept:+0;−0} of you; vote otherwise and its head thinks {-FavourBroken:+0;−0} of you.", "senate:chamber", to.Id);
     }
     /// <summary>One house comes to owe another a favour for something done for it outside the giving of gifts (a pledge of votes kept).</summary>
     public static void OweFor(World w, string owerHouseId, string toHouseId) => Owe(w, owerHouseId, toHouseId);
@@ -374,8 +374,8 @@ public static partial class WealthSystem
             var theirs = Economy.HeadOf(w, proposer); var me = w.Protagonist; bool kept = m.Votes.TryGetValue(mine!, out int cast) && cast > 0;
             Regard(w, theirs, me, kept ? FavourKept : -FavourBroken); Count(w, kept ? FavoursKeptKey : FavoursBrokenKey); w.WorldCounters.Remove(DealingsSystem.CalledKey(mine!, proposer.Id));
             DealingsSystem.Remember(w, kept ? DealingsSystem.FavourKeptKind : DealingsSystem.FavourBrokenKind, mine!, proposer.Id);
-            w.Tell(kept ? "good" : "warn", kept ? $"{proposer.Name} called in the favour you owed it on its motion, and you voted for it. The account is even, and its head thinks {FavourKept:+0;-0} of you."
-                : $"{proposer.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks {-FavourBroken:+0;-0} of you.", "houses", proposer.Id);
+            w.Tell(kept ? "good" : "warn", kept ? $"{proposer.Name} called in the favour you owed it on its motion, and you voted for it. The account is even, and its head thinks {FavourKept:+0;−0} of you."
+                : $"{proposer.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks {-FavourBroken:+0;−0} of you.", "houses", proposer.Id);
             w.Log(kept ? $"{proposer.Name} called in the favour your house owed it, and you voted for its motion. The account is even." : $"{proposer.Name} called in the favour your house owed it, and you did not vote for its motion. {theirs?.Name ?? "Its head"} will remember it.");
         }
     }

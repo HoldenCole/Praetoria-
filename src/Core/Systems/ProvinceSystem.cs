@@ -216,8 +216,8 @@ public static class ProvinceSystem
                 if (Economy.HeadOf(w, over) is { } oh && Economy.HeadOf(w, under) is { } uh) { var rel = w.Relationship(oh.Id, uh.Id); rel.Disposition = Math.Clamp(rel.Disposition + (with ? oblige : defy), -100, 100); }
                 w.WorldFlags.Add(with ? "obliged_overlord" : "defied_overlord");
                 // what the Senate window said it would do, told as it is done
-                w.Tell(with ? "good" : "warn", with ? $"You voted as {over.Name}, which you hold a province under, wished: its head thinks {oblige:+0;-0} of you{(was > now ? ", and one of your votes against it is forgotten" : "")}."
-                    : $"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks {defy:+0;-0} of you. You have voted against it {Counted.Times(now)}: at {cat.Provinces.Defiances}, if it is at least your match in arms and at peace, it asks for the province back.", "houses", over.Id);
+                w.Tell(with ? "good" : "warn", with ? $"You voted as {over.Name}, which you hold a province under, wished: its head thinks {oblige:+0;−0} of you{(was > now ? ", and one of your votes against it is forgotten" : "")}."
+                    : $"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks {defy:+0;−0} of you. You have voted against it {Counted.Times(now)}: at {cat.Provinces.Defiances}, if it is at least your match in arms and at peace, it asks for the province back.", "houses", over.Id);
                 w.Log(with ? $"{under.Name} votes as {over.Name}, which it holds a province under, wished. It is noted." : $"{under.Name} votes against {over.Name}, which it holds a province under. It is noted.");
             }
         }
@@ -448,7 +448,7 @@ public static class ProvinceSystem
         {
             case Coin:
                 int regard = RegardOf(w, asker, mine);
-                if (regard <= CoinRegardFloor) return $"{asker.Name} wants it, not your coin: its head thinks {regard:+0;-0} of you";
+                if (regard <= CoinRegardFloor) return $"{asker.Name} wants it, not your coin: its head thinks {regard:+0;−0} of you";
                 int price = BuyOffPrice(planet, d); return mine.Treasury.Credits >= price ? null : $"needs {Money.Credits(price)}";
             case Court:
                 if (w.IsImperium) return "there is no praetor's court to take it to";

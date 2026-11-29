@@ -81,6 +81,31 @@ Found while building them and not yet done: an answer the game is waiting for (a
 leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons; newborns are painted
 with a child's face; at 1366 by 768 the first-steps list and three reports overflow the outliner a little.
 
+## Built after the review: item 8, the counts and facts (L)
+
+Item 8 also names money figures; those were another piece of work. This is the rest: one fact given two ways.
+
+| What was seen | Why | Now |
+|---|---|---|
+| The House window counted 31 houses and the Senate 36 | The House window left out the five nations beyond the Reach (houses only in name, on the map since 2026-11-18); the Senate and the Houses window counted every house but the raiders | `TheHouses` (Core) is the one count, on every screen that gives one; the Senate says "29 of the 30 houses sit" when some have broken away; the nations are listed apart |
+| "Thinks nothing of you" beside "+11 toward you", its head at −78 | The Houses window showed the average of all a house's people and called anything from −20 to +20 "nothing", while every rule (its lean on a motion, war, trade, loans) reads what its head thinks | `Regard` (Core), one scale of words that follow the figure; the head's figure first, labelled as the one the house acts on, the rest of the house's beside it |
+| "Legitimacy 26/10" | The plinth's "of" figure was used for the next rank's need | The need in words ("Legitimacy, 10 needed"); "Fear of you", the strongest's hulls, a house's worlds and stations and the siege alert likewise |
+| The Imperium's lecture said there were no consuls; its Senate said "Consuls elected in 8 years" | Under the Imperium the engine holds no election and the throne takes every office, but the Senate's election card was built all the same | No election card under the Imperium; Core's `Consulship` writes the line; both lectures say the throne holds the consulships and no consul is elected |
+| The Academy's card said 17 and its text sixteen | The card read the file's 17, the text was written "sixteen", and the game enters every cadet at 16 | The files say 16; the card reads `Scenario.AgeAtStart` and makes its words from it |
+
+Found on the way and mended: the Houses window marked a house's highest in rank as its head (wrong in 6 of 30 houses of the
+Imperial Court), and its "houses that hold worlds" counted the nations in and your own house out; the House window ranked legitimacy
+among 35 (the nations in); the Chronicle counted houses with a living head; the Worlds window's "of the Reach's worlds" counted the
+nations' 18 worlds among them; the Senate said "elected in 1 years", and "elected this year" while emergency powers stop the election; the
+lecture on the nations said they were not on the map, that an expedition leaves it, that the Concord's fleet is half the Reach's
+(on seed 1 it opens every start with 27 hulls, against 20 to 25 for all the houses together) and that a war abroad ends one of
+three ways (a peace can also be made by its score).
+
+Held by `tests/FactsTests.cs` (18 tests: the count, the words, the two figures and which one a vote follows, the consuls in both ages,
+the cadet's age, and the lectures' and first steps' number words against the engine), a rule in `validate_praetoria.py` (a start's
+age in words against its data), and `tools/browser/facts.js` on the screen. Documented in docs/WEB_CLIENT.md ("Words") and
+docs/VISUAL_SYSTEM.md 4.3.
+
 ## The order of work
 
 1. A week of the small fixes anyone could screenshot: the web-page feel, the map offline, the player's face on others,

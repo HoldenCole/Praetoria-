@@ -379,6 +379,12 @@ mourning and `dispatch` otherwise, Office `audience`.
 (seven on You), each a 24px icon, the value in Plex 600 20px and a 12.5px label under it, divided by small brass
 diamonds. Only numbers; a word such as a party's name goes in the facts or the lede. No bars and no boxes.
 
+A figure is written "12/30" (the part `Of` in `WindowHeader.Figure`) only when the second number is the whole it is part of: your
+seats of all the seats, the houses that think well of you of the other houses, trust out of 100. A figure measured against a need, a
+mark or another house's figure says the second number in its label instead: "Legitimacy, 80 needed", "Fear of you, mark 40",
+"Your hulls; Harker 14" (2026-11-29, docs/STEAM_REVIEW.md 8: "Legitimacy 26/10" read like a broken fraction). The same holds for a
+meter's value and a figure's small print ("Worlds, 3 stations", not "2/3").
+
 ### 4.4 Tabs
 One row under the painting, at most six; empty tabs are hidden. 34px raised plates (`#1f2635` to `#131823`, chamfered
 top corners) in Plex 600 14px sentence case with a 16px icon. A count is a small round badge, gold when it needs
@@ -503,7 +509,9 @@ name, the close).
 Each takes the same parts: its painting (4.2), its kicker, at most five plinth figures, at most six tabs, a lede per
 tab, sections, rows, meters and tables. Dynasty: the tree as portrait plates on brass lines. Senate: the hemicycle
 graphic stays, under the painted header. Exchange: the goods table (4.13). Military: fleets as rows with the fleet token
-and the admiral's face. Houses: the standings table with each house's arms. Chronicle: the timeline strip, then rows.
+and the admiral's face. Houses: the standings table with each house's arms, the nations beyond the Reach in a table of their
+own under it; a house's page shows its head's figure toward you large and the rest of the house's smaller beside it, each
+labelled. Chronicle: the timeline strip, then rows.
 Worlds: rows of globes by region. Laws: the estates as diverging meters.
 
 ## 6. The event window (`event.png`)

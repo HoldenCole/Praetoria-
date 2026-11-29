@@ -10,7 +10,9 @@ the **Imperium** it is the Institute: warlike, cadets in command of factions, an
 ## How a run opens
 A scenario with `"academy": true` (`the_academy`, Republic; `the_institute`, Imperium) starts in the Academy year.
 `WorldBuilder` calls `AcademySystem.Enter`: the protagonist is sixteen, rank zero, and `World.Academy` is active with
-its register fixed by the era. The old `academy_crucible` scenario stays as a plain-world fixture for tests and tools
+its register fixed by the era. The scenario files give the cadet the same age, and the title's start card, its words and the
+creator read `Scenario.AgeAtStart` (the entry age for a start here), making "sixteen" from the figure; the card had said 17
+from the file while its words said sixteen (docs/STEAM_REVIEW.md 8). `tests/FactsTests.cs` holds the three together. The old `academy_crucible` scenario stays as a plain-world fixture for tests and tools
 (`"hidden": true`; the title screen does not list it).
 
 ## The year

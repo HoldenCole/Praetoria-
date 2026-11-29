@@ -68,13 +68,13 @@ public static class Lending
             var owner = w.House(bank.owner); var head = owner != null ? Economy.HeadOf(w, owner) : null; if (owner == null) continue;
             int regard = head != null && me != null ? w.GetRelationship(head.Id, me.Id)?.Disposition ?? 0 : 0;
             int limit = PerBankLevel * bank.level + PerWorld * worlds, rate = baseRate; var because = new List<string>();
-            if (regard >= GoodRegard) { rate -= RegardPct; because.Add($"{RegardPct} off, for {head!.Name} thinks well of you ({regard:+0;-0})"); }
-            else if (regard <= IllRegard) { rate += RegardPct; because.Add($"{RegardPct} more, for {head!.Name} thinks ill of you ({regard:+0;-0})"); }
+            if (regard >= GoodRegard) { rate -= RegardPct; because.Add($"{RegardPct} off, for {head!.Name} thinks well of you ({regard:+0;−0})"); }
+            else if (regard <= IllRegard) { rate += RegardPct; because.Add($"{RegardPct} more, for {head!.Name} thinks ill of you ({regard:+0;−0})"); }
             if (house.PatronId == owner.Id) { rate -= PatronPct; because.Add($"{PatronPct} off for a client"); }
             if (bad) { rate += BadNamePct; because.Add($"{BadNamePct} more to a house known for bad business"); }
             rate = Math.Max(LeastRate, rate);
             string? no = w.AtWar(owner.Id, borrowerId) ? "you are at war with them"
-                : regard <= WontAt ? $"{head?.Name ?? owner.Name} will not lend to you: they think {regard:+0;-0} of you, and {WontAt} is where a banker stops"
+                : regard <= WontAt ? $"{head?.Name ?? owner.Name} will not lend to you: they think {regard:+0;−0} of you, and {WontAt} is where a banker stops"
                 : Elsewhere(owner.Id);
             string why = $"A bank of level {bank.level} lends {Money.Show(PerBankLevel)} for each level, and {Money.Show(PerWorld)} more for each world you hold. The rate is {baseRate} in the hundred"
                 + (because.Count > 0 ? "; " + string.Join("; ", because) : "") + ".";

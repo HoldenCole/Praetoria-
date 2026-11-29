@@ -287,7 +287,7 @@ public static class ElectionSystem
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == m.ProposerHouseId && c.Flags.Remove(DividedChar)).ToList())
         {
             var r = w.Relationship(c.Id, mine.Id); r.Disposition = Math.Clamp(r.Disposition - DivisionBroken, -100, 100);
-            w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with them is broken: they think {-DivisionBroken:+0;-0} of you, and are free to strike yours.", "senate:chamber", c.HouseId);
+            w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with them is broken: they think {-DivisionBroken:+0;−0} of you, and are free to strike yours.", "senate:chamber", c.HouseId);
             w.Log($"{c.Name} sees their business struck by their colleague, and holds the division of the consulship broken.");
         }
     }
