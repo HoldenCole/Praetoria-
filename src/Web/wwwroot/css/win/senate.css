@@ -249,18 +249,16 @@ p.sn-say { margin: .2667rem 0; }
 .sn-sphere-v { text-align: right; font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 .sn-sphere-v small { font-weight: 500; color: var(--ink-mute); font-size: .8333rem; }
 
-/* ---- what may be moved: each kind an entry; its form a row of selects as plates and the Move plate ---- */
+/* ---- what may be moved: each kind an entry; its form a row of Selects and the Move plate ---- */
 .sn-pool { display: inline-flex; align-items: center; gap: .3333rem; font: 500 .9333rem/1 var(--f-ui); } .sn-pool b { font-size: 1rem; font-weight: 600; color: var(--ink); }
 .proposal .sn-hd .sn-sub { flex: 1 1 10rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sn-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; margin-top: .5333rem; }
-.sn-selwrap { position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
-.sn-selwrap > .icon { position: absolute; right: .6rem; width: .7333rem; height: .7333rem; transform: rotate(90deg); pointer-events: none; }
-.game .sn-win select.sel, .sn-win select.sel { -webkit-appearance: none; appearance: none; max-width: 100%; min-width: 12rem; height: 1.8667rem; padding: 0 1.8667rem 0 .6667rem; margin: 0;
-  font: 500 .9333rem/1 var(--f-ui); color: var(--ink); cursor: pointer; text-overflow: ellipsis;
-  background: linear-gradient(#262e40, #161b27); border: 1px solid #000; border-radius: 2px; box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); }
-.sn-win select.sel:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-.sn-win select.sel option, .sn-win select.sel optgroup { background: #12161f; color: var(--ink); }
-.proposal:has(optgroup) .sn-selwrap { flex: 1 1 100%; } .proposal:has(optgroup) select.sel { width: 100%; }
+/* the law and the target as Selects (4.12), what a law would be set to as cards (4.19): no native select is left in the form */
+.sn-win .sn-pick { min-width: 14rem; max-width: 100%; }
+.sn-win .sn-pick[data-pick="law"] { flex: 1 1 18rem; }
+.sn-win .sn-pick .ui-select-btn { width: 100%; }
+.sn-win .sn-lawopts { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5333rem; margin-top: .2667rem; }
+.sn-win .sn-lawopts-h { grid-column: 1 / -1; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
 /* a house that may not move a motion is not shown sixteen dead forms (docs/PLAYTHROUGH.md, the Senate) */
 .propose.cannot .proposal { display: none; }
 

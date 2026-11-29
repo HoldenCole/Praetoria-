@@ -102,15 +102,20 @@ require('fs').mkdirSync(shots, { recursive: true });
   await rail('Senate'); await page.waitForTimeout(900); await tab('Motions');
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(e => e.innerText.startsWith('Show what could be moved')); if (b) b.click(); });
   await page.waitForTimeout(400);
-  const groups = await page.evaluate(() => [...document.querySelectorAll('optgroup[data-act-category]')].map(g => g.getAttribute('label') + ' (' + g.children.length + ')'));
+  // the Act's law is a Select grouped by category (data-pick="law"), and what it would be set to a row of cards (data-act-option)
+  await page.evaluate(() => { const s = document.querySelector('.proposal [data-pick="law"]'); const pr = s && s.closest('.proposal'); if (pr && !pr.classList.contains('open')) { const row = pr.querySelector('.ui-row'); if (row) row.click(); } });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { const b = document.querySelector('.proposal [data-pick="law"] .ui-select-btn'); if (b) b.click(); });
+  await page.waitForTimeout(500);
+  const groups = await page.evaluate(() => { const m = document.querySelector('.proposal [data-pick="law"] .ui-menu'); if (!m) return []; const out = []; for (const e of m.children) { if (e.classList.contains('ui-menu-group')) out.push({ g: e.dataset.group, n: 0 }); else if (out.length) out[out.length - 1].n++; } return out.map(x => x.g + ' (' + x.n + ')'); });
   console.log('Act picker groups: ' + groups.join(', '));
-  const chosen = await page.evaluate(() => { const sel = [...document.querySelectorAll('select.sel')].find(s => s.querySelector('optgroup[data-act-category]')); if (!sel) return ''; const o = [...sel.querySelectorAll('option')].find(x => x.value === 'usury') || sel.querySelectorAll('option')[1]; sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.closest('.proposal').scrollIntoView(); return o.value; });
+  const chosen = await page.evaluate(() => { const m = document.querySelector('.proposal [data-pick="law"] .ui-menu'); if (!m) return ''; const o = m.querySelector('[data-v="usury"]') || m.querySelector('[role=option]'); if (!o) return ''; o.click(); return o.dataset.v; });
   await page.waitForTimeout(600); console.log('Act chosen in the picker: ' + chosen);
-  console.log('option chosen: ' + await page.evaluate(() => { const s = [...document.querySelectorAll('select.sel')].find(x => x.querySelector('optgroup[data-act-category]')); const p = s && s.closest('.proposal'); const o = p && [...p.querySelectorAll('select.sel')].find(x => x !== s); if (!o) return 'no option picker'; const v = [...o.options].find(x => x.value === 'capped') || o.options[1]; if (!v) return 'none'; o.value = v.value; o.dispatchEvent(new Event('change', { bubbles: true })); return v.value; }));
+  console.log('option chosen: ' + await page.evaluate(() => { const s = document.querySelector('.proposal [data-pick="law"]'); const pr = s && s.closest('.proposal'); const c = pr && (pr.querySelector('[data-act-option="capped"]') || pr.querySelector('[data-act-option]')); if (!c) return 'no option picker'; c.click(); return c.dataset.actOption; }));
   await page.waitForTimeout(600);
-  const prop = await page.evaluate(() => { const s = [...document.querySelectorAll('select.sel')].find(x => x.querySelector('optgroup[data-act-category]')); return s ? s.closest('.proposal').innerText.replace(/\s+/g, ' ').slice(0, 700) : 'NOT FOUND'; });
+  const prop = await page.evaluate(() => { const s = document.querySelector('.proposal [data-pick="law"]'); return s ? s.closest('.proposal').innerText.replace(/\s+/g, ' ').slice(0, 700) : 'NOT FOUND'; });
   console.log('the Act proposal: ' + suspicious(prop) + ' · ' + prop);
-  const el = await page.evaluateHandle(() => { const s = [...document.querySelectorAll('select.sel')].find(x => x.querySelector('optgroup[data-act-category]')); return s ? s.closest('.proposal') : null; });
+  const el = await page.evaluateHandle(() => { const s = document.querySelector('.proposal [data-pick="law"]'); return s ? s.closest('.proposal') : null; });
   if (el && el.asElement()) { await el.asElement().screenshot({ path: shots + '/senate-act-picker.png' }); console.log('saved senate-act-picker.png'); }
   // the ladder of offices shows the age the law of the Reach sets for each rung
   await tab('Ladder'); console.log('ladder ages: ' + await page.evaluate(() => { const t = (document.querySelector('.screen.window') || document.body).innerText; return (t.match(/from \d+/g) || []).slice(0, 6).join(', ') || 'none shown'; }));

@@ -901,6 +901,10 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .ui-menu button:hover { background: linear-gradient(90deg, rgba(201,162,74,.10), transparent); }
 .ui-menu button.on { background: linear-gradient(90deg, rgba(201,162,74,.16), transparent); box-shadow: inset 2px 0 0 var(--brass); }
 .ui-menu button small { color: var(--ink-dim); font-size: .8667rem; margin-left: auto; padding-left: 1rem; }
+/* a long list scrolls inside its frame; a group's heading in small capitals over its options (the laws of the Reach by category) */
+.ui-menu { max-height: min(26rem, 62vh); overflow-y: auto; overscroll-behavior: contain; }
+.ui-menu .ui-menu-group { display: block; padding: .6rem .5333rem .2667rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
+.ui-menu .ui-menu-group:first-child { padding-top: .2667rem; }
 
 /* a checkbox: a well with a brass check */
 .ui-check { display: inline-flex; align-items: center; gap: .6667rem; cursor: pointer; font: 400 .9333rem/1.2 var(--f-ui); color: var(--ink); text-transform: none; letter-spacing: 0; flex-direction: row; }

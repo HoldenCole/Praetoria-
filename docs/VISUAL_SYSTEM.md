@@ -436,8 +436,9 @@ in ember left of a centre line, gains in brass right of it).
 ### 4.12 Select, checkbox, stepper
 `appearance: none` on every native control. A select is a 32px plate with a brass ring and a chevron, and opens a list
 in the medium frame; each option can carry a 24 by 28 portrait plate and a dim note ("your wife"); the current one has
-a brass bar. A checkbox is an 18px well with a brass check. A quantity is a joined stepper: a minus plate, a recessed
-figure, a plus plate.
+a brass bar. Options with a group are listed under its heading in small capitals (the laws of the Reach by their category), and
+a long list scrolls inside the frame. A checkbox is an 18px well with a brass check. A quantity is a joined stepper: a minus plate,
+a recessed figure, a plus plate. (`Ui/Select.razor`: `Group` on an option; `Pick` names the choice for tools/browser.)
 
 ### 4.13 Tables and the order bar
 36px single-line rows, fixed column widths, right-aligned tabular numbers, the first column a glyph and a name in Plex
@@ -913,9 +914,10 @@ after seven years of play, still saw these, and they are the next to mend:
   relative a card), the Upbringing of grown kin (a plate that opens a study card, the teacher a ladder), the Senate's pledge and standing
   for consul (rows, the nominees' arms as plates), the study on You's Learning (chosen on its skill's row), Begin with as cards, and an
   edict's target on Laws and a legate on the Senate's offices (the Select part in place of native selects, the legates with their faces).
-  Still a form: the motion form on the Senate's Motions tab (native selects for a house, a region, an office, a law and what it is set
-  to, the laws grouped by category; laws.js and imperator.js set them by value). They are drawn as plates but open the browser's own
-  list; the Select part would need groups first, and the two scripts a new way to choose.
+  The motion form on the Senate's Motions tab was the last (mended 2026-11-29): the law of an Act is the Select part with the laws
+  under their categories' headings, what it would be set to is a row of cards (4.19) with its effects and what the estates think, and
+  a motion's house, region, nation or edict and its office are Selects, a house shown by its head's face. No native select is left in
+  the game. laws.js and imperator.js open a Select and press its option (`data-pick` on the Select, `data-v` on each option).
   Looked at and kept: the Select part where one is chosen from many people, houses or fleets (appointing to the council and the court,
   a patron, a friend, a war's object, the chronicle's volume), the purse's sum on a stepper, the rules of the world as rows of joined
   plates, the year in brief's one box, the handbook's search line.
