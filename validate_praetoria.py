@@ -419,9 +419,41 @@ def validate_no_em_dash():
                 for i,line in enumerate(fh,1):
                     if "\u2014" in line: errors.append(f"{os.path.relpath(p,root)}:{i} has an em dash: use a comma, colon or full stop")
 
+# A number in a start's own words against the start's data (docs/STEAM_REVIEW.md, item 8: the Academy's card said 17 and its words
+# sixteen). A start's "//" says "You are <name>, <age in words>, ..." and its first steps may say "You are <age in words>.": each must be
+# the protagonist's age as the file gives it. (That an Academy start's file gives the age the Academy enters a cadet at is a C# test,
+# FactsTests, which reads the engine's own figure.)
+_ONES={w:i for i,w in enumerate("nought one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS={w:i*10 for i,w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if i>=2}
+def _number_word(s):
+    s=s.strip().lower()
+    if s in _ONES: return _ONES[s]
+    if s in _TENS: return _TENS[s]
+    if "-" in s:
+        a,b=s.split("-",1)
+        if a in _TENS and b in _ONES and 0<_ONES[b]<10: return _TENS[a]+_ONES[b]
+    return None
+
+def validate_start_ages(sc):
+    if BUNDLE: return
+    fy="content/academy/first_years.json"
+    steps=_read_jsonc(fy).get("starts",{}) if os.path.exists(fy) else {}
+    for d in sc:
+        sid=d.get("id","?"); p=next((c for c in d.get("characters",[]) if c.get("id")==d.get("protagonist")),None)
+        if not p: continue
+        age=p.get("age"); said=d.get("//","")
+        for m in re.finditer(r"You are ([^,.]+), ([a-z]+(?:-[a-z]+)?)[,.]", said if isinstance(said,str) else ""):
+            n=_number_word(m.group(2))
+            if n is not None and n!=age: errors.append(f"[{sid}] says the protagonist is {m.group(2)} ({n}), but the file gives the age {age}")
+        for st in steps.get(sid,[]):
+            for m in re.finditer(r"\bYou are ([a-z]+(?:-[a-z]+)?)[.,]", st.get("text","")):
+                n=_number_word(m.group(1))
+                if n is not None and n!=age: errors.append(f"[{sid}] first step '{st.get('id')}' says you are {m.group(1)} ({n}), but the protagonist is {age}")
+
 def main():
     ev,tx,sp,bd,sc=load_corpus()
     validate_no_em_dash()
+    validate_start_ages(sc)
     validate_events(ev,tx)
     if not BUNDLE: validate_creation()
     specs,builds=validate_holdings(sp,bd)
