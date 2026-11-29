@@ -121,7 +121,8 @@ require('fs').mkdirSync(shots, { recursive: true });
   await tab('Ladder'); console.log('ladder ages: ' + await page.evaluate(() => { const t = (document.querySelector('.screen.window') || document.body).innerText; return (t.match(/from \d+/g) || []).slice(0, 6).join(', ') || 'none shown'; }));
 
   // the larger text size (an 18px root) at 1600 by 1000 and 1366 by 768, and the large one (16.5px) at 1366 by 768: every tab of the
-  // Laws window, and what is cut short
+  // Laws window, and what is cut short. The text size is the interface's size now (docs/WEB_CLIENT.md, "Settings"), which reads the old
+  // larger as 120 percent and large as 110, each kept within what the screen holds: 1366 by 768 holds 105, so both are 105 there.
   for (const [size, w, h] of [['larger', 1600, 1000], ['larger', 1366, 768], ['large', 1366, 768]]) {
     await page.evaluate(s => { try { localStorage.setItem('praetoria.settings', JSON.stringify({ text: s })); } catch (e) {} }, size);
     await page.setViewportSize({ width: w, height: h });

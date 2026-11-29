@@ -14,7 +14,7 @@
 
 .mo-stage { position: relative; max-width: 74rem; width: calc(100% - 2rem); margin: 0 auto; padding: clamp(1rem, 4vh, 2.8rem) 1rem 1.2rem; min-height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: rise .3s ease-out both;
-  --lead: clamp(170px, 32vh, 274px); }
+  --lead: clamp(11.3333rem, 32vh, 18.2667rem); }
 .mo-title { margin: .6rem 0 0; font: 600 2.6667rem/1.08 var(--f-display); letter-spacing: .1em; color: #f8eccd; text-transform: none; text-wrap: balance;
   text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,225,150,.16), 0 3px 14px #000, 0 0 30px rgba(0,0,0,.8); }
 .mo-title.long { font-size: 2.1333rem; letter-spacing: .06em; }
@@ -57,16 +57,12 @@
 .mo-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; margin-top: clamp(.6rem, 2vh, 1.2rem); padding: .6rem 0 1rem; }
 .mo-count { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); text-shadow: 0 1px 3px #000; }
 
-/* a short screen (1366 by 768): the type closes up so the gold plate stands with the rest */
-@media (max-height: 820px) {
-  .mo-title { font-size: 2.1333rem; margin-top: .4rem; } .mo-title.long { font-size: 1.8667rem; }
-  .mo-who .mo-name { margin-top: .4rem; } .mo-prose { line-height: 1.42; padding: .5rem 1.4rem; }
-}
-/* a narrow screen: the one it is about first, the family under it */
-@media (max-width: 900px) {
-  .mo-cast { display: flex; flex-wrap: wrap; justify-content: center; } .mo-mid { order: -1; width: 100%; } .mo-side { justify-content: center; }
-  .mo-who.side { width: 7.4rem; } .mo-who.lead .mo-name { white-space: normal; }
-}
+/* a short screen (1366 by 768; 820 of the interface's pixels or less, ui-h820): the type closes up so the gold plate stands with the rest */
+:where(.ui-h820) .mo-title { font-size: 2.1333rem; margin-top: .4rem; } :where(.ui-h820) .mo-title.long { font-size: 1.8667rem; }
+:where(.ui-h820) .mo-who .mo-name { margin-top: .4rem; } :where(.ui-h820) .mo-prose { line-height: 1.42; padding: .5rem 1.4rem; }
+/* a narrow screen (900 of the interface's pixels or less): the one it is about first, the family under it */
+:where(.ui-w900) .mo-cast { display: flex; flex-wrap: wrap; justify-content: center; } :where(.ui-w900) .mo-mid { order: -1; width: 100%; } :where(.ui-w900) .mo-side { justify-content: center; }
+:where(.ui-w900) .mo-who.side { width: 7.4rem; } :where(.ui-w900) .mo-who.lead .mo-name { white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .mo-stage { animation: none; } }
 
 /* The year in brief's red band (YearBrief.razor): the worst of the year, first. The band takes a red rim and a faint red light from the

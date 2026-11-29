@@ -788,8 +788,9 @@ export class Galaxy {
     const w = el.offsetWidth, h = el.offsetHeight; let side = 'right', x = rightAt; if (x + w > R) { side = 'left'; x = leftAt - w; } if (x < L) x = Math.max(L, Math.min(R - w, x));
     let y = Math.max(T, Math.min(B - h, ay - h * 0.32));
     // clear of the console and End Year at the foot of the screen: the note rises above them
-    const cv = this.cover || window.praetoriaShell?.covered?.() || {}, cs = cv.console, ol = cv.outliner;
-    if (cs && x + w > cs.x - 60 && y + h > cs.y - 8) y = Math.max(T, cs.y - 8 - h);
+    const cv = this.cover || window.praetoriaShell?.covered?.() || {}, ol = cv.outliner, ey = cv.endyear;
+    const cs = cv.console && ey ? { x: Math.min(cv.console.x, ey.x), y: Math.min(cv.console.y, ey.y) } : cv.console;   // the console with End Year beside it
+    if (cs && x + w > cs.x - (ey ? 12 : 60) && y + h > cs.y - 8) y = Math.max(T, cs.y - 8 - h);
     if (ol && ol.w > 0 && x + w > ol.x - 8 && y < ol.y + ol.h + 8) x = Math.max(host.left + 8, ol.x - 8 - w);   // and clear of the outliner it rose beside
     el.dataset.side = side; el.style.left = x + 'px'; el.style.top = y + 'px';
     const arr = el.querySelector('.arr'); if (arr) arr.style.top = Math.max(10, Math.min(h - 22, ay - y - 6)) + 'px';

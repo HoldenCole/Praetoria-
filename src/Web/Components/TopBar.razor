@@ -17,7 +17,7 @@
    with the house's wax seal; then the arms, the house's name and the head's rank; three recessed wells (the treasury, the strategic
    three, the year's pools) split by brass studs, each stock an icon, a figure and the year's change, its breakdown in the tooltip;
    at the right Undo, the date plate (the year in Roman numerals, the era and the generation; it opens the year in brief) and the
-   menu roundel (Save, Saves, Export, Options, Help, Quit; Esc opens it). Under 1500px, or at the larger text size, the strategic
+   menu roundel (Save, Saves, Export, Options, Help, Quit; Esc opens it). Under 1500 of the interface's pixels (ui-w1500), the strategic
    well and the pools fold into one "pools" plate that opens them below it, the yearly changes go to the tooltips, and the date
    plate loses its second line. *@
 <header class="topbar @(MenuOpen ? "menu-open" : "") @(_more ? "more-open" : "")" style="--accent:@house.AccentColor">
@@ -88,7 +88,7 @@
     /// <summary>Whether the game menu is open: the shell holds it, so Esc can open it and close it.</summary>
     [Parameter] public bool MenuOpen { get; set; }
     [Parameter] public EventCallback OnMenu { get; set; }
-    /// <summary>The folded pools plate is open (a narrow screen or the larger text): the strategic three and the year's pools below it.</summary>
+    /// <summary>The folded pools plate is open (under 1500 of the interface's pixels): the strategic three and the year's pools below it.</summary>
     private bool _more;
     private bool _menuWas;
     /// <summary>One popover at a time: opening the pools closes the game menu, and opening the menu closes the pools.</summary>

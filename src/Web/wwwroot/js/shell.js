@@ -1,10 +1,11 @@
 // Praetoria: the shell's own script (docs/VISUAL_SYSTEM.md 3). It tells the map which rectangles of the screen the interface covers
 // (the docked window above all), works the console (the seat, fit, the map modes, the minimap and its caption), zooms on Page Up
-// and Page Down, and says when the screen is under 1500px wide. It reads the map through window.praetoriaSpace and never draws it:
+// and Page Down, and says when the screen is under 1500px wide, counted in the interface's own pixels (the class ui-w1500 that the
+// interface's size sets on <html>, index.html). It reads the map through window.praetoriaSpace and never draws it:
 // the drawing is space.js's.
 //
 // The covered rectangles go three ways, so the map can take them however it is built: a `praetoria:covered` event on window (its
-// detail: { window, topbar, rail, outliner, console, alerts, toasts }, each { x, y, w, h } in CSS pixels or null), the attribute
+// detail: { window, topbar, rail, outliner, console, alerts, toasts, endyear }, each { x, y, w, h } in CSS pixels or null), the attribute
 // data-covered="x,y,w,h" (the docked window's) on .gs-shell.game, and praetoriaSpace.cover(detail) when the map offers it.
 (() => {
   const galaxy = () => { const s = window.praetoriaSpace; if (!s || !s.galaxies) return null; for (const g of s.galaxies.values()) return g; return null; };
@@ -18,6 +19,7 @@
       window: shown(q('.gs-shell.game .screen.window')) || shown(q('.gs-shell.game .ui-win.docked')) || shown(q('.gs-shell.game .map-side:not(.idle)')),
       topbar: shown(q('.gs-shell.game .topbar')), rail: shown(q('.gs-shell.game > .rail')), outliner: shown(q('.gs-shell.game .outliner')),
       console: shown(q('.gs-shell.game .console')), alerts: shown(q('.gs-shell.game .alerts-row')), toasts: shown(q('.gs-shell.game .toasts')),
+      endyear: shown(q('.gs-shell.game .endturn-dock')),
     };
   }
   /** The map's mode as its camera makes it: from far off the realms, the houses in the middle distance, the systems close to. */
@@ -43,7 +45,7 @@
     if (g && mini && document.body.contains(mini) && g.mini !== mini && typeof g.setMinimap === 'function') { g.setMinimap(mini); g.dirty = true; }
     const m = modeOf(g); if (m !== mode) { mode = m; ref?.invokeMethodAsync('MapMode', m).catch(() => { }); }
     const cap = q('.gs-shell.game .console [data-near]'); if (cap) { const n = nearest(g); if (cap.textContent !== n) cap.textContent = n; }
-    const nw = window.innerWidth < 1500; if (nw !== narrow) { narrow = nw; ref?.invokeMethodAsync('Narrow', nw).catch(() => { }); }
+    const nw = document.documentElement.classList.contains('ui-w1500'); if (nw !== narrow) { narrow = nw; ref?.invokeMethodAsync('Narrow', nw).catch(() => { }); }
   }
   const zoom = f => { const g = galaxy(); if (g) g.zoom(f); };
   window.addEventListener('keydown', e => {

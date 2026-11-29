@@ -68,7 +68,7 @@ played in it; the page reads them before the game starts, so the title is alread
 
 | setting | what it does |
 |---|---|
-| Text size | Small, Normal, Large, Larger: the root size is 13.5, 15, 16.5 or 18 pixels. Every size in the stylesheet is in `rem`, and so are the widths of the rail, the windows and the outliner, so the layout grows with the words. The map does not change. |
+| Interface size | How large the words, buttons and windows are: **Fit the screen** (the default), or 80, 90, 100, 110, 125 or 150 percent. The root size is 15 pixels at 100 percent and every size in the stylesheets is in `rem`, the rail, the windows, the outliner, the console and End Year with the rest, so the whole interface grows and shrinks as one; the map's own drawing does not (its names do). A size the screen cannot hold is a dark plate that says why. Kept as `scale` (a number, or null to fit the screen). See "The interface's size" below. |
 | Enter ends the year | On by default. On, Enter first opens each unanswered report that can be answered, one at a time and once each, and with none left it ends the year (a click on End Year still sets the unanswered ones aside). With a report open and not yet answered it does nothing; once it is answered, its window says what came of it and Enter goes on as the window's one button does, to the next unanswered report in the same window, or with none left back to where you were (see "What came of an answer"). While a box is open over the game (the question asked before something that cannot be taken back, or what came of an act from another window) no key reaches the game behind it: the question takes Esc for its "no" and wants a click for its "yes", and what came of an act takes Enter or Esc. So do the cards that stand in front of a year (the seat passing, the year's moments: see "After End Year"): Enter or Esc closes each. Off, a year ends only by the End Year medallion. |
 | Number keys open windows | On by default, in the order of the rail. |
 | Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). Until the player chooses, a first game shows them by themselves for its first three years and Options says "On for your first years"; every other game leaves them off. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`; `GameClient.LabelsByThemselves`). |
@@ -79,9 +79,34 @@ The window also lists the keys. They cannot be changed to others; that is not bu
 
 **Sound.** The game has no music and no sound, so the window says so and offers no switch. A dead slider would be a lie.
 
-**A top bar too short for its content** (under 1500 pixels wide, or at the Larger size): the strategic three and the year's
-pools fold into one "Pools" plate that opens them below it, the yearly changes go to each stock's tooltip, and the date plate
-loses its second line (docs/VISUAL_SYSTEM.md 2.4). Before this the stores ran over the house's name.
+**The interface's size** (2026-11-28, docs/STEAM_REVIEW.md item 12). It replaced a text size that grew the interface by a fifth at
+most, too little for a 2560 by 1440 screen, while at 1280 by 720 the title's starts were cut in half. Fitting the screen gives the
+interface the share of the screen it was drawn to take (the mock-ups are 1600 by 1000), to the nearest 5 percent, but never under
+100 percent, where the smallest words would go under the 12-pixel floor (docs/VISUAL_SYSTEM.md 2.3), and never more than the screen
+holds. A screen holds a size while, counted in the interface's own pixels (its pixels over the size), it is still at least 1280 by
+720, the smallest the layouts are made and checked for; a size chosen in Options is kept within that too, and Options says so.
+Measured on the five screens of item 12 with `tools/browser/sizes.js` (each screen of the game, nothing off the screen, cut,
+covered or overlapping):
+
+| screen | fits at | the reason |
+|---|---|---|
+| 1280 by 720 | 100% | It holds 100. Measured, every screen holds there at 100 once the title closes up on a short screen, End Year stands beside the console and the rest that sizes.js found was mended (docs/STEAM_REVIEW.md, item 12); 90 would only put the smallest words under the floor. |
+| 1280 by 800, a Steam Deck | 100% | The same; on a seven-inch screen the 12-pixel floor is already as small as words should go. |
+| 1366 by 768 | 100% | It holds 105; the share of the drawn screen would be 77. |
+| 1920 by 1080 | 110% | 1080 over the drawn 1000, to the nearest 5. |
+| 2560 by 1440 | 145% | 1440 over 1000. The old Larger text gave 120%, which the review found too little here. |
+
+A browser that kept the old text size reads it once as a size: Small 90%, Large 110%, Larger 120%; Normal was its default, so it
+fits the screen. The screen counted in the interface's own pixels also decides the layout's breakpoints: `praetoriaScale` in
+`index.html` sets classes on `<html>` (`ui-w1500` while it is 1500 wide or less, `ui-h820` while 820 tall or less, and the like),
+which the stylesheets read in place of media queries, whose pixels are the screen's. So 150 percent on a 1920 by 1080 screen is laid
+out as 100 percent on 1280 by 720 would be: the top bar folds its pools, the window narrows, the rail closes up. Core's
+`Presentation/InterfaceScale.cs` holds the same rule for Options, and `tests/InterfaceScaleTests.cs` holds the page to it.
+
+**A top bar too short for its content** (under 1500 of the interface's pixels: a screen under 1500 pixels wide at 100 percent,
+or a larger size on a wider one): the strategic three and the year's pools fold into one "Pools" plate that opens them below it,
+the yearly changes go to each stock's tooltip, and the date plate loses its second line (docs/VISUAL_SYSTEM.md 2.4). Before this
+the stores ran over the house's name.
 
 The title has three more buttons for the same reason (the newcomer looked there first): **Saved sagas**, **Options**, and
 **Glossary and lectures** (the handbook without the primer, which speaks to the head of a house and needs a saga).
@@ -371,7 +396,9 @@ cd out/wwwroot && python3 -m http.server 8112
 
 Then open http://localhost:8112/. For QA without a display, a Playwright script that starts a run, answers every report
 with a random available choice for N turns, visits every tab, moves a fleet, saves, reloads and continues is the loop the
-development sessions use; it screenshots each screen and fails on any console or page error.
+development sessions use; it screenshots each screen and fails on any console or page error. `tools/browser/sizes.js` runs the
+main screens at 1280 by 720, 1280 by 800, 1366 by 768, 1920 by 1080 and 2560 by 1440, each at the interface's size that fits it,
+and fails on anything off the screen, cut, under something else or overlapping (see "The interface's size").
 
 ## Deployment
 
@@ -388,7 +415,7 @@ danger) and the house's standard at its foot; one window docked beside the rail;
 map (each alert has a kind and a severity in `Presentation/Alerts.cs`; one badge per kind, the sentences in its tooltip, a
 right-click dismisses a kind for the year); **toasts** for the year's news; the **outliner** on the right (reports with a
 crop of their painting, fleets, holdings, the council's count; it folds to its heads with a window open); the **console** in
-the bottom-right (your seat, fit, the map's modes, the legend, the minimap with its caption) with **End Year** on its rim.
+the bottom-right (your seat, fit, the map's modes, the legend, the minimap with its caption) with **End Year** beside its lower-left corner, clear of the minimap.
 Reports open as event windows with the cast's portraits; the first visitor steps forward when a turn begins.
 
 - `Components/MomentCard.razor`: a moment of the year, staged as a card before the year in brief (see "After End Year").

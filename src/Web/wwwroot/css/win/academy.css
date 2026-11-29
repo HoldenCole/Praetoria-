@@ -5,7 +5,7 @@
 
 /* the shell gives the Academy the whole screen and the night; the window stands in the middle of it */
 .gs-shell.academy-shell .screen:has(> .ac) { padding: 1.6rem; overflow: hidden; display: flex; justify-content: center; }
-.ac { width: min(1180px, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; container: ac / inline-size; }
+.ac { width: min(78.6667rem, 100%); height: 100%; display: flex; flex-direction: column; min-height: 0; container: ac / inline-size; }
 .ac-win { flex: 0 1 auto; min-height: 0; max-height: 100%; }   /* a short tab ends at its content, the foot under it (4.1); a long one fills the height and scrolls */
 .ac-win > .ui-win-body { display: flex; flex-direction: column; }
 
@@ -132,14 +132,13 @@
 .ac-badge { position: absolute; right: -.6rem; top: -.6rem; min-width: 1.6rem; height: 1.6rem; padding: 0 .3rem; border-radius: 1rem; display: grid; place-items: center;
   font: 700 .8667rem/1 var(--f-ui); color: var(--ink-dark); text-shadow: none; letter-spacing: 0; background: radial-gradient(circle at 40% 35%, #fbe9b0, #c9a24a 60%, #7a5a20); box-shadow: 0 0 0 1px #000, 0 2px 4px rgba(0,0,0,.8); }
 
-@media (max-height: 820px) {
-  .ac .ui-head { height: 11.7333rem; }
-  .ac .ui-head-mark { top: 1rem; transform: scale(.8); transform-origin: left top; }
-  .ac .ui-head-text { top: 1.0667rem; }
-  .ac .ui-title { font-size: 1.7333rem; }
-  .ac .ui-facts { margin-top: .4rem; }
-  .gs-shell.academy-shell .screen:has(> .ac) { padding: .8rem 1.0667rem; }
-}
+/* a short screen: 820 of the interface's pixels or less (ui-h820 on <html>) */
+:where(.ui-h820) .ac .ui-head { height: 11.7333rem; }
+:where(.ui-h820) .ac .ui-head-mark { top: 1rem; transform: scale(.8); transform-origin: left top; }
+:where(.ui-h820) .ac .ui-head-text { top: 1.0667rem; }
+:where(.ui-h820) .ac .ui-title { font-size: 1.7333rem; }
+:where(.ui-h820) .ac .ui-facts { margin-top: .4rem; }
+:where(.ui-h820) .gs-shell.academy-shell .screen:has(> .ac) { padding: .8rem 1.0667rem; }
 
 /* the welcome on the first morning is the shell's Box (Pages/Index.razor); here only its width of prose */
 .ac-welcome .epi-text { max-width: 44rem; }

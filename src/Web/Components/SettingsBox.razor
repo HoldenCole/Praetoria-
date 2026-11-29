@@ -5,13 +5,22 @@
 @* Each option is one row (docs/VISUAL_SYSTEM.md 4.7): its glyph, its name, an "i" whose tooltip says what it does, and its plates at
    the right; the keys are rows of key caps sized to their glyph. *@
 <Box data-settings-box="1" BoxClass="settings" Glyph="cog" Kicker="Options" Title="Settings" Width="min(45.3333rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
-        <div class="set-row">
-            <Icon Name="open-book" Tone="brass" Size="20" /><b>Text size</b><span class="ui-info" title="Every word and figure in the game follows this. The map does not." tabindex="0" aria-label="What it does">i</span>
-            <div class="set-pick" data-set="text">
-                @foreach (var (id, label) in new[] { ("small", "Small"), ("normal", "Normal"), ("large", "Large"), ("larger", "Larger") })
-                {
-                    <button class="opt inline @(_text == id ? "on" : "")" data-text-size="@id" aria-pressed="@(_text == id)" @onclick="() => Set(nameof(_text), id)">@label</button>
-                }
+        @* the interface's size (docs/WEB_CLIENT.md, "Settings"): fit the screen, or a size of the player's own; a size the screen cannot hold is refused, and says why *@
+        <div class="set-row set-scale" data-set-scale="@_scale">
+            <Icon Name="spyglass" Tone="brass" Size="20" /><b>Interface size</b><span class="ui-info" title="@ScaleTip" tabindex="0" aria-label="What it does">i</span>
+            <div class="set-scale-r">
+                <div class="set-pick" data-set="scale">
+                    <button class="opt inline @(_chosen == null ? "on" : "")" data-scale="fit" aria-pressed="@(_chosen == null)" title="@($"The size that fits this screen, now {_fit}%. It follows the window when the window changes size.")" @onclick="() => SetScale(null)">Fit the screen</button>
+                    @foreach (var step in InterfaceScale.Steps)
+                    {
+                        bool on = _chosen == step, over = step > _hold && _hold >= InterfaceScale.Min;
+                        <button class="opt inline @(on ? "on" : "") @(over ? "over" : "")" data-scale="@step" aria-pressed="@on" disabled="@(over && !on)"
+                                title="@(over ? $"Your screen is too small for this size: some of the game would not fit on it. It holds up to {_hold}%." : $"The words, buttons and windows at {step}% of their usual size")" @onclick="() => SetScale(step)">@(step)%</button>
+                    }
+                </div>
+                @if (_chosen == null) { <span class="set-auto" data-scale-now>Now @(_scale)%, to fit this screen</span> }
+                else if (_scale < _chosen) { <span class="set-auto" data-scale-now>Your screen holds @(_scale)% at most, so it is @(_scale)% for now</span> }
+                else if (!InterfaceScale.Steps.Contains(_chosen.Value)) { <span class="set-auto" data-scale-now>Now @(_scale)%, the size kept from before</span> }
             </div>
         </div>
         <div class="set-row">
@@ -58,10 +67,32 @@
     private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true;
     /// <summary>The rail's labels are on by themselves, a first game's first years, and the player has not chosen.</summary>
     private bool _railAuto;
+    /// <summary>The interface's size (InterfaceScale): the size it is at now, the size that fits this screen, the most the screen holds,
+    /// and the player's own choice (null: fit the screen).</summary>
+    private int _scale = 100, _fit = 100, _hold = InterfaceScale.Max; private int? _chosen;
+    private const string ScaleTip = "How large the words, buttons and windows are. Fit the screen picks the size for your screen, larger on a large one, and follows the window when it changes size. A size you pick stays until you change it, as far as your screen can hold it. The map itself does not change.";
 
     protected override async Task OnInitializedAsync()
     {
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; } catch { }
+        await ReadScale();
+    }
+    /// <summary>Read the interface's size: the choice from the settings kept, the screen from the page, and the size the page applied.</summary>
+    private async Task ReadScale(string? json = null)
+    {
+        try
+        {
+            json ??= await JS.InvokeAsync<string>("praetoriaSettings.get");
+            var wh = System.Text.Json.JsonSerializer.Deserialize<int[]>(await JS.InvokeAsync<string>("praetoriaScale.screen")) ?? new[] { 1600, 1000 };
+            _chosen = InterfaceScale.Chosen(json); _fit = InterfaceScale.Fit(wh[0], wh[1]); _hold = InterfaceScale.Hold(wh[0], wh[1]);
+            _scale = await JS.InvokeAsync<int>("praetoriaScale.now");
+        }
+        catch { }
+    }
+    private async Task SetScale(int? percent)
+    {
+        try { await ReadScale(await JS.InvokeAsync<string>("praetoriaSettings.set", "scale", percent)); } catch { }
+        await OnChanged.InvokeAsync();
     }
     private void Read(string json)
     {

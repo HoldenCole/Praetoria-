@@ -174,12 +174,15 @@
         catch { Known[room] = Fallback; }
         StateHasChanged();
     }
-    /// <summary>Places for letters along the desk's top: spread across it, clear of the lamps, the middle first; each with a slight turn.</summary>
+    /// <summary>Places for letters along the desk's top: spread across it, clear of the lamps, the middle first and then its left half,
+    /// since the panel stands over the room's right side (on a 1280 by 720 screen it covers the desk from just past its middle); the
+    /// right half only when the left is full. Each with a slight turn.</summary>
     private static List<(double x, double y, double rot)> Slots(string room, RoomLayout l)
     {
         double y = (l.Desk.y0 + l.Desk.y1) / 2, span = l.Desk.x1 - l.Desk.x0, mid = (l.Desk.x0 + l.Desk.x1) / 2;
         var lamps = Lamps[room].Where(q => q.y > l.Desk.y0 - .1 && q.y < l.Desk.y1 + .02).Select(q => q.x).ToList();
-        var xs = Enumerable.Range(0, 13).Select(i => l.Desk.x0 + span * (.08 + .84 * i / 12.0)).Where(x => lamps.All(lx => Math.Abs(lx - x) > .045)).OrderBy(x => Math.Abs(x - mid)).ToList();
+        var xs = Enumerable.Range(0, 13).Select(i => l.Desk.x0 + span * (.08 + .84 * i / 12.0)).Where(x => lamps.All(lx => Math.Abs(lx - x) > .045))
+            .OrderBy(x => x > mid + .01 ? 1 : 0).ThenBy(x => Math.Abs(x - mid)).ToList();
         var picked = new List<double>(); foreach (var x in xs) if (picked.All(q => Math.Abs(q - x) > .052)) picked.Add(x);
         return picked.Select((x, i) => (x, y + (i % 2 == 0 ? -.006 : .008), (Hash(i, 7) - .5) * 14)).ToList();
     }
