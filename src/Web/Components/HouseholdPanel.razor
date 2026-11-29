@@ -37,7 +37,7 @@
                 <Row Name="@sx.Name" SubText="@($"{Rank(sx)} · of {sh?.Name} · {Best(sx)}")">
                     <Picture><Portrait Id="@sx.Id" Name="@sx.Name" Sex="@sx.Sex" Age="@sx.Age" Accent="@(sh?.AccentColor ?? "#888")" Size="46" Height="56" /></Picture>
                     <Cells><span class="ui-cell @(reg > 20 ? "ui-up" : reg < -20 ? "ui-down" : "")" title="What they think of you">@Fig(reg)<small>&nbsp;regard</small></span></Cells>
-                    <Action><Plate Label="Ask them" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"[open-book] Ask {sx.Name} to take you under their wing\nThey would teach you what they are best at: {Best(sx)}.")" OnClick="() => G.Execute(new MentorCommand(pid, sid))" /></Action>
+                    <Action><Plate Label="Ask them" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"[open-book] Ask {sx.Name} to take you under {Pronoun.His(sx)} wing\n{Pronoun.HeCap(sx)} would teach you what {Pronoun.He(sx)} {Pronoun.Is(sx)} best at: {Best(sx)}.")" OnClick="() => G.Execute(new MentorCommand(pid, sid))" /></Action>
                 </Row>
             }
         }

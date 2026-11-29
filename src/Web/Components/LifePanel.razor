@@ -42,7 +42,7 @@
                        Tip="@($"[caduceus] The physicians\nHealth +6, and an illness cured. {Money.Credits(LifeSystem.PhysicianCredits)} from your own purse.")" OnClick="() => G.Execute(new LifeCommand(pid, LifeCommand.Physicians))" />
                 @if (_confirm)
                 {
-                    <Plate Label="Yes, lay it down" Icon="wooden-chair" Tip="@($"[wooden-chair] Lay the house down\n{heir?.Name} has the house and you play on as them.")" OnClick="() => { _confirm = false; G.Execute(new LifeCommand(pid, LifeCommand.Retire)); }" Class="you-veto" />
+                    <Plate Label="Yes, lay it down" Icon="wooden-chair" Tip="@($"[wooden-chair] Lay the house down\n{heir?.Name} has the house and you play on as {(heir != null ? Pronoun.Him(heir) : "the heir")}.")" OnClick="() => { _confirm = false; G.Execute(new LifeCommand(pid, LifeCommand.Retire)); }" Class="you-veto" />
                     <Plate Label="No" Tip="Keep the house" OnClick="() => _confirm = false" />
                 }
                 else
