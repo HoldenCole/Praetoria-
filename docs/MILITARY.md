@@ -459,9 +459,10 @@ hear of one, the house behind had no world it could give, and no fleet met anoth
 exhaustion. Now a war past the weariness threshold (`warWearinessTurns` in content/fleets/rules.json, six years, the same that
 makes both sides' worlds restless) is weary (`FleetSystem.Weary`), and:
 
-- **The side ahead takes its price.** A weary house hears a peace that pays it (`WouldAcceptPeace`): the side behind can buy
-  one with the tribute the score says, or a world, from the Military window. It still will not take a white peace from the side
-  behind. Before the threshold the refusal says from which year it will listen.
+- **The side ahead takes its price.** In a weary war the side behind can buy a peace with the tribute the score says
+  (`HousePeace.Terms`), or a world, from the Military window, however the side ahead smells victory. A white peace is still
+  refused while it does, and a house that only outguns the player is not made to take one. Before the threshold the refusal
+  says from which year the price will be taken.
 - **A house ahead of the player's sends its terms** (`OfferTermsCommand`, the head flagged `offering_terms`): the report "The
   Victor's Terms" (`the_victors_terms` in content/events/war_front.json) offers paying the tribute, giving up a world, or fighting
   on. Fought on, the envoy comes back after three years at the soonest; meanwhile the terms stand under Wars in the Military

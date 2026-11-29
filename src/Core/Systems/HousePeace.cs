@@ -50,7 +50,11 @@ public static class HousePeace
         // a house that has sent its terms hears a peace that pays them, but not one that asks nothing (docs/MILITARY.md, "A decided war ends")
         bool offering = w.LivingCharacters().Any(c => c.HouseId == other && c.Flags.Contains(FleetSystem.OfferingTermsFlag));
         bool listens = suing || offering || fleets.WouldAcceptPeace(w, other, asker);
-        string deaf = $"{them} smells victory ({Counted.Hulls(theirs)} to your {mine}{(war.Lead(other) > 0 ? ", and ahead by " + war.Lead(other) : "")}): it will not hear of peace yet. A war wears both sides down, and from year {war.Since + rules.WarWearinessTurns} it will take its price for one";
+        string deaf = $"{them} smells victory ({Counted.Hulls(theirs)} to your {mine}{(war.Lead(other) > 0 ? ", and ahead by " + war.Lead(other) : "")}): it will not hear of peace yet";
+        // a war worn past the weariness threshold: the side ahead takes the price of a peace from the side behind, though it still asks
+        // something for stopping (docs/MILITARY.md, "A decided war ends")
+        bool weary = fleets.Weary(w, war);
+        string deafPrice = deaf + $". A war wears both sides down, and from year {war.Since + rules.WarWearinessTurns} it will take its price for one";
         int owed = Math.Abs(lead) * rules.TributePerScore;
         if (lead >= 0)
         {
@@ -75,7 +79,7 @@ public static class HousePeace
             var p = Payable(w, asker, owed); string got = Paid(p);
             terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds and nothing is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
             terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"You owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
-                listens, listens ? "" : deaf));
+                listens || weary, listens || weary ? "" : deafPrice));
             foreach (var h in Cedable(w, asker).OrderBy(h => h.Population).Take(4))
                 terms.Add(new Term(Cede, h.Id, "Peace, giving up " + h.Name, $"You give {h.Name} ({Presentation.Census.Say(Presentation.Census.Citizens(w, h))} citizens) to {them} and the war ends. A house that smells victory will still take a world to stop.", true, ""));
         }

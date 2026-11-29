@@ -877,12 +877,11 @@ public sealed class FleetSystem
     }
 
     /// <summary>Would NPC house <paramref name="houseId"/> accept peace from <paramref name="from"/>? Not while it smells
-    /// victory — ahead on war score, or hulls past the refusal ratio — unless the war has worn on past the weariness threshold:
-    /// then it takes a peace (the side ahead still wants its tribute or a world for stopping, by the terms of <see cref="HousePeace"/>).</summary>
+    /// victory — ahead on war score, or hulls past the refusal ratio. (A war worn past the weariness threshold changes what the side
+    /// ahead will take, not this: it takes a peace that pays it, <see cref="HousePeace.Terms"/>.)</summary>
     public bool WouldAcceptPeace(World w, string houseId, string from)
     {
         var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from));
-        if (war != null && Weary(w, war)) return true;
         if (war != null && war.Lead(houseId) >= 5 && StrengthOf(w, houseId) >= StrengthOf(w, from)) return false;
         return StrengthOf(w, houseId) <= Math.Max(1, StrengthOf(w, from)) * _rules.PeaceRefusalRatio;
     }
