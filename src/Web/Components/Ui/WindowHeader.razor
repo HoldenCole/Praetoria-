@@ -71,7 +71,7 @@
     {
         <Icon Name="@f.Icon" Tone="@(f.Tone.Length > 0 ? f.Tone : "ivory")" Size="24" />
         <div class="ui-fig-vv">
-            <span class="ui-fig-v">@f.Value@if (f.Of.Length > 0) { <small>/@f.Of</small> }@if (f.Delta.Length > 0) { <span class="d @(f.Delta.StartsWith("−") || f.Delta.StartsWith("-") ? "ui-down" : "ui-up")">@f.Delta</span> }</span>
+            <span class="ui-fig-v">@f.Value@if (f.Of.Length > 0) { <small>/@f.Of</small> }@if (f.Delta.Length > 0) { <span class="d @(f.Delta.StartsWith("−") || f.Delta.StartsWith("-") ? "ui-down" : f.Delta == "0" ? "ui-mute" : "ui-up")">@f.Delta</span> }</span>
             <span class="ui-fig-l">@f.Label</span>
         </div>
     };

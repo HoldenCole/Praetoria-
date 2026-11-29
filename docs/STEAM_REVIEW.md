@@ -81,6 +81,12 @@ Found while building them and not yet done: an answer the game is waiting for (a
 leave, a suit awaiting a plea) is still only an alert, not a report with its deadline and its buttons; newborns are painted
 with a child's face; at 1366 by 768 the first-steps list and three reports overflow the outliner a little.
 
+## Built after the review: item 8, the money (K)
+
+| # | What was built | Where |
+|---|---|---|
+| 8 | Money figures that agree, each cause found first (docs/MONEY.md, "Which year a figure belongs to"). The top bar's small figures are the year ahead and say so in words; each store's tooltip lists every line and ends on the small figure (its old list stopped at twelve lines and left out what goes out this year only). The year in brief gives the treasury over the year just ended, by its year, in three parts that add up: your own acts, the turn as the top bar foretold it, the turn besides. The House window's three yearly figures have three names (clears a year, before the instalment, the year ahead) and each adds up from its lines. What a treasury holds is said one way, to the single credit (a requirement had said the hundreds). On the Exchange each price says whose it is, a lot is its unit's price times its count paid to the credit, and the price to buy is never below the price to sell (a law of trade had let a good bought and sold at once make money). The purse moves any typed sum in two clicks, and clears the house's debt in one; the House window says when it could. | docs/MONEY.md, docs/WEB_CLIENT.md ("Money on the screens"), docs/ECONOMY_MARKET.md; tests/NumbersAgreeTests.cs; tools/browser/numbers.js |
+
 ## The order of work
 
 1. A week of the small fixes anyone could screenshot: the web-page feel, the map offline, the player's face on others,

@@ -3,9 +3,11 @@
 //   - the top bar: each store's small figure is the year ahead, said in words on the bar, and equals the last line of its tooltip, which
 //     its other lines add up to;
 //   - the year in brief: the treasury over the year just ended in three parts that add up to its change, the plinth's change the same,
-//     "your own acts" exactly what was spent on the Exchange that year, and the top bar's figure named as the year ahead;
+//     "your own acts" exactly what was bought on the Exchange that year less any loan taken, and the top bar's figure named as the year
+//     ahead;
 //   - the House window: what the house clears a year adds up from the ledger's lines, the year ahead is that less this year only, and
-//     the plinth, the lede, the Estate's land section and the top bar give the same figures;
+//     the plinth, the lede, the Estate's land section and the top bar give the same figures; in debt (The New Man borrows in his first
+//     year) the lede's figures before the loan's instalment and after it;
 //   - the Exchange, for helium-3: the market's price, what you pay a unit and what you get for one, each with whose it is, the same in the
 //     row, its tooltip and the order bar; you pay no less than you get; a lot is the unit's price times the count, to the credit;
 //   - the purse: 20,000 moved from the treasury into the head's purse and back, each in three clicks or fewer (The New Man is begun with
@@ -68,7 +70,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       check(b.parts.reduce((a, p) => a + p.by, 0) === b.change && b.parts.reduce((a, p) => a + num(p.shown), 0) === num(b.changeShown), `year ${y}: the three parts add up to the change, ${b.changeShown}`);
       check(num(b.plinth) === num(b.changeShown), `year ${y}: the plinth's change (${b.plinth}) is the same`);
       check(new RegExp(`year ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][y] || ''}\\b`, 'i').test(b.title), `year ${y}: the section says the year it is of ("${b.title}")`);
-      if (spent != null) check(b.parts[0].by === -spent, `year ${y}: your own acts (${b.parts[0].shown}) are what was spent on the Exchange (${spent})`);
+      if (spent != null) check(b.parts[0].by === -spent, `year ${y}: your own acts (${b.parts[0].shown}) are what the year's acts took from the treasury: bought on the Exchange, less any loan taken (${spent})`);
       if (aheadWas != null) check(b.parts[1].by === aheadWas * 100, `year ${y}: the turn as the top bar foretold it (${b.parts[1].shown}) is what the bar showed as the year was ended (${aheadWas * 100})`);
       check(/year ahead/.test(b.ahead) && /top bar/.test(b.ahead), `year ${y}: the brief names the top bar's figure as the year ahead ("${b.ahead}")`);
       return b;
@@ -87,7 +89,10 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       const once = tipLines.filter(l => /, this year only = /.test(l)).map(l => num(l.split(' = ').pop()));
       check(row('Takes in a year: ') + row('Spends a year: ') === row('Clears a year: ') && row('Clears a year: ') + once.reduce((a, b) => a + b, 0) === row('The year ahead: ') && row('The year ahead: ') === num(est.delta),
         `year ${y}: the plinth's tooltip adds up: takes in ${row('Takes in a year: ')}, spends ${row('Spends a year: ')}, clears ${row('Clears a year: ')}, this year only ${once.join(' ') || 'nothing'}, the year ahead ${row('The year ahead: ')}`);
-      const clearsSaid = /clears ([+−-][\d,]+) a year/.exec(est.lede); if (clearsSaid) check(num(clearsSaid[1]) === est.clears * 100, `year ${y}: the lede's "clears ${clearsSaid[1]} a year" is what the ledger clears`);
+      // in debt the lede gives two named figures, before the loan's instalment and after it; otherwise one
+      const twoSaid = /clears ([+−-][\d,]+) a year before the instalment, and ([+−-][\d,]+) after it/.exec(est.lede);
+      if (twoSaid) check(num(twoSaid[2]) === est.clears * 100 && num(twoSaid[1]) - num(twoSaid[2]) === -row('Of that, the loan\'s instalment: '), `year ${y}: the lede's "${twoSaid[1]} a year before the instalment, and ${twoSaid[2]} after it" are what the ledger clears with and without the instalment (${row('Of that, the loan\'s instalment: ')})`);
+      const clearsSaid = twoSaid ? null : /clears ([+−-][\d,]+) a year/.exec(est.lede); if (clearsSaid) check(num(clearsSaid[1]) === est.clears * 100, `year ${y}: the lede's "clears ${clearsSaid[1]} a year" is what the ledger clears`);
       const aheadSaid = /the year ahead comes to ([+−-]?[\d,]+)/.exec(est.lede); if (aheadSaid) check(num(aheadSaid[1]) === est.ahead * 100, `year ${y}: the lede's year ahead (${aheadSaid[1].replace(/,$/, "")}) is the plinth's`);
       if (est.estateClears != null) check(+est.estateClears === est.clears && (est.estateAhead == null || +est.estateAhead === est.ahead), `year ${y}: the Estate's land section ends on the same figures (clears ${est.estateClears * 100}${est.estateAhead != null ? ', the year ahead ' + est.estateAhead * 100 : ''})`);
       if (y === 1 || y === years) await shot(`house-estate-y${y}`);
@@ -165,6 +170,11 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       check(back.purse === was.purse && num(back.held) === num(was.held) && putClicks <= 3, `20,000 put back into the treasury in ${putClicks} clicks: the purse ${back.purse * 100}, the treasury ${back.held}`);
       const picks = await page.evaluate(() => [...document.querySelectorAll('[data-purse-pick]')].map(e => e.dataset.pursePick + ' ' + e.dataset.pursePickSum));
       check(picks.length >= 2, `the sums in one click are there: ${picks.join(', ')}`);
+      // then a loan, so the next year's House window is read in debt: the lede gives the figures before the instalment and after it
+      await page.click('[data-tab=ledger]'); await wait(800);
+      const before = await read(); const took = await page.evaluate(() => { const b = document.querySelector('[data-take-loan]'); if (!b || b.disabled) return false; b.click(); return true; }); await wait(900);
+      const after = await read(); console.log(`  ${took ? 'borrowed ' + (num(after.held) - num(before.held)) : 'could not borrow'}`);
+      return num(after.held) - num(before.held);   // an act of the year too: the brief's own acts count it
     };
 
     let spent = null, aheadWas = null;
@@ -176,7 +186,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       if (y === 1 || y === years) { await page.hover('.topbar .res[data-res=credits]'); await wait(800); await shot(`bar-y${t}`, { x: 0, y: 0, width: 1600, height: 760 }); await page.mouse.move(5, 500); }
       await house(t, barCredits / 100);
       spent = await exchange(t);
-      if (boost && y === 1) await purse();
+      if (boost && y === 1) spent -= await purse();
       await closeWindows();
       aheadWas = await page.evaluate(() => +(document.querySelector('.topbar .res[data-res=credits] small.d') || { innerText: '0' }).innerText.replace(/−/g, '-').replace(/[,+]/g, '') / 100);   // what the bar shows as the year is ended
       // end the year: say yes if it asks about a short year; the moments and the succession close on Enter, then the year in brief
