@@ -7,12 +7,15 @@
 //   - The Academy's start card, its text and the Academy screen give the cadet one age.
 //
 //   node facts.js [shots] [prefix]     the published game served (PRAETORIA_URL, see README.md); seed 1 by address.js
+//   PRAETORIA_STARTS=academy,oldlion,court   only those starts
 //
 // With `shots` it photographs each check at deviceScaleFactor 2 into PRAETORIA_SHOTS (default ./shots), named <prefix>-*.png
 // (prefix "facts"). The checks read the words on the screen, so they can be run against an older build to show what was wrong.
 // Exits 1 on a failed check or an error in the page.
 const { chromium } = require('playwright');
 const wantShots = process.argv[2] === 'shots'; const prefix = process.argv[3] || 'facts';
+// PRAETORIA_STARTS=oldlion,court runs only those of the three (academy, oldlion, court)
+const starts = (process.env.PRAETORIA_STARTS || '').split(',').map(x => x.trim()).filter(Boolean); const run = s => starts.length === 0 || starts.includes(s);
 const base = require('./address')(); const shots = process.env.PRAETORIA_SHOTS || './shots';
 require('fs').mkdirSync(shots, { recursive: true });
 const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
@@ -143,7 +146,7 @@ const pairs = text => {
   };
 
   // ---- The Academy: the start card, its words and the Academy's own screen give one age
-  {
+  if (run('academy')) {
     const { ctx, page } = await open();
     const plate = await page.evaluate(() => { const b = document.querySelector('.scenario[data-scenario="the_academy"]'); return b ? { age: ((b.querySelector('.fr-age') || {}).innerText || '').replace(/[^\d]/g, ''), tip: b.getAttribute('title') || '' } : null; });
     check(!!plate, 'The Academy has a start card on the title');
@@ -167,14 +170,14 @@ const pairs = text => {
   }
 
   // ---- The Old Lion: the count of houses, the words beside the figures, no fraction
-  {
+  if (run('oldlion')) {
     const { ctx, page } = await open(); await begin(page, 'The Old Lion');
     await counts(page, 'oldlion');
     await ctx.close();
   }
 
   // ---- The Imperial Court: the same, and the Senate and the lecture on the consuls
-  {
+  if (run('court')) {
     const { ctx, page } = await open(); await begin(page, 'The Imperial Court');
     await counts(page, 'court');
     await rail(page, 'senate');
