@@ -205,6 +205,23 @@ docs/VISUAL_SYSTEM.md 4.3.
 |---|---|---|
 | 8 | Money figures that agree, each cause found first (docs/MONEY.md, "Which year a figure belongs to"). The top bar's small figures are the year ahead and say so in words; each store's tooltip lists every line and ends on the small figure (its old list stopped at twelve lines and left out what goes out this year only). The year in brief gives the treasury over the year just ended, by its year, in three parts that add up: your own acts, the turn as the top bar foretold it, the turn besides. The House window's three yearly figures have three names (clears a year, before the instalment, the year ahead) and each adds up from its lines. What a treasury holds is said one way, to the single credit (a requirement had said the hundreds). On the Exchange each price says whose it is, a lot is its unit's price times its count paid to the credit, and the price to buy is never below the price to sell (a law of trade had let a good bought and sold at once make money). The purse moves any typed sum in two clicks, and clears the house's debt in one; the House window says when it could. | docs/MONEY.md, docs/WEB_CLIENT.md ("Money on the screens"), docs/ECONOMY_MARKET.md; tests/NumbersAgreeTests.cs; tools/browser/numbers.js |
 
+## Built after the review: item 9, motion (M) (2026-11-29), in part
+
+"End Year, pressed hundreds of times, has no beat; buttons barely react when pressed (145 style rules for hovering, 3 for pressing)."
+Built and kept: **buttons that press**. In one sheet, `css/motion.css`, linked last, every button part of the shared parts (the plates and
+the gold plate, the roundels, the top bar's menu, the rail's sockets, the tabs, PickTile and PickCard, the Select part and its list, the
+joined plates, the console's tools, the boxes' plates, the event window's answers and its way on, the alerts' badges, End Year) rises a
+pixel under the pointer and goes down a pixel into a deeper bevel while held, in 60ms down and 150ms up; a disabled, locked or full part
+neither lifts nor presses, and a part's edge keeps its clicks as it moves. Style rules for hovering (every rule of the client's sheets
+whose selector holds `:hover`): 168 before (on 60e85cb; the review counted 145 on an older build), 185 after; for pressing (`:active`): 7
+before (the review: 3), 41 after. And **Motion in Options**: Full or Reduced, as the system asks (`prefers-reduced-motion`) until chosen,
+kept in `praetoria.settings`; Reduced takes away the lifts and the transitions. (docs/VISUAL_SYSTEM.md 2.8 and 4.11; docs/WEB_CLIENT.md,
+"Settings"; tests/MotionTests.cs.)
+
+Not kept yet: the turn of the year (a second of ceremony while the engine works), figures that count, fleets that glide and the loading
+screen were built and partly checked in a browser, but the work was stopped before every browser script had been run against them on a
+machine too busy to give reliable results, so they are left out of this branch (kept on the local branch `m-motion-full-wip`).
+
 ## The order of work
 
 1. A week of the small fixes anyone could screenshot: the web-page feel, the map offline, the player's face on others,

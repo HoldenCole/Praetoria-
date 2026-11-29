@@ -46,6 +46,15 @@
                 <button class="opt inline @(_guided ? "" : "on")" data-guidance="sandbox" aria-pressed="@(!_guided)" title="The map is yours to read" @onclick="() => Set(nameof(_guided), false)">Sandbox</button>
             </div>
         </div>
+        @* the motion (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8): full, or reduced; until the player chooses, as the system asks *@
+        <div class="set-row" data-set-motion="@(_reduced ? "reduced" : "full")">
+            <Icon Name="gears" Tone="brass" Size="20" /><b>Motion</b><span class="ui-info" title="@MotionTip" tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick" data-set="motion">
+                @if (_motionChosen == null) { <span class="set-auto" data-motion-auto>As your system asks</span> }
+                <button class="opt inline @(_reduced ? "" : "on")" data-motion="full" aria-pressed="@(_reduced ? "false" : "true")" title="The buttons lift under the pointer and press when held" @onclick='() => SetMotion("full")'>Full</button>
+                <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="The buttons neither lift nor move: they change at once, and a button held down still shows it" @onclick='() => SetMotion("reduced")'>Reduced</button>
+            </div>
+        </div>
         <div class="set-row" data-set-sound>
             <Icon Name="public-speaker" Tone="steel" Size="20" /><b>Sound</b><span class="ui-info" title="The game has no music or sound yet, so there is nothing here to turn up or down." tabindex="0" aria-label="What it says">i</span>
             <div class="set-pick"><span class="set-none">None in the game yet</span></div>
@@ -72,11 +81,30 @@
     /// and the player's own choice (null: fit the screen).</summary>
     private int _scale = 100, _fit = 100, _hold = InterfaceScale.Max; private int? _chosen;
     private const string ScaleTip = "How large the words, buttons and windows are. Fit the screen picks the size for your screen, larger on a large one, and follows the window when it changes size. A size you pick stays until you change it, as far as your screen can hold it. The map itself does not change.";
+    /// <summary>The motion (docs/WEB_CLIENT.md, "Settings"): whether it is reduced now, and the player's choice ("full", "reduced"; null: as the system asks).</summary>
+    private bool _reduced; private string? _motionChosen;
+    private const string MotionTip = "Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once; a button held down still shows it. Until you choose, the game does as your system asks.";
 
     protected override async Task OnInitializedAsync()
     {
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; } catch { }
-        await ReadScale();
+        await ReadScale(); await ReadMotion();
+    }
+    /// <summary>Read the motion as the page has it now (praetoriaSettings.motion: the motion now, the system's preference, the choice).</summary>
+    private async Task ReadMotion()
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(await JS.InvokeAsync<string>("praetoriaSettings.motion"));
+            var r = doc.RootElement; _reduced = r.GetProperty("reduced").GetBoolean();
+            _motionChosen = r.TryGetProperty("chosen", out var c) && c.ValueKind == System.Text.Json.JsonValueKind.String ? c.GetString() : null;
+        }
+        catch { }
+    }
+    private async Task SetMotion(string motion)
+    {
+        try { await JS.InvokeAsync<string>("praetoriaSettings.set", "motion", motion); } catch { }
+        await ReadMotion(); await OnChanged.InvokeAsync();
     }
     /// <summary>Read the interface's size: the choice from the settings kept, the screen from the page, and the size the page applied.</summary>
     private async Task ReadScale(string? json = null)

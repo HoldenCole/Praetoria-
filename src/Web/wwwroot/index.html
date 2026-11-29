@@ -32,6 +32,8 @@
     <link href="css/win/firstyears.css" rel="stylesheet" />
     <link href="css/win/map.css" rel="stylesheet" />
     <link href="css/win/goal.css" rel="stylesheet" />
+    <!-- motion, last, so a part's pressed state wins over a window's own hover (docs/VISUAL_SYSTEM.md 2.8) -->
+    <link href="css/motion.css" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -229,10 +231,17 @@
       window.praetoriaSettings = (() => {
         const KEY = 'praetoria.settings';
         const read = () => { try { return Object.assign({ text: 'normal', enterEnds: true, numberKeys: true }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { text: 'normal', enterEnds: true, numberKeys: true }; } };
-        const apply = (s) => window.praetoriaScale.apply(s);
+        // the motion (docs/WEB_CLIENT.md, "Settings"): Full or Reduced as chosen in Options, or else as the system asks; css/motion.css reads
+        // <html data-motion>
+        const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch { return null; } })();
+        const motion = s => { document.documentElement.dataset.motion = s.motion === 'reduced' || (s.motion !== 'full' && still && still.matches) ? 'reduced' : 'full'; };
+        const apply = (s) => { window.praetoriaScale.apply(s); motion(s); };
         apply(read());
+        if (still && still.addEventListener) still.addEventListener('change', () => motion(read()));
         // a new size reaches the map's names and the tooltips as a resize would
-        return { get: () => JSON.stringify(read()), set: (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); if (k === 'scale') dispatchEvent(new Event('resize')); return JSON.stringify(s); } };
+        // what Options shows of the motion: whether it is reduced now, the system's own preference, and the player's choice (null: the system's)
+        const motionNow = () => { const s = read(), c = s.motion === 'full' || s.motion === 'reduced' ? s.motion : null; return JSON.stringify({ reduced: document.documentElement.dataset.motion === 'reduced', system: !!(still && still.matches), chosen: c }); };
+        return { motion: motionNow, get: () => JSON.stringify(read()), set: (k, v) => { const s = read(); s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} apply(s); if (k === 'scale') dispatchEvent(new Event('resize')); return JSON.stringify(s); } };
       })();
       window.praetoria = {
         save: (k, v) => { const t = performance.now(); try { localStorage.setItem(k, v); return true; } catch { return false; } finally { const d = performance.now() - t; if (d > 30 && location.search.includes('perf')) console.log('PERF localStorage.setItem ' + Math.round(d) + ' ms for ' + v.length + ' chars'); } },

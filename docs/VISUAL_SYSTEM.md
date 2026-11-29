@@ -262,6 +262,31 @@ Never under text that has no well or plate of its own. Layers are written with c
 flat chrome: `app.css` writes `background: gradient var(--noise)` (two images in one layer) in seven places (lines 76,
 106, 125, 461, 803, 866, 871), so the browser drops the whole declaration.
 
+### 2.8 Motion
+
+Begun 2026-11-29 from the review against Steam (docs/STEAM_REVIEW.md 9, "Nothing moves": "buttons barely react when pressed"). Built
+so far: buttons that press (4.11) and Motion in Options (docs/WEB_CLIENT.md, "Settings"). The turn of the year, figures that count, fleets
+that glide and a loading screen are not built yet (the review's record says why). Every timing and curve is a token on `:root` in
+`css/motion.css`, the sheet linked last in `index.html` (after every window's sheet, so a part's pressed state wins over a window's own
+hover); `tests/MotionTests.cs` holds this table to the sheet.
+
+| token | value | what moves by it |
+|---|---|---|
+| `--mo-press` | `60ms` | a part going down when it is pressed: at once, as a lever does |
+| `--mo-release` | `150ms` | a part coming back up when it is let go, and the lift under the pointer |
+| `--ease-brass` | `cubic-bezier(.2, .7, .25, 1)` | out: quick, then settling, as a weighted lever does. Releases and lifts |
+| `--ease-press` | `cubic-bezier(.4, 0, .6, 1)` | in: a part pressed down |
+| `--lift` | `-1px` | how far a part rises under the pointer |
+| `--press` | `1px` | how far a part goes down when held (End Year's medallion twice as far) |
+
+Rules:
+- **A part moves by `translate`**, never by its `transform`, so a window's own transform on it stays (a centred badge, a select's
+  chevron). While it is under the pointer or held, a transparent band at its foot or its head (`::after`, outside its box, so nothing in
+  it is covered) keeps the pointer on it as it moves: a click on its very edge still lands, and its lift never flickers. A part cut to a
+  shape (a tab) or a row in a list with no gap (the game menu, a select's list) keeps its place and moves what is on it.
+- **Reduced** (Options, "Motion"; until chosen, as the system asks: `prefers-reduced-motion`): `<html data-motion="reduced">` sets both
+  timings to `0ms` and the lift to `0px`. A part held down still shows it is held. Nothing else changes.
+
 ## 3. The shell
 
 ### 3.1 Top bar
@@ -452,7 +477,15 @@ in ember left of a centre line, gains in brass right of it).
 ### 4.11 Buttons
 - **Action plate**: 32px, `linear-gradient(#323b50, #1c2231)`, 1px black, `--sh-plate`, Plex 600 14px, a 16px icon, a
   verb-first label of one to three words. The cost sits inside at the right after a hairline, as icon and number.
-  Hover: a 1px brass ring and a soft brass glow. Pressed: the inset of a well.
+  Hover: a 1px brass ring and a soft brass glow, and the plate rises a pixel (`--lift`). Pressed: down a pixel (`--press`) into the
+  inset of a well, the gradient turned over and a deeper inner shadow, in `--mo-press`; let go, it comes back up in `--mo-release`.
+- **Every button part presses** in `css/motion.css` (2.8), not window by window: the plates (and the gold plate, which goes a darker gold),
+  the round roundels, the top bar's menu items, the folded pools plate and the date plate, the rail's sockets (recessed, so the socket
+  deepens and its glyph is pushed in), the tabs, PickTile and PickCard, the Select part and its options, the joined plates, the console's
+  tools, the boxes' plates, the event window's answers and its gold way on, the alerts' badges, and End Year (its medallion goes 2px down
+  into its ring). A disabled, locked or full part, or the tab already chosen, neither lifts nor presses. Counted in the sheets on
+  2026-11-29 (every style rule of the client's sheets whose selector holds `:hover` or `:active`): 168 for hovering and 7 for pressing
+  before, 185 and 41 after.
 - **Primary**: the gold plate (`#f6e2a0`, `#d2ad58`, `#a07a30`) with dark text, one per window at most.
 - **Locked**: the plate goes dark and its glyph becomes a padlock; the label stays legible (4.5:1 or better); the
   requirement is written in warn colour beside it where there is room, and always in the tooltip.
