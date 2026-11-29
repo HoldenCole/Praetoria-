@@ -27,10 +27,11 @@
     var richest = houses.OrderByDescending(h => h.Wealth).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     string by = w.IsImperium ? "title" : "rank";
     string HeadOf(House h) => regardOf.TryGetValue(h.Id, out var r) && r.HeadName != null ? $"{r.HeadName} of {h.Name}" : h.Name;
+    string HeadsThink(int n) => n == 0 ? "No head of a house thinks" : n == 1 ? "1 head of a house thinks" : $"{n} heads of houses think";
     string story;
     if (warring.Count > 0) story = $"You are at war with {string.Join(" and ", warring.Take(2).Select(h => h.Name))}{(warring.Count > 2 ? $" and {warring.Count - 2} more" : "")}. You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, with {Counted.Hulls(myHulls)} to {(strongest != null ? $"{strongest.Name}'s {theirHulls}, the most of any" : "nobody's")}.";
     else if (enemies.Count > friends.Count && coldest != null) story = $"More heads of houses think ill of you than well: {enemies.Count} against {friends.Count}. {HeadOf(coldest)} {Regard.Thinks(regard[coldest.Id])} ({Signed(regard[coldest.Id])}). You stand {Ordinal(myRank)} of the {allHouses} houses by {by}.";
-    else story = $"You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, at war with none. The heads of {(friends.Count == 0 ? "none" : friends.Count.ToString())} think well of you and of {(enemies.Count == 0 ? "none" : enemies.Count.ToString())} ill"
+    else story = $"You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, at war with none. {HeadsThink(friends.Count)} well of you and {(enemies.Count == 0 ? "none" : enemies.Count.ToString())} ill"
             + (strongest != null ? (theirHulls > myHulls ? $"; {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)} to your {myHulls}." : $"; no house has more hulls than your {myHulls}.") : ".");
     string Names(List<House> hs) => hs.Count == 0 ? "None." : string.Join(", ", hs.Select(h => $"{h.Name} ({Signed(regard[h.Id])})")) + ".";
 
