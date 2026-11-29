@@ -3,12 +3,10 @@ using Xunit;
 
 namespace Praetoria.Tests;
 
-/// <summary>Motion in the browser client (docs/STEAM_REVIEW.md 9, "Nothing moves"; docs/VISUAL_SYSTEM.md 2.8 and 3.12; docs/WEB_CLIENT.md,
-/// "Settings" and "The loading screen"). The movement itself is checked in a browser by tools/browser/motion.js; these hold what can be
-/// read from the client's own files: every button part of the shared parts presses (and lifts) in the one shared sheet, never when it is
+/// <summary>Motion in the browser client, the part built (docs/STEAM_REVIEW.md 9, "Nothing moves"; docs/VISUAL_SYSTEM.md 2.8 and 4.11;
+/// docs/WEB_CLIENT.md, "Settings"): every button part of the shared parts presses (and lifts) in the one shared sheet, never when it is
 /// disabled or locked; the motion sheet is linked last, so a part's pressed state wins over a window's own hover; the timings are tokens,
-/// written once and the same in the visual system's document; Reduced turns them off; the ceremony's listeners can never refuse or stop
-/// an event, so no key the game reads is lost to it; and a counting figure never has its own text written by the script.</summary>
+/// written once and the same in the visual system's document; Reduced (Options, or the system's preference) turns them off.</summary>
 public class MotionTests
 {
     private static string Root()
@@ -107,17 +105,13 @@ public class MotionTests
         Assert.True(lifts.Count > 0, $"{hovered}: no lift (var(--lift)) under the pointer in css/motion.css");
     }
 
-    /// <summary>The motion sheet is the last sheet the page links (its pressed states win over a window's hover of the same weight), the loading
-    /// screen's sheet is linked, and the motion script is loaded before Blazor starts.</summary>
+    /// <summary>The motion sheet is the last sheet the page links: its pressed states win over a window's hover of the same weight.</summary>
     [Fact]
-    public void TheMotionSheetIsLinkedLastAndItsScriptBeforeBlazor()
+    public void TheMotionSheetIsLinkedLast()
     {
         string html = Read("src/Web/wwwroot/index.html");
         var sheets = Regex.Matches(html, "<link href=\"(css/[^\"]+)\" rel=\"stylesheet\"").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal("css/motion.css", sheets.Last());
-        Assert.Contains("css/win/loading.css", sheets);
-        int motion = html.IndexOf("<script src=\"js/motion.js\"></script>", StringComparison.Ordinal), blazor = html.IndexOf("_framework/blazor.webassembly.js", StringComparison.Ordinal);
-        Assert.True(motion > 0 && motion < blazor, "js/motion.js is loaded before Blazor");
     }
 
     /// <summary>The timings and the curves are tokens on :root, written once; docs/VISUAL_SYSTEM.md 2.8 gives each with the same value.</summary>
@@ -127,15 +121,12 @@ public class MotionTests
         string css = Read("src/Web/wwwroot/css/motion.css"), doc = Read("docs/VISUAL_SYSTEM.md");
         var root = Rules(css).First(r => r.sel == ":root").body;
         var tokens = Regex.Matches(root, @"(--(?:mo|ease)-[a-z]+|--lift|--press):\s*([^;]+);").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
-        Assert.True(tokens.Count >= 10, "the motion tokens on :root");
+        Assert.True(tokens.Count >= 6, "the motion tokens on :root");
         int at = doc.IndexOf("### 2.8 Motion", StringComparison.Ordinal);
         Assert.True(at > 0, "docs/VISUAL_SYSTEM.md has a section 2.8 Motion");
         string section = doc[at..doc.IndexOf("\n## ", at, StringComparison.Ordinal)];
         foreach (var (name, value) in tokens)
             Assert.True(section.Contains($"`{name}` | `{value}`"), $"docs/VISUAL_SYSTEM.md 2.8 does not give {name} as {value}");
-        // nothing else in the sheets writes a motion timing of its own: the scripts read the same tokens
-        foreach (var js in new[] { "src/Web/wwwroot/js/motion.js", "src/Web/wwwroot/js/space.js" })
-            Assert.Contains("--mo-", Read(js));
     }
 
     /// <summary>Reduced (Options, or the system's own preference until the player chooses): every timing at once and no lift; the page sets it
@@ -151,25 +142,6 @@ public class MotionTests
         Assert.Contains("prefers-reduced-motion: reduce", html);
         Assert.Contains("s.motion === 'reduced'", html);
         Assert.Contains("documentElement.dataset.motion", html);
-        // the ceremony, the counting and the gliding each ask whether it is reduced
-        Assert.Contains("reduced()", Read("src/Web/wwwroot/js/motion.js"));
-        Assert.Contains("dataset.motion === 'reduced'", Read("src/Web/wwwroot/js/space.js"));
-    }
-
-    /// <summary>The ceremony never takes a key or a click from the game: its listeners are passive and nothing in the script refuses or stops
-    /// an event. And a counting figure's own text is never written: the count is drawn over it from an attribute.</summary>
-    [Fact]
-    public void TheScriptNeverStopsAnEventNorWritesAFigure()
-    {
-        string js = Read("src/Web/wwwroot/js/motion.js");
-        foreach (var never in new[] { "preventDefault", "stopPropagation", "stopImmediatePropagation", "nodeValue =", "innerText =", ".data =" })
-            Assert.DoesNotContain(never, js);
-        foreach (Match m in Regex.Matches(js, @"addEventListener\('(pointerdown|keydown)'[^\n]*"))
-            Assert.Contains("passive: true", m.Value);
-        // the one text it writes is its own: the two lines of the year rolling over on the date plate
-        Assert.Single(Regex.Matches(js, @"\.textContent\s*=(?!=)"));
-        Assert.Contains("dataset.count =", js);
-        Assert.Contains("content: attr(data-count)", Read("src/Web/wwwroot/css/motion.css"));
     }
 
     /// <summary>The Options row for the motion: Full and Reduced, kept as `motion` in praetoria.settings (ClientSettings), and said in plain words.</summary>

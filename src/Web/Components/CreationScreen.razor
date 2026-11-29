@@ -252,8 +252,6 @@
     [Parameter] public EventCallback OnHandbook { get; set; }
     [Parameter] public EventCallback OnContinue { get; set; }
     [Parameter] public EventCallback<string> OnLoadJson { get; set; }
-    /// <summary>A saga is about to be begun: the loading screen stands (null: the world could not be made, and it goes).</summary>
-    [Parameter] public EventCallback<LoadingScreen.Info?> OnLoading { get; set; }
     /// <summary>The guidance this browser keeps (docs/GOALS.md, "Guided or sandbox"), and the way to change it from here.</summary>
     [Parameter] public bool Guided { get; set; } = true;
     [Parameter] public EventCallback<bool> OnGuided { get; set; }
@@ -542,26 +540,14 @@
     }
 
     /// <summary>There is one saved saga: a new one replaces it, and the player is told so first (docs/PLAYTHROUGH.md 2).</summary>
-    private async Task BeginAsked()
+    private void BeginAsked()
     {
-        if (!HasAutosave) { await Begin(); return; }
-        G.Ask("Begin a new saga?", "There is a running saga in this browser" + (SaveLabel.Length > 0 ? " (" + SaveLabel + ")" : "") + ", and a new saga takes its place at the end of its first year. To keep the old one, continue it and put it in a kept save (Saves, in the top bar), or use Export.", "Begin the new saga", () => _ = InvokeAsync(Begin), "Go back");
+        if (!HasAutosave) { Begin(); return; }
+        G.Ask("Begin a new saga?", "There is a running saga in this browser" + (SaveLabel.Length > 0 ? " (" + SaveLabel + ")" : "") + ", and a new saga takes its place at the end of its first year. To keep the old one, continue it and put it in a kept save (Saves, in the top bar), or use Export.", "Begin the new saga", Begin, "Go back");
     }
-    /// <summary>The loading screen for the saga about to begin (docs/WEB_CLIENT.md, "The loading screen"): the start's own painting, the
-    /// creator's kicker, the house and the protagonist as the choices make them.</summary>
-    private LoadingScreen.Info LoadingFor()
-    {
-        if (_custom) return new("title", "A new saga · a character of your own", _spec.HouseName.Trim().Length > 0 ? _spec.HouseName.Trim() : "A house of your own",
-            _spec.Name.Trim(), "", _spec.Accent, false);
-        var sc = _scenarios[_scenario]; var p = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId); var house = p != null ? sc.Houses.FirstOrDefault(h => h.Id == p.HouseId) : null;
-        var made = p != null ? Made(p) : null;
-        return new(SceneOf(_scenario), KickerOf(sc), house?.Name ?? Title(_scenario), p != null && made != null ? LedeOf(sc, p, house, made) : "", house?.Id ?? "", Palette.Player, false);
-    }
-    private async Task Begin()
+    private void Begin()
     {
         _error = null;
-        // the loading screen stands, drawn once, before the engine makes the world (Index.razor, Loading)
-        await OnLoading.InvokeAsync(LoadingFor());
         if (_custom)
         {
             try
@@ -569,7 +555,7 @@
                 G.StartCustom(_spec, (ulong)Math.Max(1, _seed), _mode, double.Parse(_difficulty, System.Globalization.CultureInfo.InvariantCulture), _intensity,
                     double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _ease, _boosts);
             }
-            catch (Exception ex) { _error = ex.Message; await OnLoading.InvokeAsync(null); }
+            catch (Exception ex) { _error = ex.Message; }
             return;
         }
         var sc = _scenarios[_scenario];
@@ -580,6 +566,6 @@
                 double.Parse(_difficulty, System.Globalization.CultureInfo.InvariantCulture), _intensity,
                 double.Parse(_autonomy, System.Globalization.CultureInfo.InvariantCulture), _beyond, _aggression, _size, _ease, _boosts);
         }
-        catch (Exception ex) { _error = ex.Message; await OnLoading.InvokeAsync(null); }
+        catch (Exception ex) { _error = ex.Message; }
     }
 }

@@ -167,22 +167,22 @@ Where the thirteen stand: 2 to 7 and 11 to 13 are built; 10 is built in its smal
 waits on the owner's choice of licences; 8 (numbers that disagree) and 9 (motion) are next. Small things done on the way: Ctrl+S
 saves the saga.
 
-## Built after the review: item 9, motion (M) (2026-11-29)
+## Built after the review: item 9, motion (M) (2026-11-29), in part
 
 "End Year, pressed hundreds of times, has no beat; buttons barely react when pressed (145 style rules for hovering, 3 for pressing)."
-The five things the review asked for are built, in the game's own brass and steel, quick, and never in the player's way: nothing that
-moves takes a click, a click or a key ends what is playing and still does what it does, and nothing waits for a movement to end.
+Built and kept: **buttons that press**. In one sheet, `css/motion.css`, linked last, every button part of the shared parts (the plates and
+the gold plate, the roundels, the top bar's menu, the rail's sockets, the tabs, PickTile and PickCard, the Select part and its list, the
+joined plates, the console's tools, the boxes' plates, the event window's answers and its way on, the alerts' badges, End Year) rises a
+pixel under the pointer and goes down a pixel into a deeper bevel while held, in 60ms down and 150ms up; a disabled, locked or full part
+neither lifts nor presses, and a part's edge keeps its clicks as it moves. Style rules for hovering (every rule of the client's sheets
+whose selector holds `:hover`): 168 before (on 60e85cb; the review counted 145 on an older build), 185 after; for pressing (`:active`): 7
+before (the review: 3), 41 after. And **Motion in Options**: Full or Reduced, as the system asks (`prefers-reduced-motion`) until chosen,
+kept in `praetoria.settings`; Reduced takes away the lifts and the transitions. (docs/VISUAL_SYSTEM.md 2.8 and 4.11; docs/WEB_CLIENT.md,
+"Settings"; tests/MotionTests.cs.)
 
-| What | What was built | Where |
-|---|---|---|
-| The turn of the year | About a second of ceremony each time the year ends: End Year presses in, its ring catches the light and its hourglass turns over; a light crosses the top bar and its brass trim; the map dims while the year turns and comes back up when the new year stands; the year rolls over on the date plate to the next numeral. It plays while the engine works the year, not before it: its first frame is drawn and the engine begins as it did, and the browser plays the rest on its own thread (every part is a transform or an opacity). Then the year in brief opens as before. | docs/VISUAL_SYSTEM.md 3.12; docs/WEB_CLIENT.md ("After End Year"); `js/motion.js` |
-| Buttons that press | In one sheet, `css/motion.css`, linked last: every button part of the shared parts (the plates and the gold plate, the roundels, the top bar's menu, the rail's sockets, the tabs, PickTile and PickCard, the Select part and its list, the joined plates, the console's tools, the boxes' plates, the event window's answers and its way on, the alerts' badges, End Year) rises a pixel under the pointer and goes down a pixel into a deeper bevel while held, in 60ms down and 150ms up; a disabled, locked or full part neither lifts nor presses. A part's edge keeps its clicks as it moves. Style rules for hovering: 168 before (on 60e85cb), HOVER_AFTER after; for pressing: 7 before, ACTIVE_AFTER after. | docs/VISUAL_SYSTEM.md 2.8, 4.11 |
-| Figures that count | After End Year, an act or Undo, each stock of the top bar counts to its new value over about half a second, tinted by the way it goes, and its small change swells for a moment. The figure the page holds is never written: it stays in the page with its true text, unseen, and the count is drawn over it, so a script or a test reading it at any moment reads the true one. | docs/VISUAL_SYSTEM.md 3.1 |
-| Fleets that glide | A fleet that moved in the year glides along its lanes from its old system to its new one, about a second a lane, when the map is seen (it waits under the year in brief). Only a fleet seen before and after glides, so nothing hidden is shown; a saga loaded does not glide; a click on a fleet on its way picks it. | docs/VISUAL_SYSTEM.md 7.3; `js/space.js` |
-| A loading screen | When a saga is begun, continued or loaded: the saga's painting in the frame, the house's seal in a turning brass ring, its name and a line about the saga, and the real steps (the Reach made or the saga read, the map laid out, the map drawn) with a bar that follows them. Drawn before the engine makes the world, it fades once the map has drawn its first frame, or a second and a half after the shell stands at most. | docs/WEB_CLIENT.md ("The loading screen"); `LoadingScreen.razor` |
-| Motion in Options | Full or Reduced, as the system asks (`prefers-reduced-motion`) until chosen, kept in `praetoria.settings`. Reduced leaves out the ceremony, the counting, the gliding and the lifts. | docs/WEB_CLIENT.md ("Settings") |
-
-CHECKS_PARAGRAPH
+Not kept yet: the turn of the year (a second of ceremony while the engine works), figures that count, fleets that glide and the loading
+screen were built and partly checked in a browser, but the work was stopped before every browser script had been run against them on a
+machine too busy to give reliable results, so they are left out of this branch (kept on the local branch `m-motion-full-wip`).
 
 ## The order of work
 

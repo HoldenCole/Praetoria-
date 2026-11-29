@@ -578,8 +578,7 @@
         var me = w.House(w.Protagonist!.HouseId); var seatHolding = me != null && me.SeatHoldingId.Length > 0 ? w.Holding(me.SeatHoldingId) : null;
         seatHolding ??= me == null ? null : w.HoldingsOf(me.Id).Where(h => h.IsPlanet).OrderByDescending(h => h.Id.EndsWith("_seat", StringComparison.Ordinal)).FirstOrDefault();
         string key = $"{w.Protagonist!.HouseId}|{w.GalaxySize}|{w.Galaxy!.Name}";   // the zoom is kept per game (7.1)
-        // the year, so the map can tell a fleet moved by the turn of one year (it glides there) from a saga loaded (it is simply there)
-        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key, turn = w.Turn, rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId } });
+        return System.Text.Json.JsonSerializer.Serialize(new { systems, lanes, fleets = fl, regions = rg, seat = seatHolding?.SystemId ?? "", galaxyName = w.Galaxy!.Name, key, rings = rings == null ? null : new { cx = rings.CX, cy = rings.CY, core = rings.Core, middle = rings.Middle, rim = rings.Rim }, playerHouse = w.Protagonist!.HouseId, playerRealm = PlayerRealm(w, regions), era = w.Era, route, selected = new { systemId = _systemId, fleetId = _fleetId } });
     }
 
     /// <summary>The chart of the system being looked into, as the map's script draws it.</summary>

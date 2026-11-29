@@ -27,7 +27,7 @@ else if (_parts)
 }
 else if (G.Turn == null)
 {
-    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" OnLoading="Loading" />
+    <CreationScreen HasAutosave="@_hasAutosave" SaveLabel="@_saveLabel" KeptSaves="@_keptSaves" OnContinue="ContinueAutosave" OnLoadJson="LoadFromJson" OnSaves="() => _saves = true" OnSettings="() => _settings = true" OnHandbook="() => _primer = true" Guided="@_set.Guided" OnGuided="SetGuided" />
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
@@ -237,14 +237,6 @@ else
     </div>
 }
 <ConfirmBox />
-@if (_loading is { } ld)
-{
-    @* the loading screen (docs/WEB_CLIENT.md, "The loading screen"): over the title while the world is made or read, then over the shell until
-       the map has drawn its first frame; it names the house from the world once there is one *@
-    var lw = LoadedWorld; var lh = lw?.Protagonist is { } lp ? lw.House(lp.HouseId) : null;
-    <LoadingScreen Scene="@ld.Scene" Kicker="@ld.Kicker" Title="@(lh?.Name ?? ld.Title)" Line="@(lw != null && ld.Saved ? SagaLine(lw) : ld.Line)" HouseId="@(lh?.Id ?? ld.HouseId)" Accent="@(lh?.AccentColor ?? ld.Accent)"
-                   Saved="@ld.Saved" Built="@(lw != null)" Out="@_loadingOut" />
-}
 
 @code {
     private bool _parts;
@@ -328,7 +320,6 @@ else
         if (_mini.Id != null && _mini.Id != _miniId) { _miniId = _mini.Id; try { await JS.InvokeVoidAsync("praetoriaShell.watch", _self, _mini); } catch { } }
         if (_perfRender != 0) { Console.WriteLine($"PERF render after the turn: {System.Diagnostics.Stopwatch.GetElapsedTime(_perfRender).TotalMilliseconds:F0} ms"); _perfRender = 0; }
         if (G.Turn != null) await CheckPrimer();
-        if (_loading != null && !_loadingWaits && LoadedWorld != null) { _loadingWaits = true; _ = FinishLoading(); }   // the world stands and the shell is drawn
         await FirstYearsCheck();
         if (first) { _self = DotNetObjectReference.Create(this); try { await JS.InvokeVoidAsync("praetoria.keys", _self); } catch { } }
         try { await JS.InvokeVoidAsync("praetoriaFx.paint"); await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { }
@@ -343,9 +334,6 @@ else
     public async Task Key(string key)
     {
         if (G.Turn == null) return;
-        // a key pressed in the one frame the turn of the year waits before the engine begins is kept, and the game reads it once the new
-        // year stands, where it would have read it before (EndTurnNow)
-        if (_turning) { _keptKeys.Add(key); return; }
         // Ctrl+S (Cmd+S) saves the saga as the Save in the game menu does; the browser's own save of the page is refused (js/handling.js)
         if (key == "save") { if (G.World is { IsDynastyDead: false } && G.Asking == null) await SaveLocal(); return; }
         // a box over everything (ConfirmBox.razor) holds the keys, so none reaches the desk behind it and ends the year there: the question
@@ -477,7 +465,6 @@ else
     /// <summary>End Turn asks first when the year would end with the treasury below nought (docs/PLAYTHROUGH.md 6).</summary>
     private async Task EndTurn()
     {
-        if (_turning) return;   // the year is already turning: a second press ends no second year
         if (G.World is { InAcademy: false } w && G.Turn?.Economy is { } eco && w.Protagonist is { } head && w.House(head.HouseId) is { } house)
         {
             int end = HouseAccounts.YearEnd(w, G.Content!.Holdings, house, eco.Forecast(w, house.Id, G.Turn.Fleets), Resource.Credits, eco);
@@ -491,20 +478,9 @@ else
     }
     private async Task EndTurnNow()
     {
-        if (_turning) return;
         long perfStart = System.Diagnostics.Stopwatch.GetTimestamp();
         _openReport = null; _enterShown.Clear();
         bool cadet = G.World?.InAcademy == true; string tutorial = G.World?.Academy?.Tutorial ?? "";
-        // the turn of the year (docs/VISUAL_SYSTEM.md 3.12; js/motion.js): about a second of ceremony that plays while the engine works the
-        // year, not before it. Its first frame is drawn, then the engine begins as it always did; the rest of the ceremony is played by the
-        // browser on its own thread meanwhile. The page draws nothing in that one frame, and End Year or Enter pressed in it ends no second
-        // year. A click or a key once the year has turned ends the ceremony at once and still does what it does.
-        if (!cadet)
-        {
-            _turning = true;
-            try { await JS.InvokeVoidAsync("praetoriaMotion.turn"); } catch { }
-            finally { _turning = false; }
-        }
         G.EndTurn();
         if (cadet && G.World?.InAcademy == false)
         {
@@ -525,15 +501,8 @@ else
             Console.WriteLine($"PERF turn {G.World?.Turn}: handler {System.Diagnostics.Stopwatch.GetElapsedTime(perfStart).TotalMilliseconds:F0} ms · " + string.Join(" · ", Praetoria.Core.Diagnostics.Perf.Report().Take(14).Select(x => $"{x.name} {x.ms:F0}")));
             Praetoria.Core.Diagnostics.Perf.Reset(); _perfRender = System.Diagnostics.Stopwatch.GetTimestamp();
         }
-        if (_keptKeys.Count > 0) { var keys = _keptKeys.ToArray(); _keptKeys.Clear(); foreach (var k in keys) await Key(k); StateHasChanged(); }
     }
     private long _perfRender;
-    /// <summary>The year is turning: End Year has been pressed and the ceremony's first frame is being drawn before the engine begins.</summary>
-    private bool _turning;
-    /// <summary>The keys pressed in that frame, read once the new year stands.</summary>
-    private readonly List<string> _keptKeys = new();
-    /// <summary>Nothing is drawn by the page in the frame the ceremony starts in: what it would draw (the report closed) is drawn with the new year.</summary>
-    protected override bool ShouldRender() => !_turning;
 
     /* The year's moments (docs/WEB_CLIENT.md, "After End Year"; Core's YearMoments): the heaviest three of the year just ended, a death in
        the main line first, open one at a time before the year in brief. The seat passing is among them and the succession screen stages
@@ -587,13 +556,11 @@ else
         catch { }
         StateHasChanged();
     }
-    /// <summary>A save chosen from the list is loaded: whatever was open belongs to the game that is being left. The loading screen stands
-    /// while it is read and the map drawn.</summary>
-    private async Task LoadSave(string json)
+    /// <summary>A save chosen from the list is loaded: whatever was open belongs to the game that is being left.</summary>
+    private void LoadSave(string json)
     {
         _saves = false; _openReport = null; _enterShown.Clear(); _succession = null; _brief = false; _passingOut = false; _epilogueDismissed = false; _primerChecked = true;
-        await Loading(Saved("A saved saga", ""));
-        try { G.LoadJson(json); if (G.World is { InAcademy: false }) _screen = "galaxy"; } catch { EndLoading(); G.Ask("That save could not be loaded", "It may have been made by a newer version of the game, or the browser may have cut it short.", "Close", () => { }, "Close"); }
+        try { G.LoadJson(json); if (G.World is { InAcademy: false }) _screen = "galaxy"; } catch { G.Ask("That save could not be loaded", "It may have been made by a newer version of the game, or the browser may have cut it short.", "Close", () => { }, "Close"); }
         StateHasChanged();
     }
     /// <summary>Take back the last thing done this year (docs/PLAYTHROUGH.md, a first game).</summary>
@@ -618,63 +585,8 @@ else
         catch { _exportNote = "The export could not be written."; }
         StateHasChanged(); await Task.Delay(5000); _exportNote = ""; StateHasChanged();
     }
-    private async Task ContinueAutosave()
-    {
-        await Loading(Saved("Continue the saga", _saveLabel));
-        try { var json = await JS.InvokeAsync<string?>("praetoria.load", GameClient.AutosaveKey); if (!string.IsNullOrEmpty(json)) G.LoadJson(json); } catch { }
-        if (G.Turn == null) EndLoading();
-    }
-    private async Task LoadFromJson(string json)
-    {
-        await Loading(Saved("A saga from a file", ""));
-        try { G.LoadJson(json); } catch { }
-        if (G.Turn == null) EndLoading();
-    }
-
-    // ---- the loading screen (docs/WEB_CLIENT.md, "The loading screen"; Components/LoadingScreen.razor) ----
-    // When a saga is begun (the creator's Begin), continued or loaded, the loading screen stands in front: one frame of it is drawn before the
-    // engine makes or reads the world, so its ring turns on the browser's own thread while the engine works; once the world stands the shell
-    // is drawn under it, and it gives way, fading, when the map has drawn its first frame (js/motion.js, praetoriaMotion.drawn), or after a
-    // second and a half at most, so a slow machine never keeps the game behind it.
-    private LoadingScreen.Info? _loading; private bool _loadingOut, _loadingWaits;
-    /// <summary>The world that stood when the loading screen began (none from the title; the game being left for a save loaded in play):
-    /// the screen waits for another.</summary>
-    private Praetoria.Core.State.World? _loadingFrom;
-    /// <summary>The world the loading screen was waiting for, once it stands.</summary>
-    private Praetoria.Core.State.World? LoadedWorld => G.Turn != null && G.World != null && !ReferenceEquals(G.World, _loadingFrom) ? G.World : null;
-    /// <summary>What a saved saga is called until it is read: the house (the label's first words) and the rest of its label.</summary>
-    private static LoadingScreen.Info Saved(string kicker, string label)
-    {
-        string what = label.Split(" · ")[0]; int comma = what.IndexOf(", ", StringComparison.Ordinal);
-        return new("world", kicker, comma > 0 ? what[..comma] : "", comma > 0 ? what[(comma + 2)..] : "", "", "#d4a23e", true);
-    }
-    /// <summary>The line under the house's name once a saved saga is read: who heads it and how far the saga has come.</summary>
-    private static string SagaLine(Praetoria.Core.State.World w) => w.Protagonist is { } p
-        ? $"{p.Name}, {p.Age}, at the head of the house in year {TopBar.Roman(w.Turn)} of the saga" + (w.InAcademy ? ", at the Academy" : "") : "";
-    /// <summary>The loading screen begins (null: it is not wanted after all, the world could not be made).</summary>
-    private async Task Loading(LoadingScreen.Info? info)
-    {
-        if (info == null) { EndLoading(); return; }
-        _loading = info; _loadingOut = false; _loadingWaits = false; _loadingFrom = G.Turn != null ? G.World : null;
-        try { await JS.InvokeVoidAsync("praetoriaMotion.loading", true); } catch { }
-        StateHasChanged();
-        try { await JS.InvokeVoidAsync("praetoriaMotion.frame"); } catch { }   // drawn once, before the engine takes the page's thread
-    }
-    /// <summary>The world stands and the shell is drawn: wait for the map's first frame, then give way.</summary>
-    private async Task FinishLoading()
-    {
-        try { await JS.InvokeAsync<string>("praetoriaMotion.drawn", 1500); } catch { }
-        _loadingOut = true; StateHasChanged();
-        try { await JS.InvokeVoidAsync("praetoriaMotion.loading", false); } catch { }
-        await Task.Delay(420);   // its fade (--mo-fade)
-        EndLoading();
-    }
-    private void EndLoading()
-    {
-        if (_loading == null) return;
-        _loading = null; _loadingOut = false; _loadingWaits = false; _loadingFrom = null; StateHasChanged();
-        _ = JS.InvokeVoidAsync("praetoriaMotion.loading", false).AsTask().ContinueWith(_ => { });
-    }
+    private async Task ContinueAutosave() { try { var json = await JS.InvokeAsync<string?>("praetoria.load", GameClient.AutosaveKey); if (!string.IsNullOrEmpty(json)) G.LoadJson(json); } catch { } }
+    private void LoadFromJson(string json) { try { G.LoadJson(json); } catch { } }
     /// <summary>Quit asks first, and says what is kept (docs/PLAYTHROUGH.md 2).</summary>
     private void Abandon()
     {

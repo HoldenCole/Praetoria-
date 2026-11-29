@@ -192,9 +192,7 @@ function inspect(o) {
     // the creator: a start's window over the dimmed title, its gold plate at the foot
     await press('.scenario:has-text("' + title + '")'); await page.waitForSelector('.fr-win'); await settle(900);
     if (wants('creator')) await look('creator', { scope: '.fr-win', noScroll: ['document'], mayScroll: ['.fr-win .fr-body'] });
-    await press('button.begin'); await page.waitForSelector('.gs-shell.game', { timeout: 150000 });
-    // the loading screen gives way once the map has drawn (docs/WEB_CLIENT.md, "The loading screen"): what is looked at is what is under it
-    await page.waitForFunction(() => !document.documentElement.dataset.loading, null, { timeout: 60000 }).catch(() => {}); await wait(2500);
+    await press('button.begin'); await page.waitForSelector('.gs-shell.game', { timeout: 150000 }); await wait(2500);
     // the primer opens by itself in a first game, pointing at the screen; then the map at rest
     if (await page.$('[data-handbook]')) { await settle(900); if (wants('primer')) await look('primer', { scope: '[data-handbook] .ui-win', noScroll: ['document'] }); await press('[data-handbook] .box-x'); await wait(800); }
     await closeBoxes(); await settle(1500);

@@ -51,8 +51,8 @@
             <Icon Name="gears" Tone="brass" Size="20" /><b>Motion</b><span class="ui-info" title="@MotionTip" tabindex="0" aria-label="What it does">i</span>
             <div class="set-pick" data-set="motion">
                 @if (_motionChosen == null) { <span class="set-auto" data-motion-auto>As your system asks</span> }
-                <button class="opt inline @(_reduced ? "" : "on")" data-motion="full" aria-pressed="@(_reduced ? "false" : "true")" title="The year turns with a moment of ceremony, the figures count to their new values, the fleets glide and the buttons lift and press" @onclick='() => SetMotion("full")'>Full</button>
-                <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="Nothing moves by itself: the new year, the new figures and the fleets' new places are there at once" @onclick='() => SetMotion("reduced")'>Reduced</button>
+                <button class="opt inline @(_reduced ? "" : "on")" data-motion="full" aria-pressed="@(_reduced ? "false" : "true")" title="The buttons lift under the pointer and press when held" @onclick='() => SetMotion("full")'>Full</button>
+                <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="The buttons neither lift nor move: they change at once, and a button held down still shows it" @onclick='() => SetMotion("reduced")'>Reduced</button>
             </div>
         </div>
         <div class="set-row" data-set-sound>
@@ -83,19 +83,19 @@
     private const string ScaleTip = "How large the words, buttons and windows are. Fit the screen picks the size for your screen, larger on a large one, and follows the window when it changes size. A size you pick stays until you change it, as far as your screen can hold it. The map itself does not change.";
     /// <summary>The motion (docs/WEB_CLIENT.md, "Settings"): whether it is reduced now, and the player's choice ("full", "reduced"; null: as the system asks).</summary>
     private bool _reduced; private string? _motionChosen;
-    private const string MotionTip = "Full: the year turns with a moment of ceremony, the figures in the top bar count to their new values, the fleets glide along their lanes, and the buttons lift under the pointer and press when held. Reduced: nothing moves by itself, and the new year, the new figures and the fleets' new places are there at once. Until you choose, the game does as your system asks.";
+    private const string MotionTip = "Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once; a button held down still shows it. Until you choose, the game does as your system asks.";
 
     protected override async Task OnInitializedAsync()
     {
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; } catch { }
         await ReadScale(); await ReadMotion();
     }
-    /// <summary>Read the motion as the page has it now (praetoriaMotion.state: the motion now, the system's preference, the choice).</summary>
+    /// <summary>Read the motion as the page has it now (praetoriaSettings.motion: the motion now, the system's preference, the choice).</summary>
     private async Task ReadMotion()
     {
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(await JS.InvokeAsync<string>("praetoriaMotion.state"));
+            using var doc = System.Text.Json.JsonDocument.Parse(await JS.InvokeAsync<string>("praetoriaSettings.motion"));
             var r = doc.RootElement; _reduced = r.GetProperty("reduced").GetBoolean();
             _motionChosen = r.TryGetProperty("chosen", out var c) && c.ValueKind == System.Text.Json.JsonValueKind.String ? c.GetString() : null;
         }

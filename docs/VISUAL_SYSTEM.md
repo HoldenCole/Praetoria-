@@ -31,9 +31,6 @@ Where the system lives in the client (the foundation, 2026-11-27; the windows an
 - **Textures and paths**: `--tex-steel` and `--tex-leather` are registered as urls (`@property`), so a window's sheet in
   `css/win/` may use them; any other `url()` written in a window's sheet is relative to `css/win/` (`../../img/...`).
 - **Scripts**: WindowFrame's close keeps the class `win-close` and Tabs' buttons carry `data-tab`, so `tools/browser` finds them.
-- **Motion** (2.8): `css/motion.css`, linked last (the tokens, every part's lift and press, the parts of the turn of the year, the count
-  drawn over a figure); `js/motion.js` (the turn of the year, the counting, the loading screen's wait, `<html data-settled>`);
-  `js/space.js` (fleets that glide); `Components/LoadingScreen.razor` with `css/win/loading.css`; `tools/browser/motion.js` checks them.
 - **What the parts take** (added when the windows were merged, 2026-11-27, from what each window had to build for itself): any
   `data-*` attribute on Link, Section (the band), WarnStrip, DataTable (its wrap, with the order bar), Slots, Stepper (the figure)
   and Plate, and on one tab through `Tabs.Tab(Attrs:)`; `Tabs.Tab(CountTip:)` and `Tabs Sticky StickyTop`; `WindowHeader.Figure`
@@ -267,48 +264,28 @@ flat chrome: `app.css` writes `background: gradient var(--noise)` (two images in
 
 ### 2.8 Motion
 
-Built 2026-11-29 from the review against Steam (docs/STEAM_REVIEW.md 9, "Nothing moves": "End Year, pressed hundreds of times, has no
-beat; buttons barely react when pressed"). The game moves as a strategy game on Steam does: weighty, brass and steel, quick, never in the
-way. Five things move, and nothing else was given motion: buttons press (4.11), the year turns with a moment of ceremony (3.12), the top
-bar's figures count to their new value (3.1), fleets glide along their lanes (7.3), and a loading screen stands before the map (10).
-
-Every timing and curve is a token on `:root` in `css/motion.css`, the sheet linked last in `index.html` (after every window's sheet, so
-a part's pressed state wins over a window's own hover). `js/motion.js` and `js/space.js` read the same tokens from the page, so a timing
-is changed in one place; `tests/MotionTests.cs` holds this table to the sheet.
+Begun 2026-11-29 from the review against Steam (docs/STEAM_REVIEW.md 9, "Nothing moves": "buttons barely react when pressed"). Built
+so far: buttons that press (4.11) and Motion in Options (docs/WEB_CLIENT.md, "Settings"). The turn of the year, figures that count, fleets
+that glide and a loading screen are not built yet (the review's record says why). Every timing and curve is a token on `:root` in
+`css/motion.css`, the sheet linked last in `index.html` (after every window's sheet, so a part's pressed state wins over a window's own
+hover); `tests/MotionTests.cs` holds this table to the sheet.
 
 | token | value | what moves by it |
 |---|---|---|
 | `--mo-press` | `60ms` | a part going down when it is pressed: at once, as a lever does |
 | `--mo-release` | `150ms` | a part coming back up when it is let go, and the lift under the pointer |
-| `--mo-count` | `520ms` | a figure of the top bar counting to its new value |
-| `--mo-flash` | `700ms` | the small change beside it (the year's take) catching the eye |
-| `--mo-turn` | `1000ms` | the turn of the year, from the press of End Year to the new numeral standing |
-| `--mo-settle` | `420ms` | the map coming back up from its dimming once the new year stands |
-| `--mo-glide` | `1000ms` | a fleet along one lane; each lane more adds about a third of it, at most 2.2 times in all |
-| `--mo-fade` | `360ms` | the loading screen giving way to the map |
-| `--ease-brass` | `cubic-bezier(.2, .7, .25, 1)` | out: quick, then settling, as a weighted lever does. Releases, lifts, the count, the fade |
+| `--ease-brass` | `cubic-bezier(.2, .7, .25, 1)` | out: quick, then settling, as a weighted lever does. Releases and lifts |
 | `--ease-press` | `cubic-bezier(.4, 0, .6, 1)` | in: a part pressed down |
-| `--ease-turn` | `cubic-bezier(.65, 0, .35, 1)` | in and out: the hourglass turning over, the light across the bar, a fleet between two stars |
 | `--lift` | `-1px` | how far a part rises under the pointer |
 | `--press` | `1px` | how far a part goes down when held (End Year's medallion twice as far) |
 
 Rules:
-- **Transform and opacity only** for what plays while the engine works (the turn of the year, the loading screen's ring and bar), so the
-  browser plays it on its own thread while the page's thread is busy with the engine's year or the world being made.
-- **Never in the way.** Nothing that moves takes the pointer (`pointer-events: none` on every part of the ceremony); a click or a key while
-  the ceremony plays ends it at once and still does what it does; no motion holds back what the engine has to say: the year in brief opens
-  when the year is done, as before.
-- **The page keeps the truth.** A counting figure's own text is never written: the count is drawn over it (`data-count`, read by the
-  sheet), so whatever reads the figure reads the true one at every moment.
 - **A part moves by `translate`**, never by its `transform`, so a window's own transform on it stays (a centred badge, a select's
   chevron). While it is under the pointer or held, a transparent band at its foot or its head (`::after`, outside its box, so nothing in
   it is covered) keeps the pointer on it as it moves: a click on its very edge still lands, and its lift never flickers. A part cut to a
   shape (a tab) or a row in a list with no gap (the game menu, a select's list) keeps its place and moves what is on it.
-- **Reduced** (Options, "Motion"; until chosen, as the system asks: `prefers-reduced-motion`): `<html data-motion="reduced">` sets every
-  timing to `0ms` and the lift to `0px`; the ceremony, the counting and the gliding are left out. A part held down still shows it is held.
-  Nothing else changes.
-- **Still** (`<html data-settled>`): "1" when nothing moves, "0" while something does, and `data-moving` names what (year, count, glide,
-  loading). A script with a real reason to wait for a still screen waits for it.
+- **Reduced** (Options, "Motion"; until chosen, as the system asks: `prefers-reduced-motion`): `<html data-motion="reduced">` sets both
+  timings to `0ms` and the lift to `0px`. A part held down still shows it is held. Nothing else changes.
 
 ## 3. The shell
 
@@ -321,10 +298,7 @@ Rules:
 3. Three recessed wells split by brass diamond studs: the treasury (credits, purse, materials, manpower with its cap as
    `41/85`, clout, exotics), the strategic goods (helium-3, rare earths, isotopes), and the year's pools (influence,
    treasury actions, agents). A stock is a 21px icon, a 15px figure and a 12px coloured change. The breakdown is the
-   tooltip. When a stock changes (End Year, an act, Undo) its figure counts to the new value (`--mo-count`, `--ease-brass`), tinted
-   green going up and a warmer ink going down, and its change catches the eye (a brief swell and brightening, `--mo-flash`). The count
-   is drawn over the figure, which stays in the page unseen with its true text (2.8); the figure keeps the width of the wider of its
-   two values while it counts, so nothing beside it moves.
+   tooltip.
 4. Right: Undo as a 30px roundel; the date plate (192 by 46, small frame, laurel sprays at each end, "YEAR III" in
    Cinzel 17px, "The Republic · second head" in Alegreya italic 13px; click opens the year in brief); one 36px brass
    roundel with a cog for the game menu (Save, Saves, Export, Options, Help, Quit; Esc opens it). No text links.
@@ -422,25 +396,6 @@ close at its top right, as on the first years' list, turns the guidance to a san
 the warning, kicked "A warning", with the ember threat in the medal and no close (docs/GOALS.md, "Guided or sandbox").
 (docs/GOALS.md; `GoalPlate.razor`, `css/win/goal.css`.)
 
-### 3.12 The turn of the year
-About a second of ceremony each time End Year is pressed (or Enter ends the year), played while the engine works the year, never
-before it: the first frame of it is drawn, the engine begins as it always did, and the browser plays the rest on its own thread meanwhile.
-In order, from the press (`--mo-turn`, 1000ms, written T):
-- **End Year presses in** (0 to .62T, `--ease-brass`): the medallion goes down 2px and to 93%, springs back past 98% to rest; its **ring
-  catches the light** once round (a brass glint, .04T to .84T); its **hourglass turns over** (180 degrees, .06T to .78T, `--ease-turn`).
-- **A light sweeps across the top bar** from left to right (.08T to .9T, `--ease-turn`): a soft sheen across the steel and a brighter glint
-  along the brass trim under it, a little behind.
-- **The map dims** (.06T to .34T, to a vignetted 28 to 70% dark) under every part of the interface, and stays dim while the year turns;
-  once the new year stands (and .5T has passed) it comes back up over `--mo-settle`, under the year in brief if it opens.
-- **The year rolls over on the date plate** (.3T to .86T): the old year goes up and out of the plate's face and the next comes up into
-  its place, as on a counter; the plate's own words show again once the new year stands and the roll is done.
-
-Then the year in brief (or the year's moments) opens as it does, the figures of the top bar count to their new values (3.1, `--mo-count`)
-and a fleet that moved glides when the map is seen (7.3). A click or a key while the ceremony plays ends it at once, and still does
-what it does (Enter closes the year in brief; a click on a button presses it). Reduced: none of it plays. (`js/motion.js`, `turn`;
-`css/motion.css`, the `.mo-` parts; `Pages/Index.razor`, `EndTurnNow`. Pictures: `motion-turn-frames.png`, `motion-turn-plate.png`,
-`motion-turn-end-year.png` from `tools/browser/motion.js`.)
-
 ## 4. Window parts
 
 ### 4.1 The frame and the body
@@ -521,7 +476,8 @@ in ember left of a centre line, gains in brass right of it).
   deepens and its glyph is pushed in), the tabs, PickTile and PickCard, the Select part and its options, the joined plates, the console's
   tools, the boxes' plates, the event window's answers and its gold way on, the alerts' badges, and End Year (its medallion goes 2px down
   into its ring). A disabled, locked or full part, or the tab already chosen, neither lifts nor presses. Counted in the sheets on
-  2026-11-29: 168 style rules for hovering and 7 for pressing before, 178 and 50 after.
+  2026-11-29 (every style rule of the client's sheets whose selector holds `:hover` or `:active`): 168 for hovering and 7 for pressing
+  before, 185 and 41 after.
 - **Primary**: the gold plate (`#f6e2a0`, `#d2ad58`, `#a07a30`) with dark text, one per window at most.
 - **Locked**: the plate goes dark and its glyph becomes a padlock; the label stays legible (4.5:1 or better); the
   requirement is written in warn colour beside it where there is room, and always in the tooltip.
@@ -721,12 +677,6 @@ only when holdings change, never per frame.
   toasts, tooltips) as obstacles, and drops a name that has no clear place. It runs when the camera stops.
 - **Fleets**: a 22px chevron in the owner's colour with a dark outline and a light facet, and a small number plate
   (ivory for yours, steel for others). A fleet only reported is a hollow chevron with "?".
-- **A fleet that moved glides** along its lanes from the system it stood in to the one it stands in now (`--mo-glide` for one lane,
-  `--ease-turn` over the whole way), instead of being there at once. It glides when the map is seen: under the year in brief, a card or a
-  report it waits at its old place, and it plays when they close. Only a fleet seen before and after glides (yours, or one whose place is
-  known for certain); one only reported, or not seen before, is simply where it is now, so a glide never shows what the player does not
-  know; nor does a saga loaded glide. A click on a fleet on its way picks it where it is. (`js/space.js`, `learnGlides`;
-  `praetoriaSpace.fleetAt` reads a fleet's place for the scripts.)
 
 ### 7.4 The map at rest (`map.png`)
 No window: the outliner shows Reports, Fleets and Holdings; the alerts row and toasts sit in the strip of space above
@@ -832,13 +782,6 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
 ## 10. Other screens, in brief
 - **Title screen**: full-bleed key art that is not Earth, a Cinzel logotype with a brass bevel, a short column of menu
   items in Cinzel 20px, scenarios as framed portrait plates with the year in large numerals.
-- **The loading screen** (2026-11-29; `LoadingScreen.razor`, `css/win/loading.css`; docs/WEB_CLIENT.md, "The loading screen"): between
-  the title and the map while a saga is begun, continued or loaded. On the dark, the saga's painting faint across the screen and again in
-  the window frame at its own proportion (at most 864 wide, so never stretched past rule 7), the start's own painting as the creator
-  shows it (a world for a saga saved); on its foot under a gilt rule, the house's wax seal in a brass ring that turns, the kicker, the
-  house's name in Cinzel 30px and one line in Alegreya italic; under the painting the three real steps in small capitals (each lit while
-  under way, a filled diamond when done) and a 4px brass bar that follows them. It fades as the map shows (`--mo-fade`). Picture:
-  `motion-loading-screen.png` from `tools/browser/motion.js`.
 - **Succession**: the funeral painting full-bleed, the old head at 140px in greyscale with the ribbon, the heir at 220px
   in the window frame, "The seat passes" in Cinzel 40px between laurel sprays, what is inherited as an icon row, one gold
   plate. It is the first of the year's moments when the head has died.
