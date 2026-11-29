@@ -39,7 +39,7 @@ else
         string title = sentenced ? (ours ? (me ? "You are" : whoName + " is") + " convicted while in command" : whoName + " of " + (w.House(c.HouseId)?.Name ?? "another house") + " is convicted on your charge") : ours ? (accuser?.Name ?? "A house") + " charges " + (me ? "you" : whoName) : "Your charge against " + whoName + " of " + (w.House(c.HouseId)?.Name ?? string.Empty);
         string says = sentenced ? (ours ? "The command must be laid down by the end of year " + c.AnswerBy + ", or your house crosses the line. Left alone, the court's officers take it and your house loses " + ChargeSystem.TakenLegitimacy + " legitimacy." : who != null ? ChargeSystem.LayDownSays(w, c, who) : "The command must be laid down by the end of year " + c.AnswerBy + ".")
             : ours ? (who != null ? (me ? "You are " : whoName + " is ") + ChargeSystem.PowerfulWhy(w, who) : "One of your house is charged") + ". Heard at the end of this year. It is a cause to cross the line, as a recall is." + (c.Answer == ChargeSystem.Trial ? " " + (me ? "You" : whoName) + " will stand trial." : string.Empty)
-            : whoName + " is " + (who != null ? ChargeSystem.PowerfulWhy(w, who) : "one of the powerful") + ". They may stand trial, go into exile, or cross the line. If they are let go, your house loses " + (1 + ChargeSystem.AcquittalLegitimacy) + " legitimacy.";
+            : whoName + " is " + (who != null ? ChargeSystem.PowerfulWhy(w, who) : "one of the powerful") + ". " + (who != null ? Pronoun.HeCap(who) : "They") + " may stand trial, go into exile, or cross the line. If " + (who != null ? Pronoun.He(who) + " " + Pronoun.Is(who) : "they are") + " let go, your house loses " + (1 + ChargeSystem.AcquittalLegitimacy) + " legitimacy.";
         <div class="sn-ent suit court-suit @(ours ? Warn : string.Empty)" data-powerful-charge="@cid">
             <span class="sn-pic">@SenateScreen.Face(w, who, "scales")</span>
             <div class="sn-ent-main">
@@ -51,7 +51,7 @@ else
                         @foreach (var a in (sentenced ? AfterVerdict : BeforeVerdict))
                         {
                             string answer = a; var no = new AnswerChargeCommand(pid, cid, answer, charges).Refusal(G.Ctx);
-                            <Plate Label="@LabelOf(answer, me)" Small="true" Class="@(answer == ChargeSystem.Cross ? "sn-veto" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? TipOf(answer, me))" OnClick="() => AskAnswer(cid, answer, whoName, me)" data-charge-answer="@answer" />
+                            <Plate Label="@LabelOf(answer, who, me)" Small="true" Class="@(answer == ChargeSystem.Cross ? "sn-veto" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? TipOf(answer, who, me))" OnClick="() => AskAnswer(cid, answer, who, whoName, me)" data-charge-answer="@answer" />
                         }
                     </div>
                 }
@@ -74,7 +74,7 @@ else
                 <div>@SenateScreen.Face(w, g, "eagle-emblem")</div>
                 <div class="sn-rmain"><div class="ui-row-nm">@g.Name</div><div class="ui-row-sub sn-wrap" title="@what">of @(w.House(g.HouseId)?.Name) · @what</div></div>
                 <div class="ui-cols"><span class="ui-cell" title="Sway: what the crews and the squares think of them"><Icon Name="laurels" Tone="brass" Size="16" />@CaesarSystem.Sway(w, g)</span></div>
-                <div><Plate Label="Let it be known" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ThreatTip)" CostIcon="laurels" CostText="@ChargeSystem.ThreatInfluence.ToString()" OnClick="() => AskThreat(gid, g.Name)" data-charge-threat="@gid" /></div>
+                <div><Plate Label="Let it be known" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ThreatTip(g))" CostIcon="laurels" CostText="@ChargeSystem.ThreatInfluence.ToString()" OnClick="() => AskThreat(gid, g)" data-charge-threat="@gid" /></div>
             </div>
         }
     }
@@ -89,7 +89,7 @@ else
             <div class="sn-rmain"><div class="ui-row-nm">@(who?.Name ?? "Someone") of @(xh?.Name ?? string.Empty)</div>
                 <div class="ui-row-sub sn-wrap">in exile @ChargeSystem.WhereSays(x) since year @x.Since@(x.WasHead ? ", and heads the house from there" : string.Empty)@(x.AccuserId.Length > 0 ? ", on the charge " + (w.House(x.AccuserId)?.Name ?? "a house") + " brought" : string.Empty)</div></div>
             <div class="ui-cols"></div>
-            <div>@if (first) { <Plate Label="@label" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? HomeTip)" CostIcon="public-speaker" CostText="@cost.ToString()" OnClick="() => G.Execute(new ProposeMotionCommand(pid, ChargeSystem.HomeKind, hid, senate))" data-recall-exile="@hid" /> }</div>
+            <div>@if (first) { <Plate Label="@label" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? HomeTip(who))" CostIcon="public-speaker" CostText="@cost.ToString()" OnClick="() => G.Execute(new ProposeMotionCommand(pid, ChargeSystem.HomeKind, hid, senate))" data-recall-exile="@hid" /> }</div>
         </div>
     }
 </Section>
@@ -100,30 +100,31 @@ else
     private static readonly string[] AfterVerdict = { ChargeSystem.LayDown, ChargeSystem.Cross };
     private const string Intro = "A charge against a person of great sway, or against the head of a house of Legate rank or above, waits a year whoever brings it. The accused may stand trial, go into exile beyond the Reach, or cross the line. A charge that fails costs the house that brought it.";
     private const string AbroadWhat = "Your house is still yours: its worlds, its money, its people and its votes in the Senate go on, and you run them by letter, with what is in your own purse. You may hold no office and no command, stand for nothing, bring nothing before the courts, and move nothing in the Senate but your own return. Another house, or your own, must move that the Senate call you home.";
-    private const string ThreatTip = "Their house is given a cause to cross the line while it stands. The day they lay their command down you must bring the charge, by the end of the year after, or your house loses standing for threatening what it would not do.";
-    private const string HomeTip = "Voted at the end of next year. Carried, they come home and may stand and command again, and their house gains standing.";
+    private static string ThreatTip(Character g) => $"{Pronoun.HisCap(g)} house is given a cause to cross the line while it stands. The day {Pronoun.He(g)} {Pronoun.Verb(g, "lay", "lays")} {Pronoun.His(g)} command down you must bring the charge, by the end of the year after, or your house loses standing for threatening what it would not do.";
+    private static string HomeTip(Character? who) => who == null ? "Voted at the end of next year. Carried, they come home and may stand and command again, and their house gains standing."
+        : $"Voted at the end of next year. Carried, {Pronoun.He(who)} {Pronoun.Verb(who, "come", "comes")} home and may stand and command again, and {Pronoun.His(who)} house gains standing.";
     private const string NoMotion = "the Senate hears no such motion", Warn = "warn";
-    private static string LabelOf(string answer, bool me) => answer switch
+    private static string LabelOf(string answer, Character? who, bool me) => answer switch
     {
         ChargeSystem.Trial => "Stand trial",
-        ChargeSystem.ExileAnswer => me ? "Go into exile" : "Send them abroad",
+        ChargeSystem.ExileAnswer => me ? "Go into exile" : "Send " + (who != null ? Pronoun.Him(who) : "them") + " abroad",
         ChargeSystem.Cross => "Cross the line",
         _ => "Lay the command down"
     };
-    private static string TipOf(string answer, bool me) => answer switch
+    private static string TipOf(string answer, Character? who, bool me) => answer switch
     {
         ChargeSystem.Trial => "It is heard at the end of the year by the praetor named, as any charge is.",
-        ChargeSystem.ExileAnswer => "The charge is not heard. " + (me ? "Your" : "Their") + " offices and commands lapse at once, and " + (me ? "you live" : "they live") + " at a nation's court beyond the Reach, with " + (me ? "your" : "their") + " own purse, until the Senate votes " + (me ? "you" : "them") + " home. The house loses " + ChargeSystem.ExileLegitimacy + " legitimacy, twice that if it is its head.",
+        ChargeSystem.ExileAnswer => "The charge is not heard. " + (me ? "Your" : who != null ? Pronoun.HisCap(who) : "Their") + " offices and commands lapse at once, and " + (me ? "you live" : who != null ? Pronoun.He(who) + " " + Pronoun.Verb(who, "live", "lives") : "they live") + " at a nation's court beyond the Reach, with " + (me ? "your" : who != null ? Pronoun.His(who) : "their") + " own purse, until the Senate votes " + (me ? "you" : who != null ? Pronoun.Him(who) : "them") + " home. The house loses " + ChargeSystem.ExileLegitimacy + " legitimacy, twice that if it is its head.",
         ChargeSystem.Cross => "The house marches on the capital with its general, and the Republic's courts do not hear the charge.",
         _ => "The fleets are left without an admiral, and no command may be held for " + CaesarSystem.BarredYears + " years."
     };
-    private void AskAnswer(string chargeId, string answer, string who, bool me)
+    private void AskAnswer(string chargeId, string answer, Character? whom, string who, bool me)
     {
         if (answer == ChargeSystem.Trial) { G.Execute(new AnswerChargeCommand(G.World!.ProtagonistId, chargeId, answer, G.Turn!.Charges)); return; }
         string title = answer == ChargeSystem.ExileAnswer ? (me ? "Go into exile?" : "Send " + who + " abroad?") : answer == ChargeSystem.Cross ? "Cross the line?" : "Lay the command down?";
-        G.Ask(title, TipOf(answer, me), LabelOf(answer, me), () => G.Execute(new AnswerChargeCommand(G.World!.ProtagonistId, chargeId, answer, G.Turn!.Charges)), "Not yet");
+        G.Ask(title, TipOf(answer, whom, me), LabelOf(answer, whom, me), () => G.Execute(new AnswerChargeCommand(G.World!.ProtagonistId, chargeId, answer, G.Turn!.Charges)), "Not yet");
     }
-    private void AskThreat(string generalId, string name) => G.Ask("Let it be known that " + name + " will be charged?", ThreatTip, "Let it be known",
+    private void AskThreat(string generalId, Character g) => G.Ask("Let it be known that " + g.Name + " will be charged?", ThreatTip(g), "Let it be known",
         () => G.Execute(new ThreatenChargeCommand(G.World!.ProtagonistId, generalId, G.Content!.Offices)), "Say nothing");
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
