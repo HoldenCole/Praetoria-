@@ -227,7 +227,7 @@ public static partial class WealthSystem
         string kind = c.Skill("law") + c.Skill("economics") + c.Skill("administration") >= 6 ? Library : Shrine;
         if (c.Purse < CommissionCost(kind) + KinKeepsBack || CommissionRefusal(w, c, kind) != null) { kind = Shrine; if (c.Purse < ShrineCost + KinKeepsBack || CommissionRefusal(w, c, kind) != null) return null; }
         var item = Commission(w, c, kind); Count(w, KinMadeKey); c.Flags.Add(KinMadeChar); Mark(w, KinMadeFlag);
-        c.LastSpend = $"Had {item.Name} made, with their own money."; return item;
+        c.LastSpend = $"Had {item.Name} made, with {Pronoun.His(c)} own money."; return item;
     }
 
     /// <summary>A head who has come to think ill of another, short of hatred, and would rather not, sometimes sends a gift.

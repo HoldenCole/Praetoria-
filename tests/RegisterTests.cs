@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -754,7 +755,7 @@ public class RegisterTests
         keen.Purse = 0; cs.PrivateHolders(w); Assert.False(w.HasFlag(CompanySystem.KinInvestedFlag)); Assert.DoesNotContain(CompanySystem.InvestedChar, keen.Flags);
         int before = CompanySystem.HeldPersonally(w, keen.Id).Sum(h => h.Shares); foreach (var c in w.Companies) c.LastDividend = 0;
         keen.Purse = -3; cs.PrivateHolders(w);
-        Assert.True(keen.Purse >= 0); Assert.True(CompanySystem.HeldPersonally(w, keen.Id).Sum(h => h.Shares) < before); Assert.Contains("to pay what they owe", keen.LastSpend);
+        Assert.True(keen.Purse >= 0); Assert.True(CompanySystem.HeldPersonally(w, keen.Id).Sum(h => h.Shares) < before); Assert.Contains($"to pay what {Pronoun.He(keen)} {Pronoun.Verb(keen, "owe", "owes")}", keen.LastSpend);
         Assert.All(w.Companies, c => Assert.Equal(c.Shares, c.Holders.Values.Sum()));
     }
 

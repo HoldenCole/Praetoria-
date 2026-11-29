@@ -136,7 +136,7 @@ public static class TriumphSystem
     {
         var mine = w.Protagonist?.HouseId; if (mine == null || g.HouseId == mine) return;
         foreach (var f in laid.Where(f => f.OwnerId == mine))
-            w.Tell("warn", $"{g.Name} of {Nm(w, g.HouseId)}, who commands {f.Name} for your house by service, lays the command down {why}. {f.Name} waits for them "
+            w.Tell("warn", $"{g.Name} of {Nm(w, g.HouseId)}, who commands {f.Name} for your house by service, lays the command down {why}. {f.Name} waits for {Pronoun.Him(g)} "
                 + (FleetSystem.CaptainOf(w, f) is { } cap ? "under its captain, " + cap.Name : "with nobody in command") + "; give it to another, and it is theirs.", "military:fleets", g.Id);
     }
 
@@ -237,7 +237,7 @@ public static class TriumphSystem
         if (f.AdmiralId.Length > 0) return f.AdmiralId == g.Id ? null : $"{f.Name} was given to {w.Char(f.AdmiralId)?.Name ?? "another"} meanwhile";
         if (g.HouseId != t.HouseId) return $"{g.Name} is no longer of {Nm(w, t.HouseId)}";
         if (g.Flags.Contains(LifeSystem.FrailChar)) return $"{g.Name} is too frail for the sea";
-        if (g.Flags.Contains(LifeSystem.RetiredChar)) return $"{g.Name} has laid their work down";
+        if (g.Flags.Contains(LifeSystem.RetiredChar)) return $"{g.Name} has laid {Pronoun.His(g)} work down";
         if (ChargeSystem.NoCommandSays(w, g, you) is { } court) return court;   // in exile, or a court's order: said as itself, not as the Senate's
         if (CaesarSystem.Barred(w, g)) return $"the Senate had {(you ? "you" : "them")} lay a command down";
         bool own = f.OwnerId == g.HouseId, served = w.Service.Any(s => s.CommanderId == g.Id && s.FleetId == f.Id);

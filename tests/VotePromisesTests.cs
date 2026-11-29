@@ -886,7 +886,7 @@ public partial class VotePromisesTests
         int influence = g0.Mine.Treasury.Influence, regard = g0.W.GetRelationship(debtor.Id, g0.Me.Id)?.Disposition ?? 0;
         Answer(g0, f, "call_it_in");
         Assert.Equal(1, levy0.Votes[theirs0.Id]);   // the vote where you need one, declared as the choice is made
-        Assert.True(g0.Told($"{debtor.Name} pays what they owed you with the vote of {theirs0.Name}: it declares for your motion"));
+        Assert.True(g0.Told($"{debtor.Name} pays what {Pronoun.He(debtor)} owed you with the vote of {theirs0.Name}: it declares for your motion"));
         Assert.Equal(influence + 3, g0.Mine.Treasury.Influence); Assert.Equal(regard - 10, g0.W.GetRelationship(debtor.Id, g0.Me.Id)!.Disposition);   // and what the chips said
         Assert.DoesNotContain("owes_you", debtor.Flags); Assert.DoesNotContain(VoteMarks.DebtCalledChar, debtor.Flags);
         Assert.DoesNotContain(g0.W.History, h => h.Text.Contains("a vote, a signature"));
@@ -913,7 +913,7 @@ public partial class VotePromisesTests
         Session(g2); Assert.Equal(-1, censure.Votes[theirs2.Id]); Assert.Equal(AgainstWeight(g2, censure), censure.AgainstWeight);
         // at war with their house: no vote
         var (g3, theirs3, debtor3, f3) = Indebted((g, theirs) => { IMove(g); g.Tc.Fleets.DeclareWar(g.W, g.Mine.Id, theirs.Id); });
-        Answer(g3, f3, "call_it_in"); Assert.True(g3.Told($"You are at war with {theirs3.Name}, so {debtor3.Name} pays what they owed in other ways: a house at war with yours gives you no vote"));
+        Answer(g3, f3, "call_it_in"); Assert.True(g3.Told($"You are at war with {theirs3.Name}, so {debtor3.Name} pays what {Pronoun.He(debtor3)} owed in other ways: a house at war with yours gives you no vote"));
         Assert.DoesNotContain(g3.W.Motions, m => m.Open && m.Votes.ContainsKey(theirs3.Id));
     }
 
@@ -1247,7 +1247,7 @@ public partial class VotePromisesTests
         var censure = IMove(g, "censure", house.Id); Only(g, censure); Session(g);
         Assert.False(censure.Vetoed); Assert.True(censure.Resolved);   // let stand, and voted
         Assert.DoesNotContain(ElectionSystem.DinedChar, consul.Flags);   // once in the term
-        Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that they would have struck with the veto"));
+        Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto"));
         var embargo = IMove(g, "embargo", house.Id); Only(g, embargo); Session(g); Assert.True(embargo.Vetoed);   // the next one is struck
     }
 
@@ -1258,7 +1258,7 @@ public partial class VotePromisesTests
         Choose(g, f, "send_a_gift_ahead"); Assert.Equal(credits - 6, g.Mine.Treasury.Credits); Assert.Equal(regard + 10, g.W.GetRelationship(consul.Id, g.Me.Id)!.Disposition);
         var house = g.W.House(consul.HouseId)!; house.HeadId = g.W.LivingCharacters().First(c => c.HouseId == house.Id && c.Id != consul.Id && c.Age >= DynastySystem.AgeOfMajority).Id;   // and another heads their house
         var spared = IMove(g, "censure", consul.HouseId); Only(g, spared); Session(g); Assert.False(spared.Vetoed);
-        Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that they would have struck with the veto"));
+        Assert.True(g.Told($"{consul.Name}, as Senior Consul, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto"));
         var (h, other, f2) = Feast(); Answer(h, f2, "stay_away");
         var struck = IMove(h, "censure", other.HouseId); Only(h, struck); Session(h); Assert.True(struck.Vetoed);
     }
@@ -1321,12 +1321,12 @@ public partial class VotePromisesTests
     {
         var (g, colleague, f) = Colleagues(); Answer(g, f, "divide_the_year"); var house = g.W.House(colleague.HouseId)!;
         var theirs = Moves(g, house);
-        Assert.True(g.Told($"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, they think -15 of you"));
+        Assert.True(g.Told($"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} -15 of you"));
         int regard = g.W.GetRelationship(colleague.Id, g.Me.Id)?.Disposition ?? 0;
         var veto = new VetoCommand(g.Me.Id, theirs.Id, g.Senate.Offices, g.Senate); Assert.True(g.Do(veto), veto.Refusal(g.Ctx));
         Assert.Equal(regard - ElectionSystem.DivisionBroken, g.W.GetRelationship(colleague.Id, g.Me.Id)!.Disposition);
         Assert.DoesNotContain(ElectionSystem.DividedChar, colleague.Flags);
-        Assert.True(g.Told($"You struck the business of {colleague.Name}, and the division of the consulship you made with them is broken: they think -15 of you, and are free to strike yours."));
+        Assert.True(g.Told($"You struck the business of {colleague.Name}, and the division of the consulship you made with {Pronoun.Him(colleague)} is broken: {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} -15 of you, and {Pronoun.Is(colleague)} free to strike yours."));
         var censure = IMove(g, "censure", house.Id); Only(g, censure); Session(g); Assert.True(censure.Vetoed);   // and they do
         // from the chair, the same
         var (h, c2, f2) = Colleagues(); Answer(h, f2, "divide_the_year"); var m2 = Moves(h, h.W.House(c2.HouseId)!); h.W.Turn++;   // due this year
@@ -1364,7 +1364,7 @@ public partial class VotePromisesTests
         var censure = Moves(g, mover, "censure", g.Mine.Id); foreach (var h in Others(g).Where(h => h.Id != mover.Id)) Leans(g, censure, h, 6);   // the chamber is for it
         Session(g);
         Assert.True(censure.Vetoed); Assert.Equal(other.HouseId, censure.VetoedBy);
-        Assert.True(g.Told($"{other.Name}, as Junior Consul, strikes the motion against your house with their veto, as a friend in the chair"));
+        Assert.True(g.Told($"{other.Name}, as Junior Consul, strikes the motion against your house with {Pronoun.His(other)} veto, as a friend in the chair"));
         Assert.DoesNotContain(ElectionSystem.FriendChar, other.Flags);   // once
         Assert.False(ElectionSystem.MayVeto(g.W, g.Senate.Offices, other.HouseId));   // it was their veto for the term
     }

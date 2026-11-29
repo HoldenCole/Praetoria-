@@ -73,7 +73,7 @@ public static class LifeSystem
     {
         head.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who.Age), who.Health + 6); bool was = who.Flags.Remove(IllChar);
         var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 8, -100, 100);
-        w.Log(was ? $"{head.Name} sends their own physicians to {who.Name}, who is well again and does not forget it." : $"{head.Name} sends their own physicians to {who.Name}, who is the better for it.");
+        w.Log(was ? $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is well again and does not forget it." : $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is the better for it.");
     }
     public static void Physicians(World w, Character who)
     {

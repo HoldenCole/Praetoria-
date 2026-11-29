@@ -248,8 +248,8 @@ public sealed class DealingsSystem
     public static Motion? DebtPaid(World w, string mine, Character debtor, House theirs)
     {
         if (theirs.Id == mine || World.Outsider(theirs.Id)) return null;
-        if (!PolitySystem.InReach(w, theirs.Id)) { w.Tell("info", $"{theirs.Name} has left the Reach and its Senate, so {debtor.Name} pays what they owed in other ways: it has no vote to give.", "houses", theirs.Id); return null; }
-        if (WealthSystem.Apart(w, theirs.Id, mine)) { w.Tell("info", w.AtWar(theirs.Id, mine) ? $"You are at war with {theirs.Name}, so {debtor.Name} pays what they owed in other ways: a house at war with yours gives you no vote."
+        if (!PolitySystem.InReach(w, theirs.Id)) { w.Tell("info", $"{theirs.Name} has left the Reach and its Senate, so {debtor.Name} pays what {Pronoun.He(debtor)} owed in other ways: it has no vote to give.", "houses", theirs.Id); return null; }
+        if (WealthSystem.Apart(w, theirs.Id, mine)) { w.Tell("info", w.AtWar(theirs.Id, mine) ? $"You are at war with {theirs.Name}, so {debtor.Name} pays what {Pronoun.He(debtor)} owed in other ways: a house at war with yours gives you no vote."
             : $"There is blood between your house and {theirs.Name}, so {debtor.Name} pays what they owed in other ways: it owes you nothing in the Senate.", "houses", theirs.Id); return null; }
         int Side(Motion m) => WealthSystem.StrikesAt(m, mine) ? -1 : m.ProposerHouseId == mine ? 1 : m.Votes.GetValueOrDefault(mine);
         var m = SenateSystem.Docket(w).Where(m => Side(m) != 0 && m.ProposerHouseId != theirs.Id && !WealthSystem.StrikesAt(m, theirs.Id) && m.Votes.GetValueOrDefault(theirs.Id) != Side(m))
@@ -262,13 +262,13 @@ public sealed class DealingsSystem
                 WealthSystem.OweFor(w, theirs.Id, mine);
                 w.Tell("good", $"No motion before the Senate wants the vote of {theirs.Name} now, so {debtor.Name} owes it instead: {theirs.Name} owes your house a vote. It votes for your next motion whichever way it leans, unless that motion strikes at it.", "houses", theirs.Id);
             }
-            else w.Tell("info", $"No motion before the Senate wants the vote of {theirs.Name} now, and a favour stands between your houses already, so {debtor.Name} pays what they owed in other ways.", "houses", theirs.Id);
+            else w.Tell("info", $"No motion before the Senate wants the vote of {theirs.Name} now, and a favour stands between your houses already, so {debtor.Name} pays what {Pronoun.He(debtor)} owed in other ways.", "houses", theirs.Id);
             return null;
         }
         int side = Side(m); m.Votes[theirs.Id] = side;
         bool against = WealthSystem.StrikesAt(m, mine), own = m.ProposerHouseId == mine; string myName = w.House(mine)?.Name ?? "the house", mover = w.House(m.ProposerHouseId)?.Name ?? "another house";
         string what = against ? "the motion against your house" : own ? "your motion" : $"the motion of {mover}";
-        w.Tell("good", $"{debtor.Name} pays what they owed you with the vote of {theirs.Name}: it declares {(side > 0 ? "for" : "against")} {what}, and the count takes it as declared.", "senate:chamber", theirs.Id);
+        w.Tell("good", $"{debtor.Name} pays what {Pronoun.He(debtor)} owed you with the vote of {theirs.Name}: it declares {(side > 0 ? "for" : "against")} {what}, and the count takes it as declared.", "senate:chamber", theirs.Id);
         w.Log($"{theirs.Name} declares {(side > 0 ? "for" : "against")} {(against ? $"the motion against {myName}" : own ? $"the motion of {myName}" : $"the motion of {mover}")}, as {debtor.Name} owed {myName}.");
         return m;
     }

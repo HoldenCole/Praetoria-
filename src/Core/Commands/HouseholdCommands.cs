@@ -479,7 +479,7 @@ public sealed class LadderCommand : ICommand
         switch (_what)
         {
             case Stand: LadderSystem.Stand(w, _offices, who, _rungId); break;
-            case Withdraw: w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); w.Log($"{who.Name} withdraws their name."); break;
+            case Withdraw: w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); w.Log($"{who.Name} withdraws {Pronoun.His(who)} name."); break;
             case Back: LadderSystem.Back(w, head, who); break;
             case Dissuade: LadderSystem.Dissuade(w, _offices, head, who); break;
             case Games: LadderSystem.Games(w, _offices, who); break;

@@ -254,7 +254,7 @@ public static class ElectionSystem
             string? why = !InTheChair(w, offices, c) ? $"{c.Name} no longer holds the chair" : w.AtWar(c.HouseId, mine) ? $"{w.House(c.HouseId)?.Name ?? c.Name} is at war with your house" : null;
             // the friend in the chair whose veto this term is spent (on a motion against their own house, which they would not let stand for anyone): not while emergency powers set it aside, when it waits for them to be laid down
             if (why == null && c.Flags.Contains(FriendChar) && w.Emergency == null && VetoSpent(w, offices, c.HouseId))
-            { c.Flags.Remove(FriendChar); w.Tell("info", $"{c.Name} has used their veto this term, and {Promised(FriendChar)} is gone with it.", "senate:chamber", c.HouseId); }
+            { c.Flags.Remove(FriendChar); w.Tell("info", $"{c.Name} has used {Pronoun.His(c)} veto this term, and {Promised(FriendChar)} is gone with it.", "senate:chamber", c.HouseId); }
             if (why == null) continue;
             foreach (var f in Promises.Where(c.Flags.Remove)) w.Tell("info", $"{why}, and {Promised(f)} goes with it.", "senate:chamber", c.HouseId);
         }
@@ -274,9 +274,9 @@ public static class ElectionSystem
         {
             if (!courted || !c.Alive) continue;
             c.Flags.Add(FriendChar);
-            w.Tell("good", $"{c.Name} of {w.House(c.HouseId)?.Name ?? "their house"} is your friend in the chair: once this term they strike with their veto the first motion before the Senate that strikes at your house, "
-                + "however the chamber leans, though not one their own house moved. They keep the veto for it, and spend it on nothing of their own unless a motion strikes at their own house, which would end the promise. "
-                + "It ends with their term, if they leave the chair, or if your houses go to war." + (w.Emergency != null ? " While emergency powers run their veto is set aside, and the promise waits for the powers to be laid down." : ""), "senate:chamber", c.HouseId);
+            w.Tell("good", $"{c.Name} of {w.House(c.HouseId)?.Name ?? "their house"} is your friend in the chair: once this term {Pronoun.He(c)} {Pronoun.Verb(c, "strike", "strikes")} with {Pronoun.His(c)} veto the first motion before the Senate that strikes at your house, "
+                + $"however the chamber leans, though not one {Pronoun.His(c)} own house moved. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "keep", "keeps")} the veto for it, and {Pronoun.Verb(c, "spend", "spends")} it on nothing of {Pronoun.His(c)} own unless a motion strikes at {Pronoun.His(c)} own house, which would end the promise. "
+                + $"It ends with {Pronoun.His(c)} term, if {Pronoun.He(c)} {Pronoun.Verb(c, "leave", "leaves")} the chair, or if your houses go to war." + (w.Emergency != null ? $" While emergency powers run {Pronoun.His(c)} veto is set aside, and the promise waits for the powers to be laid down." : ""), "senate:chamber", c.HouseId);
         }
     }
     /// <summary>The player struck a motion of the colleague who divided the consulship's business with them, with the veto or from the
@@ -287,7 +287,7 @@ public static class ElectionSystem
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == m.ProposerHouseId && c.Flags.Remove(DividedChar)).ToList())
         {
             var r = w.Relationship(c.Id, mine.Id); r.Disposition = Math.Clamp(r.Disposition - DivisionBroken, -100, 100);
-            w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with them is broken: they think {-DivisionBroken:+0;-0} of you, and are free to strike yours.", "senate:chamber", c.HouseId);
+            w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with {Pronoun.Him(c)} is broken: {Pronoun.He(c)} {Pronoun.Verb(c, "think", "thinks")} {-DivisionBroken:+0;-0} of you, and {Pronoun.Is(c)} free to strike yours.", "senate:chamber", c.HouseId);
             w.Log($"{c.Name} sees {Pronoun.His(c)} business struck by {Pronoun.His(c)} colleague, and holds the division of the consulship broken.");
         }
     }
@@ -336,7 +336,7 @@ public static class ElectionSystem
             {
                 consul.Flags.Remove(FriendChar); Veto(w, offices, h.HouseId, foe);
                 w.Log($"{consul.Name}, as {d.Name}, vetoes: {senate.Describe(w, foe)} A friend in one chair is worth a veto in the other.");
-                w.Tell("good", $"{consul.Name}, as {d.Name}, strikes the motion against your house with their veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
+                w.Tell("good", $"{consul.Name}, as {d.Name}, strikes the motion against your house with {Pronoun.His(consul)} veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
                 continue;
             }
             bool friend = consul != null && consul.Flags.Contains(FriendChar);
@@ -354,14 +354,14 @@ public static class ElectionSystem
                 if (m.ProposerHouseId == mine && consul != null && consul.Flags.Remove(DinedChar))
                 {
                     w.Log($"{consul.Name}, as {d.Name}, lets {w.House(mine!)?.Name ?? "your house"}'s motion stand unstruck. {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.");
-                    w.Tell("good", $"{consul.Name}, as {d.Name}, lets your motion stand that they would have struck with the veto: {senate.Describe(w, m)} They remember who came to their table.", "senate:chamber", h.HouseId);
+                    w.Tell("good", $"{consul.Name}, as {d.Name}, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto: {senate.Describe(w, m)} {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.", "senate:chamber", h.HouseId);
                     continue;
                 }
                 Veto(w, offices, h.HouseId, m);
                 w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {d.Name}, vetoes: {senate.Describe(w, m)}");
                 // the friend spent the veto on a motion against their own house: the one they kept for the player's is gone, and the player is told
                 if (friend && consul!.Flags.Remove(FriendChar))
-                    w.Tell("info", $"{consul.Name}, as {d.Name}, has struck a motion against their own house with their veto: {senate.Describe(w, m)} The veto they would have used for you this term is gone with it.", "senate:chamber", h.HouseId);
+                    w.Tell("info", $"{consul.Name}, as {d.Name}, has struck a motion against {Pronoun.His(consul)} own house with {Pronoun.His(consul)} veto: {senate.Describe(w, m)} The veto {Pronoun.He(consul)} would have used for you this term is gone with it.", "senate:chamber", h.HouseId);
                 break;
             }
         }

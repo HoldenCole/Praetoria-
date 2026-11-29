@@ -40,7 +40,7 @@ public static partial class LadderSystem
             LifeSystem.Note(w, who, "office", was ? $"Fell out with {above.Name}, who had been their patron." : $"Fell out with {above.Name}, who was above them.");
             if (ours)
             {
-                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under them count for nothing now." : $"{who.Name} has fallen out with {above.Name}, who was above them. Somebody else will have to notice their work.");
+                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under {Pronoun.Him(above)} count for nothing now." : $"{who.Name} has fallen out with {above.Name}, who was above them. Somebody else will have to notice their work.");
                 if (!me) { who.Flags.Add(FellOutChar); Mark(w, FellOutFlag); }
             }
             return;

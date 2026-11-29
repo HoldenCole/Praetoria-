@@ -328,7 +328,7 @@ public class DocketTests
 
         // one of the house with a will of their own will not have it admitted for them
         var (_, w2, me2, _, ctx2, _, _, kin2, _, charge2) = Charged("Just", "Proud");
-        Assert.Equal($"{kin2.Name} will not admit it: it is their name, and they mean to be heard", new ChargeCommand(me2.Id, ChargeCommand.Admit, charge2.Id, Offices).Refusal(ctx2));
+        Assert.Equal($"{kin2.Name} will not admit it: it is {Pronoun.His(kin2)} name, and {Pronoun.He(kin2)} {Pronoun.Verb(kin2, "mean", "means")} to be heard", new ChargeCommand(me2.Id, ChargeCommand.Admit, charge2.Id, Offices).Refusal(ctx2));
     }
 
     [Fact]

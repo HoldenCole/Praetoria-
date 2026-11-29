@@ -97,7 +97,7 @@ public class DisinheritTests
         var d = Assert.Single(w.Disownings); Assert.Equal(DisownSystem.Struck, d.Kind); Assert.Equal("", d.Cause); Assert.Equal(3, d.Legitimacy); Assert.Equal(5, d.KinRegard); Assert.True(d.Stands);
         // the grievance: they want their place back, which makes them wilful, and nobody can name them heir
         Assert.Equal("seize_the_throne", eldest.Ambition); Assert.Equal("amass_a_fortune", d.WasAmbition); Assert.True(CourtshipSystem.Wilful(eldest));
-        Assert.Equal($"{eldest.Name} is struck from the line: restore them to it first", AmbitionSystem.NameHeirRefusal(w, head, eldest));
+        Assert.Equal($"{eldest.Name} is struck from the line: restore him to it first", AmbitionSystem.NameHeirRefusal(w, head, eldest));
         Assert.Contains(second.Name, DisownSystem.StrikeSays(w, second));
         Assert.Contains("no cause on the record", DisownSystem.StrikeSays(w, second));
         Assert.True(w.HasFlag(DisownSystem.StruckFlag));
@@ -442,7 +442,7 @@ public class DisinheritTests
         Do(ctx, head.Id, DisownCommand.Strike, eldest.Id); Assert.Equal("seize_the_throne", eldest.Ambition);
         for (int y = 0; y < 2; y++) { w.Turn++; amb.Tick(w, new CommandExecutor(), ctx); }
         Assert.Equal(AmbitionSystem.Heir, eldest.Pursuit!.Request);   // they ask, as the doc says
-        Assert.Equal($"{eldest.Name} is struck from the line: restore them to it first", new AmbitionCommand(head.Id, AmbitionCommand.Grant, eldest.Id, amb).Refusal(ctx));
+        Assert.Equal($"{eldest.Name} is struck from the line: restore him to it first", new AmbitionCommand(head.Id, AmbitionCommand.Grant, eldest.Id, amb).Refusal(ctx));
         Assert.Null(new AmbitionCommand(head.Id, AmbitionCommand.Refuse, eldest.Id, amb).Refusal(ctx));   // the head may still say no
         Assert.Equal("", h.NamedHeirId);
     }
@@ -697,7 +697,7 @@ public class DisinheritTests
         Do(ctx, head.Id, DisownCommand.Strike, eldest.Id);
         var choices = AmbitionSystem.HeirChoices(w, head);
         Assert.DoesNotContain(choices, x => x.Who.Id == second.Id);   // the law's heir needs no naming
-        Assert.Equal("Corvin Varro is struck from the line: restore them to it first", choices.Single(x => x.Who.Id == eldest.Id).No);
+        Assert.Equal("Corvin Varro is struck from the line: restore him to it first", choices.Single(x => x.Who.Id == eldest.Id).No);
         Assert.Null(choices.Single(x => x.Who.Id == third.Id).No);
         Assert.Equal(choices.Single(x => x.Who.Id == eldest.Id).No, new AmbitionCommand(head.Id, AmbitionCommand.NameHeir, eldest.Id, new AmbitionSystem(Content.Businesses, Content.Holdings, Content.Titles, Content.Careers)).Refusal(ctx));
     }

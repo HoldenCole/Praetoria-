@@ -449,7 +449,7 @@ public sealed partial class HouseholdSystem
             var m = w.Char(p.MentorId);
             if (m?.Alive != true || w.AtWar(p.HouseId, m.HouseId) || (w.GetRelationship(m.Id, p.Id)?.Disposition ?? 0) < -10)
             {
-                w.Log(m?.Alive != true ? $"{m?.Name}, who took {p.Name} under their wing, is dead." : $"{m.Name} will have no more to do with {p.Name}.");
+                w.Log(m?.Alive != true ? $"{m?.Name}, who took {p.Name} under {(m != null ? Pronoun.His(m) : "their")} wing, is dead." : $"{m.Name} will have no more to do with {p.Name}.");
                 p.MentorId = ""; Mark(w, MentorLostFlag);
             }
             else Teach(w, p, m);

@@ -226,7 +226,7 @@ public partial class VotePromisesTests
     public void TheOtherConsulCourted_IsToldWhatTheyPromise_KeepsTheVetoOverTheirBenchsBusiness_AndSpentOnTheirOwnHouseYouAreTold()
     {
         var (g, other, f) = Struck(); g.W.News.Clear(); Choose(g, f, "court_the_other_consul"); Session(g);
-        Assert.True(g.Told($"{other.Name} of {g.W.House(other.HouseId)!.Name} is your friend in the chair: once this term they strike with their veto the first motion before the Senate that strikes at your house"));
+        Assert.True(g.Told($"{other.Name} of {g.W.House(other.HouseId)!.Name} is your friend in the chair: once this term {Pronoun.He(other)} {Pronoun.Verb(other, "strike", "strikes")} with {Pronoun.His(other)} veto the first motion before the Senate that strikes at your house"));
         Assert.Contains(ElectionSystem.FriendChar, other.Flags);
         var friendBench = FactionSystem.Of(g.W, other.HouseId)!;
         if (friendBench.LeaderHouseId == other.HouseId || friendBench.LeaderHouseId == g.Mine.Id) friendBench.LeaderHouseId = friendBench.Members.First(id => id != other.HouseId && id != g.Mine.Id && g.W.House(id) != null);
@@ -235,8 +235,8 @@ public partial class VotePromisesTests
         Assert.False(atLeader.Vetoed); Assert.Contains(ElectionSystem.FriendChar, other.Flags);   // the veto kept for you, not spent on their bench's leader
         var atThem = Moves(g, third, "embargo", other.HouseId); g.W.News.Clear(); Session(g);
         Assert.True(atThem.Vetoed); Assert.Equal(other.HouseId, atThem.VetoedBy); Assert.DoesNotContain(ElectionSystem.FriendChar, other.Flags);
-        Assert.True(g.Told($"{other.Name}, as Junior Consul, has struck a motion against their own house with their veto"));
-        Assert.True(g.Told("The veto they would have used for you this term is gone with it."));
+        Assert.True(g.Told($"{other.Name}, as Junior Consul, has struck a motion against {Pronoun.His(other)} own house with {Pronoun.His(other)} veto"));
+        Assert.True(g.Told($"The veto {Pronoun.He(other)} would have used for you this term is gone with it."));
         var atYou = Moves(g, third, "censure", g.Mine.Id); foreach (var h in Others(g).Where(h => h.Id != third.Id)) Leans(g, atYou, h, 6); Session(g);
         if (!atYou.Resolved) Session(g);   // held over by the chair, it comes a year later
         Assert.False(atYou.Vetoed); Assert.True(atYou.Resolved);   // and you knew it would not be

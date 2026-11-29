@@ -231,7 +231,7 @@ public static partial class LadderSystem
     {
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Id == head.Id) return "not one of your house";
         if (!w.Candidacies.Any(c => c.CharacterId == who.Id)) return "they are not standing";
-        if (SpeakPromised(w, who.Id)) return "you told them you would speak for them the next time they stood: asking them not to stand would break that";
+        if (SpeakPromised(w, who.Id)) return $"you told {Pronoun.Him(who)} you would speak for {Pronoun.Him(who)} the next time {Pronoun.He(who)} stood: asking {Pronoun.Him(who)} not to stand would break that";
         return w.Counter(AskedKey(who.Id)) == Term(w, offices) ? "you have asked them once" : null;
     }
     /// <summary>The head asks one of the house not to stand. It is their name and their choice: the loyal withdraw, the wilful

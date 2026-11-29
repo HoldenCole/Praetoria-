@@ -174,8 +174,8 @@ public partial class VotePromisesTests
         var (f, cast) = Report(g, "the_one_you_did_not_speak_for", "kin"); Assert.Equal(kin.Id, cast.Id);
         g.W.News.Clear(); Answer(g, f, "say_you_will_next_time");
         Assert.True(LadderSystem.SpeakPromised(g.W, kin.Id));
-        Assert.True(g.Told($"You told {kin.Name} you would speak for them the next time they stand."));
-        Assert.True(g.Told($"they think {LadderSystem.SpeakKept:+0;-0} of you; let the count come with neither, and they think {-LadderSystem.SpeakBroken:+0;-0} of you"));
+        Assert.True(g.Told($"You told {kin.Name} you would speak for {Pronoun.Him(kin)} the next time {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")}."));
+        Assert.True(g.Told($"{Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {LadderSystem.SpeakKept:+0;-0} of you; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-LadderSystem.SpeakBroken:+0;-0} of you"));
         return (g, kin);
     }
     /// <summary>The years to the next count of the ladder, Bastien putting his name down two years before it, as he wants to rise (or, if
@@ -185,7 +185,7 @@ public partial class VotePromisesTests
         var offices = g.Senate.Offices; g.W.News.Clear();
         while (LadderSystem.CountIn(g.W, offices) != 2) { Session(g); Only(g); LadderSystem.Tick(g.W, offices, Content.Policies); }
         if (!g.W.Candidacies.Any(c => c.CharacterId == kin.Id)) { LadderSystem.Stand(g.W, offices, kin, LadderSystem.Praetor); LadderSystem.Tick(g.W, offices, Content.Policies); }
-        int count = g.W.Turn + LadderSystem.CountIn(g.W, offices); string reminder = $"{kin.Name} stands for praetor at the count in year {count}, and you told them you would speak for them.";
+        int count = g.W.Turn + LadderSystem.CountIn(g.W, offices); string reminder = $"{kin.Name} stands for praetor at the count in year {count}, and you told {Pronoun.Him(kin)} you would speak for {Pronoun.Him(kin)}.";
         Assert.True(g.Told(reminder)); g.W.News.Clear(); LadderSystem.Tick(g.W, offices, Content.Policies); Assert.False(g.Told(reminder));   // reminded, once
         before?.Invoke();
         while (g.W.Turn < count) { Session(g); Only(g); if (g.W.Turn < count) LadderSystem.Tick(g.W, offices, Content.Policies); }
@@ -204,7 +204,7 @@ public partial class VotePromisesTests
         });
         int won = LadderSystem.Seat(g.W, kin.Id) != null ? 6 : 0;   // one spoken for who wins knows what they owe besides (LadderSystem.Hold)
         Assert.Equal(regard + LadderSystem.SpeakKept + won, g.W.GetRelationship(kin.Id, g.Me.Id)!.Disposition);
-        Assert.True(g.Told($"You kept your word to {kin.Name}: you spoke for them when they stood for praetor."));
+        Assert.True(g.Told($"You kept your word to {kin.Name}: you spoke for {Pronoun.Him(kin)} when {Pronoun.He(kin)} stood for praetor."));
         Assert.False(LadderSystem.SpeakPromised(g.W, kin.Id));
     }
 
@@ -215,12 +215,12 @@ public partial class VotePromisesTests
         ToTheNextCount(g, kin, () =>
         {
             var dissuade = new LadderCommand(g.Me.Id, LadderCommand.Dissuade, kin.Id, "", g.Senate.Offices);
-            Assert.Equal("you told them you would speak for them the next time they stood: asking them not to stand would break that", dissuade.Refusal(g.Ctx));
+            Assert.Equal($"you told {Pronoun.Him(kin)} you would speak for {Pronoun.Him(kin)} the next time {Pronoun.He(kin)} stood: asking {Pronoun.Him(kin)} not to stand would break that", dissuade.Refusal(g.Ctx));
             regard = g.W.GetRelationship(kin.Id, g.Me.Id)!.Disposition; g.W.News.Clear();
         });
         Assert.Equal(regard - LadderSystem.SpeakBroken, g.W.GetRelationship(kin.Id, g.Me.Id)!.Disposition);   // the broken word, and no second blame for the same silence
-        Assert.True(g.Told($"You told {kin.Name} you would speak for them the next time they stood, and they stood for praetor with neither your word among the houses nor your coin behind their canvass."));
-        Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains("had promised to speak for them, and did not"));
+        Assert.True(g.Told($"You told {kin.Name} you would speak for {Pronoun.Him(kin)} the next time {Pronoun.He(kin)} stood, and {Pronoun.He(kin)} stood for praetor with neither your word among the houses nor your coin behind {Pronoun.His(kin)} canvass."));
+        Assert.Contains(kin.Life!.Deeds, d => d.Text.Contains($"had promised to speak for {Pronoun.Him(kin)}, and did not"));
         Assert.False(LadderSystem.SpeakPromised(g.W, kin.Id));
     }
 
@@ -232,7 +232,7 @@ public partial class VotePromisesTests
         var (h, kin2) = SaidNextTime(); int since = h.W.Counter(LadderSystem.SpeakKey(kin2.Id)); int regard = h.W.GetRelationship(kin2.Id, h.Me.Id)!.Disposition;
         h.W.Turn = since + LadderSystem.SpeakYears; h.W.Candidacies.Clear(); h.W.News.Clear(); LadderSystem.Tick(h.W, h.Senate.Offices, Content.Policies);
         Assert.DoesNotContain(h.W.Candidacies, c => c.CharacterId == kin2.Id);   // five years from the next count: he has not put his name down
-        Assert.True(h.Told($"{kin2.Name} has not stood for office in {Counted.Years(LadderSystem.SpeakYears)} since you promised to speak for them, so the word lapses, and nothing is owed either way."));
+        Assert.True(h.Told($"{kin2.Name} has not stood for office in {Counted.Years(LadderSystem.SpeakYears)} since you promised to speak for {Pronoun.Him(kin2)}, so the word lapses, and nothing is owed either way."));
         Assert.Equal(regard, h.W.GetRelationship(kin2.Id, h.Me.Id)!.Disposition);
     }
 

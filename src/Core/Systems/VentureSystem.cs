@@ -277,7 +277,7 @@ public sealed class VentureSystem
     {
         b.HeldById = on.Id; Bump(w, SettledCounter); if (w.House(head.HouseId) is { } hs && hs.PledgedId == b.Id) hs.PledgedId = "";   // what is someone's own is no longer the house's to pledge
         if (on.Id != head.Id) { var r = w.Relationship(on.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + SettleRegard, -100, 100); LifeSystem.Note(w, on, "venture", $"Was given the {b.Name} as their own."); }
-        w.Log(on.Id == head.Id ? $"{head.Name} takes the {b.Name} as their own, apart from the house." : $"{head.Name} settles the {b.Name} on {on.Name}. It is theirs: what it earns, and the say in selling it.");
+        w.Log(on.Id == head.Id ? $"{head.Name} takes the {b.Name} as {Pronoun.His(head)} own, apart from the house." : $"{head.Name} settles the {b.Name} on {on.Name}. It is {Pronoun.Hers(on)}: what it earns, and the say in selling it.");
     }
     /// <summary>A venture that is someone's own is not sold, listed or given up over their head: they must think well enough of
     /// the head to agree. One the head holds themselves is theirs to sell.</summary>

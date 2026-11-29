@@ -282,7 +282,7 @@ public static partial class LadderSystem
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house answers a charge for it";
         var who = c != null ? w.Char(c.AccusedId) : null;
         if (c == null || c.Outcome.Length > 0 || c.HouseId != house.Id || who is not { Alive: true } || DeedOf(w, c) == null) return "no such charge is waiting";
-        if (who.Id != head.Id && CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0) return $"{who.Name} will not admit it: it is their name, and they mean to be heard";
+        if (who.Id != head.Id && CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0) return $"{who.Name} will not admit it: it is {Pronoun.His(who)} name, and {Pronoun.He(who)} {Pronoun.Verb(who, "mean", "means")} to be heard";
         return house.Treasury.Credits >= FineCredits ? null : $"the fine is {Money.Credits(FineCredits)} and the house has {Money.Held(house.Treasury)}";
     }
 

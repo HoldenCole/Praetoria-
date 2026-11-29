@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -421,7 +422,7 @@ public class TriumphAtTheGateTests
         TriumphSystem.Tick(w, tc.Senate, tc.Caesar);
         Assert.Equal(TriumphSystem.Home, w.TriumphVotes.Single().Choice); Assert.Equal("", f.AdmiralId);
         Assert.Contains(w.News, n => n.Tone == "warn" && n.Target == "military:fleets"
-            && n.Text == $"{legate.Name} of {rival.Name}, who commands The Lent for your house by service, lays the command down to have the triumph the Senate voted, until the end of year {w.Turn + TriumphSystem.HomeYears}. The Lent waits for them with nobody in command; give it to another, and it is theirs.");
+            && n.Text == $"{legate.Name} of {rival.Name}, who commands The Lent for your house by service, lays the command down to have the triumph the Senate voted, until the end of year {w.Turn + TriumphSystem.HomeYears}. The Lent waits for {Pronoun.Him(legate)} with nobody in command; give it to another, and it is theirs.");
 
         // an officer of another house on a fleet of the player's comes home the year before a count to stand
         var (tc2, w2, me2, mine2, _) = Start(); var rival2 = Rival(w2, mine2);
@@ -437,7 +438,7 @@ public class TriumphAtTheGateTests
         TriumphSystem.Tick(w2, tc2.Senate, tc2.Caesar);
         Assert.Equal("", f2.AdmiralId); Assert.True(TriumphSystem.HeldFor(w2, f2, lent.Id));
         Assert.Contains(w2.News, n => n.Tone == "warn" && n.Target == "military:fleets"
-            && n.Text == $"{lent.Name} of {rival2.Name}, who commands The Lent for your house by service, lays the command down to come home and stand for office, until the count at the end of year {w2.Turn + 1} is past. The Lent waits for them with nobody in command; give it to another, and it is theirs.");
+            && n.Text == $"{lent.Name} of {rival2.Name}, who commands The Lent for your house by service, lays the command down to come home and stand for office, until the count at the end of year {w2.Turn + 1} is past. The Lent waits for {Pronoun.Him(legate)} with nobody in command; give it to another, and it is theirs.");
     }
 
     [Fact]

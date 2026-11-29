@@ -255,7 +255,7 @@ public sealed class ChargeSystem
         var who = w.Char(d.CharacterId)!; var mine = w.Protagonist?.HouseId;
         w.Log($"{who.Name} is {PowerfulWhy(w, who)}. The charge {Nm(w, accuserId)} brings is talked of across the Reach, and nobody expects {who.Name} only to wait for it.");
         if (accuserId == mine && d.HouseId != mine)
-            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of next year. {who.Name} is {PowerfulWhy(w, who)}: they may stand trial, go into exile, or, if they have the fleet and the name for it, cross the line. If they are let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
+            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of next year. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, cross the line. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
         else if (d.HouseId == mine)
             w.Tell("warn", (who.Id == w.ProtagonistId ? "You are " : who.Name + " is ") + $"{PowerfulWhy(w, who)}. Before the charge is heard " + (who.Id == w.ProtagonistId ? "you" : who.Name) + " may stand trial, go into exile beyond the Reach, or cross the line if the house has the fleet and the name. It is a cause, as a recall is.", "senate:ladder", who.Id);
     }
@@ -326,7 +326,7 @@ public sealed class ChargeSystem
             return who.Id == w.ProtagonistId ? CaesarSystem.ToYou(_caesar.CrossRefusal(w, house), who) : _caesar.CrossRefusal(w, house);
         }
         if (c.Outcome.Length > 0) return "it has been answered";
-        if (wilful) return $"{who.Name} will answer it as they think fit: it is their name";
+        if (wilful) return $"{who.Name} will answer it as {Pronoun.He(who)} {Pronoun.Verb(who, "think", "thinks")} fit: it is {Pronoun.His(who)} name";
         if (answer == Trial) return c.Answer == Trial ? (self ? "you have said you will stand trial" : $"{who.Name} is to stand trial already") : null;
         if (answer == ExileAnswer) return Abroad(w, who) ? $"{who.Name} is abroad already" : null;
         return "no such answer";
@@ -482,7 +482,7 @@ public sealed class ChargeSystem
             if (d != null && t.LaidDownTurn == 0)
             {
                 t.LaidDownTurn = w.Turn;
-                if (t.AccuserId == mine) w.Tell("warn", $"{g.Name} has laid the command down. You let it be known they would be charged that day: bring the charge by the end of year {w.Turn + ThreatGraceYears}, or your house will be thought to threaten what it will not do.", "senate:ladder", g.Id);
+                if (t.AccuserId == mine) w.Tell("warn", $"{g.Name} has laid the command down. You let it be known {Pronoun.He(g)} would be charged that day: bring the charge by the end of year {w.Turn + ThreatGraceYears}, or your house will be thought to threaten what it will not do.", "senate:ladder", g.Id);
             }
             if (d != null && t.AccuserId != mine && head != null && LadderSystem.ProsecuteRefusal(w, head, d) == null)
             {

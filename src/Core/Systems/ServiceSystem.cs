@@ -354,7 +354,7 @@ public static class ServiceSystem
         if (c is not { Alive: true }) return $"{c?.Name ?? "the commander"} is dead";
         // the commander's own state before the empty flag: the year's end lays a frail or retired commander's command down after this is read
         if (c.Flags.Contains(LifeSystem.FrailChar)) return $"{c.Name} is too frail for the sea";
-        if (c.Flags.Contains(LifeSystem.RetiredChar)) return $"{c.Name} has laid down their work";
+        if (c.Flags.Contains(LifeSystem.RetiredChar)) return $"{c.Name} has laid down {Pronoun.His(c)} work";
         bool atTheGate = TriumphSystem.HeldFor(w, f, c.Id);   // home for a triumph, or to stand: the command waits for them, and lapses only by its own rules (docs/CAESAR.md)
         if (CaesarSystem.Barred(w, c) && !atTheGate) return "the Senate had them lay it down";
         if (f.AdmiralId != s.CommanderId && !atTheGate) return "another was given the command";

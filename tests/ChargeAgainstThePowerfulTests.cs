@@ -141,7 +141,7 @@ public class ChargeAgainstThePowerfulTests
         var (tc2, w2, me2, mine2, ctx2) = Start(); var o2 = Others(w2, mine2); var j2 = Judge(w2, o2[1]);
         var wilful = Person(w2, mine2, "wilful", "Proud"); Name(w2, wilful); Legion(w2, mine2, wilful);
         var c2 = Charged(tc2, w2, o2[0], wilful, j2);
-        Assert.Contains("as they think fit", No(ctx2, new AnswerChargeCommand(me2.Id, c2.Id, ChargeSystem.ExileAnswer, tc2.Charges)));
+        Assert.Contains($"as {Pronoun.He(wilful)} {Pronoun.Verb(wilful, "think", "thinks")} fit", No(ctx2, new AnswerChargeCommand(me2.Id, c2.Id, ChargeSystem.ExileAnswer, tc2.Charges)));
         Year(tc2, w2);                                                                                                                 // before an upright praetor the proud do not wait
         Assert.Equal(ChargeSystem.Exiled, c2.Outcome); Assert.True(ChargeSystem.Abroad(w2, wilful));
     }

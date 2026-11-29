@@ -147,7 +147,7 @@ public sealed class PrivateSharesCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var who = w.Char(ActorId)!; var co = w.Company(_companyId)!;
-        if (_buy) { if (_cs.BuyPrivately(w, who, co, _n)) w.Log($"{who.Name} buys {_n} share{(_n == 1 ? "" : "s")} of {co.Name} in their own name."); }
-        else if (_cs.SellPrivately(w, who, co, _n)) w.Log($"{who.Name} sells {_n} share{(_n == 1 ? "" : "s")} of {co.Name} out of their own holding.");
+        if (_buy) { if (_cs.BuyPrivately(w, who, co, _n)) w.Log($"{who.Name} buys {_n} share{(_n == 1 ? "" : "s")} of {co.Name} in {Pronoun.His(who)} own name."); }
+        else if (_cs.SellPrivately(w, who, co, _n)) w.Log($"{who.Name} sells {_n} share{(_n == 1 ? "" : "s")} of {co.Name} out of {Pronoun.His(who)} own holding.");
     }
 }

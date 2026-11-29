@@ -150,7 +150,7 @@ public sealed partial class CompanySystem
                 foreach (var (co, n) in held)
                 {
                     if (c.Purse >= 0) break; int sell = 0; while (sell < n && c.Purse + QuotePrivateSell(w, c, co, sell).Credits < 0) sell++;
-                    if (sell > 0 && SellPrivately(w, c, co, sell)) { c.LastSpend = $"Sold {sell} share{(sell == 1 ? "" : "s")} of {co.Name} to pay what they owe."; if (c.Purse > WealthSystem.DebtAt) c.Flags.Remove(WealthSystem.InDebtChar); }
+                    if (sell > 0 && SellPrivately(w, c, co, sell)) { c.LastSpend = $"Sold {sell} share{(sell == 1 ? "" : "s")} of {co.Name} to pay what {Pronoun.He(c)} {Pronoun.Verb(c, "owe", "owes")}."; if (c.Purse > WealthSystem.DebtAt) c.Flags.Remove(WealthSystem.InDebtChar); }
                 }
                 continue;
             }

@@ -202,7 +202,7 @@ public static partial class WealthSystem
         // a head who helps themselves while the family goes without is watched doing it
         if (amount > 0 && house.Allowance == Mean)
             foreach (var k in Members(w, house).Where(k => k.Id != head.Id)) Regard(w, k, head, -2, floor: -40);
-        w.Log(amount > 0 ? $"{head.Name} takes {Money.Credits(amount)} from the treasury of {house.Name} for their own purse." : $"{head.Name} puts {Money.Credits(-amount)} of their own into the treasury of {house.Name}.");
+        w.Log(amount > 0 ? $"{head.Name} takes {Money.Credits(amount)} from the treasury of {house.Name} for {Pronoun.His(head)} own purse." : $"{head.Name} puts {Money.Credits(-amount)} of {Pronoun.His(head)} own into the treasury of {house.Name}.");
     }
 
     public static string? SettleRefusal(World w, Character? head, Character? debtor, bool fromPurse)
