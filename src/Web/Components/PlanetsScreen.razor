@@ -7,26 +7,29 @@
 @{
     var w = G.World!; var c = G.Content!; var house = w.House(w.Protagonist!.HouseId)!;
     var nodes = GalaxyProjection.Nodes(w).ToDictionary(n => n.SystemId); var regions = GalaxyProjection.Regions(w);
-    int restless = nodes.Values.Count(n => n.Population > 0 && n.Unrest >= 50), unclaimed = nodes.Values.Count(n => n.OwnerHouseId == null);
+    // "the Reach's worlds" are the worlds of its own rings, not the nations' beyond the rim, which the map shows too (docs/STEAM_REVIEW.md, item 8)
+    int restless = nodes.Values.Count(n => n.Ring != Ring.Beyond && n.Population > 0 && n.Unrest >= 50), unclaimed = nodes.Values.Count(n => n.OwnerHouseId == null);
     var shown = _region == null ? regions : regions.Where(r => r.Id == _region).ToList();
 
     // The picture (docs/DASHBOARDS.md): what is yours, what is restless, and what is there to be had.
-    var worlds = nodes.Values.Where(n => n.PlanetHoldingId != null).ToList(); var peopled = worlds.Where(n => n.Population > 0).ToList();
-    var ours = worlds.Where(n => n.IsPlayerTerritory).OrderByDescending(n => n.Unrest).ThenBy(n => n.SystemId, StringComparer.Ordinal).ToList(); var worst = ours.FirstOrDefault();
+    var worlds = nodes.Values.Where(n => n.PlanetHoldingId != null && n.Ring != Ring.Beyond).ToList(); var peopled = worlds.Where(n => n.Population > 0).ToList();
+    var ours = nodes.Values.Where(n => n.PlanetHoldingId != null && n.IsPlayerTerritory).OrderByDescending(n => n.Unrest).ThenBy(n => n.SystemId, StringComparer.Ordinal).ToList(); var worst = ours.FirstOrDefault();
+    int oursHere = ours.Count(n => n.Ring != Ring.Beyond), oursBeyond = ours.Count - oursHere;
+    string beyondToo = oursBeyond > 0 ? $", and {oursBeyond} beyond it" : "";
     var marches = regions.Where(r => r.FreeMarch).ToList(); var unruly = regions.OrderByDescending(r => r.Unrest).FirstOrDefault();
     int withDeposits = nodes.Values.Count(n => n.Deposits is { Count: > 0 }), oursDeposits = nodes.Values.Count(n => n.IsPlayerTerritory && n.Deposits is { Count: > 0 });
     int stationsAll = w.Holdings.Values.Count(h => !h.IsPlanet);
     string story, storyTone;
-    if (worst is { Unrest: >= 50 }) { story = $"{worst.Name}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {ours.Count} of the Reach's {worlds.Count} worlds."; storyTone = "bad"; }
+    if (worst is { Unrest: >= 50 }) { story = $"{worst.Name}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {oursHere} of the Reach's {worlds.Count} worlds{beyondToo}."; storyTone = "bad"; }
     else if (ours.Count == 0) { story = $"You hold no world. {Counted.Systems(unclaimed)} lie unclaimed, and {restless} of the Reach's {peopled.Count} peopled worlds are restless."; storyTone = ""; }
-    else { story = $"You hold {ours.Count} of the Reach's {worlds.Count} worlds, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worst.Name}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
+    else { story = $"You hold {oursHere} of the Reach's {worlds.Count} worlds{beyondToo}, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worst.Name}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
     var great = CitySystem.Great(w, c.Holdings).ToList();
     var sites = SystemWorks.ColonySites(w, c.Holdings, house); var me = w.Protagonist!;
 
     var figures = new List<WindowHeader.Figure>
     {
-        new("ringed-planet", ours.Count.ToString(), "Your worlds", "brass", Of: worlds.Count.ToString(),
-            Tip: "[ringed-planet] Your worlds\n" + (ours.Count == 0 ? "A fief is won, granted, or married into." : Counted.Worlds(ours.Count) + " of the Reach" + Apos + "s " + worlds.Count + ", in " + Counted.Regions(ours.Select(n => n.RegionId).Distinct().Count()) + ".")),
+        new("ringed-planet", oursHere.ToString(), oursBeyond > 0 ? $"Your worlds, {oursBeyond} beyond" : "Your worlds", "brass", Of: worlds.Count.ToString(),
+            Tip: "[ringed-planet] Your worlds\n" + (ours.Count == 0 ? "A fief is won, granted, or married into." : Counted.Worlds(oursHere) + " of the Reach" + Apos + "s " + worlds.Count + (oursBeyond > 0 ? ", and " + oursBeyond + " beyond the rim" : "") + ", in " + Counted.Regions(ours.Select(n => n.RegionId).Distinct().Count()) + ".")),
         new("shaking-hands", worst == null ? "0" : (100 - worst.Unrest).ToString(), worst == null ? "No world held" : "Least loyal", worst == null ? "ivory" : worst.Unrest >= 50 ? "ember" : worst.Unrest >= 35 ? "brass" : "good",
             Tip: $"[shaking-hands] Your least loyal world\n{(worst == null ? "You hold no world." : $"{worst.Name}, at {100 - worst.Unrest}.")} Loyalty is a hundred less the unrest. Below 50 a world is restless: it yields less and may rise."),
         new(restless > 0 ? "threat" : "dove", restless.ToString(), "Restless", restless > 3 ? "ember" : restless > 0 ? "ivory" : "good", Of: peopled.Count.ToString(),

@@ -80,7 +80,7 @@
         @* the person as a strategy game's creator lays it out (docs/VISUAL_SYSTEM.md 4.19): who (the face as each sex, the name as an engraved
            line, the age), the service as cards with the ladder of its ranks under them beside the ambitions as gold tiles, the backgrounds as
            cards with what each gives, the traits as tiles, and each skill as a row of pips to click *@
-        <Section Title="The person" Info="Who you are when the saga opens. Age is fixed at sixteen for a start at the Academy.">
+        <Section Title="The person" Info="@($"Who you are when the saga opens. Age is fixed at {Counted.Word(CharacterWorkshop.AcademyAge)} for a start at the Academy.")">
             <Right><span>@previewName</span></Right>
             <ChildContent>
             <div class="cc-who ws-who">
@@ -100,9 +100,9 @@
                         <span class="cc-name-row"><Icon Name="scroll-quill" Tone="brass" Size="20" /><input class="fr-in ws-title-in cc-name-in" value="@c.Name" aria-label="Name" maxlength="40" @onchange="e => { string was = Surname(c.Name); c.Name = Text(e); /* the family name follows the person's until it is set by hand */ if (c.HouseName.Length == 0 || c.HouseName == was || !_houseNamed) c.HouseName = Surname(c.Name); Changed(); }" placeholder="A name by the dice" /></span>
                         <small>The house takes the family name, until you give it one of its own.</small>
                     </label>
-                    <div class="ws-age" title="@(c.Academy ? "A cadet at the Academy is sixteen" : $"From {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}")">
+                    <div class="ws-age" title="@(c.Academy ? $"A cadet at the Academy is {Counted.Word(CharacterWorkshop.AcademyAge)}" : $"From {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}")">
                         <span class="cc-k">Age</span>
-                        @if (c.Academy) { <b class="ws-age-v">16<small>a cadet</small></b> }
+                        @if (c.Academy) { <b class="ws-age-v">@CharacterWorkshop.AcademyAge<small>a cadet</small></b> }
                         else { <Stepper Value="@c.Age" Min="@CharacterWorkshop.MinAge" Max="@CharacterWorkshop.MaxAge" Format="@(v => v + " years")" FewerTip="A year younger" MoreTip="A year older" OnChange="v => { c.Age = v; Changed(); }" /> }
                     </div>
                 </div>
@@ -514,7 +514,7 @@
         @* the family as cards (docs/VISUAL_SYSTEM.md 4.19): each relative their face, a name line, their age on a stepper and, from sixteen,
            what they are as plates and tiles: their service (yours, or one of the three), their step in it from twenty, what they are known
            for and a gift, each a tile that opens its choices under the card *@
-        @if (c.Academy) { <p class="fr-note hint lone">A cadet of sixteen has no spouse or children. Brothers and sisters may be set.</p> }
+        @if (c.Academy) { <p class="fr-note hint lone">A cadet of @Counted.Word(CharacterWorkshop.AcademyAge) has no spouse or children. Brothers and sisters may be set.</p> }
         else
         {
             <Section Title="Spouse" Info="@($"A husband or a wife, {Counted.Of(2, "point")} in a standard start. Name a house and the marriage is a tie to it: they keep that house's name and live with yours, as one married in play does, and the children are your house's. Its head thinks well of you from the first day (regard {CharacterWorkshop.SpouseHouseRegard}), and you of them ({CharacterWorkshop.SpouseHouseRegardBack}); it costs {Counted.Of(CharacterWorkshop.SpouseHouseCost, "point")} more.")">
@@ -588,7 +588,7 @@
     {
         @* the age and where the story opens as two pairs of large cards; a friend and a rival each with the house's arms beside its Select *@
         var friend = houses.FirstOrDefault(h => h.Id == c.FriendId); var rival = houses.FirstOrDefault(h => h.Id == c.RivalId);
-        <Section Title="When and where" Info="The Republic of houses, or the Imperium under a living Emperor; in the world at the age you chose, or a year at the Academy (the Institute, in the Imperium) at sixteen.">
+        <Section Title="When and where" Info="@($"The Republic of houses, or the Imperium under a living Emperor; in the world at the age you chose, or a year at the Academy (the Institute, in the Imperium) at {Counted.Word(CharacterWorkshop.AcademyAge)}.")">
             <ChildContent>
             <div class="cc-two">
                 <div class="cc-block" data-setting="era">
@@ -602,7 +602,7 @@
                     <div class="cc-k">Where the story opens<span>@(c.Academy ? (c.Imperium ? "at the Institute" : "at the Academy") : "in the world")</span></div>
                     <div class="ws-pair">
                         <PickCard Big="true" Icon="ringed-planet" Label="In the world" Sub="At the age chosen" On="@(!c.Academy)" Tip="In the world, at the age chosen on The person." OnClick="() => { c.Academy = false; Changed(); }" data-opening="world" />
-                        <PickCard Big="true" Icon="open-book" Label="@(c.Imperium ? "At the Institute" : "At the Academy")" Sub="A year of four terms, at sixteen" On="@c.Academy" Tip="A year of four terms at sixteen, then a commission and the first turn. A cadet has no spouse or children." OnClick="StartAtAcademy" data-opening="academy" />
+                        <PickCard Big="true" Icon="open-book" Label="@(c.Imperium ? "At the Institute" : "At the Academy")" Sub="@($"A year of four terms, at {Counted.Word(CharacterWorkshop.AcademyAge)}")" On="@c.Academy" Tip="A year of four terms at sixteen, then a commission and the first turn. A cadet has no spouse or children." OnClick="StartAtAcademy" data-opening="academy" />
                     </div>
                 </div>
             </div>
@@ -865,7 +865,7 @@
                 <input class="fr-in ws-kin-nm" value="@k.Name" aria-label="@(Cap(his) + " name")" maxlength="40" placeholder="A name by the dice" @onchange="e => { k.Name = Text(e); Changed(); }" />
                 @if (!grown)
                 {
-                    <small class="ws-hint">Under sixteen: what @he will be comes with the years.</small>
+                    <small class="ws-hint">Under @Counted.Word(DynastySystem.AgeOfMajority): what @he will be comes with the years.</small>
                 }
                 else
                 {

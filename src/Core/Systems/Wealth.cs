@@ -35,9 +35,9 @@ public static class Wealth
     /// <summary>What a house's paper is worth: its shares at the Exchange's price and its bonds at face (docs/ECONOMY_MARKET.md stage C).</summary>
     public static int PaperOf(World w, string houseId) => CompanySystem.PaperOf(w, houseId) + w.Bonds.Where(b => b.HolderId == houseId).Sum(b => b.Face);
 
-    /// <summary>Every house by wealth, richest first; ties by id.</summary>
+    /// <summary>Every house by wealth, richest first; ties by id. The houses are <see cref="TheHouses"/>, as every screen counts them.</summary>
     public static IReadOnlyList<(House house, int wealth)> Ranked(World w) =>
-        w.Houses.Values.Where(h => !World.Outsider(h.Id)).Select(h => (house: h, wealth: h.Wealth)).OrderByDescending(x => x.wealth).ThenBy(x => x.house.Id, StringComparer.Ordinal).ToList();
+        TheHouses.Of(w).Select(h => (house: h, wealth: h.Wealth)).OrderByDescending(x => x.wealth).ThenBy(x => x.house.Id, StringComparer.Ordinal).ToList();
 
     public static int RankOf(World w, string houseId) { var r = Ranked(w); for (int i = 0; i < r.Count; i++) if (r[i].house.Id == houseId) return i + 1; return r.Count; }
 

@@ -14,8 +14,11 @@
     var s = m.Standing; var sen = m.Senate; var ladder = c.Titles.ByRank.ToList();
     int threat = w.Counter("threat"), pressure = w.Counter("coalition_pressure");
     var senate = G.Turn!.Senate;
-    // the chamber: every house's seats (its Senate weight), grouped by bench, the unaffiliated in the middle
-    var seatHouses = w.Houses.Values.Where(h => h.Id != PirateSystem.HouseId).Select(h => (h, weight: senate.Weight(w, h.Id), bench: FactionSystem.Of(w, h.Id))).ToList();
+    // the chamber: every house's seats (its Senate weight), grouped by bench, the unaffiliated in the middle. The houses are TheHouses, as on
+    // every screen that counts them; a nation beyond the Reach is not one and has no seat (docs/STEAM_REVIEW.md, item 8)
+    var seatHouses = TheHouses.Of(w).Select(h => (h, weight: senate.Weight(w, h.Id), bench: FactionSystem.Of(w, h.Id))).ToList();
+    int allHouses = seatHouses.Count; var unseated = seatHouses.Where(x => x.weight == 0).Select(x => x.h).ToList(); int sitting = allHouses - unseated.Count;
+    var nationNames = TheHouses.Nations(w).Select(h => h.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
     var benches = w.Factions.OrderByDescending(f => f.Members.Sum(x => senate.Weight(w, x))).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
     var ordered = new List<(House h, int weight, Faction? bench)>();
     int half = (benches.Count + 1) / 2;
@@ -41,7 +44,7 @@
     var elect = sen?.Election; var lead = elect?.Nominees.OrderByDescending(n => n.Tally).Select(n => (n.HouseName, n.Tally)).FirstOrDefault();
     bool yearUnspent = LadderSystem.DutyOf(w, p.Id, LadderSystem.SeatKind) != null; int workWaiting = w.OfficeWork.Count(b => b.HolderId == p.Id && b.Choice.Length == 0); bool workWaits = workWaiting > 0;
     int trust = LadderSystem.Trust(w);
-    string countLine = elect == null ? "" : elect.AmConsul ? " You hold the consulship." : elect.NextIn == 0 ? $" The consuls are elected at the year's end{(lead is { HouseName: not null } l1 ? $"; {l1.HouseName} leads the count" : "")}." : $" The consuls are elected in {elect.NextIn} years.";
+    string countLine = elect == null ? "" : elect.AmConsul ? " You hold the consulship." : w.Emergency != null ? " No election is held while the emergency powers run." : elect.NextIn == 0 ? $" The consuls are elected at the year's end{(lead is { HouseName: not null } l1 ? $"; {l1.HouseName} leads the count" : "")}." : $" The consuls are elected in {Counted.Years(elect.NextIn)}.";
     string story, storyTone;
     if (sen == null) { story = "The Senate does not sit in this age."; storyTone = ""; }
     else if (againstMe != null) { bool passes = againstMe.ForWeight > againstMe.AgainstWeight; story = $"A motion against you is before the chamber: {againstMe.KindName}, moved by {againstMe.ProposerName}. As the benches lean it {(passes ? "carries" : "fails")}, {againstMe.ForWeight} to {againstMe.AgainstWeight}."; storyTone = passes ? "bad" : "warn"; }
@@ -51,15 +54,22 @@
 
     // the header: the house's place in the chamber as facts, and five figures on the plinth (numbers only)
     string throneLine = s?.Throne.HoldsThrone == true ? "The throne is yours" : s?.Throne.EmperorName != null ? $"The throne is {s.Throne.EmperorName}'s" : w.IsImperium ? "The throne stands empty" : "A republic: no throne stands";
-    string consulFact = elect == null ? (benches.Count == 1 ? "1 bench" : $"{benches.Count} benches") :elect.AmConsul ? "You hold the consulship" : elect.NextIn == 0 ? "Consuls elected this year" : elect.NextIn == 1 ? "Consuls elected next year" : $"Consuls elected in {Counted.Years(elect.NextIn)}";
+    // the consulship as the engine has it (Core's Consulship): under the Imperium no consul is elected, so there is no count to an election
+    var (consulFact, consulTip) = Consulship.Fact(w, c.Offices, house.Id);
+    if (elect != null && !elect.AmConsul && w.Emergency == null) consulTip += lead is { HouseName: not null } l3 ? $" {l3.HouseName} leads the count with {l3.Tally}." : " No candidate yet.";
+    // the houses that sit, said against all the houses: "30 houses", or "29 of the 30 houses sit" when some have broken away, each named
+    string seatedText = sitting == allHouses ? $"{Counted.Houses(allHouses)} · {Counted.Seats(totalSeats)}" : $"{sitting} of the {allHouses} houses sit · {Counted.Seats(totalSeats)}";
+    string seatedTip = (sitting == allHouses ? $"All {Counted.Houses(allHouses)} of the Reach sit in the chamber" : $"{sitting} of the {allHouses} houses sit in the chamber") + $", with {Counted.Seats(totalSeats)} between them, on {benches.Count} {(benches.Count == 1 ? "bench" : "benches")}. A majority is {majority}."
+        + (unseated.Count > 0 ? $" {string.Join(", ", unseated.Select(h => h.Name))} {(unseated.Count == 1 ? "has" : "have")} broken away from the Reach and {(unseated.Count == 1 ? "has" : "have")} no seat." : "")
+        + (nationNames.Count > 0 ? $" The {Counted.Nations(nationNames.Count)} beyond the Reach ({string.Join(", ", nationNames.Select(TheLower))}) are not houses and have no seat." : "");
     var facts = new List<(string icon, string text, string tip)>
     {
-        ("greek-temple", $"{Counted.Houses(seatHouses.Count)} · {Counted.Seats(totalSeats)}", $"{Counted.Houses(seatHouses.Count)} sit in the chamber, with {Counted.Seats(totalSeats)} between them, on {benches.Count} {(benches.Count == 1 ? "bench" : "benches")}. A majority is {majority}."),
+        ("greek-temple", seatedText, seatedTip),
         ("flying-flag", myBench != null ? "Your bench, " + Plain(myBench.Name) : "You sit on no bench", myBench != null ? $"{myBench.Name}: {benchSeats} seats{(largest ? ", the largest bench" : "")}, {(benchSeats >= majority ? "a majority of the chamber" : $"{majority - benchSeats} short of a majority")}" : "You vote alone; a bench votes together"),
         ("throne-king", throneLine, w.IsImperium ? "Who holds the throne of the Reach" : "The Republic has no throne; it ends only if a house ends it"),
-        (elect == null ? "flying-flag" : "sundial", consulFact, elect == null ? $"{benches.Count} {(benches.Count == 1 ? "bench" : "benches")} in the chamber" : $"Two consuls are elected every {elect.TermTurns} years, by the weight of the houses that vote for them." + (lead is { HouseName: not null } l3 ? $" {l3.HouseName} leads the count with {l3.Tally}." : " No candidate yet."))
+        ("sundial", consulFact, consulTip)
     };
-    string seatNote = myWeight == 0 ? "the house has no seat" : topSeat.h == null || topSeat.h.Id == house.Id ? $"the most of any house, of {seatHouses.Count}" : $"{Ordinal(seatRank)} of {seatHouses.Count} houses · {topSeat.h.Name} has {topSeat.weight}";
+    string seatNote = myWeight == 0 ? "the house has no seat" : topSeat.h == null || topSeat.h.Id == house.Id ? $"the most of the {allHouses} houses" : $"{Ordinal(seatRank)} of the {allHouses} houses · {topSeat.h.Name} has {topSeat.weight}";
     string benchNote = myBench == null ? "you vote alone; a bench votes together" : benchSeats >= majority ? $"{benchSeats} seats: a majority of the chamber" : $"{benchSeats} seats{(largest ? ", the largest bench" : "")} · {majority - benchSeats} short of a majority";
     string motionNote = sen == null ? "" : motions == 0 ? (sen.MayPropose ? "you may move one" : sen.HeadAbroad != null ? "and you may move only a return from exile" : "and you may not move one") : againstMe != null ? "one of them against you" : $"{carry} to carry, {motions - carry} to fail, as it stands";
     var figures = new List<WindowHeader.Figure>
@@ -74,8 +84,9 @@
     }
     else figures.Add(new("flying-flag", benchSeats.ToString(), myBench != null ? "Bench seats" : "No bench", myBench != null && benchSeats >= majority ? "good" : "ivory", Tip: $"[flying-flag] Your bench{(myBench != null ? " · " + myBench.Name : "")}\n{Cap(benchNote)}.\nA majority is {majority} of {totalSeats} seats."));
     figures.Add(new("scroll-quill", motions.ToString(), motions == 1 ? "Motion" : "Motions", againstMe != null ? "ember" : "ivory", Tip: $"[scroll-quill] Before the chamber\n{(motionNote.Length > 0 ? Cap(motionNote) + ".\n" : "")}Motions are voted at the year's end, by weight of seats."));
-    figures.Add(new("threat", threat.ToString(), "Fear of you", threat >= SphereSystem.CoalitionThreshold ? "ember" : "ivory", Of: SphereSystem.CoalitionThreshold.ToString(),
-        Tip: $"[threat] Fear of you\nHow over-mighty the Reach thinks your house. Past the mark, the houses begin to combine against it.\nThe houses draw together at {SphereSystem.CoalitionThreshold}" + (pressure > 0 ? $"; pressure {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."));
+    // the mark is said in words beside the figure, not as "52/40": it is where the houses draw together, not a ceiling (docs/STEAM_REVIEW.md, item 8)
+    figures.Add(new("threat", threat.ToString(), $"Fear of you, mark {SphereSystem.CoalitionThreshold}", threat >= SphereSystem.CoalitionThreshold ? "ember" : "ivory",
+        Tip: $"[threat] Fear of you\nHow over-mighty the Reach thinks your house: {threat}{(threat >= SphereSystem.CoalitionThreshold ? $", {threat - SphereSystem.CoalitionThreshold} past the mark" : $", {SphereSystem.CoalitionThreshold - threat} short of the mark")}. Past it, the houses begin to combine against it.\nThe houses draw together at {SphereSystem.CoalitionThreshold}" + (pressure > 0 ? $"; pressure {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."));
     figures.Add(new("scales", trust.ToString(), "Trust in office", trust < LadderSystem.TrustLow ? "ember" : trust >= LadderSystem.TrustHigh ? "good" : "ivory", Of: "100",
         Tip: $"[scales] Trust in the magistrates\n{Cap(trust < LadderSystem.TrustLow ? "the squares blame whoever holds office" : trust < 50 ? "a scandal costs twice the votes" : trust >= LadderSystem.TrustHigh ? "office is honoured" : "neither honoured nor blamed")}.\n{LadderSystem.TrustSays(w)}"));
 
@@ -222,7 +233,7 @@
                         {
                             <div class="sn-vote"><span class="ui-seg" role="radiogroup" aria-label="Your vote">@foreach (var (stance, label) in new[] { (1, "Vote for"), (-1, "Vote against"), (0, "Abstain") }) { bool isOn = motionNow != null && motionNow.Votes.TryGetValue(house.Id, out var mv) && mv == stance; <button class="@(isOn ? "on" : "")" title="@VoteTip(stance)" @onclick="() => G.Execute(new VoteCommand(pid, mo.Id, stance))">@label</button> }</span></div>
                         }
-                        @{ bool speaker = LadderSystem.SpeakerOf(w)?.Id == pid, chair = presides?.Id == pid, consul = sen.Election is { AmConsul: true }; }
+                        @{ bool speaker = LadderSystem.SpeakerOf(w)?.Id == pid, chair = presides?.Id == pid, consul = ElectionSystem.IsConsul(w, c.Offices, house.Id); }
                         @if (speaker || chair || consul)
                         {
                             <div class="sn-acts">
@@ -403,7 +414,29 @@
         var consuls = sen?.Offices?.Where(o => o.Elected).ToList() ?? new List<OfficeCard>();
         var others = sen?.Offices?.Where(o => !o.Elected).ToList() ?? new List<OfficeCard>();
         int heldByUs = sen?.Offices?.Count(o => o.Mine) ?? 0, vacant = others.Count(o => o.HolderHouse == null);
-        <p class="ui-lede sn-lede">@Bold((elect != null ? (elect.AmConsul ? "You hold the consulship. " : elect.NextIn == 0 ? "The consuls are elected at the end of this year. " : $"The consuls are elected in {elect.NextIn} years. ") : "") + $"{(others.Count == 1 ? "One office" : others.Count + " offices")} of the Reach {(others.Count == 1 ? "is" : "are")} filled by the Senate's commission{(vacant > 0 ? $", {vacant} of them vacant" : "")}; your house holds {heldByUs}.")</p>
+        @* what the engine does, in each age: under the Imperium no consul is elected and the throne holds the offices (Core's Consulship) *@
+        bool throneSits = ThroneSystem.Emperor(w) != null; int emptyNow = vacant + consuls.Count(o => o.HolderHouse == null);
+        string officesLede = OfficesLede(w.IsImperium, throneSits, emptyNow > 0, heldByUs, elect, w.Emergency != null, others.Count, vacant);
+        <p class="ui-lede sn-lede" data-consulship="@(w.IsImperium ? "throne" : elect != null ? "elected" : "none")">@Bold(officesLede)</p>
+        @if (w.IsImperium && consuls.Count > 0)
+        {
+            <Section Title="The consulship" Count="@consuls.Count.ToString()" Info="@Consulship.ImperiumSays(w, c.Offices)" data-consulship-imperium="1">
+                <Right><span>no election under the Imperium</span></Right>
+                <ChildContent>
+                @foreach (var o in consuls)
+                {
+                    var holder = OfficeSystem.Holding(w, o.Id) is { } hh ? w.Char(hh.CharacterId) : null;
+                    <div class="ui-row sn-row off-row @(o.Mine ? "mine" : "") @(o.HolderHouse == null ? "vacant" : "")" title="@o.Description" data-office="@o.Id">
+                        <div>@Face(w, holder, "podium")</div>
+                        <div class="sn-rmain"><div class="ui-row-nm">@o.Name</div>
+                            <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse}{(o.HolderHouseId == ThroneSystem.Emperor(w)?.Id ? ", by the throne" : "")} · since year {o.Since}") } else { <i>@(throneSits ? "empty: no consul is elected, and the throne takes it up at the year's end" : "empty: no consul is elected under the Imperium")</i> }</div></div>
+                        <div class="ui-cols">@if (o.Mine) { <span class="sn-tag mine">yours</span> }</div>
+                        <div></div>
+                    </div>
+                }
+                </ChildContent>
+            </Section>
+        }
         @if (sen?.Election is { } el)
         {
             var em = w.Emergency; string? danger = EmergencySystem.Danger(w); var emHolder = em != null ? w.Char(em.HolderId) : null; bool emMine = em != null && em.HolderId == pid;
@@ -604,7 +637,8 @@
                     }
                 </div>
                 <div class="sn-legit">
-                    <Meter Label="Legitimacy" Value="@s.Legitimacy" Max="100" Target="@(s.NextTitle != null ? s.NextRequirement : (double?)null)" Text="@(s.Legitimacy + (s.NextTitle != null ? $" / {s.NextRequirement}" : ""))" Tip="@(s.NextTitle != null ? $"Legitimacy {s.Legitimacy}; {s.NextTitle} asks {s.NextRequirement} (the brass tick)" : $"Legitimacy {s.Legitimacy}")" />
+                    @* the need is the brass tick and the line under the meter, never "26 / 10" beside the figure (docs/STEAM_REVIEW.md, item 8) *@
+                    <Meter Label="Legitimacy" Value="@s.Legitimacy" Max="100" Target="@(s.NextTitle != null ? s.NextRequirement : (double?)null)" Text="@s.Legitimacy.ToString()" Tip="@(s.NextTitle != null ? $"Legitimacy {s.Legitimacy}, and {s.NextRequirement} is needed for {s.NextTitle} (the brass tick): {(s.Legitimacy >= s.NextRequirement ? $"{s.Legitimacy - s.NextRequirement} more than it needs" : $"{s.NextRequirement - s.Legitimacy} short")}" : $"Legitimacy {s.Legitimacy}")" />
                 </div>
                 @if (s.Made is { } made)
                 {
@@ -796,6 +830,19 @@
     private static int _seenStamp;
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "consuls" => "offices", "chamber" or "move" or "offices" or "duties" or "ladder" or "orders" => Tab, _ => _view }; } }
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
+    /// <summary>The Offices tab's opening line, as the engine has it in each age: under the Imperium no consul is elected and the throne holds
+    /// the offices (OfficeSystem.TakeAll, at each year's end); in the Republic the count to the election, and the offices by commission.</summary>
+    private static string OfficesLede(bool imperium, bool throneSits, bool anyEmpty, int heldByUs, ElectionCard? elect, bool emergency, int others, int vacant)
+    {
+        string takesUp = anyEmpty ? ", and takes up at the year's end any that stands empty" : "";
+        if (imperium)
+            return throneSits ? $"No consul is elected under the Imperium, and no office is put to the Senate: the throne holds them all{takesUp}. Your house holds {heldByUs}."
+                              : $"No consul is elected under the Imperium, and no office is put to the Senate. The throne stands empty, and the offices are held as they were; your house holds {heldByUs}.";
+        string count = elect == null ? "" : elect.AmConsul ? "You hold the consulship. " : emergency ? "No election is held while the emergency powers run. " : elect.NextIn == 0 ? "The consuls are elected at the end of this year. " : $"The consuls are elected in {Counted.Years(elect.NextIn)}. ";
+        return count + $"{(others == 1 ? "One office" : others + " offices")} of the Reach {(others == 1 ? "is" : "are")} filled by the Senate's commission{(vacant > 0 ? $", {vacant} of them vacant" : "")}; your house holds {heldByUs}.";
+    }
+    /// <summary>A name that begins "The" as it is written in the middle of a sentence: "the Outer Compact".</summary>
+    private static string TheLower(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
     private const string MayMoveGenerals = " You have held a magistracy, so a triumph and leave to stand in absence are yours to move all the same.";
     private static string NoSeatLine(World w) => w.IsImperium ? "· only a house of rank, or a Judge, may" : "· the house has its votes but no voice: a voice comes by land of rank, a Judge at its head, a name great in arms, or enrolment by the census";
     private void Canvass(string nomineeId) { var names = G.Court().Senate?.Election?.Nominees.Select(x => x.HouseId).ToList() ?? new List<string>(); G.Execute(new CanvassCommand(G.World!.ProtagonistId, nomineeId, G.Turn!.Orders, _ => names)); }

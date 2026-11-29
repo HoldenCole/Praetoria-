@@ -186,7 +186,7 @@
                                 <td>@h.HeadName <span class="ui-dim">@h.HeadRank</span></td>
                                 <td><span class="ac-party" style="--pc:@h.PartyAccent"><i></i>@h.Party.Replace("The ", "")</span></td>
                                 <td class="n">@h.Weight</td><td class="n">@h.Worlds</td><td class="n">@h.Hulls</td>
-                                <td class="n"><b class="@(h.Disposition < -20 ? "ui-down" : h.Disposition > 20 ? "ui-up" : "")">@Signed(h.Disposition)</b></td>
+                                <td class="n"><b class="@(Regard.Tone(h.Disposition) == "down" ? "ui-down" : Regard.Tone(h.Disposition) == "up" ? "ui-up" : "")" title="@($"{h.HeadName} {Regard.Thinks(h.Disposition)} ({Regard.Signed(h.Disposition)})")">@Signed(h.Disposition)</b></td>
                             </tr>
                         }
                         </ChildContent>
@@ -271,7 +271,7 @@
             }
         </ChildContent>
         <Foot>
-                <span class="ac-foot-t">@(a.FinalTerm ? $"You leave at seventeen, commissioned into {(asked != null ? asked.Name : "the service")}. The world begins." : $"{Counted.Terms(termsLeft)} {Counted.Remain(termsLeft)} after this one.")</span>
+                <span class="ac-foot-t">@(a.FinalTerm ? $"You leave at {Counted.Word(AcademySystem.EntryAge + 1)}, commissioned into {(asked != null ? asked.Name : "the service")}. The world begins." : $"{Counted.Terms(termsLeft)} {Counted.Remain(termsLeft)} after this one.")</span>
                 <button class="ui-btn primary ac-end" @onclick="OnEndTerm" title="@(open > 0 ? $"{Counted.Matters(open)} unanswered: ending the term sets them aside" : a.FinalTerm ? "Pass out of the Academy and begin" : "End the term")">@(a.FinalTerm ? "Pass out" : "End the term")<Icon Name="chev" Tone="dark" Size="13" />@if (open > 0) { <span class="ac-badge">@open</span> }</button>
         </Foot>
     </WindowFrame>

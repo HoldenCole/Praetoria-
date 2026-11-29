@@ -242,6 +242,15 @@ refused in the strings of the screens (`tests/ProseTests.cs` reads `src/Core/Pre
 Reports another piece of work is rewriting at the moment (listed in `ContentValidator.HeldElsewhere`) are
 warned of rather than refused, until that work lands and they come off the list.
 
+**A number in words must be the number in the data** (docs/STEAM_REVIEW.md 8: the Academy's card said 17 and its words
+sixteen). `validate_praetoria.py` reads a start's own description ("You are Marcus Vega, sixteen, ...") and its first steps
+("You are sixty-eight.") and refuses an age in words that is not the protagonist's age in the file. A start at the Academy gives
+its protagonist the age the Academy enters a cadet at (`AcademySystem.EntryAge`, sixteen), and `tests/FactsTests.cs` holds the
+lectures' and the first steps' other figures in words to the engine's: the consuls every tenth year, the four parties, the six
+estates, the five nations, twenty years of tribute, twelve years to gutter out, of age at sixteen, a pool of six, the seats and
+worlds a start's steps name. Change one of those in the engine or a start and the test names the line to change with it. Where a
+screen writes a number in words, it makes the words from the figure (`Counted.Word`, `Counted.Nth`).
+
 ---
 
 ## 3. Condition reference (complete)

@@ -35,7 +35,7 @@ public static class ProfileProjection
         content.Traits.Nature.Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
 
     /// <summary>A word for a regard, from hatred to devotion.</summary>
-    public static string RegardWord(int d) => d >= 60 ? "devoted" : d >= 30 ? "a friend" : d >= 10 ? "well disposed" : d > -10 ? "indifferent" : d > -30 ? "cool" : d > -60 ? "hostile" : "an enemy";
+    public static string RegardWord(int d) => Regard.Word(d);   // the one scale of words every screen uses (Regard), so a word never contradicts its figure
 
     /// <summary>How a face is set toward the player, from -2 (an enemy's) to +2 (a friend's): the portrait's expression.</summary>
     public static int Mood(World w, string characterId)

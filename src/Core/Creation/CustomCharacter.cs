@@ -139,7 +139,7 @@ public static class CharacterWorkshop
     public static readonly string[] Skills = { "administration", "charisma", "diplomacy", "discipline", "economics", "engineering", "gunnery", "intrigue", "law", "leadership", "logistics", "oratory", "tactics" };
     public static readonly string[] Goods = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Influence, Resource.Exotics, Resource.Helium3, Resource.RareEarths, Resource.Isotopes };
     public static readonly string[] Accents = Presentation.Palette.Choices.Take(10).ToArray();   // gold, then the house list (docs/VISUAL_SYSTEM.md 10)
-    public const int MinAge = 16, MaxAge = 80, AcademyAge = 16;
+    public const int MinAge = 16, MaxAge = 80, AcademyAge = AcademySystem.EntryAge;   // one age for a cadet, the one AcademySystem.Enter gives
     /// <summary>A spouse from a named house (docs/CHARACTER.md): what it costs in a standard start, and what the head of that house and
     /// the new head think of each other on the first day.</summary>
     public const int SpouseHouseCost = 1, SpouseHouseRegard = 25, SpouseHouseRegardBack = 20;
@@ -269,7 +269,7 @@ public static class CharacterWorkshop
         if (c.Children.Count > lim.MaxChildren) no.Add($"at most {lim.MaxChildren} children in this mode");
         if (c.Siblings.Count > lim.MaxSiblings) no.Add($"at most {lim.MaxSiblings} siblings in this mode");
         int age = c.Academy ? AcademyAge : c.Age;
-        if (c.Academy && (c.Spouse != null || c.Children.Count > 0)) no.Add("a cadet of sixteen has no spouse or children");
+        if (c.Academy && (c.Spouse != null || c.Children.Count > 0)) no.Add($"a cadet of {Counted.Word(AcademyAge)} has no spouse or children");
         if (c.Spouse != null && (c.Spouse.Age < MinAge || c.Spouse.Age > MaxAge)) no.Add($"a spouse is between {MinAge} and {MaxAge}");
         foreach (var k in c.Children) if (k.Age < 0 || k.Age > age - MinAge) no.Add($"a child of {k.Age} is too old for a parent of {age}");
         foreach (var k in c.Siblings) if (k.Age < 0 || k.Age > MaxAge) no.Add("a sibling's age is out of range");

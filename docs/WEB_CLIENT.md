@@ -388,6 +388,29 @@ A count is said as a person says it. `Counted` (in the core) writes "1 hull" and
 the verb that agrees ("1 seat is counted", "4 seats are"). About 170 lines across the game used to write "hull(s)" and
 "year(s)"; none does now, and a test reads the source to keep it so.
 
+**One fact, one figure** (2026-11-29, docs/STEAM_REVIEW.md 8, "Numbers disagree"). What the critics saw, and what holds it now:
+
+- **The houses are counted one way.** `TheHouses` (Core) is every house on the rolls, of the Reach or gone into a state of its
+  own, and never the raiders or a nation beyond the Reach. The House window's "of 31 houses" left the five nations out while the
+  Senate's "36 houses" and the Houses window counted them in. Now the House window's ranks and its wealth table, the Senate, the
+  Houses window, the Chronicle, the map's legend, the orders' ranks, the start card and the adviser all count `TheHouses`. Where a
+  screen counts fewer its words say so: the Senate says "29 of the 30 houses sit" when one has broken away, and names it. The nations
+  are listed apart, under the Houses window's standings, and are named in the tooltips that count the houses.
+- **A word follows its figure.** `Regard` (Core) is the one scale of words for what someone thinks of you: devoted, a friend, well
+  disposed, leaning your way, indifferent (at nought only), leaning against you, cool, hostile, an enemy. The profile card, the
+  Houses window and the Academy's houses use it. A house has two figures and they are said apart, labelled: what its head thinks of
+  you, which is what the house acts on (how it leans on a motion of yours, whether it makes war on you, the price it trades and lends
+  at), said first and large; and what the rest of the house think of you on average, smaller beside it. The Houses window used to
+  say "thinks nothing of you" beside "+11 toward you" (the average of all its people) while its head stood at −78.
+- **"a/b" only for a part of a whole** (docs/VISUAL_SYSTEM.md 4.3): legitimacy against what the next rank needs is "Legitimacy,
+  80 needed" on the House window and a plain figure with the need as the meter's tick on the Senate, never "26/10".
+- **A number in words is made from the figure.** `Counted.Word` and `Counted.Nth` ("sixteen", "tenth"); the title's start card
+  reads `Scenario.AgeAtStart`, the age the game plays (an Academy start enters its cadet at `AcademySystem.EntryAge`), for its figure,
+  its words and its portrait.
+
+`tools/browser/facts.js` checks all of it on the screen; `tests/FactsTests.cs` holds it in Core, and the content check refuses a
+start whose words give its protagonist another age than its data.
+
 ## Running and testing it locally
 
 ```bash
@@ -439,7 +462,9 @@ Reports open as event windows with the cast's portraits; the first visitor steps
 - `Components/SenateScreen.razor` — **Senate**: the political system on the Senate-chamber set (`sets.js`): the heads of
   the great houses seated by influence, the speaker's podium (or the throne under the Imperium), house banners; panels for
   the spheres of power (every house's share of Navy, Treasury and Senate), threat and coalition pressure, the ladder of
-  titles with legitimacy and the three paths, the throne, succession, honors, crises and dampers.
+  titles with legitimacy and the three paths, the throne, succession, honors, crises and dampers. Its header counts the houses
+  that sit against all the houses (`TheHouses`); its consul line is Core's `Consulship`, so under the Imperium it says that no consul
+  is elected, and the Offices tab shows who holds the two consulships by the throne instead of a count to an election.
 - `Components/AcademyScreen.razor` — **Academy** (shown while the protagonist is 22 or younger): the parade-ground set at
   dawn with the cohort in ranks, the instructor on the dais, the cohort houses' banners; panels for your record and
   standing, the cohort with dispositions, bonds and marks, and the year so far.
@@ -471,7 +496,8 @@ Reports open as event windows with the cast's portraits; the first visitor steps
   brass floor plaque and its head on a plate before it, the greatest nearest the crest at the far end, smaller banners for
   the landless, a red pulse under any house at war with you; click a banner or a head for the house's card (title, culture,
   bloc, legitimacy, domain, navy, spheres, its people with marriage and intrigue actions, its worlds and stations, war and
-  peace) and a roster of every house with its disposition.
+  peace) and a roster of every house with what its head thinks of you, the figure the house acts on, and the rest of the
+  house's in its tooltip (`Regard`); the nations beyond the Reach in a table of their own under it, not counted among the houses.
 - `Components/ChronicleScreen.razor` — **Chronicle**: the archive set: stacks of lit spines on both walls, the chronicle
   as an illuminated timeline on the far wall (notable turns as gold marks, wars as red, the present in red), a reading
   table with one bound volume per ten turns, the open one showing its notable lines; click a volume to open it, and the

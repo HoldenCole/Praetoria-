@@ -59,7 +59,7 @@
                 <Cells><span class="ui-cell @(regard >= 30 ? "ui-up" : regard < 0 ? "ui-down" : "")" title="What they think of you">@Fig(regard)</span></Cells>
                 <Action><span class="hs-acts">
                     @if (f.Age >= 16) { <Plate Label="Adopt" Small="true" CostIcon="public-speaker" CostText="@HouseholdSystem.AdoptInfluence.ToString()" Locked="@(adopt != null)" Disabled="@(adopt != null)" ShowNeed="false" Need="@(adopt ?? "")" Tip="[family-tree] Adopt as an heir\nThey take your name and stand in the line as your child. Your grown children by blood will not thank you." OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Adopt, fid))" /> }
-                    else { <span class="hs-mute-s" title="At sixteen they choose whether to stay">at sixteen they choose</span> }
+                    else { <span class="hs-mute-s" title="@($"At {Counted.Word(DynastySystem.AgeOfMajority)} they choose whether to stay")">at @Counted.Word(DynastySystem.AgeOfMajority) they choose</span> }
                     <Plate Label="Send them home" Small="true" Locked="@(release != null)" Disabled="@(release != null)" ShowNeed="false" Need="@(release ?? "")" Tip="They go back to the house of their birth, and think the worse of you." OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Release, fid))" />
                 </span></Action>
             </Row>

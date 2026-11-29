@@ -19,7 +19,7 @@
     @foreach (var o in OrderSystem.All)
     {
         var (score, parts) = os.Measure(w, house, o); int tier = OrderSystem.Tier(score); int next = OrderSystem.NextAt(score);
-        int rank = 1 + w.Houses.Values.Count(h => h.Id != PirateSystem.HouseId && h.Id != house.Id && h.Order(o) > score);
+        int rank = 1 + TheHouses.Of(w).Count(h => h.Id != house.Id && h.Order(o) > score);   // among the houses as every screen counts them
         <div class="sn-order order-row @(house.Calling == o ? "calling" : "")" title="@string.Join(" · ", parts.Select(p => $"{p.what} +{p.points}"))">
             <span class="sn-ic @(tier >= 2 ? "mine" : "")"><Icon Name="@OrderIcon(o)" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="22" /></span>
             <div class="sn-order-main">

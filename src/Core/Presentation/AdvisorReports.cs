@@ -55,7 +55,7 @@ public static class AdvisorReports
             : w.Sieges.Values.Any(s => w.Holding(s.HoldingId)?.OwnerId == house.Id) ? "A world of ours is blockaded; its yield reaches us halved."
             : house.Debt > 0 ? $"We owe {Money.Credits(house.Debt)}{(house.LenderId.Length > 0 ? $" to the bank of {w.House(house.LenderId)?.Name}" : "")}; {(EdictSystem.Stay(w) is { } stay ? $"nothing falls due while {EdictSystem.Lower(stay.Name)} stands, until year {stay.Until}" : "the instalments fall due each turn")}. {Money.Held(t)} credits banked."
             : w.HoldingsOf(house.Id).Any(h => h.IsPlanet && h.Prosperity < 35) ? $"{w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Prosperity < 35).OrderBy(h => h.Prosperity).First().Name} languishes; coin invested there would lift it. {Money.Held(t)} credits banked."
-            : $"The domain yields; {Money.Held(t)} credits banked, {t.Materials} materials, {t.Manpower} manpower. We stand {Wealth.RankOf(w, house.Id)}{(Wealth.RankOf(w, house.Id) == 1 ? "st" : Wealth.RankOf(w, house.Id) == 2 ? "nd" : Wealth.RankOf(w, house.Id) == 3 ? "rd" : "th")} in wealth among {w.Houses.Keys.Count(h => !World.Outsider(h))} houses. The {house.TaxPolicy} tithe stands.";
+            : $"The domain yields; {Money.Held(t)} credits banked, {t.Materials} materials, {t.Manpower} manpower. We stand {Wealth.RankOf(w, house.Id)}{(Wealth.RankOf(w, house.Id) == 1 ? "st" : Wealth.RankOf(w, house.Id) == 2 ? "nd" : Wealth.RankOf(w, house.Id) == 3 ? "rd" : "th")} in wealth among {TheHouses.Count(w)} houses. The {house.TaxPolicy} tithe stands.";
         list.Add(new AdvisorReport("Steward", steward?.Name, stewardLine, t.Credits < 5) { Role = HouseholdSystem.Steward, Vacant = house.Duty(HouseholdSystem.Steward) == null, AdvisorId = steward?.Id, Urgent = t.Credits < 0 || (upkeepHint > 0 && t.Credits < 5) });
 
         // Admiral — from intel, not truth (GDD §19 mixed visibility)
@@ -105,9 +105,9 @@ public static class AdvisorReports
         // Envoy — who thinks ill of the head
         var envoy = Post(HouseholdSystem.Envoy);
         var coldest = HouseholdSystem.EnvoyChoice(w, house, p); var coldHead = coldest != null ? Economy.HeadOf(w, coldest) : null; int cold = coldHead != null ? w.GetRelationship(coldHead.Id, p.Id)?.Disposition ?? 0 : 0;
-        int illWishers = w.Houses.Values.Count(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) is { } oh && (w.GetRelationship(oh.Id, p.Id)?.Disposition ?? 0) <= -30);
+        int illWishers = TheHouses.Of(w).Count(h => h.Id != house.Id && Economy.HeadOf(w, h) is { } oh && (w.GetRelationship(oh.Id, p.Id)?.Disposition ?? 0) <= -30);
         string envoyLine = coldest == null ? "There is no house to call on."
-            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({cold:+0;-0;0}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more think ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name} ({cold:+0;-0;0}).")
+            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({Regard.Signed(cold)}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more think ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name}, who {Regard.Thinks(cold)} ({Regard.Signed(cold)}).")
               + (envoy == null ? " Nobody calls on anybody for the house." : house.Duty(HouseholdSystem.Envoy)!.LastReport.Length > 0 ? " " + house.Duty(HouseholdSystem.Envoy)!.LastReport : "");
         list.Add(new AdvisorReport("Envoy", envoy?.Name, envoyLine, cold <= -50 && envoy == null) { Role = HouseholdSystem.Envoy, Vacant = envoy == null, AdvisorId = envoy?.Id });
 

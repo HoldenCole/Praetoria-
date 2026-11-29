@@ -178,8 +178,8 @@ public static class YearMoments
             var parents = Parents(c).Select(w.Char).Where(x => x is { Alive: true }).Select(x => x!).ToList();
             list.Add(new Moment(OfAge, "of_age:" + c.Id, you ? HeadOfAge : isHeir ? HeirOfAge : ChildOfAge, "Of age",
                 you ? "You come of age" : isHeir ? "Your heir comes of age" : $"Your {(F(c) ? "daughter" : "son")} comes of age",
-                you ? "You are sixteen. The regency is over, and the house is yours to rule." : $"{c.Name} is sixteen and of age today{goes}.", "Mark the day", "laurels",
-                new[] { new MomentFace(c.Id, Join(tie, "sixteen")) }, Faces(w, head, parents, c.Id), "",
+                you ? $"You are {Counted.Word(c.Age)}. The regency is over, and the house is yours to rule." : $"{c.Name} is {Counted.Word(c.Age)} and of age today{goes}.", "Mark the day", "laurels",
+                new[] { new MomentFace(c.Id, Join(tie, Counted.Word(c.Age))) }, Faces(w, head, parents, c.Id), "",
                 c.Id, YearInBrief.Family, "good", you ? "You came of age, and the regency is over." : $"{c.Name} came of age{goes}.", "dynasty"));
         }
     }
