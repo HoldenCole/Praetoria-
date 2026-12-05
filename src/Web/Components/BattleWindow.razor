@@ -1,0 +1,121 @@
+@inject GameClient G
+@* The battle window (docs/MILITARY.md, "A battle in three rounds"): a battle the player's fleets have joined, fought round by round. Both
+   commanders' faces with their tactics, each side's hulls as a bar, the read of the other admiral, the hand of tactics as cards (one
+   played once is marked so), and after a round both cards turned over with what the round did: the edge, the dice, the blows and the
+   hulls lost. At the end, the result. "Leave it to the admiral" fights the rest at once. A round is final, and the window says so.
+   The scripts know it by .overlay[data-battle], its cards by [data-tactic], the bars by [data-hulls], the read by [data-read], the last
+   round by [data-round] and the end by [data-result]. *@
+@{
+    var w = G.World!; var fs = G.Turn!.Fleets; string mine = w.Protagonist?.HouseId ?? "";
+    var live = FleetSystem.Joined(w, BattleId);
+    if (live != null) _b = live;
+}
+@if (_b is { } b && b.Involves(mine))
+{
+    var us = b.Side(mine); var them = b.Other(mine); bool att = b.Attacker.HouseId == mine;
+    var rec = live == null ? w.Battles.LastOrDefault(r => r.SystemId == b.SystemId && r.Involves(mine) && r.Turn == b.Turn + 1) : null;
+    var last = b.Rounds.LastOrDefault();
+    string foe = w.House(them.HouseId)?.Name ?? them.HouseId;
+    string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {JoinedBattle.RoundCount}" : "The result";
+    <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(58rem, calc(100vw - 2rem))" OnClose="Close">
+        <ChildContent>
+            <div class="bt-sides">
+                @Side(us, true)
+                <span class="bt-vs" aria-hidden="true">against</span>
+                @Side(them, false)
+            </div>
+            @if (last != null)
+            {
+                string ours = att ? last.AttackerTactic : last.DefenderTactic, theirs = att ? last.DefenderTactic : last.AttackerTactic;
+                int edge = att ? last.Edge : -last.Edge; int lostUs = att ? last.AttackerLost : last.DefenderLost, lostThem = att ? last.DefenderLost : last.AttackerLost;
+                int diceUs = att ? last.AttackerDice : last.DefenderDice, diceThem = att ? last.DefenderDice : last.AttackerDice;
+                double blowUs = att ? last.AttackerBlow : last.DefenderBlow, blowThem = att ? last.DefenderBlow : last.AttackerBlow;
+                <div class="bt-round" data-round="@last.N">
+                    <div class="bt-turned">
+                        <span class="bt-face mine @(edge > 0 ? "edge" : "")" data-shown="@ours"><Icon Name="@Glyph(ours)" Tone="brass" Size="20" /><b>@BattleTactics.Card(ours).Name</b><small>yours</small></span>
+                        <span class="bt-vs small">round @last.N</span>
+                        <span class="bt-face theirs @(edge < 0 ? "edge" : "")" data-shown="@theirs"><Icon Name="@Glyph(theirs)" Tone="ivory" Size="20" /><b>@BattleTactics.Card(theirs).Name</b><small>theirs</small></span>
+                    </div>
+                    <p class="bt-said">@EdgeSays(ours, theirs, edge) Dice: yours @Dice(diceUs), theirs @Dice(diceThem). Blows: yours @blowUs.ToString("0.0"), theirs @blowThem.ToString("0.0").</p>
+                    <p class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @Counted.Hulls(lostUs).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @Counted.Hulls(lostThem).</span>@if (last.Prizes > 0) { <span> Prize crews took @Counted.Hulls(last.Prizes).</span> }</p>
+                    @if (last.Fell.Length > 0) { <p class="bt-fell">@last.Fell</p> }
+                </div>
+            }
+            @if (live != null)
+            {
+                var read = fs.ReadOf(w, b, mine); var hand = fs.Hand(w, us);
+                <p class="bt-read" data-read="@read.Tactic" data-read-in="@read.InTen"><Icon Name="spyglass" Tone="brass" Size="16" />@read.Says.<span class="ui-info" title="@string.Join("\n", read.Why.Select(x => x + "."))" tabindex="0" aria-label="Why">i</span></p>
+                <div class="bt-hand">
+                    @foreach (var card in BattleTactics.Cards)
+                    {
+                        string id = card.Id; bool spent = us.Spent.Contains(id); string? no = fs.TacticRefusal(w, us, id);
+                        <PickCard Icon="@Glyph(id)" Label="@card.Name" Sub="@(card.Once ? "Once a battle" : "Any round")" Locked="@(no != null)" Mark="@(spent ? "played" : "")"
+                                  Tip="@(card.Says + (no != null && !spent ? " Not now: " + no + "." : ""))" Class="@("bt-card" + (spent ? " spent" : ""))" data-tactic="@id" data-spent="@(spent ? "1" : "0")" OnClick="() => Play(id, no)" />
+                    }
+                </div>
+                <p class="bt-note">A round played is final: Undo does not take it back, nor what was done before it this year.</p>
+            }
+            else if (rec != null)
+            {
+                bool won = rec.WinnerId == mine; bool withdrew = rec.Withdrew.Length > 0 && (rec.Withdrew == "attacker") == att;
+                <div class="bt-result @(won ? "good" : "bad")" data-result="@(won ? "won" : "lost")">
+                    <h3>@(won ? "You hold the field" : withdrew ? "You withdrew" : "The day is theirs")</h3>
+                    <p>Hulls lost: yours @rec.LostBy(mine), @foe's @rec.LostBy(them.HouseId).@(won || us.Left == 0 ? "" : rec.Scattered > 0 ? " What was left had no port to run to, and scattered." : $" The {Counted.Hulls(us.Left)} left to you {(us.Left == 1 ? "falls" : "fall")} back.")</p>
+                    <ol class="bt-log">
+                        @foreach (var r in rec.Rounds)
+                        {
+                            string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
+                            <li>@BattleTactics.Card(o).Name against @BattleTactics.Card(t).Favours: you lost @(att ? r.AttackerLost : r.DefenderLost), they lost @(att ? r.DefenderLost : r.AttackerLost)@(r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : "").</li>
+                        }
+                    </ol>
+                    @foreach (var n in rec.Notes.Where(n => n.Contains("withdrew") || n.Contains("weaker side") || n.Contains("scattered"))) { <p class="bt-note">@(n).</p> }
+                </div>
+            }
+        </ChildContent>
+        <Foot>
+            @if (live != null) { <button class="btn" data-battle-leave="1" title="The admiral fights the rounds that are left, at once" @onclick="Leave">Leave it to the admiral</button> }
+            <button class="btn primary" data-battle-close="1" title="@(live != null ? "The battle waits: an unfought battle is fought by the admiral as the year ends" : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
+        </Foot>
+    </Box>
+}
+@code {
+    [Parameter] public string BattleId { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>The battle as last seen: when the last round ends it, the window still shows its sides beside the result.</summary>
+    private JoinedBattle? _b;
+
+    private RenderFragment Side(BattleSide s, bool ours) => __builder =>
+    {
+        var w = G.World!; var c = s.CommanderId.Length > 0 ? w.Char(s.CommanderId) : null; var house = w.House(s.HouseId);
+        var fallen = s.FallenId.Length > 0 ? w.Char(s.FallenId) : null;
+        <div class="bt-side @(ours ? "mine" : "theirs")" data-side="@(ours ? "ours" : "theirs")">
+            @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
+            else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
+            <div class="bt-who">
+                <b>@(ours ? "Yours" : house?.Name ?? s.HouseId)</b>
+                <span>@(c != null ? c.Name : "No admiral aboard")@(c != null ? ", tactics " + s.Tactics : "")</span>
+                @if (fallen != null) { <span class="bt-fallen">@fallen.Name @(s.Killed ? "is killed" : "is wounded")</span> }
+                <span class="bt-bar" data-hulls="@s.Left" data-of="@s.Hulls"><Meter Label="Hulls" Value="@s.Left" Max="@Math.Max(1, s.Hulls)" Text="@($"{s.Left} of {s.Hulls}")" Color="@(ours ? "" : "#b8452f")" Tip="@($"{Counted.Hulls(s.Left)} left of the {s.Hulls} that joined the battle")" /></span>
+            </div>
+        </div>
+    };
+
+    private static string Glyph(string tactic) => tactic switch
+    {
+        BattleTactics.Press => "crossed-sabres", BattleTactics.Line => "checked-shield", BattleTactics.Skirmish => "target-arrows",
+        BattleTactics.Boarding => "plain-dagger", BattleTactics.Torpedoes => "cannon", _ => "anticlockwise-rotation",
+    };
+    private static string Dice(int hundredths) => "×" + (hundredths / 100.0).ToString("0.00");
+    private static string EdgeSays(string ours, string theirs, int edge) =>
+        edge > 0 ? $"The edge was yours: {BattleTactics.Card(ours).Favours} beats {BattleTactics.Card(theirs).Favours}."
+        : edge < 0 ? $"The edge was theirs: {BattleTactics.Card(theirs).Favours} beats {BattleTactics.Card(ours).Favours}."
+        : "Neither had the edge.";
+
+    private void Play(string tactic, string? refusal)
+    {
+        if (refusal != null) return;
+        G.PlayTactic(BattleId, tactic);
+    }
+    private void Leave() => G.LeaveToAdmiral(BattleId);
+    private Task Close() => OnClose.InvokeAsync();
+}

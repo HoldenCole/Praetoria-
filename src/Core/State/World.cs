@@ -153,6 +153,9 @@ public sealed class World
     public List<SeatDemand> SeatDemands { get; set; } = new();
     /// <summary>The battles fought, newest last: the last sixty are kept (docs/PLAYTHROUGH.md 10).</summary>
     public List<BattleRecord> Battles { get; set; } = new();
+    /// <summary>The battles of the player's house joined as the year turned and not yet fought out (docs/MILITARY.md, "A battle in three
+    /// rounds"): each waits for the head to play it round by round, or is fought by the admiral before the year's end.</summary>
+    public List<JoinedBattle> Joined { get; set; } = new();
     /// <summary>The rulings of the courts that touched the player's house, newest last (docs/PLAYTHROUGH.md 12).</summary>
     public List<JudgmentRecord> Judgments { get; set; } = new();
     /// <summary>The charges another house has brought against one of the player's house that wait a year to be heard

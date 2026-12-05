@@ -413,6 +413,7 @@ public sealed class TurnController
         var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;
         Presentation.YearInBrief.MarkActed(World, ahead);
         Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
+        using (Perf.Time("end:battles")) { _fleets.FightJoined(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")
         using (Perf.Time("end:orders")) { StandingOrders.Run(World, _content.Trade); }   // the standing orders on the Exchange, before the marshal buys fuel: he buys only what they left short (docs/ECONOMY_MARKET.md, "Standing orders") — RNG-free
         using (Perf.Time("end:sites")) { ProjectSystem.Restart(World); }   // a stalled site whose house now has the money starts again (docs/MONEY.md) — RNG-free
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free

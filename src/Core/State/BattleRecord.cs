@@ -23,8 +23,15 @@ public sealed class BattleRecord
     public double DefenderPower { get; set; }
     /// <summary>What told in it, in words: the ground, the stances, who led, how ready the crews were.</summary>
     public List<string> Notes { get; set; } = new();
+    /// <summary>The battle round by round (docs/MILITARY.md, "A battle in three rounds"): empty for one fought before there were rounds.</summary>
+    public List<BattleRound> Rounds { get; set; } = new();
+    /// <summary>The side that withdrew ("attacker", "defender"), or "".</summary>
+    public string Withdrew { get; set; } = "";
+    /// <summary>The attacker's chance before a shot was fired, in a hundred, by the staff's reckoning of the rounds; -1 in a record kept
+    /// before there were rounds, whose chance was each side's weight against the other's.</summary>
+    public int Chance { get; set; } = -1;
     /// <summary>The attacker's chance of winning before a shot was fired, in a hundred.</summary>
-    public int AttackerChance() => AttackerPower + DefenderPower <= 0 ? 50 : (int)Math.Round(100 * AttackerPower / (AttackerPower + DefenderPower));
+    public int AttackerChance() => Chance >= 0 ? Chance : AttackerPower + DefenderPower <= 0 ? 50 : (int)Math.Round(100 * AttackerPower / (AttackerPower + DefenderPower));
     public bool Involves(string houseId) => AttackerId == houseId || DefenderId == houseId;
     /// <summary>The year the battle is written under. Battles are fought as the year turns (<see cref="Turn"/> is the turn they were
     /// fought at, the year that opens), and belong to the year that ended, as everything written at a year's end does and as the

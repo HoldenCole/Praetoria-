@@ -18,13 +18,16 @@ Every fleet fights in a **stance**, set free of charge (`SetStanceCommand`):
 | boarding | ×1.15 | ×1.3 | the press with prize crews: on victory, 2 manpower buys one hull per four the enemy lost |
 
 The wheel: **the line beats the press, the press beats the skirmish, the skirmish beats the line** (boarding counts as the
-press); the side with the edge fights at ×1.15. The dominant stance of a side is its largest fleet's. Rival houses pick a
+press); the side with the edge fights at ×1.15. The dominant stance of a side is its largest fleet's. In a battle on the map,
+fought in three rounds (below, "A battle in three rounds"), the stance is the order of battle its admiral leans to and the edge is a
+round's; the figures in this table hold for the battles beyond the Reach. Rival houses pick a
 stance by the odds (`NpcAi.Posture`): press when they outgun every enemy by half, skirmish when outgunned, boarding when
 a tactician has manpower to spare.
 
 A fleet's **loadout** is guns or **torpedoes** (`SetLoadoutCommand`, loaded at a world of your own with an isotope in
 store): with isotopes in the house's store a torpedo fleet fights at ×1.25 and burns one isotope a battle whatever the
-outcome; with the magazines empty the tubes are so much dead weight. This is the GDD's "special materials needed for
+outcome (on the map, torpedoes are a card played once a battle, and the isotope is spent when it is played); with the magazines
+empty the tubes are so much dead weight. This is the GDD's "special materials needed for
 weapons" made tactical.
 
 ## Command: the front, the flag, the Achilles
@@ -488,10 +491,153 @@ A war for a throne is not ended this way (docs/THRONE.md). `tests/WarWearinessTe
 and refused with its year before; the terms sent, the report bound and its answers open, the tribute paid and the war over; the
 envoy asking no price of a house behind; and a weary war with the player never standing unanswered for four years.
 
+## A battle in three rounds
+
+Built 2026-12 for the players' wishes 2 and 3 ("war as a minigame"). The war gamer's complaints were that a battle was one roll of
+the whole (six hulls against two could lose four to none) and that the order of battle was set blind, a year ahead, against a
+stance nobody could see. Now every battle on the map is fought in rounds of tactics, on the same arithmetic whether the player
+plays it by hand or the admirals fight it. The engine is `FleetSystem.Rounds.cs` (`Engage`, `Fight`, `Leanings`, `ReadOf`,
+`PlayRound`, `LeaveToAdmiral`, `FightJoined`, `Conclude`); the state is `JoinedBattle` (`World.Joined`); the commands are
+`PlayTacticCommand` and `LeaveToAdmiralCommand` (`BattleCommands.cs`); the window is `BattleWindow.razor`. The battles beyond the
+Reach (expeditions) keep their own arithmetic and the stance table above.
+
+### The rounds
+A battle is three rounds, unless a side withdraws or has no hull left first. Each round both sides play a tactic from a hand of six
+cards:
+
+| card | strikes | takes | when |
+|---|---|---|---|
+| Press | 0.14 | ×1.2 | any round |
+| Line | 0.11 | ×1.0 | once a battle |
+| Skirmish | 0.08 | ×0.7 | once a battle |
+| Boarding | 0.14 | ×1.2 | once, if the house has the manpower (2); prize crews take one hull in four the enemy loses that round, by chance for the fraction |
+| Torpedoes | 0.21 | ×1.0 | once, if a fleet there is loaded with torpedoes and the house has an isotope; one isotope is spent |
+| Withdraw | 0.04 | ×0.5 | any round: break off after it |
+
+"Strikes" is the share of the side's power in the blow, "takes" how much of the other side's blow lands on it. The triangle decides
+the edge: **the line beats the press, the press beats skirmish, skirmish beats the line**; boarding counts as the press, and
+**skirmish beats torpedoes** (the skirmishers scatter before the spread, as the card says). Withdraw has no edge either way.
+
+Each side's blow is
+
+    power left × the card's strike × (1 ± 0.3 for the edge) × (1 + 0.03 a point of tactics its commander has over the other's) × dice 0.8 to 1.2
+
+and the hulls it sinks are counted through the other side's hulls in the order their wrecks are counted (`ApplyLosses`), each
+weighing what it adds to its side's power (its class, readiness, commander, captain, veterancy, the ground, the flag, a campaign):
+whole hulls while the blow covers their weight, and the next one by chance for the fraction left. Since each side strikes with a
+share of what it has left, the losses follow the odds: the stronger side sinks more and loses less, and the gap grows every round.
+In a battle on the map the order of battle (the stance) and the torpedoes no longer multiply a fleet's power: they are cards now.
+
+**Withdraw** takes a parting blow in its round (it strikes little and takes half), loses the battle and keeps the hulls left, which
+fall back to a port of the house as a beaten fleet always has, or scatter where there is none. **The result** after round 3 is the
+side with more power left; the holder keeps the field on a tie. The rest of the aftermath is as it was: veterancy, the crews'
+loyalty, who learns, prisoners, the beaten side falling back, the standard, glory, the war's ledger and score, friction.
+
+**A commander may fall** in any round in which their side lost hulls: the chance is 0.6 × the share of the side's hulls lost that
+round, twice at the front, never from the flag, at most one in two; of those who fall, 3 in 10 are killed and the rest wounded. The
+fleet's captain takes the command (or its admiral, where the captain had it), and the side fights the rest of the battle at what the
+new commander is worth against the fallen, never below ×0.75. Measured over 600 battles each: outnumbered three to one, a commander
+in the line falls 111 times, at the front 198; at even odds, 17. `AdmiralDeathChance` now serves only the expeditions beyond the Reach.
+
+### The admirals' choice and the read
+An admiral left to fight picks by weights over what is left in the hand (`Leanings`): 1 each, +2 for the fleet's order of battle
+(its stance), +1 to the press for a bold commander (Ambitious, Arrogant, Cruel, Proud, Ruthless, Vengeful), +1 to the line for a
+careful one (Paranoid, Strategist), +2 to torpedoes in the first round, +1 to the press when more than half again as strong, +1 to
+skirmish when under 0.8 of the other's power, +1 to the card that beats what the other side played in the last round, and a skilled
+admiral (tactics 4 or more, or a Tactician) +2 to the card that beats what the other side most likely plays. A beaten side
+withdraws from the second round with weight 3 when its power has fallen under a quarter of the other's (bold), a half (careful) or
+0.35.
+
+Before each round the window gives **the read** of the other admiral: "Their admiral favours the press (about 6 in 10)". It names
+their true pick with the chance the house's eyes allow, and otherwise a pick drawn from their leanings; the figure in ten is honest
+either way (of the reads that say about 6 in 10, 61% came true; 3 in 10, 29%; 9 in 10, 89%: `TheRead_IsHonest`). How often it is
+true (`Reliability`): 0.10, plus 0.30 × the house's intelligence on their fleets there (100 in its own space, 65 beyond), plus 0.06 a
+point of tactics its commander has over theirs (less where they have more), plus 0.25 where their order of battle was counted at a
+parley; between 0.05 and 0.9. The "i" beside the read gives these reasons in words.
+
+What a read is worth, measured at eight hulls against eight with the player attacking (`TheRead_IsWorthHaving`): left to the
+admiral the attacker wins 35 in 100 (a tie in what is left goes to the holder); a player who plays the card that beats the read wins
+49 when the read is true one time in five, 58 at one in two, 71 at nine in ten, and 75 when it is always true.
+
+**Why the edge is 0.3.** Smaller, and the read is not worth the reading: at an edge of 0.15 a perfect read took an even fight to
+about 61 in 100. Larger, and the cards outweigh the hulls: at 0.5 it took it to 83, and a weaker fleet played well beat a stronger
+one too often for the losses to follow the odds. At 0.3 the read is worth twenty to forty points in an even fight and nothing that
+turns a battle at two to one.
+
+### Measured
+Plain hulls of one weight, the orders of battle drawn, a side boarding three times in ten and loaded with torpedoes two in ten,
+fought out by the admirals, 4000 battles a row (`TheMeasuredTable`; the holder is the stronger side in half of them):
+
+| hulls | odds | the weaker side wins | the stronger loses | the weaker loses | the weaker withdrew |
+|---|---|---|---|---|---|
+| 6 v 6 | 1:1 | 50.0% | 33% | 33% | 0% |
+| 6 v 5 | 1.2:1 | 17.4% | 27% | 40% | 0% |
+| 6 v 4 | 1.5:1 | 2.2% | 20% | 51% | 8% |
+| 8 v 4 | 2:1 | 0.0% | 14% | 64% | 34% |
+| 6 v 3 | 2:1 | 0.1% | 13% | 61% | 38% |
+| 12 v 6 | 2:1 | 0.0% | 13% | 65% | 31% |
+| 6 v 2 | 3:1 | 0.0% | 7% | 72% | 50% |
+| 9 v 3 | 3:1 | 0.0% | 7% | 74% | 58% |
+| 12 v 4 | 3:1 | 0.0% | 6% | 75% | 60% |
+
+The losses are the share of each side's hulls. At two to one the weaker side as good as never holds the field and the stronger
+loses about one hull in seven; at three to one, one in fifteen. **The war gamer's check**: six hulls against two, 2000 battles in
+the line, the six win every one and lose 0.38 hulls a battle (the worst, 3), the two lose 1.31
+(`TheWarGamersComplaint`). The blind order of battle is gone: the stance is only what an admiral leans to, the player sees a read
+before each round and both cards turned over after it.
+
+**The staff's chance** (`ChanceOf`, used by the Military window's brief, the staff's odds of a voyage and the battle's record) is the
+rounds' own reckoning, not the ratio of power: battles of eight hulls a side fought out at each ratio from 1 to 4, 600 a ratio, once,
+by a fixed seed, kept rising, and read the same from either side (one side's chance is a hundred less the other's). It is steep, as
+the table is: 50 at even, 78 at 1.1 to 1, 92 at 1.2, 98 at 1.3, 99 from 1.5. A battle won against these odds says so in its record
+("The weaker side won: at these odds that happens N times in 100").
+
+### The player's battles: joined, then fought
+With "Your battles: fight them yourself" in the Options (the default), a battle of the player's house is not fought as the year
+turns: it is **joined** (`World.Joined`) and waits in the year as a question, "Battle at X", with an alert "Battle at X: your
+fleet and House Y's are joined", and a strip on the Military window. Its fleets cannot be ordered away, detached, laid up, paid
+off, merged, hired out or sent on an expedition while it waits, and no siege moves in that system.
+
+The **battle window** shows both commanders' faces with their tactics, each side's hulls as a bar, the read with its reasons, the
+hand as cards (a card played once is marked "played", one that cannot be played says why), and after each round both cards turned
+over with the edge, the dice, both blows and the hulls each side lost, any prizes and a commander who fell. At the end it gives the
+result and the rounds as a list. **"Leave it to the admiral"** fights the rest at once by the admirals' choice. A battle left
+unfought is fought by the admiral at the year's end, before the year's other business (`TurnController.EndTurn`). With "leave them
+to your admirals" the player's battles are fought as the year turns, like everyone else's.
+
+**A round is final.** Undo does not take back a round played, nor what was done before it in the year; the window says so. The
+chance of a battle is drawn by hash: its seed is drawn as it is joined, and each round's draws (both picks, the read, the dice, the
+fractions, the falls, the prizes) come from that seed and the round's number, so a reloaded game plays the same rounds, and a read
+that comes true names the very pick the round will use.
+
+**Dating.** A battle fought as the year turns is written under the year that ended, as before. A battle joined as the year turns
+is fought in the new year and written under that year; its reports (the flags `battle_won`, `battle_lost`, `fought_at_the_front`,
+`hulls_captured`, `became_achilles` and the officers' marks) are held through the next turn of the year
+(`battle_marks_held`), so they come as the next year opens, as a battle's always did.
+
+### Every other battle
+Battles between other houses, and the player's when left to the admirals, are fought at once as the year turns, on the same rounds,
+with the admirals' choice on both sides. The chronicle gives the rounds in a line ("The rounds at X: ..."), the battle's record keeps
+them (`BattleRecord.Rounds`, with `Withdrew` and `Chance`), and the Military window's "Your battles" lists them under each battle.
+A battle costs a few rounds of arithmetic, no more than the one roll did.
+
+### Tests
+`tests/WishBattleATests.cs`: the measured table and the 6 against 2 check; the triangle and skirmish against torpedoes; the hand's
+rules (once a battle, the manpower, the load and the isotope); withdraw; a commander's fall; the read honest, truer with intelligence
+and a better admiral, and worth having; a joined battle as a question and an alert, its fleets held and no siege; a round final
+across a reload; a battle unfought fought at the year's end with its reports held; other battles in rounds with their log; and the
+staff's odds read the same from either side. Moved to another seed or a wider window, each with a comment saying why:
+`MilitaryDepthTests.ABattle_ConsumesIsotopes...` (a seed where torpedoes and boarding are played), `WarEventsTests.ABattleTheHouseLoses...`
+(0.31: at 0.3 the beaten admiral is killed in a round), `NavyTests.When_the_admiral_falls...` (12 hulls and seed 17: against 400 the
+fleet went down with its admiral), `NavyTests.A_wars_year_is_written_down...` (forty against six now sink all six),
+`PersonaWarCTests.C3` (12 against 6, seed 3: forty left none to scatter) and `PersonaWarCTests.C11` (18 hulls: at ten against ten
+the chance was at its floor already).
+
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
 `supply_low`, `fleet_restive`, `fleet_mutinous`, `campaign_declared`, `campaign_open`, `campaign_over`; counters
-`valour:<character>`, `campaigns`, `campaign_until:<house>`. A command by service, for a year after: `service_given`,
+`valour:<character>`, `campaigns`, `campaign_until:<house>`, `battle_marks_held` (the turn through which a battle fought by hand keeps
+the battle's flags for its reports). A command by service, for a year after: `service_given`,
 `service_ended`, `service_asked`; counters `service_commands`, `service_commands_others`, `legates_named`, `officers_lent`,
 `commands_sought`, `service_commands_ended`, `service_went_over`, `sought:<character>`,
 `service_refused:<asker>:<character>` (the year the player's head said no, or let the ask lapse).

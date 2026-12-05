@@ -49,9 +49,9 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war";
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", Battle = "battle";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -63,6 +63,7 @@ public static class Questions
         var list = new List<Question>(); var w = tc.World;
         if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } me || w.House(me.HouseId) is not { } house) return list;
         var ctx = new CommandContext(w, NoRng);
+        Battles(w, tc, ctx, me, house, list);
         TakeASide(w, tc, ctx, me, house, list);
         Recalls(w, tc, ctx, me, house, list);
         PowerfulCharges(w, tc, ctx, me, house, list);
@@ -77,6 +78,31 @@ public static class Questions
         PeaceAbroad(w, tc, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
         return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
+    }
+
+    // ---------------- a battle joined: fight it by hand, or leave it to the admiral (docs/MILITARY.md, "A battle in three rounds") ----------------
+    private static void Battles(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var b in w.Joined.Where(b => b.HandOf == house.Id).OrderBy(b => b.Id, StringComparer.Ordinal))
+        {
+            var mine = b.Side(house.Id); var theirs = b.Other(house.Id); string foe = w.House(theirs.HouseId)?.Name ?? theirs.HouseId;
+            int chance = mine == b.Attacker ? b.Chance : 100 - b.Chance;
+            var leave = new LeaveToAdmiralCommand(me.Id, b.Id, tc.Fleets);
+            string fought = b.Rounds.Count == 0 ? "" : $" {Cap(Counted.Word(b.Rounds.Count))} of the three rounds {(b.Rounds.Count == 1 ? "is" : "are")} fought.";
+            list.Add(new Question
+            {
+                Key = Battle + ":" + b.Id, Kind = Battle, Title = "Battle at " + b.Place, Scene = "battle", Due = w.Turn,
+                Body = $"Your fleet and {foe}'s are joined at {b.Place}. Fight it yourself, round by round, in the battle window, or leave it to the admiral.{fought}",
+                Facts = $"Your {Counted.Hulls(mine.Left)} against {Counted.Hulls(theirs.Left)}. Before a shot was fired the staff gave you {chance} in 100.",
+                Lapse = "Left unfought, the admiral fights it as the year ends.",
+                Cast = Roles(("their_admiral", theirs.CommanderId.Length > 0 ? theirs.CommanderId : null), ("our_admiral", mine.CommanderId.Length > 0 ? mine.CommanderId : null)),
+                Go = "battle:" + b.Id, GoSays = "Fight it yourself, in the battle window",
+                Answers = new[]
+                {
+                    new QuestionAnswer("leave", "Leave it to the admiral", leave, leave.Refusal(ctx), Array.Empty<StakeItem>(), "The admiral fights the rounds that are left, at once."),
+                },
+            });
+        }
     }
 
     // ---------------- another house has crossed the line: declare, or stand aside ----------------

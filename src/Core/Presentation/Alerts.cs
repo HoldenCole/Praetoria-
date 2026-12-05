@@ -93,6 +93,9 @@ public static class Alerts
             bool att = bt.AttackerId == me.HouseId;
             Add(War, bt.WinnerId == me.HouseId ? Good : Danger, $"{(bt.WinnerId == me.HouseId ? "Won" : "Lost")}: the battle of {bt.Place} (your {Counted.Hulls(att ? bt.AttackerHulls : bt.DefenderHulls)} against {(att ? bt.DefenderHulls : bt.AttackerHulls)})", "military:battles");
         }
+        // a battle joined this year waits on the head: the alert opens the battle window (docs/MILITARY.md, "A battle in three rounds")
+        foreach (var jb in w.Joined.Where(b => b.HandOf == me.HouseId).OrderBy(b => b.Id, StringComparer.Ordinal))
+            Add(War, Decision, $"Battle at {jb.Place}: your {(w.Fleets.Values.Count(f => f.OwnerId == me.HouseId && !f.Moving && f.SystemId == jb.SystemId) > 1 ? "fleets" : "fleet")} and {w.House(jb.Other(me.HouseId).HouseId)?.Name ?? "the enemy"}'s are joined", "battle:" + jb.Id);
         foreach (var ask in w.ServiceAsks.Where(a => a.Turn >= w.Turn - 1).Take(2)) Add(Military, Decision, ServiceSystem.AskSays(w, ask).TrimEnd('.'), "military:service");   /* a command by service, asked of the head (docs/MILITARY.md) */
         // what a player should not have to find by looking (docs/PLAYTHROUGH.md, "New alerts where there are none")
         if (house.Treasury.Manpower <= 0 && m.Fleets.Count + m.Holdings.Count > 0) Add(Money, Danger, "Manpower is at nought: no new hull can be crewed and no levy raised until it recovers", "house:ledger");

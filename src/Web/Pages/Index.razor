@@ -81,7 +81,7 @@ else
     var unanswered = m.Briefing.Count(b => !b.Resolved);
     // the questions the game waits on whose time is up with this year: left, each comes to what it says (a demand to step down is war)
     var dueNow = m.Briefing.Where(b => !b.Resolved && b.Waiting && b.Item.Question!.Due <= m.Turn).ToList();
-    bool front = _openReport != null || _succession != null || _primer || _saves || _settings || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
+    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
     front |= _cards.Count > 0;   // the year's moments stand in front too: the toasts' clock waits for them
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
        sockets down the left with the house's standard at its foot, one window docked beside it, the alerts row and the toasts over
@@ -255,6 +255,7 @@ else
         {
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
+        @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" OnClose="() => _battle = null" /> }
         <ProfileCard OnGo="Go" />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
@@ -317,6 +318,8 @@ else
     /// <summary>The Academy: this browser has graduated before (so the short course is offered first); the year just ended (so the passing-out card shows).</summary>
     private bool _beenBefore, _passingOut;
     private BriefingCard? _openReport;
+    /// <summary>The battle whose window is open ("battle:&lt;turn&gt;:&lt;system&gt;"), or null.</summary>
+    private string? _battle;
     /// <summary>The event window in front, so a digit on a locked answer can flash what it needs.</summary>
     private EventWindow? _eventWin;
     /// <summary>The reports Enter has already put in front this year: Enter opens each unanswered one once, then ends the year.</summary>
@@ -362,7 +365,7 @@ else
     }
     /* Enter is not heard for half a second after a box in front closes (docs/QOL_PLAYTEST.md, item 24) */
     private bool _frontWas; private long _frontShut = long.MinValue;
-    private bool InFront() => G.World == null ? false : _openReport != null || _succession != null || _primer || _saves || _settings || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /// <summary>A tool of the console: the map is moved by js/shell.js through the map's own script, never drawn by it.</summary>
     private async Task MapDo(string what) { try { await JS.InvokeVoidAsync("praetoriaShell.map", what); } catch { } }
@@ -418,6 +421,7 @@ else
         // closing first; the seat passing, the first of them, takes Enter as well as Escape
         if (_cards.Count > 0 && _succession == null) { if (G.ProfileId != null) { if (key == "Escape") G.CloseProfile(); } else if (key is "Enter" or "Escape") NextCard(); StateHasChanged(); return; }
         if (_succession != null && G.ProfileId == null && key == "Enter") { CloseSuccession(); StateHasChanged(); return; }
+        if (_battle != null && G.ProfileId == null) { if (key == "Escape") { _battle = null; StateHasChanged(); } return; }   // the battle window is in front: it takes Escape, and no key reaches the desk behind it
         if (_settings) { if (key == "Escape") _settings = false; else return; }   // the settings are in front
         else if (_saves) { if (key == "Escape") _saves = false; else return; }   // the saves window is in front
         else if (_primer) { if (key is "Escape" or "?") await ClosePrimer(); else return; }   // the handbook is in front: it takes Escape, and no key reaches the desk behind it
@@ -502,6 +506,8 @@ else
             return;
         }
         int i = id.IndexOf(':'); string screen = i < 0 ? id : id[..i], tab = i < 0 ? "" : id[(i + 1)..];
+        // a battle joined this year opens its window over whatever is on the screen (docs/MILITARY.md, "A battle in three rounds")
+        if (screen == "battle") { if (tab.Length > 0) _battle = tab; return; }
         if (screen == "you") screen = "character"; if (screen == "worlds") screen = "planets";
         // an alert about one person opens that person's card, where what may be done for them is (docs/PERSONA_PLAYTEST.md, D9)
         if (screen == "person") { if (tab.Length > 0) G.ShowProfile(tab); return; }
@@ -617,7 +623,7 @@ else
     private async Task ReadSettings()
     {
         try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; _briefAsked = true; } catch { }
-        G.Guided = _set.Guided;
+        G.Guided = _set.Guided; G.HandBattles = _set.HandBattles;
         StateHasChanged();
     }
     /// <summary>The guidance (docs/GOALS.md, "Guided or sandbox"), chosen on the new-saga screen or by the aim's close on the map; Options

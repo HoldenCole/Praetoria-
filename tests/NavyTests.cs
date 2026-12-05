@@ -134,10 +134,13 @@ public class NavyTests
     [Fact]
     public void When_the_admiral_falls_in_a_battle_the_captain_has_the_command_and_the_house_is_told()
     {
-        var w = Rings(); var fs = Fleets(new FleetRules { AdmiralDeathChance = 1.0 }); w.Turn = 3; fs.DeclareWar(w, "corwin", "vega"); w.Turn = 4;
+        // Moved: a commander now falls in a round of the battle, the likelier the harder the side is hit, and is killed or wounded by the
+        // round's draws (docs/MILITARY.md, "A battle in three rounds"), not by AdmiralDeathChance on a loss. Against 400 hulls the six went
+        // down in the first round and the fleet with them; against 12, on seed 17, the admiral is killed and the fleet survives to be commanded.
+        var w = Rings(); var fs = Fleets(); w.Turn = 3; fs.DeclareWar(w, "corwin", "vega"); w.Turn = 4;
         var adm = Officer(w, "adm", rank: 5); var cap = Officer(w, "cap"); cap.Skills["tactics"] = 2;
-        var mine = At(w, "first", "vega", "mid1", 6, admiral: "adm"); mine.CaptainId = "cap"; At(w, "theirs", "corwin", "mid1", 400);
-        fs.ResolveBattles(w, TestContent.Rng());
+        var mine = At(w, "first", "vega", "mid1", 6, admiral: "adm"); mine.CaptainId = "cap"; At(w, "theirs", "corwin", "mid1", 12);
+        fs.ResolveBattles(w, TestContent.Rng(17));
         Assert.Equal("corwin", Assert.Single(w.Battles).WinnerId); Assert.False(adm.Alive); Assert.True(w.Fleets.ContainsKey("first"));
         Assert.Same(cap, FleetSystem.Commander(w, mine)); Assert.Equal(1.1, FleetSystem.AdmiralFactor(w, mine), 6);
         Assert.Contains(w.NewsNow(), n => n.Tone == "warn" && n.Target == "military:deck" && n.SubjectId == "first" && n.Text.StartsWith("Officer cap, captain of The first, has the command: Officer adm is dead."));
@@ -262,16 +265,18 @@ public class NavyTests
         Assert.Equal(4, y.Turn); Assert.Equal(4, war.ClosedThrough); Assert.Equal("vega", battle.WinnerId);
         Assert.Equal(1, y.Battles); Assert.Equal(1, y.WonA); Assert.Equal(0, y.WonB);
         Assert.Equal(battle.AttackerId == "vega" ? battle.AttackerLost : battle.DefenderLost, y.LostA); Assert.Equal(battle.AttackerId == "vega" ? battle.DefenderLost : battle.AttackerLost, y.LostB);
-        Assert.Equal(3, y.LostB); Assert.Equal(1, y.TakenA); Assert.Equal(0, y.TakenB);          // six hulls, half lost, and the boarders take one for the three
+        // forty hulls against six now sink all six in two rounds (docs/MILITARY.md, "A battle in three rounds": the losses follow the odds),
+        // and the boarders take one of them as a prize
+        Assert.Equal(6, y.LostB); Assert.Equal(1, y.TakenA); Assert.Equal(0, y.TakenB);
         Assert.Equal((0, 0, 2, 0), (y.OpenA, y.OpenB, y.CloseA, y.CloseB));
         // the cost is of the fleets in commission: the laid-up hulls are paid for, and are not in it; the fuel is what was burned
         Assert.Equal(keep, y.CreditsA); Assert.Equal(tanks - vega.Treasury.Helium3, y.FuelA); Assert.True(y.FuelA > 0); Assert.False(y.SharedA);
         Assert.Equal(0, y.FuelB);                                                              // Corwin had no helium-3 to burn
         string said = WarLedger.Say(w, war, y, "vega");
-        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. You lost {(y.LostA == 0 ? "no hull" : Counted.Hulls(y.LostA))} and sank 3. Your prize crews took 1 hull. The score stands 2 to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
+        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. You lost {(y.LostA == 0 ? "no hull" : Counted.Hulls(y.LostA))} and sank 6. Your prize crews took 1 hull. The score stands 2 to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
         Assert.Equal(("good", said), Assert.Single(WarLedger.Brief(w, "vega")));
         // the other side reads the same year its own way, and a house in neither reads both by name
-        Assert.StartsWith("The war with House Vega, its first year: one battle, and it was lost. You lost 3 hulls and sank ", WarLedger.Say(w, war, y, "corwin"));
+        Assert.StartsWith("The war with House Vega, its first year: one battle, and it was lost. You lost 6 hulls and sank ", WarLedger.Say(w, war, y, "corwin"));
         Assert.Contains("Theirs took 1 hull of yours. The score stands 0 to 2; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));
         Assert.StartsWith("The war between House Vega and House Corwin, its first year: one battle, which House Vega won.", WarLedger.Say(w, war, y, "aurelian"));
         Assert.StartsWith("Year 3, its first year: one battle, and it was won.", WarLedger.Say(w, war, y, "vega", named: false));   // closed as year 3 turned into 4, and written under year 3, as the chronicle dates it (C17)

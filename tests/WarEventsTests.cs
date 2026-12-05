@@ -333,7 +333,9 @@ public class WarEventsTests
     public void ABattleTheHouseLoses_MarksItsOfficers_AndTakesNobody()
     {
         var (w, fs) = BattleAtGreywater(); w.Fleets["fleet_harrow_main"].Strength = 14;
-        fs.ResolveBattles(w, new Fixed(0.3));                                    // the attacker carries the day, and the beaten admiral lives (the death roll is under 0.12)
+        // Moved from 0.3 to 0.31: the battle is fought in rounds from a seed drawn from this value, and at 0.3 the beaten admiral falls
+        // and is killed in a round (docs/MILITARY.md, "A battle in three rounds"); at 0.31 the attacker still carries the day and the admiral lives
+        fs.ResolveBattles(w, new Fixed(0.31));
         Assert.Equal(Theirs, Assert.Single(fs.LastBattles).Winner);
         Assert.Contains(FleetSystem.InTheBattleChar, w.Char("voss_officer")!.Flags);
         Assert.Contains(FleetSystem.InALostBattleChar, w.Char("voss_officer")!.Flags); Assert.DoesNotContain(FleetSystem.InAWonBattleChar, w.Char("voss_officer")!.Flags);
