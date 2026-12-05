@@ -29,7 +29,50 @@ The world keeps which start it began from (`World.Start`) and the rank and world
 `start_rank` and `start_worlds`), so a saved game knows its aim. A world saved before these were kept shows the ambition.
 
 The Old Lion's own ambition was to see the house rich again, while it is the richest house of the Reach; it is now to rise in
-the service and be heard.
+the service and be heard. The New Man's was to amass a fortune, while his aim puts 6,000 credits by for the census; it is now to
+master the Senate, which the seat serves (docs/QOL_PLAYTEST.md, item 19).
+
+"Name your heir", in the Old Lion's and the Circling Heir's goals and in the line's aim below, could not be done when the heir
+was the one the law gives: the list of whom to name left that one out (docs/QOL_PLAYTEST.md, B3). Now, with nobody named, the
+lawful heir stands first in Dynasty, Ambitions, as "Confirm" and the name; it costs nothing, and the line holds whatever the law
+or a birth to come would say. The step's Go there opens Dynasty on its Ambitions tab (`Goals.NameHeirStep`).
+
+## An aim for each head (`HouseAims`)
+
+Added 2026-12-05 (docs/QOL_PLAYTEST.md, item 19). Two long games found the plate empty of an aim once the start's ten years were
+over, and a new head with nothing but a private ambition. Now, in the spirit of Imperator's missions, once the start's own goal
+is over (met, or its head dead) each head is given an aim fitting the house as it stands, chosen as a year ends and shown from
+the next ("Your aim · new this year", then "year 2 of it"); when one is met the plate says so for a year ("Mend the house's
+money: done.") and the next is given. A start without a goal of its own (a character of one's own) gives its heads aims from
+the second generation, the first following the ambition as before. Which aim is read in this order, the first that fits and that
+this head has not met:
+
+| Aim | Fits when | Steps |
+|---|---|---|
+| Win land for the house | the house holds no world | a world of its own; a governor named to it; a second world |
+| Mend the house's money | the house is in debt, or the treasury holds under 2,000 credits | the debts cleared; the treasury at twice what it was (4,000 at least); the house's worth up a quarter |
+| Secure the line | no heir, an heir grown and unmarried, or fewer than two in the line | an heir named; the heir married; a second in the line; the heir given a place |
+| Win a seat in the Senate | the house has no seat | notable in an order; a seat by any of the four doors; an office of the Reach |
+| Make a name in arms | an officer of the military track with no command | a fleet commanded; a battle won; a rank above the one held |
+| Raise the house a rank | below archduke | legitimacy up 10; an office; the house a rank higher |
+| Leave the house greater than you found it | otherwise | the house's worth up half; a world more than it was left; legitimacy up 10 |
+
+What the house stood at when the aim was chosen is kept with it (`World.Aim`, a `HouseAim`), so its steps measure this head's own
+years and a saved game keeps them. Choosing is the one write, once a year at the year's end (`HouseAims.Tick`, after the deaths);
+the rest reads. Nothing in the rules reads the aim.
+
+### One list
+
+The first years, the aim and the ambition used to pull three ways: The New Man's first years told him to buy goods or found a
+venture while his aim put the treasury by for the census fee, and his ambition was a private fortune. Now:
+
+- The head's own ambition is the last line of the aim's list ("For yourself: master the Senate"), under the house's steps, with
+  where it stands; it is not counted in the aim (`Goal.Own`).
+- When the ambition would pull against the aim (a fortune of one's own filled from a treasury the aim wants kept: amassing a
+  fortune under The New Man's, The Fallen House's or the mend-the-money aim) it says "Then, for yourself" and that it waits on the
+  house's aim (`HouseAims.PullsAgainst`).
+- The New Man's first years follow his aim: see what the census would take (Senate, Orders), and look over the Exchange
+  ("Spend nothing yet that the census fee will want"). No step tells him to spend.
 
 ## Guided or sandbox (`ClientSettings.Guided`, `Goals.Unguided`)
 
@@ -94,9 +137,17 @@ yearly record keeps three years; the fallen-house flag is raised for the year af
 and the report is eligible while it stands; a sandbox is shown no aim, and the warning alone while there is one.
 `tools/browser/aim.js` checks the plate, its close, Options and the new-saga screen in a browser.
 
+`tests/PostsAndAimsTests.cs`: a new head is given the first aim that fits once the start's goal is over, its year counted from the
+year after; an aim met is said for a year and the next given, not the same again; the aim read from the house (no world: land; in
+debt: money; failing all, a house left greater); the ambition waits where it would pull against the aim; the lawful heir can be
+named, first in the list and at no cost, and the step ticks and goes to Dynasty, Ambitions; a save made before aims were kept
+loads. `tests/FirstStepsTests.cs`: The New Man's first years tell him to spend nothing his aim saves.
+
 ## Not done
 
-- No reward when a goal is reached beyond the plate turning to the ambition and saying it was done.
+- No reward when a goal is reached beyond the plate turning to the next aim and saying it was done.
+- The aims are not written content: their titles and steps are in `HouseAims`, and an event chain for each (Imperator's missions
+  have their rewards and branches) is not done.
 - No dynasty score charted against the other houses, and no optional end year with a final ranking.
 - The warning does not name what drained the treasury in the years behind (the Chronicle has each year's), and it does not see
   a war's cost coming or a loan falling due.

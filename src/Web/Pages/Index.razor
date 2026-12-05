@@ -275,7 +275,7 @@ else
     private static string WindowOf(string go)
     {
         string s = go.Split(':')[0];
-        return s switch { "you" or "character" => "character", "worlds" or "planets" or "galaxy" => "planets", "fleet" => "military", _ => s };
+        return s switch { "you" or "character" => "character", "worlds" or "planets" or "galaxy" => "planets", "fleet" => "military", "fill" => "house", _ => s };   // an empty post (EmptyPosts.Go) is filled in House
     }
     private bool _hasAutosave, _epilogueDismissed, _savedFlash; private string _saveLabel = "", _flashText = "Saved.", _exportNote = "";
     /// <summary>The Academy: this browser has graduated before (so the short course is offered first); the year just ended (so the passing-out card shows).</summary>
