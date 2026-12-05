@@ -256,7 +256,9 @@ public class WishBattleATests
         Assert.Equal("Left unfought, the admiral fights it as the year ends.", q.Lapse);
         Assert.IsType<LeaveToAdmiralCommand>(Assert.Single(q.Answers).Command);
         var m = CourtProjection.Build(tc, Content);
-        Assert.Contains(Alerts.For(w, Content, m, tc.Progression), a => a.Go == "battle:" + b.Id && a.Text == $"Battle at {b.Place}: your fleet and {foe.Name}'s are joined");
+        var alerts = Alerts.For(w, Content, m, tc.Progression);
+        Assert.Contains(alerts, a => a.Go == "battle:" + b.Id && a.Text == $"Battle at {b.Place}: your fleet and {foe.Name}'s are joined");
+        Assert.DoesNotContain(alerts, a => a.Text.StartsWith($"Battle at {b.Place} at the turn's end"));   // nor the alert of a battle still to come there
         Assert.DoesNotContain(m.Military!.Brief, x => x.SystemId == b.SystemId);   // not "about to be joined": it is
         // the fleets cannot be ordered away
         var ctx = new CommandContext(w, WorldBuilder.RngFor(w));

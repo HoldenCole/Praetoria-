@@ -1,0 +1,201 @@
+// A battle in three rounds (docs/MILITARY.md, "A battle in three rounds"; the players' wishes 2 and 3): the Options row for the player's
+// battles ("fight them yourself", the default, or "leave them to your admirals"); a war declared on a house with a fleet, and the
+// strongest fleet of the house sent at it, year after year, until the two are joined; the battle as a question in the outliner, an
+// alert and a strip on the Military window, whose plate opens the battle window; in the window both sides' faces with their tactics,
+// the hull bars, the read of the other admiral ("Their admiral favours the press (about 6 in 10)") and the six cards; a round played
+// with the card that beats the read, both cards turned over with the edge, the dice and the losses, a card played once marked so and
+// Undo shut; a second round; the rest left to the admiral, and the result with its rounds; then the chronicle's "The rounds at" line
+// and the rounds under the battle on the Military window's Wars tab. With `shots`, pictures battle-*.png (each can take minutes under
+// software drawing on a busy machine). Exits 1 on a failed check, a console error or a step that never came.
+//
+//   node battle.js ["The Old Lion"] [years] [shots]       the published game must be served on :8112 (or PRAETORIA_URL)
+const { chromium } = require('playwright');
+const scenario = process.argv[2] || 'The Old Lion', years = +(process.argv[3] || 12), pictures = process.argv.includes('shots');
+const shots = process.env.PRAETORIA_SHOTS || __dirname + '/shots';
+const COUNTER = { press: 'line', boarding: 'line', line: 'skirmish', skirmish: 'press', torpedoes: 'skirmish' };
+const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
+(async () => {
+  let browser, fails = [], errors = [];
+  try { await run(); }
+  catch (e) { fails.push('a step never came: ' + e.message.split('\n')[0]); console.log('FAIL ' + e.message.split('\n').slice(0, 3).join(' ')); }
+  if (errors.length) fails.push('console errors: ' + errors.slice(0, 3).join(' | '));
+  console.log(fails.length ? 'FAILED: ' + fails.join('; ') : 'PASSED');
+  if (browser) await browser.close().catch(() => {});
+  process.exit(fails.length ? 1 : 0);
+
+  async function run() {
+  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization'] });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: +(process.env.PRAETORIA_SCALE || 1) }); page.setDefaultTimeout(180000);
+  page.on('pageerror', e => errors.push(e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+  const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
+  const skip = what => console.log('skip ' + what);
+  await page.goto(require('./address')(), { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 200000 });
+  await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) {} });
+  await page.click(`.scenario:has-text("${scenario}")`); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 200000 });
+  await page.waitForTimeout(2500); page.setDefaultTimeout(120000);
+
+  const has = async sel => (await page.locator(sel).count()) > 0;
+  const key = async (k, wait = 700) => { await page.keyboard.press(k); await page.waitForTimeout(wait); };
+  const screen = () => page.$eval('.gs-shell.game', e => e.querySelector('main.screen.window')?.dataset.screen || 'galaxy');
+  const turn = () => page.evaluate(() => +(document.querySelector('[data-turn]')?.dataset.turn || 0));
+  // the map stops drawing while a picture is taken (js/space.js draws nothing while the page is hidden); what it last drew stays
+  const shot = async name => {
+    if (!pictures) return;
+    await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }));
+    try { await page.screenshot({ path: `${shots}/${name}.png`, timeout: 240000 }); } catch (e) { console.log(`     no picture ${name}: ${e.message.split('\n')[0]}`); }
+    finally { await page.evaluate(() => { delete document.hidden; }); }
+  };
+  // back to the bare map: the year's brief and any card closed, a question left, the system's window shut, the menu, a report or a window closed
+  const clear = async () => {
+    for (let i = 0; i < 8; i++) {
+      const did = await page.evaluate(() => { const c = document.querySelector('[data-brief-close]') || document.querySelector('[data-moment-go]') || document.querySelector('[data-outcome-ok]') || document.querySelector('[data-confirm="no"]') || document.querySelector('.map-side .ui-close'); if (c) c.click(); return !!c; });
+      if (!did) break; await page.waitForTimeout(600);
+    }
+    if (await has('.menu-veil')) await key('Escape', 500);
+    if (await has('.box-veil[data-battle]')) { await page.$eval('[data-battle-close]', b => b.click()); await page.waitForTimeout(800); }
+    if (await has('.ev-veil')) await key('Escape', 600);
+    if (await screen() !== 'galaxy') await key('Escape', 600);
+  };
+  const endYear = async () => {
+    await clear(); const t = await turn();
+    await page.evaluate(() => { const b = document.querySelector('button.endturn'); if (b && !b.disabled) b.click(); }); await page.waitForTimeout(1500);
+    if (await has('.confirm-box button.primary')) { await page.locator('.confirm-box button.primary').first().click().catch(() => {}); }
+    await page.waitForFunction(t => +(document.querySelector('[data-turn]')?.dataset.turn || 0) !== t, t, { timeout: 300000 }).catch(() => {});
+    await page.waitForTimeout(2500); await clear();
+  };
+  const model = () => page.evaluate(() => { const g = [...window.praetoriaSpace.galaxies.values()][0]; return { fleets: g.model.fleets, systems: g.model.systems.map(s => ({ id: s.id, name: s.name, ownerId: s.ownerId, dip: s.dip, polity: s.polity })), me: g.model.playerHouse }; });
+  // the alert of a battle joined (not the one of a battle still to come, "Battle at X at the turn's end")
+  const battleAlert = () => page.evaluate(() => [...document.querySelectorAll('.alert-list .ol-alert')].map(e => e.textContent).find(t => /^Battle at .+ are joined$/.test(t)) || null);
+
+  // ---- the Options row: the player's battles, by hand (the default) or by the admirals ----
+  await clear();
+  await page.click('[data-menu]'); await page.click('[data-settings]'); await page.waitForSelector('[data-settings-box]');
+  const row = await page.evaluate(() => { const r = document.querySelector('[data-set-battles]'); return r ? { v: r.dataset.setBattles, text: r.innerText, on: [...r.querySelectorAll('[data-battles]')].filter(b => b.classList.contains('on')).map(b => b.dataset.battles), n: r.querySelectorAll('[data-battles]').length } : null; });
+  check(row && row.n === 2 && /Your battles/.test(row.text) && /Fight them yourself/.test(row.text) && /Leave them to your admirals/.test(row.text), `Options has the row "Your battles: fight them yourself / leave them to your admirals" (${row && row.text.replace(/\s+/g, ' ')})`);
+  check(row && row.v === 'hand' && row.on.join() === 'hand', `by default the player fights them (${row && row.v})`);
+  await page.$eval('[data-set-battles]', el => el.scrollIntoView({ block: 'center' })); await shot('battle-options');
+  await key('Escape', 600); await clear();
+
+  // ---- a war on a house with a fleet, and the house's strongest fleet sent at it ----
+  let m = await model(); const me = m.me;
+  const ours = () => m.fleets.filter(f => f.isPlayer && !f.moving).sort((a, b) => b.strength - a.strength)[0];
+  const foes = [...new Set(m.fleets.filter(f => !f.isPlayer && f.ownerId && f.ownerId !== me && f.ownerId !== 'pirates' && !f.ownerId.startsWith('nation')).map(f => f.ownerId))]
+    .map(h => ({ house: h, world: m.systems.find(s => s.ownerId === h && s.dip && s.dip !== 'mine' && !(s.polity || '').startsWith('nation:')), hulls: m.fleets.filter(f => f.ownerId === h).reduce((a, f) => a + f.strength, 0) }))
+    .filter(x => x.world).sort((a, b) => a.hulls - b.hulls);
+  if (!ours()) { skip('the house has no fleet to send'); return; }
+  let enemy = null;
+  for (const c of foes) {
+    if (c.world.dip === 'war') { enemy = c.house; break; }
+    await page.evaluate(id => window.praetoriaSpace.select(id), c.world.id); await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector('.map-side [data-tab="world"]')?.click());
+    await page.waitForSelector('.map-side .mw-deal', { timeout: 180000 }).catch(() => {});
+    const dw = await page.$('.map-side button:has-text("Declare war on"):not([disabled])');
+    if (!dw) { await clear(); continue; }
+    await dw.click(); await page.waitForTimeout(900);
+    if (await has('[data-ask-choice="none"]')) await page.click('[data-ask-choice="none"]');
+    await page.click('[data-confirm="yes"]'); await page.waitForTimeout(2000);
+    enemy = c.house; console.log(`     war declared on ${enemy} (${c.hulls} hulls), from ${c.world.name}`); await clear(); break;
+  }
+  if (!enemy) { skip('no house with a fleet on which war could be declared'); return; }
+
+  // send the picked fleet at the enemy's nearest fleet standing still: F picks it, the search brings the star up, a right-click sends it
+  const send = async () => {
+    m = await model(); const f = ours(); const target = m.fleets.filter(x => x.ownerId === enemy && !x.moving).sort((a, b) => a.strength - b.strength)[0];
+    if (!f || !target || target.systemId === f.systemId) return false;
+    const n = await page.evaluate(() => document.querySelectorAll('[data-ol-fleet]').length || 4);
+    for (let i = 0; i <= n + 1; i++) { const id = await page.$eval('.order-bar', e => e.dataset.order).catch(() => null); if (id === f.id) break; await key('f', 1200); }
+    const sys = m.systems.find(s => s.id === target.systemId); if (!sys) return false;
+    await page.keyboard.press('Control+f'); await page.waitForTimeout(500); await page.keyboard.type(sys.name.slice(0, Math.min(6, sys.name.length))); await page.waitForTimeout(600);
+    const found = await page.evaluate(() => [...document.querySelectorAll('[data-found-system]')].map(e => e.dataset.foundSystem)); const at = found.indexOf(sys.id);
+    if (at < 0) { await key('Escape', 400); return false; }
+    for (let i = 0; i < at; i++) await key('ArrowDown', 150);
+    await key('Enter', 1800); { const x = await page.$('.map-side .ui-close'); if (x) { await x.click(); await page.waitForTimeout(800); } }
+    const starAt = () => page.evaluate(id => { const g = [...window.praetoriaSpace.galaxies.values()][0]; const s = g.model.systems.find(x => x.id === id); const q = g.screenOf(s.x, -s.y); const e = document.elementFromPoint(q.x, q.y); return { x: q.x, y: q.y, hit: g.sendTo(g.pick(q.x, q.y)), canvas: !!(e && e.tagName === 'CANVAS') }; }, sys.id);
+    let p = await starAt(); for (let i = 0; i < 12; i++) { await page.waitForTimeout(400); const q = await starAt(); const still = Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 1; p = q; if (still && p.hit === sys.id && p.canvas) break; }
+    await page.mouse.click(p.x, p.y, { button: 'right' }); await page.waitForTimeout(1500);
+    if (await has('[data-confirm="yes"]')) { await page.click('[data-confirm="yes"]'); await page.waitForTimeout(1200); }
+    const bar = await page.$eval('.order-bar', e => e.innerText).catch(() => '');
+    console.log(`     ${f.name} (${f.strength} hulls) sent at ${target.name} (${target.strength} hulls) in ${sys.name}: ${/bound for/i.test(bar) ? 'bound for it' : 'NOT sent'}`);
+    return /bound for/i.test(bar);
+  };
+  await send();
+  let said = null;
+  for (let y = 0; y < years && !(said = await battleAlert()); y++) {
+    await endYear(); said = await battleAlert(); if (said) break;
+    m = await model(); const f = ours(); if (f && !m.fleets.some(x => x.ownerId === enemy && !x.moving && x.systemId === f.systemId)) await send();
+  }
+  if (!said) { skip(`no battle joined in ${years} years`); return; }
+  check(/^Battle at .+: your fleets? and .+'s are joined$/.test(said), `the alert: "${said}"`);
+  const place = (said.match(/^Battle at (.+): your/) || [])[1] || '';
+  check(!await page.evaluate(p => [...document.querySelectorAll('.alert-list .ol-alert')].some(e => e.textContent.startsWith(`Battle at ${p} at the turn's end`)), place), `no alert of a battle still to come at ${place}, where it is joined`);
+  check(await has('[data-question^="battle:"]'), 'the battle waits in the outliner as a question of the year');
+
+  // ---- the strip on the Military window opens the battle ----
+  await key('5', 1500);
+  const strip = await page.$('[data-joined]');
+  if (strip) { check(/joined/.test(await strip.innerText()), 'the Military window has a strip for the joined battle'); await page.$eval('[data-joined] button', b => b.click()); await page.waitForSelector('.box-veil[data-battle]').catch(() => {}); }
+  else { skip('no strip on the Military window\'s first tab; the alert opens the battle'); await clear(); await page.evaluate(() => [...document.querySelectorAll('.alert-list .ol-alert')].find(e => /^Battle at /.test(e.textContent))?.click()); await page.waitForTimeout(1200); }
+
+  // ---- the battle window ----
+  const st = () => page.evaluate(() => {
+    const v = document.querySelector('.box-veil[data-battle]'); if (!v) return null; const q = s => v.querySelector(s);
+    return {
+      id: v.dataset.battle, over: v.dataset.battleOver === '1', kicker: q('.ui-kick')?.textContent || '', title: q('.box-title')?.textContent || '',
+      sides: [...v.querySelectorAll('[data-side]')].map(s => ({ side: s.dataset.side, who: s.querySelector('.bt-who')?.innerText.replace(/\s+/g, ' ') || '', face: !!(s.firstElementChild && !s.firstElementChild.classList.contains('bt-who')), hulls: +(s.querySelector('[data-hulls]')?.dataset.hulls ?? -1), of: +(s.querySelector('[data-hulls]')?.dataset.of ?? -1) })),
+      read: q('[data-read]') ? { tactic: q('[data-read]').dataset.read, inTen: +q('[data-read]').dataset.readIn, text: q('[data-read]').innerText.replace(/\s*i$/, '').trim() } : null,
+      cards: [...v.querySelectorAll('[data-tactic]')].map(c => ({ id: c.dataset.tactic, spent: c.dataset.spent === '1', locked: c.getAttribute('aria-disabled') === 'true', tip: c.title })),
+      round: q('[data-round]') ? { n: +q('[data-round]').dataset.round, shown: [...v.querySelectorAll('.bt-face[data-shown]')].map(f => f.dataset.shown), text: q('[data-round]').innerText.replace(/\s+/g, ' ') } : null,
+      note: [...v.querySelectorAll('.bt-note')].map(e => e.textContent).join(' '),
+      result: q('[data-result]') ? { r: q('[data-result]').dataset.result, text: q('[data-result]').innerText.replace(/\s+/g, ' '), log: v.querySelectorAll('.bt-log li').length } : null,
+      leave: !!q('[data-battle-leave]'),
+    };
+  });
+  let s = await st();
+  check(!!s, 'the battle window opens');
+  if (!s) return;
+  check(/^Battle at /.test(s.title) && s.kicker === 'Round 1 of 3' && !s.over, `its head: "${s.title}", "${s.kicker}"`);
+  check(s.sides.length === 2 && s.sides.every(x => x.face && x.hulls === x.of && x.of > 0), `both sides with a face and a full hull bar: ${s.sides.map(x => `${x.side} ${x.hulls} of ${x.of}`).join(', ')}`);
+  check(s.sides.every(x => /tactics \d+|No admiral aboard/.test(x.who)), `both commanders with their tactics: ${s.sides.map(x => '"' + x.who.slice(0, 80) + '"').join(', ')}`);
+  check(s.read && /^Their admiral favours (the press|the line|skirmish|boarding|torpedoes|withdrawing) \(about \d+ in 10\)\.?$/.test(s.read.text), `the read: "${s.read && s.read.text}"`);
+  check(s.cards.length === 6 && ['press', 'line', 'skirmish', 'withdraw'].every(t => s.cards.some(c => c.id === t && !c.locked)), `the hand: ${s.cards.map(c => c.id + (c.locked ? ' (locked)' : '')).join(', ')}`);
+  check(s.cards.filter(c => c.locked).every(c => /Not now: /.test(c.tip)), 'a card that cannot be played says why on it');
+  check(s.cards.find(c => c.id === 'torpedoes')?.tip.includes('Skirmish beats it'), 'the torpedoes card names its counter');
+  check(/A round played is final: Undo does not take it back/.test(s.note), 'the window says a round is final');
+  check(s.leave, 'it offers "Leave it to the admiral"');
+  await shot('battle-window');
+
+  // ---- two rounds by hand, each with the card that beats the read ----
+  let readsTrue = 0, rounds = 0;
+  for (let r = 1; r <= 2 && s && !s.over; r++) {
+    const want = COUNTER[s.read?.tactic]; const card = s.cards.find(c => c.id === want && !c.locked) ? want : 'press';
+    const read = s.read?.tactic; const before = s.sides.map(x => x.hulls);
+    await page.$eval(`.box-veil[data-battle] [data-tactic="${card}"]`, b => b.click());
+    await page.waitForFunction(r => document.querySelector('[data-round]')?.dataset.round == r || !!document.querySelector('[data-result]'), r).catch(() => {});
+    s = await st(); if (!s) { check(false, `the window stays open after round ${r}`); break; }
+    rounds++;
+    check(s.round && s.round.n === r && s.round.shown.length === 2 && s.round.shown[0] === card, `round ${r}: both cards turned over (${s.round && s.round.shown.join(' against ')})`);
+    check(s.round && /The edge was (yours|theirs)|Neither had the edge/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);
+    check(s.sides.every((x, i) => x.hulls <= before[i] && x.hulls >= 0), `round ${r}: the bars fall with the losses (${before.join('/')} to ${s.sides.map(x => x.hulls).join('/')})`);
+    if (s.round && s.round.shown[1] === read) readsTrue++;
+    if (ONCE.includes(card) && !s.over) check(s.cards.some(c => c.id === card && c.spent && c.locked), `round ${r}: ${card}, played once a battle, is marked played`);
+    check(await page.$eval('[data-undo]', b => b.disabled), `round ${r}: Undo is shut`);
+    if (r === 1) await shot('battle-round');
+  }
+  console.log(`     the read named their card in ${readsTrue} of ${rounds} rounds`);
+  if (s && !s.over) { await page.$eval('[data-battle-leave]', b => b.click()); await page.waitForSelector('[data-result]').catch(() => {}); s = await st(); }
+  check(s && s.over && s.kicker === 'The result' && s.result, `the result: ${s && s.result ? `"${s.result.text.slice(0, 200)}"` : 'none'}`);
+  if (s && s.result) check(s.result.log >= rounds && s.result.log <= 3, `the result lists the rounds (${s.result.log})`);
+  await shot('battle-result');
+  await page.$eval('[data-battle-close]', b => b.click()); await page.waitForTimeout(1500);
+  check(!await has('.box-veil[data-battle]') && !await battleAlert() && !await has('[data-question^="battle:"]'), 'closed, the battle is gone from the alerts and the questions');
+
+  // ---- the chronicle and the Military window keep the rounds ----
+  await clear(); await key('0', 1800);
+  const chron = await page.evaluate(() => document.querySelector('main.screen.window')?.innerText || '');
+  check(/The rounds at /.test(chron), `the chronicle has the rounds: "${(chron.match(/The rounds at [^\n]*/) || [''])[0].slice(0, 200)}"`);
+  await clear(); await key('5', 1500); await page.click('.mil-tabs [data-tab="wars"]').catch(() => {}); await page.waitForTimeout(1200);
+  const listed = await page.evaluate(() => { const r = document.querySelector('[data-battles="mine"] .mb-rounds'); return r ? [...r.querySelectorAll('li')].map(l => l.textContent) : null; });
+  check(listed && listed.length >= 1, `the Wars tab gives the rounds under the battle: ${listed ? listed.join(' / ').slice(0, 220) : 'none'}`);
+  await clear();
+  }
+})();

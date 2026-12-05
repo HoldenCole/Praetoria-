@@ -37,7 +37,7 @@
                         <span class="bt-face theirs @(edge < 0 ? "edge" : "")" data-shown="@theirs"><Icon Name="@Glyph(theirs)" Tone="ivory" Size="20" /><b>@BattleTactics.Card(theirs).Name</b><small>theirs</small></span>
                     </div>
                     <p class="bt-said">@EdgeSays(ours, theirs, edge) Dice: yours @Dice(diceUs), theirs @Dice(diceThem). Blows: yours @blowUs.ToString("0.0"), theirs @blowThem.ToString("0.0").</p>
-                    <p class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @Counted.Hulls(lostUs).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @Counted.Hulls(lostThem).</span>@if (last.Prizes > 0) { <span> Prize crews took @Counted.Hulls(last.Prizes).</span> }</p>
+                    <p class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (last.Prizes > 0) { <span> Prize crews took @Counted.Hulls(last.Prizes).</span> }</p>
                     @if (last.Fell.Length > 0) { <p class="bt-fell">@last.Fell</p> }
                 </div>
             }

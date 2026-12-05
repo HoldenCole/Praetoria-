@@ -174,7 +174,8 @@ public static class Alerts
         if (w.HasFlag("freehold_of_ours")) Add(Holdings, Info, "A world of yours is a free hold: buy it back or take it", "galaxy:" + (m.Reclaims?.FirstOrDefault() is { } fr ? w.Holding(fr.HoldingId)?.SystemId ?? "" : ""));
         if (w.HasFlag("capital_taken")) Add(War, Good, "You hold the capital", "military:general");
         // the military depth (docs/MILITARY.md): battles about to be joined, crews and supply, the campaign, the Achilles name
-        foreach (var sys in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving).Select(f => f.SystemId).Distinct().Where(sid => w.Fleets.Values.Any(e => !e.Moving && e.SystemId == sid && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId))).Take(2))
+        // (not where the battle is already joined: that one has its own alert, below)
+        foreach (var sys in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving).Select(f => f.SystemId).Distinct().Where(sid => FleetSystem.BattleAt(w, sid) == null && w.Fleets.Values.Any(e => !e.Moving && e.SystemId == sid && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId))).Take(2))
         {
             var enemy = w.Fleets.Values.First(e => !e.Moving && e.SystemId == sys && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId));
             Add(War, Danger, $"Battle at {w.Galaxy?.System(sys)?.Name ?? sys} at the turn's end: {w.House(enemy.OwnerId)?.Name ?? "the enemy"} in the sky; set your stance", "galaxy:" + sys);
