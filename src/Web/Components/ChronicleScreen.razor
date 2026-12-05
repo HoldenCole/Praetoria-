@@ -70,6 +70,21 @@
     <Tabs Items="tabs" Active="@_whose" OnPick="k => _whose = k" />
     <div class="ui-wbody fades cr-body">
         <p class="ui-lede cr-lede">@(now ? ThisYearLede(lastYear, thisYear.Count, ownThis.Count) : _whose == "house" ? HouseLede : _whose == "reach" ? ReachLede : story)</p>
+        @if (now && Quiet.Count > 0)
+        {
+            /* the alerts of the kinds set to Quiet in Options (the persona playtest, wish 12; Core's AlertLevels): the chronicle only, so here */
+            <Section Title="Set quiet" Count="@Quiet.Count.ToString()" Info="The alerts of the kinds you set to Quiet in Options, under Alerts: they stand here and nowhere else, neither under the top bar nor on the rail. A click goes to what each is about." Class="cr-quiet" data-chron-quiet="@Quiet.Count">
+                <ChildContent>
+                    @foreach (var a in Quiet)
+                    {
+                        string go = a.Go;
+                        <Row Name="@Alerts.Title(a.Kind)" SubText="@a.Text" Wrap="true" OnClick="() => go.Length > 0 ? OnGo.InvokeAsync(go) : Task.CompletedTask" Tip="Go to what it is about" data-quiet-kind="@a.Kind">
+                            <Picture><span class="cr-pic cr-ic"><Icon Name="@AlertsRow.Glyph(a.Kind)" Tone="ivory" Size="17" /></span></Picture>
+                        </Row>
+                    }
+                </ChildContent>
+            </Section>
+        }
         @if (!now)
         {
             @if (last < 8)
@@ -154,6 +169,10 @@
     /// <summary>A tab asked for from elsewhere ("chronicle:now", the Office's "and 3 more"): opened once per stamp.</summary>
     [Parameter] public string Tab { get; set; } = "";
     [Parameter] public int TabStamp { get; set; }
+    /// <summary>The year's alerts of the kinds set to Quiet in Options: listed on This year, as the chronicle is their only place.</summary>
+    [Parameter] public IReadOnlyList<Alert> Quiet { get; set; } = Array.Empty<Alert>();
+    /// <summary>Where a quiet alert's row goes (the shell's Go).</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
     private int _seenStamp = -1;
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _whose = Tab; } }
     private static readonly IReadOnlyList<(string key, string text, string tip)> Notables = new[]

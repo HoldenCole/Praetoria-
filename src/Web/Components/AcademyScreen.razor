@@ -95,7 +95,7 @@
                             <button class="ac-service @(on ? "here" : "")" title="@($"Ask the board for {s.Name}")" @onclick="() => G.Execute(new ChooseServiceCommand(pid, s.Track))">
                                 <Icon Name="@Workshop.TrackIcon(s.Track)" Tone="@(on ? "brass" : "ivory")" Size="24" />
                                 <span class="nm"><b>@Cap(s.Name)</b><span class="k">you pass out as @s.FirstRank</span></span>
-                                <span class="ui-cell ac-marks" title="Marks read toward this service"><Icon Name="open-book" Tone="ivory" Size="16" />@s.Marks</span>
+                                <span class="ui-cell ac-marks" title="Marks read toward this service"><Icon Name="open-book" Tone="ivory" Size="16" />@s.Marks<i class="fw">@FigureWords.Of("open-book", s.Marks.ToString())</i></span>
                                 @if (s.Recommended) { <span class="ac-tag">the board's choice</span> } else { <span class="ac-tag off"></span> }
                             </button>
                         }
@@ -117,7 +117,7 @@
                             <button class="ac-subject @(s.Reading ? "here" : "")" title="@($"[{Workshop.SkillIcon(s.Skill)}] {s.Name}{(s.Reading ? ": reading this term" : "")}\n{s.Description}\n{(s.Marks > 0 ? $"{s.Marks} marks read in it so far" : "Unread: no marks in it yet")}; +{s.NextMarks} this term{(s.Reading ? "" : " if you read it")}.\nkey: Click to read it this term")" @onclick="() => G.Execute(new ChooseStudyCommand(pid, s.Id, c.Academy))">
                                 <Icon Name="@Workshop.SkillIcon(s.Skill)" Tone="@(s.Reading ? "brass" : "ivory")" Size="22" />
                                 <span class="nm"><b>@s.Name</b><span class="k">@Cap(s.Skill) @s.Level@if (s.Reading) { <em> · reading this term</em> }</span></span>
-                                <span class="ui-cell ac-marks @(s.Marks > 0 ? "" : "none")"><Icon Name="open-book" Tone="@(s.Marks > 0 ? "ivory" : "steel")" Size="16" />@(s.Marks > 0 ? s.Marks.ToString() : "unread")</span>
+                                <span class="ui-cell ac-marks @(s.Marks > 0 ? "" : "none")"><Icon Name="open-book" Tone="@(s.Marks > 0 ? "ivory" : "steel")" Size="16" />@(s.Marks > 0 ? s.Marks.ToString() : "unread")@if (s.Marks > 0) { <i class="fw">@FigureWords.Of("open-book", s.Marks.ToString())</i> }</span>
                                 <span class="ui-cell ac-next"><b class="ui-up">+@s.NextMarks</b></span>
                             </button>
                         }

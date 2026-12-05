@@ -3,7 +3,8 @@
    window, the outliner or the console). A badge is a dark disc holding the kind's glyph inside a metal rim: ember for danger (with
    a notched "!" on top, so danger differs by shape as well as colour), brass for a decision, steel for information. Alerts of one
    kind stack into one badge with a count. The sentences and where they go are in the tooltip; a click goes to the first, a
-   right-click dismisses the kind for the year; a kind the player said never to show, in Options, is not drawn at all. Each alert is also a button in a list read by a screen reader (and by the scripts
+   right-click dismisses the kind for the year; a kind the player set to Quiet in Options (Core's AlertLevels; the persona playtest, wish
+   12) is not drawn at all, as its place is the chronicle. Each alert is also a button in a list read by a screen reader (and by the scripts
    in tools/browser, as .ol-alert), so every one can still be reached and opened on its own. *@
 @{
     var shown = Items.Where(a => !_dismissed.Contains(a.Kind) && !Hidden.Contains(a.Kind)).ToList();
@@ -50,7 +51,7 @@
     [Parameter] public int Year { get; set; }
     /// <summary>How many badges fit over the free map; the rest stack into one "more" badge.</summary>
     [Parameter] public int MaxBadges { get; set; } = 9;
-    /// <summary>The kinds the player said never to show, in Options (docs/QOL_PLAYTEST.md, item 2).</summary>
+    /// <summary>The kinds the player set to Quiet in Options (docs/QOL_PLAYTEST.md, item 2; the persona playtest, wish 12).</summary>
     [Parameter] public IReadOnlySet<string> Hidden { get; set; } = new HashSet<string>();
 
     private readonly HashSet<string> _dismissed = new(); private int _year = -1;
@@ -69,5 +70,5 @@
     /// <summary>The badge's tooltip: a head with the kind's glyph, each sentence, and the keys.</summary>
     private static string Tip(string kind, List<Alert> list, string? head = null) =>
         $"[{Glyph(kind)}] {head ?? Alerts.Title(kind)}\n" + string.Join("\n", list.Take(8).Select(a => "* " + a.Text)) + (list.Count > 8 ? $"\n* and {list.Count - 8} more" : "")
-        + "\nkey: Click to open the first · right-click to dismiss these for the year · Options can hide this kind for good";
+        + "\nkey: Click to open the first · right-click to dismiss these for the year · Options sets this kind to Stop, Alert or Quiet";
 }

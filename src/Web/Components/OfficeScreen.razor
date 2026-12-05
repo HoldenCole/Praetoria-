@@ -105,7 +105,7 @@
             <div class="or-kv"><span><Icon Name="brain" Tone="@(p.Stress >= 70 ? "ember" : "ivory")" Size="15" />Strain</span><b class="@(p.Stress >= 70 ? "ui-warn-t" : "")">@p.Stress@(m.Character.Broken ? " · broken" : "")</b></div>
             @if (top.Count > 0)
             {
-                <div class="or-figs">@foreach (var k in top) { <span class="or-fig" title="@($"{Cap(k.Key)} {k.Value}\n{SkillWords.For(k.Key)}")"><Icon Name="@ChoiceStakes.SkillIcon(k.Key)" Tone="ivory" Size="24" /><b>@k.Value</b></span> }</div>
+                <div class="or-figs">@foreach (var k in top) { <span class="or-fig" title="@($"{Cap(k.Key)} {k.Value}\n{SkillWords.For(k.Key)}")"><Icon Name="@ChoiceStakes.SkillIcon(k.Key)" Tone="ivory" Size="24" /><b>@k.Value</b><i class="fw">@k.Key</i></span> }</div>
             }
             <Section Title="Since last year" Count="@(sinceAll.Count > 0 ? sinceAll.Count.ToString() : "")" IsEmpty="@(since.Count == 0)" EmptyLine="Nothing of note." EmptyIcon="turn">
                 <div class="or-lines">@foreach (var h in since) { <div class="line" title="@h.Text">@Clause(h.Text)</div> }</div>

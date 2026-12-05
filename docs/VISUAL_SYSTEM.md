@@ -129,6 +129,10 @@ check (`larger.js`) and the lint (`lint.js`).
 8. **Three faces, one each.** Cinzel for titles, Alegreya for reading, IBM Plex Sans for figures and controls.
 9. **Plain English, no em dashes** in anything a player reads. Buttons are verbs of one to three words; the
    explanation is in the tooltip.
+10. **A word beside every figure.** A figure drawn with a glyph says what it counts in a short word beside it, in the
+   labels' small muted ink ("+12 legitimacy", "2 influence", "12 hulls"; the class `.fw`, the words from Core's
+   `FigureWords`); the tooltip stays and says the whole of it. It folds to the glyph alone only where room truly lacks: the
+   top bar when it folds (3.1), and the build list's seven columns. docs/WEB_CLIENT.md, "Words", lists where it shows.
 
 ## 2. Tokens
 
@@ -297,7 +301,10 @@ Rules:
    · Legitimacy 61" in Plex 12.5px.
 3. Three recessed wells split by brass diamond studs: the treasury (credits, purse, materials, manpower with its cap as
    `41/85`, clout, exotics), the strategic goods (helium-3, rare earths, isotopes), and the year's pools (influence,
-   treasury actions, agents). A stock is a 21px icon, a 15px figure and a 12px coloured change. The breakdown is the
+   treasury actions, agents). A stock is a 21px icon, a 15px figure and a 12px coloured change. Unfolded, the icon is 18px and the
+   stock's name runs under the icon and the figure together in 12px muted ink ("Credits", "Clout", "Actions"; rule 10), so a long
+   name takes the icon's width too and the bar holds at 1600 through the first years of The Old Lion (larger figures can still fold it there, as before); the folded bar drops the name with the change, and its opened pools
+   plate keeps them. The breakdown is the
    tooltip, every line of it adding up to the change. The change is the year ahead, and the treasury's well ends on the words
    "The year ahead" in the labels' muted ink, so it is not read as the year just ended (docs/MONEY.md, "Which year a figure
    belongs to").

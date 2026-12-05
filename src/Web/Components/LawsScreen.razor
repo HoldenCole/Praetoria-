@@ -129,7 +129,7 @@
         <p class="ui-lede lw-lede">@Bold($"You may set {held.Count} {(held.Count == 1 ? "law" : "laws")} by your positions, {offCustom} of them off the custom{(settled > 0 ? $" and {settled} settled" : "")}. With {pool} influence to spend you can change {(changeable == held.Count && held.Count > 0 ? "any of them" : changeable.ToString())} this year.")</p>
         <Section Title="In your gift" Count="@held.Count.ToString()" Info="@($"What your positions let you set. Changing a law costs influence of this year's and settles it for some years. Each plate is one option: the lit one is in force, the others show what moving to them costs. The two marks are the estate that would warm to it most (a green rim, a wedge up) and the one that would cool most (a red rim, a wedge down), two wedges for 15 or more; the plate's tooltip has every figure.")"
                  IsEmpty="@(held.Count == 0)" EmptyLine="No law is in your gift: your house holds no position that sets one." EmptyIcon="scales">
-            <Right><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence of this year's, which every change of law spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> to spend</span></Right>
+            <Right><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence of this year's, which every change of law spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> influence to spend</span></Right>
             <ChildContent>
                 @foreach (var l in held.OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal))
                 {
@@ -155,11 +155,11 @@
                                     @MarksOf(opt.Opinions.Select(x => (x.Estate, x.Opinion)))
                                     @if (opt.InForce)
                                     {
-                                        if (l.CooldownLeft > 0) { <span class="lw-in yrs" title="@($"In force, settled for {Counted.MoreYears(l.CooldownLeft)}")"><Icon Name="hourglass" Tone="dark" Size="13" />@l.CooldownLeft</span> }
+                                        if (l.CooldownLeft > 0) { <span class="lw-in yrs" title="@($"In force, settled for {Counted.MoreYears(l.CooldownLeft)}")"><Icon Name="hourglass" Tone="dark" Size="13" />@l.CooldownLeft<i class="fw">@(l.CooldownLeft == 1 ? "year" : "years")</i></span> }
                                         else { <span class="lw-in" title="In force"><Icon Name="check" Tone="dark" Size="13" /></span> }
                                     }
                                     else if (l.CooldownLeft > 0) { <span class="lw-pc lock"><Icon Name="padlock" Tone="ivory" Size="13" /></span> }
-                                    else { <span class="lw-pc @(l.Cost > pool ? "short" : "")"><Icon Name="public-speaker" Tone="ivory" Size="14" />@l.Cost</span> }
+                                    else { <span class="lw-pc @(l.Cost > pool ? "short" : "")"><Icon Name="public-speaker" Tone="ivory" Size="14" />@l.Cost<i class="fw">influence</i></span> }
                                 </button>
                                 </span>
                             }

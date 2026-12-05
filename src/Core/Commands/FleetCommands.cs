@@ -189,6 +189,12 @@ public sealed class RaiseFleetCommand : ICommand
         return n;
     }
 
+    /// <summary>The fleet of the house that new hulls laid down in a system join: its own squadron lying there (not a levy, a hired
+    /// company or the Reach's), or null when a new squadron is founded. The shipyard says it before the order (persona playtest, wish 11).</summary>
+    public static Fleet? Receiving(World w, string houseId, string systemId) => w.Fleets.Values
+        .Where(f => f.OwnerId == houseId && !f.Office && f.LevyOf.Length == 0 && !f.Moving && f.SystemId == systemId)   // new hulls are not laid into a levy or a hired company
+        .OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+
     private ShipClassDef Cls => _classes.Resolve(_classId);
 
     public string? Refusal(CommandContext ctx)
@@ -225,9 +231,7 @@ public sealed class RaiseFleetCommand : ICommand
             house.Treasury.ClampNonCredit();
         }
 
-        var fleet = w.Fleets.Values
-            .Where(f => f.OwnerId == house.Id && !f.Office && f.LevyOf.Length == 0 && !f.Moving && f.SystemId == h.SystemId)   // new hulls are not laid into a levy or a hired company
-            .OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+        var fleet = Receiving(w, house.Id, h.SystemId);
         if (fleet == null)
         {
             int n = w.Counter("fleets_raised") + 1;

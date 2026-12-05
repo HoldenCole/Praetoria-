@@ -1,0 +1,29 @@
+@* The alerts set to Stop (the persona playtest, wish 12; Core's AlertLevels; docs/WEB_CLIENT.md, "Alerts by kind"): a box at the start of
+   the year, after the year's moments and before the year in brief, that must be closed. It lists the alerts of the kinds the player set
+   to Stop in Options that stand as the year opens, the gravest first, each with its kind's glyph and a way to what it is about. Close,
+   Enter or Escape closes it (Index.razor); a click on the map around it does not. Only a player who chose Stop for a kind ever sees it. *@
+<Box data-alert-stop="@Items.Count" BoxClass="alert-stop" Glyph="alert" Kicker="@($"Year {Year} · alerts set to stop")" Title="Before the year goes on" Width="min(40rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
+    <ChildContent>
+        <div class="as-list">
+            @foreach (var a in Items)
+            {
+                string go = a.Go;
+                <Row Name="@Alerts.Title(a.Kind)" SubText="@a.Text" Wrap="true" Class="@("as-line " + a.Severity)" data-stop-kind="@a.Kind" Tip="@(go.Length > 0 ? "Close this and go to what it is about" : "")"
+                     OnClick="() => go.Length > 0 ? OnGo.InvokeAsync(go) : Task.CompletedTask">
+                    <Picture><span class="as-ic @a.Severity"><Icon Name="@AlertsRow.Glyph(a.Kind)" Tone="@(a.Severity == Alerts.Danger ? "ember" : a.Severity == Alerts.Good ? "good" : "brass")" Size="18" /></span></Picture>
+                </Row>
+            }
+        </div>
+    </ChildContent>
+    <Foot>
+        <span class="box-note">You set these kinds to Stop in Options, under Alerts. Each is also under the top bar.</span>
+        <button class="btn primary" data-alert-stop-close @onclick="() => OnClose.InvokeAsync()">Close</button>
+    </Foot>
+</Box>
+@code {
+    [Parameter] public IReadOnlyList<Alert> Items { get; set; } = Array.Empty<Alert>();
+    [Parameter] public int Year { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>A line's way to what it is about: the box closes and the shell goes there.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+}

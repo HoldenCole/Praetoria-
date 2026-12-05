@@ -3,7 +3,9 @@
    Locked: the plate goes dark, its glyph becomes a padlock (or stays its own with KeepIcon, for a plate that is only unavailable
    now: a season away, the physicians), the label stays legible, and the requirement is written in warn colour beside it (when Need
    is set and there is room) and always in the tooltip. Every plate has a tooltip (Tip); while the button is disabled the tooltip
-   sits on its wrap too, so it opens in every browser. Stop keeps the click from reaching the row it sits in. *@
+   sits on its wrap too, so it opens in every browser. Stop keeps the click from reaching the row it sits in. A cost that is a number
+   says what it counts beside it, from its glyph ("2 influence", "1 action", "1,200 credits in all": Core's FigureWords; the persona
+   playtest, wish 11: "−2 influence, shown as an icon only"); NoCostWord keeps a plate to its glyph where room truly lacks. *@
 <span class="ui-plate-wrap" title="@(Disabled ? TipText : null)">
     <button class="ui-btn @(Primary && !Locked ? " primary" : "") @(Small ? " sm" : "") @(Locked ? " off" : "") @(Locked && KeepIcon ? " keep" : "") @(Class.Length > 0 ? " " + Class : "")" title="@TipText"
             aria-disabled="@(Locked ? "true" : "false")" disabled="@Disabled" @onclick="Click" @onclick:stopPropagation="Stop" @attributes="Attrs">
@@ -12,7 +14,7 @@
         @Label
         @if (CostText.Length > 0 || Cost != null)
         {
-            <span class="ui-cost">@if (CostIcon.Length > 0) { <Icon Name="@CostIcon" Tone="@(Primary && !Locked ? "dark" : "brass")" Size="14" /> }@CostText@Cost</span>
+            <span class="ui-cost">@if (CostIcon.Length > 0) { <Icon Name="@CostIcon" Tone="@(Primary && !Locked ? "dark" : "brass")" Size="14" /> }@CostNumber@if (CostWord.Length > 0) { <i class="fw">@CostWord</i> }@CostRest@Cost</span>
         }
     </button>
     @if (Locked && ShowNeed && Need.Length > 0) { <span class="ui-need">@Need</span> }
@@ -39,6 +41,21 @@
     [Parameter] public bool Stop { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attrs { get; set; }
+    /// <summary>The cost's glyph alone, with no word beside it: only where a plate truly has no room.</summary>
+    [Parameter] public bool NoCostWord { get; set; }
     private string TipText => Locked && Need.Length > 0 ? (Tip.Length > 0 ? Tip + "\n" : "") + Need : Tip;
+    /// <summary>The cost split about its word: the number, the word its glyph counts (FigureWords), and whatever words the cost had of
+    /// its own after its number ("12" "manpower" " a year").</summary>
+    private string CostNumber => Split().number;
+    private string CostWord => Split().word;
+    private string CostRest => Split().rest;
+    private (string number, string word, string rest) Split()
+    {
+        if (NoCostWord || CostIcon.Length == 0 || CostText.Length == 0) return (CostText, "", "");
+        string with = FigureWords.With(CostIcon, CostText);
+        if (with == CostText) return (CostText, "", "");
+        int cut = CostText.IndexOf(' '); string number = cut < 0 ? CostText : CostText[..cut];
+        return (number, FigureWords.CostWord(CostIcon, number), cut < 0 ? "" : CostText[cut..]);
+    }
     private Task Click() => Locked ? Task.CompletedTask : OnClick.InvokeAsync();
 }

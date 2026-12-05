@@ -556,11 +556,15 @@
 .box.settings .set-row > .set-scale-r { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: .3333rem; min-width: 0; }
 .box.settings .set-scale-r .set-auto { align-self: flex-end; margin: 0; text-align: right; }
 .box.settings .set-pick .opt.over:not(.on) { opacity: 1; color: var(--ink-mute); background: linear-gradient(#1a1e28, #10131a); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); cursor: not-allowed; }
-/* the kinds of alert (docs/QOL_PLAYTEST.md, item 2): a plate a kind, wrapped under the row's name; lit is shown, dark is never shown */
+/* the kinds of alert at three levels (the persona playtest, wish 12): under the row's name, two columns of kinds, each its glyph, its
+   name and three joined plates (Stop, Alert, Quiet); a kind set to Stop has its name in brass, one set to Quiet its name dimmed */
 .box.settings .set-row.set-alerts { grid-template-columns: 1.6rem auto minmax(0, 1fr); row-gap: .4rem; }
-.box.settings .set-row.set-alerts > .set-kinds { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; flex-wrap: wrap; gap: .2667rem; }
-.box.settings .set-kinds .opt.set-kind, .box.settings .set-kinds .opt.set-kind + .opt { border-left: 1px solid #000; border-radius: 3px; gap: .3333rem; }
-.box.settings .set-kinds .opt.set-kind:not(.on) { color: var(--ink-mute); text-decoration: line-through; }
+.box.settings .set-row.set-alerts > .set-levels { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .2667rem 1.3333rem; }
+.box.settings .set-level { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; align-items: center; column-gap: .5333rem; min-height: 2.2667rem; border-bottom: 1px solid rgba(255,255,255,.05); }
+.box.settings .set-level-nm { font: 500 .9333rem/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box.settings .set-level.stop .set-level-nm { color: var(--brass-hi); }
+.box.settings .set-level.quiet .set-level-nm { color: var(--ink-mute); }
+.box.settings .set-level-seg .ui-seg button { height: 1.7333rem; padding: 0 .6rem; font-size: .8rem; }
 .box.settings .set-keys-head { margin-top: 1.0667rem; }
 .box.settings .set-keys-head h3 { margin: 0; font: 600 .9rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
 .box.settings .set-keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 0 1.0667rem; margin-top: .4rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }

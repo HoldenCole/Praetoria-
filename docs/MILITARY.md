@@ -91,6 +91,33 @@ are the tanks over the shortfall; when not, the tile says the tanks hold or fill
 What the fleets burn is now reckoned by where they lie, and the Fuel section of the Fleets tab plans it ("Fleet orders, fuel,
 readiness and hired fleets", below).
 
+## The shipyard
+
+Built 2026-12-05 from the persona playtest (docs/PERSONA_PLAYTEST.md, wish 11, P5): "a real shipyard reached from the fleet".
+Hulls were laid down from the House window's worlds, a list of buttons under each world; the Military window only linked there.
+
+The shipyard is a box over the game (`ShipyardBox.razor`), opened from three places: "Shipyard" on each fleet's card (on the yard
+where that fleet lies, if it lies at one), "Lay down hulls" over "Your fleets", and "Open the shipyard" under a world's own
+shipyard on the House window. Escape closes it. It is read from one projection in Core, `Shipyard.Of`, and offers only the
+engine's own orders: `RaiseFleetCommand` and `RefitFleetCommand`. Nothing in the rules changed.
+
+- **The yards.** Every world or station of the house in a system, with what it is given over to, a siege on it, and how many
+  classes can be laid down there now. One is chosen; the rest of the box is about it.
+- **Where the hulls go.** Said before the order: "New hulls here join the Vega Squadron, which lies there at readiness 80", or
+  "found a new squadron there, at readiness 60". It is the same choice the order makes (`RaiseFleetCommand.Receiving`), so the
+  box cannot say one thing and the order do another.
+- **Each class.** What it brings (attack and defence), what it costs with a word to each figure, what it costs to keep a year,
+  and what it needs (a rank, a shipyard world), marked when the house's rank is short of it. A quantity up to what the treasury
+  pays for now (at most 20) and the plate; under a class that cannot be laid down, why, in the order's own words.
+- **How long.** At once. The engine has no building time for hulls, so there is no queue: the box says so, and lists instead what
+  the yards have done this year (the squadrons founded, the hulls laid down and the fleets refitted, from the chronicle).
+- **Refit.** Every fleet of the house that is not beyond the Reach, those at a yard first, with its hulls, readiness, where it
+  lies, the materials a refit costs and why it cannot be refitted now.
+
+Tested in `tests/WishShipyardGTests.cs`: each berth says what the order says for every class at every yard in five starts, the
+hulls go to the squadron the yard named (or a new one at readiness 60), and a fleet at a yard is refitted from it while one under
+way is not.
+
 ## Commanding a navy
 
 Built 2026-11-23 from the owner's list (docs/PLAYTHROUGH.md, Hard):

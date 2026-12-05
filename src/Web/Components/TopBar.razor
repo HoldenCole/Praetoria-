@@ -15,11 +15,12 @@
 }
 @* The top bar (docs/VISUAL_SYSTEM.md 3.1, 3.2): brushed steel on a brass trim. The ruler's portrait stands over the rail's corner
    with the house's wax seal; then the arms, the house's name and the head's rank; three recessed wells (the treasury, the strategic
-   three, the year's pools) split by brass studs, each stock an icon, a figure and the year's change, its breakdown in the tooltip;
+   three, the year's pools) split by brass studs, each stock an icon, a figure and the year's change with its name under them in small
+   muted letters (the persona playtest, wish 11: "Credits", "Clout", "Actions"; Core's FigureWords), its breakdown in the tooltip;
    at the right Undo, the date plate (the year in Roman numerals, the era and the generation; it opens the year in brief) and the
    menu roundel (Save, Saves, Export, Options, Help, Quit; Esc opens it). Under 1500 of the interface's pixels (ui-w1500), the strategic
-   well and the pools fold into one "pools" plate that opens them below it, the yearly changes go to the tooltips, and the date
-   plate loses its second line. *@
+   well and the pools fold into one "pools" plate that opens them below it, the yearly changes and the names under the figures go to
+   the tooltips (the opened plate keeps its names), and the date plate loses its second line. *@
 <header class="topbar @(MenuOpen ? "menu-open" : "") @(_more ? "more-open" : "")" style="--accent:@house.AccentColor">
     <div class="tb-ruler">
         <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Alive="@p.Alive" Accent="@house.AccentColor" Size="70" Height="88" />
@@ -32,7 +33,7 @@
     </div>
     <div class="well tb-res">
         @Res("credits", "brass", t.Credits, ya != null ? Math.Sign(ya.Exact) : null, "[credits] Credits\nThe one you run out of. Upkeep, hulls, bribes. The small figure is the year ahead to the single credit: what the turn at this year's end will add or take, before anything you do in it.\nIn the treasury: " + Money.Held(t) + Ahead(ya, Resource.Credits, t), Money.Held(t), deltaSays: ya?.Says(Resource.Credits))
-        <span class="res purse" title="@purseTip" data-purse="@p.Purse" data-purse-ahead="@purseAhead"><Icon Name="swap-bag" Tone="brass" Size="21" /><span class="v">@Money.Show(p.Purse)</span></span>
+        <span class="res purse" title="@purseTip" data-purse="@p.Purse" data-purse-ahead="@purseAhead"><Icon Name="swap-bag" Tone="brass" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@Money.Show(p.Purse)</span></span><i class="tb-l">Purse</i></span></span>
         @Res("materials", "steel", t.Materials, fc?.Materials, "[materials] Materials\nBuilding and shipbuilding." + Ahead(ya, Resource.Materials, t))
         @Res("manpower", "ivory", t.Manpower, fc?.Manpower, $"[manpower] Manpower\n{t.Manpower} of the {muster} your worlds can muster: {Census.Say(Census.CitizensOf(w, house.Id))} citizens, reckoned on the rules' scale of their people{(cityMuster > 0 ? $", and {cityMuster} more for their garrison and breadbasket cities" : "")}, and never fewer than {Economy.MusterFloor}. A point of manpower is about a thousand trained hands. It crews hulls, founds colonies and can be put to work as a gang to hasten what is building. It is not sold." + (t.Manpower > muster ? $" You hold more than they can keep: a quarter of the excess stands down each year." : t.Manpower == muster ? " It is full: it grows only as your worlds' people do." : "") + Ahead(ya, Resource.Manpower, t), null, muster)
         @Res("laurels", "ivory", t.Influence, fc?.Influence, "[laurels] Clout\nThe house's political capital in store. Seats and standing earn it; decrees and the Exchange spend it. It is not this year's influence (at the right), which is how much you can act in the Senate this year." + Ahead(ya, Resource.Influence, t), null, null, "influence")
@@ -52,9 +53,9 @@
         </div>
         <i class="stud"></i>
         <div class="well tb-pools @(fullLines.Count > 0 ? "full" : "")" title="@("What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year, to no more than " + pools.Cap + " each." + string.Concat(fullLines.Select(l => "\n" + l)))">
-            <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="v">@pools.Influence</span></span>
-            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a fleet order, or seizing a rank by force). Building and the market do not spend them. They come back each year." + (G.Turn!.TreasuryActionsOfUse ? Full(pools, Pool.Treasury) : "\nThe house has no fleet, so nothing spends them yet."))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="v">@pools.Treasury</span></span>
-            <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="v">@pools.Agents</span></span>
+            <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Influence</span></span><i class="tb-l">Influence</i></span></span>
+            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a fleet order, or seizing a rank by force). Building and the market do not spend them. They come back each year." + (G.Turn!.TreasuryActionsOfUse ? Full(pools, Pool.Treasury) : "\nThe house has no fleet, so nothing spends them yet."))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Treasury</span></span><i class="tb-l">@(pools.Treasury == 1 ? "Action" : "Actions")</i></span></span>
+            <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Agents</span></span><i class="tb-l">@(pools.Agents == 1 ? "Agent" : "Agents")</i></span></span>
         </div>
     </div>
     </div>
@@ -71,7 +72,7 @@
             <button class="tb-item" data-save title="Save the game as it stands now, with what you have done this year. It is also kept by itself as the saga begins, as each year opens, and as you leave or close the page." @onclick="() => Pick(OnSave)"><Icon Name="save" Tone="ivory" Size="16" /><span>@(SavedFlash ? "Saved" : "Save")</span>@if (SavedFlash) { <Icon Name="check" Tone="good" Size="12" /> }</button>
             <button class="tb-item" data-saves title="The saved sagas in this browser: the running one, three you can keep, and the last three years, to load or to save over, with what each takes of the room" @onclick="() => Pick(OnSaves)"><Icon Name="scroll-unfurled" Tone="ivory" Size="16" /><span>Saves</span></button>
             <button class="tb-item" title="Download the save as a file" @onclick="() => Pick(OnExport)"><Icon Name="export" Tone="ivory" Size="16" /><span>Export</span></button>
-            <button class="tb-item" data-settings title="Settings: the size of the text, which keys act, the guidance, the yearly brief, the labels of the rail" @onclick="() => Pick(OnSettings)"><Icon Name="cog" Tone="ivory" Size="16" /><span>Options</span></button>
+            <button class="tb-item" data-settings title="Settings: the size of the text, which keys act, the guidance, the yearly brief, the labels of the rail, and how loud each kind of alert is" @onclick="() => Pick(OnSettings)"><Icon Name="cog" Tone="ivory" Size="16" /><span>Options</span></button>
             <button class="tb-item" data-help title="The primer, the glossary of the words the screens use, and the Academy's lectures (key ?)" @onclick="() => Pick(OnPrimer)"><Icon Name="open-book" Tone="ivory" Size="16" /><span>Help</span></button>
             <button class="tb-item" data-quit title="Leave to the title screen. The saga is saved as it stands first." @onclick="() => Pick(OnQuit)"><Icon Name="quit" Tone="ivory" Size="16" /><span>Quit</span></button>
         </nav>
@@ -131,15 +132,16 @@
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>A stock in a well: its glyph in its ramp, the figure, the year ahead's change (and a cap as "41/85"); the change is also the
-    /// last line of the tooltip, for the folded bar that drops it.</summary>
+    /// last line of the tooltip, for the folded bar that drops it. Under the figure its name in small muted letters (the persona playtest,
+    /// wish 11: the word beside the figure, not only in the tooltip), which the folded bar drops as it drops the change.</summary>
     /// <param name="deltaSays">The change as it is written, where it is not the delta's own figure (credits, to the single credit); then
     /// <paramref name="delta"/> is only its sign.</param>
     private static RenderFragment Res(string icon, string tone, int value, int? delta, string tip, string? held = null, int? cap = null, string? money = null, string? deltaSays = null) => __builder =>
     {
-        string name = money ?? icon; bool moves = delta != null && delta != 0;
+        string name = money ?? icon; bool moves = delta != null && delta != 0; string word = FigureWords.Of(name);
         <span class="res" title="@tip" data-muster="@cap" data-res="@name">
-            <Icon Name="@icon" Tone="@tone" Size="21" /><span class="v">@(held ?? Money.Of(name, value))@if (cap != null) { <small>/@cap</small> }</span>
-            @if (moves) { <small class="d @(delta > 0 ? "up" : "down")" data-ahead="@deltaSays">@(deltaSays ?? Signed(name, delta!.Value))</small> }
+            <Icon Name="@icon" Tone="@tone" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@(held ?? Money.Of(name, value))@if (cap != null) { <small>/@cap</small> }</span>
+            @if (moves) { <small class="d @(delta > 0 ? "up" : "down")" data-ahead="@deltaSays">@(deltaSays ?? Signed(name, delta!.Value))</small> }</span><i class="tb-l">@(char.ToUpperInvariant(word[0]) + word[1..])</i></span>
         </span>
     };
 }

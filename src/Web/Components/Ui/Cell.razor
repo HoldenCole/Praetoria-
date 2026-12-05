@@ -1,5 +1,7 @@
-@* A figure in a row: an icon and a number, right-aligned (docs/VISUAL_SYSTEM.md 4.7). *@
-<span class="ui-cell @(Class.Length > 0 ? " " + Class : "")" title="@Tip">@if (Icon.Length > 0) { <Icon Name="@Icon" Tone="@Tone" Size="17" /> }@Value@if (Small.Length > 0) { <small>@Small</small> }</span>
+@* A figure in a row: an icon, a number and the short word for what it counts, right-aligned (docs/VISUAL_SYSTEM.md 4.7; the persona
+   playtest, wish 11: the word beside the figure, not only in its tooltip). Word names it; with no Word a bare number takes its glyph's
+   own word (Core's FigureWords: "credits", "hulls", "prosperity"), and NoWord keeps a cell to its glyph where its row truly has no room. *@
+<span class="ui-cell @(Class.Length > 0 ? " " + Class : "")" title="@Tip">@if (Icon.Length > 0) { <Icon Name="@Icon" Tone="@Tone" Size="17" /> }@Value@if (Said.Length > 0) { <i class="fw">@Said</i> }@if (Small.Length > 0) { <small>@Small</small> }</span>
 @code {
     [Parameter] public string Icon { get; set; } = "";
     [Parameter] public string Tone { get; set; } = "brass";
@@ -7,4 +9,8 @@
     [Parameter] public string Small { get; set; } = "";
     [Parameter] public string Tip { get; set; } = "";
     [Parameter] public string Class { get; set; } = "";
+    /// <summary>The word beside the figure; null for the glyph's own word.</summary>
+    [Parameter] public string? Word { get; set; }
+    [Parameter] public bool NoWord { get; set; }
+    private string Said => NoWord ? "" : Word ?? (FigureWords.Numeric(Value) ? FigureWords.Of(Icon, Value) : "");
 }

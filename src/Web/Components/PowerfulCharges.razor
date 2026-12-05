@@ -73,7 +73,7 @@ else
             <div class="ui-row sn-row" data-threat-general="@gid">
                 <div>@SenateScreen.Face(w, g, "eagle-emblem")</div>
                 <div class="sn-rmain"><div class="ui-row-nm">@g.Name</div><div class="ui-row-sub sn-wrap" title="@what">of @(w.House(g.HouseId)?.Name) · @what</div></div>
-                <div class="ui-cols"><span class="ui-cell" title="Sway: what the crews and the squares think of them"><Icon Name="laurels" Tone="brass" Size="16" />@CaesarSystem.Sway(w, g)</span></div>
+                <div class="ui-cols"><span class="ui-cell" title="Sway: what the crews and the squares think of them"><Icon Name="laurels" Tone="brass" Size="16" />@CaesarSystem.Sway(w, g)<i class="fw">sway</i></span></div>
                 <div><Plate Label="Let it be known" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ThreatTip(g))" CostIcon="laurels" CostText="@ChargeSystem.ThreatInfluence.ToString()" OnClick="() => AskThreat(gid, g)" data-charge-threat="@gid" /></div>
             </div>
         }

@@ -57,7 +57,7 @@
                             <span class="k @(note?.InBattle == true ? "warn" : "")" data-fleet-line>@(note?.Line ?? (f.Moving ? "To " + f.Destination : "At " + f.Where))</span>
                             @if (note != null && !note.LaidUp && f.Away.Length == 0) { <span class="k2"><span class="@(note.ReadinessLow ? "warn" : "")">readiness @note.Readiness</span> · <span class="@(note.SupplyLow ? "bad" : !note.InSupply ? "warn" : "")">supply @note.Supply@(note.InSupply ? "" : ", falling")</span></span> }
                         </span>
-                        <span class="m hulls" title="@Counted.Hulls(f.Strength)"><Icon Name="fleet" Tone="ivory" Size="13" />@f.Strength</span>
+                        <span class="m hulls" title="@Counted.Hulls(f.Strength)"><Icon Name="fleet" Tone="ivory" Size="13" />@f.Strength<i class="fw">@FigureWords.Of("fleet", f.Strength.ToString())</i></span>
                     </button>
                 }
             }

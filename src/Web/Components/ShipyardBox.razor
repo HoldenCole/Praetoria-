@@ -1,0 +1,105 @@
+@inject GameClient G
+@* The shipyard (the persona playtest, wish 11: "a real shipyard reached from the fleet"; docs/MILITARY.md, "The shipyard"). A box over the
+   game, opened from a fleet's card and from "Lay down hulls" on the Military window (and from the House window's worlds), on the yard in
+   the fleet's own system when it has one. It says, from Core's Shipyard projection: where the house can lay hulls down (each world or
+   station of its own, what it is given over to, and which squadron the new hulls join there); each class of hull, what it costs, what it
+   brings to a fight, what it costs to keep and what it needs; how long (at once: there is no queue); what the yards have done this year;
+   and the fleets that can be refitted. The orders are the engine's own: RaiseFleetCommand (a quantity in one order, up to what the
+   treasury pays for now) and RefitFleetCommand. Escape closes it (Index.razor). Styles in css/win/military.css, under .yard. *@
+@{
+    var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var house = w.House(p.HouseId)!; string pid = p.Id;
+    var view = Shipyard.Of(w, c, G.Ctx);
+    var yard = (_yardId != null ? view.ById(_yardId) : null) ?? view.Pick(SystemId);
+}
+<Box data-shipyard-box="1" data-yard="@(yard?.HoldingId ?? "")" BoxClass="yard" Glyph="orbital_yard" Kicker="@("Military · the yards of " + house.Name)" Title="The shipyard" Width="min(56rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
+    <ChildContent>
+        <p class="yd-lede">@Shipyard.HowLong@(view.ShipwrightPct > 0 ? $" The house's shipwright saves {view.ShipwrightPct}% of the materials of each hull." : "")</p>
+        <div class="yd-has" title="What the house holds now: the orders below are paid from it"><span class="yd-k">The house holds</span><Mini R="@house.Treasury" Words="true" /></div>
+        @if (yard == null)
+        {
+            <EmptyState Icon="orbital_yard" Text="The house holds no world or station to lay a hull down at. A world is won, granted, settled or married into." LinkLabel="Open your worlds" OnLink='() => GoTo("worlds:colonies")' />
+        }
+        else
+        {
+            <div class="box-sec"><h3>The yards</h3><span class="yd-n">@view.Yards.Count</span></div>
+            <div class="yd-yards">
+                @foreach (var y in view.Yards)
+                {
+                    string yid = y.HoldingId; int can = y.Berths.Count(b => b.Refusal == null);
+                    <Row Name="@y.Name" On="@(y.HoldingId == yard.HoldingId)" OnClick="() => _yardId = yid" data-yard-pick="@y.HoldingId" Tip="@($"Lay hulls down at {y.Name}")">
+                        <Picture><span class="ui-thumb yd-thumb"><Icon Name="@(y.Kind == "station" ? "station" : "planet")" Tone="ivory" Size="18" /></span></Picture>
+                        <Sub>@y.SystemName · @y.Spec@if (y.Besieged) { <span class="ui-warn-t"> · under siege</span> }</Sub>
+                        <Cells><Cell Icon="ship" Value="@can.ToString()" Word="@(can == 1 ? "class" : "classes")" Tip="@($"[ship] {(can == 1 ? "1 class of hull" : $"{can} classes of hull")}\nThe classes that can be laid down here now")" /></Cells>
+                    </Row>
+                }
+            </div>
+
+            <div class="box-sec"><h3>Lay down at @yard.Name</h3></div>
+            <p class="yd-joins" data-yard-joins="@(yard.JoinsFleetId ?? "")">New hulls here @yard.Joins.</p>
+            @foreach (var cls in view.Classes)
+            {
+                var berth = yard.Berth(cls.Id); if (berth == null) continue;
+                string cid = cls.Id, key = yard.HoldingId + ":" + cls.Id; string yHolding = yard.HoldingId;
+                int most = Math.Max(1, berth.Affordable); int n = Math.Clamp(_count.GetValueOrDefault(key, 1), 1, most);
+                var order = new RaiseFleetCommand(pid, yHolding, c.Fleets, c.ShipClasses, cid, c.Titles, n); string? no = n == 1 ? berth.Refusal : order.Refusal(G.Ctx);
+                var price = RaiseFleetCommand.PriceOf(c.ShipClasses.Resolve(cid), n);
+                <div class="yd-cls @(berth.Refusal == null ? "" : "no")" data-yard-class="@cls.Id">
+                    <span class="yd-ic"><Icon Name="@(Icons.Paths.ContainsKey(cls.Id) ? cls.Id : "ship")" Tone="steel" Size="22" /></span>
+                    <div class="yd-nm">
+                        <b>@cls.Name</b>
+                        <span class="yd-cost" title="@($"The price of {Counted.Of(n, cls.Name.ToLowerInvariant())}")"><span class="yd-k">@(n == 1 ? "Costs" : $"{n} cost")</span><Mini R="@price" Words="true" /></span>
+                        <span class="yd-sub"><span title="What one hull brings to an assault">attack <b>@cls.Attack</b></span> · <span title="What one hull brings holding a system">defence <b>@cls.Defense</b></span>@if (!cls.Upkeep.IsEmpty()) { <text> · keep </text><Mini R="@cls.Upkeep" Words="true" /><text> a year</text> }@if (cls.Needs.Length > 0) { <span class="@(cls.RankBars ? "ui-warn-t" : "")"> · needs @cls.Needs</span> }</span>
+                        @if (berth.Refusal != null) { <span class="yd-why">@Cap(berth.Refusal)</span> }
+                    </div>
+                    <span class="yd-do">
+                        @if (most > 1) { <Stepper Value="n" Min="1" Max="most" OnChange="v => _count[key] = v" Tip="@($"How many to lay down in one order: up to {most}, what the treasury pays for now")" Class="yd-step" data-yard-count="@cls.Id" /> }
+                        <Plate Label="@(n == 1 ? "Lay down" : $"Lay down {n}")" Icon="ship" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")" data-yard-lay="@cls.Id"
+                               Tip="@($"[ship] Lay down {Counted.Of(n, cls.Name.ToLowerInvariant())} at {yard.Name}\n{CourtProjection.Bundle(price)}, paid now. {Goes(yard.Joins, n)}, this year.")" OnClick="() => Lay(order, key)" />
+                    </span>
+                </div>
+            }
+            <p class="box-note">Each class's upkeep is paid from the treasury each year, and every @view.FuelHullsPerUnit hulls burn 1 helium-3 a year at sea. A squadron founded here starts at readiness @Shipyard.NewSquadronReadiness and gains @c.Fleets.ReadinessRecovery a year at anchor.</p>
+
+            <div class="box-sec"><h3>Refit</h3><span class="yd-n">@view.Fleets.Count(f => f.RefitRefusal == null)</span></div>
+            @if (view.Fleets.Count == 0) { <p class="yd-none">No fleet flies your colours yet.</p> }
+            @foreach (var f in view.Fleets)
+            {
+                string fid = f.FleetId; bool full = f.RefitRefusal == "already at full readiness";
+                <div class="yd-fleet @(f.AtYard ? "" : "away")" data-yard-fleet="@f.FleetId">
+                    <span class="yd-ic"><Icon Name="fleet" Tone="@(f.AtYard ? "brass" : "steel")" Size="20" /></span>
+                    <div class="yd-nm"><b>@f.Name</b><span class="yd-sub">@f.Hulls <i class="fw">@(f.Hulls == 1 ? "hull" : "hulls")</i> · readiness <b>@f.Readiness</b> · @f.Where@(f.AtYard ? ", at a yard of yours" : "")</span>@if (f.RefitRefusal != null) { <span class="yd-why">@(full ? "At full readiness" : Cap(f.RefitRefusal))</span> }</div>
+                    <Plate Label="Refit" Small="true" Icon="gears" CostIcon="materials" CostText="@f.RefitMaterials.ToString()" Locked="@(f.RefitRefusal != null)" Disabled="@(f.RefitRefusal != null)" ShowNeed="false" Need="@Cap(f.RefitRefusal ?? "")" data-yard-refit="@f.FleetId"
+                           Tip="@($"[gears] Refit {f.Name}\n{f.RefitMaterials} materials, and readiness is back to 100 at once. A fleet is refitted only at a world or station of your own.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
+                </div>
+            }
+
+            <div class="box-sec"><h3>This year at the yards</h3></div>
+            @if (view.ThisYear.Count == 0) { <p class="yd-none" data-yard-year="0">Nothing has been laid down or refitted this year.</p> }
+            else
+            {
+                <ul class="yd-year" data-yard-year="@view.ThisYear.Count">
+                    @foreach (var line in view.ThisYear) { <li>@line</li> }
+                </ul>
+            }
+        }
+    </ChildContent>
+    <Foot>
+        <span class="box-note">Where your fleets sail is ordered on the map; how each fights is on the Military window.</span>
+        <button class="btn primary" data-yard-done @onclick="() => OnClose.InvokeAsync()">Done</button>
+    </Foot>
+</Box>
+@code {
+    /// <summary>The system to open on: a fleet's own, when the shipyard is opened from its card ("" for the first yard that can lay a hull down).</summary>
+    [Parameter] public string SystemId { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>A link out of the box (to the worlds, when the house holds none): the box closes and the window opens.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private string? _yardId;
+    private readonly Dictionary<string, int> _count = new();
+    private void Lay(RaiseFleetCommand order, string key) { if (G.Execute(order)) _count.Remove(key); }
+    private Task GoTo(string to) => OnGo.InvokeAsync(to);
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>Where the hulls of one order go, said of them: "They join the Vega Squadron, ...", "It founds a new squadron there, ...".</summary>
+    private static string Goes(string joins, int n) => n != 1 ? "They " + joins
+        : joins.StartsWith("join ", StringComparison.Ordinal) ? "It joins " + joins[5..] : joins.StartsWith("found ", StringComparison.Ordinal) ? "It founds " + joins[6..] : "It goes to " + joins;
+}

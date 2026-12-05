@@ -43,7 +43,7 @@
                 <div class="sn-ent suit court-suit warn" data-charge="@eid" data-kind="@e.Kind">
                     <span class="sn-pic">@SenateScreen.Face(w, accused, "scales")</span>
                     <div class="sn-ent-main">
-                        <div class="sn-hd"><b class="sn-nm">@e.Title</b><span class="sn-fig down" title="The fine"><Icon Name="credits" Tone="ember" Size="15" />@Money.Show(e.Sum)</span></div>
+                        <div class="sn-hd"><b class="sn-nm">@e.Title</b><span class="sn-fig down" title="The fine"><Icon Name="credits" Tone="ember" Size="15" />@Money.Show(e.Sum)<i class="fw">credits</i></span></div>
                         <div class="sn-sub2">@e.Over · heard @e.Heard by @e.Judge@(e.JudgeIs.Length > 0 ? ", who is " + e.JudgeIs : string.Empty)</div>
                         <div class="sn-tx">@e.Law @answers</div>
                         <div class="sn-acts suit-acts">
@@ -93,12 +93,12 @@
                 <div class="sn-ent suit court-suit @(forUs ? string.Empty : "warn")" data-suit="@eid" data-kind="@e.Kind">
                     <span class="sn-pic"><Sigil HouseId="@e.OtherId" Accent="@(other?.AccentColor ?? "#888")" Size="34" /></span>
                     <div class="sn-ent-main">
-                        <div class="sn-hd"><b class="sn-nm">@e.Title</b><span class="sn-fig @(forUs ? "up" : "down")" title="What turns on it"><Icon Name="credits" Tone="@(forUs ? "good" : "ember")" Size="15" />@Money.Show(stake)</span></div>
+                        <div class="sn-hd"><b class="sn-nm">@e.Title</b><span class="sn-fig @(forUs ? "up" : "down")" title="What turns on it"><Icon Name="credits" Tone="@(forUs ? "good" : "ember")" Size="15" />@Money.Show(stake)<i class="fw">credits</i></span></div>
                         <div class="sn-sub2">over @e.Over · @Money.Credits(stake) turn on it · heard @e.Heard by @e.Judge@(e.JudgeIs.Length > 0 ? ", who is " + e.JudgeIs : string.Empty)</div>
                         <div class="sn-tx">@e.Law @ruled@pleads</div>
                         <div class="sn-acts suit-acts">
                             <Plate Label="@(forUs ? "Take terms" : "Come to terms")" Small="true" Locked="@(noSettle != null)" Disabled="@(noSettle != null)" Tip="@settleTip" CostIcon="credits" CostText="@(Money.Show(terms) + (forUs ? " to you" : ""))" OnClick="() => AskSettle(eid, forUs, otherName, settleTip)" data-settle="@eid" />
-                            @if (e.Kind == Docket.Against && !s.Countered) { <Plate Label="Counter-sue" Small="true" Locked="@(noCounter != null)" Disabled="@(noCounter != null)" Tip="@counterTip" OnClick="() => AskCounter(eid, otherName, stake)" data-counter="@eid"><Cost><Icon Name="credits" Tone="brass" Size="14" />@Money.Show(LadderSystem.FeeOf(stake)) <Icon Name="laurels" Tone="brass" Size="14" />@LadderSystem.CounterClout</Cost></Plate> }
+                            @if (e.Kind == Docket.Against && !s.Countered) { <Plate Label="Counter-sue" Small="true" Locked="@(noCounter != null)" Disabled="@(noCounter != null)" Tip="@counterTip" OnClick="() => AskCounter(eid, otherName, stake)" data-counter="@eid"><Cost><Icon Name="credits" Tone="brass" Size="14" />@Money.Show(LadderSystem.FeeOf(stake))<i class="fw">credits</i> <Icon Name="laurels" Tone="brass" Size="14" />@LadderSystem.CounterClout<i class="fw">clout</i></Cost></Plate> }
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noPlead = new SuitCommand(pid, SuitCommand.Plead, eid, aid).Refusal(G.Ctx); string pleadTip = noPlead ?? LadderSystem.PleadSays(w, s, a);
@@ -146,7 +146,7 @@
                         string law = LadderSystem.LawOn(g, house.Id); string bringTip = noBring ?? BringSays(q.Name, g.Stake);
                         <div class="sn-ground @(g.RightId == house.Id ? string.Empty : "warn")" data-ground="@matter">
                             <span class="sn-say">Over @g.Says <span class="ui-mute">(@g.Record)</span> · @Money.Credits(g.Stake) · @law</span>
-                            <Plate Label="Bring it" Small="true" Locked="@(noBring != null)" Disabled="@(noBring != null)" Tip="@bringTip" OnClick="() => AskBring(qid, matter)" data-bring-suit="@matter"><Cost><Icon Name="credits" Tone="brass" Size="14" />@Money.Show(fee) <Icon Name="laurels" Tone="brass" Size="14" />@LadderSystem.BringClout</Cost></Plate>
+                            <Plate Label="Bring it" Small="true" Locked="@(noBring != null)" Disabled="@(noBring != null)" Tip="@bringTip" OnClick="() => AskBring(qid, matter)" data-bring-suit="@matter"><Cost><Icon Name="credits" Tone="brass" Size="14" />@Money.Show(fee)<i class="fw">credits</i> <Icon Name="laurels" Tone="brass" Size="14" />@LadderSystem.BringClout<i class="fw">clout</i></Cost></Plate>
                         </div>
                     }
                 </div>
@@ -223,7 +223,7 @@
 
 @code {
     /* a pleader's law and oratory on the plate, and the influence it costs to send them (docs/QOL_PLAYTEST.md, item 14) */
-    private static RenderFragment Craft(Character a) => @<span class="sn-craft" data-law="@a.Skill("law")" data-oratory="@a.Skill("oratory")" title="@($"{a.Name}: law {a.Skill("law")}, oratory {a.Skill("oratory")}, {LadderSystem.Craft(a)} together. It costs {LadderSystem.PleadInfluence} influence to send {Pronoun.Him(a)}.")">law <b>@a.Skill("law")</b> · oratory <b>@a.Skill("oratory")</b><i class="sn-craft-sep"></i><Icon Name="public-speaker" Tone="brass" Size="14" />@LadderSystem.PleadInfluence</span>;
+    private static RenderFragment Craft(Character a) => @<span class="sn-craft" data-law="@a.Skill("law")" data-oratory="@a.Skill("oratory")" title="@($"{a.Name}: law {a.Skill("law")}, oratory {a.Skill("oratory")}, {LadderSystem.Craft(a)} together. It costs {LadderSystem.PleadInfluence} influence to send {Pronoun.Him(a)}.")">law <b>@a.Skill("law")</b> · oratory <b>@a.Skill("oratory")</b><i class="sn-craft-sep"></i><Icon Name="public-speaker" Tone="brass" Size="14" />@LadderSystem.PleadInfluence<i class="fw">influence</i></span>;
     private bool Last(Character a) => G.World!.House(G.World!.Protagonist!.HouseId)?.LastPleaderId == a.Id;
     private string Again(Character a) => Last(a) ? " again" : "";
     private string LastClass(Character a) => Last(a) ? "sn-last-pleader" : "";

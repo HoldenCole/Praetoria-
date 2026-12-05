@@ -58,7 +58,7 @@
             <div class="hs-rung @(done ? "done" : isNext ? "next" : "")" data-seat-grade="@gg">
                 <Row Class="acts-under" Name="@($"A {WealthSystem.SeatName(gg)}")" SubText="@WealthSystem.SeatGives(gg)" Tip="@($"A {WealthSystem.SeatName(gg)}: {Money.Show(WealthSystem.SeatCost(gg))} to build, {Money.Show(WealthSystem.SeatKeep(gg))} a year to keep. {WealthSystem.SeatGives(gg)}")" On="@(done && gg == grade)">
                     <Picture><span class="ui-medal hs-medal @(done ? "lit" : "")"><Icon Name="@(done ? "check" : "castle")" Tone="@(done ? "brass" : "ivory")" Size="22" /></span></Picture>
-                    <Cells><Cell Icon="credits" Value="@Money.Show(WealthSystem.SeatCost(gg))" Tip="To build" /><Cell Icon="hourglass" Tone="ivory" Value="@Money.Show(WealthSystem.SeatKeep(gg))" Small=" a year" Tip="Its keep, a year" /></Cells>
+                    <Cells><Cell Icon="credits" Value="@Money.Show(WealthSystem.SeatCost(gg))" Word="credits to build" Tip="To build" /><Cell Icon="hourglass" Tone="ivory" Value="@Money.Show(WealthSystem.SeatKeep(gg))" Word="credits" Small=" a year" Tip="Its keep, a year" /></Cells>
                     <Action>
                         @if (isNext && grade == 0)
                         {

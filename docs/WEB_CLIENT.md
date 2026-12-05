@@ -97,6 +97,7 @@ played in it; the page reads them before the game starts, so the title is alread
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
+| Alerts | Each kind of alert (Core's `Alerts.Kinds`: governors, health, the Senate's votes, fleets and the rest) at one of three levels: **Stop**, a box at the start of the year that must be closed, and the badge under the top bar; **Alert**, the badge under the top bar, as before and the default for every kind; **Quiet**, the chronicle only. Kept as `stopAlerts` and `hideAlerts`, each a list of kinds; `hideAlerts` is the old "never show this kind", read as Quiet, so a browser that hid a kind keeps it hidden. See "Alerts by kind" below. |
 
 The window also lists the keys. They cannot be changed to others; that is not built. Ctrl+S (Cmd+S on a Mac) saves the saga as
 Save in the game menu does, from anywhere in a game; the browser's own save of the page never happens (js/handling.js refuses it).
@@ -154,6 +155,25 @@ is either grave or the answer to something the player has just done. So:
   the browser as `praetoria.brief.every` = "1") brings it back each year.
 - The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and
   their alert, and open only when the player opens them.
+
+## Alerts by kind (2026-12-05)
+
+From the persona playtest (docs/PERSONA_PLAYTEST.md, wish 12, P10): "alerts by kind with three levels (pop-up, pause, notify), quiet
+by default". Options offered only shown or never shown. Each kind of alert now has one of three levels, set in Options under Alerts
+with three joined plates a kind (`Core/Presentation/AlertLevels.cs`), and quiet by default still holds: no kind stops the year until
+the player sets it to.
+
+| level | where the kind's alerts go |
+|---|---|
+| **Stop** | A box at the start of the year (`AlertStopBox.razor`): after End Year, once the year's moments are closed and before the year in brief, it lists the alerts of the Stop kinds that stand as the year opens, the gravest first, each with a way to what it is about. It must be closed: Close, Enter or Escape; a click on the map around it does not. The alerts stand in the alerts row as well. |
+| **Alert** | The alerts row under the top bar, counted on the rail's pips. The default for every kind, so a game nobody has set behaves as before. |
+| **Quiet** | The chronicle only: not in the alerts row and not counted on the rail. The Chronicle window's "This year" lists them under "Set quiet", each a row that goes to what it is about. |
+
+The levels are kept in the browser's settings as two lists, `stopAlerts` and `hideAlerts` (the old "never show this kind", which was
+Quiet in all but name, so nothing a player had hidden comes back). A kind found in both is read as Quiet. A right-click on a badge
+still puts its kind away for the year only. Tested in `tests/WishAlertsGTests.cs`: every kind is an Alert by default and the row is
+unchanged, a Stop kind's alerts go to the box and stay in the row, a Quiet kind's leave the row and are all listed for the chronicle,
+and a kind moves cleanly between the lists.
 
 ## After End Year
 
@@ -590,6 +610,29 @@ the verb that agrees ("1 seat is counted", "4 seats are"). About 170 lines acros
 `tools/browser/facts.js` checks all of it on the screen; `tests/FactsTests.cs` holds it in Core, and the content check refuses a
 start whose words give its protagonist another age than its data.
 
+**A word beside every figure** (2026-12-05, the persona playtest, wish 11, P4: "a column of +2 −1 +4 +4 +4 with icons only"; "the
+background cards show their numbers with icons only"; "−2 influence, shown as an icon only"). A figure drawn with a glyph says what it
+counts in a short word beside it, in the labels' small muted ink (`.fw`), and its tooltip still says the whole of it. The words come
+from one table, `FigureWords` (Core), so a store reads the same everywhere: "credits", "clout" (the house's store), "influence" (the
+year's pool), "action" or "actions", "agent" or "agents", "helium-3", "rare earths", "legitimacy", "strain", a skill by its name, an
+estate by its name, "regard" for a face's figure. Where it shows, screen by screen:
+
+| where | what it says |
+|---|---|
+| Top bar | each store's name under its glyph and figure ("Credits", "Purse", "Clout", "Helium-3", "Influence", "Actions", "Agents"), in 12px. Folded (under 1500 of the interface's pixels, or when the bar will not fit) the names go to the tooltips with the yearly changes; the opened pools plate keeps them. Measured with `tools/browser/wishg.js` on The Old Lion (it logs what the bar needs each year, with its names and without): the whole bar holds unfolded at 1600 by 1000 with all twelve names through the first three years, with little to spare, so a screen narrower than 1600 at 100 percent may fold it. The bar grows with its figures and their changes, and when they will not fit it folds as it did before the names. |
+| New saga, background cards | "+12 legitimacy", "+200 credits", "+1 tactics", "+5 strain" (`Workshop.BackgroundFx`); a venture's yields "+3 materials a year" |
+| A report's choices, what came of an answer, what came of an act or a duty | every chip with a number: "+12 legitimacy", "−2 influence", "+4 loyalty", "+2 commons" (`EffectChips`, `FigureWords.Of(StakeItem)`); a chip that is a word already ("Step up", "War", "Weds") needs none |
+| Every plate with a cost | the cost's word after its number, from its glyph: "2 influence", "1 action", "1,200 credits in all", "12 manpower a year", "300 from the purse" (`Plate`, `FigureWords.With`); a cost of years or lanes keeps its own words |
+| Rows' figures (`Cell` and the cells drawn by hand) | "credits a year", "worth", "loyalty", "prosperity", "citizens", "hulls", "administration", "allegiance", "lawlessness", "votes", "sway", "marks", "dues", "slots" |
+| The outliner | a fleet's "12 hulls" |
+| The Laws window, edicts, local law | "2 influence", "6 influence to spend", "3 years" |
+| The Office, the Senate, the courts, courtship, education | a skill's name beside its figure, "votes", "credits", "clout", "regard" |
+
+The build list on the House window is the one place that keeps to the glyphs (`Mini` without `Words`): seven columns, each named in
+its head, and each row's tooltip says its cost, yield and keep in words; a word beside every good would not fit. The shipyard says them
+(see docs/MILITARY.md, "The shipyard"). `tests/WishLabelsGTests.cs` holds the table: every number a report's choice shows in five
+starts over three years has its word, and the word is the one its tooltip says.
+
 ## Running and testing it locally
 
 ```bash
@@ -625,7 +668,11 @@ Reports open as event windows with the cast's portraits; the first visitor steps
 - `Pages/Index.razor` — the shell and its state: current screen, open report, succession interstitial, epilogue; the rail,
   the docked-window host, the console and End Year.
 - `Components/TopBar.razor`, `Outliner.razor`, `AlertsRow.razor`, `Toasts.razor`, `EventWindow.razor` — the frame;
-  `Components/Ui/Box.razor` — the framed box the year in brief, the handbook, the saves and the settings stand in;
+  `Components/Ui/Box.razor` — the framed box the year in brief, the handbook, the saves, the settings and the shipyard stand in;
+  `Components/ShipyardBox.razor` — **the shipyard** (2026-12-05, the persona playtest's wish 11): opened from a fleet's card and
+  "Lay down hulls" on the Military window and from a world's shipyard on the House window, by `Go("shipyard:<system>")`; the yards,
+  where new hulls go, each class's price, power, keep and needs, the fleets to refit and the year's work at the yards, with the
+  engine's own orders (docs/MILITARY.md, "The shipyard"). Esc closes it;
   `wwwroot/js/shell.js` — tells the map what the interface covers (`praetoria:covered`), works the console, zooms on Page
   Up and Page Down, moves the map while an arrow or W A S D is held, and places the picked fleet's bar and the alerts clear
   of the aim (`layout`).

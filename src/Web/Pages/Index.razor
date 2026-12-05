@@ -78,11 +78,12 @@ else
 {
     var m = G.Court(); var alerts = Alerts.For(G.World!, G.Content!, m, G.Turn!.Progression);
     var hiddenKinds = _set.HiddenAlerts; var railAlerts = alerts.Where(x => !hiddenKinds.Contains(x.Kind)).ToList();   /* a kind hidden in Options counts on no pip (docs/QOL_PLAYTEST.md, item 2) */
+    var quietAlerts = alerts.Where(x => hiddenKinds.Contains(x.Kind)).ToList();   /* a kind set to Quiet: the chronicle only (wish 12; AlertLevels) */
     var unanswered = m.Briefing.Count(b => !b.Resolved);
     // the questions the game waits on whose time is up with this year: left, each comes to what it says (a demand to step down is war)
     var dueNow = m.Briefing.Where(b => !b.Resolved && b.Waiting && b.Item.Question!.Due <= m.Turn).ToList();
-    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
-    front |= _cards.Count > 0;   // the year's moments stand in front too: the toasts' clock waits for them
+    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
+    front |= _cards.Count > 0 || _stops.Count > 0;   // the year's moments stand in front too, and the alerts set to stop: the toasts' clock waits for them
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
        sockets down the left with the house's standard at its foot, one window docked beside it, the alerts row and the toasts over
        the free map, the outliner on the right and the console in the bottom-right corner with End Year beside it. *@
@@ -136,7 +137,7 @@ else
                         case "military": <MilitaryScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "dynasty": <DynastyScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "houses": <HousesScreen Model="m" Tab="@_tab" TabStamp="_tabStamp" /> break;
-                        case "chronicle": <ChronicleScreen Tab="@_tab" TabStamp="_tabStamp" /> break;
+                        case "chronicle": <ChronicleScreen Tab="@_tab" TabStamp="_tabStamp" Quiet="quietAlerts" OnGo="Go" /> break;
                         default: <OfficeScreen Model="m" OnOpenReport="OpenReport" OnGo="Go" /> break;
                     }
                     </CascadingValue>
@@ -239,7 +240,12 @@ else
             @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief *@
             <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="_briefAfter" OnClose="NextCard" />
         }
-        @if (_brief && !_primer && _succession == null && _openReport == null && G.World is { InAcademy: false, IsDynastyDead: false })
+        @if (_stops.Count > 0 && _cards.Count == 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } stopW)
+        {
+            @* the alerts set to Stop in Options (the persona playtest, wish 12): after the year's moments, before the year in brief, closed by the player *@
+            <AlertStopBox Items="_stops" Year="@stopW.Turn" OnClose="() => _stops = new()" OnGo="to => { _stops = new(); Go(to); }" />
+        }
+        @if (_brief && _stops.Count == 0 && !_primer && _succession == null && _openReport == null && G.World is { InAcademy: false, IsDynastyDead: false })
         {
             <YearBrief OnClose="() => _brief = false" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" />
         }
@@ -256,6 +262,7 @@ else
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
         @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" OnClose="() => _battle = null" /> }
+        @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
@@ -324,6 +331,8 @@ else
     private EventWindow? _eventWin;
     /// <summary>The reports Enter has already put in front this year: Enter opens each unanswered one once, then ends the year.</summary>
     private readonly HashSet<object> _enterShown = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The shipyard box, open on a system's yard ("" for the first that can lay a hull down); null when it is shut.</summary>
+    private string? _yard;
     private SuccessionRecord? _succession; private bool _primer, _primerChecked, _saves, _settings; private int _keptSaves; private ClientSettings _set = ClientSettings.Default;
     /* the year in brief: shown as each year opens unless the player has said not to (kept in this browser), and from the year in the top bar */
     private bool _brief, _briefEvery, _briefAsked;   // the year in brief opens by itself only for one who asks for it (docs/WEB_CLIENT.md, "Quiet by default")
@@ -365,7 +374,7 @@ else
     }
     /* Enter is not heard for half a second after a box in front closes (docs/QOL_PLAYTEST.md, item 24) */
     private bool _frontWas; private long _frontShut = long.MinValue;
-    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /// <summary>A tool of the console: the map is moved by js/shell.js through the map's own script, never drawn by it.</summary>
     private async Task MapDo(string what) { try { await JS.InvokeVoidAsync("praetoriaShell.map", what); } catch { } }
@@ -422,8 +431,11 @@ else
         if (_cards.Count > 0 && _succession == null) { if (G.ProfileId != null) { if (key == "Escape") G.CloseProfile(); } else if (key is "Enter" or "Escape") NextCard(); StateHasChanged(); return; }
         if (_succession != null && G.ProfileId == null && key == "Enter") { CloseSuccession(); StateHasChanged(); return; }
         if (_battle != null && G.ProfileId == null) { if (key == "Escape") { _battle = null; StateHasChanged(); } return; }   // the battle window is in front: it takes Escape, and no key reaches the desk behind it
+        // the alerts set to stop (AlertStopBox) stand next, and take Enter or Escape to close
+        if (_stops.Count > 0 && _succession == null) { if (key is "Enter" or "Escape") _stops = new(); StateHasChanged(); return; }
         if (_settings) { if (key == "Escape") _settings = false; else return; }   // the settings are in front
         else if (_saves) { if (key == "Escape") _saves = false; else return; }   // the saves window is in front
+        else if (_yard != null) { if (key == "Escape") _yard = null; else return; }   // the shipyard is in front
         else if (_primer) { if (key is "Escape" or "?") await ClosePrimer(); else return; }   // the handbook is in front: it takes Escape, and no key reaches the desk behind it
         else if (key == "Escape" && _menu) _menu = false;   // the game menu is in front
         else if (key == "Escape" && _brief) _brief = false;
@@ -514,6 +526,8 @@ else
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
         if (screen == "fleet") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.PickFleet(tab); return; }
         if (screen == "galaxy") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.Select(tab); return; }
+        // the shipyard (the persona playtest, wish 11) is a box over the window it was opened from: "shipyard:<system>" opens it on the yard there
+        if (screen == "shipyard") { _yard = tab; return; }
         _screen = screen; _tab = tab; _tabStamp++;
     }
     /// <summary>The best of the house for an empty post, offered in one click; "Leave it" leaves the post's window open to choose another.</summary>
@@ -592,6 +606,9 @@ else
         if (!_briefAsked) { _briefAsked = true; try { _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { } }
         _brief = _briefEvery && !cadet && G.World is { InAcademy: false, IsDynastyDead: false } bw && YearInBrief.For(bw, G.Content!).Count > 0;
         QueueCards(cadet);   // the year's moments open first, one at a time: the year in brief and the first visitor wait for them
+        // then the alerts of the kinds set to Stop in Options that stand as the year opens (the persona playtest, wish 12), in a box to close
+        _stops = cadet || G.World is not { InAcademy: false, IsDynastyDead: false } sw || _set.StoppingAlerts.Count == 0 ? new()
+            : AlertLevels.Split(Alerts.For(sw, G.Content!, G.Court(), G.Turn!.Progression), _set.StoppingAlerts, _set.HiddenAlerts).stops;
         using (Praetoria.Core.Diagnostics.Perf.Time("client:autosave to the browser")) await Autosave(roll: true);
         if (Praetoria.Core.Diagnostics.Perf.Enabled)
         {
@@ -606,6 +623,8 @@ else
        the main line first, open one at a time before the year in brief. The seat passing is among them and the succession screen stages
        it. While they stand, the year in brief and the first visitor are held, and given back when the last card closes. */
     private List<Moment> _cards = new(); private int _cardsOf; private bool _briefAfter; private BriefingCard? _visitorAfter;
+    /// <summary>The alerts set to Stop that stood as the year opened, in their box until it is closed (AlertStopBox; Core's AlertLevels).</summary>
+    private List<Alert> _stops = new();
     private void QueueCards(bool cadet)
     {
         _cards = !cadet && !_passingOut && G.World is { InAcademy: false, IsDynastyDead: false } w ? YearMoments.Cards(w, G.Content!).Where(m => !(m.Staged && _succession != null)).ToList() : new();

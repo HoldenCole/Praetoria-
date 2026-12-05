@@ -84,7 +84,7 @@
                     <button class="ui-btn sm lw-issue @(no != null ? "off" : "")" data-edict="@d.Id" disabled="@(no != null)" title="@itip" @onclick="() => Ask(def, target)">
                         @if (no != null) { <Icon Name="padlock" Tone="ivory" Size="15" Class="lw-iss-ic" /> } else { <Icon Name="scroll-quill" Tone="ivory" Size="15" Class="lw-iss-ic" /> }
                         <span>Issue</span>
-                        <span class="ui-cost">@if (d.Influence > 0) { <Icon Name="public-speaker" Tone="ivory" Size="14" />@d.Influence }@if (d.Credits > 0) { <Icon Name="credits" Tone="brass" Size="14" />@Money.Show(d.Credits) }@if (d.Influence == 0 && d.Credits == 0) { <span>free</span> }</span>
+                        <span class="ui-cost">@if (d.Influence > 0) { <Icon Name="public-speaker" Tone="ivory" Size="14" />@d.Influence<i class="fw">influence</i> }@if (d.Credits > 0) { <Icon Name="credits" Tone="brass" Size="14" />@Money.Show(d.Credits)<i class="fw">credits</i> }@if (d.Influence == 0 && d.Credits == 0) { <span>free</span> }</span>
                     </button>
                     </span>
                 </div>

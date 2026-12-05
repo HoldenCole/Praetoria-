@@ -56,7 +56,7 @@
         }
         <Row Name="Your purse" SubText="@(income > 0 ? $"Takes in {Money.Show(income)} as the year turns: " + string.Join(", ", purseLines.Select(l => $"{l.What} {Money.Show(l.By)}")) : "Takes in nothing of its own each year")" Class="hs-purse-row">
             <Picture><span class="ui-medal hs-medal lit"><Icon Name="swap-bag" Tone="brass" Size="22" /></span></Picture>
-            <Cells><Cell Icon="swap-bag" Tone="brass" Value="@Money.Show(p.Purse)" Tip="@($"{Money.Credits(p.Purse)} in your own purse" + PurseBook.AheadSays(purseLines))" /><Cell Icon="credits" Value="@Money.Held(house.Treasury)" Tip="The house's treasury" /></Cells>
+            <Cells><Cell Icon="swap-bag" Tone="brass" Value="@Money.Show(p.Purse)" Tip="@($"{Money.Credits(p.Purse)} in your own purse" + PurseBook.AheadSays(purseLines))" /><Cell Icon="credits" Value="@Money.Held(house.Treasury)" Word="treasury" Tip="The house's treasury" /></Cells>
         </Row>
         @if (purseLast != null)
         {
@@ -259,7 +259,7 @@
             <div class="suit hs-item purse-item @(open ? "open" : "")" data-heirloom="@item.Id">
                 <Row Name="@Cap(item.Name)" SubText="@(item.Entailed ? "Entailed: it goes with the house" : "Yours, left to " + (left?.Name ?? heir?.Name ?? "nobody yet"))" Tip="@WealthSystem.Does(w, item)">
                     <Picture><span class="ui-medal hs-medal @(item.Entailed ? "lit" : "")"><Icon Name="@ItemIcon(item.Kind)" Tone="brass" Size="22" /></span></Picture>
-                    <Cells><Cell Icon="credits" Value="@Money.Show(item.Value)" Tip="What it is worth" /></Cells>
+                    <Cells><Cell Icon="credits" Value="@Money.Show(item.Value)" Word="worth" Tip="What it is worth" /></Cells>
                     <Action><Plate Label="Dispose" Icon="crown" Small="true" Class="@(open ? "on" : "")" Tip="Entail it, pledge it, sell it, leave it or give it away: opens the ways" OnClick="() => _item = open ? null : iid" /></Action>
                 </Row>
                 @{ var noEntail = new WealthCommand(pid, WealthCommand.EntailItem, iid, string.Empty).Refusal(G.Ctx); var noBreak = new WealthCommand(pid, WealthCommand.BreakEntail, iid, string.Empty).Refusal(G.Ctx); }
@@ -311,7 +311,7 @@
                 <Row Name="@Cap(item.Name)" SubText="@WealthSystem.Does(w, item)" Tip="@WealthSystem.Does(w, item)">
                     <Picture><span class="ui-medal hs-medal"><Icon Name="@ItemIcon(item.Kind)" Tone="ivory" Size="22" /></span></Picture>
                     <NameExtra><span class="hs-tag">held by @w.Char(item.HolderId)?.Name@(item.Entailed ? ", entailed" : "")</span></NameExtra>
-                    <Cells><Cell Icon="credits" Value="@Money.Show(item.Value)" Tip="What it is worth" /></Cells>
+                    <Cells><Cell Icon="credits" Value="@Money.Show(item.Value)" Word="worth" Tip="What it is worth" /></Cells>
                 </Row>
             </div>
         }

@@ -100,3 +100,13 @@
 .yb .yb-banner:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -2px; }
 /* a narrow screen: the faces above the type */
 :where(.ui-w900) .yb .yb-banner { flex-wrap: wrap; }
+/* the alerts set to stop (AlertStopBox; the persona playtest, wish 12): a row an alert, its kind's glyph in a round plate rimmed by its
+   severity (ember for danger), the kind's name over the sentence, which wraps */
+.alert-stop .as-list { display: flex; flex-direction: column; }
+.alert-stop .as-line { min-height: 3.6rem; }
+.alert-stop .as-line .ui-row-sub { color: var(--ink); font-size: .9333rem; line-height: 1.4; }
+.alert-stop .as-line.danger::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--bad); }
+.alert-stop .as-ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #1d2330, #07090d); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.55); }
+.alert-stop .as-ic.danger { box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(224,85,63,.7); }
+/* the alerts set to quiet, on the Chronicle's This year */
+.cr-quiet .ui-row .ui-row-sub { color: var(--ink-dim); }

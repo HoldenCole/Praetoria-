@@ -433,4 +433,33 @@
   .bt-sides { grid-template-columns: 1fr; } .bt-vs { display: none; }
   .bt-side.theirs { flex-direction: row; text-align: left; }
   .bt-turned { grid-template-columns: 1fr; } .bt-face.theirs { flex-direction: row; text-align: left; }
+/* the shipyard (ShipyardBox.razor; the persona playtest, wish 11): a box over the game. The yards as rows, then each class of hull on one
+   line: its glyph, its name over what it brings and keeps, its price with a word to each figure, the quantity and the plate; why it
+   cannot be laid down here, under it. The fleets to refit the same, and the year's lines at the yards. */
+.ui-win.box.yard { max-height: min(92vh, 60rem); }
+.yard .yd-lede { margin: 0 0 .5333rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
+.yard .yd-has { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem .6667rem; margin: 0 0 .4rem; font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-mute); }
+.yard .yd-k { text-transform: uppercase; letter-spacing: .08em; font-size: .7333rem; }
+.yard .yd-n { margin-left: auto; font: 600 .8667rem/1 var(--f-ui); color: var(--ink-dim); letter-spacing: 0; }
+.yard .yd-yards .ui-row { min-height: 3.2rem; }
+.yard .yd-thumb { display: grid; place-items: center; width: 2.6667rem; height: 2.1333rem; background: radial-gradient(circle at 50% 40%, #1d2330, #07090d); }
+.yard .yd-joins { margin: .2667rem 0 .4rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink); }
+.yard .yd-cls, .yard .yd-fleet { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; column-gap: .8rem; row-gap: .1333rem; min-height: 3.2rem; padding: .4rem 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.yard .yd-cost { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-dim); }
+.yard .yd-cost .yd-k { font-size: .8rem; }
+.yard .yd-cls.no .yd-nm > b, .yard .yd-fleet.away .yd-nm > b { color: var(--ink-dim); }
+.yard .yd-ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #1d2330, #07090d); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.35); }
+.yard .yd-nm { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; }
+.yard .yd-nm > b { font: 600 .9667rem/1.2 var(--f-ui); color: var(--ink); }
+.yard .yd-sub { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.yard .yd-sub b { color: var(--ink); font-weight: 600; }
+.yard .yd-sub .ui-mini { vertical-align: -.1333rem; }
+.yard .yd-do { display: inline-flex; align-items: center; gap: .5333rem; justify-self: end; }
+.yard .yd-why { font: 400 .8667rem/1.3 var(--f-ui); color: var(--ink-mute); }
+.yard .yd-none { margin: .2667rem 0 .4rem; font: 400 .9rem/1.4 var(--f-ui); color: var(--ink-mute); }
+.yard .yd-year { margin: .2667rem 0 .4rem; padding-left: 1.2rem; font: 400 .9rem/1.45 var(--f-prose); color: #e3d9c0; }
+.hs-sub-hd .hs-yard-open { margin-left: auto; text-transform: none; letter-spacing: 0; }
+@media (max-width: 760px) {
+  .yard .yd-cls, .yard .yd-fleet { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .yard .yd-do, .yard .yd-fleet > .ui-btn { grid-column: 2; justify-self: start; }
 }
