@@ -178,7 +178,10 @@ public class LadderTests
         {
             tc.EndTurn();
             if (w.Turn % 10 == 0 && !w.IsImperium) { elections++; seated += ElectionSystem.ConsulOffices(Offices).Count(d => OfficeSystem.Holding(w, d.Id) != null); }
-            if (w.Turn % 5 == 0 && !w.IsImperium) Assert.True(w.Magistrates.Count >= 4, $"turn {w.Turn}: {w.Magistrates.Count} magistrates");
+            // a Law of the Years the Senate carries (SenateActs.OfficeAge) raises the age to stand, and the quaestorship runs short until the
+            // young catch up: the election says "too few stood". With the Senate less unanimous (docs/SENATE.md) it carries in some games.
+            int least = SenateActs.AgeFor(w, Offices.Rungs[0].MinAge) > Offices.Rungs[0].MinAge ? 2 : 4;
+            if (w.Turn % 5 == 0 && !w.IsImperium) Assert.True(w.Magistrates.Count >= least, $"turn {w.Turn}: {w.Magistrates.Count} magistrates");
             if (!w.IsDynastyDead) tc.BeginTurn();
         }
         Assert.True(elections == 0 || seated >= elections, $"{seated} consuls seated at {elections} elections");
