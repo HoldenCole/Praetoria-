@@ -381,3 +381,12 @@
 .mil-table.near .mt-far { margin-left: .5333rem; font-size: .8667rem; color: var(--ink-mute); } .mil-table.near td[title] { cursor: help; }
 /* the header: the shipyard at peace (the bridge painting is too dark to read as a picture), the battle at war, lifted so the subject shows */
 .mil-head .ui-head-art { background-position: center 55%; filter: brightness(1.42) contrast(1.1) saturate(1.06); }
+
+/* the three ways to press a siege your house lays (SiegeWays.razor; docs/MILITARY.md, "Storm, starve or bribe"): on the world's card and the fleet card */
+.siege-ways { margin: .5333rem 1.6rem 0 1.8667rem; display: grid; gap: .4rem; }
+.mil-fleet .siege-ways, .mil-line + .siege-ways { margin: .4rem 0 .2667rem; }
+.siege-ways-now, .siege-ways-sum { margin: 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.siege-ways-now { color: var(--ink); }
+.siege-ways-row { display: flex; flex-wrap: wrap; gap: .4rem .5333rem; align-items: center; }
+.siege-ways .ui-btn.lit { color: var(--brass-hi); box-shadow: var(--sh-plate), inset 0 -2px 0 var(--brass); }
+.siege-ways-cost { color: var(--ink); }

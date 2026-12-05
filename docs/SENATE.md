@@ -62,8 +62,9 @@ A house's vote weighs its Senate-sphere influence (the chair's two are in it), p
 is a Justice or better. Ties fail. Rival houses lean by interest (`SenateSystem.Lean`): a target votes against its own
 censure and its friends with it, a house at war with the target votes for; the poor vote down a levy and the chair
 votes for it; a region's lords vote for its relief, and the rim is sympathetic; a losing belligerent begs for peace and
-the bystanders like it; disposition toward the proposer tilts everything a point; a deterministic jitter breaks the
-ties. The Senate screen shows every bench's lean before the vote.
+the bystanders like it; disposition toward the proposer tilts everything a point; a house leans a point against what a
+house of its party's rival moves ("A Senate less unanimous", below); a deterministic jitter breaks the ties. The Senate
+screen shows every bench's lean before the vote, and the whip count each reason with what it is worth.
 
 **Whipping** (`LobbyCommand`): one influence leans a house that does not dislike you by two toward your stance; five hundred
 credits bribe any house by three. Once per house per motion. **Voting** (`VoteCommand`) is free.
@@ -245,8 +246,9 @@ place is always left for the player's own motion), and no Act is on the docket:
    fleet on hire under a licence, a house paying the dole on many worlds), moves its **repeal**, back to the custom, if it
    counts at least 60 for every 100 against;
 2. else the **benches** are asked in turn, a different one first each year: each moves the Act of its platform that it
-   counts best placed to carry, if it counts at least 80 for every 100 against. It counts as the Senate screen's own
-   forecast does. A bench the player leads moves nothing of itself.
+   wants most of those it counts it can carry, at least 80 for every 100 against (the better placed of two it wants as much;
+   "A Senate less unanimous", below). It counts as the Senate screen's own forecast does. A bench the player leads moves
+   nothing of itself.
 
 The vote is a year later, and the leans move in the meantime. Each Act has a place on the platform of the bench that wants
 it (`content/senate/parties.json`, the table above); where two benches want different options, an Act carried by one can be
@@ -339,3 +341,67 @@ the law of the Reach makes loyal now follows which bench carries the chamber. Th
    loyal magistracy pays 100 credits a world, a loyal commons calms and fills the worlds. Should the Reach's law count for
    less in what an estate thinks of a house than the house's own laws do (half, say), so that a house is judged first by
    what it does itself?
+
+## A Senate less unanimous
+
+Built 2026-12-05 for the reader of science fiction's S5: "107–0, 133–0, 139–0 is not a Senate; the political novel lives in the 70–70." A third of the
+motions the chamber decided were carried or thrown out with nobody on the other side, and more than half of the Acts. Two things
+made it so: every bench had learned to stand for Acts (its platform remembers the kinds it voted for, and Acts mostly carry, so
+every bench leaned a point for every Act, and its members followed); and a bench moved the Act of its platform best placed to
+carry, which is the one nobody minds. The houses now vote by interest:
+
+- **Each party has a rival** (`content/senate/parties.json`, `"rival"`): the Optimates and the Populares, the Sword and the
+  Factors. A house leans a point against what a house of its party's rival moves (`SenateSystem.RivalBench`), and its bench
+  follows its leader, so a rival leader turned against a motion turns the bench. Not on a motion aimed at the house (it has its
+  own reasons then), not on a petition for a rank (a judgment of one house, as the platform already treats it), and not on the
+  generals' triumph, recall and leave to stand in absence, or a reconquest, whose own leans hold each party's line already
+  (`SenateSystem.PartyLineKinds`).
+- **An Act is judged by its law.** A bench's record on Acts at large no longer leans it for every Act
+  (`SenateSystem.PlatformLean`), nor is it written; the party's line on the law itself (two points for, two against undoing it),
+  the house's estates and what the Act does to it decide.
+- **An estate's petition** has the bench that courts the estate: a house whose party courts it leans two points to hear it, every
+  other house one, for a refusal costs every house the estate's regard (`SenateSystem.PetitionBench`).
+- **A bench moves the Act it wants most** of those it counts it can carry (`SenateActs.Legislate`): what the Act does for the
+  mover's own estates and purse first, how well placed it is second.
+
+Each is a line of the whip count, in the chamber's words ("it sits with The Populares, and House Aurelian sits with The
+Optimates, their rivals"), and the forecast and the count read the same leans, so the promises of docs/events/votes.md hold: the
+promise tests pass unchanged.
+
+### The numbers
+
+The senate probe (`dotnet run --project src/Tools -c Release -- senate --scenario all --seeds 3 --years 30`) plays every start
+a player may choose with a passive player and counts every motion decided by its minority. Before and after, 8 starts, 3 seeds,
+30 years each:
+
+| | before | after |
+|---|---|---|
+| motions decided | 727 | 722 |
+| carried | 585 (80 in 100) | 529 (73 in 100) |
+| unanimous (nobody against) | 33 in 100 | 9 in 100 |
+| near-unanimous (the minority under a tenth of the votes cast, unanimous included) | 48 in 100 | 22 in 100 |
+| a real opposition (a quarter or more of the votes cast) | 35 in 100 | 58 in 100 |
+| houses on the losing side, on average | 5.1 | 8.2 |
+| Acts: carried, unanimous, near-unanimous | 93, 56, 66 in 100 | 77, 12, 22 in 100 |
+| commissions: carried, near-unanimous | 100, 89 in 100 | 93, 50 in 100 |
+| leave to stand in absence: carried | 59 in 100 | 63 in 100 |
+| petitions for a rank: carried | 64 in 100 | 72 in 100 |
+
+So a minority of votes are near-unanimous and most have a real opposition, as asked. Fewer Acts carry (77 in 100, from 93), and the
+estates' petitions are often refused now (2 of 8), where every bench's habit of voting for Acts carried them before.
+
+### What I chose
+
+- The pairs of rivals, and that the rivalry is a point (two would turn most benches against most business).
+- That a petition for a rank and the generals' motions are left out of it.
+- That a bench's record on Acts at large is dropped rather than weighed less: it said nothing about the Act in hand.
+- That every house leans a point to hear a petition, and the courting bench two.
+- That a bench moves what it wants most, not what is safest.
+
+### What is not built
+
+- Commissions are still half near-unanimous: an office for a house of the right order is seldom contested, and the rivalry is
+  often outweighed by the order's point and the chair's.
+- A bench does not whip against its rival's motion, and the rivalry does not change with the years (the parties keep their rivals
+  whatever their weight).
+- The player's own bench founded in the game has no rival, and no other bench takes it for one.

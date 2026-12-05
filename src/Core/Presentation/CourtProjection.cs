@@ -206,7 +206,8 @@ public sealed record MilitaryCard(IReadOnlyList<BattleBrief> Brief, CampaignCard
 public sealed record Option(string Id, string Label, string? Refusal);
 public sealed record ShipOption(string HoldingId, string ClassId, string Label, string? Refusal);
 public sealed record HouseholdLine(string Id, string Name, int Age, string Sex, bool Hidden, bool Married, IReadOnlyList<Option> Actions);
-public sealed record SiegeLine(string HoldingName, string BesiegerName, int Turns, int Required, bool Ours);
+/// <summary>A siege that is the house's business. <paramref name="Laying"/>: the house lays it, and chooses how to press it (FleetSystem.SiegeChoices).</summary>
+public sealed record SiegeLine(string HoldingName, string BesiegerName, int Turns, int Required, bool Ours, string HoldingId = "", bool Laying = false);
 public sealed record ThroneCard(string? ProclaimRefusal, string? SeizeRefusal, bool HoldsThrone, string? EmperorName);
 public sealed record GreatCrisisCard(string Name, string? Stage, int Clock, int? NextAt, string Intensity, string Bloc, bool Resolved, string? HegemonName);
 /// <summary>A war with a house. <c>Terms</c> is every peace that could be put to it now, each with what it would do and whether it
@@ -544,7 +545,7 @@ public static class CourtProjection
 
         /* the sieges that are the house's business: its own worlds invested, and the ones its own fleets are laying. Strangers' sieges are the map's to show. */
         var sieges = w.Sieges.Values.Where(s => s.BesiegerId == house.Id || w.Holding(s.HoldingId)?.OwnerId == house.Id).OrderBy(s => s.HoldingId, StringComparer.Ordinal)
-            .Select(s => new SiegeLine(w.Holding(s.HoldingId)?.Name ?? s.HoldingId, w.House(s.BesiegerId)?.Name ?? s.BesiegerId, s.Turns, s.Required, w.Holding(s.HoldingId)?.OwnerId == house.Id)).ToList();
+            .Select(s => new SiegeLine(w.Holding(s.HoldingId)?.Name ?? s.HoldingId, w.House(s.BesiegerId)?.Name ?? s.BesiegerId, s.Turns, s.Required, w.Holding(s.HoldingId)?.OwnerId == house.Id, s.HoldingId, s.BesiegerId == house.Id)).ToList();
         // the story is told when the line ends, or while the player's own house sits a throne it took: not because some other house took one (docs/THRONE.md)
         string? epilogue = w.IsDynastyDead || (w.HasFlag(ThroneSystem.ProclaimedFlag) || w.HasFlag(ThroneSystem.SeizedFlag)) && ThroneSystem.Emperor(w)?.Id == house.Id ? Epilogue.Generate(w, content) : null;
         var advisors = AdvisorReports.Build(w, content, YearAhead.For(tc, content));

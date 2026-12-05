@@ -51,6 +51,8 @@ public sealed class SenateSystem
     public PolicyCatalog Policies { get; set; } = PolicyCatalog.Empty;
     /// <summary>The nations beyond the Reach (docs/FOREIGN_NATIONS.md): the targets of the war motion.</summary>
     public NationCatalog Nations { get; set; } = NationCatalog.Empty;
+    /// <summary>The parties of the Republic (content/senate/parties.json): which bench is whose rival (<see cref="RivalBench"/>).</summary>
+    public PartyCatalog Parties { get; set; } = PartyCatalog.Empty;
 
     /// <summary>A house's vote weight: Senate influence (the chair's two are in it) + title rank + one if its head is a Justice or better.</summary>
     public int Weight(World w, string houseId) => ReadCache.Active ? ReadCache.Get("weight:" + houseId, () => WeightNow(w, houseId)) : WeightNow(w, houseId);
@@ -107,7 +109,7 @@ public sealed class SenateSystem
         // bloc discipline (FactionSystem): a member leans toward its leader's stance on anything that does not target it; a whip on the leader is half a whip on the bench
         var f = FactionSystem.Of(w, houseId);
         void Add(int by, string because) { if (by == 0) return; lean += by; why?.Add((because, by)); }
-        if (f != null && m.TargetId != houseId && _motions.Def(m.Kind) is { } pd) Add(Math.Sign(f.Platform.GetValueOrDefault(pd.Interest)), "the platform of " + f.Name);   // the party's stance on the kind
+        if (f != null && m.TargetId != houseId && _motions.Def(m.Kind) is { } pd) Add(PlatformLean(f, pd), "the platform of " + f.Name);   // the party's stance on the kind
         if (f != null && f.LeaderHouseId != houseId && m.TargetId != houseId && m.ProposerHouseId != houseId)
         {
             int ls = LeaderStance(w, m, f); string leaderName = w.House(f.LeaderHouseId)?.Name ?? "its leader";
@@ -134,6 +136,39 @@ public sealed class SenateSystem
         return lean;
     }
 
+    /// <summary>A house leans this much against what a house of its party's rival moves (content/senate/parties.json, "rival").</summary>
+    public const int RivalLean = 1;
+    /// <summary>The kinds whose own lean already holds each party's line: the generals' triumph, recall and leave to stand in absence
+    /// (docs/CAESAR.md), and a reconquest (docs/BREAKAWAY.md). The rival benches leave them to it.</summary>
+    public static readonly string[] PartyLineKinds = { TriumphSystem.TriumphKind, "recall", TriumphSystem.LeaveKind, "reconquest" };
+    /// <summary>A petition refused costs every house the estate's regard (<see cref="PetitionSpurn"/>): every house leans this much toward
+    /// hearing it; and the bench that courts the estate (content/senate/parties.json, "estates") this much more.</summary>
+    public const int PetitionHeard = 1, CourtedPetition = 1;
+    /// <summary>A petition at the Senate's door (docs/SENATE.md, "Petitions"): every house leans <see cref="PetitionHeard"/> toward hearing
+    /// it, for a refusal costs it the estate's regard; a house whose party courts the estate <see cref="CourtedPetition"/> more, and its
+    /// bench follows its leader.</summary>
+    public int PetitionBench(World w, Motion m, string houseId, out string why)
+    {
+        why = ""; if (PetitionEstate(m) is not { } e) return 0;
+        string estate = Policies.Estate(e)?.Name ?? e;
+        if (FactionSystem.Of(w, houseId) is { } f && f.Estates.Contains(e)) { why = $"its bench, {f.Name}, courts {estate}, and a refusal costs every house their regard"; return PetitionHeard + CourtedPetition; }
+        why = $"a refusal costs every house the regard of {estate}";
+        return PetitionHeard;
+    }
+    /// <summary>The rival benches (docs/SENATE.md, "A Senate less unanimous"): a house of a party leans <see cref="RivalLean"/> against what
+    /// a house of the party's rival moves, unless the motion is aimed at it (it has its own reasons then), is a petition for a rank (a
+    /// judgment of one house, not a line a bench holds: <see cref="FactionSystem.RecordVotes"/>), or is of a kind whose lean already
+    /// holds each party's line (<see cref="PartyLineKinds"/>: counted twice, it would decide them). Its bench follows its leader, so the
+    /// rival party's leader turning against a motion turns the bench: the chamber's business has an opposition.</summary>
+    public int RivalBench(World w, MotionDef def, Motion m, string houseId, out string why)
+    {
+        why = ""; if (def.Rank || PartyLineKinds.Contains(def.Interest) || houseId == m.ProposerHouseId || houseId == m.TargetId) return 0;
+        var mine = FactionSystem.Of(w, houseId); var theirs = FactionSystem.Of(w, m.ProposerHouseId);
+        if (mine == null || theirs == null || mine.Id == theirs.Id || mine.PartyId.Length == 0 || theirs.PartyId.Length == 0 || Parties.Def(mine.PartyId)?.Rival != theirs.PartyId) return 0;
+        why = $"it sits with {mine.Name}, and {ProposerName(w, m)} sits with {theirs.Name}, their rivals";
+        return -RivalLean;
+    }
+
     /// <summary>A house's lean by its own interests alone, before its bench is counted.</summary>
     public int RawLean(World w, Motion m, string houseId) => RawLean(w, m, houseId, true);
     /// <summary>What a bench's leader is for, as the bench reads it: the leader's own interests and the party's line on the kind, a
@@ -143,9 +178,13 @@ public sealed class SenateSystem
     public int LeaderLean(World w, Motion m, string leaderId)
     {
         int lean = RawLean(w, m, leaderId, false);
-        if (FactionSystem.Of(w, leaderId) is { } f && m.TargetId != leaderId && _motions.Def(m.Kind) is { } pd) lean += Math.Sign(f.Platform.GetValueOrDefault(pd.Interest));
+        if (FactionSystem.Of(w, leaderId) is { } f && m.TargetId != leaderId && _motions.Def(m.Kind) is { } pd) lean += PlatformLean(f, pd);
         return lean;
     }
+    /// <summary>A bench's stance on a kind of motion: the sign of its platform. Not on an Act: an Act is judged by its law, on which the
+    /// party has its own line (<see cref="ActLean"/>), not by how often the bench has voted for Acts at large, which had every bench
+    /// leaning for every Act (docs/SENATE.md, "A Senate less unanimous").</summary>
+    public static int PlatformLean(Faction f, MotionDef pd) => pd.Interest == "act" ? 0 : Math.Sign(f.Platform.GetValueOrDefault(pd.Interest));
     /// <summary>The leader's stance a member follows: the vote the leader cast, unless that vote was paid for, in coin or with a favour
     /// the leader's house owes the player's (it is the leader's debt, not the bench's, so the forecast and the count agree).</summary>
     public int LeaderStance(World w, Motion m, Faction f) =>
@@ -197,6 +236,7 @@ public sealed class SenateSystem
         string pn = ProposerName(w, m), tn = targetHouse?.Name ?? "the house it names";
         int lean = 0; void Add(int by, string because) { if (by == 0) return; lean += by; why?.Add((because, by)); }
         Add(toProposer >= 20 ? 1 : toProposer <= -20 ? -1 : 0, "what its head thinks of " + pn);
+        Add(RivalBench(w, def, m, houseId, out var rivals), rivals);   // the benches oppose each other's business (docs/SENATE.md, "A Senate less unanimous")
         Add(OldTie(w, def, m, head, houseId), "old ties with your house"); Add(LadderSystem.CommitteeLean(w, def.Interest, m.ProposerHouseId, houseId), "your standing on its committee");
         Add(LadderSystem.ChairLeanOf(w, m, houseId), "the chair's word"); Add(WealthSystem.StrikesAt(m, houseId, def) ? 0 : WealthSystem.FavourLean(w, houseId, m.ProposerHouseId), "it owes " + pn + " a favour"); Add(FeudSystem.Lean(w, houseId, m.ProposerHouseId), "there is blood between it and " + pn);
         Add(houseId != m.ProposerHouseId ? EmergencySystem.HolderLean(w, m.ProposerHouseId) : 0, pn + " holds emergency powers");
@@ -303,6 +343,7 @@ public sealed class SenateSystem
                 break;
             case "act":
                 Add(ActLean(w, h, m), (why != null ? SenateActs.Because(w, h, Policies, m, _offices) : null) ?? "the law itself: its own laws, its estates and its bench");
+                Add(PetitionBench(w, m, houseId, out var courts), courts);   // the bench that courts the estate at the door (docs/SENATE.md, "A Senate less unanimous")
                 break;
             case "annul":
                 if (EdictSystem.InForce(w, m.TargetId) is { } edict) Add(EdictSystem.AnnulLean(w, h, edict), "what the edict does to it, and what it thinks of whoever issued it");
@@ -312,6 +353,7 @@ public sealed class SenateSystem
                 break;
             case "foreign_peace":
                 Add(ForeignPeaceLean(w, h, m.TargetId), "the peace itself: its trade, its bench, how the war goes");
+                Add(SenatePeace.Lean(w, m, h, out var said), said);   // what the house that moved the war said of its peace (docs/BEYOND.md, "The mover's say in the peace")
                 break;
             case "peace":
                 if (houseId == m.TargetId) Add(3, "it is the house the peace is for");
@@ -527,6 +569,7 @@ public sealed class SenateSystem
     /// house names its ground (docs/PLAYTHROUGH.md, the Senate: "a censure should name its ground"). Empty for anything else.</summary>
     public string Ground(World w, Motion m)
     {
+        if (m.Kind == "foreign_peace") return SenatePeace.Ground(w, Nations, m);   // what the house that moved the war said of its peace (docs/BEYOND.md)
         var def = _motions.Def(m.Kind); if (def == null || def.Target != "house" || def.Interest is not ("censure" or "embargo" or "breakup")) return "";
         var mover = w.House(m.ProposerHouseId); var target = w.House(m.TargetId); if (mover == null || target == null) return "";
         var mh = Economy.HeadOf(w, mover); var th = Economy.HeadOf(w, target); int d = mh != null && th != null ? w.GetRelationship(mh.Id, th.Id)?.Disposition ?? 0 : 0;
@@ -645,7 +688,7 @@ public sealed class SenateSystem
             int expected = LeaderStance(w, m, bench);
             if (expected != 0 && m.Votes[mine] == -expected) FactionSystem.BreakWhip(w, mine, bench);
         }
-        FactionSystem.RecordVotes(w, m, m.Kind, platform: !def.Rank);
+        FactionSystem.RecordVotes(w, m, m.Kind, platform: !def.Rank && def.Interest != "act");   // an Act is judged by its law, not by a record on Acts at large (PlatformLean)
         VoteMarks.Counted(w, m, mine, def);   // who voted which way on the player's motion, and an abstention the bench's leader saw (docs/events/votes.md)
         if (!IsPetition(m)) { string standingKey = "senate_standing:" + m.ProposerHouseId; w.WorldCounters[standingKey] = Math.Max(0, w.Counter(standingKey) + (m.Passed ? 1 : -1)); }
         if (PetitionEstate(m) is { } estate) Answer(w, m, estate, mine);
@@ -673,6 +716,7 @@ public sealed class SenateSystem
             }
             w.Log($"The Senate throws it out, {a} to {f}: {text}");
         }
+        if (def.Interest == "foreign_peace") SenatePeace.Counted(w, m);   // the mover who spoke against it pays, or is heard
     }
 
     /// <summary>The chamber's answer to a petition, felt in every house of the Reach: heard, the estate's regard rises everywhere; turned away, it
@@ -764,7 +808,7 @@ public sealed class SenateSystem
         if (def.Interest == "emergency" && target != null) EmergencySystem.GrantVoted(w, target, proposer, _offices, passed: true);
         if (def.Interest == "for_life" && target != null) EmergencySystem.ForLifeVoted(w, target, passed: true);
         if (def.Interest == "reconquest" && target != null && Polities != null && PolitySystem.Of(w, target.Id) is { Recognised: > 0 } state) Polities.Reconquer(w, state);
-        if (def.Target == "nation") { if (def.Interest == "foreign_peace") NationSystem.VotePeace(w, Nations, m.TargetId, m.ProposerHouseId); else NationSystem.DeclareWar(w, Nations, m.TargetId, m.ProposerHouseId); }
+        if (def.Target == "nation") { if (def.Interest == "foreign_peace") { NationSystem.VotePeace(w, Nations, m.TargetId, m.ProposerHouseId); SenatePeace.Carried(w, Nations, m); } else NationSystem.DeclareWar(w, Nations, m.TargetId, m.ProposerHouseId); }
         if (def.Peace && target != null && _fleets != null)
             foreach (var enemy in w.EnemiesOf(target.Id).ToList()) _fleets.MakePeace(w, target.Id, enemy, terms: false);
         if (def.Office && target != null && _offices.Def(m.OfficeId) is { } office)
@@ -956,6 +1000,7 @@ public sealed class SenateSystem
         var m = new Motion { Id = $"motion_{n}", Kind = kind, ProposerHouseId = proposerHouseId, TargetId = targetId, OfficeId = officeId, LawId = lawId, LawOption = lawOption, TitleId = titleId, ProposedTurn = w.Turn };
         w.Motions.Add(m);
         w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
+        if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)
         // a house the player owes a favour to has moved: this is where it is called in, and the player is told so (not on a motion that
         // strikes at the player's house, nor between houses at war: WealthSystem.FavoursCalled does not call it in there)
         if (w.Protagonist?.HouseId is { } owing && owing != proposerHouseId && WealthSystem.FavourOwed(w, owing, proposerHouseId) && !WealthSystem.Apart(w, owing, proposerHouseId)

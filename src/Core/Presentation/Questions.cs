@@ -49,9 +49,9 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war";
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, Peace, Venture };
+    public static readonly string[] Kinds = { CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -74,6 +74,7 @@ public static class Questions
         Requests(w, tc, content, ctx, me, house, list);
         AtTheDoor(w, ctx, me, house, list);
         Triumphs(w, tc, ctx, me, list);
+        PeaceSays(w, tc, content, ctx, me, house, list);
         PeaceAbroad(w, tc, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
         return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
@@ -494,6 +495,40 @@ public static class Questions
                 new QuestionAnswer("keep", "Decline it and keep the fleet", keep, keep.Refusal(ctx), Array.Empty<StakeItem>(), TriumphSystem.KeepSays),
             },
         });
+    }
+
+    // ---------------- a peace moved in the Senate, for a war the house moved: its say before the vote ----------------
+    private static void PeaceSays(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var m in SenateSystem.Docket(w).Where(m => m.Kind == "foreign_peace" && m.Say.Length == 0 && SenatePeace.Mover(w, m)?.Id == house.Id))
+        {
+            var n = w.Nation(m.TargetId); var d = content.Nations.Def(m.TargetId); if (n == null || d == null) continue;
+            var mover = w.House(m.ProposerHouseId); var taken = SenatePeace.Taken(w, d, house.Id); string best = NationSystem.Best(n, d);
+            string held = taken.Count == 0 ? $"Your house holds none of {d.Name}'s worlds." : $"Your house holds {string.Join(" and ", taken.Select(h => h.Name))}, taken in the war{(SenatePeace.GivesUp(n, d) ? ": a peace on these terms gives it up" : ", and a peace on these terms leaves it to you")}.";
+            var (f, a) = tc.Senate.Tally(w, m);
+            var answers = new List<QuestionAnswer>();
+            foreach (var (say, label) in new[] { (SenatePeace.Support, "Speak for it"), (SenatePeace.Keep, "Ask to keep what you took"), (SenatePeace.Tribute, "Ask the tribute"), (SenatePeace.Against, "Speak against it") })
+            {
+                var cmd = new PeaceSayCommand(me.Id, m.Id, say, content.Nations); string? no = cmd.Refusal(ctx);
+                var items = say switch
+                {
+                    SenatePeace.Keep => taken.Select(h => new StakeItem("world", "ringed-planet", 0, "Kept", $"{h.Name} stays yours if the Senate carries the peace", true)).ToArray(),
+                    SenatePeace.Tribute => new[] { new StakeItem("resource:" + Resource.Credits, "credits", d.Tribute, "+" + Money.Show(d.Tribute), $"+{Money.Credits(d.Tribute)} a year for {NationSystem.TermsYears} years, to your house, if the Senate carries it", true) },
+                    SenatePeace.Against => new[] { Legitimacy(house, -SenatePeace.AgainstLostLegitimacy) with { Words = $"Legitimacy −{SenatePeace.AgainstLostLegitimacy} if the Senate carries it all the same" } },
+                    _ => Array.Empty<StakeItem>(),
+                };
+                answers.Add(new QuestionAnswer(say, label, cmd, no, items, SenatePeace.SaysOf(w, content.Nations, m, say)));
+            }
+            list.Add(new Question
+            {
+                Key = PeaceSay + ":" + m.Id, Kind = PeaceSay, Title = "The Senate's Peace: Your Say", Scene = "senate", Due = m.ProposedTurn + 1,
+                Body = $"{mover?.Name ?? "A house"} has moved a peace with {d.Name}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year.\n"
+                     + $"As the war stands, the peace would be made on these terms: {NationSystem.TermsName(best)}. {held}",
+                Facts = $"War score {NationSystem.WarScore(n, d):+0;−0;0} (the tally is {n.ScoreReach} to {n.ScoreNation}). The count as it stands: {f} for, {a} against.",
+                Lapse = "Left unanswered, the Senate votes the peace without hearing your house, and counts it as it leans.",
+                Go = "senate:chamber", GoSays = "See it on the Senate's docket", Answers = answers,
+            });
+        }
     }
 
     // ---------------- a peace beyond the Reach that waits on you ----------------

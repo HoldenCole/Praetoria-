@@ -77,6 +77,13 @@ public sealed class Nation
     public int PeaceVoted { get; set; }
     /// <summary>The year its last war ended; 0 if it has had none.</summary>
     public int LastWarEnd { get; set; }
+    /// <summary>The house that moved the war in the Senate (docs/BEYOND.md, "The mover's say in the peace"): asked before the Senate votes
+    /// the war's peace. "" for a war the nation began, or one a house began on its own account.</summary>
+    public string MovedBy { get; set; } = "";
+    /// <summary>A peace the Senate voted on the mover's terms: the house that keeps the worlds of the nation's it took in the war, whatever
+    /// the peace gives up; and the house the tribute is paid to, if the peace wins one. "" when the Senate wrote no such term.</summary>
+    public string KeepFor { get; set; } = "";
+    public string TributeFor { get; set; } = "";
     /// <summary>The house that holds a nation's worlds on the map is named for it, so that anything walking the houses can tell at a
     /// glance, and without the world in hand, that it is not a house of the Reach.</summary>
     public const string HousePrefix = "nation_";
