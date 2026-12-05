@@ -626,6 +626,28 @@ counts the charges.
   its way and is not doubtful and it has the fee and the clout. The player is told, and may still come to terms.
 - Their best pleader answers in every suit and brings every charge, as before.
 
+### How often the bench draws the house in (2026-12-05)
+
+The persona playtest's wish 7 (docs/PERSONA_PLAYTEST.md): "a lawsuit every single year". The ten-year rule of E14 kept two
+houses from going to law over one matter again, but the bench could still draw the player's house into a suit with another
+house, or over another matter, the next year; a house that many hated was sued in a year of every three, and over the same
+matter (a debt, a contract) from one house after another.
+
+- **After a suit that names the house**, drawn up by the bench or brought by the house itself, the bench draws the house into
+  no other for **5 years** (`LadderSystem.SuitRestYears`, `Rested`, `RestedFrom`). The house may still bring its own: the
+  rest is the bench's, not the head's.
+- **Over a matter the house was not at law over lately**: when the bench draws it in, it picks a matter the house went to law
+  over with nobody in the last ten years, where one fits (a debt and a contract fit any two houses); only where none is left
+  is one used again (`LatelyOver`).
+- Their marks are let go with the suits' own when they run out. Only the player's house rests: the other houses are held only
+  by one case a praetor a year, as before.
+- The courts panel says, while the house rests, the year the bench may draw it in again.
+
+The target was two suits a decade at the most, in no more than a year in five, and never the same matter twice in five years.
+Measured with the events audit (`events --scenario all --years 20 --seeds 3`, 486 game-years): **3.3 suits a decade, in 33% of
+years, the same matter again within five years 71 times; now 1.3 a decade, in 13% of years, the same matter again 0 times**.
+In the soak (`qa --scenario all --seeds 1`) the same figures are in docs/EVENTS.md, "Fewer repeats". `tests/WishRepeatsETests.cs`.
+
 ### Events
 
 Three, in `content/events/docket.json` (text in `content/text/docket.json`), each for a choice the docket's line does

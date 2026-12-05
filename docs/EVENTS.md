@@ -24,6 +24,59 @@ corner notices and the chronicle (docs/WEB_CLIENT.md, "Quiet by default"). Measu
 within its waiting time, and no misfire. Tests that read the content of reports over many years keep three a year
 (`briefingBudget: 3`): they test the reports, not the pace.
 
+## Fewer repeats (2026-12-05)
+
+The persona playtest's wish 7 (docs/PERSONA_PLAYTEST.md, S3 and S7): "a lawsuit every single year; the same suitor three times;
+reports that repeat", and "name every thing an event is about" (bug A4, which did most of it). The events audit and the soak now
+count what a player meets again (`src/Tools/Repeats.cs`, the "Repeats" section of each; docs/TOOLS.md): the suits that name the
+player's house, the suitors who ask a hand of it, the reports raised by something that happened that name nothing of it, and the
+chronicle's lines and the alerts said again word for word, figures aside, within five years.
+
+What was done:
+
+- **Suits**: after a suit that names the house the bench draws it into no other for five years, and then over a matter it was
+  not at law over lately with anybody (docs/LADDER.md, "How often the bench draws the house in"). The courts panel says when.
+- **Suitors**: a suitor refused one hand asks for no other of the house for ten years; refused the same hand twice, he never asks
+  for it again, and his second asking says so (docs/MARRIAGE.md, "Other ways it ends").
+- **Lines said again say so, and how often**: the bench left empty ("again last year, the third year running"), the Senate seat
+  left empty ("has still not been seen in the Senate: six years now"), the household unpaid ("again, the second year running"),
+  a relative's ask ("again: the second time of asking"), a house given no day in the Senate ("again this year, the second time"),
+  a house that petitions again for a rank ("again, the second time of asking"), office business left to the clerks ("again last
+  year, the second year running"), a patron who takes the same junior up again ("again, the second time"), an elder who sits the
+  same two down again ("again, the third time"). A relative whose want is thwarted is told so once, and then not again for six
+  years ("still wants a fortune of his own, 16 years now"), though the report may come between. A relative who buys more of a company they hold
+  already is not news: the chronicle says when they buy into one, and their card what they did last. The muster cap is told again
+  only when it has moved by a tenth, not every year the worlds grow a little.
+- **What a report is about** (what remained of A4 by the audit's count): a new ruler beyond the rim, a host through the march, a
+  world of the Reach taken and a white peace name the nation and what of it; the butcher's bill names the battle; a day with no
+  hearing names who gave it; a rival's float names the company; the work of years names the skill. The ones left name their
+  subject in their own words (the Hollow Crown, the Admiralty, the magistrates, the house's new name), or are rare.
+
+The targets, and what was measured. The events audit is `events --scenario all --years 20 --seeds 3` (486 game-years); the soak is
+`qa --scenario all --seeds 1` (584 game-years before, 597 after, as the games ran longer or shorter), whose randomised player gives commands as well as answers.
+
+| | Target | Audit before | Audit after | Soak before | Soak after |
+|---|---|---|---|---|---|
+| Suits naming the house, a decade | 2 at the most | 3.3 | 1.3 | 3.5 | 1.1 |
+| Years with one | 1 in 5 at the most | 33% | 13% | 35% | 11% |
+| The same matter again within 5 years | none | 71 | 0 | 126 | 2 |
+| The same suitor again (any hand) | none within 10 years, never a third time | 4 | 0 | 7 | 6, none within 10 years, none a third time |
+| Reports raised by a happening that name nothing of it | only those that name it in words | 88 | 45 | not counted | 86 of 403 |
+| Chronicle lines said again word for word within 5 years | under 5% | 11.6% | 3.8% | 10.3% | 4.8% |
+| Alerts said again word for word within 5 years | under 5% | 9.6% | 3.5% | 6.3% | 4.3% |
+| The same report to the same head within 5 years | as the waiting times allow | 1 | 3 | 1 | 2 |
+
+What is left, and why it stays: the warning of each election ("The magistrates are elected at the end of year 14. You may stand
+for quaestor.") comes once a count, and reads the same when nothing has changed but the year; a relative falling ill and getting
+well again; a skill line whose figure differs ("able in economics now (3)", then "(4)"), which the count reads as one because it
+sets figures aside; a war declared on the house again within five years, which its waiting time allows. In the soak the
+chronicle's repeats stood at 6.0% after the first pass, over the target, and came to 4.8% once the patron, the elder, the clerks
+and the thwarted want said again that it was again; its suitors who came back (6) each came more than ten years on, and none a
+third time. The soak's two suits over the same matter again stay: where no other matter is open between the two houses, the
+bench takes one lately heard rather than leave the quarrel unheard. Suits
+between two other houses are not rested (one house of the Reach was named in 9.5 a decade at the most): the player reads them only
+from the bench. `tests/WishRepeatsETests.cs` holds each rule.
+
 ## The deck as a whole: waiting times, once a person, two answers, versions, moments (2026-11-28)
 
 The review against Steam (docs/STEAM_REVIEW.md, row 3) found reports that fire for the wrong person and come back too often: a
