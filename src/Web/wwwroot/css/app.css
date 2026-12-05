@@ -1103,13 +1103,13 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .topbar .res .d { font: 600 .8rem/1 var(--f-ui); font-variant-numeric: tabular-nums; } .topbar .res .d.up { color: var(--good); } .topbar .res .d.down { color: var(--bad); }
 /* the name under each figure (the persona playtest, wish 11: the word beside the figure, not only in the tooltip): the glyph, the
    figure and its change on one line, the name under the whole of them in the labels' small muted letters (12px, the floor), so a long
-   name takes the glyph's width too and the bar stays unfolded at 1600; the folded bar drops it as it drops the change, and the opened
+   name takes the glyph's width too and the bar stays unfolded at 1600 while the figures are small (tools/browser/wishg.js measures it); the folded bar drops it as it drops the change, and the opened
    pools plate keeps it */
-.topbar .res:has(> .tb-vl) { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-content: center; column-gap: .3333rem; row-gap: .0667rem; padding: 0 .3333rem; height: auto; min-height: 2rem; }
+.topbar .res:has(> .tb-vl) { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-content: center; column-gap: .3333rem; row-gap: .0667rem; padding: 0 .2667rem; height: auto; min-height: 2rem; }
 .topbar .tb-vl { display: contents; }
-.topbar .tb-vd { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: .4rem; }
+.topbar .tb-vd { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: .3333rem; }
 .topbar .res:has(> .tb-vl) > .icon { grid-column: 1; grid-row: 1; align-self: center; width: 1.2rem; height: 1.2rem; }
-.topbar .tb-l { grid-column: 1 / -1; grid-row: 2; font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); letter-spacing: .01em; white-space: nowrap; }
+.topbar .tb-l { grid-column: 1 / -1; grid-row: 2; font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); white-space: nowrap; }
 /* which year the small figures belong to, in words on the bar (docs/STEAM_REVIEW.md 8): "The year / ahead" at the end of the treasury
    well, in the labels' muted ink; it goes with the small figures when the bar folds */
 .topbar .tb-ahead { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; height: 2rem; padding: 0 .5rem 0 .6rem; position: relative; cursor: help; white-space: nowrap; }
