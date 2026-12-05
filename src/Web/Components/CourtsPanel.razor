@@ -15,7 +15,7 @@
     var ours = active ? w.OfficeRecord.Where(d => d.HouseId == house.Id && !d.Answered && !LadderSystem.UnderCharge(w, d.Id) && w.Char(d.CharacterId) is { Alive: true }).OrderByDescending(d => d.Turn).ThenBy(d => d.Id, StringComparer.Ordinal).ToList() : new List<OfficeDeed>();
     var bench = active ? w.Magistrates.Where(m => m.OfficeId == LadderSystem.Praetor && m.HouseId != house.Id).Select(m => w.Char(m.CharacterId)).Where(x => x is { Alive: true }).Select(x => x!).OrderBy(x => x.Id, StringComparer.Ordinal).ToList() : new List<Character>();
     var rulings = w.Judgments.AsEnumerable().Reverse().Take(_allRulings ? 40 : 5).ToList();
-    var pleaders = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenBy(x => x.Id, StringComparer.Ordinal).Take(4).ToList();
+    var pleaders = LadderSystem.Pleaders(w, house);   // the one sent last first, then the best at law and oratory (docs/QOL_PLAYTEST.md, item 14)
     string Nature(Character j) => LadderSystem.NatureOf(j);
     var docket = Docket.Of(w, offices, house.Id);
     var willsDecided = active ? DisownSystem.DecidedOn(w, house.Id) : new List<WillSuit>();   // the suits of the undutiful will lately decided (docs/HOUSEHOLD.md)
@@ -51,7 +51,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noDefend = new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid).Refusal(G.Ctx); string defendTip = noDefend ?? LadderSystem.ChargePleadSays(w, charge, a);
-                                <Plate Label="@("Send " + a.Name + " to plead")" Small="true" Locked="@(noDefend != null)" Disabled="@(noDefend != null)" Tip="@defendTip" CostIcon="public-speaker" CostText="@LadderSystem.PleadInfluence.ToString()" OnClick="() => G.Execute(new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid))" data-defend="@aid" />
+                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noDefend != null)" Disabled="@(noDefend != null)" Tip="@(LastSays(a) + defendTip)" OnClick="() => G.Execute(new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid))" data-defend="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noAnswer = new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid).Refusal(G.Ctx); string answerTip = noAnswer ?? DisownSystem.PleadSays(w, ws, a);
-                                <Plate Label="@("Send " + a.Name + " to answer")" Small="true" Locked="@(noAnswer != null)" Disabled="@(noAnswer != null)" Tip="@answerTip" CostIcon="public-speaker" CostText="@LadderSystem.PleadInfluence.ToString()" OnClick="() => G.Execute(new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid))" data-will-plead="@aid" />
+                                <Plate Label="@("Send " + a.Name + " to answer" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noAnswer != null)" Disabled="@(noAnswer != null)" Tip="@(LastSays(a) + answerTip)" OnClick="() => G.Execute(new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid))" data-will-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -101,7 +101,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noPlead = new SuitCommand(pid, SuitCommand.Plead, eid, aid).Refusal(G.Ctx); string pleadTip = noPlead ?? LadderSystem.PleadSays(w, s, a);
-                                <Plate Label="@("Send " + a.Name + " to plead")" Small="true" Locked="@(noPlead != null)" Disabled="@(noPlead != null)" Tip="@pleadTip" CostIcon="public-speaker" CostText="@LadderSystem.PleadInfluence.ToString()" OnClick="() => G.Execute(new SuitCommand(pid, SuitCommand.Plead, eid, aid))" data-plead="@aid" />
+                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noPlead != null)" Disabled="@(noPlead != null)" Tip="@(LastSays(a) + pleadTip)" OnClick="() => G.Execute(new SuitCommand(pid, SuitCommand.Plead, eid, aid))" data-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -217,6 +217,12 @@
 }
 
 @code {
+    /* a pleader's law and oratory on the plate, and the influence it costs to send them (docs/QOL_PLAYTEST.md, item 14) */
+    private static RenderFragment Craft(Character a) => @<span class="sn-craft" data-law="@a.Skill("law")" data-oratory="@a.Skill("oratory")" title="@($"{a.Name}: law {a.Skill("law")}, oratory {a.Skill("oratory")}, {LadderSystem.Craft(a)} together. It costs {LadderSystem.PleadInfluence} influence to send {Pronoun.Him(a)}.")">law <b>@a.Skill("law")</b> · oratory <b>@a.Skill("oratory")</b><i class="sn-craft-sep"></i><Icon Name="public-speaker" Tone="brass" Size="14" />@LadderSystem.PleadInfluence</span>;
+    private bool Last(Character a) => G.World!.House(G.World!.Protagonist!.HouseId)?.LastPleaderId == a.Id;
+    private string Again(Character a) => Last(a) ? " again" : "";
+    private string LastClass(Character a) => Last(a) ? "sn-last-pleader" : "";
+    private string LastSays(Character a) => Last(a) ? $"The house sent {Pronoun.Him(a)} last time.\n" : "";
     private bool _all, _allRulings, _allQuarrels;
     private static string CounterSays(string other, int stake) => "Your own claim on the same matter. What turns on the suit doubles to " + Money.Credits(stake * 2) + ": if you win, " + other + " pays you that, and if you lose you pay it. Terms out of court become " + Money.Show(stake) + ".";
     private static string BringSays(string other, int stake) => "Heard at the end of next year. If you win, " + other + " pays you " + Money.Credits(stake) + "; if you lose, you pay it. Its head thinks the worse of you by " + LadderSystem.BringRegard + ", and may answer with a counter-suit, which doubles what turns on it.";

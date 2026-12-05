@@ -109,6 +109,9 @@ public sealed class House
     public string Inheritance { get; set; } = "entail";
     /// <summary>The house's daughters' dowries are paid from the head's own purse first, and only the rest from the treasury.</summary>
     public bool DowryFromPurse { get; set; }
+    /// <summary>The one of the house its head last sent to plead or answer before a court, or "": the docket offers them first, as
+    /// one who knows the praetors (docs/QOL_PLAYTEST.md, item 14).</summary>
+    public string LastPleaderId { get; set; } = "";
     /// <summary>The house's seat (docs/WEALTH.md, "Things worth a rich house's money"): 0 for none, 1 a manor, 2 a great house, 3 a palace.</summary>
     public int SeatGrade { get; set; }
     /// <summary>The world of the house's own that the seat stands on, or "".</summary>

@@ -329,7 +329,7 @@ public sealed class SenateSystem
     }
     /// <summary>What a house depends on yours for, as the whip count says it to you (OrderSystem.Sway's reasons are said of the house it
     /// depends on).</summary>
-    private static string YouSay(string why) => why switch
+    public static string YouSay(string why) => why switch
     {
         "its client" => "it is your client", "its patron" => "it is your patron", "a fellow client" => "it is a fellow client of your patron",
         "in its debt" => "it is in your debt", "holds a province under it" => "it holds a province under you", "its fleets burn that house's fuel" => "its fleets burn your fuel",
@@ -425,6 +425,23 @@ public sealed class SenateSystem
 
     /// <summary>The declared or predicted stance of a house: a declared vote if any, else the sign of its lean.</summary>
     public int Stance(World w, Motion m, string houseId) => m.Votes.TryGetValue(houseId, out var v) ? v : Owes(w, m, houseId) ? 1 : Math.Sign(Lean(w, m, houseId));
+
+    /// <summary>What one whip on a house would do to the count, in seats toward <paramref name="side"/> (+1 for the motion): its own vote
+    /// and, where it leads a bench, its members', which lean half its lobbying with it and follow its vote. A house that crosses from one
+    /// side to the other moves the count by twice its seats; one that goes to abstaining, or comes from it, by its seats. Nought for a
+    /// house whose vote is declared or owed (docs/QOL_PLAYTEST.md, item 14: the swing was only in the button's tooltip). The lobbying is
+    /// laid on and taken off again, and the leans read fresh, never from the screen's memo of them.</summary>
+    public int WhipSwing(World w, Motion m, string houseId, int side)
+    {
+        if (!m.Open || m.Votes.ContainsKey(houseId) || Owes(w, m, houseId)) return 0;
+        var moved = new List<string> { houseId };
+        if (FactionSystem.Of(w, houseId) is { } f && f.LeaderHouseId == houseId) moved.AddRange(f.Members.Where(x => x != houseId && w.House(x) != null && !World.Outsider(x)).OrderBy(x => x, StringComparer.Ordinal));
+        int Count() => moved.Sum(h => side * (m.Votes.TryGetValue(h, out var v) ? v : Owes(w, m, h) ? 1 : Math.Sign(LeanNow(w, m, h))) * Weight(w, h));
+        int before = Count(); bool had = m.Lobby.TryGetValue(houseId, out int was);
+        m.Lobby[houseId] = was + side * LobbyWeight;
+        try { return Count() - before; }
+        finally { if (had) m.Lobby[houseId] = was; else m.Lobby.Remove(houseId); }
+    }
 
     public (int forWeight, int againstWeight) Tally(World w, Motion m)
     {

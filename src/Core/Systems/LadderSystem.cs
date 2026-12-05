@@ -693,5 +693,6 @@ public static partial class LadderSystem
         foreach (var c in w.Characters.Values.Where(c => !c.Flags.Contains(StandingChar))) c.Flags.Remove(VoteMarks.StandingHeardChar);   // counted or withdrawn: the next candidacy is news again
         if (w.Candidacies.Any(cd => cd.CharacterId == p.Id)) w.WorldFlags.Add(StandingFlag);
         if (Seat(w, p.Id) is { } mine) { w.WorldFlags.Add(MagistrateFlag); if ((offices.Rung(mine.OfficeId)?.Games ?? 0) > 0) w.WorldFlags.Add(AedileFlag); }
+        ElectionWatches.Warn(w, offices);   // a year before the year of a count: who of the house may stand, and what bars the rest (docs/QOL_PLAYTEST.md, item 14)
     }
 }

@@ -215,7 +215,7 @@ p.sn-say { margin: .2667rem 0; }
 .sn-roll[open] > summary .icon, .sn-det[open] > summary .icon { transform: rotate(90deg); }
 .sn-roll > summary .ui-mute { font-weight: 500; }
 .sn-roll-say { margin: .4rem 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-mute); }
-.sn-roll-row { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 1.8667rem 4.6667rem auto auto; align-items: center; column-gap: .5333rem; padding: .3333rem 0; border-top: 1px solid rgba(255,255,255,.05); }
+.sn-roll-row { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 1.8667rem 4.6667rem 2.4rem auto auto; align-items: center; column-gap: .5333rem; padding: .3333rem 0; border-top: 1px solid rgba(255,255,255,.05); }
 .sn-roll-nm { min-width: 0; display: flex; flex-direction: column; gap: .1333rem; }
 .sn-roll-nm .bn { display: flex; align-items: center; gap: .3333rem; min-width: 0; font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sn-roll-nm .bn small { font-weight: 400; font-size: .8667rem; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; }
@@ -226,9 +226,33 @@ p.sn-say { margin: .2667rem 0; }
 .sn-roll-row .stance.for { color: var(--good); } .sn-roll-row .stance.against { color: #ef8a74; }
 .sn-roll-row .stance i { font-style: normal; color: var(--ink-mute); margin-left: .0667rem; }
 @container sn (max-width: 46rem) {
-  .sn-roll-row { grid-template-columns: 1.2rem minmax(0, 1fr) 1.6rem 4.2rem auto; row-gap: .3333rem; }
-  .sn-roll-row > .ui-plate-wrap:last-child { grid-column: 4 / 6; justify-self: end; }
+  .sn-roll-row { grid-template-columns: 1.2rem minmax(0, 1fr) 1.6rem 4.2rem 2.2rem auto; row-gap: .3333rem; }
+  .sn-roll-row > .ui-plate-wrap:last-child { grid-column: 4 / 7; justify-self: end; }
 }
+/* what one whip would move the count: beside the Whip, in the roll and on the house's card (docs/QOL_PLAYTEST.md, item 14) */
+.sn-swing { justify-self: end; min-width: 1.8rem; text-align: right; font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink-mute); cursor: help; }
+.sn-swing.up { color: var(--good); } .sn-swing.off { color: var(--ink-mute); opacity: .6; }
+.sn-acts > .sn-swing { align-self: center; margin-left: .2667rem; }
+/* an Act: the law now and as moved, and how the estates take it; the benches on every motion */
+.sn-act { margin-top: .4rem; padding: .4rem .6667rem; border-left: 2px solid rgba(201,162,74,.45); background: rgba(201,162,74,.05); display: flex; flex-direction: column; gap: .2rem; }
+.sn-act-row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: .6667rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); cursor: help; }
+.sn-act-row .k { color: var(--ink-mute); } .sn-act-row .v b { color: var(--ink); font-weight: 600; }
+.sn-benches { display: flex; align-items: flex-start; gap: .4667rem; margin-top: .3333rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); cursor: help; }
+.sn-benches > .icon { flex: none; width: .9333rem; height: .9333rem; margin-top: .1333rem; } .sn-benches b { color: var(--ink); font-weight: 600; }
+/* who minds how you vote */
+.sn-minds { margin-top: .4rem; display: flex; flex-direction: column; gap: .2rem; }
+.sn-minds-h { font: 600 .8667rem/1.2 var(--f-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-mute); }
+.sn-mind { display: flex; align-items: flex-start; gap: .4rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-mute); }
+.sn-mind.counts { color: #e8d6b0; } .sn-mind > .sigil, .sn-mind > svg { flex: none; margin-top: .1333rem; }
+/* the warning before a count */
+.sn-watch { align-items: flex-start; padding-top: .5333rem; padding-bottom: .5333rem; }
+.sn-watch .ui-wstrip-t { display: flex; flex-direction: column; gap: .3333rem; }
+.sn-watch-l { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6667rem; }
+.sn-watch-l[data-watch-line="barred"] { color: var(--ink-mute); }
+/* a pleader's law and oratory on the plate */
+.sn-craft { display: inline-flex; align-items: center; gap: .2rem; font-weight: 400; } .sn-craft b { font-weight: 600; }
+.sn-craft-sep { display: inline-block; width: 1px; height: .9333rem; margin: 0 .3333rem; background: rgba(255,255,255,.18); }
+.ui-btn.sn-last-pleader { box-shadow: inset 0 0 0 1px rgba(201,162,74,.55); }
 /* foreign gold on a war motion */
 .sn-gold { margin-top: .4rem; }
 .sn-gold .sn-strip { margin: .4rem 0 0; }
