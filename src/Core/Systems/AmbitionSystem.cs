@@ -435,8 +435,10 @@ public sealed class AmbitionSystem
 
     private void Ask(World w, Character c, string request, string arg)
     {
-        var u = c.Pursuit!; u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
-        w.Log($"{c.Name} {RequestSays(w, c)}.");
+        var u = c.Pursuit!; int before = u.Helped + u.Refused;
+        u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
+        // asked before, it is said as asked again, and how many times (docs/PERSONA_PLAYTEST.md, wish 7: the same ask every few years)
+        w.Log(before == 0 ? $"{c.Name} {RequestSays(w, c)}." : $"{c.Name} {RequestSays(w, c)} again: the {Counted.Nth(before + 1)} time of asking.");
     }
 
     public void Tick(World w, CommandExecutor executor, CommandContext ctx)

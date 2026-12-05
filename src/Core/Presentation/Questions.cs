@@ -359,7 +359,9 @@ public static class Questions
             var refuseItems = new List<StakeItem>(); if (sh != null && Economy.HeadOf(w, sh) is { } theirHead) refuseItems.Add(Regard(w, theirHead, me, -8));
             if (!you && s.Favour >= CourtshipSystem.LoveAt) refuseItems.Add(Regard(w, kin, me, -15));
             // a suitor who was refused before says so, and is not asked about as if for the first time (docs/PERSONA_PLAYTEST.md, D13)
-            int before = CourtshipSystem.RefusedIn(w, suitor.Id, kin.Id); string again = before > 0 ? $" {Cap(He(suitor))} asked once before, {Counted.Years(w.Turn - before)} ago, and was refused; {He(suitor)} asks again." : "";
+            // and refused again, will not ask for that hand again (wish 7: the same suitor three times)
+            int before = CourtshipSystem.RefusedIn(w, suitor.Id, kin.Id);
+            string again = before > 0 ? $" {Cap(He(suitor))} asked once before, {Counted.Years(w.Turn - before)} ago, and was refused; {He(suitor)} asks again{(CourtshipSystem.TimesRefused(w, suitor.Id, kin.Id) + 1 >= CourtshipSystem.RefusedTimes ? ", and refused now will not ask again" : "")}." : "";
             string wish = you ? "" : s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wants the match." : s.Favour < 25 ? $" {First(kin)} does not want it, and would hold it against you if it were made." : $" {First(kin)} is willing.";
             list.Add(new Question
             {

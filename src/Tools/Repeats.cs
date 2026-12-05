@@ -1,5 +1,8 @@
 using System.Text.RegularExpressions;
 using Praetoria.Core;
+using Praetoria.Core.Data;
+using Praetoria.Core.Events;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 
@@ -62,11 +65,19 @@ internal sealed class Repeats
         _newsSeq = w.NewsSeq;
     }
 
-    /// <summary>A report shown to the head.</summary>
-    public void Card(World w, string eventId)
+    /// <summary>A report shown to the head. One raised by something that happened (a flag of the world) is looked at for whether it
+    /// names it: someone bound to a role of it, a name in its words, or the line of facts under it (<see cref="ReportFacts"/>).</summary>
+    public void Card(World w, ContentDatabase content, FiredEvent fired)
     {
-        if (!w.InAcademy) _cards.Add((w.Turn, eventId, w.ProtagonistId));
+        if (w.InAcademy) return;
+        var def = fired.Def; _cards.Add((w.Turn, def.Id, w.ProtagonistId));
+        if (!def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value)) return;
+        _happenings++;
+        bool roles = def.Roles.Count > 0, words = (content.Text(def.Id)?.Body ?? "").Contains('{');
+        if (!roles && !words && ReportFacts.For(w, def, content, fired.Binding).Length == 0) _unnamed[def.Id] = _unnamed.GetValueOrDefault(def.Id) + 1;
     }
+    private int _happenings;
+    private readonly Dictionary<string, int> _unnamed = new(StringComparer.Ordinal);
 
     private int Years => _firstYear < 0 ? 0 : _lastYear - _firstYear + 1;
 
@@ -102,6 +113,10 @@ internal sealed class Repeats
         int suitors = played.Sum(g => g._suitors.Count);
         int sameSuitor = played.Sum(g => g._suitors.Values.GroupBy(s => s.SuitorId).Sum(gr => gr.Count() - 1));
         int sameHand = played.Sum(g => g._suitors.Values.GroupBy(s => s.SuitorId + "|" + s.TargetId).Sum(gr => gr.Count() - 1));
+        int third = played.Sum(g => g._suitors.Values.GroupBy(s => s.SuitorId).Sum(gr => Math.Max(0, gr.Count() - 2)));
+        int sooner = played.Sum(g => g._suitors.Values.GroupBy(s => s.SuitorId).Sum(gr => gr.OrderBy(s => s.Turn).Zip(gr.OrderBy(s => s.Turn).Skip(1), (a, b) => b.Turn - a.Turn).Count(d => d < CourtshipSystem.RefusedYears)));
+        int happenings = played.Sum(g => g._happenings);
+        var unnamed = played.SelectMany(g => g._unnamed).GroupBy(kv => kv.Key).Select(gr => (what: gr.Key, n: gr.Sum(kv => kv.Value))).OrderByDescending(x => x.n).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
         var cardsAgain = played.SelectMany(g => Again(g._cards.Select(c => (c.turn, c.eventId + "|" + c.head)))).GroupBy(x => x.what.Split('|')[0]).Select(gr => (what: gr.Key, again: gr.Sum(x => x.again)))
             .OrderByDescending(x => x.again).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
         var linesAgain = played.SelectMany(g => Again(g._lines)).GroupBy(x => x.what).Select(gr => (what: gr.Key, again: gr.Sum(x => x.again))).OrderByDescending(x => x.again).ThenBy(x => x.what, StringComparer.Ordinal).ToList();
@@ -111,7 +126,8 @@ internal sealed class Repeats
         Console.WriteLine($"\n-- Repeats, over {Counted.Of(played.Count, "game")} and {Counted.Years(years)} of play (\"again\" is within {Counted.Years(Close)} of the last time):");
         Console.WriteLine($"   Suits naming the player's house: {brought + received} ({F(Decade(brought + received))} a decade: brought {F(Decade(brought))}, received {F(Decade(received))}); years with one: {suitYears} of {years} ({100.0 * suitYears / years:0}%); the same matter again: {matterAgain}");
         Console.WriteLine($"   Suits naming a house of the Reach, a decade: {F(reachMean)} on average, {F(reachMost)} at the most");
-        Console.WriteLine($"   Suitors asking a hand of the house: {suitors} ({F(Decade(suitors))} a decade); the same suitor again: {sameSuitor}; for the same hand again: {sameHand}");
+        Console.WriteLine($"   Suitors asking a hand of the house: {suitors} ({F(Decade(suitors))} a decade); the same suitor again: {sameSuitor} (within {Counted.Years(CourtshipSystem.RefusedYears)}: {sooner}; a third time: {third}); for the same hand again: {sameHand}");
+        Console.WriteLine($"   Reports raised by something that happened: {happenings}; naming nothing of it (no one bound, no name in the words, no line of facts): {unnamed.Sum(x => x.n)}{(unnamed.Count > 0 ? " · " + string.Join(", ", unnamed.Take(12).Select(x => $"{x.what} ×{x.n}")) : "")}");
         Console.WriteLine($"   Reports: {cards}; the same report to the same head again: {cardsAgain.Sum(x => x.again)}");
         Console.WriteLine($"   Chronicle lines naming the house: {lines}; the same line again, word for word: {linesAgain.Sum(x => x.again)} ({(lines == 0 ? "0" : F(100.0 * linesAgain.Sum(x => x.again) / lines))}%)");
         Console.WriteLine($"   Alerts: {news}; the same alert again, word for word: {newsAgain.Sum(x => x.again)} ({(news == 0 ? "0" : F(100.0 * newsAgain.Sum(x => x.again) / news))}%)");

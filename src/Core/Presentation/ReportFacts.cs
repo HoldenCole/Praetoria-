@@ -40,11 +40,13 @@ public static class ReportFacts
             var j = w.Judgments.LastOrDefault(x => x.Kind == "suit" && (won ? x.WinnerId == mine : x.LoserId == mine));
             return j == null ? "" : $"The case: {Nm(j.WinnerId)} against {Nm(j.LoserId)}{(j.Matter.Length > 0 ? " over " + j.Matter : "")}, year {j.Turn}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, " + j.How : char.ToUpperInvariant(j.How[0]) + j.How[1..])}. {Nm(j.LoserId)} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}.";
         }
-        if (flags.Contains("battle_won") || flags.Contains("battle_lost"))
+        if (flags.Contains("battle_won") || flags.Contains("battle_lost") || flags.Contains(BattleFought))
         {
-            bool won = flags.Contains("battle_won");
-            var b = w.Battles.LastOrDefault(x => x.Involves(mine) && (x.WinnerId == mine) == won);
+            // a report of a battle fought, won or lost (the butcher's bill), names the last the house fought (wish 7)
+            bool either = !flags.Contains("battle_won") && !flags.Contains("battle_lost"), won = flags.Contains("battle_won");
+            var b = w.Battles.LastOrDefault(x => x.Involves(mine) && (either || (x.WinnerId == mine) == won));
             if (b == null) return "";
+            won = b.WinnerId == mine;
             bool att = b.AttackerId == mine;
             // what was left of the beaten line and had no port to run to is lost too, and said (the playtest of 2026-12, C3)
             string after = b.Scattered <= 0 ? "" : won ? $" The {Counted.Hulls(b.Scattered)} left to them had no port to run to, and scattered." : $" The {Counted.Hulls(b.Scattered)} left to you had no port to run to, and scattered: none came home.";
@@ -116,7 +118,50 @@ public static class ReportFacts
             var dead = w.WorldFlags.Where(f => f.StartsWith(of, StringComparison.Ordinal)).Select(f => w.Char(f[of.Length..])).OfType<Character>().OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
             return dead.Count == 0 ? "" : "Who died: " + string.Join("; ", dead.Select(c => $"{c.Name}{(w.House(c.HouseId) is { } h ? " of " + h.Name : "")}, at {c.Age}")) + ".";
         }
+        if (NationReports.FirstOrDefault(flags.Contains) is { } nationFlag) return OfNation(w, content, nationFlag);
+        // what remained of A4 by the events audit's count (docs/PERSONA_PLAYTEST.md, wish 7): who gave the house no day, which company
+        // floated, what the head has mastered
+        string? Said(Func<string, bool> it) => w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && it(h.Text))?.Text;
+        if (flags.Contains(LadderSystem.SilencedFlag))
+            return Said(t => t.Contains($"gives {Nm(mine)} no day in the Senate", StringComparison.Ordinal)) is { } shut ? shut + " What your house had moved waits a year." : "";
+        if (flags.Contains(CompanySystem.FloatedFlag))
+        {
+            var floated = w.Companies.Where(co => co.LastFloat >= w.Turn - 1 && co.ControllerId != mine && co.ControllerId.Length > 0).OrderByDescending(co => co.LastFloat).ThenBy(co => co.Id, StringComparer.Ordinal).ToList();
+            return floated.Count == 0 ? "" : "Floated: " + string.Join("; ", floated.Select(co => $"{co.Name}, of {Nm(co.ControllerId)}")) + ". Its shares are under Exchange.";
+        }
+        if (flags.Contains(EducationSystem.MasteryFlag) && w.Protagonist is { } head)
+            return Said(t => t.StartsWith(head.Name + " is ", StringComparison.Ordinal) && t.Contains(" now (", StringComparison.Ordinal)) ?? "";
         return "";
+    }
+
+    /// <summary>The flag of a battle fought, whoever won it.</summary>
+    public const string BattleFought = "battle_fought";
+
+    /// <summary>The reports of the nations beyond the Reach that did not say which nation (docs/PERSONA_PLAYTEST.md, wish 7: what remained
+    /// of A4 by the events audit's count): a new ruler, a host through the march, a world of the Reach taken, a white peace.</summary>
+    public static readonly string[] NationReports = { NationSystem.SuccessionFlag, "nation_host_sails", "reach_world_occupied", "white_peace" };
+
+    /// <summary>Which nation, from the mark the nation's system writes beside the flag ("flag:nation"), and what of it: the chronicle's
+    /// line of it this year, or the worlds of the Reach it holds.</summary>
+    private static string OfNation(World w, ContentDatabase content, string flag)
+    {
+        string of = flag + ":";
+        var d = w.WorldFlags.Where(f => f.StartsWith(of, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal).Select(f => content.Nations.Def(f[of.Length..])).FirstOrDefault(x => x != null);
+        if (d == null) return "";
+        var n = w.Nation(d.Id);
+        string? Said(Func<string, bool> it) => w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && it(h.Text))?.Text;
+        if (flag == "reach_world_occupied")
+        {
+            var held = n == null ? new List<string>() : w.HoldingsOf(n.HouseId).Where(h => h.IsPlanet && h.FormerOwnerId.Length > 0 && w.OfTheReach(h.FormerOwnerId))
+                .OrderBy(h => h.Name, StringComparer.Ordinal).Select(h => $"{h.Name}, of {w.House(h.FormerOwnerId)?.Name ?? h.FormerOwnerId}").ToList();
+            return held.Count == 0 ? $"The nation: {d.Name}." : $"{d.Name} holds {(held.Count == 1 ? "a world" : Counted.Worlds(held.Count))} of the Reach: {string.Join("; ", held)}.";
+        }
+        if (flag == "nation_host_sails")
+        {
+            var hosts = n == null ? new List<string>() : w.Fleets.Values.Where(f => f.OwnerId == n.HouseId).Select(f => f.Name).ToList();
+            return $"The host of {d.Name}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal))) ?? "bound for a world of the Reach.");
+        }
+        return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {d.Name}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {d.Name} is dead", StringComparison.Ordinal))) ?? $"The nation: {d.Name}.";
     }
 
     /// <summary>An Act in a sentence: the law and what it makes it, who moved it, and for one decided, the count and how the house voted.</summary>

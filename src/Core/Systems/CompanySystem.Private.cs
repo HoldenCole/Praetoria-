@@ -160,9 +160,12 @@ public sealed partial class CompanySystem
                 .OrderByDescending(co => co.LastDividend / (co.Price * Math.Max(1, co.Shares))).ThenBy(co => co.Id, StringComparer.Ordinal).FirstOrDefault();
             if (pick == null) continue;
             int buy = 0; while (buy < InvestMost && QuotePrivateBuy(w, c, pick, buy + 1) is { Refusal: null } q && c.Purse - q.Credits >= InvestKeeps) buy++;
+            bool had = pick.HeldBy(Company.PersonKey(c.Id)) > 0;
             if (buy == 0 || !BuyPrivately(w, c, pick, buy)) continue;
             c.LastSpend = $"Bought {buy} share{(buy == 1 ? "" : "s")} of {pick.Name}."; c.Flags.Add(InvestedChar); w.WorldFlags.Add(KinInvestedFlag);
-            w.Log($"{c.Name} buys {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with {Pronoun.His(c)} own money.");
+            // the chronicle says when they buy into a company; more of one they hold already is on their card, not in the chronicle
+            // year on year (docs/PERSONA_PLAYTEST.md, wish 7)
+            if (!had) w.Log($"{c.Name} buys {buy} share{(buy == 1 ? "" : "s")} of {pick.Name} with {Pronoun.His(c)} own money.");
         }
     }
 }

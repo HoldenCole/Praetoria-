@@ -109,6 +109,8 @@
                 </div>
             }
         }
+        @* the bench rests the house after a suit that names it (docs/LADDER.md, "The docket"; docs/PERSONA_PLAYTEST.md, wish 7) *@
+        @if (!LadderSystem.Rested(w, house.Id)) { int restFrom = LadderSystem.RestedFrom(w, house.Id); <p class="ui-mute" data-at-law-rest="@restFrom" title="@($"After a suit that names a house, brought by it or against it, the bench draws the house into no other for {Counted.Years(LadderSystem.SuitRestYears)}, and then over a matter it was not at law over lately. Suits your house brings are its own, and are not held back.")">The bench draws your house into no other house's suit before year @restFrom. You may still bring one of your own.</p> }
         @foreach (var ws in willsDecided)
         {
             <div class="sn-hist suit court-ruling @(ws.Outcome == DisownSystem.Undutiful ? "warn" : "good")" data-undutiful-will="@ws.Id" data-decided="@ws.Outcome">

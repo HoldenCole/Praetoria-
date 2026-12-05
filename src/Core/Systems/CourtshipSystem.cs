@@ -403,12 +403,27 @@ public static class CourtshipSystem
     public static string RefusedKey(string suitorId, string targetId) => "suit_refused:" + suitorId + ":" + targetId;
     /// <summary>The year this suitor was last refused this hand, or 0 if never.</summary>
     public static int RefusedIn(World w, string suitorId, string targetId) => w.WorldCounters.TryGetValue(RefusedKey(suitorId, targetId), out int y) ? y : 0;
+    /// <summary>The times a suitor has been refused this hand (or let go unanswered). Refused twice, he does not ask for it again
+    /// (docs/MARRIAGE.md, "Suitors"; docs/PERSONA_PLAYTEST.md, wish 7: the same suitor three times).</summary>
+    public static int TimesRefused(World w, string suitorId, string targetId) => w.Counter("suit_refused_n:" + suitorId + ":" + targetId);
+    /// <summary>The year a suitor was last refused a hand of this house, whichever hand, or 0 if never: within <see cref="RefusedYears"/>
+    /// he asks for no other hand of it either.</summary>
+    public static int RefusedByHouseIn(World w, string suitorId, string houseId) => w.Counter("suit_refused_house:" + suitorId + ":" + houseId);
+    public const int RefusedTimes = 2;
+    /// <summary>A suit refused, or let go unanswered: the suitor waits, and twice refused does not ask for that hand again.</summary>
+    private static void Refused(World w, string suitorId, Character? target)
+    {
+        if (target == null) return;
+        w.WorldCounters[RefusedKey(suitorId, target.Id)] = Math.Max(1, w.Turn);
+        w.WorldCounters["suit_refused_n:" + suitorId + ":" + target.Id] = TimesRefused(w, suitorId, target.Id) + 1;
+        if (target.HouseId.Length > 0) w.WorldCounters["suit_refused_house:" + suitorId + ":" + target.HouseId] = Math.Max(1, w.Turn);
+    }
 
     /// <summary>Refuse a suit another house brought for one of your kin.</summary>
     public static void RefuseSuit(World w, Courtship c)
     {
         var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); w.Courtships.Remove(c);
-        w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
+        if (t != null) Refused(w, c.SuitorId, t); else w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
         Sour(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8);
         if (t != null && c.Favour >= LoveAt) { Sour(w, t, Head(w, t.HouseId), -15); Mark(w, SuitRefusedFlag); }
         w.Log($"{w.House(t?.HouseId ?? "")?.Name} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
@@ -617,6 +632,9 @@ public static class CourtshipSystem
         {
             int refused = RefusedIn(w, s.Id, t.Id);
             if (refused > 0 && w.Turn - refused < RefusedYears) return true;   // refused not long ago: he does not ask again so soon
+            if (TimesRefused(w, s.Id, t.Id) >= RefusedTimes) return true;      // refused twice: he does not ask for that hand again
+            int byHouse = RefusedByHouseIn(w, s.Id, mine);
+            if (byHouse > 0 && w.Turn - byHouse < RefusedYears) return true;   // nor, refused one hand of the house, for another of it soon after
             if (!w.Courtships.Any(c => c.Incoming && c.TargetId == t.Id))
             {
                 int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
@@ -730,7 +748,7 @@ public static class CourtshipSystem
             {
                 if (w.Turn - c.Since >= SuitLapseYears)
                 {
-                    w.Courtships.Remove(c); Sour(w, Head(w, s.HouseId), Head(w, t.HouseId), -5); w.WorldCounters[RefusedKey(s.Id, t.Id)] = Math.Max(1, w.Turn);   // silence is a no
+                    w.Courtships.Remove(c); Sour(w, Head(w, s.HouseId), Head(w, t.HouseId), -5); Refused(w, s.Id, t);   // silence is a no
                     w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} withdrew the suit for {t.Name}; it had gone unanswered.");
                 }
                 continue;

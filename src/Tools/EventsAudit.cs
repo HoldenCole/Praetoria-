@@ -145,7 +145,7 @@ internal static class EventsAudit
         {
             if (world.InAcademy) return;
             var key = (fired.Def.Id, head); int n = times.GetValueOrDefault(key);
-            game.Repeats.Card(world, fired.Def.Id);
+            game.Repeats.Card(world, content, fired);
             if (fired.Def.Repeatable && last.TryGetValue(key, out int was) && world.Turn - was < WaitAfter(fired.Def, n))
                 game.Flags.Add(new Flag { Kind = BackTooSoon, EventId = fired.Def.Id, Example = $"year {was} and again in year {world.Turn}, waiting time {Counted.Years(WaitAfter(fired.Def, n))}" });
             last[key] = world.Turn; times[key] = n + 1;

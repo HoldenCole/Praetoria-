@@ -266,7 +266,7 @@ internal static class Qa
         foreach (var item in briefing)
         {
             if (fired != null) fired[item.Fired.Def.Id] = fired.GetValueOrDefault(item.Fired.Def.Id) + 1;
-            repeats?.Card(world, item.Fired.Def.Id);
+            repeats?.Card(world, content, item.Fired);
             if (tokens != null) CheckText(item.Fired, content, world, tokens);
             var offered = tc.Offer(item).Where(c => c.Available).ToList();
             int roll = decisions.NextInt(0, 5);

@@ -298,6 +298,8 @@ public sealed class Economy
     /// unrest, a blockade, the ventures working the world.</summary>
     /// <summary>The manpower the ledgers of the Reach showed in a year that no house could keep, because it was past the cap.</summary>
     public static string UnmusteredKey(int turn) => "unmustered:" + turn;
+    /// <summary>Whether the cap is news: never told, or changed by a tenth or more since the player was last told it.</summary>
+    public static bool MusterNews(int told, int cap) => told <= 0 ? cap > 0 : Math.Abs(cap - told) * 10 >= told;
     /// <summary>The most the player's worlds could muster when the player was last told they can muster no more.</summary>
     public const string MusterToldKey = "muster_cap_told";
     /// <summary>A house with no world can still keep this many under arms: its household and its hired hands.</summary>
@@ -418,8 +420,9 @@ public sealed class Economy
             int cap = MusterCap(world, house.Id, _catalog), settled = MusterSettle(manpowerBefore, ledger.Net.Manpower, cap);
             if (settled != house.Treasury.Manpower)
             {
-                // said once, and again only when the most the worlds can muster has changed (docs/QOL_PLAYTEST.md, item 2: it came every year)
-                if (house.Id == world.Protagonist?.HouseId && manpowerBefore < cap && world.Counter(MusterToldKey) != cap)
+                // said once, and again only when the most the worlds can muster has changed by a tenth (docs/QOL_PLAYTEST.md, item 2: it
+                // came every year; docs/PERSONA_PLAYTEST.md, wish 7: and then every year the worlds grew by a little)
+                if (house.Id == world.Protagonist?.HouseId && manpowerBefore < cap && MusterNews(world.Counter(MusterToldKey), cap))
                 {
                     world.WorldCounters[MusterToldKey] = cap;
                     world.Tell("info", $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(Presentation.Census.CitizensOf(world, house.Id))} citizens can keep under arms. It grows only as they do.", "house", house.Id);
