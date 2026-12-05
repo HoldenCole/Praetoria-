@@ -222,7 +222,9 @@ public class EdictTests
         (tc, w, me, mine) = Start(); Rich(w, me); Consul(w, mine, me); Short(w, "helium3"); other = Other(w, mine);
         double he = MarketSystem.BuyPrice(w, Content.Trade, other.Id, "helium3"), heSell = MarketSystem.SellPrice(w, Content.Trade, other.Id, "helium3"), mat = MarketSystem.BuyPrice(w, Content.Trade, other.Id, "materials");
         Assert.True(Do(w, Issue(me, "price_edict"))); Assert.Equal("helium3", InForce(w, "price_edict").TargetId);
-        Assert.Equal(he * 1.25 / 2.5, MarketSystem.BuyPrice(w, Content.Trade, other.Id, "helium3"), 6); Assert.Equal(heSell * 1.25 / 2.5, MarketSystem.SellPrice(w, Content.Trade, other.Id, "helium3"), 6);
+        // the merchants' spread is laid on the ceiling, and what a house pays is held at the ceiling all the same: no house buys above it
+        // (docs/EDICTS.md; docs/PERSONA_PLAYTEST.md B5, where the Exchange charged 776 to 878 a unit under a ceiling of 750)
+        Assert.Equal(Math.Min(he * 1.25 / 2.5, Content.Market.Good("helium3")!.Base * 1.25), MarketSystem.BuyPrice(w, Content.Trade, other.Id, "helium3"), 6); Assert.Equal(heSell * 1.25 / 2.5, MarketSystem.SellPrice(w, Content.Trade, other.Id, "helium3"), 6);
         Assert.Equal(mat, MarketSystem.BuyPrice(w, Content.Trade, other.Id, "materials"), 9);
         // and between houses: the market's price a house names is held under the ceiling, and so is what a seller asks of a buyer its head dislikes
         var heDef = Content.Market.Good("helium3")!; double ceiling = heDef.Base * 125 / 100.0; var seller = Other(w, mine, 1);

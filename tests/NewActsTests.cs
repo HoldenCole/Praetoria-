@@ -264,11 +264,12 @@ public class NewActsTests
     [Fact]
     public void The_Land_Law_moves_every_house_s_prosperity_one_way_and_its_people_the_other()
     {
-        int Pop(string option, bool player)
+        // the world's people in hundredths of a point, and what a point of growth adds to them a year (Economy.GrowthShare)
+        (int people, int share) Pop(string option, bool player)
         {
             var (tc, w, mine, other) = Start(); var h = player ? mine : other; if (option.Length > 0) Act(w, "land_law", option);
             var world = w.HoldingsOf(h.Id).Where(x => x.IsPlanet && x.Population > 0 && x.Unrest <= 50).OrderBy(x => x.Id, StringComparer.Ordinal).First();
-            tc.Economy!.Accrue(w); return world.Population;
+            int share = Economy.GrowthShare(world); tc.Economy!.Accrue(w); return (world.Population * 100 + world.GrowthCarry, share);
         }
         int Pros(string option, bool player)
         {
@@ -277,8 +278,8 @@ public class NewActsTests
         }
         foreach (bool player in new[] { true, false })
         {
-            int pop = Pop("", player), pros = Pros("", player);
-            Assert.Equal(pop + 1, Pop("allotments", player)); Assert.Equal(pop - 1, Pop("great_estates", player));
+            var (pop, share) = Pop("", player); int pros = Pros("", player);
+            Assert.Equal(pop + share, Pop("allotments", player).people); Assert.Equal(pop - share, Pop("great_estates", player).people);
             Assert.True(Pros("great_estates", player) > pros, "great estates did not raise prosperity"); Assert.True(Pros("allotments", player) < pros, "allotments did not lower prosperity");
         }
     }

@@ -234,6 +234,28 @@ public sealed class Economy
         return d;
     }
 
+    /// <summary>What a point of a world's growth is worth a year, in hundredths of a point of its people: <see cref="GrowthPctOfPeople"/>
+    /// in the hundred of the people it has, never less than <see cref="GrowthFloor"/> (a new colony fills by settlers), never more than
+    /// a whole point. A world of 20 with the growth of 2 gains half a point a year, its citizens about five in the hundred; one of 40
+    /// gains 0.8, its citizens four in the hundred. Before, every point of growth was a whole point, and a world of 20 grew by a fifth a
+    /// year in citizens, under a siege as well (docs/PERSONA_PLAYTEST.md B13: 842 million to 2.16 billion in seven years).</summary>
+    public const int GrowthPctOfPeople = 1, GrowthFloor = 25;
+    /// <summary>How a law's points of growth are said: a point is a share of a world's people, not a number of them, so the words say
+    /// which way and how hard ("faster", "much slower"), never "+1 people a year".</summary>
+    public static string GrowthSaid(int points) => (Math.Abs(points) > 1 ? "much " : "") + (points > 0 ? "faster" : "slower");
+    /// <summary>What one point of growth adds to a world a year, in hundredths of a point of its people (<see cref="GrowthPctOfPeople"/>).</summary>
+    public static int GrowthShare(Holding holding) => Math.Clamp(holding.Population * GrowthPctOfPeople, GrowthFloor, 100);
+    /// <summary>What a world grows or shrinks by this year, in whole points, at <paramref name="growth"/>: each point of it is
+    /// <see cref="GrowthShare"/>, and what is less than a whole point is carried in <see cref="Holding.GrowthCarry"/> to the next year.
+    /// A law that slows the people slows them by the same share as one that speeds them.</summary>
+    public static int Grow(Holding holding, int growth)
+    {
+        int carried = Math.Clamp(holding.GrowthCarry, 0, 99) + growth * GrowthShare(holding);
+        int whole = (int)Math.Floor(carried / 100.0);
+        holding.GrowthCarry = carried - whole * 100;
+        return whole;
+    }
+
     /// <summary>What a unit of a resource is worth in credits now: the market's price where the market trades it, a fixed weight where it does not.</summary>
     public static double WorthOf(World world, string resource) => resource switch
     {
@@ -379,11 +401,13 @@ public sealed class Economy
                     int growth = holding.Unrest > 50 ? spec.PopGrowth / 2 : spec.PopGrowth;      // the restless do not settle
                     growth += Law(world, house.Id, "pop_growth", lawRegion) + ReachLaw(world, "pop_growth", house.Id) + LocalLawSystem.Effect(Policies, holding, "pop_growth");                        // homesteads, bonded labour, the commons' regard, the law of this one world
                     if (holding.Prosperity >= 75 && spec.PopGrowth > 0) growth += 1;             // a thriving world draws people
-                    int pop = Math.Max(0, holding.Population + growth);
-                    if (world.Sieges.ContainsKey(holding.Id)) pop -= Math.Max(1, pop / 20);          // a blockade starves (GDD §6)
+                    bool besieged = world.Sieges.ContainsKey(holding.Id);
+                    if (besieged) growth = Math.Min(growth, 0);                                       // a blockaded world takes in nobody and raises fewer
+                    int pop = holding.Population + Grow(holding, growth);                             // a share of the people it has, not whole points
+                    if (besieged) pop -= Math.Max(1, pop / 20);                                       // a blockade starves (GDD §6)
                     if (holding.Unrest >= 80) pop -= 2;                                               // flight from a world in revolt
                     if (spec.MaxPopulation > 0) pop = Math.Min(pop, spec.MaxPopulation + (holding.IsPlanet && SystemWorks.Any(world) ? SystemWorks.Population(world, _catalog, holding.SystemId) : 0));   // colonies on its moons and sister-worlds hold more (docs/SYSTEMS.md)
-                    holding.Population = Math.Max(0, pop);
+                    holding.Population = Math.Max(0, pop); if (holding.Population == 0) holding.GrowthCarry = 0;
                 }
             }
 

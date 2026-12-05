@@ -12,10 +12,14 @@ namespace Praetoria.Core.Systems;
 public static class HouseAccounts
 {
     /// <summary>The year's known outgoings, one line each: what is being built (the next share, or the hastened one), tutors,
-    /// allowances, and the keep and stipends of the household.</summary>
+    /// allowances, and the keep and stipends of the household. <see cref="Works"/> then <see cref="Keeps"/>.</summary>
     /// <param name="economy">Given, the earnings of a venture that is a relative's own are counted as paid over to them: the ledger
     /// shows them coming in to the house, and they go out again to the one whose venture it is (docs/PLAYTHROUGH.md, Easy, F90).</param>
-    public static List<(string what, Resources cost)> Outgoings(World w, HoldingCatalog cat, House house, Economy? economy = null)
+    public static List<(string what, Resources cost)> Outgoings(World w, HoldingCatalog cat, House house, Economy? economy = null) =>
+        Works(w, cat, house).Concat(Keeps(w, house, economy)).ToList();
+
+    /// <summary>What goes out this year only: the next share of what is being built, or of what is hastened. It ends when the work does.</summary>
+    public static List<(string what, Resources cost)> Works(World w, HoldingCatalog cat, House house)
     {
         var lines = new List<(string, Resources)>();
         foreach (var p in w.ProjectsOf(house.Id).OrderBy(p => p.Id, StringComparer.Ordinal))
@@ -27,6 +31,15 @@ public static class HouseAccounts
             else due = ProjectSystem.NextInstalment(p);
             if (!due.IsEmpty()) lines.Add(((ProjectSystem.Ganged(p) ? "a gang hastening " : sped ? "hastening " : "building ") + p.Name, due));
         }
+        return lines;
+    }
+
+    /// <summary>What goes out every year while the house keeps it so: tutors, allowances, the household's keep and stipends, the keep of
+    /// the seat, and a relative's own earnings paid over. They come back each year until they are changed, so they are never said to be
+    /// "this year only" (docs/PERSONA_PLAYTEST.md B3).</summary>
+    public static List<(string what, Resources cost)> Keeps(World w, House house, Economy? economy = null)
+    {
+        var lines = new List<(string, Resources)>();
         bool mine = house.Id == w.Protagonist?.HouseId;
         int tutors = mine ? w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Tutor > 0).Sum(c => EducationSystem.TutorCost(c.Tutor)) : 0;
         if (tutors > 0) lines.Add(("tutors", new Resources { Credits = tutors }));

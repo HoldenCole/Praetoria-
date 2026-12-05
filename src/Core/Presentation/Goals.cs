@@ -41,6 +41,8 @@ public static class Goals
     public const int Years = 10, RuinYears = 3;
     /// <summary>A regard that counts as favour (the Emperor's), and one that counts as being set against you (a relative's).</summary>
     public const int FavourAt = 25, AgainstAt = -25;
+    /// <summary>The treasury, in the books' hundreds, the Fallen House's first step asks for: 2,000 credits.</summary>
+    public const int FallenTreasury = 20;
 
     /// <summary>The player's ambition as an aim, said to the player (<see cref="AmbitionSystem.Wants"/> says it of a relative).</summary>
     public static string AimOf(string ambition) => ambition switch
@@ -173,8 +175,12 @@ public static class Goals
             case "the_fallen_house":
             {
                 title = "Restore the house";
-                why = "One poor world, debts, and the contempt of those who rose past you. Pay what is owed, and make the house rich again.";
-                steps.Add(new GoalStep("Clear the house's debts", house.Debt <= 0, house.Debt > 0 ? $"The house owes {Money.Credits(house.Debt)}." : "The house owes nothing.", "house:ledger"));
+                // The house starts with an empty treasury and owes nothing (the scenario gives it no loan), so the first step is a treasury
+                // to fill, not a debt to clear (docs/PERSONA_PLAYTEST.md B11: the promise named debts the house did not have).
+                why = "One poor world, an empty treasury, and the contempt of those who rose past you. Fill the treasury, and make the house rich again.";
+                bool filled = house.Treasury.Credits >= FallenTreasury && house.Debt <= 0;
+                steps.Add(new GoalStep($"Fill the treasury to {Money.Credits(FallenTreasury)}, owing nothing", filled,
+                    $"The treasury holds {Money.HeldCredits(house.Treasury)}" + (house.Debt > 0 ? $", and the house owes {Money.Credits(house.Debt)}." : ", and the house owes nothing."), "house:ledger"));
                 steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(AmbitionSystem.RestoredAt)}", house.Wealth >= AmbitionSystem.RestoredAt,
                     $"The house is worth {Money.Credits(house.Wealth)}: its treasury, stores, worlds and ventures, less what it owes.", "house:ledger"));
                 int worlds = WorldsHeld(w, house.Id), want = Math.Max(2, w.Counter(StartWorldsKey) + 1);
@@ -256,13 +262,15 @@ public static class Goals
         return Ruin(net, house.Treasury.Credits, drains, p.Purse) ?? Falling(TreasuryTrend.Ends(w), house.Treasury.Credits, drains, p.Purse);
     }
 
-    /// <summary>The warning from the years behind: the treasury fell at each of the last two years' ends, and at that pace it runs
-    /// out within <see cref="RuinYears"/> years. <paramref name="ends"/> are the treasury at the last years' ends, oldest first.</summary>
+    /// <summary>The warning from the years behind: the treasury fell at each of the last two years' openings, it stands no higher now
+    /// than at this year's, and at that pace it runs out within <see cref="RuinYears"/> years. <paramref name="ends"/> are the treasury
+    /// as the last years opened, oldest first (<see cref="TreasuryTrend"/>): the figures the top bar showed, so the warning names none
+    /// the player did not see (docs/PERSONA_PLAYTEST.md B9).</summary>
     public static RuinWarning? Falling(IReadOnlyList<int> ends, int have, IEnumerable<(string what, int cost)> drains, int purse)
     {
         if (ends.Count < 3) return null;
         int a = ends[^3], b = ends[^2], c = ends[^1];
-        if (!(a > b && b > c)) return null;
+        if (!(a > b && b > c) || have > c) return null;   // a treasury that has risen since the year opened is not falling
         int pace = (a - c + 1) / 2;   // the fall a year, on average
         var warn = Ruin(-pace, have, drains, purse);
         if (warn == null) return null;

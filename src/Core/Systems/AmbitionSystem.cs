@@ -148,6 +148,28 @@ public sealed class AmbitionSystem
         _ => ""
     };
 
+    /// <summary>The venture a stake asked for would found if it were granted now, or null: the same choice <see cref="Found"/> makes.</summary>
+    public BusinessDef? StakeFounds(World w, Character c, CommandContext ctx) =>
+        c.Pursuit is { Request: Stake } u && w.House(c.HouseId) is { } house && int.TryParse(u.RequestArg, out int budget) ? Opening(w, house, c, ctx, budget)?.def : null;
+    /// <summary>What founding the staked venture takes from the house besides the credits staked: its manpower, materials and the rest
+    /// (a Free Company's 6 manpower). Empty where it takes nothing more, or nothing would be founded.</summary>
+    public Resources StakeAlsoTakes(World w, Character c, CommandContext ctx)
+    {
+        var more = new Resources(); if (StakeFounds(w, c, ctx) is not { } def) return more;
+        foreach (var r in Resource.All) if (r != Resource.Credits && def.Cost.Get(r) > 0) more.Set(r, def.Cost.Get(r));
+        return more;
+    }
+    /// <summary><see cref="GrantCosts(World, Character)"/> with all that granting a stake takes: the credits, and what the venture it founds
+    /// costs besides (docs/PERSONA_PLAYTEST.md B10: a stake of 1,000 also took 6 manpower the answer did not show).</summary>
+    public string GrantCosts(World w, Character c, CommandContext ctx)
+    {
+        string said = GrantCosts(w, c);
+        if (c.Pursuit?.Request != Stake || StakeFounds(w, c, ctx) is not { } def) return said;
+        var more = StakeAlsoTakes(w, c, ctx); if (more.IsEmpty()) return said;
+        string goods = string.Join(" and ", Resource.All.Where(r => more.Get(r) > 0).Select(r => $"{more.Get(r)} {Resource.Label(r)}"));
+        return $"{said}, and {goods} for the {def.Name} it founds{(def.BuildTurns > 1 ? $", over {Counted.Years(def.BuildTurns)}" : "")}";
+    }
+
     // ---------------- what the head can do ----------------
 
     public string? AnswerRefusal(World w, Character? head, Character? who, bool grant, ActionPools? pools)

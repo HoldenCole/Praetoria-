@@ -588,8 +588,12 @@ public sealed class VentureSystem
     /// <summary>What founding a venture here would earn a year at this year's prices, and how many years until it has paid for itself.</summary>
     public (int perYear, double paybackYears) Prospectus(World w, string houseId, BusinessDef def, string systemId)
     {
-        var ghost = new Business { Id = "prospectus", OwnerId = houseId, Kind = def.Id, SystemId = systemId, Level = 1 };
-        int perYear = (int)Math.Round(Economy.WorthOf(w, _economy.VentureLine(w, ghost))); double cost = Economy.WorthOf(w, def.Cost);
+        int perYear = (int)Math.Round(Economy.WorthOf(w, ProspectLine(w, houseId, def, systemId))); double cost = Economy.WorthOf(w, def.Cost);
         return (perYear, perYear > 0 ? cost / perYear : double.PositiveInfinity);
     }
+    /// <summary>What founding a venture here would bring up and cost a year, good by good: the ledger's line for it once founded
+    /// (<see cref="Economy.VentureLine"/>). <see cref="Prospectus"/> values it at this year's prices, as <see cref="Economy.VentureEarnings"/>
+    /// values the founded venture, so the two agree at the same prices.</summary>
+    public Resources ProspectLine(World w, string houseId, BusinessDef def, string systemId) =>
+        _economy.VentureLine(w, new Business { Id = "prospectus", OwnerId = houseId, Kind = def.Id, SystemId = systemId, Level = 1 });
 }

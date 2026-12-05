@@ -151,7 +151,7 @@ public static class LocalLawSystem
                 "manpower_per_world" => v > 0 ? $"{n} more manpower a year" : $"{n} less manpower a year",
                 "unrest_drift" => v < 0 ? $"unrest eases by {n} a year" : $"unrest rises by {n} a year",
                 "prosperity_drift" => v > 0 ? $"prosperity settles {n * 2} higher" : $"prosperity settles {n * 2} lower",
-                "pop_growth" => v > 0 ? $"its people grow by {n} more a year" : $"its people grow by {n} less a year",
+                "pop_growth" => $"its people grow {Economy.GrowthSaid(v)}",   // a point of growth is a share of the people (Economy.Grow)
                 "lawlessness_drift" => v > 0 ? $"lawlessness in its region rises by {n} a year" : $"lawlessness in its region falls by {n} a year",
                 ClosedKey => "no other house may found a venture here",
                 _ => $"{(v > 0 ? "+" : "−")}{n} {key.Replace('_', ' ')}"

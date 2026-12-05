@@ -240,6 +240,12 @@ public sealed class TurnController
     }
 
     public ActionPools PlayerPools => World.PoolsFor(World.ProtagonistId);
+    /// <summary>Whether the player's house has anything a treasury action pays for: a fleet of its own to sail, lay up, recommission
+    /// or send abroad, which is also what seizing a rank or the throne needs. Building and the market never spend one.</summary>
+    public bool TreasuryActionsOfUse => World.Protagonist is { } me && World.Fleets.Values.Any(f => f.OwnerId == me.HouseId);
+    /// <summary>The player's pools that are full or nearly so, said in lines, leaving out treasury actions when nothing could spend
+    /// them (docs/PERSONA_PLAYTEST.md B1). The top bar and End Year's tooltip read this.</summary>
+    public List<string> PlayerFullLines() => PlayerPools.FullLines(TreasuryActionsOfUse);
 
     /// <summary>Snapshot the RNG position into the World (call before serialising a save).</summary>
     public void SyncRng() => World.RngState = _rng.State;
@@ -302,6 +308,7 @@ public sealed class TurnController
 
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World);   // where the treasury stands as the year opens, and how it moved over the last (the year in brief)
+        TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
         SyncRng();
@@ -443,7 +450,7 @@ public sealed class TurnController
         using (Perf.Time("end:family")) { _family.Tick(World); }          // kin with wills of their own (GDD §18) — RNG-free
         using (Perf.Time("end:disown")) { DisownSystem.Tick(World); }    // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md) — RNG-free
         using (Perf.Time("end:houses")) { HouseSystem.Tick(World); }      // names that have lost everything pass out of the rolls (GDD §13) — RNG-free
-        FallenHouse.Tick(World); TreasuryTrend.Record(World);   // the player's house: its last world lost, and its treasury year on year, for the aim and the warning before ruin (docs/GOALS.md) — RNG-free
+        FallenHouse.Tick(World);   // the player's house: its last world lost, for the aim (docs/GOALS.md) — RNG-free
         Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free
         EdictSystem.EndWithIssuers(World);   // an edict whose issuer has left the position this year (an election, a seat, the powers, a death) ends with it (docs/EDICTS.md); RNG-free
         LegitimacyBook.CloseYear(World);   // what moved each house's legitimacy this year is entered, and adds up (docs/TITLES.md) — RNG-free

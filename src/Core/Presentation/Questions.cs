@@ -422,7 +422,14 @@ public static class Questions
             // one who asks to be named heir is set before someone: say who loses by it, and what the one who asks is like (docs/QOL_PLAYTEST.md, item 15)
             var loser = heir ? AmbitionSystem.PassedOverBy(w, me, c) : null;
             var stakes = new List<StakeItem> { Regard(w, c, me, AmbitionSystem.GrantRegard) }; if (loser != null) stakes.Add(Regard(w, loser, me, -AmbitionSystem.PassedOverRegard));
-            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + AmbitionSystem.GrantCosts(w, c) + ".") };
+            // a stake shows all it takes: the credits, and what the venture it founds costs besides (docs/PERSONA_PLAYTEST.md B10)
+            if (u.Request == AmbitionSystem.Stake && int.TryParse(u.RequestArg, out int staked) && staked > 0)
+            {
+                stakes.Add(Credits(house, -staked, "the stake"));
+                var more = sys.StakeAlsoTakes(w, c, ctx); foreach (var r in Resource.All) if (more.Get(r) > 0) stakes.Add(Goods(house, r, -more.Get(r)));
+            }
+            string costs = sys.GrantCosts(w, c, ctx);
+            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + ".") };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
             // a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or you lift it in Dynasty
@@ -433,7 +440,7 @@ public static class Questions
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
-                Facts = $"{First(c)} {Presentation.Regard.Thinks(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)} ({Presentation.Regard.Signed(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)}){Traits(content, c)}. Granting it costs " + AmbitionSystem.GrantCosts(w, c) + ".",
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)} ({Presentation.Regard.Signed(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)}){Traits(content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
@@ -544,6 +551,9 @@ public static class Questions
         long held = house.Treasury.Total, after = held + (long)units * Money.PerUnit; string fig = (units > 0 ? "+" : "−") + Money.Show(Math.Abs(units));
         return new StakeItem("resource:" + Resource.Credits, "credits", units, fig, fig + " credits" + (words != null ? ", " + words : ""), units > 0, Money.Exact(held), after < 0 ? "−" + Money.Exact(-after) : Money.Exact(after));
     }
+    /// <summary>A good the house gives or gets, as a chip: "−6 manpower", with the store before and after.</summary>
+    private static StakeItem Goods(House house, string resource, int n) => new("resource:" + resource, ChoiceStakes.ResourceIcon(resource), n, Counted.Figure(n), Counted.Figure(n) + " " + Resource.Label(resource), n > 0,
+        house.Treasury.Get(resource).ToString(CultureInfo.InvariantCulture), (house.Treasury.Get(resource) + n).ToString(CultureInfo.InvariantCulture));
     private static StakeItem Clout(House house, int n) => new("resource:" + Resource.Influence, ChoiceStakes.ResourceIcon(Resource.Influence), n, Counted.Figure(n), Counted.Figure(n) + " clout", n > 0,
         house.Treasury.Influence.ToString(CultureInfo.InvariantCulture), Math.Max(0, house.Treasury.Influence + n).ToString(CultureInfo.InvariantCulture));
     private static StakeItem Legitimacy(House house, int d) => new("legitimacy", "legitimacy", d, (d > 0 ? "+" : "−") + Math.Abs(d), "Legitimacy " + (d > 0 ? "+" : "−") + Math.Abs(d), d > 0,

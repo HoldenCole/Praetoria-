@@ -352,7 +352,7 @@ public class DealingsTests
         g.SetRegard("wren", -40); Assert.Contains("will take nothing from you", g.No(DealingsCommand.Lend, "wren", "5", 10)); g.SetRegard("wren", 0);
         g.Mine.Treasury.Credits = 4; Assert.Equal("needs 500 credits and the house has 400", g.No(DealingsCommand.Lend, "wren", "5", 10)); g.Mine.Treasury.Credits = 100;
         int worth = Wealth.Of(g.W, g.Mine, Content.Holdings, Content.Businesses);
-        Assert.Contains("House Wren would owe you 600 credits, and pay 200 into your treasury each year for 3 years", g.D.LendSays(g.W, wren, 5, 10));
+        Assert.Contains("House Wren would owe you 600 credits, and pay it into your treasury, 200 a year for 3 years, when it has it", g.D.LendSays(g.W, wren, 5, 10));
 
         g.Do(DealingsCommand.Lend, "wren", "5", 10);
         var loan = Assert.Single(g.W.HouseLoans);

@@ -8,7 +8,8 @@ namespace Praetoria.Core.Presentation;
 /// The year ahead (docs/MONEY.md, "Which year a figure belongs to"): what the turn at the end of this year will add to each of the
 /// house's stores or take from it, before anything the head does in the year. It is the standing ledger (worlds, ventures, fleets and
 /// their fuel, the loan's instalment, charters and the rest, GDD §17) less what goes out this year only (the next share of what is being
-/// built, hastening, tutors, allowances, the household's keep, a relative's own earnings paid over to them), and of manpower no more
+/// built, hastening) and what the household takes each year (tutors, allowances, the household's keep, a relative's own earnings paid
+/// over to them), and of manpower no more
 /// than the worlds can muster. The top bar's small figures are this; so are "the year ahead" on the House window and the Exchange, the
 /// question End Year asks, the warning before ruin, and what the year in brief says the top bar foretold. Its lines add up to its figure
 /// for every good (<see cref="Lines"/>). Amounts are in the books' units: hundreds of credits. Read only. Since 2026-12-05 it also counts
@@ -18,18 +19,25 @@ namespace Praetoria.Core.Presentation;
 public sealed class YearAhead
 {
     /// <summary>One line of the year ahead for one good: what it is, its kind (a ledger line's kind; <see cref="OnceKind"/> for what goes
-    /// out this year only, <see cref="MusterKind"/> for the men the worlds cannot keep), and by how much.</summary>
+    /// out this year only, <see cref="KeepKind"/> for the household's costs that come back each year, <see cref="MusterKind"/> for the men
+    /// the worlds cannot keep), and by how much.</summary>
     public sealed record Line(string What, string Kind, int By)
     {
-        /// <summary>It goes out this year only: the work ends, the tutor leaves, the allowance is changed.</summary>
+        /// <summary>It goes out this year only: the share of a work, which ends when the work does.</summary>
         public bool Once => Kind == OnceKind;
+        /// <summary>It goes out every year until it is changed: tutors, allowances, the household's keep (docs/PERSONA_PLAYTEST.md B3).</summary>
+        public bool Yearly => Kind == KeepKind;
     }
-    public const string OnceKind = "once", MusterKind = "muster", OrderKind = StandingOrders.Kind;
+    public const string OnceKind = "once", KeepKind = "keep", MusterKind = "muster", OrderKind = StandingOrders.Kind;
 
     /// <summary>The standing ledger, fleets and their fuel included: what the house clears each year while nothing changes.</summary>
     public Ledger Ledger { get; }
-    /// <summary>What goes out this year only (<see cref="HouseAccounts.Outgoings"/>).</summary>
+    /// <summary>What goes out beside the standing ledger (<see cref="HouseAccounts.Outgoings"/>): <see cref="Works"/> and <see cref="Keeps"/>.</summary>
     public IReadOnlyList<(string what, Resources cost)> Outgoings { get; }
+    /// <summary>What goes out this year only: the shares of what is being built (<see cref="HouseAccounts.Works"/>).</summary>
+    public IReadOnlyList<(string what, Resources cost)> Works { get; }
+    /// <summary>What goes out each year from the household: tutors, allowances, the keep (<see cref="HouseAccounts.Keeps"/>).</summary>
+    public IReadOnlyList<(string what, Resources cost)> Keeps { get; }
     /// <summary>What the house's standing orders on the Exchange will buy and sell at the turn of the year, and what they cost or fetch:
     /// each a line with the good and the credits (<see cref="StandingOrders.Ahead"/>).</summary>
     public IReadOnlyList<(string what, Resources delta)> Orders { get; }
@@ -41,9 +49,10 @@ public sealed class YearAhead
     /// <summary>What the house's worlds can muster.</summary>
     public int Muster { get; }
 
-    private YearAhead(House house, HoldingCatalog holdings, World w, Ledger ledger, List<(string what, Resources cost)> outs, List<(string what, Resources delta)> orders)
+    private YearAhead(House house, HoldingCatalog holdings, World w, Ledger ledger, List<(string what, Resources cost)> works, List<(string what, Resources cost)> keeps, List<(string what, Resources delta)> orders)
     {
-        Ledger = ledger; Outgoings = outs; Orders = orders;
+        Ledger = ledger; Works = works; Keeps = keeps; Outgoings = works.Concat(keeps).ToList(); Orders = orders;
+        var outs = Outgoings;
         var net = new Resources();
         foreach (var r in Resource.All) net.Set(r, ledger.Net.Get(r) - outs.Sum(o => o.cost.Get(r)) + orders.Sum(o => o.delta.Get(r)));
         Muster = Economy.MusterCap(w, house.Id, holdings);
@@ -56,7 +65,7 @@ public sealed class YearAhead
     public static YearAhead? For(World w, HoldingCatalog holdings, Economy? economy, FleetSystem? fleets, House house, TradeRules? trade = null)
     {
         if (economy == null) return null;
-        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), HouseAccounts.Outgoings(w, holdings, house, economy),
+        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), HouseAccounts.Works(w, holdings, house), HouseAccounts.Keeps(w, house, economy),
             trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>());
     }
     /// <summary>The year ahead of the player's house in a running game.</summary>
@@ -66,8 +75,12 @@ public sealed class YearAhead
     /// <summary>What the standing ledger clears a year of a good, the loan's instalment and the fleets included, before what goes out
     /// this year only.</summary>
     public int Standing(string resource) => Ledger.Net.Get(resource);
-    /// <summary>What goes out this year only of a good (0 or more).</summary>
-    public int ThisYearOnly(string resource) => Outgoings.Sum(o => o.cost.Get(resource));
+    /// <summary>What goes out this year only of a good (0 or more): the shares of the works.</summary>
+    public int ThisYearOnly(string resource) => Works.Sum(o => o.cost.Get(resource));
+    /// <summary>What the household takes of a good each year (0 or more): tutors, allowances, the keep.</summary>
+    public int EachYear(string resource) => Keeps.Sum(o => o.cost.Get(resource));
+    /// <summary>Everything that goes out beside the standing ledger (0 or more): <see cref="ThisYearOnly"/> and <see cref="EachYear"/>.</summary>
+    public int GoesOut(string resource) => Outgoings.Sum(o => o.cost.Get(resource));
     /// <summary>What the standing orders add of a good (a purchase's good, a sale's credits) or take (a purchase's credits).</summary>
     public int ByOrders(string resource) => Orders.Sum(o => o.delta.Get(resource));
     /// <summary>The loan's instalment this year (0 or more), one of the standing ledger's lines.</summary>
@@ -79,7 +92,8 @@ public sealed class YearAhead
     {
         var list = new List<Line>();
         foreach (var l in Ledger.Lines) { int by = l.Delta.Get(resource); if (by != 0) list.Add(new Line(l.Source, l.Kind, by)); }
-        foreach (var (what, cost) in Outgoings) { int by = -cost.Get(resource); if (by != 0) list.Add(new Line(what, OnceKind, by)); }
+        foreach (var (what, cost) in Works) { int by = -cost.Get(resource); if (by != 0) list.Add(new Line(what, OnceKind, by)); }
+        foreach (var (what, cost) in Keeps) { int by = -cost.Get(resource); if (by != 0) list.Add(new Line(what, KeepKind, by)); }
         foreach (var (what, delta) in Orders) { int by = delta.Get(resource); if (by != 0) list.Add(new Line(what, OrderKind, by)); }
         if (resource == Resource.Manpower && Unmustered != 0) list.Add(new Line("more than your worlds can muster", MusterKind, -Unmustered));
         return list.OrderByDescending(l => Math.Abs(l.By)).ThenBy(l => l.What, StringComparer.Ordinal).ToList();

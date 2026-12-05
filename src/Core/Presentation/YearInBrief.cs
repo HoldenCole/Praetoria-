@@ -64,7 +64,7 @@ public static class YearInBrief
     /// <summary>The names of the three parts, as the year in brief and the House window's ledger both say them, and what is in each.</summary>
     public const string OwnActs = "Your own acts", AsTheBarSaid = "The year's turn as the top bar foretold it", TurnBesides = "The year's turn besides";
     public const string OwnActsSays = "What you bought, sold, built, gave, bribed and answered reports with, while the year was yours.";
-    public const string AsTheBarSaidSays = "The small figure in the top bar as you ended the year: the standing ledger (worlds, ventures, fleets and their fuel, the loan's instalment) and what went out that year only (the share of what is being built, tutors, allowances, the household's keep).";
+    public const string AsTheBarSaidSays = "The small figure in the top bar as you ended the year: the standing ledger (worlds, ventures, fleets and their fuel, the loan's instalment), what the household takes each year (tutors, allowances, the household's keep) and what went out that year only (the share of what is being built).";
     public const string TurnBesidesSays = "What the turn of the year took or gave that no forecast sees: fines and damages, dowries, tribute, the court's wages, the steward's and the marshal's spending, what relatives were paid of their own, yields and prices that moved, a world won or lost.";
 
     /// <summary>Last year's accounts for a good (docs/PLAYTHROUGH.md, Medium: "last year's accounts in the ledger, one-off lines included,

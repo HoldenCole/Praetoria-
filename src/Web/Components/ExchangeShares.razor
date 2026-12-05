@@ -162,7 +162,7 @@ else
     @foreach (var b in loose)
     {
         var refusal = cs.IncorporateRefusal(w, house.Id, w.Businesses.GetValueOrDefault(b.Id), string.Empty); string bid = b.Id;
-        <Row Name="@b.Name" SubText="@($"earns {Money.Show(b.Earnings)} · worth {Money.Show(b.Value)}")">
+        <Row Name="@b.Name" SubText="@($"earns {Money.Show(b.Earnings)} a year at the prices of this year{(b.Yield.Length > 0 ? $" ({b.Yield})" : "")} · worth {Money.Show(b.Value)}")">
             <Picture><span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span></Picture>
             <Action><span class="hs-acts">
                 <Plate Label="Incorporate" Icon="coins-pile" Small="true" CostIcon="public-speaker" CostText="@cs.Rules.IncorporateInfluence.ToString()" Locked="@(refusal != null)" Disabled="@(refusal != null)" ShowNeed="false" Need="@(refusal ?? "")" Tip="A hundred shares, all yours; sell some for coin, or float new ones to build" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. Its profit is then paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again.", "Incorporate", new IncorporateCommand(pid, bid, string.Empty, cs))' />

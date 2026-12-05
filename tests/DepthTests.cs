@@ -81,10 +81,10 @@ public class DepthTests
         var barony = w.Holding("vega_barony")!;                             // pop 20
         w.Sieges["vega_barony"] = new Siege { HoldingId = "vega_barony", BesiegerId = "corwin", Turns = 0, Required = 2 };
         eco.Accrue(w);
-        Assert.Equal(20 + 2 - 1, barony.Population);                         // growth, minus the siege's bite
+        Assert.Equal(20 - 1, barony.Population); Assert.Equal(0, barony.GrowthCarry);   // no growth under a siege, and the siege's bite (docs/PERSONA_PLAYTEST.md B13)
         w.Sieges.Clear(); barony.Unrest = 85;
         eco.Accrue(w);
-        Assert.Equal(21 + 1 - 2, barony.Population);                         // halved growth, flight of 2
+        Assert.Equal(19 - 2, barony.Population); Assert.Equal(25, barony.GrowthCarry);  // halved growth, a quarter of a point carried; flight of 2
     }
 
     [Fact]

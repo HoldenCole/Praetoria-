@@ -8,6 +8,7 @@
     int muster = ya?.Muster ?? Economy.MusterCap(w, house.Id, G.Content!.Holdings); int cityMuster = CitySystem.Muster(w, G.Content!.Holdings, house.Id);
     string purseTip = "Your own purse, apart from the house's treasury: " + Money.Credits(p.Purse) + ". Physicians, gifts and bribes \"of your own\" are paid from it. Move coin between the two in House, under Purses and the will.";
     var pools = G.Turn!.PlayerPools;
+    var fullLines = G.Turn!.PlayerFullLines();
 }
 @* The top bar (docs/VISUAL_SYSTEM.md 3.1, 3.2): brushed steel on a brass trim. The ruler's portrait stands over the rail's corner
    with the house's wax seal; then the arms, the house's name and the head's rank; three recessed wells (the treasury, the strategic
@@ -47,9 +48,9 @@
             @Res("isotopes", "ember", t.Isotopes, fc?.Isotopes, "[isotopes] Isotopes\nWeapons-grade; battleships, bastion guns, arsenals. Never sold on the open market." + Ahead(ya, Resource.Isotopes))
         </div>
         <i class="stud"></i>
-        <div class="well tb-pools @(pools.FullLines().Count > 0 ? "full" : "")" title="@("What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year, to no more than " + pools.Cap + " each." + string.Concat(pools.FullLines().Select(l => "\n" + l)))">
+        <div class="well tb-pools @(fullLines.Count > 0 ? "full" : "")" title="@("What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year, to no more than " + pools.Cap + " each." + string.Concat(fullLines.Select(l => "\n" + l)))">
             <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="v">@pools.Influence</span></span>
-            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a build, a fleet order). They come back each year." + Full(pools, Pool.Treasury))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="v">@pools.Treasury</span></span>
+            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a fleet order, or seizing a rank by force). Building and the market do not spend them. They come back each year." + (G.Turn!.TreasuryActionsOfUse ? Full(pools, Pool.Treasury) : "\nThe house has no fleet, so nothing spends them yet."))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="v">@pools.Treasury</span></span>
             <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="v">@pools.Agents</span></span>
         </div>
     </div>
@@ -120,7 +121,7 @@
         var lines = ya.Shown(resource); int net = ya.Net.Get(resource);
         if (lines.Count == 0) return "\nThe year ahead, before anything you do in it: nothing adds to it or takes from it.";
         var sb = new System.Text.StringBuilder("\nThe year ahead, before anything you do in it:");
-        foreach (var l in lines) sb.Append($"\n[{HouseScreen.LineIcon(l.Kind)}] {Cap(l.What)}{(l.Once ? ", this year only" : "")} = {Signed(resource, l.By)}");
+        foreach (var l in lines) sb.Append($"\n[{HouseScreen.LineIcon(l.Kind)}] {Cap(l.What)}{(l.Once ? ", this year only" : l.Yearly ? ", each year" : "")} = {Signed(resource, l.By)}");
         sb.Append($"\nThe year ahead: {Signed(resource, net)}");
         return sb.ToString();
     }

@@ -72,7 +72,7 @@ public static class CitySystem
     }
 
     /// <summary>One of the four great cities, put where it belongs, once in a game: the capital of the Reach on the world the
-    /// Senate sits on; the commerce city on the most peopled trading world; the Lode on the world with most in the ground; the
+    /// Senate sits on; the commerce city on the most peopled trading world; the Lode on the peopled world with most in the ground; the
     /// Academy city on the most peopled living world that is none of those.</summary>
     private static void PlaceGreat(World w, HoldingCatalog cat, CityKind great, HashSet<string> used)
     {
@@ -86,7 +86,8 @@ public static class CitySystem
             case "commerce":
                 at = worlds.Where(h => !Taken(h) && h.SystemId != g.Capital && h.Provinces.Count > 1).OrderByDescending(h => h.Specialization == "trade_hub" ? 1 : 0).ThenByDescending(h => Census.Citizens(w, h)).FirstOrDefault(); index = 1; break;
             case "resource":
-                at = worlds.Where(h => !Taken(h) && h.SystemId != g.Capital && h.Provinces.Count > 1).OrderByDescending(h => g.System(h.SystemId)!.PlanetClass is "belt" or "gas" ? 0 : 1)   // a city needs ground to stand on
+                at = worlds.Where(h => !Taken(h) && h.SystemId != g.Capital && h.Provinces.Count > 1).OrderByDescending(h => h.Population > 0 ? 1 : 0)   // a city needs people (a fortress world of nobody held a great city of 0: docs/PERSONA_PLAYTEST.md B13)
+                    .ThenByDescending(h => g.System(h.SystemId)!.PlanetClass is "belt" or "gas" ? 0 : 1)   // and ground to stand on
                     .ThenByDescending(h => g.System(h.SystemId)!.Deposits.Values.Sum() + g.System(h.SystemId)!.Belt).ThenByDescending(h => h.Specialization is "forge_world" or "mining_belt" ? 1 : 0).ThenByDescending(h => Census.Citizens(w, h)).FirstOrDefault();
                 index = at == null ? 1 : Math.Max(1, at.Provinces.FindIndex(1, p => cat.Provinces.Focus(p.Focus)?.Deposit.Length > 0 || p.Focus is "mines" or "foundries")); break;
             case "academy":
