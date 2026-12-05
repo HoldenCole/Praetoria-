@@ -86,7 +86,7 @@ public class AnswersTests
         int checkedChips = 0, answered = 0;
         foreach (var scenario in new[] { "the_old_lion", "the_new_man", "the_circling_heir" })
         {
-            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), scenario), 3UL); var tc = new TurnController(w, Content);
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), scenario), 3UL); var tc = new TurnController(w, Content, briefingBudget: 3);   // three reports a year: this reads the reports, not the pace of them
             for (int year = 0; year < 6 && !w.IsDynastyDead; year++)
             {
                 tc.BeginTurn(); if (w.InAcademy) { tc.EndTurn(); continue; }
@@ -250,8 +250,9 @@ public class AnswersTests
             for (int year = 0; year < 10 && !w.IsDynastyDead; year++)
             {
                 tc.BeginTurn();
-                foreach (var item in tc.Questions.ToList())
+                foreach (var key in tc.Questions.Select(x => x.Question!.Key).ToList())
                 {
+                    if (tc.QuestionOf(key) is not { Resolved: false } item) continue;   // as the world stands after the answers given before it this year
                     var q = item.Question!; seen++; kinds.Add(q.Kind);
                     Assert.True(q.Title.Length > 3 && q.Body.Length > 20, q.Key); Assert.True(q.Due >= w.Turn, q.Key + " is due in year " + q.Due);
                     foreach (var text in new[] { q.Title, q.Body, q.Facts, q.Lapse }.Concat(q.Answers.SelectMany(a => new[] { a.Label, a.Says, a.Refusal ?? "", a.Warn ?? "" })))

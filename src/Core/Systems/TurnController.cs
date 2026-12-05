@@ -74,6 +74,10 @@ public sealed class TurnController
     private readonly HouseholdSystem _household;       // found family, and the duties the head hands out (docs/HOUSEHOLD.md)
     private readonly DynastySystem _dynasty;           // always-on — the dynasty IS the game (GDD §14)
     private readonly int _briefingBudget;
+    /// <summary>How many reports the year brings by itself, unasked (docs/EVENTS.md, "Quiet by default"): one. The rest of what a year holds
+    /// is told in the windows, the alerts and the chronicle, and the reports that answer the head's own acts come as those acts are done
+    /// (<see cref="EventEngine.DrawMoment"/>), as many as the acts call for.</summary>
+    public const int ReportsAYear = 1;
     private readonly List<BriefingItem> _briefing = new();
     /// <summary>The world flags marked this year that the year's reports have already been drawn on: a flag marked since, by the head's own
     /// act, is a moment of the year (docs/EVENTS.md, "Moments in the year").</summary>
@@ -160,7 +164,7 @@ public sealed class TurnController
     private readonly HouseTradeSystem _houseTrade;
     private readonly SenateSystem _senate;
 
-    public TurnController(World world, ContentDatabase content, Director? director = null, int briefingBudget = 3)
+    public TurnController(World world, ContentDatabase content, Director? director = null, int briefingBudget = ReportsAYear)
     {
         World = world;
         _content = content;

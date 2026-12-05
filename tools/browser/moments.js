@@ -1,5 +1,5 @@
 // The year's moments (docs/VISUAL_SYSTEM.md, "The year's moments"; docs/WEB_CLIENT.md, "After End Year"): plays a start year by year
-// until a death in the main line and a birth have come, and checks that each year's cards open one at a time before the year in brief,
+// until a death in the main line has come (a birth is a notice now, not a card), and checks that each year's cards open one at a time before the year in brief,
 // at most three, with the right names and faces (the dead in grey with the ribbon, the newborn with the parents); that Enter and Esc
 // close a card; that the year in brief then has each card's line and its worst news first in the red band; and that the funeral
 // report names whom it buries and shows their face. Photographs a death card, a birth card, the red band and the funeral at 1600 by
@@ -20,7 +20,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
   const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   const wait = ms => page.waitForTimeout(ms);
   await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
-  await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.removeItem('praetoria.brief.every'); } catch (e) {} });
+  await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.setItem('praetoria.brief.every', '1');   /* the year in brief is off unless asked for (docs/WEB_CLIENT.md, "Quiet by default"): this script reads it */ } catch (e) {} });
   await page.click('.scenario:has-text("' + title + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 120000 });
   await wait(2000);
   const turn = () => page.evaluate(() => { const d = document.querySelector('[data-turn]'); return d ? +d.dataset.turn : -1; });
@@ -56,7 +56,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
   let deathSeen = null, birthSeen = null, bandSeen = false, funeralSeen = false, cardsSeen = 0, years0 = await turn();
   const seenKinds = {}; const buried = [];   // the dead of the house so far, whose funeral may come
 
-  for (let y = 0; y < years && !(deathSeen && birthSeen && funeralSeen); y++) {
+  for (let y = 0; y < years && !(deathSeen && funeralSeen); y++) {
     // end the year: close what is open over the desk, press End Year, and say yes if it asks about a short year
     for (let i = 0; i < 6; i++) { const had = await page.evaluate(() => { const c = document.querySelector('.win-close') || document.querySelector('[data-close-window]'); if (c) c.click(); return !!c; }); if (!had) break; await wait(150); }
     const before = await turn();
@@ -149,7 +149,8 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
   }
   console.log(`played ${(await turn()) - years0} years of "${title}": ${cardsSeen} cards (${Object.entries(seenKinds).map(([k, v]) => k + ' ' + v).join(', ')})`);
   check(!!deathSeen, 'a death in the main line came and had its card' + (deathSeen ? ` (${deathSeen.name}, year ${deathSeen.year})` : ''));
-  check(!!birthSeen, 'a birth came and had its card' + (birthSeen ? ` (${birthSeen.name}, year ${birthSeen.year})` : ''));
+  // a birth is not a card any more (docs/WEB_CLIENT.md, "Quiet by default"): it is a notice and a line in the year in brief
+  check(!birthSeen, 'no birth stood in front as a card' + (birthSeen ? ` (${birthSeen.name}, year ${birthSeen.year})` : ''));
   check(funeralSeen, 'the funeral report came and named the dead');
   check(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   console.log(fails.length ? `${fails.length} FAILED` : 'all passed');

@@ -127,7 +127,7 @@ public class ThessarTests
     [Fact]
     public void TheRansom_IsAskedByAReport_AndTheAnswerIsCarriedOut_InARealGame()
     {
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7); w.BeyondVaries = false; var tc = new TurnController(w, Content);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7); w.BeyondVaries = false; var tc = new TurnController(w, Content, briefingBudget: 3);   // the report, not the pace of reports
         var mine = w.House(w.Protagonist!.HouseId)!; var n = w.Nation("thessar")!; var d = Content.Nations.Def("thessar")!; int sum = NationSystem.RansomPerWealth * d.Wealth;
         NationSystem.DeclareWar(w, Content.Nations, "thessar", mine.Id); Hold(w, "pellas_city", mine.Id); Post(w, "g", mine.Id, "pellas", 4); n.ScoreReach = NationSystem.SuesAt(n, d);
         bool asked = false; int before = 0;

@@ -230,10 +230,13 @@ public class YearMomentsTests
         NextYear(w);
         var all = YearMoments.For(w, Content); var cards = YearMoments.Cards(w, Content);
         Assert.True(all.Count >= 4);
-        Assert.Equal(YearMoments.MaxCards, cards.Count);
+        // only the grave stand in front as cards (a death in the close family, war on the house, the seat or the last world lost); the
+        // birth, the siege and the rest are the year's notices and lines in the year in brief (docs/WEB_CLIENT.md, "Quiet by default")
+        Assert.InRange(cards.Count, 1, YearMoments.MaxCards); Assert.All(cards, c => Assert.True(c.Weight >= YearMoments.CardAt, c.Kind));
+        Assert.DoesNotContain(cards, c => c.Kind == YearMoments.Birth);
         Assert.Equal(YearMoments.Death, cards[0].Kind);
         Assert.Equal(all.OrderByDescending(m => m.Weight).Select(m => m.Weight), all.Select(m => m.Weight));   // the heaviest first
-        Assert.Equal(all.Take(3).Select(m => m.Key), cards.Select(m => m.Key));
+        Assert.Equal(all.Where(m => m.Weight >= YearMoments.CardAt).Take(YearMoments.MaxCards).Select(m => m.Key), cards.Select(m => m.Key));
         // the rest stay lines in the year in brief: every moment has one
         var brief = YearInBrief.For(w, Content);
         foreach (var m in all) Assert.Contains(brief, l => l.PersonId == m.Subject && l.Kind == m.Section && l.Tone == m.Tone);

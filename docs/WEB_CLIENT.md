@@ -113,25 +113,46 @@ the stores ran over the house's name.
 The title has three more buttons for the same reason (the newcomer looked there first): **Saved sagas**, **Options**, and
 **Glossary and lectures** (the handbook without the primer, which speaks to the head of a house and needs a saga).
 
+## Quiet by default (2026-12-05)
+
+The owner: the game must not become a reading simulator, with endless pop-ups that ask to be read. As in Stellaris and the
+other strategy games it is measured against, most of the play is in the windows and panels, and what opens in front of the map
+is either grave or the answer to something the player has just done. So:
+
+- **The year brings one report by itself** (`TurnController.ReportsAYear`, was three). The reports that answer the head's own
+  acts still come at once, as many as the acts call for (`EventEngine.DrawMoment`, docs/EVENTS.md, "Moments in the year"). In
+  20 years of every start, three seeds each, the reports shown fell from 1,521 to 561 (about one a year), and 98 in a hundred
+  of them were different.
+- **Reports wait in the list.** None steps forward by itself after End Year; the player opens one when they choose, from the
+  outliner, the Office or its alert.
+- **Only the grave stands in front** after End Year (`YearMoments.CardAt`): a death in the close family, war declared on the
+  house, the great seat or the last world lost. A birth, a wedding, coming of age, a battle, a siege, a charge or a suit is a
+  notice in the corner (the year's news) and a line in the year in brief.
+- **The year in brief opens only for one who asks for it**: it waits on the date plate, and its own "every year" box (kept in
+  the browser as `praetoria.brief.every` = "1") brings it back each year.
+- The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and
+  their alert, and open only when the player opens them.
+
 ## After End Year
 
-Built 2026-11-28 (docs/VISUAL_SYSTEM.md, "The year's moments"). A year's turn can kill the head's wife, give the heir a
+Built 2026-11-28 (docs/VISUAL_SYSTEM.md, "The year's moments"); made quieter 2026-12-05 (above). A year's turn can kill the head's wife, give the heir a
 daughter and bring a war, and all three used to arrive as rows of the year in brief. Now what stands in front of the desk
 after End Year comes in this order, each waiting for the one before it to close:
 
 1. **The seat passes**, if the head died or a sworn house took up the banner (`SuccessionInterstitial`). Its gold plate,
    Enter or Esc closes it.
-2. **The year's moments** (`MomentCard`; Core's `YearMoments.Cards`): the heaviest moments of the year just ended for the
-   player's line, a death in the main line first, one card at a time and three at most a year, the seat passing counted
-   among them. The kinds: a death of the head, the spouse, the heir, a child, a parent or a sibling; a birth to the head,
+2. **The year's moments** (`MomentCard`; Core's `YearMoments.Cards`): the grave moments of the year just ended for the
+   player's line (weight `CardAt` or more: a death in the close family, war declared on the house, the seat or the last world
+   lost), a death in the main line first, one card at a time and three at most a year, the seat passing counted among them.
+   Lighter moments are not cards (see "Quiet by default"). The kinds: a death of the head, the spouse, the heir, a child, a parent or a sibling; a birth to the head,
    a child of the head or the heir; a wedding of the head or a child; a child or the heir come of age; a war declared on
    the house; a siege laid on one of its worlds; a world or the seat lost; a rank lost; a suit or a charge brought against
    it. Each card has one gold plate; Enter or Esc closes it too, and no key reaches the desk behind it (a profile opened
    from a face on it closes first, on Esc). The rest of the year's moments are lines of the year in brief.
-3. **The year in brief** (`YearBrief`), when it is set to open each year: the worst news of the year first, in a red band,
+3. **The year in brief** (`YearBrief`), only when the player has set it to open each year (it is off unless asked for): the worst news of the year first, in a red band,
    then the sections. Each moment is a line in it too, so nothing the cards said is lost when they close; a line the year
    made untrue (that someone is ill, when they died in the same year) is left out.
-4. **The first visitor**, on the Office: the first unanswered report steps forward, as before.
+4. No report steps forward by itself: the year's reports wait in the list (see "Quiet by default").
 
 The year in brief and the first visitor are held while the cards stand, and given back when the last one closes
 (`Index.razor`, `QueueCards` and `NextCard`). At the Academy, in the year a cadet passes out, and when the line has ended

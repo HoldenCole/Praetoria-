@@ -15,6 +15,15 @@ someone. Each names the people in it by role and asks you to decide something th
 Each design doc says, for every report, when it fires, what each choice does, every number and why, what was cut, and what
 was added to Core. This page is the index.
 
+## Quiet by default: one report a year unasked (2026-12-05)
+
+The year deals one report by itself (`TurnController.ReportsAYear`), not three; the reports that answer the head's own acts
+(moments in the year, below) come as the acts are done. Everything else a year holds is told in the windows, the alerts, the
+corner notices and the chronicle (docs/WEB_CLIENT.md, "Quiet by default"). Measured with `events --scenario all --years 20
+--seeds 3`: 561 reports shown over the 480 game-years (was 1,521), 98.0 in a hundred of them different (was 94.1), none back
+within its waiting time, and no misfire. Tests that read the content of reports over many years keep three a year
+(`briefingBudget: 3`): they test the reports, not the pace.
+
 ## The deck as a whole: waiting times, once a person, two answers, versions, moments (2026-11-28)
 
 The review against Steam (docs/STEAM_REVIEW.md, row 3) found reports that fire for the wrong person and come back too often: a

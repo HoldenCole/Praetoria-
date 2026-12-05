@@ -71,7 +71,11 @@ public static class YearMoments
 
     /// <summary>The moments the client opens as cards: the heaviest <see cref="MaxCards"/>. The seat passing is among them when it
     /// is one, and the succession screen stages it.</summary>
-    public static List<Moment> Cards(World w, ContentDatabase content) => For(w, content).Take(MaxCards).ToList();
+    /// <summary>The weight from which a moment is a card that stands in front after End Year (docs/WEB_CLIENT.md, "After End Year"): a death
+    /// in the close family, war declared on the house, the great seat or the last world lost. Anything lighter (a birth, a wedding, coming of
+    /// age, a battle, a charge) is a notice in the corner and a line in the year in brief: the game does not stop the player for it.</summary>
+    public const int CardAt = WarDeclared;
+    public static List<Moment> Cards(World w, ContentDatabase content) => For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList();
 
     // ---------------- the deaths ----------------
 

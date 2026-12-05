@@ -287,7 +287,7 @@ else
     private readonly HashSet<object> _enterShown = new(ReferenceEqualityComparer.Instance);
     private SuccessionRecord? _succession; private bool _primer, _primerChecked, _saves, _settings; private int _keptSaves; private ClientSettings _set = ClientSettings.Default;
     /* the year in brief: shown as each year opens unless the player has said not to (kept in this browser), and from the year in the top bar */
-    private bool _brief, _briefEvery = true, _briefAsked;
+    private bool _brief, _briefEvery, _briefAsked;   // the year in brief opens by itself only for one who asks for it (docs/WEB_CLIENT.md, "Quiet by default")
     private void BriefGo(string target) { _brief = false; Go(target); }
     private async Task SetBriefEvery(bool on) { _briefEvery = on; try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.brief.every", on ? "1" : "0"); } catch { } }
     private string? _lastProtagonist;
@@ -490,10 +490,8 @@ else
             try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.academy.graduated", "1"); if (tutorial == "full") await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.primer.seen", "1"); } catch { }
         }
         _epilogueDismissed = false;
-        if (!_briefAsked) { _briefAsked = true; try { _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; } catch { } }
+        if (!_briefAsked) { _briefAsked = true; try { _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { } }
         _brief = _briefEvery && !cadet && G.World is { InAcademy: false, IsDynastyDead: false } bw && YearInBrief.For(bw, G.Content!).Count > 0;
-        var first = G.Court().Briefing.FirstOrDefault(b => !b.Resolved);
-        if (first != null && _screen == "office" && G.World?.InAcademy != true && !_passingOut && !_brief) _openReport = first;    // the first visitor steps forward (not at the Academy: the term's page comes first)
         QueueCards(cadet);   // the year's moments open first, one at a time: the year in brief and the first visitor wait for them
         using (Praetoria.Core.Diagnostics.Perf.Time("client:autosave to the browser")) await Autosave();
         if (Praetoria.Core.Diagnostics.Perf.Enabled)
@@ -525,7 +523,7 @@ else
     /// <summary>The settings this browser keeps (docs/WEB_CLIENT.md, "Settings"): read at the start and whenever one is changed.</summary>
     private async Task ReadSettings()
     {
-        try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; _briefAsked = true; } catch { }
+        try { _set = ClientSettings.Parse(await JS.InvokeAsync<string>("praetoriaSettings.get")); _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; _briefAsked = true; } catch { }
         G.Guided = _set.Guided;
         StateHasChanged();
     }
