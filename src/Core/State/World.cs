@@ -249,6 +249,12 @@ public sealed class World
     /// <summary>The first years' list of a first game (docs/ACADEMY.md, "The first years"): what the player has done and opened, kept
     /// with the saga so a loaded game remembers it. Null in a saga that is no one's first.</summary>
     public FirstSteps? FirstSteps { get; set; }
+    /// <summary>The house's aim once the start's own goal is over (docs/GOALS.md, "An aim for each head"): chosen for each head from the
+    /// house as it stands, and a new one when it is met. Null until the start's goal ends; it changes nothing the rules read.</summary>
+    public HouseAim? Aim { get; set; }
+    /// <summary>Posts of the player's house a death or a succession has emptied (docs/HOUSEHOLD.md, "Posts a death empties"): each is an
+    /// alert, with the best of the house to take it, until it is filled or three years have gone.</summary>
+    public List<Vacancy> Vacancies { get; set; } = new();
 
     /// <summary>The foreign nations beyond the Reach as they stand (docs/FOREIGN_NATIONS.md): strength, regard, wars and tribute. Off the map.</summary>
     public List<Nation> Nations { get; set; } = new();

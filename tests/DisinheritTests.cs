@@ -696,7 +696,7 @@ public class DisinheritTests
         var (w, _, head, eldest, second, third, ctx) = Small();
         Do(ctx, head.Id, DisownCommand.Strike, eldest.Id);
         var choices = AmbitionSystem.HeirChoices(w, head);
-        Assert.DoesNotContain(choices, x => x.Who.Id == second.Id);   // the law's heir needs no naming
+        Assert.Null(choices.Single(x => x.Who.Id == second.Id).No);   // the law's heir can be named too, which settles the line (docs/QOL_PLAYTEST.md, B3)
         Assert.Equal("Corvin Varro is struck from the line: restore him to it first", choices.Single(x => x.Who.Id == eldest.Id).No);
         Assert.Null(choices.Single(x => x.Who.Id == third.Id).No);
         Assert.Equal(choices.Single(x => x.Who.Id == eldest.Id).No, new AmbitionCommand(head.Id, AmbitionCommand.NameHeir, eldest.Id, new AmbitionSystem(Content.Businesses, Content.Holdings, Content.Titles, Content.Careers)).Refusal(ctx));

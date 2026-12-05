@@ -33,14 +33,36 @@ that loads a save and begins a year behaves as before.
 
 | key | what |
 |---|---|
-| `praetoria.autosave` | the running saga: written by the game as each year opens, by **Save**, and on leaving (Quit saves first) |
+| `praetoria.autosave` | the running saga: written by the game as the saga begins, as each year opens, by **Save** (or Ctrl+S), as the page is hidden or closed, and on leaving (Quit saves first) |
 | `praetoria.slot.1` to `.3` | kept saves: written only when the player says so, from the **Saves** window |
+| `praetoria.back.1` to `.3` | the last three years: as each year opens (and as a new saga begins) the running saga as it last stood moves to `.1`, the others down one, the oldest going |
 | each key + `:label` | what the list shows: house, head, year, whether the year is under way, and when it was saved |
 
-The **Saves** window (top bar, and "Saved sagas" on the title) lists all four, with Save here, Load and Delete; it asks
-before saving over a kept save, before loading over a game in play, and before deleting. A save is about half a million
-characters in year 1 and grows; a browser allows about five million for the whole site. When a save does not fit, the
-window says so and points to Delete and to **Export** (a JSON file, loaded again from "Load a save file" on the title).
+The **Saves** window (top bar, and "Saved sagas" on the title) lists the running saga and the three kept saves, with Save here,
+Load and Delete, and under "Earlier years" the last three years, with Load; it asks before saving over a kept save, before
+loading over a game in play, and before deleting. Each row says what its save takes of the browser's room (its tooltip says what
+it would be as a file), and the foot what all of them take of about 10 MB.
+
+**Saves are packed** (2026-12-05, docs/QOL_PLAYTEST.md, item 7). A save was the JSON as it is, about half a million characters in
+year 1 and 1.6 million by year 33, and a browser allows about five million characters for the whole site: by then the running saga
+and three kept saves no longer fitted. `js/saves.js` packs a save before it is kept: the text as UTF-8, LZW over the bytes (codes of
+9 to 16 bits, the table begun again when full), and the codes fifteen bits to a character above the space, so the packed text has no
+half pairs and survives any browser's storage. A 33-year save of 1.66 million characters packs to 161,000 (about a tenth) in some 70
+ms, and unpacks in 15. It is plain script that runs at once (no stream, no promise), so it can run as the page closes. A packed save
+begins `PZ1:`; anything else is read as the JSON it is, so every save made before still loads. `praetoria.load` unpacks, so the
+title's Continue, the Saves window and the scripts read saves as before; the C# side keeps them through `SaveStore`.
+
+**When the game saves** (2026-12-05, B1). As a saga begins (a page closed in its first year used to lose it), as each year opens,
+on Save, and as the page is hidden or closed (`visibilitychange` to hidden, and `pagehide`): the script asks the game for its save at
+once, by a call into .NET that waits for the answer (a WebAssembly page can), and packs and keeps it before the browser lets the page
+go. The game answers with nothing when nothing has changed since the last save (`GameClient.Version`), so the second of the two
+events, or a tab switched to and from, costs nothing.
+
+**A save that fails says so** (B2). The label of a save is written only once the save itself has gone in, so the title's Continue
+never names a year the save does not hold (it used to: the label was small enough to fit when the save was not). When the browser is
+full, the oldest of the earlier years is let go to make room; if even that is not enough, a note stands over the map, "Not saved: the
+browser has no room left, and this was not saved: the running saga is still ...", until a save goes in. The Saves window says the
+same of a kept save, and points to Delete and to **Export** (a JSON file, loaded again from "Load a save file" on the title).
 
 **What the browser can take away** (2026-11-28, docs/STEAM_REVIEW.md 11). Nothing but the browser keeps these saves, so
 clearing its data (history, cookies and site data) deletes every saga not exported. The Saves window says so in a warn strip,

@@ -21,7 +21,7 @@
         <ChildContent>
     @foreach (var role in HouseholdSystem.Roles)
     {
-        var d = house.Duty(role); var holder = d != null ? w.Char(d.HolderId) : null; string r = role; int reserve = d?.Reserve ?? ReserveOf(role);
+        var d = house.Duty(role); var holder = d != null ? w.Char(d.HolderId) : null; string r = role; int reserve = d?.Reserve ?? ReserveOf(house, role);
         seats.TryGetValue(role, out var seat);
         <div class="duty hs-post @(holder == null ? "empty" : "") @(seat?.Warning == true ? "warn" : "")" data-post="@role">
             @{
@@ -47,6 +47,8 @@
                 </Action>
             </Row>
             <div class="hs-post-body">
+                @* an empty post keeps its orders: whoever is named to it is told what the last holder was told *@
+                @if (holder == null && house.PostOrders.ContainsKey(role)) { <p class="hs-note" data-post-orders="@role">Its orders stand for whoever takes it: @HouseholdSystem.OrdersSay(w, house, role).</p> }
                 @if (seat != null && holder != null) { <p class="hs-says @(seat.Warning ? "bad" : "")" data-seat-says="@role"><Icon Name="@(seat.Warning ? "alert" : "report")" Tone="@(seat.Warning ? "ember" : "ivory")" Size="15" />@seat.Line</p> }
                 @if (holder != null && d != null)
                 {
@@ -104,7 +106,8 @@
         if (v.StartsWith("x:")) return;   // one who may not take it: the reason is its note
         G.Execute(new DelegateCommand(pid, role, v, reserve));
     }
-    private int ReserveOf(string role) => _reserve.TryGetValue(role, out int v) ? v : 20;
+    /// <summary>The reserve one named to an empty post is given: what its standing orders say (docs/HOUSEHOLD.md, "Posts a death empties").</summary>
+    private int ReserveOf(Praetoria.Core.State.House house, string role) => _reserve.TryGetValue(role, out int v) ? v : HouseholdSystem.OrdersOf(house, role).Reserve;
     private static string NextSays(string did) => did.StartsWith("began ") ? "Would begin " + did[6..] : did.StartsWith("enlarged ") ? "Would enlarge " + did[9..] : did;
     private static string First(string name) => name.Split(' ')[0];
     private static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..] + ".";

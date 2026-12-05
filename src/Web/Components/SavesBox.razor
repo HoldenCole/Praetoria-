@@ -1,28 +1,30 @@
 @inject GameClient G
 @inject IJSRuntime JS
-@* The saved sagas of this browser (docs/PLAYTHROUGH.md, a first game: "save slots"): the running one, which the game keeps by itself,
-   and three that are kept only when the player says so. Opened from the top bar and from the title. *@
+@* The saved sagas of this browser (docs/PLAYTHROUGH.md, a first game: "save slots"; docs/WEB_CLIENT.md, "Saves"): the running one, which
+   the game keeps by itself, three that are kept only when the player says so, and the last three years, which the game keeps by itself
+   as each year opens. Each says what it takes of the browser's room, and the foot says what all of them take. Opened from the top bar
+   and from the title. *@
 <Box data-saves-box="1" BoxClass="saves" Glyph="scroll-unfurled" Kicker="The saved sagas" Title="@(InGame ? "Save and load" : "Load a saga")" Width="min(50.6667rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
         <div class="save-row" data-save-row="running">
             <Icon Name="hourglass" Tone="brass" Size="22" Class="save-ic" />
-            <div class="save-what"><b>The running saga</b>
-                <div class="muted small">@(_labels[0].Length > 0 ? _labels[0] : "Nothing is saved yet.")</div>
-                <div class="muted small">The game keeps this one by itself as each year opens, and whenever you press Save or leave.</div></div>
+            <div class="save-what"><b>The running saga</b>@Size(0)
+                <div class="muted small">@(_saves[0].Label.Length > 0 ? _saves[0].Label : _saves[0].Stored > 0 ? "A saved saga" : "Nothing is saved yet.")</div>
+                <div class="muted small">The game keeps this one by itself as a saga begins and as each year opens, whenever you press Save, and as you leave or close the page.</div></div>
             <div class="save-acts">
                 @if (InGame) { <button class="opt inline" data-save-now @onclick="() => Keep(0)">Save now</button> }
-                @if (_labels[0].Length > 0) { <button class="opt inline" data-save-load="0" @onclick="() => AskLoad(0)">@(InGame ? "Load" : "Continue")</button> }
+                @if (_saves[0].Stored > 0) { <button class="opt inline" data-save-load="0" @onclick="() => AskLoad(0)">@(InGame ? "Load" : "Continue")</button> }
             </div>
         </div>
         @for (int n = 1; n <= GameClient.Slots; n++)
         {
-            int slot = n; string label = _labels[slot];
-            <div class="save-row @(label.Length > 0 ? "" : "empty")" data-save-row="@slot">
-                <Icon Name="wax-seal" Tone="@(label.Length > 0 ? "brass" : "ivory")" Size="22" Class="save-ic" />
-                <div class="save-what"><b>Kept save @slot</b>
-                    <div class="@(label.Length > 0 ? "small" : "muted small")">@(label.Length > 0 ? label : "Empty.")</div></div>
+            int slot = n; string label = Label(slot); bool there = _saves[slot].Stored > 0;
+            <div class="save-row @(there ? "" : "empty")" data-save-row="@slot">
+                <Icon Name="wax-seal" Tone="@(there ? "brass" : "ivory")" Size="22" Class="save-ic" />
+                <div class="save-what"><b>Kept save @slot</b>@Size(slot)
+                    <div class="@(there ? "small" : "muted small")">@(there ? label : "Empty.")</div></div>
                 <div class="save-acts">
                     @if (InGame) { <button class="opt inline" data-save-here="@slot" @onclick="() => AskKeep(slot)">Save here</button> }
-                    @if (label.Length > 0)
+                    @if (there)
                     {
                         <button class="opt inline" data-save-load="@slot" @onclick="() => AskLoad(slot)">Load</button>
                         <button class="opt inline" data-save-delete="@slot" @onclick="() => AskDelete(slot)">Delete</button>
@@ -30,7 +32,23 @@
                 </div>
             </div>
         }
+        @* the last three years, kept by the game as each year opens (js/saves.js, roll): to go back a year or two after a bad turn *@
+        @if (Enumerable.Range(1, GameClient.Backs).Any(b => _saves[GameClient.Slots + b].Stored > 0))
+        {
+            <div class="save-sub" data-saves-earlier="1"><b>Earlier years</b> <span class="muted small">The game keeps the running saga of the last three years by itself, as each year opens. The oldest goes first when the browser runs short of room.</span></div>
+            @for (int b = 1; b <= GameClient.Backs; b++)
+            {
+                int at = GameClient.Slots + b; if (_saves[at].Stored == 0) continue;
+                <div class="save-row back" data-save-row="back-@b">
+                    <Icon Name="anticlockwise-rotation" Tone="ivory" Size="22" Class="save-ic" />
+                    <div class="save-what"><b>@(b == 1 ? "The year before" : b + " years before")</b>@Size(at)
+                        <div class="small">@Label(at)</div></div>
+                    <div class="save-acts"><button class="opt inline" data-save-load="back-@b" @onclick="() => AskLoad(at)">Load</button></div>
+                </div>
+            }
+        }
         @if (_note.Length > 0) { <div class="notice" data-saves-note>@_note</div> }
+        <div class="muted small save-room" data-saves-room="@_all">@Room()</div>
         @* the browser keeps the saves and nothing else does (docs/WEB_CLIENT.md, "Saves"): said plainly, with the way to keep one safe *@
         <WarnStrip Icon="export" Lead="Saves live in this browser." Class="saves-warn" data-saves-warn="1" Action="@(InGame ? ExportPlate : null)"
                    Note="Export is in the game menu" NoteTip="Begin or continue a saga, then use Export in the game menu: it puts the saga in a file of your own.">Clearing the browser's data deletes every saga you have not exported.</WarnStrip>
@@ -44,8 +62,22 @@
     [Parameter] public EventCallback<string> OnLoad { get; set; }
     /// <summary>The list changed (a save written or deleted), so whoever shows it elsewhere should read it again.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
-    private readonly string[] _labels = Enumerable.Repeat("", GameClient.Slots + 1).ToArray();
+    /// <summary>The browser's keys, in the window's order: the running saga, the kept saves, then the earlier years.</summary>
+    private static readonly string[] Keys = Enumerable.Range(0, GameClient.Slots + 1).Select(GameClient.SlotKey).Concat(Enumerable.Range(1, GameClient.Backs).Select(GameClient.BackKey)).ToArray();
+    private SaveStore.Entry[] _saves = Keys.Select(k => new SaveStore.Entry(k, "", 0, false, 0)).ToArray();
+    private long _all;
     private string _note = "";
+    private string Label(int i) => _saves[i].Label.Length > 0 ? _saves[i].Label : "A saved saga";
+    /// <summary>What a save takes of the browser's room, beside its name; its tip says what it would be as a file.</summary>
+    private RenderFragment Size(int i)
+    {
+        var e = _saves[i];
+        if (e.Stored <= 0) return _ => { };
+        string tip = "It takes " + SaveStore.Size(e.Stored) + " of the browser's room" + (e.Packed ? ", packed small; as a file it would be " + SaveStore.FileSize(e.Raw) : "") + ".";
+        return @<span class="save-size muted small" data-save-size="@e.Key" title="@tip">@SaveStore.Size(e.Stored)</span>;
+    }
+    /// <summary>What every save of the game takes together, of what the browser keeps for it.</summary>
+    private string Room() => "The saves take " + SaveStore.Size(_all) + " of about " + SaveStore.Size(SaveStore.Room) + " this browser keeps for the game.";
     private const string ExportTip = "Put the saga you are playing in a file of your own. \"Load a save file\" on the title plays it again, in this browser or another.";
     /// <summary>The way to keep a saga past a cleared browser, on the strip that says so (only with a saga in play).</summary>
     private RenderFragment ExportPlate => @<Plate Label="Export" Icon="export" Small="true" Tip="@ExportTip" OnClick="Export" data-saves-export="1" />;
@@ -62,43 +94,37 @@
     protected override async Task OnInitializedAsync() => await Read();
     private async Task Read()
     {
-        for (int i = 0; i <= GameClient.Slots; i++)
-        {
-            try
-            {
-                bool there = !string.IsNullOrEmpty(await JS.InvokeAsync<string?>("praetoria.has", GameClient.SlotKey(i)));
-                _labels[i] = there ? await JS.InvokeAsync<string?>("praetoria.load", GameClient.SlotKey(i) + ":label") ?? "A saved saga" : "";
-            }
-            catch { _labels[i] = ""; }
-        }
+        var (saves, all) = await SaveStore.Info(JS, Keys);
+        if (saves.Count == Keys.Length) _saves = saves.ToArray();
+        _all = all;
     }
     private void AskKeep(int slot)
     {
-        if (_labels[slot].Length == 0) { _ = Keep(slot); return; }
-        G.Ask("Save over kept save " + slot + "?", "It holds: " + _labels[slot] + ". Saving here replaces it.", "Save over it", () => _ = Keep(slot), "Leave it");
+        if (_saves[slot].Stored == 0) { _ = Keep(slot); return; }
+        G.Ask("Save over kept save " + slot + "?", "It holds: " + Label(slot) + ". Saving here replaces it.", "Save over it", () => _ = Keep(slot), "Leave it");
     }
     private async Task Keep(int slot)
     {
         if (G.World == null) return;
-        bool ok = false; string label = G.SaveLabel();
-        try { ok = await JS.InvokeAsync<bool>("praetoria.save", GameClient.SlotKey(slot), G.SaveJson()); if (ok) await JS.InvokeVoidAsync("praetoria.save", GameClient.SlotKey(slot) + ":label", label); } catch { ok = false; }
-        _note = ok ? (slot == 0 ? "Saved: " + label + "." : "Kept in save " + slot + ": " + label + ".")
-                   : "The browser has no room for another save. Delete a kept save, or use Export to put this one in a file.";
+        string label = G.SaveLabel();
+        var r = await SaveStore.Put(JS, GameClient.SlotKey(slot), G.SaveJson(), label);
+        _note = r.Ok ? (slot == 0 ? "Saved: " + label + "." : "Kept in save " + slot + ": " + label + ".") + (r.Freed > 0 ? " To make room, the oldest of the earlier years was let go." : "")
+                     : "The browser has no room for this save, and it was not saved. Delete a kept save, or use Export to put this one in a file.";
         await Read(); await OnChanged.InvokeAsync(); StateHasChanged();
     }
-    private void AskLoad(int slot)
+    private void AskLoad(int at)
     {
-        if (!InGame || G.World == null || G.World.IsDynastyDead) { _ = Load(slot); return; }
-        G.Ask("Load this save?", _labels[slot] + ". The saga you are playing is left as it was last saved" + (G.ActedThisYear ? ": what you have done since then is lost unless you save first." : "."), "Load it", () => _ = Load(slot), "Stay");
+        if (!InGame || G.World == null || G.World.IsDynastyDead) { _ = Load(at); return; }
+        G.Ask("Load this save?", Label(at) + ". The saga you are playing is left as it was last saved" + (G.ActedThisYear ? ": what you have done since then is lost unless you save first." : "."), "Load it", () => _ = Load(at), "Stay");
     }
-    private async Task Load(int slot)
+    private async Task Load(int at)
     {
-        string? json = null; try { json = await JS.InvokeAsync<string?>("praetoria.load", GameClient.SlotKey(slot)); } catch { }
+        string? json = null; try { json = await JS.InvokeAsync<string?>("praetoria.load", Keys[at]); } catch { }
         if (string.IsNullOrEmpty(json)) { _note = "That save could not be read."; StateHasChanged(); return; }
         await OnLoad.InvokeAsync(json);
     }
     private void AskDelete(int slot) =>
-        G.Ask("Delete kept save " + slot + "?", "It holds: " + _labels[slot] + ". It cannot be brought back.", "Delete it", () => _ = Delete(slot), "Keep it");
+        G.Ask("Delete kept save " + slot + "?", "It holds: " + Label(slot) + ". It cannot be brought back.", "Delete it", () => _ = Delete(slot), "Keep it");
     private async Task Delete(int slot)
     {
         try { await JS.InvokeVoidAsync("praetoria.remove", GameClient.SlotKey(slot)); await JS.InvokeVoidAsync("praetoria.remove", GameClient.SlotKey(slot) + ":label"); } catch { }

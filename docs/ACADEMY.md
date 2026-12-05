@@ -105,7 +105,7 @@ the four terms onto the real screen, two steps a term, each wearing its term's n
 | The Circling Heir | Answer a report · See who circles (Dynasty) · Open Houses · Begin a building · Read the House ledger · Declare your vote |
 | The Risen Officer | Answer a report · Open the You window · Open Military · See the ladder of offices · Declare your vote |
 | The Imperial Court | Answer a report · Open the Senate · Open the Laws · Begin a building · Read the House ledger · Declare your vote |
-| The New Man | Answer a report · Open the You window · Read the House ledger · Put your coin to work (buy goods or a share, or found a venture) · See what a seat would take (the ladder) · Declare your vote |
+| The New Man | Answer a report · Open the You window · Read the House ledger · See what a seat would take (the census, under Senate, Orders) · Look over the Exchange (and spend nothing the census fee will want: his aim puts it by, docs/GOALS.md, "One list") · Declare your vote |
 | The Academy, The Institute | I: Answer a report, Open the You window · II: Declare your vote, Open the Laws · III: Order your squadron (or, for a house with no fleet, Find your world on the map), Open Military · IV: Read the House ledger, Buy on the Exchange |
 | A character of one's own | Answer a report · Open the You window · Begin a building (a house with a world) or Put your coin to work (one without) · Order your fleet (a house with one) · Read the House ledger · Declare your vote |
 

@@ -29,11 +29,13 @@
         else { <WarnStrip Icon="family-tree" Lead="No heir." Bad="true" Class="dy-strip">Nobody stands to take the house.</WarnStrip> }
         @if (nameable.Count > 0)
         {
-            <div class="you-acts"><span class="you-lbl">Name instead</span>
+            <div class="you-acts"><span class="you-lbl">@(named == null ? "Name your heir" : "Name instead")</span>
             @foreach (var (c, no) in nameable)
             {
-                string cid = c.Id;
-                <button class="ui-btn sm" data-name-heir="@cid" disabled="@(no != null)" title="@(no != null ? Cap(no) + "." : "Passing over whoever the law would give costs the house a little standing, and that person's regard.")" @onclick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.NameHeir, cid, sys))"><Icon Name="@(no != null ? "padlock" : "throne-king")" Tone="ivory" Size="14" />Name @First(c.Name)</button>
+                @* the heir the law gives can be named too: it settles the line, at no cost (docs/QOL_PLAYTEST.md, bug B3) *@
+                string cid = c.Id; bool lawful = AmbitionSystem.IsLawfulHeir(w, p, c);
+                string tip = no != null ? Cap(no) + "." : lawful ? "Name " + c.Name + ", the heir the law gives, as your heir. It costs nothing, and the line holds whatever the law or a birth to come would say." : "Passing over whoever the law would give costs the house a little standing, and that person's regard.";
+                <button class="ui-btn sm @(lawful ? "primary" : "")" data-name-heir="@cid" data-lawful-heir="@(lawful ? "1" : null)" disabled="@(no != null)" title="@tip" @onclick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.NameHeir, cid, sys))"><Icon Name="@(no != null ? "padlock" : "throne-king")" Tone="ivory" Size="14" />@(lawful ? "Confirm" : "Name") @First(c.Name)</button>
             }
             </div>
         }

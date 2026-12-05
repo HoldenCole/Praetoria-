@@ -140,6 +140,30 @@ houses plus half their skill; the laws' figures above.
 post-holder cannot betray the house except by taking money (the steward). Nothing is spoken for the Imperium's court
 beyond the same six. docs/GAPS.md lists these.
 
+## Posts a death empties
+
+Added 2026-12-05 (docs/QOL_PLAYTEST.md, item 11 and bug B6). A long game found the steward's seat empty for four years with
+24,000 credits unspent, and a dead man in a governor's chair for five. Now:
+
+- **A death clears every post of the dead at once** (`Vacancies.Died`, called from `DynastySystem.Die`): a world's governing in
+  any house, and in the player's house the seat on the council and the place at court. Another house names its ablest at
+  administration to the world at once; the player's waits for the player. A succession lapses the seat or place the new head
+  held, as a head holds neither (`Vacancies.HandedOver`).
+- **The orders are the post's** (`House.PostOrders`, `HouseholdSystem.OrdersOf`): what the head told the post (the steward's
+  favour, the chancellor's votes, the spymaster's watch, the envoy's house) and the reserve it leaves in the treasury stay with
+  the house when the holder dies, is replaced or the work is taken back, and whoever is named next is told the same. An empty
+  post on the council's page says so ("Its orders stand for whoever takes it: ...").
+- **One alert for each post so emptied** (`EmptyPosts.Alerts`, kept in its own function and called from one line of
+  `Alerts.For`), for three years or until it is filled: "The steward's seat is empty since Lucius died in year 12: Marcus is the
+  best of the house to take it (skill 7; the post's orders stand: ...). Click to name him." A click opens the post's window and
+  asks once; "Name Marcus" names him. The best is the one the window would put first: the council by fitness for the post, a
+  world's governing by administration (you may govern it yourself; naming a governor costs 1 influence as ever), the court by
+  what the family brings to the place. An empty world is a danger, as its "has no governor" alert was, and is said once.
+- **The succession screen's "What passes, what lapses"** (it was "What was written"): a checklist of the posts emptied that year,
+  each ticked once filled, with the one-click name and a link to the window where another can be chosen.
+
+The tests are in `tests/PostsAndAimsTests.cs`.
+
 ## Events
 
 Six, in `content/events/found_family.json`: a child with nowhere to go; the ward comes of age; the accounts do not add

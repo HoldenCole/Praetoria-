@@ -2,7 +2,10 @@
 // - the new-saga screen offers Guidance, Guided by default, and a saga begun guided shows its aim on the map;
 // - the aim's close puts it away, says how to have it back, and keeps the choice for the browser (Options shows Sandbox);
 // - Guided in Options brings the aim back, and Sandbox there takes it away again;
-// - a newcomer's saga begun as a sandbox has no first steps pinned, and one begun guided has them.
+// - a newcomer's saga begun as a sandbox has no first steps pinned, and one begun guided has them;
+// - the aim and the ambition are one list: The New Man's plate ends with his own ambition, which the seat serves (docs/GOALS.md, "One list");
+// - The Old Lion's "Name your heir" can be done (bug B3): Go there opens Dynasty on Ambitions, where the heir the law gives is confirmed
+//   in one click, and the step ticks.
 // The warning a sandbox still shows before ruin is checked in tests/GoalTests.cs (a year-one treasury is never short enough here).
 //
 //   node aim.js [shots]          the published game must be served on :8112 (or PRAETORIA_URL)
@@ -70,6 +73,8 @@ const optionOn = page => page.evaluate(() => { const b = document.querySelector(
     await begin(page, 'The New Man', null); await clearFront(page);
     let p = await plate(page);
     check(p && p.kind === 'start' && p.close, `a guided saga shows its aim with a close (${JSON.stringify(p)})`);
+    const own = await page.evaluate(() => { const o = document.querySelector('.aim-plate [data-aim-own]'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+    check(/^For yourself: /.test(own) && !/waits/.test(own), `the plate ends with his own ambition, in the same list, not pulling against the aim (${own})`);
     await page.screenshot({ path: `${shots}/aim-2-guided-map.png` });
 
     await page.click('[data-aim-put-away]'); await page.waitForTimeout(700);
@@ -97,6 +102,25 @@ const optionOn = page => page.evaluate(() => { const b = document.querySelector(
     await page.click('.confirm-box [data-confirm="yes"]'); await page.waitForSelector('.title-screen', { timeout: 60000 }); await page.waitForTimeout(800);
     await page.click('.scenario:has-text("The Old Lion")'); await page.waitForSelector('[data-setting=guidance]', { timeout: 30000 });
     check(await guidanceOn(page) === 'sandbox', 'the next new saga opens on the guidance last chosen');
+    errors.push(...e); await ctx.close();
+  }
+
+  // ---- B3: The Old Lion names the heir the law gives, from the step's Go there ----
+  {
+    const { ctx, page, errors: e } = await open(browser, false);
+    await begin(page, 'The Old Lion', 'guided'); await clearFront(page);
+    const next = await page.evaluate(() => { const n = document.querySelector('.aim-plate .aim-steps li.next'); return n ? n.innerText.trim() : ''; });
+    check(next === 'Name your heir', `the Old Lion's next step is to name the heir (${next})`);
+    await page.click('.aim-plate [data-aim-go]'); await page.waitForTimeout(1200);
+    const where = await page.evaluate(() => ({ dynasty: !!document.querySelector('.screen.window[data-screen="dynasty"]'), tab: (document.querySelector('.screen.window .ui-tab.on') || {}).dataset?.tab || '' }));
+    check(where.dynasty && where.tab === 'ambitions', `Go there opens Dynasty on Ambitions (${JSON.stringify(where)})`);
+    const lawful = await page.evaluate(() => { const b = document.querySelector('[data-lawful-heir]'); return b ? { text: b.innerText.trim(), off: b.disabled } : null; });
+    check(lawful && !lawful.off && /^Confirm /.test(lawful.text), `the heir the law gives can be confirmed (${JSON.stringify(lawful)})`);
+    await page.screenshot({ path: `${shots}/aim-6-confirm-heir.png` });
+    if (lawful) { await page.click('[data-lawful-heir]'); await page.waitForTimeout(1000); }
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800);   // the plate stands on the map, behind the window
+    const first = await page.evaluate(() => { const li = document.querySelector('.aim-plate .aim-steps li'); return li ? li.dataset.aimStep + ' ' + li.innerText.trim() : ''; });
+    check(first === 'done Name your heir', `and the step is done (${first})`);
     errors.push(...e); await ctx.close();
   }
 

@@ -2,7 +2,7 @@
 // checks the tutorial on the real screen. For The Old Lion and for The New Man: the primer opens by itself and each of its pages points at
 // the part of the screen it is about (dimmed around, ringed); its last page is the list; the rail carries its labels; the list is pinned
 // at the top of the outliner with the start's own steps. Then every step is done through the real controls, after its Show me has been
-// pressed and has lit the control: a report answered, a window or a tab opened, a building begun, a fleet sent, something bought, a vote
+// pressed and has lit the control: a report answered, a window or a tab opened, a building begun, a fleet sent, a vote
 // declared (in year 2: nothing is before the Senate in year 1, and the step says so). Each must tick. The Old Lion also saves, reloads and
 // continues (the list remembers), puts the list away and pins it again from the primer; The New Man turns the rail's labels off and on
 // in Options. With "academy" it plays The Academy instead: a lecture folded and opened by Read more, a report card each term, the passing
@@ -202,16 +202,20 @@ async function newMan(browser) {
   const { ctx, page, errors } = await open(browser, 'The New Man');
   await primer(page, 'newman');
   const list = await steps(page);
-  check(list.map(s => s.id).join(',') === 'report,you,ledger,coin,ladder,vote', 'newman: steps he can take, with no world and no fleet (' + list.map(s => s.id).join(', ') + ')');
+  check(list.map(s => s.id).join(',') === 'report,you,ledger,census,coin,vote', 'newman: steps he can take, with no world and no fleet (' + list.map(s => s.id).join(', ') + ')');
+  // his aim puts the census fee by: no step tells him to spend it (docs/QOL_PLAYTEST.md, item 19)
+  const listText = await page.evaluate(() => (document.querySelector('[data-first-years]') || {}).innerText || '');
+  check(/Look over the Exchange/.test(listText) && !/Put your coin to work/.test(listText), 'newman: the first years do not tell him to spend what his aim saves');
   await page.mouse.move(800, 980); await page.screenshot({ path: `${shots}/firststeps-newman-list.png` });
   await answerReport(page);
   await openFromRail(page, 'you', 'character');
   await openTab(page, 'ledger', 'ledger');
   await page.evaluate(() => window.praetoriaGuide.clear());
-  await page.click('[data-show-me="coin"]'); await page.waitForTimeout(1300); await page.mouse.move(800, 980);
-  await page.screenshot({ path: `${shots}/firststeps-newman-showme-coin.png` });
-  await buy(page, 'coin');
-  await openTab(page, 'ladder', 'ladder');
+  await page.click('[data-show-me="census"]'); await page.waitForTimeout(1300); await page.mouse.move(800, 980);
+  await page.screenshot({ path: `${shots}/firststeps-newman-showme-census.png` });
+  await page.evaluate(() => window.praetoriaGuide.clear());
+  await openTab(page, 'census', 'orders');
+  await openFromRail(page, 'coin', 'exchange');
   // at 1366 by 768 the outliner folds: the list keeps only what is left to do, a line a step
   await page.setViewportSize({ width: 1366, height: 768 }); await page.waitForTimeout(1200);
   await page.click('[data-show-me="vote"]'); await page.waitForTimeout(1300); await page.mouse.move(700, 760);

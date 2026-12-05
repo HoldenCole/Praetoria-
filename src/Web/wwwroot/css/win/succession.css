@@ -83,6 +83,13 @@
   background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(0,0,0,.28)); box-shadow: inset 2px 0 0 var(--brass); }
 .succ-lines .qh { font: 600 .8rem/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); margin-bottom: .4rem; }
 .succ-lines .ln + .ln { margin-top: .2rem; }
+/* what passes, what lapses: each emptied post a line of the checklist, with its one-click name and its window */
+.succ-lapses .lapse { display: flex; align-items: center; gap: .5333rem; }
+.succ-lapses .lapse i { flex: none; width: .6667rem; height: .6667rem; border: 1px solid #8a6a2a; transform: rotate(45deg); }
+.succ-lapses .lapse.done i { background: linear-gradient(135deg, #f0d996, #a37c30); border-color: #f0d996; }
+.succ-lapses .lapse.done .lp-tx { color: var(--ink-mute); }
+.succ-lapses .lp-tx { flex: 1 1 auto; min-width: 0; } .succ-lapses .lp-tx b { color: var(--ink); font-weight: 600; }
+.succ-lapses .lp-acts { display: flex; gap: .3333rem; flex: none; }
 /* one gold plate */
 /* the gold plate stays on the screen when the rest must scroll */
 .succ-foot.row { position: sticky; bottom: 0; z-index: 2; justify-content: center; width: 100%; margin-top: clamp(.6rem, 2vh, 1.2rem); padding: .6rem 0 1rem; background: none; }

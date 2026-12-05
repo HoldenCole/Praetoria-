@@ -41,6 +41,10 @@
 .aim-next { display: flex; align-items: center; gap: .6667rem; margin-top: .6rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.24); }
 .aim-stands { flex: 1 1 auto; min-width: 0; color: var(--ink-dim); font-size: .8rem; }
 .aim-was { margin-top: .4667rem; color: var(--good); font-size: .8rem; }
+/* the head's own ambition: the last line of the same list, under the house's steps */
+.aim-own { display: grid; gap: .2rem; margin-top: .5333rem; padding-top: .4667rem; border-top: 1px dashed rgba(201,162,74,.22); color: var(--ink-dim); font-size: .8667rem; }
+.aim-own.done span:first-child { color: var(--ink-mute); text-decoration: line-through; text-decoration-color: rgba(201,162,74,.55); }
+.aim-own .aim-stands { font-size: .8rem; color: var(--ink-mute); }
 .aim-ruin { margin-top: .6667rem; padding: .4667rem .6rem; border-left: 3px solid var(--ember); background: linear-gradient(90deg, rgba(150,38,22,.42), rgba(150,38,22,.08)); color: #f1d8cb; font-size: .8rem; }
 .aim-ruin b { color: #ffb197; font-weight: 600; }
 .aim-ways { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4667rem; }

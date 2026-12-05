@@ -543,7 +543,7 @@
     private void BeginAsked()
     {
         if (!HasAutosave) { Begin(); return; }
-        G.Ask("Begin a new saga?", "There is a running saga in this browser" + (SaveLabel.Length > 0 ? " (" + SaveLabel + ")" : "") + ", and a new saga takes its place at the end of its first year. To keep the old one, continue it and put it in a kept save (Saves, in the top bar), or use Export.", "Begin the new saga", Begin, "Go back");
+        G.Ask("Begin a new saga?", "There is a running saga in this browser" + (SaveLabel.Length > 0 ? " (" + SaveLabel + ")" : "") + ", and a new saga takes its place as soon as it begins. The old one stays among the earlier years in Saves until three more years have opened. To keep it for good, continue it and put it in a kept save (Saves, in the top bar), or use Export.", "Begin the new saga", Begin, "Go back");
     }
     private void Begin()
     {

@@ -22,6 +22,17 @@ public sealed class GameClient
     public const int Slots = 3;
     /// <summary>Where a save lives in the browser: 0 is the running saga, 1 to <see cref="Slots"/> the kept ones.</summary>
     public static string SlotKey(int slot) => slot <= 0 ? AutosaveKey : "praetoria.slot." + slot;
+    /// <summary>How many earlier years are kept by themselves beside the running saga (js/saves.js: as each year opens, the running saga
+    /// as it last stood moves down to the first of them).</summary>
+    public const int Backs = 3;
+    /// <summary>Where the earlier years live: 1 is the year before, <see cref="Backs"/> the oldest.</summary>
+    public static string BackKey(int n) => "praetoria.back." + n;
+    /// <summary>Counts every change to the world (each <see cref="Settled"/>): the page is saved as it is hidden or closed only when this
+    /// has moved since the last save.</summary>
+    public int Version { get; private set; }
+    /// <summary>A saga has just been begun and not yet saved: the page saves it at once (docs/QOL_PLAYTEST.md, B1), and says it has.</summary>
+    public bool Begun { get; private set; }
+    public bool TakeBegun() { bool b = Begun; Begun = false; return b; }
     /// <summary>What a save of the game as it stands is called in a list: the house, its head, the year and whether the year is under way, and when.</summary>
     public string SaveLabel()
     {
@@ -179,7 +190,7 @@ public sealed class GameClient
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
-        LastNotice = null;
+        LastNotice = null; Begun = true;
         Settled(); Notify();
     }
 
@@ -210,7 +221,7 @@ public sealed class GameClient
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
-        LastNotice = null;
+        LastNotice = null; Begun = true;
         Settled(); Notify();
     }
 
@@ -349,14 +360,14 @@ public sealed class GameClient
         return ok;
     }
 
-    public void Abandon() { Changing(); Turn = null; ActedThisYear = false; _base = null; _done.Clear(); Notify(); }
+    public void Abandon() { Changing(); Turn = null; ActedThisYear = false; Begun = false; _base = null; _done.Clear(); Notify(); }
 
     // Between one action and the next the world does not change, so the projection is built once and pure questions the screens
     // ask (Senate weights, law tables) are memoised (ReadCache). Every method here that changes the world calls Changing() first
     // and Settled() after; nothing else in the client may change it.
     private CourtModel? _court; private AcademyModel? _academy; private bool _academyBuilt; private Goal? _goal; private bool _goalBuilt;
     private void Changing() { ReadCache.Close(); _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; }
-    private void Settled() { _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; SettleFaces(); if (Turn != null) ReadCache.Open(); }
+    private void Settled() { Version++; _court = null; _academy = null; _academyBuilt = false; _stepsBuilt = false; _goal = null; _goalBuilt = false; _ahead = null; _aheadBuilt = false; SettleFaces(); if (Turn != null) ReadCache.Open(); }
     /// <summary>Who wears which face (docs/ART_DIRECTION.md, "Who wears which face"), written down after every change: the player's face on
     /// nobody else, and a face of their own for each of those the player sees most, kept from year to year. Only the portraits read it.</summary>
     private void SettleFaces() { if (World != null && Portraits != null && Content != null) FaceCast.Settle(World, Content.Ancestries, Portraits.Book); }
@@ -453,7 +464,7 @@ public sealed class GameClient
     {
         Changing();
         var world = SaveSystem.Deserialize(json);
-        _base = json; _done.Clear(); ActedThisYear = world.MidYear != null;
+        _base = json; _done.Clear(); ActedThisYear = world.MidYear != null; Begun = false;
         Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear);
         ScenarioId = "(saved game)"; Seed = world.RngState;
         if (!world.IsDynastyDead) Turn.Resume(); else world.MidYear = null;
