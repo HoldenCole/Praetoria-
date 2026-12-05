@@ -176,9 +176,9 @@
                     <Right><span>by seats in the Senate</span></Right>
                     <ChildContent>
                     <DataTable Class="ac-houses">
-                        <Head><th>House</th><th>Rank</th><th>Head</th><th>Party</th><th class="n">Seats</th><th class="n">Worlds</th><th class="n">Hulls</th><th class="n">Toward you</th></Head>
+                        <Head><th @attributes='_housesSort.Th(this, "name", "The house.", "", firstDesc: false)'>House</th><th @attributes='_housesSort.Th(this, "rank", "Its rank.", "", firstDesc: false)'>Rank</th><th @attributes='_housesSort.Th(this, "head", "Its head.", "", firstDesc: false)'>Head</th><th @attributes='_housesSort.Th(this, "party", "Its party in the Senate.", "", firstDesc: false)'>Party</th><th @attributes='_housesSort.Th(this, "seats", "Its weight in the Senate.", "n")'>Seats</th><th @attributes='_housesSort.Th(this, "worlds", "Worlds held.", "n")'>Worlds</th><th @attributes='_housesSort.Th(this, "hulls", "Hulls in its fleets.", "n")'>Hulls</th><th @attributes='_housesSort.Th(this, "to", "What its head thinks of you.", "n")'>Toward you</th></Head>
                         <ChildContent>
-                        @foreach (var h in a.Houses)
+                        @foreach (var h in _housesSort.Order(a.Houses, (h, k) => k switch { "name" => h.Name, "rank" => h.Style, "head" => h.HeadName, "party" => h.Party, "seats" => h.Weight, "worlds" => h.Worlds, "hulls" => h.Hulls, "to" => h.Disposition, _ => null }))
                         {
                             <tr class="@(h.Yours ? "on" : "")">
                                 <td class="hn"><Sigil HouseId="@h.Id" Accent="@h.Accent" Size="18" /> <b>@h.Name</b>@if (h.Chair) { <span class="ac-tag">the chair</span> }</td>
@@ -278,6 +278,8 @@
 </div>
 
 @code {
+    // the houses' table sorts by any column (docs/QOL_PLAYTEST.md 9); by seats in the Senate as it comes
+    private readonly TableSort _housesSort = new();
     [Parameter, EditorRequired] public AcademyModel Academy { get; set; } = default!;
     [Parameter, EditorRequired] public CourtModel Court { get; set; } = default!;
     [Parameter] public EventCallback<BriefingCard> OnOpenReport { get; set; }

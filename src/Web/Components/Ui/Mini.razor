@@ -1,0 +1,20 @@
+@* A bundle of goods as small icons and figures in one line, for a table cell (the build list: "120 credits, 40 materials" reads as the
+   credits and materials glyphs with their figures). Credits in the books' hundreds as everywhere; a dash when the bundle is empty. The
+   whole bundle in words is the tooltip. *@
+@{ var parts = Resource.All.Where(r => R.Get(r) != 0).ToList(); }
+@if (parts.Count == 0) { <span class="ui-mini ui-mute" title="nothing">–</span> }
+else
+{
+    <span class="ui-mini" title="@string.Join(", ", parts.Select(r => $"{(R.Get(r) < 0 ? "−" : Plus ? "+" : "")}{Money.Of(r, Math.Abs(R.Get(r)))} {Resource.Label(r)}"))">
+        @foreach (var r in parts)
+        {
+            int v = R.Get(r);
+            <span class="ui-mini-p"><Icon Name="@r" Tone="@(r == Resource.Credits ? "brass" : "ivory")" Size="12" />@(v < 0 ? "−" : Plus ? "+" : "")@Money.Of(r, Math.Abs(v))</span>
+        }
+    </span>
+}
+@code {
+    [Parameter, EditorRequired] public Resources R { get; set; } = new();
+    /// <summary>Put a plus before what is above nought (a yield).</summary>
+    [Parameter] public bool Plus { get; set; }
+}

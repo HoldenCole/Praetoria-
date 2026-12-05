@@ -559,7 +559,7 @@
                 <div class="sw-head"><b>@d.Name</b></div>
                 <div class="sw-does">@BuildingDoes(d, 1)</div>
                 <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span>
-                    @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : "")" @onclick="() => G.Execute(new BuildCommand(me.Id, hid, did, cat, c.Titles))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button> }
+                    @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : "")" @onclick="() => G.Execute(new BuildCommand(me.Id, hid, did, cat, c.Titles))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
             </div>
@@ -589,7 +589,7 @@
                 <div class="muted small">@d.Description</div>
                 <div class="sw-does">@Does(d, sys)</div>
                 <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>
-                    @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : d.BuildTurns > 1 ? "Begun now and paid for as it rises." : "")" @onclick="() => G.Execute(new BuildWorkCommand(me.Id, sid, body, did, c.Holdings, c.Titles))">@(d.IsMegastructure ? "Raise" : d.BuildTurns > 1 ? "Begin" : "Build")</button> }
+                    @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : d.BuildTurns > 1 ? "Begun now and paid for as it rises." : "")" @onclick="() => G.Execute(new BuildWorkCommand(me.Id, sid, body, did, c.Holdings, c.Titles))">@(d.IsMegastructure ? "Raise" : d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
             </div>

@@ -10,6 +10,9 @@
 @{
     var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var fs = G.Turn!.Fleets;
     int ours = FleetSystem.StrengthOf(w, house.Id);
+    // with no hull, what really stops one being laid down, and where it is answered (the map's playtest: it said "a world with a shipyard"
+    // when what was lacking was materials)
+    var hullBlock = m.Fleets.Count == 0 ? Shortfall.HullBlock(w, c.Fleets, c.ShipClasses, c.Titles, p, G.Ctx) : null;
     /* hulls laid up are kept and not counted as strength: every line that speaks of the navy says so (docs/MILITARY.md, "Laid up") */
     int laidHulls = w.Fleets.Values.Where(x => x.OwnerId == house.Id && x.LaidUp).Sum(x => x.Strength); string laidSays = laidHulls > 0 ? $" ({laidHulls} more laid up)" : "";
     int upkeep = w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => fs.Upkeep(f).Credits);
@@ -65,7 +68,7 @@
     var coldest = w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId && Economy.HeadOf(w, h) != null).OrderBy(h => RegardOf(h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     string abroadTip = m.Wars.Count == 0 && warAbroad != null ? "\nAt war with " + warAbroad.Name + ", beyond the Reach, since year " + warAbroad.WarSince + "." : "";
     string story, storyTone;
-    if (m.Fleets.Count == 0) { story = "No hull flies your colours. Lay one down at a world with a shipyard, on the House screen."; storyTone = "warn"; }
+    if (m.Fleets.Count == 0) { story = "No hull flies your colours. " + (hullBlock is { } hb0 ? hb0.says : "One can be laid down now at a world of yours, from the House window's worlds."); storyTone = "warn"; }
     else if (firstBattle != null)
     {
         story = $"Battle at {firstBattle.SystemName} at the year's end against {firstBattle.EnemyName}: your {Counted.Hulls(firstBattle.OurHulls)} against {firstBattle.EnemyHulls} as reported, odds {odds} in a hundred." + (firstBattle.Edge < 0 ? " Their stance has the edge of yours: change it below." : "");
@@ -384,9 +387,9 @@
         <Section Title="What is near" Count="@near.Count.ToString()" Info="Every fleet within three jumps of your worlds, hostile first, as your captains report it: a figure with ~ is a guess. To you is what its house's head thinks of you, from −100 to +100."
                  IsEmpty="@(near.Count == 0)" EmptyLine="Nothing sails within three jumps of your worlds. Your captains report other houses' fleets here as they come near." EmptyIcon="spyglass">
             <DataTable Class="mil-table near">
-                <Head><th>Whose</th><th>Hulls</th><th title="Where it lies: a world of yours, or how many jumps it is from the nearest of them (the whole of it in the tooltip)">At</th><th>To you</th></Head>
+                <Head><th @attributes='_nearSort.Th(this, "whose", "Whose fleet it is.", "", firstDesc: false)'>Whose</th><th @attributes='_nearSort.Th(this, "hulls", "Its hulls, as reported.")'>Hulls</th><th @attributes='_nearSort.Th(this, "at", "Where it lies: a world of yours, or how many jumps it is from the nearest of them (the whole of it in the tooltip).", "", firstDesc: false)'>At</th><th @attributes='_nearSort.Th(this, "to", "What its house&#39;s head thinks of you.", "", firstDesc: false)'>To you</th></Head>
                 <ChildContent>
-                @foreach (var x in near.Take(8))
+                @foreach (var x in _nearSort.Order(near.Take(8), (x, k) => k switch { "whose" => x.f.OwnerHouseName, "hulls" => x.f.Strength, "at" => x.j.d, "to" => x.f.OwnerHouseId == PirateSystem.HouseId ? -1000 : x.hostile ? -999 : RegardOf(x.f.OwnerHouseId), _ => null }))
                 {
                     bool raider = x.f.OwnerHouseId == PirateSystem.HouseId; int regard = raider ? 0 : RegardOf(x.f.OwnerHouseId);
                     string toYou = raider ? "raiders" : x.hostile ? "at war" : regard <= -30 ? $"ill disposed, {Signed(regard)}" : regard >= 30 ? $"well disposed, {Signed(regard)}" : $"neutral, {Signed(regard)}";
@@ -406,9 +409,9 @@
             <ChildContent>
             @{ var board = fleetsOf; int myPlace = board.FindIndex(x => x.mine); var shownBoard = _allNavies ? board : board.Take(6).ToList(); if (!_allNavies && myPlace >= 6) { shownBoard = board.Take(5).Append(board[myPlace]).ToList(); } }
             <DataTable Class="mil-table navies">
-                <Head><th>#</th><th>House</th><th></th><th>Hulls</th><th>To you</th></Head>
+                <Head><th @attributes='_naviesSort.Th(this, "place", "Its place among the navies, by hulls in commission.", "", firstDesc: false)'>#</th><th @attributes='_naviesSort.Th(this, "name", "The house.", "", firstDesc: false)'>House</th><th></th><th @attributes='_naviesSort.Th(this, "hulls", "Hulls in commission.")'>Hulls</th><th @attributes='_naviesSort.Th(this, "to", "What its head thinks of you.")'>To you</th></Head>
                 <ChildContent>
-                @foreach (var r in shownBoard)
+                @foreach (var r in _naviesSort.Order(shownBoard, (r, k) => k switch { "place" => board.IndexOf(r), "name" => r.name, "hulls" => r.hulls, "to" => r.mine ? 1000 : RegardOf(r.id), _ => null }))
                 {
                     int place = board.IndexOf(r) + 1; bool war = !r.mine && w.AtWar(house.Id, r.id); int regard = r.mine ? 0 : RegardOf(r.id);
                     <tr class="@(r.mine ? "mine" : war ? "hostile" : "")">
@@ -479,7 +482,16 @@
                     <div class="mf-standing">@employerName pays @Money.Show(MercenarySystem.PayOf(hired)) credits a year for it (@Money.Show(MercenarySystem.CreditsPerHull) a hull) and keeps and fuels it. It sails and fights at @employerName's orders; hulls it loses are lost. @Counted.Years(MercenarySystem.YearsLeft(w, hired)) of its term are left, and it comes home sooner if that house's wars end or the pay is not found.</div>
                 </div>
             }
-            @if (m.Fleets.Count == 0) { <EmptyState Icon="fleet" Text="No hull flies your colours. A world with a shipyard can lay one down." LinkLabel="Open your worlds" OnLink='() => OnGo.InvokeAsync("house:estate")' /> }
+            @if (m.Fleets.Count == 0)
+            {
+                @if (hullBlock is { } hb)
+                {
+                    string go = hb.go;
+                    <div data-hull-block="@go"><EmptyState Icon="fleet" Text="@hb.says" LinkLabel="@GoLabel(go)" OnLink="() => OnGo.InvokeAsync(go)" /></div>
+                    @if (hb.cost is { } hc) { <div class="mil-shortfall"><ShortfallBuy Cost="@hc" Refusal="@house.Treasury.Short(hc)" What="the hull" Small="false" /></div> }
+                }
+                else { <EmptyState Icon="fleet" Text="No hull flies your colours. One can be laid down now at a world of yours." LinkLabel="Open your worlds" OnLink='() => OnGo.InvokeAsync("house:estate")' /> }
+            }
             @foreach (var f in m.Fleets)
             {
                 var fleet = w.Fleets[f.Id]; var adm = f.AdmiralId != null ? w.Char(f.AdmiralId) : null; var capt = f.CaptainId != null ? w.Char(f.CaptainId) : null; string fid = f.Id;
@@ -736,6 +748,11 @@
 </div>
 
 @code {
+    // the tables sort by any column (docs/QOL_PLAYTEST.md 9)
+    private readonly TableSort _nearSort = new(), _naviesSort = new();
+    /// <summary>The words of the link to where a hull's want is answered: the Exchange's good, the ledger, the worlds.</summary>
+    private static string GoLabel(string go) => go.StartsWith("exchange:goods:", StringComparison.Ordinal) ? $"Buy {Resource.Label(go["exchange:goods:".Length..]).ToLowerInvariant()} on the Exchange"
+        : go == "house:ledger" ? "The ledger" : go == "worlds:colonies" ? "Where a colony can go" : "Open your worlds";
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private string _campaign = "", _view = "deck"; private bool _allNavies; private readonly Dictionary<string, string> _names = new();
     private readonly Dictionary<string, int> _hulls = new();
