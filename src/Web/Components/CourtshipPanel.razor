@@ -190,7 +190,10 @@
                     <div class="ui-table-wrap dy-table">
                     <table class="ui-table prospects">
                         <thead data-prospect-legend title="@legend"><tr><th class="sortable @(_sort == "" ? "here" : "")" title="Likeliest: the likeliest match first, favour and family together, those who can bear heirs ahead. Click a row to pick it; what can be done is at the table's foot." @onclick='() => _sort = ""'>Who</th><th class="sortable @(_sort == "house" ? "here" : "")" title="Sort by the standing of their house" @onclick='() => _sort = "house"'>House</th>@if (wishCol) { <th title="@wishTip">Wish</th> }
+                            <th class="dy-like" title="What they are like: their nature, as their profile has it">Nature</th>
                             <th class="sortable dy-best @(_sort == "skill" ? "here" : "")" title="What they are best at, and how good (skills run from 0 to 10). Sort by it." @onclick='() => _sort = "skill"'>Best</th>
+                            <th class="sortable @(_sort == "regard" ? "here" : "")" title="What the head of their house thinks of you, from −100 to +100: the head decides for the family. Sort by it." @onclick='() => _sort = "regard"'>Regard</th>
+                            <th class="dy-bench" title="The bench of the Senate their house sits with">Bench</th>
                             <th class="sortable @(_sort == "dowry" ? "here" : "")" title="The customary dowry of a match with their house, in credits: it follows the house's rank and wealth. It is paid by the bride's house, so it comes to you when one of yours marries a daughter of theirs and is yours to pay when a daughter of yours marries into theirs. The terms can ask for none, or for a rich one of twice this. Sort by it." @onclick='() => _sort = "dowry"'>Dowry</th>
                             <th class="sortable @(_sort == "favour" ? "here" : "")" title="What the one courted would feel on the first day, from 0 to 100. It moves in the years of the courtship. Sort by it." @onclick='() => _sort = "favour"'>Favour</th><th class="sortable @(_sort == "family" ? "here" : "")" title="@familyTip" @onclick='() => _sort = "family"'>Family</th></tr></thead>
                         <tbody>
@@ -201,8 +204,13 @@
                                     <td><span class="dy-who"><Portrait Id="@t.Id" Name="@t.Name" Sex="@t.Sex" Age="@t.Age" Accent="@(th?.AccentColor ?? "#888")" Size="30" Height="36" /><span><b>@t.Name</b> <small>@t.Age@(kid ? " · a promise" : "")</small>@if (!CourtshipSystem.CanBear(suitor, t)) { <span class="dy-unlikely" title="Heirs unlikely: the woman is at or near the end of her bearing years, and children are unlikely"><Icon Name="hourglass" Tone="ember" Size="14" /></span> }</span></span></td>
                                     <td title="@(th == null ? "" : $"{th.Name}, {Praetoria.Core.Progression.Title.StyleOf(th.Title, w.Era)} house, legitimacy {th.Legitimacy}")">@if (th != null) { <span class="dy-house"><Sigil HouseId="@th.Id" Accent="@th.AccentColor" Size="16" />@th.Name.Replace("House ", "")<small>@th.Legitimacy</small></span> }</td>
                                     @if (wishCol) { int wish = kid ? 50 : CourtshipSystem.StartFavour(w, t, suitor); <td class="@(kid ? "" : wish >= 45 ? "ui-up" : wish < CourtshipSystem.UnwillingWish ? "ui-down" : "")">@if (kid) { <span class="ui-mute" title="A child has no wish of their own yet">·</span> } else { @wish }</td> }
+                                    <td class="dy-like" data-nature="@tid" title="@NatureTip(t)">@if (Nature(t) is { Length: > 0 } nat) { @nat } else { <span class="ui-mute" title="Nothing is known of their nature yet">·</span> }</td>
                                     <td class="dy-best" data-best-skill title="@($"Best at {BestSkill(t)}")">@if (Best(t) is { level: > 0 } bs) { <Icon Name="@Workshop.SkillIcon(bs.name)" Tone="ivory" Size="15" /><span>@bs.level</span> } else { <span class="ui-mute" title="No skill yet">·</span> }</td>
-                                    <td data-dowry="@DowryOf(w, suitor, t)" title="@(suitor.Sex == "female" ? "Yours to pay: the bride is of your house." : "Theirs to pay: the bride is of their house.")">@Money.Show(DowryOf(w, suitor, t))@if (suitor.Sex == "female") { <small> to pay</small> }</td>
+                                    @{ var tHead = th != null ? Economy.HeadOf(w, th) : null; int hr = th != null ? DealingsSystem.RegardOf(w, th, house) : 0; var tb = th != null ? FactionSystem.Of(w, th.Id) : null; }
+                                    <td class="@(hr >= 10 ? "ui-up" : hr <= -10 ? "ui-down" : "")" data-house-regard="@hr" title="@(tHead != null ? $"{tHead.Name}, head of {th!.Name}, {Regard.Thinks(hr)} ({Regard.Signed(hr)})" : "Their house has no head")">@(tHead != null ? Regard.Signed(hr) : "·")</td>
+                                    <td class="dy-bench" title="@(tb != null ? $"{th!.Name} sits with {tb.Name}" : "Their house sits with no bench")">@(tb != null ? tb.Name.Replace("The ", "") : "·")</td>
+                                    @{ int dw = DowryOf(w, suitor, t); bool cannot = suitor.Sex == "female" && CourtshipSystem.DowryMeans(w, suitor) < dw; }
+                                    <td data-dowry="@dw" data-dowry-short="@cannot" class="@(cannot ? "ui-down" : "")" title="@(cannot ? $"Yours to pay, and the house cannot: it has {Money.Credits(CourtshipSystem.DowryMeans(w, suitor))} to put to it. Their family will not have the match on the customary terms; ask for none, or fill the treasury first." : suitor.Sex == "female" ? "Yours to pay: the bride is of your house." : "Theirs to pay: the bride is of their house.")">@if (cannot) { <Icon Name="alert" Tone="ember" Size="13" /> }@Money.Show(dw)@if (suitor.Sex == "female") { <small> to pay</small> }</td>
                                     <td class="@(kid ? "" : pr.favour >= 45 ? "ui-up" : pr.favour < 25 ? "ui-down" : "")">@if (kid) { <span class="ui-mute" title="A match with a child is a promise: nobody is courted yet">·</span> } else { @pr.favour }</td>
                                     <td class="@(pr.consent >= 45 ? "ui-up" : pr.consent < 25 ? "ui-down" : "")">@pr.consent</td>
                                 </tr>
@@ -241,6 +249,9 @@
     /// <summary>The prospect picked in the table, whose order bar stands at its foot (the likeliest when none is).</summary>
     private string? _pick;
     private static (string name, int level) Best(Character c) => c.Skills.Count == 0 ? ("", 0) : c.Skills.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => (kv.Key, kv.Value)).First();
+    /// <summary>What they are like, in a word or two: their nature traits by name, the first two.</summary>
+    private string Nature(Character c) => string.Join(", ", c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Take(2).Select(t => ProfileProjection.TraitName(G.Content!, t).ToLowerInvariant()));
+    private string NatureTip(Character c) => c.NatureTraits.Count == 0 ? "Nothing is known of their nature yet" : string.Join("\n", c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => { var d = G.Content!.Traits.Nature.FirstOrDefault(x => x.Id == t || x.Name == t); return CharacterScreen.Cap(ProfileProjection.TraitName(G.Content!, t)) + (d?.Description is { Length: > 0 } ds ? ": " + ds : ""); }));
     private static string BestSkill(Character c) { var b = Best(c); return b.level <= 0 ? "nothing yet" : b.name.Replace('_', ' ') + " " + b.level; }
     /// <summary>The customary dowry of a match between the two: the bride's house pays it.</summary>
     private static int DowryOf(World w, Character suitor, Character t) => CourtshipSystem.CustomaryDowry(w, suitor.Sex == "female" ? suitor.HouseId : t.HouseId);
@@ -250,6 +261,7 @@
         "skill" => prospects.OrderByDescending(x => Best(x.person).level).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "dowry" => prospects.OrderByDescending(x => DowryOf(w, suitor, x.person)).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "favour" => prospects.OrderByDescending(x => x.favour).ThenBy(x => x.person.Id, StringComparer.Ordinal),
+        "regard" => prospects.OrderByDescending(x => w.House(x.person.HouseId) is { } h && w.House(w.Protagonist!.HouseId) is { } mine ? DealingsSystem.RegardOf(w, h, mine) : 0).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "family" => prospects.OrderByDescending(x => x.consent).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         _ => prospects
     };

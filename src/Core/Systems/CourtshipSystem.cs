@@ -77,6 +77,17 @@ public static class CourtshipSystem
     // ---------------- who may be matched ----------------
 
     public static bool Promised(World w, string id) => w.Courtships.Any(c => c.Betrothed && (c.SuitorId == id || c.TargetId == id));
+    /// <summary>The betrothal someone is promised in, or null.</summary>
+    public static Courtship? BetrothalOf(World w, string id) => w.Courtships.FirstOrDefault(c => c.Betrothed && (c.SuitorId == id || c.TargetId == id));
+    /// <summary>The year a betrothal is to be a wedding: the courtships are seen to before the year's birthdays, so the pair are wed at the
+    /// close of the year in which the younger is of age at its start.</summary>
+    public static int WedsIn(World w, Courtship c) => w.Turn + Math.Max(0, Adult - Math.Min(w.Char(c.SuitorId)?.Age ?? Adult, w.Char(c.TargetId)?.Age ?? Adult));
+    /// <summary>"Promised to Livia Oriel, weds in year 14" (docs/QOL_PLAYTEST.md, item 13: a betrothal showed only on the Marriages tab), or "".</summary>
+    public static string PromisedSays(World w, string id)
+    {
+        if (BetrothalOf(w, id) is not { } c || w.Char(c.SuitorId == id ? c.TargetId : c.SuitorId) is not { } other) return "";
+        int year = WedsIn(w, c); return $"Promised to {other.Name}, weds {(year <= w.Turn ? "at this year's end" : $"in year {year}")}";
+    }
     public static bool IsChildMatch(World w, Courtship c) => (w.Char(c.SuitorId)?.Age ?? 0) < Adult || (w.Char(c.TargetId)?.Age ?? 0) < Adult;
 
     /// <summary>Why these two cannot be courted or promised to each other, or null. Children of six and over may be promised.</summary>
@@ -287,6 +298,10 @@ public static class CourtshipSystem
 
     /// <summary>What custom expects to pass with a bride of this house.</summary>
     public static int CustomaryDowry(World w, string brideHouseId) => Math.Clamp(8 + Rank(w, brideHouseId) * 6 + (w.House(brideHouseId)?.Wealth ?? 0) / 20, 8, 60);
+    /// <summary>What the house of one of yours can put to a dowry: its treasury, and the head's purse where the house pays dowries out of
+    /// it. A match whose customary dowry is more is marked in the table before a suit is begun (docs/QOL_PLAYTEST.md, item 13).</summary>
+    public static long DowryMeans(World w, Character ours) =>
+        (w.TreasuryOf(ours.Id)?.Credits ?? 0) + (w.House(ours.HouseId) is { DowryFromPurse: true } oh && oh.Id == w.Protagonist?.HouseId ? Math.Max(0, w.Protagonist!.Purse) : 0);
     public static int DowryAmount(World w, string brideHouseId, string level) => level == Rich ? CustomaryDowry(w, brideHouseId) * 2 : level == Customary ? CustomaryDowry(w, brideHouseId) : 0;
 
     /// <summary>Whose name the children would carry with nothing agreed: the head of a house keeps the seat's children, otherwise the
@@ -327,7 +342,7 @@ public static class CourtshipSystem
     public static (bool ok, int score, string why) Answer(World w, Courtship c, string dowry, string childrenTo)
     {
         var (ours, theirs) = Sides(w, c); bool child = IsChildMatch(w, c); bool weReceive = theirs.Sex == "female";
-        if (!weReceive && (w.TreasuryOf(ours.Id)?.Credits ?? 0) + (w.House(ours.HouseId) is { DowryFromPurse: true } oh && oh.Id == w.Protagonist?.HouseId ? Math.Max(0, w.Protagonist!.Purse) : 0) < DowryAmount(w, ours.HouseId, dowry)) return (false, 0, "the house cannot pay such a dowry");
+        if (!weReceive && DowryMeans(w, ours) < DowryAmount(w, ours.HouseId, dowry)) return (false, 0, "the house cannot pay such a dowry");
         int score;
         if (c.Incoming)
             score = 62 + Math.Clamp(((w.House(ours.HouseId)?.Legitimacy ?? 0) - (w.House(theirs.HouseId)?.Legitimacy ?? 0)) / 2, -10, 15) + Terms(w, c, dowry, childrenTo);   // they asked: custom's terms are always enough
