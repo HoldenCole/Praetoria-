@@ -156,7 +156,7 @@ public sealed class LobbyCommand : ICommand
         else { ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 }); m.Lobby[_houseId] = m.Lobby.GetValueOrDefault(_houseId) + _side * SenateSystem.LobbyWeight; }
         m.Lobbied.Add(house.Id + "→" + _houseId);
         m.Votes.Remove(_houseId);   // a lobbied house reconsiders
-        var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) w.Relationship(head.Id, actor.Id).Disposition = Math.Clamp((w.GetRelationship(head.Id, actor.Id)?.Disposition ?? 0) + 2, -100, 100);
+        var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) RegardBook.Move(w, head.Id, actor.Id, 2, RegardBook.Whip);
         w.WorldCounters["lobbied"] = w.Counter("lobbied") + 1;
         // the one who asked is told that it was heard, and by how much (docs/PLAYTHROUGH.md: "a whip or a bribe says whether it worked")
         if (house.Id == w.Protagonist?.HouseId)

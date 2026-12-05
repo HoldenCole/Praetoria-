@@ -106,6 +106,6 @@ public static class HousePeace
         if (kind == White && lead > 0)   // mercy is remembered by the house that was spared
             if (w.House(asker) is { } ah && Economy.HeadOf(w, ah) is { } head)
                 foreach (var c in w.LivingCharacters().Where(c => c.HouseId == other))
-                { var r = w.Relationship(c.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 5, -100, 100); }
+                { RegardBook.Move(w, c.Id, head.Id, 5, RegardBook.Peace); }
     }
 }

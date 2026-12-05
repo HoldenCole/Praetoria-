@@ -261,7 +261,7 @@ public static class EdictSystem
     private static void Trust(World w, int by) => w.WorldCounters[LadderSystem.TrustKey] = Math.Clamp(LadderSystem.Trust(w) + by, 0, by > 0 ? Math.Max(LadderSystem.Trust(w), LadderSystem.TrustCeiling) : 100);
     private static void Regard(World w, House of, Character whom, int by)
     {
-        if (Economy.HeadOf(w, of) is { } head && head.Id != whom.Id) { var r = w.Relationship(head.Id, whom.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100); }
+        if (Economy.HeadOf(w, of) is { } head && head.Id != whom.Id) RegardBook.Move(w, head.Id, whom.Id, by, RegardBook.Edict);
     }
     private static IEnumerable<House> OthersOfTheReach(World w, string houseId) => w.Houses.Values.Where(h => h.Id != houseId && w.OfTheReach(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal);
 

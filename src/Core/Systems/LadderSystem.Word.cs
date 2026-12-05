@@ -58,7 +58,7 @@ public static partial class LadderSystem
         var p = w.Protagonist; if (p == null || !SpeakPromised(w, c.Id)) return false;
         SpeakForget(w, c.Id); string rung = offices.Rung(rungId)?.Name.ToLowerInvariant() ?? "office";
         bool kept = (w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id)?.Backing ?? 0) > 0 || CampaignOf(w, c.Id) != null;
-        var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition + (kept ? SpeakKept : -SpeakBroken), -100, 100);
+        RegardBook.Move(w, c.Id, p.Id, (kept ? SpeakKept : -SpeakBroken), RegardBook.Word);
         if (kept)
         {
             w.Tell("good", $"You kept your word to {c.Name}: you spoke for {Pronoun.Him(c)} when {Pronoun.He(c)} stood for {rung}. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "think", "thinks")} {SpeakKept:+0;-0} of you for it.", "senate:ladder", c.Id);

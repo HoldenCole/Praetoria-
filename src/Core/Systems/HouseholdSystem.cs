@@ -46,7 +46,7 @@ public sealed partial class HouseholdSystem
     private static void Regard(World w, Character? from, Character? to, int delta)
     {
         if (from == null || to == null || from.Id == to.Id) return;
-        var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, RegardBook.Household);
     }
     private static Character? Head(World w, string houseId) => w.House(houseId) is { } h ? Economy.HeadOf(w, h) : null;
     private static string Surname(string name) => name.Contains(' ') ? name[(name.LastIndexOf(' ') + 1)..] : name;
@@ -123,9 +123,13 @@ public sealed partial class HouseholdSystem
         if (kind is not (Ward or Protege or Companion)) return "no such place in a household";
         if (kind == Ward && person.Age < 6) return "too young to leave home";
         if (Found(w, ours.Id).Count >= Room(ours)) return $"the house cannot keep more than {Room(ours)} who are not of its blood";
+        if (Asked(ours, person, kind)) return null;   // one who came to the door and asked is willing (docs/QOL_PLAYTEST.md, B7)
         var (score, _) = Willing(w, head, person, kind);
         return score >= WillingAt ? null : $"they will not come (willing {score} of {WillingAt})";
     }
+
+    /// <summary>Whether this person stands at the house's door asking for this place.</summary>
+    public static bool Asked(House house, Character person, string kind) => house.Petitions.Any(pe => pe.PersonId == person.Id && pe.As == kind);
 
     /// <summary>Bring someone into the house. They keep their name. The head stands as their mentor.</summary>
     public static void TakeIn(World w, Character head, Character person, string kind)
@@ -139,7 +143,7 @@ public sealed partial class HouseholdSystem
         foreach (var (a, b) in new[] { (person.Id, head.Id), (head.Id, person.Id) })
         {
             var r = w.Relationship(a, b); if (r.Bond == BondType.None) { r.Bond = BondType.Sworn; r.BondStrength = kind == Ward ? 40 : 50; }
-            r.Disposition = Math.Clamp(r.Disposition + 15, -100, 100);
+            RegardBook.Move(w, a, b, 15, RegardBook.Household);
         }
         ours.Petitions.RemoveAll(p => p.PersonId == person.Id);
         w.Courtships.RemoveAll(c => c.Incoming && c.TargetId == person.Id);
@@ -171,7 +175,7 @@ public sealed partial class HouseholdSystem
         { Regard(w, blood, head, -15); Regard(w, blood, person, -15); }
         person.AdoptedById = head.Id; person.Flags.Add(AdoptedChar); person.Flags.Remove(Ward); person.Flags.Remove(Protege); person.Flags.Remove(Companion);
         string old = person.Name; person.Name = Given(person.Name) + " " + house.Name.Replace("House ", "");
-        foreach (var (a, b) in new[] { (person.Id, head.Id), (head.Id, person.Id) }) { var r = w.Relationship(a, b); r.Bond = BondType.Blood; r.BondStrength = 80; r.Disposition = Math.Clamp(r.Disposition + 20, -100, 100); }
+        foreach (var (a, b) in new[] { (person.Id, head.Id), (head.Id, person.Id) }) { var r = w.Relationship(a, b); r.Bond = BondType.Blood; r.BondStrength = 80; RegardBook.Move(w, a, b, 20, RegardBook.Household); }
         Mark(w, AdoptedFlag);
         LifeSystem.Note(w, head, "adopted", $"Adopted {person.Name} as an heir."); LifeSystem.Note(w, person, "adopted", $"Was adopted by {head.Name} and took the name.");
         w.Log($"{head.Name} adopts {old}, who is {person.Name} from this day and stands in the line of {house.Name}.");
@@ -212,7 +216,7 @@ public sealed partial class HouseholdSystem
     {
         me.MentorId = mentor.Id; me.JoinedTurn = w.Turn;
         foreach (var (a, b) in new[] { (me.Id, mentor.Id), (mentor.Id, me.Id) })
-        { var r = w.Relationship(a, b); if (r.Bond == BondType.None) { r.Bond = BondType.Sworn; r.BondStrength = 30; } r.Disposition = Math.Clamp(r.Disposition + 10, -100, 100); }
+        { var r = w.Relationship(a, b); if (r.Bond == BondType.None) { r.Bond = BondType.Sworn; r.BondStrength = 30; } RegardBook.Move(w, a, b, 10, RegardBook.Mentor); }
         w.Log($"{mentor.Name} of {w.House(mentor.HouseId)?.Name} takes {me.Name} under {Pronoun.His(mentor)} wing.");
     }
 

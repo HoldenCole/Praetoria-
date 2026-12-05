@@ -220,8 +220,7 @@ public sealed class DynastySystem
             looked_down_on = true;
             foreach (var head in world.LivingCharacters().Where(c => c.HouseId == other.Id))
             {
-                var rel = world.Relationship(head.Id, p.Id);
-                if (rel.Disposition > -60) rel.Disposition -= 1;
+                if ((world.GetRelationship(head.Id, p.Id)?.Disposition ?? 0) > -60) RegardBook.Move(world, head.Id, p.Id, -1, RegardBook.Risen);
             }
         }
         if (looked_down_on) p.Flags.Add(ParvenuFlag); else p.Flags.Remove(ParvenuFlag);
@@ -425,6 +424,7 @@ public sealed class DynastySystem
         if (c is not { Alive: true }) return;
         bool heir = world.Protagonist is { } head0 && head0.Id != c.Id && c.HouseId == head0.HouseId && FindHeir(world, head0)?.Id == c.Id;   // read while they still stand in the line
         c.Alive = false;
+        CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4)
         world.Log($"{c.Name} dies at {c.Age}.");
         if (world.Protagonist is { } mine && c.HouseId == mine.HouseId && c.Id != mine.Id)
         {
@@ -511,9 +511,10 @@ public sealed class DynastySystem
             foreach (var sibling in world.LivingCharacters().Where(c => c.Id != heir.Id && c.HouseId == heir.HouseId && c.Age >= AgeOfMajority && IsChildOf(c, previous)))
             {
                 sibling.Flags.Add("passed_over");
-                var r = world.Relationship(sibling.Id, heir.Id); r.Disposition = Math.Clamp(r.Disposition - 20, -100, 100);
+                RegardBook.Move(world, sibling.Id, heir.Id, -20, RegardBook.PassedOver);
             }
         world.ProtagonistId = heir.Id;
+        CourtshipSystem.HeadChanged(world, heir);   // the old head's widowing is not the heir's (docs/QOL_PLAYTEST.md, B5)
         world.Pools[heir.Id] = ActionPools.ForPlayer();
         LifeSystem.Note(world, heir, "head", $"Became head of {world.House(heir.HouseId)?.Name}.");
         world.WorldCounters["generation"] = world.Counter("generation") + 1;
@@ -591,6 +592,13 @@ public sealed class DynastySystem
         bool passed = !struck && world.Characters.Values.Any(c => c.Alive && c.Id != head.Id && c.HouseId == head.HouseId && DisownSystem.IsStruck(c)
             && (outside && !OutsideTheBlood(c, head) || outside == OutsideTheBlood(c, head) && ByLaw(new[] { heir, c }, house.SuccessionLaw, head).First().Id == c.Id));
         string tail = struck ? ", though struck from the line, since nobody else is left" : passed ? " not struck from the line" : "";
+        // one not of the blood stands first only when nobody of the blood is left: a wife married in is not "the eldest of the blood"
+        // (docs/QOL_PLAYTEST.md, B9)
+        if (outside && !struck)
+        {
+            string who = Presentation.Kinship.Of(world, head, heir) is { Length: > 0 } k ? (k == "married into the house" ? "one married into the house" : k) : "one of the household";
+            return passed ? $"by {law}: those of the blood are struck from the line, so {who}" : $"by {law}: nobody of the blood is left, so {who}";
+        }
         if (law == "merit") return "by merit: the ablest grown member of the house" + tail;
         if (law == "seniority") return "by seniority: the eldest of the house" + tail;
         if (law == "ultimogeniture") return "by ultimogeniture: your youngest child" + tail;

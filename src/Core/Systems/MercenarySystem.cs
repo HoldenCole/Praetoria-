@@ -80,8 +80,8 @@ public static class MercenarySystem
             w.Log($"{home.Name} pays {chair.Name}, which holds the capital, {Money.Credits(fee)} for the licence {SenateActs.LawName(w, SenateActs.CompanyLicence)} asks.");
         }
         foreach (var foe in w.EnemiesOf(employer.Id).Distinct().ToList())
-            if (w.House(foe) is { } fh && Economy.HeadOf(w, fh) is { } foeHead) { var r = w.Relationship(foeHead.Id, actor.Id); r.Disposition = Math.Clamp(r.Disposition - FoeRegard, -100, 100); }
-        if (Economy.HeadOf(w, employer) is { } eh) { var r = w.Relationship(eh.Id, actor.Id); r.Disposition = Math.Clamp(r.Disposition + EmployerRegard, -100, 100); }
+            if (w.House(foe) is { } fh && Economy.HeadOf(w, fh) is { } foeHead) { RegardBook.Move(w, foeHead.Id, actor.Id, -FoeRegard, RegardBook.Hire); }
+        if (Economy.HeadOf(w, employer) is { } eh) { RegardBook.Move(w, eh.Id, actor.Id, EmployerRegard, RegardBook.Hire); }
         Pay(w, f, employer, home);
         w.WorldCounters[OutKey(home.Id, f)] = w.Turn;   // so that a company destroyed in service can be told of
         w.WorldCounters["companies_hired"] = w.Counter("companies_hired") + 1;
@@ -157,7 +157,7 @@ public static class MercenarySystem
     public static void Recall(World w, Character actor, Fleet f)
     {
         var employer = w.House(f.OwnerId); var home = w.House(actor.HouseId)!;
-        if (employer != null && Economy.HeadOf(w, employer) is { } eh) { var r = w.Relationship(eh.Id, actor.Id); r.Disposition = Math.Clamp(r.Disposition - BreakRegard, -100, 100); }
+        if (employer != null && Economy.HeadOf(w, employer) is { } eh) { RegardBook.Move(w, eh.Id, actor.Id, -BreakRegard, RegardBook.Hire); }
         LegitimacyBook.Move(w, home, -BreakLegitimacy, LegitimacyBook.War, "A hired company called back, and the contract broken");
         ComeHome(w, f, "you called it back before its term, and the contract is broken");
     }

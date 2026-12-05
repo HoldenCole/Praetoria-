@@ -266,6 +266,11 @@ public sealed class World
     public List<SuccessionRecord> Successions { get; set; } = new();
     /// <summary>Regard handed down at a succession, still fading or still worth showing (docs/LIFE.md, "Friends and enemies handed down").</summary>
     public List<InheritedTie> InheritedTies { get; set; } = new();
+    /// <summary>The causes of what others think of the people of the player's house (<see cref="Systems.RegardBook"/>). Empty in a save
+    /// from before they were kept: what came before is said as "earlier, not recorded".</summary>
+    public List<RegardNote> RegardNotes { get; set; } = new();
+    /// <summary>(from,to) → its notes. Rebuilt from <see cref="RegardNotes"/> when a world is loaded; kept by the book after.</summary>
+    [JsonIgnore] internal Dictionary<(string, string), List<RegardNote>>? RegardIndex { get; set; }
 
     /// <summary>Currently-active crises, keyed by crisis id (GDD §16). A crisis persists and
     /// escalates here until a damper resolves it. The gate/cascade system reads and writes these.</summary>

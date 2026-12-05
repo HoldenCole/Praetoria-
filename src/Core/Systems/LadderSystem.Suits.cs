@@ -87,7 +87,7 @@ public static partial class LadderSystem
         var house = w.House(head.HouseId)!; var other = w.House(OtherIn(b, house.Id)); var right = w.House(b.RightId); var wrong = b.RightId == house.Id ? other : house;
         int half = Math.Min(StakeOf(b) / 2, Math.Max(0, wrong?.Treasury.Credits ?? 0));
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
-        b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4);
+        b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
         w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard. {wrong?.Name} pays {Money.Credits(half)}, and the suit is withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, "settled between the two houses before the hearing");
     }

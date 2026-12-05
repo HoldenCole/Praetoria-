@@ -51,7 +51,7 @@ public static class CourtshipSystem
     {
         var s = w.Char(c.SuitorId); var p = w.Protagonist; var t = w.Char(c.TargetId);
         c.ToldToWait = true; c.AskingSince = w.Turn;
-        if (s != null && p != null) { var r = w.Relationship(s.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition - WaitRegard, -100, 100); }
+        if (s != null && p != null) { RegardBook.Move(w, s.Id, p.Id, -WaitRegard, RegardBook.Courtship); }
         w.Log($"{p?.Name ?? "The head"} tells {s?.Name ?? "them"} to wait a while over {t?.Name ?? "the match"}. It is not a no.");
     }
 
@@ -67,7 +67,7 @@ public static class CourtshipSystem
     private static void Sour(World w, Character? from, Character? to, int delta)
     {
         if (from == null || to == null || from.Id == to.Id) return;
-        var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, RegardBook.Courtship);
     }
     private static Character? Head(World w, string houseId) => w.House(houseId) is { } h ? Economy.HeadOf(w, h) : null;
 
@@ -455,7 +455,7 @@ public static class CourtshipSystem
         foreach (var (x, y) in new[] { (a.Id, b.Id), (b.Id, a.Id) })
         {
             var rel = w.Relationship(x, y); rel.Bond = BondType.Marriage; rel.BondStrength = kind == Love ? 80 : 60;
-            rel.Disposition = Math.Clamp(rel.Disposition + (kind == Love ? 30 : 20), -100, 100);
+            RegardBook.Move(w, x, y, kind == Love ? 30 : 20, RegardBook.Marriage);
         }
         a.Flags.Add("wed"); b.Flags.Add("wed"); a.Flags.Remove(WidowedChar); b.Flags.Remove(WidowedChar);
         var ha = w.House(a.HouseId); var hb = w.House(b.HouseId);
@@ -490,7 +490,7 @@ public static class CourtshipSystem
             }
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {
-                var r = w.Relationship(bride.Id, giver.Id); r.Disposition = Math.Clamp(r.Disposition + WealthSystem.DowryRegard, -100, 100);
+                RegardBook.Move(w, bride.Id, giver.Id, WealthSystem.DowryRegard, RegardBook.Marriage);
                 if (log) w.Log($"{giver.Name} pays {Money.Credits(own)} of {bride.Name}'s dowry out of {Pronoun.His(giver)} own purse.");
             }
         }
@@ -546,7 +546,7 @@ public static class CourtshipSystem
         var m = w.MarriageOf(who.Id)!; var spouse = w.Char(m.Other(who.Id))!; var ours = w.House(who.HouseId)!; var theirs = w.House(spouse.HouseId);
         foreach (var (x, y) in new[] { (who.Id, spouse.Id), (spouse.Id, who.Id) })
         {
-            var rel = w.Relationship(x, y); rel.Bond = BondType.None; rel.BondStrength = 0; rel.Disposition = Math.Clamp(rel.Disposition - 30, -100, 100);
+            var rel = w.Relationship(x, y); rel.Bond = BondType.None; rel.BondStrength = 0; RegardBook.Move(w, x, y, -30, RegardBook.Marriage);
         }
         who.Flags.Remove("wed"); spouse.Flags.Remove("wed"); w.Marriages.Remove(m);
         LegitimacyBook.Move(w, ours, -((w.IsImperium ? 8 : 4) - (m.Estranged ? 2 : 0)), LegitimacyBook.Family, "A marriage ended");
@@ -640,14 +640,42 @@ public static class CourtshipSystem
             if (survivor != null)
             {
                 survivor.Flags.Remove("wed"); survivor.Flags.Add(WidowedChar);
+                if (survivor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[WidowedKey(survivor.Id)] = w.Turn;
                 if (survivor.Id == w.ProtagonistId) Mark(w, WidowedFlag);
             }
         }
     }
 
+    /// <summary>The year in which someone of the player's house was widowed, while it is still news: the widowing of the head is a report
+    /// of the year (<see cref="WidowedFlag"/>), and it is the head's own, not the head before.</summary>
+    public static string WidowedKey(string id) => "widowed_in:" + id;
+
+    /// <summary>A death ends a marriage that day (docs/QOL_PLAYTEST.md, B4): the record goes, so a dead wife's marriage cannot be tended for
+    /// the rest of the year, and the one left is widowed at once. Called by <see cref="DynastySystem.Die"/>; the year's
+    /// <see cref="Sync"/> still sweeps any marriage ended some other way.</summary>
+    public static void Bereave(World w, Character dead)
+    {
+        var m = w.MarriageOf(dead.Id); if (m == null) return;
+        w.Marriages.Remove(m);
+        var survivor = w.Char(m.Other(dead.Id)); if (survivor is not { Alive: true }) return;
+        survivor.Flags.Remove("wed"); survivor.Flags.Add(WidowedChar);
+        if (survivor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[WidowedKey(survivor.Id)] = w.Turn;
+        if (survivor.Id == w.ProtagonistId) Mark(w, WidowedFlag);
+    }
+
+    /// <summary>The seat has passed (docs/QOL_PLAYTEST.md, B5): the report of a widowing is the new head's only if it was the new head who
+    /// was widowed this year. The old head's widowing goes with the old head.</summary>
+    public static void HeadChanged(World w, Character heir)
+    {
+        bool theirs = w.WorldCounters.TryGetValue(WidowedKey(heir.Id), out int when) && when >= w.Turn - 1 && !heir.Flags.Contains("wed");
+        if (theirs) { w.WorldFlags.Add(WidowedFlag); w.WorldCounters["mark:" + WidowedFlag] = when; }
+        else { w.WorldFlags.Remove(WidowedFlag); w.WorldCounters.Remove("mark:" + WidowedFlag); }
+    }
+
     public static void Tick(World w)
     {
         foreach (var f in TickFlags) w.WorldFlags.Remove(f);
+        foreach (var key in w.WorldCounters.Where(kv => kv.Key.StartsWith("widowed_in:", StringComparison.Ordinal) && kv.Value < w.Turn - 1).Select(kv => kv.Key).ToList()) w.WorldCounters.Remove(key);
         foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
         foreach (var ch in w.Characters.Values) { ch.Flags.Remove(CourtedChar); ch.Flags.Remove(RivalChar); ch.Flags.Remove(InLawChar); if (!w.HasFlag(KinElopedFlag)) ch.Flags.Remove(ElopedChar); }
         Sync(w, announce: true);

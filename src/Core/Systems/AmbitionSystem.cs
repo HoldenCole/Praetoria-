@@ -94,7 +94,7 @@ public sealed class AmbitionSystem
     {
         if (from == null || to == null || from.Id == to.Id) return;
         var r = w.Relationship(from.Id, to.Id); if (delta < 0 && r.Disposition <= floor) return;
-        r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, RegardBook.Ambition);
     }
 
     public static string Wants(string goal) => goal switch
@@ -313,9 +313,9 @@ public sealed class AmbitionSystem
         else if (prize.StartsWith("the command", StringComparison.Ordinal)) { Answer(w, head, forWhom, true, executor, ctx); if (other.Pursuit is { Request: Command }) Answer(w, head, other, false, executor, ctx); }
         else NameHeir(w, head, forWhom);
         // whatever the settling itself moved, the finding moves these and no more: the figures the head was shown
-        w.Relationship(forWhom.Id, head.Id).Disposition = Math.Clamp(mine + moves.forGain, -100, 100);
-        w.Relationship(other.Id, head.Id).Disposition = Math.Clamp(before - moves.otherLoss, -100, 100);
-        w.Relationship(other.Id, forWhom.Id).Disposition = Math.Clamp(between - moves.between, -100, 100);
+        RegardBook.Set(w, forWhom.Id, head.Id, Math.Clamp(mine + moves.forGain, -100, 100), RegardBook.Ambition);
+        RegardBook.Set(w, other.Id, head.Id, Math.Clamp(before - moves.otherLoss, -100, 100), RegardBook.Ambition);
+        RegardBook.Set(w, other.Id, forWhom.Id, Math.Clamp(between - moves.between, -100, 100), RegardBook.Ambition);
         if (other.Pursuit != null) { other.Pursuit.StoodAside = prize; other.Pursuit.RivalId = ""; other.Pursuit.RivalPrize = ""; other.Pursuit.Note = $"Told by the head to leave {prize} to {forWhom.Name}."; }
         if (forWhom.Pursuit != null) { forWhom.Pursuit.RivalId = ""; forWhom.Pursuit.RivalPrize = ""; forWhom.Pursuit.Note = $"The head found for them over {prize}."; }
         forWhom.Flags.Remove(QuarrelFirst); forWhom.Flags.Remove(QuarrelSecond); other.Flags.Remove(QuarrelFirst); other.Flags.Remove(QuarrelSecond);
@@ -568,7 +568,7 @@ public sealed class AmbitionSystem
         var house = w.House(head.HouseId)!; var open = Opening(w, house, who, ctx, house.Treasury.Credits); if (open == null) return false; var (def, sys, _) = open.Value;
         if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx)) return false;
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; w.WorldCounters.Remove(VentureSystem.FailedFounderKey(who.Id));
-        var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + SecondStartRegard, -100, 100);
+        RegardBook.Move(w, who.Id, head.Id, SecondStartRegard, RegardBook.Ambition);
         if (who.Pursuit is { Setbacks: > 0 } u) { u.Setbacks--; u.Note = $"Given a second start: founded {def.Name}."; }
         LifeSystem.Note(w, who, "venture", $"Was given a second start by {head.Name}, and founded {def.Name}.");
         w.WorldCounters[SecondStartsKey] = w.Counter(SecondStartsKey) + 1;

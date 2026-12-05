@@ -55,10 +55,10 @@ public static class DisownSystem
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     private static void Count(World w, string key) => w.WorldCounters[key] = w.Counter(key) + 1;
-    private static void Regard(World w, Character? from, Character? to, int delta)
+    private static void Regard(World w, Character? from, Character? to, int delta, string cause = RegardBook.Disowned)
     {
         if (from == null || to == null || from.Id == to.Id || delta == 0) return;
-        var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, cause);
     }
     private static bool Mine(World w, string houseId) => w.Protagonist?.HouseId == houseId;
 
@@ -515,7 +515,7 @@ public static class DisownSystem
     {
         var house = w.House(head.HouseId)!; var child = w.Char(s.PlaintiffId)!;
         var (paid, things) = PayShare(w, s, house, head, child);
-        s.Outcome = Settled; s.DecidedTurn = w.Turn; s.How = $"settled before it was heard: {Got(paid, things)} paid"; Regard(w, child, head, SettledRegard); Count(w, SuitsSettledKey);
+        s.Outcome = Settled; s.DecidedTurn = w.Turn; s.How = $"settled before it was heard: {Got(paid, things)} paid"; Regard(w, child, head, SettledRegard, RegardBook.Suit); Count(w, SuitsSettledKey);
         w.Log($"{head.Name} comes to terms with {child.Name} over the will of {s.DeceasedName}: {Got(paid, things)}, and the suit is withdrawn.");
     }
     public static string? PleadRefusal(World w, Character? head, WillSuit? s, Character? pleader)
@@ -565,7 +565,7 @@ public static class DisownSystem
                 var d = Over(w, s); bool castOut = d?.Kind == CastOut;
                 if (d is { Kind: Struck }) { End(w, d, "found_undutiful"); Appease(child, d); child.Flags.Remove(StruckChar); }
                 LegitimacyBook.Move(w, house, -UndutifulLegitimacy, LegitimacyBook.Courts, "A late head's will found undutiful in the courts");
-                Regard(w, child, head, WonRegard); Count(w, SuitsWonKey);
+                Regard(w, child, head, WonRegard, RegardBook.Suit); Count(w, SuitsWonKey);
                 LifeSystem.Note(w, child, "office", $"Sued that the will of {s.DeceasedName} was undutiful, and won.");
                 if (Mine(w, house.Id)) { Mark(w, UndutifulFlag); w.Tell("warn", $"{judge.Name}, praetor, finds the will of {s.DeceasedName} undutiful: {child.Name} takes {Got(paid, things)}" + (castOut ? $". The casting out stands: {Pronoun.He(child)} may still be taken back, at the price it cost." : child.HouseId == house.Id ? ", and stands in the line again." : "."), "senate:ladder", child.Id); }
                 w.Log($"{judge.Name}, praetor, finds that the will of {s.DeceasedName} did not do its duty by {child.Name}, who takes {Got(paid, things)}.");
@@ -573,7 +573,7 @@ public static class DisownSystem
             else
             {
                 s.Outcome = Upheld; s.How = $"{judge.Name}, praetor, {HowFound(ground)}let the will stand" + (answers != null ? $", {answers.Name} answering for the house" : "");
-                Regard(w, child, head, -LostRegard);
+                Regard(w, child, head, -LostRegard, RegardBook.Suit);
                 LifeSystem.Note(w, child, "failure", $"Sued that the will of {s.DeceasedName} was undutiful, and lost.");
                 if (Mine(w, house.Id)) { Mark(w, UpheldFlag); w.Tell("good", $"{judge.Name}, praetor, lets the will of {s.DeceasedName} stand: {child.Name}'s suit fails.", "senate:ladder", child.Id); }
                 w.Log($"{judge.Name}, praetor, lets the will of {s.DeceasedName} stand, and {child.Name}'s suit fails.");

@@ -77,7 +77,7 @@ public static partial class LadderSystem
     private static void Noticed(World w, OfficeBusiness b, Character who, int by)
     {
         if (w.Char(b.SubjectId) is not { Alive: true } above || above.Id == who.Id) return;
-        var r = w.Relationship(above.Id, who.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100);
+        RegardBook.Move(w, above.Id, who.Id, by, RegardBook.Duty);
         if (by > 0) w.WorldCounters[UnderKey(who.Id, above.Id)] = w.Counter(UnderKey(who.Id, above.Id)) + 1;   // a year's work under them that they had no fault to find with
     }
     public static string UnderKey(string juniorId, string aboveId) => $"served_under:{juniorId}:{aboveId}";
@@ -342,7 +342,7 @@ public static partial class LadderSystem
             case Hearing:
             {
                 var other = w.House(b.HouseA); bool lawForHouse = b.RightId != Estate; bool forHouse = choice == ForHouse || (choice == Law && lawForHouse);
-                Shift(w, other, house, choice == Law ? (forHouse ? 5 : -5) : forHouse ? 8 : -8);
+                Shift(w, other, house, choice == Law ? (forHouse ? 5 : -5) : forHouse ? 8 : -8, RegardBook.Duty);
                 Approve(choice == Law ? (forHouse ? -3 : 4) : forHouse ? -6 : 6);
                 if (choice == Law) MoveTrust(w, 1); else if (forHouse != lawForHouse && forHouse) MoveTrust(w, -1);   // a lesser court: a ruling bent for a great house is talked of; one bent for the squares is cheered
                 if (who.Life?.Marks.Add("bench:" + (choice == Law ? "law" : "bent")) != false) LifeSystem.Note(w, who, "office", choice == Law ? "Sat as a judge and ruled on the law." : "Sat as a judge and ruled as it suited.");
@@ -355,7 +355,7 @@ public static partial class LadderSystem
                 if (choice == Overturn)
                 {
                     if (wronged != null && winner != null) { int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back; }
-                    Shift(w, wronged, house, 10); Shift(w, winner, house, -8); Shift(w, bench, house, -8); MoveTrust(w, 3); Legit(1);
+                    Shift(w, wronged, house, 10, RegardBook.Duty); Shift(w, winner, house, -8, RegardBook.Duty); Shift(w, bench, house, -8, RegardBook.Duty); MoveTrust(w, 3); Legit(1);
                     if (b.HouseA == mine && !ours) Mark(w, OverturnedForUsFlag);
                     if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
                     {
@@ -364,8 +364,8 @@ public static partial class LadderSystem
                     }
                     if (who.Life?.Marks.Add("bench:overturn") != false) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
                 }
-                else if (choice == Uphold) { Shift(w, bench, house, 8); Shift(w, winner, house, 4); Shift(w, wronged, house, -10); MoveTrust(w, -2); }
-                else { Shift(w, wronged, house, 3); MoveTrust(w, 1); }
+                else if (choice == Uphold) { Shift(w, bench, house, 8, RegardBook.Duty); Shift(w, winner, house, 4, RegardBook.Duty); Shift(w, wronged, house, -10, RegardBook.Duty); MoveTrust(w, -2); }
+                else { Shift(w, wronged, house, 3, RegardBook.Duty); MoveTrust(w, 1); }
                 break;
             }
             case Desk:
@@ -404,11 +404,11 @@ public static partial class LadderSystem
                     bool won = plain + (partial ? KinBenchOdds : 0) > roll;
                     if (won && plain <= roll) { MoveTrust(w, -1); if (ours) w.Log($"{who.Name} wins a case before {judge!.Name}, of the same house. It is remarked on."); }
                     Noticed(w, b, who, won ? 2 : 1);
-                    if (won) { Shift(w, w.House(b.HouseA), house, 4); if (who.Life?.Marks.Add("brief:won") != false) LifeSystem.Note(w, who, "office", "Won a case as an advocate."); }
+                    if (won) { Shift(w, w.House(b.HouseA), house, 4, RegardBook.Duty); if (who.Life?.Marks.Add("brief:won") != false) LifeSystem.Note(w, who, "office", "Won a case as an advocate."); }
                     else who.Stress = Math.Min(100, who.Stress + 2);
                     if (ours && who.Id == p!.Id) w.Log(won ? $"{who.Name} pleads for {w.House(b.HouseA)?.Name} and wins." : $"{who.Name} pleads for {w.House(b.HouseA)?.Name} and loses. It was well argued.");
                 }
-                else if (choice == RichClient) { who.Purse += ClientCredits; EducationSystem.Gain(w, who, "oratory", 1); Shift(w, w.House(b.HouseB), house, -3); Noticed(w, b, who, -2); }
+                else if (choice == RichClient) { who.Purse += ClientCredits; EducationSystem.Gain(w, who, "oratory", 1); Shift(w, w.House(b.HouseB), house, -3, RegardBook.Duty); Noticed(w, b, who, -2); }
                 else { PolicySystem.Sway(w, who.HouseId, "commons", 2); EducationSystem.Gain(w, who, "oratory", 2); Noticed(w, b, who, 1); }
                 SpokenFor(w, b, who);
                 break;
@@ -416,7 +416,7 @@ public static partial class LadderSystem
             case Ledgers:
             {
                 if (choice == Diligent) { EducationSystem.Gain(w, who, "administration", 2); if (house != null) house.Treasury.Credits += 1; Noticed(w, b, who, 2); }
-                else if (choice == Useful) { Noticed(w, b, who, 4); EducationSystem.Gain(w, who, "economics", 1); if (who.Id == p?.Id) w.PoolsFor(who.Id).Influence += 1; else if (p != null) { var r = w.Relationship(p.Id, who.Id); r.Disposition = Math.Clamp(r.Disposition + 2, -100, 100); } }
+                else if (choice == Useful) { Noticed(w, b, who, 4); EducationSystem.Gain(w, who, "economics", 1); if (who.Id == p?.Id) w.PoolsFor(who.Id).Influence += 1; else if (p != null) { RegardBook.Move(w, p.Id, who.Id, 2, RegardBook.Duty); } }
                 else
                 {
                     who.Purse += PadCredits;
@@ -460,7 +460,7 @@ public static partial class LadderSystem
             {
                 var chair = RegionSystem.CapitalHolder(w); var def = offices.Def(b.RungId); var bench = FactionSystem.Of(w, who.HouseId); string title = def?.Name ?? "the office";
                 void Purse(int by) { if (chair != null) chair.Treasury.Credits = Math.Max(0, chair.Treasury.Credits + by); }
-                void Leaders(int own, int rest) { foreach (var f in w.Factions.Where(f => f.LeaderHouseId != who.HouseId)) Shift(w, w.House(f.LeaderHouseId), house, f.Id == bench?.Id ? own : rest); }
+                void Leaders(int own, int rest) { foreach (var f in w.Factions.Where(f => f.LeaderHouseId != who.HouseId)) Shift(w, w.House(f.LeaderHouseId), house, f.Id == bench?.Id ? own : rest, RegardBook.Duty); }
                 switch (choice)
                 {
                     case Account:
@@ -469,21 +469,21 @@ public static partial class LadderSystem
                         {
                             x.Seen = true; if (Hash(x.Id + ":account") % 2 != 0) continue;
                             var thief = w.Char(x.HolderId)!; w.Log($"{who.Name}, {title.ToLowerInvariant()}, calls the magistrates to account, and {thief.Name} cannot answer.");
-                            Expose(w, offices, thief, x); MoveTrust(w, 2); Shift(w, w.House(thief.HouseId), house, -10); caught++;
+                            Expose(w, offices, thief, x); MoveTrust(w, 2); Shift(w, w.House(thief.HouseId), house, -10, RegardBook.Duty); caught++;
                         }
-                        foreach (var m in w.Magistrates.Where(m => m.HouseId != who.HouseId).Select(m => m.HouseId).Distinct().ToList()) Shift(w, w.House(m), house, -2);
+                        foreach (var m in w.Magistrates.Where(m => m.HouseId != who.HouseId).Select(m => m.HouseId).Distinct().ToList()) Shift(w, w.House(m), house, -2, RegardBook.Duty);
                         if (ours && caught > 0) Mark(w, AuditFoundFlag);
                         if (ours && caught == 0) w.Log($"{who.Name} calls the magistrates to account. Nothing is proved against any of them, and all of them resent being asked.");
                         break;
                     case Sweep:
                     {
                         var rs = RegionSystem.StateOf(w, b.RegionId); rs.Lawlessness = Math.Clamp(rs.Lawlessness - SweepBy, 0, 100); Purse(-SweepCredits);
-                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4);
+                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4, RegardBook.Duty);
                         if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {title.ToLowerInvariant()}, sends the Reach's fleet onto the lanes of {w.Galaxy?.Region(b.RegionId)?.Name}.");
                         break;
                     }
                     case Party:
-                        foreach (var id in bench!.Members.Where(id => id != who.HouseId)) Shift(w, w.House(id), house, 4);
+                        foreach (var id in bench!.Members.Where(id => id != who.HouseId)) Shift(w, w.House(id), house, 4, RegardBook.Duty);
                         w.PoolsFor(who.Id).Influence += 2; MoveTrust(w, -1); break;
                     case Balance:
                         Purse(BalanceSum(b)); MoveTrust(w, 1); Legit(1);
@@ -492,7 +492,7 @@ public static partial class LadderSystem
                     case Remit:
                     {
                         var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance + RemitBy, 0, 100); Purse(-RemitSum(b));
-                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4);
+                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 4, RegardBook.Duty);
                         if (!ours && mine != null && HomeRegion(w, mine) == b.RegionId) Mark(w, RemittedFlag);
                         if (ours || HomeRegion(w, mine ?? "") == b.RegionId) w.Log($"{who.Name}, {title.ToLowerInvariant()}, forgives {w.Galaxy?.Region(b.RegionId)?.Name} its levy for the year.");
                         break;
@@ -511,9 +511,9 @@ public static partial class LadderSystem
                     case Own: w.PoolsFor(who.Id).Influence += 2; Leaders(4, -3); break;
                     case Silence:
                     {
-                        var foe = w.House(b.HouseA); Shift(w, foe, house, -10); MoveTrust(w, -1);
+                        var foe = w.House(b.HouseA); Shift(w, foe, house, -10, RegardBook.Duty); MoveTrust(w, -1);
                         foreach (var held in w.Motions.Where(x => x.Open && !x.HeldOver && x.ProposerHouseId == b.HouseA).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()) HoldOver(w, held, null);   // what they moved is not reached
-                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && h.Id != b.HouseA && Regard(w, h, foe) <= -20).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 5);
+                        foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && h.Id != b.HouseA && Regard(w, h, foe) <= -20).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 5, RegardBook.Duty);
                         if (b.HouseA == mine) { Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate this year."); }
                         else if (ours) w.Log($"{who.Name} gives {foe?.Name} no day in the Senate this year.");
                         break;
@@ -533,7 +533,7 @@ public static partial class LadderSystem
                     {
                         found.Seen = true; var thief = w.Char(found.HolderId)!; var theirs = w.House(thief.HouseId);
                         w.Log($"{who.Name}, reading the year's accounts in the Senate, follows the money to {thief.Name} of {theirs?.Name}.");
-                        Expose(w, offices, thief, found); MoveTrust(w, 2); Shift(w, theirs, house, -15); w.PoolsFor(who.Id).Influence += 1; Legit(1);
+                        Expose(w, offices, thief, found); MoveTrust(w, 2); Shift(w, theirs, house, -15, RegardBook.Duty); w.PoolsFor(who.Id).Influence += 1; Legit(1);
                         if (ours) Mark(w, AuditFoundFlag);
                         if (who.Life?.Marks.Add("audit:found") != false) LifeSystem.Note(w, who, "office", "Followed stolen money to a magistrate, in the Senate.");
                     }
@@ -546,14 +546,14 @@ public static partial class LadderSystem
                 else if (choice == SpeakRegion)
                 {
                     var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance + 2, 0, 100); Legit(1);
-                    foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 3);
+                    foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 3, RegardBook.Duty);
                     if (ours) w.Log($"{who.Name} speaks for {w.Galaxy?.Region(b.RegionId)?.Name} in the Senate. It is noticed there.");
                 }
                 else
                 {
                     var f = FactionSystem.Of(w, who.HouseId)!;
-                    if (f.LeaderHouseId == who.HouseId) foreach (var id in f.Members.Where(id => id != who.HouseId)) Shift(w, w.House(id), house, 3);
-                    else { Shift(w, w.House(f.LeaderHouseId), house, 6); w.PoolsFor(who.Id).Influence += 1; }
+                    if (f.LeaderHouseId == who.HouseId) foreach (var id in f.Members.Where(id => id != who.HouseId)) Shift(w, w.House(id), house, 3, RegardBook.Duty);
+                    else { Shift(w, w.House(f.LeaderHouseId), house, 6, RegardBook.Duty); w.PoolsFor(who.Id).Influence += 1; }
                     if (ours) w.Log(f.LeaderHouseId == who.HouseId ? $"{who.Name} spends the year holding {f.Name} together." : $"{who.Name} spends the year at the service of {f.Name}.");
                 }
                 break;

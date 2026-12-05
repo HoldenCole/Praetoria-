@@ -24,7 +24,7 @@ public static partial class ThroneSystem
     private static int Hulls(World w, string houseId) => FleetSystem.StrengthOf(w, houseId);
     private static int Regard(World w, Character? from, Character? to) => from == null || to == null ? 0 : w.GetRelationship(from.Id, to.Id)?.Disposition ?? 0;
     private static void Move(World w, Character? from, Character? to, int by)
-    { if (from == null || to == null || from.Id == to.Id) return; var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100); }
+    { if (from == null || to == null || from.Id == to.Id) return; RegardBook.Move(w, from.Id, to.Id, by, RegardBook.Throne); }
 
     // ---- the hold ----
 

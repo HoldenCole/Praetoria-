@@ -70,7 +70,7 @@ public sealed partial class AcademySystem
             if (c.Flags.Contains(LostToYouFlag)) d += captain ? YouTookTheirBanner : YoursTookTheirBanner;
             if (p.Flags.Contains(FirstFlag)) d += c.Flags.Contains(SecondFlag) ? BeatenToFirst : RespectForFirst;
             if (d == 0) continue;
-            var rel = w.Relationship(c.Id, p.Id); rel.Disposition = Math.Clamp(rel.Disposition + d, -100, 100);
+            RegardBook.Move(w, c.Id, p.Id, d, RegardBook.Academy);
         }
         w.WorldCounters[LaurelsKey] = Laurels(p);
         if (captain) w.Log($"The year will say for the rest of its life that it was {p.Name}'s. {p.Name} is commissioned a rung above the rest of it.");

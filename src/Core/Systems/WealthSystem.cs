@@ -32,12 +32,12 @@ public static partial class WealthSystem
 
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
-    private static void Regard(World w, Character? from, Character? to, int delta, int floor = -100, int ceiling = 100)
+    private static void Regard(World w, Character? from, Character? to, int delta, int floor = -100, int ceiling = 100, string cause = RegardBook.Purse)
     {
         if (from == null || to == null || from.Id == to.Id) return;
         var r = w.Relationship(from.Id, to.Id);
         if (delta < 0 && r.Disposition <= floor || delta > 0 && r.Disposition >= ceiling) return;
-        r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, cause);
     }
 
     /// <summary>What each grown member is given a year under an allowance.</summary>

@@ -73,7 +73,7 @@ public static partial class VoteMarks
     {
         var ayes = Marked(w, VotedYouUpChar, mine.Id);
         if (ayes.Count == 0) { w.Tell("info", "Nobody of another house voted the recognition, so the feast was your own house's.", "houses"); return; }
-        foreach (var h in ayes) DealingsSystem.Regard(w, h, mine, FeastRegard);
+        foreach (var h in ayes) DealingsSystem.Regard(w, h, mine, FeastRegard, RegardBook.Feast);
         w.Tell("good", $"The houses that voted the recognition dined at your table: the heads of {And(ayes.Select(h => h.Name).ToList())} each think {FeastRegard:+0;-0} of you for it.", "houses");
     }
 
@@ -188,7 +188,7 @@ public static partial class VoteMarks
             string law = LawOf(SenateActs.Of(w).Law(lawId));
             if (m.ProposerHouseId == mine)
             {
-                DealingsSystem.Regard(w, theirs, me, DealingsSystem.PledgeKeptRegard); DealingsSystem.Remember(w, DealingsSystem.PledgeKeptKind, me.Id, theirs.Id);
+                DealingsSystem.Regard(w, theirs, me, DealingsSystem.PledgeKeptRegard, RegardBook.Pledge); DealingsSystem.Remember(w, DealingsSystem.PledgeKeptKind, me.Id, theirs.Id);
                 w.Tell("good", $"You moved the repeal of {law}, as you promised {theirs.Name}: its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you.", "houses", theirs.Id);
                 w.Log($"{me.Name} moves the repeal of {law}, as it promised {theirs.Name}.");
             }
@@ -221,7 +221,7 @@ public static partial class VoteMarks
             }
             if (w.Turn >= by)
             {
-                w.WorldCounters.Remove(key); w.WorldCounters.Remove(BlockedKey(key)); DealingsSystem.Regard(w, theirs!, me!, -DealingsSystem.PledgeBrokenRegard); DealingsSystem.Remember(w, DealingsSystem.PledgeBrokenKind, me!.Id, theirs!.Id);
+                w.WorldCounters.Remove(key); w.WorldCounters.Remove(BlockedKey(key)); DealingsSystem.Regard(w, theirs!, me!, -DealingsSystem.PledgeBrokenRegard, RegardBook.Pledge); DealingsSystem.Remember(w, DealingsSystem.PledgeBrokenKind, me!.Id, theirs!.Id);
                 w.Tell("warn", $"You promised {theirs.Name} to move the repeal of {name}, and year {by} has passed without it. Its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", theirs.Id);
                 w.Log($"{me.Name} promised {theirs.Name} the repeal of {name}, and never moved it.");
             }

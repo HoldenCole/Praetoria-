@@ -176,7 +176,7 @@ public static partial class LadderSystem
             VoteMarks.LadderCounted(w, candidates, winners, mine);   // who beat one of the house, and who one of the house beat (docs/events/votes.md)
             var wordBroken = candidates.Where(c => c.HouseId == mine && SpeakJudged(w, offices, c, rung.Id)).Select(c => c.Id).ToHashSet();   // the head's word to speak for them this time (LadderSystem.Word.cs)
             foreach (var c in winners.Where(c => c.HouseId == mine && c.Id != p!.Id && (w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id)?.Backing ?? 0) > 0))
-            { var owed = w.Relationship(c.Id, p!.Id); owed.Disposition = Math.Clamp(owed.Disposition + 6, -100, 100); }   // one who was spoken for and won knows what they owe
+            { RegardBook.Move(w, c.Id, p!.Id, 6, RegardBook.Ladder); }   // one who was spoken for and won knows what they owe
             foreach (var c in candidates.Where(c => c.HouseId == mine && !winners.Contains(c)))
             {
                 AmbitionSystem.Setback(w, c, $"Stood for {rung.Name.ToLowerInvariant()} and was not chosen.");   // written into their life; it costs them, and counts against what they want
@@ -184,7 +184,7 @@ public static partial class LadderSystem
                 else if ((w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id)?.Backing ?? 0) == 0 && CampaignOf(w, c.Id) == null && w.Candidacies.Any(cd => cd.CharacterId == c.Id))
                 {
                     // they stood, the head said nothing for them, and they lost: it is the head they blame (a word broken to them is that blame, counted once)
-                    if (!wordBroken.Contains(c.Id)) { var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition - BlameRegard, -100, 100); }
+                    if (!wordBroken.Contains(c.Id)) { RegardBook.Move(w, c.Id, p.Id, -BlameRegard, RegardBook.Ladder); }
                     c.Flags.Add(BlamesChar); Mark(w, BlamedFlag);
                     w.Log($"{c.Name} stood alone and lost, and says so: {p.Name} did not speak one word for {Pronoun.Him(c)}.");
                 }
@@ -221,7 +221,7 @@ public static partial class LadderSystem
     public static void Back(World w, Character head, Character who)
     {
         var cd = w.Candidacies.First(c => c.CharacterId == who.Id); cd.Backing += BackVotes;
-        if (who.Id != head.Id) { var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 6, -100, 100); }
+        if (who.Id != head.Id) { RegardBook.Move(w, who.Id, head.Id, 6, RegardBook.Ladder); }
         w.Log(who.Id == head.Id ? $"{head.Name} calls in what is owed for the election." : $"{head.Name} speaks for {who.Name} among the houses.");
     }
 
@@ -241,10 +241,10 @@ public static partial class LadderSystem
         w.WorldCounters[AskedKey(who.Id)] = Term(w, offices); var r = w.Relationship(who.Id, head.Id);
         if (CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0)
         {
-            r.Disposition = Math.Clamp(r.Disposition - 5, -100, 100);
+            RegardBook.Move(w, who.Id, head.Id, -5, RegardBook.Ladder);
             w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} hears it out, and leaves {Pronoun.His(who)} name where it is."); return false;
         }
-        w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); who.Flags.Remove(StandingChar); r.Disposition = Math.Clamp(r.Disposition - 8, -100, 100);
+        w.Candidacies.RemoveAll(c => c.CharacterId == who.Id); who.Flags.Remove(StandingChar); RegardBook.Move(w, who.Id, head.Id, -8, RegardBook.Ladder);
         w.Log($"{head.Name} asks {who.Name} not to stand. {who.Name} takes {Pronoun.His(who)} name down, and does not pretend to be glad of it."); return true;
     }
 
@@ -349,10 +349,10 @@ public static partial class LadderSystem
         var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;
         return a != null && b != null && a.Id != b.Id ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0;
     }
-    private static void Shift(World w, House? of, House? toward, int by)
+    private static void Shift(World w, House? of, House? toward, int by, string cause)
     {
         var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;
-        if (a == null || b == null || a.Id == b.Id) return; var r = w.Relationship(a.Id, b.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100);
+        if (a == null || b == null || a.Id == b.Id) return; RegardBook.Move(w, a.Id, b.Id, by, cause);
     }
     private static string? WorstRegion(World w, HashSet<string> taken) => w.Regions.Where(kv => kv.Value.Lawlessness >= 30 && !taken.Contains("region:" + kv.Key)).OrderByDescending(kv => kv.Value.Lawlessness).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault();
     private static string? HomeRegion(World w, string houseId) => w.Galaxy == null ? null : w.HoldingsOf(houseId).Where(h => h.IsPlanet).Select(h => w.Galaxy.System(h.SystemId)?.RegionId ?? "").Where(r => r.Length > 0)
@@ -532,7 +532,7 @@ public static partial class LadderSystem
             case Relief:
                 if (b.RegionId.Length == 0) { MoveTrust(w, 1); break; }
                 Region(-ReliefFor(b)); MoveTrust(w, 1); if (chair != null) chair.Treasury.Credits -= Math.Min(ReliefSum(b), Math.Max(0, chair.Treasury.Credits));
-                foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 6);
+                foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 6, RegardBook.Duty);
                 if (ours) w.Log($"{who.Name}, {office}, finds the money for {w.Galaxy?.Region(b.RegionId)?.Name}. Its lanes are the safer for it.");
                 break;
             case Favour:
@@ -548,7 +548,7 @@ public static partial class LadderSystem
                 if (b.HouseA.Length == 0) break;
                 var right = w.House(b.RightId); var other = w.House(b.RightId == b.HouseA ? b.HouseB : b.HouseA); b.WinnerId = b.RightId;
                 if (right != null && other != null) { int half = Math.Min(StakeOf(b) / 2, Math.Max(0, other.Treasury.Credits)); other.Treasury.Credits -= half; right.Treasury.Credits += half; Judged(w, who.Name, right.Id, other.Id, half, b, "brought to terms by the praetor: half of what was asked"); }
-                Shift(w, other, house, 4); Shift(w, right, house, WeightOf(b) == Doubtful ? 4 : -3);
+                Shift(w, other, house, 4, RegardBook.Duty); Shift(w, right, house, WeightOf(b) == Doubtful ? 4 : -3, RegardBook.Duty);
                 if (WeightOf(b) == Doubtful) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
                 if (ours || b.HouseA == mine || b.HouseB == mine) w.Log($"{who.Name}, praetor, brings {right?.Name} and {other?.Name} to terms. {other?.Name} pays {Money.Credits(StakeOf(b) / 2)}.");
                 if (b.HouseA == mine || b.HouseB == mine) Ruled(w, b, b.RightId == mine);
@@ -559,7 +559,7 @@ public static partial class LadderSystem
                 string winner = choice == Law ? b.RightId : choice == Friend ? TieWinner(w, b, who) ?? FriendOf(w, b, house) : BoughtWinner(w, b, who) ?? RicherOf(w, b), loser = winner == b.HouseA ? b.HouseB : b.HouseA;
                 var win = w.House(winner); var lose = w.House(loser); bool just = winner == b.RightId; b.WinnerId = winner;
                 if (win != null && lose != null) { int paid = Math.Min(StakeOf(b), Math.Max(0, lose.Treasury.Credits)); lose.Treasury.Credits -= paid; win.Treasury.Credits += paid; Judged(w, who.Name, win.Id, lose.Id, paid, b, just ? "ruled on the law" : WeightOf(b) == Doubtful ? "ruled where the law was doubtful" : "ruled against the plain reading of the law"); }
-                Shift(w, win, house, choice == Law ? 6 : choice == Friend ? 12 : 4); Shift(w, lose, house, choice == Law ? -6 : -12);
+                Shift(w, win, house, choice == Law ? 6 : choice == Friend ? 12 : 4, RegardBook.Duty); Shift(w, lose, house, choice == Law ? -6 : -12, RegardBook.Duty);
                 if (choice == Law) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
                 else if (choice == Friend) { if (!just) { MoveTrust(w, -BentCost(b)); if (WeightOf(b) != Doubtful) Legit(-1); } }
                 else

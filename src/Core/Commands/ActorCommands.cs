@@ -50,10 +50,8 @@ public sealed class NeedleRivalCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
-        ctx.World.Relationship(_targetId, ActorId).Disposition =
-            Math.Clamp(ctx.World.Relationship(_targetId, ActorId).Disposition - 10, -100, 100);
-        ctx.World.Relationship(ActorId, _targetId).Disposition =
-            Math.Clamp(ctx.World.Relationship(ActorId, _targetId).Disposition - 5, -100, 100);
+        Systems.RegardBook.Move(ctx.World, _targetId, ActorId, -10, Systems.RegardBook.Slight);
+        Systems.RegardBook.Move(ctx.World, ActorId, _targetId, -5, Systems.RegardBook.Slight);
     }
 }
 
@@ -77,7 +75,6 @@ public sealed class SeekAllyCommand : ICommand
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
         foreach (var (a, b) in new[] { (ActorId, _targetId), (_targetId, ActorId) })
-            ctx.World.Relationship(a, b).Disposition =
-                Math.Clamp(ctx.World.Relationship(a, b).Disposition + 10, -100, 100);
+            Systems.RegardBook.Move(ctx.World, a, b, 10, Systems.RegardBook.Visit);
     }
 }

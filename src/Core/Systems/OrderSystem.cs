@@ -49,7 +49,7 @@ public sealed class OrderSystem
     private static void Warm(World w, House from, House to, int delta)
     {
         var a = Economy.HeadOf(w, from); var b = Economy.HeadOf(w, to); if (a == null || b == null || a.Id == b.Id) return;
-        var rel = w.Relationship(a.Id, b.Id); rel.Disposition = Math.Clamp(rel.Disposition + delta, -100, 100);
+        RegardBook.Move(w, a.Id, b.Id, delta, RegardBook.Patron);
     }
 
     // ---------------------------------------------------------------- measuring

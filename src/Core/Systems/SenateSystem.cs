@@ -506,8 +506,8 @@ public sealed class SenateSystem
         if (mine != null && m.Votes.TryGetValue(mine, out int cast) && cast != 0 && PatronWish(w, m, mine) is var wish && wish != 0 && w.House(mine) is { } client && w.House(client.PatronId) is { } patron
             && Economy.HeadOf(w, patron) is { } ph && Economy.HeadOf(w, client) is { } chd)
         {
-            var rel = w.Relationship(ph.Id, chd.Id); bool with = cast == wish;
-            rel.Disposition = Math.Clamp(rel.Disposition + (with ? ObligeRegard : DefyRegard), -100, 100);
+            bool with = cast == wish;
+            RegardBook.Move(w, ph.Id, chd.Id, with ? ObligeRegard : DefyRegard, RegardBook.Vote);
             w.WorldFlags.Add(with ? ObligedPatronFlag : DefiedPatronFlag);
             w.Log(with ? $"{client.Name} votes as {patron.Name} wished. It is noted." : $"{client.Name} votes against the wishes of its patron, {patron.Name}. It is noted.");
         }

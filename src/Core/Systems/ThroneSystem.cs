@@ -83,7 +83,7 @@ public static partial class ThroneSystem
             former.Title = Title.Archduke; former.Claims.Add(Title.Emperor);   // cast down a rung, and with a claim to what was taken (docs/THRONE.md)
             if (former.Id == w.Protagonist?.HouseId) Mark(w, CastDownFlag);
             string by = Economy.HeadOf(w, h)?.Id ?? w.ProtagonistId;
-            foreach (var c in w.LivingCharacters().Where(c => c.HouseId == former.Id)) { c.Flags.Add(DeposedFlag); if (c.Id != by) w.Relationship(c.Id, by).Disposition = -100; }
+            foreach (var c in w.LivingCharacters().Where(c => c.HouseId == former.Id)) { c.Flags.Add(DeposedFlag); if (c.Id != by) RegardBook.Set(w, c.Id, by, -100, RegardBook.Throne); }
             WarLedger.Strike(w, x => x.Between(houseId, former.Id), "the throne was taken, and the war with it");
             FleetSystem.RefreshWarFlags(w);
         }
@@ -107,7 +107,7 @@ public static partial class ThroneSystem
         // the Reach thinks less of whoever took it: the head of the house on the throne, who is not always the player
         string taker = Economy.HeadOf(w, h)?.Id ?? w.ProtagonistId;
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId != houseId && c.Id != taker))
-            w.Relationship(c.Id, taker).Disposition = Math.Clamp(w.Relationship(c.Id, taker).Disposition - (seized ? 30 : 15), -100, 100);
+            RegardBook.Move(w, c.Id, taker, -((seized ? 30 : 15)), RegardBook.Throne);
         w.WorldCounters["thrones_taken"] = w.Counter("thrones_taken") + 1;
         var who = byCharacterId != null ? w.Char(byCharacterId)?.Name : null;
         w.Log(seized

@@ -33,14 +33,41 @@ public static class Kinship
             if (ChildOf(theirSpouse, me)) return F(other) ? "your son's wife" : "your daughter's husband";
             if (Siblings(theirSpouse, me)) return F(other) ? "your brother's wife" : "your sister's husband";
         }
+        // a widow of a child or a sibling is still theirs: the marriage ends with the death, the bond is remembered
+        if (w.MarriageOf(other.Id) == null && other.Flags.Contains(Systems.CourtshipSystem.WidowedChar)
+            && w.ConnectionsOf(other.Id).Where(r => r.Bond == BondType.Marriage).Select(r => w.Char(r.ToId)).FirstOrDefault(s => s is { Alive: false }) is { } late)
+        {
+            if (ChildOf(late, me)) return F(other) ? "your son's widow" : "your daughter's widower";
+            if (Siblings(late, me)) return F(other) ? "your brother's widow" : "your sister's widower";
+        }
         if (w.MarriageOf(me.Id) is { } mm && w.Char(mm.A == me.Id ? mm.B : mm.A) is { } mine)
         {
             if (ChildOf(other, mine)) return F(other) ? "your stepdaughter" : "your stepson";
             if (ChildOf(mine, other)) return F(other) ? "your spouse's mother" : "your spouse's father";
             if (Siblings(mine, other)) return F(other) ? "your spouse's sister" : "your spouse's brother";
         }
-        return other.AdoptedById == me.Id ? "adopted by you" : other.HouseId == me.HouseId && other.BornHouseId.Length > 0 && other.BornHouseId != other.HouseId ? "married into the house" : "";
+        if (other.AdoptedById == me.Id) return "adopted by you";
+        if (other.HouseId != me.HouseId || other.BornHouseId.Length == 0 || other.BornHouseId == other.HouseId) return "";
+        // one taken into the household is of it, not married into it (docs/QOL_PLAYTEST.md, B8)
+        if (Systems.HouseholdSystem.IsFound(other) && (other.Flags.Contains(Systems.HouseholdSystem.FoundChar) || Systems.HouseholdSystem.KindOf(other).Length > 0) && !MarriedIn(w, me, other))
+            return Systems.HouseholdSystem.KindOf(other) switch
+            {
+                Systems.HouseholdSystem.Ward => other.MentorId == me.Id ? "your ward" : "a ward of the house",
+                Systems.HouseholdSystem.Protege => other.MentorId == me.Id ? "your protégé" : "a protégé of the house",
+                Systems.HouseholdSystem.Companion => "a companion of the household",
+                _ => "one of your household",
+            };
+        return "married into the house";
     }
+
+    /// <summary>Whether someone of the house came to it by a marriage to one of its people.</summary>
+    private static bool MarriedIn(World w, Character me, Character other) =>
+        w.MarriageOf(other.Id) is { } m && w.Char(m.Other(other.Id)) is { } spouse && spouse.HouseId == me.HouseId;
+
+    /// <summary>"Kinsman (parentage unrecorded)": someone of your house or blood with no nearer word, whose parents the record does not know
+    /// (docs/QOL_PLAYTEST.md, item 25). With parents known, "kinsman" or "kinswoman" alone.</summary>
+    public static string Kin(Character other) =>
+        (F(other) ? "Kinswoman" : "Kinsman") + (other.FatherId.Length == 0 && other.MotherId.Length == 0 ? " (parentage unrecorded)" : "");
 
     /// <summary>How <paramref name="other"/> stands to the player, as words a sentence can carry where the name would stand ({role.rel} in
     /// prose): "your son and heir", "your daughter's husband", "your cousin". Someone of the player's house or blood with no nearer word is

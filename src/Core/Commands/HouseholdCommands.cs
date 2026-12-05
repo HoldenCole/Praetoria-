@@ -66,7 +66,7 @@ public sealed class MentorCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var me = w.Char(ActorId)!;
-        if (_mentorId.Length == 0) { var old = w.Char(me.MentorId); me.MentorId = ""; if (old != null) { var r = w.Relationship(old.Id, me.Id); r.Disposition = Math.Clamp(r.Disposition - 10, -100, 100); w.Log($"{me.Name} is {old.Name}'s pupil no longer."); } return; }
+        if (_mentorId.Length == 0) { var old = w.Char(me.MentorId); me.MentorId = ""; if (old != null) { RegardBook.Move(w, old.Id, me.Id, -10, RegardBook.Mentor); w.Log($"{me.Name} is {old.Name}'s pupil no longer."); } return; }
         ctx.PoolsOf(ActorId).Spend(CostMap); HouseholdSystem.TakeMentor(w, me, w.Char(_mentorId)!);
     }
 }

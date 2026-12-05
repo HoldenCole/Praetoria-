@@ -34,8 +34,8 @@ public sealed class FamilySystem
                 if (kin.Flags.Add(DefiantFlag)) w.Log($"{kin.Name} grows defiant of {p.Name}'s rule of the house.");
                 // courting the rivals: a defiant kinsman warms toward whoever dislikes the head most
                 var rival = w.LivingCharacters().Where(c => c.HouseId != house.Id).OrderBy(c => w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (rival != null) { var r = w.Relationship(kin.Id, rival.Id); r.Disposition = Math.Clamp(r.Disposition + 5, -100, 100); }
-                rel.Disposition = Math.Clamp(rel.Disposition - 2, -100, 100);
+                if (rival != null) { RegardBook.Move(w, kin.Id, rival.Id, 5, RegardBook.Family); }
+                RegardBook.Move(w, kin.Id, p.Id, -2, RegardBook.Family);
 
                 if (rel.Disposition < (int)Math.Round(DefectBelow / w.FamilyAutonomy) && rival != null && !kin.Flags.Contains(DynastySystem.HiddenFlag))
                     Defect(w, kin, rival, house);

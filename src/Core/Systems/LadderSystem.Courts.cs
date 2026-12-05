@@ -124,7 +124,7 @@ public static partial class LadderSystem
                 if (w.House(d.AgainstId) is { } wronged) wronged.Treasury.Credits += fine; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != accused.Id) chair.Treasury.Credits += fine;
                 Judged(w, judge.Name, accuser.Id, accused.Id, fine, null, $"{who.Name} {DeedSays(w, offices, d)}, and it was found proved", "charge");
             }
-            LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25);
+            LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25, RegardBook.Suit);
             bool election = d.What == BoughtElection;
             who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, "office", election ? "Was convicted of buying an election." : "Was convicted of what they did in office."); LifeSystem.Note(w, pleader, "office", $"Prosecuted {who.Name} and won.");
             if (ours) Mark(w, ProsecutionWonFlag);
@@ -136,7 +136,7 @@ public static partial class LadderSystem
         }
         else
         {
-            LegitimacyBook.Move(w, accuser, -1, LegitimacyBook.Courts, "A prosecution lost"); Shift(w, accused, accuser, -15); if (bent) MoveTrust(w, -1);
+            LegitimacyBook.Move(w, accuser, -1, LegitimacyBook.Courts, "A prosecution lost"); Shift(w, accused, accuser, -15, RegardBook.Suit); if (bent) MoveTrust(w, -1);
             if (ours) Mark(w, ProsecutionLostFlag); if (theirs) Mark(w, KinAcquittedFlag);
             w.Log($"{charges} {judge.Name}, praetor, lets {who.Name} go{(bent ? ", and it is understood why" : "")}.");
         }
@@ -177,7 +177,7 @@ public static partial class LadderSystem
         var house = w.House(head.HouseId)!; bool ours = house.Id == w.Protagonist?.HouseId; bool honest = praetor.NatureTraits.Contains("Honorable") || praetor.NatureTraits.Contains("Just");
         if (!WouldTake(w, head, praetor))
         {
-            var r = w.Relationship(praetor.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - (honest ? 20 : 5), -100, 100);
+            RegardBook.Move(w, praetor.Id, head.Id, -((honest ? 20 : 5)), RegardBook.Suit);
             if (!honest) { w.Log($"{praetor.Name}, praetor, does not take what {head.Name} offers, and says nothing of it."); return false; }
             // the upright say so, in open court
             LegitimacyBook.Move(w, house, -BribeLegitimacy + 1, LegitimacyBook.Scandal, "An offer to a praetor, told in open court"); w.WorldCounters[ScandalKey(house.Id)] = w.Turn; MoveTrust(w, 2);

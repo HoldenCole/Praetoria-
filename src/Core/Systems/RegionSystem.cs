@@ -145,7 +145,7 @@ public sealed class RegionSystem
             w.Houses[id] = nh; house.Members.Remove(gov.Id); gov.HouseId = id; nh.Members.Add(gov.Id);
             h.FormerOwnerId = house.Id; h.OwnerId = id; h.Unrest = Math.Max(0, h.Unrest - 10);
             w.Fleets[$"militia_{id}"] = new Fleet { Id = $"militia_{id}", Name = $"{sys?.Name.Replace("The ", "") ?? h.Name} Guard", OwnerId = id, SystemId = h.SystemId, Strength = 1, AdmiralId = gov.Id, Readiness = 80 };
-            w.Relationship(gov.Id, head.Id).Disposition = -70; w.Relationship(head.Id, gov.Id).Disposition = Math.Clamp((w.GetRelationship(head.Id, gov.Id)?.Disposition ?? 0) - 50, -100, 100);
+            RegardBook.Set(w, gov.Id, head.Id, -70, RegardBook.Ring); RegardBook.Move(w, head.Id, gov.Id, -50, RegardBook.Ring);
             LegitimacyBook.Move(w, house, -4, LegitimacyBook.Land, "A governor declared a world for themselves");
             w.WorldCounters["governor_revolts"] = w.Counter("governor_revolts") + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("governor_revolt");
             w.Log($"{gov.Name}, governor of {h.Name}, declares the world for {(gov.Sex == "female" ? "herself" : "himself")}: {nh.Name} is proclaimed from the palace steps, and {house.Name} learns what it gave away with the chair.");
@@ -203,7 +203,7 @@ public sealed class RegionSystem
         if (old != null)
         {
             LegitimacyBook.Move(w, old, -5, LegitimacyBook.Land, "A world broke away");
-            var head = Economy.HeadOf(w, old); if (head != null) w.Relationship(leader.Id, head.Id).Disposition = -60;
+            var head = Economy.HeadOf(w, old); if (head != null) RegardBook.Set(w, leader.Id, head.Id, -60, RegardBook.Ring);
             if (old.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("lost_a_world_to_rebellion");
         }
         w.WorldCounters["secessions"] = w.Counter("secessions") + 1; w.WorldFlags.Add("secession:" + sys.Id);
@@ -215,7 +215,7 @@ public sealed class RegionSystem
     {
         house.Bloc = FreeholdsBloc; LegitimacyBook.Move(w, house, 5, LegitimacyBook.Land, "Declared a free march"); LegitimacyBook.Move(w, capital, -5, LegitimacyBook.Land, "A march declared itself free of the capital");
         var head = Economy.HeadOf(w, house); var crown = Economy.HeadOf(w, capital);
-        if (head != null && crown != null) { w.Relationship(crown.Id, head.Id).Disposition = Math.Clamp(w.Relationship(crown.Id, head.Id).Disposition - 30, -100, 100); w.Relationship(head.Id, crown.Id).Disposition = Math.Clamp(w.Relationship(head.Id, crown.Id).Disposition - 20, -100, 100); }
+        if (head != null && crown != null) { RegardBook.Move(w, crown.Id, head.Id, -30, RegardBook.Ring); RegardBook.Move(w, head.Id, crown.Id, -20, RegardBook.Ring); }
         w.WorldCounters["free_marches"] = w.Counter("free_marches") + 1; w.WorldFlags.Add("free_march:" + region.Id);
         w.Log($"{house.Name} declares {region.Name} a Free March and renounces {(w.IsImperium ? "the court" : "the Senate")} at {w.Galaxy!.System(w.Galaxy.Capital)?.Name ?? "the capital"}. {capital.Name} does not take it well.");
     }

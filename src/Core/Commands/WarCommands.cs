@@ -30,7 +30,7 @@ public sealed class DeclareWarCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = _rules.DeclareWarCost });
         new FleetSystem(_rules).DeclareWar(w, actor.HouseId, _targetHouseId, ActorId);
         foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
-            w.Relationship(head.Id, ActorId).Disposition = Math.Clamp(w.Relationship(head.Id, ActorId).Disposition - 30, -100, 100);
+            Systems.RegardBook.Move(w, head.Id, ActorId, -30, Systems.RegardBook.War);
     }
 }
 
@@ -77,7 +77,7 @@ public sealed class SueForPeaceCommand : ICommand
         {
             HousePeace.Conclude(w, fleets, _rules, actor.HouseId, _targetHouseId, _kind, _holdingId);
             foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
-                w.Relationship(head.Id, ActorId).Disposition = Math.Clamp(w.Relationship(head.Id, ActorId).Disposition + (_kind == HousePeace.Cede && w.Holding(_holdingId)?.OwnerId == actor.HouseId ? -10 : 10), -100, 100);
+                Systems.RegardBook.Move(w, head.Id, ActorId, _kind == HousePeace.Cede && w.Holding(_holdingId)?.OwnerId == actor.HouseId ? -10 : 10, Systems.RegardBook.Peace);
             return;
         }
         int tribute = fleets.Tribute(w, actor.HouseId, _targetHouseId);          // the side behind on score pays
@@ -89,7 +89,7 @@ public sealed class SueForPeaceCommand : ICommand
         }
         fleets.MakePeace(w, actor.HouseId, _targetHouseId);
         foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
-            w.Relationship(head.Id, ActorId).Disposition = Math.Clamp(w.Relationship(head.Id, ActorId).Disposition + 10, -100, 100);
+            Systems.RegardBook.Move(w, head.Id, ActorId, 10, Systems.RegardBook.Peace);
     }
 }
 
@@ -167,7 +167,7 @@ public sealed class ReclaimFreeholdCommand : ICommand
         bool folded = !w.HoldingsOf(free.Id).Any();
         if (leader != null)
         {
-            if (folded) { free.Members.Remove(leader.Id); leader.HouseId = house.Id; house.Members.Add(leader.Id); h.GovernorId = leader.Id; w.Relationship(leader.Id, actor.Id).Disposition = Math.Clamp((w.GetRelationship(leader.Id, actor.Id)?.Disposition ?? 0) + 40, -100, 100); }
+            if (folded) { free.Members.Remove(leader.Id); leader.HouseId = house.Id; house.Members.Add(leader.Id); h.GovernorId = leader.Id; Systems.RegardBook.Move(w, leader.Id, actor.Id, 40, Systems.RegardBook.Breakaway); }
             else h.GovernorId = actor.Id;
         }
         if (folded)

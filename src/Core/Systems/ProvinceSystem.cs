@@ -213,7 +213,7 @@ public static class ProvinceSystem
                 if (now == 0) w.WorldCounters.Remove(key); else w.WorldCounters[key] = now;
                 if (houseId != mine) { if (!with && now == cat.Provinces.Defiances && was < now) w.Log($"{under.Name} has voted against {over.Name}, which it holds a province under, once too often."); continue; }
                 if (under.PatronId == over.Id) continue;   // (its patron has noted it already)
-                if (Economy.HeadOf(w, over) is { } oh && Economy.HeadOf(w, under) is { } uh) { var rel = w.Relationship(oh.Id, uh.Id); rel.Disposition = Math.Clamp(rel.Disposition + (with ? oblige : defy), -100, 100); }
+                if (Economy.HeadOf(w, over) is { } oh && Economy.HeadOf(w, under) is { } uh) { RegardBook.Move(w, oh.Id, uh.Id, (with ? oblige : defy), RegardBook.Vote); }
                 w.WorldFlags.Add(with ? "obliged_overlord" : "defied_overlord");
                 // what the Senate window said it would do, told as it is done
                 w.Tell(with ? "good" : "warn", with ? $"You voted as {over.Name}, which you hold a province under, wished: its head thinks {oblige:+0;-0} of you{(was > now ? ", and one of your votes against it is forgotten" : "")}."
@@ -291,7 +291,7 @@ public static class ProvinceSystem
         var to = w.House(toId)!; var p = planet.Provinces[index];
         p.HolderId = to.Id; p.Since = w.Turn; p.Withheld = false; p.Dues = Customary; p.Levied = false; p.LevyLost = false; p.EasedUntil = 0; w.ProvincesChanged();
         var mine = Economy.HeadOf(w, by); var theirs = Economy.HeadOf(w, to);
-        if (mine != null && theirs != null && mine.Id != theirs.Id) { var r = w.Relationship(theirs.Id, mine.Id); r.Disposition = Math.Clamp(r.Disposition + GrantRegard, -100, 100); }
+        if (mine != null && theirs != null && mine.Id != theirs.Id) { RegardBook.Move(w, theirs.Id, mine.Id, GrantRegard, RegardBook.Province); }
         LegitimacyBook.Move(w, by, GrantLegitimacy, LegitimacyBook.Land, "A province given to another house to hold");
         w.WorldCounters[GrantedCounter] = w.Counter(GrantedCounter) + 1;
         w.Log($"{by.Name} gives {p.Name} on {planet.Name} to {to.Name}, to hold for life under it.");
@@ -502,7 +502,7 @@ public static class ProvinceSystem
             default:
                 var bench = FactionSystem.Of(w, mine.Id); Closed(w, d); Settled(w, cat, planet, d); w.WorldCounters[BenchCounter] = w.Counter(BenchCounter) + 1;
                 var a = Economy.HeadOf(w, asker); var m = Economy.HeadOf(w, mine);
-                if (a != null && m != null) { var r = w.Relationship(a.Id, m.Id); r.Disposition = Math.Clamp(r.Disposition - BenchRegard, -100, 100); }
+                if (a != null && m != null) { RegardBook.Move(w, a.Id, m.Id, -BenchRegard, RegardBook.Province); }
                 if (bench != null && bench.LeaderHouseId != mine.Id && w.House(bench.LeaderHouseId) != null) WealthSystem.OweFor(w, mine.Id, bench.LeaderHouseId);
                 w.Log($"{bench?.Name ?? "Its bench"} stands behind {mine.Name} over {what}, and {asker.Name} lets it lie."); return "kept";
         }
@@ -585,7 +585,7 @@ public static class ProvinceSystem
             {
                 // it was sent and is gone while the war goes on: it was lost, and the house that sent it feels it
                 p.Levied = false; p.LevyLost = true; int hulls = rules.LevySquadron * Math.Max(1, p.Level);
-                if (sender != null) { foreach (var r in Resource.All) sender.Treasury.Set(r, Math.Max(0, sender.Treasury.Get(r) - rules.LevyLost.Get(r) * hulls)); if (over != null && Economy.HeadOf(w, sender) is { } sh && Economy.HeadOf(w, over) is { } oh) { var rel = w.Relationship(sh.Id, oh.Id); rel.Disposition = Math.Clamp(rel.Disposition + rules.LevyLostRegard, -100, 100); } }
+                if (sender != null) { foreach (var r in Resource.All) sender.Treasury.Set(r, Math.Max(0, sender.Treasury.Get(r) - rules.LevyLost.Get(r) * hulls)); if (over != null && Economy.HeadOf(w, sender) is { } sh && Economy.HeadOf(w, over) is { } oh) { RegardBook.Move(w, sh.Id, oh.Id, rules.LevyLostRegard, RegardBook.Province); } }
                 w.WorldCounters["levies_lost"] = w.Counter("levies_lost") + 1;
                 w.Log($"The levy of {p.Name} is lost in {over?.Name ?? "another house"}'s war. {sender?.Name ?? "Its house"} counts its dead, and remembers whose war it was.");
                 continue;

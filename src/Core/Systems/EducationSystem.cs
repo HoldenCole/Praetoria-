@@ -180,7 +180,7 @@ public static class EducationSystem
     public static void AskAndSpeak(World w, Character head, Character who, string skill)
     {
         who.Study = skill; who.Flags.Remove(StudyRefusedChar); w.WorldCounters[AskedKey(who.Id)] = w.Turn;
-        var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 2, -100, 100);
+        RegardBook.Move(w, who.Id, head.Id, 2, RegardBook.Schooling);
         w.Log($"{who.Name} turns to {skill}. {head.Name} had a word said for {Pronoun.Him(who)} in the right place, and it was understood what the word was for.");
     }
 
@@ -197,7 +197,7 @@ public static class EducationSystem
     public static void Thank(World w, Character head, Character pupil)
     {
         var teacher = w.Char(pupil.MentorId)!; head.Purse -= ThanksCredits; teacher.Purse += ThanksCredits; w.WorldCounters[ThankedKey(teacher.Id)] = w.Turn;
-        var r = w.Relationship(teacher.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + ThanksRegard, -100, 100);
+        RegardBook.Move(w, teacher.Id, head.Id, ThanksRegard, RegardBook.Schooling);
         w.Log($"{head.Name} thanks {teacher.Name} for what {Pronoun.He(teacher)} {Pronoun.Is(teacher)} doing for {pupil.Name}, and not only in words.");
     }
 
@@ -207,11 +207,11 @@ public static class EducationSystem
         w.WorldCounters[AskedKey(who.Id)] = w.Turn;
         if (!WouldStudy(w, head, who, skill))
         {
-            var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - 3, -100, 100); who.Flags.Add(StudyRefusedChar); Mark(w, StudyRefusedFlag);
+            RegardBook.Move(w, who.Id, head.Id, -3, RegardBook.Schooling); who.Flags.Add(StudyRefusedChar); Mark(w, StudyRefusedFlag);
             w.Log($"{head.Name} asks {who.Name} to give {Pronoun.His(who)} time to {skill}. {who.Name} says that what {Pronoun.He(who)} {Pronoun.Verb(who, "study", "studies")} is {Pronoun.His(who)} own affair."); return false;
         }
         who.Study = skill;
-        if (Bent(who, skill) < 0) { var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - 2, -100, 100); }
+        if (Bent(who, skill) < 0) { RegardBook.Move(w, who.Id, head.Id, -2, RegardBook.Schooling); }
         w.Log($"{who.Name} turns to {skill}, because {head.Name} asked it{(Bent(who, skill) < 0 ? $", though it is not where {Pronoun.His(who)} mind runs" : "")}."); return true;
     }
 
@@ -232,7 +232,7 @@ public static class EducationSystem
     public static void SetToTeach(World w, Character head, Character pupil, Character teacher)
     {
         pupil.MentorId = teacher.Id; pupil.JoinedTurn = w.Turn;
-        foreach (var (a, b) in new[] { (pupil.Id, teacher.Id), (teacher.Id, pupil.Id) }) { var r = w.Relationship(a, b); r.Disposition = Math.Clamp(r.Disposition + 5, -100, 100); }
+        foreach (var (a, b) in new[] { (pupil.Id, teacher.Id), (teacher.Id, pupil.Id) }) { RegardBook.Move(w, a, b, 5, RegardBook.Schooling); }
         w.Log($"{teacher.Name} takes {pupil.Name} in hand, at {head.Name}'s asking, and will teach {Pronoun.Him(pupil)} {Lesson(teacher, pupil)}.");
     }
 
@@ -327,7 +327,7 @@ public static class EducationSystem
                     // what a child thinks of the head follows how they are raised (docs/PLAYTHROUGH.md, Medium, Family, F102)
                     if (against) { c.Flags.Add(ResistsChar); w.WorldFlags.Add(ResistsFlag); }
                     int by = Raised(w, c, p).Sum(x => x.by);
-                    if (by != 0) { var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100); }
+                    if (by != 0) { RegardBook.Move(w, c.Id, p.Id, by, RegardBook.Schooling); }
                 }
                 continue;
             }

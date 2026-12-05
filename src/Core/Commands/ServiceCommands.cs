@@ -132,7 +132,7 @@ public sealed class RelieveServiceCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var me = w.Char(ActorId)!; var f = w.Fleets[_fleetId]; var s = ServiceSystem.Of(w, f)!; var c = w.Char(s.CommanderId);
-        if (c != null) { var r = w.Relationship(c.Id, me.Id); r.Disposition = Math.Clamp(r.Disposition + ServiceSystem.RelievedRegard, -100, 100); }
+        if (c != null) RegardBook.Move(w, c.Id, me.Id, ServiceSystem.RelievedRegard, RegardBook.Office);
         ServiceSystem.End(w, s, $"relieved by {me.Name}");
     }
 }
@@ -157,7 +157,7 @@ public sealed class ResignServiceCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var c = w.Char(_characterId)!; var s = ServiceSystem.Held(w, c)!; var namer = w.Char(s.NamedById);
-        if (namer != null) { var r = w.Relationship(namer.Id, c.Id); r.Disposition = Math.Clamp(r.Disposition + ServiceSystem.ResignRegard, -100, 100); }
+        if (namer != null) RegardBook.Move(w, namer.Id, c.Id, ServiceSystem.ResignRegard, RegardBook.Office);
         ServiceSystem.End(w, s, _characterId == ActorId ? "resigned" : $"called home by {w.Char(ActorId)!.Name}");
     }
 }
