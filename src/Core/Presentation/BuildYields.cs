@@ -1,0 +1,93 @@
+using Praetoria.Core.Galaxy;
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>What a thing that could be built would bring a year where it would stand, what it would cost to keep, what that is worth at
+/// this year's prices, and how many years until it has paid for itself (docs/QOL_PLAYTEST.md 8: "the build list gives the cost but not
+/// what a building yields"). Every figure is reckoned the way the ledger reckons the thing once it stands: a building that works a
+/// deposit brings up richness-many of its good; one of the world's own is scaled by the world's prosperity and cut by raiders on the
+/// lanes, as the world's line in the ledger is; a work on a body is neither (<see cref="SystemWorks.Lines"/>).</summary>
+/// <param name="Yield">What it brings a year at level I, before its keep.</param>
+/// <param name="Upkeep">What it costs to keep a year.</param>
+/// <param name="Net">The year's yield less its keep, scaled as the ledger scales it.</param>
+/// <param name="Worth">The net at this year's prices, in the books' hundreds (<see cref="Economy.WorthOf(World, Resources)"/>).</param>
+/// <param name="CostWorth">What it costs, at this year's prices, in the books' hundreds.</param>
+public sealed record BuildYield(Resources Yield, Resources Upkeep, Resources Net, double Worth, double CostWorth)
+{
+    /// <summary>The worth a year to the nearest hundred, as the ledger shows a line.</summary>
+    public int PerYear => (int)Math.Round(Worth);
+    /// <summary>Whether it pays for itself at all at this year's prices.</summary>
+    public bool Pays => PerYear > 0;
+    /// <summary>Years until it has paid for itself; infinity when it never does.</summary>
+    public double Payback => Pays ? CostWorth / Worth : double.PositiveInfinity;
+    /// <summary>Whole years until it has paid for itself (rounded up), or <see cref="int.MaxValue"/> when it never does: a key to sort by.</summary>
+    public int PaybackYears => Pays ? Math.Max(1, (int)Math.Ceiling(Payback - 1e-9)) : int.MaxValue;
+    /// <summary>"9 years", or "never" (at these prices).</summary>
+    public string PaysBack => Pays ? Counted.Years(PaybackYears) : "never";
+}
+
+public static class BuildYields
+{
+    /// <summary>One of <see cref="SystemWorks.BuildableOn"/>, on the home world it would stand on.</summary>
+    public static BuildYield Of(World w, Holding planet, SystemWorks.Buildable b) =>
+        b.Work != null ? OfWork(w, w.Galaxy?.System(planet.SystemId), b.Work) : OfBuilding(w, planet, b.Building!);
+
+    /// <summary>A work on a body of a system: richness-many of the good of its deposit, less its keep, unscaled (the ledger's
+    /// <see cref="SystemWorks.Lines"/>).</summary>
+    public static BuildYield OfWork(World w, StarSystem? sys, WorkDef d, int level = 1)
+    {
+        var y = new Resources(); var keep = new Resources(); var net = new Resources(); level = Math.Max(1, level);
+        foreach (var r in Resource.All)
+        {
+            y.Set(r, (d.Deposit == r ? d.Yield.Get(r) * Math.Max(1, sys?.Deposit(r) ?? 0) : d.Yield.Get(r)) * level);
+            keep.Set(r, d.Upkeep.Get(r) * level); net.Set(r, y.Get(r) - keep.Get(r));
+        }
+        return new BuildYield(y, keep, net, Economy.WorthOf(w, net), Economy.WorthOf(w, d.Cost));
+    }
+
+    /// <summary>One of a world's own buildings, as the world's line in the ledger reckons it (<see cref="Economy.Compute"/>): its yield
+    /// (richness-many where it works a deposit) less its keep, credits and materials scaled by the world's prosperity (par at 50) and cut
+    /// by raiders on the region's lanes, men by the world's unrest.</summary>
+    public static BuildYield OfBuilding(World w, Holding planet, BuildingDef d)
+    {
+        var sys = w.Galaxy?.System(planet.SystemId);
+        int lawless = sys != null && w.Regions.TryGetValue(sys.RegionId, out var rs) ? rs.Lawlessness : 0;
+        var y = new Resources(); var keep = new Resources(); var net = new Resources();
+        foreach (var r in Resource.All)
+        {
+            y.Set(r, d.RequiresDeposit == r ? d.Yield.Get(r) * Math.Max(1, sys?.Deposit(r) ?? 0) : d.Yield.Get(r));
+            keep.Set(r, d.Upkeep.Get(r));
+            int v = y.Get(r) - keep.Get(r);
+            if ((r == Resource.Credits || r == Resource.Materials) && v > 0) v = v * (50 + planet.Prosperity) / 100;
+            if ((r == Resource.Credits || r == Resource.Materials) && v > 0 && lawless > 0) v = v * (200 - lawless) / 200;
+            if (r == Resource.Manpower && v > 0) v = v * (100 - planet.Unrest) / 100;
+            net.Set(r, v);
+        }
+        return new BuildYield(y, keep, net, Economy.WorthOf(w, net), Economy.WorthOf(w, d.Cost));
+    }
+
+    /// <summary>What else it does, that the ledger does not count: defence, a depot, room for people, calm, prosperity, legitimacy.</summary>
+    public static string Besides(SystemWorks.Buildable b)
+    {
+        var parts = new List<string>();
+        if (b.Work is { } d)
+        {
+            if (d.Defense > 0) parts.Add($"defence +{d.Defense:0.##}");
+            if (d.Depot) parts.Add("supplies fleets as a depot");
+            if (d.Population > 0) parts.Add($"room for more people (+{d.Population} on the world's scale)");
+            if (d.Prosperity != 0) parts.Add($"prosperity {(d.Prosperity > 0 ? "+" : "−")}{Math.Abs(d.Prosperity)}");
+            if (d.Unrest != 0) parts.Add(d.Unrest < 0 ? $"unrest −{-d.Unrest} a year" : $"unrest +{d.Unrest} a year");
+            if (d.Legitimacy > 0) parts.Add($"legitimacy +{d.Legitimacy} when finished");
+        }
+        else if (b.Building is { } bd)
+        {
+            if (bd.Id == Economy.GranaryId) parts.Add($"unrest eases {Economy.GranaryCalm} more each year");
+            if (bd.Id == "supply_depot") parts.Add("your fleets are in supply within 2 lanes of here, not 1");
+            if (bd.Defense > 0) parts.Add($"defence +{bd.Defense * 100:0}% to fleets defending here");
+        }
+        return string.Join(" · ", parts);
+    }
+}

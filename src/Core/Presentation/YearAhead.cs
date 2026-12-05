@@ -11,7 +11,9 @@ namespace Praetoria.Core.Presentation;
 /// built, hastening, tutors, allowances, the household's keep, a relative's own earnings paid over to them), and of manpower no more
 /// than the worlds can muster. The top bar's small figures are this; so are "the year ahead" on the House window and the Exchange, the
 /// question End Year asks, the warning before ruin, and what the year in brief says the top bar foretold. Its lines add up to its figure
-/// for every good (<see cref="Lines"/>). Amounts are in the books' units: hundreds of credits. Read only.
+/// for every good (<see cref="Lines"/>). Amounts are in the books' units: hundreds of credits. Read only. Since 2026-12-05 it also counts
+/// the house's standing orders on the Exchange (<see cref="Orders"/>, <see cref="StandingOrders"/>): a deficit of helium-3 an order buys
+/// is a deficit no more, and the order's price is in the credits.
 /// </summary>
 public sealed class YearAhead
 {
@@ -22,25 +24,28 @@ public sealed class YearAhead
         /// <summary>It goes out this year only: the work ends, the tutor leaves, the allowance is changed.</summary>
         public bool Once => Kind == OnceKind;
     }
-    public const string OnceKind = "once", MusterKind = "muster";
+    public const string OnceKind = "once", MusterKind = "muster", OrderKind = StandingOrders.Kind;
 
     /// <summary>The standing ledger, fleets and their fuel included: what the house clears each year while nothing changes.</summary>
     public Ledger Ledger { get; }
     /// <summary>What goes out this year only (<see cref="HouseAccounts.Outgoings"/>).</summary>
     public IReadOnlyList<(string what, Resources cost)> Outgoings { get; }
-    /// <summary>The year ahead for each good: the standing ledger less this year's outgoings, manpower kept to what the worlds can muster.
-    /// The top bar's small figures.</summary>
+    /// <summary>What the house's standing orders on the Exchange will buy and sell at the turn of the year, and what they cost or fetch:
+    /// each a line with the good and the credits (<see cref="StandingOrders.Ahead"/>).</summary>
+    public IReadOnlyList<(string what, Resources delta)> Orders { get; }
+    /// <summary>The year ahead for each good: the standing ledger less this year's outgoings, with the standing orders, manpower kept to
+    /// what the worlds can muster. The top bar's small figures.</summary>
     public Resources Net { get; }
     /// <summary>Manpower the year would bring that the worlds cannot keep, or that stands down from more than they can (0 or more).</summary>
     public int Unmustered { get; }
     /// <summary>What the house's worlds can muster.</summary>
     public int Muster { get; }
 
-    private YearAhead(House house, HoldingCatalog holdings, World w, Ledger ledger, List<(string what, Resources cost)> outs)
+    private YearAhead(House house, HoldingCatalog holdings, World w, Ledger ledger, List<(string what, Resources cost)> outs, List<(string what, Resources delta)> orders)
     {
-        Ledger = ledger; Outgoings = outs;
+        Ledger = ledger; Outgoings = outs; Orders = orders;
         var net = new Resources();
-        foreach (var r in Resource.All) net.Set(r, ledger.Net.Get(r) - outs.Sum(o => o.cost.Get(r)));
+        foreach (var r in Resource.All) net.Set(r, ledger.Net.Get(r) - outs.Sum(o => o.cost.Get(r)) + orders.Sum(o => o.delta.Get(r)));
         Muster = Economy.MusterCap(w, house.Id, holdings);
         int settled = Economy.MusterSettle(house.Treasury.Manpower, net.Manpower, Muster) - house.Treasury.Manpower;
         Unmustered = net.Manpower - settled; net.Manpower = settled;
@@ -48,20 +53,23 @@ public sealed class YearAhead
     }
 
     /// <summary>The year ahead of a house, or null in a game with no economy (the Academy, a hand-built test world).</summary>
-    public static YearAhead? For(World w, HoldingCatalog holdings, Economy? economy, FleetSystem? fleets, House house)
+    public static YearAhead? For(World w, HoldingCatalog holdings, Economy? economy, FleetSystem? fleets, House house, TradeRules? trade = null)
     {
         if (economy == null) return null;
-        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), HouseAccounts.Outgoings(w, holdings, house, economy));
+        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), HouseAccounts.Outgoings(w, holdings, house, economy),
+            trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>());
     }
     /// <summary>The year ahead of the player's house in a running game.</summary>
     public static YearAhead? For(TurnController tc, ContentDatabase content) =>
-        tc.World.Protagonist is { } p && tc.World.House(p.HouseId) is { } house ? For(tc.World, content.Holdings, tc.Economy, tc.Fleets, house) : null;
+        tc.World.Protagonist is { } p && tc.World.House(p.HouseId) is { } house ? For(tc.World, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade) : null;
 
     /// <summary>What the standing ledger clears a year of a good, the loan's instalment and the fleets included, before what goes out
     /// this year only.</summary>
     public int Standing(string resource) => Ledger.Net.Get(resource);
     /// <summary>What goes out this year only of a good (0 or more).</summary>
     public int ThisYearOnly(string resource) => Outgoings.Sum(o => o.cost.Get(resource));
+    /// <summary>What the standing orders add of a good (a purchase's good, a sale's credits) or take (a purchase's credits).</summary>
+    public int ByOrders(string resource) => Orders.Sum(o => o.delta.Get(resource));
     /// <summary>The loan's instalment this year (0 or more), one of the standing ledger's lines.</summary>
     public int Instalment => -Ledger.Lines.Where(l => l.Kind == "loan" && l.Source == "loan instalment").Sum(l => l.Delta.Credits);
 
@@ -72,6 +80,7 @@ public sealed class YearAhead
         var list = new List<Line>();
         foreach (var l in Ledger.Lines) { int by = l.Delta.Get(resource); if (by != 0) list.Add(new Line(l.Source, l.Kind, by)); }
         foreach (var (what, cost) in Outgoings) { int by = -cost.Get(resource); if (by != 0) list.Add(new Line(what, OnceKind, by)); }
+        foreach (var (what, delta) in Orders) { int by = delta.Get(resource); if (by != 0) list.Add(new Line(what, OrderKind, by)); }
         if (resource == Resource.Manpower && Unmustered != 0) list.Add(new Line("more than your worlds can muster", MusterKind, -Unmustered));
         return list.OrderByDescending(l => Math.Abs(l.By)).ThenBy(l => l.What, StringComparer.Ordinal).ToList();
     }

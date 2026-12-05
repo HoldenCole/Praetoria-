@@ -1,0 +1,26 @@
+@inject GameClient G
+@* "Buy the shortfall" (docs/QOL_PLAYTEST.md 20): beside a plate locked for want of goods, one click buys what is missing on the Exchange
+   at the price the house pays. The price is on the plate before it is clicked, and the tooltip says what is bought; it is locked, with
+   why, when a good cannot be had or the treasury could not then pay the credits the thing also costs. Shown only when want of goods is
+   what stops the thing (Shortfall.ForWant): the caller passes what it asks for on the day (Shortfall.Now) and its refusal. *@
+@{
+    var w = G.World!; var me = w.Protagonist; var house = me != null ? w.House(me.HouseId) : null;
+}
+@if (house != null && me != null && Shortfall.ForWant(house, Cost, Refusal))
+{
+    var q = Shortfall.Quote(w, G.Content!.Trade, house.Id, Cost); var cost = Cost; string pid = me.Id;
+    <Plate Label="Buy the shortfall" Icon="trade" Small="@Small" CostIcon="credits" CostText="@(q.Exact > 0 ? Money.Exact(q.Exact) : "")"
+           Locked="@(q.Refusal != null)" Disabled="@(q.Refusal != null)" ShowNeed="false" Need="@(q.Refusal ?? "")" Class="@("shortfall-buy" + (Class.Length > 0 ? " " + Class : ""))"
+           Tip="@($"[trade] Buy the shortfall\nBuys {q.Says} on the Exchange for {Money.Exact(q.Exact)}, at the price the house pays, so that {What} can be begun.{(q.Refusal != null ? $"\nCannot now: {q.Refusal}." : "")}\nkey: Click to buy it")"
+           data-shortfall="@q.Says" data-shortfall-cost="@q.Exact" OnClick="() => G.Execute(new BuyShortfallCommand(pid, cost, G.Content!.Trade))" />
+}
+@code {
+    /// <summary>What the thing asks for on the day it is begun (the first year's share of a project).</summary>
+    [Parameter, EditorRequired] public Resources Cost { get; set; } = new();
+    /// <summary>Why the thing cannot be done now: the plate shows only when it is the treasury's "… short" with goods in it.</summary>
+    [Parameter] public string? Refusal { get; set; }
+    /// <summary>What it is for, as the tooltip says it: "the power plant".</summary>
+    [Parameter] public string What { get; set; } = "it";
+    [Parameter] public bool Small { get; set; } = true;
+    [Parameter] public string Class { get; set; } = "";
+}

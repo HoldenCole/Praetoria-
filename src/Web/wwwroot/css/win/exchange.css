@@ -138,3 +138,7 @@
 .ex-sale .ui-table td.ex-td-l { white-space: nowrap; }
 .ex-sale .ui-order .ui-order-nm { flex: 1 0 100%; white-space: normal; line-height: 1.25; }
 .ex-sale .ui-order .ui-order-sp { display: none; }
+
+/* a standing order for the chosen good, under the goods table (docs/ECONOMY_MARKET.md, "Standing orders") */
+.ex-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6667rem; padding: .4667rem .6667rem; border-top: 1px solid rgba(201,162,74,.2); }
+.ex-standing-say { flex: 1 1 14rem; margin: 0; font-size: .8667rem; }

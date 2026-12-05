@@ -33,3 +33,37 @@ public sealed class SellGoodCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { MarketSystem.Sell(ctx.World, _trade, HouseOf(ctx.World)!, _good, _units); }
 }
+
+/// <summary>Buy, in one click, the goods a thing needs and the house lacks (docs/QOL_PLAYTEST.md 20: "buy the shortfall on a plate locked
+/// for want of goods"): one order a good on the Exchange, at the price the house pays. Refused when a good cannot be had, or the treasury
+/// could not then pay the credits the thing costs as well.</summary>
+public sealed class BuyShortfallCommand : ICommand
+{
+    private readonly Resources _cost; private readonly TradeRules _trade;
+    public BuyShortfallCommand(string actorId, Resources cost, TradeRules trade) { ActorId = actorId; _cost = cost.Clone(); _trade = trade; }
+    public string ActorId { get; }
+    public string Describe() => "buy the shortfall";
+    private string? HouseOf(World w) => w.Char(ActorId) is { Alive: true } c ? c.HouseId : null;
+    public ShortfallQuote Quote(World w) => HouseOf(w) is { } h ? Shortfall.Quote(w, _trade, h, _cost) : new ShortfallQuote(new Resources(), 0, "no house");
+    public string? Refusal(CommandContext ctx) => Quote(ctx.World).Refusal;
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => Shortfall.Buy(ctx.World, _trade, HouseOf(ctx.World)!, _cost);
+}
+
+/// <summary>Give, change or take away (units 0) a standing order: so many units of a good bought or sold every year at the turn of the
+/// year (docs/ECONOMY_MARKET.md, "Standing orders").</summary>
+public sealed class StandingOrderCommand : ICommand
+{
+    private readonly string _good; private readonly bool _sell; private readonly int _units; private readonly TradeRules _trade;
+    public StandingOrderCommand(string actorId, string good, bool sell, int units, TradeRules trade) { ActorId = actorId; _good = good; _sell = sell; _units = units; _trade = trade; }
+    public string ActorId { get; }
+    public string Describe() => _units <= 0 ? $"stop the standing order for {Resource.Label(_good)}" : $"{(_sell ? "sell" : "buy")} {_units} {Resource.Label(_good)} every year";
+    private string? HouseOf(World w) => w.Char(ActorId) is { Alive: true } c && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == c.Id ? c.HouseId : null;
+    public string? Refusal(CommandContext ctx) => HouseOf(ctx.World) is { } h ? StandingOrders.Refusal(ctx.World, _trade, h, _good, _sell, _units) : "only the head of a house gives the Exchange its orders";
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; string h = HouseOf(w)!; StandingOrders.Set(w, _trade.Market, h, _good, _sell, _units);
+        w.Log(_units <= 0 ? $"{w.House(h)!.Name} stops its standing order for {Resource.Label(_good)} on the Exchange." : $"{w.House(h)!.Name} orders the Exchange to {(_sell ? "sell" : "buy")} {_units} {Resource.Label(_good)} for it every year.");
+    }
+}

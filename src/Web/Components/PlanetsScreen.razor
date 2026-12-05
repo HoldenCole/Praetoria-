@@ -154,14 +154,17 @@
             <span class="wl-pl">Region</span>
             <Select Options="@RegionOptions(regions)" Value="@(_region ?? "")" Placeholder="All the regions" OnChange="v => _region = v.Length == 0 ? null : v" Tip="Show one region's worlds, or all of them" />
             @if (_region != null) { <button class="ui-link" @onclick="() => _region = null">All the regions<Icon Name="chev" Size="11" Class="flat" /></button> }
+            @* yours only (docs/QOL_PLAYTEST.md 9): the regions where none is yours are left out with the rest *@
+            <Check Value="_mineOnly" Label="Yours only" Class="wl-mine-only" Tip="Show only the worlds your house holds" OnChange="v => _mineOnly = v" />
         </div>
-        @foreach (var r in shown)
+        @if (_mineOnly && !shown.Any(r => r.SystemIds.Any(id => nodes[id].IsPlayerTerritory))) { <EmptyState Icon="ringed-planet" Text="@(_region == null ? "No world of the Reach is yours." : "No world of yours in this region.")" /> }
+        @foreach (var r in shown.Where(r => !_mineOnly || r.SystemIds.Any(id => nodes[id].IsPlayerTerritory)))
         {
             int mineHere = r.SystemIds.Count(id => nodes[id].IsPlayerTerritory);
             <Section Title="@r.Name" Count="@r.SystemIds.Count.ToString()" Info="@($"{Cap(r.Culture)} culture, the {r.Ring} ring. {(r.DominantHouseName != null ? r.DominantHouseName + " dominates it" : "No house dominates it")}{(r.FreeMarch ? "; it is a free march, answering to nobody" : "")}{(r.StateName != null ? "; it is " + r.StateName : "")}. Unrest {r.Unrest}. {r.Description}")">
                 <Right><span class="wl-ring ring @r.Ring">@r.Ring</span>@if (mineHere > 0) { <span><b>@mineHere</b> yours</span> }@if (r.Unrest > 0) { <span class="@(r.Unrest >= 50 ? "ui-down" : "")" title="Regional unrest"><Icon Name="threat" Tone="@(r.Unrest >= 50 ? "ember" : "ivory")" Size="14" /><b class="@(r.Unrest >= 50 ? "ui-down" : "")">@r.Unrest</b></span> }</Right>
                 <ChildContent>
-                @foreach (var id in r.SystemIds)
+                @foreach (var id in r.SystemIds.Where(id => !_mineOnly || nodes[id].IsPlayerTerritory))
                 {
                     var n = nodes[id]; var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null; string sid = id; bool open = id == _focus;
                     var planet = n.PlanetHoldingId != null ? w.Holding(n.PlanetHoldingId) : null;
@@ -225,7 +228,7 @@
         if (k.Muster > 0) yield return ("manpower", "ivory", "+" + k.Muster, "More manpower the holder can keep");
     }
     [Parameter] public EventCallback<string> OnFocus { get; set; }
-    private string? _focus, _region;
+    private string? _focus, _region; private bool _mineOnly;
     private const string Apos = "'";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private void Pick(string key) => _tab = key;

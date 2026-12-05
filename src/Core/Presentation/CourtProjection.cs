@@ -49,9 +49,19 @@ public sealed record VentureOption(string DefId, string Name, string Description
 {
     /// <summary>What its earnings swing on, where they do: a war, the peace, a price that is spiking. Empty for a steady trade.</summary>
     public string Swing { get; init; } = "";
+    /// <summary>The region its system lies in, for the filter (docs/QOL_PLAYTEST.md 9).</summary>
+    public string RegionId { get; init; } = "";
+    public string RegionName { get; init; } = "";
+    /// <summary>Years until it has paid for itself, rounded up; <see cref="int.MaxValue"/> when it never does at these prices: a key to sort by.</summary>
+    public int PaybackYears { get; init; } = int.MaxValue;
 }
-/// <summary>A belt the house could stake a claim in.</summary>
-public sealed record ClaimOption(string SystemId, string SystemName, int Belt, int Staked, string? Refusal);
+/// <summary>A belt the house could stake a claim in. <paramref name="Lanes"/>: lanes from the nearest system the house holds anything in
+/// (0 = one of its own, -1 = none held, so any is in reach); a claim is staked only within one lane.</summary>
+public sealed record ClaimOption(string SystemId, string SystemName, int Belt, int Staked, string? Refusal, int Lanes = -1)
+{
+    /// <summary>Within reach: in or next to a system the house holds (or the house holds none).</summary>
+    public bool InReach => Lanes <= 1;
+}
 /// <summary>A world of the house's that broke away and may be bought back.</summary>
 public sealed record ReclaimOption(string HoldingId, string HoldingName, string FreeHouseName, int Price, string? Refusal);
 /// <summary>The capital: who holds it, and what it gives.</summary>
@@ -338,11 +348,19 @@ public static class CourtProjection
                         var refusal = new FoundBusinessCommand(p.Id, def.Id, sys.Id, bc, content.Holdings, content.Titles).Refusal(ctx);
                         if (refusal != null && !own.Contains(sys.Id)) continue;
                         var (perYear, payback) = vs != null ? vs.Prospectus(w, house.Id, def, sys.Id) : (0, double.PositiveInfinity);
+                        var region = w.Galaxy.Region(sys.RegionId);
                         ventureOptions.Add(new VentureOption(def.Id, def.Name, def.Description, sys.Id, sys.Name, Bundle(def.Cost), refusal, perYear, double.IsInfinity(payback) ? "never, at these prices" : $"{Counted.Years((long)(Math.Ceiling(payback)))}",
-                            def.BuildTurns, Bundle(ProjectSystem.Split(def.Cost, def.BuildTurns).First), def.Sector) { Swing = SwingOf(def) });
+                            def.BuildTurns, Bundle(ProjectSystem.Split(def.Cost, def.BuildTurns).First), def.Sector)
+                        { Swing = SwingOf(def), RegionId = sys.RegionId, RegionName = region?.Name ?? "", PaybackYears = double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)) });
                     }
+                // lanes from the house's own systems, one search from all of them at once: the belts within reach are listed first (docs/QOL_PLAYTEST.md 9)
+                var lanes = new Dictionary<string, int>(StringComparer.Ordinal); var frontier = new Queue<string>();
+                foreach (var s0 in w.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).Select(h => h.SystemId).Distinct().OrderBy(x => x, StringComparer.Ordinal)) { lanes[s0] = 0; frontier.Enqueue(s0); }
+                while (frontier.Count > 0) { var cur = frontier.Dequeue(); foreach (var n in w.Galaxy.Neighbors(cur)) if (!lanes.ContainsKey(n)) { lanes[n] = lanes[cur] + 1; frontier.Enqueue(n); } }
+                bool holdsNone = lanes.Count == 0;
                 foreach (var sys in w.Galaxy.Systems.Values.Where(s => s.Belt > 0).OrderBy(s => s.Id, StringComparer.Ordinal))
-                    claimOptions.Add(new ClaimOption(sys.Id, sys.Name, sys.Belt, w.Holdings.Values.Count(h => h.IsClaim && h.SystemId == sys.Id), new StakeClaimCommand(p.Id, sys.Id, content.Holdings, bc).Refusal(ctx)));
+                    claimOptions.Add(new ClaimOption(sys.Id, sys.Name, sys.Belt, w.Holdings.Values.Count(h => h.IsClaim && h.SystemId == sys.Id), new StakeClaimCommand(p.Id, sys.Id, content.Holdings, bc).Refusal(ctx),
+                        holdsNone ? -1 : lanes.TryGetValue(sys.Id, out int ln) ? ln : int.MaxValue));
             }
         }
 

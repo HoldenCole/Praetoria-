@@ -87,11 +87,11 @@
                 <div class="ex-goods">
                     <DataTable Class="ex-table" data-goods-table="1">
                         <Head>
-                            <th title="Hover a good for what moves its price and for your own prices">Good</th><th title="The market's price: what a unit settles at this year, before anyone's spread. Nobody pays it: you pay more for a unit and get less for one, by your spread and the law of trade. Hover a good for your two prices.">Market price</th><th title="The last twelve years">12 years</th><th title="The change over five years">5 yrs</th><th title="What the merchants hold">Stock</th>
-                            <th title="What your house holds, and what it makes or burns a year; and all there is in the Reach: the merchants' stock and every house's store. Who holds the most is under the table.">Held</th>
+                            <th @attributes='_goodsSort.Th(this, "name", "Hover a good for what moves its price and for your own prices.", "", firstDesc: false)'>Good</th><th @attributes='_goodsSort.Th(this, "price", "The market&#39;s price: what a unit settles at this year, before anyone&#39;s spread. Nobody pays it: you pay more for a unit and get less for one, by your spread and the law of trade. Hover a good for your two prices.")'>Market price</th><th title="The last twelve years">12 years</th><th @attributes='_goodsSort.Th(this, "change", "The change over five years.")'>5 yrs</th><th @attributes='_goodsSort.Th(this, "stock", "What the merchants hold.")'>Stock</th>
+                            <th @attributes='_goodsSort.Th(this, "held", "What your house holds, and what it makes or burns a year; and all there is in the Reach: the merchants&#39; stock and every house&#39;s store. Who holds the most is under the table.")'>Held</th>
                         </Head>
                         <ChildContent>
-                        @foreach (var g in goods)
+                        @foreach (var g in _goodsSort.Order(goods, (g, k) => k switch { "name" => g.Name, "price" => g.Price, "change" => g.ChangePct, "stock" => g.Stock, "held" => g.Held, _ => null }))
                         {
                             string gid = g.Id; bool on = sel?.Id == g.Id;
                             <tr class="@(on ? "on" : "") @(g.Price >= g.Base * 1.5 ? "spike" : g.Price <= g.Base * 0.7 ? "slump" : "")" title="@RowTip(g)" data-good="@g.Id" @onclick="() => _sel = gid">
@@ -120,6 +120,29 @@
                         }
                         </OrderBar>
                     </DataTable>
+                    @if (sel != null && mk is { Embargoed: false } && (sel.CanBuy || sel.CanSell))
+                    {
+                        @* a standing order (docs/QOL_PLAYTEST.md 20; docs/ECONOMY_MARKET.md, "Standing orders"): so many units bought or sold every
+                           year as the year turns, as Stellaris's market has, so that a deficit need not be bought by hand each year *@
+                        var so = StandingOrders.Find(w, house.Id, sel.Id); string soId = sel.Id; var ya = G.YearAhead();
+                        int burns = Math.Max(0, -((ya?.Net.Get(sel.Id) ?? 0) - (ya?.ByOrders(sel.Id) ?? 0)));
+                        bool soSell = _soSell.TryGetValue(sel.Id, out var ss) ? ss : so?.Sell ?? !sel.CanBuy;
+                        int soUnits = Math.Clamp(_soUnits.TryGetValue(sel.Id, out var su) ? su : so?.Units ?? Math.Max(1, burns), 1, StandingOrders.Most);
+                        var give = new StandingOrderCommand(pid, soId, soSell, soUnits, t); var noGive = give.Refusal(G.Ctx);
+                        var sample = StandingOrders.Preview(w, t, new StandingOrder { HouseId = house.Id, Good = sel.Id, Sell = soSell, Units = soUnits });
+                        bool same = so != null && so.Sell == soSell && so.Units == soUnits;
+                        <div class="hs-order ex-standing" data-standing-for="@sel.Id" data-standing-on="@(so != null ? (so.Sell ? "sell" : "buy") + ":" + so.Units : "")">
+                            <span class="ui-seg-l" title="A standing order: the Exchange buys or sells so many units for the house every year as the year turns, at that year's price, until it is stopped.">Every year</span>
+                            <Segmented Value="@(soSell ? "sell" : "buy")" Options="@(new List<(string, string, string)> { ("buy", "Buy", sel.CanBuy ? "Buy so many every year" : "Not to be bought"), ("sell", "Sell", sel.CanSell ? "Sell so many every year, or what is held if less" : "Not to be sold") })"
+                                       Refusal="@(k => k == "buy" && !sel.CanBuy ? "not to be bought" : k == "sell" && !sel.CanSell ? "not to be sold" : null)" OnChange='k => _soSell[soId] = k == "sell"' />
+                            <Stepper Label="Units" LabelTip="How many units every year, up to 99." Value="soUnits" Min="1" Max="@StandingOrders.Most" Input="true" Live="true" InputLabel="Units every year" OnChange="v => _soUnits[soId] = v" />
+                            <Plate Label="@(so == null ? "Give the order" : same ? "Order given" : "Change the order")" Icon="trade" Small="true" Class="@(same ? "down" : "")" Locked="@(noGive != null || same)" Disabled="@(noGive != null || same)" ShowNeed="false" Need="@(noGive ?? "")" data-standing-give="@soUnits"
+                                   Tip="@($"[trade] {(soSell ? "Sell" : "Buy")} {soUnits} {sel.Name.ToLowerInvariant()} every year\nAs the year turns, before your people act, at that year's price. At this year's it would {(soSell ? "fetch" : "cost")} {(sample.units > 0 ? Money.Exact(sample.exact) : "nothing")}{(sample.why != null && sample.units < soUnits ? $" ({sample.units} of {soUnits}: {sample.why})" : "")}. It is counted in the year ahead, and said when it falls short.{(sel.Id == Resource.Helium3 ? "\nYour marshal buys only the fuel it leaves short: the order runs first." : "")}")"
+                                   OnClick="() => G.Execute(give)" />
+                            @if (so != null) { <Plate Label="Stop it" Small="true" data-standing-stop="1" Tip="@($"Stop the standing order for {sel.Name.ToLowerInvariant()}: nothing more is bought or sold by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, soId, false, 0, t))" /> }
+                            <span class="ex-standing-say hs-note">@(so is { LastTurn: >= 0 } ? so.LastSays : burns > 0 && !soSell ? $"The year ahead burns {burns} more than the house brings up: {burns} a year keeps the stores level." : so != null ? "Given: it runs first as this year ends." : "")</span>
+                        </div>
+                    }
                     @if (sel != null)
                     {
                         <p class="ex-cause" data-good-cause="@sel.Id"><b>@sel.Name:</b> @Cap(sel.Cause)@(sel.BuyRefusal != null ? " · " + sel.BuyRefusal : "")@if (sel.CornerHouseId.Length > 0) { <span data-good-corner-word="@sel.Id" title="@CornerWord(sel)"> · @CornerPill(sel). @RowWord(sel)</span> }</p>
@@ -129,6 +152,26 @@
                 </ChildContent>
             </Section>
 
+            @if (StandingOrders.Of(w, house.Id).ToList() is { Count: > 0 } orders)
+            {
+                @* the house's standing orders, each with what it did the last time; said only when there are some (quiet by default) *@
+                <div data-standing-orders="@orders.Count">
+                <Section Title="Standing orders" Count="@orders.Count.ToString()" Info="Goods the Exchange buys or sells for the house every year as the year turns, before the house's people act, at that year's price, until they are stopped. They are counted in the year ahead, in the top bar and the ledger. A purchase the treasury cannot pay for in full buys what it can, and says so. Your marshal buys only the fuel an order has left short.">
+                    <ChildContent>
+                    @foreach (var o in orders)
+                    {
+                        var pv = StandingOrders.Preview(w, t, o); string og = o.Good; var gl = goods.FirstOrDefault(g => g.Id == o.Good);
+                        <Row Name="@($"{(o.Sell ? "Sell" : "Buy")} {o.Units} {Resource.Label(o.Good).ToLowerInvariant()} every year")" SubText="@(o.LastTurn >= 0 ? o.LastSays : $"Given in year {o.Since}: it runs first as this year ends.")" Class="ex-standing-row" data-standing-order="@o.Good" OnClick="() => _sel = og"
+                             Tip="@($"{(o.Sell ? "Sold" : "Bought")} at the turn of every year. At this year's price: {(pv.units > 0 ? $"{pv.units} for {Money.Exact(pv.exact)}" : "nothing")}{(pv.why != null ? $" ({pv.why})" : "")}.\nkey: Click for the good")">
+                            <Picture><span class="ui-medal hs-medal"><Icon Name="@IconOf(o.Good)" Tone="@ToneOf(o.Good)" Size="20" /></span></Picture>
+                            <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Tip="At this year's price, a year" /></Cells>
+                            <Action><Plate Label="Stop it" Small="true" Stop="true" Tip="@($"Stop it: nothing more of {Resource.Label(o.Good).ToLowerInvariant()} is {(o.Sell ? "sold" : "bought")} by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, og, false, 0, t))" /></Action>
+                        </Row>
+                    }
+                    </ChildContent>
+                </Section>
+                </div>
+            }
             <div data-holders-fold>
             @if (!_holders) { <div class="ex-holders-link"><Link data-holders-toggle="1" OnClick="() => _holders = !_holders" Label="Who holds what: show what a corner would take" Tip="@FromStores()" /></div> }
             else
@@ -188,6 +231,9 @@
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private readonly Dictionary<string, int> _qty = new();
+    // the goods table's sort (docs/QOL_PLAYTEST.md 9), and the standing order being written for each good before it is given
+    private readonly TableSort _goodsSort = new();
+    private readonly Dictionary<string, bool> _soSell = new(); private readonly Dictionary<string, int> _soUnits = new();
     private int Qty(string good) => _qty.TryGetValue(good, out var q) ? q : 5;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);

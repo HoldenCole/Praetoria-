@@ -23,9 +23,9 @@ else
     <ChildContent>
     <div class="ex-shares">
         <DataTable Class="ex-table" data-shares-table="1">
-            <Head><th>Company</th><th>Price</th><th title="The last twelve years">12 years</th><th title="What it earned last year, and the dividend it declared as a share of its price">Pays</th><th title="Shares on the float, of all its shares">Float</th><th>You hold</th></Head>
+            <Head><th @attributes='_sort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sort.Th(this, "price", "A share&#39;s price.")'>Price</th><th title="The last twelve years">12 years</th><th @attributes='_sort.Th(this, "pays", "What it earned last year, and the dividend it declared as a share of its price.")'>Pays</th><th @attributes='_sort.Th(this, "float", "Shares on the float, of all its shares.")'>Float</th><th @attributes='_sort.Th(this, "held", "Shares the house holds.")'>You hold</th></Head>
             <ChildContent>
-            @foreach (var c in ex.Companies)
+            @foreach (var c in _sort.Order(ex.Companies, (c, k) => k switch { "name" => c.Name, "price" => c.Price, "pays" => c.YieldPct, "float" => c.Float, "held" => c.Held, _ => null }))
             {
                 string cid = c.Id; bool on = sel?.Id == c.Id;
                 <tr class="@(on ? "on" : "") @(c.Directed ? "mine" : "")" title="@($"{c.Name}: {c.SectorName}{(c.OutlookPct != 0 ? $" ({(c.OutlookPct > 0 ? "+" : "−")}{Math.Abs(c.OutlookPct)}% outlook)" : "")}, {(c.Directed ? "you direct it" : $"directed by {c.ControllerName}")}{(c.MonopolyName.Length > 0 ? $", monopoly of {c.MonopolyName}" : "")}\n{Cap(c.Cause)}\nkey: Click to put it in the order bar")" data-company="@c.Id" @onclick="() => _sel = cid">
@@ -175,6 +175,8 @@ else
 }
 
 @code {
+    // the companies sort by any column (docs/QOL_PLAYTEST.md 9)
+    private readonly TableSort _sort = new();
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private static readonly int[] Payouts = { 0, 25, 50, 75, 100 };
     private string _grantee = string.Empty; private string? _sel;

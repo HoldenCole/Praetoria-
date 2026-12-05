@@ -420,3 +420,25 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-loan-bar { margin: .2667rem var(--hs-gut-r) .4rem var(--hs-gut-l); }
 .hs-loan-bar .hs-terms { flex: 1 0 100%; order: 9; padding-left: 1.6rem; font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); white-space: normal; }
 .hs-loan-bar .ui-need { font: 500 .9333rem/1.3 var(--f-ui); color: var(--warn); }
+
+/* the build list as a table (docs/QOL_PLAYTEST.md 8): what each yields, keeps and clears, when it pays back, sorted by any of them */
+.hs-build-filters { padding: 0 .2667rem; }
+.hs-build-table .ui-table th, .hs-build-table .ui-table td { padding: 0 .3333rem; }
+.hs-build-table .ui-table td:first-child { height: auto; padding-top: .3rem; padding-bottom: .3rem; max-width: 13.3333rem; overflow: hidden; text-overflow: ellipsis; }
+.hs-bt-nm { display: inline-flex; align-items: center; gap: .3333rem; }
+.hs-bt-also { display: block; font-weight: 400; font-size: .7333rem; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; }
+.hs-bt-cost small { font-size: .7333rem; }
+.hs-bt-acts { display: inline-flex; gap: .3333rem; align-items: center; justify-content: flex-end; }
+.hs-build-table tr.locked .hs-bt-nm { color: var(--ink-dim); }
+.ui-btn.warn { box-shadow: inset 0 0 0 1px var(--ember, #e0553f); }
+.hs-share-note .icon { vertical-align: -2px; }
+.ui-mini { display: inline-flex; align-items: center; gap: .4rem; } .ui-mini-p { display: inline-flex; align-items: center; gap: .1333rem; }
+.ui-mini .icon { width: .8rem; height: .8rem; }
+
+/* the ledger's goods at their worth (the map's playtest: "the ledger counts credits only"), and last year's turn besides line by line */
+.hs-led-worth { flex: none; font: 500 .7333rem/1 var(--f-ui); opacity: .85; }
+.hs-led-src.worth { font-style: italic; color: var(--ink-dim); cursor: help; padding-left: 1.5333rem; } .hs-led-amt.worth { font-style: italic; }
+.hs-fall-subs { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .8rem; row-gap: .2rem; margin: .4rem var(--hs-gut-r) .2667rem calc(var(--hs-gut-l) + 1.6rem); font: 500 .8667rem/1.2 var(--f-ui); }
+.hs-fall-subs-hd { grid-column: 1 / -1; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: .1333rem; cursor: help; }
+.hs-fall-sub-l { color: var(--ink-dim); cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hs-fall-sub-n { text-align: right; font-variant-numeric: tabular-nums; }
+.hs-idle .icon { vertical-align: -2px; }

@@ -421,6 +421,49 @@ given hundreds (the purse's box takes any sum and moves the nearest hundred, `Mo
 
 `tools/browser/numbers.js` plays The Old Lion and The New Man and checks each of these on the screen.
 
+**The ledger and the money trap** (2026-12-05, docs/QOL_PLAYTEST.md 18 and the map's playtest; docs/MONEY.md, "The ledger's goods,
+and the year's turn besides" and "When the money traps itself"):
+
+- A ledger line with goods has a chip with what they are worth at this year's prices (`.hs-led-worth`, `data-led-worth`), and a row
+  under the lines gives the year with the goods counted (`[data-led-whole]`). The standing orders have their own caption and lines
+  (`[data-led-orders]`). Last year's "turn besides" has its lines under it (`.hs-fall-subs`, `[data-besides-lines]`, `data-besides-sum`);
+  they are not `.hs-fall-v`, so the parts that add up to the change are still three.
+- Idle wealth is a note in the Ledger (`[data-idle-wealth]`) with a link to Found a venture. When the steward would draw on the purse
+  with leave, a line heads every tab of the House window (`[data-purse-would-help]`) with the plate that gives it; the leave itself is a
+  row of the Purse tab (`[data-purse-sec=leave]`, `data-purse-leave-on`).
+- A Begin or Found plate whose yearly shares would take the year ahead below nothing has the class `warn` (amber), the whole cost on
+  it ("6,000 in all") and the warning in its tooltip. It is never locked for it.
+
+## Lists that sort and filter (2026-12-05)
+
+From docs/QOL_PLAYTEST.md 8, 9 and 20. Every `DataTable` whose rows a player compares sorts by its heads: the House window's build
+list, the Exchange's goods, companies, ventures for sale, Found a venture and belt claims, the Purse tab's shares, Military's fleets
+near and the navies, the Academy's houses, and the parts sheet. The Houses screen kept its own sortable heads.
+
+- **`TableSort`** (`src/Web/Components/Ui/TableSort.cs`) holds a table's key and direction. `Th(this, key, tip, cls, firstDesc)` gives a
+  head's attributes (`class="sortable"`, `here` and `asc` or `desc` on the head sorted by, `data-sort`, `data-sorted`, `aria-sort`,
+  the click); `Order(rows, (row, key) => value)` sorts, stable, with nulls last. A first click sorts a figure from the most down and a
+  name from A; a second turns it round. The arrow is CSS (`.ui-table th.sortable.here::after`).
+- **Filters** sit above a table in `.ui-filters`: `Check` and `Select` from Ui. The build list has Possible now (on by default) and the
+  kind (`.hs-build-filters`); Found a venture has possible now, the trade, the region and "never pays back" (`[data-found-filters]`);
+  Worlds has Yours only (`.wl-mine-only`).
+- **The build list** (`[data-build-table]`): a row a thing (`data-build-row`, `data-yield`, `data-payback` with −1 for never,
+  `data-cost-worth`), locked rows with what each lacks. By default it sorts by payback, the quickest first.
+- **Found a venture** (`[data-found-table]`): a row a kind (`data-found-kind`, `data-found-places`), the place chosen in the order bar.
+  Belt claims within reach come first, with their lanes (`data-claim-lanes`).
+- **Standing orders** on the Exchange: under the goods table for the good picked (`.ex-standing`, `data-standing-for`, `data-standing-on`
+  as `buy:N` or `sell:N`; `[data-standing-give]`, `[data-standing-stop]`), and the house's orders in their own section
+  (`[data-standing-orders]`, a row each `[data-standing-order]`).
+- **`ShortfallBuy`** (`src/Web/Components/ShortfallBuy.razor`) is the "Buy the shortfall" plate. The caller passes what the thing asks on
+  the day (`Shortfall.Now`) and its refusal; it shows only when want of goods is what stops it, with the price on the plate
+  (`data-shortfall`, `data-shortfall-cost`). It is on the build list, the system panel, Found a venture and Military.
+- **Military with no hull** says what really stops one (`Shortfall.HullBlock`: the materials, the credits, a shipyard, a world) and links
+  to where it is answered (`[data-hull-block]` holds the place: the Exchange's good, the ledger, the worlds), with Buy the shortfall when
+  goods are the want.
+
+`tools/browser/sorting.js` checks the build list's figures, heads and filter, the goods sorted by price, a standing order given, listed,
+in the ledger and stopped, Found a venture by kind, and Worlds Yours only.
+
 ## The court's page
 
 House, *The court*: the seven positions of the house's own court as cards (docs/COURT.md). `CourtPanel.razor`;

@@ -12,8 +12,19 @@
     int earns = mine.Sum(b => b.Earnings), worth = mine.Sum(b => b.Value);
     var settleOn = new[] { w.Protagonist! }.Concat(WealthSystem.Members(w, w.House(w.Protagonist!.HouseId)!).Where(k => k.Id != pid)).ToList();
     var boards = w.Companies.Where(x => !x.Chartered && x.ControllerId == w.Protagonist!.HouseId).OrderBy(x => x.Id, StringComparer.Ordinal).ToList(); if (boards.All(x => x.Id != _payFrom)) _payFrom = string.Empty;
-    var shown = open.Take(_all ? 200 : 12).ToList();
-    var pick = shown.FirstOrDefault(v => v.DefId + "@" + v.SystemId == _pick) ?? shown.FirstOrDefault();
+    // one row a kind of venture, with where it could be founded (docs/QOL_PLAYTEST.md 9): its places now, the best first, or why it can be
+    // founded nowhere now; filtered by region, kind and whether it can be founded now; those that never pay back hidden unless asked for
+    var allOpts = m.Ventures ?? new List<VentureOption>();
+    var regionOpts = new List<Select.Option> { new("", "Every region") }.Concat(allOpts.Where(v => v.RegionId.Length > 0).GroupBy(v => v.RegionId).Select(g => new Select.Option(g.Key, g.First().RegionName)).OrderBy(o => o.Text, StringComparer.Ordinal)).ToList();
+    var sectorOpts = new List<Select.Option> { new("", "Every trade") }.Concat(allOpts.Select(v => v.Sector).Where(x => x.Length > 0).Distinct().OrderBy(x => x, StringComparer.Ordinal).Select(x => new Select.Option(x, Cap(x)))).ToList();
+    var kindsAll = allOpts.Where(v => (_fRegion.Length == 0 || v.RegionId == _fRegion) && (_fSector.Length == 0 || v.Sector == _fSector)).GroupBy(v => v.DefId)
+        .Select(g => { var places = g.Where(v => v.Refusal == null).OrderByDescending(v => v.PerYear).ThenBy(v => v.SystemName, StringComparer.Ordinal).ToList();
+                       return new KindRow(g.Key, places.FirstOrDefault() ?? g.OrderBy(v => v.SystemName, StringComparer.Ordinal).First(), places); })
+        .Where(k => !_fNow || k.Places.Count > 0).ToList();
+    var kinds = kindsAll.Where(k => _fNever || k.Best.PaybackYears != int.MaxValue).ToList(); int never = kindsAll.Count - kinds.Count;
+    kinds = _foundSort.Order(kinds, (k, key) => key switch { "name" => k.Best.Name, "earns" => k.Best.PerYear, "pays" => k.Best.PaybackYears == int.MaxValue ? null : k.Best.PaybackYears, "years" => k.Best.BuildTurns, "places" => k.Places.Count, _ => null }).ToList();
+    var pickKind = kinds.FirstOrDefault(k => k.DefId == _pick) ?? kinds.FirstOrDefault();
+    var pick = pickKind == null ? null : pickKind.Places.FirstOrDefault(v => v.SystemId == _where.GetValueOrDefault(pickKind.DefId)) ?? pickKind.Best;
 }
 <p class="ui-lede ex-lede">@HouseScreen.Bold(mine.Count == 0 ? $"The house owns no venture. {(open.Count > 0 ? $"{open.Count} could be founded with what it holds and where it stands" : "Nothing can be founded with what it holds now")}, or one bought from a house that needs the coin." : $"The house owns {(mine.Count == 1 ? "one venture" : mine.Count + " ventures")}, earning {Money.Show(earns)} a year at this year's prices and worth {Money.Show(worth)}.")</p>
 @if (VentureSystem.BadName(w, w.Protagonist!.HouseId)) { <WarnStrip Icon="alert" Lead="A name for bad business." Class="ex-strip">A venture of the house failed and was wound up: other houses bid a tenth less for what you sell until year @w.Counter(VentureSystem.BadNameKey(w.Protagonist!.HouseId)).</WarnStrip> }
@@ -104,8 +115,8 @@
     </Section>
 }
 
-<Section Title="Found a venture" Count="@open.Count.ToString()" Info="What each would earn at this year's prices, and how long until it has paid for itself. What it yields is goods, not coin; prices move. Click a row to put it in the order bar, with what it costs and the Found plate. A company you direct can pay for it from its own cash, and the venture is then the company's.">
-    <Right>@if (open.Count > 12) { <button class="ui-link" @onclick="() => _all = !_all">@(_all ? "Show the best twelve" : $"Show all {open.Count}")<Icon Name="chev" Size="11" Class="flat" /></button> }</Right>
+<Section Title="Found a venture" Count="@kinds.Count.ToString()" Info="One row a kind of venture: what it would earn at this year's prices where it would do best, and how long until it has paid for itself. What it yields is goods, not coin; prices move. Click a row to put it in the order bar, where you choose where to found it, with what it costs and the Found plate. A company you direct can pay for it from its own cash, and the venture is then the company's.">
+    <Right><span>@(open.Count == 0 ? "None can be founded now" : $"{open.Select(v => v.DefId).Distinct().Count()} can be founded now")</span></Right>
     <ChildContent>
     @if (boards.Count > 0)
     {
@@ -117,19 +128,31 @@
             </span>
         </div>
     }
-    @if (open.Count == 0) { <EmptyState Icon="factory" Text="Nothing can be founded with what the house holds and where it stands." /> }
+    <div class="ui-filters ex-found-filters" data-found-filters>
+        <Check Value="_fNow" Label="Possible now" Tip="Only the kinds that can be founded somewhere now; untick for the rest, with why not" OnChange="v => _fNow = v" />
+        <Select Options="sectorOpts" Value="@_fSector" Placeholder="Every trade" Pick="found-trade" Tip="Show one trade" OnChange="v => _fSector = v" />
+        <Select Options="regionOpts" Value="@_fRegion" Placeholder="Every region" Pick="found-region" Tip="Show the places in one region" OnChange="v => _fRegion = v" />
+        @if (never > 0 || _fNever) { <Check Value="_fNever" Label="@(_fNever ? "Those that never pay back" : $"{never} that never pay back")" Tip="Kinds that would earn nothing or lose money at this year's prices, wherever they stood: hidden unless asked for" OnChange="v => _fNever = v" /> }
+    </div>
+    @if (kinds.Count == 0) { <EmptyState Icon="factory" Text="@(_fNow ? "Nothing of the kind can be founded with what the house holds and where it stands." : "Nothing of the kind.")" /> }
     else
     {
         <div class="ex-found">
         <DataTable Class="ex-table" data-found-table="1">
-            <Head><th>Venture</th><th>Where</th><th title="What it yields is goods, not coin: what a year of it is worth at today's prices, after its keep and the charter. Prices move.">Earns</th><th>Pays back</th><th>Built in</th></Head>
+            <Head>
+                <th @attributes='_foundSort.Th(this, "name", "The kind of venture.", "", firstDesc: false)'>Venture</th>
+                <th @attributes='_foundSort.Th(this, "places", "Where it would do best, and how many other places it could be founded now.")'>Where</th>
+                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today&#39;s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
+                <th @attributes='_foundSort.Th(this, "pays", "Years until it has paid for itself, where it would do best.", "", firstDesc: false)'>Pays back</th>
+                <th @attributes='_foundSort.Th(this, "years", "Years to build.", "", firstDesc: false)'>Built in</th>
+            </Head>
             <ChildContent>
-            @foreach (var v in shown)
+            @foreach (var k in kinds)
             {
-                string key = v.DefId + "@" + v.SystemId; bool on = pick == v;
-                <tr class="@(on ? "on" : "")" title="@($"{v.Name}: {v.Description}{(v.Sector.Length > 0 ? $" ({v.Sector})" : "")}{(v.Swing.Length > 0 ? $"\n{v.Swing}" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _pick = key">
-                    <td><Icon Name="factory" Tone="@(v.PerYear > 0 ? "brass" : "ivory")" Size="16" />@v.Name</td>
-                    <td class="ex-td-l">@v.SystemName</td>
+                var v = k.Best; string kid = k.DefId; bool on = pickKind == k; bool can = k.Places.Count > 0;
+                <tr class="@(on ? "on" : "") @(can ? "" : "ex-locked")" data-found-kind="@k.DefId" data-found-places="@k.Places.Count" data-earns="@v.PerYear" title="@($"{v.Name}: {v.Description}{(v.Sector.Length > 0 ? $" ({v.Sector})" : "")}{(v.Swing.Length > 0 ? $"\n{v.Swing}" : "")}{(can ? $"\nCan be founded at {string.Join(", ", k.Places.Select(x => x.SystemName))}" : $"\nNot now: {v.Refusal}")}\nkey: Click to put it in the order bar")" @onclick="() => _pick = kid">
+                    <td>@if (can) { <Icon Name="factory" Tone="@(v.PerYear > 0 ? "brass" : "ivory")" Size="16" /> } else { <Icon Name="padlock" Tone="ivory" Size="14" /> }@v.Name</td>
+                    <td class="ex-td-l">@(can ? v.SystemName : "nowhere now")@if (k.Places.Count > 1) { <small> and @(k.Places.Count - 1) more</small> }</td>
                     <td class="@(v.PerYear > 0 ? "ui-up" : "ui-warn-t")">@HouseScreen.Sg(v.PerYear)@if (v.Swing.Length > 0) { <small class="ex-swing" data-swing title="@v.Swing">&nbsp;swings</small> }</td>
                     <td>@v.Payback</td>
                     <td>@(v.BuildTurns <= 0 ? "at once" : v.BuildTurns == 1 ? "a year" : $"{v.BuildTurns} years")</td>
@@ -137,22 +160,30 @@
             }
             </ChildContent>
             <OrderBar>
-            @if (pick != null)
+            @if (pickKind != null && pick != null)
             {
-                var foundCmd = new FoundBusinessCommand(pid, pick.DefId, pick.SystemId, c.Businesses, c.Holdings, c.Titles, _payFrom); var foundNo = _payFrom.Length > 0 ? foundCmd.Refusal(new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0))) : null;
+                var def = c.Businesses.Def(pickKind.DefId); bool canFound = pickKind.Places.Count > 0;
+                var foundCmd = new FoundBusinessCommand(pid, pick.DefId, pick.SystemId, c.Businesses, c.Holdings, c.Titles, _payFrom);
+                var foundNo = canFound ? (_payFrom.Length > 0 ? foundCmd.Refusal(new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0))) : null) : pick.Refusal ?? "it cannot be founded now";
+                var share = canFound && _payFrom.Length == 0 && def != null ? MoneyTrap.Shares(w, w.House(w.Protagonist!.HouseId)!, G.YearAhead(), def.Cost, def.BuildTurns) : null;
+                string pk = pickKind.DefId;
                 <span class="ui-order-nm"><Icon Name="factory" Tone="brass" Size="18" />@pick.Name</span>
-                <span class="ex-quote">at @pick.SystemName · @pick.Cost@(pick.BuildTurns > 1 ? $" · {pick.First} a year" : "")</span>
+                @if (pickKind.Places.Count > 1)
+                {
+                    <Select Options="@pickKind.Places.Select(x => new Select.Option(x.SystemId, x.SystemName, $"{HouseScreen.Sg(x.PerYear)} a year, pays back {(x.PaybackYears == int.MaxValue ? "never" : "in " + x.Payback)}{(x.RegionName.Length > 0 ? " · " + x.RegionName : "")}")).ToList()" Value="@pick.SystemId" Pick="found-where" Tip="Where to found it: each place with what it would earn there" OnChange="v => _where[pk] = v" />
+                }
+                <span class="ex-quote">@(canFound ? $"at {pick.SystemName} · " : "")@pick.Cost@(pick.BuildTurns > 1 ? $" · {pick.First} a year" : "")</span>
+                @if (!canFound) { <span class="ui-need ex-order-warn">@Cap(foundNo ?? "")</span> }
+                else if (share != null) { <span class="ui-need ex-order-warn" data-found-share-warn>@share</span> }
                 <span class="ui-order-sp"></span>
-                <Plate Label="Found" Icon="build" Primary="true" Locked="@(foundNo != null)" Disabled="@(foundNo != null)" ShowNeed="false" Need="@(foundNo ?? "")" Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $", {pick.First} a year over {pick.BuildTurns} years" : "")}\nEarns: {HouseScreen.Sg(pick.PerYear)} a year at this year's prices\nPays back: {pick.Payback}")" OnClick="() => G.Execute(foundCmd)" />
+                @if (!canFound && def != null) { <ShortfallBuy Cost="@Shortfall.Now(def.Cost, def.BuildTurns)" Refusal="@pick.Refusal" What="@pick.Name.ToLowerInvariant()" Small="false" /> }
+                <Plate Label="Found" Icon="build" Primary="true" Locked="@(foundNo != null)" Disabled="@(foundNo != null)" ShowNeed="false" Need="@(foundNo ?? "")" Class="@(share != null ? "warn" : "")"
+                       CostIcon="@(share != null && def != null ? "credits" : "")" CostText="@(share != null && def != null ? Money.Show(def.Cost.Credits) + " in all" : "")"
+                       Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all, {pick.First} a year over {pick.BuildTurns} years" : "")}\nEarns: {HouseScreen.Sg(pick.PerYear)} a year at this year's prices\nPays back: {pick.Payback}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
             }
             </OrderBar>
         </DataTable>
         </div>
-    }
-    @if (shut.Count > 0)
-    {
-        <p class="hs-note"><button class="ui-link" @onclick="() => _shut = !_shut">@(_shut ? "Hide" : $"{shut.Count} more on your own worlds that cannot be founded yet")<Icon Name="chev" Size="11" Class="flat" /></button></p>
-        @if (_shut) { @foreach (var v in shut) { <Row Name="@v.Name" SubText="@($"at {v.SystemName}: {v.Refusal}")" Class="ex-shut"><Picture><span class="ui-thumb hs-thumb-none"><Icon Name="padlock" Tone="ivory" Size="16" /></span></Picture></Row> } }
     }
     </ChildContent>
 </Section>
@@ -164,12 +195,13 @@
     <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness.")">
         <Right><span>A claim costs <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits, <b>@c.Businesses.Finance.ClaimMaterials</b> materials</span></Right>
         <ChildContent>
-        @{ var claimsShown = _allClaims ? cl : cl.OrderBy(k => k.Refusal != null).ThenByDescending(k => k.Belt).ThenBy(k => k.SystemName, StringComparer.Ordinal).Take(6).ToList();
+        @{ var claimsOrdered = cl.OrderBy(k => k.InReach ? 0 : 1).ThenBy(k => k.Refusal != null).ThenByDescending(k => k.Belt).ThenBy(k => k.Lanes).ThenBy(k => k.SystemName, StringComparer.Ordinal).ToList();
+           var claimsShown = _claimSort.Order(_allClaims ? claimsOrdered : claimsOrdered.Take(6).ToList(), (k, key) => key switch { "name" => k.SystemName, "belt" => k.Belt, "staked" => k.Staked, "year" => k.Belt, "lanes" => k.Lanes < 0 ? 0 : k.Lanes, _ => null }).ToList();
            var claim = cl.FirstOrDefault(k => k.SystemId == _claim) ?? claimsShown.FirstOrDefault(k => k.Refusal == null) ?? claimsShown.FirstOrDefault(); }
         @* one row a belt and one order bar under them (docs/VISUAL_SYSTEM.md 4.13): the chosen belt's Stake plate with its cost, and why not *@
         <div class="ex-found ex-claims" data-claim-yield title="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, and costs {Money.Credits(ckeep)} a year to keep.")">
         <DataTable Class="ex-table">
-            <Head><th>Belt</th><th title="Marks of richness: a belt takes as many claims">Richness</th><th>Staked</th><th title="Materials a year from a claim">A year</th></Head>
+            <Head><th @attributes='_claimSort.Th(this, "name", "The belt.", "", firstDesc: false)'>Belt</th><th @attributes='_claimSort.Th(this, "belt", "Marks of richness: a belt takes as many claims.")'>Richness</th><th @attributes='_claimSort.Th(this, "staked", "How many of its claims are staked.")'>Staked</th><th @attributes='_claimSort.Th(this, "year", "Materials a year from a claim.")'>A year</th><th @attributes='_claimSort.Th(this, "lanes", "Lanes from the nearest system the house holds anything in: a claim is staked only in one of them or next to it.", "", firstDesc: false)'>Lanes</th></Head>
             <ChildContent>
             @foreach (var k in claimsShown)
             {
@@ -179,6 +211,7 @@
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
                     <td class="ui-up">+@(cbase + k.Belt)</td>
+                    <td class="@(k.InReach ? "" : "ui-mute")" data-claim-lanes="@k.Lanes">@(k.Lanes < 0 ? "–" : k.Lanes == 0 ? "here" : k.Lanes == int.MaxValue ? "none" : k.Lanes == 1 ? "next door" : $"{k.Lanes} lanes")</td>
                 </tr>
             }
             </ChildContent>
@@ -194,7 +227,7 @@
             </OrderBar>
         </DataTable>
         </div>
-        @if (cl.Count > 6) { <p class="hs-note"><button class="ui-link" @onclick="() => _allClaims = !_allClaims">@(_allClaims ? "Show the six best" : $"Show all {cl.Count}")<Icon Name="chev" Size="11" Class="flat" /></button></p> }
+        @if (cl.Count > 6) { <p class="hs-note"><button class="ui-link" @onclick="() => _allClaims = !_allClaims">@(_allClaims ? "Show the six nearest" : $"Show all {cl.Count}")<Icon Name="chev" Size="11" Class="flat" /></button></p> }
         </ChildContent>
     </Section>
     </div>
@@ -208,9 +241,9 @@
     @* one row a venture and one order bar under them (4.13): Buy at the asking price, then an offer on the stepper and its Offer plate *@
     <div class="ex-found ex-sale">
     <DataTable Class="ex-table">
-        <Head><th>Venture</th><th>Holder</th><th title="Credits' worth a year to you, in goods at today's prices">A year</th><th title="How long until it has paid for itself at the asking price">Pays back</th></Head>
+        <Head><th @attributes='_saleSort.Th(this, "name", "The venture.", "", firstDesc: false)'>Venture</th><th @attributes='_saleSort.Th(this, "holder", "Whose it is.", "", firstDesc: false)'>Holder</th><th @attributes='_saleSort.Th(this, "year", "Credits&#39; worth a year to you, in goods at today&#39;s prices.")'>A year</th><th @attributes='_saleSort.Th(this, "pays", "How long until it has paid for itself at the asking price.", "", firstDesc: false)'>Pays back</th></Head>
         <ChildContent>
-        @foreach (var f in assets.ForSale)
+        @foreach (var f in _saleSort.Order(assets.ForSale, (f, key) => key switch { "name" => f.Name, "holder" => f.OwnerName, "year" => f.PerYear, "pays" => f.Payback == "never" ? null : f.PerYear > 0 ? f.Ask / (double)f.PerYear : null, _ => null }))
         {
             string fid = f.BusinessId; bool on = sale == f;
             <tr class="@(on ? "on" : "") @(f.Distressed ? "distress" : "")" title="@($"{f.Name}: {f.KindName}, level {f.Level}{(f.SystemName != null ? $", at {f.SystemName}" : "")}, of {f.OwnerName}{(f.Distressed ? ", which is short of coin" : "")}{(f.OnYourWorld ? ". It works your world" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _sale = fid">
@@ -236,8 +269,13 @@
 
 @code {
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
-    private bool _all, _shut, _allClaims;
+    private bool _allClaims;
     private string? _pick, _claim, _sale;
+    // the Found table: one row a kind, where each is to be founded, its filters and sort (docs/QOL_PLAYTEST.md 9)
+    private sealed record KindRow(string DefId, VentureOption Best, List<VentureOption> Places);
+    private readonly Dictionary<string, string> _where = new();
+    private bool _fNow = true, _fNever; private string _fRegion = string.Empty, _fSector = string.Empty;
+    private readonly TableSort _foundSort = new(), _claimSort = new(), _saleSort = new();
     private string _payFrom = string.Empty;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>The open market's price for a venture: four-fifths of its worth, as the Sell option's own label reckons it.</summary>

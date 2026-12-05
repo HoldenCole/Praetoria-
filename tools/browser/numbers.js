@@ -86,7 +86,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       });
       check(est.ahead === barCredits && num(est.delta) === barCredits * 100, `year ${y}: the House plinth's year ahead (${est.delta}) is the top bar's (${barCredits * 100})`);
       const tipLines = est.tip.split('\n'); const row = k => { const l = tipLines.find(x => x.startsWith(k)); return l ? num(l.slice(k.length)) : NaN; };
-      const once = tipLines.filter(l => /, this year only = /.test(l)).map(l => num(l.split(' = ').pop()));
+      const once = tipLines.filter(l => /, this year only = |, each year = /.test(l)).map(l => num(l.split(' = ').pop()));
       check(row('Takes in a year: ') + row('Spends a year: ') === row('Clears a year: ') && row('Clears a year: ') + once.reduce((a, b) => a + b, 0) === row('The year ahead: ') && row('The year ahead: ') === num(est.delta),
         `year ${y}: the plinth's tooltip adds up: takes in ${row('Takes in a year: ')}, spends ${row('Spends a year: ')}, clears ${row('Clears a year: ')}, this year only ${once.join(' ') || 'nothing'}, the year ahead ${row('The year ahead: ')}`);
       // in debt the lede gives two named figures, before the loan's instalment and after it; otherwise one

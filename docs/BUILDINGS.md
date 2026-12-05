@@ -411,3 +411,25 @@ and folds the rest by kind; great works are behind their own header.
 whether a colony can be sent now, and the house's nearest fleet. `ClaimSystem` lists the belt claims other houses hold in
 a system whose world the house holds and prices a buy-out (`BuyOutClaimCommand`): twice the stake at today's prices, 300
 in the hundred from one who thinks ill, 150 from a friend. A bought claim is kept under its buyer's name.
+
+## What a building yields, and when it pays back (2026-12-05)
+
+From docs/QOL_PLAYTEST.md 8: "the build list gives the cost but not what a building yields". `BuildYields`
+(`src/Core/Presentation/BuildYields.cs`) reckons, for each thing on `SystemWorks.BuildableOn`, what it would bring a year where it
+would stand, what it would cost to keep, and how many years until it has paid for itself, the way the ledger reckons the thing once it
+stands:
+
+- a work on a body brings richness-many of the good of its deposit, less its keep, unscaled (`SystemWorks.Lines`);
+- one of a world's own buildings has its credits and materials scaled by the world's prosperity (par at 50) and cut by raiders on the
+  region's lanes, its men by the world's unrest, as the world's line in `Economy.Compute` is.
+
+**A year** is the net at this year's prices (`Economy.WorthOf`), to the nearest hundred. **Pays back** is the cost at this year's
+prices over that, rounded up to whole years; "never" when the net is nothing or less (a hospital, a temple, batteries: they are built
+for what they do, not for money). A test holds that a building yields what the ledger then shows, to one hundred.
+
+The House window's Estate gives the list as a table: what, cost, yields, keep, a year, pays back, and the plate. Every head sorts it;
+by default it runs from the quickest to pay back. "Possible now" (on by default) hides what cannot be begun; unticked, the rest show
+with what each lacks, and a row locked for want of goods offers "Buy the shortfall" (docs/ECONOMY_MARKET.md, "Standing orders"). A
+row's tooltip says it in words: "Yields 400 credits a year and costs 100 credits to keep: +300 credits clear, +300 at this year's prices". The Begin plate warns when the
+yearly shares would take the year ahead below nothing (docs/MONEY.md, "When the money traps itself"). Prices move, so a payback is
+this year's: the same building can pay back in 12 years one year and 15 the next.

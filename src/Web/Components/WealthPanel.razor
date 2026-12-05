@@ -84,6 +84,16 @@
             <Action><Segmented Value="@house.Allowance" Options="@WealthSystem.Allowances.Select(a => (a, Cap(a), $"{WealthSystem.AllowanceSays(a)} {Money.Show(WealthSystem.AllowanceOf(a))} to each grown member a year.")).ToList()" Note="@(a => Money.Show(WealthSystem.AllowanceOf(a)))" OnChange="a => G.Execute(new WealthCommand(pid, WealthCommand.Allowance, string.Empty, a))" /></Action>
         </Row>
         </div>
+        @* the steward's leave to draw on the purse (docs/QOL_PLAYTEST.md 18; docs/MONEY.md, "The steward and your purse") *@
+        @{ bool leaveOn = house.PurseLeaveOf == pid; var stewardDuty = house.Duty(HouseholdSystem.Steward); var steward = stewardDuty != null ? w.Char(stewardDuty.HolderId) : null; }
+        <div data-purse-sec="leave" data-purse-leave-on="@(leaveOn ? "1" : "0")">
+        <Row Name="The steward and your purse" Class="hs-allow-row"
+             SubText="@(leaveOn ? $"{(steward != null ? steward.Name : "The steward")} may draw on it when the treasury is short{(stewardDuty != null ? $", to keep the reserve of {Money.Show(stewardDuty.Reserve)}" : "")}" : "Never drawn on: the treasury alone pays for what the steward begins")"
+             Tip="@($"Your purse is your own: no creditor of the house can reach it. With your leave, a steward who would begin something the treasury cannot pay for and still keep the reserve takes what it lacks from your purse, and says so in the year's report. The leave is yours and lapses with you.{(steward == null ? " No steward holds the post now: it waits for one." : "")}")">
+            <Picture><span class="ui-medal hs-medal @(leaveOn ? "lit" : "")"><Icon Name="swap-bag" Tone="@(leaveOn ? "brass" : "ivory")" Size="22" /></span></Picture>
+            <Action><Segmented Value="@(leaveOn ? "on" : "off")" Options="@(new List<(string, string, string)> { ("off", "Never", "The steward never draws on your purse."), ("on", "When short", "The steward may draw on your purse when the treasury is short, to keep the reserve.") })" OnChange="v => G.Execute(new WealthCommand(pid, WealthCommand.PurseLeave, string.Empty, v))" /></Action>
+        </Row>
+        </div>
         </ChildContent>
     </Section>
     </div>
@@ -162,9 +172,9 @@
             {
                 <div class="hs-shares" data-buy-own title="@(heldTotal == 0 ? "You hold none in your own name." : $"You hold {heldTotal} share{(heldTotal == 1 ? "" : "s")} in your own name.")">
                 <DataTable Class="hs-sh-table">
-                    <Head><th>Company</th><th>A share</th><th title="What it paid out last year, as a part of its price">Paid</th><th title="Shares in your own name, and what they pay you a year; a dot where you hold none">You hold</th></Head>
+                    <Head><th @attributes='_sharesSort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sharesSort.Th(this, "price", "A share&#39;s price.")'>A share</th><th @attributes='_sharesSort.Th(this, "paid", "What it paid out last year, as a part of its price.")'>Paid</th><th @attributes='_sharesSort.Th(this, "held", "Shares in your own name, and what they pay you a year; a dot where you hold none.")'>You hold</th></Head>
                     <ChildContent>
-                    @foreach (var co in shareRows)
+                    @foreach (var co in _sharesSort.Order(shareRows, (co, k) => k switch { "name" => co.Name, "price" => co.Price, "paid" => co.Price > 0 && co.Shares > 0 ? co.LastDividend * 100.0 / (co.Price * co.Shares) : 0.0, "held" => myShares.FirstOrDefault(x => x.Co.Id == co.Id).Shares, _ => null }))
                     {
                         string coid = co.Id; int n = myShares.FirstOrDefault(x => x.Co.Id == coid).Shares; bool on = sc?.Id == coid;
                         int yield = co.Price > 0 && co.Shares > 0 ? (int)Math.Round(co.LastDividend * 100.0 / (co.Price * co.Shares)) : 0; int pays = co.Shares > 0 ? co.LastDividend * n / co.Shares : 0;
@@ -344,6 +354,8 @@
 </section>
 
 @code {
+    // the shares table sorts by any column (docs/QOL_PLAYTEST.md 9)
+    private readonly TableSort _sharesSort = new();
     /// <summary>The part of the tab shown: "purses", "will" or "seat". The House window keeps it, so it is the same when the tab is opened again.</summary>
     [Parameter] public string Part { get; set; } = "purses";
     [Parameter] public EventCallback<string> OnPart { get; set; }

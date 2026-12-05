@@ -121,9 +121,9 @@
         </div>
         <div class="blk"><h4>Table: 36px rows, an order bar at the foot</h4>
             <DataTable>
-                <Head><th>Good</th><th>Price</th><th>12 years</th><th>5 years</th><th>Market</th><th>Held</th></Head>
+                <Head><th @attributes='_partsSort.Th(this, "good", "The good.", "", firstDesc: false)'>Good</th><th @attributes='_partsSort.Th(this, "price", "Its price.")'>Price</th><th>12 years</th><th>5 years</th><th>Market</th><th>Held</th></Head>
                 <ChildContent>
-                    @foreach (var (icon, tone, nm, price, spark, ch, mkt, held, of) in Goods)
+                    @foreach (var (icon, tone, nm, price, spark, ch, mkt, held, of) in _partsSort.Order(Goods, (g, k) => k switch { "good" => g.Item3, "price" => (IComparable)(double.TryParse(new string(g.Item4.Where(char.IsDigit).ToArray()), out var pv) ? pv : 0), _ => null }))
                     {
                         <tr class="@(nm == "Materials" ? "on" : "")"><td><Icon Name="@icon" Tone="@tone" Size="17" />@nm</td><td>@price</td><td><Spark Values="@spark" /></td><td class="@(ch.StartsWith("+") ? "ui-up" : "ui-down")">@ch</td><td>@mkt</td><td>@held <small>of @of</small></td></tr>
                     }
@@ -175,6 +175,8 @@
     </div>
 </div>
 @code {
+    // a sortable head, as every table has (TableSort)
+    private readonly TableSort _partsSort = new("price", desc: true);
     private bool _check = true; private int _lot = 5;
     private static readonly (string, string)[] Tokens1 = { ("#07090e", "well"), ("#0e1117", "base"), ("#171c27", "raised"), ("#212836", "plate"), ("#f6e2a0", "brass-hi"), ("#c9a24a", "brass"), ("#a5813a", "brass-mid"), ("#6f5020", "brass-lo") };
     private static readonly (string, string)[] Tokens2 = { ("#ece4d0", "ink"), ("#c3baa4", "ink-dim"), ("#9ba1ab", "ink-mute"), ("#8cc47e", "good"), ("#e0553f", "bad"), ("#e3a64a", "warn"), ("#e9b949", "own land"), ("#e3d3a4", "Reach edge") };
