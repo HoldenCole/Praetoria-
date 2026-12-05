@@ -44,7 +44,8 @@
                             <div class="pc-regard">
                                 <Meter Label="Of you" Kind="diverging" Value="@t.Disposition" Text="@Signed(t.Disposition)" ValueClass="@Tone(t.Disposition)" Tip="What they think of you" />
                                 <div class="pc-rg-top"><span>What they think of you</span><b class="@Tone(t.Disposition)">@Cap(t.Word)@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</b></div>
-                                @if (t.Reasons.Count > 0) { <div class="pc-rg-why">@string.Join(" · ", t.Reasons)</div> }
+                                @if (t.Reasons.Count > 0) { <div class="pc-rg-why">@Cap(string.Join(" · ", t.Reasons))</div> }
+                                @if (t.Why is { Count: > 0 } why) { <RegardMade Lines="why" FromId="@p.Id" Sum="false" Class="pc-rg-made" /> }
                                 @if (G.World?.Protagonist is { } heirNow) { foreach (var line in InheritedRegard.Why(G.World, p.Id, heirNow.Id)) { <div class="pc-rg-why" data-inherited-regard="@line.Kind">@line.Text</div> } }
                             </div>
                             <div class="pc-regard">

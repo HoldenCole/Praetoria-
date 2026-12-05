@@ -332,6 +332,15 @@
       "tier": "situation",
       "weight": 6,
       "repeatable": true,
+      "roles": [
+        {
+          "name": "enemy",
+          "when": [
+            { "type": "atWar", "role": "enemy", "present": true },
+            { "type": "office", "role": "enemy", "office": "head", "present": true }
+          ]
+        }
+      ],
       "when": [
         {
           "type": "worldFlag",
@@ -359,7 +368,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} heard the enemy's envoy out and sent him back with wine and no answer. The chamber called it statesmanship."
+              "text": "{self.name} heard the envoy of {enemy.house} out and sent him back with wine and no answer. The chamber called it statesmanship."
             }
           ]
         },
@@ -404,7 +413,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} bought the envoy before he left orbit. The enemy's next council sat with a friend of {self.house} at the table."
+              "text": "{self.name} bought the envoy before he left orbit. The next council of {enemy.house} sat with a friend of {self.house} at the table."
             }
           ]
         }

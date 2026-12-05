@@ -97,6 +97,7 @@
 .hu-lasting { padding: .4rem var(--yg-r) .4rem var(--yg-l); display: flex; flex-direction: column; gap: .2667rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .hu-lasting .line { display: flex; flex-wrap: wrap; align-items: center; gap: .5333rem; }
 .hu-lasting .line.ui-down { color: #f0a090; } .hu-lasting .line.ui-up { color: var(--good); }
+.hu-why { padding: .2rem var(--yg-r) .6rem var(--yg-l); } .hu-why .lm-hd { margin-top: .2667rem; }
 div.hu-good { padding: .5333rem var(--yg-r) .4rem var(--yg-l); border-bottom: 1px solid rgba(255,255,255,.05); display: flex; flex-direction: column; gap: .4rem; }
 .hu-good-nm { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6667rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); } .hu-good-nm b { font: 600 1rem/1.2 var(--f-ui); color: var(--ink); }
 .hu-good-acts { display: flex; flex-wrap: wrap; gap: .4rem; }

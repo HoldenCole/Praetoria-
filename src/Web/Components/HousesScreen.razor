@@ -110,7 +110,7 @@
                         <td class="hu-c-seats"><span class="hu-bar"><i style="width:@(100 * seats / maxSeats)%"></i></span>@seats</td>
                         <td class="hu-c-wealth">@if (w.Foreign(h.Id)) { <span class="hu-dim" title="A nation beyond the Reach: its wealth is its own treasury and trade, and is not ranked among the houses.">·</span> } else { int lit = WealthMarks(wtier); <span class="hu-tier hu-wpips @wtier" title="@($"{CharacterScreen.Cap(wtier)}: wealth {Money.Show(h.Wealth)}, ranked among the houses of the Reach (the top sixth opulent, the next quarter rich, the bottom quarter poor)")">@for (int k = 0; k < 4; k++) { <i class="@(k < lit ? "on" : "")"></i> }</span> }</td>
                         <td class="ord hu-ord hu-c-ord"><span class="hu-ords">@foreach (var o in OrderSystem.All) { int tier = OrderSystem.Tier(h, o); <span class="ordglyph t@(tier) @(h.Calling == o ? "calling" : "")" title="@($"{OrderSystem.CallingName(h.Calling)}: {OrderSystem.Name(o)} {h.Order(o)}, {OrderSystem.TierName(tier)}")"><Icon Name="@(o == OrderSystem.Senate ? "greek-temple" : o == OrderSystem.Arms ? "eagle-emblem" : "trade")" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="14" /></span> }</span></td>
-                        <td class="hu-c-to">@if (h.Id != mine.Id) { var rg = regardOf[h.Id]; <span class="hu-disp @(atWar || Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{(atWar ? "At war with you. " : "")}{Regard.Line(rg)}\n{Regard.Decides}")" data-regard-head="@rg.Head" data-regard-people="@rg.People">@if (atWar) { <Icon Name="crossed-sabres" Tone="ember" Size="14" /> }@Signed(disp)</span> } else { <span class="hu-dim" title="Your own house">·</span> }</td>
+                        <td class="hu-c-to">@if (h.Id != mine.Id) { var rg = regardOf[h.Id]; <span class="hu-disp @(atWar || Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{(atWar ? "At war with you. " : "")}{Regard.Line(rg)}\n{HeadWhy(rg)}{Regard.Decides}")" data-regard-head="@rg.Head" data-regard-people="@rg.People">@if (atWar) { <Icon Name="crossed-sabres" Tone="ember" Size="14" /> }@Signed(disp)</span> } else { <span class="hu-dim" title="Your own house">·</span> }</td>
                         <td class="hu-bench hu-dim">@(bench?.Name ?? "")</td>
                     </tr>
                 }
@@ -169,7 +169,7 @@
                 <div class="hu-id-r">
                     @if (rgPage != null)
                     {
-                        <span class="hu-disp big @(Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{Regard.Line(rgPage)}\n{Regard.Decides}")" data-regard-head="@rgPage.Head">@Signed(disp)<small>@(rgPage.HasHead ? "its head toward you" : "toward you")</small></span>
+                        <span class="hu-disp big @(Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"{Regard.Line(rgPage)}\n{HeadWhy(rgPage)}{Regard.Decides}")" data-regard-head="@rgPage.Head">@Signed(disp)<small>@(rgPage.HasHead ? "its head toward you" : "toward you")</small></span>
                         @if (rgPage.HasHead && rgPage.Others > 0) { <span class="hu-disp ppl @(Regard.Tone(rgPage.People) == "down" ? "ui-down" : Regard.Tone(rgPage.People) == "up" ? "ui-up" : "")" title="@($"What the rest of the house think of you, on average: {Signed(rgPage.People)}, {Regard.Word(rgPage.People)}. It moves nothing by itself: what the house does follows its head.")" data-regard-people="@rgPage.People">@Signed(rgPage.People)<small>the rest of the house</small></span> }
                     }
                     else if (natPage != null) { <span class="hu-disp big @(Regard.Tone(disp) == "down" ? "ui-down" : Regard.Tone(disp) == "up" ? "ui-up" : "")" title="@($"What {fh.Name} thinks of the Reach: {Signed(disp)}")">@Signed(disp)<small>of the Reach</small></span> }
@@ -298,8 +298,16 @@
                     }
                     <div class="hu-lasting" data-dealing="lasting">
                         @foreach (var (text, tone) in lasting) { <div class="line @(tone == "warn" || tone == "bad" ? "ui-down" : tone == "good" ? "ui-up" : "")">@text</div> }
-                        @if (lasting.Count == 0) { <div class="line hu-dim">Nothing stands between your houses that is remembered: no favour, loan, gift, threat or pledge.</div> }
+                        @if (lasting.Count == 0) { <div class="line hu-dim">No favour, loan, gift, threat or pledge stands open between your houses.</div> }
                     </div>
+                    @if (theirHead != null && Economy.HeadOf(w, mine) is { } myHead && myHead.Id != theirHead.Id)
+                    {
+                        /* what its head thinks of you, cause by cause: a house at −40 with nothing open between you still says why (item 12) */
+                        <div class="hu-why" data-house-regard-why="@did">
+                            <div class="lm-hd">Why @headName thinks @Signed(headRegard) of you</div>
+                            <RegardMade Lines="RegardWhy.Of(w, theirHead.Id, myHead.Id, c)" FromId="@theirHead.Id" />
+                        </div>
+                    }
                     </ChildContent>
                 </Section>
                 /* trade between houses (docs/WEALTH.md, "Trade between houses"): a lot out of its store or yours, a standing deal, and the deals in force */
@@ -485,6 +493,12 @@
     private static string SortName(string sort, bool imperium) => sort switch { "worlds" => "worlds", "hulls" => "hulls", "seats" => "seats", "wealth" => "wealth", "senate" => "the Senate", "arms" => "arms", "commerce" => "commerce", "disposition" => "regard for you", _ => imperium ? "title" : "rank" };
     private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
     private static string First(string name) => name.Split(' ')[0];
+    /// <summary>Why its head thinks of you as it does, cause by cause, as tooltip rows that add up to the figure (docs/QOL_PLAYTEST.md, item 12).</summary>
+    private string HeadWhy(HouseRegard rg)
+    {
+        var w = G.World; if (w == null || rg.HeadId == null || w.House(w.Protagonist?.HouseId ?? "") is not { } mine || Economy.HeadOf(w, mine) is not { } you || you.Id == rg.HeadId) return "";
+        return $"Why {First(rg.HeadName ?? "")} thinks it:\n{RegardWhy.Tip(w, rg.HeadId, you.Id, G.Content)}\n";
+    }
     // dealings between houses (docs/WEALTH.md): the rate a loan is offered at, and what each act would do, said before it is done
     private int _rate = DealingsSystem.LoanRates[0];
     private DealingsCommand Deal(string what, string houseId, string value = "", int rate = 0) => new(G.World!.ProtagonistId, what, houseId, G.Turn!.Dealings, value, rate);

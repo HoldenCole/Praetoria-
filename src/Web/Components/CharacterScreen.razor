@@ -12,7 +12,10 @@
     var aim = ambition != null ? Praetoria.Core.Presentation.OwnAim.For(w, p) : null; bool won = aim?.Had == true;
     var honors = m.Standing?.Honors ?? new List<string>();
     var flags = p.Flags.Where(f => !f.StartsWith("background:") && !f.StartsWith("honor:")).OrderBy(f => f, StringComparer.Ordinal).ToList();
-    var ties = m.Connections.OrderByDescending(x => Math.Abs(x.Disposition)).Take(10).ToList();
+    // those who think well of you apart from those who think ill, and nobody who thinks nothing (docs/QOL_PLAYTEST.md, item 25)
+    var friends = m.Connections.Where(x => x.Disposition > 0).OrderByDescending(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
+    var rivals = m.Connections.Where(x => x.Disposition < 0).OrderBy(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
+    int tieCount = friends.Count + rivals.Count;
     int valour = w.Counter(FleetSystem.ValourKey(p.Id)); string style = SetCommandStyleCommand.StyleOf(p);
     // The picture (docs/DASHBOARDS.md): what you are, what state you are in, and what you are best at.
     int cap = LifeSystem.Cap(p.Age), renown = LifeSystem.Renown(p); string healthName = LifeSystem.HealthName(p.Health);
@@ -58,7 +61,7 @@
     {
         new("life", "A life", "heart-organ", alarm != null ? "!" : "", alarm != null, Tip: "Your service, your health and renown, your old friends and enemies, and what you have done"),
         new("family", "Family", "family-tree", livingKin > 0 ? livingKin.ToString() : "", Tip: "Your spouse and your children"),
-        new("ties", "Relations", "shaking-hands", ties.Count > 0 ? ties.Count.ToString() : "", Tip: "Those outside your blood who feel strongly about you, for or against"),
+        new("ties", "Relations", "shaking-hands", tieCount > 0 ? tieCount.ToString() : "", Tip: "Those outside your house who think well of you, and those who think ill, each with why"),
         new("learning", "Learning", "open-book", Tip: "Your skills, what feeds them this year, and what you study"),
         new("record", "Record", "scroll-unfurled", mine.Count > 0 ? mine.Count.ToString() : "", Hidden: mine.Count == 0 && _tab != "record", Tip: "What the chronicle has written of you")
     };
@@ -162,18 +165,22 @@
         }
         else if (_tab == "ties")
         {
-            <Section Title="Those who matter" Count="@ties.Count.ToString()" Info="Those outside your blood who feel most strongly about you, for or against, from −100 to +100. One who thinks well or ill of you for 8 years becomes an old friend or an old enemy (A life)."
-                     IsEmpty="@(ties.Count == 0)" EmptyIcon="shaking-hands" EmptyLine="Nobody outside your blood feels strongly about you yet, for or against.">
-                @foreach (var t in ties)
-                {
-                    var ch = w.Char(t.Id)!; var th = w.House(ch.HouseId);
-                    <div class="you-tie">
-                        <Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Alive="@ch.Alive" Accent="@(th?.AccentColor ?? "#888")" Size="46" Height="56" />
-                        <div class="you-tie-who"><b>@t.Name</b><span>@t.Detail of @t.HouseName@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</span></div>
-                        <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@((t.Disposition > 0 ? "+" : "") + Counted.Figure(t.Disposition))" ValueClass="@(t.Disposition < -20 ? "ui-down" : t.Disposition > 20 ? "ui-up" : "")" Tip="@($"What {t.Name} thinks of you, from −100 to +100")" />
-                    </div>
-                }
-            </Section>
+            @foreach (var (title, list, info, empty, side) in new[] {
+                ("Those who think well of you", friends, "Those outside your house who think best of you, from +1 to +100, the warmest first. One who thinks well of you for 8 years becomes an old friend (A life). Each says why, cause by cause.", "Nobody outside your house thinks well of you yet.", "friends"),
+                ("Those who think ill of you", rivals, "Those outside your house who think worst of you, from −1 to −100, the coldest first. One who thinks ill of you for 8 years becomes an old enemy (A life). Each says why, cause by cause.", "Nobody outside your house thinks ill of you.", "rivals") })
+            {
+                <Section Title="@title" Count="@list.Count.ToString()" Info="@info" IsEmpty="@(list.Count == 0)" EmptyIcon="shaking-hands" EmptyLine="@empty" data-ties="@side">
+                    @foreach (var t in list)
+                    {
+                        var ch = w.Char(t.Id)!; var th = w.House(ch.HouseId); var why = RegardWhy.Of(w, t.Id, p.Id, c);
+                        <div class="you-tie" data-tie="@t.Id">
+                            <Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Alive="@ch.Alive" Accent="@(th?.AccentColor ?? "#888")" Size="46" Height="56" />
+                            <div class="you-tie-who"><b>@t.Name</b><span>@t.Detail of @t.HouseName@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</span><RegardMade Lines="why" FromId="@t.Id" Sum="false" Class="you-tie-why" /></div>
+                            <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@Regard.Signed(t.Disposition)" ValueClass="@(t.Disposition < -20 ? "ui-down" : t.Disposition > 20 ? "ui-up" : "")" Tip="@($"What {t.Name} thinks of you, from −100 to +100, and why:\n{RegardWhy.Tip(w, t.Id, p.Id, c)}")" />
+                        </div>
+                    }
+                </Section>
+            }
         }
         else if (_tab == "learning") { <LearningPanel /> }
         else

@@ -90,14 +90,16 @@
     figures.Add(new("scales", trust.ToString(), "Trust in office", trust < LadderSystem.TrustLow ? "ember" : trust >= LadderSystem.TrustHigh ? "good" : "ivory", Of: "100",
         Tip: $"[scales] Trust in the magistrates\n{Cap(trust < LadderSystem.TrustLow ? "the squares blame whoever holds office" : trust < 50 ? "a scandal costs twice the votes" : trust >= LadderSystem.TrustHigh ? "office is honoured" : "neither honoured nor blamed")}.\n{LadderSystem.TrustSays(w)}"));
 
-    int ladderCount = LadderSystem.Active(w, c.Offices) ? Docket.Of(w, c.Offices, house.Id).Count + (LadderSystem.BusinessOf(w, pid) != null ? 1 : 0) : 0;
+    bool ladderOn = LadderSystem.Active(w, c.Offices);   // the Imperium has no ladder of offices: no tab for it (docs/QOL_PLAYTEST.md, B11)
+    int ladderCount = ladderOn ? Docket.Of(w, c.Offices, house.Id).Count + (LadderSystem.BusinessOf(w, pid) != null ? 1 : 0) : 0;
+    if (!ladderOn && _view == "ladder") _view = "chamber";
     var tabs = new List<Tabs.Tab>
     {
         new("chamber", "Chamber", "greek-temple", motions > 0 ? motions.ToString() : "", againstMe != null || (sen?.Docket.Any(d => w.Motions.FirstOrDefault(x => x.Id == d.Id) is { } mm && !mm.Votes.ContainsKey(house.Id)) ?? false), Tip: "The chamber: its seats and benches, the motions before it, and what it decided lately"),
         new("move", "Motions", "scroll-quill", Tip: "Move a motion: what your house may put before the chamber"),
         new("offices", "Offices", "podium", elect is { NextIn: 0 } ? "!" : "", elect is { NextIn: 0 }, Tip: "The consulship, the offices of the Reach, the parties, your rank and the crises"),
         new("duties", "Duties", "tied-scroll", workWaits ? workWaiting.ToString() : "", workWaits, Tip: "Your duties this year: what your positions ask of you"),
-        new("ladder", "Ladder", "stairs-goal", ladderCount > 0 ? ladderCount.ToString() : "", ladderCount > 0, Tip: "The ladder of offices, and the courts"),
+        new("ladder", "Ladder", "stairs-goal", ladderCount > 0 ? ladderCount.ToString() : "", ladderCount > 0, Hidden: !ladderOn, Tip: "The ladder of offices, and the courts"),
         new("orders", "Orders", "laurels", Tip: "The three orders, patronage, and breaking away")
     };
 }
