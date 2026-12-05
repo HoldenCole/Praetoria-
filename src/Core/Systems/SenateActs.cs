@@ -486,7 +486,7 @@ public static class SenateActs
             var f = benches[(w.Turn + i) % benches.Count];
             var movers = f.Members.Select(w.House).Where(h => h != null && Free(h)).Select(h => h!).OrderByDescending(h => h.Id == f.LeaderHouseId).ThenByDescending(h => senate.Weight(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
             if (movers.Count == 0) continue;
-            (House h, LawDef law, LawOptionDef o, double share)? best = null;
+            (House h, LawDef law, LawOptionDef o, int keen, double share)? best = null;
             foreach (var law in acts)
             {
                 if (!f.Laws.TryGetValue(law.Id, out var want) || law.Option(want) is not { } o) continue;
@@ -495,7 +495,10 @@ public static class SenateActs
                 var count = senate.Forecast(w, mover.Id, "act", "", lawId: law.Id, lawOption: o.Id);
                 if (!Counts(count, BenchThinksPct)) continue;
                 double share = count.Item1 / (double)Math.Max(1, count.Item1 + count.Item2);
-                if (best == null || share > best.Value.share + 1e-9) best = (mover, law, o, share);
+                // the Act it wants most of those it counts it can carry, not the safest: what it does for the mover's own estates and purse
+                // (docs/SENATE.md, "A Senate less unanimous"); the better placed of two it wants as much
+                int keen = senate.ActLean(w, mover, new Motion { Id = "probe", Kind = "act", ProposerHouseId = mover.Id, LawId = law.Id, LawOption = o.Id });
+                if (best == null || keen > best.Value.keen || (keen == best.Value.keen && share > best.Value.share + 1e-9)) best = (mover, law, o, keen, share);
             }
             if (best is not { } b) continue;
             var moved = senate.Add(w, b.h.Id, "act", "", lawId: b.law.Id, lawOption: b.o.Id);

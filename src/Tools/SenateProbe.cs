@@ -26,7 +26,7 @@ internal static class SenateProbe
         int seeds = Math.Max(1, Math.Min(o.Seeds, 10)), years = o.Years > 0 ? o.Years : 30;
         Console.WriteLine($"=== How often the Senate is of one mind: {scenarios.Count} starts, {seeds} games each of {years} years, a passive player ===\n");
         int total = 0, unanimous = 0, near = 0, real = 0, carried = 0, housesAgainst = 0;
-        var byKind = new SortedDictionary<string, int[]>(StringComparer.Ordinal);   // kind -> decided, unanimous, near, real
+        var byKind = new SortedDictionary<string, int[]>(StringComparer.Ordinal);   // kind -> decided, unanimous, near, real, carried
         foreach (var sid in scenarios)
         {
             int sTotal = 0, sUnan = 0, sNear = 0, sReal = 0;
@@ -44,8 +44,8 @@ internal static class SenateProbe
                         bool u = minority == 0, n = minority * 10 < cast, r = minority * 4 >= cast;
                         sTotal++; if (u) sUnan++; if (n) sNear++; if (r) sReal++; if (m.Passed) carried++;
                         housesAgainst += m.Votes.Count(v => v.Value != 0 && Math.Sign(v.Value) != (m.Passed ? 1 : -1));
-                        if (!byKind.TryGetValue(m.Kind, out var k)) byKind[m.Kind] = k = new int[4];
-                        k[0]++; if (u) k[1]++; if (n) k[2]++; if (r) k[3]++;
+                        if (!byKind.TryGetValue(m.Kind, out var k)) byKind[m.Kind] = k = new int[5];
+                        k[0]++; if (u) k[1]++; if (n) k[2]++; if (r) k[3]++; if (m.Passed) k[4]++;
                     }
                 }
             }
@@ -53,8 +53,8 @@ internal static class SenateProbe
             Console.WriteLine($"== {sid}: {sTotal} decided · unanimous {Pct(sUnan, sTotal)} · under a tenth against {Pct(sNear, sTotal)} · a quarter or more against {Pct(sReal, sTotal)}");
         }
         Console.WriteLine($"\nAll starts: {total} motions decided, {carried} carried. Unanimous {Pct(unanimous, total)}; near-unanimous (the minority under a tenth of the votes cast, unanimous included) {Pct(near, total)}; a real opposition (a quarter or more) {Pct(real, total)}. Houses on the losing side, on average: {(total > 0 ? (double)housesAgainst / total : 0):0.0}.");
-        Console.WriteLine("\nBy kind: decided · unanimous · near-unanimous · a quarter or more against");
-        foreach (var (kind, k) in byKind.OrderByDescending(x => x.Value[0])) Console.WriteLine($"   {kind,-14} {k[0],5} · {Pct(k[1], k[0]),5} · {Pct(k[2], k[0]),5} · {Pct(k[3], k[0]),5}");
+        Console.WriteLine("\nBy kind: decided · carried · unanimous · near-unanimous · a quarter or more against");
+        foreach (var (kind, k) in byKind.OrderByDescending(x => x.Value[0])) Console.WriteLine($"   {kind,-14} {k[0],5} · {Pct(k[4], k[0]),5} · {Pct(k[1], k[0]),5} · {Pct(k[2], k[0]),5} · {Pct(k[3], k[0]),5}");
         return 0;
     }
 
