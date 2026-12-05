@@ -10,7 +10,7 @@
     var fc = _focus != null ? w.Char(_focus) : null;
 
     // The picture (docs/DASHBOARDS.md): who has the house next, how deep the line is, and what state the blood is in.
-    var heir = heirs.FirstOrDefault(); int heirRegard = heir != null ? w.GetRelationship(heir.Id, pid)?.Disposition ?? 0 : 0;
+    var heir = heirs.FirstOrDefault(); int heirRegard = heir != null ? Opinion.Of(w, heir.Id, pid) : 0;
     string? heirRank = heir != null ? c.Careers.RankName(heir.CareerTrack, heir.CareerRank, w.Era) : null;
     var grown = kin.Where(k => k.Alive && k.Age >= 16).ToList(); var unwed = grown.Where(k => DynastySystem.Spouse(w, k) == null).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
     var ailing = kin.Where(k => k.Alive && (k.Health < LifeSystem.Sound || k.Flags.Contains(LifeSystem.IllChar))).OrderBy(k => k.Health).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
@@ -108,7 +108,7 @@
         </Section>
         @if (fc != null)
         {
-            var fh = w.House(fc.HouseId)!; var rel = w.GetRelationship(fc.Id, pid); int d = rel?.Disposition ?? 0; var sp = DynastySystem.Spouse(w, fc);
+            var fh = w.House(fc.HouseId)!; var rel = w.GetRelationship(fc.Id, pid); int d = Opinion.Of(w, fc.Id, pid); var sp = DynastySystem.Spouse(w, fc);
             var mother = fc.MotherId.Length > 0 ? w.Char(fc.MotherId) : null; var father = fc.FatherId.Length > 0 ? w.Char(fc.FatherId) : null; var hl = G.Court().Household.FirstOrDefault(x => x.Id == fc.Id);
             string? frn = fc.Alive ? c.Careers.RankName(fc.CareerTrack, fc.CareerRank, w.Era) : null; bool fHeir = heirs.Count > 0 && heirs[0].Id == fc.Id;
             <Section Title="@First(fc.Name)" Class="dy-focus-sec" Info="Who they are to you and to the house, and what can be done about them. Click the face for their whole profile.">
@@ -118,7 +118,7 @@
                     <Portrait Id="@fc.Id" Name="@fc.Name" Sex="@fc.Sex" Age="@fc.Age" Alive="@fc.Alive" Accent="@fh.AccentColor" Size="58" Height="70" />
                     <div class="dy-focus-who">
                         <div class="dy-focus-nm"><b class="@(fc.Id == pid || fHeir ? "brass" : "")">@fc.Name</b>@if (fc.Id == pid) { <span class="dy-tag">You</span> }@if (fHeir) { <span class="dy-tag">Heir</span> }</div>
-                        <div class="dy-focus-sub">@(fc.Alive ? $"{fc.Age}" : "Remembered")@(frn != null ? $" · {frn}" : "")@(fh.Id != house.Id ? $" · of {fh.Name}" : "")@if (fc.Id != pid && fc.Alive) { <span> · </span><span class="@(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")">@(d >= 0 ? "+" : "")@Counted.Figure(d) toward you</span>@(rel?.Bond is { } b && b != BondType.None ? " · " + b.ToString().ToLowerInvariant() : "") }</div>
+                        <div class="dy-focus-sub">@(fc.Alive ? $"{fc.Age}" : "Remembered")@(frn != null ? $" · {frn}" : "")@(fh.Id != house.Id ? $" · of {fh.Name}" : "")@if (fc.Id != pid && fc.Alive) { <span> · </span><span class="@(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, fc.Id, pid, c)" data-regard="@d">@Regard.Signed(d) toward you</span>@(rel?.Bond is { } b && b != BondType.None ? " · " + b.ToString().ToLowerInvariant() : "") }</div>
                     </div>
                 </div>
                 @if (mother != null || father != null) { <div class="you-kv dy-kv"><span class="k">Child of</span><span class="v">@string.Join(" and ", new[] { father?.Name, mother?.Name }.Where(x => x != null))</span><span></span></div> }
@@ -190,10 +190,10 @@
                  IsEmpty="@(bonds.Count == 0)" EmptyIcon="family-tree" EmptyLine="You are the last of your name.">
             @foreach (var k in bonds)
             {
-                var rel = w.GetRelationship(k.Id, pid); int d = rel?.Disposition ?? 0; string kid = k.Id; string? kr = c.Careers.RankName(k.CareerTrack, k.CareerRank, w.Era);
+                var rel = w.GetRelationship(k.Id, pid); int d = Opinion.Of(w, k.Id, pid); string kid = k.Id; string? kr = c.Careers.RankName(k.CareerTrack, k.CareerRank, w.Era);
                 <Row Wrap="true" Name="@k.Name" SubText="@($"{(Kinship.OfOrKin(w, w.Protagonist!, k) is { Length: > 0 } kk ? kk + " · " : "")}{(kr != null ? kr + " · " : "")}{k.Age}")" Class="person dy-bond" Tip="@Kinship.ChildOfSays(w, k)" OnClick='() => { _focus = kid; _tab = "tree"; }'>
                     <Picture><Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Accent="@house.AccentColor" Size="46" Height="56" Opens="false" /></Picture>
-                    <Cells><span class="ui-cell @(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="What they think of you">@(d >= 0 ? "+" : "")@Counted.Figure(d)@(rel?.Bond is { } b && b != BondType.None ? " · " + b.ToString().ToLowerInvariant() : "")</span></Cells>
+                    <Cells><span class="ui-cell @(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, k.Id, pid, c)" data-regard="@d">@Regard.Signed(d)@(rel?.Bond is { } b && b != BondType.None ? " · " + b.ToString().ToLowerInvariant() : "")</span></Cells>
                 </Row>
             }
         </Section>

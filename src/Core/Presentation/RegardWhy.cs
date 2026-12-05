@@ -58,6 +58,47 @@ public static class RegardWhy
         return string.Join("\n", lines.Select(Row));
     }
 
+    /// <summary>What someone thinks of another as a tooltip, wherever the figure is shown (docs/PERSONA_PLAYTEST.md, wish 5): a head saying
+    /// whose regard it is, the figure in words, each part with what it makes, when it came and how it lasts, and the figure the parts come
+    /// to. The figure is <see cref="Opinion.Of(World, string, string)"/>, the one every screen shows, and the parts always add up to it.</summary>
+    public static string Card(World w, string fromId, string toId, ContentDatabase? content = null)
+    {
+        var from = w.Char(fromId); var to = w.Char(toId); bool you = toId == w.ProtagonistId; int d = Opinion.Of(w, fromId, toId);
+        string who = from?.Name ?? "They", whom = you ? "you" : to?.Name ?? "them";
+        var rows = new List<string> { $"[shaking-hands] What {who} {(from == null ? "think" : "thinks")} of {whom}" };
+        rows.Add(you ? $"{who} {Regard.Thinks(d)} ({Regard.Signed(d)})." : $"{Regard.Signed(d)}: {Regard.Word(d)}.");
+        rows.AddRange(Parts(w, fromId, toId, content, d));
+        return string.Join("\n", rows);
+    }
+
+    /// <summary>What a house thinks of you as a tooltip: its head's figure, the one the house acts on, with that figure's parts; what the
+    /// rest of the house think of you on average, which moves nothing by itself; and a war between the houses, said outright.</summary>
+    public static string HouseCard(World w, House house, ContentDatabase? content = null)
+    {
+        var me = w.Protagonist; var yours = me != null ? w.House(me.HouseId) : null;
+        var rows = new List<string> { $"[shaking-hands] What {house.Name} thinks of you" };
+        if (me == null || yours == null || house.Id == yours.Id) { rows.Add("Your own house."); return string.Join("\n", rows); }
+        var r = Regard.Of(w, house, yours);
+        if (w.AtWar(house.Id, yours.Id)) rows.Add("At war with your house.");
+        if (r.HasHead)
+        {
+            rows.Add($"{r.HeadName}, its head, {Regard.Thinks(r.Head)} ({Regard.Signed(r.Head)}): the figure the house acts on, in how it leans on a motion of yours, whether it makes war on you, and the price it trades and lends at.");
+            rows.AddRange(Parts(w, r.HeadId!, me.Id, content, r.Head));
+        }
+        if (r.Others > 0) rows.Add($"The rest of the house, on average, {Regard.Think(r.People)} ({Regard.Signed(r.People)}). It moves nothing by itself.");
+        else if (!r.HasHead) rows.Add("No one of the house lives to think anything of you.");
+        return string.Join("\n", rows);
+    }
+
+    /// <summary>The parts of a figure as tooltip rows, and the figure they make when there is more than one.</summary>
+    private static IEnumerable<string> Parts(World w, string fromId, string toId, ContentDatabase? content, int figure)
+    {
+        var lines = Of(w, fromId, toId, content);
+        if (lines.Count == 0) { yield return "Nothing has moved it: it stands at nought."; yield break; }
+        foreach (var l in lines) yield return Row(l);
+        if (lines.Count > 1) yield return $"Stands at {Regard.Signed(figure)}";
+    }
+
     /// <summary>One line in words: the figure, the cause, how it lasts.</summary>
     public static string Row(RegardLine l) => $"{Regard.Signed(l.Amount)} · {l.Text}" + (l.When.Length > 0 ? $", {l.When}" : "") + (l.Lasts.Length > 0 ? $" · {l.Lasts}" : "");
 

@@ -42,7 +42,7 @@ public static class ProfileProjection
     public static int Mood(World w, string characterId)
     {
         var me = w.Protagonist; if (me == null || me.Id == characterId) return 0;
-        int d = w.GetRelationship(characterId, me.Id)?.Disposition ?? 0;
+        int d = Opinion.Of(w, characterId, me.Id);
         return d >= 50 ? 2 : d >= 20 ? 1 : d <= -50 ? -2 : d <= -20 ? -1 : 0;
     }
 
@@ -82,8 +82,9 @@ public static class ProfileProjection
         if (me != null && !you)
         {
             var toMe = w.GetRelationship(c.Id, me.Id); var fromMe = w.GetRelationship(me.Id, c.Id);
-            theirs = new ProfileRegard(toMe?.Disposition ?? 0, RegardWord(toMe?.Disposition ?? 0), Bond(toMe), Reasons(w, c, me, house), RegardWhy.Of(w, c.Id, me.Id, content));
-            yours = new ProfileRegard(fromMe?.Disposition ?? 0, RegardWord(fromMe?.Disposition ?? 0), Bond(fromMe), Array.Empty<string>());
+            int them = Opinion.Of(w, c.Id, me.Id), us = Opinion.Of(w, me.Id, c.Id);
+            theirs = new ProfileRegard(them, RegardWord(them), Bond(toMe), Reasons(w, c, me, house), RegardWhy.Of(w, c.Id, me.Id, content));
+            yours = new ProfileRegard(us, RegardWord(us), Bond(fromMe), Array.Empty<string>(), RegardWhy.Of(w, me.Id, c.Id, content));
         }
 
         var nature = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Nature.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();

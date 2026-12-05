@@ -85,12 +85,8 @@ public sealed class PolitySystem
         return OrderSystem.Sway(w, h, leader).lean >= 2;
     }
 
-    /// <summary>What the head of one house thinks of the head of another.</summary>
-    public static int Regard(World w, House of, House toward)
-    {
-        var a = Systems.Economy.HeadOf(w, of); var b = Systems.Economy.HeadOf(w, toward);
-        return a != null && b != null ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0;
-    }
+    /// <summary>What the head of one house thinks of the head of another (the one reckoning, <see cref="Opinion.OfHouse(World, House?, House?)"/>).</summary>
+    public static int Regard(World w, House of, House toward) => Opinion.OfHouse(w, of, toward);
 
     // ---------------- working on a region's houses ----------------
 

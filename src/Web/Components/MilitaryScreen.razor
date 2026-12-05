@@ -56,7 +56,7 @@
     string Who(MapFleet f) => f.IsPlayer ? f.Name : f.OwnerHouseId == PirateSystem.HouseId ? "Raiders" : f.OwnerHouseName;
     bool Hostile(MapFleet f) => f.OwnerHouseId == PirateSystem.HouseId || enemies.Contains(f.OwnerHouseId);
     // what a house's head thinks of you; for a nation on the map, what the nation thinks of the Reach (its regard, as Beyond shows it)
-    int RegardOf(string houseId) => w.NationOfHouse(houseId) is { } nat ? nat.Disposition : w.House(houseId) is { } oh && Economy.HeadOf(w, oh) is { } ohead ? w.GetRelationship(ohead.Id, pid)?.Disposition ?? 0 : 0;
+    int RegardOf(string houseId) => w.NationOfHouse(houseId) is { } nat ? nat.Disposition : Opinion.HouseOfYou(w, w.House(houseId));   // the one reckoning (Opinion), as every window reads it
     var near = mapFleets.Where(f => !f.IsPlayer && jumps.TryGetValue(f.SystemId, out var j) && j.d <= 3)
         .Select(f => (f, j: jumps[f.SystemId], hostile: Hostile(f))).OrderByDescending(x => x.hostile).ThenBy(x => x.j.d).ThenByDescending(x => x.f.Strength).ThenBy(x => x.f.FleetId, StringComparer.Ordinal).ToList();
     var danger = near.FirstOrDefault(x => x.hostile); bool anyDanger = danger.f != null;
@@ -453,7 +453,7 @@
                         <td><span class="mt-nm">@if (!raider) { <Sigil HouseId="@x.f.OwnerHouseId" Accent="@x.f.AccentColor" Size="18" /> } else { <Icon Name="plain-dagger" Tone="ember" Size="17" /> }@(raider ? "Raiders" : x.f.OwnerHouseName)</span></td>
                         <td class="@(x.hostile && x.f.Strength > ours ? "ui-down" : "")" title="@(x.f.Strength > ours ? "more than yours" : x.f.Strength == ours ? "as many as yours" : "fewer than yours")">@(x.f.Confidence < 100 ? "~" : "")@x.f.Strength</td>
                         <td title="@($"{Cap(JumpWord(x.j.d))} {x.j.from}{(x.f.Moving ? ", under way" : "")}")">@(byId.TryGetValue(x.f.SystemId, out var at) ? at.Name : x.f.SystemId)@(x.f.Moving ? ", under way" : "")<span class="mt-far">@(x.j.d == 0 ? "yours" : Counted.Jumps(x.j.d))</span></td>
-                        <td class="@(x.hostile || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@toYou</td>
+                        <td class="@(x.hostile || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@if (!raider && w.NationOfHouse(x.f.OwnerHouseId) == null && w.House(x.f.OwnerHouseId) is { } xh) { <RegardFig OfHouse="xh" Text="@toYou" Toned="false" /> } else { @toYou }</td>
                     </tr>
                 }
                 </ChildContent>
@@ -475,7 +475,7 @@
                         <td class="hn"><span class="mt-nm"><Sigil HouseId="@r.id" Accent="@r.accent" Size="18" />@r.name</span></td>
                         <td class="bar" title="@($"{r.hulls} of the {strongest} the strongest navy has")"><span class="ui-trk"><i class="ui-fill" style="width:@(100 * r.hulls / Math.Max(1, strongest))%;--mc:color-mix(in srgb, @r.accent 80%, #1c1c1c)"></i></span></td>
                         <td>@r.hulls</td>
-                        <td class="@(war || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@(r.mine ? "yours" : war ? "at war" : Signed(regard))</td>
+                        <td class="@(war || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@if (!r.mine && w.NationOfHouse(r.id) == null && w.House(r.id) is { } rh) { <RegardFig OfHouse="rh" Text="@(war ? "at war" : null)" Toned="false" /> } else { @(r.mine ? "yours" : war ? "at war" : Signed(regard)) }</td>
                     </tr>
                 }
                 </ChildContent>

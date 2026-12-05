@@ -53,9 +53,9 @@ public static class Regard
     public static HouseRegard Of(World w, House house, House yours)
     {
         var head = Economy.HeadOf(w, house); var yourHead = Economy.HeadOf(w, yours);
-        int byHead = head != null && yourHead != null && head.Id != yourHead.Id ? DealingsSystem.RegardOf(w, house, yours) : 0;
+        int byHead = Opinion.OfHouse(w, house, yours);   // the one reckoning (Opinion): nought with no head, or where the two heads are one
         var others = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != head?.Id && yourHead != null && c.Id != yourHead.Id).ToList();
-        int people = others.Count == 0 || yourHead == null ? 0 : (int)Math.Round(others.Average(c => (double)(w.GetRelationship(c.Id, yourHead.Id)?.Disposition ?? 0)), MidpointRounding.AwayFromZero);
+        int people = others.Count == 0 || yourHead == null ? 0 : (int)Math.Round(others.Average(c => (double)Opinion.Of(w, c.Id, yourHead.Id)), MidpointRounding.AwayFromZero);
         return new HouseRegard(house.Id, house.Name, head?.Id, head?.Name, byHead, people, others.Count);
     }
 

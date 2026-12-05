@@ -91,12 +91,12 @@
             </div>
             @foreach (var h in court)
             {
-                string hid = h.Id; int regard = PolitySystem.Regard(w, h, house);
+                string hid = h.Id; int regard = Opinion.OfHouse(w, h, house);
                 string? noWord = new WorkHouseCommand(pid, hid, PolitySystem.Word, ps).Refusal(G.Ctx); string? noGift = new WorkHouseCommand(pid, hid, PolitySystem.Gift, ps).Refusal(G.Ctx);
-                string cLine = h.Name + " is of the Reach and holds worlds in your state or beside it (regard " + Counted.Figure(regard) + "; at " + PolitySystem.GoesOverRegard + ", and no friend of the capital, it may come over).";
+                string cLine = h.Name + " is of the Reach and holds worlds in your state or beside it (regard " + Regard.Signed(regard) + "; at " + PolitySystem.GoesOverRegard + ", and no friend of the capital, it may come over).";
                 <div class="sn-hrow suit-acts">
                     <Sigil HouseId="@h.Id" Accent="@h.AccentColor" Size="20" />
-                    <span class="sn-say">@cLine</span>
+                    <span class="sn-say" title="@RegardWhy.HouseCard(w, h, G.Content)" data-regard="@regard">@cLine</span>
                     <span class="sn-acts">
                         <Plate Label="A quiet word" Small="true" Locked="@(noWord != null)" Disabled="@(noWord != null)" Tip="@(noWord ?? CourtTip)" CostIcon="public-speaker" CostText="@PolitySystem.WordInfluence.ToString()" OnClick="() => G.Execute(new WorkHouseCommand(pid, hid, PolitySystem.Word, ps))" />
                         <Plate Label="A gift" Small="true" Locked="@(noGift != null)" Disabled="@(noGift != null)" Tip="@(noGift ?? CourtTip)" CostIcon="credits" CostText="@Money.Show(PolitySystem.GiftCredits)" OnClick="() => G.Execute(new WorkHouseCommand(pid, hid, PolitySystem.Gift, ps))" />
@@ -145,14 +145,14 @@
                     }
                     @foreach (var h in here)
                     {
-                        string hid = h.Id; bool joins = PolitySystem.Joins(w, h, house); int regard = PolitySystem.Regard(w, h, house);
+                        string hid = h.Id; bool joins = PolitySystem.Joins(w, h, house); int regard = Opinion.OfHouse(w, h, house);
                         string? noWord = new WorkHouseCommand(pid, hid, PolitySystem.Word, ps).Refusal(G.Ctx); string? noGift = new WorkHouseCommand(pid, hid, PolitySystem.Gift, ps).Refusal(G.Ctx);
                         bool bound = PolitySystem.Bound(w, h, house), cowed = PolitySystem.Cowed(w, h, house), promised = PolitySystem.IsPromised(w, h, house); int need = PolitySystem.JoinRegard - (bound ? PolitySystem.MarriageEases : 0);
                         string? noPromise = new WorkHouseCommand(pid, hid, PolitySystem.Promise, ps).Refusal(G.Ctx); string? noThreat = new WorkHouseCommand(pid, hid, PolitySystem.Threat, ps).Refusal(G.Ctx);
-                        string hLine = h.Name + (joins ? " would follow you" : " would not follow you") + " (regard " + Counted.Figure(regard) + " of " + need + (bound ? ", bound to you by a marriage" : "") + (cowed ? ", afraid of you" : "") + (promised ? ", promised a place" : "") + ").";
+                        string hLine = h.Name + (joins ? " would follow you" : " would not follow you") + " (regard " + Regard.Signed(regard) + " of " + need + (bound ? ", bound to you by a marriage" : "") + (cowed ? ", afraid of you" : "") + (promised ? ", promised a place" : "") + ").";
                         <div class="sn-hrow suit-acts">
                             <Sigil HouseId="@h.Id" Accent="@h.AccentColor" Size="20" />
-                            <span class="sn-say @(joins ? "ui-up" : "")">@hLine</span>
+                            <span class="sn-say @(joins ? "ui-up" : "")" title="@RegardWhy.HouseCard(w, h, G.Content)" data-regard="@regard">@hLine</span>
                             <span class="sn-acts">
                                 <Plate Label="A quiet word" Small="true" Locked="@(noWord != null)" Disabled="@(noWord != null)" Tip="@(noWord ?? WordTip)" CostIcon="public-speaker" CostText="@PolitySystem.WordInfluence.ToString()" OnClick="() => G.Execute(new WorkHouseCommand(pid, hid, PolitySystem.Word, ps))" />
                                 <Plate Label="A gift" Small="true" Locked="@(noGift != null)" Disabled="@(noGift != null)" Tip="@(noGift ?? GiftTip)" CostIcon="credits" CostText="@Money.Show(PolitySystem.GiftCredits)" OnClick="() => G.Execute(new WorkHouseCommand(pid, hid, PolitySystem.Gift, ps))" />

@@ -206,8 +206,8 @@
                                     @if (wishCol) { int wish = kid ? 50 : CourtshipSystem.StartFavour(w, t, suitor); <td class="@(kid ? "" : wish >= 45 ? "ui-up" : wish < CourtshipSystem.UnwillingWish ? "ui-down" : "")">@if (kid) { <span class="ui-mute" title="A child has no wish of their own yet">·</span> } else { @wish }</td> }
                                     <td class="dy-like" data-nature="@tid" title="@NatureTip(t)">@if (Nature(t) is { Length: > 0 } nat) { @nat } else { <span class="ui-mute" title="Nothing is known of their nature yet">·</span> }</td>
                                     <td class="dy-best" data-best-skill title="@($"Best at {BestSkill(t)}")">@if (Best(t) is { level: > 0 } bs) { <Icon Name="@Workshop.SkillIcon(bs.name)" Tone="ivory" Size="15" /><span>@bs.level</span> } else { <span class="ui-mute" title="No skill yet">·</span> }</td>
-                                    @{ var tHead = th != null ? Economy.HeadOf(w, th) : null; int hr = th != null ? DealingsSystem.RegardOf(w, th, house) : 0; var tb = th != null ? FactionSystem.Of(w, th.Id) : null; }
-                                    <td class="@(hr >= 10 ? "ui-up" : hr <= -10 ? "ui-down" : "")" data-house-regard="@hr" title="@(tHead != null ? $"{tHead.Name}, head of {th!.Name}, {Regard.Thinks(hr)} ({Regard.Signed(hr)})" : "Their house has no head")">@(tHead != null ? Regard.Signed(hr) : "·")</td>
+                                    @{ var tHead = th != null ? Economy.HeadOf(w, th) : null; int hr = th != null ? Opinion.OfHouse(w, th, house) : 0; var tb = th != null ? FactionSystem.Of(w, th.Id) : null; }
+                                    <td class="@(hr >= 10 ? "ui-up" : hr <= -10 ? "ui-down" : "")" data-house-regard="@hr" data-regard="@hr" title="@(tHead != null ? RegardWhy.HouseCard(w, th!, c) : "Their house has no head")">@(tHead != null ? Regard.Signed(hr) : "·")</td>
                                     <td class="dy-bench" title="@(tb != null ? $"{th!.Name} sits with {tb.Name}" : "Their house sits with no bench")">@(tb != null ? tb.Name.Replace("The ", "") : "·")</td>
                                     @{ int dw = DowryOf(w, suitor, t); bool cannot = suitor.Sex == "female" && CourtshipSystem.DowryMeans(w, suitor) < dw; }
                                     <td data-dowry="@dw" data-dowry-short="@cannot" class="@(cannot ? "ui-down" : "")" title="@(cannot ? $"Yours to pay, and the house cannot: it has {Money.Credits(CourtshipSystem.DowryMeans(w, suitor))} to put to it. Their family will not have the match on the customary terms; ask for none, or fill the treasury first." : suitor.Sex == "female" ? "Yours to pay: the bride is of your house." : "Theirs to pay: the bride is of their house.")">@if (cannot) { <Icon Name="alert" Tone="ember" Size="13" /> }@Money.Show(dw)@if (suitor.Sex == "female") { <small> to pay</small> }</td>
@@ -261,7 +261,7 @@
         "skill" => prospects.OrderByDescending(x => Best(x.person).level).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "dowry" => prospects.OrderByDescending(x => DowryOf(w, suitor, x.person)).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "favour" => prospects.OrderByDescending(x => x.favour).ThenBy(x => x.person.Id, StringComparer.Ordinal),
-        "regard" => prospects.OrderByDescending(x => w.House(x.person.HouseId) is { } h && w.House(w.Protagonist!.HouseId) is { } mine ? DealingsSystem.RegardOf(w, h, mine) : 0).ThenBy(x => x.person.Id, StringComparer.Ordinal),
+        "regard" => prospects.OrderByDescending(x => Opinion.HouseOfYou(w, w.House(x.person.HouseId))).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         "family" => prospects.OrderByDescending(x => x.consent).ThenBy(x => x.person.Id, StringComparer.Ordinal),
         _ => prospects
     };

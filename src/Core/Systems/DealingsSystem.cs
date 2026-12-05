@@ -63,8 +63,8 @@ public sealed class DealingsSystem
             RegardBook.Move(w, kin.Id, b.Id, delta / KinHearPart, cause);
     }
     public const int KinHearPart = 2;
-    /// <summary>What the head of one house thinks of the head of another.</summary>
-    public static int RegardOf(World w, House of, House toward) => PolitySystem.Regard(w, of, toward);
+    /// <summary>What the head of one house thinks of the head of another (the one reckoning, <see cref="Opinion.OfHouse(World, House?, House?)"/>).</summary>
+    public static int RegardOf(World w, House of, House toward) => Opinion.OfHouse(w, of, toward);
     private static string Signed(int n) => n.ToString("+0;-0");
 
     /// <summary>Write down a thing that passed between two houses.</summary>

@@ -1,0 +1,38 @@
+@inject GameClient G
+@* What someone thinks of another, as every window shows it (docs/PERSONA_PLAYTEST.md, wish 5; docs/LIFE.md, "Opinion, and why"): the
+   figure from the one reckoning (Opinion), coloured by its tone, with its parts as the tooltip, so the same total stands on every screen
+   and says why wherever it stands. Give it a person (From, and To, the player when left out) or a house (OfHouse: its head's figure of
+   you, the one the house acts on). Text puts words in place of the figure ("at war", "ill disposed, −40"); the tooltip stays. *@
+@{
+    var w = G.World;
+    int figure = 0; string tip = "";
+    if (w != null)
+    {
+        if (OfHouse != null) { figure = Opinion.HouseOfYou(w, OfHouse); tip = RegardWhy.HouseCard(w, OfHouse, G.Content); }
+        else if (From is { Length: > 0 } from) { string to = To is { Length: > 0 } t ? t : w.ProtagonistId; figure = Opinion.Of(w, from, to); tip = RegardWhy.Card(w, from, to, G.Content); }
+    }
+    string tone = !Toned ? "" : Hostile || figure <= -Regard.Disposed ? "ui-down" : figure >= Regard.Disposed ? "ui-up" : "";
+}
+<span class="rg-fig @tone @Class" title="@(Lead.Length > 0 ? Lead + "\n" + tip : tip)" data-regard="@figure" data-regard-from="@(OfHouse?.Id ?? From)">@ChildContent@(Text ?? Regard.Signed(figure))@After</span>
+
+@code {
+    /// <summary>Whose regard it is: a person.</summary>
+    [Parameter] public string? From { get; set; }
+    /// <summary>Of whom: the player when left out.</summary>
+    [Parameter] public string? To { get; set; }
+    /// <summary>Or a house: what its head thinks of you.</summary>
+    [Parameter] public House? OfHouse { get; set; }
+    /// <summary>Words in place of the figure; the tooltip still gives the figure and its parts.</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>Words after the figure (" toward you").</summary>
+    [Parameter] public string After { get; set; } = "";
+    /// <summary>A line before the tooltip's own ("At war with you.").</summary>
+    [Parameter] public string Lead { get; set; } = "";
+    /// <summary>Red whatever the figure (a house at war).</summary>
+    [Parameter] public bool Hostile { get; set; }
+    /// <summary>Coloured by its tone, as the screens colour a regard.</summary>
+    [Parameter] public bool Toned { get; set; } = true;
+    [Parameter] public string Class { get; set; } = "";
+    /// <summary>What stands before the figure: an icon, a sigil.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -136,13 +136,13 @@
                  IsEmpty="@(m.Household.Count == 0)" EmptyLine="You are the last of your name." EmptyIcon="three-friends">
             @foreach (var h in m.Household)
             {
-                var pc = w.Char(h.Id); int pd = w.GetRelationship(h.Id, pid)?.Disposition ?? 0; string hid = h.Id; bool on = _focus == h.Id;
+                var pc = w.Char(h.Id); int pd = Opinion.Of(w, h.Id, pid); string hid = h.Id; bool on = _focus == h.Id;
                 string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition, pc)) : null }.Where(x => !string.IsNullOrEmpty(x)));
                 <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : "Click for what they want and what they are like")" data-household-person="@h.Id">
                     <Picture><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Accent="@m.HouseAccent" Size="46" Height="56" /></Picture>
                     <Sub>@h.Age@(h.Sex.Length > 0 ? $" · {h.Sex}" : "")@(h.Married ? " · wed" : "")@(h.Hidden ? " · fostered away" : "")@(what.Length > 0 ? " · " + what : "")</Sub>
                     <NameExtra>@if (h.Id == pid) { <span class="hs-tag">you</span> }</NameExtra>
-                    <Cells>@if (h.Id != pid) { <span class="ui-cell @(pd < -20 ? "ui-down" : pd > 20 ? "ui-up" : "")" title="What they think of you">@Fig(pd)<small>&nbsp;to you</small></span> }</Cells>
+                    <Cells>@if (h.Id != pid) { <span class="ui-cell @(pd < -20 ? "ui-down" : pd > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, h.Id, pid, c)" data-regard="@pd">@Fig(pd)<small>&nbsp;to you</small></span> }</Cells>
                     <Action>
                         <span class="hs-acts" @onclick:stopPropagation="true">
                         @foreach (var o in h.Actions)
@@ -156,11 +156,10 @@
                 </Row>
                 @if (on && pc != null)
                 {
-                    var rel = w.GetRelationship(pc.Id, pid);
                     <div class="hs-detail" data-household-focus="@pc.Id">
                         <span>@(pc.NatureTraits.Count + pc.AptitudeTraits.Count > 0 ? string.Join(", ", pc.NatureTraits.Concat(pc.AptitudeTraits).Select(t => ProfileProjection.TraitName(c, t))) : "No traits of note")</span>
                         @if (pc.Ambition.Length > 0) { <span>Wants: <b>@pc.Ambition.Replace('_', ' ')</b></span> }
-                        @if (pc.Id != pid) { <span class="@((rel?.Disposition ?? 0) < -20 ? "ui-down" : (rel?.Disposition ?? 0) > 20 ? "ui-up" : "")">@Fig(rel?.Disposition ?? 0) toward you</span> }
+                        @if (pc.Id != pid) { int pcd = Opinion.Of(w, pc.Id, pid); <span class="@(pcd < -20 ? "ui-down" : pcd > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, pc.Id, pid, c)" data-regard="@pcd">@Fig(pcd) toward you</span> }
                         @if (c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era) is { } rn) { <span>@rn</span> }
                     </div>
                 }
@@ -489,7 +488,7 @@
                     <Row Class="petition-row" Name="@gr.Name" data-grantor="@gid" data-short="@Math.Max(0, PetitionFiefCommand.Need - regard)">
                         <Picture><span class="hs-arms"><Sigil HouseId="@gr.Id" Accent="@gr.AccentColor" Size="32" /></span></Picture>
                         <NameExtra>@if (gr.Id == named?.Id) { <span class="hs-tag" title="The house the Reach would name">named</span> }</NameExtra>
-                        <Sub>would give <b>@(would?.Name ?? "a world")</b> · its head thinks <b class="@(regard >= PetitionFiefCommand.Need ? "ui-up" : "ui-warn-t")">@regard.ToString("+0;−0")</b> of you@(regard >= PetitionFiefCommand.Need ? ": enough" : $": {PetitionFiefCommand.Need - regard} short")</Sub>
+                        <Sub>would give <b>@(would?.Name ?? "a world")</b> · its head thinks <b class="@(regard >= PetitionFiefCommand.Need ? "ui-up" : "ui-warn-t")" title="@RegardWhy.HouseCard(w, gr, c)" data-regard="@regard">@regard.ToString("+0;−0")</b> of you@(regard >= PetitionFiefCommand.Need ? ": enough" : $": {PetitionFiefCommand.Need - regard} short")</Sub>
                         <Action><span class="hs-acts">
                             <Plate Label="Petition" Icon="public-speaker" Small="true" CostIcon="public-speaker" CostText="@PetitionFiefCommand.Influence.ToString()" Locked="@(askNo != null)" Disabled="@(askNo != null)" ShowNeed="false" Need="@(askNo ?? "")" Tip="@($"Ask {gr.Name} for {(would?.Name ?? "a world")}")" OnClick="() => G.Execute(ask)" />
                             <Link Label="Its page" Tip="The house's page under Houses" OnClick='() => OnGo.InvokeAsync("houses:" + gid)' />
@@ -866,7 +865,12 @@
     private static readonly HashSet<string> EstateKinds = new() { "world", "station", "claim", "work", "province", "tolls" };
     private static string GovClass(HoldingCard h) => h.GovernorDisposition <= -30 ? "bad" : h.GovernorDisposition < 10 ? "" : "good";
     private static string GovText(HoldingCard h) => h.GovernorDisposition <= -30 ? (h.GovernorAmbitious ? "hostile, ambitious" : "hostile") : h.GovernorDisposition < 10 ? "cool" : "loyal";
-    private static string GovTitle(HoldingCard h) => "Disposition toward you " + Counted.Figure(h.GovernorDisposition) + (h.GovernorAmbitious ? ", and ambitious" : "");
+    /// <summary>What the governor thinks of you, with its parts (the one reckoning, Opinion), and an ambition said beside it.</summary>
+    private string GovTitle(HoldingCard h)
+    {
+        var w = G.World!; string gov = w.Holding(h.Id)?.GovernorId ?? "";
+        return (gov.Length > 0 ? RegardWhy.Card(w, gov, w.ProtagonistId, G.Content) : "What the governor thinks of you: " + Regard.Signed(h.GovernorDisposition)) + (h.GovernorAmbitious ? "\nAnd ambitious." : "");
+    }
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     private static string Goods(Resources r) => string.Join(" · ", Resource.All.Where(k => k != "credits" && r.Get(k) != 0).Select(k => $"{Fig(r.Get(k))} {Resource.Label(k)}"));
     private static string Delta(Resources r) { var parts = Resource.All.Where(k => r.Get(k) != 0).Select(k => $"{ResSigned(k, r.Get(k))} {Resource.Label(k).ToLowerInvariant()}").ToList(); return parts.Count == 0 ? "nothing" : string.Join(" · ", parts); }

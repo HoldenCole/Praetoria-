@@ -32,11 +32,8 @@ public static class AskAbove
         }
         return list;
     }
-    public static int RegardOf(World w, House of, House by)
-    {
-        var a = Economy.HeadOf(w, of); var b = Economy.HeadOf(w, by);
-        return a != null && b != null ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0;
-    }
+    /// <summary>What the head of the house above thinks of the head of the house that asks (the one reckoning, <see cref="Opinion"/>).</summary>
+    public static int RegardOf(World w, House of, House by) => Opinion.OfHouse(w, of, by);
     /// <summary>What a house would give if asked for coin: a sixth of its treasury, fifteen at the most.</summary>
     public static int CoinOf(House of) => Math.Clamp(of.Treasury.Credits / CoinShare, 0, CoinMost);
 

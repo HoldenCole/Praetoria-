@@ -428,7 +428,7 @@ public static class ProvinceSystem
         w.SeatDemands.RemoveAll(x => x.Id == d.Id); if (!w.SeatDemands.Any(x => x.AgainstId == w.Protagonist?.HouseId)) w.WorldFlags.Remove(DemandFlag);
     }
     private static void Settled(World w, HoldingCatalog cat, Holding planet, SeatDemand d) { if (d.Province < planet.Provinces.Count) planet.Provinces[d.Province].SettledUntil = w.Turn + cat.Provinces.SettleYears; }
-    private static int RegardOf(World w, House of, House to) { var a = Economy.HeadOf(w, of); var b = Economy.HeadOf(w, to); return a != null && b != null ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0; }
+    private static int RegardOf(World w, House of, House to) => Opinion.OfHouse(w, of, to);
 
     /// <summary>What the asker would take to let the matter lie: by the level of the province, or a flat sum for a world.</summary>
     public static int BuyOffPrice(Holding planet, SeatDemand d) => d.Province == 0 ? CoinWorld : CoinPerLevel * Math.Max(1, planet.Provinces[d.Province].Level);

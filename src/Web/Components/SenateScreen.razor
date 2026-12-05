@@ -160,14 +160,14 @@
         </div>
         @if (focusHouse != null)
         {
-            var rel = focusHead != null ? w.GetRelationship(focusHead.Id, pid) : null; int d = rel?.Disposition ?? 0; var cn = focusHead != null ? m.Connections.FirstOrDefault(x => x.Id == focusHead.Id) : null;
+            int d = Opinion.HouseOfYou(w, focusHouse); var cn = focusHead != null ? m.Connections.FirstOrDefault(x => x.Id == focusHead.Id) : null;
             var fb = FactionSystem.Of(w, focusHouse.Id);
             <div class="sn-focus seat-card" data-focus-house="@focusHouse.Id">
                 <div class="sn-focus-pic">@if (focusHead != null) { <Portrait Id="@focusHead.Id" Name="@focusHead.Name" Sex="@focusHead.Sex" Age="@focusHead.Age" Accent="@focusHouse.AccentColor" Size="46" Height="56" /> } else { <Portrait Size="46" Height="56" EmptyGlyph="castle" /> }</div>
                 <div class="sn-focus-main">
                     <div class="sn-hd"><Sigil HouseId="@focusHouse.Id" Accent="@focusHouse.AccentColor" Size="16" /><b class="sn-nm">@focusHouse.Name</b><span class="sn-sub">@(c.Titles.NameOf(focusHouse.Title, G.World!.Era)) · @Counted.Seats(senate.Weight(w, focusHouse.Id))@(fb != null ? $" · {fb.Name}{(fb.LeaderHouseId == focusHouse.Id ? " (leads)" : "")}" : "")</span></div>
                     <div class="sn-tx">@(focusHead != null ? $"{focusHead.Name}, {c.Careers.RankName(focusHead.CareerTrack, focusHead.CareerRank, G.World!.Era) ?? "head"}" : "no head") · legitimacy @focusHouse.Legitimacy@(focusHouse.SphereInfluence.Any(k => k.Value > 0) ? " · " + string.Join(" · ", focusHouse.SphereInfluence.Where(k => k.Value > 0).Select(k => $"{k.Key} {k.Value}")) : "")
-                        @if (focusHouse.Id != house.Id) { <span> · <span class="@(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")">disposition @Counted.Figure(d)</span>@if (w.AtWar(house.Id, focusHouse.Id)) { <b class="ui-down"> · at war</b> }</span> }</div>
+                        @if (focusHouse.Id != house.Id) { <span> · <span class="@(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="@RegardWhy.HouseCard(w, focusHouse, c)" data-regard="@d">its head toward you @Regard.Signed(d)</span>@if (w.AtWar(house.Id, focusHouse.Id)) { <b class="ui-down"> · at war</b> }</span> }</div>
                     @if (watched != null && focusStance != null && focusHouse.Id != house.Id)
                     {
                         <div class="sn-acts"><span class="sn-say">On @watched.KindName: <b class="@(focusStance.Stance > 0 ? "ui-up" : focusStance.Stance < 0 ? "ui-down" : "")">@(focusStance.Stance > 0 ? "for" : focusStance.Stance < 0 ? "against" : "abstains")@(focusStance.Declared ? "" : " (leaning)")</b></span>

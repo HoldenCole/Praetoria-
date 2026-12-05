@@ -368,11 +368,7 @@ public static partial class LadderSystem
 
     /// <summary>What the head of one house thinks of the head of another: the one figure the Houses window shows (persona playtest E10).</summary>
     public static int HeadRegard(World w, House? of, House? toward) => Regard(w, of, toward);
-    private static int Regard(World w, House? of, House? toward)
-    {
-        var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;
-        return a != null && b != null && a.Id != b.Id ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0;
-    }
+    private static int Regard(World w, House? of, House? toward) => Opinion.OfHouse(w, of, toward);
     private static void Shift(World w, House? of, House? toward, int by, string cause)
     {
         var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;

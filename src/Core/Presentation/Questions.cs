@@ -440,7 +440,7 @@ public static class Questions
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
-                Facts = $"{First(c)} {Presentation.Regard.Thinks(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)} ({Presentation.Regard.Signed(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)}){Traits(content, c)}. Granting it costs " + costs + ".",
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
@@ -571,7 +571,7 @@ public static class Questions
     }
     private static StakeItem Regard(World w, Character from, Character me, int d)
     {
-        int now = w.GetRelationship(from.Id, me.Id)?.Disposition ?? 0;
+        int now = Opinion.Of(w, from.Id, me.Id);
         return new StakeItem("regard", "shaking-hands", d, (d > 0 ? "+" : "−") + Math.Abs(d), from.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(now), Counted.Figure(Math.Clamp(now + d, -100, 100)), from.Id);
     }
     private static StakeItem War(House against) => new("war", "war", 0, "War", "War with " + against.Name, false);
