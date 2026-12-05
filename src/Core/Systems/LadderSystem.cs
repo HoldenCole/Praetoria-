@@ -609,10 +609,10 @@ public static partial class LadderSystem
 
     /// <summary>The year's business: last year's that the player left undone is closed by the clerks; every sitting magistrate has new
     /// business; all but the player decide their own at once.</summary>
-    private static void Business(World w, OfficeCatalog offices)
+    private static void Business(World w, OfficeCatalog offices, PolicyCatalog? policy)
     {
         var p = w.Protagonist; w.WorldCounters.TryAdd(TrustKey, TrustStart);   // written down, so that what content does to it starts from where it stands
-        using (Diagnostics.Perf.Time("ladder:close")) CloseDuties(w);
+        using (Diagnostics.Perf.Time("ladder:close")) CloseDuties(w, offices, policy);
         HearHeld(w, offices);   // the suits naming the player's house that waited a year (docs/PLAYTHROUGH.md 12)
         Answered(w);    // a house the player sued this year answers it: with a counter-suit, if the law leans its way
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && !b.Held).ToList())   // a held suit waits for its hearing
@@ -665,7 +665,7 @@ public static partial class LadderSystem
             m.HouseId = c.HouseId;
             if (offices.Rung(m.OfficeId) is { Stipend: > 0 } rung && house != null && c.HouseId == house.Id) c.Purse += rung.Stipend;
         }
-        using (Diagnostics.Perf.Time("ladder:business")) Business(w, offices); using (Diagnostics.Perf.Time("ladder:duties")) Duties(w, offices, policy); using (Diagnostics.Perf.Time("ladder:courts")) Courts(w, offices); using (Diagnostics.Perf.Time("ladder:patrons")) Patrons(w); OthersCampaign(w, offices);
+        using (Diagnostics.Perf.Time("ladder:business")) Business(w, offices, policy); using (Diagnostics.Perf.Time("ladder:duties")) Duties(w, offices, policy); using (Diagnostics.Perf.Time("ladder:courts")) Courts(w, offices); using (Diagnostics.Perf.Time("ladder:patrons")) Patrons(w); OthersCampaign(w, offices);
         if (p is not { Alive: true } || house == null) return;
         if (BusinessOf(w, p.Id) != null) w.WorldFlags.Add(BusinessFlag);
         if (DutyOf(w, p.Id, Hearing, Appeal) != null) w.WorldFlags.Add(BenchFlag);

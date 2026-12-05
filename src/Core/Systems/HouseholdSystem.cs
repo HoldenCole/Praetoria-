@@ -26,6 +26,15 @@ public sealed partial class HouseholdSystem
     /// <summary>One who asked at the door and was not answered (or was refused) does not ask again for this long.</summary>
     public const int AskAgainYears = 12;
     public static string AskedKey(string personId) => "door_asked:" + personId;
+    /// <summary>The door shut to those who ask for a place (docs/QOL_PLAYTEST.md, item 16): the year it opens again, int.MaxValue for good.</summary>
+    public static string DoorShutKey(string houseId) => "door_shut:" + houseId;
+    public const int DoorShutYears = 10;
+    /// <summary>The year the door opens again (int.MaxValue: never), or 0 while it is open.</summary>
+    public static int DoorShutUntil(World w, House house) => w.WorldCounters.TryGetValue(DoorShutKey(house.Id), out int until) && w.Turn < until ? until : 0;
+    /// <summary>Shut the door for <paramref name="years"/> years, or for good when it is 0.</summary>
+    public static void ShutDoor(World w, House house, int years) => w.WorldCounters[DoorShutKey(house.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
+    /// <summary>The shut door in a line, for the panel; null while it is open.</summary>
+    public static string? DoorSays(World w, House house) => DoorShutUntil(w, house) switch { 0 => null, int.MaxValue => "The door is shut: nobody is to ask for a place in the household.", int y => $"The door is shut: nobody is to ask for a place in the household before year {y}." };
     public const int WillingAt = 50, PetitionYears = 2, MentorEvery = 3, PostYearsPerSkill = 4, SkillFromPostCap = 4, SkimAt = 9, Adult = DynastySystem.AgeOfMajority, TakeInInfluence = 2, AdoptInfluence = 3;
 
     public const string FoundChar = "taken_in", AdoptedChar = "adopted", SkimmingChar = "skimming", WardOfAgeChar = "ward_of_age";
@@ -317,7 +326,8 @@ public sealed partial class HouseholdSystem
 
     /// <summary>Everything the steward might begin, in the order they would try it. Each is tried only if it leaves the reserve and
     /// the materials the sites already rising will want this year (docs/PLAYTHROUGH.md, Easy, F41).</summary>
-    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured)> StewardChoices(World w, House house, Character holder, Duty d)
+    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured)> StewardChoices(World w, House house, Character holder, Duty d) => StewardChoices(w, house, holder, d, d.Reserve);
+    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured)> StewardChoices(World w, House house, Character holder, Duty d, long reserve)
     {
         if (d.Favour == FavourHold) yield break;
         var owed = HouseAccounts.Total(HouseAccounts.Outgoings(w, _holdings, house));
@@ -330,12 +340,12 @@ public sealed partial class HouseholdSystem
         // what a world lacks: the favoured yield first, then world by world, the deposit worked before the rest, cheapest first
         var buildings = w.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal)
             .SelectMany(h => _holdings.Buildings.Where(b => !b.Megastructure && !h.Buildings.Contains(b.Id)).Select(b => (h, b)))
-            .Where(x => house.Treasury.Credits - x.b.Cost.Credits >= d.Reserve && Spare(ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First))
+            .Where(x => house.Treasury.Credits - x.b.Cost.Credits >= reserve && Spare(ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First))
             .OrderByDescending(x => favours && x.b.Yield.Get(d.Favour) > 0)
             .ThenBy(x => x.h.Id, StringComparer.Ordinal).ThenByDescending(x => x.b.RequiresDeposit != null).ThenBy(x => x.b.Cost.Credits).ThenBy(x => x.b.Id, StringComparer.Ordinal)
             .Select(x => ((ICommand)new BuildCommand(holder.Id, x.h.Id, x.b.Id, _holdings, _titles), $"began {x.b.Name} on {x.h.Name}", x.b.Cost, favours && x.b.Yield.Get(d.Favour) > 0));
         var ventures = w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Select(b => (b, def: _ventures.Def(b.Kind)))
-            .Where(x => x.def != null && house.Treasury.Credits - x.def.ExpandCost.Credits >= d.Reserve && Spare(ProjectSystem.Split(x.def.ExpandCost, x.def.BuildTurns).First))
+            .Where(x => x.def != null && house.Treasury.Credits - x.def.ExpandCost.Credits >= reserve && Spare(ProjectSystem.Split(x.def.ExpandCost, x.def.BuildTurns).First))
             .Select(x => ((ICommand)new ExpandBusinessCommand(holder.Id, x.b.Id, _ventures), $"enlarged {x.def!.Name}", x.def.ExpandCost, d.Favour == FavourVentures));
         foreach (var c in d.Favour == FavourVentures ? ventures.Concat(buildings) : buildings.Concat(ventures)) yield return c;
     }
@@ -356,7 +366,19 @@ public sealed partial class HouseholdSystem
                     : $"Nothing that yields {(d.Favour == Resource.Helium3 ? "helium-3" : d.Favour)} can be begun on your worlds now, so they do as they judge. ";
                 return (did, cost, acts, unmet + (acts > 1 ? "Skilled enough for two things a year: a second follows if the treasury still stands above the reserve after the first." : "One thing a year, at their skill."));
             }
+        if (StewardHeldBack(w, house, holder, d, ctx) is { } held) return (null, null, acts, held.cost.Credits <= 0 ? $"Will begin nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set." : $"Will begin nothing: the cheapest work, {Work(held.did)}, needs {Money.Credits(held.cost.Credits)}, and that would leave the treasury below the reserve of {Money.Credits(d.Reserve)} you set.");
         return (null, null, acts, $"Finds nothing to begin that leaves {Money.Credits(d.Reserve)} in the treasury and the materials the sites already rising will want.");
+    }
+
+    /// <summary>The cheapest thing the steward could begin but for the reserve: the treasury could pay for it, and only the reserve the
+    /// head set stops it. Null when the reserve is not what stands in the way.</summary>
+    private static string Work(string did) => did.StartsWith("began ", StringComparison.Ordinal) ? did[6..] : did.StartsWith("enlarged ", StringComparison.Ordinal) ? "enlarging " + did[9..] : did;
+    private (string did, Resources cost)? StewardHeldBack(World w, House house, Character holder, Duty d, CommandContext ctx)
+    {
+        if (d.Favour == FavourHold || d.Reserve <= 0) return null;
+        foreach (var (cmd, did, cost, _) in StewardChoices(w, house, holder, d, 0).Where(x => house.Treasury.Credits - x.cost.Credits < d.Reserve).OrderBy(x => x.cost.Credits).ToList())
+            if (cmd.CanExecute(ctx)) return (did, cost);
+        return null;
     }
 
     private void StewardActs(World w, House house, Character holder, Duty d, CommandExecutor executor, CommandContext ctx)
@@ -375,27 +397,43 @@ public sealed partial class HouseholdSystem
             house.Treasury.Credits -= 3; d.Skimmed += 3;
             if (d.Skimmed >= SkimAt && d.Skimmed - 3 < SkimAt) { Mark(w, SkimsFlag); holder.Flags.Add(SkimmingChar); w.Log($"The accounts of {house.Name} do not add up. {holder.Name} keeps them."); }
         }
-        d.LastReport = done.Count > 0 ? Cap(string.Join("; ", done)) + "." : d.Favour == FavourHold ? "Began nothing new, as told." : acts == 0 ? "Did little this year." : $"Found nothing worth doing with what is above the reserve of {Money.Show(d.Reserve)}.";
+        d.LastReport = done.Count > 0 ? Cap(string.Join("; ", done)) + "." : d.Favour == FavourHold ? "Began nothing new, as told." : acts == 0 ? "Did little this year."
+            : StewardHeldBack(w, house, holder, d, ctx) is { } held ? (held.cost.Credits <= 0 ? $"Began nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set, and that stopped me."
+                : $"Began nothing: the cheapest work, {Work(held.did)}, needed {Money.Credits(held.cost.Credits)}, and the reserve of {Money.Credits(d.Reserve)} you set stopped me.")
+            : $"Found nothing worth doing with what is above the reserve of {Money.Show(d.Reserve)}.";
     }
 
     private void MarshalActs(World w, House house, Character holder, Duty d, CommandExecutor executor, CommandContext ctx)
     {
-        var done = new List<string>();
+        var done = new List<string>(); var held = new List<string>();
         int hulls = w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength);
         if (hulls > 0)
         {
             int need = Math.Max(1, FleetSystem.FuelBillFor(w, house.Id, _fuelHullsPerUnit));
             if (house.Treasury.Helium3 < need)
             {
-                var buy = new BuyGoodCommand(holder.Id, Resource.Helium3, need - house.Treasury.Helium3 + (Fit(holder, Marshal) >= 3 ? need : 0), _trade);
-                if (buy.Refusal(ctx) == null && house.Treasury.Credits - buy.Cost(w) >= d.Reserve && executor.TryExecute(buy, ctx)) done.Add("bought fuel for the year");
+                // a skilled marshal buys two years' worth; when the reserve stops that, the year's own is still bought
+                var buys = new[] { need - house.Treasury.Helium3 + (Fit(holder, Marshal) >= 3 ? need : 0), need - house.Treasury.Helium3 }.Distinct()
+                    .Select(n => new BuyGoodCommand(holder.Id, Resource.Helium3, n, _trade)).ToList();
+                var buy = buys.FirstOrDefault(b => b.Refusal(ctx) == null && house.Treasury.Credits - b.Cost(w) >= d.Reserve);
+                if (buy != null && executor.TryExecute(buy, ctx)) done.Add("bought fuel for the year");
+                else if (buys[^1].Refusal(ctx) is { } no) held.Add($"bought no fuel: {no}");
+                else held.Add($"bought no fuel: it needed {Money.Credits(buys[^1].Cost(w))}, and the reserve of {Money.Credits(d.Reserve)} you set stopped me");
             }
         }
-        int refits = 0;
-        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness < 100).OrderBy(f => f.Readiness).ThenBy(f => f.Id, StringComparer.Ordinal))
-            if (house.Treasury.Credits > d.Reserve && executor.TryExecute(new RefitFleetCommand(holder.Id, f.Id), ctx)) refits++;
+        int refits = 0, unrefitted = 0; string? why = null;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.LaidUp && f.Readiness < 100).OrderBy(f => f.Readiness).ThenBy(f => f.Id, StringComparer.Ordinal))
+        {
+            var refit = new RefitFleetCommand(holder.Id, f.Id);
+            if (!w.Holdings.Values.Any(h => h.OwnerId == house.Id && h.SystemId == f.SystemId)) continue;   // refitted only in port: away, it is not the marshal's to do
+            if (house.Treasury.Credits <= d.Reserve) { unrefitted++; why ??= $"the treasury stands at the reserve of {Money.Credits(d.Reserve)} you set"; continue; }
+            if (refit.Refusal(ctx) is { } no) { unrefitted++; why ??= no; continue; }
+            if (executor.TryExecute(refit, ctx)) refits++;
+        }
         if (refits > 0) done.Add(refits == 1 ? "put a fleet into refit" : $"put {refits} fleets into refit");
-        d.LastReport = done.Count > 0 ? Cap(string.Join("; ", done)) + "." : hulls == 0 ? "The house keeps no ships." : "The fleets wanted nothing this year.";
+        if (unrefitted > 0) held.Add($"left {(unrefitted == 1 ? "a fleet" : $"{unrefitted} fleets")} unrefitted: {why}");
+        var said = done.Concat(held).ToList();
+        d.LastReport = said.Count > 0 ? Cap(string.Join("; ", said)) + "." : hulls == 0 ? "The house keeps no ships." : "The fleets wanted nothing this year.";
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -464,7 +502,7 @@ public sealed partial class HouseholdSystem
             if (house.Id == w.Protagonist?.HouseId) w.Tell("info", $"{gone.Name} waited {PetitionYears} years for an answer and has gone to look elsewhere.", "house:household");
         }
         house.Petitions.RemoveAll(pe => w.Char(pe.PersonId) is not { Alive: true } c || c.HouseId == house.Id || w.Turn - pe.Since >= PetitionYears || TakeInRefusal(w, p, c, pe.As) != null);
-        if (house.Petitions.Count == 0 && Found(w, house.Id).Count < Room(house) && Hash(house.Id + ":door:" + w.Turn) % 100 < 14)
+        if (house.Petitions.Count == 0 && DoorShutUntil(w, house) == 0 && Found(w, house.Id).Count < Room(house) && Hash(house.Id + ":door:" + w.Turn) % 100 < 14)
         {
             var asker = w.LivingCharacters().Where(c => c.HouseId != house.Id && !World.Outsider(c.HouseId) && c.Age >= 6 && DynastySystem.Spouse(w, c) == null)
                 .Select(c => (c, kind: c.Age < Adult ? Ward : c.CareerTrack == p.CareerTrack && p.CareerRank > c.CareerRank ? Protege : Companion))

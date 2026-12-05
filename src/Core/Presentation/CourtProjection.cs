@@ -67,7 +67,13 @@ public sealed record FactionCard(string Id, string Name, string LeaderHouseId, s
 public sealed record MotionCard(string Id, string KindId, string KindName, string ProposerName, string ProposerAccent, string? TargetName, string Text, int ProposedTurn, bool Open, bool Passed,
     int ForWeight, int AgainstWeight, int MyStance, bool Mine, bool AgainstMe, IReadOnlyList<StanceLine> Stances, bool Petition = false, string? VetoRefusal = null, bool Vetoed = false, string? VetoedBy = null)
 { /// <summary>Why the count came in far from where it had stood (docs/PLAYTHROUGH.md 13), or "".</summary>
-  public string Swing { get; init; } = ""; }
+  public string Swing { get; init; } = "";
+  /// <summary>How your house votes on it if you do nothing more (SenateSystem.DefaultVote): +1 for, −1 against, 0 aside; and who that vote
+  /// comes from ("head", "chancellor" or "lean"). An open motion only.</summary>
+  public int Default { get; init; }
+  public string DefaultBy { get; init; } = "";
+  /// <summary>A close vote: your house's weight could turn it, or it stands within a tenth (SenateSystem.IsClose). An open motion only.</summary>
+  public bool Close { get; init; } }
 /// <summary>A motion the player could move, with its targets.</summary>
 public sealed record MotionProposal(string KindId, string KindName, string Description, int Influence, string TargetType, IReadOnlyList<(string Id, string Name)> Targets, string? Refusal, bool NeedsOffice = false, IReadOnlyList<(string Id, string Name)>? Offices = null,
     bool NeedsLaw = false, IReadOnlyList<ActLawChoice>? Laws = null);
@@ -595,9 +601,11 @@ public static class CourtProjection
                     FactionSystem.Of(w, h.Id)?.Name, FactionSystem.Leads(w, h.Id)) { BribePrice = SenateSystem.BribeCost(w, h, p) });
             var (f, a) = m.Open ? senate.Tally(w, m) : (m.ForWeight, m.AgainstWeight);
             bool againstMe = m.TargetId == house.Id && def != null && (def.LegitimacyTarget < 0 || def.EmbargoTurns > 0);
+            var dv = m.Open ? senate.DefaultVote(w, m, house.Id) : (Stance: m.Votes.GetValueOrDefault(house.Id), By: SenateSystem.ByHead);
             return new MotionCard(m.Id, m.Kind, def?.Name ?? m.Kind, senate.ProposerName(w, m), SenateSystem.IsPetition(m) ? SenateSystem.EstateAccent : proposer?.AccentColor ?? "#888", targetName, senate.Describe(w, m) + (senate.Ground(w, m) is { Length: > 0 } ground ? " " + ground : "") + (m.Open ? ActToYou(w, house, senate, m, fleets) : ""), m.ProposedTurn, m.Open, m.Passed,
                 f, a, m.Votes.GetValueOrDefault(house.Id), m.ProposerHouseId == house.Id, againstMe, stances, SenateSystem.IsPetition(m),
-                m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null) { Swing = m.Swing };
+                m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null)
+                { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id) };
         }
         var docket = SenateSystem.Docket(w).Select(Card).ToList();
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();

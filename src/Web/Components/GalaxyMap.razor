@@ -242,7 +242,12 @@
                             }
                             else
                             {
-                                <WarnStrip Icon="office-chair" Lead="No governor." Note="@(mineSys ? "Appoint in the House window" : "Not yours to fill")" NoteTip="@(mineSys ? "The House window, on Estate: the world's chair, and who of the house may sit in it" : $"The chair is {owner?.Name ?? "its holder"}'s to fill")">@(deadGov != null ? $"{deadGov.Name} is dead and the chair is empty." : "The world is governed by no one.")</WarnStrip>
+                                @* the way to fill it is a link to the chair itself, in the House window on Estate (docs/QOL_PLAYTEST.md, item 3) *@
+                                string chair = Alerts.GovernorChair + planet.Id;
+                                <WarnStrip Icon="office-chair" Lead="No governor." Note="@(mineSys ? "" : "Not yours to fill")" NoteTip="@(mineSys ? "" : $"The chair is {owner?.Name ?? "its holder"}'s to fill")">
+                                    <ChildContent>@(deadGov != null ? $"{deadGov.Name} is dead and the chair is empty." : "The world is governed by no one.")</ChildContent>
+                                    <Action>@if (mineSys) { <Plate Label="Appoint" Icon="office-chair" Small="true" data-appoint-governor="@planet.Id" Tip="[office-chair] Appoint a governor\nThe House window, on Estate: the world's chair, and who of the house may sit in it" OnClick="() => OnGo.InvokeAsync(chair)" /> }</Action>
+                                </WarnStrip>
                             }
                             string take = G.Turn!.Fleets.HowToTake(w, planet, playerHouse);
                             @if (take.Length > 0) { <p class="mw-note" data-how-to-take="@planet.Id">@take</p> }
@@ -407,6 +412,8 @@
         + $"A world twice as high on the scale holds four times the people; a terran world holds far more than a frozen or barren one, and the core more than the rim.{(max > h.Population && max > 0 ? $" Full, it would hold {Census.Say(Census.At(w, h, max))}." : "")}";
     /// <summary>Raised when a world or a fleet is picked on the map, so the shell can bring the map's own window forward.</summary>
     [Parameter] public EventCallback OnPicked { get; set; }
+    /// <summary>Open another window from the map ("screen:tab"), as an alert does: the shell's own Go.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
     private bool _regions, _regionsSent;
     private string _sideTab = "system";
     private string? _fleetId, _systemId; private ElementReference _host, _minimap; private readonly string _id = Guid.NewGuid().ToString("N");

@@ -420,6 +420,10 @@ public static class Questions
             var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), Array.Empty<StakeItem>(), "It costs " + AmbitionSystem.GrantCosts(w, c) + ".") };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
+            // a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or you lift it in Dynasty
+            var ten = new AmbitionCommand(me.Id, AmbitionCommand.RefuseTen, c.Id, sys); var never = new AmbitionCommand(me.Id, AmbitionCommand.RefuseNever, c.Id, sys);
+            answers.Add(new QuestionAnswer("refuse_ten", "Not for ten years", ten, ten.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, $"No, and {First(c)} asks you for nothing for {AmbitionSystem.HushYears} years. You can let {Him(c)} ask again in Dynasty."));
+            answers.Add(new QuestionAnswer("refuse_never", "Never ask again", never, never.Refusal(ctx), new[] { Regard(w, c, me, (heir ? -15 : -8) - AmbitionSystem.NeverRegard) }, $"No, and {First(c)} asks you for nothing again. You can let {Him(c)} ask again in Dynasty."));
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
@@ -439,6 +443,7 @@ public static class Questions
             if (w.Char(pe.PersonId) is not { } who) continue;
             var wh = w.House(who.HouseId); int due = pe.Since + HouseholdSystem.PetitionYears; bool ward = pe.As == HouseholdSystem.Ward;
             var take = new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, who.Id, pe.As); var decline = new HouseholdCommand(me.Id, HouseholdCommand.Decline, who.Id);
+            var shut10 = new HouseholdCommand(me.Id, HouseholdCommand.DeclineTen, who.Id); var shutAll = new HouseholdCommand(me.Id, HouseholdCommand.DeclineNever, who.Id);
             list.Add(new Question
             {
                 Key = Door + ":" + who.Id, Kind = Door, Title = ward ? "A Ward for the House" : "A Place in the Household", Scene = "audience", Due = due,
@@ -450,6 +455,9 @@ public static class Questions
                 {
                     new QuestionAnswer("take_in", "Take " + Him(who) + " in", take, take.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, HouseholdSystem.TakeInInfluence), new StakeItem("joined", "family-tree", 1, "Joins", who.Name + " joins the household", true, PersonId: who.Id) }, $"{who.Name} lives with your house, as a {HouseholdSystem.KindName(pe.As)}."),
                     new QuestionAnswer("decline", "There is no place", decline, decline.Refusal(ctx), Array.Empty<StakeItem>(), "Turn " + Him(who) + " away."),
+                    // a standing no at the door (docs/QOL_PLAYTEST.md, item 16)
+                    new QuestionAnswer("decline_ten", "No place for ten years", shut10, shut10.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody else asks for a place for {HouseholdSystem.DoorShutYears} years. You can open the door again in House, under the household."),
+                    new QuestionAnswer("decline_never", "Never a place", shutAll, shutAll.Refusal(ctx), Array.Empty<StakeItem>(), $"Turn {Him(who)} away, and nobody asks for a place again. You can open the door again in House, under the household."),
                 },
             });
         }

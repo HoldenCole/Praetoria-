@@ -1,5 +1,6 @@
 @using Praetoria.Core.Systems
 @inject GameClient G
+@inject IJSRuntime JS
 @* The House window (docs/VISUAL_SYSTEM.md 5.1; the mockup docs/ui/house.jpg). The world painting with the house's wax seal, "Your
    house" over its name, its facts, and five figures on the plinth: the treasury and its yearly take, the house's wealth, its worlds,
    its legitimacy and where it stands among the richest. Six tabs: Estate (the lede; each world as one composed entry, a lit globe,
@@ -704,13 +705,22 @@
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) OpenOn(Tab); } }
-    /// <summary>"tab" or "tab:person". The old tabs land where their things went: the seat and estates in the purse, the ventures' list on the estate.</summary>
+    /// <summary>"tab" or "tab:person". The old tabs land where their things went: the seat and estates in the purse, the ventures' list on the estate.
+    /// "estate:world" opens that world's governor's chair, in view (docs/QOL_PLAYTEST.md, item 3: an alert opens the control that answers it).</summary>
     private void OpenOn(string tab)
     {
         var parts = tab.Split(':'); string t = parts[0];
         _view = t switch { "riches" or "seat" or "will" => "purse", "ventures" or "domain" => "estate", "estate" or "ledger" or "household" or "council" or "court" or "purse" => t, _ => _view };
         if (t is "riches" or "seat") _purse = "seat"; else if (t == "will") _purse = "will";
         if (parts.Length > 1 && _view == "household") _focus = parts[1];
+        if (parts.Length > 1 && t == "estate" && parts[1].Length > 0) { _appoint = parts[1]; _scrollTo = parts[1]; }
+    }
+    /// <summary>A world to bring into view once the estate has drawn it.</summary>
+    private string? _scrollTo;
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (_scrollTo is not { } id) return; _scrollTo = null;
+        try { await JS.InvokeVoidAsync("praetoria.scrollInto", $"[data-world=\"{id}\"]"); } catch { }
     }
     /// <summary>A province's painting by what it is given to, where one was painted for that subject (docs/ART_DIRECTION.md: a picture matches its subject or none ships).</summary>
     private static readonly Dictionary<string, string> ProvinceArt = new()

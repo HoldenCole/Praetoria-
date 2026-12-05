@@ -3,8 +3,9 @@
 @* Toasts (docs/VISUAL_SYSTEM.md 3.6): news that needs no answer, under the alerts row and right-aligned to the outliner. A toast
    in the medium frame holds a portrait plate of the person it is about (the dead in greyscale with the ribbon) or a crop of the
    painting of its occasion, a small-capital kicker ("Of your house", "In the Senate") and one sentence. A brass timer line runs
-   along its foot and it fades after six seconds; the line stays in the year in brief and the Chronicle, and under the news badge
-   of the alerts row until the year ends. The clock waits while something stands in front of the map (Paused). A note of the
+   along its foot and it fades after six seconds; the line stays in the year in brief and the Chronicle. One notice for one event
+   (docs/QOL_PLAYTEST.md, item 2; Core's Notices): news told on the year's card, or by an alert that stands while it lasts, is not
+   toasted as well, and the alerts row holds no news. The clock waits while something stands in front of the map (Paused). A note of the
    client's own (what was taken back, what could not be done, a save, an export) stands as a toast without a timer while it holds. *@
 @if (Notes.Count + _shown.Count > 0)
 {
@@ -53,8 +54,9 @@
             _turn = w.Turn; _shown.Clear(); _waiting.Clear();
             // the year's news, what is about the house first, a death or a danger before the rest; at most four reach a toast
             var mine = w.Protagonist?.HouseId ?? "";
-            var news = w.NewsNow().Where(n => n.Seq > _seenSeq).ToList();
-            if (news.Count > 0) _seenSeq = news.Max(n => n.Seq);
+            var all = w.NewsNow().Where(n => n.Seq > _seenSeq).ToList();
+            if (all.Count > 0) _seenSeq = all.Max(n => n.Seq);
+            var news = G.Content is { } content ? all.Where(n => Notices.Of(w, content, n) == Notices.OnToast).ToList() : all;
             foreach (var n in news.OrderByDescending(n => Weight(w, n, mine)).ThenBy(n => n.Seq).Take(4)) _waiting.Enqueue(Make(w, n, mine));
         }
         Fill();

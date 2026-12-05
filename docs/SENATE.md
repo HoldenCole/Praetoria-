@@ -68,6 +68,12 @@ ties. The Senate screen shows every bench's lean before the vote.
 **Whipping** (`LobbyCommand`): one influence leans a house that does not dislike you by two toward your stance; five hundred
 credits bribe any house by three. Once per house per motion. **Voting** (`VoteCommand`) is free.
 
+**Votes declared for you.** A house nobody declares for is counted as it leans; one with a chancellor, as the chancellor is
+told (as it leans, as its patron votes, or standing aside, which stands the house aside). The chamber shows how each motion
+counts the house if it is left alone, and who casts that vote (`SenateSystem.DefaultVote`). The alerts row asks for the head's
+own vote only on a motion aimed at the house, one the chancellor brought up, or a close one nobody will declare for it: within
+twice the house's weight, or within a tenth of the votes cast (`SenateSystem.CloseRun`; docs/QOL_PLAYTEST.md, item 1).
+
 ## Rivals bring their own business
 
 About one turn in three the most influential house with a reason moves: a losing war (peace), an office it has the

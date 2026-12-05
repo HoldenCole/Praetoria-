@@ -74,6 +74,31 @@ public sealed class ActionPools
         Agents = Math.Min(Cap, Agents + AgentsRegen);
     }
 
+    /// <summary>A pool's refill a year.</summary>
+    public int RegenOf(string pool) => pool switch
+    {
+        Pool.Influence => InfluenceRegen,
+        Pool.Treasury => TreasuryRegen,
+        Pool.Agents => AgentsRegen,
+        _ => 0
+    };
+
+    /// <summary>How much of next year's refill is lost to the cap if nothing more is spent this year.</summary>
+    public int LostAtRefill(string pool) => Math.Max(0, Math.Min(RegenOf(pool), Get(pool) + RegenOf(pool) - Cap));
+
+    /// <summary>A pool that is full, or so near it that next year's refill would be lost in part, said in a line ("Influence is full:
+    /// next year's refill is lost"); null otherwise (docs/QOL_PLAYTEST.md, item 6). The pools' tooltips and End Year's say it.</summary>
+    public string? FullLine(string pool)
+    {
+        int lost = LostAtRefill(pool); if (lost <= 0) return null;
+        var (name, are) = pool switch { Pool.Treasury => ("Treasury actions", "are"), Pool.Agents => ("Agents", "are"), _ => ("Influence", "is") };
+        return Get(pool) >= Cap ? $"{name} {are} full: next year's refill is lost"
+            : $"{name} {are} nearly full: {lost} of next year's refill of {RegenOf(pool)} is lost unless {(pool == Pool.Influence ? "some is" : "some are")} spent";
+    }
+
+    /// <summary>The <see cref="FullLine"/> of every pool that has one, influence first.</summary>
+    public List<string> FullLines() => new[] { Pool.Influence, Pool.Treasury, Pool.Agents }.Select(FullLine).OfType<string>().ToList();
+
     public ActionPools Clone() => new()
     {
         Influence = Influence, Treasury = Treasury, Agents = Agents,

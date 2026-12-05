@@ -75,11 +75,19 @@
                 <Action><span class="hs-acts">
                     <Plate Label="Take them in" Small="true" Primary="false" CostIcon="public-speaker" CostText="@HouseholdSystem.TakeInInfluence.ToString()" Locked="@(take != null)" Disabled="@(take != null)" ShowNeed="false" Need="@(take ?? "")" Tip="@asks" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.TakeIn, wid, kind))" />
                     <Plate Label="There is no place" Small="true" Tip="Turn them away" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.Decline, wid))" />
+                    @* a standing no at the door (docs/QOL_PLAYTEST.md, item 16) *@
+                    <Plate Label="Not for ten years" Small="true" data-decline-ten="@wid" Tip="@($"No place, for ten years\nTurn {Pronoun.Him(who)} away, and nobody else asks for a place in the household for {HouseholdSystem.DoorShutYears} years. You can open the door again here.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.DeclineTen, wid))" />
+                    <Plate Label="Never a place" Small="true" data-decline-never="@wid" Tip="@($"Never a place\nTurn {Pronoun.Him(who)} away, and nobody asks for a place in the household again. You can open the door again here.")" OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.DeclineNever, wid))" />
                 </span></Action>
             </Row>
         }
         </ChildContent>
     </Section>
+    @if (HouseholdSystem.DoorSays(w, house) is { } shut)
+    {
+        <div class="you-acts" data-door-shut="@HouseholdSystem.DoorShutUntil(w, house)"><span class="you-lbl">@shut</span>
+            <Plate Label="Open the door" Small="true" Tip="Let those who would ask for a place in the household ask again." OnClick="() => G.Execute(new HouseholdCommand(pid, HouseholdCommand.OpenDoor, string.Empty))" /></div>
+    }
     </div>
 
     @if (marriedIn.Count > 0)

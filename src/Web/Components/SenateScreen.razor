@@ -42,7 +42,7 @@
     bool largest = myBench != null && benches.Count > 0 && benches[0].Id == myBench.Id;
     int motions = sen?.Docket.Count ?? 0, carry = sen?.Docket.Count(d => d.ForWeight > d.AgainstWeight) ?? 0; var againstMe = sen?.Docket.FirstOrDefault(d => d.AgainstMe);
     var elect = sen?.Election; var lead = elect?.Nominees.OrderByDescending(n => n.Tally).Select(n => (n.HouseName, n.Tally)).FirstOrDefault();
-    bool yearUnspent = LadderSystem.DutyOf(w, p.Id, LadderSystem.SeatKind) != null; int workWaiting = w.OfficeWork.Count(b => b.HolderId == p.Id && b.Choice.Length == 0); bool workWaits = workWaiting > 0;
+    bool yearUnspent = LadderSystem.DutyOf(w, p.Id, LadderSystem.SeatKind) != null; int workWaiting = w.OfficeWork.Count(b => b.HolderId == p.Id && b.Choice.Length == 0 && LadderSystem.KeptFor(w, c.Offices, p, b) is not { choice: not null, refusal: null }); bool workWaits = workWaiting > 0;   // a duty kept every year as last year waits on nobody
     int trust = LadderSystem.Trust(w);
     string countLine = elect == null ? "" : elect.AmConsul ? " You hold the consulship." : w.Emergency != null ? " No election is held while the emergency powers run." : elect.NextIn == 0 ? $" The consuls are elected at the year's end{(lead is { HouseName: not null } l1 ? $"; {l1.HouseName} leads the count" : "")}." : $" The consuls are elected in {Counted.Years(elect.NextIn)}.";
     string story, storyTone;
@@ -218,15 +218,16 @@
                         <div class="sn-tally-line tally-line"><b class="@(carries ? "ui-up" : "ui-down")">@(mo.ForWeight > mo.AgainstWeight ? "Carries" : chairCarries ? $"Tied: carries on the casting vote of {presides!.Name}, presiding," : tied && presides != null ? $"Tied: fails, since {presides.Name}, presiding, is not for it," : mo.ForWeight == mo.AgainstWeight ? "Tied: fails" : "Fails") as the benches lean</b> <span class="ui-mute">· for @mo.ForWeight · against @mo.AgainstWeight</span></div>
                         @if (motionNow != null)
                         {
-                            bool declared = motionNow.Votes.TryGetValue(house.Id, out var myVote); int myLean = Math.Sign(senate.Lean(w, motionNow, house.Id));
+                            bool declared = motionNow.Votes.TryGetValue(house.Id, out var myVote); int myLean = mo.Default;   // how the house is counted if you say nothing: as it leans, or as your chancellor is told (docs/QOL_PLAYTEST.md, item 1)
+                            bool byChancellor = mo.DefaultBy == SenateSystem.ByChancellor;
                             var paid = motionNow.BoughtBy.Where(kv => kv.Value == house.Id).Select(kv => (w.House(kv.Key)?.Name ?? kv.Key) + (motionNow.Bought.GetValueOrDefault(kv.Key) > 0 ? " (for)" : " (against)")).ToList();
                             @if (paid.Count > 0) { <div class="sn-note warn" data-bought="@paid.Count"><Icon Name="credits" Tone="brass" Size="15" /><span>Votes you have paid for on this motion: @string.Join(", ", paid). One time in @SenateSystem.BribeOutOneIn each comes out at the count.</span></div> }
                             <div class="sn-vote">
                                 <span class="ui-seg" role="radiogroup" aria-label="Your vote">
                                     @foreach (var (stance, label) in new[] { (1, "Vote for"), (-1, "Vote against"), (0, "Abstain") })
-                                    { bool isOn = declared && myVote == stance, leans = !declared && myLean == stance; <button class="@(isOn ? "on" : leans ? "leans" : "")" role="radio" aria-checked="@(isOn ? "true" : "false")" title="@(VoteTip(stance) + (leans ? "\nLeft alone, your house votes this way: it is how it leans, not yet declared." : ""))" @onclick="() => G.Execute(new VoteCommand(pid, mo.Id, stance))"><span class="sn-vl">@label</span>@if (leans) { <small class="sn-leancap">leans</small> }</button> }
+                                    { bool isOn = declared && myVote == stance, leans = !declared && myLean == stance; <button class="@(isOn ? "on" : leans ? "leans" : "")" role="radio" aria-checked="@(isOn ? "true" : "false")" title="@(VoteTip(stance) + (leans ? (byChancellor ? "\nLeft alone, your house votes this way: your chancellor declares it so, as you told them." : "\nLeft alone, your house votes this way: it is how it leans, not yet declared.") : ""))" @onclick="() => G.Execute(new VoteCommand(pid, mo.Id, stance))"><span class="sn-vl">@label</span>@if (leans) { <small class="sn-leancap">@(byChancellor ? "chancellor" : "leans")</small> }</button> }
                                 </span>
-                                <span class="sn-myvote @(declared ? "ui-up" : "")" data-myvote="@(declared ? myVote : 9)">@(declared ? $"You have declared {(myVote > 0 ? "for it" : myVote < 0 ? "against it" : "that you abstain")}. You may change it until the year ends." : $"You have not declared. Left alone, your house votes as it leans: {(myLean > 0 ? "for" : myLean < 0 ? "against" : "it abstains")}.")</span>
+                                <span class="sn-myvote @(declared ? "ui-up" : "")" data-myvote="@(declared ? myVote : 9)">@(declared ? $"You have declared {(myVote > 0 ? "for it" : myVote < 0 ? "against it" : "that you abstain")}. You may change it until the year ends." : $"You have not declared. Left alone, your house {(myLean > 0 ? "votes for it" : myLean < 0 ? "votes against it" : "stands aside")}, {(byChancellor ? "as your chancellor is told" : "as it leans")}.{(mo.Close ? " It is close: your vote may decide it." : "")}")</span>
                             </div>
                         }
                         else

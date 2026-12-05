@@ -327,11 +327,61 @@ public static partial class LadderSystem
         return null;
     }
 
-    /// <summary>The holder decides.</summary>
+    /// <summary>The holder decides. The head's choice of a kind kept "every year as last year" becomes the choice kept.</summary>
     public static void DecideDuty(World w, OfficeCatalog offices, PolicyCatalog? policy, Character who, string kind, string choice)
     {
         TrustOf(w, DutyOf(w, who.Id, kind)!, who); try { DecideDutyIt(w, offices, policy, who, kind, choice); } finally { TrustDone(); }
+        if (who.Id == w.ProtagonistId && w.House(who.HouseId) is { } house && house.StandingDuties.ContainsKey(kind)) house.StandingDuties[kind] = choice;
     }
+
+    // ---------------- every year as last year (docs/LADDER.md; docs/QOL_PLAYTEST.md, item 1) ----------------
+
+    /// <summary>The duties the head may leave standing: the same work every year, the seat's year and the work of a rank. A hearing, an
+    /// appeal and a great office's charge differ from year to year and are decided each year.</summary>
+    public static bool Standable(string kind) => kind is SeatKind or Desk or Posting or Brief or Ledgers or Watch;
+    /// <summary>The years' duties done as last year, counted for the reports (docs/QA.md).</summary>
+    public const string KeptCounter = "duties_kept";
+    /// <summary>Whether the head does a kind of duty every year as last year, and with what: null when not; "" while it waits for the
+    /// head's first choice; else the choice.</summary>
+    public static string? Standing(House house, string kind) => house.StandingDuties.TryGetValue(kind, out var c) ? c : null;
+    /// <summary>The head's last choice for a kind of duty, this year's or last year's, or "".</summary>
+    public static string LastChoice(World w, string characterId, string kind) =>
+        w.OfficeWork.Where(b => b.HolderId == characterId && b.Kind == kind && b.Choice.Length > 0 && b.Choice != "left").OrderByDescending(b => b.Turn).Select(b => b.Choice).FirstOrDefault() ?? "";
+    public static string? StandingRefusal(World w, Character? head, string kind)
+    {
+        if (head?.Alive != true || w.House(head.HouseId) is not { } house || Economy.HeadOf(w, house)?.Id != head.Id) return "not yours to say";
+        return Standable(kind) ? null : "that duty is decided each year";
+    }
+    /// <summary>"Every year as last year", on or off. On, it keeps the last choice made, or waits for the next.</summary>
+    public static void SetStanding(World w, Character head, string kind, bool on)
+    {
+        var house = w.House(head.HouseId)!;
+        if (!on) { house.StandingDuties.Remove(kind); return; }
+        house.StandingDuties[kind] = LastChoice(w, head.Id, kind);
+    }
+    /// <summary>The kept choice for the head's duty of this year, and why it cannot be done now if it cannot: (null, null) when nothing
+    /// is kept or nothing waits.</summary>
+    public static (string? choice, string? refusal) KeptFor(World w, OfficeCatalog offices, Character head, OfficeBusiness duty)
+    {
+        if (w.House(head.HouseId) is not { } house || Standing(house, duty.Kind) is not { Length: > 0 } kept) return (null, null);
+        return (kept, DutyRefusal(w, offices, head, duty.Kind, kept));
+    }
+    /// <summary>A choice in the words the duties panel gives it.</summary>
+    public static string DutyLabel(string choice) => choice switch
+    {
+        Law => "Rule on the law", ForHouse => "Find for the house", ForEstate => "Find for the petitioners",
+        Overturn => "Overturn the ruling", SendBack => "Send it back", Uphold => "Uphold the praetor",
+        Account => "Call the magistrates to account", Sweep => "Send the fleet onto the lanes", Party => "Spend the year on your bench",
+        Balance => "Balance the books", Remit => "Forgive a region its levy", Contracts => "Let the contracts to your own house",
+        Fair => "Keep the order fair", Own => "Bring your own business forward", Silence => "Give an enemy no day",
+        Plead => "Plead it on the law", RichClient => "Take the side that pays", PoorClient => "Plead for one who cannot pay",
+        Diligent => "Keep them exactly", Useful => "Make yourself useful", Pad => "Pad an account",
+        Watches => "Stand your watches", Volunteer => "Volunteer for the patrol", Mess => "Make friends in the mess",
+        Assess => "Assess it fairly", Press => "Press the collection", Skim => "Keep a share",
+        Drill => "Drill the crews", Patrol => "Patrol the home lanes", Board => "Sit on a board of inquiry",
+        Audit => "Read the accounts", SpeakRegion => "Speak for your region", Whip => "Work your bench", CommitteeWork => "Do the committee's work",
+        _ => choice.Length == 0 ? choice : char.ToUpperInvariant(choice[0]) + choice[1..].Replace('_', ' '),
+    };
     private static void DecideDutyIt(World w, OfficeCatalog offices, PolicyCatalog? policy, Character who, string kind, string choice)
     {
         var b = DutyOf(w, who.Id, kind)!; b.Choice = choice; var house = w.House(who.HouseId); var p = w.Protagonist; var mine = p?.HouseId; bool ours = who.HouseId == mine;
@@ -604,10 +654,14 @@ public static partial class LadderSystem
         if (seat != null) { seat.HolderId = p.Id; w.WorldFlags.Add(SeatFlag); }
     }
 
-    /// <summary>Duties the player left undone when the year turned.</summary>
-    private static void CloseDuties(World w)
+    /// <summary>Duties the player left undone when the year turned. One the head does every year as last year is done so first, if it
+    /// can be (docs/LADDER.md, "Every year as last year"); one that cannot be done this year is left as any other.</summary>
+    private static void CloseDuties(World w, OfficeCatalog offices, PolicyCatalog? policy)
     {
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
+        if (p is { Alive: true } && house != null)
+            foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.HolderId == p.Id && Standable(b.Kind)).ToList())
+                if (KeptFor(w, offices, p, b) is { choice: { } kept, refusal: null }) { DecideDuty(w, offices, policy, p, b.Kind, kept); Bump(w, KeptCounter); }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.Kind is Hearing or Appeal or SeatKind or Charge or Desk or Posting or Brief or Ledgers or Watch).ToList())
         {
             b.Choice = "left";

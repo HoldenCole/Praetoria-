@@ -8,9 +8,13 @@ namespace Praetoria.Web.Services;
 /// labels by themselves for its first years (<see cref="GameClient.LabelsByThemselves"/>). <see cref="Guided"/> is the guidance (docs/GOALS.md,
 /// "Guided or sandbox"): on, the map shows the player's aim; off (a sandbox) it shows only the warning before ruin. <see cref="Motion"/> is
 /// the motion chosen in Options, "full" or "reduced" (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8), or null while the player
-/// has not chosen, when the page follows the system's own preference (index.html sets &lt;html data-motion&gt; from either).</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null)
+/// has not chosen, when the page follows the system's own preference (index.html sets &lt;html data-motion&gt; from either).
+/// <see cref="HideAlerts"/> is the kinds of alert the player said never to show (docs/QOL_PLAYTEST.md, item 2), kept as "hideAlerts", a list of
+/// Core's Alerts.Kinds; here joined by commas, so that two settings alike are equal.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "")
 {
+    /// <summary>The kinds of alert never shown.</summary>
+    public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
     public static ClientSettings Default { get; } = new("normal", true, true, false);
     /// <summary>Read what the page's store holds; anything missing or unreadable is the default.</summary>
     public static ClientSettings Parse(string? json)
@@ -24,7 +28,9 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             bool B(string name) => !r.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.False;
             bool? chosen = r.TryGetProperty("railLabels", out var rl) && rl.ValueKind is JsonValueKind.True or JsonValueKind.False ? rl.ValueKind == JsonValueKind.True : null;
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion);
+            string hide = r.TryGetProperty("hideAlerts", out var ha) && ha.ValueKind == JsonValueKind.Array
+                ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, hide);
         }
         catch { return Default; }
     }
