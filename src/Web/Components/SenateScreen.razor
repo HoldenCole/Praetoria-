@@ -80,7 +80,7 @@
     {
         int th = ThroneSystem.Hold(w); var up = w.Rising != null ? w.House(w.Rising.HouseId) : null;
         figures.Add(new("throne-king", th.ToString(), "The throne", th < ThroneSystem.RiseAt || up != null ? "ember" : th < ThroneSystem.ShakenAt ? "ivory" : "good", Of: "100",
-            Tip: $"[throne-king] The throne · {ThroneSystem.HoldName(th)}\n{Cap(up != null ? $"{up.Name} has raised a standard" : sits.Id == house.Id ? "your hold on it" : $"the hold of {sits.Name}")}.\nHow firmly the house on the throne holds it, out of 100. Below {ThroneSystem.RiseAt} for two years and a house of rank raises a standard. What it is made of is under Offices."));
+            Tip: $"[throne-king] The throne · {ThroneSystem.HoldName(th)}\n{Cap(up != null ? $"{up.Name} has raised a standard" : sits.Id == house.Id ? "your hold on it" : $"the hold of {sits.Name}")}.\nHow firmly the house on the throne holds it, out of 100. Below {ThroneSystem.RiseAt} for two years and a house of the rank of {c.Titles.NameOf(Praetoria.Core.Progression.Title.Duke, w.Era)} or higher, or one with a claim, raises a standard. What it is made of is under Offices."));
     }
     else figures.Add(new("flying-flag", benchSeats.ToString(), myBench != null ? "Bench seats" : "No bench", myBench != null && benchSeats >= majority ? "good" : "ivory", Tip: $"[flying-flag] Your bench{(myBench != null ? " · " + myBench.Name : "")}\n{Cap(benchNote)}.\nA majority is {majority} of {totalSeats} seats."));
     figures.Add(new("scroll-quill", motions.ToString(), motions == 1 ? "Motion" : "Motions", againstMe != null ? "ember" : "ivory", Tip: $"[scroll-quill] Before the chamber\n{(motionNote.Length > 0 ? Cap(motionNote) + ".\n" : "")}Motions are voted at the year's end, by weight of seats."));
@@ -418,6 +418,7 @@
                             {
                                 <Select Pick="office" Class="sn-pick" Value="@(_office.GetValueOrDefault(prk) ?? "")" Placeholder="Which office" Tip="The office the motion would give"
                                         Options="@(pr.Offices.Select(o => new Select.Option(o.Id, o.Name)).ToList())" OnChange="v => SetOffice(prk, v)" />
+                                @if (_target.GetValueOrDefault(prk) is { Length: > 0 } takerHouse && TakerSays(pr, takerHouse) is { Length: > 0 } takes) { <span class="sn-taker" data-commission-taker="@takerHouse">@takes.</span> }
                             }
                             { string? tno = TargetRefusal(pr); <Plate Label="Move it" Small="true" Icon="scroll-quill" Locked="@(tno != null)" Disabled="@(tno != null)" Tip="@(tno ?? "Put it before the chamber")" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" OnClick="() => MoveTarget(prk)" /> @if (tno != null && !string.IsNullOrEmpty(_target.GetValueOrDefault(pr.KindId))) { <span class="sn-no" data-motion-no>@(Cap(tno.TrimEnd('.')) + ".")</span> } }
                         }
@@ -712,7 +713,7 @@
                     {
                         int hold = ThroneSystem.Hold(w); var holdParts = ThroneSystem.HoldParts(w); var rising = w.Rising; var riser = rising != null ? w.House(rising.HouseId) : null;
                         string? raiseNo = new ThroneCommand(pid, ThroneCommand.Raise, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx), overNo = new ThroneCommand(pid, ThroneCommand.Pretender, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx), byNo = new ThroneCommand(pid, ThroneCommand.Throne, c.Titles, G.Turn!.Fleets).Refusal(G.Ctx);
-                        <div class="sn-need kv @(hold < ThroneSystem.RiseAt ? "warn" : "")" title="@("Out of 100, from 50. " + string.Join(" · ", holdParts.Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}")) + $". Below {ThroneSystem.RiseAt} for two years and a house of rank that has no love for the throne raises a standard.")"><span><Icon Name="throne-king" Tone="ivory" Size="13" />The hold of @onThrone.Name</span><b>@hold · @ThroneSystem.HoldName(hold)</b></div>
+                        <div class="sn-need kv @(hold < ThroneSystem.RiseAt ? "warn" : "")" title="@("Out of 100, from 50. " + string.Join(" · ", holdParts.Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}")) + $". Below {ThroneSystem.RiseAt} for two years and a house of the rank of {c.Titles.NameOf(Praetoria.Core.Progression.Title.Duke, w.Era)} or higher, or one with a claim, that has no love for the throne raises a standard.")"><span><Icon Name="throne-king" Tone="ivory" Size="13" />The hold of @onThrone.Name</span><b>@hold · @ThroneSystem.HoldName(hold)</b></div>
                         <div class="sn-tx ui-dim">@string.Join(" · ", holdParts.Where(x => x.points != 0).OrderBy(x => x.points).Take(4).Select(x => $"{x.what} {(x.points >= 0 ? "+" : "−")}{Math.Abs(x.points)}"))</div>
                         @if (rising != null && riser != null)
                         {
@@ -923,7 +924,8 @@
     /// <summary>A name that begins "The" as it is written in the middle of a sentence: "the Outer Compact".</summary>
     private static string TheLower(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
     private const string MayMoveGenerals = " You have held a magistracy, so a triumph and leave to stand in absence are yours to move all the same.";
-    private static string NoSeatLine(World w) => w.IsImperium ? "· only a house of rank, or a Judge, may" : "· the house has its votes but no voice: a voice comes by land of rank, a Judge at its head, a name great in arms, or enrolment by the census";
+    /* the rank a voice asks, named (docs/QOL_PLAYTEST.md, item 25: not "a house of rank") */
+    private string NoSeatLine(World w) => w.IsImperium ? "· only " + SenateSystem.VoiceNeeds(w, G.Content!.Titles, G.Content!.Careers) + ", may" : "· the house has its votes but no voice: a voice comes by " + SenateSystem.VoiceNeeds(w, G.Content!.Titles, G.Content!.Careers);
     private void Canvass(string nomineeId) { var names = G.Court().Senate?.Election?.Nominees.Select(x => x.HouseId).ToList() ?? new List<string>(); G.Execute(new CanvassCommand(G.World!.ProtagonistId, nomineeId, G.Turn!.Orders, _ => names)); }
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private string? _focus, _watch; private readonly Dictionary<string, string> _target = new();
@@ -945,8 +947,24 @@
     private Select.Option TargetOption(MotionProposal pr, string id, string name)
     {
         var w = G.World!;
+        if (pr.NeedsOffice && pr.TargetType == "house" && w.House(id) is { } ch && Taker(pr, id) is { } t) return new Select.Option(id, id == w.Protagonist!.HouseId ? name + ", your house" : name, TakerSays(pr, id), t.who.Id, t.who.Sex, t.who.Age, ch.AccentColor);
         if (pr.TargetType == "house" && w.House(id) is { } h && Economy.HeadOf(w, h) is { } head) return new Select.Option(id, name, head.Name, head.Id, head.Sex, head.Age, h.AccentColor);
         return new Select.Option(id, name);
+    }
+    /* a Commission: who of the house would take the office, the one chosen or else the first it has someone for (docs/QOL_PLAYTEST.md, item 25) */
+    private (Character who, string office)? Taker(MotionProposal pr, string houseId)
+    {
+        var w = G.World!; string chosen = _office.GetValueOrDefault(pr.KindId) ?? "";
+        foreach (var o in G.Turn!.Senate.Offices.Defs.Where(o => !o.Elected && (chosen.Length == 0 || o.Id == chosen)))
+            if (OfficeSystem.Candidate(w, o, houseId) is { } c) return (c, o.Name);
+        return null;
+    }
+    private string TakerSays(MotionProposal pr, string houseId)
+    {
+        var w = G.World!; var me = w.Protagonist!; bool chosen = !string.IsNullOrEmpty(_office.GetValueOrDefault(pr.KindId));
+        if (Taker(pr, houseId) is not { } t) return chosen ? "No one of the house has the rank for it" : "";
+        string who = t.who.Id == me.Id ? "you" : houseId == me.HouseId && Kinship.OfOrKin(w, me, t.who) is { Length: > 0 } kin ? $"{t.who.Name}, {kin}," : t.who.Name;
+        return Cap($"{who} would take {(chosen ? "it" : "the office of " + t.office)}");
     }
     private ActLawChoice? ActLaw(MotionProposal pr) => pr.Laws?.FirstOrDefault(l => l.Id == _law.GetValueOrDefault(pr.KindId));
     private (string Id, string Name, string Effects, string? Refusal, string Opinions)? ActOption(MotionProposal pr) { var l = ActLaw(pr); var id = _lawOpt.GetValueOrDefault(pr.KindId); if (l == null || string.IsNullOrEmpty(id)) return null; var o = l.Options.FirstOrDefault(x => x.Id == id); return o.Id == null ? null : o; }

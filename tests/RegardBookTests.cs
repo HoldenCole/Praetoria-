@@ -200,6 +200,12 @@ public class RegardBookTests
         HouseholdSystem.TakeIn(w, me, p, HouseholdSystem.Protege);
         Assert.Equal("your protégé", Kinship.Of(w, me, p));
         Assert.Equal("Kinsman (parentage unrecorded)", Kinship.Kin(p));
+        // a row of the house says it, not "kin"; one of another house with no tie stays unnamed
+        var stray = new Character { Id = "stray_kin", Name = "Varro Castellan", HouseId = mine.Id, Age = 40, Sex = "male" };
+        w.Characters[stray.Id] = stray; mine.Members.Add(stray.Id);
+        Assert.Equal("kinsman (parentage unrecorded)", Kinship.OfOrKin(w, me, stray));
+        var other = w.Characters.Values.First(c => c.Alive && c.HouseId == theirs.Id && c.Id != p.Id && Kinship.Of(w, me, c).Length == 0);
+        Assert.Equal("", Kinship.OfOrKin(w, me, other));
         // and one who wed into the house is still said to have married in
         var heir = DynastySystem.FindHeir(w, me)!; var wife = DynastySystem.Spouse(w, heir);
         if (wife != null && wife.BornHouseId.Length > 0 && wife.BornHouseId != wife.HouseId) Assert.Equal("your son's wife", Kinship.Of(w, me, wife));

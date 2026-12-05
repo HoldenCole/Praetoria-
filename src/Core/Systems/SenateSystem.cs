@@ -70,6 +70,21 @@ public sealed class SenateSystem
     /// is a Judge or better), the purse (enrolled by the census) or the sword (great in Arms). None: it votes, but may not move.</summary>
     public string? Door(World w, House h) => OrderSystem.Door(w, h, _titles, ProposerTitleRank, ProposerLawRank);
 
+    /// <summary>The title a house must hold to be heard by land, by name in the era ("Prefect", "Baron"): what "a house of rank" is
+    /// (docs/QOL_PLAYTEST.md, item 25).</summary>
+    public static string VoiceTitle(World w, TitleCatalog titles) =>
+        titles.ByRank.FirstOrDefault(t => t.Rank == ProposerTitleRank)?.NameIn(w.Era) ?? Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era);
+    /// <summary>The rank on the bench that gives a house's head a voice, by name ("Judge").</summary>
+    public static string VoiceBench(World w, Careers.CareerCatalog careers) => careers.RankName("law", ProposerLawRank, w.Era) ?? "Judge";
+    /// <summary>Who the Senate hears under a throne, for a refusal where no catalog is to hand: the title by its plain style, and the
+    /// bench's rank as content/careers names it at <see cref="ProposerLawRank"/>.</summary>
+    public static string ThroneHears(World w) => $"the Senate hears a house of the rank of {Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era)} or higher, or one with a Justice or higher at its head";
+    /// <summary>How a house without a voice comes by one, each door named with the rank it asks: under a throne, by land or the bench;
+    /// in the Republic, by any of the four doors.</summary>
+    public static string VoiceNeeds(World w, TitleCatalog titles, Careers.CareerCatalog careers) => w.IsImperium
+        ? $"a house that holds the rank of {VoiceTitle(w, titles)} or higher, or has a {VoiceBench(w, careers)} or higher at its head"
+        : $"land of the rank of {VoiceTitle(w, titles)} or higher, the bench (a {VoiceBench(w, careers)} or higher at the head of the house), the sword (a name great in arms) or the purse (enrolment by the census)";
+
     /// <summary>May this house move a motion at all: a baron or better, or a head who is a Judge or better.</summary>
     public bool MayPropose(World w, string houseId)
     {

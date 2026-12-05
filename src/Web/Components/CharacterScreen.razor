@@ -11,7 +11,7 @@
     var ambition = c.Traits.Ambitions.FirstOrDefault(a => a.Id == p.Ambition);
     var aim = ambition != null ? Praetoria.Core.Presentation.OwnAim.For(w, p) : null; bool won = aim?.Had == true;
     var honors = m.Standing?.Honors ?? new List<string>();
-    var flags = p.Flags.Where(f => !f.StartsWith("background:") && !f.StartsWith("honor:")).OrderBy(f => f, StringComparer.Ordinal).ToList();
+    var flags = Marks.Of(p.Flags.Where(f => !f.StartsWith("honor:")));
     // those who think well of you apart from those who think ill, and nobody who thinks nothing (docs/QOL_PLAYTEST.md, item 25)
     var friends = m.Connections.Where(x => x.Disposition > 0).OrderByDescending(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
     var rivals = m.Connections.Where(x => x.Disposition < 0).OrderBy(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();

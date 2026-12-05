@@ -768,6 +768,10 @@ details.inline[data-hulls] .qty { width: 4rem; }
 /* a fact is one run of words: its icon, then text and bold that flow together and keep their spaces ("Tithe normal", "The 3rd of your line") */
 .ui-facts > span { display: inline-block; white-space: nowrap; } .ui-facts .icon { width: 1.0667rem; height: 1.0667rem; stroke-width: 26px; } .ui-facts b { color: var(--ink); font-weight: 600; }
 .ui-facts > span > :is(.icon, svg, i):first-child { display: inline-block; vertical-align: -.2em; margin-right: .4rem; }
+/* a fact that is a link to where it is set */
+.ui-facts .ui-facts-go { all: unset; cursor: pointer; border-bottom: 1px dotted rgba(201,162,74,.6); }
+.ui-facts .ui-facts-go:hover, .ui-facts .ui-facts-go:focus-visible { color: var(--ink); border-bottom-style: solid; }
+.ui-facts .ui-facts-go > :is(.icon, svg):first-child { display: inline-block; vertical-align: -.2em; margin-right: .4rem; }
 .ui-plinth { position: absolute; left: 0; right: 0; bottom: 0; height: 3.7333rem; display: flex; align-items: center; padding: 0 1.6rem 0 1.7333rem;
   background: linear-gradient(180deg, rgba(8,10,15,0), rgba(8,10,15,.72) 40%, rgba(8,10,15,.9)); }
 .ui-plinth::before { content: ""; position: absolute; left: 1.2rem; right: 1.2rem; top: 0; height: 1px; background: var(--gilt-rule); opacity: .75; }

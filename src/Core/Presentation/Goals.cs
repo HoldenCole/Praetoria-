@@ -50,6 +50,11 @@ public static class Goals
         _ => "Your own road"
     };
 
+    /// <summary>The step of the start's aim that is the favour of the head of the house on the throne, in quotation marks, or null for a
+    /// start without one: when that head gives way, the favour goes with them (HeadSystem says so in the news).</summary>
+    public static string? FavourStep(World w) => w.Start == "the_imperial_court" ? "\u201c" + FavourStepText + "\u201d" : null;
+    public const string FavourStepText = "Win the Emperor's favour";
+
     public static int WorldsHeld(World w, string houseId) => w.HoldingsOf(houseId).Count(h => h.Kind == Holding.Planet);
 
     public static Goal? For(TurnController tc, ContentDatabase content)
@@ -159,7 +164,7 @@ public static class Goals
                 why = "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching.";
                 var emperor = ThroneSystem.Emperor(w) is { } eh ? Economy.HeadOf(w, eh) : null;
                 int regard = emperor == null ? 0 : w.GetRelationship(emperor.Id, p.Id)?.Disposition ?? 0;
-                steps.Add(new GoalStep("Win the Emperor's favour", emperor != null && regard >= FavourAt,
+                steps.Add(new GoalStep(FavourStepText, emperor != null && regard >= FavourAt,
                     emperor == null ? "There is no Emperor." : $"{emperor.Name} stands at {Counted.Figure(regard)} toward you; {FavourAt} is favour.", "houses"));
                 int startRank = w.Counter(StartRankKey), now = Title.RankOf(house.Title);
                 string next = content.Titles.NameOf(Title.OfRank(Math.Max(1, startRank + 1)), w.Era);

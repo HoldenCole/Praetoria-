@@ -253,6 +253,8 @@ p.sn-say { margin: .2667rem 0; }
 .sn-craft { display: inline-flex; align-items: center; gap: .2rem; font-weight: 400; } .sn-craft b { font-weight: 600; }
 .sn-craft-sep { display: inline-block; width: 1px; height: .9333rem; margin: 0 .3333rem; background: rgba(255,255,255,.18); }
 .ui-btn.sn-last-pleader { box-shadow: inset 0 0 0 1px rgba(201,162,74,.55); }
+/* who of the house a Commission would put in the office */
+.sn-taker { flex-basis: 100%; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 /* foreign gold on a war motion */
 .sn-gold { margin-top: .4rem; }
 .sn-gold .sn-strip { margin: .4rem 0 0; }

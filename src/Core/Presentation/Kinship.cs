@@ -69,6 +69,12 @@ public static class Kinship
     public static string Kin(Character other) =>
         (F(other) ? "Kinswoman" : "Kinsman") + (other.FatherId.Length == 0 && other.MotherId.Length == 0 ? " (parentage unrecorded)" : "");
 
+    /// <summary><see cref="Of"/>, and for one of <paramref name="me"/>'s own house with no nearer word, <see cref="Kin"/> in lower case
+    /// ("kinsman (parentage unrecorded)"), so a row of the house never says only "kin" or "of the house". "" for someone of another house
+    /// who is no kin.</summary>
+    public static string OfOrKin(World w, Character me, Character other) =>
+        Of(w, me, other) is { Length: > 0 } word ? word : other.HouseId == me.HouseId ? Kin(other).ToLowerInvariant() : "";
+
     /// <summary>How <paramref name="other"/> stands to the player, as words a sentence can carry where the name would stand ({role.rel} in
     /// prose): "your son and heir", "your daughter's husband", "your cousin". Someone of the player's house or blood with no nearer word is
     /// "your kinsman" or "your kinswoman"; someone who is no kin at all is named, so the sentence still says who.</summary>

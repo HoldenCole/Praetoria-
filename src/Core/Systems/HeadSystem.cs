@@ -79,7 +79,9 @@ public static class HeadSystem
             if (head.Id != h.HeadId)
             {
                 h.HeadId = head.Id;
-                if (had) { w.Log($"{head.Name} now leads {h.Name}, as the eldest of it."); Passed(w, h, old, head, $"{head.Name} now leads {h.Name}, as the eldest of it."); }
+                // who died, when it was a death (docs/QOL_PLAYTEST.md, item 25)
+                string led = old is { Alive: false } ? $"{old.Name} of {h.Name} is dead, and {head.Name} leads the house now, as the eldest of it." : $"{head.Name} now leads {h.Name}, as the eldest of it.";
+                if (had) { w.Log(led); Passed(w, h, old, head, led); }
                 continue;
             }
             if (Challenger(w, h, head) is not { } ch || Hash($"{h.Id}:{w.Turn}:head") / 11 % ChallengeOneIn != 0) continue;
@@ -93,13 +95,19 @@ public static class HeadSystem
 
     /// <summary>The old head's friends and enemies go with the house, and the new head takes up the old one's view of others, the
     /// player among them (docs/LIFE.md, "Friends and enemies handed down"). The player is told when it is a house they have had to do
-    /// with, and what the new head now thinks of them.</summary>
+    /// with: what the new head now thinks of them beside what the old one did, and, when the favour of the throne's head was a step of
+    /// the start's aim and is lost with the old head, that the step is undone (docs/QOL_PLAYTEST.md, item 25).</summary>
     private static void Passed(World w, House h, Character? old, Character now, string line)
     {
         if (old == null) return;
+        bool throne = Systems.ThroneSystem.Emperor(w)?.Id == h.Id;
         var made = InheritedRegard.Pass(w, old, now);
         if (w.Protagonist is not { } p) return;
-        int was = w.GetRelationship(old.Id, p.Id)?.Disposition ?? 0;
-        if (was != 0 || w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) w.Tell("info", line + InheritedRegard.OfYou(w, made, old, now), "houses", h.Id);
+        int was = w.GetRelationship(old.Id, p.Id)?.Disposition ?? 0, stands = w.GetRelationship(now.Id, p.Id)?.Disposition ?? 0;
+        if (was == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
+        string where = $" You stand at {Counted.Figure(stands)} with {now.Name}, where {old.Name} stood at {Counted.Figure(was)} toward you.";
+        bool stepLost = throne && Presentation.Goals.FavourStep(w) != null && was >= Presentation.Goals.FavourAt && stands < Presentation.Goals.FavourAt;
+        string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w)}, is undone: {now.Name} is to be won over afresh." : "";
+        w.Tell(stepLost || stands < was - 10 ? "warn" : "info", line + InheritedRegard.OfYou(w, made, old, now) + where + lost, "houses", h.Id);
     }
 }

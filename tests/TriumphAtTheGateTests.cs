@@ -316,7 +316,7 @@ public class TriumphAtTheGateTests
         Assert.Equal("the house has its votes but no voice in the Senate: it may not move a motion", new ProposeMotionCommand(me.Id, "censure", Rival(w, mine).Id, tc.Senate).Refusal(ctx));   // only the generals' business
         Assert.True(tc.Executor.TryExecute(triumph, ctx)); Assert.Contains(w.Motions, m => m.Open && m.Kind == TriumphSystem.TriumphKind && m.ProposerHouseId == mine.Id);
         // under a throne the new door is shut, and the refusal says the throne's rule, not the Republic's
-        w.Era = World.EraImperium; string throne = $"the Senate hears a {Praetoria.Core.Progression.Title.StyleOf(Praetoria.Core.Progression.Title.Baron, w.Era)}, or a Judge";
+        w.Era = World.EraImperium; string throne = SenateSystem.ThroneHears(w);
         Assert.False(TriumphSystem.MayMove(w, me, tc.Senate.Motions.Def(TriumphSystem.LeaveKind)));
         Assert.Equal(throne, new ProposeMotionCommand(me.Id, TriumphSystem.LeaveKind, mine.Id, tc.Senate).Refusal(ctx));
         me.Cursus.Clear(); Assert.Equal(throne, new ProposeMotionCommand(me.Id, TriumphSystem.TriumphKind, mine.Id, tc.Senate).Refusal(ctx));
