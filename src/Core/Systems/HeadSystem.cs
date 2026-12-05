@@ -80,7 +80,7 @@ public static class HeadSystem
             {
                 h.HeadId = head.Id;
                 // who died, when it was a death (docs/QOL_PLAYTEST.md, item 25)
-                string led = old is { Alive: false } ? $"{old.Name} of {h.Name} is dead, and {head.Name} leads the house now, as the eldest of it." : $"{head.Name} now leads {h.Name}, as the eldest of it.";
+                string led = old is { Alive: false } ? $"{old.Name} is dead, and {head.Name} now leads {h.Name}, as the eldest of it." : $"{head.Name} now leads {h.Name}, as the eldest of it.";
                 if (had) { w.Log(led); Passed(w, h, old, head, led); }
                 continue;
             }
