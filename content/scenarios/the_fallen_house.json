@@ -61,7 +61,8 @@
       "//": "Proud+Vengeful = feels the family's fall as personal wound (drives the §13 contempt-for-the-risen). Rank 1 already (a half-step up) so career events are reachable.",
       "sex": "male",
       "flags": [
-        "wed"
+        "wed",
+        "house_fell"
       ]
     },
     {

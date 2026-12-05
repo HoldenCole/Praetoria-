@@ -222,7 +222,7 @@
     "belt"
    ],
    "weight": 4,
-   "description": "The hulks of a battle nobody won, drifting among the rocks. Good steel, for whoever will cut it."
+   "description": "The hulks of a battle nobody won, drifting among the rocks: the old kings' fleet and the first Senate's, which broke each other here when the Crown came back for the Reach. Good steel, for whoever will cut it."
   },
   {
    "id": "mother_lode",
@@ -242,7 +242,7 @@
     "moon"
    ],
    "weight": 4,
-   "description": "Walls under the dust, cut by hands nobody can name. The scholars would pay to be let in."
+   "description": "Walls under the dust, cut before the first ships came, by hands nobody can name. The scholars would pay to be let in. Whoever digs here digs under the Clause of the Answer, with a praetor's clerk on the site."
   },
   {
    "id": "deep_vaults",
@@ -253,7 +253,7 @@
     "moon"
    ],
    "weight": 3,
-   "description": "Caverns a mile down, dry and still: nothing put there would ever spoil, or ever be found."
+   "description": "Caverns a mile down, dry and still, where the old kings kept the Ledger, the engines that ruled for them. The Senate walled the engines in and left the shelves: nothing put there would ever spoil, or ever be found."
   },
   {
    "id": "buried_sea",
@@ -293,7 +293,7 @@
     "arid"
    ],
    "weight": 2,
-   "description": "A city that ruled before the Reach did, half fallen and wholly remembered. Whoever restores it wears some of its name."
+   "description": "A city one of the old kings ruled from, before there was a Senate: each built a capital of their own and left the last one standing. Half fallen and wholly remembered. Whoever restores it wears some of its name."
   },
   {
    "id": "great_reefs",

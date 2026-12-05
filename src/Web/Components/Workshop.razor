@@ -210,8 +210,8 @@
     {
         @* Who you are to look at (docs/ART_DIRECTION.md, "Portraits"): the ancestry of your house, which your kin share; a face among
            those painted for it; and that face across a life, because you will wear all five. *@
-        <Section Title="The ancestry of your house" Info="Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.">
-            <p class="fr-note hint">Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.</p>
+        <Section Title="The ancestry of your house" Info="The old houses are known by the ship their forebears came into the Reach on, eleven hundred years ago. Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.">
+            <p class="fr-note hint">The old houses are known by the ship their forebears came into the Reach on. Your kin by blood share it. Whoever marries in keeps their own, and a child takes after one parent.</p>
             <div class="chips fr-picks">
                 <button class="chip @(c.Ancestry.Length == 0 ? "on" : "")" @onclick='() => { c.Ancestry = ""; c.Face.Portrait = -1; Changed(); }'>As the dice fall</button>
                 @foreach (var a in G.Content!.Ancestries.OfTheReach) { var id = a.Id; <button class="chip @(c.Ancestry == id ? "on" : "")" title="@a.Note" @onclick="() => { c.Ancestry = id; c.Face.Portrait = -1; Changed(); }">@a.Name</button> }
@@ -220,7 +220,7 @@
         @if (G.Portraits != null && c.Ancestry.Length > 0 && G.Portraits.Faces(c.Sex, c.Ancestry, age) is { Count: > 0 } faces)
         {
             <Section Title="Your face" Count="@faces.Count.ToString()" Info="Each face is painted at five ages and grows old with you.">
-                <p class="fr-note hint">@faces.Count faces are painted for @content.Ancestries.Name(c.Ancestry) @(c.Sex == "female" ? "women" : "men"). Each is painted at five ages and grows old with you.</p>
+                <p class="fr-note hint">@faces.Count faces are painted for @(c.Sex == "female" ? "women" : "men") of the @content.Ancestries.Name(c.Ancestry). Each is painted at five ages and grows old with you.</p>
                 <div class="face-pick">
                     <button class="chip dice @(c.Face.Portrait < 0 ? "on" : "")" title="Let the dice choose among these faces" @onclick="() => { c.Face.Portrait = -1; Changed(); }"><Icon Name="rolling-dices" Tone="@(c.Face.Portrait < 0 ? "brass" : "ivory")" Size="28" /><span class="face-nm">Let the dice choose</span></button>
                     @for (int i = 0; i < faces.Count; i++) { int k = i; <button class="face @(c.Face.Portrait == k ? "on" : "")" @onclick="() => { c.Face.Portrait = k; Changed(); }" title="face @(k + 1)"><span class="face-img"><img src="@faces[k]" alt="face @(k + 1)" loading="lazy" /></span></button> }
@@ -240,7 +240,7 @@
                     @foreach (var a in G.Content!.Ancestries.OfTheReach)
                     {
                         var aid = a.Id; var one = G.Portraits.Faces(c.Sex, aid, age);
-                        @if (one.Count > 0) { <button class="face" data-ancestry="@aid" title="@($"{a.Name}: choose a face painted for it")" @onclick="() => { c.Ancestry = aid; c.Face.Portrait = 0; Changed(); }"><span class="face-img"><img src="@one[0]" alt="@a.Name" loading="eager" decoding="async" /></span><span class="face-nm">@a.Name</span></button> }
+                        @if (one.Count > 0) { <button class="face" data-ancestry="@aid" title="@($"{a.Note}\nChoose a face painted for the {a.Name}'s people.")" @onclick="() => { c.Ancestry = aid; c.Face.Portrait = 0; Changed(); }"><span class="face-img"><img src="@one[0]" alt="@a.Name" loading="eager" decoding="async" /></span><span class="face-nm">@a.Name</span></button> }
                     }
                 </div>
             </Section>

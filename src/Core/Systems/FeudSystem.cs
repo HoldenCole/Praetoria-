@@ -280,11 +280,13 @@ public static class FeudSystem
             if ((int)(Hash($"{f.Id}:{w.Turn}:knife") / 7 % 100) < odds)
             {
                 w.Log($"{target.Name} of {w.House(target.HouseId)?.Name} dies suddenly. Nobody doubts whose hand it was.");
+                Knives.Note(w, head, target, killed: true, traced: true, f.VictimName);
                 Blood(w, target, f.WrongedId, head.Id, "knife"); DynastySystem.Die(w, target.Id, "by a knife, for the blood between the houses");
             }
             else
             {
                 w.Log($"An attempt on {target.Name} fails. It was {w.House(f.WrongedId)?.Name}'s, for {f.VictimName}.");
+                Knives.Note(w, head, target, killed: false, traced: true, f.VictimName);
                 if (target.HouseId == w.Protagonist?.HouseId) w.Tell("warn", $"An attempt was made on the life of {target.Name}. It failed. It was {w.House(f.WrongedId)?.Name}'s, for {f.VictimName}: there is blood between the houses", "houses", f.WrongedId);
                 if (toPlayer) { w.WorldFlags.Add("knife_turned"); CourtSystem.Held(w, target); }
             }

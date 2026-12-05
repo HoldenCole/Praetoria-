@@ -170,12 +170,14 @@ public sealed class AssassinateCommand : ICommand
             if (actor.Life != null) { actor.Life.Enemies.Remove(t.Id); actor.Life.Friends.Remove(t.Id); }
             string theirs = w.House(t.HouseId)?.Name is { } tn ? " of " + tn : "";
             LifeSystem.Note(w, actor, LifeSystem.BloodKind, traced ? $"Had {t.Name}{theirs} killed, and it was known whose hand it was." : $"Had {t.Name}{theirs} killed. Nothing was proven.");
+            Knives.Note(w, actor, t, killed: true, traced);   // a moment of the year, with faces (docs/EVENTS.md, "The big moments")
             DynastySystem.Die(w, t.Id, "by a knife in the dark");
             if (player) w.WorldCounters["corruption"] = w.Counter("corruption") + 1;
         }
         else
         {
             w.Log($"An attempt on {t.Name} fails, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}.");
+            Knives.Note(w, actor, t, killed: false, traced: true);
             if (t.HouseId == w.Protagonist?.HouseId && actor.HouseId != t.HouseId)
             {
                 w.Tell("warn", $"An attempt was made on the life of {t.Name}. It failed, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}", "houses", actor.HouseId);

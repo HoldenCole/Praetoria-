@@ -16,7 +16,7 @@ public sealed class AncestryCatalog
     { Defs = defs.ToList(); Houses = houses ?? new Dictionary<string, string>(); Nations = nations ?? new Dictionary<string, string>(); }
 
     /// <summary>What a build with no file has: one ancestry, so nothing breaks and nothing is asserted.</summary>
-    public static AncestryCatalog Default { get; } = new(new[] { new AncestryDef("mediterranean", "Mediterranean", "", 1, false) });
+    public static AncestryCatalog Default { get; } = new(new[] { new AncestryDef("mediterranean", "Constant", "", 1, false) });
 
     public AncestryDef? Def(string id) => Defs.FirstOrDefault(d => d.Id == id);
     public string Name(string id) => Def(id)?.Name ?? id;

@@ -1,0 +1,252 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The big moments that used to pass as one line in a chronicle of sixty (docs/EVENTS.md, "The big moments"; the persona playtest, wish 1):
+/// a knife at the head or the main line, the head's own knife finding its mark or traced home, a friend lost, the house risen a rank, the
+/// count of an election for the head or the main line, a verdict on one of them, and a war ended, won or lost, with its whole account.
+/// Each is a moment with faces like the rest of <see cref="YearMoments"/>; only the gravest stand in front as cards
+/// (<see cref="YearMoments.CardAt"/>: the knives at the main line and the head's own, and a war that was fought ending). The rest are lines
+/// of the year in brief, and the greatest of the year leads it as its banner (<see cref="YearInBrief.Greatest"/>). Read only; no dice.
+/// </summary>
+public static partial class YearMoments
+{
+    public const string Knife = "knife", Friend = "friend", RankWon = "rank_won", Election = "election", Verdict = "verdict",
+        WarWon = "war_won", WarLost = "war_lost", WarOver = "war_over";
+
+    /// <summary>What each big moment weighs, beside the weights of <see cref="YearMoments"/>: from <see cref="CardAt"/> up a card stands in
+    /// front after End Year; below it the moment is a line, and may be the banner of the year in brief.</summary>
+    public const int KnifeAtYou = 87, KnifeAtKin = 86, YourKnifeKilled = 85, YourKnifeMissed = 83, WarEnded = 83,
+        RankRises = 79, HeadElected = 77, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
+        KinAcquitted = 67, KinElected = 65, Ruled = 63, Prosecuted = 61, KnifeAtHouse = 59, ChargeLapsed = 57, WarUnfought = 52, KinOfHouseConvicted = 62;
+
+    private static void Big(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        KnivesAt(w, head, house, year, list);
+        OwnKnives(w, head, year, list);
+        FriendsLost(w, head, year, list);
+        Counts(w, head, house, year, list);
+        Verdicts(w, head, house, year, list);
+        WarsEnded(w, head, house, year, list);
+    }
+
+    /// <summary>The main line: the head's wife or husband, children, parents, brothers and sisters, and the heir.</summary>
+    private static bool Close(World w, Character head, Character c) =>
+        c.Id != head.Id && (Wed(w, head, c) || ChildOf(c, head) || ChildOf(head, c) || Siblings(head, c) || DynastySystem.FindHeir(w, head)?.Id == c.Id
+            || w.GetRelationship(head.Id, c.Id)?.Bond == BondType.Blood);
+
+    // ---------------- the knives ----------------
+
+    /// <summary>A knife sent at one of the house that missed (one that killed is the death's card, which says whose it was).</summary>
+    private static void KnivesAt(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var k in w.Knives.Where(k => k.Year == year && !k.Killed && !k.ByPlayer && k.TargetHouseId == house.Id && k.ActorHouseId != house.Id))
+        {
+            if (w.Char(k.TargetId) is not { } t) continue;
+            var actor = w.Char(k.ActorId); var foe = w.House(k.ActorHouseId);
+            bool you = t.Id == head.Id; string tie = Tie(w, head, t);
+            int weight = you ? KnifeAtYou : Close(w, head, t) ? KnifeAtKin : KnifeAtHouse;
+            string whose = actor != null ? actor.Name + (foe != null ? " of " + foe.Name : "") : foe?.Name ?? "another house";
+            string why = k.For.Length > 0 && foe != null ? $" It was {foe.Name}'s, for {k.For}: there is blood between the houses." : "";
+            string title = you ? "An attempt on your life" : tie.StartsWith("your ", StringComparison.Ordinal) ? "An attempt on " + tie : "An attempt on " + t.Name;
+            var around = new List<MomentFace>();
+            if (actor != null) around.Add(new MomentFace(actor.Id, Join(foe != null && Economy.HeadOf(w, foe)?.Id == actor.Id ? "head of " + foe.Name : foe != null ? "of " + foe.Name : "", "sent the knife")));
+            if (!you) around.Add(new MomentFace(head.Id, "you"));
+            list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.ActorId + ":" + k.Year, weight, "A knife", title,
+                $"Someone tried to kill {(you ? "you" : t.Name)}, and failed. The trail leads to {whose}.{why}", "Double the guard", "knife",
+                new[] { new MomentFace(t.Id, you ? "you · unhurt" : Join(tie, "unhurt")) }, around, k.ActorHouseId,
+                // said where the house was told of it (an alert about the house that sent it), so the brief says it once
+                k.ActorHouseId, YearInBrief.Other, "warn", $"An attempt on {(you ? "your life" : t.Name)} failed, and the trail leads to {whose}.", "houses"));
+        }
+    }
+
+    /// <summary>The head's own knife: it killed, traced or not, or it missed and was traced home.</summary>
+    private static void OwnKnives(World w, Character head, int year, List<Moment> list)
+    {
+        foreach (var k in w.Knives.Where(k => k.Year == year && k.ByPlayer))
+        {
+            if (w.Char(k.TargetId) is not { } t) continue;
+            var theirs = w.House(k.TargetHouseId); string theirName = theirs?.Name ?? "their house", of = theirs != null ? " of " + theirs.Name : "";
+            if (k.Killed)
+            {
+                var now = theirs != null ? Economy.HeadOf(w, theirs) : null;
+                string heads = k.TargetWasHead && now != null && theirs != null
+                    ? $" {now.Name} is head of {theirs.Name} now{(now.Age < DynastySystem.AgeOfMajority ? $", at {Counted.Word(now.Age)}, under a regent" : "")}." : "";
+                string text = $"{t.Name}{of} died at {t.Age}, by a knife in the dark, as you ordered. "
+                    + (k.Traced ? $"{Cap(theirName)} knows whose hand it was, and there is blood between your houses now." : "Nothing is proven.") + heads;
+                var around = new List<MomentFace>();
+                if (DynastySystem.Spouse(w, t) is { } left) around.Add(new MomentFace(left.Id, $"{His(t)} {(F(left) ? "widow" : left.Sex == "male" ? "widower" : "spouse")}"));
+                if (k.TargetWasHead && now != null && theirs != null && around.All(a => a.Id != now.Id)) around.Add(new MomentFace(now.Id, "head of " + theirs.Name + " now"));
+                around.Add(new MomentFace(head.Id, "you · gave the order"));
+                list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.Year, YourKnifeKilled, k.Traced ? "Blood" : "A knife", $"{t.Name} is dead", text, "So be it", "knife",
+                    new[] { new MomentFace(t.Id, Join(k.TargetWasHead && theirs != null ? "head of " + theirs.Name : of.Trim(), $"died at {t.Age}")) }, around, k.TargetHouseId,
+                    t.Id, YearInBrief.War, k.Traced ? "warn" : "good",
+                    k.Traced ? $"{t.Name}{of} is dead by your order, and {theirName} knows whose hand it was." : $"{t.Name}{of} is dead by your order. Nothing is proven.", "houses"));
+            }
+            else
+                list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.Year, YourKnifeMissed, "A knife", "The knife missed",
+                    $"Your attempt on {t.Name}{of} failed, and the trail leads to you. {Cap(theirName)} knows it, and the Reach will hear of it.", "Brace for it", "knife",
+                    new[] { new MomentFace(t.Id, Join(of.Trim(), "unhurt")) }, new[] { new MomentFace(head.Id, "you · gave the order") }, k.TargetHouseId,
+                    t.Id, YearInBrief.War, "warn", $"Your attempt on {t.Name}{of} failed, and the trail leads to you.", "houses"));
+        }
+    }
+
+    /// <summary>A death by a knife, as the death's card says it: whose it was, or that nothing is proven.</summary>
+    private static string KnifeSays(World w, Character dead, int year)
+    {
+        if (w.Knives.LastOrDefault(k => k.TargetId == dead.Id && k.Killed && k.Year >= year && !k.ByPlayer) is not { } k) return "";
+        if (!k.Traced) return " Nothing is proven.";
+        var actor = w.Char(k.ActorId); var foe = w.House(k.ActorHouseId);
+        string whose = actor != null ? actor.Name + (foe != null ? " of " + foe.Name : "") : foe?.Name ?? "another house";
+        return $" The trail leads to {whose}." + (k.For.Length > 0 && foe != null ? $" It was {foe.Name}'s, for {k.For}." : "");
+    }
+
+    // ---------------- a friend lost ----------------
+
+    /// <summary>An old friend of the head's who died in the year: a friend of eight years and more (docs/LIFE.md,
+    /// <see cref="LifeSystem.OldTieYears"/>), written into the head's life with whom it was.</summary>
+    private static void FriendsLost(World w, Character head, int year, List<Moment> list)
+    {
+        if (head.Life == null) return;
+        foreach (var d in head.Life.Deeds.Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Turn >= year))   // as the deaths of the house are read (a death as the year turns is dated with the year that opens)
+        {
+            if (w.Char(d.About) is not { Alive: false } f) continue;
+            var theirs = w.House(f.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
+            const string Mark = ", a friend of "; int at = d.Text.IndexOf(Mark, StringComparison.Ordinal);
+            string span = at >= 0 ? d.Text[(at + Mark.Length)..].TrimEnd('.') : "";
+            list.Add(new Moment(Friend, "friend:" + f.Id, FriendDies, "A friend", $"{f.Name} is dead",
+                $"{f.Name}{of} died at {f.Age}.{(span.Length > 0 ? $" {Cap(He(f))} had been your friend for {span}." : $" {Cap(He(f))} was your friend.")}", "Mourn " + Him(f), "candle-light",
+                new[] { new MomentFace(f.Id, Join("your friend", theirs?.Name ?? "", $"died at {f.Age}")) }, new[] { new MomentFace(head.Id, "you") }, f.HouseId,
+                f.Id, YearInBrief.Family, "warn", $"{f.Name}{of}, your friend{(span.Length > 0 ? " of " + span : "")}, died at {f.Age}.", "houses"));
+        }
+    }
+
+    // ---------------- a rank won ----------------
+
+    private static void RankRose(World w, ContentDatabase content, Character head, House house, int was, int now, List<Moment> list)
+    {
+        string wasName = was > 0 ? content.Titles.NameOf(Progression.Title.OfRank(was), w.Era) : "", nowName = content.Titles.NameOf(Progression.Title.OfRank(now), w.Era);
+        list.Add(new Moment(RankWon, "rank_won:" + was + ":" + now, RankRises, "Rank won", $"The house rises to {nowName}",
+            (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.", "Mark the day", "laurels",
+            new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), "",
+            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}.", "senate"));
+    }
+
+    // ---------------- the count ----------------
+
+    /// <summary>The election of the ladder (docs/LADDER.md): the head chosen or not, and one of the main line chosen.</summary>
+    private static void Counts(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var c in w.Counts.Where(c => c.Turn == year && c.HouseId == house.Id).OrderBy(c => c.RungId, StringComparer.Ordinal).ThenBy(c => c.CharacterId, StringComparer.Ordinal))
+        {
+            if (w.Char(c.CharacterId) is not { } who) continue;
+            bool you = who.Id == head.Id; if (!you && !(c.Won && Close(w, head, who))) continue;   // one of the house not chosen is a line
+            string office = c.Rung.ToLowerInvariant(), tie = Tie(w, head, who);
+            var rivals = w.Counts.Where(x => x.Turn == c.Turn && x.RungId == c.RungId && x.CharacterId != c.CharacterId).ToList();
+            if (c.Won)
+            {
+                var next = rivals.Where(x => !x.Won).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).FirstOrDefault();
+                var around = new List<MomentFace>();
+                if (next != null && w.Char(next.CharacterId) is { } beaten) around.Add(new MomentFace(beaten.Id, Join(w.House(beaten.HouseId)?.Name ?? "", "not chosen")));
+                if (!you) around.Add(new MomentFace(head.Id, "you"));
+                list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, you ? HeadElected : KinElected, "The count",
+                    you ? $"You are elected {office}" : $"{(tie.StartsWith("your ", StringComparison.Ordinal) ? Cap(tie) : who.Name)} is elected {office}",
+                    $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{(next != null ? $", ahead of {next.Name} with {next.Votes}" : "")}.", "Take the oath", "vote",
+                    new[] { new MomentFace(who.Id, Join(you ? "you" : tie, "elected " + office)) }, around, "",
+                    who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder"));
+            }
+            else
+            {
+                var chosen = rivals.Where(x => x.Won).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).ToList();
+                string names = string.Join(" and ", chosen.Take(2).Select(x => $"{x.Name} with {x.Votes}"));
+                list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, HeadNotElected, "The count", "The count goes against you",
+                    $"You stood for {office} and were not chosen, with {Counted.Of(c.Votes, "vote")}.{(chosen.Count > 0 ? $" Chosen: {names}{(chosen.Count > 2 ? $", and {Counted.Of(chosen.Count - 2, "other")}" : "")}." : "")}", "Bear it", "vote",
+                    new[] { new MomentFace(head.Id, "you · not chosen") },
+                    chosen.Take(2).Select(x => w.Char(x.CharacterId)).Where(x => x != null).Select(x => new MomentFace(x!.Id, Join(w.House(x.HouseId)?.Name ?? "", "elected " + office))).ToList(), "",
+                    who.Id, YearInBrief.Senate, "info", $"{who.Name} stood for {office} and was not chosen, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder"));
+            }
+        }
+    }
+
+    // ---------------- the verdicts ----------------
+
+    /// <summary>A charge against one of the house heard (proved or let go) or lapsed; a suit ruled or settled; a charge the house brought proved.</summary>
+    private static void Verdicts(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var c in w.Indictments.Where(c => c.HouseId == house.Id
+            && ((c.Outcome is LadderSystem.Proved or LadderSystem.LetGo && c.HeardTurn == year) || (c.Outcome == LadderSystem.Lapsed && c.Turn == year - 1))).OrderBy(c => c.Id, StringComparer.Ordinal))
+        {
+            if (w.Char(c.AccusedId) is not { } who) continue;
+            bool you = who.Id == head.Id, close = Close(w, head, who), proved = c.Outcome == LadderSystem.Proved, lapsed = c.Outcome == LadderSystem.Lapsed;
+            if (!you && !close && !proved) continue;   // one of the house let go, or whose charge lapsed: the alert's line
+            int weight = proved ? (you ? HeadConvicted : close ? KinConvicted : KinOfHouseConvicted) : lapsed ? ChargeLapsed : you ? HeadAcquitted : KinAcquitted;
+            var accuser = w.House(c.AccuserId); var accuserHead = accuser != null ? Economy.HeadOf(w, accuser) : null; var judge = w.Char(c.JudgeId);
+            string by = accuser?.Name ?? "another house", name = you ? "you" : who.Name, tie = Tie(w, head, who), judged = judge != null ? judge.Name + ", praetor," : "The praetor";
+            string named = you ? "you" : tie.StartsWith("your ", StringComparison.Ordinal) ? tie : who.Name;
+            string title = proved ? (you ? "You are convicted" : $"{Cap(named)} is convicted") : lapsed ? "The charge lapses" : you ? "The court lets you go" : $"The court lets {who.Name} go";
+            string text = proved ? $"{judged} found the charge {by} brought against {name} proved. {(you ? "You" : who.Name)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}, and the house was fined."
+                : lapsed ? (w.NewsNow().FirstOrDefault(n => n.Text.StartsWith($"The charge against {who.Name} has lapsed", StringComparison.Ordinal)) is { } told
+                    ? $"The charge {by} brought against {name} will not be heard: {told.Text[(told.Text.IndexOf(": ", StringComparison.Ordinal) + 2)..]}"
+                    : $"The charge {by} brought against {name} has lapsed and will not be heard.")
+                : $"{judged} let {name} go: the charge {by} brought was not proved.";
+            var around = new List<MomentFace>();
+            if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor"));
+            if (accuserHead != null) around.Add(new MomentFace(accuserHead.Id, "brought the charge"));
+            list.Add(new Moment(Verdict, "verdict:" + c.Id, weight, "The verdict", title, text, proved ? "Bear it" : lapsed ? "So be it" : "Raise a glass", "scales",
+                new[] { new MomentFace(who.Id, Join(you ? "you" : tie, proved ? "convicted" : lapsed ? "" : "let go")) }, around, c.AccuserId,
+                // the house's alert says a verdict about the one charged; a lapse is said without them
+                lapsed ? "" : who.Id, YearInBrief.Senate, proved ? "warn" : lapsed ? "info" : "good",
+                proved ? $"The charge {by} brought against {who.Name} was proved." : lapsed ? $"The charge {by} brought against {who.Name} lapsed." : $"{who.Name} was let go: the charge {by} brought was not proved.", "senate:ladder"));
+        }
+        foreach (var j in w.Judgments.Where(j => j.Turn == year && (j.WinnerId == house.Id || j.LoserId == house.Id)).Select((j, i) => (j, i)))
+        {
+            bool won = j.j.WinnerId == house.Id; var other = w.House(won ? j.j.LoserId : j.j.WinnerId); string otherName = other?.Name ?? "another house";
+            var otherHead = other != null ? Economy.HeadOf(w, other) : null;
+            if (j.j.Kind == "suit")
+            {
+                string title = LadderSystem.OnTerms(j.j) ? $"Terms with {otherName}" : won ? "The court finds for you" : "The court finds against you";
+                list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Ruled, "The verdict", title,
+                    LadderSystem.RulingSays(w, j.j, house.Id) + (j.j.Matter.Length > 0 ? $". The suit was over {j.j.Matter}." : "."), won ? "Raise a glass" : "Bear it", "scales",
+                    Lead(otherHead, "head of " + otherName), new[] { new MomentFace(head.Id, "you") }, other?.Id ?? "",
+                    "", YearInBrief.Courts, won ? "good" : "warn", LadderSystem.RulingSays(w, j.j, house.Id) + ".", "senate:ladder"));
+            }
+            else if (j.j.Kind == "charge" && won && j.j.Judge.Length > 0)
+                list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Prosecuted, "The verdict", "Your charge is proved",
+                    $"{j.j.Judge}, praetor, found proved the charge your house brought: {j.j.How}.", "Raise a glass", "scales",
+                    Lead(otherHead, "head of " + otherName), new[] { new MomentFace(head.Id, "you") }, other?.Id ?? "",
+                    "", YearInBrief.Courts, "good", $"{j.j.Judge}, praetor, found proved the charge your house brought against {otherName}.", "senate:ladder"));
+        }
+    }
+
+    // ---------------- a war ended ----------------
+
+    /// <summary>The outcome of a war that is over, for the house that reads it: won by the worlds it gained over those it lost, or else by
+    /// the score; lost the other way; neither when both are even.</summary>
+    public static string WarOutcome(War war, string houseId) => WarLedger.Outcome(war, houseId) switch { > 0 => WarWon, < 0 => WarLost, _ => WarOver };
+
+    /// <summary>A war of the house that ended in the year, with its whole account (docs/MILITARY.md, "Commanding a navy"): the war gamer's
+    /// summary at the end, of battles, hulls, worlds, the score and the cost. One that was fought is a card; one never fought is a line.</summary>
+    private static void WarsEnded(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var war in w.PastWars.Where(x => x.Involves(house.Id) && x.Ended > 0 && x.EndedYear == year))
+        {
+            string foeId = war.Other(house.Id); var foe = w.House(foeId); string foeName = foe?.Name ?? (war.HouseA == foeId ? war.NameA : war.NameB);
+            if (foeName.Length == 0) foeName = "the enemy";
+            var whole = WarLedger.Whole(war); bool fought = whole.Battles > 0 || whole.Changed.Count > 0;
+            string kind = WarOutcome(war, house.Id), over = WarLedger.Over(w, war, house.Id); int at = over.IndexOf(": ", StringComparison.Ordinal);
+            string sum = at > 0 ? Cap(over[(at + 2)..]) : over;
+            var foeHead = foe != null ? Economy.HeadOf(w, foe) : null;
+            string title = kind == WarWon ? $"The war with {foeName} is won" : kind == WarLost ? $"The war with {foeName} is lost" : $"Peace with {foeName}";
+            string line = $"The war with {foeName} is over: {(kind == WarWon ? "won" : kind == WarLost ? "lost" : "neither side won it")}, {war.Score(house.Id)} to {war.Score(foeId)}.";
+            list.Add(new Moment(kind, "war_over:" + foeId + ":" + war.Since, fought ? WarEnded : WarUnfought, kind == WarWon ? "Victory" : kind == WarLost ? "Defeat" : "Peace",
+                title, sum, kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Stand down", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
+                Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, foe?.Id ?? "",
+                foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target));
+        }
+    }
+
+    private static string His(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their";
+}

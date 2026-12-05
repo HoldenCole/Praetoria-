@@ -74,7 +74,8 @@ public class AncestryTests
     {
         var w = Start(); var khans = w.Nation("vashti")!;
         Assert.Equal("steppe", Lineage.OfHouse(w, Cat, khans.HouseId));
-        var p = ProfileProjection.Build(w, Content, w.Protagonist!.Id)!; Assert.Equal("Mediterranean", p.Ancestry);
+        // the name the game shows is the ship the family came on (docs/LORE.md, "The Landing"), never the Earth word of the id
+        var p = ProfileProjection.Build(w, Content, w.Protagonist!.Id)!; Assert.Equal("Constant", p.Ancestry);
         Assert.True(Cat.Defs.Count >= 6); Assert.All(Cat.Defs, d => Assert.False(string.IsNullOrWhiteSpace(d.Name)));
     }
 }

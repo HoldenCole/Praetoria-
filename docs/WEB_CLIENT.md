@@ -170,10 +170,15 @@ after End Year comes in this order, each waiting for the one before it to close:
    a child of the head or the heir; a wedding of the head or a child; a child or the heir come of age; a war declared on
    the house; a siege laid on one of its worlds; a world or the seat lost; a rank lost; a suit or a charge brought against
    it. Each card has one gold plate; Enter or Esc closes it too, and no key reaches the desk behind it (a profile opened
-   from a face on it closes first, on Esc). The rest of the year's moments are lines of the year in brief.
-3. **The year in brief** (`YearBrief`), only when the player has set it to open each year (it is off unless asked for): the worst news of the year first, in a red band,
-   then the sections. Each moment is a line in it too, so nothing the cards said is lost when they close; a line the year
-   made untrue (that someone is ill, when they died in the same year) is left out.
+   from a face on it closes first, on Esc). The rest of the year's moments are lines of the year in brief. The big moments
+   (2026-12-05; docs/EVENTS.md, "The big moments") add a knife at the head or the main line, the head's own knife, and a war
+   that was fought ending, won or lost, to the cards; a rank won, an election, a verdict and an old friend's death stay lines.
+3. **The year in brief** (`YearBrief`), only when the player has set it to open each year (it is off unless asked for; the
+   year in the top bar opens it at any time): first the year's banner, the greatest of its moments (`YearInBrief.Greatest`)
+   with its painting, its faces, its title and its line of prose, which opens where the moment can be seen as its line does;
+   then the worst news of the year, in a red band; then the sections. Each moment is a line in it too, so nothing the cards
+   said is lost when they close; a line the year made untrue (that someone is ill, when they died in the same year) is left
+   out. A year with no moment has no banner.
 4. No report steps forward by itself: the year's reports wait in the list (see "Quiet by default").
 
 The year in brief and the first visitor are held while the cards stand, and given back when the last one closes

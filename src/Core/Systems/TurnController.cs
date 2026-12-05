@@ -300,7 +300,14 @@ public sealed class TurnController
             // and in its place among the year's reports (docs/PERSONA_PLAYTEST.md, D2: it never came, that year or the next)
             if (FallenHouse.Untold(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.Flag }, Array.Empty<string>()) is { } fall)
             { _briefing.Add(new BriefingItem(fall)); FallenHouse.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
-            int left = _briefingBudget - _briefing.Count;
+            // the Fallen House's own fall, told in its first year beside the year's report and not in its place (docs/LORE.md)
+            int told = 0;
+            if (FallenHouse.Opening(World))
+            {
+                FallenHouse.Open(World);
+                if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } how) { _briefing.Add(new BriefingItem(how)); told = 1; }
+            }
+            int left = _briefingBudget - _briefing.Count + told;
             if (left > 0)
                 foreach (var fired in Engine.SelectBriefing(World, left))
                     _briefing.Add(new BriefingItem(fired));

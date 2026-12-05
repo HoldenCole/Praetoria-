@@ -108,10 +108,10 @@ public static class LifeSystem
     private static int Matters(string kind) => kind is BloodKind or FallKind ? 8 : Math.Abs(Weight(kind));
 
     /// <summary>Write something into the record of a life, if it is one of the lives that are kept.</summary>
-    public static void Note(World w, Character? c, string kind, string text)
+    public static void Note(World w, Character? c, string kind, string text, string about = "")
     {
         if (c == null || !Followed(w, c)) return;
-        c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.Turn, Age = c.Age, Kind = kind, Text = text });
+        c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.Turn, Age = c.Age, Kind = kind, Text = text, About = about });
         if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Matters(d.Kind)).ThenBy(d => d.Turn).First());
     }
     /// <summary>The record of a life, the newest first: by the year, then by the age it was done at (a birthday falls in the middle of a
@@ -178,8 +178,9 @@ public static class LifeSystem
             Mark(w, FuneralFlag); w.Log($"At the funeral of {c.Name}: {string.Join(" ", f.Lines.Skip(1).Take(2))}");
         }
         if (c.Id == p.Id || p.Life == null) return;
+        // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
-        { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}."); }
+        { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}.", c.Id); }
         if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}."); }
         p.Life.Friends.Remove(c.Id); p.Life.Enemies.Remove(c.Id);
     }

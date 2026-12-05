@@ -163,6 +163,9 @@ public sealed class World
     public List<ChargeThreat> ChargeThreats { get; set; } = new();
     /// <summary>The deaths in the player's house, each with what it left empty and what passed to whom.</summary>
     public List<DeathRecord> Deaths { get; set; } = new();
+    /// <summary>The knives sent that touched the player's house, by it or at it, newest last: the last twenty are kept (the year's moments,
+    /// docs/EVENTS.md, "The big moments").</summary>
+    public List<KnifeRecord> Knives { get; set; } = new();
     /// <summary>The count at the last election of the ladder: every name, its office and its votes.</summary>
     public List<CountRecord> Counts { get; set; } = new();
     /// <summary>What the player's house should be told (docs/PLAYTHROUGH.md 14), newest last. <see cref="NewsFrom"/> is where the

@@ -223,6 +223,11 @@ public static class YearInBrief
     /// <summary>How many lines the red band holds at most.</summary>
     public const int WorstCount = 3;
 
+    /// <summary>The year's greatest moment (<see cref="YearMoments"/>, the heaviest of them): the banner at the head of the year in brief
+    /// (docs/WEB_CLIENT.md, "After End Year"), with its painting, its faces and its line of prose; none in a year with no moment. Its
+    /// line stays in its section as well, so the banner takes nothing out of the brief.</summary>
+    public static Moment? Greatest(World w, ContentDatabase content) => YearMoments.For(w, content).FirstOrDefault();
+
     /// <summary>The worst news of the year, the gravest first: what the red band at the head of the brief holds. The other lines stay
     /// in their sections.</summary>
     public static List<BriefLine> Worst(IEnumerable<BriefLine> lines) =>

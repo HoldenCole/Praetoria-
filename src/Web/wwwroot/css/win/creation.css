@@ -105,6 +105,8 @@
 .fr-win .workshop { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 .fr-body { flex: 1 1 auto; min-height: 0; padding-bottom: 2.4rem; }
 .fr-win .ui-lede.fr-lede { margin-top: 1rem; }
+/* the start's past (docs/LORE.md): a few lines of prose under the lede, on a gilt hairline at the left */
+.fr-win .fr-past { margin: .6rem 1.0667rem 0; padding: .1rem 0 .1rem .9333rem; border-left: 2px solid rgba(165,129,58,.55); font: italic 400 1rem/1.5 var(--f-prose); color: var(--ink-dim); max-width: 52rem; text-wrap: pretty; }
 
 /* the header: the start's painting with the protagonist standing in it; a shorter one where the screen is short */
 .fr-win .ui-head-shade { background:

@@ -111,6 +111,9 @@ public sealed class Deed
     public int Age { get; set; }
     public string Kind { get; set; } = "";
     public string Text { get; set; } = "";
+    /// <summary>The person the deed is about, where a card must find them: the friend lost (the year's moments, docs/EVENTS.md, "The big
+    /// moments"); "" for the rest.</summary>
+    public string About { get; set; } = "";
 }
 
 /// <summary>The record of a life (docs/LIFE.md): what they did, how often they were wounded, and who has been their friend or their

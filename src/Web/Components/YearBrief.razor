@@ -5,7 +5,8 @@
    in the main line, a war declared on you, a world or the seat lost: YearInBrief.Worst, three at most), then a section band for each
    kind of thing and a row for each line: the face of the one it is about (4.7, rule 6), or the occasion's painting when no one is
    named. The body fades over its last 56px. In the foot, a small check for whether it opens at every year's start, and the one gold
-   plate. The year's moments open as cards before it (MomentCard); they stay lines here too. *@
+   plate. The year's moments open as cards before it (MomentCard); they stay lines here too, and the greatest of them stands over
+   everything as the year's banner (YearInBrief.Greatest): its painting, its faces, its title and its line of prose. *@
 @{
     var w = G.World!; var lines = YearInBrief.For(w, G.Content!); var house = w.House(w.Protagonist!.HouseId)!;
     var worst = YearInBrief.Worst(lines); var banded = new HashSet<BriefLine>(worst, ReferenceEqualityComparer.Instance);
@@ -16,7 +17,9 @@
     // the year just ended in the three parts of last year's accounts, and the year ahead the top bar shows (docs/STEAM_REVIEW.md 8)
     var acc = YearInBrief.Accounts(w, Resource.Credits); var ya = G.YearAhead();
     int year = w.Turn - 1; bool money = acc != null && (acc.Change != 0 || acc.Lines.Any(l => l.By != 0));
-    bool any = groups.Count > 0 || worst.Count > 0 || money;
+    // the year's greatest moment, as the banner over everything else (docs/WEB_CLIENT.md, "After End Year"); its line stays in its section
+    var top = YearInBrief.Greatest(w, G.Content!);
+    bool any = groups.Count > 0 || worst.Count > 0 || money || top != null;
 }
 <div class="overlay box-veil yb-veil" data-year-brief="1">
     <WindowFrame Class="@("box brief yb" + (any ? "" : " quiet"))" Scrolls="@any" role="dialog" aria-modal="true" aria-label="The year in brief">
@@ -26,6 +29,7 @@
             </WindowHeader>
         </Header>
         <ChildContent>
+            @if (top != null) { @Banner(top, year) }
             @if (worst.Count > 0)
             {
                 @* the worst of the year first, on a band with a red rim: the words stay in ink (docs/VISUAL_SYSTEM.md 1, rule 4) *@
@@ -98,6 +102,42 @@
             </Picture>
             <Cells><Icon Name="chev" Tone="brass" Size="12" Class="yb-open" /></Cells>
         </Row>
+    };
+
+    /// <summary>The year's greatest moment as the banner at the head of the brief (docs/VISUAL_SYSTEM.md, "The year's moments"): its
+    /// painting across the band, darkened to the left where the faces and type stand; the one it is about in a plate (or the other
+    /// side's arms), up to two of those around it smaller beside; the kicker in capitals, the title in Cinzel and its line of prose; a red
+    /// rim under it for ill news. The whole of it opens where the moment can be seen, as its line does.</summary>
+    private RenderFragment Banner(Moment m, int year) => __builder =>
+    {
+        var w = G.World!; string go = m.Target;
+        var lead = m.Lead.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
+        var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
+        var other = m.House.Length > 0 ? w.House(m.House) : null;
+        string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + "\nOpen the place this can be seen";
+        <button type="button" class="yb-banner @(m.Bad ? "bad" : m.Tone == "good" ? "good" : "info")" data-brief-banner="@m.Kind" data-moment-key="@m.Key" data-weight="@m.Weight"
+                title="@tip" aria-label="@($"The year's greatest moment: {m.Title}. {m.Text}")" @onclick="() => OnGo.InvokeAsync(go)">
+            <span class="yb-ban-art @(m.Kind == YearMoments.Death || m.Kind == YearMoments.Friend ? "grey" : "")" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></span>
+            <span class="yb-ban-cast" aria-hidden="true">
+                @if (lead.Count == 0 && other != null) { <span class="yb-ban-who arms" data-arms="@other.Id"><Sigil HouseId="@other.Id" Accent="@other.AccentColor" Size="64" Mode="seal" /></span> }
+                @foreach (var x in lead)
+                {
+                    var h = w.House(x.c.HouseId);
+                    <span class="yb-ban-who lead" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="64" Height="80" Opens="false" Titled="false" /></span>
+                }
+                @foreach (var x in around)
+                {
+                    var h = w.House(x.c.HouseId);
+                    <span class="yb-ban-who side" data-face="@x.c.Id"><Portrait Id="@x.c.Id" Name="@x.c.Name" Sex="@x.c.Sex" Age="@x.c.Age" Alive="@x.c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="40" Height="50" Opens="false" Titled="false" /></span>
+                }
+            </span>
+            <span class="yb-ban-txt">
+                <span class="yb-ban-kick"><Icon Name="@m.Icon" Tone="brass" Size="14" />@m.Kicker@(year >= 1 ? " · Year " + Roman(year) : "")</span>
+                <b class="yb-ban-title">@m.Title</b>
+                <span class="yb-ban-prose">@m.Text</span>
+            </span>
+            <Icon Name="chev" Tone="brass" Size="12" Class="yb-open" />
+        </button>
     };
 
     /// <summary>The line of the treasury and of the stores: drawn as the block of the year's accounts and on the plinth, not as rows.</summary>

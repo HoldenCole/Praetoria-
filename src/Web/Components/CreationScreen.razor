@@ -113,6 +113,8 @@
                     </WindowHeader>
                     <div class="ui-wbody fades fr-body">
                         <p class="ui-lede fr-lede">@BodyLede(sc)</p>
+                        @* the start's past (docs/LORE.md): what the house is to the Republic, and the Republic to the old kings; the Fallen House's fall *@
+                        <p class="fr-past" data-start-past="@_scenario">@Lore.PastOf(_scenario)</p>
 
                         @if (p != null && made != null)
                         {
@@ -349,7 +351,7 @@
     private string PlateTip(string id, Scenario sc)
     {
         var hard = Hardness(id);
-        return $"[{(sc.Era == "imperium" ? "throne-king" : "columns")}] {Title(id)}\n{(hard is { } h ? Cap(h.word) + ". " : "")}{Describe(sc)}{(hard is { } hw ? "\n" + hw.why : "")}\n"
+        return $"[{(sc.Era == "imperium" ? "throne-king" : "columns")}] {Title(id)}\n{(hard is { } h ? Cap(h.word) + ". " : "")}{Describe(sc)}{(hard is { } hw ? "\n" + hw.why : "")}\n{Lore.FirstOf(id)}\n"
             + $"{(sc.Academy ? (sc.Era == "imperium" ? "Begins at the Institute · " : "Begins at the Academy · the tutorial · ") : "")}{(sc.Era == "imperium" ? "the Imperium" : "the Republic")} · {sc.Houses.Count(h => TheHouses.Counts(h.Id))} houses · {sc.Characters.Count} souls{(sc.Galaxy != null ? $" · {sc.Galaxy.Systems.Count} systems" : "")}";
     }
     /// <summary>The creator's opening line, under the header that already names the protagonist: how hard the start is and what is in play.</summary>
