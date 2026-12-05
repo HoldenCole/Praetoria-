@@ -187,7 +187,7 @@ const SIZES = [[1920, 1080], [1600, 1000], [1366, 768], [1280, 720]];
     const m = await measure(page);
     if (!m.badges.length) { skip(`${W}x${H} after the war: no badges`); continue; }
     check(!ov(m.order, m.aim), `${W}x${H} after the war: the order bar is not under the aim`);
-    check(m.badges.every(b => !ov(b, m.outliner) && !ov(b, m.aim) && !ov(b, m.order)), `${W}x${H} after the war: no badge over the outliner, the aim or the bar (${m.badges.length} badges)`);
+    check(m.badges.every(b => !ov(b, m.outliner) && !ov(b, m.aim) && !ov(b, m.order)), `${W}x${H} after the war: no badge over the outliner, the aim or the bar (${m.badges.length} badge${m.badges.length === 1 ? "" : "s"})`);
   }
   check(page.errors.length === 0, `no errors on the page${page.errors.length ? ': ' + page.errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();
@@ -205,7 +205,7 @@ const SIZES = [[1920, 1080], [1600, 1000], [1366, 768], [1280, 720]];
       const tag = `${W}x${H}${open ? ' with the system window' : ''}`;
       if (!m.order) { skip(`${tag}: no fleet picked`); continue; }
       check(!ov(m.order, m.aim), `${tag}: the order bar is not under the aim`);
-      check(m.badges.every(b => !ov(b, m.outliner) && !ov(b, m.aim) && !ov(b, m.order)), `${tag}: no alert badge over the outliner, the aim or the bar (${m.badges.length} badges)`);
+      check(m.badges.every(b => !ov(b, m.outliner) && !ov(b, m.aim) && !ov(b, m.order)), `${tag}: no alert badge over the outliner, the aim or the bar (${m.badges.length} badge${m.badges.length === 1 ? "" : "s"})`);
     }
     check(p.errors.length === 0, `${W}x${H}: no errors on the page${p.errors.length ? ': ' + p.errors.slice(0, 2).join(' | ') : ''}`);
     await p.close();
