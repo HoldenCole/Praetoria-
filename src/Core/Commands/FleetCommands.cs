@@ -139,17 +139,35 @@ public sealed class RaiseFleetCommand : ICommand
     private readonly ShipClassCatalog _classes;
     private readonly string _classId;
     private readonly TitleCatalog? _titles;
+    private readonly int _count;
 
-    /// <summary>Lay down one hull of <paramref name="classId"/> (null ⇒ the rules' default class).</summary>
-    public RaiseFleetCommand(string actorId, string holdingId, FleetRules rules, ShipClassCatalog? classes = null, string? classId = null, TitleCatalog? titles = null)
+    /// <summary>Lay down <paramref name="count"/> hulls of <paramref name="classId"/> (null ⇒ the rules' default class) at once: one
+    /// order, one price for them all (docs/QOL_PLAYTEST.md, item 20: the shipyard's quantity).</summary>
+    public RaiseFleetCommand(string actorId, string holdingId, FleetRules rules, ShipClassCatalog? classes = null, string? classId = null, TitleCatalog? titles = null, int count = 1)
     {
         ActorId = actorId; _holdingId = holdingId; _rules = rules;
-        _classes = classes ?? ShipClassCatalog.Empty; _classId = classId ?? rules.DefaultClass; _titles = titles;
+        _classes = classes ?? ShipClassCatalog.Empty; _classId = classId ?? rules.DefaultClass; _titles = titles; _count = Math.Max(1, count);
     }
 
     public string ActorId { get; }
     public string ClassId => _classId;
-    public string Describe() => $"raise {_classId} at {_holdingId}";
+    public int Count => _count;
+    public string Describe() => _count == 1 ? $"raise {_classId} at {_holdingId}" : $"raise {_count} {_classId} at {_holdingId}";
+
+    /// <summary>The price of <paramref name="count"/> hulls of a class.</summary>
+    public static Resources PriceOf(ShipClassDef cls, int count)
+    {
+        var total = new Resources();
+        foreach (var r in Resource.All) total.Set(r, cls.Cost.Get(r) * Math.Max(1, count));
+        return total;
+    }
+
+    /// <summary>How many hulls of a class the house's treasury can pay for now, up to <paramref name="cap"/>.</summary>
+    public static int Affordable(Resources treasury, ShipClassDef cls, int cap)
+    {
+        int n = 0; while (n < cap && treasury.CanAfford(PriceOf(cls, n + 1))) n++;
+        return n;
+    }
 
     private ShipClassDef Cls => _classes.Resolve(_classId);
 
@@ -166,7 +184,8 @@ public sealed class RaiseFleetCommand : ICommand
         var house = w.House(actor.HouseId);
         if (house == null) return "no house";
         if (cls.MinTitleRank > 0 && (_titles?.RankOf(house.Title) ?? 0) < cls.MinTitleRank) return $"needs the rank of {Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), ctx.World.Era)}";
-        return house.Treasury.CanAfford(cls.Cost) ? null : house.Treasury.Short(cls.Cost);
+        var price = PriceOf(cls, _count);
+        return house.Treasury.CanAfford(price) ? null : house.Treasury.Short(price);
     }
 
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
@@ -178,10 +197,13 @@ public sealed class RaiseFleetCommand : ICommand
         var house = w.House(actor.HouseId)!;
         var h = w.Holding(_holdingId)!;
         var cls = Cls;
-        house.Treasury.Spend(cls.Cost);
-        // the house's own shipwright: some of what the hull was to cost in materials is not needed after all (docs/COURT.md)
-        house.Treasury.Materials += cls.Cost.Materials * CourtSystem.ShipwrightPct(w, house.Id) / 100;
-        house.Treasury.ClampNonCredit();
+        for (int i = 0; i < _count; i++)   // hull by hull, so that the shipwright's saving is the same for three hulls at once as for three orders
+        {
+            house.Treasury.Spend(cls.Cost);
+            // the house's own shipwright: some of what the hull was to cost in materials is not needed after all (docs/COURT.md)
+            house.Treasury.Materials += cls.Cost.Materials * CourtSystem.ShipwrightPct(w, house.Id) / 100;
+            house.Treasury.ClampNonCredit();
+        }
 
         var fleet = w.Fleets.Values
             .Where(f => f.OwnerId == house.Id && !f.Office && f.LevyOf.Length == 0 && !f.Moving && f.SystemId == h.SystemId)   // new hulls are not laid into a levy or a hired company
@@ -195,10 +217,11 @@ public sealed class RaiseFleetCommand : ICommand
             w.Log($"{house.Name} lays down a squadron at {h.Name}.");
         }
         if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[_rules.DefaultClass] = fleet.Strength;   // materialise the default composition
-        fleet.Ships[cls.Id] = fleet.Ships.GetValueOrDefault(cls.Id) + 1;
+        fleet.Ships[cls.Id] = fleet.Ships.GetValueOrDefault(cls.Id) + _count;
         fleet.Recount();
-        w.Log($"{fleet.Name} takes on a {cls.Name.ToLowerInvariant()} at {h.Name} ({fleet.Strength} hulls).");
-        w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + 1;
+        w.Log(_count == 1 ? $"{fleet.Name} takes on a {cls.Name.ToLowerInvariant()} at {h.Name} ({fleet.Strength} hulls)."
+            : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({fleet.Strength} hulls).");
+        w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + _count;
     }
 }
 
@@ -764,11 +787,18 @@ public sealed class DeclareCampaignCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId)!;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = _rules.CampaignCost });
-        foreach (var f in w.WorldFlags.Where(f => f.StartsWith(FleetSystem.CampaignPrefix(actor.HouseId))).ToList()) w.WorldFlags.Remove(f);
-        w.WorldFlags.Add(FleetSystem.CampaignPrefix(actor.HouseId) + _systemId);
-        w.WorldCounters[FleetSystem.CampaignUntilKey(actor.HouseId)] = w.Turn + _rules.CampaignTurns;
+        Begin(w, actor.HouseId, _systemId, _rules);
+    }
+
+    /// <summary>Opens a campaign of a house on a system: the order itself, and the war's goal when one is named in the declaration
+    /// (<see cref="DeclareWarCommand"/>). The price is the caller's to take.</summary>
+    public static void Begin(World w, string houseId, string systemId, FleetRules rules)
+    {
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith(FleetSystem.CampaignPrefix(houseId))).ToList()) w.WorldFlags.Remove(f);
+        w.WorldFlags.Add(FleetSystem.CampaignPrefix(houseId) + systemId);
+        w.WorldCounters[FleetSystem.CampaignUntilKey(houseId)] = w.Turn + rules.CampaignTurns;
         w.WorldCounters["campaigns"] = w.Counter("campaigns") + 1;
-        if (actor.HouseId == w.Protagonist?.HouseId) w.WorldFlags.Add("campaign_declared");
-        w.Log($"{w.House(actor.HouseId)?.Name} declares a campaign: {w.Galaxy!.System(_systemId)?.Name ?? _systemId} is the war's object for {_rules.CampaignTurns} years.");
+        if (houseId == w.Protagonist?.HouseId) w.WorldFlags.Add("campaign_declared");
+        w.Log($"{w.House(houseId)?.Name} declares a campaign: {w.Galaxy?.System(systemId)?.Name ?? systemId} is the war's object for {rules.CampaignTurns} years.");
     }
 }

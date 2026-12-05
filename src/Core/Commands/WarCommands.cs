@@ -3,15 +3,46 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Commands;
 
-/// <summary>Declare war on another house (GDD §6/§13 Military path). Costs Influence; sours the two heads.</summary>
+/// <summary>Declare war on another house (GDD §6/§13 Military path). Costs Influence; sours the two heads. The war's goal may be named
+/// in the same order, as a casus belli is (docs/QOL_PLAYTEST.md, item 21): a world of the enemy's, which becomes the object of a campaign
+/// at once, as <see cref="DeclareCampaignCommand"/> would make it, for the campaign's own price on top of the declaration's. No goal named,
+/// the war is declared as it always was, and a campaign can be declared later.</summary>
 public sealed class DeclareWarCommand : ICommand
 {
     private readonly string _targetHouseId;
     private readonly FleetRules _rules;
-    public DeclareWarCommand(string actorId, string targetHouseId, FleetRules rules) { ActorId = actorId; _targetHouseId = targetHouseId; _rules = rules; }
+    private readonly string _goalSystemId;
+    public DeclareWarCommand(string actorId, string targetHouseId, FleetRules rules, string goalSystemId = "") { ActorId = actorId; _targetHouseId = targetHouseId; _rules = rules; _goalSystemId = goalSystemId ?? ""; }
 
     public string ActorId { get; }
-    public string Describe() => $"declare war on {_targetHouseId}";
+    public string Describe() => _goalSystemId.Length > 0 ? $"declare war on {_targetHouseId} for {_goalSystemId}" : $"declare war on {_targetHouseId}";
+
+    /// <summary>What the declaration costs in influence: the war's price, and the campaign's with it when a goal is named.</summary>
+    public static int Cost(FleetRules rules, bool withGoal) => rules.DeclareWarCost + (withGoal ? rules.CampaignCost : 0);
+
+    /// <summary>Why a system cannot be the goal of a war on <paramref name="targetHouseId"/>, or null when it can: it must be a world the
+    /// enemy holds, the house must have a fleet to campaign with, and no campaign of the house's may be under way.</summary>
+    public static string? GoalRefusal(World w, string houseId, string targetHouseId, string systemId)
+    {
+        if (w.Galaxy?.System(systemId) == null) return "no such system";
+        if (w.PlanetHolder(systemId) != targetHouseId) return $"not a world of {w.House(targetHouseId)?.Name ?? targetHouseId}";
+        if (FleetSystem.CampaignTarget(w, houseId) != null) return "a campaign is already under way";
+        if (!w.Fleets.Values.Any(f => f.OwnerId == houseId && !f.Office)) return "no fleet to campaign with";
+        return null;
+    }
+
+    /// <summary>The worlds a war on <paramref name="targetHouseId"/> could name as its goal, nearest the house's seat first.</summary>
+    public static IReadOnlyList<string> Goals(World w, string houseId, string targetHouseId)
+    {
+        if (w.Galaxy == null) return Array.Empty<string>();
+        var seat = SeatSystem(w, houseId);
+        return w.Galaxy.Systems.Values.Where(s => GoalRefusal(w, houseId, targetHouseId, s.Id) == null)
+            .OrderBy(s => seat != null && w.Galaxy.Hops(seat, s.Id) is var d && d >= 0 ? d : int.MaxValue).ThenBy(s => s.Name, StringComparer.Ordinal)
+            .Select(s => s.Id).ToList();
+    }
+
+    private static string? SeatSystem(World w, string houseId) =>
+        w.Holdings.Values.Where(h => h.OwnerId == houseId && h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal).Select(h => h.SystemId).FirstOrDefault();
 
     public bool CanExecute(CommandContext ctx)
     {
@@ -20,7 +51,8 @@ public sealed class DeclareWarCommand : ICommand
         if (actor?.Alive != true || actor.HouseId == _targetHouseId || w.House(_targetHouseId) == null || World.Outsider(_targetHouseId)) return false;   // war with a nation is the Senate's to vote
         if (w.AtWar(actor.HouseId, _targetHouseId)) return false;
         if (Systems.PolitySystem.TreatyBetween(w, actor.HouseId, _targetHouseId) != null) return false;   // a treaty stands (docs/BREAKAWAY.md)
-        return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = _rules.DeclareWarCost });
+        if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) != null) return false;
+        return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = Cost(_rules, _goalSystemId.Length > 0) });
     }
 
     public void Execute(CommandContext ctx)
@@ -31,6 +63,11 @@ public sealed class DeclareWarCommand : ICommand
         new FleetSystem(_rules).DeclareWar(w, actor.HouseId, _targetHouseId, ActorId);
         foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
             w.Relationship(head.Id, ActorId).Disposition = Math.Clamp(w.Relationship(head.Id, ActorId).Disposition - 30, -100, 100);
+        if (_goalSystemId.Length > 0)
+        {
+            ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = _rules.CampaignCost });
+            DeclareCampaignCommand.Begin(w, actor.HouseId, _goalSystemId, _rules);
+        }
     }
 }
 
