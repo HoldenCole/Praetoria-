@@ -65,7 +65,7 @@
                         @foreach (var r in rec.Rounds)
                         {
                             string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
-                            <li>@BattleTactics.Card(o).Name against @BattleTactics.Card(t).Favours: you lost @(att ? r.AttackerLost : r.DefenderLost), they lost @(att ? r.DefenderLost : r.AttackerLost)@(r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : "").</li>
+                            <li>Yours @BattleTactics.Card(o).Favours, theirs @BattleTactics.Card(t).Favours: you lost @(att ? r.AttackerLost : r.DefenderLost), they lost @(att ? r.DefenderLost : r.AttackerLost)@(r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : "").</li>
                         }
                     </ol>
                     @foreach (var n in rec.Notes.Where(n => n.Contains("withdrew") || n.Contains("weaker side") || n.Contains("scattered"))) { <p class="bt-note">@(n).</p> }

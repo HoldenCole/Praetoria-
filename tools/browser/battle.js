@@ -81,7 +81,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   const ours = () => m.fleets.filter(f => f.isPlayer && !f.moving).sort((a, b) => b.strength - a.strength)[0];
   const foes = [...new Set(m.fleets.filter(f => !f.isPlayer && f.ownerId && f.ownerId !== me && f.ownerId !== 'pirates' && !f.ownerId.startsWith('nation')).map(f => f.ownerId))]
     .map(h => ({ house: h, world: m.systems.find(s => s.ownerId === h && s.dip && s.dip !== 'mine' && !(s.polity || '').startsWith('nation:')), hulls: m.fleets.filter(f => f.ownerId === h).reduce((a, f) => a + f.strength, 0) }))
-    .filter(x => x.world).sort((a, b) => a.hulls - b.hulls);
+    .filter(x => x.world).sort((a, b) => Math.abs(a.hulls - ours().strength) - Math.abs(b.hulls - ours().strength));   // a fair match lasts the rounds
   if (!ours()) { skip('the house has no fleet to send'); return; }
   let enemy = null;
   for (const c of foes) {
@@ -100,7 +100,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
 
   // send the picked fleet at the enemy's nearest fleet standing still: F picks it, the search brings the star up, a right-click sends it
   const send = async () => {
-    m = await model(); const f = ours(); const target = m.fleets.filter(x => x.ownerId === enemy && !x.moving).sort((a, b) => a.strength - b.strength)[0];
+    m = await model(); const f = ours(); const target = f && m.fleets.filter(x => x.ownerId === enemy && !x.moving).sort((a, b) => Math.abs(a.strength - f.strength) - Math.abs(b.strength - f.strength))[0];
     if (!f || !target || target.systemId === f.systemId) return false;
     const n = await page.evaluate(() => document.querySelectorAll('[data-ol-fleet]').length || 4);
     for (let i = 0; i <= n + 1; i++) { const id = await page.$eval('.order-bar', e => e.dataset.order).catch(() => null); if (id === f.id) break; await key('f', 1200); }
@@ -186,8 +186,25 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   check(s && s.over && s.kicker === 'The result' && s.result, `the result: ${s && s.result ? `"${s.result.text.slice(0, 200)}"` : 'none'}`);
   if (s && s.result) check(s.result.log >= rounds && s.result.log <= 3, `the result lists the rounds (${s.result.log})`);
   await shot('battle-result');
-  await page.$eval('[data-battle-close]', b => b.click()); await page.waitForTimeout(1500);
-  check(!await has('.box-veil[data-battle]') && !await battleAlert() && !await has('[data-question^="battle:"]'), 'closed, the battle is gone from the alerts and the questions');
+  await page.$eval('[data-battle-close]', b => b.click());
+  // (another battle may be joined the same year, elsewhere: only this one must be gone)
+  const fought = s ? s.id : '';
+  const gone = () => page.evaluate(([id, at]) => ({ window: !!document.querySelector('.box-veil[data-battle]'), alert: [...document.querySelectorAll('.alert-list .ol-alert')].some(e => e.textContent.startsWith(`Battle at ${at}: `)), question: !!document.querySelector(`[data-question="battle:${id}"]:not(.done)`), others: [...document.querySelectorAll('.alert-list .ol-alert')].map(e => e.textContent).filter(t => /are joined$/.test(t)) }), [fought, place]);
+  await page.waitForFunction(() => !document.querySelector('.box-veil[data-battle]'), null, { timeout: 120000 }).catch(() => {});
+  const left = await gone();
+  check(!left.window && !left.alert && !left.question, `closed, the battle is gone from the alerts and the questions (${JSON.stringify(left)})`);
+  if (left.others.length) {
+    // another battle joined this year: opened from its alert and left to the admiral at once
+    console.log(`     still joined elsewhere: ${left.others.join(' / ')}`);
+    await page.evaluate(t => [...document.querySelectorAll('.alert-list .ol-alert')].find(e => e.textContent === t)?.click(), left.others[0]);
+    await page.waitForSelector('.box-veil[data-battle]').catch(() => {});
+    const o = await st(); check(o && !o.over && o.leave, `its alert opens the other battle ("${o && o.title}", ${o && o.kicker})`);
+    if (o && o.leave) {
+      await page.$eval('[data-battle-leave]', b => b.click()); await page.waitForSelector('[data-result]').catch(() => {});
+      const r = await st(); check(r && r.over && r.result && r.result.log >= 1, `left to the admiral, it is fought at once: "${r && r.result ? r.result.text.slice(0, 200) : 'no result'}"`);
+      await page.$eval('[data-battle-close]', b => b.click()); await page.waitForTimeout(1500);
+    }
+  }
 
   // ---- the chronicle and the Military window keep the rounds ----
   await clear(); await key('0', 1800);

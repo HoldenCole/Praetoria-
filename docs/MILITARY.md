@@ -633,6 +633,11 @@ fleet went down with its admiral), `NavyTests.A_wars_year_is_written_down...` (f
 `PersonaWarCTests.C3` (12 against 6, seed 3: forty left none to scatter) and `PersonaWarCTests.C11` (18 hulls: at ten against ten
 the chance was at its floor already).
 
+`tools/browser/battle.js` plays one in the browser: the Options row, a war declared and a fleet sent until a battle is joined, the
+alert, the question and the Military strip, the window's faces, bars, read and cards, two rounds against the read, a second battle left
+to the admiral, the result, and the rounds in the chronicle and on the Wars tab. Its first runs found the alert of a battle still to
+come standing beside the joined one (it is left out where a battle is joined) and "You lost 0 hulls" (now "no hull").
+
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
 `supply_low`, `fleet_restive`, `fleet_mutinous`, `campaign_declared`, `campaign_open`, `campaign_over`; counters
