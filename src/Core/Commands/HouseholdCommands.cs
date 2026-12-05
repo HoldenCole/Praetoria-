@@ -203,11 +203,12 @@ public sealed class EducationCommand : ICommand
 /// <see cref="Sell"/>: an heirloom.</summary>
 public sealed class WealthCommand : ICommand
 {
-    public const string Allowance = "allowance", Inheritance = "inheritance", Move = "move", Settle = "settle", Will = "will", Legacy = "legacy", Bequeath = "bequeath", Give = "give", Sell = "sell", Gift = "gift", Lend = "lend", Forgive = "forgive", Dowries = "dowries", EntailItem = "entail_item", BreakEntail = "break_entail", LendAtInterest = "lend_interest", Borrow = "borrow", Repay = "repay", ClearDebt = "clear_debt", Commission = "commission", Ransom = "ransom", Favour = "favour";
+    public const string Allowance = "allowance", Inheritance = "inheritance", Move = "move", Settle = "settle", Will = "will", Legacy = "legacy", Bequeath = "bequeath", Give = "give", Sell = "sell", Gift = "gift", Lend = "lend", Forgive = "forgive", Dowries = "dowries", EntailItem = "entail_item", BreakEntail = "break_entail", LendAtInterest = "lend_interest", Borrow = "borrow", Repay = "repay", ClearDebt = "clear_debt", Commission = "commission", Ransom = "ransom", Favour = "favour", PurseLeave = "purse_leave";
     private readonly string _what, _targetId, _value;
     public WealthCommand(string actorId, string what, string targetId, string value) { ActorId = actorId; _what = what; _targetId = targetId; _value = value; }
     public string ActorId { get; }
     public string Describe() => _what == ClearDebt ? "clear the house's debt from your purse"
+        : _what == PurseLeave ? (_value == "on" ? "give the steward leave to draw on your purse" : "take back the steward's leave to draw on your purse")
         : _what == Move && int.TryParse(_value, out int moved) ? (moved > 0 ? $"take {Money.Credits(moved)} into your purse" : $"put {Money.Credits(-moved)} into the treasury")
         : $"{_what} {_targetId} {(_what is Gift or Lend or LendAtInterest or Borrow && int.TryParse(_value, out int sum) ? Money.Show(sum) : _value)}".Trim();
     public string? Refusal(CommandContext ctx)
@@ -235,6 +236,7 @@ public sealed class WealthCommand : ICommand
             case Commission: return WealthSystem.CommissionRefusal(w, me, _value);
             case Ransom: return WealthSystem.RansomRefusal(w, me, item);
             case Favour: return WealthSystem.CallRefusal(w, me, w.House(_targetId), _value);
+            case PurseLeave: return Economy.HeadOf(w, house)?.Id != me.Id ? "only the head of the house has its purse" : _value is "on" or "off" ? null : "say on or off";
             default: return "no such thing";
         }
     }
@@ -268,6 +270,7 @@ public sealed class WealthCommand : ICommand
             case Commission: WealthSystem.Commission(w, me, _value); break;
             case Ransom: WealthSystem.Ransom(w, me, item!); break;
             case Favour: WealthSystem.Call(w, me, w.House(_targetId)!, _value); break;
+            case PurseLeave: house.PurseLeaveOf = _value == "on" ? me.Id : ""; break;
         }
     }
 }

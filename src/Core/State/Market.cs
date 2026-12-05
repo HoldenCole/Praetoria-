@@ -67,4 +67,26 @@ public sealed class MarketState
     public int SteadiedTurn { get; set; } = -1;
     /// <summary>The turn the Exchange was last reckoned.</summary>
     public int LastExchangeTick { get; set; } = -1;
+    /// <summary>Repeating trades: a good bought or sold every year at the turn of the year (docs/ECONOMY_MARKET.md, "Standing orders").</summary>
+    public List<StandingOrder> Standing { get; set; } = new();
+}
+
+/// <summary>A house's order to buy or sell a good every year, as Stellaris's market has (docs/QOL_PLAYTEST.md 20). It runs at the turn
+/// of the year, before the house's marshal buys fuel, and says what it did the last time.</summary>
+public sealed class StandingOrder
+{
+    public string HouseId { get; set; } = "";
+    public string Good { get; set; } = "";
+    /// <summary>True to sell, false to buy.</summary>
+    public bool Sell { get; set; }
+    /// <summary>How many units a year.</summary>
+    public int Units { get; set; }
+    /// <summary>The year it was given.</summary>
+    public int Since { get; set; }
+    /// <summary>The year it last ran (-1 = not yet), how many units it moved and for how many single credits.</summary>
+    public int LastTurn { get; set; } = -1;
+    public int LastUnits { get; set; }
+    public long LastExact { get; set; }
+    /// <summary>What it did the last time, in words.</summary>
+    public string LastSays { get; set; } = "";
 }

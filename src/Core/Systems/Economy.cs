@@ -244,6 +244,15 @@ public sealed class Economy
     /// <summary>A bundle at this year's prices, in credits.</summary>
     public static double WorthOf(World world, Resources bundle) { double sum = 0; foreach (var r in Resource.All) sum += bundle.Get(r) * WorthOf(world, r); return sum; }
 
+    /// <summary>A line of the ledger at this year's prices (docs/QOL_PLAYTEST.md, the map's playtest: "the ledger counts credits only"): its
+    /// credits, what its goods are worth, and the whole, each to the nearest hundred. The whole of a venture's line is its earnings as the
+    /// Exchange gives them (<see cref="VentureEarnings"/>), so the two windows agree.</summary>
+    public static (int credits, int goods, int whole) LineWorth(World world, Resources delta)
+    {
+        double whole = WorthOf(world, delta);
+        return (delta.Credits, (int)Math.Round(whole - delta.Credits), (int)Math.Round(whole));
+    }
+
     /// <summary>A venture's earnings this year at this year's prices, in credits: every resource it nets, valued on the market.</summary>
     public int VentureEarnings(World world, Business b) => (int)Math.Round(WorthOf(world, VentureLine(world, b)));
 

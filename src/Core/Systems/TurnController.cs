@@ -250,6 +250,7 @@ public sealed class TurnController
         World.MidYear = null;   // a year that begins is no longer the middle of one: whoever loaded a save made mid-year and did not Resume it starts the next
         if (World.InAcademy) return BeginTerm();
         World.Turn++;
+        Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one
         LadderSystem.Handover(World);   // a head who died after the year's business was drawn: the seat's year is the new head's
         foreach (var pools in World.Pools.Values) pools.Regenerate();
@@ -286,6 +287,7 @@ public sealed class TurnController
                 _briefing.Add(new BriefingItem(fired));
         NoteMoments();
 
+        Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World);   // where the treasury stands as the year opens, and how it moved over the last (the year in brief)
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
@@ -388,7 +390,11 @@ public sealed class TurnController
         Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear();   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
         // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
-        Presentation.YearInBrief.MarkActed(World, World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine) : null);
+        var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;
+        Presentation.YearInBrief.MarkActed(World, ahead);
+        Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
+        using (Perf.Time("end:orders")) { StandingOrders.Run(World, _content.Trade); }   // the standing orders on the Exchange, before the marshal buys fuel: he buys only what they left short (docs/ECONOMY_MARKET.md, "Standing orders") — RNG-free
+        using (Perf.Time("end:sites")) { ProjectSystem.Restart(World); }   // a stalled site whose house now has the money starts again (docs/MONEY.md) — RNG-free
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free
         using (Perf.Time("end:household")) { _household.Tick(World, Executor, Context()); CourtSystem.Tick(World, _content.Policies); PayrollSystem.Tick(World, _content.ShipClasses); }   // those the head has handed work to do it; the household's own lives go on (docs/HOUSEHOLD.md)
         using (Perf.Time("end:ambitions")) { _ambitions.Tick(World, Executor, Context()); _ventures?.PayHolders(World); }   // the people of the house go after what they want (docs/AMBITIONS.md) — RNG-free
@@ -427,6 +433,7 @@ public sealed class TurnController
         FallenHouse.Tick(World); TreasuryTrend.Record(World);   // the player's house: its last world lost, and its treasury year on year, for the aim and the warning before ruin (docs/GOALS.md) — RNG-free
         EdictSystem.EndWithIssuers(World);   // an edict whose issuer has left the position this year (an election, a seat, the powers, a death) ends with it (docs/EDICTS.md); RNG-free
         LegitimacyBook.CloseYear(World);   // what moved each house's legitimacy this year is entered, and adds up (docs/TITLES.md) — RNG-free
+        Presentation.TurnStages.Pause(World);
 
         SyncRng();
         Phase = TurnPhase.Idle;

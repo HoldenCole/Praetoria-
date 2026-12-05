@@ -52,6 +52,24 @@ public static class ProjectSystem
         w.Log($"The instalment that was missed on {p.Name} is paid ({Presentation.CourtProjection.Bundle(due)}). The work goes on: {Counted.Years(p.TurnsLeft)} to go.");
     }
 
+    /// <summary>A stalled site starts again by itself once its house has the money (docs/QOL_PLAYTEST.md 18): as the head ends the year,
+    /// before the household spends, the missed instalment is paid as "pay it now" would, if the treasury holds it and the year's own share
+    /// after it, so that the site does not stall again as the year turns. A paused site waits, and a company's site is its company's.
+    /// Returns how many started again. RNG-free.</summary>
+    public static int Restart(World w, string? ownerId = null)
+    {
+        int n = 0;
+        foreach (var p in w.Projects.Where(p => p.Stalled && (ownerId == null || p.OwnerId == ownerId)).OrderBy(p => p.Id, StringComparer.Ordinal).ToList())
+        {
+            if (PayNowRefusal(w, p) != null) continue;
+            var due = NextInstalment(p); var both = due.Clone();
+            if (p.TurnsLeft - 1 > 1) foreach (var r in Resource.All) both.Add(r, due.Get(r));
+            if (!w.House(p.OwnerId)!.Treasury.CanAfford(both)) continue;
+            PayNow(w, p); if (!p.Stalled) n++;
+        }
+        return n;
+    }
+
     /// <summary>Whose purse pays: the company's cash for a company's project (credits only: it buys the rest at market), else the house's treasury.</summary>
     private static bool Pay(World w, Project p, Resources due)
     {

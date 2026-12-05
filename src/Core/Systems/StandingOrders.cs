@@ -1,0 +1,97 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+
+namespace Praetoria.Core.Systems;
+
+/// <summary>
+/// Repeating trades on the Exchange (docs/QOL_PLAYTEST.md 20; docs/ECONOMY_MARKET.md, "Standing orders"): a house tells the Exchange to
+/// buy or sell so many units of a good every year, as Stellaris's market does, so that a deficit of helium-3 need not be bought by hand
+/// every year. One order a good a house, to buy or to sell. Each runs at the turn of the year, before the house's people act: so the
+/// marshal, who buys fuel when the tanks will not last the year, buys only what the order has left short, and the two never buy the
+/// same fuel twice. An order the treasury cannot pay for in full buys as many as it can and says so. RNG-free.
+/// </summary>
+public static class StandingOrders
+{
+    public const int Most = 99;
+    public const string Kind = "order";
+
+    public static IEnumerable<StandingOrder> Of(World w, string houseId) =>
+        (w.Market?.Standing ?? new List<StandingOrder>()).Where(o => o.HouseId == houseId).OrderBy(o => o.Good, StringComparer.Ordinal);
+    public static StandingOrder? Find(World w, string houseId, string good) => w.Market?.Standing.FirstOrDefault(o => o.HouseId == houseId && o.Good == good);
+
+    /// <summary>Why an order cannot be given (units 0 takes the good's order away), or null.</summary>
+    public static string? Refusal(World w, TradeRules t, string houseId, string good, bool sell, int units)
+    {
+        var d = t.Market.Good(good); if (d == null || w.House(houseId) == null) return "not a thing the exchanges deal in";
+        if (units < 0 || units > Most) return $"from 1 to {Most} units a year";
+        if (units == 0) return Find(w, houseId, good) == null ? "there is no standing order for it" : null;
+        if (sell && !d.Sell) return $"{d.Name.ToLowerInvariant()} are not sold on the exchanges";
+        if (!sell && !d.Buy) return $"{d.Name.ToLowerInvariant()} are not bought on the exchanges";
+        if (!sell && d.License.Length > 0 && (t.Policies.IsEmpty || PolicySystem.ReachModifier(w, t.Policies, d.License) <= 0))
+            return good == Resource.Isotopes ? "weapons-grade isotopes cannot be bought on any open market" : $"{d.Name.ToLowerInvariant()} need a licence of the Senate";
+        return null;
+    }
+
+    /// <summary>Give, change or (units 0) take away a house's standing order for a good.</summary>
+    public static void Set(World w, MarketCatalog cat, string houseId, string good, bool sell, int units)
+    {
+        var market = MarketSystem.Of(w, cat); var o = Find(w, houseId, good);
+        if (units <= 0) { if (o != null) market.Standing.Remove(o); return; }
+        if (o == null) { o = new StandingOrder { HouseId = houseId, Good = good, Since = w.Turn }; market.Standing.Add(o); }
+        o.Sell = sell; o.Units = Math.Min(Most, units);
+    }
+
+    /// <summary>What an order would do if the year turned now: how many units, and what they come to in single credits (a cost for a
+    /// purchase, what is fetched for a sale). A purchase the treasury cannot pay for in full is cut to what it can.</summary>
+    public static (int units, long exact, string? why) Preview(World w, TradeRules t, StandingOrder o)
+    {
+        var house = w.House(o.HouseId); if (house == null) return (0, 0, "no house");
+        if (o.Sell)
+        {
+            int n = Math.Min(o.Units, house.Treasury.Get(o.Good)); if (n <= 0) return (0, 0, $"none held to sell");
+            var q = MarketSystem.QuoteSell(w, t, o.HouseId, o.Good, n);
+            return q.Refusal != null ? (0, 0, q.Refusal) : (n, q.Exact, n < o.Units ? $"only {n} held" : null);
+        }
+        var full = MarketSystem.QuoteBuy(w, t, o.HouseId, o.Good, o.Units); if (full.Refusal == null) return (o.Units, full.Exact, null);
+        for (int n = o.Units - 1; n >= 1; n--)
+        {
+            var q = MarketSystem.QuoteBuy(w, t, o.HouseId, o.Good, n);
+            if (q.Refusal == null) return (n, q.Exact, full.Refusal);
+        }
+        return (0, 0, full.Refusal);
+    }
+
+    /// <summary>What a house's standing orders will add and take in the year ahead, one line each: the good in, the credits out (a
+    /// purchase), or the other way (a sale), in the books' units, the credits rounded as a lot is (up for a purchase, down for a sale).</summary>
+    public static List<(string what, Resources delta)> Ahead(World w, TradeRules t, string houseId)
+    {
+        var list = new List<(string, Resources)>();
+        foreach (var o in Of(w, houseId))
+        {
+            var (n, exact, _) = Preview(w, t, o); if (n <= 0) continue;
+            var d = new Resources(); d.Set(o.Good, o.Sell ? -n : n);
+            d.Credits = o.Sell ? (int)(exact / Money.PerUnit) : -(int)((exact + Money.PerUnit - 1) / Money.PerUnit);
+            list.Add(($"standing order: {(o.Sell ? "sell" : "buy")} {n} {Resource.Label(o.Good)}", d));
+        }
+        return list;
+    }
+
+    /// <summary>The year turns: every standing order is carried out, in the order of the houses and the goods.</summary>
+    public static void Run(World w, TradeRules t)
+    {
+        if (w.Market == null || w.Market.Standing.Count == 0) return;
+        string? mine = w.Protagonist?.HouseId;
+        foreach (var o in w.Market.Standing.OrderBy(o => o.HouseId, StringComparer.Ordinal).ThenBy(o => o.Good, StringComparer.Ordinal).ToList())
+        {
+            if (w.House(o.HouseId) == null) { w.Market.Standing.Remove(o); continue; }
+            var (n, exact, why) = Preview(w, t, o); string good = Resource.Label(o.Good);
+            bool done = n > 0 && (o.Sell ? MarketSystem.Sell(w, t, o.HouseId, o.Good, n) : MarketSystem.Buy(w, t, o.HouseId, o.Good, n));
+            o.LastTurn = w.Turn; o.LastUnits = done ? n : 0; o.LastExact = done ? exact : 0;
+            o.LastSays = !done ? $"Nothing {(o.Sell ? "sold" : "bought")} in year {w.Turn}: {why ?? "the exchanges would not deal"}."
+                : n < o.Units ? $"{(o.Sell ? "Sold" : "Bought")} {n} of {o.Units} in year {w.Turn}, for {Money.Exact(exact)}: {why}."
+                : $"{(o.Sell ? "Sold" : "Bought")} {n} in year {w.Turn}, for {Money.Exact(exact)}.";
+            // said only when it fell short: an order that does what it was told is quiet (docs/WEB_CLIENT.md, "Quiet by default")
+            if (o.HouseId == mine && (!done || n < o.Units)) w.Tell("warn", $"Your standing order to {(o.Sell ? "sell" : "buy")} {o.Units} {good} a year: {char.ToLowerInvariant(o.LastSays[0])}{o.LastSays[1..]}", "exchange:goods:" + o.Good);
+        }
+    }
+}
