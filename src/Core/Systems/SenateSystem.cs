@@ -569,6 +569,7 @@ public sealed class SenateSystem
     /// house names its ground (docs/PLAYTHROUGH.md, the Senate: "a censure should name its ground"). Empty for anything else.</summary>
     public string Ground(World w, Motion m)
     {
+        if (m.Kind == "foreign_peace") return SenatePeace.Ground(w, Nations, m);   // what the house that moved the war said of its peace (docs/BEYOND.md)
         var def = _motions.Def(m.Kind); if (def == null || def.Target != "house" || def.Interest is not ("censure" or "embargo" or "breakup")) return "";
         var mover = w.House(m.ProposerHouseId); var target = w.House(m.TargetId); if (mover == null || target == null) return "";
         var mh = Economy.HeadOf(w, mover); var th = Economy.HeadOf(w, target); int d = mh != null && th != null ? w.GetRelationship(mh.Id, th.Id)?.Disposition ?? 0 : 0;

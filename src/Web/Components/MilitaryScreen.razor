@@ -185,7 +185,7 @@
                         <div class="mf-row"><button class="ui-link" @onclick='() => _view = "abroad"'>Its orders and its peace, on Beyond<Icon Name="chev" Size="11" Class="flat" /></button></div>
                     </div>
                 }
-                @foreach (var sg in m.Sieges) { <div class="mil-line @(sg.Ours ? "warn" : "")"><Icon Name="siege" Tone="@(sg.Ours ? "ember" : "ivory")" Size="16" /><span><b>@sg.HoldingName</b> under siege by @sg.BesiegerName · @sg.Turns of @sg.Required years@(sg.Ours ? ", and it is ours" : "")</span></div> }
+                @foreach (var sg in m.Sieges) { <div class="mil-line @(sg.Ours ? "warn" : "")"><Icon Name="siege" Tone="@(sg.Ours ? "ember" : "ivory")" Size="16" /><span><b>@sg.HoldingName</b> under siege by @sg.BesiegerName · @sg.Turns of @sg.Required years@(sg.Ours ? ", and it is ours" : "")</span></div> @if (sg.Laying) { <SiegeWays HoldingId="@sg.HoldingId" /> } }
             </Section>
         }
         @if (mil != null && (mil.Campaign.TargetName != null || mil.Campaign.Targets.Count > 0))
@@ -601,6 +601,8 @@
                         <span class="mo"><span class="mo-l">Loadout</span>@Seg(f.LoadoutOptions, f.Loadout, Cap, id => id == "torpedoes" ? "A quarter more power; burns an isotope a battle" : "The guns", id => G.Execute(new SetLoadoutCommand(pid, fid, id)))</span>
                         @if (f.StyleOptions != null && f.AdmiralId != null && f.AdmiralId != pid) { var aid = f.AdmiralId; <span class="mo"><span class="mo-l">The admiral, from</span>@Seg(f.StyleOptions, f.AdmiralStyle, StyleLabel, StyleHelp, id => G.Execute(new SetCommandStyleCommand(pid, aid, id)))</span> }
                     </div>
+                    @foreach (var laid in w.Sieges.Values.Where(s => s.BesiegerId == w.Protagonist!.HouseId && !fleet.Moving && w.Holding(s.HoldingId)?.SystemId == fleet.SystemId).OrderBy(s => s.HoldingId, StringComparer.Ordinal))
+                    { <SiegeWays HoldingId="@laid.HoldingId" Compact="true" /> }
                     <div class="mf-acts">
                         @if (f.Expedition != null) { <Plate Label="@f.Expedition.Label" Small="true" Icon="world" Locked="@(f.Expedition.Refusal != null)" Disabled="@(f.Expedition.Refusal != null)" ShowNeed="false" Need="@Cap(f.Expedition.Refusal ?? "")" CostIcon="scroll-quill" CostText="1" Tip="[world] Send an expedition\n1 treasury action: the fleet leaves the map, sails the nation's distance, fights a season of four battles and comes home with plunder, valour and fewer hulls" OnClick="() => G.Execute(new SendExpeditionCommand(pid, fid, f.Expedition.Id, c.Fleets, c.Nations))" /> }
                         @if (f.Recall != null) { <Plate Label="@f.Recall.Label" Small="true" Icon="anticlockwise-rotation" Locked="@(f.Recall.Refusal != null)" Disabled="@(f.Recall.Refusal != null)" ShowNeed="false" Need="@Cap(f.Recall.Refusal ?? "")" Tip="[anticlockwise-rotation] Recall\nTurn for home before the season is done" OnClick="() => G.Execute(new RecallExpeditionCommand(pid, fid, c.Nations))" /> }

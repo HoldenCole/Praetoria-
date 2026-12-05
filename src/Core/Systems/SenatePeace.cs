@@ -144,6 +144,22 @@ public static class SenatePeace
         }
     }
 
+    /// <summary>The docket card's line (SenateSystem.Ground): what the house that moved the war said of this peace, or that the player's
+    /// house is asked and has not answered. Empty when no house of the Reach moved the war, or the peace is its own.</summary>
+    public static string Ground(World w, NationCatalog nations, Motion m)
+    {
+        if (Mover(w, m) is not { } mover || WarOf(w, nations, m) is not ({ } n, { } d)) return "";
+        bool mine = mover.Id == w.Protagonist?.HouseId; string who = mine ? "Your house" : mover.Name;
+        if (m.Say.Length == 0) return mine ? "Your house moved this war, and the chamber will hear you before it votes: answer it among the year's questions." : "";
+        return m.Say switch
+        {
+            Support => $"{who}, which moved the war, speaks for the peace.",
+            Keep => $"{who}, which moved the war, asks that the peace leave it {string.Join(" and ", Taken(w, d, mover.Id).Select(h => h.Name).DefaultIfEmpty("what it took"))}: carried, {(mine ? "they stay yours" : "they stay its")} whatever else the peace gives up.",
+            Tribute => $"{who}, which moved the war, asks that the tribute be paid to {(mine ? "your house" : "it")}: {Money.Credits(d.Tribute)} a year for {NationSystem.TermsYears} years.",
+            _ => $"{who}, which moved the war, speaks against the peace: if it carries all the same, {(mine ? "your house loses" : "it loses")} {AgainstLostLegitimacy} legitimacy and a step of standing.",
+        };
+    }
+
     /// <summary>What the mover's say would do, in words, for the question and the docket's card.</summary>
     public static string SaysOf(World w, NationCatalog nations, Motion m, string say)
     {

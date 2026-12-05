@@ -1,5 +1,6 @@
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 using Xunit;
@@ -227,5 +228,17 @@ public class WishSiegeCTests
         fleets.ResolveConquests(w);                                             // 2 of 5: 12 against 6, 67 in 100: Corwin storms
         Assert.True(w.Counter(FleetSystem.StormsCarriedCounter) + w.Counter(FleetSystem.StormsFailedCounter) == 1);
         Assert.Contains(w.News, n => n.Text.Contains("stormed Tessaly Reach"));
+    }
+
+    [Fact]
+    public void TheSiegesYourHouseLays_AreMarkedForTheirChoices_OnTheWarsList()
+    {
+        var (content, w, _, h, _) = Besieging();
+        Assert.Equal("vega", w.Protagonist!.HouseId);
+        var tc = new TurnController(w, content);
+        var line = CourtProjection.Build(tc, content).Sieges.Single(x => x.HoldingId == h.Id);
+        Assert.True(line.Laying); Assert.False(line.Ours);
+        Assert.Equal(3, tc.Fleets.SiegeChoices(w, h, "vega").Count);              // what the card's three plates read
+        Assert.Empty(tc.Fleets.SiegeChoices(w, h, "corwin"));                     // the holder is shown none
     }
 }

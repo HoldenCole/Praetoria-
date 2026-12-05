@@ -51,11 +51,14 @@ public class WishPeaceCTests
         Assert.Contains("holds none", q.Answers.Single(a => a.Id == SenatePeace.Keep).Refusal);      // nothing taken, nothing to keep
         Assert.Contains("would not pay tribute", q.Answers.Single(a => a.Id == SenatePeace.Tribute).Refusal);
         Assert.Contains("The count as it stands", q.Facts);
+        Assert.Contains("Your house moved this war", tc.Senate.Ground(w, m));             // the docket's card says it waits on you
+        Assert.Contains("Your house moved this war", CourtProjection.Build(tc, Content).Senate!.Docket.Single(c => c.Id == m.Id).Text);
         Assert.Contains(Alerts.For(w, Content, CourtProjection.Build(tc, Content), tc.Progression), a => a.Severity == Alerts.Decision && a.Text.Contains("your house moved that war"));
         // answered: the question is gone, and the say is the motion's
         var ctx = new CommandContext(w, TestContent.Rng());
         new CommandExecutor().TryExecute(q.Answers.Single(a => a.Id == SenatePeace.Support).Command!, ctx);
         Assert.Equal(SenatePeace.Support, m.Say);
+        Assert.Equal("Your house, which moved the war, speaks for the peace.", tc.Senate.Ground(w, m));
         Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Kind == Questions.PeaceSay);
         Assert.Contains("has said its say", new PeaceSayCommand(me.Id, m.Id, SenatePeace.Against, Content.Nations).Refusal(ctx));
         // a house that did not move the war is not asked
@@ -83,6 +86,7 @@ public class WishPeaceCTests
         var keep = new PeaceSayCommand(me.Id, m.Id, SenatePeace.Keep, Content.Nations); Assert.Null(keep.Refusal(ctx));
         new CommandExecutor().TryExecute(keep, ctx);
         Assert.Contains(senate.Why(w, m, mine.Id), x => x.why.Contains("moved the war") && x.by == 3);   // the roll call names it
+        Assert.Contains("asks that the peace leave it The Long Grass Camps: carried, they stay yours", senate.Ground(w, m));
         foreach (var h in w.Houses.Keys) m.Votes[h] = 1;
         w.Turn++; senate.Tick(w); Assert.True(m.Passed); Assert.Equal(mine.Id, n.KeepFor);
         MakeThePeace(w, ns, n); Assert.False(n.AtWar);
