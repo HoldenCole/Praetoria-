@@ -145,10 +145,14 @@
     }
     else
     {
-        var members = w.LivingCharacters().Where(x => x.HouseId == fh.Id).OrderByDescending(x => x.CareerRank).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
         // its head is the head the engine knows (Economy.HeadOf), not its highest in rank; what it thinks of you is the head's figure, said
         // first because the house acts on it, and the rest of the house's beside it (Core's Regard; docs/STEAM_REVIEW.md, item 8)
         var head = Economy.HeadOf(w, fh); bool foreignPage = w.Foreign(fh.Id); var natPage = foreignPage ? w.NationOfHouse(fh.Id) : null;
+        // a nation beyond the Reach is not a house (docs/PERSONA_PLAYTEST.md, D12): its page says what it is from its own description, its
+        // ruler for a title, and its people are its ruler and its commander, who are not of the Reach (World.Foreigners)
+        var natDef = natPage != null ? c.Nations.Def(natPage.Id) : null;
+        var members = (foreignPage ? w.Foreigners() : w.LivingCharacters()).Where(x => x.HouseId == fh.Id).OrderByDescending(x => x.CareerRank).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
+        string NationTitle(Character x) => natDef == null || natPage == null ? "" : natPage.Ruler?.CharacterId == x.Id ? (natPage.Ruler.Great && natDef.GreatTitle.Length > 0 ? natDef.GreatTitle : natDef.RulerTitle) : natPage.Commander?.CharacterId == x.Id ? natDef.CommanderTitle : "";
         var rgPage = fh.Id == mine.Id || foreignPage ? null : regardOf.TryGetValue(fh.Id, out var rgx) ? rgx : Regard.Of(w, fh, mine);
         int disp = rgPage?.Head ?? natPage?.Disposition ?? 0;
         var worlds = w.HoldingsOf(fh.Id).Where(x => x.IsPlanet).ToList(); var stations = w.HoldingsOf(fh.Id).Where(x => !x.IsPlanet).ToList(); bool atWar = w.AtWar(mine.Id, fh.Id);
@@ -160,11 +164,12 @@
             <p class="ui-lede hu-lede">@LawsScreen.Bold(fh.Id == mine.Id ? $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}, is your own house; it {bench0} with {Counted.Seats(seats0)}."
                 : foreignPage ? $"{fh.Name}, a nation beyond the Reach{(natPage?.AtWar == true ? ", at war with the Reach" : "")}: not a house, with no seat in the Senate. It thinks {Signed(disp)} of the Reach."
                 : $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}{(atWar ? ", is at war with you" : "")}. {Regard.Line(rgPage!)} It {bench0} with {Counted.Seats(seats0)}.")</p>
+            @if (natDef is { Description.Length: > 0 }) { <p class="ui-lede hu-lede" data-nation-description="@natDef.Id">@natDef.Description</p> }
             <div class="hu-id">
                 <Sigil HouseId="@fh.Id" Accent="@fh.AccentColor" Size="58" Mode="seal" />
                 <div class="hu-id-who">
                     <h3 class="hu-id-nm">@fh.Name</h3>
-                    <div class="hu-id-sub">@(c.Titles.NameOf(fh.Title, G.World!.Era)) · @CharacterScreen.Cap(fh.Culture) culture@(fh.Bloc.Length > 0 ? $" · bloc {fh.Bloc}" : "")</div>
+                    <div class="hu-id-sub">@(natPage != null ? (natDef != null && natPage.Ruler != null ? "Ruled by " + NationSystem.Styled(natDef, natPage.Ruler, true) : "A nation beyond the Reach") : c.Titles.NameOf(fh.Title, G.World!.Era)) · @CharacterScreen.Cap(fh.Culture) culture@(fh.Bloc.Length > 0 ? $" · bloc {fh.Bloc}" : "")</div>
                 </div>
                 <div class="hu-id-r">
                     @if (rgPage != null)
@@ -190,13 +195,16 @@
                 </div>
                 @if (_made) { <div class="hu-made"><LegitimacyMade Card="@Praetoria.Core.Presentation.LegitimacyProjection.Of(w, fh)" /></div> }
                 <div class="hu-facts">
+                    @if (!foreignPage)
+                    {
                     <span class="hu-fact" title="What the house is known for, and how old its name is"><Icon Name="@OrderIcon(fh.Calling)" Tone="brass" Size="16" />@CharacterScreen.Cap(OrderSystem.CallingName(fh.Calling))@(fh.Origin == "new" ? ", a new name" : ", an old name")</span>
                     @foreach (var o in OrderSystem.All) { int tier = OrderSystem.Tier(fh, o); <span class="hu-fact ord t@(tier)" title="@($"Its standing in {OrderSystem.Name(o).ToLowerInvariant()}, one of the three orders: {fh.Order(o)}, {OrderSystem.TierName(tier)}")"><Icon Name="@OrderIcon(o)" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="16" />@CharacterScreen.Cap(OrderSystem.Name(o)) <b>@fh.Order(o)</b> <small>@OrderSystem.TierName(tier)</small></span> }
+                    }
                     @if (fh.PatronId.Length > 0) { <span class="hu-fact" title="The house it is a client of"><Icon Name="shaking-hands" Tone="ivory" Size="16" />Client of @w.House(fh.PatronId)?.Name</span> }
                     @if (OrderSystem.ClientsOf(w, fh.Id).Any()) { <span class="hu-fact" title="The houses that are its clients"><Icon Name="three-friends" Tone="ivory" Size="16" />Patron of @string.Join(", ", OrderSystem.ClientsOf(w, fh.Id).Select(x => x.Name))</span> }
                     @if (fh.Corners.Count > 0) { <span class="hu-fact" title="It makes a quarter or more of what the Reach makes of these"><Icon Name="cargo-crate" Tone="ivory" Size="16" />Makes a quarter of the Reach's @string.Join(", ", fh.Corners.Select(g => Resource.Label(g)))</span> }
                     @if (CornerSystem.HeldBy(w, fh.Id).Any()) { <span class="hu-fact warn" data-market-corner="@fh.Id" title="It holds half or more of all there is in the Reach, the merchants' stock and every house's store together. See the Exchange, Goods."><Icon Name="cargo-crate" Tone="ember" Size="16" />Holds a corner in @string.Join(", ", CornerSystem.HeldBy(w, fh.Id).Select(g => Resource.Label(g)))</span> }
-                    <span class="hu-fact" title="The house's own law, where it is not the custom, and the estates that are loyal to it or hostile"><Icon Name="scales" Tone="ivory" Size="16" />@(offDefault.Count > 0 ? CharacterScreen.Cap(string.Join(", ", offDefault)) : "The customary law")@(moods.Count > 0 ? "; " + string.Join(", ", moods.Select(x => $"{x.e.Name.Replace("The ", "").ToLowerInvariant()} {(x.a >= PolicySystem.Loyal ? "loyal" : "hostile")}")) : "")</span>
+                    @if (!foreignPage) {<span class="hu-fact" title="The house's own law, where it is not the custom, and the estates that are loyal to it or hostile"><Icon Name="scales" Tone="ivory" Size="16" />@(offDefault.Count > 0 ? CharacterScreen.Cap(string.Join(", ", offDefault)) : "The customary law")@(moods.Count > 0 ? "; " + string.Join(", ", moods.Select(x => $"{x.e.Name.Replace("The ", "").ToLowerInvariant()} {(x.a >= PolicySystem.Loyal ? "loyal" : "hostile")}")) : "")</span>}
                     @if (m.Capital is { } cap && cap.HolderId == fh.Id) { <span class="hu-fact" title="@($"{(w.IsImperium ? "The court" : "The capital")}, the Senate's chair, and a target")"><Icon Name="crown" Tone="brass" Size="16" />Holds @cap.SystemName, the capital</span> }
                     @if (fh.Bloc == RegionSystem.FreeholdsBloc) { <span class="hu-fact warn" title="A free hold, sworn to no one"><Icon Name="flying-flag" Tone="ember" Size="16" />A free hold, sworn to no one</span> }
                     @foreach (var sp in fh.SphereInfluence.Where(k => k.Value > 0).OrderBy(k => k.Key, StringComparer.Ordinal)) { <span class="hu-fact" title="@($"Its influence in the {SphereName(sp.Key).ToLowerInvariant()}, one of the spheres the Reach's power is divided among")"><Icon Name="@SphereIcon(sp.Key)" Tone="ivory" Size="16" />Influence in @SphereName(sp.Key).ToLowerInvariant().Replace("senate", "Senate") <b>@sp.Value</b></span> }
@@ -398,10 +406,10 @@
                 </Section>
             }
             <Section Title="The people" Count="@members.Count.ToString()" Info="Its people, the highest in rank first, with what each thinks of you and what you may do: a match by treaty with one of yours whom the family would take today (or the first, with why not), and what else is open. The first thing that may be done is the plate at the right; the rest are under the chevron beside it."
-                     IsEmpty="@(members.Count == 0)" EmptyIcon="three-friends" EmptyLine="No one of the name still lives.">
+                     IsEmpty="@(members.Count == 0)" EmptyIcon="three-friends" EmptyLine="@(foreignPage ? "Nobody of the nation is known by name in the Reach." : "No one of the name still lives.")">
             @foreach (var ch in members.Take(6))
             {
-                conns.TryGetValue(ch.Id, out var cn); var rel = w.GetRelationship(ch.Id, pid); int d = rel?.Disposition ?? 0; string? crn = c.Careers.RankName(ch.CareerTrack, ch.CareerRank, G.World!.Era);
+                conns.TryGetValue(ch.Id, out var cn); var rel = w.GetRelationship(ch.Id, pid); int d = rel?.Disposition ?? 0; string? crn = foreignPage ? (NationTitle(ch) is { Length: > 0 } nt ? nt : null) : c.Careers.RankName(ch.CareerTrack, ch.CareerRank, G.World!.Era);
                 var acts = new List<Praetoria.Core.Presentation.Option>();
                 if (cn != null) { var matches = cn.Actions.Where(o => o.Id.StartsWith("marry:")).ToList(); var willing = matches.Where(o => o.Refusal == null).ToList(); acts.AddRange(willing.Count > 0 ? willing.Take(3) : matches.Take(1)); acts.AddRange(cn.Actions.Where(o => !o.Id.StartsWith("marry:"))); }
                 var first = acts.OrderBy(o => o.Refusal == null ? 0 : 1).FirstOrDefault(); var more = acts.Where(o => o != first).ToList();

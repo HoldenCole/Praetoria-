@@ -131,7 +131,7 @@
             @foreach (var h in m.Household)
             {
                 var pc = w.Char(h.Id); int pd = w.GetRelationship(h.Id, pid)?.Disposition ?? 0; string hid = h.Id; bool on = _focus == h.Id;
-                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? "wants " + AmbitionSystem.Wants(pc.Ambition) : null }.Where(x => !string.IsNullOrEmpty(x)));
+                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition)) : null }.Where(x => !string.IsNullOrEmpty(x)));
                 <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : "Click for what they want and what they are like")" data-household-person="@h.Id">
                     <Picture><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Accent="@m.HouseAccent" Size="46" Height="56" /></Picture>
                     <Sub>@h.Age@(h.Sex.Length > 0 ? $" · {h.Sex}" : "")@(h.Married ? " · wed" : "")@(h.Hidden ? " · fostered away" : "")@(what.Length > 0 ? " · " + what : "")</Sub>
@@ -760,6 +760,10 @@
 </div>
 
 @code {
+    /// <summary>Whether one of the household has what their ambition wanted: the head by the aim (OwnAim), the rest by their own pursuit.
+    /// A man who commands a fleet does not still "want a command" (docs/PERSONA_PLAYTEST.md, D6).</summary>
+    private bool HasWhatTheyWant(Character pc) => pc.Id == G.World?.ProtagonistId ? OwnAim.For(G.World!, pc)?.Had == true : pc.Pursuit is { Fulfilled: true } u && u.Goal == pc.Ambition;
+
     /// <summary>The year ahead of the treasury, as the top bar has it (YearAhead): what the standing ledger clears a year less what goes
     /// out this year only (the shares of what is being built, hastening, tutors, allowances, the household).</summary>
     public static int YearNet(GameClient g, World w, House house)

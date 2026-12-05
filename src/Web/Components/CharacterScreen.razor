@@ -26,7 +26,7 @@
     string rankName = track?.RankName(p.CareerRank, w.Era) ?? p.CareerRank.ToString(), trackName = track?.NameIn(w.Era) ?? p.CareerTrack;
     string? nextRank = p.CareerRank < maxRank ? track?.RankName(p.CareerRank + 1, w.Era) : null;
     int renownNext = renown >= 70 ? 0 : renown >= 45 ? 70 : renown >= 25 ? 45 : renown >= 10 ? 25 : 10;
-    string epithet = LifeSystem.Epithet(p);
+    string epithet = LifeSystem.Epithet(p, w);
     string Mine(string said) => said.Replace("their own", "your own");
     // what is wrong, if anything: the strain, the body, or the strain telling; said once, as a strip at the head of A life
     string? alarm = null; bool alarmBad = false;

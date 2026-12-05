@@ -17,7 +17,7 @@
              IsEmpty="@(living.Count == 0)" EmptyIcon="heart-beats" EmptyLine="Nobody grown of the house but you.">
     @foreach (var c in living.Take(8))
     {
-        string epithet = LifeSystem.Epithet(c); bool ill = c.Flags.Contains(LifeSystem.IllChar), hurt = c.Flags.Contains(LifeSystem.WoundedChar);
+        string epithet = LifeSystem.Epithet(c, w); bool ill = c.Flags.Contains(LifeSystem.IllChar), hurt = c.Flags.Contains(LifeSystem.WoundedChar);
         <div class="health-row dy-hrow" title="@($"Renown {LifeSystem.Renown(c)}: {LifeSystem.RenownName(LifeSystem.Renown(c))}")">
             <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="46" Height="56" Condition="@(ill ? "pill" : hurt ? "sticking-plaster" : "")" ConditionTip="@(ill ? "Ill" : "Wounded")" />
             @{ string hTone = c.Health < LifeSystem.Frail ? "ui-down" : c.Health < LifeSystem.Sound ? "ui-warn-t" : c.Health >= 80 ? "ui-up" : ""; }
