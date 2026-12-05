@@ -381,3 +381,15 @@
 .mil-table.near .mt-far { margin-left: .5333rem; font-size: .8667rem; color: var(--ink-mute); } .mil-table.near td[title] { cursor: help; }
 /* the header: the shipyard at peace (the bridge painting is too dark to read as a picture), the battle at war, lifted so the subject shows */
 .mil-head .ui-head-art { background-position: center 55%; filter: brightness(1.42) contrast(1.1) saturate(1.06); }
+
+/* the free companies, the fuel planner and the Move drawer (docs/MILITARY.md, "Free companies", "Fuel", "Orders and waypoints") */
+.mil-fleet.company > .mf-top { grid-template-columns: 3.6rem minmax(0, 1fr) auto; }
+.mil-fleet.company .mf-top > .mil-tok { justify-self: center; }
+.mil-fleet.company.mine > .mf-top { background: linear-gradient(90deg, rgba(201,162,74,.08), transparent 70%); }
+.mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin: 0 var(--g-r) .5333rem calc(var(--g-l) + 3.6rem + .9333rem); }
+.mil-fleet.company > .mf-acts { margin-bottom: .9333rem; }
+.mf-move .mf-route { gap: .3rem .4rem; } .mf-route .mil-chip .ui-link { margin-left: .3rem; }
+.mil-table.fuel td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+@container mil (max-width: 46rem) {
+  .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin-left: var(--g-l); }
+}

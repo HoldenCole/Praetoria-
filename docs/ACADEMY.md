@@ -172,7 +172,7 @@ Built 2026-11-21 from the playthroughs (docs/PLAYTHROUGH.md, "A first game": N48
 Escape closes the handbook, and while it is open no other key reaches the desk behind it.
 
 A definition says what a thing is and where it is seen. It gives a figure only where the rule's figure is fixed and
-already shown elsewhere (three hulls to a helium-3, legitimacy from 0 to 100). When a rule changes, its entry must be
+already shown elsewhere (twelve hulls at rest to a helium-3, legitimacy from 0 to 100). When a rule changes, its entry must be
 changed with it: nothing checks the sentences against the rules.
 
 ## What is remembered

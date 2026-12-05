@@ -61,7 +61,7 @@ internal static class FuelProbe
                     tc.EndTurn();
                 }
             }
-        if (years > 0) Console.WriteLine($"   mean over {years} years at war with a navy: a unit {sumUnit / years:F1} credits · fuel {100 * sumShare / years:F0}% of income · keep {100 * sumKeepShare / years:F0}% · the player dry {dryYears} years · other houses with a navy dry {npcDry} of {npcYears} house-years");
+        if (years > 0) Console.WriteLine($"   mean over {years} years at war with a navy: a unit {Money.Show(sumUnit / years)} as the screen shows it · fuel {100 * sumShare / years:F0}% of income · keep {100 * sumKeepShare / years:F0}% · the player dry {dryYears} years · other houses with a navy dry {npcDry} of {npcYears} house-years");
         return 0;
     }
 }

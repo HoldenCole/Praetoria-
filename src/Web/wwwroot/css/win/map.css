@@ -277,3 +277,5 @@
 /* with no room beside the aim (a narrow free map, a window open beside it) the alerts go under it at the free map's full width, so no
    badge runs over the outliner (js/shell.js measures the room; this comes after every rule that places the row after the aim) */
 :root.alerts-under .gs-shell.game:has(.aim-plate) .alerts-row { left: var(--free-l); top: calc(var(--aim-b, 0px) + .5333rem); justify-content: flex-start; padding-left: .8rem; }
+/* the staff's estimate under the way to the picked world: readiness on arrival and what the voyage burns (docs/MILITARY.md) */
+.order-bar .ob-est { margin-top: .2rem; max-width: 44rem; font-size: .8667rem; color: var(--ink-mute); }

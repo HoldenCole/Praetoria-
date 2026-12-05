@@ -20,8 +20,10 @@ public static class FreeCompanySystem
     public const int ScarFadeYears = 4;
     /// <summary>What a bid must exceed the pay a company has by, of a hundred, for it to change sides: greedy and fickle.</summary>
     public const int GreedyPct = 25, FicklePct = 10;
-    /// <summary>Another house hires only with this many years of the price in its treasury.</summary>
-    public const int OthersCoverYears = 3;
+    /// <summary>Another house hires only with this many years of the price in its treasury, and lets its company go before a year's
+    /// pay would leave it with less than <see cref="OthersKeepYears"/> years of it (measured with `praetoria balance`: at three years'
+    /// cover and no letting go, the houses' mean wealth at year 60 fell by a fifth to a half on two seeds of three).</summary>
+    public const int OthersCoverYears = 5, OthersKeepYears = 2;
     /// <summary>A company's crews come to their employer this ready, and this veteran.</summary>
     public const int ReadinessOnHire = 90, VeterancyOnHire = 1;
     public const string FleetPrefix = "fc_";
@@ -203,9 +205,9 @@ public static class FreeCompanySystem
                 if (SenateActs.CompaniesForbidden(w, employer.Id)) { Leave(w, d, c, $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies"); continue; }
                 if (!w.EnemiesOf(employer.Id).Any()) { Leave(w, d, c, "the war is over"); continue; }
                 if (w.Turn <= c.Since) continue;   // the first year was paid when it was hired
+                if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
-                employer.Treasury.Credits -= c.Pay;
-                if (employer.Id == mine) w.Tell("info", $"You pay {d.Name} {Money.Credits(c.Pay)} for another year ({Counted.Hulls(f.Strength)})", "military", employer.Id);
+                employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps)
             }
             else
             {
@@ -219,7 +221,7 @@ public static class FreeCompanySystem
         HireForOthers(w, cat, mine);
     }
 
-    /// <summary>The other houses' rule, said simply: a house of the Reach at war whose navy is weaker than its strongest enemy's, with no
+    /// <summary>The other houses' rule, said simply: a house of the Reach at war whose navy is under three quarters of its strongest enemy's, with no
     /// company yet and <see cref="OthersCoverYears"/> years of the price in hand, hires the cheapest free company it may; if none is free
     /// it outbids its enemy for one that will change sides. One company a house, one hire a year.</summary>
     private static void HireForOthers(World w, FreeCompanyCatalog cat, string? mine)
@@ -229,7 +231,7 @@ public static class FreeCompanySystem
             if (w.FreeCompanies.Values.Any(c => c.HiredBy == house.Id)) continue;
             var foes = w.EnemiesOf(house.Id).ToList(); if (foes.Count == 0) continue;
             int ours = FleetSystem.StrengthOf(w, house.Id), theirs = foes.Max(e => FleetSystem.StrengthOf(w, e));
-            if (ours >= theirs) continue;
+            if (ours * 4 >= theirs * 3) continue;
             var pick = All(w, cat).Where(x => Refusal(w, x.Def, x.State, house) == null && (x.State.HiredBy.Length == 0 || foes.Contains(x.State.HiredBy)))
                 .Select(x => (x.Def, x.State, cost: CostFor(w, x.Def, x.State)))
                 .Where(x => house.Treasury.Credits >= x.cost * OthersCoverYears)

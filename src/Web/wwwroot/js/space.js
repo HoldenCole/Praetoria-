@@ -341,7 +341,9 @@ export class Galaxy {
     this.buildNames(model);
     // the route a selected fleet would take to the selected system, lane by lane; and the voyages under way
     if (model.route && model.route.length > 1) { const pts = model.route.map(id => byId[id]).filter(Boolean).map(s => new THREE.Vector3(s.x, -s.y, 1)); const rl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xf6e2a0, dashSize: 10, gapSize: 7, transparent: true, opacity: .9, depthTest: false })); rl.computeLineDistances(); rl.renderOrder = 3; this.objects.add(rl); }
-    for (const f of model.fleets) if (f.moving && byId[f.destId] && byId[f.systemId]) { const a = byId[f.systemId], d = byId[f.destId]; const lg = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, -a.y, 1), new THREE.Vector3(d.x, -d.y, 1)]), new THREE.LineDashedMaterial({ color: f.isPlayer ? 0xe6c77a : 0xa9b6d0, dashSize: 8, gapSize: 6, transparent: true, opacity: f.isPlayer ? .8 : .45, depthTest: false })); lg.computeLineDistances(); lg.renderOrder = 3; this.objects.add(lg); }
+    for (const f of model.fleets) if (f.moving && byId[f.destId] && byId[f.systemId]) { const a = byId[f.systemId], d = byId[f.destId]; const lg = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, -a.y, 1), new THREE.Vector3(d.x, -d.y, 1)]), new THREE.LineDashedMaterial({ color: f.isPlayer ? 0xe6c77a : 0xa9b6d0, dashSize: 8, gapSize: 6, transparent: true, opacity: f.isPlayer ? .8 : .45, depthTest: false })); lg.computeLineDistances(); lg.renderOrder = 3; this.objects.add(lg);
+      // the stops it sails on to after this leg, fainter (docs/MILITARY.md, "Orders and waypoints")
+      const via = (f.via || []).map(id => byId[id]).filter(Boolean); if (via.length) { const vp = [d, ...via].map(s => new THREE.Vector3(s.x, -s.y, 1)); const vl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vp), new THREE.LineDashedMaterial({ color: 0xe6c77a, dashSize: 4, gapSize: 8, transparent: true, opacity: .55, depthTest: false })); vl.computeLineDistances(); vl.renderOrder = 3; this.objects.add(vl); } }
     this.buildDetails(model);
     if (!this.homeSet) {
       // the view opens on your own seat, at the opening distance, with the empty space past the Reach's edge kept small (7.1)
@@ -771,7 +773,7 @@ export class Galaxy {
   }
   /** The system a right-click sends to: a star, the system a fleet lies at, a gate's far side, or, inside a system, the system itself. */
   sendTo(hit) {
-    if (!hit) return null;
+    if (!hit) return this.sys ? this.sys.id : null;   // inside a system, a right-click anywhere sends the picked fleet to it
     if (hit.kind === 'system') return hit.id; if (hit.kind === 'fleet') return hit.systemId || (this.sys ? this.sys.id : null); if (hit.kind === 'exit') return hit.id;
     return this.sys ? this.sys.id : null;
   }

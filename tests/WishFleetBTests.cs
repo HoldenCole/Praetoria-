@@ -132,6 +132,30 @@ public class WishFleetBTests
     }
 
     [Fact]
+    public void The_staff_estimate_says_the_readiness_on_arrival_with_its_causes_and_the_fuel_of_the_voyage()
+    {
+        var (w, _, house, me, foe, _) = Start();
+        string seat = Seat(w, house.Id), far = Far(w, house.Id);
+        var a = Hulls(w, house.Id, 8, seat);
+        ReadinessBook.Begin(w, a, ReadinessBook.Raised, 100);
+        int was = a.Readiness; a.Readiness -= 15; ReadinessBook.Note(w, a, ReadinessBook.Fuel, was);
+        int years = StaffEstimate.Years(w, a, far); Assert.Equal(w.Galaxy!.Hops(seat, far, MoveFleetCommand.Barred(w, house.Id)), years);
+        int fall = StaffEstimate.FallAYear(Content.Fleets, w, a);
+        var (arrive, says) = StaffEstimate.Readiness(w, Content.Fleets, a, years);
+        Assert.Equal(Math.Max(0, 85 - fall * years), arrive);
+        Assert.Contains("Readiness 85 now (dry tanks −15", says); Assert.Contains($"{arrive} when it comes there", says);
+        string move = StaffEstimate.Move(w, Content.Fleets, a, far);
+        Assert.StartsWith(says, move); Assert.Contains(FuelPlan.VoyageOf(w, Content.Fleets, a, far, years).Says, move);
+        // with a stop on the way the years are the legs' sum
+        string stop = w.Galaxy.Path(seat, far)[1];
+        Assert.Equal(w.Galaxy.Hops(seat, stop, MoveFleetCommand.Barred(w, house.Id)) + w.Galaxy.Hops(stop, far), StaffEstimate.Years(w, a, stop, new[] { far }));
+        // before a war: each fleet's readiness with its causes, and what a year of war burns
+        string war = StaffEstimate.War(w, Content.Fleets, house.Id, 0);
+        Assert.Contains($"{a.Name}, readiness 85 (dry tanks −15", war); Assert.Contains(FuelPlan.For(w, Content.Fleets, house.Id, 0).WarSays, war);
+        foreach (var s in new[] { says, move, war }) { Assert.DoesNotContain("—", s); Assert.DoesNotContain("(s)", s); }
+    }
+
+    [Fact]
     public void Fuel_is_cheap_enough_for_a_war_a_hull_at_sea_burns_a_sixth_of_a_unit()
     {
         // the measure (docs/MILITARY.md, "Fuel"): at three hulls a unit, whatever their state, a house at war spent 63% of its income on
@@ -244,7 +268,8 @@ public class WishFleetBTests
         Assert.True(tc.Fleets.Upkeep(f).IsEmpty());
         Assert.Equal(FreeCompanySystem.CaptainFactor(d), FleetSystem.AdmiralFactor(w, f));
         Assert.Equal(FreeCompanySystem.KeepsItsOwn, new RenameFleetCommand(me.Id, f.Id, "Mine Now").Refusal(ctx));
-        // the next year it is paid again
+        // the next year it is paid again, as the year's known outgoings said it would be
+        Assert.Contains(HouseAccounts.Keeps(w, house), l => l.what == "the pay of " + d.Name && l.cost.Credits == d.Price);
         w.Turn++; credits = house.Treasury.Credits; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal(credits - d.Price, house.Treasury.Credits); Assert.Equal(house.Id, c.HiredBy);
         // the peace: it leaves with its hulls, and is free to be hired again
@@ -324,6 +349,11 @@ public class WishFleetBTests
         Assert.Equal(foe.Id, w.FreeCompanies[cheapest.Id].HiredBy);
         Assert.Equal(1, w.FreeCompanies.Values.Count(c => c.HiredBy == foe.Id));   // one company a house
         Assert.Equal(100 - cheapest.Price, foe.Treasury.Credits);
+        // with less than two years of its pay left, it lets the company go rather than empty its treasury, and may hire it again
+        foe.Treasury.Credits = cheapest.Price * FreeCompanySystem.OthersKeepYears - 1; w.Turn++;
+        FreeCompanySystem.Tick(w, Content.Companies);
+        Assert.Equal("", w.FreeCompanies[cheapest.Id].HiredBy); Assert.Equal(cheapest.Price * FreeCompanySystem.OthersKeepYears - 1, foe.Treasury.Credits);
+        Assert.NotEqual(foe.Id, w.FreeCompanies[cheapest.Id].Spurned);
     }
 
     [Fact]

@@ -85,6 +85,8 @@ The Military window's helium-3 figure used to be the tanks divided by the year's
 as it burned was told it had a few years left. It is now `FleetSystem.Outlook`: what is in the tanks, what the fleets
 burn, and what the year's accounts leave of helium-3 once that is burned. When more is burned than comes up, the years
 are the tanks over the shortfall; when not, the tile says the tanks hold or fill, and by how much.
+What the fleets burn is now reckoned by where they lie, and the Fuel section of the Fleets tab plans it ("Fleet orders, fuel,
+readiness and hired fleets", below).
 
 ## Commanding a navy
 
@@ -487,6 +489,120 @@ makes both sides' worlds restless) is weary (`FleetSystem.Weary`), and:
 A war for a throne is not ended this way (docs/THRONE.md). `tests/WarWearinessTests.cs` holds it: the price taken once weary
 and refused with its year before; the terms sent, the report bound and its answers open, the tribute paid and the war over; the
 envoy asking no price of a house behind; and a weary war with the player never standing unanswered for four years.
+
+## Fleet orders, fuel, readiness and hired fleets
+
+Built 2026-12-05 from the players' wishes 8 and 13 (the brief's section B): a fleet's readiness with what moved it, fuel a war
+can bear with a planner and a warning, a Move order with stops, and free companies to hire for one's own war. The battle itself
+is not touched here. The tests are `tests/WishFleetBTests.cs`.
+
+### Readiness and its causes
+
+`ReadinessBook` (src/Core/Systems/ReadinessBook.cs) writes down every change to the readiness of a fleet of the player's house,
+with its cause and its figure: under way, rest and drill at anchor, short supply, dry tanks, unpaid crews, battle, a refit, laid
+up, brought into commission, merged, raised, the shipwright's work, an office's duties, a committee, the crisis. Each system
+that moves readiness notes it where it moves it (`FleetSystem`'s year, `Supply`, `Refuel`, `Desert`; the refit, lay-up,
+commission and merge commands; `CourtSystem`, `GreatCrisisSystem`, the duties and committees of the ladder, `NationSystem`).
+The battle code is not touched: after the year's battles the book is settled (`ReadinessBook.Settle(w, Battle)`), and what a
+fleet lost that nothing else wrote down is put to the battle. Anything else unexplained is put to "other causes" when the book
+is next settled, so the causes always add up to the change. The book keeps eight years and at most sixteen entries a fleet.
+
+The fleet card on Military shows it under the meters ("Readiness 44. It was 100 in year 9. Since then: dry tanks −45 (3
+years), under way −15 (3 years), rest and drill at anchor +4 (1 year).") and in the readiness meter's tooltip. The staff's
+estimate (`StaffEstimate`, src/Core/Presentation) says it again before an order:
+
+- **Before a move:** on the map's order bar, in the Move drawer and in the question before a voyage of three years or more:
+  the readiness now and its two largest causes, what it falls a year under way (five, less what the captain keeps back), the
+  readiness when it comes there, and what the voyage burns of helium-3.
+- **Before a war:** the question before declaring one lists each fleet's readiness with its causes, and what a year of the
+  war burns and how long the tanks last at that rate.
+
+### Fuel
+
+The rule was a unit of helium-3 a year for every three hulls, wherever they lay. Measured with `praetoria fuel` (the player's
+house at war for ten years, sending its fleets at the enemy and buying what its tanks lack; three starts, ten seeds), a unit cost
+960 (as the screen shows money, docs/MONEY.md), fuel ate 64% of a warring house's income against 14% for its fleets' keep, and other houses with a navy ran dry in
+50 of 2,297 house-years. A war could not be borne. Now:
+
+- **A hull is a share of the bill:** one at rest within two lanes of a world of its house, two under way, abroad or lying
+  further off. The house burns a unit a year for every twelve shares (`fuelHullsPerUnit` in content/fleets/rules.json), rounded
+  up, once it has two burning hulls or more. Office fleets are fuelled by the state, laid-up hulls burn nothing, and a free
+  company fuels itself (`FleetSystem.FuelBillFor`, `FuelWeight`).
+- **Helium-3's base price is 400** (it was 600; 4 and 6 in content/market/goods.json, which keeps the books' hundreds). The Exchange's demand for it comes from the houses'
+  own bills, so it falls with them.
+- **Measured after** (the same probe): a unit costs 610 at war against 960; fuel is 45% of a warring house's income
+  against 64%, its fleets' keep 28% against 14%; other houses with a navy ran dry in 0 of 2,348 house-years against 50. The Old
+  Lion at war settles at a fifth of its income for fuel (19 to 23% from year five). A house of two or three hulls still pays its
+  one unit a year, which is most of a small income: every year the player ran dry in the probe, before and after, was The Fallen
+  House's, whose treasury could not buy that one unit at any price.
+- **Sixty years** (`praetoria balance`, The Old Lion, seeds 1 to 3): helium-3 at year 60 stood at 2.0 to 2.3 times its base of
+  600 (1,200 to 1,370); it stands at 1.4 to 1.6 times its base of 400 (560 to 630). More houses keep a navy (houses great in
+  Arms 4 to 8 against 1 to 3), and the houses' mean wealth at year 60 is lower: 87,000, 55,000 and 96,000 against 102,000,
+  120,000 and 92,000 (with the free companies; without them 101,000, 77,000 and 88,000).
+- **The warning:** the alert "Fuel runs short" comes when the tanks will be dry within two years at what the fleets burn and
+  the house brings up (`Alerts.FuelRunsOut`). As the bill counts fleets under way, a house that sends its fleets out is warned
+  sooner, before the tanks are dry and not after.
+- **The planner** (`FuelPlan`, and the Fuel section on Military's Fleets tab): each fleet with its hulls, where it lies and its
+  shares now, at rest and under way; the house's bill as the sum of them; how long the tanks last now and with every fleet
+  under way; what a year at rest and a year at war cost if it is all bought. The staff's estimate before a move says what that
+  voyage adds ("Under way its 6 hulls are 12 shares, not 6: the house burns 2 a year instead of 1 for 3 years, 3 more in all").
+
+### Orders and waypoints
+
+- **Move on the fleet card:** a Move plate opens a drawer: a destination from a list (the nearest first, with its jumps and its
+  holder), "Stop there and go on" to make it a stop and choose where it sails on to, "Pick on the map", the route as chips (a
+  stop can be struck out), the refusal or the staff's estimate, and Send.
+- **Stops:** `MoveFleetCommand` takes the stops after its destination (`Fleet.Waypoints`). Coming to a stop, the fleet sails on
+  for the next (`FleetSystem.SailOn`) and the chronicle says so; the rest of the route is struck out, with the reason, when it
+  finds the enemy at the stop (it holds to fight), when there is no way on, when the tanks are dry, or when its crews will not
+  sail. A recall strikes out the route. An order whose later leg has no lane is refused before it is given.
+- **On the map:** the order bar of the picked fleet says the way, the odds, the supply and the staff's estimate, with "Send it",
+  "Stop there and go on" and "Clear the route". The route is drawn lane by lane through the stops, and a fleet of the player's
+  under way draws the stops it sails on to after its voyage, fainter. A right-click on a world sends the picked fleet along the
+  planned stops. Inside a system's close map a right-click anywhere sends it to that system.
+- **Before a fleet is picked:** the legend says "Pick a fleet of yours (F, or click its chevron), then right-click a world to
+  send it there" (inside a system: "right-click anywhere in this system to send it here"), once the player has a fleet.
+
+### Free companies
+
+Four companies wait at their harbours (content/fleets/companies.json, read by `FreeCompanyCatalog` and checked by both
+validators). Each has hulls, a named captain with tactics, gunnery and leadership, a yearly price for its full strength, a
+temper and a harbour. They are not mercenary service (`MercenarySystem`, a house hiring out its own fleet): a company belongs to
+no house.
+
+| Company | Captain | Hulls | A year | Temper | Harbour |
+|---|---|---|---|---|---|
+| The Iron Lanterns | Hesper Vane (tactics 5, gunnery 3, leadership 3) | 3 frigates, 1 cruiser | 900 | steady | Last Harbour |
+| The Grey Wake | Otto Marrin (4, 4, 2) | 5 frigates | 900 | greedy | Saltmere |
+| Callow's Free Lances | Idris Callow (3, 2, 4) | 4 corvettes, 2 frigates | 800 | fickle | Drake Crossing |
+| The Salt Widows | Bryn Ashe (6, 2, 3) | 2 cruisers, 1 frigate | 1,000 | steady | Drydock Nine |
+
+- **Hired while at war** (`HireFreeCompanyCommand`): the first year is paid at once, then each year at the start of the year. It
+  becomes a fleet of the house (`Fleet.Company`) at its harbour, ready 90, and takes the house's orders like any fleet; its
+  captain stands as its admiral in battle (`FreeCompanySystem.CaptainFactor`, the admiral's reckoning). It keeps and fuels
+  itself, is never the house's to rename, refit, lay up, merge, detach or give an admiral, and does not sail beyond the Reach.
+  Its pay is a line of the year's known outgoings, so the forecast agrees with what is paid.
+- **Its losses are its own:** each hull lost adds 100 a year to its price (`ScarCredits`), and its price is for the hulls it has.
+  Waiting at its harbour it rebuilds a hull a year, and a scar fades every four years.
+- **It leaves** at the peace, when the house is no more, when a law forbids hired companies, or the year its pay is not found;
+  unpaid, it never serves that house again. Destroyed, its captain goes home to build again.
+- **It changes sides if outbid:** a greedy company goes to a house that bids a quarter more than its pay, a fickle one for a
+  tenth more; a steady one never does. The house it leaves is told.
+- **Other houses hire by a simple rule** (`HireForOthers`): a house of the Reach at war whose navy is under three quarters of
+  its strongest enemy's, with no company yet and five years of the price in its treasury, hires the cheapest free company; with
+  none free, it outbids its enemy for one that will change sides. One company a house. It lets its company go (and may hire it
+  again) before a year's pay would leave it less than two years of it. RNG-free. At first the rule was "weaker than its enemy,
+  three years in hand, and pay to the last credit": over sixty years (`praetoria balance`, seeds 1 to 3) the houses' mean
+  wealth then fell to 47,000, 61,000 and 94,000, against 101,000, 77,000 and 88,000 with no companies at all.
+- **On Military** (the Free companies section of the Fleets tab): each company with its temper, hulls, where it lies, its
+  captain, its price and why, its terms, who has it, and "Hire it", "Outbid ..." or "Let it go". Hiring asks first, with the
+  whole price and terms.
+
+### What is not built
+
+- A company's captain is not a character of the court: it has no portrait, no life and no house.
+- A company does not change sides in the middle of a battle, and it has no loyalty of its own beyond its pay.
+- The staff's estimate before a war does not reckon the enemy's fuel.
 
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
