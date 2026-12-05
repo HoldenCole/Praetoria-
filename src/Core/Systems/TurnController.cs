@@ -276,6 +276,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_progression.Apply")) { _progression?.Apply(World); }  // title soft-lock instability (GDD §13), also RNG-free
         using (Perf.Time("begin:_honors.Apply")) { _honors.Apply(World, _rng); }  // investitures when a distinction's conditions first hold (GDD §13)
         using (Perf.Time("begin:_greatCrisis.Tick")) { _greatCrisis.Tick(World, _rng); }   // the great clock advances; stages fire (GDD §16, M6)
+        FallenHouse.Check(World);   // the house's last world lost to the fleets this year is known this year, before its reports are drawn (docs/PERSONA_PLAYTEST.md, D2); RNG-free
 
         Phase = TurnPhase.Briefing;
         _briefing.Clear();
@@ -284,8 +285,16 @@ public sealed class TurnController
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
         using (Perf.Time("begin:events"))
-            foreach (var fired in Engine.SelectBriefing(World, _briefingBudget))
-                _briefing.Add(new BriefingItem(fired));
+        {
+            // the house's last world lost is the year's report, and does not wait on the draw: it is drawn first, as a moment of the year,
+            // and in its place among the year's reports (docs/PERSONA_PLAYTEST.md, D2: it never came, that year or the next)
+            if (FallenHouse.Untold(World) && Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.Flag }, Array.Empty<string>()) is { } fall)
+            { _briefing.Add(new BriefingItem(fall)); FallenHouse.Told(World); World.WorldCounters[Director.LullCounter] = 0; }
+            int left = _briefingBudget - _briefing.Count;
+            if (left > 0)
+                foreach (var fired in Engine.SelectBriefing(World, left))
+                    _briefing.Add(new BriefingItem(fired));
+        }
         NoteMoments();
 
         Presentation.TurnStages.End(World);

@@ -87,7 +87,7 @@ public class AlertsTests
         Assert.Equal(Alerts.Good, Alerts.FromNews(w, new NewsItem { Tone = "good", Text = "Carried", Target = "senate:chamber" }).Severity);
         var kin = w.Characters.Values.First(c => c.Alive && c.HouseId == me.HouseId && c.Id != me.Id); kin.Flags.Add(LifeSystem.IllChar);
         var ill = Alerts.FromNews(w, new NewsItem { Tone = "warn", Text = kin.Name + " is ill", Target = "dynasty", SubjectId = kin.Id });
-        Assert.Equal((Alerts.Health, Alerts.Danger, Alerts.Physicians), (ill.Kind, ill.Severity, ill.Go));
+        Assert.Equal((Alerts.Health, Alerts.Danger, Alerts.Person(kin.Id)), (ill.Kind, ill.Severity, ill.Go));
         Assert.Equal("Wars: at an end", Alerts.FromNews(w, new NewsItem { Text = "Wars — at an end", Target = "" }).Text);
     }
 

@@ -1,3 +1,4 @@
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 
 namespace Praetoria.Core.Systems;
@@ -83,29 +84,41 @@ public static class LifeSystem
 
     // ---------------- the record ----------------
 
+    /// <summary>The house's last world lost (<see cref="FallenHouse"/>), and a death the head had arranged (docs/PERSONA_PLAYTEST.md, D10).</summary>
+    public const string FallKind = "fall", BloodKind = "blood";
+
     private static int Weight(string kind) => kind switch
     {
         "head" => 10, "victory" => 8, "office" => 8, "fulfilled" => 6, "mastery" => 5, "adopted" => 5, "love" => 5, "wound" => 4, "venture" => 4, "retired" => 4,
-        "rank" => 3, "wed" => 3, "took_in" => 3, "child" => 2, "friend" => 2, "failure" => -3,
+        "rank" => 3, "wed" => 3, "took_in" => 3, "child" => 2, "friend" => 2, "failure" => -3, FallKind => -3,
         "primus" or "banner" or "laurel" or "honours" or "passed" => 0,   // the Academy counts through AcademySystem.Laurels, for those whose lives are not written down too
+        BloodKind => 0,   // known or not, a killing is no renown
         _ => 1
     };
+    /// <summary>How much a deed matters to the record, good or ill: a full record lets go of the least of them first, so a fall or a
+    /// failure is kept as long as a rise, and a killing as long as a victory (docs/PERSONA_PLAYTEST.md, D10).</summary>
+    private static int Matters(string kind) => kind is BloodKind or FallKind ? 8 : Math.Abs(Weight(kind));
 
     /// <summary>Write something into the record of a life, if it is one of the lives that are kept.</summary>
     public static void Note(World w, Character? c, string kind, string text)
     {
         if (c == null || !Followed(w, c)) return;
         c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.Turn, Age = c.Age, Kind = kind, Text = text });
-        if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Weight(d.Kind)).ThenBy(d => d.Turn).First());
+        if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Matters(d.Kind)).ThenBy(d => d.Turn).First());
     }
+    /// <summary>The record of a life, the newest first: by the year, then by the age it was done at (a birthday falls in the middle of a
+    /// year's turn), then by the order it was written (docs/PERSONA_PLAYTEST.md, D10: the deeds stood 36, 36, 36, 37).</summary>
+    public static List<Deed> Newest(Life? l) => l == null ? new List<Deed>()
+        : l.Deeds.Select((d, i) => (d, i)).OrderByDescending(x => x.d.Turn).ThenByDescending(x => x.d.Age).ThenByDescending(x => x.i).Select(x => x.d).ToList();
     private static bool Once(Character c, string mark) { c.Life ??= new Life(); return c.Life.Marks.Add(mark); }
 
     /// <summary>What a person is, apart from their house: how far they rose and what they did. 0 to 100.</summary>
     public static int Renown(Character c) => Math.Clamp(c.CareerRank * 5 + (c.Life?.Deeds.Sum(d => Weight(d.Kind)) ?? 0) + AcademySystem.Laurels(c) * AcademySystem.RenownPerLaurel, 0, 100);
     public static string RenownName(int renown) => renown >= 70 ? "known across the Reach" : renown >= 45 ? "a name people know" : renown >= 25 ? "known in their own circle" : renown >= 10 ? "little known" : "unknown";
 
-    /// <summary>The name they are known by, if their life has earned one.</summary>
-    public static string Epithet(Character c)
+    /// <summary>The name they are known by, if their life has earned one. Given the world, "the Great" reads the present too: it is not
+    /// said of the head of a house that holds no world (docs/PERSONA_PLAYTEST.md, D3).</summary>
+    public static string Epithet(Character c, World? w = null)
     {
         var l = c.Life; if (l == null) return "";
         int victories = l.Deeds.Count(d => d.Kind == "victory"), ventures = l.Deeds.Count(d => d.Kind == "venture");
@@ -114,16 +127,18 @@ public static class LifeSystem
         if (c.NatureTraits.Contains("Just") && l.Deeds.Any(d => d.Kind == "office")) return "the Just";
         if (ventures >= 2) return "the Builder";
         if (l.Deeds.Count(d => d.Kind is "took_in" or "adopted") >= 2) return "the Open-Handed";
-        if (Renown(c) >= 70) return "the Great";
+        if (Renown(c) >= 70 && !Fallen(w, c)) return "the Great";
         if (c.NatureTraits.Contains("Cruel") && Renown(c) >= 30) return "the Hard";
         if (c.Age >= 78) return "the Old";
         return "";
     }
 
+    private static bool Fallen(World? w, Character c) => w != null && w.House(c.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == c.Id && Goals.WorldsHeld(w, h.Id) == 0;
+
     /// <summary>What is said over them, made from what they did.</summary>
     public static Funeral Eulogy(World w, Character c)
     {
-        var house = w.House(c.HouseId); string epithet = Epithet(c); var lines = new List<string>(); var l = c.Life;
+        var house = w.House(c.HouseId); string epithet = Epithet(c, w); var lines = new List<string>(); var l = c.Life;
         int headed = l?.Deeds.Where(d => d.Kind == "head").Select(d => w.Turn - d.Turn).DefaultIfEmpty(-1).Max() ?? -1;
         lines.Add($"{c.Name}{(epithet.Length > 0 ? $", called {epithet}," : "")} is dead at {c.Age}{(headed > 0 ? $", head of {house?.Name} for {headed} year{(headed == 1 ? "" : "s")}" : "")}.");
         if (l != null)
@@ -211,7 +226,7 @@ public static class LifeSystem
                 else c.Health -= 4;
             }
             else if (c.Stress < 50) c.Health = Math.Min(cap, c.Health + 3);
-            c.Health = Math.Clamp(c.Health, 1, 100);
+            c.Health = Math.Clamp(c.Health, 1, cap);   // the house's physician heals no one past what the age allows
             if (c.Health >= Math.Min(cap, 70)) c.Flags.Remove(WoundedChar);
 
             // the frail, and the old of the house, lay their work down

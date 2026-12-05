@@ -65,6 +65,8 @@ public sealed class DynastySystem
         {
             if (!c.Alive) continue;
             c.Age++;
+            // a year older, no better than the age allows: the cap the life panel gives falls with the birthday, not a year after it (docs/PERSONA_PLAYTEST.md, D7)
+            if (c.Health > LifeSystem.Cap(c.Age)) c.Health = LifeSystem.Cap(c.Age);
             if (c.Age > AgeOfMajority) c.Flags.Remove(OwnRoadChar);
             if (c.Age == AgeOfMajority) { ComeOfAge(world, c, rng); if (c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, KinOfAgeFlag); }
             if (c.Age == EducationSystem.SchoolAge && c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, SchoolingFlag);
@@ -223,7 +225,8 @@ public sealed class DynastySystem
                 if ((world.GetRelationship(head.Id, p.Id)?.Disposition ?? 0) > -60) RegardBook.Move(world, head.Id, p.Id, -1, RegardBook.Risen);
             }
         }
-        if (looked_down_on) p.Flags.Add(ParvenuFlag); else p.Flags.Remove(ParvenuFlag);
+        // an old name fallen low is not risen: the old blood may look down on it, but it is not a parvenu (docs/PERSONA_PLAYTEST.md, D4)
+        if (looked_down_on && house.Origin != "old") p.Flags.Add(ParvenuFlag); else p.Flags.Remove(ParvenuFlag);
     }
 
     private static void TickStress(World world, Character c)
@@ -424,7 +427,8 @@ public sealed class DynastySystem
         if (c is not { Alive: true }) return;
         bool heir = world.Protagonist is { } head0 && head0.Id != c.Id && c.HouseId == head0.HouseId && FindHeir(world, head0)?.Id == c.Id;   // read while they still stand in the line
         c.Alive = false;
-        CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4)
+        CourtshipSystem.Bereave(world, c);   // the marriage ends with the death, not at the year's turn (docs/QOL_PLAYTEST.md, B4), and the suits with it
+        HouseholdSystem.Died(world, c);   // and what they asked at a house's door (docs/PERSONA_PLAYTEST.md, D1)
         world.Log($"{c.Name} dies at {c.Age}.");
         if (world.Protagonist is { } mine && c.HouseId == mine.HouseId && c.Id != mine.Id)
         {

@@ -502,6 +502,8 @@ else
         }
         int i = id.IndexOf(':'); string screen = i < 0 ? id : id[..i], tab = i < 0 ? "" : id[(i + 1)..];
         if (screen == "you") screen = "character"; if (screen == "worlds") screen = "planets";
+        // an alert about one person opens that person's card, where what may be done for them is (docs/PERSONA_PLAYTEST.md, D9)
+        if (screen == "person") { if (tab.Length > 0) G.ShowProfile(tab); return; }
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
         if (screen == "fleet") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.PickFleet(tab); return; }
         if (screen == "galaxy") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.Select(tab); return; }

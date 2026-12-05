@@ -1,11 +1,12 @@
 {
-  "//": "A house that loses its last world (docs/GOALS.md, \"A fallen house\"): said plainly, the year after, with the ways back the game already has. FallenHouse raises the flag at the year's end and marks it as news.",
+  "//": "A house that loses its last world (docs/GOALS.md, \"A fallen house\"): said plainly, in the year it falls, with the ways back the game already has. FallenHouse raises the flag as the year opens, after the fleets have taken what they take (and at the year's end, for a world given up in the year), and the report is drawn first, as a moment of the year.",
   "events": [
     {
       "id": "the_last_world_lost",
       "tier": "setpiece",
       "weight": 80,
       "repeatable": true,
+      "moment": true,
       "when": [
         { "type": "worldFlag", "flag": "the_last_world_lost", "value": true }
       ],

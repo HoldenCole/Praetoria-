@@ -54,6 +54,19 @@ public static class Goals
         "win_a_great_love" => "Find a great love",
         _ => "Your own road"
     };
+    /// <summary>The player's ambition once it is had, said as what is so now and not as what is still wanted (docs/PERSONA_PLAYTEST.md, D6:
+    /// the aim still read "command a fleet of your own" after the ambition was won).</summary>
+    public static string HadOf(string ambition) => ambition switch
+    {
+        "command_a_fleet" or "earn_a_command" => "you command a fleet of your own",
+        "amass_a_fortune" => "you have a fortune of your own",
+        "restore_house_fortunes" => "the house is rich again",
+        "master_the_senate" => "you hold an office of the Reach",
+        "outshine_all_rivals" => "you are the first of the house",
+        "seize_the_throne" => "the house holds the highest seat there is",
+        "win_a_great_love" => "you married for love",
+        _ => "you have what you wanted"
+    };
 
     /// <summary>The step of the start's aim that is the favour of the head of the house on the throne, in quotation marks, or null for a
     /// start without one: when that head gives way, the favour goes with them (HeadSystem says so in the news).</summary>
@@ -89,6 +102,7 @@ public static class Goals
     public static GoalStep? Own(World w, Character p, string aim)
     {
         if (OwnAim.For(w, p) is not { } own) return null;
+        if (own.Had) return new GoalStep("For yourself: " + HadOf(p.Ambition), true, own.Stands, own.Target);
         if (HouseAims.PullsAgainst(p.Ambition, aim)) return new GoalStep("Then, for yourself: " + AimOf(p.Ambition).ToLowerInvariant(), false, "It waits on the house's aim: a purse of your own filled from the treasury would pull against it.", own.Target);
         return new GoalStep("For yourself: " + AimOf(p.Ambition).ToLowerInvariant(), own.Had, own.Stands, own.Target);
     }

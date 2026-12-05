@@ -3,11 +3,11 @@
 @implements IDisposable
 @{
     var w = G.World!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!; var life = p.Life;
-    int cap = LifeSystem.Cap(p.Age); int renown = LifeSystem.Renown(p); string epithet = LifeSystem.Epithet(p);
+    int cap = LifeSystem.Cap(p.Age); int renown = LifeSystem.Renown(p); string epithet = LifeSystem.Epithet(p, w);
     bool ill = p.Flags.Contains(LifeSystem.IllChar), wounded = p.Flags.Contains(LifeSystem.WoundedChar);
     var friends = life == null ? new() : life.Friends.Where(kv => w.Char(kv.Key) is { Alive: true }).OrderBy(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).ToList();
     var enemies = life == null ? new() : life.Enemies.Where(kv => w.Char(kv.Key) is { Alive: true }).OrderBy(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).ToList();
-    var deeds = life?.Deeds.OrderByDescending(d => d.Turn).ToList() ?? new();
+    var deeds = LifeSystem.Newest(life);   // the newest first, by year and then by age (docs/PERSONA_PLAYTEST.md, D10)
     var rest = new LifeCommand(pid, LifeCommand.Rest).Refusal(G.Ctx); var phys = new LifeCommand(pid, LifeCommand.Physicians).Refusal(G.Ctx); var retire = new LifeCommand(pid, LifeCommand.Retire).Refusal(G.Ctx);
     var heir = DynastySystem.FindHeir(w, p); var elder = LifeSystem.ElderOf(w, w.House(p.HouseId)!); string counsel = elder?.Life?.Counsel ?? ""; int tieVotes = LifeSystem.TieVotes(w, p.HouseId);
     string tieLine = tieVotes > 0 ? "Old friends are worth " + tieVotes + " votes to anyone of your house who stands, and stand by you in a court and in a match." : tieVotes < 0 ? "Old enemies cost anyone of your house who stands " + (-tieVotes) + " votes, and are against you in a court and in a match." : "";
