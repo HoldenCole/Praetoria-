@@ -44,7 +44,7 @@
                     @if (m.Has(pid)) { <Plate Label="Tend the marriage" Icon="charm" Small="true" CostIcon="public-speaker" CostText="1" Locked="@(tend != null)" Disabled="@(tend != null)" Need="@LifePanel.Say(tend)" ShowNeed="false" Tip="@TendTip" OnClick="() => G.Execute(new MarriageCommand(pid, mid, MarriageCommand.Tend))" /> }
                     @if (!m.Has(pid)) { <span class="you-lbl">Their marriage is their own.</span> }
                     else if (_confirm == DivKey + mid) { <Plate Label="Yes, end the marriage" Small="true" Class="dy-veto" Tip="The marriage ends" OnClick="() => { _confirm = null; G.Execute(new MarriageCommand(pid, mid, MarriageCommand.Divorce)); }" /> <Plate Label="No" Small="true" Tip="Keep the marriage" OnClick="() => _confirm = null" /> }
-                    else { <Plate Label="Divorce" Small="true" Tip="@DivorceTip(w, m, sh)" OnClick="() => Ask(DivKey, mid)" /> }
+                    else { <Plate Label="Divorce" Small="true" Tip="@DivorceTip(w, m, sh, house)" OnClick="() => Ask(DivKey, mid)" /> }
                 </div>
             </div>
         </div>
@@ -93,7 +93,7 @@
                     <Portrait Id="@t.Id" Name="@t.Name" Sex="@t.Sex" Age="@t.Age" Accent="@(th?.AccentColor ?? "#888")" Size="46" Height="56" />
                 </div>
                 <div class="dy-blk-body">
-                    <div class="suit-who dy-blk-nm">@who.Name @(s.Betrothed ? "is promised to" : child ? "may be promised to" : asking ? "asks your leave to marry" : theirOwn ? "is courting, of their own accord," : mine ? "is courting" : "may be matched, by your arranging, with") @t.Name of @th?.Name</div>
+                    <div class="suit-who dy-blk-nm">@who.Name @(s.Betrothed ? "is promised to" : child ? "may be promised to" : asking ? "asks your leave to marry" : theirOwn ? $"is courting, of {Pronoun.His(who)} own accord," : mine ? "is courting" : "may be matched, by your arranging, with") @t.Name of @th?.Name</div>
                     <div class="dy-blk-sub">@t.Age, @(c.Careers.RankName(t.CareerTrack, t.CareerRank, w.Era) ?? (t.Age < 16 ? "a child" : "of no office")) · @(th == null ? "" : Praetoria.Core.Progression.Title.StyleOf(th.Title, w.Era)) house, legitimacy @th?.Legitimacy · @Years(w.Turn - s.Since)</div>
                     @if (s.Betrothed)
                     {
@@ -111,7 +111,7 @@
                         @if (s.Forbidden) { <div class="dy-blk-sub ui-down">You forbade it. @First(who.Name) has not given it up.</div> }
                         else if (asking) { <div class="dy-ask"><b>@First(who.Name) wants this match and has asked for your blessing.</b> They will wait @Counted.MoreYears(Math.Max(1, CourtshipSystem.BlessingWaitYears - (w.Turn - s.AskingSince))) for an answer.</div> }
                         else if (theirOwn) { <div class="dy-blk-sub">@First(who.Name) sees to the courting. When it is serious they will ask your leave. You can help with the family, or not.</div> }
-                        else if (!mine && !child) { <div class="dy-blk-sub">A match you are arranging. @First(who.Name) @(s.Wish >= CourtshipSystem.LoveAt ? "likes the idea" : s.Wish >= 40 ? "is willing" : s.Wish >= CourtshipSystem.UnwillingWish ? "is not keen" : "does not want it, and will hold it against you")@(s.Wish >= 40 ? " and will do their own part of the courting." : ".")</div> }
+                        else if (!mine && !child) { <div class="dy-blk-sub">A match you are arranging. @First(who.Name) @(s.Wish >= CourtshipSystem.LoveAt ? "likes the idea" : s.Wish >= 40 ? "is willing" : s.Wish >= CourtshipSystem.UnwillingWish ? "is not keen" : "does not want it, and will hold it against you")@(s.Wish >= 40 ? $" and will do {Pronoun.His(who)} own part of the courting." : ".")</div> }
                         <div class="dy-meters">
                             @if (!mine && !child && !s.Own) { <Meter Label="@(First(who.Name) + "'s wish")" Value="@s.Wish" Max="100" Color="@(s.Wish >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Wish < CourtshipSystem.UnwillingWish ? "#e3a64a" : "#c9a24a")" Tip="What your own kin thinks of the match you are arranging. Marry them against their inclination and they will hold it against you." /> }
                             @if (!child) { <Meter Label="@(First(t.Name) + "'s favour")" Value="@s.Favour" Max="100" Target="@CourtshipSystem.LoveAt" Color="@(s.Favour >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Favour < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What {t.Name} feels. At {CourtshipSystem.LoveAt} (the mark) {Pronoun.He(t)} {Pronoun.Verb(t, "argue", "argues")} for the match at home; at {CourtshipSystem.ElopeAt} {Pronoun.He(t)} would marry without leave; below {CourtshipSystem.UnwillingBelow} {Pronoun.He(t)} will not have it at all.")" /> }
@@ -282,8 +282,8 @@
     private void Ask(string what, string id) => _confirm = what + id;
     private static string First(string name) => name.Split(' ')[0];
     private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{Counted.Years(n)}";
-    private static string DivorceTip(World w, Marriage m, House? theirs) =>
-        $"Divorce\nThe house loses standing{(w.IsImperium ? " (more under a throne)" : "")}; {(theirs == null ? "their family" : theirs.Name)} takes it as an insult{(m.Estranged ? ", less so as they already live apart" : "")}{(m.Dowry > 0 ? "; the dowry goes back" : "")}. The children stay.";
+    private static string DivorceTip(World w, Marriage m, House? theirs, House ours) =>
+        $"Divorce\nThe house loses standing{(w.IsImperium ? " (more under a throne)" : "")}{(theirs != null && theirs.Id != ours.Id ? $"; {theirs.Name} takes it as an insult{(m.Estranged ? ", less so as they already live apart" : "")}{(m.Dowry > 0 && m.DowryFrom == theirs.Id ? "; the dowry goes back" : "")}" : "")}. The children stay.";
     /// <summary>The family's answer is "verdict: why"; the verdict is coloured and the reason stays in ink, so no whole sentence is red
     /// (docs/VISUAL_SYSTEM.md 1, rule 4).</summary>
     private static string Verdict(string why) { int c = why.IndexOf(": ", StringComparison.Ordinal); return c > 0 ? why[..c] : why; }

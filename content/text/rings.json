@@ -61,9 +61,9 @@
     {
       "id": "the_knife_traced_home",
       "title": "The Knife Traced Home",
-      "body": "The assassin is dead and the household is counting its blessings, but the steward has done more than count. A seal on the hilt, a letter in a lining, a payment through a counting-house that keeps records: the knife has been traced to a house, and you now hold a proof that could be read aloud in the chamber, kept for a better day, or answered in the only language its senders respect.",
+      "body": "The assassin is dead and the household is counting its blessings, but the steward has done more than count. A seal on the hilt, a letter in a lining, a payment through a counting-house that keeps records: the knife has been traced to {sender.name} of {sender.house}, and you now hold a proof that could be read aloud in the chamber, kept for a better day, or answered in the only language its senders respect.",
       "choices": {
-        "name_them": "Lay the proof before the chamber and name them.",
+        "name_them": "Lay the proof before the chamber and name {sender.house}.",
         "keep_the_proof": "Keep it. A proof is worth most on the day it is needed.",
         "answer_in_kind": "Answer in kind."
       }

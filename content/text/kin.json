@@ -16,7 +16,7 @@
       "title": "A Grandchild Is Born",
       "body": "{parent.Rel}, {parent.first}, has a child: {grandchild.name}. Word came this morning. The house is already speaking of the birth as the line going on, which is true, and which is not what {parent.he} wants to hear from you first.",
       "choices": {
-        "go_to_them": "Go to them yourself, today, and let the house's business wait (1 influence).",
+        "go_to_them": "Go to them yourself, today, and let the house's business wait (1 clout).",
         "a_gift_from_the_house": "Send a gift from the house worthy of it.",
         "send_your_blessing": "Send your blessing, and keep to your work. {parent.first} had hoped you would come."
       }

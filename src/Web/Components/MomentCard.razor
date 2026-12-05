@@ -13,7 +13,7 @@
     var left = around.Take((around.Count + 1) / 2).ToList(); var right = around.Skip(left.Count).ToList();
     var other = m.House.Length > 0 ? w.House(m.House) : null;
     string kicker = m.Kicker + (Year >= 1 ? " · Year " + TopBar.Roman(Year) : "");
-    string goTip = $"[{m.Icon}] {m.Button}\n" + (Of > At ? $"The next of the year's moments ({At + 1} of {Of})." : "On to the year in brief, and the year.") + "\nkey: [Enter] or [Esc]";
+    string goTip = $"[{m.Icon}] {m.Button}\n" + (Of > At ? $"The next of the year's moments ({At + 1} of {Of})." : BriefNext ? "On to the year in brief, and the year." : "On to the year.") + "\nkey: [Enter] or [Esc]";
 }
 <div class="overlay mo-veil" data-moment="@m.Kind" data-moment-key="@m.Key" data-moment-subject="@m.Subject" data-moment-at="@At" data-moment-of="@Of">
     <div class="mo-art" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></div>
@@ -51,6 +51,8 @@
     /// <summary>Which of the year's cards this is, and how many there are.</summary>
     [Parameter] public int At { get; set; } = 1;
     [Parameter] public int Of { get; set; } = 1;
+    /// <summary>The year in brief opens when the last card closes (it is set to open every year).</summary>
+    [Parameter] public bool BriefNext { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 
     /// <summary>A person's plate in the cast: the large one for the one the moment is about, a smaller one for the family around.</summary>

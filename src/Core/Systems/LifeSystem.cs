@@ -32,6 +32,11 @@ public static class LifeSystem
     /// <summary>As well as someone of this age can be.</summary>
     public static int Cap(int age) => age <= 40 ? 100 : Math.Max(30, 100 - (age - 40) * 3 / 2);
     public static string HealthName(int health) => health >= 80 ? "hale" : health >= Sound ? "sound" : health >= Frail ? "ailing" : "frail";
+    /// <summary>How a person is, in a word: one who is ill is "ill", not "hale" or "sound" (docs/PERSONA_PLAYTEST.md, A8); the frail are
+    /// frail, ill or not, and the illness is said after it (<see cref="IllBesides"/>).</summary>
+    public static string HealthName(Character c) => c.Flags.Contains(IllChar) && c.Health >= Frail ? "ill" : HealthName(c.Health);
+    /// <summary>Ill, where <see cref="HealthName(Character)"/> has not said so: "frail, and ill".</summary>
+    public static bool IllBesides(Character c) => c.Flags.Contains(IllChar) && HealthName(c) != "ill";
     /// <summary>How health bears on the year's chance of death for someone old enough to be at risk.</summary>
     public static double DeathFactor(Character c) => c.Health >= 80 ? 0.75 : c.Health >= Sound ? 1.0 : c.Health >= Frail ? 1.5 : 2.4;
     /// <summary>The chance that someone not yet old dies of what ails them.</summary>
@@ -157,7 +162,7 @@ public static class LifeSystem
         if (c.Id == p.Id || p.Life == null) return;
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
         { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}."); }
-        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}."); }
+        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}."); }
         p.Life.Friends.Remove(c.Id); p.Life.Enemies.Remove(c.Id);
     }
 
@@ -188,6 +193,7 @@ public static class LifeSystem
     {
         foreach (var f in TickFlags) w.WorldFlags.Remove(f);
         foreach (var f in DeedFlags) if (w.WorldFlags.Contains(f) && w.Counter("mark:" + f) < w.Turn - 1) { w.WorldFlags.Remove(f); w.WorldCounters.Remove("mark:" + f); }
+        if (!w.WorldFlags.Contains(EnemyDiedFlag)) w.WorldFlags.RemoveWhere(f => f.StartsWith(EnemyDiedFlag + ":", StringComparison.Ordinal));   // whose death it was goes with the news of it
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
         var officers = w.Offices.Select(o => o.CharacterId).ToHashSet();
 

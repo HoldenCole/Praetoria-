@@ -151,6 +151,7 @@ public static class Marks
         ["noticed_your_abstention"] = "Noticed that your house abstained on {his} motion.",
         ["took_your_purse"] = "Took your house's money for a vote.",
         ["act_went_against_them"] = "An Act of the Senate went against {his} house this session.",
+        [Commands.AssassinateCommand.KnifeChar] = "Sent a knife against your house that missed, and was traced.",
         ["bought_your_vote"] = "Bought your house's vote.",
         ["sold_your_vote"] = "Your house sold {him} its vote.",
         ["calls_in_your_vote"] = "Calls in, unpaid, the vote {he} once bought from you.",

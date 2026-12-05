@@ -14,6 +14,13 @@ public sealed class BuildWorkCommand : ICommand
     { ActorId = actorId; _systemId = systemId; _body = body; _workId = workId; _catalog = catalog; _titles = titles; }
     public string ActorId { get; }
     public string Describe() => $"build {_workId} on body {_body} of {_systemId}";
+    public string Said(World w) => _catalog.Work(_workId) is { } def && w.Galaxy?.System(_systemId) is { } sys && _body >= 0 && _body < sys.Bodies.Count ? "build " + What(w, def, sys) : Describe();
+    /// <summary>The work and where it stands: "the Mint at Anvil's Rest", "the Lantern in the Anvil system".</summary>
+    private string What(World w, WorkDef def, Galaxy.StarSystem sys)
+    {
+        var b = sys.Bodies[_body];
+        return $"{(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} {(b.IsSpace ? "in the " + sys.Name.Replace("The ", "") + " system" : "at " + (b.IsPrimary && w.PlanetOf(_systemId) is { } seat ? seat.Name : b.Name))}";
+    }
 
     public string? Refusal(CommandContext ctx) => Refusal(ctx, true);
     private string? Refusal(CommandContext ctx, bool explain)
@@ -27,9 +34,9 @@ public sealed class BuildWorkCommand : ICommand
 
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var def = _catalog.Work(_workId)!; var sys = w.Galaxy!.System(_systemId)!; var b = sys.Bodies[_body];
+        var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var def = _catalog.Work(_workId)!; var sys = w.Galaxy!.System(_systemId)!;
         if (def.BuildTurns <= 1) { house.Treasury.Spend(def.Cost); SystemWorks.Raise(w, house, _systemId, _body, def); return; }
-        var begun = ProjectSystem.Start(w, house.Id, Project.Work, def.Id, SystemWorks.Target(_systemId, _body), $"{(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} {(b.IsSpace ? "in the " + sys.Name.Replace("The ", "") + " system" : "at " + (b.IsPrimary && w.PlanetOf(_systemId) is { } seat ? seat.Name : b.Name))}", def.Cost, def.BuildTurns);
+        var begun = ProjectSystem.Start(w, house.Id, Project.Work, def.Id, SystemWorks.Target(_systemId, _body), What(w, def, sys), def.Cost, def.BuildTurns);
         if (begun != null) begun.Great = def.IsMegastructure;
         if (def.IsMegastructure) w.Log($"{house.Name} begins {(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} in the {sys.Name.Replace("The ", "")} system: {def.BuildTurns} years in the building.");
     }
@@ -43,6 +50,7 @@ public sealed class FoundColonyCommand : ICommand
     public FoundColonyCommand(string actorId, string systemId, HoldingCatalog catalog) { ActorId = actorId; _systemId = systemId; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"found a colony at {_systemId}";
+    public string Said(World w) => $"found a colony at {w.Galaxy?.System(_systemId)?.Name ?? _systemId}";
 
     public string? Refusal(CommandContext ctx) => Refusal(ctx, true);
     private string? Refusal(CommandContext ctx, bool explain)
@@ -70,6 +78,8 @@ public sealed class InvestInfrastructureCommand : ICommand
     public InvestInfrastructureCommand(string actorId, string systemId, string trackId, HoldingCatalog catalog) { ActorId = actorId; _systemId = systemId; _trackId = trackId; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"lay {_trackId} at {_systemId}";
+    public string Said(World w) => _catalog.Track(_trackId) is { } t && w.Galaxy?.System(_systemId) is { } sys
+        ? $"lay {t.Name.ToLowerInvariant()} {SystemWorks.Roman(SystemWorks.Level(w, _systemId, t.Id) + 1)} at {sys.Name}" : Describe();
 
     public string? Refusal(CommandContext ctx) => Refusal(ctx, true);
     private string? Refusal(CommandContext ctx, bool explain)
@@ -99,6 +109,8 @@ public sealed class ClearSlotCommand : ICommand
     public ClearSlotCommand(string actorId, string systemId, int body, HoldingCatalog catalog) { ActorId = actorId; _systemId = systemId; _body = body; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"clear a slot on body {_body} of {_systemId}";
+    public string Said(World w) => w.Galaxy?.System(_systemId) is { } sys && _body >= 0 && _body < sys.Bodies.Count
+        ? $"clear ground for another building {(sys.Bodies[_body] is { IsSpace: true } ? "in the " + sys.Name.Replace("The ", "") + " system" : "at " + (sys.Bodies[_body].IsPrimary && w.PlanetOf(_systemId) is { } seat ? seat.Name : sys.Bodies[_body].Name))}" : Describe();
 
     public string? Refusal(CommandContext ctx) => Refusal(ctx, true);
     private string? Refusal(CommandContext ctx, bool explain)

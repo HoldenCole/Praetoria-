@@ -125,6 +125,9 @@ public sealed class ProposeMarriageCommand : ICommand
 /// protagonist pays nature-trait friction either way. Hidden kin cannot be reached.</summary>
 public sealed class AssassinateCommand : ICommand
 {
+    /// <summary>The one whose knife missed one of the player's house and was traced: the report that traces it names them and their
+    /// house (content/events/rings.json, the_knife_traced_home; docs/PERSONA_PLAYTEST.md, A4). Only the latest such knife is marked.</summary>
+    public const string KnifeChar = "sent_the_knife";
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Agents] = 2 };
     private readonly string _targetId;
     private readonly FrictionTable _friction;
@@ -169,7 +172,12 @@ public sealed class AssassinateCommand : ICommand
         else
         {
             w.Log($"An attempt on {t.Name} fails, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}.");
-            if (t.HouseId == w.Protagonist?.HouseId && actor.HouseId != t.HouseId) w.Tell("warn", $"An attempt was made on the life of {t.Name}. It failed, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}", "houses", actor.HouseId);
+            if (t.HouseId == w.Protagonist?.HouseId && actor.HouseId != t.HouseId)
+            {
+                w.Tell("warn", $"An attempt was made on the life of {t.Name}. It failed, and the trail leads to {actor.Name} of {w.House(actor.HouseId)?.Name}", "houses", actor.HouseId);
+                foreach (var o in w.Characters.Values) o.Flags.Remove(KnifeChar);
+                actor.Flags.Add(KnifeChar);
+            }
             foreach (var c in w.LivingCharacters().Where(c => c.HouseId == t.HouseId))
             {
                 RegardBook.Move(w, c.Id, actor.Id, -40, RegardBook.Feud);

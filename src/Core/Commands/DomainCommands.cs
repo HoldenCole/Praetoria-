@@ -31,6 +31,7 @@ public sealed class BuildCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => $"build {_buildingId} at {_holdingId}";
+    public string Said(World w) => $"build the {_catalog.Building(_buildingId)?.Name ?? _buildingId} at {w.Holding(_holdingId)?.Name ?? _holdingId}";
 
     /// <summary>Why it cannot be built, or null. A building with a build time is begun, not bought: the purse need only meet the first
     /// yearly instalment (docs/ECONOMY_MARKET.md stage B).</summary>
@@ -88,6 +89,8 @@ public sealed class ExchangeCommand : ICommand
     public ExchangeCommand(string actorId, ExchangeRate rate, HoldingCatalog catalog, int times = 1) { ActorId = actorId; _rate = rate; _catalog = catalog; _times = Math.Max(1, times); }
     public string ActorId { get; }
     public string Describe() => $"exchange {Money.Of(_rate.Give, _rate.GiveAmount * _times)} {_rate.Give} → {Money.Of(_rate.Get, _rate.GetAmount * _times)} {_rate.Get}";
+    /// <summary>What is given and what is had for it, by the names on the screen: a house without a market has half the rate.</summary>
+    public string Said(World w) => $"exchange {Money.Of(_rate.Give, _rate.GiveAmount * _times)} {Resource.Label(_rate.Give)} for {Money.Of(_rate.Get, w.Char(ActorId) is { } a ? Received(w, a.HouseId, _rate, _catalog, _times) : _rate.GetAmount * _times)} {Resource.Label(_rate.Get)}";
 
     public static bool HasExchange(World w, string houseId, HoldingCatalog catalog) =>
         catalog.ExchangeBuildings.Count == 0 || w.HoldingsOf(houseId).Any(h => h.Buildings.Any(b => catalog.ExchangeBuildings.Contains(b)));

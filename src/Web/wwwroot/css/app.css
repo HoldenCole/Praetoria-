@@ -1250,7 +1250,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .gtip .li + .li { border-top: 1px solid rgba(255,255,255,.05); }
 
 /* ---- toasts (3.6): news that needs no answer, under the alerts row, right-aligned to the outliner ---- */
-.gs-shell.game .toasts { position: absolute; top: calc(var(--top) + 4.2rem); right: calc(var(--ol-w) + var(--edge) + .9333rem); width: 22.9333rem; max-width: calc(100vw - var(--free-l) - var(--ol-w) - 2.6667rem); z-index: 27; display: flex; flex-direction: column; gap: 1.2rem; pointer-events: none; }
+.gs-shell.game .toasts { position: absolute; top: max(calc(var(--top) + 4.2rem), var(--toasts-top, 0px)); right: calc(var(--ol-w) + var(--edge) + .9333rem); width: 22.9333rem; max-width: calc(100vw - var(--free-l) - var(--ol-w) - 2.6667rem); z-index: 27; display: flex; flex-direction: column; gap: 1.2rem; pointer-events: none; }
 .toast { pointer-events: auto; position: relative; display: flex; gap: .8rem; align-items: center; width: 100%; padding: 0 .3rem 0 0; margin: 0; text-align: left; color: var(--ink); font: inherit;
   background: linear-gradient(180deg, rgba(26,30,40,.97), rgba(10,12,17,.97)); background-clip: padding-box; border: 16px solid transparent; border-image: url(../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px;
   box-shadow: var(--sh-drop); animation: toast-in .25s ease-out both; }
@@ -1592,6 +1592,7 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .outliner .ol-row .k.warn, .outliner .ol-row .k2 .warn { color: var(--warn); } .outliner .ol-row .k2 .bad { color: var(--bad); }
 .outliner .ol-row.fl.battle { box-shadow: inset 2px 0 0 var(--ember); }
 .outliner .ol-row .m.hulls { display: inline-flex; align-items: center; gap: .2rem; flex: none; max-width: none; color: var(--ink-dim); }
+.outliner .ol-row .m[data-years-left] { flex: none; max-width: none; }   /* "1 year left" whole; the name and the place take the ellipsis */
 .outliner .ol-row .m.hulls .icon { width: .8667rem; height: .8667rem; }
 .outliner .ol-row > .icon { flex: none; }
 /* the question's choice (the war's goal, item 21): rows to pick one of, the picked one lit */

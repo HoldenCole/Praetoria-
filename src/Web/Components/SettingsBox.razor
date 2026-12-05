@@ -105,7 +105,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") != "0"; } catch { }
+        try { Read(await JS.InvokeAsync<string>("praetoriaSettings.get")); _brief = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { }   // unset is "only when asked", as the game reads it (Index, docs/WEB_CLIENT.md "Quiet by default")
         await ReadScale(); await ReadMotion();
     }
     /// <summary>Read the motion as the page has it now (praetoriaSettings.motion: the motion now, the system's preference, the choice).</summary>

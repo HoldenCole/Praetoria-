@@ -11,16 +11,16 @@
     var charge = LadderSystem.DutyOf(w, pid, LadderSystem.Charge); string chargeTitle = charge == null ? "" : "Your charge as " + (offices.Def(charge.RungId)?.Name ?? "an officer of the Reach");
     string chargeSays = charge == null ? "" : LadderSystem.DutySays(w, policy, charge); bool holdsCharge = w.Offices.Any(o => o.CharacterId == pid && LadderSystem.ChargeOf(offices.Def(o.OfficeId)).Length > 0);
     var officers = w.OfficeWork.Where(b => b.Kind == LadderSystem.Charge && b.HolderId != pid && b.Choice.Length > 0 && b.Choice != "left" && b.Turn == (w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(x => x.Turn))).Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null).ToList();
-    string DidCharge(OfficeBusiness b) => b.Choice switch
+    string DidCharge(OfficeBusiness b, Character who) => b.Choice switch
     {
         LadderSystem.Account => "called the magistrates to account",
         LadderSystem.Sweep => "sent the Reach's fleet onto the lanes of " + (w.Galaxy?.Region(b.RegionId)?.Name ?? "a region"),
-        LadderSystem.Party => "spent the year on their own bench",
+        LadderSystem.Party => $"spent the year on {Pronoun.His(who)} own bench",
         LadderSystem.Balance => "balanced the books",
         LadderSystem.Remit => "forgave " + (w.Galaxy?.Region(b.RegionId)?.Name ?? "a region") + " its levy",
-        LadderSystem.Contracts => "let the Reach's contracts, it is said, to their own house",
+        LadderSystem.Contracts => $"let the Reach's contracts, it is said, to {Pronoun.His(who)} own house",
         LadderSystem.Fair => "kept the order of business fair",
-        LadderSystem.Own => "brought their own bench's business forward",
+        LadderSystem.Own => $"brought {Pronoun.His(who)} own bench's business forward",
         LadderSystem.Silence => "gave " + (w.House(b.HouseA)?.Name ?? "a house") + " no day in the Senate",
         _ => "held the office"
     };
@@ -35,6 +35,9 @@
     bool judge = LadderSystem.OnTheBench(p); int absent = w.Counter(LadderSystem.AbsentKey);
     bool sat = w.OfficeWork.Any(b => b.HolderId == pid && b.Kind == LadderSystem.SeatKind); bool heard = w.OfficeWork.Any(b => b.HolderId == pid && (b.Kind == LadderSystem.Hearing || b.Kind == LadderSystem.Appeal));
     string rank = c.Careers.RankName(p.CareerTrack, p.CareerRank, w.Era) ?? "";
+    // what the section's head says of you: the office of the Reach whose charge is here, then your rank in your service ("Senior Consul ·
+    // Captain in the Navy"), not the rank alone over a consul's charge (docs/PERSONA_PLAYTEST.md, A9)
+    string HeadWord() => string.Join(" · ", new[] { charge != null ? offices.Def(charge.RungId)?.Name ?? "" : "", rank.Length > 0 ? Cap(rank) + (c.Careers.ById(p.CareerTrack) is { } svc ? " in " + svc.NameIn(w.Era) : "") : "" }.Where(x => x.Length > 0));
     string benchTitle = bench == null ? "" : bench.Kind == LadderSystem.Appeal ? "Your bench: an appeal" : "Your bench: a hearing";
     string benchSays = bench == null ? "" : LadderSystem.DutySays(w, policy, bench);
     string seatSays = seat == null ? "" : LadderSystem.DutySays(w, policy, seat); bool inReach = PolitySystem.InReach(w, p.HouseId);
@@ -56,7 +59,7 @@
 <section class="panel duties sn-panel">
     <p class="ui-lede sn-lede">A position is work, not a title. Each of these is yours alone to decide, once a year; the business of an elected office is on the Ladder.</p>
     <Section Title="Your duties this year" Count="@(waitingN > 0 ? waitingN.ToString() : "")" Info="What your positions ask of you: the charge of an office of the Reach, your seat in the Senate, a matter before your bench, and the work of your rank. Each is decided once a year; one left undone is noticed.">
-        <Right><span>@(rank.Length > 0 ? Cap(rank) : "")</span></Right>
+        <Right><span>@HeadWord()</span></Right>
     </Section>
     @if (charge != null)
     {
@@ -163,7 +166,7 @@
                 <details class="sn-det"><summary><Icon Name="chev" Size="11" Class="flat" />What the officers of the Reach did this year (@officers.Count)</summary>
                     @foreach (var (b, who) in officers)
                     {
-                        <div class="sn-tx ui-dim">@who!.Name@(who.HouseId == house.Id ? " (yours)" : " of " + w.House(who.HouseId)?.Name), @(offices.Def(b.RungId)?.Name ?? "officer"): @DidCharge(b).</div>
+                        <div class="sn-tx ui-dim">@who!.Name@(who.HouseId == house.Id ? " (yours)" : " of " + w.House(who.HouseId)?.Name), @(offices.Def(b.RungId)?.Name ?? "officer"): @DidCharge(b, who).</div>
                     }
                 </details>
             }

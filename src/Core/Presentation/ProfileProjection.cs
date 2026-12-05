@@ -75,7 +75,7 @@ public static class ProfileProjection
 
         int renown = LifeSystem.Renown(c);
         string story = !c.Alive ? $"Dead at {c.Age}. {Cap(LifeSystem.RenownName(renown))}."
-            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c.Health))}, and {LifeSystem.RenownName(renown)}."
+            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {LifeSystem.RenownName(renown)}."
               + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" Wants to {amb.Name.ToLowerInvariant()}." : "");
 
         ProfileRegard? theirs = null, yours = null;
@@ -108,7 +108,7 @@ public static class ProfileProjection
         var deeds = (c.Life?.Deeds ?? new List<Deed>()).OrderByDescending(d => d.Turn).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
 
         return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
-            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c.Health), renown, LifeSystem.RenownName(renown), c.Stress,
+            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, LifeSystem.RenownName(renown), c.Stress,
             content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
     }
 

@@ -21,6 +21,7 @@ public sealed class MoveFleetCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => $"move {_fleetId} → {_targetSystemId}";
+    public string Said(World w) => $"send {(w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : _fleetId)} to {w.Galaxy?.System(_targetSystemId)?.Name ?? _targetSystemId}";
 
     public bool CanExecute(CommandContext ctx)
     {

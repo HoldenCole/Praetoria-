@@ -96,7 +96,38 @@ public static class ReportFacts
             string me = Nm(mine);
             return w.History.LastOrDefault(h => h.Text.StartsWith("By the terms of the peace") && h.Text.Contains(me))?.Text ?? "";
         }
+        if (flags.Contains("act_passed") || flags.Contains(VoteMarks.ActAgainstFlag))
+        {
+            /* which Act it was (docs/PERSONA_PLAYTEST.md, A4): the last to carry; where a friend's house is named, the one it voted against */
+            string? against = binding != null && def.Roles.Any(r => r.Name == "friend") && binding.TryGet("friend", out var fid) ? w.Char(fid)?.HouseId : null;
+            var carried = w.Motions.Where(m => m.Resolved && m.Passed && m.LawId.Length > 0 && (against == null || m.Votes.GetValueOrDefault(against) < 0)).ToList();
+            if (carried.Count == 0) return "";
+            int last = carried.Max(m => m.ResolvedTurn);
+            return string.Join(" ", carried.Where(m => m.ResolvedTurn == last).Select(m => ActSays(w, m, content, mine)).Where(s => s.Length > 0));
+        }
+        if (flags.Contains("act_open"))
+            return string.Join(" ", w.Motions.Where(m => m.Open && !m.Vetoed && m.LawId.Length > 0).Select(m => ActSays(w, m, content, mine)).Where(s => s.Length > 0));
+        if (flags.Contains(LifeSystem.EnemyDiedFlag))
+        {
+            /* who it was that died (A4): LifeSystem.Died writes the dead enemy's id beside the flag */
+            string of = LifeSystem.EnemyDiedFlag + ":";
+            var dead = w.WorldFlags.Where(f => f.StartsWith(of, StringComparison.Ordinal)).Select(f => w.Char(f[of.Length..])).OfType<Character>().OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+            return dead.Count == 0 ? "" : "Who died: " + string.Join("; ", dead.Select(c => $"{c.Name}{(w.House(c.HouseId) is { } h ? " of " + h.Name : "")}, at {c.Age}")) + ".";
+        }
         return "";
+    }
+
+    /// <summary>An Act in a sentence: the law and what it makes it, who moved it, and for one decided, the count and how the house voted.</summary>
+    private static string ActSays(World w, Motion m, ContentDatabase content, string mine)
+    {
+        if (content.Policies.Law(m.LawId) is not { } law || law.Option(m.LawOption) is not { } opt) return "";
+        string who = SenateSystem.PetitionEstate(m) is { } e ? SenateActs.InASentence(content.Policies.Estate(e)?.Name ?? e) + " petitioned for it" : w.House(m.ProposerHouseId) is { } h ? h.Name + " moved it" : "";
+        string said = m.Resolved
+            ? $"The Act, carried in year {m.ResolvedTurn} by {m.ForWeight} to {m.AgainstWeight}: {SenateActs.InASentence(law.Name)}, now {Counted.Lower(opt.Name)} throughout the Reach."
+            : $"Before the Senate since year {m.ProposedTurn}: an Act on {SenateActs.InASentence(law.Name)}, to be {Counted.Lower(opt.Name)} throughout the Reach.";
+        string yours = !m.Resolved || !m.Votes.TryGetValue(mine, out int v) ? "" : v > 0 ? "your house voted for it" : v < 0 ? "your house voted against it" : "your house abstained";
+        if (who.Length > 0) who = char.ToUpperInvariant(who[0]) + who[1..];
+        return said + (who.Length > 0 && yours.Length > 0 ? $" {who}, and {yours}." : who.Length > 0 ? $" {who}." : yours.Length > 0 ? $" {char.ToUpperInvariant(yours[0])}{yours[1..]}." : "");
     }
 
     /// <summary>What was said over the dead a report names (docs/LIFE.md, "A funeral"): the eulogy, made from what they did.</summary>
