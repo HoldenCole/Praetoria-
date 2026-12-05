@@ -24,7 +24,7 @@
                         @if (ph != null) { <i class="pc-seal"><Sigil HouseId="@ph.Id" Accent="@ph.AccentColor" Size="40" Mode="seal" /></i> }
                     </div>
                     <div class="pc-who">
-                        <div class="ui-kick pc-house">@p.HouseName@(p.Ancestry.Length > 0 ? $" · {p.Ancestry}" : "")@(p.IsYou ? " · you" : "")@(p.Alive ? "" : " · dead")</div>
+                        <div class="ui-kick pc-house">@p.HouseName@(p.IsYou ? " · you" : "")@(p.Alive ? "" : " · dead")</div>
                         <h2 class="ui-title">@p.Name</h2>
                         @if (G.World?.Protagonist is { } pme && G.World.Char(p.Id) is { } pch && !p.IsYou)
                         {

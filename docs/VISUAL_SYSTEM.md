@@ -581,7 +581,8 @@ worlds (4.8); provinces held under other houses (rows with their yields and the 
 (the signed ledger).
 
 ### 5.2 You (`you.png`)
-Header 288px: the portrait (150 by 188) with the seal; the kicker (house and ancestry), the name, a one-line lede that
+Header 288px: the portrait (150 by 188) with the seal; the kicker (the house, and an epithet when one is earned; never the
+ancestry, which read as a region of Earth: docs/LORE.md, "The Landing"), the name, a one-line lede that
 replaces the old subtitle and lede ("Commander in the Navy at 38, Proconsul, and hale. Your ambition is to command a
 fleet, and you do."), the traits and the ambition; the kin to the right; the plinth with four skills and health,
 renown and strain. Tabs start at y 362 of 1000, under 45% of the window at 1366 by 768. Tabs: A life, Family,
@@ -811,7 +812,11 @@ code-drawn faces are not shown anywhere again. The owner chooses between two (do
   two gilt hairlines, with a red hairline under it for ill news (rule 4: red on rims, never on the words); and one gold plate
   whose verb fits the moment ("Mourn him", "Welcome her", "Raise a glass", "Mark the day", "To arms", "Bear it", "Make
   ready"), with "1 of 2" beside it when there are more. At most three a year, by weight, a death in the main line first; the
-  rest stay lines. The year in brief then opens with its worst news first, in a band with a red rim and a faint red light
+  rest stay lines. The year in brief opens with **the year's banner** (2026-12-05; `YearBrief.razor`, `.yb-banner` in
+  `css/win/moment.css`): the greatest moment of the year, card or line, as one band across the window, its painting running
+  under it and darkened to the left where the cast stands (the one it is about in a 64px plate, up to two around at 40px, or
+  the other side's arms), the kicker in capitals with its glyph and the year, the title in Cinzel 22px and its line of prose
+  in Alegreya, a gilt rim above and below and a red one under ill news; a click opens where it can be seen. Then comes its worst news, in a band with a red rim and a faint red light
   (`YearInBrief.Worst`, three lines at most), each grave row with a 2px red bar; the other sections follow as before. The
   funeral report names whom it buries, and the event window stands them in its painting in grey, named by their tie to you.
   Pictures: `tools/browser/moments.js` (`shots/moments-death.png`, `moments-birth.png`, `moments-brief-band.png`,

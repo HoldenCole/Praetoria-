@@ -224,7 +224,9 @@ on a CPU at about half a minute a picture.
   have certain genetics ... the portraits match with what you would imagine the house to look like. Wouldn't make
   sense to have a mix of different kinds of ethnicities in a house. Unless they were brought into the house").
   `content/ancestries/ancestries.json` lists them (Mediterranean, Northern, Levantine, African, East Asian, South
-  Asian, and the Steppe beyond the Reach), names which house and which nation is which, and gives the share of the
+  Asian, and the Steppe beyond the Reach: words kept for the ids and the painter's tags only; the game shows each by
+  the ship its people came into the Reach on, Constant, Lodestar, Tally, Keel, Assay, Wayfarer and Outrider, as
+  docs/LORE.md, "The Landing", has it), names which house and which nation is which, and gives the share of the
   unnamed houses that falls to each. Every painted face is tagged with one. `Lineage` decides who is what: someone
   with a parent on record takes after the father or the mother, by the dice of their own id; someone with none
   takes the ancestry of the house they were born to, so **whoever marries in keeps their own face** and the

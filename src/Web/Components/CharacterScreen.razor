@@ -70,13 +70,13 @@
     };
 }
 @* The You window (docs/VISUAL_SYSTEM.md 5.2, FINAL/you.png): a person's window, laid out as Crusader Kings III lays its own. The
-   header is 288px: the painting of your service, your portrait with the house's seal, the kicker (house and ancestry), your name,
+   header is 288px: the painting of your service, your portrait with the house's seal, the kicker (the house, and an epithet when one is earned), your name,
    one line of what you are, your traits and your ambition as tiles, the kin who stand nearest to you, and on the plinth your four
    best skills and your health, renown and strain. Five tabs under it. The whole window scrolls as one page; once the header has
    passed, a 64px strip (your face, your name) stays at the top with the tabs under it. *@
 <div class="you-win" style="--accent:@house.AccentColor" data-you="@_tab">
     <div class="ui-wbody fades you-scroll">
-        <WindowHeader StripKicker="@house.Name" Scene="@scene" Kicker="@($"{house.Name} · {c.Ancestries.Name(Lineage.Of(w, c.Ancestries, p))}{(epithet.Length > 0 ? " · " + epithet : "")}")" Title="@p.Name" Figures="figs" Class="you-head">
+        <WindowHeader StripKicker="@house.Name" Scene="@scene" Kicker="@($"{house.Name}{(epithet.Length > 0 ? " · " + epithet : "")}")" Title="@p.Name" Figures="figs" Class="you-head">
             <Strip><Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Alive="@p.Alive" Accent="@house.AccentColor" Size="40" Height="48" Opens="false" /></Strip>
             <Who>
                 <div class="you-por" data-you-portrait>
