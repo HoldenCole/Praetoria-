@@ -3,15 +3,17 @@
    taking up the banner, stands in the audience hall instead); "The seat passes" in Cinzel between laurel sprays; the old head at 140px
    (greyscale with the black ribbon when dead), the heir at 220px in the window frame; what passes with the name as an icon row; what
    does not, what the new head can do in a year, who they are, what changes on the screen, a minority, the friends and enemies handed
-   down, as rows; what was written of it as a quote; one gold plate. The scripts know it by .overlay, .epilogue.succession, the gold
-   .btn.primary and the data-* attributes on its rows. *@
+   down, as rows; what passes and what lapses as a checklist: each post of the house the death or the seat's passing emptied (a seat on
+   the council, a world's governing, a place at court), ticked when it is filled, with the best of the house to name in one click and a
+   link to the window where another can be chosen (docs/HOUSEHOLD.md, "Posts a death empties"); one gold plate. The scripts know it by
+   .overlay, .epilogue.succession, the gold .btn.primary and the data-* attributes on its rows. *@
 @{
     var w = G.World!; var c = G.Content!; var r = Record; var heir = w.Char(r.HeirId); var old = r.DeceasedId.Length > 0 ? w.Char(r.DeceasedId) : null;
     var house = heir != null ? w.House(heir.HouseId) : null; string accent = house?.AccentColor ?? "#888";
     int worlds = house != null ? w.HoldingsOf(house.Id).Count(h => h.IsPlanet) : 0, hulls = house != null ? w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength) : 0;
     string heirRank = heir != null ? c.Careers.RankName(heir.CareerTrack, heir.CareerRank, G.World!.Era) ?? "" : "";
     string oldRank = old != null ? c.Careers.RankName(old.CareerTrack, old.CareerRank, G.World!.Era) ?? "" : "";
-    var lines = w.History.Where(h => h.Turn >= r.Turn - 1 && h.Turn <= r.Turn && (r.DeceasedName.Length > 0 && h.Text.Contains(r.DeceasedName) || h.Text.Contains("regent") || h.Text.Contains("succeeds"))).Select(h => h.Text).Distinct().Take(4).ToList();
+    var posts = EmptyPosts.Of(w, c, filled: true, turn: r.Turn);
     var regent = heir != null && heir.Age < DynastySystem.AgeOfMajority ? w.LivingCharacters().Where(x => x.HouseId == heir.HouseId && x.Id != heir.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(x => x.Age).FirstOrDefault() : null;
     /* the old head's friends and enemies, as they came down to the heir (docs/LIFE.md, "Friends and enemies handed down") */
     var ties = heir != null ? w.InheritedTies.Where(t => t.HeirId == heir.Id && t.ToId == heir.Id && t.Turn == r.Turn).ToList() : new List<InheritedTie>();
@@ -71,10 +73,24 @@
                     @if (handed.Friends.Length > 0) { <div class="succ-row good" data-inherited-friends="@friendsN" title="@handed.FriendsTitle"><span class="pic faces">@Faces(ties.Where(t => t.Kind is InheritedRegard.Friend or InheritedRegard.Unseen))</span><span class="tx"><span class="k">Friends</span><span class="v">@handed.Friends</span></span></div> }
                     @if (handed.Enemies.Length > 0) { <div class="succ-row warn" data-inherited-enemies="@enemiesN" title="@handed.EnemiesTitle"><span class="pic faces">@Faces(ties.Where(t => t.Kind is InheritedRegard.Enemy or InheritedRegard.Vengeful or InheritedRegard.LetGo))</span><span class="tx"><span class="k">Enemies</span><span class="v">@handed.Enemies</span></span></div> }
                 </div>
-                @if (lines.Count > 0)
-                {
-                    <div class="succ-lines"><div class="qh">What was written</div>@foreach (var l in lines) { <div class="ln">@l</div> }</div>
-                }
+                <div class="succ-lines succ-lapses" data-lapses="@posts.Count(x => !x.Filled)"><div class="qh">What passes, what lapses</div>
+                    @if (posts.Count == 0) { <div class="ln">Every post of the house is held still: nothing lapses with the seat.</div> }
+                    @foreach (var post in posts)
+                    {
+                        var fill = post.Fill; string window = post.Window; var best = post.Best;
+                        <div class="ln lapse @(post.Filled ? "done" : "")" data-lapse="@post.Key" data-lapse-filled="@(post.Filled ? "1" : null)">
+                            <i aria-hidden="true"></i>
+                            <span class="lp-tx"><b>@post.What</b> @(post.Filled ? (post.HeldBy.Length > 0 ? "is held by " + post.HeldBy + "." : "is filled.") : "is empty " + post.Was + ".")</span>
+                            @if (!post.Filled)
+                            {
+                                <span class="lp-acts">
+                                    @if (fill != null && best != null) { <button class="ui-btn sm" data-lapse-fill="@post.Key" title="@(best.Name + " is the best of the house to take it: " + post.BestSays + ".")" @onclick="() => G.Execute(fill)">Name @First(best.Name)</button> }
+                                    <button class="ui-btn sm" data-lapse-go="@post.Key" title="Open the window where the post is filled, to choose another" @onclick="() => Go(window)">Choose</button>
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
             </div>
         </div>
         <div class="row succ-foot"><button class="btn primary ui-btn succ-go" title="@goTip" @onclick="OnClose"><Icon Name="laurels" Tone="dark" Size="16" />Take up the name</button></div>
@@ -83,6 +99,10 @@
 @code {
     [Parameter, EditorRequired] public SuccessionRecord Record { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>A post's window, from the checklist: the seat's screen closes and the window opens where the post is filled.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private async Task Go(string window) { await OnClose.InvokeAsync(); await OnGo.InvokeAsync(window); }
+    private static string First(string name) => Praetoria.Core.Events.TextRenderer.First(name);
     /// <summary>Up to three faces of those a tie came down from, overlapped as one picture.</summary>
     private RenderFragment Faces(IEnumerable<InheritedTie> ts) => __builder =>
     {

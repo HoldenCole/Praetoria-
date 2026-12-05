@@ -18,6 +18,15 @@ public sealed class Duty
     public int Skimmed { get; set; }
 }
 
+/// <summary>The standing orders of a post of the council (docs/HOUSEHOLD.md, "The council"): what the head told it and the reserve it
+/// keeps. They are the post's, not the holder's: kept on the house (<see cref="House.PostOrders"/>) when the holder dies, is replaced or
+/// lays the post down, and handed to whoever is named next.</summary>
+public sealed class PostOrder
+{
+    public string Favour { get; set; } = "";
+    public int Reserve { get; set; } = 20;
+}
+
 /// <summary>Someone asking to be taken into the house. The head answers; it lapses in two years.</summary>
 public sealed class Petition
 {

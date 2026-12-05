@@ -288,16 +288,32 @@ public sealed partial class HouseholdSystem
         return house.Duties.Any(d => d.HolderId == holder.Id && d.Role != role) ? "they hold a duty already" : null;
     }
 
-    /// <summary>Hand a duty to someone, change its reserve, or (holder null) take it back.</summary>
+    /// <summary>Hand a duty to someone, change its reserve, or (holder null) take it back. The post's standing orders go with the post
+    /// (<see cref="House.PostOrders"/>): one named to it is told what the last holder was told.</summary>
     public static void Assign(World w, Character head, string role, Character? holder, int reserve)
     {
         var house = w.House(head.HouseId)!; var d = house.Duty(role);
-        if (holder == null) { if (d != null) { house.Duties.Remove(d); w.Log($"{head.Name} takes the {RoleName(role).ToLowerInvariant()}'s work back into {Pronoun.His(head)} own hands."); } return; }
-        if (d != null && d.HolderId == holder.Id) { d.Reserve = Math.Max(0, reserve); return; }
-        if (d != null) house.Duties.Remove(d);
-        house.Duties.Add(new Duty { Role = role, HolderId = holder.Id, Since = w.Turn, Reserve = Math.Max(0, reserve) });
+        if (holder == null) { if (d != null) { KeepOrders(house, d); house.Duties.Remove(d); w.Log($"{head.Name} takes the {RoleName(role).ToLowerInvariant()}'s work back into {Pronoun.His(head)} own hands."); } return; }
+        if (d != null && d.HolderId == holder.Id) { d.Reserve = Math.Max(0, reserve); KeepOrders(house, d); return; }
+        if (d != null) { KeepOrders(house, d); house.Duties.Remove(d); }
+        string favour = OrdersOf(house, role).Favour; if (!Instructions(w, house, role).Contains(favour)) favour = AsTheyJudge;   // a house told of that is gone
+        var nd = new Duty { Role = role, HolderId = holder.Id, Since = w.Turn, Reserve = Math.Max(0, reserve), Favour = favour };
+        house.Duties.Add(nd); KeepOrders(house, nd);
         Regard(w, holder, head, 5);
         w.Log($"{head.Name} makes {holder.Name} {RoleName(role).ToLowerInvariant()} of {house.Name}.");
+    }
+
+    /// <summary>A post's standing orders, as the house keeps them: what the head told it and the reserve it keeps, whoever holds it or
+    /// nobody (docs/HOUSEHOLD.md, "Posts a death empties").</summary>
+    public static PostOrder OrdersOf(House house, string role) => house.Duty(role) is { } d ? new PostOrder { Favour = d.Favour, Reserve = d.Reserve }
+        : house.PostOrders.TryGetValue(role, out var o) ? o : new PostOrder();
+    /// <summary>The orders of a post as they stand now, kept with the house so they outlast the holder.</summary>
+    public static void KeepOrders(House house, Duty d) => house.PostOrders[d.Role] = new PostOrder { Favour = d.Favour, Reserve = d.Reserve };
+    /// <summary>A post's orders in a few words, for what is said when it is empty: "favour credits, leave 5,000 credits in the treasury".</summary>
+    public static string OrdersSay(World w, House house, string role)
+    {
+        var o = OrdersOf(house, role); string told = role == Marshal ? "" : InstructionName(w, role, o.Favour);
+        return (told.Length > 0 ? $"\u201c{told}\u201d, " : "") + $"leave {Money.Credits(o.Reserve)} in the treasury";
     }
 
     /* ---- what a steward is told to favour, and what they would do next (docs/PLAYTHROUGH.md, Medium, Money) ---- */
@@ -479,6 +495,7 @@ public sealed partial class HouseholdSystem
 
         // the duties the head has handed out. Whoever holds one carries its mark, so that what is written for a post can find them
         foreach (var c in w.Characters.Values) if (c.HouseId == house.Id) foreach (var role in Roles) c.Flags.Remove(PostFlag(role));
+        foreach (var d in house.Duties) KeepOrders(house, d);   // the orders are the post's: whatever takes the holder away below, they stay
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
         {
             var holder = w.Char(d.HolderId);

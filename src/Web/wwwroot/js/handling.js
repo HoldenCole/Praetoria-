@@ -64,4 +64,6 @@
   };
   const p = window.praetoria;   // index.html's own, defined before this script
   if (p && typeof p.save === 'function') { const save = p.save; p.save = (k, v) => { const ok = save(k, v); if (ok) keep(); return ok; }; }
+  const ps = window.praetoriaSaves;   // js/saves.js, the packed saves
+  if (ps && typeof ps.put === 'function') { const put = ps.put; ps.put = (k, j, l) => { const r = put(k, j, l); try { if (JSON.parse(r).ok) keep(); } catch (e) { } return r; }; }
 })();

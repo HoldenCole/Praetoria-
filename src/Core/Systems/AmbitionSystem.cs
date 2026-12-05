@@ -184,16 +184,21 @@ public sealed class AmbitionSystem
         u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, 12);
     }
 
-    /// <summary>Whom the head could name heir, for the screen: the grown of the house, eldest first, other than the one named or (with
-    /// nobody named) the one the law gives, each with why naming them would be refused, or null. One struck from the line is listed
-    /// with the reason, so that the screen says why and does not offer what cannot be done.</summary>
+    /// <summary>Whom the head could name heir, for the screen: with nobody named, the one the law gives first (naming them confirms the
+    /// line, costs nothing, and holds whatever the law or the births to come would say; docs/QOL_PLAYTEST.md, bug B3); then the grown of
+    /// the house, eldest first, other than the one named, each with why naming them would be refused, or null. One struck from the line is
+    /// listed with the reason, so that the screen says why and does not offer what cannot be done.</summary>
     public static List<(Character Who, string? No)> HeirChoices(World w, Character head, int take = 6)
     {
         var house = w.House(head.HouseId); if (house == null) return new();
         var named = house.NamedHeirId.Length > 0 ? w.Char(house.NamedHeirId) : null; var heir = named == null ? DynastySystem.FindHeir(w, head) : null;
-        return w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != head.Id && c.Age >= DynastySystem.AgeOfMajority && c.Id != named?.Id && c.Id != heir?.Id)
-            .OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).Take(take).Select(c => (c, NameHeirRefusal(w, head, c))).ToList();
+        var lawful = heir != null ? new[] { (heir, NameHeirRefusal(w, head, heir)) } : Array.Empty<(Character, string?)>();
+        return lawful.Concat(w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != head.Id && c.Age >= DynastySystem.AgeOfMajority && c.Id != named?.Id && c.Id != heir?.Id)
+            .OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).Take(take).Select(c => (c, NameHeirRefusal(w, head, c)))).ToList();
     }
+    /// <summary>Whether naming this one would confirm the heir the law gives already (and so cost nothing), with nobody named.</summary>
+    public static bool IsLawfulHeir(World w, Character head, Character who) =>
+        w.House(head.HouseId) is { NamedHeirId.Length: 0 } && DynastySystem.FindHeir(w, head)?.Id == who.Id;
 
     public static string? NameHeirRefusal(World w, Character? head, Character? who)
     {
@@ -213,7 +218,7 @@ public sealed class AmbitionSystem
         house.NamedHeirId = ""; var lawful = DynastySystem.FindHeir(w, head);
         house.NamedHeirId = who.Id; Mark(w, HeirNamedFlag);
         if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -20); Regard(w, lawful, who, -20); }
-        w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : "")}.");
+        w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : lawful?.Id == who.Id ? ", as the law would have it, and settles the line" : "")}.");
     }
 
     // ---------------- more than yes or no (docs/PLAYTHROUGH.md, Medium, Family, F36 and F88) ----------------

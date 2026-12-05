@@ -433,7 +433,8 @@ public sealed class DynastySystem
             foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
             foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
             foreach (var f in world.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the captaincy of " + f.Name, Target = "military:deck" });
-            if (world.House(mine.HouseId) is { } hh) foreach (var d in hh.Duties.Where(d => d.HolderId == c.Id)) rec.Posts.Add(new DeathPost { What = "the place of " + d.Role, Target = "house:household" });
+            if (world.House(mine.HouseId) is { } hh) foreach (var d in hh.Duties.Where(d => d.HolderId == c.Id)) rec.Posts.Add(new DeathPost { What = "the " + HouseholdSystem.RoleName(d.Role).ToLowerInvariant() + "'s seat on the council", Target = "house:council" });
+            if (world.House(mine.HouseId) is { } hc) foreach (var r in hc.Court.Where(r => r.KinId == c.Id)) rec.Posts.Add(new DeathPost { What = "the place of " + CourtSystem.Name(r.Role).ToLowerInvariant() + " at court", Target = "house:court" });
             // said to the head who reads it, of a named person by their sex (docs/VISUAL_SYSTEM.md 1, rule 9): "her purse comes to you"
             string he = c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : "they", him = c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : "them", his = c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their";
             string He = char.ToUpperInvariant(he[0]) + he[1..], His = char.ToUpperInvariant(his[0]) + his[1..];
@@ -446,6 +447,7 @@ public sealed class DynastySystem
             world.Tell("warn", $"{c.Name} of your house has died at {c.Age}{(rec.How.Length > 0 ? ", " + rec.How : "")}" + (rec.Posts.Count > 0 ? ". Left empty: " + string.Join(", ", rec.Posts.Select(x => x.What)) : ""), "dynasty", c.Id);
         }
         LifeSystem.Died(world, c);   // buried and spoken over, while the house still knows whose it is (docs/LIFE.md)
+        Vacancies.Died(world, c);   // the posts of the dead are empty from today: a dead man governs nothing (docs/HOUSEHOLD.md, "Posts a death empties")
 
         if (id == world.ProtagonistId) Succeed(world, c);
         ServiceSystem.Died(world, c);   // a command by service ends that day, and is told to the house that has the seat now (docs/MILITARY.md)
@@ -532,6 +534,7 @@ public sealed class DynastySystem
         InheritedRegard.Pass(world, previous, heir);   // the old head's friends and enemies come with the house (docs/LIFE.md)
         DisownSystem.SeatPassed(world, previous, heir);   // a child struck out with no cause may sue that the will was undutiful (docs/HOUSEHOLD.md)
         ServiceSystem.SeatPassed(world, previous);   // what was asked of the old head by name is not put to the heir (docs/MILITARY.md)
+        Vacancies.HandedOver(world, heir);   // a head holds no seat of the council and no place at court: the heir's lapse, for whoever is named
     }
 
     /// <summary>Does this person stand in the line to the head: of the house, and not struck from it unless nobody else is left to follow?

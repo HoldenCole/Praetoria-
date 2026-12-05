@@ -139,7 +139,7 @@ public sealed class StewardFavourCommand : ICommand
         return HouseholdSystem.Favours.Contains(_favour) ? null : "no such instruction";
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; w.House(w.Char(ActorId)!.HouseId)!.Duty(HouseholdSystem.Steward)!.Favour = _favour; }
+    public void Execute(CommandContext ctx) { var w = ctx.World; var house = w.House(w.Char(ActorId)!.HouseId)!; var d = house.Duty(HouseholdSystem.Steward)!; d.Favour = _favour; HouseholdSystem.KeepOrders(house, d); }
 }
 
 /// <summary>Education (docs/EDUCATION.md). <see cref="Study"/>: what you yourself study (your own choice only).

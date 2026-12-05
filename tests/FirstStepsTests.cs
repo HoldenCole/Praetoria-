@@ -170,20 +170,25 @@ public class FirstStepsTests
     }
 
     [Fact]
-    public void TheNewMan_HasOnlyStepsHeCanTake_AndPutsHisCoinToWorkEitherWay()
+    public void TheNewMan_HasOnlyStepsHeCanTake_AndIsNotToldToSpendWhatHisAimSaves()
     {
         var (w, tc) = Begin("the_new_man"); var p = w.Protagonist!;
         var steps = FirstStepsSystem.StepsOf(w, Cat);
         Assert.DoesNotContain(steps, s => s.Done.Contains("did:build") || s.Done.Contains("did:fleet"));   // he holds no world and no fleet
         Assert.All(steps, s => Assert.True(s.Done.Contains("did:vote") || FirstStepsSystem.NotYet(w, Cat, s) == null, s.Id));   // only the vote waits, for a motion
+        // his aim puts 6,000 credits by for the census: no step tells him to spend the treasury on goods or a venture (docs/QOL_PLAYTEST.md, item 19)
+        Assert.DoesNotContain(steps, s => s.Done.Contains("did:buy") || s.Done.Contains("did:venture"));
+        Assert.Contains(steps, s => s.Text.Contains("Spend nothing yet"));
         Assert.True(Run(tc, new BuyGoodCommand(p.Id, Resource.Materials, 1, Content.Trade)));
-        Assert.True(Step(w, "coin").Done);
-
-        var (w2, tc2) = Begin("the_new_man"); var p2 = w2.Protagonist!; var ctx = Ctx(w2);
-        var found = Content.Businesses.Defs.SelectMany(d => w2.Galaxy!.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal).Select(s => new FoundBusinessCommand(p2.Id, d.Id, s.Id, Content.Businesses, Content.Holdings, Content.Titles)))
-            .First(c => c.CanExecute(ctx));
-        Assert.True(Run(tc2, found));
-        Assert.True(Step(w2, "coin").Done);
+        Assert.False(Step(w, "coin").Done);   // buying does not tick it: looking over the Exchange does
+        FirstStepsSystem.Saw(w, "exchange"); Assert.True(Step(w, "coin").Done);
+        Assert.False(Step(w, "census").Done);
+        FirstStepsSystem.Saw(w, "senate:orders"); Assert.True(Step(w, "census").Done);   // the census is under Senate, Orders, as his aim says
+        // the aim, the ambition and the first years are one list: his own ambition is the Senate, which the census seat serves
+        Assert.Equal("master_the_senate", p.Ambition);
+        var goal = Goals.For(tc, Content)!;
+        Assert.Equal("start", goal.Kind);
+        Assert.NotNull(goal.Own); Assert.DoesNotContain("waits", goal.Own!.Stands);
     }
 
     [Fact]

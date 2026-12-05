@@ -19,6 +19,11 @@ public sealed record Goal(string Kind, string Title, string Why, IReadOnlyList<G
 {
     /// <summary>The first step not yet done, or none.</summary>
     public GoalStep? Next => Steps.FirstOrDefault(s => !s.Done);
+    /// <summary>For a head's aim (<see cref="HouseAims"/>), the year of it, from 1.</summary>
+    public int AimYear { get; init; }
+    /// <summary>The head's own ambition, said in the same list after the house's steps, so the aim and the ambition are one list and not
+    /// two that pull apart (docs/GOALS.md, "One list"). Null when the ambition is the aim, or there is none. It is not counted in the aim.</summary>
+    public GoalStep? Own { get; init; }
     public int Done => Steps.Count(s => s.Done);
 }
 
@@ -58,14 +63,29 @@ public static class Goals
         if (w.InAcademy || w.IsDynastyDead || w.Protagonist is not { Alive: true } p || w.House(p.HouseId) is not { } house) return null;
         var ruin = Ruin(tc, content, house, p);
         var start = Start(w, content, p, house);
-        if (start is { Reached: false, Was: "" }) return start with { Ruin = ruin };
+        if (start is { Reached: false, Was: "" }) return start with { Ruin = ruin, Own = Own(w, p, w.Start) };
         string was = start == null ? "" : start.Was.Length > 0 ? start.Was : $"{start.Title}: done.";
+        // a head's aim, once the start's is over (docs/GOALS.md, "An aim for each head"): the year after one is met says so
+        if (w.Aim is { } ha && ha.HeadId == p.Id && HouseAims.For(w, content, p, house, ha) is { } mine)
+        {
+            string said = ha.MetTurn >= w.Turn - 1 && ha.MetTitle.Length > 0 && !mine.Reached ? $"{ha.MetTitle}: done." : ha.Since >= w.Turn - 1 && !mine.Reached ? was : mine.Was;
+            return mine with { Was = said, Ruin = ruin, Own = Own(w, p, ha.Id) };
+        }
         if (OwnAim.For(w, p) is { } aim)
         {
             var step = new GoalStep(aim.Had ? "Done." : aim.Next.Length > 0 ? aim.Next : "Keep at it.", aim.Had, aim.Stands, aim.Target);
             return new Goal("ambition", AimOf(p.Ambition), aim.Stands, new[] { step }, aim.Progress, aim.Had, was, ruin);
         }
         return start != null ? start with { Ruin = ruin } : ruin == null ? null : RuinOnly(ruin);
+    }
+
+    /// <summary>The head's own ambition as the last line of the aim's list: what it wants, whether it is had, where it stands. When it
+    /// would pull against the house's aim (a purse of one's own filled from a treasury the aim wants kept) it says it waits.</summary>
+    public static GoalStep? Own(World w, Character p, string aim)
+    {
+        if (OwnAim.For(w, p) is not { } own) return null;
+        if (HouseAims.PullsAgainst(p.Ambition, aim)) return new GoalStep("Then, for yourself: " + AimOf(p.Ambition).ToLowerInvariant(), false, "It waits on the house's aim: a purse of your own filled from the treasury would pull against it.", own.Target);
+        return new GoalStep("For yourself: " + AimOf(p.Ambition).ToLowerInvariant(), own.Had, own.Stands, own.Target);
     }
 
     /// <summary>What a sandbox shows of a goal (docs/GOALS.md, "Guided or sandbox"): no aim and no steps, only the warning before
@@ -108,8 +128,7 @@ public static class Goals
                     was = holds >= had ? $"The seat passed with every world kept ({Counted.Worlds(holds)})." : $"The seat passed, and {Counted.Worlds(had - holds)} of {had} {(had - holds == 1 ? "was" : "were")} lost.";
                     return new Goal("start", title, why, Array.Empty<GoalStep>(), 100, holds >= had, was, null);
                 }
-                bool named = house.NamedHeirId.Length > 0 && w.Char(house.NamedHeirId) is { Alive: true };
-                steps.Add(new GoalStep("Name your heir", named, heir == null ? "There is nobody in the line to name." : named ? $"{heir.Name} is named." : $"{heir.Name} stands first in the line, but nobody is named.", "dynasty"));
+                steps.Add(NameHeirStep(w, house, heir));
                 steps.Add(new GoalStep("See your heir married", heir != null && DynastySystem.Spouse(w, heir) != null,
                     heir == null ? "There is no heir." : DynastySystem.Spouse(w, heir) is { } sp ? $"{heir.Name} is married to {sp.Name}." : $"{heir.Name} is not married.", "dynasty:marriages"));
                 bool placed = heir != null && (heir.CareerRank >= 3 || w.Offices.Any(o => o.CharacterId == heir.Id) || w.Magistrates.Any(m => m.CharacterId == heir.Id));
@@ -128,8 +147,7 @@ public static class Goals
                 var worst = against.FirstOrDefault();
                 steps.Add(new GoalStep("Keep your kin with you: no grown relative set against you", against.All(x => x.regard > AgainstAt),
                     worst.c == null ? "There is no grown relative." : $"The coldest is {worst.c.Name}, at {Counted.Figure(worst.regard)} toward you.", "dynasty"));
-                bool named = house.NamedHeirId.Length > 0 && w.Char(house.NamedHeirId) is { Alive: true };
-                steps.Add(new GoalStep("Name your heir", named, heir == null ? "There is nobody in the line to name." : named ? $"{heir.Name} is named." : $"{heir.Name} stands first in the line, but nobody is named.", "dynasty"));
+                steps.Add(NameHeirStep(w, house, heir));
                 steps.Add(new GoalStep("Hold an office of the Reach", office, office ? "You hold one." : "Stand when an office is open on the ladder.", "senate:ladder"));
                 break;
             }
@@ -181,6 +199,15 @@ public static class Goals
         bool reached = steps.All(s => s.Done);
         if (reached && was.Length == 0) was = $"{title}: done.";
         return new Goal("start", title, why, steps, steps.Count == 0 ? 0 : steps.Count(s => s.Done) * 100 / steps.Count, reached, reached ? was : "", null);
+    }
+
+    /// <summary>"Name your heir": done when someone is named, the heir the law gives included (naming them confirms the line, and costs
+    /// nothing). It is done under Dynasty, Ambitions, where the heir is named (docs/QOL_PLAYTEST.md, bug B3).</summary>
+    public static GoalStep NameHeirStep(World w, House house, Character? heir)
+    {
+        bool named = house.NamedHeirId.Length > 0 && w.Char(house.NamedHeirId) is { Alive: true };
+        return new GoalStep("Name your heir", named, heir == null ? "There is nobody in the line to name." : named ? $"{heir.Name} is named."
+            : $"{heir.Name} stands first in the line by law, but nobody is named. Confirm {Pronoun.Him(heir)} under Dynasty, Ambitions: it costs nothing, and the line holds whatever comes.", "dynasty:ambitions");
     }
 
     /// <summary>The steps of an officer's goal: a command, a victory and a rank.</summary>

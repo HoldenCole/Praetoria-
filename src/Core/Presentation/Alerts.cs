@@ -221,6 +221,7 @@ public static class Alerts
         if (house.Court.Any(r => r.UnpaidYears > 0)) Add(Household, Danger, "The household's wages are unpaid", "house:court");
         if (w.MarriageOf(w.ProtagonistId) is { Estranged: true }) Add(Family, Danger, "You and your spouse live apart", "dynasty:marriages");
         if (m.Crises != null) foreach (var c in m.Crises.Active) Add(Crisis, Danger, $"Crisis: {c.Name} (severity {c.Severity})", "senate:offices");
+        EmptyPosts.Alerts(w, content, list);   // a post a death or a succession emptied, each with the best to take it (docs/HOUSEHOLD.md, "Posts a death empties")
         return list.Select((a, i) => (a, i)).OrderBy(x => Rank(x.a.Severity)).ThenBy(x => x.i).Select(x => x.a).ToList();
     }
 

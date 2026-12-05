@@ -196,7 +196,7 @@ else
         }
         @if (_succession != null)
         {
-            <SuccessionInterstitial Record="_succession" OnClose="CloseSuccession" />
+            <SuccessionInterstitial Record="_succession" OnClose="CloseSuccession" OnGo="Go" />
         }
         @if (_cards.Count > 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } mw)
         {
@@ -310,6 +310,7 @@ else
         var n = new List<Toasts.Note>();
         if (G.LastNotice != null) n.Add(new("anticlockwise-rotation", "Notice", G.LastNotice));
         if (_savedFlash) n.Add(new("save", "Saved", _flashText));
+        if (_saveFail.Length > 0) n.Add(new("save", "Not saved", _saveFail));
         if (_aimNote.Length > 0) n.Add(new("laurels", "Guidance", _aimNote));
         if (_exportNote.Length > 0) n.Add(new("export", "Export", _exportNote, true));
         return n;
@@ -321,7 +322,7 @@ else
         if (_perfRender != 0) { Console.WriteLine($"PERF render after the turn: {System.Diagnostics.Stopwatch.GetElapsedTime(_perfRender).TotalMilliseconds:F0} ms"); _perfRender = 0; }
         if (G.Turn != null) await CheckPrimer();
         await FirstYearsCheck();
-        if (first) { _self = DotNetObjectReference.Create(this); try { await JS.InvokeVoidAsync("praetoria.keys", _self); } catch { } }
+        if (first) { _self = DotNetObjectReference.Create(this); try { await JS.InvokeVoidAsync("praetoria.keys", _self); await JS.InvokeVoidAsync("praetoriaSaves.watch", _self); } catch { } }
         try { await JS.InvokeVoidAsync("praetoriaFx.paint"); await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { }
     }
 
@@ -403,6 +404,8 @@ else
                 _succession = G.World.Successions.LastOrDefault(s => s.HeirId == G.World.ProtagonistId) ?? new SuccessionRecord { Turn = G.World.Turn, Generation = G.World.Counter("generation"), DeceasedId = _lastProtagonist, DeceasedName = G.World.Char(_lastProtagonist)?.Name ?? "", DeceasedAge = G.World.Char(_lastProtagonist)?.Age ?? 0, HeirId = G.World.ProtagonistId, HeirName = G.World.Protagonist?.Name ?? "", HeirAge = G.World.Protagonist?.Age ?? 0 };
             }
             _lastProtagonist = G.World.ProtagonistId;
+            // a saga just begun is saved at once, so a page closed in its first year still has it (docs/QOL_PLAYTEST.md, B1)
+            if (G.TakeBegun()) _ = InvokeAsync(() => Autosave(roll: true));
         }
         InvokeAsync(StateHasChanged);
     }
@@ -418,12 +421,25 @@ else
             if (G.Court().Briefing.FirstOrDefault(b => b.Item.Question?.Key == key) is { } asked) { _enterShown.Add(asked.Item); _openReport = asked; }
             return;
         }
+        // a post a death emptied (docs/HOUSEHOLD.md, "Posts a death empties"): its window opens, and the best to take it is offered there
+        if (id.StartsWith(EmptyPosts.Go, StringComparison.Ordinal))
+        {
+            if (G.World is { } fw && EmptyPosts.Find(fw, G.Content!, id[EmptyPosts.Go.Length..]) is { } post) { Go(post.Window); OfferPost(post); }
+            return;
+        }
         int i = id.IndexOf(':'); string screen = i < 0 ? id : id[..i], tab = i < 0 ? "" : id[(i + 1)..];
         if (screen == "you") screen = "character"; if (screen == "worlds") screen = "planets";
         // a place on the map is its subject: the map comes forward on that system, with its panel open (docs/PLAYTHROUGH.md 15)
         if (screen == "fleet") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.PickFleet(tab); return; }
         if (screen == "galaxy") { _screen = "galaxy"; if (tab.Length > 0) _ = _map?.Select(tab); return; }
         _screen = screen; _tab = tab; _tabStamp++;
+    }
+    /// <summary>The best of the house for an empty post, offered in one click; "Leave it" leaves the post's window open to choose another.</summary>
+    private void OfferPost(EmptyPost post)
+    {
+        if (post.Best is not { } best || post.Fill is not { } fill) return;
+        G.Ask("Name " + best.Name + "?", post.What + " is empty " + post.Was + ". " + best.Name + " is the best of the house to take it: " + post.BestSays + ". To choose another, leave this and choose in the window behind.",
+            "Name " + Praetoria.Core.Events.TextRenderer.First(best.Name), () => G.Execute(fill));
     }
     private void Teach(string mode) => G.Execute(new SetTutorialCommand(G.World!.ProtagonistId, mode));
     /// <summary>The seat has passed: the heir lands on their register's home screen, so the change of life is seen at once.</summary>
@@ -494,7 +510,7 @@ else
         if (!_briefAsked) { _briefAsked = true; try { _briefEvery = await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.brief.every") == "1"; } catch { } }
         _brief = _briefEvery && !cadet && G.World is { InAcademy: false, IsDynastyDead: false } bw && YearInBrief.For(bw, G.Content!).Count > 0;
         QueueCards(cadet);   // the year's moments open first, one at a time: the year in brief and the first visitor wait for them
-        using (Praetoria.Core.Diagnostics.Perf.Time("client:autosave to the browser")) await Autosave();
+        using (Praetoria.Core.Diagnostics.Perf.Time("client:autosave to the browser")) await Autosave(roll: true);
         if (Praetoria.Core.Diagnostics.Perf.Enabled)
         {
             // ?perf in the address: where the year's seconds went, in the console (rendering is whatever is left after this line)
@@ -560,24 +576,54 @@ else
     private void LoadSave(string json)
     {
         _saves = false; _openReport = null; _enterShown.Clear(); _succession = null; _brief = false; _passingOut = false; _epilogueDismissed = false; _primerChecked = true;
-        try { G.LoadJson(json); if (G.World is { InAcademy: false }) _screen = "galaxy"; } catch { G.Ask("That save could not be loaded", "It may have been made by a newer version of the game, or the browser may have cut it short.", "Close", () => { }, "Close"); }
+        try { G.LoadJson(json); _savedAt = G.Version; if (G.World is { InAcademy: false }) _screen = "galaxy"; } catch { G.Ask("That save could not be loaded", "It may have been made by a newer version of the game, or the browser may have cut it short.", "Close", () => { }, "Close"); }
         StateHasChanged();
     }
     /// <summary>Take back the last thing done this year (docs/PLAYTHROUGH.md, a first game).</summary>
     private void Undo() { _openReport = null; G.Undo(); StateHasChanged(); }
-    private async Task Autosave()
+    /* The running saga is kept as the saga begins, as each year opens (the year before moving down to the earlier years: roll), when
+       Save is pressed, and as the page is hidden or closed (docs/WEB_CLIENT.md, "Saves"; js/saves.js). A save the browser will not take
+       says so, and keeps saying so until one goes in (docs/QOL_PLAYTEST.md, B2): the running saga is then still the one saved before. */
+    private string _saveFail = ""; private int _savedAt = -1; private string _leaveLabel = ""; private int _leaveAt;
+    private async Task<bool> Autosave(bool roll = false)
     {
         try
         {
-            string json = G.SaveJson(); long t = System.Diagnostics.Stopwatch.GetTimestamp();
-            await JS.InvokeVoidAsync("praetoria.save", GameClient.AutosaveKey, json); _hasAutosave = true;
+            string json = G.SaveJson(); long t = System.Diagnostics.Stopwatch.GetTimestamp(); int at = G.Version;
             // what the saved saga is, for the Continue button on the title (docs/PLAYTHROUGH.md: "Continue names the saga and the year")
-            if (G.World?.Protagonist != null) { _saveLabel = G.SaveLabel(); await JS.InvokeVoidAsync("praetoria.save", GameClient.AutosaveKey + ":label", _saveLabel); }
-            if (Praetoria.Core.Diagnostics.Perf.Enabled) Console.WriteLine($"PERF save call returned after {System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds:F0} ms ({json.Length} chars)");
+            string? label = G.World?.Protagonist != null ? G.SaveLabel() : null;
+            if (roll) await SaveStore.Roll(JS);
+            var r = await SaveStore.Put(JS, GameClient.AutosaveKey, json, label);
+            if (Praetoria.Core.Diagnostics.Perf.Enabled) Console.WriteLine($"PERF save call returned after {System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds:F0} ms ({json.Length} chars, {r.Stored} kept)");
+            Saved(r.Ok, label, at);
+            return r.Ok;
         }
-        catch { }
+        catch { Saved(false, null, 0); return false; }
     }
-    private async Task SaveLocal() { await Autosave(); _flashText = "Saved."; _savedFlash = true; StateHasChanged(); await Task.Delay(1500); _savedFlash = false; StateHasChanged(); }
+    /// <summary>What a save came to: the title's Continue names what went in, and a save that did not go in is said until one does.</summary>
+    private void Saved(bool ok, string? label, int at)
+    {
+        if (ok) { _hasAutosave = true; _saveLabel = label ?? ""; _savedAt = at; _saveFail = ""; return; }
+        _saveFail = "The browser has no room left, and this was not saved" + (_saveLabel.Length > 0 ? ": the running saga is still " + _saveLabel + "." : ".")
+                  + " Delete a kept save in Saves, or Export the saga to a file from the game menu.";
+        StateHasChanged();
+    }
+    /// <summary>The page is being hidden or closed (js/saves.js): the save, at once, with its label before it, or nothing when nothing has
+    /// changed since the last. It is called from script and must not wait on anything.</summary>
+    [JSInvokable]
+    public string SaveOnLeave()
+    {
+        if (G.Turn == null || G.World == null || G.Version == _savedAt) return "";
+        try { _leaveAt = G.Version; _leaveLabel = G.World.Protagonist != null ? G.SaveLabel() : ""; return _leaveLabel + "\u0001" + G.SaveJson(); }
+        catch { return ""; }
+    }
+    /// <summary>What came of the save made as the page was hidden.</summary>
+    [JSInvokable] public void SavedOnLeave(bool ok) { Saved(ok, _leaveLabel.Length > 0 ? _leaveLabel : null, _leaveAt); if (ok) StateHasChanged(); }
+    private async Task SaveLocal()
+    {
+        if (!await Autosave()) return;
+        _flashText = "Saved."; _savedFlash = true; StateHasChanged(); await Task.Delay(1500); _savedFlash = false; StateHasChanged();
+    }
     private async Task Download()
     {
         string file = $"praetoria-year{G.World!.Turn}.json";
@@ -585,7 +631,7 @@ else
         catch { _exportNote = "The export could not be written."; }
         StateHasChanged(); await Task.Delay(5000); _exportNote = ""; StateHasChanged();
     }
-    private async Task ContinueAutosave() { try { var json = await JS.InvokeAsync<string?>("praetoria.load", GameClient.AutosaveKey); if (!string.IsNullOrEmpty(json)) G.LoadJson(json); } catch { } }
+    private async Task ContinueAutosave() { try { var json = await JS.InvokeAsync<string?>("praetoria.load", GameClient.AutosaveKey); if (!string.IsNullOrEmpty(json)) { G.LoadJson(json); _savedAt = G.Version; } } catch { } }
     private void LoadFromJson(string json) { try { G.LoadJson(json); } catch { } }
     /// <summary>Quit asks first, and says what is kept (docs/PLAYTHROUGH.md 2).</summary>
     private void Abandon()

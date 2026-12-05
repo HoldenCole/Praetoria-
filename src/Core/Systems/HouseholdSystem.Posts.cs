@@ -97,7 +97,7 @@ public sealed partial class HouseholdSystem
     }
     public static void Instruct(World w, Character head, string role, string instruction)
     {
-        var house = w.House(head.HouseId)!; var d = house.Duty(role)!; if (d.Favour == instruction) return; d.Favour = instruction;
+        var house = w.House(head.HouseId)!; var d = house.Duty(role)!; if (d.Favour == instruction) return; d.Favour = instruction; KeepOrders(house, d);
         w.Log($"{head.Name} tells the {RoleName(role).ToLowerInvariant()}: {InstructionName(w, role, instruction).ToLowerInvariant()}.");
     }
 
