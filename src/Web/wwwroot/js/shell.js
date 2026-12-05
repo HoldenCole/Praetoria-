@@ -53,6 +53,18 @@
       root.style.setProperty('--ob-top', Math.round(low + .6 * rem - top) + 'px');
     }
   }
+  /** The top bar folds as it does under 1500px (the class tb-fold on <html>, read by the same rules as ui-w1500) whenever its stocks
+   *  will not fit unfolded: the figures grow with the house (a purse of 2,000, manpower 45/80), and at 1600px the bar ran past the
+   *  screen's edge and took the menu with it. Measured unfolded once when it folds, and again only when its figures change. */
+  let foldNeed = 0, foldText = '';
+  function fold() {
+    const root = document.documentElement, bar = q('.gs-shell.game .topbar');
+    if (!bar || root.classList.contains('ui-w1500')) { root.classList.remove('tb-fold'); foldNeed = 0; return; }
+    const text = bar.textContent, folded = root.classList.contains('tb-fold');
+    if (!folded) { if (bar.scrollWidth > bar.clientWidth + 1) { foldNeed = bar.scrollWidth; foldText = text; root.classList.add('tb-fold'); } return; }
+    if (text !== foldText) { root.classList.remove('tb-fold'); foldNeed = bar.scrollWidth; foldText = text; root.classList.toggle('tb-fold', foldNeed > bar.clientWidth + 1); return; }
+    if (bar.clientWidth >= foldNeed + 1) root.classList.remove('tb-fold');
+  }
   /** The system nearest the middle of the view (inside a system, that system). */
   function nearest(g) {
     if (!g || !g.model || !g.model.systems) return '';
@@ -75,7 +87,7 @@
     const m = modeOf(g); if (m !== mode) { mode = m; ref?.invokeMethodAsync('MapMode', m).catch(() => { }); }
     const cap = q('.gs-shell.game .console [data-near]'); if (cap) { const n = nearest(g); if (cap.textContent !== n) cap.textContent = n; }
     const nw = document.documentElement.classList.contains('ui-w1500'); if (nw !== narrow) { narrow = nw; ref?.invokeMethodAsync('Narrow', nw).catch(() => { }); }
-    layout();
+    fold(); layout();
   }
   const zoom = f => { const g = galaxy(); if (g) g.zoom(f); };
   // the map moves while an arrow or W A S D is held (docs/QOL_PLAYTEST.md, item 5), by a part of the view a second whatever the zoom; a
