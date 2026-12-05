@@ -74,7 +74,7 @@ else
         <div class="vcard ex-board" data-board="@c.Id">
             <Row Name="@c.Name" SubText="@($"you hold {c.Held * 100 / Math.Max(1, c.Shares)}% · {Money.Show(c.Cash)} credits in hand · pays out {c.PayoutPct}% of what it earns")">
                 <Picture><span class="ui-medal hs-medal lit"><Icon Name="coins-pile" Tone="brass" Size="22" /></span></Picture>
-                <Cells><Cell Icon="credits" Value="@Money.Show(c.Cash)" Tip="Cash in hand" /></Cells>
+                <Cells><Cell Icon="credits" Value="@Money.Show(c.Cash)" Word="in hand" Tip="Cash in hand" /></Cells>
             </Row>
             <div class="ex-under">
                 <div class="hs-line">

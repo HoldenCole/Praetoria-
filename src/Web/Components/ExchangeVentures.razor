@@ -40,8 +40,8 @@
             <Row Name="@b.Name" SubText="@($"{b.KindName} · level {b.Level} of {b.MaxLevel}{(b.SystemName != null ? $" · {b.SystemName}" : "")}{(b.CompanyName != null ? $" · held by {b.CompanyName}" : "")}")" Tip="@($"Pays {(b.Yield.Length == 0 ? "nothing" : b.Yield)}{(b.Charter != null ? $"; charter {b.Charter}" : "")}")">
                 <Picture>@if (raw != null && G.WorkPicture(raw.Kind) is { } art) { <span class="ui-thumb"><img src="@art" alt="" loading="eager" decoding="async" /></span> } else { <span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span> }</Picture>
                 <Cells>
-                    <Cell Icon="credits" Value="@(HouseScreen.Sg(b.Earnings) + " a year")" Class="@(b.Earnings > 0 ? "ui-up" : "ui-down")" Tip="What it earns a year at this year's prices" />
-                    <Cell Icon="money-stack" Value="@Money.Show(b.Value)" Tip="Its worth: six years of what it earns now, half its book at least" />
+                    <Cell Icon="credits" Value="@HouseScreen.Sg(b.Earnings)" Word="credits a year" Class="@(b.Earnings > 0 ? "ui-up" : "ui-down")" Tip="What it earns a year at this year's prices" />
+                    <Cell Icon="money-stack" Value="@Money.Show(b.Value)" Word="worth" Tip="Its worth: six years of what it earns now, half its book at least" />
                 </Cells>
                 <Action><Plate Label="Expand" Icon="upgrade" Small="true" Locked="@(b.Expand.Refusal != null)" Disabled="@(b.Expand.Refusal != null)" ShowNeed="false" Need="@(b.Expand.Refusal ?? "")" Tip="@b.Expand.Label" OnClick="() => G.Execute(new ExpandBusinessCommand(pid, bid0, c.Businesses))" /></Action>
             </Row>
@@ -106,7 +106,7 @@
             <div class="vcard offer">
             <Row Name="@o.BusinessName" SubText="@($"{o.KindName}{(o.SystemName != null ? $" · {o.SystemName}" : "")} · from {o.FromName}. {Cap(o.Reason)}.")">
                 <Picture><span class="ui-thumb hs-thumb-none"><Icon Name="receive-money" Tone="good" Size="20" /></span></Picture>
-                <Cells><Cell Icon="credits" Value="@($"+{Money.Show(o.PerYear)} a year")" Class="ui-up" Tip="What it yields is goods, not coin: this is what a year of it is worth at today's prices, after its keep and the charter." /></Cells>
+                <Cells><Cell Icon="credits" Value="@("+" + Money.Show(o.PerYear))" Word="credits a year" Class="ui-up" Tip="What it yields is goods, not coin: this is what a year of it is worth at today's prices, after its keep and the charter." /></Cells>
                 <Action><Plate Label="Take it" Small="true" CostIcon="credits" CostText="@Money.Show(o.Price)" Locked="@(o.Refusal != null)" Disabled="@(o.Refusal != null)" ShowNeed="false" Need="@(o.Refusal ?? "")" Tip="@($"Take it for {Money.Credits(o.Price)}")" OnClick="() => G.Execute(new AcceptVentureOfferCommand(pid, oid, vs))" /></Action>
             </Row>
             </div>

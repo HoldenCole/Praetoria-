@@ -168,7 +168,7 @@
                         <Row Name="@($"{(o.Sell ? "Sell" : "Buy")} {o.Units} {Resource.Label(o.Good).ToLowerInvariant()} every year")" SubText="@(o.LastTurn >= 0 ? o.LastSays : $"Given in year {o.Since}: it runs first as this year ends.")" Class="ex-standing-row" data-standing-order="@o.Good" OnClick="() => _sel = og"
                              Tip="@($"{(o.Sell ? "Sold" : "Bought")} at the turn of every year. At this year's price: {(pv.units > 0 ? $"{pv.units} for {Money.Exact(pv.exact)}" : "nothing")}{(pv.why != null ? $" ({pv.why})" : "")}.\nkey: Click for the good")">
                             <Picture><span class="ui-medal hs-medal"><Icon Name="@IconOf(o.Good)" Tone="@ToneOf(o.Good)" Size="20" /></span></Picture>
-                            <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Tip="At this year's price, a year" /></Cells>
+                            <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Word="credits a year" Tip="At this year's price, a year" /></Cells>
                             <Action><Plate Label="Stop it" Small="true" Stop="true" Tip="@($"Stop it: nothing more of {Resource.Label(o.Good).ToLowerInvariant()} is {(o.Sell ? "sold" : "bought")} by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, og, false, 0, t))" /></Action>
                         </Row>
                     }

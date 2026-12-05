@@ -723,7 +723,7 @@
                                 string? hireNo = new HireOutFleetCommand(pid, f.Id, em.Id).Refusal(G.Ctx); string emId = em.Id;
                                 <div class="mf-hire">
                                     <Sigil HouseId="@em.Id" Accent="@em.AccentColor" Size="18" /><b>@em.Name</b>
-                                    <span class="ui-cell"><Icon Name="credits" Tone="brass" Size="15" />@Money.Show(MercenarySystem.PayOf(fleet))<small> a year</small></span>
+                                    <span class="ui-cell"><Icon Name="credits" Tone="brass" Size="15" />@Money.Show(MercenarySystem.PayOf(fleet))<i class="fw">credits</i><small> a year</small></span>
                                     <Plate Label="Hire out" Small="true" Locked="@(hireNo != null)" Disabled="@(hireNo != null)" ShowNeed="false" Need="@Cap(hireNo ?? "")" data-hire-to="@em.Id" Tip="@("[swap-bag] Hire it out to " + em.Name + "\n" + (hireNo != null ? Cap(hireNo) : MercenarySystem.Says(w, fleet, em)))" OnClick="() => AskHire(fid, emId)" />
                                     @if (hireNo != null) { <small class="ui-mute">@Cap(hireNo)</small> }
                                 </div>

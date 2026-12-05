@@ -39,7 +39,7 @@
                     string tip = no != null ? $"[padlock] {Named(o)}\nYou cannot decree it now. {Cap(no)}.\n{Minds(o)}" : Title(ld, od);
                     <span class="lw-cell" title="@tip">
                     <button class='lw-pl @(no != null ? "off" : "")' data-local-option="@Key(law.Id, o.Id)" disabled="@(no != null)" title="@tip" @onclick="() => Ask(ld, od, cmd)">
-                        <span class="lw-pn">@LawsScreen.PlateName(o.Name)</span>@LawsScreen.MarksOf(fx)@if (left > 0) { <span class="lw-pc lock"><Icon Name="padlock" Tone="ivory" Size="13" /></span> } else { <span class="lw-pc"><Icon Name="public-speaker" Tone="ivory" Size="14" />@law.Cost</span> }
+                        <span class="lw-pn">@LawsScreen.PlateName(o.Name)</span>@LawsScreen.MarksOf(fx)@if (left > 0) { <span class="lw-pc lock"><Icon Name="padlock" Tone="ivory" Size="13" /></span> } else { <span class="lw-pc"><Icon Name="public-speaker" Tone="ivory" Size="14" />@law.Cost<i class="fw">influence</i></span> }
                     </button>
                     </span>
                 }

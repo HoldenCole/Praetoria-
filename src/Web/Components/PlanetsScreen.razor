@@ -108,7 +108,7 @@
                             <div class="wc-nm"><b>@gw.Provinces[gi].City</b>@if (gb != null) { <span class="wc-work @(gstands ? "on" : "")" title="@($"[build] {gb.Name}\n{(gstands ? "It stands" : "Not yet raised")}")"><Icon Name="build" Tone="@(gstands ? "brass" : "ivory")" Size="14" /><span class="visually-hidden">@(gstands ? "work stands" : "work unraised")</span></span> }</div>
                             <div class="wc-sub"><span>@gk.Name</span> · <span>on @gw.Name</span> · <span>@Census.Short(CitySystem.Citizens(w, c.Holdings, gw, gi))</span> · <span class="wc-holder">@if (gholder != null) { <Sigil HouseId="@gholder.Id" Accent="@gholder.AccentColor" Size="14" /> }<span class="@(gholder?.Id == house.Id ? "wl-own" : "")">@(gholder?.Id == house.Id ? "your house" : gholder?.Name ?? "nobody")</span></span></div>
                         </div>
-                        <div class="wc-figs">@foreach (var (ic, tone, val, tip) in CityFigures(gk).Take(3)) { <span class="ui-cell" title="@tip"><Icon Name="@ic" Tone="@tone" Size="15" />@val</span> }</div>
+                        <div class="wc-figs">@foreach (var (ic, tone, val, tip) in CityFigures(gk).Take(3)) { <span class="ui-cell" title="@tip"><Icon Name="@ic" Tone="@tone" Size="15" />@val<i class="fw">@CityWord(ic)</i></span> }</div>
                         <Icon Name="chev" Size="12" Class="flat wr-chev" />
                     </div>
                 }
@@ -176,9 +176,9 @@
                                 <div class="ww-sub">@Cap(n.PlanetClass) world · @if (owner != null) { <Sigil HouseId="@owner.Id" Accent="@owner.AccentColor" Size="14" /><span class="@(n.IsPlayerTerritory ? "wl-own" : "")">@(n.IsPlayerTerritory ? "yours" : owner.Name)</span> } else { <span class="ui-mute">nobody's</span> }</div>
                             </div>
                             <div class="ww-cells">
-                                @if (n.Population > 0) { <Cell Icon="shaking-hands" Tone="@(n.Unrest >= 50 ? "ember" : "good")" Value="@((100 - n.Unrest).ToString())" Class="@(n.Unrest >= 50 ? "ui-down" : "")" Tip="@($"[shaking-hands] Loyalty {100 - n.Unrest}\nA hundred less the unrest; below 50 the world is restless")" /> } else { <span class="ui-cell ww-empty"></span> }
+                                @if (n.Population > 0) { <Cell Icon="shaking-hands" Tone="@(n.Unrest >= 50 ? "ember" : "good")" Value="@((100 - n.Unrest).ToString())" Word="loyalty" Class="@(n.Unrest >= 50 ? "ui-down" : "")" Tip="@($"[shaking-hands] Loyalty {100 - n.Unrest}\nA hundred less the unrest; below 50 the world is restless")" /> } else { <span class="ui-cell ww-empty"></span> }
                                 @if (n.PlanetHoldingId != null) { <Cell Icon="sprout" Tone="good" Value="@n.Prosperity.ToString()" Tip="@($"[sprout] Prosperity {n.Prosperity}")" /> } else { <span class="ui-cell ww-empty"></span> }
-                                @if (n.Population > 0 && planet != null) { <Cell Icon="population" Tone="ivory" Value="@Census.Short(Census.Citizens(w, planet))" Tip="@($"[population] {Census.Say(Census.Citizens(w, planet))} citizens\nScale {n.Population}")" Class="ww-pop" /> } else { <span class="ui-cell ww-empty ww-pop"></span> }
+                                @if (n.Population > 0 && planet != null) { <Cell Icon="population" Tone="ivory" Value="@Census.Short(Census.Citizens(w, planet))" Word="citizens" Tip="@($"[population] {Census.Say(Census.Citizens(w, planet))} citizens\nScale {n.Population}")" Class="ww-pop" /> } else { <span class="ui-cell ww-empty ww-pop"></span> }
                                 <span class="ww-riches">
                                     @if (n.Deposits is { Count: > 0 }) { foreach (var d in n.Deposits) { <span class="ww-dep" title="@($"[{d.Key}] {Resource.Label(d.Key)} deposit\nRichness {d.Value}")"><Icon Name="@d.Key" Tone="@(d.Key == "isotopes" ? "ember" : d.Key == "rare_earths" ? "ivory" : "steel")" Size="15" /><small>@d.Value</small></span> } }
                                     @if (n.Stations > 0) { <span class="ww-dep" title="@($"[station] {Counted.Stations(n.Stations)} in orbit")"><Icon Name="station" Tone="ivory" Size="15" /><small>@n.Stations</small></span> }
@@ -219,6 +219,8 @@
 
 @code {
     /// <summary>What a great city gives, as up to three icon-and-number figures (the sentence is the row's tooltip).</summary>
+    /// <summary>The word beside a city's figure (the persona playtest, wish 11): the store it yields, or what the figure moves.</summary>
+    private static string CityWord(string icon) => icon switch { "sprout" => "prosperity", "threat" => "unrest", "checked-shield" => "defence", "manpower" => "muster", _ => FigureWords.Of(icon) };
     private static IEnumerable<(string icon, string tone, string value, string tip)> CityFigures(CityKind k)
     {
         foreach (var r in Resource.All.Where(r => k.Yield.Get(r) != 0)) yield return (r, r == Resource.Credits ? "brass" : "ivory", "+" + Money.Of(r, k.Yield.Get(r)), $"+{Money.Of(r, k.Yield.Get(r))} {Resource.Label(r)} a year");

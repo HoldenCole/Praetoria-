@@ -34,7 +34,7 @@
                         <span class="ui-cell" title="How good they are at it, of five. It is what the position is worth where it acts. One of the commons grows a point better every six years in the place.">@skill<small>&nbsp;of @CourtSystem.MaxSkill</small></span>
                         @if (r.KinId.Length == 0)
                         {
-                            <Cell Icon="credits" Value="@Math.Max(0, r.Wage + lawWage).ToString()" Tip="Their wage a year, in single credits" />
+                            <Cell Icon="credits" Value="@Math.Max(0, r.Wage + lawWage).ToString()" Word="credits a year" Tip="Their wage a year, in single credits" />
                             <span class="ui-cell @(r.Loyalty < 30 ? "ui-down" : "")" title="How far they are the house's own. It grows each year they are paid and falls hard each year they are not. At 60 they stay through unpaid years; under it, two unpaid years and they go.">@r.Loyalty<small>&nbsp;loyal</small></span>
                         }
                     }

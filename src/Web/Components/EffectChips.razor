@@ -3,7 +3,9 @@
    signed figure, green or red by whether it is good for you; a person's effect is their face, ringed in their house's colour. The event
    window's choices draw what an answer would do with them, and what came of an answer draws what it did, with the real figures, in the
    same chips (EventWindow's outcome, and the box ConfirmBox shows for an act from another window). With Tips, each chip carries its own
-   tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "+N" chip whose tooltip names them. *@
+   tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "+N" chip whose tooltip names them.
+   A chip whose figure is a number says its word beside it in the labels' muted ink ("+12 legitimacy", "−2 influence": Core's FigureWords;
+   the persona playtest, wish 11); a chip whose figure is a word already ("Step up", "War") needs none. *@
 @{
     var w = G.World; var shown = Max > 0 && Items.Count > Max ? Items.Take(Max - 1).ToList() : Items.ToList(); var rest = Items.Skip(shown.Count).ToList();
 }
@@ -13,11 +15,11 @@
         string? tip = Tips ? Tip(it) : null;
         @if (it.PersonId.Length > 0 && w?.Char(it.PersonId) is { } pc)
         {
-            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
+            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
         else
         {
-            <span class="chip" title="@tip" data-chip="@it.Kind"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b></span>
+            <span class="chip" title="@tip" data-chip="@it.Kind"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
     }
     @if (rest.Count > 0) { <span class="chip more" title="@(Tips ? "[plus] " + rest.Count + " more\n" + string.Join("\n", rest.Select(Line)) : null)" data-chip="more"><b>+@rest.Count</b></span> }
@@ -48,4 +50,10 @@
         _ => "ivory"
     };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>The word beside a chip's figure, or nothing where the figure is a word already.</summary>
+    private static RenderFragment Word(StakeItem it) => __builder =>
+    {
+        string word = FigureWords.Of(it);
+        if (word.Length > 0) { <i class="fw">@word</i> }
+    };
 }

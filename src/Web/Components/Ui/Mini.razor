@@ -1,6 +1,8 @@
 @* A bundle of goods as small icons and figures in one line, for a table cell (the build list: "120 credits, 40 materials" reads as the
    credits and materials glyphs with their figures). Credits in the books' hundreds as everywhere; a dash when the bundle is empty. The
-   whole bundle in words is the tooltip. *@
+   whole bundle in words is the tooltip. With Words each figure says its word beside it ("12 credits 20 materials": the persona playtest,
+   wish 11), as the shipyard's costs do; the build list's seven columns keep to the glyphs, each named in its column's head and its
+   row's tooltip, where a word to each would not fit. *@
 @{ var parts = Resource.All.Where(r => R.Get(r) != 0).ToList(); }
 @if (parts.Count == 0) { <span class="ui-mini ui-mute" title="nothing">–</span> }
 else
@@ -9,7 +11,7 @@ else
         @foreach (var r in parts)
         {
             int v = R.Get(r);
-            <span class="ui-mini-p"><Icon Name="@r" Tone="@(r == Resource.Credits ? "brass" : "ivory")" Size="12" />@(v < 0 ? "−" : Plus ? "+" : "")@Money.Of(r, Math.Abs(v))</span>
+            <span class="ui-mini-p"><Icon Name="@r" Tone="@(r == Resource.Credits ? "brass" : "ivory")" Size="12" />@(v < 0 ? "−" : Plus ? "+" : "")@Money.Of(r, Math.Abs(v))@if (Words) { <i class="fw">@FigureWords.Of(r, Money.Of(r, Math.Abs(v)))</i> }</span>
         }
     </span>
 }
@@ -17,4 +19,6 @@ else
     [Parameter, EditorRequired] public Resources R { get; set; } = new();
     /// <summary>Put a plus before what is above nought (a yield).</summary>
     [Parameter] public bool Plus { get; set; }
+    /// <summary>Each figure with its word beside it.</summary>
+    [Parameter] public bool Words { get; set; }
 }

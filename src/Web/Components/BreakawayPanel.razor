@@ -64,7 +64,7 @@
     @if (own == null && !greatWar)
     {
         <div class="sn-acts sn-pad suit-acts">
-            <Plate Label="Stir the camps" Small="true" Icon="cowled" Locked="@(noStir != null)" Disabled="@(noStir != null)" Tip="@(noStir ?? StirTip)" OnClick="() => G.Execute(new SecessionCommand(pid, SecessionCommand.Stir, string.Empty, string.Empty, ps))"><Cost><Icon Name="public-speaker" Tone="brass" Size="14" />@PolitySystem.StirInfluence <Icon Name="credits" Tone="brass" Size="14" />@Money.Show(PolitySystem.StirCredits)</Cost></Plate>
+            <Plate Label="Stir the camps" Small="true" Icon="cowled" Locked="@(noStir != null)" Disabled="@(noStir != null)" Tip="@(noStir ?? StirTip)" OnClick="() => G.Execute(new SecessionCommand(pid, SecessionCommand.Stir, string.Empty, string.Empty, ps))"><Cost><Icon Name="public-speaker" Tone="brass" Size="14" />@PolitySystem.StirInfluence<i class="fw">influence</i> <Icon Name="credits" Tone="brass" Size="14" />@Money.Show(PolitySystem.StirCredits)<i class="fw">credits</i></Cost></Plate>
             @if (stirLine.Length > 0) { <span class="sn-say ui-warn-t">@stirLine</span> }
             @if (noStir != null) { <span class="sn-no">@Cap(noStir)</span> }
         </div>
@@ -134,7 +134,7 @@
             <div class="sn-ent rung-row" data-region="@rid">
                 <span class="sn-ic"><Icon Name="region" Tone="ivory" Size="22" /></span>
                 <div class="sn-ent-main">
-                    <div class="sn-hd"><b class="sn-nm">@r.Name</b><span class="sn-sub">@r.Ring</span><span class="sn-fig" title="Worlds you hold of the region's"><Icon Name="ringed-planet" Tone="ivory" Size="15" />@mine<small>/@total</small></span></div>
+                    <div class="sn-hd"><b class="sn-nm">@r.Name</b><span class="sn-sub">@r.Ring</span><span class="sn-fig" title="Worlds you hold of the region's"><Icon Name="ringed-planet" Tone="ivory" Size="15" />@mine<small>/@total</small><i class="fw">@FigureWords.Of("world", total.ToString())</i></span></div>
                     <div class="sn-tx">@holdLine</div>
                     <div class="sn-tx @(temper <= 0 ? "ui-dim" : "ui-warn-t")">@temperLine</div>
                     @if (alone.tests.Count > 0)

@@ -364,7 +364,7 @@
             @if (sen.MayPropose || _showForms)
             {
                 <Section Title="What may be moved" Count="@sen.Proposals.Count.ToString()" Info="Each kind of motion, what it costs in influence and what it does. Choose what it is about and move it; a motion is voted at the end of the year after it is moved. Your patron or your bench's leader may move it in its own name for you.">
-                    <Right><span class="sn-pool" title="Influence of this year's, which moving a motion spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@m.Pools.Influence</b> to spend</span></Right>
+                    <Right><span class="sn-pool" title="Influence of this year's, which moving a motion spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@m.Pools.Influence</b> influence to spend</span></Right>
                 </Section>
             }
             @* each motion a row (docs/VISUAL_SYSTEM.md 4.7) under a band by what it is about: its glyph, its name, what it does if it carries,
@@ -493,7 +493,7 @@
                         <div>@Face(w, holder, "podium")</div>
                         <div class="sn-rmain"><div class="ui-row-nm">@o.Name</div>
                             <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse} · since year {o.Since}") } else { <i>vacant until the election</i> }</div></div>
-                        <div class="ui-cols"><span class="ui-cell" title="Weight in the chamber while in office"><Icon Name="vote" Tone="brass" Size="16" />+@(o.Id == "consul_senior" ? 4 : 3)</span><span class="sn-tag" title="A consul may strike one motion from the docket a term">the veto</span></div>
+                        <div class="ui-cols"><span class="ui-cell" title="Weight in the chamber while in office"><Icon Name="vote" Tone="brass" Size="16" />+@(o.Id == "consul_senior" ? 4 : 3)<i class="fw">votes</i></span><span class="sn-tag" title="A consul may strike one motion from the docket a term">the veto</span></div>
                         <div></div>
                     </div>
                 }
@@ -533,7 +533,7 @@
                             <div>@Face(w, nHead, "castle")</div>
                             <div class="sn-rmain"><div class="ui-row-nm"><Sigil HouseId="@n.HouseId" Accent="@n.Accent" Size="15" /> @n.HouseName</div>
                                 <div class="ui-row-sub"><i class="sn-sw" style="background:@n.PartyAccent"></i>for @n.Party</div></div>
-                            <div class="ui-cols"><span class="ui-cell tally-n" title="Votes at the count as it stands"><Icon Name="vote" Tone="brass" Size="16" />@n.Tally</span></div>
+                            <div class="ui-cols"><span class="ui-cell tally-n" title="Votes at the count as it stands"><Icon Name="vote" Tone="brass" Size="16" />@n.Tally<i class="fw">@FigureWords.Of("vote", n.Tally.ToString())</i></span></div>
                             <div><Plate Label="Canvass" Small="true" Locked="@(canvassNo != null)" Disabled="@(canvassNo != null)" Tip="@(canvassNo ?? "Largesse in the candidate's name: one more vote's weight at the election")" CostIcon="credits" CostText="@Money.Show(OrderSystem.CanvassCredits)" OnClick="() => Canvass(nid)" /></div>
                         </div>
                     }
@@ -646,7 +646,7 @@
                             }
                             @if (!fa.Mine && seated != null && fa.JoinRefusal != null) { <div class="sn-no">@Cap(fa.JoinRefusal)</div> }
                         </div>
-                        <div class="ui-cols"><span class="ui-cell" title="The bench's weight in the chamber"><Icon Name="vote" Tone="brass" Size="16" />@fa.Weight</span></div>
+                        <div class="ui-cols"><span class="ui-cell" title="The bench's weight in the chamber"><Icon Name="vote" Tone="brass" Size="16" />@fa.Weight<i class="fw">@FigureWords.Of("vote", fa.Weight.ToString())</i></span></div>
                         <div>
                             @if (!fa.Mine && seated != null) { <Plate Label="Cross to them" Small="true" Locked="@(fa.JoinRefusal != null)" Disabled="@(fa.JoinRefusal != null)" Tip="@(fa.JoinRefusal ?? $"{FactionSystem.JoinInfluence} influence, in one step: you leave {seated.Name} and sit with {fa.Name}. {FactionSystem.WalkSays(w, seated)}.")" CostIcon="public-speaker" CostText="@FactionSystem.JoinInfluence.ToString()" OnClick="() => AskCross(faId, faName)" data-cross="@fa.Id" /> }
                             else if (!fa.Mine) { <Plate Label="Take a seat" Small="true" Locked="@(fa.JoinRefusal != null)" Disabled="@(fa.JoinRefusal != null)" Tip="@(fa.JoinRefusal ?? $"{FactionSystem.JoinInfluence} influence: take a seat with them")" CostIcon="public-speaker" CostText="@FactionSystem.JoinInfluence.ToString()" OnClick="() => G.Execute(new JoinFactionCommand(pid, faId))" /> }

@@ -998,6 +998,11 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
   font: 600 .8333rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); white-space: nowrap; }
 .ui-fx .icon { width: .9333rem; height: .9333rem; flex: none; }
 .ui-fx.up { color: var(--good); } .ui-fx.down { color: #f07a62; } .ui-fx.word { font-weight: 500; color: var(--ink-dim); }
+/* the word beside a figure (the persona playtest, wish 11: "icons only, the word in a tooltip"): "+12 legitimacy", "2 influence", in
+   the labels' small muted ink after the figure, whatever colour the figure is; the tooltip still says the whole of it (FigureWords) */
+.fw { font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); letter-spacing: .01em; white-space: nowrap; margin-left: .1333rem; }
+.ui-fx .fw, .ui-cell .fw, .ui-cost .fw, .ui-mini .fw { font-size: .7667rem; }
+.ui-btn.primary .ui-cost .fw { color: #4a3812; }
 
 /* building slots: the building's painting; a free slot is a hatched well with a faint plus */
 .ui-slots { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
@@ -1096,6 +1101,12 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .topbar .res .v { font: 600 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
 .topbar .res .v small { font-size: .8333rem; color: var(--ink-mute); font-weight: 500; }
 .topbar .res .d { font: 600 .8rem/1 var(--f-ui); font-variant-numeric: tabular-nums; } .topbar .res .d.up { color: var(--good); } .topbar .res .d.down { color: var(--bad); }
+/* the name under each figure (the persona playtest, wish 11: the word beside the figure, not only in the tooltip): the figure and its
+   change on one line, the name under them in small muted letters; the folded bar drops it as it drops the change, and the opened
+   pools plate keeps it */
+.topbar .tb-vl { display: flex; flex-direction: column; justify-content: center; gap: .1333rem; }
+.topbar .tb-vd { display: flex; align-items: baseline; gap: .4rem; }
+.topbar .tb-l { font: 500 .6667rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); letter-spacing: .03em; white-space: nowrap; }
 /* which year the small figures belong to, in words on the bar (docs/STEAM_REVIEW.md 8): "The year / ahead" at the end of the treasury
    well, in the labels' muted ink; it goes with the small figures when the bar folds */
 .topbar .tb-ahead { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; height: 2rem; padding: 0 .5rem 0 .6rem; position: relative; cursor: help; white-space: nowrap; }
@@ -1131,15 +1142,15 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
    when the stocks will not fit unfolded): the strategic well
    and the pools in one plate that opens them below it; the yearly changes go to the tooltips, and the date plate loses its second line */
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar { gap: .6rem; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .res .d { display: none; }
+:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .res .d { display: none; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-l { display: none; }
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate { width: 9.6rem; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate .e { display: none; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate .y { margin-top: 0; }
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-pools-wrap { display: block; position: relative; flex: none; }
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more-btn { display: flex; }
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more { display: none; position: absolute; left: 0; top: calc(100% + .9333rem); z-index: 60; align-items: center; gap: .6rem; padding: 0 .3rem; height: auto;
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-ahead { display: none; }
   background: linear-gradient(180deg, #1a1e28, #0a0c11); border: 16px solid transparent; border-image: url(../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; box-shadow: var(--sh-drop); }
+:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-ahead { display: none; }
 :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar.more-open .tb-more { display: flex; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more .res .d { display: inline; }
+:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more .res .d { display: inline; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more .tb-l { display: block; }
 .topbar .tb-more-btn { align-items: center; gap: .4rem; height: 2.6667rem; padding: 0 .7rem; border: 1px solid #000; border-radius: 2px; cursor: pointer; color: var(--ink);
   font: 600 .9333rem/1 var(--f-ui); background: linear-gradient(#323b50, #1c2231); box-shadow: var(--sh-plate); }
 .topbar .tb-more-btn:hover { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); }

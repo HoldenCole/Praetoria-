@@ -382,7 +382,7 @@
                     <Row Class="@($"hs-lender {(can ? "" : "off")}")" Name="@Cap(lt.Lender)" On="on" OnClick="() => _lender = lid" Tip="@($"{lt.Why}\nkey: Click to put it in the order bar")" data-lender="@(lid.Length == 0 ? "counting-houses" : lid)">
                         <Picture><span class="ui-medal hs-medal @(can ? "" : "dim")"><Icon Name="treasury_pool" Tone="@(can ? "brass" : "ivory")" Size="22" /></span></Picture>
                         <Sub>@if (lt.Refusal != null) { <span class="ui-warn-t">@Cap(lt.Refusal)</span> } else if (room < Lending.Step) { <span class="ui-warn-t">It will lend you no more until some of what is owed is paid</span> } else { @terms }</Sub>
-                        <Cells><Cell Icon="credits" Value="@Money.Show(Math.Max(0, room))" Tip="As much as it will lend you now" /></Cells>
+                        <Cells><Cell Icon="credits" Value="@Money.Show(Math.Max(0, room))" Word="to lend" Tip="As much as it will lend you now" /></Cells>
                     </Row>
                 }
                 @if (lpick != null)
@@ -720,12 +720,12 @@
                         <Sub>@uh.Name, under <b>@(w.House(uh.OwnerId)?.Name)</b> · @(focus?.Name ?? up.Focus)@(up.City.Length > 0 ? " · " + up.City : "") · level @up.Level</Sub>
                         <Cells>
                             @if (uy.IsEmpty()) { <span class="ui-cell ui-mute">pays nothing</span> }
-                            @foreach (var k in Resource.All.Where(k => uy.Get(k) != 0)) { <Cell Icon="@k" Tone="@ResTone(k)" Value="@ResSigned(k, uy.Get(k))" Class="@(uy.Get(k) > 0 ? "ui-up" : "ui-down")" Tip="@($"{Resource.Label(k)} a year")" /> }
+                            @foreach (var k in Resource.All.Where(k => uy.Get(k) != 0)) { <Cell Icon="@k" Tone="@ResTone(k)" Value="@ResSigned(k, uy.Get(k))" Word="@(FigureWords.Of(k) + " a year")" Class="@(uy.Get(k) > 0 ? "ui-up" : "ui-down")" Tip="@($"{Resource.Label(k)} a year")" /> }
                         </Cells>
                         <Action>
                             @if (up.Withheld) { <span class="ui-cell ui-warn-t" title="You are withholding the dues">withheld</span> }
                             else if (ud.IsEmpty()) { <span class="ui-cell ui-mute" title="No dues owed">no dues</span> }
-                            else { <span class="hs-dues" title="@($"Owes {CourtProjection.Bundle(ud)} a year to the house over ({ProvinceSystem.DuesName(ProvinceSystem.DuesOf(w, up))})")">@foreach (var k in Resource.All.Where(k => ud.Get(k) != 0)) { <Cell Icon="swap-bag" Tone="brass" Value="@("−" + Money.Of(k, ud.Get(k)))" Class="ui-down" /> }</span> }
+                            else { <span class="hs-dues" title="@($"Owes {CourtProjection.Bundle(ud)} a year to the house over ({ProvinceSystem.DuesName(ProvinceSystem.DuesOf(w, up))})")">@foreach (var k in Resource.All.Where(k => ud.Get(k) != 0)) { <Cell Icon="swap-bag" Tone="brass" Value="@("−" + Money.Of(k, ud.Get(k)))" Word="@FigureWords.Of(k)" Class="ui-down" /> }</span> }
                         </Action>
                     </Row>
                 }

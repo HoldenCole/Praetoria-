@@ -495,7 +495,7 @@
                     @if (vd != null)
                     {
                         <div class="ws-venture-fx" data-venture-says title="@vd.Description">
-                            @foreach (var r in Resource.All.Where(r => vd.Yield.Get(r) != 0)) { int n = vd.Yield.Get(r); var (gi, gt) = GoodIcon(r); <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} a year at its first level")"><Icon Name="@gi" Tone="@gt" Size="14" />@((n > 0 ? "+" : "−") + Money.Of(r, Math.Abs(n)))</span> }
+                            @foreach (var r in Resource.All.Where(r => vd.Yield.Get(r) != 0)) { int n = vd.Yield.Get(r); var (gi, gt) = GoodIcon(r); <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} a year at its first level")"><Icon Name="@gi" Tone="@gt" Size="14" />@((n > 0 ? "+" : "−") + Money.Of(r, Math.Abs(n)))<i class="fw">@FigureWords.Of(r, Money.Of(r, Math.Abs(n))) a year</i></span> }
                             @if (vd.RequiresBelt) { <span class="ui-fx word" title="It must stand in a system with a belt"><Icon Name="padlock" Tone="steel" Size="14" />Needs a belt</span> }
                             @if (vd.RequiresDeposit != null) { <span class="ui-fx word" title="@($"It must stand where there is {Resource.A(vd.RequiresDeposit)} deposit")"><Icon Name="padlock" Tone="steel" Size="14" />Needs @Resource.Label(vd.RequiresDeposit)</span> }
                             @if (vd.RequiresOwnWorld) { <span class="ui-fx word" title="It must stand at a world of your own"><Icon Name="padlock" Tone="steel" Size="14" />Needs your world</span> }
@@ -686,20 +686,21 @@
         "law" => "Rise at the law toward the bench; adds to the house's weight in the Senate", _ => ""
     };
     /// <summary>What a background does, as effect chips (docs/VISUAL_SYSTEM.md 4.19): standing, the purse, the traits and skills it gives,
-    /// the strain; green or red by whether it is good for you, the whole of each in its tooltip.</summary>
+    /// the strain; green or red by whether it is good for you, each figure with its word beside it ("+200 credits", "+1 tactics": the persona
+    /// playtest, wish 11, "the background cards show their numbers with icons only"), the whole of each in its tooltip.</summary>
     public static RenderFragment BackgroundFx(BackgroundDef b, TraitCatalog traits) => __builder =>
     {
         string Sg(int n) => (n > 0 ? "+" : "") + Counted.Figure(n);
         string Name(string t) => traits.Nature.Concat(traits.Aptitude).FirstOrDefault(x => x.Id == t)?.Name ?? t;
-        if (b.Legitimacy != 0) { <span class="ui-fx @(b.Legitimacy > 0 ? "up" : "down")" title="@($"Legitimacy {Sg(b.Legitimacy)}")"><Icon Name="legitimacy" Tone="ivory" Size="14" />@Sg(b.Legitimacy)</span> }
+        if (b.Legitimacy != 0) { <span class="ui-fx @(b.Legitimacy > 0 ? "up" : "down")" title="@($"Legitimacy {Sg(b.Legitimacy)}")"><Icon Name="legitimacy" Tone="ivory" Size="14" />@Sg(b.Legitimacy)<i class="fw">legitimacy</i></span> }
         foreach (var r in Resource.All.Where(r => b.Treasury.Get(r) != 0))
         {
             int n = b.Treasury.Get(r); var (gi, gt) = GoodIcon(r); string fig = r == Resource.Credits ? (n > 0 ? "+" : "−") + Money.Show(Math.Abs(n)) : Sg(n);
-            <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} {fig}")"><Icon Name="@gi" Tone="@gt" Size="14" />@fig</span>
+            <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} {fig}")"><Icon Name="@gi" Tone="@gt" Size="14" />@fig<i class="fw">@FigureWords.Of(r, fig)</i></span>
         }
         foreach (var t in b.Nature.Concat(b.Aptitude)) { <span class="ui-fx word" title="@($"{Name(t)}, a trait it gives")"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="14" />@Name(t)</span> }
-        foreach (var kv in b.Skills.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal)) { <span class="ui-fx @(kv.Value > 0 ? "up" : "down")" title="@($"{Cap(kv.Key)} {Sg(kv.Value)}")"><Icon Name="@SkillIcon(kv.Key)" Tone="ivory" Size="14" />@Sg(kv.Value)</span> }
-        if (b.Stress != 0) { <span class="ui-fx @(b.Stress > 0 ? "down" : "up")" title="@($"Strain {Sg(b.Stress)}")"><Icon Name="brain" Tone="ember" Size="14" />@Sg(b.Stress)</span> }
+        foreach (var kv in b.Skills.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal)) { <span class="ui-fx @(kv.Value > 0 ? "up" : "down")" title="@($"{Cap(kv.Key)} {Sg(kv.Value)}")"><Icon Name="@SkillIcon(kv.Key)" Tone="ivory" Size="14" />@Sg(kv.Value)<i class="fw">@(kv.Key.Replace('_', ' '))</i></span> }
+        if (b.Stress != 0) { <span class="ui-fx @(b.Stress > 0 ? "down" : "up")" title="@($"Strain {Sg(b.Stress)}")"><Icon Name="brain" Tone="ember" Size="14" />@Sg(b.Stress)<i class="fw">strain</i></span> }
     };
     /// <summary>What a culture holds to: the names of the customs it keeps, the first few of them.</summary>
     private static string Customs(ContentDatabase content, string culture, int take = 2)

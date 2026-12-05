@@ -585,6 +585,29 @@ the verb that agrees ("1 seat is counted", "4 seats are"). About 170 lines acros
 `tools/browser/facts.js` checks all of it on the screen; `tests/FactsTests.cs` holds it in Core, and the content check refuses a
 start whose words give its protagonist another age than its data.
 
+**A word beside every figure** (2026-12-05, the persona playtest, wish 11, P4: "a column of +2 −1 +4 +4 +4 with icons only"; "the
+background cards show their numbers with icons only"; "−2 influence, shown as an icon only"). A figure drawn with a glyph says what it
+counts in a short word beside it, in the labels' small muted ink (`.fw`), and its tooltip still says the whole of it. The words come
+from one table, `FigureWords` (Core), so a store reads the same everywhere: "credits", "clout" (the house's store), "influence" (the
+year's pool), "action" or "actions", "agent" or "agents", "helium-3", "rare earths", "legitimacy", "strain", a skill by its name, an
+estate by its name, "regard" for a face's figure. Where it shows, screen by screen:
+
+| where | what it says |
+|---|---|
+| Top bar | each store's name under its figure ("Credits", "Purse", "Clout", "Helium-3", "Influence", "Actions", "Agents"). Folded (under 1500 of the interface's pixels, or when the bar will not fit) the names go to the tooltips with the yearly changes; the opened pools plate keeps them. |
+| New saga, background cards | "+12 legitimacy", "+200 credits", "+1 tactics", "+5 strain" (`Workshop.BackgroundFx`); a venture's yields "+3 materials a year" |
+| A report's choices, what came of an answer, what came of an act or a duty | every chip with a number: "+12 legitimacy", "−2 influence", "+4 loyalty", "+2 commons" (`EffectChips`, `FigureWords.Of(StakeItem)`); a chip that is a word already ("Step up", "War", "Weds") needs none |
+| Every plate with a cost | the cost's word after its number, from its glyph: "2 influence", "1 action", "1,200 credits in all", "12 manpower a year", "300 from the purse" (`Plate`, `FigureWords.With`); a cost of years or lanes keeps its own words |
+| Rows' figures (`Cell` and the cells drawn by hand) | "credits a year", "worth", "loyalty", "prosperity", "citizens", "hulls", "administration", "allegiance", "lawlessness", "votes", "sway", "marks", "dues", "slots" |
+| The outliner | a fleet's "12 hulls" |
+| The Laws window, edicts, local law | "2 influence", "6 influence to spend", "3 years" |
+| The Office, the Senate, the courts, courtship, education | a skill's name beside its figure, "votes", "credits", "clout", "regard" |
+
+The build list on the House window is the one place that keeps to the glyphs (`Mini` without `Words`): seven columns, each named in
+its head, and each row's tooltip says its cost, yield and keep in words; a word beside every good would not fit. The shipyard says them
+(see docs/MILITARY.md, "The shipyard"). `tests/WishLabelsGTests.cs` holds the table: every number a report's choice shows in five
+starts over three years has its word, and the word is the one its tooltip says.
+
 ## Running and testing it locally
 
 ```bash
