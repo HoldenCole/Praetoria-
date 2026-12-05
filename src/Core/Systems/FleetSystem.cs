@@ -70,7 +70,7 @@ public sealed class FleetRules
 /// readiness × admiral × veterancy, defenders fortified by their holdings), <b>sieges</b> that end in conquest,
 /// war score and weariness. RNG only where a fight is decided; everything else id-ordered and deterministic.
 /// </summary>
-public sealed class FleetSystem
+public sealed partial class FleetSystem
 {
     public const string IncursionsCounter = "incursions";
     public static string IncursionFlag(string houseId) => $"incursion:{houseId}";
@@ -1347,7 +1347,8 @@ public sealed class FleetSystem
         string now = w.Sieges.TryGetValue(h.Id, out var s) ? (s.BesiegerId == attacker ? $"Your siege stands at {s.Turns} of {s.Required} years." : $"{w.House(s.BesiegerId)?.Name ?? s.BesiegerId} is besieging it ({s.Turns} of {s.Required}): while its fleet stays, the siege and the world are its.")
             : theirs ? $"A fleet of {them}'s is over it now: it must be beaten or drawn off first." : mine ? "Your fleet is over it: the siege begins when the year turns." : "No fleet of yours is there.";
         return $"To take {h.Name}: keep a fleet over it while none of {them}'s is there. That is a siege. It takes {Counted.Years(years)} here ({_rules.SiegeTurns} for any world, and more for its defences), and while it lasts the world sends out half its yield and loses people. "
-            + $"When the years are spent the world is yours. If a fleet of {them}'s is over it when a year turns, the siege is lifted and its years are lost. There is no separate raid or blockade between houses: the siege is both. {now}";
+            + $"When the years are spent the world is yours. If a fleet of {them}'s is over it when a year turns, the siege is lifted and its years are lost. There is no separate raid or blockade between houses: the siege is both. "
+            + $"Once it has stood a year you choose how to press it, here and on the fleet's card: starve it (it may yield sooner each year), storm it (manpower and hulls), or buy its governor (credits). {now}";
     }
 
     /// <summary>Whose siege it is when the holder has no fleet over the world: the house already pressing it while it
@@ -1384,7 +1385,7 @@ public sealed class FleetSystem
                 // the house that pressed it has gone, and another at war with the holder is still in the sky: the walls are no
                 // stronger for the change of flag, so the years already spent stand (docs/PLAYTHROUGH.md: an ally's fleet took a siege over and its years were lost)
                 string was = w.House(left.BesiegerId)?.Name ?? left.BesiegerId, now = w.House(besieger)?.Name ?? besieger;
-                left.BesiegerId = besieger; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
+                left.BesiegerId = besieger; left.Way = ""; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
                 if (besieger == player) w.Tell("good", $"{was} has left the siege of {h.Name}. It is yours now, with {left.Turns} of {left.Required} years already spent.", "galaxy:" + h.SystemId, h.Id);
             }
             if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
@@ -1394,7 +1395,7 @@ public sealed class FleetSystem
                 w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({siege.Required} turns to fall).");
             }
             siege.Turns += 1;
-            if (siege.Turns < siege.Required) continue;
+            if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) continue;   // storm, starve or bribe (FleetSystem.Siege.cs)
 
             w.Sieges.Remove(h.Id);
             if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player);

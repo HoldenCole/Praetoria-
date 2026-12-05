@@ -959,9 +959,18 @@ public class PlaythroughFixTests
         Assert.Equal(house.Id, fleets.Besieger(w, target));
         if (w.Sieges[target.Id].Required > spent + 1) { fleets.ResolveConquests(w); Assert.Equal(house.Id, w.Sieges[target.Id].BesiegerId); Assert.Equal(spent + 1, w.Sieges[target.Id].Turns); spent++; }
         // the house sails away: the ally takes the siege up where it stood, not from nought
-        w.Fleets.Remove("mine");
-        if (w.Sieges[target.Id].Required > spent + 1) { fleets.ResolveConquests(w); Assert.Equal(ally.Id, w.Sieges[target.Id].BesiegerId); Assert.Equal(spent + 1, w.Sieges[target.Id].Turns); }
-        // two who come to an unbesieged world: the one who came first lays the siege
+        // (the ally has no manpower to storm it nor credits to buy its governor: docs/MILITARY.md, "Storm, starve or bribe")
+        w.Fleets.Remove("mine"); ally.Treasury.Manpower = 0; ally.Treasury.Credits = 0;
+        if (w.Sieges[target.Id].Required > spent + 1)
+        {
+            fleets.ResolveConquests(w);
+            // the blockade may starve the world out in the very year the ally takes it up: then it is the ally's, and the chronicle says
+            // the siege was taken up where it stood
+            if (w.Sieges.TryGetValue(target.Id, out var still)) { Assert.Equal(ally.Id, still.BesiegerId); Assert.Equal(spent + 1, still.Turns); }
+            else { Assert.Equal(ally.Id, target.OwnerId); Assert.Contains(w.History, x => x.Text.Contains($"takes it up at {spent} of")); }
+        }
+        // two who come to an unbesieged world: the one who came first lays the siege (the world put back in the foe's hands if it was starved out above)
+        target.OwnerId = foe.Id; target.FormerOwnerId = "";
         w.Sieges.Clear(); w.Fleets["mine"] = new Fleet { Id = "mine", Name = "Mine", OwnerId = house.Id, SystemId = target.SystemId, Strength = 2, ArrivedTurn = w.Turn - 1 };
         w.Fleets["theirs"].ArrivedTurn = w.Turn; Assert.Equal(house.Id, fleets.Besieger(w, target));
     }

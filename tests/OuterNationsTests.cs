@@ -68,8 +68,11 @@ public class OuterNationsTests
         // and then well: five hulls fight like six and a quarter, and its worlds take two years longer to reduce
         Assert.Equal(125, n.Mettle); double asItIs = fs.Power(w, Compact, militia.SystemId, defending: false); n.Mettle = 100; Assert.Equal(1.25, asItIs / fs.Power(w, Compact, militia.SystemId, defending: false), 3);
         Assert.Equal(2, n.Walls); var town = w.Holding("pikes_landing_town")!; foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == Compact).ToList()) f.SystemId = "the_wardenry";
-        Post(w, "siege", mine.Id, "pikes_landing", 6); int years = 0; while (town.OwnerId == Compact && years < 15) { fs.ResolveConquests(w); years++; }
-        Assert.Equal(mine.Id, town.OwnerId); Assert.Equal(fs.SiegeRequired(w, town) + d.Walls, years);
+        Post(w, "siege", mine.Id, "pikes_landing", 6); fs.ResolveConquests(w); int years = 1;
+        Assert.Equal(fs.SiegeRequired(w, town) + d.Walls, w.Sieges[town.Id].Required);   // its walls: two years longer on the siege's clock
+        while (town.OwnerId == Compact && years < 15) { fs.ResolveConquests(w); years++; }
+        // a blockade may starve a world out before its clock runs (docs/MILITARY.md, "Storm, starve or bribe"), so it falls by the clock at the latest
+        Assert.Equal(mine.Id, town.OwnerId); Assert.InRange(years, 2, fs.SiegeRequired(w, town) + d.Walls);
         // a world of the Reach's is not walled by it
         var veil = w.Holdings.Values.First(h => h.IsPlanet && h.SystemId == "the_veil"); Assert.Equal(0, w.NationOfHouse(veil.OwnerId)?.Walls ?? 0);
     }
