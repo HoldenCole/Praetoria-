@@ -219,7 +219,7 @@ else
         {
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
-        <ProfileCard />
+        <ProfileCard OnGo="Go" />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
             <Box BoxClass="epilogue-box" Glyph="laurels" Kicker="@($"Passing out · age {Counted.Word(G.World!.Protagonist?.Age ?? AcademySystem.EntryAge + 1)}")" Title="@($"{AcademySystem.Ordinal(grad.Place)} of {grad.Of}")" Width="min(46rem, calc(100vw - 2rem))">
