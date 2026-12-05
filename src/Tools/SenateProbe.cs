@@ -5,8 +5,8 @@ using Praetoria.Core.Systems;
 namespace Praetoria.Tools;
 
 /// <summary>
-/// senate: how often the Senate is of one mind (docs/SENATE.md, "Votes by interest"; the reader of science fiction's S5: "107 to 0,
-/// 133 to 0, 139 to 0 is not a Senate"). Each start is played for thirty years by a passive player (the first choice of every report, no
+/// senate: how often the Senate is of one mind (docs/SENATE.md, "A Senate less unanimous"; the reader of science fiction's S5: "107–0,
+/// 133–0, 139–0 is not a Senate"). Each start is played for thirty years by a passive player (the first choice of every report, no
 /// orders), and every motion the Senate decides is counted by how large its minority was: none (unanimous), under a tenth of the votes
 /// cast (near-unanimous), or a quarter and more (a real opposition). By kind as well. It prints; it does not pass or fail.
 /// </summary>

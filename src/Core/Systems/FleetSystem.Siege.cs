@@ -7,7 +7,7 @@ namespace Praetoria.Core.Systems;
 public sealed record SiegeChoice(string Way, string Label, int Chance, string Sums, string Cost, string? Refusal, bool Ordered, int Manpower = 0, int Credits = 0);
 
 /// <summary>
-/// Sieges with choices (docs/MILITARY.md, "Storm, starve or bribe"; the war gamer's W8: "four years of siege with nothing to decide").
+/// Sieges with choices (docs/MILITARY.md, "Storm, starve or bribe"; the war gamer's W8: "four years of siege, then a single report").
 /// A siege is laid as before: a fleet over a world of a house it is at war with, and none of the holder's there; the blockade halves what
 /// the world yields and its clock runs to the years its walls are worth. Once it has stood a year, the besieger chooses, each year, how to
 /// press it at the next turn of the year:

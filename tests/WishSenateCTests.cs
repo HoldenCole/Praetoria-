@@ -5,8 +5,8 @@ using Xunit;
 
 namespace Praetoria.Tests;
 
-/// <summary>A Senate less unanimous (docs/SENATE.md, "A Senate less unanimous"; the reader of science fiction's S5: "107 to 0, 133 to 0,
-/// 139 to 0 is not a Senate"). The houses vote by interest: each party has a rival, and leans against what a house of the rival party
+/// <summary>A Senate less unanimous (docs/SENATE.md, "A Senate less unanimous"; the reader of science fiction's S5: "107–0, 133–0,
+/// 139–0 is not a Senate"). The houses vote by interest: each party has a rival, and leans against what a house of the rival party
 /// moves; a bench's record on Acts at large no longer leans it for every Act (an Act is judged by its law); the estate at the door has
 /// its own bench; and a bench moves the Act it wants most of those it can carry, not the safest. Every one of these is a named line of
 /// the whip count. Measured with the senate probe (src/Tools/SenateProbe.cs): unanimous votes 33 in the hundred before, 9 after.</summary>

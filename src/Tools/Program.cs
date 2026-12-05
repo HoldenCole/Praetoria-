@@ -24,7 +24,7 @@ using Praetoria.Tools;
 //   charges   [--scenario id|all] [--seeds N] [--turns N]        a charge against the powerful: how the accused answer, exiles called home, threats (docs/LADDER.md)
 //   gold      [--scenario id|all] [--seeds N] [--turns N]          foreign gold before a war vote: offers made, taken, refused, exposed, votes turned, charges (GOLD_WAR=thessar:8, GOLD_PLAYER=take)
 //   events    [--scenario id|all] [--years N] [--seeds N] [--act]  each start played by a stand-in who answers reports: how often each card came, repeats for one head, misfires (docs/TOOLS.md)
-//   senate    [--scenario id|all] [--seeds N] [--years N]       how often the Senate is of one mind: unanimous, near-unanimous and contested votes (docs/SENATE.md)
+//   senate    [--scenario id|all] [--seeds N] [--years N]       how often the Senate is of one mind: unanimous, near-unanimous and contested votes (docs/SENATE.md, "A Senate less unanimous")
 // The whole simulation runs here without Godot — the Milestone-1 rule.
 
 var (command, opts) = ParseArgs(args);

@@ -151,6 +151,17 @@ those answered went from 78.6% to 97.0% over 20 years and from 56.1% to 83.4% ov
 within its waiting time (230 did within ten years over 20 years, 773 over 54); the known misfires went from 237 to none, every kind
 from 277 to 2, and the cards shown with one answer open from 125 to none.
 
+## A tool of our own: the senate probe (2026-12-05)
+
+`dotnet run --project src/Tools -c Release -- senate --scenario all --seeds 3 --years 30` plays each start a player may choose (or
+the one named) for the years given, once for each seed (ten at most), with a passive player who takes the first answer open to
+every report and gives no orders, and counts every motion the Senate decided (a vetoed one, or one with no vote cast, is left out)
+by the size of its minority: none (unanimous), under a tenth of the votes cast (near-unanimous, unanimous included), and a quarter
+or more (a real opposition). It prints those shares per start and for all, how many carried, how many houses were on the losing
+side on average, and by kind of motion the number decided, the share carried and the three shares. It prints; it does not pass or
+fail. 3 seeds of 30 years over the 8 starts take about forty seconds. Written up, with the before and after of the work it
+measured, in docs/SENATE.md, "A Senate less unanimous".
+
 ## Looked at and left
 
 - **Machinations-style economy modellers** (Monix, Game-Economy-Simulator): small and new. The `simulate`, `roads` and

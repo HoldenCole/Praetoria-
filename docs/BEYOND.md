@@ -1035,6 +1035,40 @@ in the twelve games of the Republic (a war bought off is withdrawn before it is 
 - **The scripted players** (`src/Tools/Scripted.cs`) do not answer gold. The random player of the soak takes, refuses or
   tells of it at low rates (`Qa.ServiceAndLine`), and the soak's report counts each answer.
 
+## The mover's say in the peace
+
+Built 2026-12-05 for the war gamer's W9: "I moved the war and took the only world, and the terms gave it back with no voice
+for me. It is the Republic's war, I accept that, but the mover should be able to propose terms or lobby before the vote." The house
+that moved a war beyond the Reach in the Senate is remembered on the nation (`Nation.MovedBy`, written when the war is declared,
+cleared when it ends). When another house moves the Senate's peace with that nation, the house that
+moved the war is asked before the vote (`SenatePeace`; `PeaceSayCommand`). It may:
+
+- **Speak for it.** Houses whose heads think well of it (regard 20 or more) lean a point for the peace, and it votes for it.
+- **Ask to keep what it took.** Open only when it holds a world of the nation's. The peace is moved as leaving it those worlds,
+  whatever else it gives up: if the Senate carries it, they stay the house's at the peace (`Nation.KeepFor`, read by
+  `NationSystem.PeaceOnMap`), where a peace the nation wins, or a white one, gives back every world the Reach took. Its friends lean
+  a point for it, a house whose head thinks ill of it (regard −20 or worse) or that is at war with it a point against.
+- **Ask the tribute.** Open only when the war score wins one. The peace pays the tribute to the house that moved and carried the war
+  rather than to the chair (`Nation.TributeFor`). Its friends a point for, its enemies a point against.
+- **Speak against it.** Every house leans a point against the peace, and a friend of the mover two; the mover votes against. If the
+  Senate carries it all the same, the mover loses 3 legitimacy and a step of standing in the Senate; if it is thrown out, its
+  standing rises a step.
+
+The mover's own vote follows what it said (3 for, or 4 against). Each of these leans is a named line of the roll call. A house that
+moves the peace itself is not asked about it.
+
+**The player** is asked as a question of the year ("The Senate's Peace: Your Say") with the terms as the war stands, the worlds the
+house holds of the nation's and whether those terms give them up, the war score and the count as it stands; an alert says it waits
+on you, and the docket's card says so until you answer, and afterwards what you said. Left unanswered, the Senate votes without
+hearing you. **Another house** that moved the war answers at once, by a rule: it asks to keep what it took if the peace as it stands
+would give it up; else it asks the tribute if the score wins one; else it speaks against a peace while the Reach leads by three or
+more; else it speaks for it.
+
+Measured with a passive player over 8 starts, 3 seeds, 30 years each (the senate probe): 24 wars were voted and 23 carried, 12
+peaces were voted, and three of those came to a house that had moved the war and was not moving the peace, which spoke for each. The keep and the tribute come when a house that took worlds sees the war turn,
+or the score win a tribute, before the peace is moved: rare without a player who moves wars. Counters: `peace_say:<answer>`,
+`worlds_kept_at_peace`. Tests: `tests/WishPeaceCTests.cs`.
+
 ## What is yours to decide
 
 Three nations were built on assumptions, as the owner asked ("then we can figure out the details"; "after we add the

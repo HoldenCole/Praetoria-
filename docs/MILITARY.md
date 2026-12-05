@@ -488,6 +488,54 @@ A war for a throne is not ended this way (docs/THRONE.md). `tests/WarWearinessTe
 and refused with its year before; the terms sent, the report bound and its answers open, the tribute paid and the war over; the
 envoy asking no price of a house behind; and a weary war with the player never standing unanswered for four years.
 
+## Storm, starve or bribe
+
+Built 2026-12-05 for the war gamer's W8: "four years of siege, then a single report. I would have liked choices on the way:
+storm it, starve it, bribe the khan's governor." A siege is laid as before: a fleet over a world of a house it is at war with,
+none of the holder's there; the blockade halves what the world yields, and the clock runs to the years its walls are worth
+(`FleetSystem.SiegeRequired` and a nation's `walls`). Now the besieger chooses each year how to press it at the next turn of the
+year (`SiegeOrderCommand`; `FleetSystem.SiegeChoices` gives the three with their sums; `FleetSystem.Siege.cs`):
+
+- **Starve** (the order a siege stands under unless another is given): slow and cheap. It falls for certain when the clock runs out,
+  and before that it may yield: 15 in 100 for each year the blockade has stood after the first (15 in the second year, 30 in the
+  third). It costs nothing but the fleet's keep.
+- **Storm**: fast and dear. The fleets over it count their hulls times readiness; its walls count 2 for each year of siege left. The
+  chance is the fleets' count against both counts together, never under 5 in 100 or over 95 (6 hulls at full readiness against 3
+  years left: 6 against 6, 50 in 100). It takes 2 manpower for each year of walls whether it carries or not, one hull for every two
+  years of walls if it carries and one for every year if it is thrown back (never the last hull), and readiness −15. Thrown back, the
+  siege stands with its years kept, and the blockade's own chance still holds that year.
+- **Buy the governor**: a purse of 500 credits and 300 for each year of walls, paid whether it is taken or not. The chance is 20, and
+  half of what the governor's loyalty falls short of 100, and 5 for each year of blockade, and 25 for a grasping governor (Greedy, one
+  who would amass a fortune, or one already in foreign pay), never over 90. Loyalty is 50, and half what the governor thinks of the
+  holder's head, and 15 for one of the holder's own house. A head who governs in person, and an Honourable or Just governor, never take
+  a purse; a world with no governor is the garrison's commander's to sell, at loyalty 50. Taken, the governor goes with the purse and
+  the world falls. Refused, it is talked about: legitimacy −3 and the holder's head thinks −10 of the besieger's; and nobody carries a
+  second purse in that siege.
+
+The order is spent when the year turns: the next year is a blockade again unless another is given. The rolls are by hash of the
+world, the besieger, the year and the way, so a game reloaded agrees. A sack (a house raiding a nation's world) is a season's work
+and has no choice.
+
+**Other houses** of the Reach choose by a rule from the same turn of the year a player's first order would (`FleetSystem.NpcSiegeWay`;
+a siege is counted its first year as it is laid, so the first choice falls at its second): they storm at 60 in 100
+or better with three hulls or more and the manpower in hand; else they buy the governor at 50 in 100 or better if the purse leaves
+them 1,000 credits; else they starve it. A nation beyond the rim starves it.
+
+**On the screens.** The world's card on the map, the fleet card on Military and the sieges on Wars show the three as plates
+(`SiegeWays.razor`) with the chance beside each, the sum and the cost in the tooltip and written out under them for the way ordered,
+and why one may not be ordered (no crews over it, the manpower or the purse short, a governor who would never take it, a purse
+refused already). The way ordered is lit. The note under a world your fleets could take says the choice comes once the siege stands.
+
+**Measured** with a passive player, 8 starts, 3 seeds, 30 years each (the senate probe, the counters below): other houses stormed
+12 times and carried every one (they storm only at 60 in 100 or better), offered 4 purses and had all four refused, and 25 worlds
+yielded to a blockade before their clock ran out.
+
+Counters: `storms_carried`, `storms_failed`, `siege_bribes_taken`, `siege_bribes_refused`, `sieges_starved_out`. Tests:
+`tests/WishSiegeCTests.cs`. Two older tests moved because a blockade may now starve a world out before its clock runs: the Outer
+Compact's walls (`OuterNationsTests`) now asserts the two years its walls add to the clock and a fall within it; the siege taken up
+by an ally (`PlaythroughFixTests`) gives the ally no manpower or credits, so that it starves, and accepts the world starved out in
+that year.
+
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
 `supply_low`, `fleet_restive`, `fleet_mutinous`, `campaign_declared`, `campaign_open`, `campaign_over`; counters
