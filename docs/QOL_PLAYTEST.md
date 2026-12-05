@@ -136,3 +136,27 @@ Their screenshots are in the session's scratchpad (playtest/).
     - The succession law's header is not a link.
     - You, Relations pads with people at 0.
     - The Commission picker buries your own house.
+
+## What was done (2026-12-05)
+
+Five agents took the list in parts, and the parts were merged and checked together: every bug and every item above has been
+answered, at least in part. What each part did, and where it is written up:
+
+| Part | Items | What changed | Written up in |
+|---|---|---|---|
+| Alerts and chores | 1, 2, 3, 6, 16; B12, B14 | "Every year as last year" for the seat and a rank's work; a vote no one declares is counted as the house leans, and only a close vote or one aimed at the house is an alert; one notice for one event; "never show this kind" in Options; each alert opens the control that answers it; fuel warned at two years; the marshal and steward say what the reserve stopped; "Not for ten years" and "Never ask again" | LADDER.md, SENATE.md |
+| Map, fleets and keys | 4, 5, 10, 23, 24, part of 20 and 21; B13 | Right-click sends the picked fleet; arrows or WASD pan, Home or H to the seat, F cycles fleets, Ctrl+F finds a system or world; holdings named with their systems; outliner fleet rows and "Under construction"; an Orders button on the map; hulls laid down by the count; the war's goal chosen at the declaration; peace terms on the Wars tab; Diplomacy, Deposits and Unrest map modes; fixed number keys, the same digit closing; Ctrl+Z; Enter held for half a second after a box | WEB_CLIENT.md, GALAXY.md |
+| People | 12, 13, 14, 15, 17, 22, most of 25; B4, B5, B7, B8, B9, B10, B11 | Each opinion with its causes; suitors compared in columns; the whip's swing, what an Act does, who minds your vote, pleaders' scores and a warning a year before an election; reports name who loses and what changes at the year's end; one menu of acts on every portrait; promises listed on You; marks explained; the succession law a link | HOUSEHOLD.md, SENATE.md |
+| Saving, posts and aims | 7, 11, 19; B1, B2, B3, B6 | Saves packed (a 30-year save from 1.66M characters to 161K), saved as a saga begins and when the page is hidden, the last three years kept, each size shown; a failed save said; a post's orders kept with the post; one alert for each post a death empties, with the best person in one click; the succession screen's "What passes, what lapses"; the lawful heir offered; a new aim for each head, with the ambition on the same plate | GOALS.md, HOUSEHOLD.md, WEB_CLIENT.md |
+| Money and lists | 8, 9, 18, part of 20 | The build list's yield, keep and payback, sortable; sortable heads on the long lists, "Possible now" and "Yours only"; ventures one row per kind; the steward may draw on the purse with leave; idle wealth noted; a project's yearly shares warned; stalled sites restart; "Buy the shortfall"; standing orders to buy or sell each year; the ledger's goods given their worth; the year's turn besides broken down | MONEY.md, BUILDINGS.md, ECONOMY_MARKET.md |
+
+Also: the Academy's card says "tutorial", that it comes before the map, and that The Old Lion is the start on the map; an alert
+kind hidden in Options counts on no pip of the rail.
+
+### Left for later
+
+- The queue for hulls (item 20): a count can be laid down at once, but there is no queue.
+- An admiral's or captain's death raises no empty-post alert (item 11 covered the council, governors and court).
+- Opinion causes last rather than fade (item 12): fading would be a design change.
+- Standing orders are the player's only: the houses of the AI do not use them.
+- Aims are written in code, not content, and carry no rewards of their own (item 19).

@@ -76,6 +76,7 @@ else if (G.World!.InAcademy && G.Academy() is { } am)
 else
 {
     var m = G.Court(); var alerts = Alerts.For(G.World!, G.Content!, m, G.Turn!.Progression);
+    var hiddenKinds = _set.HiddenAlerts; var railAlerts = alerts.Where(x => !hiddenKinds.Contains(x.Kind)).ToList();   /* a kind hidden in Options counts on no pip (docs/QOL_PLAYTEST.md, item 2) */
     var unanswered = m.Briefing.Count(b => !b.Resolved);
     // the questions the game waits on whose time is up with this year: left, each comes to what it says (a demand to step down is war)
     var dueNow = m.Briefing.Where(b => !b.Resolved && b.Waiting && b.Item.Question!.Due <= m.Turn).ToList();
@@ -100,7 +101,7 @@ else
                         @foreach (var (id, icon, label) in groups[gi])
                         {
                             string railKey = ShellKeys.KeyOf(id);   // the key stands with its window, wherever the role puts the window on the rail
-                            var (waiting, danger) = Waiting(id, alerts, unanswered);
+                            var (waiting, danger) = Waiting(id, railAlerts, unanswered);
                             string says = label + (waiting > 0 ? " · " + waiting + " waiting" : "") + (railKey.Length > 0 && _set.NumberKeys ? " · key " + railKey : "");
                             <button class="rail-btn sock @(_screen == id ? "active on" : "")" data-label="@says" aria-label="@says" data-rail="@id" @onclick="() => Go(id)">
                                 <Icon Name="@icon" Size="28" Tone="@(_screen == id ? "dark" : "ivory-hi")" /><span class="rl">@label</span>
