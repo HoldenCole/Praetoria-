@@ -160,6 +160,7 @@ public static class FreeCompanySystem
     {
         if (actor?.Alive != true) return "no one to give the order";
         if (!w.FreeCompanies.TryGetValue(companyId, out var c) || c.HiredBy != actor.HouseId) return "it does not serve your house";
+        if (FleetOf(w, c) is { } f && FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;   // a company in a joined battle is paid to fight it (docs/MILITARY.md, "A battle in three rounds")
         return FleetOf(w, c) is { IsAway: true } ? "it is beyond the Reach" : null;
     }
 

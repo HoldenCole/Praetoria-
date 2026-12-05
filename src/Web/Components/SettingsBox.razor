@@ -46,6 +46,14 @@
                 <button class="opt inline @(_guided ? "" : "on")" data-guidance="sandbox" aria-pressed="@(!_guided)" title="The map is yours to read" @onclick="() => Set(nameof(_guided), false)">Sandbox</button>
             </div>
         </div>
+        @* the player's battles (docs/MILITARY.md, "A battle in three rounds"): fought by hand in the battle window, or by the admirals at once *@
+        <div class="set-row" data-set-battles="@(_handBattles ? "hand" : "admirals")">
+            <Icon Name="crossed-sabres" Tone="brass" Size="20" /><b>Your battles</b><span class="ui-info" title="Fight them yourself: a battle your fleets join waits for you, and you play its three rounds in the battle window, or leave it to the admiral there. Leave them to your admirals: your battles are fought at once as the year turns, as every other house's are. From the next battle joined." tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick" data-set="battles">
+                <button class="opt inline @(_handBattles ? "on" : "")" data-battles="hand" aria-pressed="@_handBattles" title="Each battle waits for you, in the battle window" @onclick="() => Set(nameof(_handBattles), true)">Fight them yourself</button>
+                <button class="opt inline @(_handBattles ? "" : "on")" data-battles="admirals" aria-pressed="@(!_handBattles)" title="Your admirals fight them at once" @onclick="() => Set(nameof(_handBattles), false)">Leave them to your admirals</button>
+            </div>
+        </div>
         @* the motion (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8): full, or reduced; until the player chooses, as the system asks *@
         <div class="set-row" data-set-motion="@(_reduced ? "reduced" : "full")">
             <Icon Name="gears" Tone="brass" Size="20" /><b>Motion</b><span class="ui-info" title="@MotionTip" tabindex="0" aria-label="What it does">i</span>
@@ -90,7 +98,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
     /// <summary>A setting changed: whoever reads the settings should read them again.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
-    private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true;
+    private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true, _handBattles = true;
     /// <summary>The kinds of alert never shown.</summary>
     private HashSet<string> _hide = new();
     /// <summary>The rail's labels are on by themselves, a first game's first years, and the player has not chosen.</summary>
@@ -144,7 +152,7 @@
     private void Read(string json)
     {
         var s = Praetoria.Web.Services.ClientSettings.Parse(json);
-        _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _railLabels = s.RailLabelsChosen ?? (G.Turn != null && G.LabelsByThemselves);
+        _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _handBattles = s.HandBattles; _railLabels = s.RailLabelsChosen ?? (G.Turn != null && G.LabelsByThemselves);
         _railAuto = s.RailLabelsChosen == null && _railLabels; _hide = s.HiddenAlerts;
     }
     private async Task ToggleAlert(string kind)
@@ -155,7 +163,7 @@
     }
     private async Task Set(string field, object value)
     {
-        string key = field switch { nameof(_text) => "text", nameof(_enterEnds) => "enterEnds", nameof(_railLabels) => "railLabels", nameof(_guided) => "guided", _ => "numberKeys" };
+        string key = field switch { nameof(_text) => "text", nameof(_enterEnds) => "enterEnds", nameof(_railLabels) => "railLabels", nameof(_guided) => "guided", nameof(_handBattles) => "handBattles", _ => "numberKeys" };
         try { Read(await JS.InvokeAsync<string>("praetoriaSettings.set", key, value)); } catch { }
         await OnChanged.InvokeAsync();
     }

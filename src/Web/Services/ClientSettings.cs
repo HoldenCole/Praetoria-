@@ -10,8 +10,9 @@ namespace Praetoria.Web.Services;
 /// the motion chosen in Options, "full" or "reduced" (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8), or null while the player
 /// has not chosen, when the page follows the system's own preference (index.html sets &lt;html data-motion&gt; from either).
 /// <see cref="HideAlerts"/> is the kinds of alert the player said never to show (docs/QOL_PLAYTEST.md, item 2), kept as "hideAlerts", a list of
-/// Core's Alerts.Kinds; here joined by commas, so that two settings alike are equal.</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "")
+/// Core's Alerts.Kinds; here joined by commas, so that two settings alike are equal. <see cref="HandBattles"/> is "Your battles" (docs/MILITARY.md,
+/// "A battle in three rounds"): on, the player's battles wait to be fought by hand in the battle window; off, the admirals fight them at once.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", bool HandBattles = true)
 {
     /// <summary>The kinds of alert never shown.</summary>
     public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -30,7 +31,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
             string hide = r.TryGetProperty("hideAlerts", out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, hide);
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, hide, B("handBattles"));
         }
         catch { return Default; }
     }

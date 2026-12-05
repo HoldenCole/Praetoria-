@@ -125,6 +125,7 @@ public sealed partial class FleetSystem
         if (!SiegeWays.Contains(way)) return "no such way";
         if (!w.Sieges.TryGetValue(h.Id, out var s) || s.BesiegerId != houseId) return $"your house is not besieging {h.Name}";
         if (NationSystem.Sacks(w, h, houseId)) return "a sack is a season's work: the fleet takes what it can carry and goes home";
+        if (w.Joined.FirstOrDefault(b => b.SystemId == h.SystemId) is { } joined) return $"a battle is joined at {joined.Place}: fight it first";   // no siege moves where a battle waits (docs/MILITARY.md, "A battle in three rounds")
         var choice = SiegeChoices(w, h, houseId).FirstOrDefault(c => c.Way == way);
         if (choice == null) return "no such way";
         if ((s.Way.Length == 0 ? Starve : s.Way) == way) return way == Starve ? "the blockade is already the order" : "that is already the order for the turn of the year";

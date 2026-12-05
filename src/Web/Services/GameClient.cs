@@ -188,7 +188,7 @@ public sealed class GameClient
         ScenarioId = scenarioId; Seed = seed;
         MoneySettings.Begin(world);
         if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md); a sandbox begins without them
-        Turn = new TurnController(world, content, briefingBudget: ReportsAYear);
+        Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
@@ -218,7 +218,7 @@ public sealed class GameClient
         ScenarioId = "a character of your own"; Seed = seed;
         MoneySettings.Begin(world);
         if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, "custom");   // the first years (docs/ACADEMY.md); a sandbox begins without them
-        Turn = new TurnController(world, content, briefingBudget: ReportsAYear);
+        Turn = new TurnController(world, content, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
         CharacterWorkshop.Finish(Turn, spec);
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
@@ -320,7 +320,8 @@ public sealed class GameClient
         if (ok)
         {
             LastNotice = null;
-            if (key.Length > 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && Turn.QuestionOf(key) is { } again && AnswerNow(again, choiceId, title, chose)));
+            if (item.Question?.Kind == Questions.Battle) Final();   // a battle left to the admiral is fought: it is final, as a round is
+            else if (key.Length > 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && Turn.QuestionOf(key) is { } again && AnswerNow(again, choiceId, title, chose)));
             else if (at >= 0) _done.Add(("your answer to " + Quoted(title), () => Turn != null && at < Turn.Briefing.Count && AnswerNow(Turn.Briefing[at], choiceId, title, chose)));
             else { _base = null; _done.Clear(); }
             ActedThisYear = true;
@@ -368,6 +369,41 @@ public sealed class GameClient
         Settled(); Notify();
         return ok;
     }
+
+    // ---- a battle in three rounds (docs/MILITARY.md, "A battle in three rounds") ----
+    private bool _handBattles = true;
+    /// <summary>The player's battles are joined and fought by hand (Options, "Your battles"; <see cref="ClientSettings.HandBattles"/>), or
+    /// fought at once by the admirals: set on the run's fleets, from the next year's battles.</summary>
+    public bool HandBattles { get => _handBattles; set { _handBattles = value; if (Turn != null) Turn.Fleets.HandBattles = value; } }
+    /// <summary>Play a round of a joined battle by hand: the round fought, or null when it was refused. A round is final: Undo goes back no
+    /// further than the year as it stands after it, so neither the round nor anything done before it this year can be taken back.</summary>
+    public BattleRound? PlayTactic(string battleId, string tactic)
+    {
+        if (Turn == null || World == null) return null;
+        Changing();
+        var cmd = new PlayTacticCommand(World.ProtagonistId, battleId, tactic, Turn.Fleets);
+        bool ok = Turn.Executor.TryExecute(cmd, new CommandContext(World, WorldBuilder.RngFor(World)));
+        Turn.SyncRng();
+        LastNotice = ok ? null : $"Could not: {cmd.Said(World)}.";
+        if (ok) { ActedThisYear = true; Final(); }
+        Settled(); Notify();
+        return ok ? cmd.Round : null;
+    }
+    /// <summary>"Leave it to the admiral": the rest of the battle fought at once. Final, as a round is.</summary>
+    public bool LeaveToAdmiral(string battleId)
+    {
+        if (Turn == null || World == null) return false;
+        Changing();
+        var cmd = new LeaveToAdmiralCommand(World.ProtagonistId, battleId, Turn.Fleets);
+        bool ok = Turn.Executor.TryExecute(cmd, new CommandContext(World, WorldBuilder.RngFor(World)));
+        Turn.SyncRng();
+        LastNotice = ok ? null : $"Could not: {cmd.Said(World)}.";
+        if (ok) { ActedThisYear = true; Final(); }
+        Settled(); Notify();
+        return ok;
+    }
+    /// <summary>What Undo goes back to is the year as it stands now: nothing done before this can be taken back.</summary>
+    private void Final() { if (Turn == null) return; _base = Turn.SaveMidYear(); _done.Clear(); }
 
     public void Abandon() { Changing(); Turn = null; ActedThisYear = false; Begun = false; _base = null; _done.Clear(); Notify(); }
 
@@ -474,7 +510,7 @@ public sealed class GameClient
         Changing();
         var world = SaveSystem.Deserialize(json);
         _base = json; _done.Clear(); ActedThisYear = world.MidYear != null; Begun = false;
-        Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear);
+        Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear); Turn.Fleets.HandBattles = HandBattles;
         ScenarioId = "(saved game)"; Seed = world.RngState;
         if (!world.IsDynastyDead) Turn.Resume(); else world.MidYear = null;
         Told = null; _answered.Clear();

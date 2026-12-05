@@ -124,6 +124,7 @@ public sealed class SendExpeditionCommand : ICommand
         if (f.Company.Length > 0) return "a free company serves in the Reach and not beyond it";
         if (f.Moving) return "under way";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (f.SystemId.Length == 0) return "nowhere to sail from";
         if (f.Strength < MinHulls) return $"too few hulls to sail abroad ({MinHulls} at least)";
         if (f.Supply < MinSupply) return $"short of supply for the voyage ({MinSupply} at least)";

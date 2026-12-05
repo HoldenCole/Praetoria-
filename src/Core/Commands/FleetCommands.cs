@@ -42,6 +42,7 @@ public sealed class MoveFleetCommand : ICommand
         if (actor?.Alive != true || w.Galaxy == null) return false;
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return false;
         if (f.Moving || f.SystemId == _targetSystemId || f.LaidUp) return false;
+        if (FleetSystem.InBattle(w, f) != null) return false;   // a battle is joined: it is fought first (docs/MILITARY.md, "A battle in three rounds")
         if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0) return false;
         if (FleetSystem.Unfuelled(w, f.OwnerId)) return false;   // the tanks are dry (GDD §17 fuel)
         if (f.Loyalty < _rules.LoyaltyRefuse) return false;      // the crews will not sail (docs/MILITARY.md loyalty)
@@ -56,6 +57,7 @@ public sealed class MoveFleetCommand : ICommand
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         if (f.Moving) return "already under way"; if (f.SystemId == _targetSystemId) return "already there";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0)
             return w.Galaxy.Hops(f.SystemId, _targetSystemId) > 0 ? "no way through: an enemy's fleet holds a gate on the road, and a gate that is held must be taken first" : "no lane runs there from where the fleet lies";
         if (FleetSystem.Unfuelled(w, f.OwnerId)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";
@@ -413,7 +415,7 @@ public sealed class HireOutFleetCommand : ICommand
     public HireOutFleetCommand(string actorId, string fleetId, string employerId) { ActorId = actorId; _fleetId = fleetId; _employerId = employerId; }
     public string ActorId { get; }
     public string Describe() => $"hire {_fleetId} out to {_employerId}";
-    public string? Refusal(CommandContext ctx) => ctx.World.Fleets.TryGetValue(_fleetId, out var lf) && FleetSystem.LaidUpRefusal(lf) is { } laid ? laid : MercenarySystem.Refusal(ctx.World, ctx.World.Char(ActorId), _fleetId, _employerId);
+    public string? Refusal(CommandContext ctx) => ctx.World.Fleets.TryGetValue(_fleetId, out var lf) && (FleetSystem.LaidUpRefusal(lf) ?? FleetSystem.InBattleRefusal(ctx.World, lf)) is { } laid ? laid : MercenarySystem.Refusal(ctx.World, ctx.World.Char(ActorId), _fleetId, _employerId);
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx) { var w = ctx.World; MercenarySystem.Hire(w, w.Char(ActorId)!, w.Fleets[_fleetId], w.House(_employerId)!); }
 }
@@ -497,6 +499,7 @@ public sealed class DetachHullsCommand : ICommand
         if (f.Company.Length > 0) return FreeCompanySystem.KeepsItsOwn; if (f.LevyOf.Length > 0) return "a levy sails under its own house's officers and goes home whole";
         if (f.IsAway) return "it is beyond the Reach"; if (f.Moving) return "it is under way: hulls are detached where a fleet lies";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (f.Strength < 2) return "it is one hull: there is nothing to detach";
         if (_hulls < 1 || _hulls >= f.Strength) return $"a detachment is at least one hull and leaves at least one: {f.Name} has {f.Strength}";
         if (_classId != null)
@@ -564,6 +567,7 @@ public sealed class LayUpFleetCommand : ICommand
         if (_on)
         {
             if (f.IsAway) return "it is beyond the Reach"; if (f.Moving) return "it is under way: a fleet is laid up in port";
+            if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
             if (!w.Holdings.Values.Any(h => h.OwnerId == actor.HouseId && h.SystemId == f.SystemId)) return $"only at a world or station of your own: {w.Galaxy?.System(f.SystemId)?.Name ?? "this system"} is not";
         }
         return ctx.PoolsOf(ActorId).Short(Cost);
@@ -599,6 +603,7 @@ public sealed class PayOffHullsCommand : ICommand
         if (f.Office) return "it is held by office and is the Reach's: it is not yours to break up";
         if (f.Company.Length > 0) return FreeCompanySystem.KeepsItsOwn; if (f.LevyOf.Length > 0) return "a levy is its own house's: send it home instead";
         if (f.IsAway) return "it is beyond the Reach"; if (f.Moving) return "it is under way: hulls are paid off in port";
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (!w.Holdings.Values.Any(h => h.OwnerId == actor.HouseId && h.SystemId == f.SystemId)) return $"only at a world or station of your own: {w.Galaxy?.System(f.SystemId)?.Name ?? "this system"} is not";
         return _hulls >= 1 && _hulls <= f.Strength ? null : $"{f.Name} has {Counted.Hulls(f.Strength)}";
     }
@@ -665,6 +670,7 @@ public sealed class MergeFleetsCommand : ICommand
         if (!w.Fleets.TryGetValue(_fromId, out var a) || !w.Fleets.TryGetValue(_intoId, out var b)) return false;
         if (a.LevyOf.Length > 0 || b.LevyOf.Length > 0) return false;   // a levy sails under its own house's officers, and goes home whole (docs/PROVINCES.md)
         if (a.LaidUp != b.LaidUp) return false;   // a fleet with crews and one without are not one fleet
+        if (FleetSystem.InBattle(w, a) != null) return false;   // a battle is joined: the line stands as it is until it is fought
         return a.OwnerId == actor.HouseId && b.OwnerId == actor.HouseId && !a.Moving && !b.Moving && a.SystemId == b.SystemId && a.Office == b.Office;
     }
     /// <summary>Why two fleets cannot be folded together, said singly.</summary>
@@ -678,6 +684,7 @@ public sealed class MergeFleetsCommand : ICommand
         if (a.Office != b.Office) return "one is held by office and is the Reach's, not the house's: they are kept apart";
         if (a.LaidUp != b.LaidUp) { var laid = a.LaidUp ? a : b; var crewed = a.LaidUp ? b : a; return $"{laid.Name} is laid up, with no crews aboard, and {crewed.Name} is in commission: put {laid.Name} back in commission first, or lay {crewed.Name} up"; }
         if (a.Moving || b.Moving) return "one of them is under way";
+        if (FleetSystem.InBattleRefusal(w, a) is { } fighting) return fighting;
         return a.SystemId == b.SystemId ? null : "not in the same system";
     }
 

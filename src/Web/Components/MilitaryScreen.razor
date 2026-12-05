@@ -68,14 +68,22 @@
     /* the forecast counts what the house brings up, not only what it burns (docs/PLAYTHROUGH.md, Medium, War and peace: S72, S42, S68) */
     var fuel = FleetSystem.Outlook(he3, fuelBurn, G.YearAhead()?.Net.Helium3 ?? G.Turn!.Economy?.Forecast(w, house.Id, G.Turn.Fleets)?.Helium3 ?? -fuelBurn); int fuelYears = fuel.Years < 0 ? 99 : fuel.Years;
     int net = m.Ledger?.Net.Credits ?? 0; int gross = Math.Max(1, net + upkeep); int upkeepPct = Math.Clamp(100 * upkeep / gross, 0, 100);
-    var firstBattle = mil?.Brief.FirstOrDefault(); int odds = firstBattle == null ? 0 : (int)Math.Round(100 * firstBattle.OurPower / Math.Max(0.01, firstBattle.OurPower + firstBattle.TheirPower));
+    var firstBattle = mil?.Brief.FirstOrDefault(); int odds = firstBattle?.Chance ?? 0;
+    /* a battle the house's fleets have joined this year waits to be fought (docs/MILITARY.md, "A battle in three rounds") */
+    var joined = w.Joined.Where(j => j.HandOf == house.Id).ToList();
     var coldest = w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId && Economy.HeadOf(w, h) != null).OrderBy(h => RegardOf(h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     string abroadTip = m.Wars.Count == 0 && warAbroad != null ? "\nAt war with " + warAbroad.Name + ", beyond the Reach, since year " + warAbroad.WarSince + "." : "";
     string story, storyTone;
     if (m.Fleets.Count == 0) { story = "No hull flies your colours. " + (hullBlock is { } hb0 ? hb0.says : "One can be laid down now at a world of yours, from the House window's worlds."); storyTone = "warn"; }
+    else if (joined.Count > 0)
+    {
+        var j0 = joined[0]; var them0 = j0.Other(house.Id);
+        story = $"Battle at {j0.Place}: your fleet and {w.House(them0.HouseId)?.Name ?? them0.HouseId}'s are joined, your {Counted.Hulls(j0.Side(house.Id).Left)} against {them0.Left}. Fight it yourself, or leave it to the admiral; left alone, it is fought as the year ends.";
+        storyTone = "warn";
+    }
     else if (firstBattle != null)
     {
-        story = $"Battle at {firstBattle.SystemName} at the year's end against {firstBattle.EnemyName}: your {Counted.Hulls(firstBattle.OurHulls)} against {firstBattle.EnemyHulls} as reported, odds {odds} in a hundred." + (firstBattle.Edge < 0 ? " Their stance has the edge of yours: change it below." : "");
+        story = $"Battle at {firstBattle.SystemName} at the year's end against {firstBattle.EnemyName}: your {Counted.Hulls(firstBattle.OurHulls)} against {firstBattle.EnemyHulls} as reported, the staff's chance {odds} in a hundred.";
         storyTone = odds >= 50 ? "warn" : "bad";
     }
     else if (dry) { story = "Your fleets cannot sail. The tanks are dry, and readiness falls fifteen a year until helium-3 is found: buy it on the Exchange, or hold a world that skims it."; storyTone = "bad"; }
@@ -225,7 +233,7 @@
             </Section>
         </div>
         <div data-battles="mine">
-            <Section Title="Your battles" Count="@mineB.Count.ToString()" IsEmpty="@(mineB.Count == 0)" EmptyLine="Your house has fought no battle yet." EmptyIcon="crossed-sabres" Info="A battle is fought when two fleets at war stand in the same system at the year's end. The chance before a shot was fired is each side's weight against the other's: hulls, readiness, stance, the commander, the captain's gunnery and the ground.">
+            <Section Title="Your battles" Count="@mineB.Count.ToString()" IsEmpty="@(mineB.Count == 0)" EmptyLine="Your house has fought no battle yet." EmptyIcon="crossed-sabres" Info="A battle is joined when two fleets at war stand in the same system as the year turns, and is fought in three rounds. The chance before a shot was fired is the staff's reckoning of those rounds from each side's weight: hulls, readiness, the commander, the captain's gunnery and the ground.">
                 @foreach (var b in mineB)
                 {
                     bool bwon = b.WinnerId == house.Id; bool att = b.AttackerId == house.Id; int ch = att ? b.AttackerChance() : 100 - b.AttackerChance();
@@ -238,6 +246,16 @@
                                 <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.AttackerLost, weight @b.AttackerPower.ToString("0.#")</span>
                                 <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.DefenderLost, weight @b.DefenderPower.ToString("0.#")</span>
                             </div>
+                            @if (b.Rounds.Count > 0)
+                            {
+                                <ol class="mb-rounds" data-rounds="@b.Rounds.Count">
+                                    @foreach (var r in b.Rounds)
+                                    {
+                                        string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
+                                        <li>Round @r.N: yours @BattleTactics.Card(o).Favours, theirs @BattleTactics.Card(t).Favours; you lost @(att ? r.AttackerLost : r.DefenderLost), they lost @(att ? r.DefenderLost : r.AttackerLost)</li>
+                                    }
+                                </ol>
+                            }
                             @foreach (var n in b.Notes) { <div class="mb-note">@Cap(n).</div> }
                         </div>
                         <span class="mb-loss" title="Hulls lost: yours, then theirs"><b class="ui-down">@Counted.Figure(-(att ? b.AttackerLost : b.DefenderLost))</b><small>@Counted.Figure(-(att ? b.DefenderLost : b.AttackerLost)) theirs</small></span>
@@ -497,11 +515,19 @@
         {
             @foreach (var b in mil.Brief)
             {
-                int bo = (int)Math.Round(100 * b.OurPower / Math.Max(0.01, b.OurPower + b.TheirPower));
-                <WarnStrip Icon="crossed-sabres" Bad="@(b.OurPower < b.TheirPower)" Lead="@($"Battle at {b.SystemName} at the year's end.")" Class="mil-strip">
-                    @($"{b.EnemyName}, {Counted.Hulls(b.EnemyHulls)} as reported ({b.Confidence}% sure), against your {b.OurHulls}. Your {b.OurStance} against their {b.TheirStance}: {(b.Edge > 0 ? "the edge is yours" : b.Edge < 0 ? "the edge is theirs, so change the stance" : "no edge either way")}. Odds {bo} in a hundred.")
+                <WarnStrip Icon="crossed-sabres" Bad="@(b.Chance < 50)" Lead="@($"Battle at {b.SystemName} at the year's end.")" Class="mil-strip">
+                    @($"{b.EnemyName}, {Counted.Hulls(b.EnemyHulls)} as reported ({b.Confidence}% sure), against your {b.OurHulls}. The staff's chance is {b.Chance} in a hundred; {(G.HandBattles ? "you fight it yourself, in three rounds" : "your admiral fights it")}.")
                 </WarnStrip>
             }
+        }
+        @foreach (var j in joined)
+        {
+            var jt = j.Other(house.Id); string jid = j.Id;
+            <WarnStrip Icon="crossed-sabres" Bad="false" Lead="@($"Battle at {j.Place}: joined.")" Class="mil-strip" data-joined="@jid">
+                <ChildContent>@($"Your {Counted.Hulls(j.Side(house.Id).Left)} against {w.House(jt.HouseId)?.Name ?? jt.HouseId}'s {jt.Left}, round {j.Rounds.Count + 1} of {JoinedBattle.RoundCount}.")</ChildContent>
+                <Action><Plate Label="Fight it" Small="true" Icon="crossed-sabres" Tip="[crossed-sabres] Fight it yourself
+The battle window opens: three rounds, a card each round" OnClick='() => OnGo.InvokeAsync("battle:" + jid)' /></Action>
+            </WarnStrip>
         }
         <Section Title="Your fleets" Count="@m.Fleets.Count.ToString()" Info="Movement is ordered by Move on a fleet's card, or on the map: pick a fleet in the outliner or on the map, then right-click a world. Here you set how each fights (its stance and its loadout), who commands it and from where, and what is done with its hulls.">
             <Right><Link data-to-shipyard="1" Tip="Hulls are laid down at a world of yours: the House window lists your worlds, and each has its shipyard's buttons" OnClick='() => OnGo.InvokeAsync("house:estate")' Label="Lay down hulls" /></Right>
@@ -921,7 +947,7 @@
     /// <summary>Who fights a fleet that has no admiral: its captain, or nobody, and then it fights at 85 in a hundred (FleetSystem.AdmiralFactor).</summary>
     private static string NoAdmiralSays(FleetLine f) => f.CaptainName != null ? $"No admiral: its captain, {f.CaptainName}, commands." : "No admiral and no captain: it fights at 85 in a hundred.";
     private static string AwayWord(string phase) => phase switch { "fighting" => "fighting", "home" => "homeward", _ => "outward" };
-    private static string StanceHelp(string s) => s switch { "press" => "The charge: +15% power, more losses; beats the skirmish, beaten by the line", "skirmish" => "Harass and evade: −10% power, far fewer losses; beats the line, beaten by the press", "boarding" => "The press with prize crews: on victory, 2 manpower take a hull per four the enemy lost", _ => "The line: steady; beats the press, beaten by the skirmish" };
+    private static string StanceHelp(string s) => s switch { "press" => "The charge: the admiral leans to the press in battle; it beats the skirmish and is beaten by the line", "skirmish" => "Harass and evade: the admiral leans to the skirmish; it beats the line and is beaten by the press", "boarding" => "The press with prize crews: the admiral leans to boarding, which counts as the press and takes hulls as prizes", _ => "The line: the admiral leans to the line; it beats the press and is beaten by the skirmish" };
     private static string StyleHelp(string s) => s switch { "front" => "+10% to this fleet, the crews' love, a point of valour a victory, and twice the risk of dying with the line", "flag" => "Every fleet of the house +3% per point of tactics; never lost with the line; needs the rank of Commander", _ => "The captains fight the ships" };
     private static string StyleLabel(string s) => s switch { "front" => "The front", "flag" => "The flag", _ => "The staff" };
     /// <summary>Joined plates for one choice (docs/VISUAL_SYSTEM.md 4.11, segmented): the one in force recessed in brass; one refused is dark, with why in its tooltip.</summary>

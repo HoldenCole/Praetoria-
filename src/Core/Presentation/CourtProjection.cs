@@ -155,8 +155,9 @@ public sealed record NationCard(string Id, string Name, string Temper, string De
     string Ruler = "", string RulerNature = "", string Commander = "", int CommanderSkill = 0, string Marches = "", string Guard = "", int Nearest = 0,
     bool OnMap = false, bool Fallen = false, string Capital = "", string Worlds = "", string Fleets = "", string Occupied = "", string Lost = "",
     int HoldYears = 3, string Manner = "", string Ransom = "", string Watch = "", string WhoseWar = "", IReadOnlyList<Option>? Orders = null);
-/// <summary>A battle about to be joined at the turn's end: our fleets share a system with an enemy's.</summary>
-public sealed record BattleBrief(string SystemId, string SystemName, string EnemyHouseId, string EnemyName, int OurHulls, int EnemyHulls, int Confidence, string OurStance, string TheirStance, int Edge, double OurPower, double TheirPower);
+/// <summary>A battle about to be joined at the turn's end: our fleets share a system with an enemy's. <see cref="Chance"/> is ours, in a
+/// hundred, by the staff's reckoning of the rounds (docs/MILITARY.md, "A battle in three rounds"); a battle already joined is not here.</summary>
+public sealed record BattleBrief(string SystemId, string SystemName, string EnemyHouseId, string EnemyName, int OurHulls, int EnemyHulls, int Confidence, string OurStance, string TheirStance, int Edge, double OurPower, double TheirPower, int Chance = 50);
 /// <summary>The campaign of the house, and the enemy worlds it could name (docs/MILITARY.md).</summary>
 public sealed record CampaignCard(string? TargetId, string? TargetName, int TurnsLeft, IReadOnlyList<Option> Targets, int Cost);
 /// <summary>A good on the Reach's market as the house sees it (docs/ECONOMY_MARKET.md): the price, what this house would pay and get for
@@ -889,14 +890,14 @@ public static class CourtProjection
         }).ToList();
         var brief = new List<BattleBrief>();
         if (w.Galaxy != null)
-            foreach (var sys in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving).Select(f => f.SystemId).Distinct().OrderBy(x => x, StringComparer.Ordinal))
+            foreach (var sys in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && FleetSystem.BattleAt(w, f.SystemId) == null).Select(f => f.SystemId).Distinct().OrderBy(x => x, StringComparer.Ordinal))
                 foreach (var enemy in w.Fleets.Values.Where(e => !e.Moving && e.SystemId == sys && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId)).Select(e => e.OwnerId).Distinct().OrderBy(x => x, StringComparer.Ordinal))
                 {
                     string? owner = FleetSystem.TerritoryOwner(w, sys);
-                    double ours = fs.Power(w, house.Id, sys, defending: owner == house.Id), theirs = fs.Power(w, enemy, sys, defending: owner == enemy);
+                    double ours = fs.Power(w, house.Id, sys, defending: owner == house.Id, tactics: false), theirs = fs.Power(w, enemy, sys, defending: owner == enemy, tactics: false);
                     string os = FleetSystem.StanceAt(w, house.Id, sys), ts = FleetSystem.StanceAt(w, enemy, sys);
                     int conf = w.Intel.Values.Where(i => w.Fleets.TryGetValue(i.FleetId, out var ef) && ef.OwnerId == enemy && ef.SystemId == sys).Select(i => i.Confidence).DefaultIfEmpty(50).Max();
-                    brief.Add(new BattleBrief(sys, w.Galaxy.System(sys)?.Name ?? sys, enemy, w.House(enemy)?.Name ?? enemy, FleetSystem.StrengthAt(w, house.Id, sys), FleetSystem.StrengthAt(w, enemy, sys), conf, os, ts, FleetSystem.StanceEdgeOf(os, ts), ours, theirs));
+                    brief.Add(new BattleBrief(sys, w.Galaxy.System(sys)?.Name ?? sys, enemy, w.House(enemy)?.Name ?? enemy, FleetSystem.StrengthAt(w, house.Id, sys), FleetSystem.StrengthAt(w, enemy, sys), conf, os, ts, FleetSystem.StanceEdgeOf(os, ts), ours, theirs, FleetSystem.ChanceOf(ours, theirs)));
                 }
         string? target = FleetSystem.CampaignTarget(w, house.Id);
         var targets = w.EnemiesOf(house.Id).SelectMany(e => w.HoldingsOf(e).Where(h => h.IsPlanet && h.SystemId.Length > 0).Select(h => (h, e))).OrderBy(x => x.h.Name, StringComparer.Ordinal)

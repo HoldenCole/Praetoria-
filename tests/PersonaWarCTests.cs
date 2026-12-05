@@ -76,8 +76,10 @@ public class PersonaWarCTests
         string at = w.HoldingsOf(foe.Id).First(h => h.IsPlanet).SystemId;
         w.Wars.Add(new War { HouseA = house.Id, HouseB = foe.Id, Since = w.Turn, ClosedThrough = w.Turn });
         Strip(w, foe.Id, house.Id);   // no port of its own to run to
-        Hulls(w, foe.Id, 6, at); Hulls(w, house.Id, 40, at);
-        tc.Fleets.ResolveBattles(w, TestContent.Rng());
+        // Moved from 40 hulls to 12, and to seed 3: forty against six now sink all six in the rounds (docs/MILITARY.md, "A battle in three
+        // rounds"), so none is left to scatter; at twelve against six the six withdraw with hulls left, and those have no port to run to
+        Hulls(w, foe.Id, 6, at); Hulls(w, house.Id, 12, at);
+        tc.Fleets.ResolveBattles(w, TestContent.Rng(3));
         var b = Assert.Single(w.Battles.Where(x => x.Turn == w.Turn && x.Involves(foe.Id)));
         Assert.Equal(house.Id, b.WinnerId);
         int fought = b.AttackerId == foe.Id ? b.AttackerLost : b.DefenderLost;
@@ -177,7 +179,9 @@ public class PersonaWarCTests
         var far = g.Systems.Keys.Where(s => g.Hops(s, at) >= 3).OrderBy(s => s, StringComparer.Ordinal).First();
         var theirs = Hulls(w, foe.Id, 10, at);
         w.Intel[theirs.Id] = new FleetIntel { FleetId = theirs.Id, SystemId = at, Strength = 10, Confidence = 100, TurnObserved = w.Turn };
-        var mine = Hulls(w, house.Id, 10, at);
+        // Moved from 10 hulls of ours to 18: the staff's chance is now the rounds' reckoning (FleetSystem.ChanceOf), which is steep, and
+        // ten against ten at their own world is at its floor already, where the voyage has nothing left to take; eighteen is in the open middle
+        var mine = Hulls(w, house.Id, 18, at);
         int there = tc.Fleets.OddsAt(w, house.Id, new[] { mine }, at)!.Chance;
         mine.SystemId = far;
         int sailing = tc.Fleets.OddsAt(w, house.Id, new[] { mine }, at)!.Chance;
