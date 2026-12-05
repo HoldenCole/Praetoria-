@@ -59,13 +59,13 @@ public sealed class FamilySystem
             if (!w.WorldCounters.TryGetValue(key, out int since)) { w.WorldCounters[key] = w.Turn; return false; }
             return w.Turn > since;
         }
-        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf.Length == 0).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))   // a levy, or a company on hire, keeps the officers its own house gave it (C9)
         {
             if (!Waited(f.Id, f.AdmiralId.Length == 0 && !TriumphSystem.Held(w, f))) continue;   // a fleet whose general is home for a triumph is not vacant
             var best = Willing().Where(c => (c.CareerTrack == "military" || c.Skill("tactics") > 0) && !CaesarSystem.Barred(w, c)).OrderByDescending(c => c.Skill("tactics") * 5 + c.Skill("gunnery") * 3 + c.Skill("leadership") * 2 + (c.CareerTrack == "military" ? 5 : 0))
                 .ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (best == null) continue;
-            f.AdmiralId = best.Id; posted.Add(best.Id); w.WorldCounters.Remove("vacant:" + f.Id);
+            f.AdmiralId = best.Id; posted.Add(best.Id); w.WorldCounters.Remove("vacant:" + f.Id); AmbitionSystem.Given(best, f);
             w.Log($"{best.Name} has taken command of {f.Name}, which had no admiral.");
         }
         foreach (var h in w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal))

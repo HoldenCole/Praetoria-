@@ -17,6 +17,8 @@ public sealed class BattleRecord
     public int DefenderHulls { get; set; }
     public int AttackerLost { get; set; }
     public int DefenderLost { get; set; }
+    /// <summary>The beaten side's hulls lost after the battle: what was left of its line, with no port to run to, scattered.</summary>
+    public int Scattered { get; set; }
     public double AttackerPower { get; set; }
     public double DefenderPower { get; set; }
     /// <summary>What told in it, in words: the ground, the stances, who led, how ready the crews were.</summary>
@@ -24,4 +26,10 @@ public sealed class BattleRecord
     /// <summary>The attacker's chance of winning before a shot was fired, in a hundred.</summary>
     public int AttackerChance() => AttackerPower + DefenderPower <= 0 ? 50 : (int)Math.Round(100 * AttackerPower / (AttackerPower + DefenderPower));
     public bool Involves(string houseId) => AttackerId == houseId || DefenderId == houseId;
+    /// <summary>The year the battle is written under. Battles are fought as the year turns (<see cref="Turn"/> is the turn they were
+    /// fought at, the year that opens), and belong to the year that ended, as everything written at a year's end does and as the
+    /// chronicle dates them (the playtest of 2026-12, C17).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int Year => Math.Max(1, Turn - 1);
+    /// <summary>The hulls a side lost: in the battle, and, for the beaten side, what scattered after it.</summary>
+    public int LostBy(string houseId) => (AttackerId == houseId ? AttackerLost : DefenderId == houseId ? DefenderLost : 0) + (WinnerId != houseId && Involves(houseId) ? Scattered : 0);
 }

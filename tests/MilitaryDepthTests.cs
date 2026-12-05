@@ -98,6 +98,7 @@ public class MilitaryDepthTests
         Assert.True(fs.InSupply(w, "vega", "mid1")); Assert.False(fs.InSupply(w, "vega", "prime"));
         w.Holding("barony")!.Buildings.Add("supply_depot"); Assert.True(fs.InSupply(w, "vega", "prime"));   // a depot reaches two lanes
         w.Holding("barony")!.Buildings.Remove("supply_depot"); Assert.False(fs.InSupply(w, "vega", "prime"));
+        w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = 1 });   // a campaign is a war's: at peace there is none (C6)
         w.WorldFlags.Add(FleetSystem.CampaignPrefix("vega") + "prime"); w.WorldCounters[FleetSystem.CampaignUntilKey("vega")] = w.Turn + 5;
         Assert.True(fs.InSupply(w, "vega", "prime")); Assert.Equal("prime", FleetSystem.CampaignTarget(w, "vega"));   // the campaign's object is supplied
         w.WorldCounters[FleetSystem.CampaignUntilKey("vega")] = w.Turn; fs.Tick(w); Assert.Null(FleetSystem.CampaignTarget(w, "vega")); Assert.True(w.HasFlag("campaign_over"));
@@ -111,7 +112,7 @@ public class MilitaryDepthTests
         w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = 1 });
         var cmd = new DeclareCampaignCommand("self", "mid1", Content.Fleets); Assert.Null(cmd.Refusal(ctx)); cmd.Execute(ctx);
         Assert.Equal(2, w.Pools["self"].Influence); Assert.Equal("mid1", FleetSystem.CampaignTarget(w, "vega")); Assert.True(w.HasFlag("campaign_declared"));
-        Assert.Equal("a campaign is already under way", new DeclareCampaignCommand("self", "mid1", Content.Fleets).Refusal(ctx));
+        Assert.Equal("it is already the campaign's object", new DeclareCampaignCommand("self", "mid1", Content.Fleets).Refusal(ctx));   // the same world: said so (C6)
         w.Fleets["f"].SystemId = "mid1"; double with = fs.Power(w, "vega", "mid1", false);
         w.WorldCounters[FleetSystem.CampaignUntilKey("vega")] = 0; double without = fs.Power(w, "vega", "mid1", false);
         Assert.Equal(without * 1.10, with, 6);

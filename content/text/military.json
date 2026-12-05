@@ -43,7 +43,7 @@
     {
       "id": "the_line_breaks",
       "title": "The Line Breaks",
-      "body": "{self.house}'s fleet has lost a battle. The survivors are limping home, the chronicle is sharpening its pen, and the wardroom is waiting to see whose fault it was.",
+      "body": "{self.house}'s fleet has lost a battle. The chronicle is sharpening its pen, and the wardroom is waiting to see whose fault it was.",
       "choices": {
         "court_martial": "Convene a court-martial.",
         "own_it": "Take the defeat as your own, before the fleet.",

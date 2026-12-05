@@ -68,13 +68,15 @@ public sealed class CaesarSystem
     /// <summary>What a commander could move the Reach with, 0 to 100: the battles won, those won from the front, the name that comes of
     /// them, the hulls that are his, the triumphs voted him and his rank in the service.</summary>
     public static int Sway(World w, Character c) => Math.Clamp(SwayParts(w, c).Sum(x => x.points), 0, 100);
+    /// <summary>Each part of the sway, said with what it counts ("2 battles won in command") and the points of sway it gives: a count
+    /// and a sum of points are never written alike (the playtest of 2026-12, C10: "battles won in command 12" beside "2 of 4 battles won").</summary>
     public static IEnumerable<(string what, int points)> SwayParts(World w, Character c)
     {
-        int won = Math.Min(30, Victories(w, c) * 6); if (won > 0) yield return ("battles won in command", won);
-        int v = Math.Min(15, w.Counter(FleetSystem.ValourKey(c.Id)) * 3); if (v > 0) yield return ("of them, won from the front", v);
+        int won = Math.Min(30, Victories(w, c) * 6); if (won > 0) yield return ($"{Counted.Of(Victories(w, c), "battle")} won in command", won);
+        int valour = w.Counter(FleetSystem.ValourKey(c.Id)), v = Math.Min(15, valour * 3); if (v > 0) yield return ($"{valour} of them won from the front", v);
         if (c.Flags.Contains(FleetSystem.AchillesFlag)) yield return ("the name the Reach gives", 10);
-        int d = Math.Min(30, DevotedHulls(w, c) * 2); if (d > 0) yield return ("hulls whose crews follow", d);
-        int t = Math.Min(30, Triumphs(w, c) * 12); if (t > 0) yield return ("triumphs", t);
+        int d = Math.Min(30, DevotedHulls(w, c) * 2); if (d > 0) yield return ($"{Counted.Hulls(DevotedHulls(w, c))} whose crews follow", d);
+        int t = Math.Min(30, Triumphs(w, c) * 12); if (t > 0) yield return (Counted.Triumphs(Triumphs(w, c)), t);
         if (c.CareerTrack == "military" && c.CareerRank > 0) yield return ("rank in the service", c.CareerRank * 2);
     }
 
@@ -589,7 +591,7 @@ public sealed class CaesarSystem
         if (Triumphs(w, g) == 0) lacks.Add("no triumph");
         list.Add(("A commander of the first rank", lacks.Count == 0, lacks.Count == 0 ? $"tactics {g.Skill("tactics")}, {Victories(w, g)} battles won, {Counted.Triumphs(Triumphs(w, g))}" : string.Join(", ", lacks)));
         lacks = new List<string>();
-        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, not a second triumph, and {Victories(w, g)} of {GateHeroVictories} victories");
+        if (!Charms(w, g)) lacks.Add($"charisma {g.Skill("charisma")} of {GateCharisma}, no name the Reach has given, not a second triumph, and {Victories(w, g)} of {GateHeroVictories} battles won");
         if (DevotedHulls(w, g) < MarchHulls) lacks.Add($"{DevotedHulls(w, g)} of {MarchHulls} hulls would follow");
         if (house.Legitimacy < GateLegitimacy) lacks.Add($"the house's legitimacy is {house.Legitimacy} of {GateLegitimacy}");
         list.Add(("Loved", lacks.Count == 0, lacks.Count == 0 ? "by the crews, by the squares, and of a house that is respected" : string.Join(", ", lacks)));

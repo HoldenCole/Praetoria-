@@ -251,6 +251,7 @@ public sealed class TurnController
         World.MidYear = null;   // a year that begins is no longer the middle of one: whoever loaded a save made mid-year and did not Resume it starts the next
         if (World.InAcademy) return BeginTerm();
         World.Turn++;
+        World.Turning = true;   // what happens as the year turns is the year that ended's, and the chronicle dates it so (World.YearOfRecord)
         Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one
         LadderSystem.Handover(World);   // a head who died after the year's business was drawn: the seat's year is the new head's
@@ -263,6 +264,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_regions.Tick")) { _regions.Tick(World); }        // the rings: lawlessness, allegiance, risings and secessions (GDD §19) — seeded only for a new leader's name
         using (Perf.Time("begin:_pirates.Tick")) { _pirates.Tick(World); }        // raiders gather where the lanes are lawless, roam and plunder (GAP §6) — RNG-free
         MercenarySystem.Tick(World);   // companies out on hire: the year's pay, and whether they come home
+        using (Perf.Time("begin:_nations.BeforeBattles")) { _nations.BeforeBattles(World); }   // the Senate's peace beyond the Reach, before a fleet moves: no battle is fought after it is made
         using (Perf.Time("begin:_fleets.Tick")) { _fleets.Tick(World); }         // fleets move, eat, arrive; the intel picture refreshes (GDD §19) — RNG-free
         using (Perf.Time("begin:_fleets.ResolveBattles")) { _fleets.ResolveBattles(World, _rng); }   // warring fleets that share a system fight (seeded roll)
         using (Perf.Time("begin:PirateSystem.AfterBattles")) { PirateSystem.AfterBattles(World, _fleets.LastBattles); PirateSystem.WriteFlags(World); }
@@ -277,6 +279,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_honors.Apply")) { _honors.Apply(World, _rng); }  // investitures when a distinction's conditions first hold (GDD §13)
         using (Perf.Time("begin:_greatCrisis.Tick")) { _greatCrisis.Tick(World, _rng); }   // the great clock advances; stages fire (GDD §16, M6)
 
+        World.Turning = false;
         Phase = TurnPhase.Briefing;
         _briefing.Clear();
         DynastySystem.MarkRanks(World);   // how long each has held the rank they hold, before the year's reports are chosen
@@ -388,7 +391,7 @@ public sealed class TurnController
     public void EndTurn()
     {
         if (World.InAcademy) { Phase = TurnPhase.Resolve; _academy.EndTerm(World); SyncRng(); Phase = TurnPhase.Idle; return; }   // the term closes; the world has not moved
-        Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear();   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
+        Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear(); World.Turning = false;   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
         // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
         var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;

@@ -396,6 +396,8 @@ public class PlaythroughFixTests
         Assert.NotNull(odds); Assert.Equal(8, odds!.MyHulls); Assert.Equal(4, odds.TheirHulls); Assert.True(odds.TheyHoldTheGround); Assert.InRange(odds.Chance, 1, 99);
         Assert.Contains(foe.Name, FleetSystem.Say(odds)); Assert.Contains("in 100", FleetSystem.Say(odds));
         // the battle itself is kept, with the place, the sides, the hulls and what told
+        // it sails there first, and the voyage wears its crews as the staff reckoned (C11)
+        mine.Readiness = Math.Max(0, 100 - w.Galaxy!.Hops(home, theirs, MoveFleetCommand.Barred(w, house.Id)) * Content.Fleets.ReadinessDecayMoving);
         mine.SystemId = theirs; fleets.ResolveBattles(w, TestContent.Rng());
         var b = Assert.Single(w.Battles); Assert.Equal(theirs, b.SystemId); Assert.NotEmpty(b.Place); Assert.Equal(house.Id, b.AttackerId); Assert.Equal(foe.Id, b.DefenderId);
         Assert.Equal(8, b.AttackerHulls); Assert.Equal(4, b.DefenderHulls); Assert.True(b.AttackerLost + b.DefenderLost > 0); Assert.Equal(odds.Chance, b.AttackerChance());

@@ -19,11 +19,15 @@ public sealed partial class NationSystem
     private static string SortieKey(Fleet f) => "host_goes_home:" + f.Id;
     /// <summary>What happened on the map this year, for the reports. Some of it is raised by the fleets before this system's own tick, so
     /// these are not cleared with <see cref="TurnFlags"/>: each is stamped with its year and struck out at the tick of the year after.</summary>
-    public static readonly string[] MapFlags = { "nation_host_sails", "reach_world_occupied", "our_world_occupied", "world_freed_by_us", "world_freed_for_us", "reach_world_ceded", "steppe_world_restless", "steppe_world_lost", "steppe_world_rose", CapitalTakenFlag, FallenFlag, "host_beaten_by_us",
+    public static readonly string[] MapFlags = { "nation_host_sails", "reach_world_occupied", "our_world_occupied", "world_freed_by_us", "world_freed_for_us", "reach_world_ceded", "steppe_world_restless", "steppe_world_lost", "steppe_world_rose", GivenUpFlag, CapitalTakenFlag, FallenFlag, "host_beaten_by_us",
         "peace_negotiated", "peace_negotiated_by_us", "nation_client", "client_breaks", "reach_pays_tribute", "white_peace", "great_ruler_raised", "great_ruler_dead", "great_ruler_strikes", "world_sacked", "world_sacked_by_us", "private_war", "private_war_by_us", "peace_awaits_us", "peace_defied", "peace_defied_by_us", "peace_made",
         "nation_hires", "ransom_offered", "city_ransomed", "tribute_stopped", "world_plundered_by_us", "nation_bought_peace", "nation_strikes", "nation_comes_back", "world_yields_to_us", "nation_decays", "treasure_taken", "treasure_taken_by_us", WarOverFlag, OurWarOverFlag };
     /// <summary>A war with a nation has ended this year, however it ended: won, lost, negotiated, voted or guttered out.</summary>
     public const string WarOverFlag = "nation_war_over";
+    /// <summary>A world of the nation's that the player's house held was given up to it at the peace. Not "steppe_world_lost", which is
+    /// a world that rose with no fleet over it, and whose reports say so (the playtest of 2026-12, C7: "The Camps Rise" for a world
+    /// given up at the peace).</summary>
+    public const string GivenUpFlag = "steppe_world_given_up";
     /// <summary>The same, for a war the player's house was in (<see cref="NationSystem.WasOurs"/>): what the reports of the house's own
     /// peace read (docs/events/war.md). A war the Reach fought without the house, or another house's own war, does not raise it.</summary>
     public const string OurWarOverFlag = "our_nation_war_over";
@@ -433,7 +437,7 @@ public sealed partial class NationSystem
             if (w.Holding(x.Id) is { } hw && hw.OwnerId != n.HouseId && w.OfTheReach(hw.OwnerId))
             {
                 string was = hw.OwnerId; hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; Bump(w, GivenUpCounter, n);
-                if (was == w.Protagonist?.HouseId) Mark(w, "steppe_world_lost", n);
+                if (was == w.Protagonist?.HouseId) Mark(w, GivenUpFlag, n);
                 w.Log($"{hw.Name} is given up to {d.Name} at the peace by {w.House(was)?.Name ?? was}.");
             }
         foreach (var s in w.Sieges.Values.Where(s => s.BesiegerId == n.HouseId || w.Holding(s.HoldingId)?.OwnerId == n.HouseId).ToList()) w.Sieges.Remove(s.HoldingId);

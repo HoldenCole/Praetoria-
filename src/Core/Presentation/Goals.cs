@@ -220,7 +220,7 @@ public static class Goals
     {
         var fleet = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
         bool command = fleet != null || w.Service.Any(s => s.CommanderId == p.Id);
-        steps.Add(new GoalStep("Command a fleet", command, fleet != null ? $"You command {fleet.Name}." : "Name yourself admiral of one of the house's fleets, or take a command by service.", "military"));
+        steps.Add(new GoalStep("Command a fleet", command, fleet != null ? $"You command {fleet.Name}." : "Name yourself admiral of one of the house's fleets, or take a command by service.", command ? "military" : "military:admiral"));   // the list of who may be given a fleet, the head on it (C18)
         int won = p.Life?.Deeds.Count(d => d.Kind == "victory") ?? 0;
         steps.Add(new GoalStep("Win a battle", won > 0, won > 0 ? $"You have won {Counted.Of(won, "battle")}." : "You have won no battle yet.", "military"));
         steps.Add(new GoalStep($"Rise to {rank(rankWanted)}", p.CareerRank >= rankWanted, $"You are {rank(p.CareerRank)}.", "character"));

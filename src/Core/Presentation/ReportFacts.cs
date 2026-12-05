@@ -46,7 +46,9 @@ public static class ReportFacts
             var b = w.Battles.LastOrDefault(x => x.Involves(mine) && (x.WinnerId == mine) == won);
             if (b == null) return "";
             bool att = b.AttackerId == mine;
-            return $"The battle of {b.Place}, year {b.Turn}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(att ? b.DefenderId : b.AttackerId)}. You lost {(att ? b.AttackerLost : b.DefenderLost)}, they lost {(att ? b.DefenderLost : b.AttackerLost)}. The full account is under Military, Battles.";
+            // what was left of the beaten line and had no port to run to is lost too, and said (the playtest of 2026-12, C3)
+            string after = b.Scattered <= 0 ? "" : won ? $" The {Counted.Hulls(b.Scattered)} left to them had no port to run to, and scattered." : $" The {Counted.Hulls(b.Scattered)} left to you had no port to run to, and scattered: none came home.";
+            return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(att ? b.DefenderId : b.AttackerId)}. You lost {(att ? b.AttackerLost : b.DefenderLost)}, they lost {(att ? b.DefenderLost : b.AttackerLost)}.{after} The full account is under Military, Battles.";
         }
         if (flags.Contains(LadderSystem.ElectedFlag) || flags.Contains(LadderSystem.KinElectedFlag) || flags.Contains(LadderSystem.LostFlag))
         {
@@ -80,7 +82,7 @@ public static class ReportFacts
             var fleets = new FleetSystem(content.Fleets); string foe = war.HouseA; int theirs = FleetSystem.StrengthOf(w, foe), ours = FleetSystem.StrengthOf(w, mine);
             var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => t.Label.ToLowerInvariant()).ToList();
             return $"{Nm(foe)} declared war on your house in year {war.Since}: its {Counted.Hulls(theirs)} to your {ours}."
-                + (war.Why.Length > 0 ? $" Why: {war.Why}." : "")
+                + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")
                 + " The war and its terms are under Military, on the deck.";
         }

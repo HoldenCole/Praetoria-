@@ -74,7 +74,7 @@ public static class Questions
         Requests(w, tc, content, ctx, me, house, list);
         AtTheDoor(w, ctx, me, house, list);
         Triumphs(w, tc, ctx, me, list);
-        PeaceAbroad(w, ctx, me, house, list);
+        PeaceAbroad(w, tc, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
         return list.GroupBy(q => q.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();   // one question a thing
     }
@@ -486,9 +486,13 @@ public static class Questions
     }
 
     // ---------------- a peace beyond the Reach that waits on you ----------------
-    private static void PeaceAbroad(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    /// <summary>The report the deck has for the same peace: when it is among the year's reports, the peace is asked there, and not a second
+    /// time as a question of the same title (the playtest of 2026-12, C5: "The Senate Votes Peace came three times").</summary>
+    public const string PeaceReport = "the_senate_votes_peace";
+    private static void PeaceAbroad(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
     {
         if (!w.HasFlag("peace_awaits_us") || w.HasFlag(NationSystem.PeaceObeyFlag) || w.HasFlag(NationSystem.PeaceDefyFlag)) return;
+        if (tc.Briefing.Any(b => b.Fired.Def.Id == PeaceReport)) return;
         var obey = new AnswerPeaceCommand(me.Id, true); var defy = new AnswerPeaceCommand(me.Id, false);
         if (obey.Refusal(ctx) != null && defy.Refusal(ctx) != null) return;
         list.Add(new Question

@@ -73,7 +73,7 @@
             @* a refusal that every row would repeat is said once, over the list, and kept in each locked plate's tooltip *@
             var allNo = takers.Select(t => new SeekCommandCommand(pid, seeker.Id, t, c.Offices).Refusal(G.Ctx)).ToList(); string? sameNo = allNo.Count > 1 && allNo.All(x => x != null && x == allNo[0]) ? allNo[0] : null;
             @if (sameNo != null) { <WarnStrip Icon="padlock" Lead="Not now." Class="sv-strip">@Cap(sameNo).</WarnStrip> }
-            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="greek-temple" Text="Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits, and no house is at war." /></div> }
+            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="greek-temple" Text="@NoTakers(w, house.Id)" /></div> }
             @foreach (var t in takers)
             {
                 string tid = t, sid = seeker.Id; var seek = new SeekCommandCommand(pid, sid, tid, c.Offices); string? seekNo = seek.Refusal(G.Ctx);
@@ -116,6 +116,17 @@
 </div>
 
 @code {
+    /// <summary>Why nobody would take an officer of the house: said truly when the house is itself at war (the playtest of 2026-12, C4:
+    /// "no house is at war" while at war with Oriel). A house's own enemies take none of its officers, and its own wars it commands itself.</summary>
+    private static string NoTakers(World w, string houseId)
+    {
+        const string none = "Nobody gives commands to others now: no consul, Admiral or holder of emergency powers sits";
+        int own = w.Wars.Count(x => x.Involves(houseId));
+        bool others = w.Wars.Any(x => !x.Involves(houseId) && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB));
+        if (own > 0) return none + (others ? ", and every house at war is at war with yours: an enemy takes no officer of yours." : $", and the only {(own == 1 ? "war is your house's own: its enemy takes" : "wars are your house's own: its enemies take")} no officer of yours.");
+        return none + ", and no house is at war.";
+    }
+
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself.
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);

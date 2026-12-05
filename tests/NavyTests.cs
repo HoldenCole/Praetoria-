@@ -274,7 +274,7 @@ public class NavyTests
         Assert.StartsWith("The war with House Vega, its first year: one battle, and it was lost. You lost 3 hulls and sank ", WarLedger.Say(w, war, y, "corwin"));
         Assert.Contains("Theirs took 1 hull of yours. The score stands 0 to 2; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));
         Assert.StartsWith("The war between House Vega and House Corwin, its first year: one battle, which House Vega won.", WarLedger.Say(w, war, y, "aurelian"));
-        Assert.StartsWith("Year 4, its first year: one battle, and it was won.", WarLedger.Say(w, war, y, "vega", named: false));
+        Assert.StartsWith("Year 3, its first year: one battle, and it was won.", WarLedger.Say(w, war, y, "vega", named: false));   // closed as year 3 turned into 4, and written under year 3, as the chronicle dates it (C17)
         // closing twice in a year changes nothing, and what happens now is written into the next year's account
         WarLedger.Close(w); Assert.Single(WarLedger.ClosedYears(war)); Assert.Equal(5, WarLedger.Year(w, war).Turn);
 

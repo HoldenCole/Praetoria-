@@ -28,8 +28,12 @@ public static class OwnAim
                 var mine = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (mine != null) return new Aim(wants, 100, true, $"You command {mine.Name}.", "", "military");
                 int near = Math.Min(60, p.CareerRank * 12 + p.Skill("tactics") * 4); bool any = w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.LevyOf.Length == 0 && f.HiredFrom.Length == 0);
+                // what keeps the head from a command, said where the step is, and Go there opening the list of who may be given a fleet,
+                // the head on it (the playtest of 2026-12, C18: "Go there" led to the Military window, and no reason was given)
+                string? barred = ChargeSystem.NoCommandSays(w, p, true) ?? TriumphSystem.HomeRefusal(w, p) ?? (CaesarSystem.Barred(w, p) ? "the Senate had you lay a command down" : null);
                 return new Aim(wants, near, false, $"You command no fleet. Rank and skill at tactics bring it to {near} of 100 without one; a command is the rest.",
-                    any ? "Name yourself admiral of one of the house's fleets." : "The house has no fleet: raise hulls at a world with a shipyard, and take the command.", "military");
+                    barred != null ? $"No command can be yours for now: {barred}." : any ? "Name yourself admiral of one of the house's fleets: under Military, Fleets, a fleet's Admiral, where your own name is on the list." : "The house has no fleet: raise hulls at a world with a shipyard, and take the command.",
+                    barred == null && any ? "military:admiral" : "military");
             }
             case "amass_a_fortune":
             {

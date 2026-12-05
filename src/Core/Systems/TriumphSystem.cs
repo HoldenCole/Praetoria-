@@ -212,7 +212,7 @@ public static class TriumphSystem
         foreach (var id in t.FleetIds)
         {
             if (NotTheirs(w, g, t, id) is { } no) { not.Add(no); if (g?.Id == w.ProtagonistId && NotTheirs(w, g, t, id, you: true) is { } toYou) told.Add(toYou); continue; }
-            w.Fleets[id].AdmiralId = g!.Id; back.Add(w.Fleets[id].Name);
+            w.Fleets[id].AdmiralId = g!.Id; AmbitionSystem.Given(g, w.Fleets[id]); back.Add(w.Fleets[id].Name);
         }
         FleetSystem.RefreshAdmiralFlags(w);
         t.Ended = back.Count > 0 ? TakenUp : not.FirstOrDefault() ?? "there was no command to take up";
