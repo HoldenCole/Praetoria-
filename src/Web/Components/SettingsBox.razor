@@ -28,7 +28,7 @@
             <div class="set-pick"><button class="opt inline set-sw @(_enterEnds ? "on" : "")" data-set-enter aria-pressed="@_enterEnds" title="@(_enterEnds ? "On: press to turn it off" : "Off: press to turn it on")" @onclick="() => Set(nameof(_enterEnds), !_enterEnds)"><i></i>@(_enterEnds ? "On" : "Off")</button></div>
         </div>
         <div class="set-row">
-            <Icon Name="expand" Tone="brass" Size="20" /><b>Number keys open windows</b><span class="ui-info" title="1 to 9, then 0, - and =, in the order of the buttons at the left." tabindex="0" aria-label="What it does">i</span>
+            <Icon Name="expand" Tone="brass" Size="20" /><b>Number keys open windows</b><span class="ui-info" title="1 to 9, then 0 and -: each window by its own key, the same in every game whatever your role, and the same key again closes it." tabindex="0" aria-label="What it does">i</span>
             <div class="set-pick"><button class="opt inline set-sw @(_numberKeys ? "on" : "")" data-set-numbers aria-pressed="@_numberKeys" title="@(_numberKeys ? "On: press to turn it off" : "Off: press to turn it on")" @onclick="() => Set(nameof(_numberKeys), !_numberKeys)"><i></i>@(_numberKeys ? "On" : "Off")</button></div>
         </div>
         <div class="set-row">
@@ -61,12 +61,17 @@
         </div>
         <div class="box-sec set-keys-head"><h3>The keys</h3><span class="ui-info" title="The keys cannot be changed to others yet." tabindex="0" aria-label="The rules">i</span></div>
         <div class="set-keys">
-            <span class="set-caps"><kbd>Enter</kbd></span><span>End the year, when no report is open@(_enterEnds ? "" : " (switched off above)")</span>
+            <span class="set-caps"><kbd>Enter</kbd></span><span>End the year, when no report is open; not heard for half a second after a box closes@(_enterEnds ? "" : " (switched off above)")</span>
             <span class="set-caps"><kbd>Esc</kbd></span><span>Close whatever is in front; from a window, back to the map; on the map, the game menu</span>
-            <span class="set-caps"><kbd>1</kbd><i>to</i><kbd>9</kbd><kbd>0</kbd><kbd>-</kbd><kbd>=</kbd></span><span>The windows, in the order at the left@(_numberKeys ? "" : " (switched off above)")</span>
+            <span class="set-caps"><kbd>1</kbd><i>to</i><kbd>9</kbd><kbd>0</kbd><kbd>-</kbd></span><span>The windows, each by its own key whatever your role (1 for you, 3 House, 5 Military, 7 Senate); the same key again closes it@(_numberKeys ? "" : " (switched off above)")</span>
             <span class="set-caps"><kbd>?</kbd></span><span>The primer, the glossary and the lectures</span>
             <span class="set-caps"><kbd>Ctrl</kbd><kbd>S</kbd></span><span>Save the saga as it stands, as Save in the game menu does</span>
+            <span class="set-caps"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span>Take back the last order, as Undo on the top bar does</span>
+            <span class="set-caps"><kbd>Ctrl</kbd><kbd>F</kbd></span><span>Find a system or a world on the map, by any of its names</span>
             <span class="set-caps"><kbd>drag</kbd></span><span>Move the map; the wheel zooms it, and so do Page Up and Page Down</span>
+            <span class="set-caps"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move the map while held, as the arrows do; Home or H goes back to your seat</span>
+            <span class="set-caps"><kbd>F</kbd></span><span>Pick your next fleet and go to it; Shift and F the one before</span>
+            <span class="set-caps"><kbd>right-click</kbd></span><span>Send the picked fleet to the world under the pointer</span>
         </div>
         <div class="box-note">These are kept in this browser and apply to every saga played in it.</div>
 </Box>

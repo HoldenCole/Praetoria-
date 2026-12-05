@@ -10,6 +10,7 @@
     int unanswered = m.Briefing.Count(b => !b.Resolved);
     var underOthers = w.ProvincesOf(house.Id).Where(x => x.h.OwnerId != house.Id).ToList();
     int filled = m.Advisors.Count(a => !a.Vacant);
+    var rising = Outline.Rising(w, house.Id);
 }
 <aside class="outliner @(Folded ? "folded" : "")">
     <FirstYears OnGo="OnGo" Folded="Folded" />@* the first years, pinned at the top in a first game (docs/ACADEMY.md) *@
@@ -43,14 +44,20 @@
     @if (m.Fleets.Count > 0)
     {
         <section class="ol-sec @(Open("fleets") ? "" : "shut")" data-ol="fleets">
-            @Head("fleets", "fleet", "Fleets", m.Fleets.Count.ToString(), false, "Your fleets. Pick one and the map goes to it; the next world you click shows the way there.")
+            @{ var notes = m.Fleets.Select(f => w.Fleets.TryGetValue(f.Id, out var ff) ? Outline.Fleet(w, ff, G.Turn!.Fleets) : null).ToList(); bool fleetWarn = notes.Any(n => n != null && (n.InBattle || n.SupplyLow || !n.InSupply)); }
+            @Head("fleets", "fleet", "Fleets", m.Fleets.Count.ToString(), fleetWarn, "Your fleets: what each is doing, the year it arrives, its readiness and its supply. Pick one and the map goes to it; a right-click on a world then sends it there.")
             @if (Open("fleets"))
             {
-                @foreach (var f in m.Fleets)
+                @for (int i = 0; i < m.Fleets.Count; i++)
                 {
-                    <button class="ol-row" data-ol-fleet="@f.Id" title="@($"Pick this fleet: the map goes to it, and the next world you click shows the way there\n{Counted.Hulls(f.Strength)} · {(f.Moving ? "bound for " + f.Destination : "at " + f.Where)}")" @onclick='() => OnGo.InvokeAsync("fleet:" + f.Id)'>
+                    var f = m.Fleets[i]; var note = notes[i];
+                    <button class="ol-row rep fl @(note?.InBattle == true ? "battle" : "") @(note?.Besieging == true ? "siege" : "")" data-ol-fleet="@f.Id" data-arrives="@(note?.ArrivesYear ?? 0)" title="@($"Pick this fleet: the map goes to it, and a right-click on a world sends it there\n{note?.Tip ?? Counted.Hulls(f.Strength)}")" @onclick='() => OnGo.InvokeAsync("fleet:" + f.Id)'>
                         <svg class="tok" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@m.HouseAccent" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#fff" opacity=".22" /></svg>
-                        @{ string fm = f.Moving ? "bound for " + f.Destination : Counted.Hulls(f.Strength); }<span class="nm">@f.Name</span>@if (Room(f.Name, fm)) { <span class="m">@fm</span> }
+                        <span class="nm"><span class="title">@f.Name</span>
+                            <span class="k @(note?.InBattle == true ? "warn" : "")" data-fleet-line>@(note?.Line ?? (f.Moving ? "To " + f.Destination : "At " + f.Where))</span>
+                            @if (note != null && !note.LaidUp && f.Away.Length == 0) { <span class="k2"><span class="@(note.ReadinessLow ? "warn" : "")">readiness @note.Readiness</span> · <span class="@(note.SupplyLow ? "bad" : !note.InSupply ? "warn" : "")">supply @note.Supply@(note.InSupply ? "" : ", falling")</span></span> }
+                        </span>
+                        <span class="m hulls" title="@Counted.Hulls(f.Strength)"><Icon Name="fleet" Tone="ivory" Size="13" />@f.Strength</span>
                     </button>
                 }
             }
@@ -65,9 +72,14 @@
                 @foreach (var h in m.Holdings)
                 {
                     var hold = w.Holding(h.Id); string cls = hold != null ? w.Galaxy?.System(hold.SystemId)?.PlanetClass ?? "terran" : "terran";
-                    <button class="ol-row" title="@($"{h.Name}: {Labels.Sentence(h.SpecName)}{(h.Unrest >= 50 ? ", restless" : "")}{(h.Besieged ? ", besieged" : "")}. Click and the map goes to it.")" @onclick='() => OnGo.InvokeAsync("galaxy:" + (hold?.SystemId ?? ""))'>
+                    // the holding with its system: "The Lion's March · Greywater", so the name in an alert is found on the map (docs/QOL_PLAYTEST.md, item 5)
+                    string hname = hold != null ? Places.Holding(w, hold) : h.Name;
+                    var siege = w.Sieges.Values.FirstOrDefault(x => x.HoldingId == h.Id);
+                    string? warn = siege != null ? $"Besieged by {w.House(siege.BesiegerId)?.Name ?? "an enemy"}, {Outline.Siege(siege)}" : h.Besieged ? "Besieged" : h.Unrest >= 50 ? "Restless" : null;
+                    <button class="ol-row @(warn != null ? "rep" : "")" data-ol-holding="@h.Id" title="@($"{hname}: {Labels.Sentence(h.SpecName)}{(h.Unrest >= 50 ? ", restless" : "")}{(warn != null && siege != null ? ". " + warn : "")}. Click and the map goes to it.")" @onclick='() => OnGo.InvokeAsync("galaxy:" + (hold?.SystemId ?? ""))'>
                         <Globe Class="@cls" Size="18" Ringed="false" />
-                        @{ bool hw = h.Besieged || h.Unrest >= 50; string hm = h.Besieged ? "Besieged" : h.Unrest >= 50 ? "Restless" : Labels.Sentence(h.SpecName); }<span class="nm">@h.Name</span>@if (hw || Room(h.Name, hm)) { <span class="m @(hw ? "warn" : "")">@hm</span> }
+                        @if (warn != null) { <span class="nm"><span class="title">@hname</span><span class="k warn" data-holding-warn>@warn</span></span> }
+                        else { string hm = Labels.Sentence(h.SpecName); <span class="nm">@hname</span>@if (Room(hname, hm)) { <span class="m">@hm</span> } }
                     </button>
                 }
                 @foreach (var (uh, ui) in underOthers)
@@ -76,6 +88,25 @@
                     <button class="ol-row" data-ol-province title="@($"A province you hold under another house, for life: {uh.Provinces[ui].Name}, on {uh.Name}, under {w.House(uh.OwnerId)?.Name}")" @onclick='() => OnGo.InvokeAsync("galaxy:" + usys)'>
                         <Globe Class="@ucls" Size="18" Ringed="false" />
                         <span class="nm">@uh.Provinces[ui].Name</span>@if (Room(uh.Provinces[ui].Name, "Province")) { <span class="m">Province</span> }
+                    </button>
+                }
+            }
+        </section>
+    }
+    @if (rising.Count > 0)
+    {
+        @* what the house is building, read from the works it is paying for (docs/QOL_PLAYTEST.md, item 10): the nearest done first *@
+        <section class="ol-sec @(Open("rising") ? "" : "shut")" data-ol="rising">
+            @Head("rising", "build", "Under construction", rising.Count.ToString(), rising.Any(r => r.State.Length > 0 && r.State != "hastened"), "What the house is building, the nearest done first, with the years left. Click one and the map goes to where it rises.")
+            @if (Open("rising"))
+            {
+                @foreach (var r in rising)
+                {
+                    string go = r.Go;
+                    <button class="ol-row rep" data-ol-rising="@r.Id" title="@($"{r.Name}, at {r.Where}: {Counted.Years(r.YearsLeft)} left{(r.State.Length > 0 ? ", " + r.State : "")}. Click and the map goes to it.")" @onclick="() => OnGo.InvokeAsync(go)">
+                        <Icon Name="build" Tone="brass" Size="16" />
+                        <span class="nm"><span class="title">@r.Name</span><span class="k">@r.Where</span></span>
+                        <span class="m @(r.State.Length > 0 && r.State != "hastened" ? "warn" : "")" data-years-left="@r.YearsLeft">@(r.State.StartsWith("paused") ? "paused" : r.State.StartsWith("stalled") ? "stalled" : Counted.Years(r.YearsLeft) + " left")</span>
                     </button>
                 }
             }

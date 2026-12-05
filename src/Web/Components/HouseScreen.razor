@@ -577,11 +577,16 @@
                                     <div class="hs-sub-hd">The shipyard <span>@h.Ships.Count</span></div>
                                     @foreach (var sh in h.Ships)
                                     {
-                                        string shClass = sh.ClassId;
-                                        <div class="hs-pick">
+                                        string shClass = sh.ClassId; string layKey = hid + ":" + shClass;
+                                        // a quantity laid down in one order (docs/QOL_PLAYTEST.md, item 20): up to what the treasury pays for now
+                                        int layMax = sh.Refusal != null ? 1 : Math.Max(1, RaiseFleetCommand.Affordable(house.Treasury, c.ShipClasses.Resolve(shClass), 20));
+                                        int layN = Math.Clamp(_layCount.GetValueOrDefault(layKey, 1), 1, layMax);
+                                        var layCmd = new RaiseFleetCommand(pid, hid, c.Fleets, c.ShipClasses, shClass, c.Titles, layN); string? layNo = layN == 1 ? sh.Refusal : layCmd.Refusal(G.Ctx);
+                                        <div class="hs-pick" data-lay-down="@shClass">
                                             <span class="hs-pick-art none"><Icon Name="ship" Tone="steel" Size="15" /></span>
                                             <span class="hs-pick-nm">@Cap(c.ShipClasses.ById(sh.ClassId)?.Name ?? sh.ClassId)</span><span class="hs-pick-sub" title="@sh.Label">@sh.Label</span>
-                                            <Plate Label="Lay down" Icon="ship" Small="true" Locked="@(sh.Refusal != null)" Disabled="@(sh.Refusal != null)" ShowNeed="false" Need="@(sh.Refusal ?? "")" Tip="@sh.Label" OnClick="() => G.Execute(new RaiseFleetCommand(pid, hid, c.Fleets, c.ShipClasses, shClass, c.Titles))" />
+                                            @if (layMax > 1) { <Stepper Value="layN" Min="1" Max="layMax" OnChange="v => _layCount[layKey] = v" Tip="@($"How many to lay down in one order: up to {layMax}, what the treasury pays for now")" Class="hs-lay-n" /> }
+                                            <Plate Label="@(layN == 1 ? "Lay down" : $"Lay down {layN}")" Icon="ship" Small="true" Locked="@(layNo != null)" Disabled="@(layNo != null)" ShowNeed="false" Need="@(layNo ?? "")" Tip="@(layN == 1 ? sh.Label : $"{layN} hulls of the class, for {layN} times the price, in one order. {sh.Label}")" OnClick="() => G.Execute(layCmd)" data-lay-count="@layN" />
                                         </div>
                                     }
                                 }
@@ -688,6 +693,8 @@
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private string? _focus, _build, _appoint; private string _view = "estate";
+    /// <summary>How many hulls of each class each shipyard is to lay down in one order (holding:class).</summary>
+    private readonly Dictionary<string, int> _layCount = new();
     /// <summary>The part of the Purse tab shown (WealthPanel): "purses", "will" or "seat".</summary>
     private string _purse = "purses";
     /// <summary>The lender picked in the Ledger's order bar ("" is the counting-houses).</summary>

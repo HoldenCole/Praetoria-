@@ -70,7 +70,7 @@ played in it; the page reads them before the game starts, so the title is alread
 |---|---|
 | Interface size | How large the words, buttons and windows are: **Fit the screen** (the default), or 80, 90, 100, 110, 125 or 150 percent. The root size is 15 pixels at 100 percent and every size in the stylesheets is in `rem`, the rail, the windows, the outliner, the console and End Year with the rest, so the whole interface grows and shrinks as one; the map's own drawing does not (its names do). A size the screen cannot hold is a dark plate that says why. Kept as `scale` (a number, or null to fit the screen). See "The interface's size" below. |
 | Enter ends the year | On by default. On, Enter first opens each unanswered report that can be answered, one at a time and once each, and with none left it ends the year (a click on End Year still sets the unanswered ones aside). With a report open and not yet answered it does nothing; once it is answered, its window says what came of it and Enter goes on as the window's one button does, to the next unanswered report in the same window, or with none left back to where you were (see "What came of an answer"). While a box is open over the game (the question asked before something that cannot be taken back, or what came of an act from another window) no key reaches the game behind it: the question takes Esc for its "no" and wants a click for its "yes", and what came of an act takes Enter or Esc. So do the cards that stand in front of a year (the seat passing, the year's moments: see "After End Year"): Enter or Esc closes each. Off, a year ends only by the End Year medallion. |
-| Number keys open windows | On by default, in the order of the rail. |
+| Number keys open windows | On by default. Each window has its own key, the same in every game whatever the role puts first on the rail: 1 You, 2 Dynasty, 3 House, 4 Worlds, 5 Military, 6 Exchange, 7 Senate, 8 Laws, 9 Houses, 0 Chronicle, - Office (`Presentation/ShellKeys.cs`), shown beside each window on the rail; the same key again closes the window. See "The map's keys and search". |
 | Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). Until the player chooses, a first game shows them by themselves for its first three years and Options says "On for your first years"; every other game leaves them off. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`; `GameClient.LabelsByThemselves`). |
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
@@ -329,8 +329,9 @@ action and never stops an event, so every listener of the game still hears it.
 What stays: a field to type in (the name, the seed, the handbook's search, a fleet's new name, the workshop's fields) keeps the
 I-beam, selecting by mouse and keys, Ctrl+A within it, copy, cut, paste and its own right-click menu. The right button on an
 alert still puts its kind away for the year (`AlertsRow`, Blazor's `@oncontextmenu`). On the map the wheel zooms and any button
-drags, and a right-click picks what a left click would, as before (`js/space.js`); Page Up and Page Down zoom; the digits,
-Enter, Esc and ? are the game's as before (`index.html`, `js/shell.js`). The one cost: as the page may refuse a turn of the
+drags; a right-click sends the picked fleet, or with none picked picks what a left click would (`js/space.js`; see "The map's
+keys and search"); Page Up and Page Down zoom; the digits, Enter, Esc, ?, Home, H, F, W A S D and the arrows are the game's,
+and so are Ctrl+F (the console's search in place of the browser's find) and Ctrl+Z outside a field (`index.html`, `js/shell.js`). The one cost: as the page may refuse a turn of the
 wheel, the browser asks it before it scrolls a window, and the answer is one comparison.
 
 `tools/browser/offline.js` checks all of it with every request to another host refused: the title, the creator, the map and
@@ -346,6 +347,63 @@ game where it is; every face loaded from the game's own files, nothing asked of 
 original build 38 of its 58 checks fail, and its mouse's Back button leaves the game for the blank page behind it.
 Pictures: `offline-title.png`, `offline-creator.png`, `offline-name-field.png`, `offline-map.png`, `offline-window.png`,
 `offline-saves.png`.
+
+## The map's keys and search
+
+Built 2026-12-05 from the playtest of the map (docs/QOL_PLAYTEST.md, items 4, 5, 10, 20, 21, 23 and 24, and bug 13). The
+logic is in Core (`Presentation/ShellKeys.cs`, `Places.cs`, `Outline.cs`, `MapModes.cs`; tests in `tests/MapAndKeysTests.cs`);
+the page only shows it.
+
+- **The rail's keys stand in one order.** Each window has its own key whatever the role puts first on the rail (the
+  table under "Settings"); before, the keys followed the rail, so a soldier's 1 was a senator's 3. The same key with its
+  window open closes it, back to the map (`ShellKeys.Press`). With a report open the digits still pick its answers.
+- **Ctrl+Z** takes back the last order, as Undo on the top bar does. In a field it is left to the field.
+- **Moving about.** The arrows and W A S D move the map while held, about nine tenths of the view a second at any zoom
+  (`js/shell.js` holds the keys, `Galaxy.nudge` moves; a box in front holds them). Home or H goes back to your seat from
+  any window. F picks your next fleet, in Military's order, and brings it into view; Shift and F the one before
+  (`GalaxyMap.CycleFleet`).
+- **The right button sends.** With a fleet of yours picked, a right-click on a world sends it there, as Send on the order
+  bar does: on a star, on a fleet lying at a system, and inside a system on its gates or anywhere in it. A voyage of
+  three years or more is asked about first, as before. The bar stays to say where it is bound and the year it arrives,
+  with the odds known there and the supply forecast. With no fleet picked a right-click picks as a left click does; a
+  drag with the right button does not move the map.
+- **The fleet's orders on its bar.** Orders, on the picked fleet's bar, opens the main orders of its card in Military
+  without leaving the map: its stance, drill, lay up, detach a guard, fold in another fleet lying with it, and a campaign
+  on the picked world when you are at war with its holder.
+- **Find a system or a world.** The box on the console (Ctrl+F from anywhere; the browser's own find is refused) finds a
+  place by any of its names, the system's, its world's or its holding's, yours first (`Places.Find`). Enter goes to the
+  lit one and picks it, the arrows move down the list, Esc leaves it.
+- **A holding named with its system.** Where a holding's name differs from its system's it is called by both, "The
+  Lion's March · Greywater", in the outliner and in the alerts (`Places.Holding`), and on the map its name stands in
+  smaller letters under the system's (`Places.Under`).
+- **The outliner's rows.** A fleet's row says what it is doing ("To Cinder Gate, there in year 2", "In battle at…",
+  "Besieging The Gate Fortress · Cinder Gate, 1 of 4 years", "Laid up at…", "At…"), its readiness and supply under that
+  (amber for readiness under 50 or supply falling, red for supply low), and its hulls (`Outline.Fleet`); the section's
+  head warns of a battle or of supply. A holding under siege says by whom and how far. **Under construction** lists what
+  your house is building, with the years left and whether it is paused, stalled for an unpaid instalment or hastened,
+  read from the engine's construction state (`Outline.Rising`); a row goes to its system.
+- **Enter after a box.** For half a second after a box in front closes (the menu, a question, a report, a card), Enter
+  is not heard (`ShellKeys.EnterHeld`), so a second press meant for the box does not end the year.
+- **Hulls by the count.** A shipyard lays down several hulls of a class in one order, up to what the treasury pays for
+  now and never more than 20, by a stepper beside the class (`RaiseFleetCommand` with a count).
+- **The war's goal in its declaration.** The box that asks before a war is declared lists the war's goal: up to six
+  worlds of the house's, nearest your seat first, or "No goal yet" (`ConfirmAsk.Choices`; `DeclareWarCommand.Goals`).
+  See docs/GALAXY.md, "Map modes and orders on the map". The war's alert opens Military's Wars tab, where its score and
+  the terms of peace now stand first.
+- **The plates over the map (bug 13).** The map's layer is a stacking context of its own, so nothing in it can be drawn
+  over the aim, and the picked fleet's bar was hidden under it. The bar now stands below the aim and any badge beside it,
+  measured each frame (`--ob-top`, `layout` in `js/shell.js`), and while a fleet is picked the aim keeps to one line.
+  Where there is no room beside the aim for the alerts (under 18rem: a narrow screen, a window open), the alerts row goes
+  under the aim at the free map's full width (`alerts-under`), so no badge runs over the outliner.
+
+`tools/browser/mapkeys.js` checks it in the browser: each key beside its window and in the fixed order, a digit opening
+and the same digit closing; the map moved by held keys and Home bringing it back; F picking fleets; the search finding a
+world and Enter going to it; a right-click sending the picked fleet, the bar and the outliner's row saying the year it
+arrives, and Ctrl+Z taking it back; the bar's orders setting a stance and Ctrl+Z putting it back; the three overlays on
+and off with their key; a holding's name under its system's; Enter not heard just after the menu closes and heard half
+a second later; a war declared with its goal and its alert opening the Wars tab; and at 1920 by 1080, 1600 by 1000,
+1366 by 768 and 1280 by 720, with the system's window open and shut, the bar clear of the aim and no badge over the
+outliner, the aim or the bar.
 
 ## Tooltips
 
@@ -499,7 +557,8 @@ Reports open as event windows with the cast's portraits; the first visitor steps
 - `Components/TopBar.razor`, `Outliner.razor`, `AlertsRow.razor`, `Toasts.razor`, `EventWindow.razor` — the frame;
   `Components/Ui/Box.razor` — the framed box the year in brief, the handbook, the saves and the settings stand in;
   `wwwroot/js/shell.js` — tells the map what the interface covers (`praetoria:covered`), works the console, zooms on Page
-  Up and Page Down.
+  Up and Page Down, moves the map while an arrow or W A S D is held, and places the picked fleet's bar and the alerts clear
+  of the aim (`layout`).
 - `Components/OfficeScreen.razor` — **the Office**: an SVG room (walls, floor, window on your seat's world, banners with the
   house sigil, desk and chair, decor) that visitors with reports walk into; *Furnish the office* changes it, stored in
   `World.Cosmetics` so the save carries it. Beside it: the character sheet, "since your last turn", the Great Crisis.
@@ -509,7 +568,8 @@ Reports open as event windows with the cast's portraits; the first visitor steps
   coloured fields with labels, planets drawn by class, stations,
   lanes (front lines in red), fleets (own exact, rivals as intel), siege clocks, bloc rings; drag to pan, wheel to zoom,
   click a world for its planet card (class, culture, held by, governor, industry, population, loyalty, orbit, fleets,
-  lanes), click a region for its roster; click your fleet then a ringed world to set course.
+  lanes), click a region for its roster; pick your fleet (a click, or F) and right-click a world to send it there, or
+  click the world to see the way and the odds first and send it from the order bar.
 - `Components/SenateScreen.razor` — **Senate**: the political system on the Senate-chamber set (`sets.js`): the heads of
   the great houses seated by influence, the speaker's podium (or the throne under the Imperium), house banners; panels for
   the spheres of power (every house's share of Navy, Treasury and Senate), threat and coalition pressure, the ladder of

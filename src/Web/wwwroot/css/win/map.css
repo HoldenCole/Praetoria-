@@ -245,3 +245,35 @@
 /* an empty state's glyph is faint (4.17) */
 .gs-shell .sys-win .ui-empty > svg.icon { opacity: .3; }
 :where(.ui-w1500) .mw-figs { column-gap: .8rem; padding-left: 1.6rem; }
+
+/* ==== the map's quality of life (docs/QOL_PLAYTEST.md, items 4, 5, 20; bug 13) ==== */
+/* the holding's own name under the system's, where they differ: "The Lion's March" under Greywater */
+.sys-label.has-hn { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+.sys-label .hn { flex: 0 0 100%; text-align: center; font: italic 400 .7333rem/1.15 var(--f-ui); color: #c9c0a8; letter-spacing: .01em;
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+.sys-label.mine .hn { color: #e6cc8a; }
+.sys-pin.up .sys-label.has-hn { top: -50px; } .sys-pin.up.capital .sys-label.has-hn { top: -64px; }
+.gl-labels.tier-far .sys-label .hn { display: none; }
+.gl-labels[data-overlay]:not([data-overlay=""]) .sys-label .dep { opacity: 1; }
+/* the order bar stands under the aim and the alerts, measured (js/shell.js layout): the map's layer is under the shell's plates, so a bar
+   that rose into them would be drawn under them */
+.gs-shell.game .galaxy .order-bar { top: max(calc(var(--top) + 4.4rem), var(--ob-top, 0px)); }
+.gs-shell.game .galaxy .crumbs ~ .order-bar { top: max(calc(var(--top) + 7.4rem), var(--ob-top, 0px)); }
+/* while a fleet is picked the aim keeps to its title, as when it is folded, so the bar has the room */
+.gs-shell.game:has(.galaxy .order-bar) .aim-plate:not(.folded) { width: auto; max-width: 19rem; padding: .4667rem .8rem .4667rem .5333rem; align-items: center; }
+.gs-shell.game:has(.galaxy .order-bar) .aim-plate :is(.aim-steps, .aim-next, .aim-was, .aim-ways) { display: none; }
+.gs-shell.game:has(.galaxy .order-bar) .aim-plate .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-shell.game:has(.galaxy .order-bar):has(.aim-plate) .alerts-row { left: calc(var(--free-l) + 20.4rem); }
+/* the fleet's main orders, opened from the bar */
+.order-bar .ob-more { display: inline-flex; align-items: center; gap: .3rem; } .order-bar .ob-more.on { box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
+.order-bar .ob-more .ob-more-chev { transform: rotate(90deg); transition: transform .15s; } .order-bar .ob-more.on .ob-more-chev { transform: rotate(-90deg); }
+.order-bar .ob-orders { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding-top: .5333rem; border-top: 1px solid rgba(201,162,74,.25); }
+.order-bar .ob-seg { display: inline-flex; }
+.order-bar .ob-sg { height: 1.8667rem; padding: 0 .5333rem; border: 1px solid #000; background: linear-gradient(#2a3244, #161b26); color: var(--ink-dim); font: 500 .8333rem/1 var(--f-ui); cursor: pointer; }
+.order-bar .ob-sg + .ob-sg { border-left: 0; } .order-bar .ob-sg:first-child { border-radius: 2px 0 0 2px; } .order-bar .ob-sg:last-child { border-radius: 0 2px 2px 0; }
+.order-bar .ob-sg.on { background: #0a0d13; color: var(--brass-hi); box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
+.order-bar .ob-sg:disabled { opacity: .5; cursor: default; }
+.order-bar .ob-note { font-size: .8667rem; }
+/* with no room beside the aim (a narrow free map, a window open beside it) the alerts go under it at the free map's full width, so no
+   badge runs over the outliner (js/shell.js measures the room; this comes after every rule that places the row after the aim) */
+:root.alerts-under .gs-shell.game:has(.aim-plate) .alerts-row { left: var(--free-l); top: calc(var(--aim-b, 0px) + .5333rem); justify-content: flex-start; padding-left: .8rem; }

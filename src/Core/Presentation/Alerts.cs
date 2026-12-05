@@ -89,7 +89,7 @@ public static class Alerts
         foreach (var ask in w.ServiceAsks.Where(a => a.Turn >= w.Turn - 1).Take(2)) Add(Military, Decision, ServiceSystem.AskSays(w, ask).TrimEnd('.'), "military:service");   /* a command by service, asked of the head (docs/MILITARY.md) */
         // what a player should not have to find by looking (docs/PLAYTHROUGH.md, "New alerts where there are none")
         if (house.Treasury.Manpower <= 0 && m.Fleets.Count + m.Holdings.Count > 0) Add(Money, Danger, "Manpower is at nought: no new hull can be crewed and no levy raised until it recovers", "house:ledger");
-        foreach (var ng in w.HoldingsOf(house.Id).Where(x => x.IsPlanet && w.Char(x.GovernorId) is not { Alive: true }).Take(2)) Add(Governor, Danger, ng.Name + " has no governor: name one, or it goes ungoverned", "galaxy:" + ng.SystemId);
+        foreach (var ng in w.HoldingsOf(house.Id).Where(x => x.IsPlanet && w.Char(x.GovernorId) is not { Alive: true }).Take(2)) Add(Governor, Danger, Places.Holding(w, ng) + " has no governor: name one, or it goes ungoverned", "galaxy:" + ng.SystemId);   // the holding with its system, so the name is found on the map (docs/QOL_PLAYTEST.md, item 5)
         if (m.Standing is { NextTitle: not null } st && st.Paths.FirstOrDefault(pp => pp.Available) is { } open1) Add(Office, Decision, "You could rise to " + st.NextTitle + " now: " + open1.Label.ToLowerInvariant(), "senate:offices");
         foreach (var (wh, wi) in w.Holdings.Values.Where(x => x.OwnerId == house.Id).SelectMany(x => x.Provinces.Select((pv, i) => (x, i))).Where(t => t.x.Provinces[t.i].Withheld && t.x.Provinces[t.i].HolderId != house.Id).Take(2))
             Add(Holdings, Danger, (w.House(wh.Provinces[wi].HolderId)?.Name ?? "A house") + " is withholding the dues of " + wh.Provinces[wi].Name, "galaxy:" + wh.SystemId);
@@ -99,8 +99,9 @@ public static class Alerts
         foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Powerful + ":" + ch.Id, Asks(Questions.Charge + ":" + ch.Id, "senate:ladder")));
         foreach (var jr in w.Judgments.Where(j => j.Turn == w.Turn - 1 && !(j.Kind == "charge" && j.Judge.Length == 0)))
             Add(Court, jr.WinnerId == house.Id ? Good : Danger, jr.WinnerId == house.Id ? $"The court found for you: {w.House(jr.LoserId)?.Name} paid {Praetoria.Core.Money.Credits(jr.Sum)}" : $"The court found against you: you paid {w.House(jr.WinnerId)?.Name} {Praetoria.Core.Money.Credits(jr.Sum)}", "senate:ladder");
-        foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", "military");
-        foreach (var sg in m.Sieges.Where(s => s.Ours)) Add(War, Danger, $"{sg.HoldingName} besieged by {sg.BesiegerName}: {Counted.Years(sg.Turns)} of the {sg.Required} it takes", "galaxy:" + (w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName)?.SystemId ?? ""));
+        // a war's alert opens the Wars tab, where its terms of peace are (docs/QOL_PLAYTEST.md, item 21)
+        foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", "military:wars");
+        foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {Counted.Years(sg.Turns)} of the {sg.Required} it takes", "galaxy:" + (sh?.SystemId ?? "")); }
         foreach (var h in m.Household.Where(h => h.Actions.Any(a => a.Id == "defiant"))) Add(Household, Danger, $"{h.Name} is defiant", "house:household");
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (w.HasFlag("pirates_near")) Add(Fleet, Danger, "Raiders within a lane of your worlds", "military:near");
@@ -176,7 +177,7 @@ public static class Alerts
         if (w.HasFlag("became_achilles")) Add(Military, Good, "The Reach speaks your name as it speaks of Achilles", "military");
         if (w.HasFlag("hulls_captured")) Add(Fleet, Good, "Prize crews have taken enemy hulls", "military");
         if (w.HasFlag("capital_lost")) Add(War, Danger, "The capital is lost", "senate");
-        if (w.HasFlag("rebellion")) Add(Holdings, Danger, "A world of yours is in revolt", "galaxy:" + (w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion)?.SystemId ?? ""));
+        if (w.HasFlag("rebellion")) Add(Holdings, Danger, w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion) is { } rh ? Places.Holding(w, rh) + ", a world of yours, is in revolt" : "A world of yours is in revolt", "galaxy:" + (w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion)?.SystemId ?? ""));
         // the next rank is within reach: said the year it becomes so, and while it stays so (docs/PLAYTHROUGH.md, Medium, The Senate)
         if (progression is { } prog && prog.NextTitle(w, house.Id) is { } nextRank && prog.OpenRoads(w, w.ProtagonistId) is { Count: > 0 } roads) Add(Office, Decision, RankWithinReach(nextRank.NameIn(w.Era), roads, prog.Voted(nextRank)), "senate");
         if (w.HasFlag("fief_granted")) Add(Holdings, Good, w.IsImperium ? "You have been granted a fief" : "You have been entrusted with a world", "worlds");

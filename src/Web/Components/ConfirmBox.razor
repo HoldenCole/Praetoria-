@@ -11,6 +11,19 @@
                 <div class="ui-kick"><Icon Name="padlock" Tone="brass" Size="14" />Before it is done</div>
                 <h3>@a.Title</h3>
                 <p>@a.Text</p>
+                @if (a.Choices is { Count: > 0 } choices)
+                {
+                    <div class="cb-choices" role="radiogroup" aria-label="@a.ChoiceLabel" data-ask-choices="@choices.Count">
+                        @if (a.ChoiceLabel.Length > 0) { <div class="cb-choice-h">@a.ChoiceLabel</div> }
+                        @foreach (var ch in choices)
+                        {
+                            string id = ch.Id; bool on = G.AskPicked == id;
+                            <button class="cb-choice @(on ? "on" : "")" role="radio" aria-checked="@(on ? "true" : "false")" data-ask-choice="@(id.Length > 0 ? id : "none")" disabled="@(ch.Refusal != null)" title="@(ch.Refusal ?? ch.Sub)" @onclick="() => G.AskPick(id)">
+                                <i class="cb-dot" aria-hidden="true"></i><span><b>@ch.Label</b><small>@(ch.Refusal ?? ch.Sub)</small></span>
+                            </button>
+                        }
+                    </div>
+                }
                 <div class="confirm-row">
                     <button class="btn ghost" data-confirm="no" @onclick="() => G.Answer(false)">@a.No</button>
                     <button class="btn primary" data-confirm="yes" @onclick="() => G.Answer(true)">@a.Yes</button>

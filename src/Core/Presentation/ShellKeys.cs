@@ -9,7 +9,7 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class ShellKeys
 {
-    /// <summary>The rail's keys, in their order: the first nine windows by number, then 0, - and =.</summary>
+    /// <summary>The rail's keys, in their order: the first nine windows by number, then 0 and - (= is kept for a twelfth).</summary>
     public const string RailKeys = "1234567890-=";
 
     /// <summary>The windows in the order of their keys: the rail's own groups as a head with no career has them (You, Dynasty, House /
