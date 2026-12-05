@@ -156,7 +156,7 @@ public class QolNoticesTests
         me.Health = LifeSystem.Frail - 1;
         Assert.Equal(Alerts.Physicians, Assert.Single(Now(tc), a => a.Text == "Your health is failing").Go);
         var world = w.HoldingsOf(mine.Id).First(h => h.IsPlanet); world.GovernorId = "";
-        Assert.Equal("house:estate:" + world.Id, Assert.Single(Now(tc), a => a.Text.StartsWith(world.Name + " has no governor", StringComparison.Ordinal)).Go);
+        Assert.Equal("house:estate:" + world.Id, Assert.Single(Now(tc), a => a.Text.StartsWith(Places.Holding(w, world) + " has no governor", StringComparison.Ordinal)).Go);
         w.WorldFlags.Add("fuel_short");
         Assert.Equal("exchange:goods:helium3", Assert.Single(Now(tc), a => a.Text.StartsWith("The tanks are dry", StringComparison.Ordinal)).Go);
         // every target names a screen the shell knows, and none is a bare screen where a tab answers it
