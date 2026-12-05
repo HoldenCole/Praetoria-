@@ -32,7 +32,7 @@
                 <h3>@t.Title</h3>
                 @if (t.Chose.Length > 0) { <p class="outcome-chose">“@t.Chose”</p> }
                 @if (t.Items.Count > 0) { <div class="outcome-came"><EffectChips Items="t.Items" Tips="true" Max="12" Class="ev-fx-out" data-outcome-chips="1" /></div> }
-                else { <p class="outcome-none">Nothing that can be counted changed by it. What it changed between people will show in time.</p> }
+                else { <p class="outcome-none" data-later="@t.Later">@GameClient.NothingYet(t)</p> }
                 @if (t.Lines.Count > 0) { <div class="outcome-wrote" data-written="1"><div class="qh">What the chronicle wrote</div>@foreach (var line in t.Lines) { <p>@line</p> }</div> }
                 <div class="confirm-row">
                     <button class="btn primary" data-outcome-ok="1" @onclick="G.Dismiss">So be it</button>

@@ -71,7 +71,7 @@ public static class Questions
         Benches(w, content, ctx, me, list);
         Suitors(w, ctx, me, house, list);
         Leaves(w, ctx, me, house, list);
-        Requests(w, tc, ctx, me, house, list);
+        Requests(w, tc, content, ctx, me, house, list);
         AtTheDoor(w, ctx, me, house, list);
         Triumphs(w, tc, ctx, me, list);
         PeaceAbroad(w, ctx, me, house, list);
@@ -410,21 +410,24 @@ public static class Questions
     }
 
     // ---------------- what kin ask of you ----------------
-    private static void Requests(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    private static void Requests(World w, TurnController tc, ContentDatabase content, CommandContext ctx, Character me, House house, List<Question> list)
     {
         var sys = tc.Ambitions;
         foreach (var c in AmbitionSystem.Members(w, house).Where(x => x.Pursuit is { Request.Length: > 0 }).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             var u = c.Pursuit!; int due = u.RequestSince + AmbitionSystem.RequestYears; bool heir = u.Request.Contains("heir");
             var grant = new AmbitionCommand(me.Id, AmbitionCommand.Grant, c.Id, sys); var later = new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, sys); var no = new AmbitionCommand(me.Id, AmbitionCommand.Refuse, c.Id, sys);
-            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), Array.Empty<StakeItem>(), "It costs " + AmbitionSystem.GrantCosts(w, c) + ".") };
+            // one who asks to be named heir is set before someone: say who loses by it, and what the one who asks is like (docs/QOL_PLAYTEST.md, item 15)
+            var loser = heir ? AmbitionSystem.PassedOverBy(w, me, c) : null;
+            var stakes = new List<StakeItem> { Regard(w, c, me, AmbitionSystem.GrantRegard) }; if (loser != null) stakes.Add(Regard(w, loser, me, -AmbitionSystem.PassedOverRegard));
+            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + AmbitionSystem.GrantCosts(w, c) + ".") };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}.",
-                Facts = "Granting it costs " + AmbitionSystem.GrantCosts(w, c) + ".",
+                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)} ({Presentation.Regard.Signed(w.GetRelationship(c.Id, me.Id)?.Disposition ?? 0)}){Traits(content, c)}. Granting it costs " + AmbitionSystem.GrantCosts(w, c) + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
@@ -535,6 +538,12 @@ public static class Questions
     {
         int now = w.Pools.TryGetValue(me.Id, out var p) ? p.Get(pool) : 0;
         return new StakeItem("pool:" + pool, ChoiceStakes.PoolIcon(pool), -n, Counted.Figure(-n), (pool == Pool.Treasury ? Counted.TreasuryActions(n) : pool == Pool.Agents ? Counted.Agents(n) : n + " " + pool) + " this year", false, Counted.Figure(now), Counted.Figure(now - n));
+    }
+    /// <summary>", and is ambitious and brave": what someone is like, by their nature, for a sentence about them.</summary>
+    private static string Traits(ContentDatabase content, Character c)
+    {
+        var names = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
+        return names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}";
     }
     private static StakeItem Regard(World w, Character from, Character me, int d)
     {

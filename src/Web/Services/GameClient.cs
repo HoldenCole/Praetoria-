@@ -246,7 +246,13 @@ public sealed class GameClient
     /// <summary>What came of an answer or an act (docs/WEB_CLIENT.md, "What came of an answer"): what was asked, the answer given, what it
     /// really did as the chips a choice shows (Core's <see cref="Changes"/>: every store and pool, legitimacy, strain, skills, people, worlds,
     /// regard), and what the chronicle wrote.</summary>
-    public sealed record Outcome(string Title, string Chose, IReadOnlyList<StakeItem> Items, IReadOnlyList<string> Lines);
+    /// <param name="Later">Something was set that the rules act on at the year's turn (Changes.Pending): an answer that moved nothing a chip
+    /// shows does not say "nothing changed" (docs/QOL_PLAYTEST.md, item 15).</param>
+    public sealed record Outcome(string Title, string Chose, IReadOnlyList<StakeItem> Items, IReadOnlyList<string> Lines, bool Later = false);
+    /// <summary>The words for an outcome with no chip: what is to come, or that nothing that can be counted moved.</summary>
+    public static string NothingYet(Outcome o) => o.Later
+        ? "Nothing that can be counted has moved yet: what it does comes at the year's end, and the year's news will say it."
+        : "Nothing that can be counted changed by it. What it changed between people will show in time.";
     /// <summary>What came of an act from another window (<see cref="ExecuteTold"/>): said once in a box over the game, then dismissed. An
     /// answer to a report says what came of it inside its own window instead (<see cref="AnsweredOf"/>).</summary>
     public Outcome? Told { get; private set; }
@@ -284,7 +290,7 @@ public sealed class GameClient
     {
         var before = Changes.Take(World!, Content);
         bool ok = item.Question != null ? Turn!.Answer(item, choiceId) : Turn!.Resolve(item, choiceId);
-        if (ok) _answered[item] = new Outcome(title, chose, Changes.Since(World!, Content, before), Changes.Written(World!, before));
+        if (ok) _answered[item] = new Outcome(title, chose, Changes.Since(World!, Content, before), Changes.Written(World!, before), Changes.Pending(World!, before));
         return ok;
     }
 
@@ -297,7 +303,7 @@ public sealed class GameClient
         if (Turn == null || World == null) return false;
         var before = Changes.Take(World, Content);
         if (!Execute(command)) return false;
-        Told = new Outcome(title, chose, Changes.Since(World, Content, before), Changes.Written(World, before));
+        Told = new Outcome(title, chose, Changes.Since(World, Content, before), Changes.Written(World, before), Changes.Pending(World, before));
         Notify();
         return true;
     }

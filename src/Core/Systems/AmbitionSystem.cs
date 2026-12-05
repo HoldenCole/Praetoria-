@@ -129,7 +129,7 @@ public sealed class AmbitionSystem
         Command => "the admiral who has it now will not thank you",
         Stake => $"{(int.TryParse(c.Pursuit.RequestArg, out int staked) ? Money.Credits(staked) : c.Pursuit.RequestArg + " credits")} from the treasury",
         Word => $"{WordInfluence} influence",
-        Heir => "the house's standing, a little, and the regard of whoever would have had it",
+        Heir => PassedOverBy(w, w.Protagonist, c) is { } loser ? $"the house's standing, a little, and the regard of {loser.Name}, who would have had it" : "the house's standing, a little, if someone stood before them",
         _ => ""
     };
 
@@ -181,7 +181,7 @@ public sealed class AmbitionSystem
             case Heir:
                 NameHeir(w, head, who); break;
         }
-        u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, 12);
+        u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, GrantRegard);
     }
 
     /// <summary>Whom the head could name heir, for the screen: the grown of the house, eldest first, other than the one named or (with
@@ -206,13 +206,21 @@ public sealed class AmbitionSystem
 
     /// <summary>Name someone of the house to succeed you, ahead of whoever the law would give; or (null) name nobody and let the
     /// law decide. Passing over the law's heir costs the house a little standing and that person's regard.</summary>
+    /// <summary>What one granted a request thinks the better of the head; what the lawful heir passed over thinks the worse.</summary>
+    public const int GrantRegard = 12, PassedOverRegard = 20;
+    /// <summary>Who would lose by naming <paramref name="who"/> heir: the one who stands first now, named or by the law, or null.</summary>
+    public static Character? PassedOverBy(World w, Character? head, Character who)
+    {
+        if (head == null || w.House(head.HouseId) is null) return null;
+        var first = DynastySystem.FindHeir(w, head); return first != null && first.Id != who.Id ? first : null;
+    }
     public static void NameHeir(World w, Character head, Character? who)
     {
         var house = w.House(head.HouseId)!;
         if (who == null) { house.NamedHeirId = ""; w.Log($"{head.Name} names no heir: the succession of {house.Name} is by its law."); return; }
         house.NamedHeirId = ""; var lawful = DynastySystem.FindHeir(w, head);
         house.NamedHeirId = who.Id; Mark(w, HeirNamedFlag);
-        if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -20); Regard(w, lawful, who, -20); }
+        if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -PassedOverRegard); Regard(w, lawful, who, -PassedOverRegard); }
         w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : "")}.");
     }
 

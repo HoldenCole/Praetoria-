@@ -32,6 +32,9 @@ public static class Changes
         internal readonly Dictionary<string, int> Estates = new(StringComparer.Ordinal), Regard = new(StringComparer.Ordinal);
         /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
         public int History { get; internal set; }
+        /// <summary>The marks the rules read at the year's turn (the world's flags and counters, the flags on people), as a signature:
+        /// an answer that leaves one and moves nothing a chip shows has its effect to come (<see cref="Pending"/>).</summary>
+        internal long Marks;
     }
 
     private static readonly string[] PoolKeys = { Pool.Influence, Pool.Treasury, Pool.Agents };
@@ -39,7 +42,7 @@ public static class Changes
     /// <summary>A picture of the player's house and person now.</summary>
     public static Picture Take(World w, ContentDatabase? content)
     {
-        var p = new Picture { History = w.History.Count };
+        var p = new Picture { History = w.History.Count, Marks = MarksOf(w) };
         if (w.Protagonist is not { } me || w.House(me.HouseId) is not { } house) return p;
         p.Head = me.Id; p.HouseId = house.Id;
         p.Credits = house.Treasury.Total; p.Purse = me.Purse;
@@ -59,6 +62,24 @@ public static class Changes
         foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
         return p;
     }
+
+    /// <summary>Whether something was set since the picture that the rules act on later, at the year's turn: a mark on the world or on
+    /// someone, a promise or a debt written down (docs/QOL_PLAYTEST.md, item 15: the box said "nothing changed" of an answer whose change
+    /// comes at the year's end).</summary>
+    public static bool Pending(World w, Picture before) => MarksOf(w) != before.Marks;
+    private static long MarksOf(World w)
+    {
+        unchecked
+        {
+            // the reports' own bookkeeping (when each was last drawn, which were seen) is not a mark any rule acts on
+            long sig = 0;
+            foreach (var f in w.WorldFlags) if (!f.StartsWith("evt:", StringComparison.Ordinal)) sig ^= Fnv(f);
+            foreach (var (k, v) in w.WorldCounters) if (!k.StartsWith("evt:", StringComparison.Ordinal)) sig ^= Fnv(k) * 7 + v;
+            foreach (var c in w.Characters.Values) { if (!c.Alive) continue; foreach (var f in c.Flags) sig ^= Fnv(c.Id) * 3 + Fnv(f); }
+            return sig;
+        }
+    }
+    private static long Fnv(string s) { unchecked { ulong h = 14695981039346656037UL; foreach (char ch in s) { h ^= ch; h *= 1099511628211UL; } return (long)h; } }
 
     /// <summary>What the chronicle has written since the picture was taken, each line once, at most <paramref name="max"/>.</summary>
     public static List<string> Written(World w, Picture before, int max = 4) =>
