@@ -298,12 +298,34 @@ def validate_creation():
             for ef in st.get("effects",[]):
                 if ef.get("type") not in EFF: errors.append(f"great crisis stage {st.get('id')}: bad effect '{ef.get('type')}'")
             if st.get("behavior","") not in ("","blocs","bloc_war","climax","resolution"): errors.append(f"great crisis stage {st.get('id')}: unknown behavior")
+    ship_ids=set()
     for f in glob.glob("content/fleets/*.json"):
         d=_read_jsonc(f)
         for c in d.get("classes",[]):
+            ship_ids.add(c.get("id"))
             for grp in ("cost","upkeep"):
                 for k in c.get(grp,{}):
                     if k not in RES: errors.append(f"ship class {c.get('id')}.{grp} bad resource '{k}'")
+    # the free companies (docs/MILITARY.md, "Free companies"): classes, harbours, tempers, prices
+    system_ids=set()
+    for f in glob.glob("content/galaxy/*.json"):
+        for s in _read_jsonc(f).get("systems",[]): system_ids.add(s.get("id"))
+    for f in glob.glob("content/fleets/*.json"):
+        seen_co=set()
+        for c in _read_jsonc(f).get("companies",[]):
+            cid=c.get("id","?")
+            if cid in seen_co: errors.append(f"free company {cid}: duplicate id")
+            seen_co.add(cid)
+            for k,n in c.get("ships",{}).items():
+                if k not in ship_ids: errors.append(f"free company {cid}: unknown ship class '{k}'")
+                if not isinstance(n,int) or n<=0: errors.append(f"free company {cid}: {k} must be a whole number above nought")
+            if sum(c.get("ships",{}).values())<2: errors.append(f"free company {cid}: two hulls or more")
+            if c.get("temper") not in ("steady","greedy","fickle"): errors.append(f"free company {cid}: temper is steady, greedy or fickle")
+            if not isinstance(c.get("price"),int) or c.get("price")<=0: errors.append(f"free company {cid}: a price above nothing")
+            if c.get("harbour") not in system_ids: errors.append(f"free company {cid}: no system '{c.get('harbour')}' for its harbour")
+            cap=c.get("captain",{})
+            if not cap.get("name"): errors.append(f"free company {cid}: no captain")
+            if cap.get("sex") not in ("female","male"): errors.append(f"free company {cid}: the captain's sex is female or male")
     for f in glob.glob("content/backgrounds/*.json"):
         for b in _read_jsonc(f).get("backgrounds",[]):
             bid=b.get("id","?")

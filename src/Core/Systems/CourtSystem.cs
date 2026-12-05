@@ -198,7 +198,7 @@ public static class CourtSystem
             if (pupil != null && EducationSystem.Gain(w, pupil, pupil.Skill("gunnery") <= pupil.Skill("tactics") ? "gunnery" : "tactics", master)) { Mark(w, PupilFlag); pupil.Flags.Add(PupilChar); }
         }
         int wright = Skill(w, house.Id, Shipwright);
-        if (wright > 0) foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.IsAway && f.Readiness < 100)) f.Readiness = Math.Min(100, f.Readiness + wright);
+        if (wright > 0) foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && !f.IsAway && f.Readiness < 100)) { int was = f.Readiness; f.Readiness = Math.Min(100, f.Readiness + wright); ReadinessBook.Note(w, f, ReadinessBook.Yard, was); }
         int herald = Skill(w, house.Id, Ceremonies);
         if (herald > 0) PolicySystem.Sway(w, house.Id, "old_blood", herald >= 4 ? 2 : 1);
     }

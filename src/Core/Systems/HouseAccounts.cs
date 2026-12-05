@@ -49,6 +49,9 @@ public static class HouseAccounts
         int keep = mine ? HouseholdSystem.Keep(w, house) : 0;
         if (keep > 0) lines.Add(("the household's keep and stipends", new Resources { Credits = keep }));
         if (WealthSystem.SeatKeep(house.SeatGrade) is > 0 and var seat) lines.Add(($"the keep of the {WealthSystem.SeatName(house.SeatGrade)}", new Resources { Credits = seat }));
+        // a free company's pay, found each year while it serves (docs/MILITARY.md, "Free companies")
+        foreach (var (_, fc) in w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && x.Value.Pay > 0).OrderBy(x => x.Key, StringComparer.Ordinal))
+            lines.Add(($"the pay of {(w.Fleets.TryGetValue(fc.FleetId, out var cf) ? cf.Name : "a free company")}", new Resources { Credits = fc.Pay }));
         if (economy != null)
             foreach (var b in w.BusinessesOf(house.Id).OrderBy(b => b.Id, StringComparer.Ordinal))
                 if (VentureSystem.HolderOf(w, b) is { } holder && holder.Id != head?.Id && economy.VentureEarnings(w, b) is > 0 and var earns)

@@ -1,0 +1,47 @@
+@inject GameClient G
+@* The fuel planner on Military's Fleets tab (docs/MILITARY.md, "Fuel"): what each fleet burns a year where it lies, at rest and under way,
+   the house's bill as the sum of them, how long the tanks last now and at war, and what a unit costs on the Exchange. Every figure is
+   FuelPlan's, the same sum the year bills by. *@
+@{
+    var w = G.World!; var c = G.Content!; var house = w.House(w.Protagonist!.HouseId)!;
+    int net = AdvisorReports.Helium3AYear(w, c, house);
+    var plan = FuelPlan.For(w, c.Fleets, house.Id, net);
+    var good = w.Market?.Good(Resource.Helium3); double price = good?.Price ?? c.Market.Good(Resource.Helium3)?.Base ?? 0, baseP = c.Market.Good(Resource.Helium3)?.Base ?? 0;
+    int burning = plan.Rows.Where(r => r.Burns).Sum(r => r.Hulls);
+}
+<Section Title="Fuel" Count="@(plan.BillNow > 0 ? plan.BillNow + " a year" : "")" Class="mil-fuel"
+         Info="@($"Each hull is a share of the fuel bill: one at rest within two lanes of a world of yours, two under way, abroad or lying further off. The house burns a unit of helium-3 a year for every {plan.PerUnit} shares, rounded up, once it has two hulls or more. Office fleets are fuelled by the state, laid-up hulls burn nothing, and a free company fuels itself. With dry tanks no fleet sails and readiness falls {FleetSystem.FuelReadinessLoss} a year.")">
+    <Right><Link Label="Buy helium-3" Tip="@($"[helium3] Helium-3 on the Exchange\nA unit costs {Money.Show(price)} now (its base is {Money.Show(baseP)}).")" OnClick='() => OnGo.InvokeAsync(Alerts.Fuel)' /></Right>
+    <ChildContent>
+    <p class="ui-lede mil-lede @(plan.Now.Years is >= 0 and <= 2 ? "bad" : "")" data-fuel-plan="1">
+        @(burning < 2 ? FuelPlan.Bill(plan.Shares, plan.BillNow, plan.PerUnit, burning) : $"Now: {plan.BillSays}") @plan.Now.Says.
+    </p>
+    @if (plan.Rows.Count > 0)
+    {
+        <DataTable Class="mil-table fuel" data-fuel-rows="1">
+            <Head><th title="The fleet">Fleet</th><th title="Its hulls">Hulls</th><th title="Where it lies, and so what each hull counts">Where</th><th title="Its shares of the bill as it lies now">Now</th><th title="Its shares at rest within two lanes of a world of yours: one a hull">At rest</th><th title="Its shares under way or far off: two a hull">Under way</th></Head>
+            <ChildContent>
+            @foreach (var r in plan.Rows)
+            {
+                <tr class="@(r.Burns ? "" : "ui-dim")" data-fuel-fleet="@r.FleetId">
+                    <td class="hn">@r.Name</td><td>@r.Hulls</td><td class="ui-dim">@r.State</td>
+                    <td>@(r.Burns ? r.Shares.ToString() : "none")</td><td>@(r.Burns ? r.AtRest.ToString() : "none")</td><td>@(r.Burns ? r.AtSea.ToString() : "none")</td>
+                </tr>
+            }
+            <tr class="mine" data-fuel-total="1">
+                <td class="hn">The house</td><td>@burning</td><td class="ui-dim">its shares over @plan.PerUnit, rounded up</td>
+                <td title="@FuelPlan.Bill(plan.Shares, plan.BillNow, plan.PerUnit, burning)">@plan.Shares → <b>@Units(plan.BillNow)</b></td>
+                <td title="@FuelPlan.Bill(plan.SharesAtRest, plan.BillAtRest, plan.PerUnit, burning)">@plan.SharesAtRest → <b>@Units(plan.BillAtRest)</b></td>
+                <td title="@FuelPlan.Bill(plan.SharesAtWar, plan.BillAtWar, plan.PerUnit, burning)">@plan.SharesAtWar → <b>@Units(plan.BillAtWar)</b></td>
+            </tr>
+            </ChildContent>
+        </DataTable>
+    }
+    <div class="mil-line" data-fuel-war="1"><Icon Name="crossed-sabres" Tone="steel" Size="16" /><span>@plan.WarSays</span></div>
+    <div class="mil-line" data-fuel-price="1"><Icon Name="helium3" Tone="steel" Size="16" /><span>A unit costs @Money.Show(price) on the Exchange now (its base is @Money.Show(baseP)): a year at rest costs @Money.Show(plan.BillAtRest * price), a year at war @Money.Show(plan.BillAtWar * price), if it is all bought.</span></div>
+    </ChildContent>
+</Section>
+@code {
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private static string Units(int n) => n == 1 ? "1 unit" : n + " units";
+}

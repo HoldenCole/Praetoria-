@@ -1,0 +1,57 @@
+@inject GameClient G
+@* The Move order on a fleet's card in Military (docs/MILITARY.md, "Orders and waypoints"): a destination from a list, or the map; stops
+   on the way, each a leg it sails on from; and the staff's estimate before it is sent: the years, its readiness when it comes there
+   and what has moved it, and what the voyage burns of helium-3. *@
+@{
+    var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var fleet = w.Fleets.GetValueOrDefault(FleetId);
+}
+@if (fleet != null && w.Galaxy != null)
+{
+    string from = _stops.Count > 0 ? _stops[^1] : fleet.SystemId;
+    var options = w.Galaxy.Systems.Values.Where(s => s.Id != from && w.Galaxy.Hops(from, s.Id) > 0)
+        .Select(s => (s, hops: w.Galaxy.Hops(from, s.Id))).OrderBy(x => x.hops).ThenBy(x => x.s.Name, StringComparer.Ordinal)
+        .Select(x => new Select.Option(x.s.Id, x.s.Name, Counted.Jumps(x.hops) + (w.PlanetHolder(x.s.Id) is { Length: > 0 } holder ? " · " + (w.House(holder)?.Name ?? holder) : ""))).ToList();
+    string dest = options.Any(o => o.Key == _dest) ? _dest : "";
+    var route = _stops.Concat(dest.Length > 0 ? new[] { dest } : Array.Empty<string>()).ToList();
+    var order = route.Count > 0 ? new MoveFleetCommand(pid, fleet.Id, route[0], c.Fleets, route.Skip(1).ToList()) : null; string? no = order?.Refusal(G.Ctx);
+    string estimate = order != null && no == null ? StaffEstimate.Move(w, c.Fleets, fleet, route[0], route.Skip(1).ToList()) : "";
+    int years = order != null && no == null ? StaffEstimate.Years(w, fleet, route[0], route.Skip(1).ToList()) : 0; string fid = fleet.Id;
+    <div class="mf-drawer list mf-move" data-move="@fleet.Id">
+        <div class="mf-dh">Send it @(_stops.Count > 0 ? "on" : "to")</div>
+        <div class="mf-row">
+            <Select Options="options" Value="@dest" Placeholder="@(_stops.Count > 0 ? "The next stop" : "A system")" Pick="move-to" Tip="Where it sails: the nearest first" OnChange="v => _dest = v" />
+            @if (dest.Length > 0) { <button class="ui-link" data-move-stop="1" title="Make this a stop on the way, and choose where it sails on to from there" @onclick="AddStop">Stop there and go on<Icon Name="chev" Size="11" Class="flat" /></button> }
+            <Link Label="Pick on the map" Tip="The map, with this fleet picked: right-click a world to send it there, or click one to see the way first" OnClick='() => OnGo.InvokeAsync("fleet:" + fid)' />
+        </div>
+        @if (route.Count > 0)
+        {
+            <div class="mf-row mf-route" data-move-route="1">
+                <span class="mo-l">The route</span>
+                <span>@(w.Galaxy.System(fleet.SystemId)?.Name ?? fleet.SystemId)</span>
+                @for (int i = 0; i < route.Count; i++)
+                {
+                    int at = i; string sid = route[i];
+                    <Icon Name="chev" Size="11" Class="flat" />
+                    <span class="mil-chip">@(w.Galaxy.System(sid)?.Name ?? sid)@if (at < _stops.Count) { <button class="ui-link" title="Strike this stop out" @onclick="() => _stops.RemoveAt(at)">✕</button> }</span>
+                }
+            </div>
+        }
+        @if (no != null) { <div class="mf-none ui-warn-t">@Cap(no).</div> }
+        else if (estimate.Length > 0) { <div class="mf-standing" data-move-estimate="1"><b>@Counted.Years(years) under way.</b> @estimate</div> }
+        <div class="mf-row">
+            <Plate Label="@(route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="1" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
+                   Tip="@($"[compass] Send {fleet.Name}\nOne treasury action. " + (route.Count > 1 ? "It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : "It can be called back on the way, and coming back takes as long as it has sailed."))"
+                   OnClick="() => Send(order!)" />
+            @if (_stops.Count > 0) { <button class="ui-link" @onclick="() => { _stops.Clear(); _dest = string.Empty; }">Clear the route</button> }
+        </div>
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public string FleetId { get; set; } = "";
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private string _dest = "";
+    private readonly List<string> _stops = new();
+    private void AddStop() { if (_dest.Length > 0) { _stops.Add(_dest); _dest = ""; } }
+    private void Send(MoveFleetCommand order) { G.Execute(order); _stops.Clear(); _dest = ""; }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

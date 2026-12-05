@@ -176,6 +176,22 @@ public static class ContentValidator
             using var doc = JsonDocument.Parse(File.ReadAllText(path), options);
             Read(doc.RootElement, rel, "", "");
         }
+        // the free companies (docs/MILITARY.md, "Free companies"): their ship classes and their harbours must be there
+        var companies = FreeCompanyCatalog.LoadFromDirectory(contentDir);
+        if (!companies.IsEmpty)
+        {
+            var systems = new HashSet<string>(StringComparer.Ordinal);
+            var galaxyDir = Path.Combine(contentDir, "galaxy");
+            if (Directory.Exists(galaxyDir))
+                foreach (var path in Directory.EnumerateFiles(galaxyDir, "*.json").OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(path), options);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("systems", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                        foreach (var sys in arr.EnumerateArray()) if (sys.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String) systems.Add(id.GetString()!);
+                }
+            foreach (var problem in companies.Problems(FleetLoader.LoadClasses(contentDir).Defs.Select(c => c.Id), systems.Contains))
+                issues.Add(new("error", "fleets/companies.json", problem + "."));
+        }
         return issues;
 
         void Read(JsonElement el, string file, string path, string key)

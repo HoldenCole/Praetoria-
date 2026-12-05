@@ -390,3 +390,14 @@
 .siege-ways-row { display: flex; flex-wrap: wrap; gap: .4rem .5333rem; align-items: center; }
 .siege-ways .ui-btn.lit { color: var(--brass-hi); box-shadow: var(--sh-plate), inset 0 -2px 0 var(--brass); }
 .siege-ways-cost { color: var(--ink); }
+/* the free companies, the fuel planner and the Move drawer (docs/MILITARY.md, "Free companies", "Fuel", "Orders and waypoints") */
+.mil-fleet.company > .mf-top { grid-template-columns: 3.6rem minmax(0, 1fr) auto; }
+.mil-fleet.company .mf-top > .mil-tok { justify-self: center; }
+.mil-fleet.company.mine > .mf-top { background: linear-gradient(90deg, rgba(201,162,74,.08), transparent 70%); }
+.mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin: 0 var(--g-r) .5333rem calc(var(--g-l) + 3.6rem + .9333rem); }
+.mil-fleet.company > .mf-acts { margin-bottom: .9333rem; }
+.mf-move .mf-route { gap: .3rem .4rem; } .mf-route .mil-chip .ui-link { margin-left: .3rem; }
+.mil-table.fuel td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+@container mil (max-width: 46rem) {
+  .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin-left: var(--g-l); }
+}

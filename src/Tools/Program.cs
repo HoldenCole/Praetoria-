@@ -25,6 +25,7 @@ using Praetoria.Tools;
 //   gold      [--scenario id|all] [--seeds N] [--turns N]          foreign gold before a war vote: offers made, taken, refused, exposed, votes turned, charges (GOLD_WAR=thessar:8, GOLD_PLAYER=take)
 //   events    [--scenario id|all] [--years N] [--seeds N] [--act]  each start played by a stand-in who answers reports: how often each card came, repeats for one head, misfires (docs/TOOLS.md)
 //   senate    [--scenario id|all] [--seeds N] [--years N]       how often the Senate is of one mind: unanimous, near-unanimous and contested votes (docs/SENATE.md, "A Senate less unanimous")
+//   fuel      [--scenario id|all] [--seeds N] [--turns N]        the player's house at war ten years, buying its fuel: what helium-3 costs against its income (docs/MILITARY.md)
 // The whole simulation runs here without Godot — the Milestone-1 rule.
 
 var (command, opts) = ParseArgs(args);
@@ -69,6 +70,7 @@ try
         "gold"     => GoldProbe.Run(opts),
         "events"   => EventsAudit.Run(opts),
         "senate"   => SenateProbe.Run(opts),
+        "fuel"     => FuelProbe.Run(opts),
         _ => Unknown(command)
     };
 }
@@ -125,6 +127,7 @@ static int Help()
     Console.WriteLine("  drift    --scenario id --seed N [--turns N]            one game straight and once saved and resumed: the first year they differ");
     Console.WriteLine("  roads    [--scenario id|all] [--seeds N] [--turns N]   three players with an end in view (general, seceder, courtier): how far each gets, and what refuses them");
     Console.WriteLine("  events   [--scenario id|all] [--years N] [--seeds N] [--act]   each start played by a stand-in who answers reports: repeats, waiting times and misfires");
+    Console.WriteLine("  fuel     [--scenario id|all] [--seeds N] [--turns N]   the player's house at war ten years, buying its fuel: what helium-3 costs against its income");
     Console.WriteLine("  turn [--seed N] [--turns N]   full Briefing→Action→Resolve cycle with pools + NPCs");
     Console.WriteLine("  economy [--seed N] [--turns N] domain economy: holdings accrue, invest in buildings");
     Console.WriteLine("  crisis [--seed N]              crisis gate/cascade/damper demonstration");

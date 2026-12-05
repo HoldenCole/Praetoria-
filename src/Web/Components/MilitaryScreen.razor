@@ -113,7 +113,7 @@
             Tip: $"[heart-beats] Condition: {condition}\n" + (m.Fleets.Count == 0 ? "You have no fleet." : $"On average across {Counted.Fleets(m.Fleets.Count)}: readiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply}.") + "\nReadiness under 50 fights badly. Loyalty under 30 will not sail, under 15 deserts. Supply under 40 fights at four-fifths."),
         new("helium3", dry ? "0" : fuelBurn == 0 || fuel.Years < 0 ? he3.ToString() : fuelYears.ToString(), dry ? "Fuel, dry" : fuelBurn == 0 ? "Helium-3" : fuel.Years < 0 ? "Helium-3, holds" : fuelYears == 1 ? "Year of fuel" : "Years of fuel",
             dry || (fuelBurn > 0 && fuelYears < 3) ? "ember" : "steel",
-            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {c.Fleets.FuelHullsPerUnit} hulls. The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
+            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {c.Fleets.FuelHullsPerUnit} hulls at rest near home, every {c.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way or far off (the planner below sums it). The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
         new("credits", Money.Show(upkeep), "Upkeep", net < 0 ? "ember" : "brass",
             Tip: $"[credits] Upkeep: {Money.Show(upkeep)} a year\nWhat the fleets cost in credits each year: " + (upkeep > gross ? $"more than the {Money.Show(gross)} the house takes in before it" : $"{upkeepPct}% of the {Money.Show(gross)} the house takes in before it") + (net < 0 ? ". The house is losing money." : "."))
     };
@@ -503,7 +503,7 @@
                 </WarnStrip>
             }
         }
-        <Section Title="Your fleets" Count="@m.Fleets.Count.ToString()" Info="Movement is ordered on the map: pick a fleet in the outliner or on the map, then a world. Here you set how each fights (its stance and its loadout), who commands it and from where, and what is done with its hulls.">
+        <Section Title="Your fleets" Count="@m.Fleets.Count.ToString()" Info="Movement is ordered by Move on a fleet's card, or on the map: pick a fleet in the outliner or on the map, then right-click a world. Here you set how each fights (its stance and its loadout), who commands it and from where, and what is done with its hulls.">
             <Right><Link data-to-shipyard="1" Tip="Hulls are laid down at a world of yours: the House window lists your worlds, and each has its shipyard's buttons" OnClick='() => OnGo.InvokeAsync("house:estate")' Label="Lay down hulls" /></Right>
             <ChildContent>
             @if (mil != null)
@@ -576,7 +576,7 @@
                     <div class="mf-body">
                         <div class="mf-meters">
                             <Meter Label="Readiness" Value="@f.Readiness" Text="@f.Readiness.ToString()" Color="@(f.Readiness < 50 ? "#c4472f" : "#8cc47e")" ValueClass="@(f.Readiness < 50 ? "ui-down" : "")"
-                                   Tip="@($"[heart-beats] Readiness, 0 to 100\nA fleet at 100 fights at full weight, one at 0 at half. Each year at anchor it recovers {c.Fleets.ReadinessRecovery}; each year under way it falls {c.Fleets.ReadinessDecayMoving}. A battle won costs {c.Fleets.WinnerReadinessCost} and one lost {c.Fleets.LoserReadinessCost}. Dry tanks cost {FleetSystem.FuelReadinessLoss} a year, unpaid upkeep {FleetSystem.UnpaidReadinessLoss}, and short supply 5. A refit at a world of yours puts it back to 100 at once.")" />
+                                   Tip="@($"[heart-beats] Readiness, 0 to 100\nA fleet at 100 fights at full weight, one at 0 at half. Each year at anchor it recovers {c.Fleets.ReadinessRecovery}; each year under way it falls {c.Fleets.ReadinessDecayMoving}. A battle won costs {c.Fleets.WinnerReadinessCost} and one lost {c.Fleets.LoserReadinessCost}. Dry tanks cost {FleetSystem.FuelReadinessLoss} a year, unpaid upkeep {FleetSystem.UnpaidReadinessLoss}, and short supply 5. A refit at a world of yours puts it back to 100 at once.\n{ReadinessBook.Says(w, fleet)}")" />
                             <Meter Label="Loyalty" Value="@f.Loyalty" Text="@f.Loyalty.ToString()" Target="30" Color="@(f.Loyalty < 30 ? "#c4472f" : "#8cc47e")" ValueClass="@(f.Loyalty < 30 ? "ui-down" : "")" Tip="[shaking-hands] The crews' loyalty\nUnder 30 they will not sail (the tick), under 15 they desert." />
                             <Meter Label="Supply" Value="@f.Supply" Text="@f.Supply.ToString()" Target="40" Color="@(f.Supply < 40 ? "#c4472f" : "#7fa8d6")" ValueClass="@(f.Supply < 40 ? "ui-down" : "")" Tip="@("[cargo-crate] Supply\n" + (fleet.IsAway ? "Supply beyond the Reach falls each season of the expedition." : fs.SupplySays(w, fleet, fleet.Moving ? fleet.DestinationId : fleet.SystemId)) + " Under 40 (the tick) it fights at four-fifths.")" />
                         </div>
@@ -585,6 +585,7 @@
                             @if (f.Veterancy > 0) { <span class="mil-chip" title="Each step of veterancy is worth a share more in a fight"><Icon Name="medal" Tone="brass" Size="16" />Veterancy <b>@f.Veterancy</b></span> }
                         </div>
                     </div>
+                    @if (ReadinessBook.Read(w, fleet) != null) { <div class="mf-standing ui-dim" data-readiness-why="@f.Id"><Icon Name="heart-beats" Tone="steel" Size="14" /> @ReadinessBook.Says(w, fleet)</div> }
                     <div class="mf-people">
                         <div class="mf-who mf-admline">
                             <span class="k">Admiral</span>
@@ -612,6 +613,7 @@
                             <Plate Label="@(back == 0 ? "Strike out the order" : "Call it back")" Small="true" Icon="anticlockwise-rotation" CostIcon="@(back == 0 ? "" : "hourglass")" CostText="@(back == 0 ? "" : back + " yr")" Locked="@(why != null)" Disabled="@(why != null)" ShowNeed="false" Need="@Cap(why ?? "")" data-recall="@f.Id"
                                    Tip="@(back == 0 ? "[anticlockwise-rotation] Strike out the order\nThe order was given this year: it is struck out and the fleet stays" : $"[anticlockwise-rotation] Call it back\nIt has sailed {Counted.Years(back)}: it takes as long to come back")" OnClick="() => G.Execute(rc)" />
                         }
+                        @if (!fleet.Moving && !fleet.IsAway && !fleet.LaidUp) { <Plate Label="Move" Small="true" Icon="compass" Class="@(drawer == "move" ? "lit" : "")" data-move-open="@f.Id" Tip="[compass] Move\nChoose where it sails from a list, with stops on the way, or pick it on the map; the staff say how long it takes, its readiness when it comes there and what the voyage burns." OnClick='() => Toggle(fid, "move")' /> }
                         @{ bool fullReady = f.Refit.Refusal == "already at full readiness"; }
                         <Plate Label="Refit" Small="true" Icon="gears" CostIcon="materials" CostText="@((RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
                                Tip="@($"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
@@ -732,6 +734,10 @@
                             }
                         </div>
                     }
+                    else if (drawer == "move" && !fleet.Moving && !fleet.IsAway)
+                    {
+                        <FleetMove FleetId="@f.Id" OnGo="OnGo" />
+                    }
                     else if (drawer == "merge" && f.MergeOptions.Count > 0)
                     {
                         <div class="mf-drawer list">
@@ -748,6 +754,8 @@
             }
             </ChildContent>
         </Section>
+        <FuelPlanner OnGo="OnGo" />
+        <FreeCompaniesPanel OnGo="OnGo" />
         @if (m.Wars.Count > 0 || m.Sieges.Count > 0 || nations.Any(n => n.AtWar) || mil?.Campaign.TargetName != null)
         {
             @* the wars, their terms of peace, the sieges and the campaign stand on the Wars tab (docs/QOL_PLAYTEST.md, item 21) *@
