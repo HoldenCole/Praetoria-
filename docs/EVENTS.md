@@ -24,6 +24,36 @@ corner notices and the chronicle (docs/WEB_CLIENT.md, "Quiet by default"). Measu
 within its waiting time, and no misfire. Tests that read the content of reports over many years keep three a year
 (`briefingBudget: 3`): they test the reports, not the pace.
 
+## The big moments (2026-12-05)
+
+The players' wish 1: an attempt on a wife, a murder that succeeded or was traced, a friend's death, a rank won, an election, a
+verdict and a war won or lost all passed as one line in a chronicle of sixty. Each is now a moment of the year with faces
+(`Core/Presentation/YearMoments.Big.cs`, beside the deaths, births and weddings of `YearMoments.cs`), read as the next year
+opens from what the year recorded. Quiet by default: only the gravest are cards (weight `CardAt`, 82, or more); the rest are
+lines of the year in brief, grave by their weight when the news is ill, and the greatest moment of the year, card or not, stands
+at the head of the brief as its banner (`YearInBrief.Greatest`; docs/WEB_CLIENT.md, "After End Year").
+
+| Moment | Read from | Weight | Card |
+|---|---|---|---|
+| A knife at the head that missed ("An attempt on your life") | `World.Knives`, written by `Knives.Note` where a knife is sent (`AssassinateCommand`, a feud's knife) | 87 | yes |
+| A knife at the wife, the heir, a child, a parent or a sibling that missed | the same | 86 | yes |
+| The head's own knife that killed: the dead, the widow, the new head, "you · gave the order"; traced ("Blood") or not | the same | 85 | yes |
+| The head's own knife that missed, and was traced home | the same | 83 | yes |
+| A war of the house that was fought, ended: won, lost or neither, with its whole account (battles, hulls, worlds, score, cost) | `PastWars`, `WarLedger.Over` | 83 | yes |
+| A rank won | the house's rank as each year opened | 79 | no |
+| The head elected; not elected; one of the main line elected | `World.Counts` | 77, 69, 65 | no |
+| An old friend dead (eight years and more), with how long | the head's life (`Deed.About`) | 76 | no |
+| The head or one of the main line convicted; one of the house convicted; let go; a charge lapsed | `Indictments` (`HeardTurn`) | 75, 73, 62, 71 and 67, 57 | no |
+| A suit ruled or settled; a charge the house brought proved | `Judgments` | 63, 61 | no |
+| A knife at one of the house beyond the main line that missed | `World.Knives` | 59 | no |
+| A war never fought, ended | `PastWars` | 52 | no |
+
+A death by a knife in the house stays the death's own card and says whose knife it was ("The trail leads to Drusus Harrow of
+House Harrow.") or that nothing is proven. Each moment is said once in the brief: its line joins the line the house was already
+told (the alert of an attempt, the count, the verdict, the war's end, which is now told as good news or ill by how it went) and
+is added only where there was none. A war is won by the worlds it gained over those it lost, or, those even, by the score
+(`WarLedger.Outcome`). Tests: `tests/WishMomentsFTests.cs`.
+
 ## The deck as a whole: waiting times, once a person, two answers, versions, moments (2026-11-28)
 
 The review against Steam (docs/STEAM_REVIEW.md, row 3) found reports that fire for the wrong person and come back too often: a

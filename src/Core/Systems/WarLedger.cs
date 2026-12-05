@@ -115,8 +115,18 @@ public static class WarLedger
             if (last.Empty()) war.Years.RemoveAt(war.Years.Count - 1); else { last.CloseA = war.ScoreA; last.CloseB = war.ScoreB; }
         }
         string? mine = w.Protagonist?.HouseId;
-        if (mine != null && war.Involves(mine)) w.Tell("info", Over(w, war, mine), Target, war.Other(mine));
+        // told as good news or ill by how it went for the house, as its moment of the year says it (docs/EVENTS.md, "The big moments")
+        if (mine != null && war.Involves(mine)) w.Tell(Outcome(war, mine) switch { > 0 => "good", < 0 => "warn", _ => "info" }, Over(w, war, mine), Target, war.Other(mine));
         Trim(w, mine);
+    }
+
+    /// <summary>How a war that is over went for a house: won (1) when it gained more worlds than it lost, or, the worlds even, when
+    /// it ended ahead on the score; lost (−1) the other way; neither (0) when both are even.</summary>
+    public static int Outcome(War war, string houseId)
+    {
+        var worlds = Whole(war).Changed.Where(c => c.World).ToList();
+        int net = worlds.Count(c => c.ToId == houseId) - worlds.Count(c => c.FromId == houseId);
+        return net != 0 ? Math.Sign(net) : Math.Sign(war.Lead(houseId));
     }
 
     /// <summary>End every standing war that <paramref name="which"/> picks, without terms: the houses did not make peace, something

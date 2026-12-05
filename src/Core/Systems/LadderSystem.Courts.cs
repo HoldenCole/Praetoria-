@@ -109,7 +109,7 @@ public static partial class LadderSystem
         int fine = guilty ? Payable(accused, FineCredits) : 0; string pays = PaidOf(fine, FineCredits);   // what is paid is what is reported (persona playtest E1: a fine of 1,000 taken as 200)
         if (held != null)
         {
-            held.Outcome = guilty ? Proved : LetGo;
+            held.Outcome = guilty ? Proved : LetGo; held.HeardTurn = w.Turn;   // the verdict is one of the year's moments (docs/EVENTS.md, "The big moments")
             if (defender != null && HouseholdSystem.IsAdvocateOf(w, d.HouseId, defender.Id)) HouseholdSystem.AdvocateHeard(w, !guilty);
             if (defender != null && !guilty) LifeSystem.Note(w, defender, "office", defender.Id == who.Id ? "Answered a charge in open court, and was let go." : $"Answered the charge against {who.Name}, and {Pronoun.He(who)} {Pronoun.Was(who)} let go.");
             if (!guilty && defender?.Id != who.Id) LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} with what {Pronoun.He(who)} did in office, and let go.");

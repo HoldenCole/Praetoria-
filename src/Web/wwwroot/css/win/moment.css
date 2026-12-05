@@ -74,3 +74,29 @@
 .yb .yb-line.grave { background: linear-gradient(90deg, rgba(224,85,63,.08), rgba(224,85,63,0) 72%); }
 .yb .yb-line.grave::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--bad); }
 .yb .yb-line.grave .ui-row-nm { font-weight: 600; color: #f3ead6; }
+
+/* The year's banner (YearBrief.razor, YearInBrief.Greatest): the greatest moment of the year over everything else in the brief. Its
+   painting runs across the band, darkened to the left where the faces and the type stand; the one it is about in a plate, up to two
+   around it smaller beside (or the other side's arms); the kicker in capitals, the title in Cinzel, the line of prose in Alegreya. A
+   gilt rim above and below; ill news takes the red rim under it (rule 4: red on rims, never red words). It opens as a line does. */
+.yb .yb-banner { position: relative; isolation: isolate; display: flex; align-items: center; gap: 1rem; width: 100%; margin: .5333rem 0 .2667rem; padding: .8rem 2.2rem .8rem 1.0667rem;
+  min-height: 7.4667rem; text-align: left; color: var(--ink); cursor: pointer; overflow: hidden; border: 0; border-radius: 0; background: #0b0e14;
+  box-shadow: inset 0 1px 0 rgba(165,129,58,.55), inset 0 -1px 0 rgba(165,129,58,.55); }
+.yb .yb-banner.bad { box-shadow: inset 0 1px 0 rgba(165,129,58,.55), inset 0 -2px 0 rgba(224,85,63,.85); }
+.yb .yb-ban-art { position: absolute; inset: 0; z-index: -1; background: center 40% / cover no-repeat; filter: brightness(1.05) contrast(1.06) saturate(.95); }
+.yb .yb-ban-art.grey { filter: brightness(.98) contrast(1.06) saturate(.62); }
+.yb .yb-ban-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,7,10,.9), rgba(5,7,10,.78) 46%, rgba(5,7,10,.35)); }
+.yb .yb-banner:hover .yb-ban-art::after { background: linear-gradient(90deg, rgba(5,7,10,.86), rgba(5,7,10,.7) 46%, rgba(5,7,10,.25)); }
+.yb .yb-ban-cast { display: flex; align-items: flex-end; gap: .4rem; flex: none; }
+.yb .yb-ban-who .portrait { filter: drop-shadow(0 4px 8px rgba(0,0,0,.7)); }
+.yb .yb-ban-who.arms { display: grid; place-items: center; width: 4.2667rem; height: 5.3333rem; }
+.yb .yb-ban-txt { display: flex; flex-direction: column; gap: .2667rem; min-width: 0; }
+.yb .yb-ban-kick { display: flex; align-items: center; gap: .4rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-hi); text-shadow: 0 1px 3px #000; }
+.yb .yb-ban-kick .icon { width: .9333rem; height: .9333rem; }
+.yb .yb-ban-title { font: 600 1.4667rem/1.12 var(--f-display); letter-spacing: .04em; color: #f8eccd; text-wrap: balance; text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 2px 10px #000; }
+.yb .yb-ban-prose { font: 400 1rem/1.42 var(--f-prose); color: #ece2c8; font-variant-numeric: lining-nums; text-shadow: 0 1px 3px #000; text-wrap: pretty; }
+.yb .yb-banner > .yb-open { position: absolute; right: .9333rem; top: 50%; margin-top: -.4rem; }
+.yb .yb-banner:hover > .yb-open { opacity: 1; }
+.yb .yb-banner:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: -2px; }
+/* a narrow screen: the faces above the type */
+:where(.ui-w900) .yb .yb-banner { flex-wrap: wrap; }

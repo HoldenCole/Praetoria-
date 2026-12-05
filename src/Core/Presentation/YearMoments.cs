@@ -34,12 +34,12 @@ public sealed record Moment(string Kind, string Key, int Weight, string Kicker, 
 /// siblings, and the house itself; the rest stay lines. The heaviest first, a death in the main line before anything else; the
 /// client opens <see cref="MaxCards"/> of them at most, one at a time, before the year in brief. Read only; no dice.
 /// </summary>
-public static class YearMoments
+public static partial class YearMoments
 {
     public const string Succession = "succession", Death = "death", Birth = "birth", Marriage = "marriage", OfAge = "of_age",
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit";
-    /// <summary>Every kind, in the order a tie in weight is broken.</summary>
-    public static readonly string[] Kinds = { Succession, Death, War, Battle, SeatLost, Birth, RankLost, WorldLost, Marriage, Siege, Suit, OfAge };
+    /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
+    public static readonly string[] Kinds = { Succession, Death, Knife, War, WarLost, WarWon, WarOver, Battle, SeatLost, Birth, RankLost, RankWon, WorldLost, Friend, Election, Verdict, Marriage, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
 
@@ -66,6 +66,7 @@ public static class YearMoments
         Losses(w, head, house, list);
         Rank(w, content, head, house, year, list);
         Courts(w, head, house, year, list);
+        Big(w, content, head, house, year, list);   // the knives, a friend lost, the count, the verdicts, a war ended (YearMoments.Big.cs)
         return list.DistinctBy(m => m.Key).OrderByDescending(m => m.Weight).ThenBy(m => Array.IndexOf(Kinds, m.Kind)).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
     }
 
@@ -112,6 +113,7 @@ public static class YearMoments
                 : spouse && marriage != null ? (year - marriage.Since > 0 ? $" You were married {Counted.Years(year - marriage.Since)}." : " You were married this year.")
                 : elder ? $" {Cap(He(c))} was head of the house before you."
                 : w.Funerals.LastOrDefault(f => f.PersonId == c.Id)?.Lines.LastOrDefault() is { Length: > 0 } last ? " " + last : "";
+            more += KnifeSays(w, c, year);   // a death by a knife says whose it was, or that nothing is proven
             // the family around the bier: you, then their husband or wife, their parents and their children, those living
             var around = new List<Character> { head };
             if (DynastySystem.Spouse(w, c) is { } theirs) around.Add(theirs);
@@ -294,8 +296,9 @@ public static class YearMoments
 
     private static void Rank(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
-        if (!w.WorldCounters.TryGetValue(YearInBrief.LastKey("open", YearInBrief.RankKey), out int was) || !w.WorldCounters.TryGetValue(YearInBrief.OpenKey(YearInBrief.RankKey), out int now) || now >= was) return;
+        if (!w.WorldCounters.TryGetValue(YearInBrief.LastKey("open", YearInBrief.RankKey), out int was) || !w.WorldCounters.TryGetValue(YearInBrief.OpenKey(YearInBrief.RankKey), out int now) || now == was) return;
         if (w.Successions.Any(s => s.Turn >= year && s.Cause == "adoption")) return;   // another house took up the banner: its rank was never this one's
+        if (now > was) { RankRose(w, content, head, house, was, now, list); return; }   // a rank won (YearMoments.Big.cs)
         string wasName = content.Titles.NameOf(Progression.Title.OfRank(was), w.Era), nowName = now > 0 ? content.Titles.NameOf(Progression.Title.OfRank(now), w.Era) : "";
         bool last = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed).Any(c => c.FromId == house.Id && c.Seat);
         string fell = now > 0 ? $"holds the rank of {nowName} at its end" : "holds no rank at its end";
