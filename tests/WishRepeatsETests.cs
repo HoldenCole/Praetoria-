@@ -230,6 +230,86 @@ public class WishRepeatsETests
         Assert.Equal(2, said.Count); Assert.DoesNotContain("again", said[0]); Assert.Contains(" again, the second time of asking.", said[1]);
     }
 
+    [Fact]
+    public void Office_business_left_undone_year_after_year_is_said_as_a_run()
+    {
+        var (_, w, me, _, _) = Start(); Bare(w); int from = w.History.Count;
+        foreach (int y in new[] { 0, 1, 2, 4 })   // three years running, a year done, and left again
+        {
+            while (w.Turn < 10 + y) { LadderSystem.Tick(w, Offices, Content.Policies); w.Turn++; }
+            w.OfficeWork.Add(new OfficeBusiness { Id = $"work_{y}", RungId = "aedile", HolderId = me.Id, Kind = "test_work", Turn = w.Turn });
+            w.OfficeWork.Add(new OfficeBusiness { Id = $"more_{y}", RungId = "aedile", HolderId = me.Id, Kind = "test_work", Turn = w.Turn });
+            LadderSystem.Tick(w, Offices, Content.Policies); w.Turn++;
+        }
+        var undone = Said(w, from, "office went undone");
+        Assert.Equal(4, undone.Count);   // told once a year, though two pieces of it were left
+        Assert.Equal($"The business of {me.Name}'s office went undone last year, and the clerks closed it. It was noticed.", undone[0]);
+        Assert.Equal($"The business of {me.Name}'s office went undone again last year, the second year running, and the clerks closed it.", undone[1]);
+        Assert.Contains("the third year running", undone[2]);
+        Assert.Equal(undone[0], undone[3]);   // the run was broken
+    }
+
+    private static Character Kin(World w, House h, Character head, string id, int regard)
+    {
+        var c = new Character { Id = id, Name = "Test " + id, HouseId = h.Id, Age = 30, Sex = "male", MotherId = head.Sex == "female" ? head.Id : "", FatherId = head.Sex == "female" ? "" : head.Id };
+        c.Skills["discipline"] = 3; w.Characters[id] = c; h.Members.Add(id); w.Relationship(id, head.Id).Disposition = regard; return c;
+    }
+    private static void Alone(World w, House mine, Character me) { foreach (var c in w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Id != me.Id).ToList()) c.Alive = false; }
+
+    [Fact]
+    public void A_patron_who_takes_the_same_junior_up_a_second_time_is_said_to_take_them_up_again()
+    {
+        var (_, w, me, mine, _) = Start(); Alone(w, mine, me);
+        var clerk = Kin(w, mine, me, "clerk", 40); w.Relationship(me.Id, clerk.Id).Bond = BondType.Blood; clerk.CareerTrack = "stewardship"; clerk.CareerRank = 0; clerk.Age = 40;
+        var senior = LadderSystem.Above(w, clerk)!; w.Relationship(senior.Id, clerk.Id).Disposition = 0; int from = w.History.Count;
+        void Year(int n)
+        {
+            w.OfficeWork.Add(new OfficeBusiness { Id = $"ledgers_e_{n}", RungId = LadderSystem.Ledgers, HolderId = clerk.Id, Kind = LadderSystem.Ledgers, Turn = w.Turn, SubjectId = senior.Id });
+            LadderSystem.DecideDuty(w, Offices, Content.Policies, clerk, LadderSystem.Ledgers, LadderSystem.Useful);
+        }
+        for (int y = 1; y <= 5; y++) Year(y);
+        Assert.Equal(senior.Id, clerk.PatronId);
+        // the patron was lost a while (gone from the Reach, say) and is back: the junior is taken up again, and it is said so
+        clerk.PatronId = ""; Year(6);
+        Assert.Equal(senior.Id, clerk.PatronId); Assert.Equal(2, w.Counter(LadderSystem.TakenUpKey(clerk.Id, senior.Id)));
+        var said = Said(w, from, $"takes {clerk.Name} up");
+        Assert.Equal(new[] { $"{senior.Name} takes {clerk.Name} up. Where {senior.Name} goes from now on, {clerk.Name} goes too.",
+            $"{senior.Name} takes {clerk.Name} up again, the second time. Where {senior.Name} goes, {clerk.Name} goes too." }, said);
+    }
+
+    [Fact]
+    public void An_elder_who_sits_the_same_two_down_again_is_said_to_do_it_again()
+    {
+        var (_, w, me, mine, _) = Start(); Alone(w, mine, me);
+        var e = Kin(w, mine, me, "elder", 60); e.Age = 70; e.Health = 80; e.Flags.Add(LifeSystem.RetiredChar); e.Life = new Life(); Assert.Equal(e.Id, LifeSystem.ElderOf(w, mine)!.Id);
+        var a = Kin(w, mine, me, "a_kin", 40); var b = Kin(w, mine, me, "b_kin", 40); int from = w.History.Count;
+        for (int y = 0; y < 8 && w.Counter(LifeSystem.SatDownKey(e.Id, a.Id, b.Id)) < 3; y++) { e.Health = 100; e.Flags.Remove(LifeSystem.IllChar);   // a year the elder is ill, nobody is sat down
+            w.Relationship(a.Id, b.Id).Disposition = -30; w.Relationship(b.Id, a.Id).Disposition = -10; LifeSystem.Tick(w, Content); w.Turn++; }
+        var said = Said(w, from, "down together");
+        Assert.Equal(3, said.Count); Assert.Equal(3, w.Counter(LifeSystem.SatDownKey(e.Id, a.Id, b.Id)));
+        Assert.Equal($"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was.", said[0]);
+        Assert.Equal($"{e.Name} sits {a.Name} and {b.Name} down together again, the second time. It is a little better between them.", said[1]);
+        Assert.Contains("again, the third time", said[2]);
+    }
+
+    [Fact]
+    public void A_want_thwarted_for_years_is_told_once_and_then_not_again_for_six_years()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var c = new Character { Id = "clerk", Name = "Test clerk", HouseId = mine.Id, Age = 30, Sex = "male", Ambition = "master_the_senate", CareerTrack = "law", CareerRank = 0, FatherId = me.Sex == "female" ? "" : me.Id, MotherId = me.Sex == "female" ? me.Id : "" };
+        w.Characters[c.Id] = c; mine.Members.Add(c.Id); w.Relationship(c.Id, me.Id).Disposition = 30; int from = w.History.Count;
+        for (int i = 0; i < AmbitionSystem.ThwartedAfter + 3 * AmbitionSystem.ThwartedToldEvery; i++)
+        {
+            w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); c.CareerRank = 0; c.Skills.Clear();
+            if (c.Pursuit!.Request.Length > 0) tc.Ambitions.Answer(w, me, c, false, tc.Executor, ctx);
+        }
+        var told = w.History.Skip(from).Where(h => h.Text.Contains("no nearer it", StringComparison.Ordinal)).ToList();
+        Assert.True(told.Count >= 2, string.Join("\n", told.Select(h => h.Text)));
+        Assert.StartsWith($"{c.Name} has wanted ", told[0].Text);
+        Assert.All(told.Skip(1), h => Assert.StartsWith($"{c.Name} still wants ", h.Text));
+        for (int i = 1; i < told.Count; i++) Assert.True(told[i].Turn - told[i - 1].Turn >= AmbitionSystem.ThwartedToldEvery, $"told in {told[i - 1].Turn} and {told[i].Turn}");
+    }
+
     // ---------------- alerts ----------------
 
     [Theory]

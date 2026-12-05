@@ -699,4 +699,14 @@ public static partial class LadderSystem
         w.Log(run == 1 ? $"The matter before {p.Name}'s bench went unheard last year. It was noticed, and held against the house."
             : $"The matter before {p.Name}'s bench went unheard again last year, the {Counted.Nth(run)} year running. It is held against the house.");
     }
+
+    /// <summary>The player's office business left undone and closed by the clerks: told plainly the first year, and as a run after.</summary>
+    private static void Undone(World w, Character p)
+    {
+        string runKey = "business_undone:" + p.Id, lastKey = "business_undone_last:" + p.Id;
+        if (w.Counter(lastKey) == w.Turn && w.Counter(runKey) > 0) return;   // told once a year
+        int run = w.Counter(lastKey) == w.Turn - 1 ? w.Counter(runKey) + 1 : 1; w.WorldCounters[runKey] = run; w.WorldCounters[lastKey] = w.Turn;
+        w.Log(run == 1 ? $"The business of {p.Name}'s office went undone last year, and the clerks closed it. It was noticed."
+            : $"The business of {p.Name}'s office went undone again last year, the {Counted.Nth(run)} year running, and the clerks closed it.");
+    }
 }

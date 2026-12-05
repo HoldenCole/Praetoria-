@@ -19,6 +19,8 @@ public static partial class LadderSystem
     public const string PatronChar = "has_a_patron", FellOutChar = "fell_out_above", TakenAlongChar = "taken_along";
     public const string PatronsCounter = "patrons_found", FallingsOutCounter = "fallings_out", TakenAlongCounter = "taken_along", SpokenCounter = "spoken_for";
     private static string PostKey(string juniorId) => "patron_post:" + juniorId;
+    /// <summary>How many times this patron has taken this junior up: the second time is told as a return (docs/EVENTS.md, fewer repeats).</summary>
+    public static string TakenUpKey(string juniorId, string patronId) => "taken_up:" + juniorId + ":" + patronId;
     public static bool FellOut(Character junior, Character above) => junior.Life?.Marks.Contains("fell_out:" + above.Id) == true;
     /// <summary>What a senior's post amounts to: their rank, and whether they hold a magistracy or an office of the Reach besides.</summary>
     public static int PostOf(World w, Character c) => c.CareerRank * 2 + (w.Magistrates.Any(m => m.CharacterId == c.Id) || w.Offices.Any(o => o.CharacterId == c.Id) ? 1 : 0);
@@ -49,7 +51,9 @@ public static partial class LadderSystem
         who.PatronId = above.Id; w.WorldCounters[PostKey(who.Id)] = PostOf(w, above); Bump(w, PatronsCounter);
         LifeSystem.Note(w, who, "office", $"Was taken up by {above.Name}.");
         if (!ours) return;
-        w.Log($"{above.Name} takes {who.Name} up. Where {above.Name} goes from now on, {who.Name} goes too.");
+        int times = w.Counter(TakenUpKey(who.Id, above.Id)) + 1; w.WorldCounters[TakenUpKey(who.Id, above.Id)] = times;   // a patron who comes back is told as coming back
+        w.Log(times == 1 ? $"{above.Name} takes {who.Name} up. Where {above.Name} goes from now on, {who.Name} goes too."
+            : $"{above.Name} takes {who.Name} up again, the {Counted.Nth(times)} time. Where {above.Name} goes, {who.Name} goes too.");
         if (!me) { who.Flags.Add(PatronChar); Mark(w, PatronFlag); }
     }
 

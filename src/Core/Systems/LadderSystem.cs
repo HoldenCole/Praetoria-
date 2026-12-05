@@ -652,7 +652,7 @@ public static partial class LadderSystem
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && !b.Held).ToList())   // a held suit waits for its hearing
         {
             b.Choice = "left"; MoveTrust(w, -1);
-            if (p != null && b.HolderId == p.Id) w.Log($"The business of {p.Name}'s office went undone last year, and the clerks closed it. It was noticed.");
+            if (p != null && b.HolderId == p.Id) Undone(w, p);
         }
         w.OfficeWork.RemoveAll(b => b.Turn < w.Turn - 1); SuitsForgotten(w);
         var taken = new HashSet<string>(); (List<House> houses, List<(House a, House b, int heat)> pairs)? docket = null;
