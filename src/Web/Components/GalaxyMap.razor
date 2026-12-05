@@ -52,12 +52,12 @@
                 <div class="ob-text"><div class="ob-name"><b>@selectedFleet.Name</b> is picked: @Counted.Hulls(selectedFleet.Strength) @(selectedFleet.Moving ? "under way" : "at " + here).</div>
                     <div class="ob-line">
                     @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in year @(w.Turn + Math.Max(1, selectedFleet.Eta)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : "No enemy fleet is known to be there.")</span>
-                        <span class="@(fsys.InSupply(w, playerHouse, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
+                        <span class="@(fsys.Fed(w, selectedFleet, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
                     else if (selectedFleet.Moving) { <span>It is beyond the Reach.</span> }
                     else if (move == null) { <span class="muted">Right-click a world to send it there, or click one to see the way first.</span> }
                     else if (no != null) { <span class="bad">It cannot be sent to @sel!.Name: @no.</span> }
                     else { <span>To @sel!.Name: @Counted.Jumps(jumps), there in @Counted.Years(jumps). @(odds != null ? Praetoria.Core.Systems.FleetSystem.Say(odds) : "No enemy fleet is known to be there.")</span>
-                        <span class="@(fsys.InSupply(w, playerHouse, sel.SystemId) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, sel.SystemId))</span> }
+                        <span class="@(fsys.Fed(w, selectedFleet, sel.SystemId) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, sel.SystemId))</span> }
                     </div>
                 </div>
                 <div class="order-row">
@@ -570,7 +570,7 @@
                 <Plate Label="@($"Fold in {o.Name}")" Small="true" Icon="fleet" Locked="@(mno != null)" Disabled="@(mno != null)" ShowNeed="false" Need="@Cap(mno ?? "")" data-merge-from="@oid" data-merge-into="@fid"
                        Tip="@($"[fleet] Merge\n{o.Name}'s {Counted.Hulls(o.Strength)} join {f.Name}, which keeps its name, its admiral and its captain.")" OnClick="() => G.Execute(new MergeFleetsCommand(pid, oid, fid))" />
             }
-            @if (sel != null && sel.OwnerHouseId != null && w.AtWar(f.OwnerId, sel.OwnerHouseId))
+            @if (sel != null && sel.OwnerHouseId != null && w.AtWar(f.OwnerId, sel.OwnerHouseId) && Praetoria.Core.Systems.FleetSystem.CampaignTarget(w, f.OwnerId) != sel.SystemId)
             {
                 var camp = new DeclareCampaignCommand(pid, sel.SystemId, c.Fleets); string? cno = camp.Refusal(ctx); string target = sel.Name;
                 <Plate Label="@($"Campaign on {target}")" Small="true" Icon="flag-objective" CostIcon="influence" CostText="@c.Fleets.CampaignCost.ToString()" Locked="@(cno != null)" Disabled="@(cno != null)" ShowNeed="false" Need="@Cap(cno ?? "")" data-campaign="@sel.SystemId"

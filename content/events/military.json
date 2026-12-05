@@ -45,6 +45,14 @@
         },
         {
           "id": "go_to_the_fleet",
+          "requires": [
+            {
+              "type": "fleetStrength",
+              "role": "self",
+              "op": "gte",
+              "value": 1
+            }
+          ],
           "effects": [
             {
               "type": "adjustStress",

@@ -257,7 +257,7 @@ public sealed class NpcAi
                 int warAppetite = (int)Math.Round(-60 / Math.Max(0.25, world.Difficulty));   // harsh difficulty: rivals go to war sooner
                 var ourWar = atWar ? world.Wars.FirstOrDefault(x => x.Between(house.Id, playerHouse)) : null;
                 bool weary = ourWar != null && new FleetSystem(rules).Weary(world, ourWar);
-                if (!atWar && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse))
+                if (!atWar && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse) && !FleetSystem.Spent(world, playerHouse))   // nothing to take and no one to fight: no war (C13)
                 { if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx)) atWar = true; }
                 else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0)))
                 { if (executor.TryExecute(new SueForPeaceCommand(head.Id, playerHouse, rules), ctx)) continue; }
@@ -359,7 +359,7 @@ public sealed class NpcAi
             }
 
             // an unled fleet gets the house's best military mind as admiral (free of pool cost: a commission, not a scheme)
-            foreach (var fleet in world.Fleets.Values.Where(f => f.OwnerId == house.Id && f.AdmiralId == "" && !TriumphSystem.Held(world, f)).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))
+            foreach (var fleet in world.Fleets.Values.Where(f => f.OwnerId == house.Id && f.AdmiralId == "" && f.LevyOf.Length == 0 && !TriumphSystem.Held(world, f)).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal))   // a levy keeps the officers its own house gave it (C9)
             {
                 var taken = world.Fleets.Values.Select(f => f.AdmiralId).ToHashSet();
                 var best = npcs.Where(c => c.HouseId == house.Id && !taken.Contains(c.Id) && !CaesarSystem.Barred(world, c) && !TriumphSystem.StandingHome(world, c) && !FleetSystem.Captive(c))   // nor one come home to stand for office (docs/LADDER.md), nor a prisoner of war (docs/events/war.md)

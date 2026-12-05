@@ -191,10 +191,40 @@ public sealed partial class NationSystem
         FleetSystem.RefreshWarFlags(w);   // a nation on the map is every house's enemy now (World.EnemiesOf): at_war_any follows
     }
 
-    public void Tick(World w)
+    // the turn the Senate's peace was reckoned in, before the fleets moved (BeforeBattles), and the nations it was reckoned for: the rest
+    // of the year's turn does not reckon it again, nor clear what it marked
+    private World? _heardIn; private int _heardTurn = -1; private readonly HashSet<string> _heard = new(StringComparer.Ordinal);
+    private bool Heard(World w) => ReferenceEquals(_heardIn, w) && _heardTurn == w.Turn;
+
+    /// <summary>The Senate's peace is reckoned as the year turns, before any fleet moves or any battle is fought (TurnController.BeginTurn):
+    /// a peace made then is made before its war's last battles, so none is fought after it (the playtest of 2026-12, C2: "a battle was
+    /// fought after the peace was made"). The rest of the war is reckoned in <see cref="Tick"/>, after the battles.</summary>
+    public void BeforeBattles(World w)
+    {
+        Open(w);
+        _heardIn = w; _heardTurn = w.Turn; _heard.Clear();
+        if (_catalog.IsEmpty) return;
+        var mine = w.Protagonist?.HouseId;
+        foreach (var n in w.Nations.OrderBy(n => n.Id, StringComparer.Ordinal))
+        {
+            var d = _catalog.Def(n.Id); if (d == null || n.Fallen || !n.AtWar) continue;
+            _heard.Add(n.Id);
+            Peace(w, n, d, mine);
+        }
+        FleetSystem.RefreshWarFlags(w);   // a war the peace ended has no enemies left to fight as the fleets arrive
+    }
+
+    /// <summary>The year's one-turn flags and last year's marks are cleared once, at the first of BeforeBattles and Tick to run in a turn.</summary>
+    private static void Open(World w)
     {
         foreach (var f in TurnFlags) w.WorldFlags.Remove(f);
         ClearMarks(w);
+    }
+
+    public void Tick(World w)
+    {
+        bool heard = Heard(w);
+        if (!heard) { Open(w); _heard.Clear(); }
         if (w.WorldFlags.Remove("expedition_sent")) w.WorldFlags.Add("fleet_sailed_abroad");   // the player's order last turn becomes this turn's news
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("nation_subdued:") || f.StartsWith("raided_by:")).ToList()) w.WorldFlags.Remove(f);
         if (_catalog.IsEmpty) return;
@@ -214,6 +244,7 @@ public sealed partial class NationSystem
             Tribute(w, n, d, mine);
         }
         w.WorldFlags.Remove("ransom_answer_take"); w.WorldFlags.Remove("ransom_answer_keep"); w.WorldFlags.Remove(PeaceObeyFlag); w.WorldFlags.Remove(PeaceDefyFlag);   // the player's answer to a ransom has been read by whichever nation offered it
+        _heardIn = null; _heardTurn = -1; _heard.Clear();
         // standing flags
         foreach (var f in new[] { "foreign_war", "expedition_away", "nation_tributary" }) w.WorldFlags.Remove(f);
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("foreign_war:")).ToList()) w.WorldFlags.Remove(f);
@@ -408,10 +439,10 @@ public sealed partial class NationSystem
 
     /// <summary>The war's end: the Reach's score past the threshold (or the nation's fleets gone) subdues it; the nation's past it, the chair buys
     /// peace at thrice the tribute; twelve turns without a battle, both sides tire.</summary>
-    private static void ResolveWar(World w, Nation n, NationDef d, string? mine)
+    private void ResolveWar(World w, Nation n, NationDef d, string? mine)
     {
         if (!n.AtWar) return;
-        if (Peace(w, n, d, mine)) return;   // the Senate's peace, if one is voted (docs/BEYOND.md, "Whose war")
+        if (!_heard.Contains(n.Id) && Peace(w, n, d, mine)) return;   // the Senate's peace, if one is voted (docs/BEYOND.md, "Whose war"), unless it was reckoned as the year turned
         if (Parley(w, n, d, mine)) return;   // a house in a war of its own makes its own peace
         var chair = RegionSystem.CapitalHolder(w);
         if (n.ScoreReach - n.ScoreNation >= SuesAt(n, d) || n.Strength <= 0)

@@ -101,7 +101,7 @@ public static class WarLedger
     public static void Archive(World w, War war)
     {
         if (war.Ended > 0 || w.PastWars.Contains(war)) return;
-        war.Ended = Math.Max(1, w.Turn); war.NameA = w.House(war.HouseA)?.Name ?? war.HouseA; war.NameB = w.House(war.HouseB)?.Name ?? war.HouseB; w.PastWars.Add(war);
+        war.Ended = Math.Max(1, w.Turn); war.EndedAtTurn = w.Turning; war.NameA = w.House(war.HouseA)?.Name ?? war.HouseA; war.NameB = w.House(war.HouseB)?.Name ?? war.HouseB; w.PastWars.Add(war);
     }
 
     /// <summary>Settle a war that is over: how it ended, its last account closed, the player's house told, and the oldest of the
@@ -219,7 +219,7 @@ public static class WarLedger
         bool atEnd = war.Ended > 0 && y.Turn > war.Ended, latest = war.Ended == 0 && y.Turn == Closed(war);
         int n = war.Years.IndexOf(y) + 1;
         string head = named ? (mine ? $"The war with {Nm(w, war, b)}" : $"The war between {Nm(w, war, a)} and {Nm(w, war, b)}") + (atEnd ? ", at its end" : $", its {Nth(Math.Max(1, n))} year")
-            : atEnd ? "At its end" : $"Year {y.Turn}, its {Nth(Math.Max(1, n))} year";
+            : atEnd ? "At its end" : $"Year {y.Year}, its {Nth(Math.Max(1, n))} year";
         var parts = new List<string>();
         if (!atEnd || y.Battles > 0) parts.Add(BattlesSay(w, war, y, a, mine) + ".");
         foreach (var s in new[] { HullsSay(w, war, y, a, mine), ChangesSay(w, war, y, a, mine), ServedSay(w, war, y, a, mine) }) if (s.Length > 0) parts.Add(s);
@@ -234,8 +234,8 @@ public static class WarLedger
     public static string Over(World w, War war, string viewer)
     {
         bool mine = war.Involves(viewer); string a = Side(war, viewer), b = war.Other(a); bool first = a == war.HouseA; var t = Whole(war);
-        int years = Math.Max(1, war.Ended - war.Since);
-        string head = (mine ? $"The war with {Nm(w, war, b)} is over" : $"The war between {Nm(w, war, a)} and {Nm(w, war, b)} is over") + $": {(war.Ending.Length > 0 ? war.Ending : "it ended")} in year {war.Ended}, {(war.Ended <= war.Since ? "the year it began" : "after " + Counted.Years(years))}.";
+        int years = Math.Max(1, war.EndedYear - war.Since);
+        string head = (mine ? $"The war with {Nm(w, war, b)} is over" : $"The war between {Nm(w, war, a)} and {Nm(w, war, b)} is over") + $": {(war.Ending.Length > 0 ? war.Ending : "it ended")} in year {war.EndedYear}, {(war.EndedYear <= war.Since ? "the year it began" : "after " + Counted.Years(years))}.";
         var parts = new List<string> { "In all: " + BattlesSay(w, war, t, a, mine) + "." };
         foreach (var s in new[] { HullsSay(w, war, t, a, mine), ChangesSay(w, war, t, a, mine), ServedSay(w, war, t, a, mine) }) if (s.Length > 0) parts.Add(s);
         parts.Add($"The score stood {(first ? war.ScoreA : war.ScoreB)} to {(first ? war.ScoreB : war.ScoreA)}{(mine ? "" : $" ({Nm(w, war, a)} first)")}.");

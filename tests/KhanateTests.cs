@@ -137,7 +137,7 @@ public class KhanateTests
         veil2.OwnerId = Hid; veil2.FormerOwnerId = was2; var camp2 = w2.Holding("long_grass_camp")!; camp2.OwnerId = mine2.Id; camp2.FormerOwnerId = Hid; Post(w2, "garrison", mine2.Id, "the_long_grass", 3);
         n2.ScoreNation = d2.Threshold; w2.Turn++; ns2.Tick(w2);
         Assert.False(n2.AtWar); Assert.False(n2.Subdued(w2.Turn)); Assert.Equal(Hid, veil2.OwnerId); Assert.Equal("", veil2.FormerOwnerId); Assert.Equal(1, w2.Counter(NationSystem.WorldsCededCounter));
-        Assert.Equal(Hid, camp2.OwnerId); Assert.Equal(1, w2.Counter(NationSystem.GivenUpCounter)); Assert.True(w2.HasFlag("steppe_world_lost"));
+        Assert.Equal(Hid, camp2.OwnerId); Assert.Equal(1, w2.Counter(NationSystem.GivenUpCounter)); Assert.True(w2.HasFlag(NationSystem.GivenUpFlag)); Assert.False(w2.HasFlag("steppe_world_lost"));   // given up, not risen (C7)
     }
 
     [Fact]

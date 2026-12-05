@@ -55,7 +55,8 @@
     }
     string Who(MapFleet f) => f.IsPlayer ? f.Name : f.OwnerHouseId == PirateSystem.HouseId ? "Raiders" : f.OwnerHouseName;
     bool Hostile(MapFleet f) => f.OwnerHouseId == PirateSystem.HouseId || enemies.Contains(f.OwnerHouseId);
-    int RegardOf(string houseId) => w.House(houseId) is { } oh && Economy.HeadOf(w, oh) is { } ohead ? w.GetRelationship(ohead.Id, pid)?.Disposition ?? 0 : 0;
+    // what a house's head thinks of you; for a nation on the map, what the nation thinks of the Reach (its regard, as Beyond shows it)
+    int RegardOf(string houseId) => w.NationOfHouse(houseId) is { } nat ? nat.Disposition : w.House(houseId) is { } oh && Economy.HeadOf(w, oh) is { } ohead ? w.GetRelationship(ohead.Id, pid)?.Disposition ?? 0 : 0;
     var near = mapFleets.Where(f => !f.IsPlayer && jumps.TryGetValue(f.SystemId, out var j) && j.d <= 3)
         .Select(f => (f, j: jumps[f.SystemId], hostile: Hostile(f))).OrderByDescending(x => x.hostile).ThenBy(x => x.j.d).ThenByDescending(x => x.f.Strength).ThenBy(x => x.f.FleetId, StringComparer.Ordinal).ToList();
     var danger = near.FirstOrDefault(x => x.hostile); bool anyDanger = danger.f != null;
@@ -151,8 +152,11 @@
         var mineB = w.Battles.Where(b => b.Involves(house.Id)).Reverse().Take(12).ToList(); var othersB = w.Battles.Where(b => !b.Involves(house.Id)).Reverse().Take(10).ToList();
         string Nm(string id) => w.House(id)?.Name ?? id;
         int standing = hist.own.Count(x => x.Ended == 0), won = mineB.Count(b => b.WinnerId == house.Id);
-        <p class="ui-lede mil-lede @(standing > 0 ? "bad" : "")">@Bold(hist.own.Count == 0 && mineB.Count == 0 ? "Your house has fought no war and no battle. A battle is fought when two fleets at war stand in the same system at the year's end."
-            : $"Your house has fought {Counted.Wars(hist.own.Count)}, {standing} of them standing, and {Counted.Of(mineB.Count, "battle")}: {won} won and {mineB.Count - won} lost.")</p>
+        /* a war beyond the Reach the house is in stands too, though it is kept under Beyond (the playtest of 2026-12, C4: "0 of them standing" while at war with the Vashti) */
+        var abroadNow = w.Nations.Where(n => n.AtWar && NationSystem.Foe(w, n, house.Id)).Select(n => c.Nations.Def(n.Id)?.Name ?? n.Id).ToList();
+        string beyondNow = abroadNow.Count == 0 ? "" : $" It is at war beyond the Reach with {string.Join(" and ", abroadNow)}.";
+        <p class="ui-lede mil-lede @(standing + abroadNow.Count > 0 ? "bad" : "")">@Bold(hist.own.Count == 0 && mineB.Count == 0 && abroadNow.Count == 0 ? "Your house has fought no war and no battle. A battle is fought when two fleets at war stand in the same system at the year's end."
+            : $"Your house has fought {(hist.own.Count == 0 ? "no war with another house" : $"{Counted.Wars(hist.own.Count)} with other houses, {standing} of them standing")}, and {Counted.Of(mineB.Count, "battle")}: {won} won and {mineB.Count - won} lost.{beyondNow}")</p>
         @if (m.Wars.Count > 0 || m.Sieges.Count > 0 || nations.Any(n => n.AtWar))
         {
             <Section Title="At war" Count="@((m.Wars.Count + nations.Count(n => n.AtWar)).ToString())" Info="A war's score: a battle won is 2 and a world taken 3. A peace may be offered at any time; what the other side will take depends on how the war stands. An envoy costs 1 influence.">
@@ -215,7 +219,7 @@
                             @if (wr.Ended == 0) { <span class="mil-st bad">standing</span> }
                         </div>
                         @if (years.Count == 0) { <div class="mw-year ui-mute">No year of it has turned yet: its first account is written when this year ends.</div> }
-                        @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Turn</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
+                        @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Year</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
                     </div>
                 }
             </Section>
@@ -229,7 +233,7 @@
                         <span class="mb-med"><Icon Name="crossed-sabres" Tone="@(bwon ? "brass" : "ember")" Size="22" /></span>
                         <div class="mb-text">
                             <div class="mb-nm"><b>@(bwon ? "Won" : "Lost"): the battle of @b.Place</b></div>
-                            <div class="mb-sub">Year @b.Turn · against @Nm(att ? b.DefenderId : b.AttackerId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100</div>
+                            <div class="mb-sub">Year @b.Year · against @Nm(att ? b.DefenderId : b.AttackerId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100</div>
                             <div class="mb-sides">
                                 <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.AttackerLost, weight @b.AttackerPower.ToString("0.#")</span>
                                 <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.DefenderLost, weight @b.DefenderPower.ToString("0.#")</span>
@@ -250,7 +254,7 @@
                         var years = WarLedger.ClosedYears(wr).ToList();
                         <details class="mil-fold" data-war="@WarKey(wr)"><summary><Icon Name="chev" Size="11" Class="flat" />@(wr.Ended > 0 ? WarLedger.Over(w, wr, house.Id) : WarLedger.Standing(w, wr, house.Id))</summary>
                             @if (years.Count == 0) { <div class="mw-year ui-mute">No year of it has turned yet.</div> }
-                            @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Turn</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
+                            @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Year</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
                         </details>
                     }
                 </Section>
@@ -260,7 +264,7 @@
         {
             <div data-battles="others">
                 <Section Title="Battles between others" Count="@othersB.Count.ToString()">
-                    @foreach (var b in othersB) { <div class="mil-line"><span class="yr">Year @b.Turn</span><span><b>@b.Place</b>: @Nm(b.WinnerId) beat @Nm(b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls), lost @b.AttackerLost and @b.DefenderLost</span></div> }
+                    @foreach (var b in othersB) { <div class="mil-line"><span class="yr">Year @b.Year</span><span><b>@b.Place</b>: @Nm(b.WinnerId) beat @Nm(b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls), lost @b.AttackerLost and @b.DefenderLost</span></div> }
                 </Section>
             </div>
         }
@@ -806,7 +810,12 @@
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "military:service", "military:abroad", and the old names still land
-    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "battles" => "wars", "navies" => "near", "deck" or "near" or "wars" or "general" or "service" or "abroad" => Tab, _ => "deck" }; } }
+    protected override void OnParametersSet()
+    {
+        if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "battles" => "wars", "navies" => "near", "deck" or "near" or "wars" or "general" or "service" or "abroad" => Tab, _ => "deck" };
+            // "military:admiral" (the ambition's Go there, C18): the fleets, with the list of who may be given the first of them open
+            if (Tab == "admiral" && G.Court().Fleets.FirstOrDefault(x => G.World?.Fleets.GetValueOrDefault(x.Id) is { LevyOf.Length: 0, HiredFrom.Length: 0 }) is { } first) { _drawer.Clear(); _drawer[first.Id] = "admiral"; } }
+    }
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? n + "th" : (n % 10) switch { 1 => n + "st", 2 => n + "nd", 3 => n + "rd", _ => n + "th" };
     private static string JumpWord(int d) => d == 0 ? "at" : d == 1 ? "one jump from" : d + " jumps from";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

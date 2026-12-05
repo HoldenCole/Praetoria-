@@ -40,6 +40,14 @@ public static class HousePeace
         return worlds.Where(h => !(w.Galaxy is { Capital.Length: > 0 } g && g.Capital == h.SystemId)).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>Why a house has no world to give at a peace, as it stands (the playtest of 2026-12, C6: "has only its last world" said of a
+    /// house that had none left).</summary>
+    public static string WhyNoWorld(World w, string houseId)
+    {
+        string them = w.House(houseId)?.Name ?? houseId; int worlds = w.HoldingsOf(houseId).Count(h => h.IsPlanet);
+        return worlds == 0 ? them + " holds no world: there is none it can give" : worlds == 1 ? them + " has only its last world: there is none it can give" : them + "'s worlds are all at the capital, which is never given: there is none it can give";
+    }
+
     /// <summary>Every peace <paramref name="asker"/> could put to <paramref name="other"/> now, with what each would do and whether it would be taken.</summary>
     public static List<Term> Terms(World w, FleetSystem fleets, FleetRules rules, string asker, string other)
     {
@@ -72,7 +80,7 @@ public static class HousePeace
                     lead >= WorldLead && beaten && (listens || lead >= FleetSystem.CessionLead),
                     lead < WorldLead ? $"a world is asked for from {WorldLead} ahead; you are {lead} ahead (a battle won is 2, a world taken 3)"
                     : !beaten ? $"{them} still has the stronger fleet ({Counted.Hulls(theirs)} to your {mine}) and will not give a world while it can hope to win one back: beat its fleet, or lead by {FleetSystem.CessionLead}" : listens || lead >= FleetSystem.CessionLead ? "" : deaf));
-            if (worlds.Count == 0 && lead >= WorldLead) terms.Add(new Term(Cede, "", "Peace for a world", "", false, them + " has only its last world, or only the capital: there is none it can give"));
+            if (worlds.Count == 0 && lead >= WorldLead) terms.Add(new Term(Cede, "", "Peace for a world", "", false, WhyNoWorld(w, other)));
         }
         else
         {

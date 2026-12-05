@@ -212,7 +212,9 @@
         int at = text.IndexOf("House ", StringComparison.Ordinal); if (at < 0) return null;
         return w.Houses.Values.Where(h => h.Name.StartsWith("House ") && text.Contains(h.Name, StringComparison.Ordinal)).OrderBy(h => text.IndexOf(h.Name, StringComparison.Ordinal)).FirstOrDefault();
     }
-    private static bool Martial(string t) => t.Contains("war", StringComparison.OrdinalIgnoreCase) || t.Contains("battle", StringComparison.OrdinalIgnoreCase) || t.Contains("destroyed") || t.Contains("siege", StringComparison.OrdinalIgnoreCase);
+    /* "war" as a word, not inside "warehouse", "warden" or "toward" (the playtest of 2026-12, C19: a warehouse founded was filed under War) */
+    private static readonly System.Text.RegularExpressions.Regex WarWord = new(@"\bwar(s|fare|ships?|time|like)?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static bool Martial(string t) => WarWord.IsMatch(t) || t.Contains("battle", StringComparison.OrdinalIgnoreCase) || t.Contains("destroyed") || t.Contains("siege", StringComparison.OrdinalIgnoreCase);
     private static List<(string key, string label, int from, int to)> Volumes(World w)
     {
         var list = new List<(string, string, int, int)>(); int last = Math.Max(1, w.Turn);

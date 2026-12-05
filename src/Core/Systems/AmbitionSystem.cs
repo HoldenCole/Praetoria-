@@ -37,6 +37,14 @@ public sealed class AmbitionSystem
     }
     private static readonly string[] DeedFlags = { FulfilledFlag, ThwartedFlag, FoundedFlag, HeirNamedFlag, RefusedFlag, FailedFlag, QuarrelFlag, GaveUpFlag };
 
+    /// <summary>One who asked for the command of a fleet has been given it another way (on the fleet's card, stepping up to it while it
+    /// stood empty, taking it up again after a triumph): the request is answered, and struck, so it is not granted a second time "over"
+    /// the one who holds it, who is the same person (the playtest of 2026-12, C16: "gives Corvin ... over Corvin Castellan").</summary>
+    public static void Given(Character c, Fleet f)
+    {
+        if (c.Pursuit is { Request: Command } u && u.RequestArg == f.Id) { u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); }
+    }
+
     /// <summary>A failure of their own (an election lost, a battle lost in command) is written into their life, costs them, and counts
     /// against what they want. Three, and they give the thing up. Only the lives that are kept: the player's house.</summary>
     public static void Setback(World w, Character c, string what)
@@ -171,6 +179,7 @@ public sealed class AmbitionSystem
         {
             case Command:
                 var fleet = w.Fleets[u.RequestArg]; var old = w.Char(fleet.AdmiralId);
+                if (old?.Id == who.Id) { Given(who, fleet); return; }   // given it another way since it was asked: nothing to grant (C16)
                 // a command by service is laid down first, on either side, so its owner is told and the record kept (docs/MILITARY.md, "A command by service")
                 if (ServiceSystem.Of(w, fleet) is { } displaced && displaced.CommanderId != who.Id) ServiceSystem.End(w, displaced, $"relieved by {head.Name}, who gave the command to {who.Name}");
                 ServiceSystem.Leave(w, who, $"{who.Name} was given the command of {fleet.Name}, of {house.Name}");
@@ -467,8 +476,8 @@ public sealed class AmbitionSystem
                 {
                     // a command by service of another house's fleet is a command too (docs/MILITARY.md, "A command by service")
                     var mine = w.Fleets.Values.Where(f => f.AdmiralId == c.Id && (f.OwnerId == house.Id || ServiceSystem.CommandedBy(w, f, house.Id))).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                    if (mine != null) { u.Progress = Math.Min(100, u.Progress + 34); u.Note = mine.OwnerId == house.Id ? $"Commands {mine.Name}." : $"Commands {mine.Name}, of {w.House(mine.OwnerId)?.Name ?? mine.OwnerId}, by service."; break; }
-                    var fleets = w.Fleets.Values.Where(f => f.OwnerId == house.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
+                    if (mine != null) { if (u.Request == Command && w.Fleets.TryGetValue(u.RequestArg, out var asked) && asked.AdmiralId == c.Id) Given(c, asked); u.Progress = Math.Min(100, u.Progress + 34); u.Note = mine.OwnerId == house.Id ? $"Commands {mine.Name}." : $"Commands {mine.Name}, of {w.House(mine.OwnerId)?.Name ?? mine.OwnerId}, by service."; break; }
+                    var fleets = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LevyOf.Length == 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();   // a levy keeps the officers its own house gave it (C9)
                     u.Progress = Math.Min(60, c.CareerRank * 12 + c.Skill("tactics") * 4);
                     if (fleets.Count == 0) { u.Note = $"The house keeps no ships. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "look", "looks")} to {Pronoun.His(c)} own service."; if (mayAsk && canRise) Ask(w, c, Word, ""); break; }
                     // the fleet whose admiral they think they could better

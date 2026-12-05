@@ -112,9 +112,13 @@ public sealed class SueForPeaceCommand : ICommand
         var fleets = new FleetSystem(_rules);
         if (_kind.Length > 0)
         {
+            int lead = w.Wars.FirstOrDefault(x => x.Between(actor.HouseId, _targetHouseId))?.Lead(actor.HouseId) ?? 0;
             HousePeace.Conclude(w, fleets, _rules, actor.HouseId, _targetHouseId, _kind, _holdingId);
+            // the house that paid for the peace, a world or a tribute, thinks the worse of the one who took it, not the better (the
+            // playtest of 2026-12, C15: Ashgrove's head +10 toward the house that had taken its last world and its tribute)
+            bool theyPaid = (_kind == HousePeace.Cede && w.Holding(_holdingId)?.OwnerId == actor.HouseId) || (_kind == HousePeace.Tribute && lead > 0);
             foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
-                Systems.RegardBook.Move(w, head.Id, ActorId, _kind == HousePeace.Cede && w.Holding(_holdingId)?.OwnerId == actor.HouseId ? -10 : 10, Systems.RegardBook.Peace);
+                Systems.RegardBook.Move(w, head.Id, ActorId, theyPaid ? -10 : 10, Systems.RegardBook.Peace);
             return;
         }
         int tribute = fleets.Tribute(w, actor.HouseId, _targetHouseId);          // the side behind on score pays

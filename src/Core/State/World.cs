@@ -452,8 +452,16 @@ public sealed class World
             if (c.Alive && !State.Nation.IsHouse(c.HouseId)) yield return c;   // a nation's ruler and commander are people, but not of the Reach: see Foreigners
     }
 
+    /// <summary>True while the year turns (TurnController.BeginTurn, from the year's count going up until its reports are drawn): what
+    /// happens then, the fleets' moves, the battles and the sieges, belongs to the year that ended, as all that is written at a year's
+    /// end does (the deaths, the Senate's votes), and the chronicle dates it so (the playtest of 2026-12, C17). Not saved: a save is
+    /// never made while the year turns.</summary>
+    [JsonIgnore] public bool Turning { get; set; }
+    /// <summary>The year a line written now is dated with: the year that ended while the year turns, else this one.</summary>
+    [JsonIgnore] public int YearOfRecord => Turning && Turn > 1 ? Turn - 1 : Turn;
+
     public void Log(string text, string? eventId = null) =>
-        History.Add(new HistoryEntry { Turn = Turn, Text = text, EventId = eventId });
+        History.Add(new HistoryEntry { Turn = YearOfRecord, Text = text, EventId = eventId });
 }
 
 /// <summary>The year's reports as a save made in the middle of the year holds them.</summary>

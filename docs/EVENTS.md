@@ -180,7 +180,7 @@ gathers them for the player's house; none at the Academy or once the line has en
 | ... Asks Something of You (`request:`) | what one of your house asks for their ambition | the year they take silence for a no | a no | grant it, not yet (once), say no (`AmbitionCommand`) | Dynasty, Ambitions |
 | A Place in the Household, A Ward for the House (`door:`) | someone at the door | the year they look elsewhere | they look elsewhere | take them in, there is no place (`HouseholdCommand`) | House, Household |
 | A Triumph Voted (`triumph:`) | the Senate has voted you a triumph | this year | taken as declined | come home for it, decline it and keep the fleet (`TriumphCommand`) | Military |
-| The Senate Votes Peace (`peace:`) | a peace beyond the Reach waits on your answer | this year | your fleets keep the peace | come home, fight on (`AnswerPeaceCommand`) | Military, Beyond |
+| The Senate Votes Peace (`peace:`) | a peace beyond the Reach waits on your answer; not asked in a year whose reports carry the deck's own report of it (`the_senate_votes_peace`), which asks the same | this year | your fleets keep the peace | come home, fight on (`AnswerPeaceCommand`) | Military, Beyond |
 | A Venture Offered (`venture:`) | a house offers you one of its ventures | this year | the offer lapses | take it (`AcceptVentureOfferCommand`); let it pass (no command) | the Exchange, Ventures |
 
 - **The deadline** is the last year the world lets it be answered, by the rule that ends it (`ProvinceSystem.Tick` for a demand, the

@@ -87,8 +87,12 @@ public sealed class FleetSystem
     public static string ValourKey(string characterId) => "valour:" + characterId;
     public static string CampaignUntilKey(string houseId) => "campaign_until:" + houseId;
     public static string CampaignPrefix(string houseId) => $"campaign:{houseId}:";
-    /// <summary>The system a house's campaign names, or null.</summary>
-    public static string? CampaignTarget(World w, string houseId) => w.Counter(CampaignUntilKey(houseId)) > w.Turn ? w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..] : null;
+    /// <summary>The system a house's campaign names, or null. A house at war with nobody is on no campaign, from the moment its last
+    /// peace is made, not only from the next turn of the year (the playtest of 2026-12, C6: the campaign's object still shown after the
+    /// peace).</summary>
+    public static string? CampaignTarget(World w, string houseId) => w.Counter(CampaignUntilKey(houseId)) > w.Turn && w.EnemiesOf(houseId).Any() ? w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..] : null;
+    /// <summary>The player's house has declared a campaign: a report for the year it is declared in and the next, not for ever.</summary>
+    public const string CampaignDeclaredFlag = "campaign_declared";
     public static readonly string[] Stances = { "line", "press", "skirmish", "boarding" };
     public static readonly string[] Loadouts = { "guns", "torpedoes" };
     public const string ConquestMadeFlag = "conquest_made";
@@ -198,6 +202,8 @@ public sealed class FleetSystem
         WarMarks(w);
         if (w.HasFlag(ConquestMadeFlag) && w.Counter("mark:" + ConquestMadeFlag) < w.Turn - 1) { w.WorldFlags.Remove(ConquestMadeFlag); w.WorldCounters.Remove("mark:" + ConquestMadeFlag); }   // a conquest is a report for the year it is made and the next, not for ever
         if (w.HasFlag(DeclaredOnMeFlag) && w.Counter("mark:" + DeclaredOnMeFlag) < w.Turn - 1) { w.WorldFlags.Remove(DeclaredOnMeFlag); w.WorldCounters.Remove("mark:" + DeclaredOnMeFlag); }
+        // the opening of a campaign is news in the year it is declared and the next, as a declaration of war is (C6: "The Campaign Opens" came four years late)
+        if (w.HasFlag(CampaignDeclaredFlag) && w.Counter("mark:" + CampaignDeclaredFlag) < w.Turn - 1) { w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
         if (w.Galaxy == null) { UpdateIntel(w); return; }
         Supply(w);
         Campaigns(w);
@@ -356,11 +362,20 @@ public sealed class FleetSystem
         if (target != null && (target == systemId || g.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange)) return true;
         return false;
     }
+    /// <summary>Whether a fleet is fed at a system: its house's supply (<see cref="InSupply"/>), or, for the Reach's own squadron (an
+    /// office's fleet), the capital's, within the supply range of it, whatever worlds the house of the one who holds the office has (the
+    /// playtest of 2026-12, C12: the Reach Squadron, stationed at the capital, lost supply).</summary>
+    public bool Fed(World w, Fleet f, string systemId) => InSupply(w, f.OwnerId, systemId) || (f.Office && ByTheCapital(w, systemId));
+    private bool ByTheCapital(World w, string systemId) =>
+        w.Galaxy is { Capital.Length: > 0 } g && (g.Capital == systemId || g.Hops(g.Capital, systemId) is > 0 and var d && d <= _rules.SupplyRange);
+
     /// <summary>What a fleet's supply will do at a system, in the figures of the rules: fed there or not, how fast it falls, the year it
     /// begins to tell and the year hulls begin to desert (docs/PLAYTHROUGH.md, War and peace: "supply: how a fleet far away is fed").</summary>
     public string SupplySays(World w, Fleet f, string systemId)
     {
         string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
+        if (!InSupply(w, f.OwnerId, systemId) && f.Office && ByTheCapital(w, systemId))
+            return $"{where} is in supply: the capital feeds the Reach's own squadron within {Counted.Lanes(_rules.SupplyRange)} of it. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
         if (InSupply(w, f.OwnerId, systemId))
             return $"{where} is in supply: a world of yours is within {Counted.Lanes(_rules.SupplyRange)}, or a supply depot within {_rules.DepotRange}, or your campaign's target within {_rules.CampaignRange}. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
         bool near = NearHome(w, f.OwnerId, systemId); int drain = near ? _rules.SupplyDrainNear : _rules.SupplyDrain;
@@ -382,7 +397,7 @@ public sealed class FleetSystem
             if (f.OwnerId == PirateSystem.HouseId) { f.Supply = 100; continue; }   // raiders live off the lanes; a nation's host does not, and a season in the Reach is as long as it can stay (docs/BEYOND.md)
             if (f.IsAway) continue;   // an expedition's supply is the NationSystem's to drain
             string at = f.Moving ? f.DestinationId : f.SystemId;
-            if (InSupply(w, f.OwnerId, at)) f.Supply = Math.Min(100, f.Supply + _rules.SupplyRecover);
+            if (Fed(w, f, at)) f.Supply = Math.Min(100, f.Supply + _rules.SupplyRecover);
             else
             {
                 bool starved = f.Supply == 0;   // a fleet that begins the turn with nothing loses a hull; the turn it runs dry it only goes hungry
@@ -416,7 +431,7 @@ public sealed class FleetSystem
             if (w.WorldCounters[key] > w.Turn && !atPeace) continue;
             foreach (var f in w.WorldFlags.Where(f => f.StartsWith(CampaignPrefix(houseId))).ToList()) w.WorldFlags.Remove(f);
             w.WorldCounters.Remove(key);
-            if (houseId == mine) w.WorldFlags.Add("campaign_over");
+            if (houseId == mine) { w.WorldFlags.Add("campaign_over"); w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
             w.Log(atPeace ? $"The war is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
         }
         foreach (var f in new[] { "campaign_open" }) w.WorldFlags.Remove(f);
@@ -706,7 +721,8 @@ public sealed class FleetSystem
         if (f.IsAway) parts.Add($"Its supply ({f.Supply}) is the expedition's own, and falls each season abroad.");
         else if (w.Galaxy != null && f.OwnerId != PirateSystem.HouseId)
         {
-            string at = f.Moving ? f.DestinationId : f.SystemId; string? why = SupplyWhy(w, f.OwnerId, at); string where = f.Moving ? " where it is bound" : "";
+            string at = f.Moving ? f.DestinationId : f.SystemId; string where = f.Moving ? " where it is bound" : "";
+            string? why = SupplyWhy(w, f.OwnerId, at) ?? (f.Office && ByTheCapital(w, at) ? $"the capital feeds the Reach's own squadron within {Counted.Lanes(_rules.SupplyRange)} of it" : null);
             parts.Add(why != null ? $"In supply{where} ({f.Supply}): {why}."
                 : $"Out of supply{where} ({f.Supply}, falling {(NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain)} a year): no world of the house is within {Counted.Lanes(_rules.SupplyRange)}, no supply depot within {_rules.DepotRange}, and no campaign's object within {_rules.CampaignRange}.");
         }
@@ -753,6 +769,18 @@ public sealed class FleetSystem
     /// a house at war with the player's sends its terms or sues.</summary>
     public bool Weary(World w, War war) => w.Turn - war.Since >= _rules.WarWearinessTurns;
 
+    /// <summary>A house with nothing to fight a war with or for: no holding, no province on another's world, and no hull. A war with it
+    /// ends (<see cref="WarWeariness"/>), and no rival declares one on it (the playtest of 2026-12, C13).</summary>
+    public static bool Spent(World w, string houseId) =>
+        !w.Holdings.Values.Any(h => h.OwnerId == houseId || h.Provinces.Any(p => p.HolderId == houseId)) && !w.Fleets.Values.Any(f => f.OwnerId == houseId && f.Strength > 0);
+
+    /// <summary>The war between the same two houses that ended less than a year before <paramref name="war"/> began, or null: a peace
+    /// broken as soon as it was made is said with the declaration (the playtest of 2026-12, C13: a white peace with House Lyle, then
+    /// House Lyle at war again the same year, with nothing to say the peace was broken).</summary>
+    public static War? PeaceBroken(World w, War war) =>
+        w.PastWars.Where(p => p != war && p.Between(war.HouseA, war.HouseB) && p.Ended >= war.Since - 1 && p.Ended <= war.Since).OrderByDescending(p => p.Ended).FirstOrDefault();
+    public static string PeaceBrokenSays(World w, War war) => PeaceBroken(w, war) is { } p ? $" It breaks the peace made in year {p.EndedYear}." : "";
+
     private void WarWeariness(World w)
     {
         foreach (var war in w.Wars)
@@ -762,6 +790,17 @@ public sealed class FleetSystem
         }
         // exhaustion (GAP §7 "wars are frequent and bloodless"): two rival houses that have not met in battle for twelve turns go home
         var player = w.Protagonist?.HouseId;
+        // a war with nothing left in it (the playtest of 2026-12, C13: eight houses at war with a house that had no world and no hull,
+        // and none of them fighting): a side with no holding, no province and no hull can neither be fought nor fight, and the war ends
+        // as it stands, the player's as much as any
+        foreach (var war in w.Wars.Where(x => (Spent(w, x.HouseA) || Spent(w, x.HouseB)) && !ThroneSystem.ForTheThrone(w, x.HouseA, x.HouseB)).ToList())
+        {
+            string spent = Spent(w, war.HouseA) ? war.HouseA : war.HouseB, other = spent == war.HouseA ? war.HouseB : war.HouseA;
+            string Nm(string id) => w.House(id)?.Name ?? id;
+            string text = $"The war between {Nm(other)} and {Nm(spent)} is over: {Nm(spent)} has no world and no hull left to fight it with.";
+            w.Log(text); if (player != null && war.Involves(player)) w.Tell("info", text, "military", other == player ? spent : other);
+            MakePeace(w, war.HouseA, war.HouseB, terms: false);
+        }
         foreach (var war in w.Wars.Where(x => !x.Involves(player ?? "") && w.Turn - Math.Max(x.Since, x.LastBattleTurn) >= ExhaustionTurns).ToList())
         {
             w.Log($"The war between {w.House(war.HouseA)?.Name ?? war.HouseA} and {w.House(war.HouseB)?.Name ?? war.HouseB} ends in exhaustion; no fleet has met another in a dozen turns.");
@@ -813,7 +852,7 @@ public sealed class FleetSystem
         {
             var theirHead = w.House(a) is { } ah ? Economy.HeadOf(w, ah) : null; int regard = theirHead != null ? w.GetRelationship(theirHead.Id, w.ProtagonistId)?.Disposition ?? 0 : 0;
             string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})" : StrengthOf(w, a) > StrengthOf(w, b) * 2 ? "it has the hulls and you have not" : "it wants what you hold";
-            w.Tell("warn", $"{w.House(a)?.Name ?? a} has declared war on your house: {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)}. Why: {why}", "military", a);
+            w.Tell("warn", $"{w.House(a)?.Name ?? a} has declared war on your house: {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)}. Why: {why}.{PeaceBrokenSays(w, w.Wars[^1])}", "military", a);
             w.Wars[^1].Why = why; w.WorldFlags.Add(DeclaredOnMeFlag); w.WorldCounters["mark:" + DeclaredOnMeFlag] = w.Turn;   // and a report comes of it while it is news
         }
         if (who != null) _friction.Apply(w, who, "declare_war");
@@ -1015,14 +1054,15 @@ public sealed class FleetSystem
         AdmiralOutcomes(w, rng, winnerAdmirals, loserAdmirals, winner);
         CaptainsTakeOver(w, ledBefore, player);
         if (ourBattle) MarkTheBattle(w, me!, oursIn, theirCaptains, loser, loserLosses, w.Galaxy!.System(systemId)?.Name ?? systemId);
-        Retreat(w, loser, systemId);
+        int scattered = Retreat(w, loser, systemId);   // what was left of the beaten line, where it had no port to run to (the playtest of 2026-12, C3)
+        if (scattered > 0) notes.Add($"{w.House(loser)?.Name ?? loser} had no port to run to: the {Counted.Hulls(scattered)} left to it scattered and {(scattered == 1 ? "was" : "were")} lost");
 
         var sys = w.Galaxy!.System(systemId)?.Name ?? systemId;
         w.Log($"Battle of {sys}: {w.House(winner)?.Name ?? winner} defeats {w.House(loser)?.Name ?? loser} " +
               $"({w.House(attacker)?.Name ?? attacker} attacking, {w.House(defender)?.Name ?? defender} holding). " +
               $"Hulls lost: {w.House(attacker)?.Name ?? attacker} {(attackerWins ? winnerLosses : loserLosses)}, {w.House(defender)?.Name ?? defender} {(attackerWins ? loserLosses : winnerLosses)}.");
         w.Battles.Add(new BattleRecord { Turn = w.Turn, SystemId = systemId, Place = sys, AttackerId = attacker, DefenderId = defender, WinnerId = winner, AttackerHulls = hullsA, DefenderHulls = hullsD,
-            AttackerLost = attackerWins ? winnerLosses : loserLosses, DefenderLost = attackerWins ? loserLosses : winnerLosses, AttackerPower = Math.Round(pa, 1), DefenderPower = Math.Round(pd, 1), Notes = notes });
+            AttackerLost = attackerWins ? winnerLosses : loserLosses, DefenderLost = attackerWins ? loserLosses : winnerLosses, Scattered = scattered, AttackerPower = Math.Round(pa, 1), DefenderPower = Math.Round(pd, 1), Notes = notes });
         if (w.Battles.Count > 60) w.Battles.RemoveRange(0, w.Battles.Count - 60);
         return new BattleReport(systemId, attacker, defender, winner, attackerWins ? winnerLosses : loserLosses, attackerWins ? loserLosses : winnerLosses, pa, pd, w.Turn);
     }
@@ -1095,10 +1135,10 @@ public sealed class FleetSystem
 
     /// <summary>What a house would weigh in a system with the fleets named: <see cref="Power"/> for the fleets standing there, and the
     /// staff's estimate for a fleet that has not sailed yet (<see cref="OddsAt"/>).</summary>
-    public double PowerWith(World w, string houseId, string systemId, IEnumerable<Fleet> fleets, bool defending)
+    public double PowerWith(World w, string houseId, string systemId, IEnumerable<Fleet> fleets, bool defending, Func<Fleet, int>? readyAt = null)
     {
         double p = 0;
-        foreach (var f in fleets) p += PowerOf(w, f, defending);
+        foreach (var f in fleets) p += PowerOf(w, f, defending, readyAt?.Invoke(f));
         if (defending) p *= 1 + _rules.DefenderBonus + Defense(w, systemId, houseId);
         p *= 1 + FlagFactor(w, houseId);
         if (CampaignTarget(w, houseId) is { } target && w.Galaxy != null && (target == systemId || w.Galaxy.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange)) p *= 1 + _rules.CampaignBonus;
@@ -1118,12 +1158,22 @@ public sealed class FleetSystem
         if (there.Count == 0) return null;
         string? owner = TerritoryOwner(w, systemId);
         var mine = sailing.Concat(w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId && !sailing.Contains(f))).ToList();
-        double pm = PowerWith(w, houseId, systemId, mine, defending: owner == houseId), pt = 0; bool ground = false; double bonus = 0;
+        // the day as it will be fought (the playtest of 2026-12, C11: 66 in 100 when the fleet was sent, 61 in the report): the crews of
+        // the fleets that sail as the voyage leaves them, those that lie there as the years at rest until then leave them, and each
+        // side's order of battle
+        var bar = Commands.MoveFleetCommand.Barred(w, houseId);
+        int Hops(Fleet f) => f.Moving || f.SystemId == systemId ? 0 : Math.Max(0, w.Galaxy.Hops(f.SystemId, systemId, bar));
+        int voyage = sailing.Select(Hops).DefaultIfEmpty(0).Max();
+        int ReadyAt(Fleet f) => sailing.Contains(f) && Hops(f) > 0 ? Math.Max(0, f.Readiness - Hops(f) * Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f))) : Rested(w, f, voyage);
+        double pm = PowerWith(w, houseId, systemId, mine, defending: owner == houseId, ReadyAt), pt = 0; bool ground = false; double bonus = 0;
         foreach (var enemy in there.Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal))
         {
-            bool holds = owner == enemy; pt += PowerWith(w, enemy, systemId, there.Where(f => f.OwnerId == enemy), defending: holds);
+            bool holds = owner == enemy; pt += PowerWith(w, enemy, systemId, there.Where(f => f.OwnerId == enemy), defending: holds, ReadyAt);
             if (holds) { ground = true; bonus = _rules.DefenderBonus + Defense(w, systemId, enemy); }
         }
+        string ours = mine.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault()?.Stance ?? "line";
+        string theirs = there.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).First().Stance;
+        int edge = StanceEdgeOf(ours, theirs); if (edge > 0) pm *= 1 + _rules.StanceEdge; else if (edge < 0) pt *= 1 + _rules.StanceEdge;
         int year = sighted ? w.Turn : there.Max(f => w.Intel.TryGetValue(f.Id, out var i) ? i.TurnObserved : w.Turn);
         return new Odds(pm + pt <= 0 ? 50 : (int)Math.Round(100 * pm / (pm + pt)), mine.Sum(f => f.Strength), there.Sum(f => f.Strength),
             string.Join(" and ", there.Select(f => w.House(f.OwnerId)?.Name ?? f.OwnerId).Distinct()), ground, (int)Math.Round(100 * bonus), sighted, year);
@@ -1133,13 +1183,22 @@ public sealed class FleetSystem
         (o.TheyHoldTheGround ? $", on their own ground (+{o.GroundPercent}% to them)" : "") + $". With {Counted.Hulls(o.MyHulls)} of yours the staff gives you {o.Chance} in 100" +
         (o.Chance >= 65 ? ": the day should be yours." : o.Chance >= 45 ? ": it could go either way." : o.Chance >= 25 ? ": the odds are against you." : ": it would be thrown away.");
 
+    /// <summary>A fleet's readiness after <paramref name="years"/> at rest where it lies, as the year's turn gives it back (<see cref="Tick"/>).</summary>
+    private int Rested(World w, Fleet f, int years)
+    {
+        if (f.LaidUp) return 0; if (f.Moving || years <= 0) return f.Readiness;
+        int perYear = _rules.ReadinessRecovery + CaptainDrills(w, f) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId);
+        int r = f.Readiness; for (int i = 0; i < years; i++) r = Math.Clamp(r + perYear, 0, 100); return r;
+    }
+
     /// <summary>One fleet's power on its own: hulls × class stat × readiness × admiral × veterancy × the depth factor. The house-wide flag and
-    /// campaign factors are added by <see cref="Power"/>; expeditions (NationSystem) read this alone, with the flag factor.</summary>
-    public double PowerOf(World w, Fleet f, bool defending)
+    /// campaign factors are added by <see cref="Power"/>; expeditions (NationSystem) read this alone, with the flag factor. The staff's
+    /// estimate weighs a fleet at the readiness it will have on the day (<paramref name="readiness"/>).</summary>
+    public double PowerOf(World w, Fleet f, bool defending, int? readiness = null)
     {
         double hulls = 0;
         foreach (var (cls, n) in Composition(f)) hulls += n * (defending ? cls.Defense : cls.Attack);
-        return hulls * (0.5 + f.Readiness / 200.0) * AdmiralFactor(w, f) * CaptainFactor(w, f) * (1 + f.Veterancy * _rules.VeterancyBonus) * DepthFactor(w, f);
+        return hulls * (0.5 + (readiness ?? f.Readiness) / 200.0) * AdmiralFactor(w, f) * CaptainFactor(w, f) * (1 + f.Veterancy * _rules.VeterancyBonus) * DepthFactor(w, f);
     }
 
     /// <summary>The military depth's per-fleet factor (docs/MILITARY.md): stance, torpedoes with isotopes in store, a commander at the front
@@ -1221,19 +1280,23 @@ public sealed class FleetSystem
         }
     }
 
-    private static void Retreat(World w, string houseId, string systemId)
+    /// <summary>The beaten side's fleets fall back to the nearest world or station of their house's own; with none to run to they
+    /// scatter and are lost. Returns the hulls lost so.</summary>
+    private static int Retreat(World w, string houseId, string systemId)
     {
         var survivors = w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
-        if (survivors.Count == 0) return;
+        if (survivors.Count == 0) return 0;
+        int scattered = 0;
         var havens = w.Holdings.Values.Where(h => h.OwnerId == houseId && h.SystemId != "" && h.SystemId != systemId)
             .Select(h => h.SystemId).Distinct().Select(s => (s, hops: w.Galaxy!.Hops(systemId, s))).Where(x => x.hops > 0)
             .OrderBy(x => x.hops).ThenBy(x => x.s, StringComparer.Ordinal).ToList();
         foreach (var f in survivors)
         {
-            if (havens.Count == 0) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost."); continue; }
+            if (havens.Count == 0) { scattered += f.Strength; w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost."); continue; }
             f.DestinationId = havens[0].s; f.Eta = havens[0].hops; f.Voyage = f.Eta;
             w.Log($"{f.Name} falls back toward {w.Galaxy!.System(havens[0].s)?.Name ?? havens[0].s}.");
         }
+        return scattered;
     }
 
     // ---------------- siege & conquest ----------------

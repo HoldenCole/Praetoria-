@@ -23,6 +23,11 @@ public sealed class War
     /// <summary>The year the war ended (0 while it stands), and how, as a clause that follows the houses' names ("made peace").</summary>
     public int Ended { get; set; }
     public string Ending { get; set; } = "";
+    /// <summary>The war ended as the year turned (<see cref="Ended"/> is then the year that opened): it is written under the year that
+    /// ended, as the chronicle dates it (the playtest of 2026-12, C17).</summary>
+    public bool EndedAtTurn { get; set; }
+    /// <summary>The year the war's end is written under.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int EndedYear => EndedAtTurn ? Math.Max(1, Ended - 1) : Ended;
     /// <summary>The houses' names as they were when the war ended: a house that is no more is still named in the account.</summary>
     public string NameA { get; set; } = "";
     public string NameB { get; set; } = "";
@@ -42,6 +47,9 @@ public sealed class WarYear
 {
     /// <summary>The year whose turn closed this account: its battles are dated with it.</summary>
     public int Turn { get; set; }
+    /// <summary>The year the account is written under: the year that ended as it was closed, whose acts and whose turn it holds, as the
+    /// chronicle dates them (the playtest of 2026-12, C17: "the war history puts the taking of Cinder Gate a year late").</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int Year => Math.Max(1, Turn - 1);
     public int Battles { get; set; }
     public int WonA { get; set; }
     public int WonB { get; set; }

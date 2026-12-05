@@ -276,7 +276,7 @@ public sealed class AssignAdmiralCommand : ICommand
         // nobody is admiral and captain at once: a captain given a flag leaves the captaincy, of this fleet or another
         var ship = w.Fleets.Values.Where(x => x.CaptainId == c.Id).OrderBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
         foreach (var x in w.Fleets.Values.Where(x => x.CaptainId == c.Id)) x.CaptainId = "";
-        f.AdmiralId = c.Id;
+        f.AdmiralId = c.Id; AmbitionSystem.Given(c, f);   // one who had asked for it has it (C16)
         FleetSystem.RefreshAdmiralFlags(w);
         w.Log(left != null ? $"{c.Name} shifts {(c.Sex == "female" ? "her" : "his")} flag from {left.Name} to {f.Name}; {left.Name} is without an admiral." : $"{c.Name} takes command of {f.Name}.");
         if (ship != null) w.Log($"{c.Name} was captain of {ship.Name}, which is without a captain now.");
@@ -779,7 +779,7 @@ public sealed class DeclareCampaignCommand : ICommand
         var holder = w.PlanetHolder(_systemId); if (holder == null) return "no one holds it";
         if (holder == actor.HouseId) return "your own world";
         if (!w.AtWar(actor.HouseId, holder)) return $"you are not at war with {w.House(holder)?.Name ?? holder}";
-        if (FleetSystem.CampaignTarget(w, actor.HouseId) != null) return "a campaign is already under way";
+        if (FleetSystem.CampaignTarget(w, actor.HouseId) is { } under) return under == _systemId ? "it is already the campaign's object" : "a campaign is already under way";
         if (!w.Fleets.Values.Any(f => f.OwnerId == actor.HouseId && !f.Office)) return "no fleet to campaign with";
         return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = _rules.CampaignCost }) ? null : $"needs {_rules.CampaignCost} influence";
     }
@@ -799,7 +799,7 @@ public sealed class DeclareCampaignCommand : ICommand
         w.WorldFlags.Add(FleetSystem.CampaignPrefix(houseId) + systemId);
         w.WorldCounters[FleetSystem.CampaignUntilKey(houseId)] = w.Turn + rules.CampaignTurns;
         w.WorldCounters["campaigns"] = w.Counter("campaigns") + 1;
-        if (houseId == w.Protagonist?.HouseId) w.WorldFlags.Add("campaign_declared");
+        if (houseId == w.Protagonist?.HouseId) { w.WorldFlags.Add(FleetSystem.CampaignDeclaredFlag); w.WorldCounters["mark:" + FleetSystem.CampaignDeclaredFlag] = w.Turn; }
         w.Log($"{w.House(houseId)?.Name} declares a campaign: {w.Galaxy?.System(systemId)?.Name ?? systemId} is the war's object for {rules.CampaignTurns} years.");
     }
 }

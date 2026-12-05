@@ -16,7 +16,7 @@
     string? noCross = new CaesarCommand(pid, CaesarCommand.Cross, "", cz).Refusal(G.Ctx);
     string Mine(string? t) => t == null || general == null || !mineIsMe ? t ?? "" : t.Replace(general.Name + " has not", "you have not").Replace(general.Name + " has", "you have").Replace(general.Name + " is", "you are").Replace("follow " + general.Name, "follow you");
     string who = general == null ? "" : mineIsMe ? "you" : general.Name; string whose = general == null ? "" : mineIsMe ? "your" : general.Name + "'s";
-    string swayWhy = general == null ? "" : string.Join(" · ", CaesarSystem.SwayParts(w, general).Select(x => $"{x.what} {x.points}"));
+    string swayWhy = general == null ? "" : string.Join(" · ", CaesarSystem.SwayParts(w, general).Select(x => $"{x.what}, +{x.points}"));   /* a count, then the points of sway it gives (C10) */
     string generalLine = general == null ? "" : (mineIsMe ? "You are the house's general. " : general.Name + " is the house's general. It is " + general.Name + "'s name the crews know. ")
         + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : "them") + " home.";
     string crewsLine = Counted.Hulls(hulls) + " would follow " + who + " before the house" + (triumphs > 0 ? " · " + Counted.Triumphs(triumphs) + "" : "") + ". A triumph asks " + CaesarSystem.TriumphLaurels + " victories since the last: " + whose + " count is";
@@ -92,7 +92,7 @@
                         <b>@(mineIsMe ? "You, " + general.Name : general.Name)</b>
                         <span class="mc-sub">@generalLine</span>
                     </div>
-                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last.")"><b>@laurels</b><small>of @CaesarSystem.TriumphLaurels victories</small></span>
+                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>of @CaesarSystem.TriumphLaurels victories toward a triumph</small></span>
                 </div>
                 <div class="mc-meters">
                     <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#c9a24a")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />

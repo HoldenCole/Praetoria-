@@ -172,6 +172,13 @@ Found while building it: the battle lines in the year in brief were a year late.
 is dated with the year that opens; the brief looked for battles dated with the year before. It now shows the battles
 fought as the year turned.
 
+Years written two ways (the playtest of 2026-12, C17): what happens as the year turns (the fleets' moves, the battles, the
+sieges, a war that ends then) is written under the year that ended, as all that is written at a year's end is (deaths, the
+Senate's votes). The chronicle dates a line written while the year turns so (`World.Turning`, `World.YearOfRecord`); a
+battle keeps the turn it was fought at (`BattleRecord.Turn`, which the year in brief and the alerts read) and is shown under
+`BattleRecord.Year`; a war's account under `WarYear.Year`, the year whose acts and turn it holds; a war that ended as the
+year turned under `War.EndedYear`.
+
 ### The numbers
 
 | what | number |
@@ -469,6 +476,13 @@ makes both sides' worlds restless) is weary (`FleetSystem.Weary`), and:
   window, and the war card and the alert say they have been sent.
 - **A house behind or level sues** (the existing envoy, `the_envoy_of_peace`), as a house that has lost half its hulls already did.
   Its answers that name a price are open only to the side ahead (the condition `warLead`): its words say the envoy's house pays.
+
+- **A war with nothing left in it ends** (the playtest of 2026-12, C13: eight houses at war with a house that had no world and
+  no hull, none of them fighting). A house with no holding, no province on another's world and no hull (`FleetSystem.Spent`)
+  can neither be fought nor fight: each year's turn ends every war with it, the player's as much as any, with a line in the
+  chronicle and the news, and no rival declares a war on a player's house in that state. A war declared on the player's house
+  within a year of a peace between the same two houses says so with the declaration ("It breaks the peace made in year N",
+  `FleetSystem.PeaceBroken`), as does a war that a refused demand for a province brings.
 
 A war for a throne is not ended this way (docs/THRONE.md). `tests/WarWearinessTests.cs` holds it: the price taken once weary
 and refused with its year before; the terms sent, the report bound and its answers open, the tribute paid and the war over; the

@@ -45,7 +45,7 @@ public static class Outline
             : f.Moving ? $"To {Sys(f.DestinationId)}, there in year {arrives}"
             : f.LaidUp ? $"Laid up at {Sys(f.SystemId)}"
             : $"At {Sys(f.SystemId)}";
-        bool inSupply = f.IsAway || w.Galaxy == null || fs.InSupply(w, f.OwnerId, f.Moving ? f.DestinationId : f.SystemId);
+        bool inSupply = f.IsAway || w.Galaxy == null || fs.Fed(w, f, f.Moving ? f.DestinationId : f.SystemId);
         bool rLow = !f.LaidUp && f.Readiness < ReadinessLow, sLow = f.Supply < fs.Rules.SupplyLow;
         string tip = $"{f.Name}: {Counted.Hulls(f.Strength)}. {line}."
             + (enemy != null ? $" {w.House(enemy.OwnerId)?.Name ?? "An enemy"} lies there with {Counted.Hulls(enemy.Strength)}: the battle is fought at the year's end." : "")

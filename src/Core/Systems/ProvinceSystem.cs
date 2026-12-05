@@ -556,6 +556,8 @@ public static class ProvinceSystem
                 w.Wars.Add(new War { HouseA = against.Id, HouseB = by.Id, Since = w.Turn }); w.WorldCounters[FleetSystem.WarsDeclaredCounter] = w.Counter(FleetSystem.WarsDeclaredCounter) + 1;
                 if (against.Id == w.Protagonist?.HouseId) w.WorldCounters[FleetSystem.WarsBegunCounter] = w.Counter(FleetSystem.WarsBegunCounter) + 1;
                 FleetSystem.RefreshWarFlags(w);
+                // the house that asked is told it has a war, and whether a peace was broken by it (the playtest of 2026-12, C13)
+                if (by.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{against.Name} will not give up {what}, and is at war with your house to keep it.{FleetSystem.PeaceBrokenSays(w, w.Wars[^1])}", "military", against.Id);
             }
             w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
             w.Log($"{against.Name} will not give up {what}. It was theirs for life, and they take up arms against {by.Name} to keep it.");
@@ -580,6 +582,15 @@ public static class ProvinceSystem
     }
 
     public const string LevyPrefix = "levy_";
+    /// <summary>A levy's name: "The Orlov Levy", or, where a fleet already bears that name (the same house sends levies from two
+    /// provinces), the province's too, "The Orlov Levy of Merion", so no two fleets are called alike and no arrival is written twice
+    /// in the same words (the playtest of 2026-12, C8).</summary>
+    public static string LevyName(World w, string of, string province, string world)
+    {
+        bool Taken(string name) => w.Fleets.Values.Any(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
+        foreach (var name in new[] { $"The {of} Levy", $"The {of} Levy of {province}", $"The {of} Levy of {province}, {world}" }) if (!Taken(name)) return name;
+        for (int i = 2; ; i++) if (!Taken($"The {of} Levy of {province} ({i})")) return $"The {of} Levy of {province} ({i})";
+    }
     /// <summary>The levy (docs/PROVINCES.md): in a war of the house that holds a world, every province that pays it dues sends a squadron,
     /// once a war, which sails under that house until the peace. At peace the provinces are ready to be asked again.</summary>
     private static void Levies(World w, HoldingCatalog cat, Holding planet)
@@ -604,7 +615,7 @@ public static class ProvinceSystem
             var officer = w.Characters.Values.Where(c => c.HouseId == senderId && c.Alive && c.Age >= 18 && c.Id != Economy.HeadOf(w, sender)?.Id && !w.Fleets.Values.Any(f => f.AdmiralId == c.Id) && !CaesarSystem.Barred(w, c) && !FleetSystem.Captive(c))   // not one in exile, barred from command, or a prisoner of war
                 .OrderByDescending(c => c.Skill("tactics") + c.Skill("leadership")).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             string of = sender.Name.StartsWith("House ", StringComparison.Ordinal) ? sender.Name[6..] : sender.Name;
-            w.Fleets[id] = new Fleet { Id = id, Name = "The " + of + " Levy", OwnerId = planet.OwnerId, LevyOf = senderId, AdmiralId = officer?.Id ?? "", SystemId = planet.SystemId, HomeSystemId = planet.SystemId,
+            w.Fleets[id] = new Fleet { Id = id, Name = LevyName(w, of, p.Name, planet.Name), OwnerId = planet.OwnerId, LevyOf = senderId, AdmiralId = officer?.Id ?? "", SystemId = planet.SystemId, HomeSystemId = planet.SystemId,
                 Strength = rules.LevySquadron * Math.Max(1, p.Level), Loyalty = DuesOf(w, p) >= Heavy ? 35 : 60 };
             p.Levied = true; w.WorldCounters["levies_raised"] = w.Counter("levies_raised") + 1;
             w.Log($"{sender.Name} sends the levy of {p.Name} to {over?.Name ?? "the holder of the world"}: {Counted.Hulls(rules.LevySquadron * Math.Max(1, p.Level))}{(officer != null ? " under " + officer.Name : "")}, until the peace.");
