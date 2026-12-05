@@ -160,3 +160,14 @@ kind hidden in Options counts on no pip of the rail.
 - Opinion causes last rather than fade (item 12): fading would be a design change.
 - Standing orders are the player's only: the houses of the AI do not use them.
 - Aims are written in code, not content, and carry no rewards of their own (item 19).
+
+### Checked together
+
+With the five parts merged: 1,990 tests pass, the CI steps pass, the soak of every start over two seeds has no failure, and the
+events audit (every start, 20 years, three seeds) finds no event that misfires. In a browser, on the published build: keys, mapkeys,
+saving, aim, sorting, duties, moments, profiles and numbers pass; answers and firststeps pass once the scripts were taught two things
+that are new and meant: the box an empty post's alert opens (answered "no"), and the build list as a table, whose rows are the
+buildings and not the shipyard's "Lay down".
+
+Mended on the way: Escape on the map closes a system's or the Reach's window before it opens the menu; and the "Every year as last
+year" under a duty already done stands in from the edge of the Duties panel, as the line above it does.

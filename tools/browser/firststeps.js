@@ -99,7 +99,7 @@ async function openTab(page, id, tab) {
 async function beginBuilding(page) {
   await showMe(page, 'build', '[data-can-begin]');
   await page.click('.screen.window .hs-world [data-can-begin]'); await page.waitForTimeout(700);
-  const began = await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.window [data-build-list] .hs-pick .ui-btn')].find(x => !x.disabled); if (b) b.click(); return b ? b.innerText.trim() : ''; });
+  const began = await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.window [data-build-list] [data-build-row]:not(.locked) .hs-bt-act .ui-btn, .screen.window [data-build-list] .hs-pick:not([data-lay-down]) .ui-btn')].find(x => !x.disabled);   /* the build table's rows (docs/QOL_PLAYTEST.md 8), never the shipyard's Lay down */ if (b) b.click(); return b ? b.innerText.trim() : ''; });
   check(began.length > 0, 'a building can be begun from the Build list (' + began + ')'); await page.waitForTimeout(900);
   await ticks(page, 'build');
 }

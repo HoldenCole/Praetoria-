@@ -462,6 +462,10 @@ p.sn-say { margin: .2667rem 0; }
 .sn-duty-ch.kept, .sn-choice .ui-btn.kept { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass); }
 .sn-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0; }
 .sn-standing .sn-say { font-size: .9333rem; }
+/* a kept choice under a duty already done stands in from the edge as the done line does */
+.sn-standing-loose { padding: 0 var(--sn-gr) .5rem calc(var(--sn-gl) + 1.4666rem); border-bottom: 1px solid rgba(255,255,255,.05); }
+.sn-standing-loose .sn-standing { margin: 0; }
+.sn-done:has(+ .sn-standing-loose) { border-bottom: 0; padding-bottom: .3rem; }
 .sn-committee { margin-top: .4rem; }
 /* no vote is shown chosen until one is declared; how the house leans meanwhile is a dotted brass underline on that option and a small
    "leans" beside its label (the hatch is kept for empty wells and posts only) */

@@ -109,7 +109,7 @@
         </div>
     }
     else if (!holdsCharge) { <div class="sn-done"><Icon Name="@(sat ? "check" : "hourglass")" Tone="@(sat ? "good" : "ivory")" Size="14" /><span>@(sat ? SeatDone : SeatNotYet) @(inReach ? LadderSystem.CommitteeSays(w, w.House(p.HouseId)!) + " " + LadderSystem.AttendanceSays(w, p) : "")</span></div>
-        if (sat || house.StandingDuties.ContainsKey(LadderSystem.SeatKind)) { @Standing(LadderSystem.SeatKind, null) } }
+        if (sat || house.StandingDuties.ContainsKey(LadderSystem.SeatKind)) { <div class="sn-standing-loose">@Standing(LadderSystem.SeatKind, null)</div> } }
     @if (bench != null)
     {
         <div class="sn-ent rung-row duty-bench waits">
@@ -154,7 +154,7 @@
         </div>
     }
     else if (post == null && charge == null) { <div class="sn-done"><Icon Name="check" Tone="ivory" Size="14" /><span>@NoBench</span></div> }
-    @if (post == null && charge == null && postDone is { } pk) { @Standing(pk, null) }
+    @if (post == null && charge == null && postDone is { } pk) { <div class="sn-standing-loose">@Standing(pk, null)</div> }   @* set in as the line above it, not at the panel's edge *@
     @if (officers.Count > 0 || kin.Count > 0)
     {
         <Section Title="What others did" Count="@((officers.Count + kin.Count).ToString())" Info="What the officers of the Reach did with their charge this year, and the rulings of the bench that touch your house." Class="sn-sub-sec">
