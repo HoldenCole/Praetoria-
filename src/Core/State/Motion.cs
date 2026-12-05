@@ -52,5 +52,8 @@ public sealed class Motion
     public int ForWeight { get; set; }
     public int AgainstWeight { get; set; }
     public int ResolvedTurn { get; set; }
+    /// <summary>On a peace beyond the Reach: what the house that moved the war said before the vote (SenatePeace): "support", "keep" (the
+    /// worlds it took kept), "tribute" (the tribute paid to it), "against", or "" (it has said nothing, or was not asked).</summary>
+    public string Say { get; set; } = "";
     public bool Open => !Resolved;
 }

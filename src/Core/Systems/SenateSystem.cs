@@ -312,6 +312,7 @@ public sealed class SenateSystem
                 break;
             case "foreign_peace":
                 Add(ForeignPeaceLean(w, h, m.TargetId), "the peace itself: its trade, its bench, how the war goes");
+                Add(SenatePeace.Lean(w, m, h, out var said), said);   // what the house that moved the war said of its peace (docs/BEYOND.md, "The mover's say in the peace")
                 break;
             case "peace":
                 if (houseId == m.TargetId) Add(3, "it is the house the peace is for");
@@ -673,6 +674,7 @@ public sealed class SenateSystem
             }
             w.Log($"The Senate throws it out, {a} to {f}: {text}");
         }
+        if (def.Interest == "foreign_peace") SenatePeace.Counted(w, m);   // the mover who spoke against it pays, or is heard
     }
 
     /// <summary>The chamber's answer to a petition, felt in every house of the Reach: heard, the estate's regard rises everywhere; turned away, it
@@ -764,7 +766,7 @@ public sealed class SenateSystem
         if (def.Interest == "emergency" && target != null) EmergencySystem.GrantVoted(w, target, proposer, _offices, passed: true);
         if (def.Interest == "for_life" && target != null) EmergencySystem.ForLifeVoted(w, target, passed: true);
         if (def.Interest == "reconquest" && target != null && Polities != null && PolitySystem.Of(w, target.Id) is { Recognised: > 0 } state) Polities.Reconquer(w, state);
-        if (def.Target == "nation") { if (def.Interest == "foreign_peace") NationSystem.VotePeace(w, Nations, m.TargetId, m.ProposerHouseId); else NationSystem.DeclareWar(w, Nations, m.TargetId, m.ProposerHouseId); }
+        if (def.Target == "nation") { if (def.Interest == "foreign_peace") { NationSystem.VotePeace(w, Nations, m.TargetId, m.ProposerHouseId); SenatePeace.Carried(w, Nations, m); } else NationSystem.DeclareWar(w, Nations, m.TargetId, m.ProposerHouseId); }
         if (def.Peace && target != null && _fleets != null)
             foreach (var enemy in w.EnemiesOf(target.Id).ToList()) _fleets.MakePeace(w, target.Id, enemy, terms: false);
         if (def.Office && target != null && _offices.Def(m.OfficeId) is { } office)
@@ -956,6 +958,7 @@ public sealed class SenateSystem
         var m = new Motion { Id = $"motion_{n}", Kind = kind, ProposerHouseId = proposerHouseId, TargetId = targetId, OfficeId = officeId, LawId = lawId, LawOption = lawOption, TitleId = titleId, ProposedTurn = w.Turn };
         w.Motions.Add(m);
         w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
+        if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)
         // a house the player owes a favour to has moved: this is where it is called in, and the player is told so (not on a motion that
         // strikes at the player's house, nor between houses at war: WealthSystem.FavoursCalled does not call it in there)
         if (w.Protagonist?.HouseId is { } owing && owing != proposerHouseId && WealthSystem.FavourOwed(w, owing, proposerHouseId) && !WealthSystem.Apart(w, owing, proposerHouseId)

@@ -50,6 +50,8 @@ public sealed partial class NationSystem
     public const string PlunderCounter = "plunder_from_nations", HiredCounter = "nation_hulls_hired", RansomedCounter = "nation_worlds_ransomed", TributeStoppedCounter = "tribute_stopped_early", WonCounter = "wars_won_on_the_map", LostOnMapCounter = "wars_lost_on_the_map", GutteredCounter = "wars_guttered_on_the_map", SentCounter = "fleets_sent_against_nations";
     public const int PlunderPerWorld = 2, RansomPerWealth = 4, UnwatchedYears = 3, RansomWaits = 2, BuysPeaceAfter = 4, BoughtPeaceTributes = 4;
     public const string BoughtPeaceCounter = "wars_bought_off";
+    /// <summary>Worlds of a nation's a house of the Reach kept at a peace that gave the rest up, because the Senate wrote it in on the mover's asking.</summary>
+    public const string KeptAtPeaceCounter = "worlds_kept_at_peace";
     public static string RansomKey(string holdingId) => "ransom_offered:" + holdingId;
     private static string UnwatchedKey(Nation n) => "unwatched_years:" + n.Id;
     public static string UnwatchedKeyOf(Nation n) => UnwatchedKey(n);
@@ -436,6 +438,7 @@ public sealed partial class NationSystem
         if (!reachWon || allBack) foreach (var x in Worlds(w, d))
             if (w.Holding(x.Id) is { } hw && hw.OwnerId != n.HouseId && w.OfTheReach(hw.OwnerId))
             {
+                if (n.KeepFor.Length > 0 && hw.OwnerId == n.KeepFor) { Bump(w, KeptAtPeaceCounter, n); w.Log($"{hw.Name} stays {w.House(hw.OwnerId)?.Name ?? hw.OwnerId}'s: the peace the Senate voted leaves it the worlds it took."); continue; }   // the mover's terms (SenatePeace)
                 string was = hw.OwnerId; hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; Bump(w, GivenUpCounter, n);
                 if (was == w.Protagonist?.HouseId) Mark(w, GivenUpFlag, n);
                 w.Log($"{hw.Name} is given up to {d.Name} at the peace by {w.House(was)?.Name ?? was}.");

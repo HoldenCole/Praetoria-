@@ -274,7 +274,9 @@ public sealed partial class NationSystem
     private static void Unforced(World w, Nation n, NationDef d, bool negotiated = true)
     {
         if (negotiated) Bump(w, NegotiatedCounter, n);
-        Settle(w, n, d, Best(n, d, negotiated), n.WarOf);
+        string terms = Best(n, d, negotiated);
+        // a tribute the Senate's peace pays to the house that moved and carried the war, when that house asked it (docs/BEYOND.md, "The mover's say in the peace")
+        Settle(w, n, d, terms, n.WarOf.Length > 0 ? n.WarOf : terms == "tribute" && n.TributeFor.Length > 0 && w.OfTheReach(n.TributeFor) ? n.TributeFor : "");
     }
 
     public static string? NegotiateRefusal(World w, NationCatalog catalog, House? house, string nationId, string terms) => NegotiateRefusal(w, w.Nation(nationId), catalog.Def(nationId), house, terms);

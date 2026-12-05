@@ -176,7 +176,7 @@ public sealed partial class NationSystem
         if (n.AtWar)
         {   // a war one house was fighting on its own account becomes the Reach's: every house is at war with the nation now
             if (n.WarOf.Length == 0) return;
-            string was = n.WarOf; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0;
+            string was = n.WarOf; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.MovedBy = proposerHouseId;
             w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
             w.Log($"The Senate makes the war with {d.Name} its own, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It was {w.House(was)?.Name ?? was}'s war; it is the Reach's now.");
             FleetSystem.RefreshWarFlags(w);
@@ -185,6 +185,7 @@ public sealed partial class NationSystem
         if (AtWar(w) != null) return;
         n.PaidUntil = 0;   // a war voted on a nation the Reach was paying ends the payments
         n.AtWar = true; n.BeganIt = false; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.WarSince = w.Turn; n.ScoreReach = 0; n.ScoreNation = 0; n.LastBattleTurn = w.Turn; n.Wars += 1; n.Disposition = Math.Max(-100, n.Disposition - 20);
+        n.MovedBy = proposerHouseId; n.KeepFor = ""; n.TributeFor = "";   // the house asked before the Senate votes this war's peace (docs/BEYOND.md, "The mover's say in the peace")
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
         w.Log($"The Reach is at war with {d.Name}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdues it.");
@@ -531,6 +532,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         Mark(w, WarOverFlag, n);   // however it ended, it is over: for the reports of what the war left behind (docs/events/war.md)
         if (ours) Mark(w, OurWarOverFlag, n);   // and it was the player's house's war: for the reports of its own peace
         if (n.WarOf.Length > 0) w.WorldCounters.Remove(DefiedSinceKey(n.WarOf)); n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; w.WorldCounters.Remove(ComeHomeKey(n));
+        n.MovedBy = ""; n.KeepFor = ""; n.TributeFor = "";
         foreach (var h in w.Houses.Keys.ToList()) { w.WorldCounters.Remove(WinsKey(h, n.Id)); w.WorldCounters.Remove(FoughtKey(h, n.Id)); }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is recalled: the war is over");
         FleetSystem.RefreshWarFlags(w);   // a war with a nation on the map ends the house's enmity with it (World.EnemiesOf)
