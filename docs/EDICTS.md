@@ -102,7 +102,7 @@ proclaimed again over the same worlds.
 | An amnesty | head, own worlds | 2 influence | unrest -10 on each world | unrest -1 a year | 3 / 8 (outlives) | commons +6, magistrates -6, officers -3 | no | the Athenian amnesty of 403 BC; Caesar's clemency |
 | A muster of the worlds | head, own worlds | 1 influence | +3 manpower from each world | prosperity settles 4 lower; unrest +1 a year | 2 / 5 | commons -6, officers +5, frontier -2 | no | the Roman dilectus; the feudal arriere-ban |
 | A forced loan from the merchants | head, own worlds | 1 influence | +400 credits from each world | -100 credits a world a year (repaid, no interest) | 4 / 8 (outlives) | merchants -10, commons +3, old blood -2 | no | the Forced Loan of Charles I, 1626; the Venetian prestiti |
-| A year's remission of the tithe | head, own worlds | 1 influence | unrest -6; legitimacy +1 | -200 credits a world; unrest -2 a year; +1 people a year a world | 1 / 10 (outlives) | commons +10, magistrates -5, merchants +3 | no | the jubilee of Leviticus; Hadrian's burning of the tax records, 118 |
+| A year's remission of the tithe | head, own worlds | 1 influence | unrest -6; legitimacy +1 | -200 credits a world; unrest -2 a year; +1 people a year a world | 1 / 10 (outlives) | commons +10, magistrates -5, merchants +3 | no | Hadrian's burning of the tax records in Trajan's Forum, 118 |
 | A sumptuary edict on the household | head, own worlds | 1 influence | | +100 credits a world a year; each court place paid 1 credit less, loyalty -2 a year | 3 / 6 | old blood -8, merchants -5, commons +4, magistrates +3 | no | the Lex Oppia, 215 BC; the Lex Fannia, 161 BC; the Tudor statutes of apparel |
 | A day of games | head, own worlds | 1 influence and 600 credits | unrest -5; legitimacy +1 | unrest -1 a year | 1 / 4 | commons +8, old blood -2, magistrates -2 | no | the Roman ludi |
 | A corn dole | for the Reach | 2 influence and 1,000 credits | unrest -5 on every world | unrest -1 a year everywhere | 2 / 6 | commons +8, merchants -4, old blood -4 | yes | the Lex Frumentaria of Gaius Gracchus, 123 BC; Clodius's free dole, 58 BC |
@@ -110,7 +110,7 @@ proclaimed again over the same worlds.
 | A moratorium on debts | for the Reach | 3 influence | | nothing falls due on any loan, no interest is paid, no creditor presses or forecloses, no year is missed | 2 / 10 | merchants -12, commons +6, magistrates -4, old blood +3 | yes | Caesar's relief of debtors, 49 BC; the moratoria of August 1914 |
 | An edict of maximum prices | for the Reach | 2 influence | names the dearest good (it must be at 150 in the hundred of its usual price or more) | that good bought and sold at no more than 125 in the hundred of its usual price, on the exchanges and between houses | 2 / 8 | merchants -10, commons +6, officers +2 | yes | Diocletian's Edict on Maximum Prices, 301 |
 | The lanes closed to raiders | for the Reach | 2 influence and 800 credits | lawlessness -8 in every region | lawlessness -2 a year everywhere; -100 credits on every toll | 3 / 8 | frontier -8, merchants +6, officers +3 | yes | the Lex Gabinia, 67 BC |
-| A day of thanksgiving | for the Reach | 1 influence and 500 credits | allegiance +4 in every region; trust +2; legitimacy +1 | unrest -1 a year everywhere | 1 / 5 | old blood +4, commons +4, merchants -2 | no (it lapses before a vote) | the Roman supplicatio |
+| A public holiday | for the Reach | 1 influence and 500 credits | allegiance +4 in every region; trust +2; legitimacy +1 | unrest -1 a year everywhere | 1 / 5 | old blood +4, commons +4, merchants -2 | no (it lapses before a vote) | the feast a Roman triumph gave the city; the Bank Holidays Act of 1871 |
 | The praetor's edict: the strict letter | praetor | 1 influence | trust +2 | a charge proved 15 in a hundred more often before a praetor who goes by the pleading | 2 / 3 | old blood -6, commons +5, magistrates +4 | yes | the praetor's edict posted on taking office; the Lex Cornelia of 67 BC |
 | The praetor's edict: equity | praetor | 1 influence | trust -1 | a charge proved 15 in a hundred less often | 2 / 3 | old blood +5, magistrates -4, commons -4 | yes | the praetor's relief against the strict law: the exceptio, restitutio in integrum |
 | The aedile's edict on the markets | aedile | 1 influence and 300 credits | trust +1 | everything on the exchanges 8% cheaper to buy, for every house of the Reach | 2 / 4 | merchants -6, commons +5 | yes | the curule aediles' edict on sales in the market |
@@ -133,7 +133,7 @@ proclaimed again over the same worlds.
 | A moratorium | the issuer's own house in debt, and lending nothing |
 | An edict of maximum prices | a good at 160 in the hundred of its usual price |
 | The lanes closed | a region where the house has a world at lawlessness 35, or any region of the Reach at 50 |
-| A day of thanksgiving | the danger just past, a war of the house just won, or the Reach's trust in its magistrates under 45 with 2,000 credits in hand |
+| A public holiday | the danger just past, a war of the house just won, or the Reach's trust in its magistrates under 45 with 2,000 credits in hand |
 | The strict letter | the praetor is honourable or just |
 | Equity | someone of the praetor's house has something on the record not yet answered for |
 | The aedile's edict | a good at 130 in the hundred of its usual price |
@@ -160,7 +160,7 @@ Two games of thirty years, `the_old_lion`, seeds 1 and 2, a player who does noth
 | Times the player was told | | | 38 |
 
 By kind, in both games: sumptuary 18, the aedile's market edict 8, equity 5, maximum prices 5, the strict letter 5, the lanes
-closed 3, moratorium 3, requisition 3, amnesty 2, thanksgiving 2, muster 1; games, the remission, the corn dole, the forced loan,
+closed 3, moratorium 3, requisition 3, amnesty 2, thanksgiving (now the public holiday) 2, muster 1; games, the remission, the corn dole, the forced loan,
 proscriptions, rule by decree and the levy in mass none. Ended: 50 with their years, 3 by the Senate, and 2 still in force when the
 games stopped. The annulment that was lost was of a requisition, 68 to 71.
 
@@ -210,6 +210,20 @@ Every number here is mine.
 - One edict a person a year, the Reach's business before the house's; none from a magistrate whose seat is up at this year's
   election, nor from a consul or the holder of the capital in the year of the consular election, nor from a holder of the powers
   in the year they are laid down.
+
+## The public holiday (2026-12-05)
+
+The owner, 2026-12-05: "the game has no religion". The edict of the Reach that marked a victory or a danger past was a day
+of thanksgiving, modelled on the Roman supplicatio, when the temples opened. It is now **a public holiday** (`public_holiday`):
+the courts and the counting-houses shut on every world and the issuer pays for the feasts. Its rules are as they were, to the
+figure: who may issue it, its cost, what it does at once and while it lasts, its years and the years before it may be issued
+again, what the estates make of it and when a house reaches for it. Its model is the feast a Roman triumph gave the city, and
+the Bank Holidays Act of 1871. The remission of the tithe keeps its rules; its model is Hadrian's burning of the tax records
+alone, and the people cheer the name.
+
+A game saved with the old edict in force or lately issued (src/Core/Systems/RetiredContent.cs): the edict in force is the
+public holiday under its new name, and the years before it may be issued again, on the Reach or on a house's worlds, carry
+over.
 
 ## What is not built
 

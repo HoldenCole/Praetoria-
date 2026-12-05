@@ -362,7 +362,7 @@ public sealed class Economy
         Add("the law of the Reach", ReachLaw(world, "unrest_drift", house.Id));
         foreach (var (what, by) in LocalLawSystem.Causes(Policies, holding, "unrest_drift")) Add(what, by);   // the law of this one world (docs/POLITICS.md, "Local law")
         if (holding.IsPlanet && world.PlanetOf(holding.SystemId) == holding) Add("the works of the system", SystemWorks.Unrest(world, _catalog, holding.SystemId));
-        if (holding.IsPlanet) foreach (var (city, _, un) in CitySystem.OnWorld(_catalog, holding)) Add(city, un);   // a holy city, a company town (docs/CITIES.md)
+        if (holding.IsPlanet) foreach (var (city, _, un) in CitySystem.OnWorld(_catalog, holding)) Add(city, un);   // a resort, a company town (docs/CITIES.md)
         return why;
     }
 

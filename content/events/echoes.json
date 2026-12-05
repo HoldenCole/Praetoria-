@@ -1302,7 +1302,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} swore, before the household and the gods the household still kept, that the lost world would be the house's again. {enemy.name} of {enemy.house} would learn what the oath cost."
+              "text": "{self.name} swore, before the household and the names of its dead, that the lost world would be the house's again. {enemy.name} of {enemy.house} would learn what the oath cost."
             }
           ]
         },

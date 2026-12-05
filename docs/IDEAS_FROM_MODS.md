@@ -693,7 +693,7 @@ Shorter entries. Each says what it is, where it comes from, what the game has, a
   citizens, and a watcher who can declare ill omens and put off a vote, as Bibulus did through 59 BC. From
   [Shadows of the Cross](https://steamcommunity.com/sharedfiles/filedetails/?id=3827420629) and
   [Ecumenical Council Strict Version](https://steamcommunity.com/sharedfiles/filedetails/?id=3811694069). Now none:
-  docs/ROADMAP.md section 6, item 6. Offices and rites only, since a faith is not for now (GAPS R13).
+  docs/ROADMAP.md section 6, item 6. Dropped: the game has no religion (the owner, 2026-12-05).
 - **Standing orders** (medium). A short ordered list of rules the house follows (who teaches each child, how to answer
   a request that keeps coming, what dues to set), and every report says which rule acted. From
   [Leo VI's Mass Vassal Directives](https://steamcommunity.com/sharedfiles/filedetails/?id=3766246044),
@@ -949,8 +949,8 @@ Shorter entries. Each says what it is, where it comes from, what the game has, a
   [More Religious Doctrines](https://steamcommunity.com/sharedfiles/filedetails/?id=2221612003), More Religion Tenets
   Slots, the doctrine-setting of Ecumenical Council, the papacy of Shadows of the Cross,
   [Mass Demand Conversion](https://steamcommunity.com/sharedfiles/filedetails/?id=2753176859), the witchcraft legacy of
-  More Legacies, and the faith side of Holy Orders. The owner said a faith is not for now (GAPS R13). Only the colleges
-  as offices of the state are kept.
+  More Legacies, and the faith side of Holy Orders. The owner said a faith is not for now (GAPS R13), and on 2026-12-05
+  that the game has no religion: the colleges are dropped too.
 - **Breeding for traits.** The top tiers of Inheritable Traits++ that must be bred for, and the mutations of Who Broke
   The Reactor? ([mirror](https://catalogue.smods.ru/archives/105494)), read as eugenics. Only small family gifts are
   kept, never called breeding.

@@ -696,7 +696,7 @@
             },
             {
               "type": "log",
-              "text": "Someone had moved every stick of furniture in {target.name}'s study onto the chapel roof, arranged exactly as it had been. {self.name} carried the desk. {target.first} was not amused until the following term."
+              "text": "Someone had moved every stick of furniture in {target.name}'s study onto the clock-tower roof, arranged exactly as it had been. {self.name} carried the desk. {target.first} was not amused until the following term."
             }
           ]
         },
@@ -717,7 +717,7 @@
             },
             {
               "type": "log",
-              "text": "The plan was {target.name}'s furniture and the chapel roof. {self.name} talked the others out of it, and never told {target.first}, who found out anyway."
+              "text": "The plan was {target.name}'s furniture and the clock-tower roof. {self.name} talked the others out of it, and never told {target.first}, who found out anyway."
             }
           ]
         },
@@ -742,7 +742,7 @@
             },
             {
               "type": "log",
-              "text": "When the proctor asked who had put {target.name}'s study on the chapel roof, {self.name} stepped forward alone. A week of extra drill, and the regard of everyone who had kept quiet."
+              "text": "When the proctor asked who had put {target.name}'s study on the clock-tower roof, {self.name} stepped forward alone. A week of extra drill, and the regard of everyone who had kept quiet."
             }
           ]
         }
@@ -1377,7 +1377,7 @@
             },
             {
               "type": "log",
-              "text": "The night before passing out, {self.name} sat up on the chapel roof with {friend.name} of {friend.house} and the rest, saying very little. Nobody had moved any furniture."
+              "text": "The night before passing out, {self.name} sat up on the clock-tower roof with {friend.name} of {friend.house} and the rest, saying very little. Nobody had moved any furniture."
             }
           ]
         },

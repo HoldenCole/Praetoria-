@@ -273,7 +273,7 @@
     "comet"
    ],
    "weight": 3,
-   "description": "The ice here rings when the sun strikes it. Pilgrims come to hear it, and go home quieter."
+   "description": "The ice here rings when the sun strikes it. Travellers come to hear it, and go home quieter."
   },
   {
    "id": "garden_country",
@@ -959,8 +959,8 @@
    "description": "Batteries dug into a moon's near face, looking down the throat of anything that comes for the world."
   },
   {
-   "id": "hermitage",
-   "name": "Hermitage",
+   "id": "retreat",
+   "name": "Retreat",
    "category": "orbital",
    "bodies": [
     "comet",
@@ -980,7 +980,7 @@
     "influence": 1
    },
    "unrest": -1,
-   "description": "A few cells and a chapel a long way from anywhere. The great come here to be seen to repent."
+   "description": "A few cells and a hall a long way from anywhere. The great come here to be seen to think."
   },
   {
    "id": "observatory",
@@ -1269,34 +1269,6 @@
    },
    "prosperity": 2,
    "description": "Schools of law, engineering and war. Its graduates serve the house first, and remember who taught them."
-  },
-  {
-   "id": "great_temple",
-   "name": "Great Temple",
-   "category": "civil",
-   "on": "world",
-   "bodies": [
-    "terran",
-    "ocean",
-    "arid",
-    "forge",
-    "frozen",
-    "barren",
-    "gas",
-    "belt"
-   ],
-   "limit": "system",
-   "cost": {
-    "credits": 22,
-    "materials": 16
-   },
-   "buildTurns": 3,
-   "upkeep": {
-    "credits": 1
-   },
-   "unrest": -2,
-   "legitimacy": 1,
-   "description": "The feasts are kept here, and the house keeps them. A quiet world is a world that is prayed for."
   },
   {
    "id": "barracks_quarter",
@@ -1993,8 +1965,8 @@
    "minTitleRank": 1
   },
   {
-   "id": "ice_choir",
-   "name": "The Ice Choir",
+   "id": "singing_hall",
+   "name": "The Singing Hall",
    "category": "megastructure",
    "bodies": [
     "frozen",
@@ -2015,7 +1987,7 @@
    },
    "unrest": -1,
    "legitimacy": 2,
-   "description": "A hall cut into the ice to hold its sound. The pilgrims' road runs through the house's own world.",
+   "description": "A hall cut into the ice to hold its sound. Travellers cross the Reach to hear it, and their road runs through the house's own world.",
    "megastructure": true,
    "glory": 4,
    "minTitleRank": 1
@@ -2231,7 +2203,7 @@
    },
    "legitimacy": 3,
    "glory": 4,
-   "description": "A chapel that rides the comet out into the dark and back. Its return is kept as a feast, in the house's name.",
+   "description": "An observatory that rides the comet out into the dark and back. Its return is kept as a holiday, in the house's name.",
    "megastructure": true,
    "minTitleRank": 1
   },
@@ -2383,23 +2355,6 @@
    "prosperity": 2,
    "unrest": -1,
    "description": "The old schools, endowed and enlarged. Only a university town has one."
-  },
-  {
-   "id": "pilgrim_basilica",
-   "name": "Pilgrims' Basilica",
-   "category": "orbital",
-   "city": "shrine",
-   "cost": {
-    "credits": 16,
-    "materials": 12
-   },
-   "buildTurns": 3,
-   "upkeep": {
-    "credits": 1
-   },
-   "prosperity": 1,
-   "unrest": -2,
-   "description": "What the pilgrims come for. Only a holy city has one."
   },
   {
    "id": "deep_workings",

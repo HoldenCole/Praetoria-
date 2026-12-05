@@ -8,7 +8,7 @@ using Xunit;
 namespace Praetoria.Tests;
 
 /// <summary>The player is one person, not a house (GDD §18 "people, not puppets"; docs/PROCESS.md): kin court for themselves and
-/// ask the head's blessing, have a view of a match arranged for them, keep their own marriages, and take up the house's empty
+/// ask the head's leave, have a view of a match arranged for them, keep their own marriages, and take up the house's empty
 /// posts without being assigned.</summary>
 public class OwnLivesTests
 {
@@ -31,7 +31,7 @@ public class OwnLivesTests
     private static Character MatchFor(World w, Character k) => CourtshipSystem.Prospects(w, k).Select(x => x.person).First(c => c.Age >= 16);
 
     [Fact]
-    public void One_of_the_house_courts_for_themselves_and_asks_the_heads_blessing()
+    public void One_of_the_house_courts_for_themselves_and_asks_the_heads_leave()
     {
         var (tc, w, me) = Start(); var kin = Kin(w, me); var t = MatchFor(w, kin);
         var c = CourtshipSystem.Begin(w, kin, t, own: true); c.Favour = 40; c.Consent = 70; int regard = w.Relationship(kin.Id, me.Id).Disposition;
@@ -41,27 +41,27 @@ public class OwnLivesTests
         Year(tc); c.RivalId = ""; Assert.True(c.Favour > f); Assert.True(c.Consent >= 68, "a suit of their own does not decay for want of the head's attention");
         for (int i = 0; i < 4 && c.AskingSince < 0; i++) { Year(tc); c.RivalId = ""; }
         Assert.True(c.AskingSince >= 0, $"favour {c.Favour}: they should have asked"); Assert.Contains(w.History, h => h.Text.Contains("leave to marry"));
-        Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose)));   // the blessing, and the family's yes
+        Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose)));   // the head's leave, and the family's yes
         Assert.Equal(t.Id, DynastySystem.Spouse(w, kin)?.Id); Assert.Equal(CourtshipSystem.Love, w.MarriageOf(kin.Id)!.Kind);
         Assert.True(w.Relationship(kin.Id, me.Id).Disposition > regard);
         Assert.False(Do(w, new MarriageCommand(me.Id, kin.Id, MarriageCommand.Divorce)));   // their marriage is their own
     }
 
-    /* docs/PLAYTHROUGH.md, Medium, Family: "A relative asks your blessing to marry: bless, forbid, set terms" (F100). Blessing with
+    /* docs/PLAYTHROUGH.md, Medium, Family: a relative asks your leave to marry: give it, forbid, set terms (F100). Leave with
        terms and forbidding were there; "wait" is the answer between them. */
     [Fact]
-    public void One_who_asks_a_blessing_can_be_told_to_wait_once()
+    public void One_who_asks_leave_to_marry_can_be_told_to_wait_once()
     {
         var (tc, w, me) = Start(); var kin = Kin(w, me); var t = MatchFor(w, kin);
         var c = CourtshipSystem.Begin(w, kin, t, own: true); c.Favour = 40; c.Consent = 70;
-        Assert.Equal("nobody has asked your blessing for it", new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait).Refusal(new CommandContext(w, TestContent.Rng())));
+        Assert.Equal("nobody has asked your leave for it", new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait).Refusal(new CommandContext(w, TestContent.Rng())));
         for (int i = 0; i < 7 && c.AskingSince < 0; i++) { Year(tc); c = w.Courtships.Single(x => x.Id == c.Id); c.RivalId = ""; }
         Assert.True(c.AskingSince >= 0); int asked = c.AskingSince, regard = w.Relationship(kin.Id, me.Id).Disposition; w.Turn++;
         Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait)));
         Assert.True(c.ToldToWait); Assert.Equal(w.Turn, c.AskingSince); Assert.True(c.AskingSince > asked); Assert.Equal(regard - CourtshipSystem.WaitRegard, w.Relationship(kin.Id, me.Id).Disposition);
         Assert.Contains(w.Courtships, x => x.Id == c.Id); Assert.False(c.Forbidden); Assert.Contains(w.History, h => h.Text.Contains("It is not a no"));
         Assert.Contains("yes or no now", new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait).Refusal(new CommandContext(w, TestContent.Rng())));
-        // the blessing can still be given, on terms of the head's choosing
+        // leave can still be given, on terms of the head's choosing
         Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose))); Assert.Equal(t.Id, DynastySystem.Spouse(w, kin)?.Id);
     }
 
@@ -100,12 +100,12 @@ public class OwnLivesTests
     }
 
     [Fact]
-    public void A_blessing_never_given_is_an_answer_too()
+    public void Leave_never_given_is_an_answer_too()
     {
         var (tc, w, me) = Start(); var kin = Kin(w, me, "patient_kin", "female", "Honorable"); var t = MatchFor(w, kin);
         var c = CourtshipSystem.Begin(w, kin, t, own: true); c.Favour = 70; c.Consent = 0;
         bool gaveUp = false;   // the chronicle keeps only recent years, so look as the years pass
-        for (int i = 0; i <= CourtshipSystem.BlessingWaitYears + 1 && w.Courtships.Contains(c); i++) { Year(tc); c.RivalId = ""; gaveUp |= w.History.Any(h => h.Text.Contains("has given it up")); }
+        for (int i = 0; i <= CourtshipSystem.LeaveWaitYears + 1 && w.Courtships.Contains(c); i++) { Year(tc); c.RivalId = ""; gaveUp |= w.History.Any(h => h.Text.Contains("has given it up")); }
         Assert.DoesNotContain(c, w.Courtships); Assert.Null(DynastySystem.Spouse(w, kin));
         Assert.True(gaveUp);   // (it costs the head their regard that year; a family's regard mends with time, so it is not measured here)
     }

@@ -23,7 +23,7 @@
     {
       "id": "whispers_of_secession",
       "title": "Whispers of Secession",
-      "body": "A delegation from the region's towns waits in the hall: merchants, a guild-master, two priests and a very old soldier. They have come to say what everyone already knows. The region holds {self.house} in a way it has never held the Core, and if the house were to declare a Free March tonight the squares would fill in its favour. The Core would not forget it. Neither would the region, either way.",
+      "body": "A delegation from the region's towns waits in the hall: merchants, a guild-master, two schoolmasters and a very old soldier. They have come to say what everyone already knows. The region holds {self.house} in a way it has never held the Core, and if the house were to declare a Free March tonight the squares would fill in its favour. The Core would not forget it. Neither would the region, either way.",
       "choices": {
         "declare_the_march": "Stand on the balcony and say the words.",
         "stay_loyal": "Send them home with gifts and a refusal.",
@@ -61,7 +61,7 @@
     {
       "id": "the_knife_traced_home",
       "title": "The Knife Traced Home",
-      "body": "The assassin is dead and the household is counting its blessings, but the steward has done more than count. A seal on the hilt, a letter in a lining, a payment through a counting-house that keeps records: the knife has been traced to {sender.name} of {sender.house}, and you now hold a proof that could be read aloud in the chamber, kept for a better day, or answered in the only language its senders respect.",
+      "body": "The assassin is dead and the household is counting itself lucky, but the steward has done more than count. A seal on the hilt, a letter in a lining, a payment through a counting-house that keeps records: the knife has been traced to {sender.name} of {sender.house}, and you now hold a proof that could be read aloud in the chamber, kept for a better day, or answered in the only language its senders respect.",
       "choices": {
         "name_them": "Lay the proof before the chamber and name {sender.house}.",
         "keep_the_proof": "Keep it. A proof is worth most on the day it is needed.",

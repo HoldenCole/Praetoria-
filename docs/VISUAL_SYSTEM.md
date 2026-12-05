@@ -717,7 +717,7 @@ bullets, triangles, plus and minus, the multiplication sign on close buttons) is
 | Worlds | lorc/ringed-planet |
 | Military | lorc/eagle-emblem (the aquila; the old roman-shield turned to a patterned tile at 27px) |
 | Exchange | lorc/trade |
-| Senate | delapouite/greek-temple |
+| Senate | delapouite/greek-temple, keyed `columns` in the game (a hall of columns; the game has no religion, the owner, 2026-12-05) |
 | Laws | lorc/scales |
 | Houses | lorc/flying-flag |
 | Chronicle | lorc/scroll-unfurled |

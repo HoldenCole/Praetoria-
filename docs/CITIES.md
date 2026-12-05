@@ -40,7 +40,6 @@ screen:
 | a great port | +200 credits | | Bonded Warehouses |
 | a garrison city | +1 manpower | defence +0.3, muster +6 | Citadel |
 | a university town | +1 influence | prosperity +2 | Collegium |
-| a holy city | | unrest −2 | Pilgrims' Basilica |
 | a company town | +2 materials | unrest +1 | Deep Workings |
 | a market city | +100 credits | prosperity +2 | Covered Market |
 | a breadbasket city | +1 manpower, +100 credits | muster +4 | Great Granaries |
@@ -79,9 +78,27 @@ People live as thickly on an ocean world as on any living world. It is ice, fire
 
 ## The buildings
 
-Fifteen: one for each kind but the plain capital, and one for each great city. They are ordinary buildings in every other
+Fourteen: one for each kind but the plain capital, and one for each great city. They are ordinary buildings in every other
 way (a cost, years to build, upkeep, levels), raised in the province's slots by the house that holds it; the Senate's
 Precinct stands on the home world of the capital of the Reach. Each has its picture (docs/BUILDINGS.md, "Artwork").
+
+## Kinds taken out
+
+The owner, 2026-12-05: "the game has no religion. Remove the holy cities and the temples, and every other trace of
+religion." There was a twelfth kind, the holy city (unrest −2, its building the Pilgrims' Basilica). It is gone, and not
+replaced: the ten ordinary kinds that remain already give a world a city that quiets it (a resort, unrest −1) and the
+game did not need a kind for the sake of a number. A province that would have had one now has the next kind that suits
+it by the same rule (what the province is given over to, the kind of world, no kind twice, the habits of the region).
+
+A game saved before then is mended the first time it is opened (src/Core/Systems/RetiredContent.cs, and
+`CitySystem.Seed`): a holy city is laid out again, kind and name, by the rule that lays out every city, so it becomes the
+kind that suits its province best of those its world does not have already, with a name in that kind's shape; a
+Pilgrims' Basilica comes down and its holder is paid back what it cost, every level of it, at the game's setting for how
+easy money is (one still being built is stopped and what was paid on it handed back). The same is done for the rest that
+was recast (docs/BUILDINGS.md, "Taken out, and recast"; docs/EDICTS.md, "The public holiday"): a shrine of one's own is a
+statue, and a save made in the middle of a year keeps the answers already given (a leave to marry, a report of the
+family's) under their new ids and words. The chronicle of that game keeps what it wrote at the time.
+tests/NoReligionHTests.cs loads such saves.
 
 ## What is simple, and what is not here
 

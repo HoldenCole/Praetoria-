@@ -8,7 +8,6 @@
     { "id": "port", "name": "a great port", "what": "Everything that leaves the world leaves through here.", "share": 25, "focuses": ["ports", "cloudworks", "helium", "caravans"], "yield": { "credits": 2 }, "building": "bonded_warehouses" },
     { "id": "garrison", "name": "a garrison city", "what": "A city that grew up round its barracks, and still sends its sons to them.", "share": 15, "focuses": ["march", "isotopes", "icefields"], "yield": { "manpower": 1 }, "defense": 0.3, "muster": 6, "building": "citadel" },
     { "id": "university", "name": "a university town", "what": "Its schools are old, and its graduates run half the offices of the region.", "share": 12, "classes": ["terran", "ocean", "arid", "frozen"], "focuses": ["farmland", "ports", "icefields", "caravans"], "yield": { "influence": 1 }, "prosperity": 2, "building": "collegium" },
-    { "id": "shrine", "name": "a holy city", "what": "Pilgrims come from across the Reach, and the world is quieter for it.", "share": 14, "focuses": ["farmland", "caravans", "icefields", "mines", "march"], "unrest": -2, "building": "pilgrim_basilica" },
     { "id": "mining", "name": "a company town", "what": "The pits own the houses, the shops and most of the people.", "share": 14, "focuses": ["mines", "rare_earths", "isotopes", "foundries", "helium", "icefields"], "yield": { "materials": 2 }, "unrest": 1, "building": "deep_workings" },
     { "id": "market", "name": "a market city", "what": "The fairs here set the prices for the country round.", "share": 22, "focuses": ["farmland", "ports", "caravans", "cloudworks", "foundries"], "yield": { "credits": 1 }, "prosperity": 2, "building": "covered_market" },
     { "id": "granary", "name": "a breadbasket city", "what": "The fields round it feed the world, and its young fill the levies.", "share": 18, "classes": ["terran", "ocean"], "focuses": ["farmland"], "yield": { "manpower": 1, "credits": 1 }, "muster": 4, "building": "great_granaries" },
@@ -26,7 +25,7 @@
     "patterns": {
       "capital": ["{0}"], "reach_capital": ["{0}"],
       "port": ["Port {0}", "{0} Harbour", "{0} Roads"], "resort": ["{0} Springs", "{0} Sands", "{0} Terraces"], "garrison": ["Fort {0}", "{0} Barracks", "{0} Keep"],
-      "university": ["{0} Collegium", "Old {0}", "{0}"], "shrine": ["Saint {0}", "{0} Sanctuary", "Holy {0}"], "mining": ["{0} Deep", "{0} Pits", "{0} Works"],
+      "university": ["{0} Collegium", "Old {0}", "{0}"], "mining": ["{0} Deep", "{0} Pits", "{0} Works"],
       "market": ["{0} Cross", "{0} Fair", "{0} Market"], "granary": ["{0} Fields", "{0}", "{0} Mills"], "shipwrights": ["{0} Yards", "{0} Slips", "{0}"],
       "craftsmen": ["{0}", "{0} Anvil", "{0} Looms"], "old_city": ["Old {0}", "{0} the Elder", "{0}"],
       "exchange_city": ["{0}"], "lode_city": ["{0}"], "academy_city": ["{0}"]

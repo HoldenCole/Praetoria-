@@ -44,7 +44,7 @@
     {
         new("scroll-quill", w.History.Count.ToString(), "Written", "ivory", Tip: $"[scroll-quill] Written\n{w.History.Count} entries over {Counted.Years(w.Turn)}, about {w.History.Count / Math.Max(1, w.Turn)} a year.\n{ownAll} of them of your house ({(w.History.Count > 0 ? 100 * ownAll / w.History.Count : 0)}%)." + (zeros.Count > 0 ? $"\nSo far {string.Join(", ", zeros)}." : "") + $"\n{Counted.Houses(standing)} still stand{(fallen > 0 ? $", and {fallen} {(fallen == 1 ? "has" : "have")} fallen" : "")}."),
         new("castle", ownAll.ToString(), "Of your house", "brass", Tip: $"[castle] Of your house\n{ownAll} of the {w.History.Count} entries name your house: the Your house tab reads them."),
-        new("greek-temple", motions.ToString(), "Senate carried", "ivory", Tip: $"[greek-temple] The Senate carried\n{motions} motions, {w.Counter("acts_passed")} of them Acts. {Counted.Laws(w.Counter("laws_enacted"))} changed by houses.")
+        new("columns", motions.ToString(), "Senate carried", "ivory", Tip: $"[columns] The Senate carried\n{motions} motions, {w.Counter("acts_passed")} of them Acts. {Counted.Laws(w.Counter("laws_enacted"))} changed by houses.")
     };
     var more = new List<WindowHeader.Figure>();
     if (wars > 0) more.Add(new("war", wars.ToString(), "Wars declared", w.Wars.Count > 0 ? "ember" : "ivory", Tip: $"[war] Wars declared\n{(w.Wars.Count == 0 ? "None being fought now." : $"{w.Wars.Count} being fought now.")}"));
@@ -57,7 +57,7 @@
         new("now", "This year", "hourglass", thisYear.Count > 0 ? thisYear.Count.ToString() : "", Tip: $"What was written in year {lastYear}: the news of the year, kept"),
         new("all", "All", "scroll-unfurled", Tip: "All that was written"),
         new("house", "Your house", "castle", ownAll > 0 ? ownAll.ToString() : "", Tip: "What was written of your house"),
-        new("reach", "The Reach", "greek-temple", Tip: "What was written of the rest of the Reach")
+        new("reach", "The Reach", "columns", Tip: "What was written of the rest of the Reach")
     };
 }
 <div class="chron-win" data-chronicle="@_whose" style="--accent:@house.AccentColor">
@@ -189,7 +189,7 @@
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     /// <summary>What kind of thing a line is, for the mark beside it: the first of the kinds it answers to.</summary>
     private static string KindOf(string t) { foreach (var k in new[] { "war", "dynasty", "politics", "coin", "realm" }) if (Is(k, t)) return k; return "other"; }
-    private static string KindIcon(string k) => k switch { "war" => "crossed-sabres", "dynasty" => "family-tree", "politics" => "greek-temple", "coin" => "credits", "realm" => "flying-flag", _ => "scroll-quill" };
+    private static string KindIcon(string k) => k switch { "war" => "crossed-sabres", "dynasty" => "family-tree", "politics" => "columns", "coin" => "credits", "realm" => "flying-flag", _ => "scroll-quill" };
     private static string KindTone(string k) => k switch { "war" => "ember", "dynasty" => "brass", "coin" => "brass", "politics" => "steel", "realm" => "ivory", _ => "ivory" };
     private static string KindName(string k) => k switch { "war" => "War", "dynasty" => "The dynasty", "politics" => "Politics", "coin" => "Coin", "realm" => "The realm", _ => "Of the Reach" };
     /* People are faces (docs/VISUAL_SYSTEM.md 1.6): a line about a person carries their portrait, one about a house its arms. A person

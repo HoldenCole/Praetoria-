@@ -24,7 +24,7 @@
     {
       "id": "the_failing_reactor",
       "title": "The Failing Reactor",
-      "body": "Word from the forge-world: the main reactor is past its life and praying its way through each shift. The foundry-master's report is blunt where such reports usually flatter, invest now, or gamble that it holds long enough to stop being your problem. The thing about infrastructure is that doing it right is invisible and doing it wrong is a catastrophe with names attached. Stewardship is mostly the choice to be unthanked.",
+      "body": "Word from the forge-world: the main reactor is past its life and limping through each shift on hope. The foundry-master's report is blunt where such reports usually flatter, invest now, or gamble that it holds long enough to stop being your problem. The thing about infrastructure is that doing it right is invisible and doing it wrong is a catastrophe with names attached. Stewardship is mostly the choice to be unthanked.",
       "choices": {
         "invest_now": "Pour materials in before it fails. Expensive, invisible, right.",
         "risk_the_output": "Run it past its margins and bank the output. It held last time.",

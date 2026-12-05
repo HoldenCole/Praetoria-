@@ -1,6 +1,6 @@
 # Praetoria — §8 Controlled Vocabularies (LOCKED v1.1)
 
-The canonical bible for trait/skill/ambition/track/rank strings. The engine reads these as bare
+The canonical list for trait/skill/ambition/track/rank strings. The engine reads these as bare
 strings (it does **not** currently enforce a whitelist — there's no trait/skill loader), so
 consistency is the whole game. **`validate_praetoria.py` enforces these lists as a hard gate** —
 anything outside them fails the pre-flight validator. Edit here first, then re-run the validator and

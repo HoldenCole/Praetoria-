@@ -8,13 +8,15 @@ namespace Praetoria.Core.Systems;
 /// <summary>
 /// The cities of a world (docs/CITIES.md; the owner, 2026-11-21). Each province of a world has one chief city with a name and a
 /// kind, and the kind is what is special about it: the seat's is the world's capital; the others are a city of craftsmen, a
-/// resort, a great port, a garrison city, a university town, a holy city, a company town, a market city, a breadbasket city, a
-/// yard city or an old city, by what suits the province and the world, and by the habits of the region, so one part of the
-/// Reach is not like another. Four cities are the great cities of the Reach, one each: its capital, its commerce city, the city
+/// resort, a great port, a garrison city, a university town, a company town, a market city, a breadbasket city, a yard city
+/// or an old city, by what suits the province and the world, and by the habits of the region, so one part of the Reach is not
+/// like another. Four cities are the great cities of the Reach, one each: its capital, its commerce city, the city
 /// most comes out of the ground at, and the city the Academy stands in. A city's kind gives to whoever holds its province each
 /// year, moves the world's prosperity and unrest, adds to its defence and to what its holder can muster, and opens one building
 /// that no other kind of city takes. The rest of a world's people live in lesser cities and towns, which are counted and not
 /// named. Laid out once; an older game has it done the first year it is opened. No dice: the same world always has the same cities.
+/// A city of a kind the game no longer has (docs/CITIES.md, "Kinds taken out") is laid out again, kind and name, by the
+/// same rule, the first time the game is opened.
 /// </summary>
 public static class CitySystem
 {
@@ -29,6 +31,7 @@ public static class CitySystem
     public static void Seed(World w, HoldingCatalog cat)
     {
         var rules = cat.Cities; var g = w.Galaxy; if (rules.IsEmpty || g == null || rules.Kind(CityRules.Capital) == null) return;
+        foreach (var p in w.Holdings.Values.SelectMany(h => h.Provinces).Where(p => p.CityKind.Length > 0 && rules.Kind(p.CityKind) == null)) { p.City = ""; p.CityKind = ""; }   // a kind taken out of the game
         var todo = w.Holdings.Values.Where(h => h.IsPlanet && h.Provinces.Any(p => p.City.Length == 0) && g.System(h.SystemId) != null).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
         if (todo.Count == 0) return;
         var used = w.Holdings.Values.SelectMany(h => h.Provinces).Select(p => p.City).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);

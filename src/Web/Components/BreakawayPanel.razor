@@ -87,7 +87,7 @@
         {
             <div class="sn-acts sn-pad suit-acts">
                 @if (_confirm == RejoinKey) { <Plate Label="Yes: take the state back into the Reach" Small="true" Class="sn-veto" Tip="@RejoinTip" OnClick="() => { _confirm = string.Empty; G.Execute(new SecessionCommand(pid, SecessionCommand.Rejoin, string.Empty, string.Empty, ps)); }" /> <Plate Label="No" Small="true" Tip="Keep the state" OnClick="() => _confirm = string.Empty" /> }
-                else { <Plate Label="Rejoin the Reach" Small="true" Icon="greek-temple" Tip="@RejoinTip" OnClick="() => _confirm = RejoinKey" /> }
+                else { <Plate Label="Rejoin the Reach" Small="true" Icon="columns" Tip="@RejoinTip" OnClick="() => _confirm = RejoinKey" /> }
             </div>
             @foreach (var h in court)
             {

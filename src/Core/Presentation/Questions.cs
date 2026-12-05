@@ -384,27 +384,27 @@ public static class Questions
         foreach (var s in w.Courtships.Where(x => !x.Incoming && x.Own && x.SuitorId != me.Id && x.AskingSince >= 0 && !x.Forbidden && !x.Betrothed).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
             var kin = w.Char(s.SuitorId); var t = w.Char(s.TargetId); if (kin is not { Alive: true } || t is not { Alive: true }) continue;
-            var th = w.House(t.HouseId); int due = s.AskingSince + CourtshipSystem.BlessingWaitYears;
+            var th = w.House(t.HouseId); int due = s.AskingSince + CourtshipSystem.LeaveWaitYears;
             var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
             bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, wePay ? house.Id : t.HouseId, CourtshipSystem.Customary);
-            var bless = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
-            var blessItems = new List<StakeItem>();
-            if (ok) { blessItems.Add(new StakeItem("marriage", "marriage", 1, "Weds", kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (dowry > 0) blessItems.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay")); }
+            var give = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
+            var giveItems = new List<StakeItem>();
+            if (ok) { giveItems.Add(new StakeItem("marriage", "marriage", 1, "Weds", kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (dowry > 0) giveItems.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay")); }
             var wait = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Wait);
             var forbid = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.BreakOff);
             bool loyal = kin.NatureTraits.Contains("Loyal"); bool mayElope = CourtshipSystem.Wilful(kin) && s.Favour >= CourtshipSystem.ElopeAt && w.FamilyAutonomy >= 1;
             list.Add(new Question
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your blessing. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
-                     + $"With your blessing the match is put to {th?.Name ?? "the other family"} on custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it.",
+                Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
+                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it.",
                 Facts = ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
                 Cast = Roles(("kin", kin.Id), ("intended", t.Id)), Go = "dynasty:marriages", GoSays = "Set other terms in Dynasty, under Marriages",
                 Answers = new[]
                 {
-                    new QuestionAnswer("bless", "Give your blessing", bless, bless.Refusal(ctx), blessItems, ok ? "They will agree, and the two are married." : "They will refuse, and think a little less of the match for being asked too soon.", ok ? null : "Asked now, " + why),
-                    new QuestionAnswer("wait", "Ask them to wait", wait, wait.Refusal(ctx), new[] { Regard(w, kin, me, -CourtshipSystem.WaitRegard) }, $"Neither yes nor no: {First(kin)} waits {Counted.Years(CourtshipSystem.BlessingWaitYears)} more for your answer. It can be said once."),
+                    new QuestionAnswer("give", "Give your leave", give, give.Refusal(ctx), giveItems, ok ? "They will agree, and the two are married." : "They will refuse, and think a little less of the match for being asked too soon.", ok ? null : "Asked now, " + why),
+                    new QuestionAnswer("wait", "Ask them to wait", wait, wait.Refusal(ctx), new[] { Regard(w, kin, me, -CourtshipSystem.WaitRegard) }, $"Neither yes nor no: {First(kin)} waits {Counted.Years(CourtshipSystem.LeaveWaitYears)} more for your answer. It can be said once."),
                     new QuestionAnswer("forbid", "Forbid it", forbid, forbid.Refusal(ctx), new[] { Regard(w, kin, me, loyal ? -8 : -20) }, $"{First(kin)} will hold it against you{(loyal ? ", a little" : "")}.", mayElope ? $"{First(kin)} is wilful and it has gone far: {He(kin)} may marry anyway" : null),
                 },
             });

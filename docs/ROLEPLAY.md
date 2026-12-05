@@ -184,7 +184,7 @@ wait on the rule that none is begun until the worklist is short: a rival state o
 - **A throne that can be lost (R5):** yes. Planned in four stages (docs/THRONE.md). Stage 1, the hold and a
   pretender, was built on 2026-11-18 after the owner confirmed what it rests on.
 - **More to do as emperor and as the heir (R6, R7):** yes, as a later expansion.
-- **A faith and castes (R13):** not for now.
+- **A faith and castes (R13):** not for now; and of the faith, never: "the game has no religion" (the owner, 2026-12-05).
 - **The powers beyond the Reach (R10):** on 2026-11-18, "let's work on the off-map stuff as well; at least a good
   plan for it". Planned in five stages (docs/BEYOND.md), with four questions for the owner.
 - Not yet answered: a throne put down for a Republic (R9).

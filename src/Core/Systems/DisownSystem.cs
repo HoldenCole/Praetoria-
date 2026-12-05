@@ -282,7 +282,7 @@ public static class DisownSystem
         foreach (var b in w.Businesses.Values.Where(b => b.HeldById == who.Id && b.OwnerId == house.Id)) b.HeldById = "";   // a venture of their own was the house's to give
         if (who.LentHead > 0) { int pay = Math.Clamp(head.Purse, 0, who.LentHead); head.Purse -= pay; who.Purse += pay; }
         who.LentHead = 0; who.LentSince = -1; who.Flags.Remove(WealthSystem.HeadOwesChar); who.OwesHead = 0; who.OwesSince = -1; who.OwesKin = 0; who.OwesKinId = "";
-        if (house.Id == w.Protagonist?.HouseId) w.Courtships.RemoveAll(c => c.SuitorId == who.Id || c.TargetId == who.Id);   // their matches are no longer the head's to bless
+        if (house.Id == w.Protagonist?.HouseId) w.Courtships.RemoveAll(c => c.SuitorId == who.Id || c.TargetId == who.Id);   // their matches are no longer the head's to allow
     }
 
     /// <summary>They lay down what they held of a house they leave: its posts and its court, its fleets' commands and captaincies, and the

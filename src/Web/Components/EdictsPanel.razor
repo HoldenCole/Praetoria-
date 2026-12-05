@@ -111,9 +111,9 @@
     private static string Glyph(string id, string issuer) => id switch
     {
         "amnesty" => "dove", "muster" => "rally-the-troops", "forced_loan" => "coins-pile", "jubilee" => "receive-money", "sumptuary" => "swap-bag", "games" => "laurels",
-        "corn_dole" => "agri_world", "requisition" => "manpower", "moratorium" => "hourglass", "price_edict" => "trade", "close_lanes" => "spaceship", "thanksgiving" => "sun",
+        "corn_dole" => "agri_world", "requisition" => "manpower", "moratorium" => "hourglass", "price_edict" => "trade", "close_lanes" => "spaceship", "public_holiday" => "sun",
         "strict_letter" => "scales", "equity" => "open-book", "market_edict" => "abacus", "proscription" => "plain-dagger", "rule_by_decree" => "throne-king", "levy_in_mass" => "eagle-emblem",
-        _ => issuer switch { "state" => "greek-temple", "praetor" => "scales", "aedile" => "coins-pile", "powers" => "crown", _ => "scroll-quill" }
+        _ => issuer switch { "state" => "columns", "praetor" => "scales", "aedile" => "coins-pile", "powers" => "crown", _ => "scroll-quill" }
     };
     /// <summary>One effect as a chip: a glyph, its tone, a signed figure, and whether it is good (1), bad (−1) or neither (0) for the house.</summary>
     private sealed record Fx(string Icon, string Tone, string Text, int Good, string Say);
@@ -147,7 +147,7 @@
                 (EdictSystem.DebtsStayed) => new("padlock", "ivory", "debts stayed", 0, "no loan falls due"),
                 (EdictSystem.CourtProof) => new("scales", "ivory", S(v) + "%", 0, "charges found proved"),
                 (EdictSystem.PriceCeiling) => new("trade", "brass", "≤" + v + "%", 0, (good ?? "the dearest good") + ", of its usual price"),
-                (EdictSystem.SenateCowed) => new("greek-temple", "ember", "motions barred", 0, "no other house may move a motion"),
+                (EdictSystem.SenateCowed) => new("columns", "ember", "motions barred", 0, "no other house may move a motion"),
                 ("motion_cost") => new("public-speaker", "ivory", S(v), 0, "influence to move a motion"),
                 _ => new("scroll-quill", "ivory", S(v), 0, k.Replace('_', ' '))
             };

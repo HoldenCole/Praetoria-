@@ -55,7 +55,7 @@ public sealed class Heirloom
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
-    /// <summary>signet, sword, library or estate, handed down; shrine, standard or plate, come by since (docs/WEALTH.md "New things").</summary>
+    /// <summary>signet, sword, library or estate, handed down; statue, standard or plate, come by since (docs/WEALTH.md "New things").</summary>
     public string Kind { get; set; } = "";
     public string HolderId { get; set; } = "";
     /// <summary>The house it has always belonged to. Selling it out of that house is felt.</summary>

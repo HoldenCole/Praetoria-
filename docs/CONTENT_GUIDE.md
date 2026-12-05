@@ -770,12 +770,12 @@ so the `regency` flag gets content.
 **The canonical lists live in [`PRAETORIA_VOCAB.md`](PRAETORIA_VOCAB.md) (v1.1)** and
 `validate_praetoria.py` enforces them as a hard gate. Traits/skills/ambitions are still bare strings to
 the engine (no loader); tracks and rank ladders are now data in `/content/careers` (§4e). The sections
-below are kept as the original strawman for history — when they disagree with the bible, the bible wins.
+below are kept as the original strawman for history — when they disagree with the vocabulary, the vocabulary wins.
 
 ### 8a. Nature traits (constraining, stress-bearing — GDD §18)
 Identity traits that *are* the character. Acting against them should cost stress (events you author
 enforce this by pairing the off-trait choice with `adjustStress`). Strawman:
-`Honorable, Cruel, Zealous, Craven, Devoted, Proud, Ambitious, Just, Ruthless, Loyal, Vengeful, Pious`.
+`Honorable, Cruel, Zealous, Craven, Devoted, Proud, Ambitious, Just, Ruthless, Loyal, Vengeful`. (The strawman had Pious too; the game has no religion, the owner, 2026-12-05.)
 → *Give me: final list + one line each ("Honorable: keeps oaths; breaking one spikes stress").*
 
 ### 8b. Aptitude traits (gating/flavoring, free — GDD §18)

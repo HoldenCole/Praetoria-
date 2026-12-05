@@ -131,7 +131,7 @@ public class RegionSystemTests
     public void ADominantHouse_InARegionThatHasStoppedBelieving_DeclaresAFreeMarch()
     {
         var w = Rings(); var rs = new RegionSystem();
-        // Corwin dominates the middle; the middle has lost faith in the capital
+        // Corwin dominates the middle; the middle has lost trust in the capital
         RegionSystem.StateOf(w, "mid").Allegiance = 10;
         rs.Tick(w);
         Assert.Equal(RegionSystem.FreeholdsBloc, w.House("corwin")!.Bloc);
