@@ -7,8 +7,11 @@
 // - with the browser's room full, Save says it did not save, the title's Continue still names the year the save holds, and once there is
 //   room again Save saves and the note goes.
 //
-//   node saving.js               the published game must be served on :8112 (or PRAETORIA_URL)
+//   node saving.js [shots]       the published game must be served on :8112 (or PRAETORIA_URL); with a folder, a picture of the
+//                                Saves window is put in it
 const { chromium } = require('playwright');
+const shots = process.argv[2] || '';
+if (shots) require('fs').mkdirSync(shots, { recursive: true });
 const base = require('./address')();
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what); if (!ok) failed++; };
@@ -83,6 +86,7 @@ const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what); if
   check(box.sizes.some(s => s.startsWith('praetoria.autosave ') && /\d+ (KB|MB)$/.test(s)), 'the running saga shows its size (' + box.sizes.join(', ') + ')');
   check(box.earlier && box.back && box.sizes.some(s => s.startsWith('praetoria.back.1 ')), 'the earlier years are listed, with their size');
   check(/The saves take .* of about 10\.0 MB/.test(box.room), 'the foot says what the saves take (' + box.room + ')');
+  if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/saving-saves-window.png` }); }
 
   // a save made before saves were packed still loads: kept save 3 holds the JSON as it is
   await page.evaluate(() => { const raw = window.praetoriaSaves.unpack(localStorage.getItem('praetoria.back.1')); localStorage.setItem('praetoria.slot.3', raw); localStorage.setItem('praetoria.slot.3:label', 'An old save, year 1'); });

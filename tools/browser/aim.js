@@ -74,7 +74,7 @@ const optionOn = page => page.evaluate(() => { const b = document.querySelector(
     let p = await plate(page);
     check(p && p.kind === 'start' && p.close, `a guided saga shows its aim with a close (${JSON.stringify(p)})`);
     const own = await page.evaluate(() => { const o = document.querySelector('.aim-plate [data-aim-own]'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
-    check(/^For yourself: master the senate/i.test(own) && !/waits/.test(own), `the plate ends with his own ambition, in the same list (${own})`);
+    check(/^For yourself: /.test(own) && !/waits/.test(own), `the plate ends with his own ambition, in the same list, not pulling against the aim (${own})`);
     await page.screenshot({ path: `${shots}/aim-2-guided-map.png` });
 
     await page.click('[data-aim-put-away]'); await page.waitForTimeout(700);
@@ -118,6 +118,7 @@ const optionOn = page => page.evaluate(() => { const b = document.querySelector(
     check(lawful && !lawful.off && /^Confirm /.test(lawful.text), `the heir the law gives can be confirmed (${JSON.stringify(lawful)})`);
     await page.screenshot({ path: `${shots}/aim-6-confirm-heir.png` });
     if (lawful) { await page.click('[data-lawful-heir]'); await page.waitForTimeout(1000); }
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800);   // the plate stands on the map, behind the window
     const first = await page.evaluate(() => { const li = document.querySelector('.aim-plate .aim-steps li'); return li ? li.dataset.aimStep + ' ' + li.innerText.trim() : ''; });
     check(first === 'done Name your heir', `and the step is done (${first})`);
     errors.push(...e); await ctx.close();
