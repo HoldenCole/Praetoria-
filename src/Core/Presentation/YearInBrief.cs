@@ -44,6 +44,8 @@ public static class YearInBrief
             if (ahead != null) w.WorldCounters[ForetoldKey(r)] = ahead.Net.Get(r);
         }
         w.WorldCounters[ActedKey(Resource.Coin)] = house.Treasury.Coin;
+        // the single credits of the forecast beside its hundreds (docs/MONEY.md, "One ledger"): what the year books is to the credit
+        if (ahead != null) w.WorldCounters[ForetoldKey(Resource.Coin)] = (int)Math.Clamp(ahead.Exact - (long)ahead.Net.Credits * Praetoria.Core.Money.PerUnit, int.MinValue, int.MaxValue);
         w.WorldCounters[ForetoldAtKey] = ahead != null ? w.Turn : -1;
     }
 
@@ -80,7 +82,7 @@ public static class YearInBrief
         long acted = w.WorldCounters.TryGetValue(LastKey("acted", resource), out int actedUnits) ? Of(actedUnits, "acted") : open;
         if (w.Counter(LastKey("foretold", "kept")) == 1 && w.WorldCounters.TryGetValue(LastKey("foretold", resource), out int foretoldUnits))
         {
-            long foretold = credits ? (long)foretoldUnits * Praetoria.Core.Money.PerUnit : foretoldUnits;
+            long foretold = credits ? (long)foretoldUnits * Praetoria.Core.Money.PerUnit + w.Counter(LastKey("foretold", Resource.Coin)) : foretoldUnits;
             return new YearAccounts(resource, open, close, new List<AccountLine>
             {
                 new(OwnActs, acted - open, OwnActsSays),
@@ -121,6 +123,7 @@ public static class YearInBrief
         w.WorldCounters[OpenKey(Resource.Coin)] = house.Treasury.Coin;
         // what the top bar foretold counts only when it was kept as this year's head ended the year just gone
         bool foretoldKept = w.WorldCounters.TryGetValue(ForetoldAtKey, out int foretoldAt) && foretoldAt == w.Turn - 1;
+        w.WorldCounters[LastKey("foretold", Resource.Coin)] = foretoldKept ? w.Counter(ForetoldKey(Resource.Coin)) : 0;
         foreach (var r in Counted)
         {
             int now = house.Treasury.Get(r);

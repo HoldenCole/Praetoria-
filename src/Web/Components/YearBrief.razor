@@ -52,7 +52,12 @@
                     </div>
                     @if (ya != null)
                     {
-                        <p class="yb-ahead" data-brief-ahead="@ya.Net.Credits"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it: credits <b class="@(ya.Net.Credits > 0 ? "ui-up" : ya.Net.Credits < 0 ? "ui-down" : "")">@Money.Signed(ya.Net.Credits)</b>.</p>
+                        <p class="yb-ahead" data-brief-ahead="@ya.Exact"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it: credits <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>.</p>
+                    }
+                    @if (PurseBook.Accounts(w) is { } purse)
+                    {
+                        @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger") *@
+                        <p class="yb-ahead" data-brief-purse="@purse.Change"><Icon Name="swap-bag" Tone="brass" Size="15" />@PurseBook.Says(purse)</p>
                     }
                     </ChildContent>
                 </Section>

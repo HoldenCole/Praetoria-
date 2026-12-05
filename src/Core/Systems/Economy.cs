@@ -14,7 +14,11 @@ public sealed class Ledger
     /// <summary>Single credits over and above <see cref="Net"/> (docs/MONEY.md): what a percentage of a small sum comes to when the
     /// books are in hundreds. A tenth more of a venture that pays 400 is 40, which is no whole hundred and used to be lost.</summary>
     public int Coin { get; private set; }
-    public void Add(string source, string kind, Resources d) { Coin += d.Coin; if (d.IsEmpty()) return; Lines.Add(new LedgerLine(source, kind, d)); Net.Add(d); }
+    /// <summary>What the ledger clears in credits to the single credit: its hundreds and its single credits (docs/MONEY.md, "One ledger").</summary>
+    public long Exact => (long)Net.Credits * Praetoria.Core.Money.PerUnit + Coin;
+    /// <summary>A line is kept when it moves a good or a single credit: a fleet's keep under a law that takes a quarter off it is 75
+    /// credits, no whole hundred, and was left out of the forecast while the fleets were billed it (docs/MONEY.md, "One ledger").</summary>
+    public void Add(string source, string kind, Resources d) { Coin += d.Coin; if (d.IsEmpty() && d.Coin == 0) return; Lines.Add(new LedgerLine(source, kind, d)); Net.Add(d); }
 }
 
 /// <summary>
@@ -190,7 +194,7 @@ public sealed class Economy
         if (fleets != null)
         {
             var chairId = RegionSystem.CapitalHolder(world)?.Id;
-            foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources(); foreach (var r in Resource.All) d.Add(r, -up.Get(r)); ledger.Add(f.Office ? f.Name + " (office)" : f.Name, "fleet", d); }
+            foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); ledger.Add(f.Office ? f.Name + " (office)" : f.Name, "fleet", d); }
             int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) ledger.Add("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel });
         }
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
@@ -264,7 +268,7 @@ public sealed class Economy
         _ => world.Market?.Good(resource)?.Price ?? resource switch { Resource.Materials => 1.5, Resource.Manpower => 2, Resource.Exotics => 7, Resource.Helium3 => 6, Resource.RareEarths => 9, Resource.Isotopes => 12, _ => 0 }
     };
     /// <summary>A bundle at this year's prices, in credits.</summary>
-    public static double WorthOf(World world, Resources bundle) { double sum = 0; foreach (var r in Resource.All) sum += bundle.Get(r) * WorthOf(world, r); return sum; }
+    public static double WorthOf(World world, Resources bundle) { double sum = bundle.Coin / (double)Praetoria.Core.Money.PerUnit; foreach (var r in Resource.All) sum += bundle.Get(r) * WorthOf(world, r); return sum; }   // its single credits with it: a tariff's tenth is worth what it is (docs/MONEY.md, "One ledger")
 
     /// <summary>A line of the ledger at this year's prices (docs/QOL_PLAYTEST.md, the map's playtest: "the ledger counts credits only"): its
     /// credits, what its goods are worth, and the whole, each to the nearest hundred. The whole of a venture's line is its earnings as the
@@ -376,11 +380,13 @@ public sealed class Economy
         // what each house-to-house loan pays this year is settled before anyone's treasury moves, so that lender and borrower agree
         _dues = world.HouseLoans.ToDictionary(l => l, l => DealingsSystem.Due(world, l));
         _deliveries = HouseTradeSystem.Due(world);   // and what each standing trade deal delivers
+        var drifting = new List<Holding>();
         foreach (var house in world.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             var holdings = world.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
             if (holdings.Count == 0 && !world.BusinessesOf(house.Id).Any() && house.Debt == 0 && !world.Businesses.Values.Any(b => world.PlanetHolder(b.SystemId) == house.Id) && !world.Houses.Values.Any(h => h.LenderId == house.Id && paying.Contains(h.Id))
-                && !_dues.Keys.Any(l => l.LenderId == house.Id || l.BorrowerId == house.Id) && !_deliveries.Keys.Any(d => d.SellerId == house.Id || d.BuyerId == house.Id)) continue;
+                && !_dues.Keys.Any(l => l.LenderId == house.Id || l.BorrowerId == house.Id) && !_deliveries.Keys.Any(d => d.SellerId == house.Id || d.BuyerId == house.Id)
+                && !world.ProvincesOf(house.Id).Any()) continue;   // a house that holds only a province given it on another's world books it too, as its year ahead foretells (docs/MONEY.md, "One ledger")
 
             // Snapshot solvency once, before this turn's income, so all of a house's holdings react
             // to the position the player left them in (deterministic regardless of holding order).
@@ -432,16 +438,21 @@ public sealed class Economy
             if (house.Debt > 0) house.Debt = Math.Max(0, house.Debt - Lending.InstalmentOf(world, house, _ventures.Finance));
             if (house.Debt == 0) { house.LenderId = ""; house.LoanInstalment = 0; }
 
-            // prosperity is the slow variable: it drifts after the yield is read, so a decree is felt next turn
-            foreach (var holding in holdings)
-            {
-                if (_catalog.Spec(holding.Specialization) == null) continue;
-                int target = ProsperityTarget(world, holding);
-                holding.Prosperity = Math.Clamp(holding.Prosperity + Math.Clamp(target - holding.Prosperity, -ProsperityStep, ProsperityStep), 0, 100);
-            }
+            drifting.AddRange(holdings);
 
             house.Treasury.ClampNonCredit();
             if (tax is { LegitimacyPerTurn: not 0 } && holdings.Count > 0) LegitimacyBook.Move(world, house, tax.LegitimacyPerTurn, LegitimacyBook.Laws, "The tithe the house takes from its worlds");
+        }
+
+        // prosperity is the slow variable: it drifts after the yield is read, so a decree is felt next turn. Every house's yield is read
+        // before any world's prosperity drifts: before 2026-12-05 each house's worlds drifted as soon as it was booked, and a venture on
+        // another house's world was read at the year's prosperity or the next year's by which house came first in the roll, so what the
+        // year booked was not what the year ahead foretold (docs/MONEY.md, "One ledger")
+        foreach (var holding in drifting)
+        {
+            if (_catalog.Spec(holding.Specialization) == null) continue;
+            int target = ProsperityTarget(world, holding);
+            holding.Prosperity = Math.Clamp(holding.Prosperity + Math.Clamp(target - holding.Prosperity, -ProsperityStep, ProsperityStep), 0, 100);
         }
 
         DealingsSystem.Paid(world, _dues); _dues = null;

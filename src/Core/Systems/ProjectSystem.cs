@@ -138,6 +138,7 @@ public static class ProjectSystem
             {
                 /* said the year it happens: the work was to go two years in one and the treasury could not stand it (docs/PLAYTHROUGH.md, Easy, B49) */
                 p.HastenMissedTurn = w.Turn;
+                if (p.OwnerId == mine) { var (sd, sx) = SpeedDue(p, holdings.Rules); Presentation.TurnStages.Unpaid(w, "sites", (long)(sd.Credits + sx.Credits - NextInstalment(p).Credits) * Money.PerUnit); }   // the speed was foretold, and not paid (docs/MONEY.md, "One ledger")
                 if (p.OwnerId == mine) w.Tell("warn", $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} was not {(Ganged(p) ? "worked by its gang" : "hastened")} this year ({hastenShort}): it goes at its own pace.", "exchange:projects");
             }
             if (toHasten && Hasten(w, p, holdings.Rules))
@@ -149,7 +150,7 @@ public static class ProjectSystem
             if (p.TurnsLeft > 1)
             {
                 var due = NextInstalment(p);
-                if (!due.IsEmpty() && !Pay(w, p, due)) { p.Stalled = true; if (p.OwnerId == mine) w.WorldFlags.Add(StalledFlag); continue; }
+                if (!due.IsEmpty() && !Pay(w, p, due)) { p.Stalled = true; if (p.OwnerId == mine) { w.WorldFlags.Add(StalledFlag); Presentation.TurnStages.Unpaid(w, "sites", due); } continue; }
             }
             p.Stalled = false; p.TurnsLeft -= 1;
             if (p.TurnsLeft <= 0) { Complete(w, p, holdings, ventures); w.Projects.Remove(p); if (p.OwnerId == mine) { w.WorldFlags.Add(DoneFlag); w.WorldFlags.Add(DoneFlag + ":" + p.Kind); Finished(w, p); } }

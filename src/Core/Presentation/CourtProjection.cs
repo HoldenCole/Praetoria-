@@ -332,10 +332,12 @@ public static class CourtProjection
 
         // the ledger, the ventures and the belts (GDD §17)
         LedgerCard? ledger = null; var businessCards = new List<BusinessCard>(); var ventureOptions = new List<VentureOption>(); var claimOptions = new List<ClaimOption>();
+        // the one reckoning of the year (docs/MONEY.md, "One ledger"): the ledger here and each good's year on the Exchange are the top bar's
+        var yearAhead = YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade);
         if (tc.Economy is { } eco)
         {
             var bc = content.Businesses; var f = bc.Finance;
-            var lg = eco.Compute(w, house.Id, tc.Fleets);
+            var lg = yearAhead?.Ledger ?? eco.Compute(w, house.Id, tc.Fleets);
             if (house.Wealth == 0 && w.Houses.Values.All(h => h.Wealth == 0)) eco.Reckon(w);
             var table = Wealth.Ranked(w).Select(x => new WealthLine(x.house.Id, x.house.Name, x.house.AccentColor, x.wealth, Wealth.TierFor(w, x.house.Id), x.house.Id == house.Id)).ToList();
             var lender = house.LenderId.Length > 0 ? w.House(house.LenderId)?.Name : null;
@@ -594,7 +596,7 @@ public static class CourtProjection
             Resource.Strategic.Where(r => r != Resource.Isotopes).Select(r => { var bc = new BuyGoodCommand(p.Id, r, 3, content.Trade); var q = bc.Quote(w); return new Option("procure_" + r, $"Buy 3 {Resource.Label(r)} on the market" + (q.Exact > 0 ? $"  ({Money.Exact(q.Exact)} credits)" : ""), q.Refusal); }).ToList(),
             Economy.Deposits(w, house.Id).OrderBy(x => x, StringComparer.Ordinal).ToList(),
             BuildSenate(w, p, house, tc.Senate, ctx, tc.Fleets),
-            BuildChancery(w, p, house, content.Policies, ctx), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc));
+            BuildChancery(w, p, house, content.Policies, ctx), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc, yearAhead), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc));
     }
 
     private static string BondName(Relationship? rel) => rel?.Bond is { } b && b != BondType.None ? b.ToString().ToLowerInvariant() : "";
@@ -794,11 +796,12 @@ public static class CourtProjection
             bonds, offer, treasurer ? cs.SteadyRefusal(w, house.Id) : null, treasurer, emperor, emperor && PolicySystem.Option(w, content.Policies, house.Id, "imperial_edict")?.Id == "proscriptions");
     }
 
-    private static MarketCard? BuildMarket(World w, Character p, House house, ContentDatabase content, TurnController tc)
+    private static MarketCard? BuildMarket(World w, Character p, House house, ContentDatabase content, TurnController tc, YearAhead? ahead = null)
     {
         using var perf_ = Perf.Time("proj:BuildMarket");
         var t = content.Trade; if (t.Market.IsEmpty) return null;
-        var m = MarketSystem.Of(w, t.Market); var net = tc.Economy?.Forecast(w, house.Id, tc.Fleets);
+        // each good's year is the top bar's: the ledger less what the works take, with the standing orders (docs/MONEY.md, "One ledger")
+        var m = MarketSystem.Of(w, t.Market); var net = (ahead ?? YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade))?.Net;
         var goods = t.Market.Goods.Select(d =>
         {
             var g = m.Goods[d.Id]; var buy = MarketSystem.QuoteBuy(w, t, house.Id, d.Id, 1); var sell = MarketSystem.QuoteSell(w, t, house.Id, d.Id, 1);

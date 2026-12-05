@@ -92,6 +92,33 @@ ledger while the Exchange said it paid, and last year's accounts said "the year'
 - **Standing orders** (docs/ECONOMY_MARKET.md, "Standing orders") are part of the year ahead: what they buy is an outgoing and what they
   sell an income, each a line of the top bar's tooltip and the ledger ("each year").
 
+## One ledger (2026-12-05)
+
+The players' wish 4 (the Paradox player's P1): "one reckoning of the house's year that every forecast, prospectus, valuation and the
+top bar read from; goods at the market's price beside their units; the purse with it; and a test that a year's forecast equals what the
+year books". Most of it was there (`YearAhead` above, B2 and B9 of docs/PERSONA_PLAYTEST.md); what was not:
+
+| What was wrong | The cause | What it is now |
+|---|---|---|
+| The bar said +200 and the year booked +230; it said −400 of the fleets and the year took −450 | The year ahead was kept in the books' hundreds and the books in single credits: a tariff's tenth on a venture, a law's share of a fleet's keep and a standing order's lot were rounded away (a purchase rounded up to the next hundred); the fleets' line in the ledger dropped the keep's single credits altogether | The year ahead keeps single credits beside its hundreds (`YearAhead.Exact`, `YearAhead.Line.Exact`, `Ledger.Exact`); the fleets' line carries its single credits; a standing order is foretold at its price to the credit. The top bar, the House window's plinth, Ledger and Estate, the Exchange's plinth, the year in brief, the question End Year asks, the warning before ruin and the note on a project's shares say it to the single credit (`Money.SignedExact`) |
+| A house holding only a province on another's world was foretold its line and never booked it | The year's booking skipped a house with no world, venture or loan of its own | It is booked (`Economy.Accrue`) |
+| A venture on another house's world booked +20 one year and −90 the next, against the bar's −90 and +20 | Each house's worlds drifted in prosperity as soon as the house was booked, so a venture on another's world was read at this year's prosperity or the next year's by which house came first in the roll | Every house's yield is read before any world's prosperity drifts |
+| What the year booked could not be laid beside what was foretold, thing by thing | The household's keep, the tutors, the allowances, the seat and a relative's own earnings were paid inside steps that do other things | Each is booked in a named block of its own (`book:keep`, `book:tutors`, `book:allowances`, `book:seat`, `book:holders`), and the year keeps, for each thing the bar foretold, what was foretold of it and what was booked (`TurnStages.Items`). What the treasury could not pay of it (an allowance, a tutor's fee, a stalled share) is kept as unpaid (`TurnStages.Unpaid`), so a shortfall is not taken for a forecast that was wrong. The House window's "Last year" shows them under "What the top bar foretold, and what the year booked" |
+| A hoard of isotopes was worth 8 a unit in the house's wealth and 12 on the Exchange and in the ledger | The house's wealth counted goods at two-thirds of the market | Goods in store count at this year's price everywhere (`Economy.WorthOf`): the ledger's goods, a venture's earnings and its prospectus, the top bar's tooltips (a unit, the stock and the year ahead of it), a new column of the stores ("At this year's price") and the house's wealth, which is now given part by part (`Wealth.Parts`, "Your house's worth now"). A bundle's worth counts its single credits too |
+| The head's purse had no accounts | It was a figure, with "takes in X a year from your service and estates" beside it | `PurseBook`: what the purse takes in as the year turns, line by line (the pay of a career, estates, an office's stipend, a stake in a venture one founded, a venture of one's own, dividends on shares in one's own name), and the purse's year just ended in the treasury's three parts (your own acts, as foretold, besides) with what passed between the purse and the treasury over the year, by the head's hand or the steward's draw. On the top bar's purse, the Purse tab and the year in brief |
+
+**The rounding.** None. What the year books of each thing the bar foretold is what was foretold, to the single credit, unless the
+treasury could not pay it (said as unpaid) or the world changed it in between: a law voted, a levy raised by a rising, one of the
+household come of age or dead, a site abandoned. Those are the year's turn besides, said line by line. `tests/WishLedgerDTests.cs` holds
+it: in a year given one of each thing the bar foretells, every item books what was foretold, in three starts; over twenty years in four
+runs, the standing ledger books what the reckoning foretold as the year closed, every year (150 years read while it was built, none
+off), the fleets' keep the same unless a hull was raised or lost as the year turned, the standing orders always, and the household and
+the works whenever neither changed in the year; and a shortfall is unpaid, not a forecast that was wrong.
+
+**Why the turn is not changed to fit the forecast.** The people of a world still move before its yield is read (a revolt is felt the year
+it happens). The year ahead does not guess at that: over the 150 years read, no world's people moved its yield by a whole hundred between
+the closing reckoning and the booking, and where one does, it is the turn besides with a line of its own.
+
 ## When the money traps itself (2026-12-05)
 
 From docs/QOL_PLAYTEST.md 18: the steward kept a reserve of 2,000 while the treasury was short and the head's purse grew; later the
