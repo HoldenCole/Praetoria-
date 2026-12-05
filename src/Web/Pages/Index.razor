@@ -31,7 +31,8 @@ else if (G.Turn == null)
     @if (_saves) { <SavesBox InGame="false" OnClose="() => _saves = false" OnLoad="LoadSave" OnChanged="ReadSaves" /> }
     @if (_settings) { <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" /> }
     @if (_primer) { <Primer OnClose="() => _primer = false" Start="glossary" /> }
-    <ConfirmBox />
+    @* its questions (Begin a new saga?) are asked by the one ConfirmBox at the foot of the page, over every screen: a second here drew
+       each question twice, one box over the other *@
 }
 else if (G.World!.InAcademy && G.Academy() is { } am)
 {

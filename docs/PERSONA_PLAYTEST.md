@@ -107,6 +107,7 @@ that player's report.
 | A9 | Labels: "Captain" over the consul's charge; a child of another house captioned "your child", and "a steward" when there is none; "3 of the grown are living" leaves out the head; "2 of the house have died of late" on a tab counting 3; divorcing one's own wife "an insult" to one's own house | P42, S23, W26, P41, S21 |
 | A10 | Outliner rows cut short ("1 y..."), a notice over the aim, a notice that a fleet is picked shown twice; the year in brief not opening by itself with "Every year" set (may be the driver) | P44, P45 |
 | A11 | At 1600 pixels wide, by year IV the top bar runs past the screen and takes the game menu with it (found by the browser checks after the mending) | |
+| A12 | On the title screen every question (Begin a new saga?) is drawn twice, one box over the other, the veil dimmed twice (found by the browser checks after the mending) | |
 
 ### Money, the Exchange and the worlds (B)
 
@@ -219,7 +220,9 @@ checked together. Every bug above is mended but one, D11, which is not a bug. Wh
 
 The browser checks then found one more (A11): at 1600 pixels wide, by year IV the top bar's figures had grown wide enough to
 push the game menu and the date past the screen's edge, so the menu could not be opened. The bar folded only under 1500 of
-the interface's pixels; it now also folds whenever its figures do not fit, and unfolds when they fit again.
+the interface's pixels; it now also folds whenever its figures do not fit, and unfolds when they fit again. And (A12) the
+title screen drew each of its questions twice: the page has one box for questions over every screen, and the title screen had
+a second of its own. A player saw only the top one, under a doubled veil; the second is gone.
 
 Two tests were changed because the world they ran on changed, not because the rule did: the threat test now asks three seeds
 for one threat between them (seeds 1 to 8 see 0 to 4 each; seed 5 alone now sees none), and the test of command by service
