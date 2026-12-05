@@ -30,6 +30,9 @@ public static class Changes
         internal readonly HashSet<string> Claims = new(StringComparer.Ordinal), Enemies = new(StringComparer.Ordinal), Worlds = new(StringComparer.Ordinal),
             Provinces = new(StringComparer.Ordinal), People = new(StringComparer.Ordinal), Weddings = new(StringComparer.Ordinal);
         internal readonly Dictionary<string, int> Estates = new(StringComparer.Ordinal), Regard = new(StringComparer.Ordinal);
+        /// <summary>The loyalty of each fleet of the house, and the lawlessness of each region kept: what a duty's drill or patrol moves
+        /// (persona playtest E7: "Nothing that can be counted changed by it" under a tooltip that promised both).</summary>
+        internal readonly Dictionary<string, int> Loyalty = new(StringComparer.Ordinal), Lawless = new(StringComparer.Ordinal);
         /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
         public int History { get; internal set; }
         /// <summary>The marks the rules read at the year's turn (the world's flags and counters, the flags on people), as a signature:
@@ -60,6 +63,8 @@ public static class Changes
         if (content != null) foreach (var e in content.Policies.Estates) p.Estates[e.Id] = PolicySystem.Approval(w, house.Id, e.Id);
         p.Trust = LadderSystem.Trust(w);
         foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
+        foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
+        foreach (var (id, rs) in w.Regions) p.Lawless[id] = rs.Lawlessness;
         return p;
     }
 
@@ -169,6 +174,17 @@ public static class Changes
             }
         int trust = LadderSystem.Trust(w);
         if (trust != b.Trust) { int d = trust - b.Trust; items.Add(new StakeItem("trust", "tied-scroll", d, Sign(d), "Trust in the magistrates " + Sign(d), d > 0, b.Trust.ToString(CultureInfo.InvariantCulture), trust.ToString(CultureInfo.InvariantCulture))); }
+        // the loyalty of the house's fleets, and the lawlessness of the regions: what a drill or a patrol does (persona playtest E7)
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && b.Loyalty.ContainsKey(f.Id)).OrderBy(f => f.Id, StringComparer.Ordinal))
+        {
+            int was = b.Loyalty[f.Id], d = f.Loyalty - was; if (d == 0) continue;
+            items.Add(new StakeItem("loyalty:" + f.Id, "rally-the-troops", d, Sign(d), f.Name + ": loyalty " + Sign(d), d > 0, Num(was), Num(f.Loyalty)));
+        }
+        foreach (var (id, rs) in w.Regions.OrderBy(x => x.Key, StringComparer.Ordinal))
+        {
+            int was = b.Lawless.TryGetValue(id, out var v) ? v : LawlessAtStart(w, id), d = rs.Lawlessness - was; if (d == 0) continue;
+            items.Add(new StakeItem("lawlessness:" + id, "threat", d, Sign(d), "Lawlessness in " + (w.Galaxy?.Region(id)?.Name ?? "a region") + " " + Sign(d), d < 0, Num(was), Num(rs.Lawlessness)));
+        }
         // what each person thinks of you, the largest moves first
         var regard = new List<StakeItem>();
         foreach (var r in w.Relationships)
@@ -181,6 +197,9 @@ public static class Changes
         return items;
     }
 
+    /// <summary>What a region's lawlessness was before anything kept it: where RegionSystem.StateOf starts it, read without keeping it.</summary>
+    private static int LawlessAtStart(World w, string id) =>
+        (w.Galaxy?.RulesFor(w.Galaxy.Region(id)?.Ring ?? Praetoria.Core.Galaxy.Ring.Middle) ?? Praetoria.Core.Galaxy.RingRules.Default(Praetoria.Core.Galaxy.Ring.Middle)).LawlessnessStart;
     private static string Sign(long n) => (n > 0 ? "+" : "−") + Math.Abs(n).ToString(CultureInfo.InvariantCulture);
     private static string Num(int n) => Counted.Figure(n);
     private static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);

@@ -348,7 +348,9 @@ public sealed class SenateSystem
     {
         "its client" => "it is your client", "its patron" => "it is your patron", "a fellow client" => "it is a fellow client of your patron",
         "in its debt" => "it is in your debt", "holds a province under it" => "it holds a province under you", "its fleets burn that house's fuel" => "its fleets burn your fuel",
-        "its fleets arm from that house's isotopes" => "its fleets arm from your isotopes", "holds its companies' shares" => "it holds a tenth of a company you control", _ => why
+        "its fleets arm from that house's isotopes" => "its fleets arm from your isotopes", "holds its companies' shares" => "it holds a tenth of a company you control",
+        _ when why.StartsWith("holds ", StringComparison.Ordinal) && why.EndsWith(" under it", StringComparison.Ordinal) => "it " + why[..^" under it".Length] + " under you",   // "it holds the Diggings on Cinder Gate under you"
+        _ => why
     };
 
     /// <summary>How a house leans on a peace with a nation (docs/BEYOND.md, "Whose war"). The Factors want their trade back and the Sword
@@ -478,6 +480,24 @@ public sealed class SenateSystem
     /// within a tenth of the votes cast. A house with no vote in the chamber has no close vote.</summary>
     public static bool CloseRun(int forWeight, int againstWeight, int ownWeight) =>
         ownWeight > 0 && Math.Abs(forWeight - againstWeight) <= Math.Max(2 * ownWeight, (forWeight + againstWeight) / 10);
+    /// <summary>Whether a count is close on its own figures: within a tenth of the votes cast (persona playtest E8: "It is close" said of
+    /// 91 to 50).</summary>
+    public static bool Narrow(int forWeight, int againstWeight) => forWeight + againstWeight > 0 && Math.Abs(forWeight - againstWeight) <= (forWeight + againstWeight) / 10;
+    /// <summary>Whether the house's own vote decides a motion: it carries on one of the house's three votes (for, against, aside) and
+    /// fails on another, every other house counted as it stands and a tie going as the presiding consul's house stands. Read only.</summary>
+    public bool Decides(World w, Motion m, string houseId)
+    {
+        int own = Weight(w, houseId); if (own <= 0 || !m.Open) return false;
+        int f = 0, a = 0;
+        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id) && h.Id != houseId)) { int s = Stance(w, m, h.Id); if (s > 0) f += Weight(w, h.Id); else if (s < 0) a += Weight(w, h.Id); }
+        string? chair = LadderSystem.Presiding(w)?.HouseId;
+        bool Carries(int s)
+        {
+            int ff = f + (s > 0 ? own : 0), aa = a + (s < 0 ? own : 0);
+            return ff > aa || (ff == aa && ff > 0 && chair != null && (chair == houseId ? s : Stance(w, m, chair)) > 0);
+        }
+        bool yes = Carries(1); return yes != Carries(-1) || yes != Carries(0);
+    }
 
     /// <summary>What one whip on a house would do to the count, in seats toward <paramref name="side"/> (+1 for the motion): its own vote
     /// and, where it leads a bench, its members', which lean half its lobbying with it and follow its vote. A house that crosses from one

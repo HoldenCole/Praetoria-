@@ -24,7 +24,7 @@ public static class Docket
         var suits = LadderSystem.SuitsNaming(w, houseId).Select(b => (b, mine: LadderSystem.PlaintiffOf(w, b) == houseId)).OrderByDescending(x => x.mine).ThenBy(x => x.b.Turn).ThenBy(x => x.b.Id, StringComparer.Ordinal);
         foreach (var (b, mine) in suits)
         {
-            string other = w.House(LadderSystem.OtherIn(b, houseId))?.Name ?? "a house"; var judge = w.Char(b.HolderId); var pleader = w.Char(b.AdvocateId) is { Alive: true } a && a.HouseId == houseId ? a : null;
+            string other = w.House(LadderSystem.OtherIn(b, houseId))?.Name ?? "a house"; var judge = LadderSystem.JudgeOf(w, b); var pleader = w.Char(b.AdvocateId) is { Alive: true } a && a.HouseId == houseId ? a : null;
             string title = mine ? $"Your suit against {other}" + (b.Countered ? ", and their counter-suit" : "") : $"{other}'s suit against you" + (b.Countered ? ", and your counter-suit" : "");
             list.Add(new DocketEntry(mine ? Brought : Against, b.Id, title, LadderSystem.MatterOf(b), LadderSystem.StakeOf(b), judge?.Name ?? "a praetor", judge != null ? LadderSystem.NatureOf(judge) : "",
                 LadderSystem.LawFor(w, b, houseId), LadderSystem.HeardSays(w, b.Turn), pleader?.Name ?? "", LadderSystem.OtherIn(b, houseId), b.RightId == houseId));

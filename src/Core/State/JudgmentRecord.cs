@@ -9,7 +9,13 @@ public sealed class JudgmentRecord
     public string Judge { get; set; } = "";
     public string WinnerId { get; set; } = "";
     public string LoserId { get; set; } = "";
+    /// <summary>What was paid.</summary>
     public int Sum { get; set; }
+    /// <summary>What the court set, the terms asked or the fine: more than <see cref="Sum"/> when the payer's treasury held less (persona
+    /// playtest E1: "paid 0 credits" under "has paid what the court set"). 0 on a ruling kept before this was written down.</summary>
+    public int Set { get; set; }
+    /// <summary>What was owed: <see cref="Set"/>, or <see cref="Sum"/> on a ruling kept before the sum set was written down.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int Owed => Math.Max(Set, Sum);
     public string Matter { get; set; } = "";
     public string How { get; set; } = "";
     /// <summary>"suit" between two houses, or "charge" against one who sat in office.</summary>

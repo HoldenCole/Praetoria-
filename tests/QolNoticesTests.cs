@@ -118,9 +118,9 @@ public class QolNoticesTests
         // a motion of no concern to the house is alerted only when it is close and nobody will declare it for you
         var levy = new Motion { Id = "qol_levy2", Kind = "levy", ProposerHouseId = third.Id, ProposedTurn = w.Turn - 1 }; w.Motions.Add(levy);
         bool close = tc.Senate.IsClose(w, levy, mine.Id);
-        Assert.Equal(close, Now(tc).Any(a => a.Kind == Alerts.Vote && a.Text.StartsWith("A close vote in the Senate", StringComparison.Ordinal)));
+        Assert.Equal(close, Now(tc).Any(a => a.Kind == Alerts.Vote && (a.Text.StartsWith("A close vote in the Senate", StringComparison.Ordinal) || a.Text.StartsWith("A vote your house could turn", StringComparison.Ordinal))));
         Give(tc, w, mine, me, ctx, HouseholdSystem.Chancellor);
-        Assert.DoesNotContain(Now(tc), a => a.Kind == Alerts.Vote && a.Text.StartsWith("A close vote in the Senate", StringComparison.Ordinal));   // the chancellor declares it
+        Assert.DoesNotContain(Now(tc), a => a.Kind == Alerts.Vote && (a.Text.StartsWith("A close vote in the Senate", StringComparison.Ordinal) || a.Text.StartsWith("A vote your house could turn", StringComparison.Ordinal)));   // the chancellor declares it
     }
 
     // ---------------- item 2 and 3: one notice for one event, and where each alert goes ----------------

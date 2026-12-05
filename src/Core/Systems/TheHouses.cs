@@ -28,6 +28,13 @@ public static class TheHouses
     /// <summary>The houses that stand for the nations beyond the Reach on the map: not houses, and counted apart from them.</summary>
     public static IEnumerable<House> Nations(World w) => w.Houses.Values.Where(h => w.Foreign(h.Id));
 
+    /// <summary>The houses by standing: the rank of the title, then legitimacy, then the order of the rolls. The Houses window's list by
+    /// rank and its "you stand 2nd of 30" read this one order, so the house said to stand second is the second row (persona playtest E10).</summary>
+    public static List<House> ByStanding(World w, Func<string, int> rankOf) =>
+        Of(w).OrderByDescending(h => rankOf(h.Title)).ThenByDescending(h => h.Legitimacy).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
+    /// <summary>A house's place by standing (<see cref="ByStanding"/>), the first being 1.</summary>
+    public static int Standing(World w, House house, Func<string, int> rankOf) => 1 + Math.Max(0, ByStanding(w, rankOf).FindIndex(h => h.Id == house.Id));
+
     /// <summary>A house's place among the houses by one measure, the highest first: one more than the houses above it.</summary>
     public static int RankBy(World w, House house, Func<House, int> by)
     {

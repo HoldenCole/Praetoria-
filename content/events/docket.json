@@ -43,13 +43,19 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took what the court had given and said nothing more about it. {defendant.name} paid, and did not call."
+              "text": "{self.name} took what the court had given and said nothing more about it. {defendant.name} did not call."
             }
           ]
         },
         {
           "id": "send_part_of_it_back",
           "requires": [
+            {
+              "type": "counter",
+              "key": "suit_paid",
+              "op": "gte",
+              "value": 3
+            },
             {
               "type": "resource",
               "resource": "credits",

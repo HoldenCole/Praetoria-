@@ -796,7 +796,7 @@ public class PlaythroughFixTests
         tc.EndTurn(); if (!w.IsDynastyDead) tc.BeginTurn();
         var brief = Praetoria.Core.Presentation.YearInBrief.For(w, Content);
         Assert.Contains(brief, l => l.Kind == Praetoria.Core.Presentation.YearInBrief.War && l.Text.Contains("Cinder Gate") && l.Text.Contains("won against") && l.Target == "military:battles");
-        Assert.Contains(brief, l => l.Kind == Praetoria.Core.Presentation.YearInBrief.Courts && l.Text.Contains("against you") && l.Text.Contains("700 credits left"));
+        Assert.Contains(brief, l => l.Kind == Praetoria.Core.Presentation.YearInBrief.Courts && l.Text.Contains("against you") && l.Text.Contains("The house paid 700 credits"));
         Assert.Contains(brief, l => l.Kind == Praetoria.Core.Presentation.YearInBrief.Money && l.Text.Contains("credits") && l.Target == "house:ledger");
         // the lines come grouped in the order the brief names
         var kinds = brief.Select(l => Array.IndexOf(Praetoria.Core.Presentation.YearInBrief.Order, l.Kind)).ToList(); Assert.Equal(kinds.OrderBy(k => k).ToList(), kinds);

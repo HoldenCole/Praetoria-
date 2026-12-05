@@ -104,7 +104,7 @@ public static class Alerts
             Add(Court, su.RightId == house.Id ? Info : Danger, (LadderSystem.PlaintiffOf(w, su) == house.Id ? $"Your suit against {w.House(LadderSystem.OtherIn(su, house.Id))?.Name}" : $"{w.House(LadderSystem.OtherIn(su, house.Id))?.Name} sues your house") + $" over {LadderSystem.MatterOf(su)}: {Praetoria.Core.Money.Credits(LadderSystem.StakeOf(su))}, heard {LadderSystem.HeardSays(w, su.Turn)}", Asks(Questions.Suit + ":" + su.Id, "senate:ladder"));
         foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Powerful + ":" + ch.Id, Asks(Questions.Charge + ":" + ch.Id, "senate:ladder")));
         foreach (var jr in w.Judgments.Where(j => j.Turn == w.Turn - 1 && !(j.Kind == "charge" && j.Judge.Length == 0)))
-            Add(Court, jr.WinnerId == house.Id ? Good : Danger, jr.WinnerId == house.Id ? $"The court found for you: {w.House(jr.LoserId)?.Name} paid {Praetoria.Core.Money.Credits(jr.Sum)}" : $"The court found against you: you paid {w.House(jr.WinnerId)?.Name} {Praetoria.Core.Money.Credits(jr.Sum)}", "senate:ladder");
+            Add(Court, jr.WinnerId == house.Id ? Good : LadderSystem.OnTerms(jr) ? Info : Danger, LadderSystem.RulingSays(w, jr, house.Id), "senate:ladder");   // terms are not a finding (persona playtest E1)
         // a war's alert opens the Wars tab, where its terms of peace are (docs/QOL_PLAYTEST.md, item 21)
         foreach (var war in m.Wars) Add(War, Danger, $"At war with {war.EnemyName}{(war.TheyAreSuing ? ": they sue for peace" : war.TheyOfferTerms ? ": they have sent their terms" : "")}", Wars);
         foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {Counted.Years(sg.Turns)} of the {sg.Required} it takes", "galaxy:" + (sh?.SystemId ?? "")); }
@@ -264,7 +264,7 @@ public static class Alerts
             string left = card == null ? "" : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
             string text = aimed ? $"A motion against your house is before the Senate: {name}, {when}{left}"
                 : upstairs ? $"Your chancellor brings you the vote on {name}, {when}{left}"
-                : $"A close vote in the Senate: {name}, {card!.ForWeight} to {card.AgainstWeight}, {when}{left}";
+                : $"{(card!.Narrow ? "A close vote in the Senate" : "A vote your house could turn in the Senate")}: {name}, {card.ForWeight} to {card.AgainstWeight}, {when}{left}";   // a wide count is not called close (persona playtest E8)
             yield return (aimed && card?.AgainstMe == true ? Danger : Decision, text);
         }
     }
@@ -274,9 +274,10 @@ public static class Alerts
     /// stood for 37 years when nothing could be done about it).</summary>
     public static string? OfficeToFill(World w, ContentDatabase content, House house, CourtModel m)
     {
-        if (m.Senate is not { MayPropose: true, Embargoed: false }) return null;
+        if (m.Senate is not { MayPropose: true, Embargoed: false, MoveBarred: null }) return null;   // a house that may move nothing now is not told to move it
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("office_vacant:", StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal))
-            if (content.Offices.Def(f["office_vacant:".Length..]) is { Elected: false } def && OfficeSystem.Candidate(w, def, house.Id) is { } who)
+            if (content.Offices.Def(f["office_vacant:".Length..]) is { Elected: false } def && OfficeSystem.Candidate(w, def, house.Id) is { } who
+                && !w.Motions.Any(x => x.Open && x.OfficeId == def.Id))   // a commission for it already before the chamber is not a vacancy to move (persona playtest E13)
                 return $"The office of {def.Name} stands vacant, and {(who.Id == w.ProtagonistId ? "you have" : who.Name + " has")} what it asks: move the commission in the Senate";
         return null;
     }

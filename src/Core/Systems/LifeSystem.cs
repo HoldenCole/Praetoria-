@@ -83,10 +83,13 @@ public static class LifeSystem
 
     // ---------------- the record ----------------
 
+    /// <summary>A deed that shames: removed from office, convicted, a charge admitted. It costs renown, where an office held adds to it
+    /// (persona playtest E15: "Was removed from office for taking money" was written as an office, and made its man the better known).</summary>
+    public const string Disgrace = "disgrace";
     private static int Weight(string kind) => kind switch
     {
         "head" => 10, "victory" => 8, "office" => 8, "fulfilled" => 6, "mastery" => 5, "adopted" => 5, "love" => 5, "wound" => 4, "venture" => 4, "retired" => 4,
-        "rank" => 3, "wed" => 3, "took_in" => 3, "child" => 2, "friend" => 2, "failure" => -3,
+        "rank" => 3, "wed" => 3, "took_in" => 3, "child" => 2, "friend" => 2, "failure" => -3, Disgrace => -5,
         "primus" or "banner" or "laurel" or "honours" or "passed" => 0,   // the Academy counts through AcademySystem.Laurels, for those whose lives are not written down too
         _ => 1
     };
@@ -96,7 +99,7 @@ public static class LifeSystem
     {
         if (c == null || !Followed(w, c)) return;
         c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.Turn, Age = c.Age, Kind = kind, Text = text });
-        if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Weight(d.Kind)).ThenBy(d => d.Turn).First());
+        if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Math.Abs(Weight(d.Kind))).ThenBy(d => d.Turn).First());   // the least telling goes first: a disgrace is not the first thing forgotten
     }
     private static bool Once(Character c, string mark) { c.Life ??= new Life(); return c.Life.Marks.Add(mark); }
 

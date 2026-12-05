@@ -14,6 +14,15 @@ public sealed class ProposeMotionCommand : ICommand
     public string ActorId { get; }
     public string Describe() => $"move {_kind}{(_targetId.Length > 0 ? " on " + _targetId : "")}{(_officeId.Length > 0 ? " for the " + _officeId : "")}{(_lawId.Length > 0 ? $" that {_lawId} be {_optionId}" : "")} before the Senate";
 
+    /// <summary>What bars the house from moving any motion at all, whatever it is about: rule by decree, a motion of its own already
+    /// before the Senate, or a full docket. The chamber locks its Move plates on it before a motion is written (persona playtest E9).</summary>
+    public static string? Barred(World w, House house)
+    {
+        if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
+        if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) return "you already have a motion before the Senate";
+        return SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize ? "the docket is full this session" : null;
+    }
+
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
@@ -23,9 +32,7 @@ public sealed class ProposeMotionCommand : ICommand
         if (def.Rank) return "a rank is asked for by petition, from the ladder of titles";
         if ((def.Interest != ChargeSystem.HomeKind || _targetId != house.Id) && ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;   // only its own exile's return
         if (!_senate.MayPropose(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
-        if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
-        if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) return "you already have a motion before the Senate";
-        if (SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize) return "the docket is full this session";
+        if (Barred(w, house) is { } barred) return barred;
         if (SenateSystem.Stale(w, house.Id, _kind, def.Law ? _lawId + ":" + _optionId : def.Target == "none" ? "" : def.Office ? _targetId + ":" + _officeId : _targetId)) return "the chamber heard that from you lately";
         if (def.Law)
         {

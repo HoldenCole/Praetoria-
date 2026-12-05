@@ -553,7 +553,7 @@ public static partial class LadderSystem
                         {
                             OfficeSystem.Strip(w, def, "the Reach's contracts were let to their own house", false);
                             w.WorldCounters[BarredKey(who.Id)] = w.Turn + BarYears; w.WorldCounters[ScandalKey(who.HouseId)] = w.Turn; MoveTrust(w, -2); if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "The Reach's contracts were let to the house itself");
-                            who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, "office", "Was removed from office for taking money.");
+                            who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
                             if (ours) Mark(w, who.Id == p!.Id ? ExposedFlag : KinExposedFlag);
                         }
                         break;
@@ -590,7 +590,10 @@ public static partial class LadderSystem
                     else
                     {
                         if (found != null) found.Seen = true; MoveTrust(w, 1);
-                        if (ours) w.Log(found != null ? $"{who.Name} reads the year's accounts and finds something that smells, and nothing that can be proved." : $"{who.Name} reads the year's accounts and finds them in order.");
+                        // what one's own house took is not looked for, and the accounts are not called in order over it (persona playtest E3)
+                        var own = w.OfficeWork.Where(x => x.Turn == b.Turn && Took(x) && w.Char(x.HolderId) is { } t && t.HouseId == who.HouseId).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x => w.Char(x.HolderId)!).FirstOrDefault();
+                        string blind = own == null ? "" : own.Id == who.Id ? $", and does not look into the money {Pronoun.He(who)} took" : $", and does not look into the money {own.Name} of the house took";
+                        if (ours) w.Log(found != null ? $"{who.Name} reads the year's accounts and finds something that smells, and nothing that can be proved{blind}." : own != null ? $"{who.Name} reads the year's accounts and finds nothing against the magistrates of other houses{blind}." : $"{who.Name} reads the year's accounts and finds them in order.");
                     }
                 }
                 else if (choice == SpeakRegion)

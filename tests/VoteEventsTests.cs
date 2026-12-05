@@ -202,12 +202,15 @@ public class VoteEventsTests
         w.Candidacies.Add(new Candidacy { RungId = LadderSystem.Quaestor, CharacterId = kin.Id }); w.Turn = 5;
         LadderSystem.Hold(w, Content.Offices, id => tc.Senate.Weight(w, id));
         var count = w.Counts.Where(c => c.RungId == LadderSystem.Quaestor).ToList(); var ours = count.Single(c => c.CharacterId == kin.Id);
+        // "lost to one of your house" only for those the house's seats were taken from: the first losers by the tally (persona playtest E12)
+        var displaced = count.Where(c => !c.Won).OrderByDescending(c => c.Votes).Take(count.Count(c => c.Won && c.HouseId == mine.Id)).Select(c => c.CharacterId).ToHashSet();
         foreach (var c in count.Where(c => c.HouseId != mine.Id))
         {
             var who = w.Char(c.CharacterId)!;
             Assert.Equal(!ours.Won && c.Won, who.Flags.Contains(VoteMarks.BeatYoursChar));
-            Assert.Equal(ours.Won && !c.Won, who.Flags.Contains(VoteMarks.LostToYoursChar));
+            Assert.Equal(ours.Won && displaced.Contains(c.CharacterId), who.Flags.Contains(VoteMarks.LostToYoursChar));
         }
+        if (ours.Won && count.Count(c => !c.Won) > 1) Assert.Contains(count, c => !c.Won && !w.Char(c.CharacterId)!.Flags.Contains(VoteMarks.LostToYoursChar));
         var marked = count.Where(c => c.HouseId != mine.Id).Select(c => w.Char(c.CharacterId)!).Where(c => c.Flags.Contains(VoteMarks.BeatYoursChar) || c.Flags.Contains(VoteMarks.LostToYoursChar)).ToList();
         Assert.NotEmpty(marked);
         // they are news while the count is: kept through the year's turn, gone with the ladder's flag

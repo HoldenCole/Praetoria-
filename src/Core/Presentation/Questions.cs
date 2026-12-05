@@ -250,8 +250,8 @@ public static class Questions
                         (a.Id == me.Id ? "Your " : a.Name + "'s ") + LadderSystem.PleadSays(w, b, a) + "."));
                 }
                 var settle = new SuitCommand(me.Id, SuitCommand.Settle, b.Id);
-                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, settle.Refusal(ctx), new[] { Credits(house, forUs ? half : -half) },
-                    forUs ? $"{otherName} pays you {Money.Credits(half)} now and the suit is withdrawn: half, but certain." : $"You pay {otherName} {Money.Credits(half)} now and the suit is withdrawn: half of what a ruling on the law would cost."));
+                answers.Add(new QuestionAnswer("settle", forUs ? "Take terms" : "Come to terms", settle, settle.Refusal(ctx), new[] { Credits(house, forUs ? LadderSystem.TermsOf(w, b) : -half) },   // what is offered is what is paid (persona playtest E1)
+                    LadderSystem.TermsSays(w, b, house.Id)));
                 if (!b.Countered)
                 {
                     var counter = new SuitCommand(me.Id, SuitCommand.Counter, b.Id); string? no = counter.Refusal(ctx);
@@ -263,10 +263,10 @@ public static class Questions
                 {
                     Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
                     Body = $"{otherName} has brought a suit against your house over {e.Over}: {Money.Credits(stake)} turn on it. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
-                         + (forUs ? $"If the praetor rules on the law, {otherName} pays you {Money.Credits(stake)}." : $"If the praetor rules on the law, you pay {otherName} {Money.Credits(stake)}."),
+                         + LadderSystem.RuledSays(w, b, house.Id),
                     Facts = $"Nobody of your house is to plead it yet. Pleading costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
                     Lapse = "Left unanswered, it is heard as it stands, with nobody to plead for you.",
-                    Cast = Roles(("brings_the_suit", plaintiff?.Id), ("praetor", w.Char(b.HolderId)?.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
+                    Cast = Roles(("brings_the_suit", plaintiff?.Id), ("praetor", LadderSystem.JudgeOf(w, b)?.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
                 });
             }
             else if (e.Kind == Presentation.Docket.Charge && e.Pleader.Length == 0 && w.Indictments.FirstOrDefault(x => x.Id == e.Id) is { } c && w.Char(c.AccusedId) is { } who

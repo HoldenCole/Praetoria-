@@ -191,8 +191,9 @@ public class ProvinceTests
         w.Wars.Clear(); Assert.True(ProvinceSystem.Dues(w, Cat, seat, 0).IsEmpty());
         // its voice: it leans the governor's way in the Senate, and that is given as the reason
         Assert.True(ProvinceSystem.Under(w, under.Id, house.Id)); Assert.False(ProvinceSystem.Under(w, house.Id, under.Id) && !w.ProvincesOf(house.Id).Any(x => x.h.OwnerId == under.Id));
-        var (lean, why) = OrderSystem.Sway(w, under, house); Assert.True(lean >= Math.Min(OrderSystem.SwayCap, ProvinceSystem.VoteLean)); Assert.Contains("holds a province under it", why);
-        var stranger = w.Houses.Values.First(h => !World.Outsider(h.Id) && h.Id != house.Id && !ProvinceSystem.Under(w, h.Id, house.Id)); Assert.DoesNotContain("holds a province under it", OrderSystem.Sway(w, stranger, house).why);
+        var (lean, why) = OrderSystem.Sway(w, under, house); Assert.True(lean >= Math.Min(OrderSystem.SwayCap, ProvinceSystem.VoteLean)); Assert.Contains(why, x => x.StartsWith("holds ") && x.EndsWith(" under it"));
+        Assert.Contains(ProvinceSystem.HeldUnderSays(w, under.Id, house.Id), why); Assert.Contains(w.ProvincesOf(under.Id), x => x.h.OwnerId == house.Id && ProvinceSystem.HeldUnderSays(w, under.Id, house.Id) == $"holds {x.h.Provinces[x.i].Name} on {x.h.Name} under it");   // which province, named (persona playtest E11)
+        var stranger = w.Houses.Values.First(h => !World.Outsider(h.Id) && h.Id != house.Id && !ProvinceSystem.Under(w, h.Id, house.Id)); Assert.DoesNotContain(OrderSystem.Sway(w, stranger, house).why, x => x.EndsWith(" under it"));
     }
 
     /* docs/PLAYTHROUGH.md, Medium, The Senate: "Your overlord's wishes on each motion, and an account when it moves against you" (P90). */
@@ -354,7 +355,7 @@ public class ProvinceTests
         Assert.Equal("they are customary already", new SetDuesCommand(me.Id, seat.Id, 1, ProvinceSystem.Customary).Refusal(ctx)); Assert.Equal("only the house that holds the world sets its dues", new SetDuesCommand(uh.Id, seat.Id, 1, ProvinceSystem.Heavy).Refusal(ctx));
         Assert.True(tc.Executor.TryExecute(new SetDuesCommand(me.Id, seat.Id, 1, ProvinceSystem.Forgiven), ctx)); Assert.True(ProvinceSystem.Dues(w, Cat, seat, 1).IsEmpty()); Assert.Equal(ProvinceSystem.VoteLean + 1, ProvinceSystem.LeanUnder(w, under.Id, house.Id));
         Assert.True(tc.Executor.TryExecute(new SetDuesCommand(me.Id, seat.Id, 1, ProvinceSystem.Heavy), ctx)); Assert.Equal(2 * customary, ProvinceSystem.Dues(w, Cat, seat, 1).Credits);
-        if (w.ProvincesOf(under.Id).Count(x => x.h.OwnerId == house.Id) == 1) { Assert.Equal(0, ProvinceSystem.LeanUnder(w, under.Id, house.Id)); Assert.DoesNotContain("holds a province under it", OrderSystem.Sway(w, under, house).why); }
+        if (w.ProvincesOf(under.Id).Count(x => x.h.OwnerId == house.Id) == 1) { Assert.Equal(0, ProvinceSystem.LeanUnder(w, under.Id, house.Id)); Assert.DoesNotContain(OrderSystem.Sway(w, under, house).why, x => x.EndsWith(" under it")); }
         // a rival under heavy dues that is the governor's match stops paying; then nothing is paid, and it may be asked to go for nothing
         GiveFleet(w, house.Id, 6); GiveFleet(w, under.Id, 6); ProvinceSystem.Tick(w, Cat); Assert.True(p.Withheld); Assert.True(ProvinceSystem.Dues(w, Cat, seat, 1).IsEmpty());
         Assert.Equal(0, ProvinceSystem.DemandCost(Cat, seat, 1)); Assert.Equal(rules.DemandInfluence, ProvinceSystem.DemandCost(Cat, seat, 2));

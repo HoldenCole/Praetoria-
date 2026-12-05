@@ -21,6 +21,9 @@ public static partial class LadderSystem
     public const int BringFeeShare = 5, BringClout = 2, BringRegard = 10, CounterClout = 1, CounterRegard = 5, AdmitLegitimacy = 2, AdmitRegard = 10;
     public const string SuitWonFlag = "suit_brought_won", SuitLostFlag = "suit_brought_lost", ChargeAdmittedFlag = "charge_admitted";
     public const string SuedChar = "sued_by_the_house", AdmittedChar = "admitted_a_charge";
+    /// <summary>The counter of what was paid on the last suit the player's house brought, as the books count it (persona playtest E1:
+    /// "Send 300 credits of it back" offered when 0 had been paid).</summary>
+    public const string SuitPaidKey = "suit_paid";
     public const string Admitted = "admitted", Proved = "proved", LetGo = "let_go";
 
     private static string SuedKey(string houseId) => "sued_in:" + houseId;
@@ -90,9 +93,43 @@ public static partial class LadderSystem
         if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
         else if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
             Add("salvage", $"the battle of {fight.Place} in year {fight.Turn}");
-        Add(Matters[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)Matters.Length)].id, "the standing quarrel between the two heads");
+        // the standing quarrel is over something the two could quarrel over, and not what they went to law over lately (persona playtest E14)
+        var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m)).ToList();
+        if (open.Count > 0) Add(open[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)open.Count)], "the standing quarrel between the two heads");
         return list;
     }
+
+    // ---------------- which matters fit two houses, and how lately they went to law over one (persona playtest E14) ----------------
+
+    /// <summary>The years two houses do not go to law again over the same matter: a suit every year over the salvage of one wreck was
+    /// the loudest repetition in the game (persona playtest E14).</summary>
+    public const int SuitYears = 10;
+    private static string SuitCooldownKey(string a, string b, string matter) => "suit_cd:" + (string.CompareOrdinal(a, b) < 0 ? a + "|" + b : b + "|" + a) + ":" + matter;
+    /// <summary>Whether two houses may go to law over a matter: not within <see cref="SuitYears"/> of the last suit between them over it.</summary>
+    public static bool Fresh(World w, string a, string b, string matter) => w.Counter(SuitCooldownKey(a, b, matter)) <= w.Turn;
+    /// <summary>The year two houses may go to law again over a matter, or 0 if they may now.</summary>
+    public static int FreshFrom(World w, string a, string b, string matter) => Fresh(w, a, b, matter) ? 0 : w.Counter(SuitCooldownKey(a, b, matter));
+    /// <summary>A suit between two houses over a matter is entered: not again for <see cref="SuitYears"/>.</summary>
+    private static void Sued(World w, string a, string b, string matter) { if (matter.Length > 0) w.WorldCounters[SuitCooldownKey(a, b, matter)] = w.Turn + SuitYears; }
+    /// <summary>The marks of suits long past are let go.</summary>
+    private static void SuitsForgotten(World w)
+    {
+        foreach (var k in w.WorldCounters.Where(kv => kv.Key.StartsWith("suit_cd:", StringComparison.Ordinal) && kv.Value <= w.Turn).Select(kv => kv.Key).ToList()) w.WorldCounters.Remove(k);
+    }
+    /// <summary>What two houses could go to law over at all, in the order of <see cref="Matters"/>: a boundary only between houses that
+    /// hold worlds in one region, an inheritance only where one of the one house is of the other's blood, the salvage of a wreck only
+    /// where the two have fought or are at war; a debt or a contract between any two houses.</summary>
+    public static List<string> Fitting(World w, House a, House b)
+    {
+        var list = new List<string>();
+        if (SharedRegion(w, a.Id, b.Id) != null) list.Add("boundary");
+        list.Add("debt"); list.Add("contract");
+        if (Kinship(w, a, b) != null) list.Add("inheritance");
+        if (w.AtWar(a.Id, b.Id) || w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id))) list.Add("salvage");
+        return list;
+    }
+    /// <summary>The matters two houses could go to law over this year: what fits them, less what they went to law over lately.</summary>
+    public static List<string> OpenMatters(World w, House a, House b) => Fitting(w, a, b).Where(m => Fresh(w, a.Id, b.Id, m)).ToList();
     /// <summary>How the law stands on a ground for the house that would bring it, in words.</summary>
     public static string LawOn(Ground g, string houseId) =>
         (g.Weight == Plain ? "The law, read plainly, is " : g.Weight == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (g.RightId == houseId ? "with you" : "against you") + ".";
@@ -118,6 +155,7 @@ public static partial class LadderSystem
         if (Heat(w, house, target) < QuarrelHeat)
             return $"you have no quarrel with {target.Name} that a court would hear: it takes a war, or two heads who think ill of each other (their regard and yours must come to {-QuarrelHeat} or worse, and they come to {Regard(w, house, target) + Regard(w, target, house)})";
         var ground = Grounds(w, house, target).FirstOrDefault(g => g.Matter == matter); if (ground == null) return "there is no such ground between the two houses";
+        if (FreshFrom(w, house.Id, target.Id, matter) is > 0 and var from) return $"your house and {target.Name} went to law over {ground.Says} lately: not again before year {from}";   // persona playtest E14
         if (Bench(w, house.Id, target.Id) == null) return "no praetor of a third house sits to hear it";
         int fee = FeeOf(ground.Stake);
         if (house.Treasury.Credits < fee) return $"the filing fee is {Money.Credits(fee)} and the house has {Money.Held(house.Treasury)}";
@@ -134,7 +172,7 @@ public static partial class LadderSystem
             Id = SuitId(w, house.Id, target.Id, matter), RungId = Praetor, HolderId = judge.Id, Kind = Case, Turn = w.Turn, HouseA = house.Id, HouseB = target.Id,
             RightId = g.RightId, Matter = g.Matter, Weight = g.Weight, Stake = g.Stake, Held = true, PlaintiffId = house.Id
         };
-        w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout;
+        w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout; Sued(w, house.Id, target.Id, matter);
         Shift(w, target, house, -BringRegard, RegardBook.Suit); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
         w.Log($"{house.Name} brings a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turn on it. {judge.Name}, praetor, hears it at the end of next year. {LawFor(w, b, house.Id)}");
         return b;
@@ -179,12 +217,13 @@ public static partial class LadderSystem
         }
     }
 
-    /// <summary>A suit that named the player's house is decided: one the house brought itself is marked apart, with the head it sued.</summary>
-    private static void Ruled(World w, OfficeBusiness b, bool won)
+    /// <summary>A suit that named the player's house is decided: one the house brought itself is marked apart, with the head it sued,
+    /// and what was paid on it (<see cref="SuitPaidKey"/>), so that its report offers to send back only money that came.</summary>
+    private static void Ruled(World w, OfficeBusiness b, bool won, int paid)
     {
         var mine = w.Protagonist?.HouseId;
         if (mine == null || b.PlaintiffId != mine) { w.WorldFlags.Add(won ? "case_won" : "case_lost"); return; }
-        Mark(w, won ? SuitWonFlag : SuitLostFlag);
+        Mark(w, won ? SuitWonFlag : SuitLostFlag); w.WorldCounters[SuitPaidKey] = paid;
         foreach (var c in w.Characters.Values) c.Flags.Remove(SuedChar);   // one such report at a time: it is about the head last sued
         if (w.House(OtherIn(b, mine)) is { } defendant && Economy.HeadOf(w, defendant) is { } head) head.Flags.Add(SuedChar);
     }
@@ -244,8 +283,12 @@ public static partial class LadderSystem
             if (d == null || d.Answered || who is not { Alive: true } || who.HouseId != c.HouseId || head == null || judge == null)
             {
                 c.Outcome = Lapsed; string name = who?.Name ?? "one of the house";
-                w.Log($"The charge against {name} lapses: {(judge == null && d != null ? "no praetor sits who could hear it" : "there is nobody left to bring it, or to answer it")}.");
-                if (c.HouseId == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {name} has lapsed and will not be heard.", "senate:ladder");
+                // why it lapsed, said to the house as well as written down (persona playtest E6: answered, then lapsed with no reason)
+                string why = who is not { Alive: true } ? $"{name} is dead" : who.HouseId != c.HouseId ? $"{name} is no longer of {w.House(c.HouseId)?.Name ?? "the house"}"
+                    : d == null ? "the record of what was done is no longer kept" : d.Answered ? "what was done has been answered for already"
+                    : head == null ? $"{accuser?.Name ?? "the house that brought it"} has no head to bring it" : "no praetor of a third house sits who could hear it";
+                w.Log($"The charge against {name} lapses: {why}.");
+                if (c.HouseId == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {name} has lapsed and will not be heard: {why}.", "senate:ladder");
                 continue;
             }
             Prosecute(w, offices, head, d, judge, c);
@@ -298,7 +341,7 @@ public static partial class LadderSystem
             if (w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id) wronged.Treasury.Credits += FineCredits; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id) chair.Treasury.Credits += FineCredits;
             LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
-            LifeSystem.Note(w, who, "office", "Admitted what they did in office before it was heard, and the house paid for it.");
+            LifeSystem.Note(w, who, LifeSystem.Disgrace, "Admitted what they did in office before it was heard, and the house paid for it.");
             Judged(w, "", c.AccuserId, house.Id, FineCredits, null, $"{who.Name} {DeedSays(w, offices, d)}: admitted before it was heard, and the fine paid", "charge");
             if (who.Id != head.Id) { foreach (var x in w.Characters.Values) x.Flags.Remove(AdmittedChar); who.Flags.Add(AdmittedChar); Mark(w, ChargeAdmittedFlag); }
             w.Log($"{house.Name} admits the charge {accuser?.Name} brought: {who.Name} {DeedSays(w, offices, d)}. The fine of {Money.Credits(FineCredits)} is paid, and it is not heard.");

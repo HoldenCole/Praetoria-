@@ -117,9 +117,17 @@ public static class ProvinceSystem
     public static int LeanUnder(World w, string houseId, string overId)
     {
         if (houseId == overId || w.AtWar(houseId, overId)) return 0; int best = 0;
-        foreach (var (h, i) in w.ProvincesOf(houseId)) { if (h.OwnerId != overId || i >= h.Provinces.Count) continue; var p = h.Provinces[i]; if (p.Withheld || DuesOf(w, p) >= Heavy) continue; best = Math.Max(best, DuesOf(w, p) <= Forgiven ? VoteLean + 1 : VoteLean); }
+        foreach (var (h, i) in LeansUnder(w, houseId, overId)) { var p = h.Provinces[i]; best = Math.Max(best, DuesOf(w, p) <= Forgiven ? VoteLean + 1 : VoteLean); }
         return best;
     }
+    /// <summary>The provinces a house holds on another's worlds that lean it that house's way: held by it now (the list of who holds what
+    /// is read again for each, so a province that changed hands is not counted for its old holder), not withheld, not heavily taxed.</summary>
+    private static IEnumerable<(Holding h, int i)> LeansUnder(World w, string houseId, string overId) =>
+        w.ProvincesOf(houseId).Where(x => x.h.OwnerId == overId && x.i < x.h.Provinces.Count && x.h.Provinces[x.i].HolderId == houseId && !x.h.Provinces[x.i].Withheld && DuesOf(w, x.h.Provinces[x.i]) < Heavy);
+    /// <summary>Which province leans a house the way of the one it holds it under, in words, said of the house that holds it: "holds the
+    /// Diggings on Cinder Gate under it" (persona playtest E11: the whip count turned a province around, and named none).</summary>
+    public static string HeldUnderSays(World w, string houseId, string overId) =>
+        LeansUnder(w, houseId, overId).Select(x => $"holds {x.h.Provinces[x.i].Name} on {x.h.Name} under it").FirstOrDefault() ?? "holds a province under it";
     /// <summary>Why the house that holds a world may not set a province's dues so, or null.</summary>
     public static string? DuesRefusal(World w, House by, Holding planet, int index, int dues)
     {

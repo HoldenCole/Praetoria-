@@ -388,6 +388,7 @@ public class DocketTests
         {
             var (_, w, _, mine, _) = Start(); var them = Others(w, mine)[0];
             var who = ofTheHouse ? Person(w, mine, "kin") : Economy.HeadOf(w, them)!; who.Flags.Add(mark); w.WorldFlags.Add(flag);
+            if (flag == LadderSystem.SuitWonFlag) w.WorldCounters[LadderSystem.SuitPaidKey] = 10;   // as the ruling leaves it when the money came
             var engine = new Praetoria.Core.Events.EventEngine(Content, WorldBuilder.RngFor(w));
             var found = engine.GatherEligible(w).FirstOrDefault(e => e.def.Id == eventId); Assert.True(found.def != null, eventId + " is not eligible");
             engine.Resolve(new Praetoria.Core.Events.FiredEvent(found.def!, found.binding), w, answer);
