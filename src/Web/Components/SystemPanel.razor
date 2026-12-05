@@ -264,7 +264,7 @@
                                                 else
                                                 {
                                                     <div class="row">
-                                                        <Select Class="sysp-pick" Placeholder="Choose a house" Value="@toG" Tip="The house to give the province to" Options="@takers.Select(tk => new Select.Option(tk.Id, tk.Name, $"its head thinks {RegardFor(tk):+0;-0} of you")).ToList()" OnChange="v => _grantTo[gkey] = v" />
+                                                        <Select Class="sysp-pick" Placeholder="Choose a house" Value="@toG" Tip="@(w.House(toG) is { } tgh ? RegardWhy.HouseCard(w, tgh, c) : "The house to give the province to")" Options="@takers.Select(tk => new Select.Option(tk.Id, tk.Name, $"its head thinks {Regard.Signed(RegardFor(tk))} of you")).ToList()" OnChange="v => _grantTo[gkey] = v" />
                                                         <Plate Label="Give it" Small="true" Icon="castle" Locked="@(gno != null)" Disabled="@(gno != null)" Need="@(gno != null ? Cap(gno) : "")" ShowNeed="false" Tip="@("[castle] Give it\n" + grantRule)" OnClick="() => AskGrant(grant, pv.Name, planet.Name, toG)" data-grant-go="" />
                                                     </div>
                                                 }
@@ -512,7 +512,7 @@
     private readonly Dictionary<string, string> _giveTo = new(); private string? _provOpen;
     /// <summary>The house picked to be given each province, by "holding#index".</summary>
     private readonly Dictionary<string, string> _grantTo = new();
-    private int RegardFor(House h) { var w = G.World!; var head = Economy.HeadOf(w, h); return head == null ? 0 : w.GetRelationship(head.Id, w.ProtagonistId)?.Disposition ?? 0; }
+    private int RegardFor(House h) => Opinion.HouseOfYou(G.World!, h);   // the one reckoning, as every window reads it
     private void AskGrant(GrantProvinceCommand cmd, string province, string world, string toId)
     {
         string to = G.World!.House(toId)?.Name ?? "that house";

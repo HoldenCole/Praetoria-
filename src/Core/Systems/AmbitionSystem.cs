@@ -433,10 +433,25 @@ public sealed class AmbitionSystem
         return true;
     }
 
+    /// <summary>How long a thwarted want goes untold after it was last told: the event may come again, the chronicle line waits (docs/EVENTS.md, fewer repeats).</summary>
+    public const int ThwartedToldEvery = 6;
+    public static string ThwartedToldKey(string charId) => "thwarted_told:" + charId;
+
+    private static void Thwarted(World w, Character c, Pursuit u)
+    {
+        string key = ThwartedToldKey(c.Id); bool told = w.WorldCounters.TryGetValue(key, out int last);
+        if (told && w.Turn - last < ThwartedToldEvery) return;
+        w.WorldCounters[key] = w.Turn;
+        w.Log(told ? $"{c.Name} still wants {Wants(u.Goal, c)}, {Counted.Years(w.Turn - u.Since)} now, and is no nearer it."
+            : $"{c.Name} has wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and is no nearer it.");
+    }
+
     private void Ask(World w, Character c, string request, string arg)
     {
-        var u = c.Pursuit!; u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
-        w.Log($"{c.Name} {RequestSays(w, c)}.");
+        var u = c.Pursuit!; int before = u.Helped + u.Refused;
+        u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
+        // asked before, it is said as asked again, and how many times (docs/PERSONA_PLAYTEST.md, wish 7: the same ask every few years)
+        w.Log(before == 0 ? $"{c.Name} {RequestSays(w, c)}." : $"{c.Name} {RequestSays(w, c)} again: the {Counted.Nth(before + 1)} time of asking.");
     }
 
     public void Tick(World w, CommandExecutor executor, CommandContext ctx)
@@ -577,7 +592,7 @@ public sealed class AmbitionSystem
             {
                 // years of wanting it, little to show, and the head has said no more often than yes
                 Regard(w, c, p, -1, floor: -50);
-                if (c.Flags.Add(ThwartedChar)) { Mark(w, ThwartedFlag); w.Log($"{c.Name} has wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and is no nearer it."); }
+                if (c.Flags.Add(ThwartedChar)) { Mark(w, ThwartedFlag); Thwarted(w, c, u); }
             }
             if (u.Request.Length > 0) w.WorldFlags.Add(AskingFlag);
         }

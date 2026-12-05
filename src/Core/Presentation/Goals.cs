@@ -164,7 +164,7 @@ public static class Goals
                 title = "Hold the house, and rise in the Senate";
                 why = "The house has wealth and a name, and relatives who want both. Keep them with you while you climb.";
                 var against = AmbitionSystem.Members(w, house).Where(c => c.Id != p.Id && c.Age >= AmbitionSystem.Adult)
-                    .Select(c => (c, regard: w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0)).OrderBy(x => x.regard).ThenBy(x => x.c.Id, StringComparer.Ordinal).ToList();
+                    .Select(c => (c, regard: Opinion.Of(w, c.Id, p.Id))).OrderBy(x => x.regard).ThenBy(x => x.c.Id, StringComparer.Ordinal).ToList();
                 var worst = against.FirstOrDefault();
                 steps.Add(new GoalStep("Keep your kin with you: no grown relative set against you", against.All(x => x.regard > AgainstAt),
                     worst.c == null ? "There is no grown relative." : $"The coldest is {worst.c.Name}, at {Counted.Figure(worst.regard)} toward you.", "dynasty"));
@@ -201,7 +201,7 @@ public static class Goals
                 title = "Rise at the Emperor's court";
                 why = "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching.";
                 var emperor = ThroneSystem.Emperor(w) is { } eh ? Economy.HeadOf(w, eh) : null;
-                int regard = emperor == null ? 0 : w.GetRelationship(emperor.Id, p.Id)?.Disposition ?? 0;
+                int regard = emperor == null ? 0 : Opinion.Of(w, emperor.Id, p.Id);
                 steps.Add(new GoalStep(FavourStepText, emperor != null && regard >= FavourAt,
                     emperor == null ? "There is no Emperor." : $"{emperor.Name} stands at {Counted.Figure(regard)} toward you; {FavourAt} is favour.", "houses"));
                 int startRank = w.Counter(StartRankKey), now = Title.RankOf(house.Title);

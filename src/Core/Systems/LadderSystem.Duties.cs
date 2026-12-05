@@ -12,7 +12,7 @@ public static partial class LadderSystem
     public const string Hearing = "hearing", Appeal = "appeal", SeatKind = "seat";
     public const string ForHouse = "for_house", ForEstate = "for_estate", Overturn = "overturn", Uphold = "uphold", SendBack = "send_back", Audit = "audit", SpeakRegion = "region", Whip = "whip";
     public const string BenchFlag = "bench_business", SeatFlag = "seat_business", AuditFoundFlag = "audit_found", OverturnedForUsFlag = "ruling_overturned_for_us", AbsentFlag = "not_seen_in_the_senate";
-    public const string AbsentKey = "senate_absent_years", Estate = "estate";
+    public const string AbsentKey = "senate_absent_years", AbsentRunKey = "senate_absent_run", Estate = "estate";
     public const int JudgeRank = 2, JusticeRank = 3, AbsentYears = 3;
 
     // the charge of an office of the Reach: a consul's year, the Treasurer's budget, the Speaker's order of business
@@ -564,8 +564,11 @@ public static partial class LadderSystem
                         var foe = w.House(b.HouseA); Shift(w, foe, house, -10, RegardBook.Duty); MoveTrust(w, -1);
                         foreach (var held in w.Motions.Where(x => x.Open && !x.HeldOver && x.ProposerHouseId == b.HouseA).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()) HoldOver(w, held, null);   // what they moved is not reached
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && h.Id != b.HouseA && Regard(w, h, foe) <= -20).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 5, RegardBook.Duty);
-                        if (b.HouseA == mine) { Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate this year."); }
-                        else if (ours) w.Log($"{who.Name} gives {foe?.Name} no day in the Senate this year.");
+                        // a house shut out before is said to be shut out again, and how many times (wish 7: the same line year on year)
+                        int times = w.Counter("no_day:" + b.HouseA) + 1; w.WorldCounters["no_day:" + b.HouseA] = times;
+                        string year = times > 1 ? $"again this year, the {Counted.Nth(times)} time" : "this year";
+                        if (b.HouseA == mine) { Mark(w, SilencedFlag); w.Log($"{who.Name}, {title.ToLowerInvariant()}, gives {foe?.Name} no day in the Senate {year}."); }
+                        else if (ours) w.Log($"{who.Name} gives {foe?.Name} no day in the Senate {year}.");
                         break;
                     }
                 }
@@ -574,7 +577,7 @@ public static partial class LadderSystem
             }
             default:
             {
-                w.WorldCounters.Remove(AbsentKey); Sat(w, who);
+                w.WorldCounters.Remove(AbsentKey); w.WorldCounters.Remove(AbsentRunKey); Sat(w, who);
                 if (choice == CommitteeWork) { if (house != null) CommitteeYear(w, who, house); }
                 else if (choice == Audit)
                 {
@@ -672,16 +675,38 @@ public static partial class LadderSystem
             {
                 if (w.Char(b.HolderId) is { } absentee) Missed(w, absentee);
                 int years = w.Counter(AbsentKey) + 1; w.WorldCounters[AbsentKey] = years;
+                int run = w.Counter(AbsentRunKey) + 1; w.WorldCounters[AbsentRunKey] = run;   // the whole of the absence, said when it is said again (wish 7)
                 if (years >= AbsentYears && house != null)
                 {
                     w.WorldCounters.Remove(AbsentKey); LegitimacyBook.Move(w, house, -2, LegitimacyBook.Senate, "Not seen in the Senate for years"); Mark(w, AbsentFlag);
-                    w.Log($"{p?.Name} has not been seen in the Senate for {AbsentYears} years. It is remarked on, and the house is thought the less of.");
+                    w.Log(run <= AbsentYears ? $"{p?.Name} has not been seen in the Senate for {AbsentYears} years. It is remarked on, and the house is thought the less of."
+                        : $"{p?.Name} has still not been seen in the Senate: {Counted.Word(run)} years now. It is remarked on again, and the house is thought the less of again.");
                 }
             }
             else if (Junior(b.Kind)) { }   // a junior who lets the year go by has only failed to learn
             else if (b.Kind is Desk or Posting) { if (b.Kind == Desk && house != null) PolicySystem.Sway(w, house.Id, "merchants", -1); }   // the clerks see to it, and the merchants notice who was not at the desk; an officer ashore who does nothing is merely ashore
             else if (b.Kind == Charge) { MoveTrust(w, -1); if (house != null && p != null && b.HolderId == p.Id) { LegitimacyBook.Move(w, house, -1, LegitimacyBook.Offices, "A great office held and nothing done with it"); w.Log($"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said."); } }
-            else { if (house != null) PolicySystem.Sway(w, house.Id, "commons", -1); if (p != null && b.HolderId == p.Id) w.Log($"The matter before {p.Name}'s bench went unheard last year. It was noticed, and held against the house."); }   // one bench left empty costs its own house, not the Reach's name
+            else { if (house != null) PolicySystem.Sway(w, house.Id, "commons", -1); if (p != null && b.HolderId == p.Id) Unheard(w, p); }   // one bench left empty costs its own house, not the Reach's name
         }
+    }
+
+    /// <summary>The bench left empty a year, said; left empty the year after too, said with how many years running (docs/PERSONA_PLAYTEST.md,
+    /// wish 7: the same line came every year).</summary>
+    private static void Unheard(World w, Character p)
+    {
+        string runKey = "bench_unheard:" + p.Id, lastKey = "bench_unheard_last:" + p.Id;
+        int run = w.Counter(lastKey) == w.Turn - 1 ? w.Counter(runKey) + 1 : 1; w.WorldCounters[runKey] = run; w.WorldCounters[lastKey] = w.Turn;
+        w.Log(run == 1 ? $"The matter before {p.Name}'s bench went unheard last year. It was noticed, and held against the house."
+            : $"The matter before {p.Name}'s bench went unheard again last year, the {Counted.Nth(run)} year running. It is held against the house.");
+    }
+
+    /// <summary>The player's office business left undone and closed by the clerks: told plainly the first year, and as a run after.</summary>
+    private static void Undone(World w, Character p)
+    {
+        string runKey = "business_undone:" + p.Id, lastKey = "business_undone_last:" + p.Id;
+        if (w.Counter(lastKey) == w.Turn && w.Counter(runKey) > 0) return;   // told once a year
+        int run = w.Counter(lastKey) == w.Turn - 1 ? w.Counter(runKey) + 1 : 1; w.WorldCounters[runKey] = run; w.WorldCounters[lastKey] = w.Turn;
+        w.Log(run == 1 ? $"The business of {p.Name}'s office went undone last year, and the clerks closed it. It was noticed."
+            : $"The business of {p.Name}'s office went undone again last year, the {Counted.Nth(run)} year running, and the clerks closed it.");
     }
 }

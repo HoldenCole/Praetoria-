@@ -256,6 +256,51 @@ another house before naming a legate from it, so more legates are named (docs/MI
 - The other houses' heads have no record of old friends and enemies by the years (docs/GAPS.md X1), so for them only the
   figure counts; only where the tie is with you does your own record count, both ways.
 
+## Opinion, and why (2026-12-05)
+
+The persona playtest's wish 5 (docs/PERSONA_PLAYTEST.md, P2): a house at war with you "leans your way +2"; its head stood at
+−40 on one screen and −60 on another, and no screen said why. Part of this was item 12 of docs/QOL_PLAYTEST.md (the reasons,
+on the profile card, the Houses window and You, Relations); this piece makes it one figure everywhere, with its reasons
+wherever it is shown.
+
+**One reckoning** (`src/Core/Systems/Opinion.cs`). What a person thinks of another is the regard they hold, from −100 to +100,
+moved only through `RegardBook.Move`, which notes the cause. What a house thinks of another house, or of you, is **its head's**
+figure: the one the house acts on, in how it leans on a motion of yours, whether it makes war on you, and the price it trades and
+lends at. `Opinion.Of`, `OfHouse`, `HouseOfYou` and `Voice` (the head) are the only places the figure is read. Before, nine rules
+and screens worked it out for themselves (the dealings, the envoy, the ladder, the provinces, asking above, the fief, the
+system's window, the Military window's navies, the Senate's focus): some from the head, some from the house's people on average,
+and with no reasons. Every one of them now calls `Opinion`, and gives the same total.
+
+**Its parts, wherever it stands.** Every figure of what someone thinks of you carries a tooltip (`RegardWhy.Card` for a person,
+`RegardWhy.HouseCard` for a house; the `RegardFig` component draws the figure, its tone and the tooltip at once):
+
+- a heading, "What House Oriel thinks of you", and the figure in words: the head by name, then "its head, thinks ill of you
+  (−40): the figure the house acts on…";
+- "At war with your house.", said outright when it is, whatever the figure;
+- each part on a line, the largest first, with what it makes, when it came and how long it lasts: "−25 · Slights, year 12 ·
+  lasting", "+20 · Handed down from" the old head by name ", year 9 · fades by about 2 a year, gone in year 19", "−10 · A suit
+  in the courts, year 14 · lasting"; more than seven folded into "Four smaller things"; and what was before any note ("Where
+  things stood when your story began", "Earlier, not recorded");
+- "Stands at −40", the sum of the parts, which is always the figure;
+- for a house, what the rest of its people think of you on average, which moves nothing by itself.
+
+How each part lasts is the rule that moves it: a regard handed down fades by a tenth a year (above, "Friends and enemies handed
+down"), resentment of the risen grows a point a year while their house stands far above yours, an old friendship deepens a point
+a year to 80, and every other cause lasts until something else moves it. No new fading was added: the figure fades where the game
+already made it fade, and the tooltip says so.
+
+**Where it is shown**: the Houses window (the list, the page's title, each member), the Military window (the houses near your
+fleets, and the navies), the Senate window (the focus house, the breakaway's houses), the system's window (the province's
+house, and the house it would be given to), the Dynasty window (kin, the heir), the household, the House window (members, the
+governor, a petition for a fief), the courtship panel, the Academy (the houses and the cohort), the education panel, the orders
+panel, the profile card both ways, and the Character window.
+
+**Checked** by `tests/WishOpinionETests.cs`: in three starts played eight to twelve years, every house's figure is the same from
+`Opinion`, the relationship itself, the dealings, the Senate's lean, asking above, the ladder, the fief petition and the Houses
+window's row; its parts add up to it and every part is in its tooltip; the court's lists, the profile card and its tooltip read
+the same figure for every person; the Academy reads the same; and no window works a regard out for itself (a scan of `src/Web`
+for a disposition read in a window's own code), and every window that shows one gives its parts.
+
 ## Not in this piece
 
 - **Only your house has a record.** Nobody else's deeds are kept, so nobody else has renown or a name, and only your own

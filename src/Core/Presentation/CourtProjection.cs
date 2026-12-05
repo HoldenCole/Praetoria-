@@ -327,7 +327,7 @@ public static class CourtProjection
                 h.Prosperity, tc.Economy?.ProsperityTarget(w, h) ?? 50,
                 new Option("invest", $"Invest in {h.Name}  ({Money.Credits(content.Businesses.Finance.InvestCredits)} → +{content.Businesses.Finance.InvestProsperity} prosperity: the world's yields are scaled by its prosperity, and it drifts back toward what its buildings and governor support by 5 a year)", new InvestCommand(p.Id, h.Id, content.Businesses).Refusal(ctx)),
                 w.Galaxy?.System(h.SystemId)?.Belt ?? 0,
-                h.GovernorId.Length > 0 && h.GovernorId != p.Id ? w.GetRelationship(h.GovernorId, p.Id)?.Disposition ?? 0 : 100, w.Char(h.GovernorId)?.Skill("administration") ?? 0, w.Char(h.GovernorId)?.NatureTraits.Contains("Ambitious") == true));
+                h.GovernorId.Length > 0 && h.GovernorId != p.Id ? Opinion.Of(w, h.GovernorId, p.Id) : 100, w.Char(h.GovernorId)?.Skill("administration") ?? 0, w.Char(h.GovernorId)?.NatureTraits.Contains("Ambitious") == true));
         }
 
         // the ledger, the ventures and the belts (GDD §17)
@@ -503,7 +503,7 @@ public static class CourtProjection
         var members = house.Members.Select(w.Char).Where(c => c != null && c!.Id != p.Id).Select(c => c!)
             .Select(c => { var rel = w.GetRelationship(c.Id, p.Id); return new MemberLine(c.Name,
                 c.Alive ? $"{content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? $"rank {c.CareerRank}"}, {c.Age}" : "dead",
-                c.Alive, rel?.Disposition ?? 0, BondName(rel)); }).ToList();
+                c.Alive, Opinion.Of(w, c.Id, p.Id), BondName(rel)); }).ToList();
 
         var suitors = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= DynastySystem.AgeOfMajority && c.Sex != "" && !ProposeMarriageCommand.IsMarried(w, c.Id))
                       .OrderByDescending(c => c.Id == p.Id).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
@@ -511,7 +511,7 @@ public static class CourtProjection
         var connections = w.LivingCharacters().Where(c => c.HouseId != house.Id).OrderBy(c => c.Id, StringComparer.Ordinal)
             .Select(c =>
             {
-                var rel = w.GetRelationship(c.Id, p.Id); int d = rel?.Disposition ?? 0;
+                var rel = w.GetRelationship(c.Id, p.Id); int d = Opinion.Of(w, c.Id, p.Id);
                 var actions = new List<Option>();
                 // no match and no knife is offered against a child (GDD §14): the court does not list what the house would not do
                 if (c.Age >= DynastySystem.AgeOfMajority)

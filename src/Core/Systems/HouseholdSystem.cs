@@ -645,7 +645,15 @@ public sealed partial class HouseholdSystem
                 w.Log($"{holder.Name} has done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {Counted.Years(years)}, and lays it down.");
             }
         }
-        if (unpaid > 0) { w.WorldFlags.Add(UnpaidFlag); w.Log($"{house.Name} cannot pay for its household this year. {unpaid} of its people go without, and know it."); }
+        if (unpaid > 0)
+        {
+            // a second year running is said as one (docs/PERSONA_PLAYTEST.md, wish 7: the same line year on year)
+            int run = w.Counter("unpaid_last:" + house.Id) == w.Turn - 1 ? w.Counter("unpaid_run:" + house.Id) + 1 : 1;
+            w.WorldCounters["unpaid_run:" + house.Id] = run; w.WorldCounters["unpaid_last:" + house.Id] = w.Turn;
+            w.WorldFlags.Add(UnpaidFlag);
+            w.Log(run == 1 ? $"{house.Name} cannot pay for its household this year. {unpaid} of its people go without, and know it."
+                : $"{house.Name} cannot pay for its household again, the {Counted.Nth(run)} year running: {unpaid} of its people go without.");
+        }
 
         var found = Found(w, house.Id);
         if (found.Count > 0) w.WorldFlags.Add(FoundFamilyFlag);

@@ -191,7 +191,7 @@ public sealed class PetitionFiefCommand : ICommand
     public PetitionFiefCommand(string actorId, string grantorId = "") { ActorId = actorId; _grantorId = grantorId; }
     private House? Chosen(World w, string houseId) => _grantorId.Length == 0 ? Grantor(w, houseId) : Grantors(w, houseId).FirstOrDefault(h => h.Id == _grantorId);
     /// <summary>What the head of a house thinks of a petitioner.</summary>
-    public static int RegardOf(World w, House grantor, Character petitioner) => Systems.Economy.HeadOf(w, grantor) is { } crown ? w.GetRelationship(crown.Id, petitioner.Id)?.Disposition ?? 0 : Need;
+    public static int RegardOf(World w, House grantor, Character petitioner) => Systems.Opinion.Voice(w, grantor) is { } crown ? Systems.Opinion.Of(w, crown, petitioner) : Need;
     /// <summary>The world a house would part with: its least peopled, never the capital.</summary>
     public static Holding? WouldGrant(World w, House grantor) =>
         w.HoldingsOf(grantor.Id).Where(h => h.IsPlanet && !(w.Galaxy is { Capital.Length: > 0 } g && g.Capital == h.SystemId)).OrderBy(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();

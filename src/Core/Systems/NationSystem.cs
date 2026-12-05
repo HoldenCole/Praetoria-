@@ -17,7 +17,8 @@ public sealed partial class NationSystem
     public const double NationPowerPerStrength = 1.0, NationReserve = 1.25, WinStrengthLoss = 0.4, WinHullLoss = 0.15, LossHullLoss = 0.3;
     public const int ScorePerBattle = 2, ExpeditionSupplyDrain = 10, ReadinessWin = 15, ReadinessLoss = 30, LegitimacyTriumph = 8, InfluenceTriumph = 4, LegitimacyDefeat = 6;
     /// <summary>One-turn flags this system raises in BeginTurn, cleared at the top of its next Tick.</summary>
-    public static readonly string[] TurnFlags = { "fleet_sailed_abroad", "expedition_returned", "expedition_lost", "expedition_victory", "expedition_defeat", "nation_subdued", "triumph", "war_lost_abroad", "raided_by_nation", "foreign_peace", "nation_freed" , "raid_met_at_the_march", "nation_succession", "nation_commander_fallen" };
+    public static readonly string[] TurnFlags = { "fleet_sailed_abroad", "expedition_returned", "expedition_lost", "expedition_victory", "expedition_defeat", "nation_subdued", "triumph", "war_lost_abroad", "raided_by_nation", "foreign_peace", "nation_freed" , "raid_met_at_the_march", SuccessionFlag, "nation_commander_fallen" };
+    public const string SuccessionFlag = "nation_succession";
     /// <summary>One-turn flags raised in EndTurn (by the Senate's vote or the player's order), cleared with the Senate's at the top of the next EndTurn so the next turn's events see them.</summary>
     public static readonly string[] SenateTurnFlags = { "foreign_war_declared", "peace_voted", "peace_voted_on_us" };
     public const string WarsCounter = "foreign_wars", ExpeditionsCounter = "expeditions", BattlesCounter = "foreign_battles", SubduedCounter = "nations_subdued", TributeCounter = "tribute_received", RaidsCounter = "foreign_raids", LostCounter = "foreign_wars_lost";
@@ -136,7 +137,7 @@ public sealed partial class NationSystem
         n.Ruler = ruler; if (great) MakeGreat(w, n, d, ruler, acclaimed: false);
         int shift = ruler.Nature switch { "warlike" => -10, "mild" => 10, "grasping" => 4, _ => 0 };
         if (!n.Subdued(w.Turn)) n.Disposition = Math.Clamp(n.Disposition + shift, -100, 100);
-        w.WorldCounters[SuccessionsCounter] = w.Counter(SuccessionsCounter) + 1; w.WorldFlags.Add("nation_succession");
+        w.WorldCounters[SuccessionsCounter] = w.Counter(SuccessionsCounter) + 1; w.WorldFlags.Add(SuccessionFlag); w.WorldFlags.Add(SuccessionFlag + ":" + n.Id);   // which nation, for the report (ReportFacts)
         w.Log($"{Styled(d, r, true)} of {d.Name} is dead{(killed ? "" : $" at {r.Age}")}. {(general ? $"The commander of its fleets takes the chair: {Styled(d, ruler, true)}" : $"{Styled(d, ruler, true)} follows")}, {ruler.Nature} by nature{(shift < 0 ? ", and no friend to the Reach" : shift > 0 ? ", and easier to deal with" : "")}.");
     }
 
@@ -218,6 +219,7 @@ public sealed partial class NationSystem
     private static void Open(World w)
     {
         foreach (var f in TurnFlags) w.WorldFlags.Remove(f);
+        w.WorldFlags.RemoveWhere(f => f.StartsWith(SuccessionFlag + ":", StringComparison.Ordinal));
         ClearMarks(w);
     }
 

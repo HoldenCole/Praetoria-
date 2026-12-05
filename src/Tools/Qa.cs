@@ -34,6 +34,7 @@ internal static class Qa
         var flagsSeen = new HashSet<string>();
         var deaths = new List<string>();
         var caesar = new Dictionary<string, int>(); var fell = new List<string>();
+        var repeats = new List<Repeats>();
         int runs = 0;
 
         Console.WriteLine($"=== QA — {Counted.Scenarios(scenarios.Count)} × {Counted.Seeds(o.Seeds)} × {turns} turns, randomised player ===\n");
@@ -46,7 +47,8 @@ internal static class Qa
                 string label = $"{sid} seed {seed}";
                 try
                 {
-                    var (worldA, histA) = Soak(contentRoot, content, sid, (ulong)seed, turns, o, fired, taken, tokens, oddities, label);
+                    var tally = new Repeats { Label = label }; repeats.Add(tally);
+                    var (worldA, histA) = Soak(contentRoot, content, sid, (ulong)seed, turns, o, fired, taken, tokens, oddities, label, tally);
                     foreach (var f in worldA.WorldFlags) flagsSeen.Add(f);
                     flagsSeen.UnionWith(FlagsEveryTurn);
                     if (worldA.IsDynastyDead) deaths.Add($"{label} (turn {worldA.Turn}): {WhyItEnded(worldA)}");
@@ -132,6 +134,8 @@ internal static class Qa
         foreach (var f in Directory.EnumerateFiles(Path.Combine(contentRoot, "events"), "*.json"))
             foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"""type"":\s*""worldFlag"",\s*""flag"":\s*""([^""]+)""")) readFlags.Add(m.Groups[1].Value);
         Section("Flags content reads that no run ever raised", readFlags.Where(f => !flagsSeen.Contains(f) && !flagsSeen.Any(x => x.StartsWith(f + ":"))).OrderBy(f => f, StringComparer.Ordinal));
+
+        Repeats.Print(repeats);
 
         Section("FAILURES", failures);
         Console.WriteLine(failures.Count == 0 && tokens.Count == 0 ? "\n=== QA PASSED ===" : $"\n=== QA FAILED — {Counted.Failures(failures.Count)}, {Counted.TokenIssues(tokens.Count)} ===");
@@ -239,7 +243,7 @@ internal static class Qa
     /// <summary>Every world flag seen at any BeginTurn of any recording run (the replay does not record).</summary>
     private static readonly HashSet<string> FlagsEveryTurn = new(StringComparer.Ordinal);
     private static (World world, string chronicle) Soak(string contentRoot, ContentDatabase content, string sid, ulong seed, int turns, Options o,
-        Dictionary<string, int>? fired, Dictionary<string, int>? taken, HashSet<string>? tokens, List<string>? oddities, string label)
+        Dictionary<string, int>? fired, Dictionary<string, int>? taken, HashSet<string>? tokens, List<string>? oddities, string label, Repeats? repeats = null)
     {
         var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), seed);
         world.Difficulty = o.Difficulty; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
@@ -248,20 +252,21 @@ internal static class Qa
         int histMark = 0;
         for (int t = 0; t < turns && !world.IsDynastyDead; t++)
         {
-            PlayTurn(tc, world, content, decisions, fired, taken, tokens, label);
+            PlayTurn(tc, world, content, decisions, fired, taken, tokens, label, repeats);
             if (oddities != null) { ScanChronicle(world, histMark, oddities, label); histMark = world.History.Count; }
         }
         return (world, string.Join("\n", world.History.Select(h => $"{h.Turn}|{h.Text}")));
     }
 
     private static void PlayTurn(TurnController tc, World world, ContentDatabase content, IRng decisions,
-        Dictionary<string, int>? fired, Dictionary<string, int>? taken, HashSet<string>? tokens, string label)
+        Dictionary<string, int>? fired, Dictionary<string, int>? taken, HashSet<string>? tokens, string label, Repeats? repeats = null)
     {
         var briefing = tc.BeginTurn();
         if (fired != null) foreach (var f in world.WorldFlags) FlagsEveryTurn.Add(f);   // the flags as the events see them, every turn — one-turn flags included
         foreach (var item in briefing)
         {
             if (fired != null) fired[item.Fired.Def.Id] = fired.GetValueOrDefault(item.Fired.Def.Id) + 1;
+            repeats?.Card(world, content, item.Fired);
             if (tokens != null) CheckText(item.Fired, content, world, tokens);
             var offered = tc.Offer(item).Where(c => c.Available).ToList();
             int roll = decisions.NextInt(0, 5);
@@ -274,7 +279,9 @@ internal static class Qa
             }
         }
         Act(tc, world, content, decisions, taken);
+        repeats?.Observe(world);
         tc.EndTurn();
+        repeats?.Observe(world);
     }
 
     private static readonly string[] Skills = { "administration", "charisma", "discipline", "economics", "engineering", "intrigue", "law", "leadership", "logistics", "oratory" };

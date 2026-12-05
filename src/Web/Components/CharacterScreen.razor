@@ -179,7 +179,7 @@
                         <div class="you-tie" data-tie="@t.Id">
                             <Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Alive="@ch.Alive" Accent="@(th?.AccentColor ?? "#888")" Size="46" Height="56" />
                             <div class="you-tie-who"><b>@t.Name</b><span>@t.Detail of @t.HouseName@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</span><RegardMade Lines="why" FromId="@t.Id" Sum="false" Class="you-tie-why" /></div>
-                            <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@Regard.Signed(t.Disposition)" ValueClass="@(t.Disposition < -20 ? "ui-down" : t.Disposition > 20 ? "ui-up" : "")" Tip="@($"What {t.Name} thinks of you, from −100 to +100, and why:\n{RegardWhy.Tip(w, t.Id, p.Id, c)}")" />
+                            <Meter Kind="diverging" Value="@t.Disposition" Max="100" Text="@Regard.Signed(t.Disposition)" ValueClass="@(t.Disposition < -20 ? "ui-down" : t.Disposition > 20 ? "ui-up" : "")" Tip="@RegardWhy.Card(w, t.Id, p.Id, c)" />
                         </div>
                     }
                 </Section>

@@ -25,7 +25,7 @@ public static class PersonActs
         if (me is not { Alive: true } || them is not { Alive: true } || them.Id == me.Id || Nation.IsHouse(them.HouseId) || World.Outsider(them.HouseId)) return list;   // a khan beyond the rim is no one to visit or slight
         var mine = w.House(me.HouseId); var theirs = w.House(them.HouseId); if (mine == null || theirs == null) return list;
         string pid = me.Id, him = Pronoun.Him(them); bool ours = them.HouseId == mine.Id, grown = them.Age >= DynastySystem.AgeOfMajority;
-        int regard = w.GetRelationship(them.Id, me.Id)?.Disposition ?? 0;
+        int regard = Opinion.Of(w, them.Id, me.Id);
 
         // a visit, or amends
         var visit = new SeekAllyCommand(pid, them.Id);

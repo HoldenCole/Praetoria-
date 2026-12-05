@@ -79,7 +79,7 @@ public static class EmptyPosts
                 if (w.Holding(v.Id) is not { } h) return null;
                 var posted = w.Holdings.Values.Where(x => x.Id != h.Id).Select(x => x.GovernorId).Where(id => id.Length > 0).ToHashSet();
                 var best = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= DynastySystem.AgeOfMajority && !c.Flags.Contains(DynastySystem.HiddenFlag)
-                        && (c.Id == head.Id || (!c.Flags.Contains(FamilySystem.DefiantFlag) && (w.GetRelationship(c.Id, head.Id)?.Disposition ?? 0) >= FamilySystem.DefyBelow)))
+                        && (c.Id == head.Id || (!c.Flags.Contains(FamilySystem.DefiantFlag) && Opinion.Of(w, c.Id, head.Id) >= FamilySystem.DefyBelow)))
                     .OrderByDescending(c => c.Skill("administration")).ThenBy(c => posted.Contains(c.Id)).ThenByDescending(c => c.Id == head.Id).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
                 return new EmptyPost(KeyOf(v), v.Kind, $"The governing of {Places.Holding(w, h)}", was, Presentation.Alerts.GovernorChair + h.Id, filled ? null : best,
                     best == null ? "nobody grown of the house can take it" : $"administration {best.Skill("administration")}{(best.Id == head.Id ? ", and you may govern it yourself" : "")}; naming a governor costs 1 influence",

@@ -24,6 +24,14 @@ public static class LifeSystem
     private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag };
 
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
+    /// <summary>How many times this elder has sat these two down: the second time is told as again (docs/EVENTS.md, fewer repeats).</summary>
+    public static string SatDownKey(string elderId, string a, string b) => "sat_down:" + elderId + ":" + a + ":" + b;
+    private static void SatDown(World w, Character e, Character a, Character b)
+    {
+        string key = SatDownKey(e.Id, a.Id, b.Id); int times = w.Counter(key) + 1; w.WorldCounters[key] = times;
+        w.Log(times == 1 ? $"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was."
+            : $"{e.Name} sits {a.Name} and {b.Name} down together again, the {Counted.Nth(times)} time. It is a little better between them.");
+    }
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
     /// <summary>Is this one of the people whose lives are written down: the player's house, the player's own character included?</summary>
     public static bool Followed(World w, Character c) => w.Protagonist is { } p && c.HouseId == p.HouseId;
@@ -331,7 +339,7 @@ public static class LifeSystem
                     if (Math.Min(Reg(a, b), Reg(b, a)) > QuarrelAt) continue;
                     foreach (var (x, y) in new[] { (a, b), (b, a) }) { RegardBook.Move(w, x.Id, y.Id, ElderPeace + more, RegardBook.Life); }
                     a.Flags.Add(PeaceMadeChar); b.Flags.Add(PeaceMadeChar); Mark(w, ElderPeaceFlag);
-                    e.Life!.Counsel = $"Sat {a.Name} and {b.Name} down together. It is better between them than it was."; w.Log($"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was."); return true;
+                    e.Life!.Counsel = $"Sat {a.Name} and {b.Name} down together. It is better between them than it was."; SatDown(w, e, a, b); return true;
                 }
             return false;
         }

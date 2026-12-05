@@ -127,7 +127,7 @@ public static class EducationSystem
 
     public const int AskEvery = 3, TeachLead = 2; public const string StudyRefusedFlag = "kin_would_not_study", StudyRefusedChar = "would_not_study";
     private static string AskedKey(string id) => "asked_to_study:" + id;
-    private static int RegardOf(World w, Character from, Character to) => w.GetRelationship(from.Id, to.Id)?.Disposition ?? 0;
+    private static int RegardOf(World w, Character from, Character to) => Opinion.Of(w, from, to);
 
     public static string? AskRefusal(World w, Character? head, Character? who, string skill)
     {

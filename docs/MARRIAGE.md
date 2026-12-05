@@ -90,6 +90,12 @@ A refusal costs 5 of the family's consent, and they answer once a year.
   a promised person is turned away.
 - **A suit brought to you.** Another house asking for one of your kin no longer simply takes them: the suit waits two
   years for the head's answer, with terms. Your kin has a view. Refuse someone they wanted and they hold it against you.
+  A suitor refused (or left unanswered) does not ask for that hand again for ten years, nor for **any other hand of the
+  house** in that time; when he asks again he says he asked before, and refused a **second** time he never asks for that
+  hand again, which the question says when he comes (2026-12-05, docs/PERSONA_PLAYTEST.md, wish 7: the same suitor three
+  times, and then for each of the house in turn). Measured with the events audit (486 game-years): the same suitor came
+  again 4 times, now none; in the soak (about 590 game-years), 7 times, now 6, each more than ten years on and none a third
+  time (docs/EVENTS.md, "Fewer repeats").
 - **Letting it drop**, at any time.
 
 ## The marriage afterwards

@@ -36,6 +36,7 @@ internal static class EventsAudit
     {
         public string Start = ""; public int Seed; public int Years; public bool LineEnded;
         public List<Shown> Cards = new(); public List<Flag> Flags = new(); public Dictionary<string, int> Held = new();
+        public Repeats Repeats = new();
     }
 
     public static int Run(Options o)
@@ -97,6 +98,8 @@ internal static class EventsAudit
 
         var known = flags.Where(t => Known.Contains(t.f.Kind)).ToList();
         int soonAll = games.Sum(x => TooSoon(x).Count());
+        Repeats.Print(games.Select(x => x.Repeats).ToList());
+
         Console.WriteLine($"\nKnown misfires seen: {known.Count}. Cards back within their waiting time: {soonAll}. Misfires of every kind: {flags.Count(t => t.f.Kind is not OneAnswer and not BackTooSoon)}. Shown with one answer open: {allOne}.");
         Console.WriteLine(known.Count == 0 && soonAll == 0 ? "=== EVENTS AUDIT PASSED ===" : "=== EVENTS AUDIT FAILED ===");
         return known.Count == 0 && soonAll == 0 ? 0 : 1;
@@ -142,6 +145,7 @@ internal static class EventsAudit
         {
             if (world.InAcademy) return;
             var key = (fired.Def.Id, head); int n = times.GetValueOrDefault(key);
+            game.Repeats.Card(world, content, fired);
             if (fired.Def.Repeatable && last.TryGetValue(key, out int was) && world.Turn - was < WaitAfter(fired.Def, n))
                 game.Flags.Add(new Flag { Kind = BackTooSoon, EventId = fired.Def.Id, Example = $"year {was} and again in year {world.Turn}, waiting time {Counted.Years(WaitAfter(fired.Def, n))}" });
             last[key] = world.Turn; times[key] = n + 1;
@@ -180,7 +184,9 @@ internal static class EventsAudit
                 NoteMarriage(world, inTheYear);
             }
             if (o.Act) { Qa.Act(tc, world, content, decisions, null); NoteMarriage(world, inTheYear); }
+            game.Repeats.Observe(world);
             tc.EndTurn();
+            game.Repeats.Observe(world);
             game.Years = world.Turn;
         }
         game.LineEnded = world.IsDynastyDead;

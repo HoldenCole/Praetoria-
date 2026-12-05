@@ -368,11 +368,7 @@ public static partial class LadderSystem
 
     /// <summary>What the head of one house thinks of the head of another: the one figure the Houses window shows (persona playtest E10).</summary>
     public static int HeadRegard(World w, House? of, House? toward) => Regard(w, of, toward);
-    private static int Regard(World w, House? of, House? toward)
-    {
-        var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;
-        return a != null && b != null && a.Id != b.Id ? w.GetRelationship(a.Id, b.Id)?.Disposition ?? 0 : 0;
-    }
+    private static int Regard(World w, House? of, House? toward) => Opinion.OfHouse(w, of, toward);
     private static void Shift(World w, House? of, House? toward, int by, string cause)
     {
         var a = of != null ? Economy.HeadOf(w, of) : null; var b = toward != null ? Economy.HeadOf(w, toward) : null;
@@ -415,8 +411,10 @@ public static partial class LadderSystem
             // only over a matter the two could go to law over, and not one they went to law over lately; a house with no quarrel with
             // anybody is not drawn into the player's (persona playtest E14: a suit every year, and one over a boundary against a house with no estates)
             string? mine = w.Protagonist?.HouseId;
+            // nor is the player's house drawn into one while it rests from the last (docs/LADDER.md, "The docket": wish 7, a suit every year)
+            bool rests = mine != null && !Rested(w, mine);
             var houses = docket.Value.houses.Where(h => h.Id != seat.HouseId && h.Id != mine && !taken.Contains(h.Id)).ToList();
-            var pairs = docket.Value.pairs.Where(x => x.a.Id != seat.HouseId && x.b.Id != seat.HouseId && !taken.Contains(x.a.Id) && !taken.Contains(x.b.Id) && OpenMatters(w, x.a, x.b).Count > 0).Take(6).ToList();
+            var pairs = docket.Value.pairs.Where(x => x.a.Id != seat.HouseId && x.b.Id != seat.HouseId && !taken.Contains(x.a.Id) && !taken.Contains(x.b.Id) && !(rests && (x.a.Id == mine || x.b.Id == mine)) && OpenMatters(w, x.a, x.b).Count > 0).Take(6).ToList();
             var pick = pairs;
             if (pick.Count > 0) { var x = pick[(int)(Hash(b.Id) % (uint)pick.Count)]; b.HouseA = x.a.Id; b.HouseB = x.b.Id; }
             else if (houses.Count >= 2) { int i = (int)(Hash(b.Id) % (uint)houses.Count); b.HouseA = houses[i].Id; b.HouseB = houses[(i + 1) % houses.Count].Id; }
@@ -425,7 +423,10 @@ public static partial class LadderSystem
             if (open.Count == 0) { b.HouseA = ""; b.HouseB = ""; }   // nothing they could go to law over: the bench sits, and rises
             if (b.HouseA.Length > 0)
             {
-                b.Matter = open[(int)(Hash(b.Id + ":matter") % (uint)open.Count)];
+                // against the player's house, a matter it has not gone to law over lately with anybody, where there is one
+                var fresh = mine != null && (b.HouseA == mine || b.HouseB == mine) ? open.Where(m => !LatelyOver(w, mine, m)).ToList() : open;
+                if (fresh.Count == 0) fresh = open;
+                b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)];
                 b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB; taken.Add(b.HouseA); taken.Add(b.HouseB);
                 // who brought it (docs/LADDER.md, "The docket"): the house whose head thinks worse of the other. The player's house
                 // brings a suit only when its head says so, so a case the bench draws up that names it is the other house's.
@@ -651,7 +652,7 @@ public static partial class LadderSystem
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && !b.Held).ToList())   // a held suit waits for its hearing
         {
             b.Choice = "left"; MoveTrust(w, -1);
-            if (p != null && b.HolderId == p.Id) w.Log($"The business of {p.Name}'s office went undone last year, and the clerks closed it. It was noticed.");
+            if (p != null && b.HolderId == p.Id) Undone(w, p);
         }
         w.OfficeWork.RemoveAll(b => b.Turn < w.Turn - 1); SuitsForgotten(w);
         var taken = new HashSet<string>(); (List<House> houses, List<(House a, House b, int heat)> pairs)? docket = null;

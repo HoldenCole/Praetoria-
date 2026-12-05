@@ -109,13 +109,38 @@ public static partial class LadderSystem
     public static bool Fresh(World w, string a, string b, string matter) => w.Counter(SuitCooldownKey(a, b, matter)) <= w.Turn;
     /// <summary>The year two houses may go to law again over a matter, or 0 if they may now.</summary>
     public static int FreshFrom(World w, string a, string b, string matter) => Fresh(w, a, b, matter) ? 0 : w.Counter(SuitCooldownKey(a, b, matter));
-    /// <summary>A suit between two houses over a matter is entered: not again for <see cref="SuitYears"/>.</summary>
-    private static void Sued(World w, string a, string b, string matter) { if (matter.Length > 0) w.WorldCounters[SuitCooldownKey(a, b, matter)] = w.Turn + SuitYears; }
+    /// <summary>A suit between two houses over a matter is entered: not again for <see cref="SuitYears"/>. Where it names the player's
+    /// house, the house rests from the bench for <see cref="SuitRestYears"/>, and the matter is marked for it whoever the other house is.</summary>
+    private static void Sued(World w, string a, string b, string matter)
+    {
+        if (matter.Length > 0) w.WorldCounters[SuitCooldownKey(a, b, matter)] = w.Turn + SuitYears;
+        if (w.Protagonist?.HouseId is { } mine && (a == mine || b == mine))
+        {
+            w.WorldCounters[AtLawKey(mine)] = w.Turn + SuitRestYears;
+            if (matter.Length > 0) w.WorldCounters[LawMatterKey(mine, matter)] = w.Turn + SuitYears;
+        }
+    }
     /// <summary>The marks of suits long past are let go.</summary>
     private static void SuitsForgotten(World w)
     {
-        foreach (var k in w.WorldCounters.Where(kv => kv.Key.StartsWith("suit_cd:", StringComparison.Ordinal) && kv.Value <= w.Turn).Select(kv => kv.Key).ToList()) w.WorldCounters.Remove(k);
+        foreach (var k in w.WorldCounters.Where(kv => (kv.Key.StartsWith("suit_cd:", StringComparison.Ordinal) || kv.Key.StartsWith("at_law:", StringComparison.Ordinal) || kv.Key.StartsWith("law_matter:", StringComparison.Ordinal)) && kv.Value <= w.Turn).Select(kv => kv.Key).ToList())
+            w.WorldCounters.Remove(k);
     }
+
+    // ---------------- how often the bench draws the player's house into a suit (docs/PERSONA_PLAYTEST.md, wish 7) ----------------
+
+    /// <summary>The years after a suit that names the player's house (drawn up by the bench, or brought by the house) before the bench
+    /// draws the house into another. It drew the house into one in a year of every three, in some games every year, and over the same
+    /// matter again within five years: "a lawsuit every single year" (docs/LADDER.md, "The docket": at most two a decade).</summary>
+    public const int SuitRestYears = 5;
+    private static string AtLawKey(string houseId) => "at_law:" + houseId;
+    private static string LawMatterKey(string houseId, string matter) => "law_matter:" + houseId + ":" + matter;
+    /// <summary>Whether the bench may draw the house into a suit this year: not while it rests from the last one.</summary>
+    public static bool Rested(World w, string houseId) => w.Counter(AtLawKey(houseId)) <= w.Turn;
+    /// <summary>The year the bench may draw the house into a suit again, or 0 if it may now.</summary>
+    public static int RestedFrom(World w, string houseId) => Rested(w, houseId) ? 0 : w.Counter(AtLawKey(houseId));
+    /// <summary>Whether the house went to law over a matter, with any house, in the last <see cref="SuitYears"/>.</summary>
+    public static bool LatelyOver(World w, string houseId, string matter) => w.Counter(LawMatterKey(houseId, matter)) > w.Turn;
     /// <summary>What two houses could go to law over at all, in the order of <see cref="Matters"/>: a boundary only between houses that
     /// hold worlds in one region, an inheritance only where one of the one house is of the other's blood, the salvage of a wreck only
     /// where the two have fought or are at war; a debt or a contract between any two houses.</summary>

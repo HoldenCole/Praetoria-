@@ -186,7 +186,7 @@
                                 <td>@h.HeadName <span class="ui-dim">@h.HeadRank</span></td>
                                 <td><span class="ac-party" style="--pc:@h.PartyAccent"><i></i>@h.Party.Replace("The ", "")</span></td>
                                 <td class="n">@h.Weight</td><td class="n">@h.Worlds</td><td class="n">@h.Hulls</td>
-                                <td class="n"><b class="@(Regard.Tone(h.Disposition) == "down" ? "ui-down" : Regard.Tone(h.Disposition) == "up" ? "ui-up" : "")" title="@($"{h.HeadName} {Regard.Thinks(h.Disposition)} ({Regard.Signed(h.Disposition)})")">@Signed(h.Disposition)</b></td>
+                                <td class="n"><b class="@(Regard.Tone(h.Disposition) == "down" ? "ui-down" : Regard.Tone(h.Disposition) == "up" ? "ui-up" : "")" title="@(w.House(h.Id) is { } ah ? RegardWhy.HouseCard(w, ah, c) : $"{h.HeadName} {Regard.Thinks(h.Disposition)} ({Regard.Signed(h.Disposition)})")" data-regard="@h.Disposition">@Signed(h.Disposition)</b></td>
                             </tr>
                         }
                         </ChildContent>
@@ -218,7 +218,7 @@
                             <Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Alive="@k.Alive" Accent="@k.Accent" Size="46" Height="56" Opens="false" />
                             <span class="nm"><b>@k.Name</b>@if (k.StandardAccent != null) { <i class="ac-std" style="background:@k.StandardAccent" title="@k.StandardName"></i> }<span class="k">of @k.HouseName</span></span>
                             <span class="ac-score"><span class="ui-trk"><i class="ui-fill" style="width:@(100 * k.Score / maxScore)%;--mc:@k.Accent"></i></span><b>@k.Score</b></span>
-                            <span class="ac-disp" title="@(k.You ? "You" : $"What {k.Name} thinks of you, from −100 to +100")">@if (!k.You) { <Icon Name="shaking-hands" Tone="@(k.Disposition < -20 ? "ember" : k.Disposition > 20 ? "good" : "ivory")" Size="16" /><b class="@(k.Disposition < -20 ? "ui-down" : k.Disposition > 20 ? "ui-up" : "")">@Signed(k.Disposition)</b>@if (k.Bond.Length > 0) { <span class="k">@k.Bond</span> } } else { <span class="ac-tag">you</span> }</span>
+                            <span class="ac-disp" title="@(k.You ? "You" : RegardWhy.Card(w, k.Id, pid, c))" data-regard="@k.Disposition">@if (!k.You) { <Icon Name="shaking-hands" Tone="@(k.Disposition < -20 ? "ember" : k.Disposition > 20 ? "good" : "ivory")" Size="16" /><b class="@(k.Disposition < -20 ? "ui-down" : k.Disposition > 20 ? "ui-up" : "")">@Signed(k.Disposition)</b>@if (k.Bond.Length > 0) { <span class="k">@k.Bond</span> } } else { <span class="ac-tag">you</span> }</span>
                             <span class="ac-flags">@foreach (var f in k.Marks) { <span class="ac-tag warn">@f</span> }</span>
                         </div>
                         @if (isFocus)
@@ -228,7 +228,7 @@
                                 <div class="sc-body">
                                     <div class="sc-name"><b>@k.Name</b> <span class="ui-dim">of @k.HouseName · @k.Age</span></div>
                                     <div>a @k.HouseStyle's house@(k.StandardName != null ? $" · {k.StandardName}" : "")@(k.Alive ? "" : " · did not come back")</div>
-                                    @if (!k.You) { <div><b class="@(k.Disposition < -20 ? "ui-down" : k.Disposition > 20 ? "ui-up" : "")">@Signed(k.Disposition) toward you</b>@(k.Bond.Length > 0 ? $" · {k.Bond}" : "")</div> }
+                                    @if (!k.You) { <div><b class="@(k.Disposition < -20 ? "ui-down" : k.Disposition > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, k.Id, pid, c)">@Signed(k.Disposition) toward you</b>@(k.Bond.Length > 0 ? $" · {k.Bond}" : "")</div> }
                                     <div class="ui-dim">@(k.BestAt.Length > 0 ? "best at " + k.BestAt : "untried")</div>
                                     <div class="ui-dim">@(k.You ? "You." : "You will sit beside this house in the Senate for the rest of your life.")</div>
                                 </div>

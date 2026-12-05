@@ -99,13 +99,13 @@
             @foreach (var (ab, asWhat) in AskAbove.Above(w, house.Id))
             {
                 /* what may be asked of those above you (docs/PLAYTHROUGH.md, Medium, The Senate, P6, P17 and P54) */
-                string abId = ab.Id; int abRegard = AskAbove.RegardOf(w, ab, house);
+                string abId = ab.Id; int abRegard = Opinion.OfHouse(w, ab, house);
                 var coin = new AskAboveCommand(pid, abId, AskAbove.Coin, c.Offices, senate); string? coinNo = coin.Refusal(G.Ctx);
                 var backing = new AskAboveCommand(pid, abId, AskAbove.Backing, c.Offices, senate); string? backNo = backing.Refusal(G.Ctx);
                 <div data-ask-above="@abId">
                     <Row Name="@("Ask " + ab.Name)" Wrap="true" Class="sn-pr acts-under" Tip="What is given is a favour owed: you settle it by voting for the next motion that house moves of its own (not one it moved at your asking, nor one that strikes at your house).">
                         <Picture><span class="sn-arms"><Sigil HouseId="@ab.Id" Accent="@ab.AccentColor" Size="30" /></span></Picture>
-                        <Sub>@Cap(asWhat). Its head thinks <b class="@(abRegard >= AskAbove.AskAt ? "ui-up" : "ui-warn-t")">@SenateScreen.Signed(abRegard)</b> of you and hears a request at @SenateScreen.Signed(AskAbove.AskAt). What is given is a favour owed: you settle it by voting for the next motion that house moves of its own (not one it moved at your asking, nor one that strikes at your house).</Sub>
+                        <Sub>@Cap(asWhat). Its head thinks <b class="@(abRegard >= AskAbove.AskAt ? "ui-up" : "ui-warn-t")" title="@RegardWhy.HouseCard(w, ab, c)" data-regard="@abRegard">@SenateScreen.Signed(abRegard)</b> of you and hears a request at @SenateScreen.Signed(AskAbove.AskAt). What is given is a favour owed: you settle it by voting for the next motion that house moves of its own (not one it moved at your asking, nor one that strikes at your house).</Sub>
                         <Action><span>
                             <Plate Label="For coin" Small="true" Icon="credits" Locked="@(coinNo != null)" Disabled="@(coinNo != null)" Tip="@(coinNo ?? coin.Says(w))" CostIcon="credits" CostText="@Money.Show(AskAbove.CoinOf(ab))" OnClick='() => G.Ask("Ask " + ab.Name + " for coin?", coin.Says(w), "Ask", () => G.Execute(coin))' data-ask-coin="1" />
                             <Plate Label="For its backing for consul" Small="true" Icon="podium" Locked="@(backNo != null)" Disabled="@(backNo != null)" Tip="@(backNo ?? backing.Says(w))" OnClick='() => G.Ask("Ask " + ab.Name + " for its backing?", backing.Says(w), "Ask", () => G.Execute(backing))' data-ask-backing="1" />

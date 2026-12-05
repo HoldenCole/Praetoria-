@@ -179,8 +179,9 @@ public sealed class ProgressionSystem
         {
             var m = Senate!.Add(w, h.Id, PetitionKind, h.Id, titleId: next.Id); m.Votes[h.Id] = 1;
             w.WorldCounters[AskedKey(h.Id, next.Id)] = w.Turn + AskAgainYears;   // turned away, it may ask again sooner than the chamber's ten years
-            if (w.Protagonist != null && h.Id != w.Protagonist.HouseId)
-                w.Tell("info", $"{h.Name} petitions the Senate for the rank of {next.NameIn(w.Era)}. The chamber votes at the year's end, and your house has a vote", "senate:chamber", h.Id);
+            int times = w.Counter("petitioned:" + h.Id + ":" + next.Id) + 1; w.WorldCounters["petitioned:" + h.Id + ":" + next.Id] = times;
+            if (w.Protagonist != null && h.Id != w.Protagonist.HouseId)   // turned away before, it is said to ask again, and how often (wish 7)
+                w.Tell("info", $"{h.Name} petitions the Senate for the rank of {next.NameIn(w.Era)}{(times > 1 ? $" again, the {Counted.Nth(times)} time of asking" : "")}. The chamber votes at the year's end, and your house has a vote", "senate:chamber", h.Id);
             return m;
         }
         h.Title = next.Id; Rose(w, h.Id);

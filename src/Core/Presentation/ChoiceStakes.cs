@@ -1,5 +1,6 @@
 using Praetoria.Core.Events;
 using Praetoria.Core.State;
+using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
@@ -102,7 +103,7 @@ public static class ChoiceStakes
                 }
                 case AdjustRelationshipEffect a when ctx.Binding.TryGet(a.To, out var to) && to == player.Id && ctx.Binding.TryGet(a.From, out var from) && from != player.Id && ctx.World.Char(from) is { } who && a.Delta != 0:
                 {
-                    int now = ctx.World.GetRelationship(who.Id, player.Id)?.Disposition ?? 0;
+                    int now = Opinion.Of(ctx.World, who.Id, player.Id);
                     regard.Add(new StakeItem("regard", "shaking-hands", a.Delta, Signed(a.Delta), who.Name + " thinks " + (a.Delta > 0 ? "better" : "worse") + " of you", a.Delta > 0,
                         Counted.Figure(now), Counted.Figure(Math.Clamp(now + a.Delta, -100, 100)), who.Id));
                     break;
@@ -269,7 +270,7 @@ public static class ChoiceStakes
                 return (want == t.Present ? "needs one who is " : "not for one who is ") + trait + (yours.Length > 0 ? $" (you are {yours})" : "");
             }
             case RankCondition k: return want ? (k.VsRole != null ? "needs a higher rank in the service than " + Who(ctx, k.VsRole) : $"needs rank {Op(k.Op)} {k.Value} in the service") : "not at your rank in the service";
-            case RelationshipCondition rel: { ctx.Binding.TryGet(rel.From, out var f); ctx.Binding.TryGet(rel.To, out var to); int now = f != null && to != null ? ctx.World.GetRelationship(f, to)?.Disposition ?? 0 : 0; string who = ctx.World.Char(f ?? "")?.Name ?? "they"; return want ? $"needs {who} to think {Op(rel.Op)} {rel.Value} of {(to == ctx.World.ProtagonistId ? "you" : ctx.World.Char(to ?? "")?.Name ?? "them")} (now {now})" : $"not while {who} thinks so of you"; }
+            case RelationshipCondition rel: { ctx.Binding.TryGet(rel.From, out var f); ctx.Binding.TryGet(rel.To, out var to); int now = f != null && to != null ? Opinion.Of(ctx.World, f, to) : 0; string who = ctx.World.Char(f ?? "")?.Name ?? "they"; return want ? $"needs {who} to think {Op(rel.Op)} {rel.Value} of {(to == ctx.World.ProtagonistId ? "you" : ctx.World.Char(to ?? "")?.Name ?? "them")} (now {now})" : $"not while {who} thinks so of you"; }
             case WealthCondition wl: return want ? $"needs a house {Op(wl.Op)} {wl.Tier.Replace('_', ' ')} in wealth" : "not for a house so rich";
             case TitleCondition tt: return (want == tt.Present ? "needs the rank of " : "not for a ") + Progression.Title.StyleOf(tt.TitleId, ctx.World.Era);
             case ClaimCondition cl: return want == cl.Present ? "needs a claim to the rank of " + Progression.Title.StyleOf(cl.TitleId, ctx.World.Era) : "not while the house holds that claim";
