@@ -277,7 +277,7 @@ public static partial class VoteMarks
             return;
         }
         FactionSystem.AddAffinity(w, mine, bench.LeaderHouseId, -FactionSystem.BreakWhipAffinity);
-        if (w.Protagonist is { } me) { var r = w.Relationship(leader.Id, me.Id); r.Disposition = Math.Clamp(r.Disposition - FactionSystem.BreakWhipDisposition, -100, 100); }
+        if (w.Protagonist is { } me) { RegardBook.Move(w, leader.Id, me.Id, -FactionSystem.BreakWhipDisposition, RegardBook.Pledge); }
         w.Tell("warn", $"You promised {them} that your house would vote at the next vote of {bench.Name}, and it stayed in its seat: {leader.Name} thinks {FactionSystem.BreakWhipDisposition} the worse of you, and your tie to the bench is weaker by {FactionSystem.BreakWhipAffinity}.", "senate:offices", bench.LeaderHouseId);
         w.Log($"{you} stayed in its seat at the vote, though it had promised {them} it would not.");
     }

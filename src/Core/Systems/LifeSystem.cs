@@ -72,7 +72,7 @@ public static class LifeSystem
     public static void Send(World w, Character head, Character who)
     {
         head.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who.Age), who.Health + 6); bool was = who.Flags.Remove(IllChar);
-        var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + 8, -100, 100);
+        RegardBook.Move(w, who.Id, head.Id, 8, RegardBook.Life);
         w.Log(was ? $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is well again and does not forget it." : $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is the better for it.");
     }
     public static void Physicians(World w, Character who)
@@ -178,7 +178,7 @@ public static class LifeSystem
         Note(w, head, "retired", $"Laid down the headship of {house?.Name} in life, to {heir.Name}.");
         DynastySystem.HandOver(w, heir);
         head.Flags.Add(RetiredChar); heir.MentorId = head.Id; heir.JoinedTurn = w.Turn; if (house != null) { LegitimacyBook.Move(w, house, 2, LegitimacyBook.Family, "The head laid the house down in life"); if (house.NamedHeirId == heir.Id) house.NamedHeirId = ""; }
-        foreach (var (a, b) in new[] { (heir.Id, head.Id), (head.Id, heir.Id) }) { var r = w.Relationship(a, b); r.Disposition = Math.Clamp(r.Disposition + 10, -100, 100); }
+        foreach (var (a, b) in new[] { (heir.Id, head.Id), (head.Id, heir.Id) }) { RegardBook.Move(w, a, b, 10, RegardBook.Life); }
         Mark(w, RetiredNowFlag);
     }
 
@@ -257,7 +257,7 @@ public static class LifeSystem
         foreach (var (id, since) in p.Life.Friends.Where(kv => w.Turn - kv.Value >= OldTieYears).OrderBy(kv => kv.Key, StringComparer.Ordinal))
         {
             var o = w.Char(id)!; o.Flags.Add(OldFriendChar); w.WorldFlags.Add(OldFriendFlag);
-            var r = w.Relationship(id, p.Id); if (r.Disposition < 80) r.Disposition++;   // it deepens
+            if ((w.GetRelationship(id, p.Id)?.Disposition ?? 0) < 80) RegardBook.Move(w, id, p.Id, 1, RegardBook.OldFriend);   // it deepens
             if (Once(p, "friend:" + id)) Note(w, p, "friend", $"{o.Name} of {w.House(o.HouseId)?.Name} had been a friend for {OldTieYears} years.");
             _ = since;
         }
@@ -304,7 +304,7 @@ public static class LifeSystem
                 foreach (var b in grown.Where(b => string.CompareOrdinal(a.Id, b.Id) < 0))
                 {
                     if (Math.Min(Reg(a, b), Reg(b, a)) > QuarrelAt) continue;
-                    foreach (var (x, y) in new[] { (a, b), (b, a) }) { var r = w.Relationship(x.Id, y.Id); r.Disposition = Math.Clamp(r.Disposition + ElderPeace + more, -100, 100); }
+                    foreach (var (x, y) in new[] { (a, b), (b, a) }) { RegardBook.Move(w, x.Id, y.Id, ElderPeace + more, RegardBook.Life); }
                     a.Flags.Add(PeaceMadeChar); b.Flags.Add(PeaceMadeChar); Mark(w, ElderPeaceFlag);
                     e.Life!.Counsel = $"Sat {a.Name} and {b.Name} down together. It is better between them than it was."; w.Log($"{e.Name} sits {a.Name} and {b.Name} down together, and it is better between them than it was."); return true;
                 }
@@ -320,7 +320,7 @@ public static class LifeSystem
             var friend = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).Select(h => Economy.HeadOf(w, h))
                 .Where(o => o is { Alive: true } && Reg(o, e) >= 30 && Reg(o, p) < 60).OrderByDescending(o => Reg(o!, e)).ThenBy(o => o!.Id, StringComparer.Ordinal).FirstOrDefault();
             if (friend == null) return false;
-            var r = w.Relationship(friend.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition + ElderSpeaks + more, -100, 100);
+            RegardBook.Move(w, friend.Id, p.Id, ElderSpeaks + more, RegardBook.Life);
             e.Life!.Counsel = $"Spoke for {p.Name} to {friend.Name} of {w.House(friend.HouseId)?.Name}, who still thinks well of the old head."; return true;
         }
         if (asked == AskPeace && Peace(AskedMore) || asked == AskEase && Ease(AskedMore, 1) || asked == AskSpeak && Speak(AskedMore)) { e.Life.Counsel += " You had asked it."; return; }

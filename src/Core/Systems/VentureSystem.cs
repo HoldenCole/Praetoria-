@@ -137,7 +137,7 @@ public sealed class VentureSystem
         if (price < Insult(w, b, buyerId))
         {
             LastWordIs(ask);
-            if (sellerHead != null && buyerHead != null && sellerHead.Id != buyerHead.Id) { var r = w.Relationship(sellerHead.Id, buyerHead.Id); r.Disposition = Math.Clamp(r.Disposition - InsultRegard, -100, 100); }
+            if (sellerHead != null && buyerHead != null && sellerHead.Id != buyerHead.Id) { RegardBook.Move(w, sellerHead.Id, buyerHead.Id, -InsultRegard, RegardBook.Venture); }
             w.Log($"{buyer.Name} offers {Money.Credits(price)} for the {name}, which {seller.Name} asks {Money.Show(ask)} for. {seller.Name} does not answer.");
             return $"{seller.Name} takes {Money.Show(price)} for the {name} as an insult and does not answer: {sellerHead?.Name ?? "its head"} thinks {InsultRegard} the worse of you. It is {Money.Show(ask)} or nothing this year.";
         }
@@ -195,7 +195,7 @@ public sealed class VentureSystem
         var seller = HeadOfHouse(w, b.OwnerId); var buyerHead = HeadOfHouse(w, buyerId);
         Transfer(w, b, buyer, price, "buys");
         /* a house that is sold what it bid for remembers who sold it: the venture goes on whole in its hands, where the open market would have broken it up */
-        if (seller != null && buyerHead != null && seller.Id != buyerHead.Id) { var r = w.Relationship(buyerHead.Id, seller.Id); r.Disposition = Math.Clamp(r.Disposition + PrivateSaleRegard, -100, 100); }
+        if (seller != null && buyerHead != null && seller.Id != buyerHead.Id) { RegardBook.Move(w, buyerHead.Id, seller.Id, PrivateSaleRegard, RegardBook.Venture); }
         return true;
     }
     /// <summary>What the head of a house that is sold a venture at its bid thinks the better of the seller for it.</summary>
@@ -276,7 +276,7 @@ public sealed class VentureSystem
     public void Settle(World w, Character head, Business b, Character on)
     {
         b.HeldById = on.Id; Bump(w, SettledCounter); if (w.House(head.HouseId) is { } hs && hs.PledgedId == b.Id) hs.PledgedId = "";   // what is someone's own is no longer the house's to pledge
-        if (on.Id != head.Id) { var r = w.Relationship(on.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + SettleRegard, -100, 100); LifeSystem.Note(w, on, "venture", $"Was given the {b.Name} as their own."); }
+        if (on.Id != head.Id) { RegardBook.Move(w, on.Id, head.Id, SettleRegard, RegardBook.Venture); LifeSystem.Note(w, on, "venture", $"Was given the {b.Name} as their own."); }
         w.Log(on.Id == head.Id ? $"{head.Name} takes the {b.Name} as {Pronoun.His(head)} own, apart from the house." : $"{head.Name} settles the {b.Name} on {on.Name}. It is {Pronoun.Hers(on)}: what it earns, and the say in selling it.");
     }
     /// <summary>A venture that is someone's own is not sold, listed or given up over their head: they must think well enough of
@@ -294,7 +294,7 @@ public sealed class VentureSystem
         if (from.Id != w.Protagonist?.HouseId || b.FounderId.Length == 0 || w.Char(b.FounderId) is not { Alive: true } founder || founder.HouseId != from.Id) return;
         var head = Economy.HeadOf(w, from); if (head == null || head.Id == founder.Id) return;
         int cut = price * FounderCutPct / 100; from.Treasury.Credits -= cut; founder.Purse += cut; Bump(w, FounderCutCounter, cut);
-        var r = w.Relationship(founder.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - (b.LosingYears > 0 ? SoldFailingRegard : SoldOverRegard), -100, 100);
+        RegardBook.Move(w, founder.Id, head.Id, -((b.LosingYears > 0 ? SoldFailingRegard : SoldOverRegard)), RegardBook.Venture);
         w.Log($"{founder.Name} founded the {b.Name}; {Money.Credits(cut)} of its price are {Pronoun.Hers(founder)}, and {Pronoun.He(founder)} {Pronoun.Is(founder)} {(b.LosingYears > 0 ? "sorry" : "not glad")} to see it go.");
     }
     /// <summary>The year's earnings of every venture that is someone's own are paid over to them, as far as the treasury goes.

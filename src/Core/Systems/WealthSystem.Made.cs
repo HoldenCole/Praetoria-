@@ -372,7 +372,7 @@ public static partial class WealthSystem
             w.WorldCounters.Remove(key); Count(w, FavoursCalledKey);
             if (ower != mine) continue;
             var theirs = Economy.HeadOf(w, proposer); var me = w.Protagonist; bool kept = m.Votes.TryGetValue(mine!, out int cast) && cast > 0;
-            Regard(w, theirs, me, kept ? FavourKept : -FavourBroken); Count(w, kept ? FavoursKeptKey : FavoursBrokenKey); w.WorldCounters.Remove(DealingsSystem.CalledKey(mine!, proposer.Id));
+            Regard(w, theirs, me, kept ? FavourKept : -FavourBroken, cause: RegardBook.Favour); Count(w, kept ? FavoursKeptKey : FavoursBrokenKey); w.WorldCounters.Remove(DealingsSystem.CalledKey(mine!, proposer.Id));
             DealingsSystem.Remember(w, kept ? DealingsSystem.FavourKeptKind : DealingsSystem.FavourBrokenKind, mine!, proposer.Id);
             w.Tell(kept ? "good" : "warn", kept ? $"{proposer.Name} called in the favour you owed it on its motion, and you voted for it. The account is even, and its head thinks {FavourKept:+0;-0} of you."
                 : $"{proposer.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks {-FavourBroken:+0;-0} of you.", "houses", proposer.Id);
@@ -451,7 +451,7 @@ public static partial class WealthSystem
             if (Refuses(w, to, head, RefuseFavourAt, mine)) continue;   // they will not be put under an obligation to this house
             a.Treasury.Credits -= FavourCost;
             w.Heirlooms.Add(new Heirloom { Id = $"gift_{a.Id}_{to.HouseId}_{w.Turn:D4}o", Name = $"the {Bare(a)} orrery", Kind = Orrery, HolderId = to.Id, OfHouseId = to.HouseId, FromHouseId = a.Id, Value = OrreryValue });
-            Regard(w, to, head, FavourRegard); Regard(w, head, to, FavourRegard); Owe(w, to.HouseId, a.Id); Count(w, FavourGiftsKey);
+            Regard(w, to, head, FavourRegard, cause: RegardBook.Favour); Regard(w, head, to, FavourRegard, cause: RegardBook.Favour); Owe(w, to.HouseId, a.Id); Count(w, FavourGiftsKey);
             if (to.HouseId == mine) { Mark(w, AsksFavourFlag); head.Flags.Add(AsksFavourChar); w.Log($"{head.Name} of {a.Name} sends you an orrery. {a.Name} has a motion before the Senate."); }
         }
     }

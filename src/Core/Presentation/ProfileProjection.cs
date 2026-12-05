@@ -11,7 +11,8 @@ public sealed record ProfileKin(string Id, string Name, string Relation, int Age
 /// <summary>Something they did, with the year and the age they did it at.</summary>
 public sealed record ProfileDeed(int Turn, int Age, string Kind, string Text);
 /// <summary>What one person thinks of another: the figure, a word for it, the bond between them and why.</summary>
-public sealed record ProfileRegard(int Disposition, string Word, string Bond, IReadOnlyList<string> Reasons);
+/// <param name="Why">The figure cause by cause, adding up to it (docs/QOL_PLAYTEST.md, item 12): what they think of you, and nothing for what you think of them.</param>
+public sealed record ProfileRegard(int Disposition, string Word, string Bond, IReadOnlyList<string> Reasons, IReadOnlyList<RegardLine>? Why = null);
 
 /// <summary>A person, for the profile any portrait opens (docs/ART_DIRECTION.md, "Portraits and profiles"). The same card for the player,
 /// a relative, the head of a rival house or a khan beyond the rim: who they are, what they are, what they think of you and you of them,
@@ -81,7 +82,7 @@ public static class ProfileProjection
         if (me != null && !you)
         {
             var toMe = w.GetRelationship(c.Id, me.Id); var fromMe = w.GetRelationship(me.Id, c.Id);
-            theirs = new ProfileRegard(toMe?.Disposition ?? 0, RegardWord(toMe?.Disposition ?? 0), Bond(toMe), Reasons(w, c, me, house));
+            theirs = new ProfileRegard(toMe?.Disposition ?? 0, RegardWord(toMe?.Disposition ?? 0), Bond(toMe), Reasons(w, c, me, house), RegardWhy.Of(w, c.Id, me.Id, content));
             yours = new ProfileRegard(fromMe?.Disposition ?? 0, RegardWord(fromMe?.Disposition ?? 0), Bond(fromMe), Array.Empty<string>());
         }
 

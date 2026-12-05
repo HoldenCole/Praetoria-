@@ -164,9 +164,16 @@
             <div class="sn-ent rung-row lad open top" data-rung-office="consul">
                 <span class="sn-ic lad-node" title="The top of the ladder"><Icon Name="podium" Tone="ivory" Size="20" /></span>
                 <div class="sn-ent-main">
-                    <div class="sn-hd"><b class="sn-nm">Consul</b><span class="sn-sub">2 seats · from @SenateActs.AgeFor(w, consul.MinAge) · must have been @(offices.Rung(consul.Requires)?.Name.ToLowerInvariant() ?? "praetor") · elected every tenth year</span></div>
+                    <div class="sn-hd"><b class="sn-nm">Consul</b><span class="sn-sub">2 seats · from @SenateActs.AgeFor(w, consul.MinAge) · must have been @(offices.Rung(consul.Requires)?.Name.ToLowerInvariant() ?? "praetor") · elected every tenth year, next at the end of year @(w.Turn + ElectionSystem.CountIn(w))</span></div>
                     <div class="sn-tx">@(consulMan != null ? $"{(consulMan.Id == pid ? "You are" : consulMan.Name + " is")} of an age and a record to stand for the house." : consulAway != null ? "Nobody of the house may stand for consul who is in the capital." : $"Nobody of the house is yet {SenateActs.AgeFor(w, consul.MinAge)} and has been praetor. The house cannot stand for consul.")</div>
                     @if (consulAway != null && TriumphSystem.AwaySays(w, consulAway) is { } consulNo) { <div class="sn-note warn" data-consul-away="@consulAway.Id"><Icon Name="eagle-emblem" Tone="brass" Size="15" /><span>@Cap(consulNo).@(consulMan != null ? " Until then the house would stand in the person of " + consulMan.Name + "." : string.Empty)</span></div> }
+                    @{ /* the plate to stand for consul here as well as under Offices (docs/QOL_PLAYTEST.md, item 14) */
+                       var standNo = new StandForConsulCommand(pid, offices).Refusal(G.Ctx); bool consulStanding = w.HasFlag(ElectionSystem.StandFlag(house.Id)); bool forOther = consulMan != null && consulMan.Id != pid;
+                       string standLabel = ElectionSystem.IsConsul(w, offices, house.Id) ? "You hold the consulship" : consulStanding ? (forOther ? consulMan!.Name + " stands for consul" : "You stand for consul") : forOther ? "Put " + consulMan!.Name + " forward for consul" : "Stand for consul"; }
+                    <div class="sn-acts suit-acts" data-consul-stand="@(consulStanding ? "standing" : standNo == null ? "open" : "barred")">
+                        <Plate Label="@standLabel" Small="true" Icon="podium" Locked="@(standNo != null)" Disabled="@(standNo != null)" Tip="@(standNo != null ? Cap(standNo.TrimEnd('.')) + "." : $"{ElectionSystem.StandInfluence} influence: your bench nominates {(forOther ? consulMan!.Name : "you")}, or the house runs alone. The count is at the end of year {w.Turn + ElectionSystem.CountIn(w)}.")" CostIcon="@(consulStanding ? "" : "public-speaker")" CostText="@(consulStanding ? "" : ElectionSystem.StandInfluence.ToString())" OnClick="() => G.Execute(new StandForConsulCommand(pid, offices))" />
+                        @if (standNo != null && !consulStanding) { <span class="sn-no">@(Cap(standNo.TrimEnd('.')) + ".")</span> }
+                    </div>
                 </div>
             </div>
         }

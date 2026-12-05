@@ -94,7 +94,7 @@ public sealed class AmbitionSystem
     {
         if (from == null || to == null || from.Id == to.Id) return;
         var r = w.Relationship(from.Id, to.Id); if (delta < 0 && r.Disposition <= floor) return;
-        r.Disposition = Math.Clamp(r.Disposition + delta, -100, 100);
+        RegardBook.Move(w, from.Id, to.Id, delta, RegardBook.Ambition);
     }
 
     public static string Wants(string goal) => goal switch
@@ -129,7 +129,7 @@ public sealed class AmbitionSystem
         Command => "the admiral who has it now will not thank you",
         Stake => $"{(int.TryParse(c.Pursuit.RequestArg, out int staked) ? Money.Credits(staked) : c.Pursuit.RequestArg + " credits")} from the treasury",
         Word => $"{WordInfluence} influence",
-        Heir => "the house's standing, a little, and the regard of whoever would have had it",
+        Heir => PassedOverBy(w, w.Protagonist, c) is { } loser ? $"the house's standing, a little, and the regard of {loser.Name}, who would have had it" : "the house's standing, a little, if someone stood before them",
         _ => ""
     };
 
@@ -181,7 +181,7 @@ public sealed class AmbitionSystem
             case Heir:
                 NameHeir(w, head, who); break;
         }
-        u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, 12);
+        u.Request = ""; u.RequestArg = ""; u.Helped++; Regard(w, who, head, GrantRegard);
     }
 
     /// <summary>Whom the head could name heir, for the screen: with nobody named, the one the law gives first (naming them confirms the
@@ -211,13 +211,21 @@ public sealed class AmbitionSystem
 
     /// <summary>Name someone of the house to succeed you, ahead of whoever the law would give; or (null) name nobody and let the
     /// law decide. Passing over the law's heir costs the house a little standing and that person's regard.</summary>
+    /// <summary>What one granted a request thinks the better of the head; what the lawful heir passed over thinks the worse.</summary>
+    public const int GrantRegard = 12, PassedOverRegard = 20;
+    /// <summary>Who would lose by naming <paramref name="who"/> heir: the one who stands first now, named or by the law, or null.</summary>
+    public static Character? PassedOverBy(World w, Character? head, Character who)
+    {
+        if (head == null || w.House(head.HouseId) is null) return null;
+        var first = DynastySystem.FindHeir(w, head); return first != null && first.Id != who.Id ? first : null;
+    }
     public static void NameHeir(World w, Character head, Character? who)
     {
         var house = w.House(head.HouseId)!;
         if (who == null) { house.NamedHeirId = ""; w.Log($"{head.Name} names no heir: the succession of {house.Name} is by its law."); return; }
         house.NamedHeirId = ""; var lawful = DynastySystem.FindHeir(w, head);
         house.NamedHeirId = who.Id; Mark(w, HeirNamedFlag);
-        if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -20); Regard(w, lawful, who, -20); }
+        if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -PassedOverRegard); Regard(w, lawful, who, -PassedOverRegard); }
         w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : lawful?.Id == who.Id ? ", as the law would have it, and settles the line" : "")}.");
     }
 
@@ -340,9 +348,9 @@ public sealed class AmbitionSystem
         else if (prize.StartsWith("the command", StringComparison.Ordinal)) { Answer(w, head, forWhom, true, executor, ctx); if (other.Pursuit is { Request: Command }) Answer(w, head, other, false, executor, ctx); }
         else NameHeir(w, head, forWhom);
         // whatever the settling itself moved, the finding moves these and no more: the figures the head was shown
-        w.Relationship(forWhom.Id, head.Id).Disposition = Math.Clamp(mine + moves.forGain, -100, 100);
-        w.Relationship(other.Id, head.Id).Disposition = Math.Clamp(before - moves.otherLoss, -100, 100);
-        w.Relationship(other.Id, forWhom.Id).Disposition = Math.Clamp(between - moves.between, -100, 100);
+        RegardBook.Set(w, forWhom.Id, head.Id, Math.Clamp(mine + moves.forGain, -100, 100), RegardBook.Ambition);
+        RegardBook.Set(w, other.Id, head.Id, Math.Clamp(before - moves.otherLoss, -100, 100), RegardBook.Ambition);
+        RegardBook.Set(w, other.Id, forWhom.Id, Math.Clamp(between - moves.between, -100, 100), RegardBook.Ambition);
         if (other.Pursuit != null) { other.Pursuit.StoodAside = prize; other.Pursuit.RivalId = ""; other.Pursuit.RivalPrize = ""; other.Pursuit.Note = $"Told by the head to leave {prize} to {forWhom.Name}."; }
         if (forWhom.Pursuit != null) { forWhom.Pursuit.RivalId = ""; forWhom.Pursuit.RivalPrize = ""; forWhom.Pursuit.Note = $"The head found for them over {prize}."; }
         forWhom.Flags.Remove(QuarrelFirst); forWhom.Flags.Remove(QuarrelSecond); other.Flags.Remove(QuarrelFirst); other.Flags.Remove(QuarrelSecond);
@@ -595,7 +603,7 @@ public sealed class AmbitionSystem
         var house = w.House(head.HouseId)!; var open = Opening(w, house, who, ctx, house.Treasury.Credits); if (open == null) return false; var (def, sys, _) = open.Value;
         if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx)) return false;
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; w.WorldCounters.Remove(VentureSystem.FailedFounderKey(who.Id));
-        var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + SecondStartRegard, -100, 100);
+        RegardBook.Move(w, who.Id, head.Id, SecondStartRegard, RegardBook.Ambition);
         if (who.Pursuit is { Setbacks: > 0 } u) { u.Setbacks--; u.Note = $"Given a second start: founded {def.Name}."; }
         LifeSystem.Note(w, who, "venture", $"Was given a second start by {head.Name}, and founded {def.Name}.");
         w.WorldCounters[SecondStartsKey] = w.Counter(SecondStartsKey) + 1;

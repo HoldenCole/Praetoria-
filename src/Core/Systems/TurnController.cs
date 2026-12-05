@@ -199,6 +199,7 @@ public sealed class TurnController
         _charges = new ChargeSystem(content.Nations, content.Offices, _caesar);
         _senate.TitleLadder = _progression; if (_progression != null) _progression.Senate = _senate;   // a petition for a rung above Prefect is the Senate's to vote (docs/TITLES.md)
         if (world.Turn == 0) LegitimacyBook.Open(world);   // where each house's legitimacy began (docs/TITLES.md, "What legitimacy is made of")
+        if (world.Turn == 0) RegardBook.Open(world);   // and what everyone thought of the house as the story began (docs/LIFE.md, "Why they think it")
         _senate.Exchange = _companies; if (_companies != null) _companies.Offices = content.Offices;
         _npcAi = new NpcAi { ShipClasses = content.ShipClasses, Titles = content.Titles, Policies = content.Policies, Nations = content.Nations, Trade = content.Trade, VentureTrade = _ventures, Exchange = _companies, Orders = _orders, HoldingCatalogForFounding = content.Holdings, Progression = _progression };
         _dynasty = new DynastySystem { Content = content };
@@ -434,6 +435,7 @@ public sealed class TurnController
         Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free
         EdictSystem.EndWithIssuers(World);   // an edict whose issuer has left the position this year (an election, a seat, the powers, a death) ends with it (docs/EDICTS.md); RNG-free
         LegitimacyBook.CloseYear(World);   // what moved each house's legitimacy this year is entered, and adds up (docs/TITLES.md) — RNG-free
+        RegardBook.CloseYear(World);   // the causes of what the dead thought, or what was thought of them, are let go
         Presentation.TurnStages.Pause(World);
 
         SyncRng();

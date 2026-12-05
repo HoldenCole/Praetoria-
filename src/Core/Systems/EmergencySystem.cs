@@ -29,7 +29,7 @@ public static class EmergencySystem
     private static void RegardOfAll(World w, Character whom, int by)
     {
         foreach (var h in w.Houses.Values.Where(h => h.Id != whom.HouseId && !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
-            if (Economy.HeadOf(w, h) is { } head) { var r = w.Relationship(head.Id, whom.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100); }
+            if (Economy.HeadOf(w, h) is { } head) { RegardBook.Move(w, head.Id, whom.Id, by, RegardBook.Emergency); }
     }
     private static int Hulls(World w, string houseId) => w.Fleets.Values.Where(f => f.OwnerId == houseId).Sum(f => f.Strength);
     private static int AllHulls(World w) => Math.Max(1, w.Fleets.Values.Where(f => !World.Outsider(f.OwnerId)).Sum(f => f.Strength));
@@ -211,7 +211,7 @@ public static class EmergencySystem
         foreach (var h in w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             int pay = Math.Clamp(h.Treasury.Credits, 0, LevyCredits); h.Treasury.Credits -= pay; raised += pay;
-            if (Economy.HeadOf(w, h) is { } head) { var r = w.Relationship(head.Id, holder.Id); r.Disposition = Math.Clamp(r.Disposition + LevyRegard, -100, 100); }
+            if (Economy.HeadOf(w, h) is { } head) { RegardBook.Move(w, head.Id, holder.Id, LevyRegard, RegardBook.Emergency); }
             if (h.Id == mine && pay > 0) Mark(w, LeviedFlag);
         }
         house.Treasury.Credits += raised; e.LevyTurn = w.Turn; Trust(w, -1); Bump(w, LeviesKey);

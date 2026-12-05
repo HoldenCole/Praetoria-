@@ -138,7 +138,7 @@ public static class CourtSystem
     {
         var house = w.House(head.HouseId)!;
         house.Court.Add(new Retainer { Id = "kin_" + role + "_" + kin.Id, Role = role, Name = kin.Name, Sex = kin.Sex, Age = kin.Age, KinId = kin.Id, Since = w.Turn, Loyalty = 100 });
-        var rel = w.Relationship(kin.Id, head.Id); rel.Disposition = Math.Clamp(rel.Disposition + 3, -100, 100);
+        RegardBook.Move(w, kin.Id, head.Id, 3, RegardBook.Court);
         w.Log($"{head.Name} gives {kin.Name} the place of {Name(role).ToLowerInvariant()} in the house's court.");
     }
     public static string? DismissRefusal(World w, Character? head, string role)

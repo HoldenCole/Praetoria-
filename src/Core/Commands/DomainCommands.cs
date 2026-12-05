@@ -164,9 +164,9 @@ public sealed class AppointGovernorCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(CostMap);
         var h = w.Holding(_holdingId)!; var g = w.Char(_governorId)!;
         var old = w.Char(h.GovernorId);
-        if (old != null && old.Id != g.Id && old.Id != w.ProtagonistId) w.Relationship(old.Id, ActorId).Disposition = Math.Clamp(w.Relationship(old.Id, ActorId).Disposition - 10, -100, 100);   // the displaced resent it
+        if (old != null && old.Id != g.Id && old.Id != w.ProtagonistId) Systems.RegardBook.Move(w, old.Id, ActorId, -10, Systems.RegardBook.Office);   // the displaced resent it
         h.GovernorId = g.Id;
-        if (g.Id != ActorId) w.Relationship(g.Id, ActorId).Disposition = Math.Clamp(w.Relationship(g.Id, ActorId).Disposition + 10, -100, 100);   // the chair is an honour
+        if (g.Id != ActorId) Systems.RegardBook.Move(w, g.Id, ActorId, 10, Systems.RegardBook.Office);   // the chair is an honour
         w.WorldCounters["appointments"] = w.Counter("appointments") + 1;
         w.Log($"{g.Name} is named governor of {h.Name}{(old != null && old.Id != g.Id ? $", displacing {old.Name}" : "")}.");
     }
@@ -239,7 +239,7 @@ public sealed class PetitionFiefCommand : ICommand
         if (Progression.Title.RankOf(house.Title) < Progression.Title.RankOf(Progression.Title.Baron)) house.Title = Progression.Title.Baron;
         Systems.LegitimacyBook.Move(w, house, 3, Systems.LegitimacyBook.Land, "A world granted to the house"); Systems.LegitimacyBook.Move(w, court, 5, Systems.LegitimacyBook.Land, "A world granted to a house that asked for one");
         var crown = Systems.Economy.HeadOf(w, court);
-        if (crown != null) { w.Relationship(actor.Id, crown.Id).Disposition = Math.Clamp((w.GetRelationship(actor.Id, crown.Id)?.Disposition ?? 0) + 20, -100, 100); w.Relationship(crown.Id, actor.Id).Disposition = Math.Clamp((w.GetRelationship(crown.Id, actor.Id)?.Disposition ?? 0) + 10, -100, 100); }
+        if (crown != null) { Systems.RegardBook.Move(w, actor.Id, crown.Id, 20, Systems.RegardBook.Throne); Systems.RegardBook.Move(w, crown.Id, actor.Id, 10, Systems.RegardBook.Throne); }
         w.WorldCounters["fiefs_granted"] = w.Counter("fiefs_granted") + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("fief_granted");
         string style = Progression.Title.StyleOf(house.Title, w.Era); bool patron = court.Id != Systems.RegionSystem.CapitalHolder(w)?.Id;
         w.Log(w.IsImperium

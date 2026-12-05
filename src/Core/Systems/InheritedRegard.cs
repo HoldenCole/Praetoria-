@@ -34,10 +34,7 @@ public static class InheritedRegard
     /// player when they had no view of their own, as the game did before.</summary>
     public static bool Disabled { get; set; }
 
-    private static int Move(World w, Character from, Character to, int by)
-    {
-        var r = w.Relationship(from.Id, to.Id); int before = r.Disposition; r.Disposition = Math.Clamp(before + by, -100, 100); return r.Disposition - before;
-    }
+    private static int Move(World w, Character from, Character to, int by, string oldHeadId) => RegardBook.Move(w, from.Id, to.Id, by, RegardBook.Inherited, oldHeadId);
     /// <summary>The nature that decides what an enemy of the old head does: vengeful first, then just, then loyal.</summary>
     public static string NatureOf(Character c) => c.NatureTraits.Contains("Vengeful") ? "Vengeful" : c.NatureTraits.Contains("Just") ? "Just" : c.NatureTraits.Contains("Loyal") ? "Loyal" : "";
 
@@ -86,19 +83,19 @@ public static class InheritedRegard
         if (sign > 0)
         {
             if (!grown) { t.Kind = Unseen; return t; }   // a child was never seen at the parent's side
-            t.Kind = Friend; t.Amount = t.Left = Move(w, holder, of, Warmth); return t;
+            t.Kind = Friend; t.Amount = t.Left = Move(w, holder, of, Warmth, old.Id); return t;
         }
         t.Nature = NatureOf(holder);
         if (t.Nature == "Vengeful")
         {
             // an enemy at once: as bitter as they were of the old head, and no less than an enemy, and it does not fade
-            var r = w.Relationship(holder.Id, of.Id); int before = r.Disposition;
-            r.Disposition = Math.Min(before, Math.Min(was, LifeSystem.EnemyAt)); t.Kind = Vengeful; t.Amount = r.Disposition - before;
+            int before = w.Relationship(holder.Id, of.Id).Disposition;
+            t.Amount = RegardBook.Set(w, holder.Id, of.Id, Math.Min(before, Math.Min(was, LifeSystem.EnemyAt)), RegardBook.Inherited, old.Id); t.Kind = Vengeful;
             if (of.Id == w.ProtagonistId) EnemyOfYours(w, holder, of);
             return t;
         }
         if (t.Nature.Length > 0) { t.Kind = LetGo; return t; }
-        t.Kind = Enemy; t.Amount = t.Left = Move(w, holder, of, -Coldness); return t;
+        t.Kind = Enemy; t.Amount = t.Left = Move(w, holder, of, -Coldness, old.Id); return t;
     }
 
     /// <summary>One who takes up the old quarrel at once is an old enemy of the player at once: their enmity is the old head's, and it
@@ -116,7 +113,7 @@ public static class InheritedRegard
     {
         if (yours || w.Protagonist is not { } p) return;
         int was = w.GetRelationship(old.Id, p.Id)?.Disposition ?? 0;
-        if (was != 0 && w.GetRelationship(heir.Id, p.Id) == null) w.Relationship(heir.Id, p.Id).Disposition = was * HalfBefore / 100;
+        if (was != 0 && w.GetRelationship(heir.Id, p.Id) == null) RegardBook.Set(w, heir.Id, p.Id, was * HalfBefore / 100, RegardBook.Inherited, old.Id);
     }
 
     /// <summary>The year's turn: a warmth or a coldness handed down fades by a tenth of what it was, and is gone in ten years. A tie
@@ -135,7 +132,7 @@ public static class InheritedRegard
             if (t.Kind is Friend or Enemy && t.Left != 0)
             {
                 int now = t.Amount * Math.Max(0, FadeYears - years) / FadeYears, gone = t.Left - now;
-                if (gone != 0) { var r = w.Relationship(t.FromId, t.ToId); r.Disposition = Math.Clamp(r.Disposition - gone, -100, 100); t.Left = now; }
+                if (gone != 0) { RegardBook.Move(w, t.FromId, t.ToId, -gone, RegardBook.Inherited, t.OldHeadId); t.Left = now; }
             }
             bool fading = t.Kind is Friend or Enemy && t.Left != 0, shown = t.ToId == you && years < FadeYears;
             if (!fading && !shown && years > 0) w.InheritedTies.Remove(t);

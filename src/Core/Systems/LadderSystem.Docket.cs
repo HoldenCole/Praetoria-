@@ -135,7 +135,7 @@ public static partial class LadderSystem
             RightId = g.RightId, Matter = g.Matter, Weight = g.Weight, Stake = g.Stake, Held = true, PlaintiffId = house.Id
         };
         w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout;
-        Shift(w, target, house, -BringRegard); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
+        Shift(w, target, house, -BringRegard, RegardBook.Suit); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
         w.Log($"{house.Name} brings a suit against {target.Name} over {MatterOf(b)}: {Money.Credits(g.Stake)} turn on it. {judge.Name}, praetor, hears it at the end of next year. {LawFor(w, b, house.Id)}");
         return b;
     }
@@ -160,7 +160,7 @@ public static partial class LadderSystem
     {
         var house = w.House(head.HouseId)!; var plaintiff = w.House(PlaintiffOf(w, b));
         PayFee(w, house, FeeOf(StakeOf(b))); house.Treasury.Influence -= CounterClout;
-        b.PlaintiffId = plaintiff?.Id ?? b.PlaintiffId; b.Stake = StakeOf(b) * 2; b.Countered = true; Shift(w, plaintiff, house, -CounterRegard);
+        b.PlaintiffId = plaintiff?.Id ?? b.PlaintiffId; b.Stake = StakeOf(b) * 2; b.Countered = true; Shift(w, plaintiff, house, -CounterRegard, RegardBook.Suit);
         w.WorldCounters["counter_suits"] = w.Counter("counter_suits") + 1;
         w.Log($"{house.Name} answers {plaintiff?.Name}'s suit over {MatterOf(b)} with a counter-suit. {Money.Credits(StakeOf(b))} now turn on it, and whoever loses pays it.");
     }
@@ -262,7 +262,7 @@ public static partial class LadderSystem
     }
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {
-        c.PleaderId = pleader.Id; var who = w.Char(c.AccusedId);
+        c.PleaderId = pleader.Id; var who = w.Char(c.AccusedId); Remember(w, head, pleader);
         w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? "themselves" : who?.Name)} for {w.House(head.HouseId)?.Name} (law and oratory {DefenceOf(w, pleader)}; {w.House(c.AccuserId)?.Name}'s best has {Craft(Advocate(w, c.AccuserId))}).");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
@@ -296,7 +296,7 @@ public static partial class LadderSystem
             var house = w.House(head.HouseId)!; var who = w.Char(c.AccusedId)!; var accuser = w.House(c.AccuserId);
             house.Treasury.Credits -= FineCredits;
             if (w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id) wronged.Treasury.Credits += FineCredits; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id) chair.Treasury.Credits += FineCredits;
-            LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard);
+            LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
             LifeSystem.Note(w, who, "office", "Admitted what they did in office before it was heard, and the house paid for it.");
             Judged(w, "", c.AccuserId, house.Id, FineCredits, null, $"{who.Name} {DeedSays(w, offices, d)}: admitted before it was heard, and the fine paid", "charge");

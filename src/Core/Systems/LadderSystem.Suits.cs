@@ -87,7 +87,7 @@ public static partial class LadderSystem
         var house = w.House(head.HouseId)!; var other = w.House(OtherIn(b, house.Id)); var right = w.House(b.RightId); var wrong = b.RightId == house.Id ? other : house;
         int half = Math.Min(StakeOf(b) / 2, Math.Max(0, wrong?.Treasury.Credits ?? 0));
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
-        b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4);
+        b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
         w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard. {wrong?.Name} pays {Money.Credits(half)}, and the suit is withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, "settled between the two houses before the hearing");
     }
@@ -101,8 +101,18 @@ public static partial class LadderSystem
     }
     public static void SendPleader(World w, Character head, OfficeBusiness b, Character advocate)
     {
-        b.AdvocateId = advocate.Id; var other = OtherIn(b, head.HouseId);
+        b.AdvocateId = advocate.Id; var other = OtherIn(b, head.HouseId); Remember(w, head, advocate);
         w.Log($"{advocate.Name} is to plead for {w.House(head.HouseId)?.Name} in the suit over {MatterOf(b)} (law and oratory {Craft(advocate)}; {w.House(other)?.Name}'s best has {Craft(Advocate(w, other))}).");
+    }
+    /// <summary>The house remembers whom its head sent last, to a suit, a charge or a will (<see cref="House.LastPleaderId"/>).</summary>
+    public static void Remember(World w, Character head, Character pleader) { if (w.House(head.HouseId) is { } h) h.LastPleaderId = pleader.Id; }
+    /// <summary>Those of the house the docket offers to send to plead: the one sent last first, while they may still go, then the best
+    /// at law and oratory, four in all.</summary>
+    public static List<Character> Pleaders(World w, House house, int count = 4)
+    {
+        var all = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(Craft).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
+        var last = all.FirstOrDefault(x => x.Id == house.LastPleaderId);
+        return (last != null ? new[] { last }.Concat(all.Where(x => x.Id != last.Id)) : all).Take(count).ToList();
     }
     /// <summary>What sending this advocate would do, in words, for the docket.</summary>
     public static string PleadSays(World w, OfficeBusiness b, Character advocate)

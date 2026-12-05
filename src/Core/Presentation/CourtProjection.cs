@@ -636,6 +636,7 @@ public static class CourtProjection
                 : d.Target == "edict" ? EdictSystem.Annullable(w).Select(e => (Id: e.Id, Name: EdictSystem.Title(w, e))).ToList() : new List<(string Id, string Name)>();   // the edicts the Senate may strike down (docs/EDICTS.md)
             var commissionable = senate.Offices.Defs.Where(o => !o.Elected).ToList();
             if (d.Office) targets = targets.Where(x => commissionable.Any(o => OfficeSystem.Candidate(w, o, x.Id) != null)).ToList();   // only houses with someone of the rank
+            if (d.TargetSelfAllowed) targets = targets.OrderByDescending(x => x.Id == house.Id).ToList();   // your own house first, then the rest by name (docs/QOL_PLAYTEST.md, item 25)
             string firstOffice = d.Office && commissionable.Count > 0 ? commissionable[0].Id : "";
             var probe = new ProposeMotionCommand(p.Id, d.Id, targets.Count > 0 ? targets[0].Id : "", senate, firstOffice).Refusal(ctx);
             if (probe != null && targets.Count > 1 && (probe == "not against yourself" || probe == "already before the Senate" || probe.StartsWith("no one of") || probe.EndsWith("holds it already"))) probe = new ProposeMotionCommand(p.Id, d.Id, targets[1].Id, senate, firstOffice).Refusal(ctx);

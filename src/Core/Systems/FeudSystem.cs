@@ -26,7 +26,7 @@ public static class FeudSystem
     private static void Bump(World w, string key) => w.WorldCounters[key] = w.Counter(key) + 1;
     private static Character? Head(World w, string houseId) => w.House(houseId) is { } h ? Economy.HeadOf(w, h) : null;
     private static void Regard(World w, Character? from, Character? to, int d)
-    { if (from == null || to == null || from.Id == to.Id) return; var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + d, -100, 100); }
+    { if (from == null || to == null || from.Id == to.Id) return; RegardBook.Move(w, from.Id, to.Id, d, RegardBook.Feud); }
     private static bool Mine(World w, string houseId) => w.Protagonist?.HouseId == houseId;
 
     // ---- reading ----

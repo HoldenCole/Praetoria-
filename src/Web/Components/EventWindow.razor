@@ -65,7 +65,7 @@
                     <div class="ev-came" data-came="@told!.Items.Count">
                         <div class="qh">What came of it</div>
                         @if (told.Items.Count > 0) { <EffectChips Items="told.Items" Tips="true" Max="14" Class="ev-fx-out" data-outcome-chips="1" /> }
-                        else { <p class="ev-none">Nothing that can be counted changed by it. What it changed between people will show in time.</p> }
+                        else { <p class="ev-none" data-later="@told.Later">@GameClient.NothingYet(told)</p> }
                     </div>
                     @if (told.Lines.Count > 0)
                     {

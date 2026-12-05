@@ -1,0 +1,22 @@
+@* Why someone thinks of you as they do (docs/QOL_PLAYTEST.md, item 12): each cause with what it makes of the figure, how it lasts
+   and, for a regard handed down, when it is gone; the lines add up to the figure, said last. The rows are LegitimacyMade's (lm-*,
+   house.css), so a breakdown reads the same on the profile card, a house's page and You, Relations. *@
+@using Praetoria.Core.Presentation
+<div class="lm rg-made @Class" data-regard-why="@FromId" data-regard-sum="@Lines.Sum(l => l.Amount)">
+    @if (Lines.Count == 0) { <p class="lm-note">Nothing has moved it: it stands at nought.</p> }
+    @foreach (var l in Lines)
+    {
+        <div class="lm-row" data-regard-cause="@l.Cause" title="@RegardWhy.Row(l)"><span class="lm-k">@l.Text@if (Detail(l) is { Length: > 0 } d) { <small>@d</small> }</span><b class="lm-v @(l.Amount < 0 ? "ui-down" : l.Amount > 0 ? "ui-up" : string.Empty)">@Regard.Signed(l.Amount)</b></div>
+    }
+    @if (Sum && Lines.Count > 1) { <div class="lm-row lm-ends lm-sum"><span class="lm-k">Stands at</span><b class="lm-v">@Regard.Signed(Lines.Sum(l => l.Amount))</b></div> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RegardLine> Lines { get; set; } = Array.Empty<RegardLine>();
+    /// <summary>Whose regard it is, for the page's tests.</summary>
+    [Parameter] public string FromId { get; set; } = "";
+    /// <summary>Whether to close with the figure the lines make.</summary>
+    [Parameter] public bool Sum { get; set; } = true;
+    [Parameter] public string Class { get; set; } = "";
+    private static string Detail(RegardLine l) => string.Join(", ", new[] { l.When, l.Lasts == "lasting" ? "" : l.Lasts }.Where(x => x.Length > 0));
+}

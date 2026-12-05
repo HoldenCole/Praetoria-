@@ -62,7 +62,7 @@ public class YearMomentsTests
         Assert.Equal("your son · died at 36", m.Lead[0].Says);
         Assert.StartsWith("Corvin Castellan died at 36, in battle. He was your heir, and ", m.Text);
         Assert.Contains(m.Around, f => f.Id == me.Id && f.Says == "you");
-        Assert.Contains(m.Around, f => f.Id == "ysolde_castellan" && f.Says == "your son's wife");
+        Assert.Contains(m.Around, f => f.Id == "ysolde_castellan" && f.Says == "your son's widow");   // the marriage ended with his death (B4)
         Assert.Contains(m.Around, f => f.Id == "helene_castellan" && f.Says == "your wife");
         Assert.True(m.Around.Count <= 4);
         Assert.Equal("Mourn him", m.Button);

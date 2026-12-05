@@ -49,8 +49,8 @@ public static partial class LadderSystem
     private static void HoldOver(World w, Motion m, House? by)
     {
         m.HeldOver = true; m.ProposedTurn++; Bump(w, HeldCounter);
-        Shift(w, w.House(m.ProposerHouseId), by, HeldRegard);
-        if (w.House(m.TargetId) is { } spared && spared.Id != by?.Id && spared.Id != m.ProposerHouseId) Shift(w, spared, by, SparedRegard);
+        Shift(w, w.House(m.ProposerHouseId), by, HeldRegard, RegardBook.Chair);
+        if (w.House(m.TargetId) is { } spared && spared.Id != by?.Id && spared.Id != m.ProposerHouseId) Shift(w, spared, by, SparedRegard, RegardBook.Chair);
         if (by != null && m.TargetId == by.Id) MoveTrust(w, -1);   // a Speaker who keeps what is aimed at their own house off the floor
         if (m.ProposerHouseId == w.Protagonist?.HouseId && by?.Id != m.ProposerHouseId) Mark(w, HeldMineFlag);
     }
@@ -67,7 +67,7 @@ public static partial class LadderSystem
         }
         m.Chair = what == SpeakFor ? 1 : -1; w.WorldCounters[SpokeKey] = w.Turn; Bump(w, SpokeCounter);
         if (what == SpeakAgainst) ElectionSystem.BreakDivision(w, m, actor.HouseId);   // the player spoke against the business of a colleague who had divided it with them
-        if (m.ProposerHouseId != actor.HouseId) Shift(w, w.House(m.ProposerHouseId), house, what == SpeakFor ? SpokenForRegard : SpokenAgainstRegard);
+        if (m.ProposerHouseId != actor.HouseId) Shift(w, w.House(m.ProposerHouseId), house, what == SpeakFor ? SpokenForRegard : SpokenAgainstRegard, RegardBook.Chair);
         if (ours) w.Log($"{actor.Name}, presiding, speaks from the chair {(what == SpeakFor ? "for" : "against")} it: {says}");
         if (actor.Life?.Marks.Add("chair:spoke") != false) LifeSystem.Note(w, actor, "office", "Spoke from the chair of the Senate.");
     }

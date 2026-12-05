@@ -28,10 +28,11 @@
                         <h2 class="ui-title">@p.Name</h2>
                         @if (G.World?.Protagonist is { } pme && G.World.Char(p.Id) is { } pch && !p.IsYou)
                         {
-                            string kinWord = Kinship.Of(G.World, pme, pch), born = Kinship.ChildOfSays(G.World, pch);
+                            string kinWord = Kinship.OfOrKin(G.World, pme, pch), born = Kinship.ChildOfSays(G.World, pch);
                             @if (kinWord.Length + born.Length > 0) { <div class="pc-kinword" data-kin="@kinWord">@(kinWord.Length > 0 ? char.ToUpperInvariant(kinWord[0]) + kinWord[1..] : "")@(kinWord.Length > 0 && born.Length > 0 ? " · " : "")@born</div> }
                         }
                         @if (p.Epithet.Length > 0) { <div class="pc-epithet">@p.Epithet</div> }
+                        @if (p.Alive && CourtshipSystem.PromisedSays(w, p.Id) is { Length: > 0 } promised) { <div class="pc-kinword" data-promised="@p.Id">@promised</div> }
                         <div class="ui-facts pc-station"><span><Icon Name="@(p.Alive ? "heart-beats" : "candle-light")" Tone="ivory" Size="16" /><b>@p.Station</b></span><span>@(p.Alive ? $"{p.Age} years" : $"died at {p.Age}")</span></div>
                         @if (p.Offices.Count > 0) { <div class="pc-offices">@foreach (var o in p.Offices) { <span><Icon Name="podium" Tone="brass" Size="13" />@o</span> }</div> }
                         <p class="pc-story">@(p.IsYou ? p.Story.Replace("their own", "your own").Replace(" Wants to ", " You want to ") : p.Story)</p>
@@ -44,7 +45,8 @@
                             <div class="pc-regard">
                                 <Meter Label="Of you" Kind="diverging" Value="@t.Disposition" Text="@Signed(t.Disposition)" ValueClass="@Tone(t.Disposition)" Tip="What they think of you" />
                                 <div class="pc-rg-top"><span>What they think of you</span><b class="@Tone(t.Disposition)">@Cap(t.Word)@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</b></div>
-                                @if (t.Reasons.Count > 0) { <div class="pc-rg-why">@string.Join(" · ", t.Reasons)</div> }
+                                @if (t.Reasons.Count > 0) { <div class="pc-rg-why">@Cap(string.Join(" · ", t.Reasons))</div> }
+                                @if (t.Why is { Count: > 0 } why) { <RegardMade Lines="why" FromId="@p.Id" Sum="false" Class="pc-rg-made" /> }
                                 @if (G.World?.Protagonist is { } heirNow) { foreach (var line in InheritedRegard.Why(G.World, p.Id, heirNow.Id)) { <div class="pc-rg-why" data-inherited-regard="@line.Kind">@line.Text</div> } }
                             </div>
                             <div class="pc-regard">
@@ -53,15 +55,19 @@
                             </div>
                         </div>
                     }
-                    @if (!p.IsYou && p.Alive && G.World?.Protagonist is { Alive: true } actor && G.World.Char(p.Id) is { } them && G.Turn != null && !Praetoria.Core.State.Nation.IsHouse(them.HouseId))
+                    @if (!p.IsYou && p.Alive && G.World?.Protagonist is { Alive: true } && G.Turn != null && PersonActs.Of(G.World, G.Content!, G.Ctx, G.Turn.Dealings, p.Id) is { Count: > 0 } acts)
                     {
-                        /* act on a person from their profile (docs/PLAYTHROUGH.md, Family): a visit or amends, and a slight */
-                        var visit = new SeekAllyCommand(actor.Id, them.Id); var slight = new NeedleRivalCommand(actor.Id, them.Id); bool canVisit = visit.CanExecute(G.Ctx), canSlight = slight.CanExecute(G.Ctx);
-                        int theirs = G.World.GetRelationship(them.Id, actor.Id)?.Disposition ?? 0; string visitWord = theirs < 0 ? "Make amends" : "Pay a visit";
+                        /* every act on a person in one menu (docs/QOL_PLAYTEST.md, item 17): a visit, a gift, a loan, the physicians, a post, a match,
+                           and then the harsh acts, each the command the window it belongs to uses, with its refusal */
                         <div class="pc-acts" data-profile-acts="@p.Id">
-                            <button class="opt inline" data-visit="1" disabled="@(!canVisit)" title="@(canVisit ? $"1 influence. {them.Name} thinks 10 the better of you, and you of {Pronoun.Him(them)}. It can be done again while you have influence to spend." : "needs 1 influence")" @onclick="() => G.Execute(visit)">@visitWord · 1 influence</button>
-                            <button class="opt inline" data-slight="1" disabled="@(!canSlight)" title="@(canSlight ? $"1 influence. {them.Name} thinks 10 the worse of you, and you 5 the worse of {Pronoun.Him(them)}." : "needs 1 influence")" @onclick='() => G.Ask("Slight " + them.Name + "?", them.Name + " thinks 10 the worse of you, and you 5 the worse of them. It costs 1 influence.", "Slight them", () => G.Execute(slight))'>Slight them · 1 influence</button>
-                            <span class="pc-note">A gift or a loan is made under House, in your purse; a post is given where the post is: a fleet under Military, a world or a duty of the household under House.</span>
+                            @foreach (var a in acts.Where(x => x.Group == "kind")) { @Act(a) }
+                            @if (acts.Any(x => x.Group == "harsh"))
+                            {
+                                <details class="pc-harsh" data-harsh-acts="@p.Id"><summary><Icon Name="chev" Size="11" Class="flat" />Harsh acts</summary>
+                                    <div class="pc-harsh-l">@foreach (var a in acts.Where(x => x.Group == "harsh")) { @Act(a) }</div>
+                                </details>
+                            }
+                            <span class="pc-note">A fleet's command is given under Military, and a world's governor under House.</span>
                         </div>
                     }
                     <div class="pc-gauges">
@@ -118,6 +124,18 @@
     private void Refresh() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Refresh;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    /* one act on the menu: a plate that does it, asks first, or opens the window where it is finished */
+    private RenderFragment Act(PersonAct a) => @<button class="opt inline @(a.Group == "harsh" ? "harsh" : "")" data-act="@a.Id" disabled="@(a.Refusal != null)" title="@(a.Refusal != null ? Cap(a.Refusal.TrimEnd('.')) + "." : a.Tip)" @onclick="() => Do(a)">@a.Label@(a.Cost.Length > 0 ? " · " + a.Cost : "")</button>;
+    private void Do(PersonAct a)
+    {
+        if (a.Go.Length > 0) { G.CloseProfile(); OnGo.InvokeAsync(a.Go); return; }
+        if (a.Command == null) return;
+        if (a.Ask == "treaty") G.AskTreatyMarriage(a.AskBody, a.Command);
+        else if (a.Ask == "accident") G.AskAccident(a.AskBody, a.Command);
+        else if (a.Ask == "plain") G.Ask(a.AskTitle, a.AskBody, a.AskYes, () => G.Execute(a.Command));
+        else G.Execute(a.Command);
+    }
     private static string Signed(int v) => v > 0 ? "+" + v : Counted.Figure(v);
     /// <summary>The painting at the head of the card, by what the person is (docs/VISUAL_SYSTEM.md 4.2: a person by career).</summary>
     private static string Scene(PersonProfile p) => !p.Alive ? "funeral" : SceneArt.For(p.Station, p.Station + " " + string.Join(" ", p.Offices)) is var s && s != "audience" ? s : p.Age < 16 ? "family" : "court";

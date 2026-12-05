@@ -70,6 +70,21 @@ public sealed class SenateSystem
     /// is a Judge or better), the purse (enrolled by the census) or the sword (great in Arms). None: it votes, but may not move.</summary>
     public string? Door(World w, House h) => OrderSystem.Door(w, h, _titles, ProposerTitleRank, ProposerLawRank);
 
+    /// <summary>The title a house must hold to be heard by land, by name in the era ("Prefect", "Baron"): what "a house of rank" is
+    /// (docs/QOL_PLAYTEST.md, item 25).</summary>
+    public static string VoiceTitle(World w, TitleCatalog titles) =>
+        titles.ByRank.FirstOrDefault(t => t.Rank == ProposerTitleRank)?.NameIn(w.Era) ?? Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era);
+    /// <summary>The rank on the bench that gives a house's head a voice, by name ("Judge").</summary>
+    public static string VoiceBench(World w, Careers.CareerCatalog careers) => careers.RankName("law", ProposerLawRank, w.Era) ?? "Judge";
+    /// <summary>Who the Senate hears under a throne, for a refusal where no catalog is to hand: the title by its plain style, and the
+    /// bench's rank as content/careers names it at <see cref="ProposerLawRank"/>.</summary>
+    public static string ThroneHears(World w) => $"the Senate hears a house of the rank of {Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era)} or higher, or one with a Justice or higher at its head";
+    /// <summary>How a house without a voice comes by one, each door named with the rank it asks: under a throne, by land or the bench;
+    /// in the Republic, by any of the four doors.</summary>
+    public static string VoiceNeeds(World w, TitleCatalog titles, Careers.CareerCatalog careers) => w.IsImperium
+        ? $"a house that holds the rank of {VoiceTitle(w, titles)} or higher, or has a {VoiceBench(w, careers)} or higher at its head"
+        : $"land of the rank of {VoiceTitle(w, titles)} or higher, the bench (a {VoiceBench(w, careers)} or higher at the head of the house), the sword (a name great in arms) or the purse (enrolment by the census)";
+
     /// <summary>May this house move a motion at all: a baron or better, or a head who is a Judge or better.</summary>
     public bool MayPropose(World w, string houseId)
     {
@@ -329,7 +344,7 @@ public sealed class SenateSystem
     }
     /// <summary>What a house depends on yours for, as the whip count says it to you (OrderSystem.Sway's reasons are said of the house it
     /// depends on).</summary>
-    private static string YouSay(string why) => why switch
+    public static string YouSay(string why) => why switch
     {
         "its client" => "it is your client", "its patron" => "it is your patron", "a fellow client" => "it is a fellow client of your patron",
         "in its debt" => "it is in your debt", "holds a province under it" => "it holds a province under you", "its fleets burn that house's fuel" => "its fleets burn your fuel",
@@ -464,6 +479,23 @@ public sealed class SenateSystem
     public static bool CloseRun(int forWeight, int againstWeight, int ownWeight) =>
         ownWeight > 0 && Math.Abs(forWeight - againstWeight) <= Math.Max(2 * ownWeight, (forWeight + againstWeight) / 10);
 
+    /// <summary>What one whip on a house would do to the count, in seats toward <paramref name="side"/> (+1 for the motion): its own vote
+    /// and, where it leads a bench, its members', which lean half its lobbying with it and follow its vote. A house that crosses from one
+    /// side to the other moves the count by twice its seats; one that goes to abstaining, or comes from it, by its seats. Nought for a
+    /// house whose vote is declared or owed (docs/QOL_PLAYTEST.md, item 14: the swing was only in the button's tooltip). The lobbying is
+    /// laid on and taken off again, and the leans read fresh, never from the screen's memo of them.</summary>
+    public int WhipSwing(World w, Motion m, string houseId, int side)
+    {
+        if (!m.Open || m.Votes.ContainsKey(houseId) || Owes(w, m, houseId)) return 0;
+        var moved = new List<string> { houseId };
+        if (FactionSystem.Of(w, houseId) is { } f && f.LeaderHouseId == houseId) moved.AddRange(f.Members.Where(x => x != houseId && w.House(x) != null && !World.Outsider(x)).OrderBy(x => x, StringComparer.Ordinal));
+        int Count() => moved.Sum(h => side * (m.Votes.TryGetValue(h, out var v) ? v : Owes(w, m, h) ? 1 : Math.Sign(LeanNow(w, m, h))) * Weight(w, h));
+        int before = Count(); bool had = m.Lobby.TryGetValue(houseId, out int was);
+        m.Lobby[houseId] = was + side * LobbyWeight;
+        try { return Count() - before; }
+        finally { if (had) m.Lobby[houseId] = was; else m.Lobby.Remove(houseId); }
+    }
+
     public (int forWeight, int againstWeight) Tally(World w, Motion m)
     {
         int f = 0, a = 0;
@@ -544,8 +576,8 @@ public sealed class SenateSystem
         if (mine != null && m.Votes.TryGetValue(mine, out int cast) && cast != 0 && PatronWish(w, m, mine) is var wish && wish != 0 && w.House(mine) is { } client && w.House(client.PatronId) is { } patron
             && Economy.HeadOf(w, patron) is { } ph && Economy.HeadOf(w, client) is { } chd)
         {
-            var rel = w.Relationship(ph.Id, chd.Id); bool with = cast == wish;
-            rel.Disposition = Math.Clamp(rel.Disposition + (with ? ObligeRegard : DefyRegard), -100, 100);
+            bool with = cast == wish;
+            RegardBook.Move(w, ph.Id, chd.Id, with ? ObligeRegard : DefyRegard, RegardBook.Vote);
             w.WorldFlags.Add(with ? ObligedPatronFlag : DefiedPatronFlag);
             w.Log(with ? $"{client.Name} votes as {patron.Name} wished. It is noted." : $"{client.Name} votes against the wishes of its patron, {patron.Name}. It is noted.");
         }

@@ -424,7 +424,7 @@
     private static readonly int[] Sums = { 5, 20 }; private static readonly int[] Shares = { 25, 50, 100 };
     private static string First(string name) => name.Split(' ')[0];
     /// <summary>How a person stands to you and their age ("Your wife, 36"), for a row's line when there is nothing else to say of them.</summary>
-    private static string Kin(World w, Character me, Character c) => Kinship.Of(w, me, c) is { Length: > 0 } k ? $"{Cap(k)}, {c.Age}" : $"Of the house, {c.Age}";
+    private static string Kin(World w, Character me, Character c) => Kinship.OfOrKin(w, me, c) is { Length: > 0 } k ? $"{Cap(k)}, {c.Age}" : $"Of the house, {c.Age}";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);

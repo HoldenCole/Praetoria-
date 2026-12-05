@@ -1,0 +1,192 @@
+using Praetoria.Core.State;
+
+namespace Praetoria.Core.Systems;
+
+/// <summary>
+/// Why someone thinks of you as they do (docs/QOL_PLAYTEST.md, item 12; docs/LIFE.md, "Why they think it"). Every rule that moves what one
+/// person thinks of another does it through <see cref="Move"/>, naming a kind of cause. For what anyone thinks of the people of the
+/// player's house, the book keeps a note a cause (<see cref="RegardNote"/>): what of the figure it makes, since when, and how often. A
+/// note is entered at what the regard actually moved (it is held between −100 and +100), and what stood before the first note of a pair
+/// is entered as <see cref="Earlier"/> (or, as a game begins, <see cref="Start"/>), so the notes of a pair always add up to the figure.
+/// A save from before the book was kept has no notes, and all of its figure is earlier and not recorded.
+/// <para>It changes nothing any rule gives: the regard moves as it always did. Most causes last, as regard has always lasted in the
+/// game; a regard handed down at a succession fades over ten years (<see cref="InheritedRegard"/>), the resentment of the risen grows a
+/// point a year while the cause stands, and an old friendship deepens a point a year. Deterministic and RNG-free.</para>
+/// </summary>
+public static class RegardBook
+{
+    // what came before the notes
+    public const string Start = "start", Earlier = "earlier";
+    // the Senate and the courts
+    public const string Vote = "vote", Whip = "whip", Pledge = "pledge", Censure = "censure", Suit = "suit", Charge = "charge", Election = "election", Bench = "bench",
+        Word = "word", Ladder = "ladder", Patron = "patron", Duty = "duty", Emergency = "emergency", Edict = "edict", Orders = "orders", Chair = "chair", Feast = "feast";
+    // between houses
+    public const string Visit = "visit", Slight = "slight", Gift = "gift", Favour = "favour", Threat = "threat", Loan = "loan", Trade = "trade", War = "war", Peace = "peace",
+        Hire = "hire", Purse = "purse", Venture = "venture", Exchange = "exchange", Province = "province", Breakaway = "breakaway", Throne = "throne", General = "general", Ring = "ring";
+    // the house and its people
+    public const string Inherited = "inherited", PassedOver = "passed_over", Marriage = "marriage", Courtship = "courtship", Household = "household", Mentor = "mentor",
+        Schooling = "schooling", Office = "office", Feud = "feud", Family = "family", Ambition = "ambition", Disowned = "disowned", Court = "court", Academy = "academy",
+        Life = "life", OldFriend = "old_friend", Risen = "risen", Report = "report";
+
+    /// <summary>Notes of a pair whose cause last moved them more than this long ago, and that are worth less than <see cref="SmallNote"/>,
+    /// are folded into one line, so a long life does not leave a long tail of ones and twos.</summary>
+    public const int SmallNote = 3;
+
+    /// <summary>A cause in a few words, as a line of the breakdown reads ("Your votes in the chamber").</summary>
+    public static string CauseName(string cause) => cause switch
+    {
+        Start => "Where things stood when your story began",
+        Earlier => "Earlier, not recorded",
+        Vote => "How you voted in the chamber",
+        Whip => "Whipped for a vote",
+        Pledge => "Votes pledged, kept or broken",
+        Censure => "A censure or a motion against them",
+        Suit => "A suit in the courts",
+        Charge => "A charge against the powerful",
+        Election => "The elections",
+        Bench => "The benches of the Senate",
+        Word => "Your word, kept or broken",
+        Ladder => "The ladder of offices",
+        Patron => "A patron and a client",
+        Duty => "The duties of office",
+        Emergency => "Emergency powers",
+        Edict => "Edicts",
+        Orders => "The orders",
+        Chair => "The Speaker's chair",
+        Feast => "Dined at your table",
+        Purse => "Gifts, plate and the purse",
+        Visit => "Visits and amends",
+        Slight => "Slights",
+        Gift => "Gifts",
+        Favour => "Favours asked, kept or broken",
+        Threat => "Threats",
+        Loan => "Loans",
+        Trade => "Trade between your houses",
+        War => "War between your houses",
+        Peace => "A peace made",
+        Hire => "Fleets on hire",
+        Venture => "Ventures bought and sold",
+        Exchange => "The Exchange",
+        Province => "The provinces",
+        Breakaway => "A state broken away",
+        Throne => "The throne",
+        General => "The generals and the Senate",
+        Ring => "The rings and their governors",
+        Inherited => "Handed down at a succession",
+        PassedOver => "Passed over for the seat",
+        Marriage => "A marriage",
+        Courtship => "A courtship",
+        Household => "The household",
+        Mentor => "A mentor and a pupil",
+        Schooling => "Schooling and study",
+        Office => "Posts given and taken away",
+        Feud => "A blood feud",
+        Family => "Quarrels in the family",
+        Ambition => "What they want, helped or crossed",
+        Disowned => "Struck from the line or cast out",
+        Court => "The court",
+        Academy => "The Academy",
+        Life => "A life shared",
+        OldFriend => "An old friendship, deepening",
+        Risen => "Resentment of the risen",
+        Report => "A report answered",
+        _ => "Other things",
+    };
+
+    /// <summary>How a cause fades, in a few words: most last.</summary>
+    public static string Lasts(string cause) => cause switch
+    {
+        Inherited => $"fades over {InheritedRegard.FadeYears} years",
+        Risen => "a point worse each year their house stands far above yours",
+        OldFriend => "a point better each year you stay friends, to 80",
+        Start or Earlier => "",
+        _ => "lasting",
+    };
+
+    // ---------------------------------------------------------------- moving a regard
+
+    /// <summary>Move what <paramref name="fromId"/> thinks of <paramref name="toId"/> by <paramref name="by"/>, held between −100 and +100,
+    /// and note it under <paramref name="cause"/>. Returns what it actually moved by.</summary>
+    public static int Move(World w, string fromId, string toId, int by, string cause, string detail = "")
+    {
+        if (fromId.Length == 0 || toId.Length == 0) return 0;
+        var r = w.Relationship(fromId, toId); int before = r.Disposition; r.Disposition = Math.Clamp(before + by, -100, 100);
+        int moved = r.Disposition - before; if (moved != 0) Enter(w, fromId, toId, before, moved, cause, detail);
+        return moved;
+    }
+    /// <summary>The same between two people, either of whom may be missing or the same person: then nothing moves.</summary>
+    public static int Move(World w, Character? from, Character? to, int by, string cause, string detail = "") =>
+        from == null || to == null || from.Id == to.Id ? 0 : Move(w, from.Id, to.Id, by, cause, detail);
+    /// <summary>Set a regard outright (one deposed hates the one who deposed them), noting the move under the cause.</summary>
+    public static int Set(World w, string fromId, string toId, int value, string cause, string detail = "") =>
+        Move(w, fromId, toId, value - (w.GetRelationship(fromId, toId)?.Disposition ?? 0), cause, detail);
+
+    /// <summary>Whether a regard is noted: one held of someone of the player's house, or one noted already.</summary>
+    public static bool Kept(World w, string fromId, string toId)
+    {
+        if (Index(w).ContainsKey((fromId, toId))) return true;
+        var home = w.Protagonist?.HouseId; return home != null && w.Char(toId) is { Alive: true } to && to.HouseId == home && fromId != toId;
+    }
+
+    private static void Enter(World w, string fromId, string toId, int before, int moved, string cause, string detail)
+    {
+        if (!Kept(w, fromId, toId)) return;
+        var index = Index(w);
+        if (!index.TryGetValue((fromId, toId), out var notes)) { notes = new List<RegardNote>(2); index[(fromId, toId)] = notes; }
+        if (notes.Count == 0 && before != 0) Add(w, notes, fromId, toId, Earlier, "", before);
+        var note = notes.FirstOrDefault(n => n.Cause == cause && n.Detail == detail);
+        if (note == null) { Add(w, notes, fromId, toId, cause, detail, moved); return; }
+        note.Amount += moved; note.Turn = w.Turn; note.Times++;
+        if (note.Amount == 0) { notes.Remove(note); w.RegardNotes.Remove(note); }
+    }
+
+    private static void Add(World w, List<RegardNote> notes, string fromId, string toId, string cause, string detail, int amount)
+    {
+        if (amount == 0) return;
+        var n = new RegardNote { FromId = fromId, ToId = toId, Cause = cause, Detail = detail, Amount = amount, Since = w.Turn, Turn = w.Turn, Times = cause is Start or Earlier ? 0 : 1 };
+        notes.Add(n); w.RegardNotes.Add(n);
+    }
+
+    private static Dictionary<(string, string), List<RegardNote>> Index(World w)
+    {
+        if (w.RegardIndex != null) return w.RegardIndex;
+        var index = new Dictionary<(string, string), List<RegardNote>>();
+        foreach (var n in w.RegardNotes)
+        {
+            if (!index.TryGetValue((n.FromId, n.ToId), out var list)) { list = new List<RegardNote>(2); index[(n.FromId, n.ToId)] = list; }
+            list.Add(n);
+        }
+        return w.RegardIndex = index;
+    }
+
+    /// <summary>The notes of one regard, as they stand (none for a pair never noted).</summary>
+    public static IReadOnlyList<RegardNote> Notes(World w, string fromId, string toId) =>
+        Index(w).TryGetValue((fromId, toId), out var list) ? list : Array.Empty<RegardNote>();
+
+    /// <summary>What of a regard no note accounts for: all of it in a save from before the book, and nothing once the pair is noted.</summary>
+    public static int Unnoted(World w, string fromId, string toId) =>
+        (w.GetRelationship(fromId, toId)?.Disposition ?? 0) - Notes(w, fromId, toId).Sum(n => n.Amount);
+
+    // ---------------------------------------------------------------- the year
+
+    /// <summary>As a game begins: what everyone thinks of the people of the player's house is noted as where things stood.</summary>
+    public static void Open(World w)
+    {
+        var home = w.Protagonist?.HouseId; if (home == null || w.RegardNotes.Count > 0) return;
+        var index = Index(w);
+        foreach (var r in w.Relationships.Where(r => r.Disposition != 0 && r.FromId != r.ToId && w.Char(r.ToId) is { Alive: true } to && to.HouseId == home).ToList())
+        {
+            if (!index.TryGetValue((r.FromId, r.ToId), out var notes)) { notes = new List<RegardNote>(1); index[(r.FromId, r.ToId)] = notes; }
+            Add(w, notes, r.FromId, r.ToId, Start, "", r.Disposition);
+        }
+    }
+
+    /// <summary>The year's turn: notes of anyone who has died are let go.</summary>
+    public static void CloseYear(World w)
+    {
+        if (w.RegardNotes.Count == 0) return;
+        int before = w.RegardNotes.Count;
+        w.RegardNotes.RemoveAll(n => w.Char(n.FromId) is not { Alive: true } || w.Char(n.ToId) is not { Alive: true });
+        if (w.RegardNotes.Count != before) w.RegardIndex = null;
+    }
+}

@@ -14,6 +14,14 @@ public static class ChoiceStakes
     private const string EstatePrefix = "estate_offset:";
     private static string Op(CompareOp op) => op.ToString().ToLowerInvariant() switch { "gte" or "ge" => "at least", "gt" => "more than", "lte" or "le" => "at most", "lt" => "less than", "eq" => "exactly", "neq" or "ne" => "not", _ => "at least" };
 
+    /// <summary>"+10 percent power in battle, and twice the risk of dying in it": what leading from the front does, by the fleet rules.</summary>
+    private static string FrontSays(EvalContext ctx)
+    {
+        var rules = ctx.Content?.Fleets ?? Systems.FleetRules.Default;
+        return $"+{(int)Math.Round(rules.FrontBonus * 100)} percent power in battle, and {Times(rules.FrontDeathMult)} the risk of dying in it";
+    }
+    private static string Times(double m) => m == 2 ? "twice" : m == 3 ? "three times" : m == 1.5 ? "half again" : Fig(m) + " times";
+    private static string Fig(double m) => m.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
     /// <summary>What the choice does to the player's house and person, as far as its effects say: "−5 materials · −200 credits · legitimacy +2".</summary>
     public static string Of(Choice choice, EvalContext ctx, Character player)
     {
@@ -57,6 +65,7 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
+                case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
             }
         // credits in hundreds and in single credits are said as one sum (docs/MONEY.md): "−614 credits", not "−600 credits · −14 credits"
         long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
@@ -136,6 +145,14 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
+                // leading from the front, as Military says it (docs/QOL_PLAYTEST.md, item 15): more power to the fleet, and more risk to you
+                case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role):
+                {
+                    var rules = ctx.Content?.Fleets ?? Systems.FleetRules.Default; int pct = (int)Math.Round(rules.FrontBonus * 100);
+                    other.Add(new StakeItem("front:power", "crossed-sabres", pct, $"+{pct}%", $"Your fleet {pct} percent the stronger in battle with you at the front", true));
+                    other.Add(new StakeItem("front:risk", "plain-dagger", 0, "×" + Fig(rules.FrontDeathMult), $"{Cap(Times(rules.FrontDeathMult))} the risk of dying in battle", false));
+                    break;
+                }
             }
         // what the treasury holds is said one way (Money.Held, to the single credit), here and in a requirement's "it holds" alike
         // (docs/STEAM_REVIEW.md 8: a wedding's answer said 1,900 and two lines down 1,925); credits in hundreds and in single credits are one sum

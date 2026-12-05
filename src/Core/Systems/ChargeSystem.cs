@@ -53,7 +53,7 @@ public sealed class ChargeSystem
     private static string Nm(World w, string houseId) => w.House(houseId)?.Name ?? "a house";
     private static void Regard(World w, Character? from, Character? to, int by)
     {
-        if (from == null || to == null || from.Id == to.Id) return; var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100);
+        if (from == null || to == null || from.Id == to.Id) return; RegardBook.Move(w, from.Id, to.Id, by, RegardBook.Charge);
     }
     private static Character? Head(World w, string houseId) => w.House(houseId) is { } h ? Economy.HeadOf(w, h) : null;
 

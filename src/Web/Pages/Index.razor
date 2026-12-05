@@ -126,7 +126,7 @@ else
                     @switch (_screen)
                     {
                         case "character": <CharacterScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
-                        case "senate": <SenateScreen Model="m" Tab="@_tab" TabStamp="_tabStamp" /> break;
+                        case "senate": <SenateScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "planets": <PlanetsScreen OnFocus="FocusSystem" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "house": <HouseScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
                         case "exchange": <ExchangeScreen Model="m" OnGo="Go" Tab="@_tab" TabStamp="_tabStamp" /> break;
@@ -253,7 +253,7 @@ else
         {
             <SettingsBox OnClose="() => _settings = false" OnChanged="ReadSettings" />
         }
-        <ProfileCard />
+        <ProfileCard OnGo="Go" />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
             <Box BoxClass="epilogue-box" Glyph="laurels" Kicker="@($"Passing out · age {Counted.Word(G.World!.Protagonist?.Age ?? AcademySystem.EntryAge + 1)}")" Title="@($"{AcademySystem.Ordinal(grad.Place)} of {grad.Of}")" Width="min(46rem, calc(100vw - 2rem))">

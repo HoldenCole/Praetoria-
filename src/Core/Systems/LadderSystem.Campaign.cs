@@ -64,7 +64,7 @@ public static partial class LadderSystem
         var fund = CampaignOf(w, who.Id); int was = fund != null ? SizeRank(fund.Size) : -1, cost = CampaignCost(size) - (fund?.Spent ?? 0); house.Treasury.Credits -= cost;
         if (fund == null) { fund = new CampaignFund { HouseId = house.Id, CharacterId = who.Id, Turn = w.Turn }; w.Campaigns.Add(fund); w.WorldCounters[CampaignsKey] = w.Counter(CampaignsKey) + 1; }
         fund.RungId = cd.RungId; fund.Size = size; fund.Spent = CampaignCost(size); fund.Votes = CampaignVotes(size);
-        if (who.Id != head.Id) { var r = w.Relationship(who.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition + CampaignRegard * (SizeRank(size) - was), -100, 100); }
+        if (who.Id != head.Id) { RegardBook.Move(w, who.Id, head.Id, CampaignRegard * (SizeRank(size) - was), RegardBook.Ladder); }
         bool recorded = SenateActs.CanvassRecorded(w, size); if (recorded) BoughtVotes(w, who, house.Id, cd.RungId);
         w.Log($"{head.Name} puts {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? Pronoun.His(head) + " own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that will be talked of" : "")}.");
         return fund;
@@ -83,7 +83,7 @@ public static partial class LadderSystem
         foreach (var f in w.Campaigns.Where(f => !f.Counted))
         {
             f.Counted = true; f.Won = f.HouseId == mine ? seated.Contains(f.CharacterId) : w.Magistrates.Any(m => m.HouseId == f.HouseId && m.OfficeId == f.RungId);
-            if (f.Won && f.HouseId == mine && p != null && f.CharacterId != p.Id && w.Char(f.CharacterId) is { Alive: true } c) { var r = w.Relationship(c.Id, p.Id); r.Disposition = Math.Clamp(r.Disposition + CampaignWonRegard, -100, 100); }
+            if (f.Won && f.HouseId == mine && p != null && f.CharacterId != p.Id && w.Char(f.CharacterId) is { Alive: true } c) { RegardBook.Move(w, c.Id, p.Id, CampaignWonRegard, RegardBook.Ladder); }
         }
         w.Campaigns.RemoveAll(f => f.HouseId != mine || w.Turn - f.Turn > CampaignKept);
     }

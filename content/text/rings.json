@@ -51,7 +51,7 @@
     {
       "id": "the_enemys_envoy",
       "title": "The Enemy's Envoy",
-      "body": "An envoy from the house {self.house} is at war with waits in the antechamber under a flag of parley. The terms are in a sealed case; the smile is unsealed. To hear him is to admit the war could end on someone else's words; to refuse him is to say it will end on yours; and the man himself, it is whispered, has a price.",
+      "body": "An envoy of {enemy.name}, from {enemy.house}, with whom you are at war, waits in the antechamber under a flag of parley. The terms are in a sealed case; the smile is unsealed. To hear him is to admit the war could end on someone else's words; to refuse him is to say it will end on yours; and the man himself, it is whispered, has a price.",
       "choices": {
         "hear_terms": "Hear the terms. Send him back with wine and no answer.",
         "send_him_back": "Read the terms aloud to the household, then burn them.",

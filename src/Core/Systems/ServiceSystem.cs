@@ -55,7 +55,7 @@ public static class ServiceSystem
     private static void Bump(World w, string key) => w.WorldCounters[key] = w.Counter(key) + 1;
     private static int Regard(World w, Character from, Character to) => from.Id == to.Id ? 100 : w.GetRelationship(from.Id, to.Id)?.Disposition ?? 0;
     private static void Move(World w, Character? from, Character? to, int by)
-    { if (from == null || to == null || from.Id == to.Id || by == 0) return; var r = w.Relationship(from.Id, to.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100); }
+    { if (from == null || to == null || from.Id == to.Id || by == 0) return; RegardBook.Move(w, from.Id, to.Id, by, RegardBook.Office); }
     private static string Nm(World w, string houseId) => w.House(houseId)?.Name ?? houseId;
     private static Character HeadOrSelf(World w, Character c) => w.House(c.HouseId) is { } h && Economy.HeadOf(w, h) is { Alive: true } head ? head : c;
     private static bool Mine(World w, string houseId) => w.Protagonist?.HouseId == houseId;

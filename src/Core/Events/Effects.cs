@@ -45,8 +45,7 @@ public sealed class AdjustRelationshipEffect : IEffect
     public void Apply(EvalContext ctx)
     {
         if (!ctx.Binding.TryGet(From, out var f) || !ctx.Binding.TryGet(To, out var t)) return;
-        var rel = ctx.World.Relationship(f, t);
-        rel.Disposition = Math.Clamp(rel.Disposition + Delta, -100, 100);
+        Systems.RegardBook.Move(ctx.World, f, t, Delta, Systems.RegardBook.Report, ctx.EventId);
     }
 }
 

@@ -76,8 +76,8 @@ public static partial class LadderSystem
         {
             var above = Above(w, c); if (above == null || above.Id == c.Id) continue;
             uint roll = Hash($"junior:{c.Id}:{w.Turn}") % 6; var r = w.Relationship(above.Id, c.Id);
-            if (roll < 4) { if (r.Disposition < ReckonedCap) r.Disposition += GoodYearRegard; w.WorldCounters[UnderKey(c.Id, above.Id)] = w.Counter(UnderKey(c.Id, above.Id)) + 1; }
-            else if (roll == 5) r.Disposition = Math.Max(-100, r.Disposition + BadYearRegard);
+            if (roll < 4) { if (r.Disposition < ReckonedCap) RegardBook.Move(w, above.Id, c.Id, GoodYearRegard, RegardBook.Patron); w.WorldCounters[UnderKey(c.Id, above.Id)] = w.Counter(UnderKey(c.Id, above.Id)) + 1; }
+            else if (roll == 5) RegardBook.Move(w, above.Id, c.Id, BadYearRegard, RegardBook.Patron);
             Patronage(w, above, c); Speak(w, above, c);
         }
     }

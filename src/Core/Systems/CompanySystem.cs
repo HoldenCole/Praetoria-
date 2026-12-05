@@ -41,7 +41,7 @@ public sealed partial class CompanySystem
     private static MarketState Market(World w) => w.Market ??= new MarketState();
     private static uint Hash(string key) { uint h = 2166136261; foreach (var ch in key) h = (h ^ ch) * 16777619; return h; }
     /// <summary>A flag a deed raises lasts through the next year's events, then is swept.</summary>
-    private static void Sour(World w, string fromId, string toId, int delta) { var rel = w.Relationship(fromId, toId); rel.Disposition = Math.Clamp(rel.Disposition + delta, -100, 100); }
+    private static void Sour(World w, string fromId, string toId, int delta) => RegardBook.Move(w, fromId, toId, delta, RegardBook.Exchange);
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
 
     // ---------------------------------------------------------------- reading a company

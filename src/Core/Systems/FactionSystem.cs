@@ -143,7 +143,7 @@ public static class FactionSystem
         pools?.Spend(new Dictionary<string, int> { [Pool.Influence] = ChallengeInfluence });
         w.WorldCounters[ChallengeKey(mine.Id)] = Math.Max(1, w.Turn); w.WorldCounters[ChallengesCounter] = w.Counter(ChallengesCounter) + 1;
         var lh = Economy.HeadOf(w, leader); var mh = Economy.HeadOf(w, mine);
-        if (lh != null && mh != null) { var r = w.Relationship(lh.Id, mh.Id); r.Disposition = Math.Clamp(r.Disposition - (won ? WonRegard : LostRegard), -100, 100); }
+        if (lh != null && mh != null) { RegardBook.Move(w, lh.Id, mh.Id, -((won ? WonRegard : LostRegard)), RegardBook.Bench); }
         if (won)
         {
             f.LeaderHouseId = mine.Id; w.WorldCounters[LedByContestCounter] = w.Counter(LedByContestCounter) + 1; if (mine.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("faction_leader");
@@ -230,7 +230,7 @@ public static class FactionSystem
     {
         AddAffinity(w, houseId, f.LeaderHouseId, -BreakWhipAffinity);
         var leaderHead = w.House(f.LeaderHouseId) is { } lh ? Economy.HeadOf(w, lh) : null; var head = w.House(houseId) is { } hh ? Economy.HeadOf(w, hh) : null;
-        if (leaderHead != null && head != null) w.Relationship(leaderHead.Id, head.Id).Disposition = Math.Clamp((w.GetRelationship(leaderHead.Id, head.Id)?.Disposition ?? 0) - BreakWhipDisposition, -100, 100);
+        if (leaderHead != null && head != null) RegardBook.Move(w, leaderHead.Id, head.Id, -BreakWhipDisposition, RegardBook.Bench);
         if (houseId == w.Protagonist?.HouseId) w.Tell("warn", $"You have left {f.Name}: {leaderHead?.Name ?? "its leader"} thinks {BreakWhipDisposition} the worse of you, and your tie to that bench is weaker by {BreakWhipAffinity}", "senate:offices", f.LeaderHouseId);
     }
     /// <summary>What walking off a bench costs, in words, for the button that does it.</summary>
@@ -243,7 +243,7 @@ public static class FactionSystem
     {
         AddAffinity(w, houseId, f.LeaderHouseId, -BreakWhipAffinity);
         var leaderHead = w.House(f.LeaderHouseId) is { } lh ? Economy.HeadOf(w, lh) : null; var head = w.House(houseId) is { } hh ? Economy.HeadOf(w, hh) : null;
-        if (leaderHead != null && head != null) w.Relationship(leaderHead.Id, head.Id).Disposition = Math.Clamp((w.GetRelationship(leaderHead.Id, head.Id)?.Disposition ?? 0) - BreakWhipDisposition, -100, 100);
+        if (leaderHead != null && head != null) RegardBook.Move(w, leaderHead.Id, head.Id, -BreakWhipDisposition, RegardBook.Bench);
         if (houseId == w.Protagonist?.HouseId)
         {
             w.WorldFlags.Add("broke_the_whip"); w.WorldCounters[WhipKey(f.Id)] = WhipPending;

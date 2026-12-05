@@ -109,7 +109,7 @@ public static class ElectionSystem
     private static void Think(World w, string ofHouseId, string aboutHouseId, int by)
     {
         var a = w.House(ofHouseId) is { } ha ? Economy.HeadOf(w, ha) : null; var b = w.House(aboutHouseId) is { } hb ? Economy.HeadOf(w, hb) : null;
-        if (a == null || b == null || a.Id == b.Id) return; var r = w.Relationship(a.Id, b.Id); r.Disposition = Math.Clamp(r.Disposition + by, -100, 100);
+        if (a == null || b == null || a.Id == b.Id) return; RegardBook.Move(w, a.Id, b.Id, by, RegardBook.Election);
     }
     /// <summary>The nominee of a house's own bench, if it has one and it is another house.</summary>
     public static string? BenchNominee(World w, OfficeCatalog offices, Func<string, int> weight, string houseId) =>
@@ -286,7 +286,7 @@ public static class ElectionSystem
         var mine = w.Protagonist; if (mine == null || byHouseId != mine.HouseId || m.ProposerHouseId == mine.HouseId) return;
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == m.ProposerHouseId && c.Flags.Remove(DividedChar)).ToList())
         {
-            var r = w.Relationship(c.Id, mine.Id); r.Disposition = Math.Clamp(r.Disposition - DivisionBroken, -100, 100);
+            RegardBook.Move(w, c.Id, mine.Id, -DivisionBroken, RegardBook.Election);
             w.Tell("warn", $"You struck the business of {c.Name}, and the division of the consulship you made with {Pronoun.Him(c)} is broken: {Pronoun.He(c)} {Pronoun.Verb(c, "think", "thinks")} {-DivisionBroken:+0;-0} of you, and {Pronoun.Is(c)} free to strike yours.", "senate:chamber", c.HouseId);
             w.Log($"{c.Name} sees {Pronoun.His(c)} business struck by {Pronoun.His(c)} colleague, and holds the division of the consulship broken.");
         }

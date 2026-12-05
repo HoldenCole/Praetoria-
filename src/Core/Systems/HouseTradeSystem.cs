@@ -268,7 +268,7 @@ public sealed class HouseTradeSystem
     }
     /// <summary>What the head of one house thinks of another's moves, as <see cref="DealingsSystem"/> moves it; but the
     /// player's own head is not told what to think.</summary>
-    private static void Think(World w, House of, House toward, int delta) { if (of.Id != w.Protagonist?.HouseId) DealingsSystem.Regard(w, of, toward, delta); }
+    private static void Think(World w, House of, House toward, int delta) { if (of.Id != w.Protagonist?.HouseId) DealingsSystem.Regard(w, of, toward, delta, RegardBook.Trade); }
     /// <summary>Write down a thing that passed in trade; a second lot of the same good in the same year is added to the first.</summary>
     private static void Remember(World w, string kind, string fromHouseId, string toHouseId, int amount, string good, int units)
     {

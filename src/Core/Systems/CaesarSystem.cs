@@ -209,7 +209,7 @@ public sealed class CaesarSystem
             // voted: the count starts again, and the general's answer is wanted before anything is given
             w.WorldCounters[LaurelKey(g.Id)] = 0; w.WorldCounters["triumphs_voted"] = w.Counter("triumphs_voted") + 1;
             if (proposer != null && proposer.Id != target.Id && Economy.HeadOf(w, target) is { } vh && Economy.HeadOf(w, proposer) is { } vp)
-            { var vr = w.Relationship(vh.Id, vp.Id); vr.Disposition = Math.Clamp(vr.Disposition + 10, -100, 100); }
+            { RegardBook.Move(w, vh.Id, vp.Id, 10, RegardBook.General); }
             TriumphSystem.Voted(w, target, g, proposer); return;
         }
         w.WorldCounters[TriumphKey(g.Id)] = Triumphs(w, g) + 1;
@@ -257,7 +257,7 @@ public sealed class CaesarSystem
     {
         var g = GeneralOf(w, target); if (g == null) return;
         if (proposer != null && Economy.HeadOf(w, target) is { } th && Economy.HeadOf(w, proposer) is { } ph && th.Id != ph.Id)
-        { var r = w.Relationship(th.Id, ph.Id); r.Disposition = Math.Clamp(r.Disposition - (passed ? 20 : 10), -100, 100); }
+        { RegardBook.Move(w, th.Id, ph.Id, -((passed ? 20 : 10)), RegardBook.General); }
         if (!passed) return;
         w.Recalls.Add(new Recall { CharacterId = g.Id, HouseId = target.Id, Since = w.Turn, Deadline = w.Turn + RecallYears });
         g.Flags.Add(RecalledChar); w.WorldCounters["recalls_voted"] = w.Counter("recalls_voted") + 1;
@@ -279,7 +279,7 @@ public sealed class CaesarSystem
         LegitimacyBook.Move(w, house, (late ? -6 : 4), LegitimacyBook.War, late ? "The general came home late to the Senate's recall" : "The general came home at the Senate's recall");
         LifeSystem.Note(w, g, "recall", "Was recalled by the Senate, and came home.");
         NationSystem.CameHome(w, house.Id);   // and if the house was fighting on against a peace the Senate voted, that war is over
-        if (ordered && g.Id != w.ProtagonistId && w.Protagonist is { } head && CourtshipSystem.Wilful(g)) { var r = w.Relationship(g.Id, head.Id); r.Disposition = Math.Clamp(r.Disposition - 15, -100, 100); }
+        if (ordered && g.Id != w.ProtagonistId && w.Protagonist is { } head && CourtshipSystem.Wilful(g)) { RegardBook.Move(w, g.Id, head.Id, -15, RegardBook.General); }
         if (house.Id == mine) Mark(w, ObeyedFlag);
         w.Log(late ? $"The Senate's officers take the command from {g.Name} of {house.Name}, who had not answered the recall. It is not forgotten."
                    : $"{g.Name} of {house.Name} lays down the command and comes home, as the Senate ordered. The crews watch the shuttle go.");
@@ -436,7 +436,7 @@ public sealed class CaesarSystem
             LegitimacyBook.Move(w, house, 2, LegitimacyBook.War, "The Senate put the Reach's own fleet under the house");
         }
         if (general != null && Economy.HeadOf(w, general) is { } gh && Economy.HeadOf(w, house) is { } hh)
-        { var r = w.Relationship(gh.Id, hh.Id); r.Disposition = Math.Clamp(r.Disposition + (side == General ? 20 : -20), -100, 100); }
+        { RegardBook.Move(w, gh.Id, hh.Id, (side == General ? 20 : -20), RegardBook.General); }
         w.Log($"{house.Name} declares for {(side == General ? w.Char(cw.GeneralId)?.Name ?? "the general" : "the Senate")}{(fights ? ", and its fleets with it" : "")}.");
     }
 
@@ -478,7 +478,7 @@ public sealed class CaesarSystem
         {
             var h = w.House(id); if (h == null) continue; var hh = Economy.HeadOf(w, h);
             LegitimacyBook.Move(w, h, (side == General ? 4 : -6), LegitimacyBook.War, side == General ? "Stood with the general who took the capital" : "Stood against the general who took the capital");
-            if (ghead != null && hh != null) { var r = w.Relationship(ghead.Id, hh.Id); r.Disposition = Math.Clamp(r.Disposition + (side == General ? 20 : -20), -100, 100); }
+            if (ghead != null && hh != null) { RegardBook.Move(w, ghead.Id, hh.Id, (side == General ? 20 : -20), RegardBook.General); }
         }
         if (w.House(cw.SwordHouseId) is { } sword && sword.Treasury.Credits > 0)
         {
