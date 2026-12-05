@@ -314,7 +314,9 @@ public static class CourtProjection
             foreach (var cls in content.ShipClasses.Defs)
             {
                 var rc = new RaiseFleetCommand(p.Id, h.Id, content.Fleets, content.ShipClasses, cls.Id, content.Titles);
-                ships.Add(new ShipOption(h.Id, cls.Id, $"Lay down a {cls.Name.ToLowerInvariant()}  ({Bundle(cls.Cost)}) · atk {cls.Attack} / def {cls.Defense}" + (cls.Upkeep.IsEmpty() ? "" : $" · keep {Bundle(cls.Upkeep)} a year") + $" · {content.Fleets.FuelHullsPerUnit} hulls burn 1 helium-3 a year · a new squadron starts at readiness 60", rc.Refusal(ctx)));
+                // all in at this year's prices beside the bundle, as a building's cost is given in the build table: a hull's credits are the least of
+                // its price, and a cruiser read as 400 credits against a barracks quarter's 1,600 (docs/ECONOMY.md, "The scale of things")
+                ships.Add(new ShipOption(h.Id, cls.Id, $"Lay down a {cls.Name.ToLowerInvariant()}  ({Bundle(cls.Cost)}: about {Money.Show(Economy.WorthOf(w, cls.Cost))} in all at this year's prices) · atk {cls.Attack} / def {cls.Defense}" + (cls.Upkeep.IsEmpty() ? "" : $" · keep {Bundle(cls.Upkeep)} a year") + $" · {content.Fleets.FuelHullsPerUnit} hulls burn 1 helium-3 a year · a new squadron starts at readiness 60", rc.Refusal(ctx)));
             }
             holdings.Add(new HoldingCard(h.Id, h.Name, spec?.Name ?? h.Specialization, w.Galaxy?.System(h.SystemId)?.Name,
                 h.Population, spec is { MaxPopulation: > 0 } ? spec.MaxPopulation + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Population(w, content.Holdings, h.SystemId) : 0) : 0, h.Unrest, SystemWorks.WorldSlotsUsed(w, content.Holdings, h), SystemWorks.WorldSlots(w, content.Holdings, h),   // one count, the system panel's: what stands, what is rising and the works on the world (docs/PLAYTHROUGH.md, buildings)

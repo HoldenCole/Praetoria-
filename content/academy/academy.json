@@ -430,6 +430,20 @@
           "where": "military"
       },
       {
+          "id": "lane",
+          "group": "War",
+          "term": "Lane",
+          "means": "One of the few ways between two stars that a ship can take; where there is no lane, there is no way. A lane is a year's journey: a ship must climb far out of a star's pull before it can take one, and fall as far in at the other end, and the crossing between is the shortest part. So a fleet goes a lane a year, and what the house knows of a far system is as old as the last ship from there.",
+          "where": "galaxy"
+      },
+      {
+          "id": "helium_3",
+          "group": "War",
+          "term": "Helium-3",
+          "means": "The fuel of the fusion drives, and of the reactors that keep a crew alive. A navy burns it every year, in port or under way, because a ship's reactor is never let go cold; a hull laid up burns none. It comes only from the clouds of the few gas giants that hold it, or from the Exchange, and a house whose tanks run dry keeps its fleets at anchor, their readiness falling, until it lays hulls up for want of it.",
+          "where": "military"
+      },
+      {
           "id": "stance_and_loadout",
           "group": "War",
           "term": "Stance and loadout",

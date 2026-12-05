@@ -151,6 +151,17 @@ those answered went from 78.6% to 97.0% over 20 years and from 56.1% to 83.4% ov
 within its waiting time (230 did within ten years over 20 years, 773 over 54); the known misfires went from 237 to none, every kind
 from 277 to 2, and the cards shown with one answer open from 125 to none.
 
+## Another of our own: the scale probe (2026-12-05)
+
+`dotnet run --project src/Tools -c Release -- scale --scenario all --seeds 2` prints what each hull, building and great work costs all
+in at the usual prices (a good at its base price on the Exchange), with its keep and the years it takes; each hull against a
+barracks quarter, the slipways, the cheapest building and the least and middle great work, and its price for each point of attack
+and defence; and then, for each start (or the one named), a passive player's Reach at years 0, 10, 20 and 30 (`--years` for
+another span): the worlds settled, a world's points (least, middle, most), the middle world's citizens, the largest world's, the
+whole Reach's, the player's own, and how many worlds are at their most. It prints and does not pass or fail; the limits it was
+used to set are held by `tests/WishScaleDTests.cs`. Eight starts at two seeds take about a minute and a half. The figures and the
+ratios chosen are in docs/ECONOMY.md, "The scale of things".
+
 ## Looked at and left
 
 - **Machinations-style economy modellers** (Monix, Game-Economy-Simulator): small and new. The `simulate`, `roads` and

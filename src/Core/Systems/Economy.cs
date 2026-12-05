@@ -244,6 +244,11 @@ public sealed class Economy
     /// gains 0.8, its citizens four in the hundred. Before, every point of growth was a whole point, and a world of 20 grew by a fifth a
     /// year in citizens, under a siege as well (docs/PERSONA_PLAYTEST.md B13: 842 million to 2.16 billion in seven years).</summary>
     public const int GrowthPctOfPeople = 1, GrowthFloor = 25;
+    /// <summary>The most a settled world's points grow in a year, in the hundred of them: three, about six in the hundred of its citizens
+    /// (the census is the square of the points), a doubling in twelve years. Laws, estates, an edict and a thriving world stacked to a
+    /// growth of five or six made a world of 2.62 billion one of 5.7 billion in seven years, docs/PERSONA_PLAYTEST.md B13 over again
+    /// (docs/ECONOMY.md, "The scale of things"). A new colony under the floor still fills by settlers as fast as before.</summary>
+    public const int MostGrowthPctOfPeople = 3;
     /// <summary>How a law's points of growth are said: a point is a share of a world's people, not a number of them, so the words say
     /// which way and how hard ("faster", "much slower"), never "+1 people a year".</summary>
     public static string GrowthSaid(int points) => (Math.Abs(points) > 1 ? "much " : "") + (points > 0 ? "faster" : "slower");
@@ -251,10 +256,13 @@ public sealed class Economy
     public static int GrowthShare(Holding holding) => Math.Clamp(holding.Population * GrowthPctOfPeople, GrowthFloor, 100);
     /// <summary>What a world grows or shrinks by this year, in whole points, at <paramref name="growth"/>: each point of it is
     /// <see cref="GrowthShare"/>, and what is less than a whole point is carried in <see cref="Holding.GrowthCarry"/> to the next year.
-    /// A law that slows the people slows them by the same share as one that speeds them.</summary>
+    /// A law that slows the people slows them by the same share as one that speeds them. A settled world (past the settlers' floor) never
+    /// gains more than <see cref="MostGrowthPctOfPeople"/> in the hundred of its points a year, whatever its laws, estates and edicts add.</summary>
     public static int Grow(Holding holding, int growth)
     {
-        int carried = Math.Clamp(holding.GrowthCarry, 0, 99) + growth * GrowthShare(holding);
+        int share = growth * GrowthShare(holding);
+        if (holding.Population * GrowthPctOfPeople > GrowthFloor) share = Math.Min(share, holding.Population * MostGrowthPctOfPeople);
+        int carried = Math.Clamp(holding.GrowthCarry, 0, 99) + share;
         int whole = (int)Math.Floor(carried / 100.0);
         holding.GrowthCarry = carried - whole * 100;
         return whole;

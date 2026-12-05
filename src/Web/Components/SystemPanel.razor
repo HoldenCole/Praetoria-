@@ -301,7 +301,7 @@
                                             <div class="sw-text">
                                                 <div class="sw-head"><b>@d.Name</b></div>
                                                 <div class="sw-does">@Does(d, sys)</div>
-                                                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>
+                                                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>@AllIn(d.Cost)
                                                     <button class="opt inline" disabled="@(bno != null)" title="@(bno != null ? Cap(bno) : "")" @onclick="() => G.Execute(new BuildInProvinceCommand(me.Id, hid3, pidx, bdid, cat))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button>
                                                 </div>
                                                 @if (bno != null) { <div class="sw-no">@Cap(bno)</div> }
@@ -560,7 +560,7 @@
             <div class="sw-text">
                 <div class="sw-head"><b>@d.Name</b></div>
                 <div class="sw-does">@BuildingDoes(d, 1)</div>
-                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span>
+                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span>@AllIn(d.Cost)
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : "")" @onclick="() => G.Execute(new BuildCommand(me.Id, hid, did, cat, c.Titles))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
@@ -579,6 +579,14 @@
         G.Ask("Buy out the claim of " + owner + "?", owner + " is paid " + Money.Credits(price) + ". " + (closes ? "You have a claim in this belt already, so this one is closed down and the belt has room for another." : "The claim is yours, with what it brings up each year.") + " It cannot be undone.", "Buy it out", () => G.Execute(cmd));
     private void AskPullDown(PullDownCommand cmd, string name) => G.Ask("Pull down " + name + "?", cmd.Says(G.World!), "Pull it down", () => G.Execute(cmd));
 
+    /// <summary>What a work or a building costs in all, its goods at this year's prices, beside its bundle: a hull's price is said the same
+    /// way at the shipyard, so the two can be laid side by side (docs/ECONOMY.md, "The scale of things").</summary>
+    private RenderFragment AllIn(Resources cost) => __builder =>
+    {
+        string all = Money.Show(Economy.WorthOf(G.World!, cost));
+        <span class="muted small sw-all-in" title="What it costs in all, its goods at this year's prices" data-cost-all-in="@all"> · about @all in all</span>
+    };
+
     /// <summary>One thing that could be built on a body: its picture, what it does, what it costs, and the button or why not.</summary>
     private RenderFragment WorkRow(WorkDef d, StarSystem sys, int body, bool mine, CommandContext ctx) => __builder =>
     {
@@ -590,7 +598,7 @@
                 <div class="sw-head"><b>@d.Name</b> <span class="muted small">@Category(d)</span></div>
                 <div class="muted small">@d.Description</div>
                 <div class="sw-does">@Does(d, sys)</div>
-                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>
+                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>@AllIn(d.Cost)
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : d.BuildTurns > 1 ? "Begun now and paid for as it rises." : "")" @onclick="() => G.Execute(new BuildWorkCommand(me.Id, sid, body, did, c.Holdings, c.Titles))">@(d.IsMegastructure ? "Raise" : d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
