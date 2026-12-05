@@ -175,7 +175,10 @@ const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-g
     for (let i = 0; i < alerts && !opened; i++) {
       await page.locator('.ol-alert').nth(i).evaluate(b => b.click()); await settle(page);
       const o = await win(); if (o && o.question === found.key) opened = true;
-      else { if (await has(page, '.ev-win')) { await page.keyboard.press('Escape'); await settle(page); } await page.evaluate(() => document.querySelector('[data-close-window]')?.click()); await settle(page); }
+      else {
+        if (await has(page, '[data-confirm="no"]')) { await page.click('[data-confirm="no"]'); await settle(page); }   // an empty post's alert asks to name the best to it (docs/HOUSEHOLD.md, "Posts a death empties"): left
+        if (await has(page, '.ev-win')) { await page.keyboard.press('Escape'); await settle(page); } await page.evaluate(() => document.querySelector('[data-close-window]')?.click()); await settle(page);
+      }
     }
     check(opened, `the alert for it opens its report (${found.key})`);
     if (!opened) { await page.locator(`[data-report][data-question="${found.key}"]`).click(); await settle(page); }
