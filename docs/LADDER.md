@@ -155,6 +155,13 @@ besides the chamber's motions:
 
 Three years running of doing nothing with the seat is remarked on: legitimacy −2 and an event.
 
+**Every year as last year.** The seat's year and the work of a rank (the desk, the posting ashore, a brief, the ledgers, a
+junior's watches) can be kept: "Every year as last year", under the choices, keeps the choice last made, and at the year's
+end a duty left alone is done so, with no box to answer, and is not counted as left. A new choice becomes the one kept, and
+it stands until it is turned off. One that cannot be done that year (no worlds to speak for, no bench to work) is alerted,
+with why, and left if nothing else is chosen. A hearing, an appeal and a great office's charge differ every year and are
+decided each year (`LadderSystem.Standable`, `StandingDutyCommand`; docs/QOL_PLAYTEST.md, item 1).
+
 **Somebody else reads the accounts too.** Each year one upright senator of another house audits last year's
 business. Money a magistrate took (yours included) and got away with at the time may come out through them a year
 later.
