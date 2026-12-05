@@ -1,0 +1,10 @@
+{
+  "texts": [
+    { "id": "the_unsigned_ledger", "title": "The Unsigned Ledger",
+      "body": "Your steward has found a way to save the house a clerk: the engine that keeps the house's books could sign its small orders itself, the wages, the stores and the dues of the worlds. It would never get a sum wrong. It would also go against the Signed Hand, the Senate's first law: nothing binds a person until a living person has signed it, and the one who signed it answers for it. An order an engine gives that nobody signed is the order of the head of the house that kept the engine. That is how the old kings lost the Reach, and how more than one house since has lost a world.",
+      "choices": { "sign_them_yourself": "Go on signing them yourself, every one.", "hire_a_clerk": "Hire a clerk to sign them. Three hundred credits.", "let_the_engine_sign": "Let the engine sign the small ones. Nobody will look." } },
+    { "id": "a_letter_from_the_spire", "title": "A Letter From the Spire",
+      "body": "The scholars of the Southern Spire write to ask that {self.house} speak for them in the Senate. They want leave to open another room of the ruins older than the Reach: walls cut before the first ships came, by hands nobody can name. Under the Clause of the Answer nobody digs there without the Senate's leave and a praetor's clerk on the site, because if those hands were not human, the meeting is the whole Reach's to answer and never one house's. Nobody has met such a mind. The scholars have argued for three hundred years over whether anyone ever will.",
+      "choices": { "speak_for_the_dig": "Speak for them in the Senate (1 clout).", "ask_what_they_found": "Write back and ask what they have found so far.", "leave_it_to_the_senate": "Leave it to the Senate. It is the Senate's business." } }
+  ]
+}

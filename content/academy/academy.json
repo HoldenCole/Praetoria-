@@ -617,6 +617,55 @@
           "term": "Year",
           "means": "One turn is one year. Pressing End Turn passes it.",
           "where": "office"
+      },
+      {
+          "id": "seven_ships",
+          "group": "The Reach's past",
+          "term": "The seven ships",
+          "means": "The Keel, the Constant, the Lodestar, the Tally, the Assay, the Wayfarer and the Outrider came into the Reach about eleven hundred years ago. The old houses still say which ship they came on, and a family's looks are named by it. The Outrider's people went on past the Reach, and are the Vashti.",
+          "where": "character"
+      },
+      {
+          "id": "old_kings",
+          "group": "The Reach's past",
+          "term": "The old kings",
+          "means": "The Autokrators of the Crown, and the kings under them, who ruled the Reach and forty worlds from Porphyra until their engines struck the Reach from their lists, about four hundred years ago. There were three lines of them.",
+          "where": "galaxy"
+      },
+      {
+          "id": "old_capital",
+          "group": "The Reach's past",
+          "term": "A capital of the old kings",
+          "means": "A city one of the old kings built as a capital, and the next left standing: each built their own. Restored, it lends its holder some of its name.",
+          "where": "planets"
+      },
+      {
+          "id": "the_ledger",
+          "group": "The Reach's past",
+          "term": "The Ledger",
+          "means": "The counting engines the old kings ruled by. They set every tax, posted every officer and settled every suit, from deep vaults a mile down, and in the end decided what no king had: to strike the Reach from the Crown's lists. The Senate walled them in.",
+          "where": "planets"
+      },
+      {
+          "id": "the_republic",
+          "group": "The Reach's past",
+          "term": "The Republic",
+          "means": "The Reach under the Senate. The governors and landholders the old kings left behind met at Aurelia Prime to pay the fleets out of their own purses, and called themselves the Senate. The great houses are their heirs, and the Imperial Core keeps the old kings' name for the province.",
+          "where": "senate"
+      },
+      {
+          "id": "signed_hand",
+          "group": "The Reach's past",
+          "term": "The Signed Hand",
+          "means": "The Senate's first law: nothing binds a person until a living person has signed it, and the one who signed it answers for it. A machine may think; it may not decide. An order an engine gave that nobody signed is the order of the head of the house that kept it.",
+          "where": "laws"
+      },
+      {
+          "id": "clause_of_the_answer",
+          "group": "The Reach's past",
+          "term": "The Clause of the Answer",
+          "means": "If any house meets a mind that is not human, the meeting is the Senate's: no house may speak, trade, make war or terms with it, or claim its world, on its own account. Nobody has met one. The ruins older than the Reach are dug under it.",
+          "where": "laws"
       }
   ],
   "lessons": [

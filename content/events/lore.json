@@ -1,0 +1,29 @@
+{
+  "//": "THE REACH'S PAST, met in the year (docs/LORE.md, 'Where a player meets it'): the Signed Hand (no engine may decide; an order nobody signed is the head's own) and the Clause of the Answer (a mind that is not human is the Senate's to answer, never one house's). Each comes once in a run, after the first years. No religion, no Earth, and nothing that would make the ruins' makers known.",
+  "events": [
+    {
+      "id": "the_unsigned_ledger", "scene": "market", "tier": "situation", "weight": 5, "repeatable": false,
+      "when": [ { "type": "turn", "op": "gte", "value": 3 } ],
+      "choices": [
+        { "id": "sign_them_yourself", "effects": [ { "type": "adjustStress", "role": "self", "delta": 2 }, { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
+            { "type": "log", "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It takes an hour a day. Nobody in the Reach can say the house hides behind its engines." } ] },
+        { "id": "hire_a_clerk", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -3 },
+            { "type": "log", "text": "{self.name} hired a clerk to sign the house's small orders. The engine still does the sums; the clerk signs them, answers for them, and is paid to." } ] },
+        { "id": "let_the_engine_sign", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 3 }, { "type": "adjustLegitimacy", "role": "self", "delta": -2 },
+            { "type": "log", "text": "{self.name} let the house's engine sign its small orders. It saved a clerk's wages. Under the Signed Hand every one of those orders is {self.his} own, and the Reach knows it." } ] }
+      ]
+    },
+    {
+      "id": "a_letter_from_the_spire", "scene": "dispatch", "tier": "situation", "weight": 5, "repeatable": false,
+      "when": [ { "type": "turn", "op": "gte", "value": 4 } ],
+      "choices": [
+        { "id": "speak_for_the_dig", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": -1 }, { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
+            { "type": "log", "text": "{self.name} spoke in the Senate for the scholars of the Spire, and the Senate gave them leave to open one more room of the ruins, with a praetor's clerk on the site. They found more wall." } ] },
+        { "id": "ask_what_they_found", "effects": [ { "type": "adjustStress", "role": "self", "delta": -1 },
+            { "type": "log", "text": "{self.name} wrote back to the Spire to ask what the scholars had found so far. The answer ran to forty pages and said, at the end of them, that nobody knows." } ] },
+        { "id": "leave_it_to_the_senate", "effects": [
+            { "type": "log", "text": "{self.name} left the scholars' letter unanswered. Under the Clause of the Answer the ruins are the Senate's business, and the Senate has a great deal of business." } ] }
+      ]
+    }
+  ]
+}

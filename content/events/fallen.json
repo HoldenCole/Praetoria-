@@ -1,5 +1,5 @@
 {
-  "//": "A house that loses its last world (docs/GOALS.md, \"A fallen house\"): said plainly, in the year it falls, with the ways back the game already has. FallenHouse raises the flag as the year opens, after the fleets have taken what they take (and at the year's end, for a world given up in the year), and the report is drawn first, as a moment of the year.",
+  "//": "A house that loses its last world (docs/GOALS.md, \"A fallen house\"): said plainly, in the year it falls, with the ways back the game already has. FallenHouse raises the flag as the year opens, after the fleets have taken what they take (and at the year's end, for a world given up in the year), and the report is drawn first, as a moment of the year. how_the_house_fell is the Fallen House's own fall, before the game opens (docs/LORE.md): FallenHouse.Opening raises its flag in the first year of a start whose head carries house_fell, and it is drawn beside the year's report.",
   "events": [
     {
       "id": "the_last_world_lost",
@@ -31,6 +31,41 @@
             { "type": "adjustStress", "role": "self", "delta": -4 },
             { "type": "adjustLegitimacy", "role": "self", "delta": -3 },
             { "type": "log", "text": "{self.name} told the household that a house is its people and not its worlds. Some of the Reach said so too, and more said otherwise." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how_the_house_fell",
+      "scene": "court",
+      "tier": "setpiece",
+      "weight": 80,
+      "repeatable": false,
+      "moment": true,
+      "when": [
+        { "type": "worldFlag", "flag": "how_the_house_fell", "value": true }
+      ],
+      "choices": [
+        {
+          "id": "sign_the_last_ledger",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": 3 },
+            { "type": "adjustLegitimacy", "role": "self", "delta": 2 },
+            { "type": "log", "text": "{self.name} had the yard's last ledger sent from Anvil's Rest and signed every order in it that {self.his} father had not, page by page. It took a month. The Reach heard of it, and some of it thought the better of House Voss." }
+          ]
+        },
+        {
+          "id": "harrow_will_answer",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": 2 },
+            { "type": "log", "text": "{self.name} swore before the household that House Harrow would answer for Anvil's Rest. Nobody in the household doubted {self.him}, and nobody asked how." }
+          ]
+        },
+        {
+          "id": "let_the_fall_lie",
+          "effects": [
+            { "type": "adjustStress", "role": "self", "delta": -3 },
+            { "type": "log", "text": "{self.name} put the fall away and went to see what Greywater could be made to grow. The household took it for strength, mostly." }
           ]
         }
       ]

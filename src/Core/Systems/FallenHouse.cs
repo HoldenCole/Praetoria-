@@ -38,6 +38,16 @@ public static class FallenHouse
         return true;
     }
 
+    /// <summary>The Fallen House's own fall, before the game opens (docs/LORE.md, "The Fallen House"): the start's head carries
+    /// <see cref="FellFlag"/>, and in the first year the report of how the house fell, <c>how_the_house_fell</c>, is drawn as the year
+    /// opens, beside the year's own report, by the world flag <see cref="OpeningFlag"/>.</summary>
+    public const string FellFlag = "house_fell", OpeningFlag = "how_the_house_fell";
+
+    /// <summary>The first year of a start whose head's house fell before it, and the report of the fall not yet raised.</summary>
+    public static bool Opening(World w) => w.Turn == 1 && !w.InAcademy && w.Protagonist is { } p && p.Flags.Contains(FellFlag) && !w.HasFlag(OpeningFlag);
+    /// <summary>Raise the flag the report of the fall is drawn by (it stays up, and the report is not repeatable).</summary>
+    public static void Open(World w) => w.WorldFlags.Add(OpeningFlag);
+
     /// <summary>The report of the fall is due: the flag is up and the report has not yet been drawn for it.</summary>
     public static bool Untold(World w) => w.HasFlag(Flag) && w.Counter(ToldKey) < w.Counter("mark:" + Flag);
     /// <summary>The report of the fall has been drawn into the year's reports.</summary>
