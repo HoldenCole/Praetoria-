@@ -5,7 +5,7 @@
    one of the house, listing it, selling it); ventures offered to you; what can be founded, as a table whose chosen row docks its cost
    and the Found plate in the order bar; belt claims to stake; and the ventures other houses would sell. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var vs = G.Turn!.Ventures;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var vs = G.Turn!.Ventures;
     var mine = m.Businesses ?? new List<BusinessCard>(); var assets = m.Assets;
     var open = (m.Ventures ?? new List<VentureOption>()).Where(v => v.Refusal == null).OrderBy(v => v.PerYear > 0 ? 0 : 1).ThenByDescending(v => v.PerYear).ThenBy(v => v.Name, StringComparer.Ordinal).ToList();
     var shut = (m.Ventures ?? new List<VentureOption>()).Where(v => v.Refusal != null).ToList();

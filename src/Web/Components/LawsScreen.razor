@@ -7,7 +7,7 @@
    small marks, and in each plate's tooltip whether you may choose it and why not); the law of the Reach in the same rows, read only, with
    who set it; and the edicts. What the laws pull the estates toward is said once, in a tab's lede, never down a column. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var ch = m.Chancery;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var ch = m.Chancery;
     var held = ch?.Laws.Where(l => l.Held).ToList() ?? new List<LawCard>(); var notHeld = ch?.Laws.Where(l => !l.Held && l.Scope != "senate").ToList() ?? new List<LawCard>();
     // a law of a position of the Reach (the chair, the throne, an office) is listed once, on The Reach tab; "Beyond your gift" keeps the house's own
     var reachIds = ch?.Reach?.Select(r => r.Id).ToHashSet() ?? new HashSet<string>(); var beyond = notHeld.Where(l => !reachIds.Contains(l.Id)).ToList(); int ofPositions = notHeld.Count - beyond.Count;
@@ -252,7 +252,7 @@
     /// (as CourtProjection's "would warm to" finds it: the laws of the house's own positions, in the catalog's order, the first best).</summary>
     private (LawCard law, LawOptionCard opt, int gain)? Step(EstateCard e)
     {
-        var ch = Model.Chancery; if (ch == null) return null; (LawCard, LawOptionCard, int)? best = null; int bestGain = 0;
+        var ch = G.Court().Chancery; if (ch == null) return null; (LawCard, LawOptionCard, int)? best = null; int bestGain = 0;
         foreach (var def in G.Content!.Policies.Laws.Where(d => !d.Reach))
         {
             var l = ch.Laws.FirstOrDefault(x => x.Id == def.Id); if (l == null || !l.Held) continue;

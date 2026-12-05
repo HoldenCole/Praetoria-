@@ -5,7 +5,7 @@
    it owns in a line under it. Then the boards you sit on, what moved the market, war bonds, the Treasurer's and the throne's hands,
    and listing a venture. How a share is priced is the section's "i". *@
 @{
-    var m = Model; var w = G.World!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var cs = G.Turn!.Companies; var ex = m.Exchange;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var cs = G.Turn!.Companies; var ex = m.Exchange;
     var loose = (m.Businesses ?? new List<BusinessCard>()).Where(b => b.CompanyName == null).ToList();
     var directed = ex?.Companies.Where(c => c.Directed).ToList() ?? new List<CompanyLine>();
     var sel = ex?.Companies.FirstOrDefault(c => c.Id == _sel) ?? ex?.Companies.FirstOrDefault(c => c.Held > 0) ?? ex?.Companies.FirstOrDefault();

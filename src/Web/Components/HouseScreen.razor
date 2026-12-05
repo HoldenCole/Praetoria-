@@ -9,7 +9,7 @@
    and last year's accounts, debt and the lenders, the stores, the wealth of the houses), Household, Council, Court, and Purse (the
    purses, heirlooms and the will, with the seat and estates). Ventures moved to the Exchange. Sections and rows, never cards. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!;
     // the year ahead, as the top bar has it (docs/MONEY.md, "Which year a figure belongs to"): the stores' "the year ahead" and the plinth
     var ya = G.YearAhead(); var fc = ya?.Net;
     int planets = m.Holdings.Count(h => h.Kind == "planet"), stations = m.Holdings.Count(h => h.Kind == "station"), claims = m.Holdings.Count(h => h.Kind == "claim"), pop = m.Holdings.Sum(h => h.Population); long citizens = Census.CitizensOf(G.World!, G.World!.Protagonist!.HouseId);

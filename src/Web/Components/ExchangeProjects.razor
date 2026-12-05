@@ -5,7 +5,7 @@
    be done (pause, a gang of the house's men, pay a missed instalment, hasten a great work or rush the rest, abandon). How building
    works is the section's "i". *@
 @{
-    var m = Model; var w = G.World!; var pid = w.ProtagonistId; var projects = m.Assets?.Projects ?? new List<ProjectCard>();
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var pid = w.ProtagonistId; var projects = m.Assets?.Projects ?? new List<ProjectCard>();
 }
 <p class="ui-lede ex-lede">@HouseScreen.Bold(projects.Count == 0 ? "Nothing is being built." : $"{Counted.Sites(projects.Count)} {(projects.Count == 1 ? "is" : "are")} being built{(projects.Count(p => p.Stalled) is > 0 and var st ? $", {st} of {(projects.Count == 1 ? "it" : "them")} stalled for want of the instalment" : "")}. Each is paid by the year and done when its last year is up.")</p>
 @if (projects.Count == 0)

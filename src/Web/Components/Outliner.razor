@@ -6,7 +6,7 @@
    under 1500px) only Reports stays open and the rest fold to their heads; a click on a head opens or folds it. The alerts that
    used to stand here are the alerts row (AlertsRow) under the top bar. It stops above the console. *@
 @{
-    var m = Model; var w = G.World!; var house = w.House(w.Protagonist!.HouseId)!;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var house = w.House(w.Protagonist!.HouseId)!;
     int unanswered = m.Briefing.Count(b => !b.Resolved);
     var underOthers = w.ProvincesOf(house.Id).Where(x => x.h.OwnerId != house.Id).ToList();
     int filled = m.Advisors.Count(a => !a.Vacant);

@@ -109,7 +109,7 @@
         @if (fc != null)
         {
             var fh = w.House(fc.HouseId)!; var rel = w.GetRelationship(fc.Id, pid); int d = rel?.Disposition ?? 0; var sp = DynastySystem.Spouse(w, fc);
-            var mother = fc.MotherId.Length > 0 ? w.Char(fc.MotherId) : null; var father = fc.FatherId.Length > 0 ? w.Char(fc.FatherId) : null; var hl = Model.Household.FirstOrDefault(x => x.Id == fc.Id);
+            var mother = fc.MotherId.Length > 0 ? w.Char(fc.MotherId) : null; var father = fc.FatherId.Length > 0 ? w.Char(fc.FatherId) : null; var hl = G.Court().Household.FirstOrDefault(x => x.Id == fc.Id);
             string? frn = fc.Alive ? c.Careers.RankName(fc.CareerTrack, fc.CareerRank, w.Era) : null; bool fHeir = heirs.Count > 0 && heirs[0].Id == fc.Id;
             <Section Title="@First(fc.Name)" Class="dy-focus-sec" Info="Who they are to you and to the house, and what can be done about them. Click the face for their whole profile.">
                 <Right><Link Label="Clear" Tip="Pick nobody on the tree" OnClick="() => _focus = null" /></Right>

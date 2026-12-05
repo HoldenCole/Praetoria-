@@ -9,7 +9,7 @@
    panel on its right is one framed part: the head's facts, what happened since last year, and the war of the Reach.
    The old 3D room (js/office.js) is kept in the repository, unused, until the owner has seen this one. *@
 @{
-    var m = Model; var w = G.World!; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var c = G.Content!;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var c = G.Content!;
     var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
     var seatSys = seat != null ? w.Galaxy?.System(seat.SystemId) : null;
     string register = RoleTheme.Of(w), chosen = w.Cosmetics.TryGetValue("room", out var cr) && Rooms.ContainsKey(cr) ? cr : "";

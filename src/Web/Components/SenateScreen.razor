@@ -8,7 +8,7 @@
    consulship and its election, the offices of the Reach, the legates, the parties, the house's rank and the throne, the crises), the
    year's duties, the ladder of offices with the courts, and the orders with breaking away. Every block is a section of rows. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!;
     var spheres = c.Spheres.IsEmpty ? new List<string>() : c.Spheres.Defs.Select(s => s.Id).ToList();
     if (spheres.Count == 0) spheres = w.Houses.Values.SelectMany(h => h.SphereInfluence.Keys).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
     var s = m.Standing; var sen = m.Senate; var ladder = c.Titles.ByRank.ToList();

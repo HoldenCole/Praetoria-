@@ -7,7 +7,7 @@
    Buy and Sell with what they come to, instead of an input in every row), Ventures (the House's ventures moved here), Projects and
    Shares. Rules go in "i" tooltips; sections and rows, never cards. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var t = c.Trade;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var t = c.Trade;
     int yearNet = HouseScreen.YearNet(G, w, house);
     var mk = m.Market;
     var mover = mk?.Goods.OrderByDescending(g => Math.Abs(g.ChangePct)).FirstOrDefault();

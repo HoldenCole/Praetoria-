@@ -8,7 +8,7 @@
    past the rim, each a row of its arms, name, temper, strength, regard and one order, which opens for the rest).
    What a figure means is in its tooltip; the rules are in each section's "i". Styles in css/win/military.css. *@
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var fs = G.Turn!.Fleets;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var house = w.House(p.HouseId)!; var fs = G.Turn!.Fleets;
     int ours = FleetSystem.StrengthOf(w, house.Id);
     // with no hull, what really stops one being laid down, and where it is answered (the map's playtest: it said "a world with a shipyard"
     // when what was lacking was materials)
@@ -546,7 +546,7 @@
             }
             @foreach (var f in m.Fleets)
             {
-                var fleet = w.Fleets[f.Id]; var adm = f.AdmiralId != null ? w.Char(f.AdmiralId) : null; var capt = f.CaptainId != null ? w.Char(f.CaptainId) : null; string fid = f.Id;
+                if (!w.Fleets.TryGetValue(f.Id, out var fleet)) continue; var adm = f.AdmiralId != null ? w.Char(f.AdmiralId) : null; var capt = f.CaptainId != null ? w.Char(f.CaptainId) : null; string fid = f.Id;
                 string drawer = _drawer.GetValueOrDefault(f.Id, "");
                 bool fOpen = FleetOpen(f, m.Fleets.Count);
                 string admSays = f.AdmiralName == null ? "" : (f.AdmiralStyle == "front" ? "leads from the front" : f.AdmiralStyle == "flag" ? "commands from the flag" : "leaves the line to the captains") + $" · cap {f.Cap}" + (f.Valour > 0 ? $" · valour {f.Valour}" : "");

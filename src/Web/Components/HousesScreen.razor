@@ -1,7 +1,7 @@
 @inject GameClient G
 @inject IJSRuntime JS
 @{
-    var m = Model; var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var mine = w.House(p.HouseId)!;
+    var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var p = w.Protagonist!; var mine = w.House(p.HouseId)!;
     var ctx = new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0)); var senate = G.Turn!.Senate;
     var conns = m.Connections.ToDictionary(x => x.Id);
     // the houses as every screen counts them (TheHouses): no nation beyond the Reach and no raiders; the nations are listed apart, under the
