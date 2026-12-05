@@ -187,6 +187,39 @@ that player's report.
 | E13 | A vacancy alert for a post whose commission is already before the chamber | P40 |
 | E14 | A suit every year, on five grounds (the salvage of a wreck five times), and a suit over a boundary between estates against a house with none | S (writing) |
 
+## What was mended
+
+Five agents took an area each, found each bug's cause in the code, mended it and wrote a test; the five were then merged and
+checked together. Every bug above is mended but one, D11, which is not a bug. Where the mend was a choice, it is said here.
+
+- **Words (A).** Named people are he or she in the engine's lines, the content and the screens, through the Pronoun helper
+  (with a new Himself); an unknown person stays "they". Counts go through one helper ("1 seat", "1 hull"). Each report that
+  never named its subject now says it in its "What it concerns" line; The Knife Traced Home names the sender, and now comes
+  only for a knife that failed at your house. Undo says what it undoes in plain words ("exchange 1 clout for 200 credits").
+  The year in brief not opening (A10) was a real bug: Options showed "Every year" while the game read the unset setting as
+  "only when asked".
+- **Money (B).** B1 was mended in the words: building, the market, ventures and edicts never spent a treasury action, and
+  docs/ECONOMY.md agrees, so the screens now say what does (fleet orders, and seizing a rank), and the yearly "full" alert is
+  not given to a house with no fleet. B11 was mended in the promise: the Fallen House's aim is to fill the treasury to 2,000
+  owing nothing, as no debt can be set at the start. **B13 changes the balance:** a world grows by about 1 in the hundred of
+  its people a year (0.5 to 0.8 of a point, where it was 2 to 3), and a siege stops growth. Slower growth showed a real lag
+  in the market (it read last year's unmustered men), now mended; manpower's price stays near 2.
+- **War (C).** The Senate's peace is reckoned before the year's battles. A war ends at the year's turn when one side has no
+  world, province or hull, and a war declared within a year of a peace says it breaks that peace. What happens as the year
+  turns is dated with the year that ended, as deaths and the Senate's votes already were. C18 could not be made to happen on
+  the present code; the aim's link now opens the Fleets tab with the admiral list open, and says why when the head is barred.
+- **People (D).** The dead's petitions and suits close the day they die. The Last World Lost is drawn first in the year the
+  world falls, and the loss is a deed in the head's life. D11 is not a bug: the painted faces have one adult face for 24 to
+  42, and a face between them would need new art.
+- **The Senate and courts (E).** A suit's offer, payment and report are one figure, and a short treasury is said ("200 credits
+  of the 500 owed, for its treasury held no more"); terms are reported as terms. Two houses do not go to law over the same
+  matter within ten years, and the matter must exist (a boundary only between neighbours). A removal or conviction is now a
+  disgrace in a life, costing renown, where before it counted as an office held (E15, found while mending D).
+
+Two tests were changed because the world they ran on changed, not because the rule did: the threat test now asks three seeds
+for one threat between them (seeds 1 to 8 see 0 to 4 each; seed 5 alone now sees none), and the test of command by service
+runs on seed 5 (seed 1 now first sees one in year 38).
+
 ## What they asked for that is a choice for the owner
 
 The three top-ten lists, less the bugs above, merged and ranked by how many asked and how much it weighed with them:
