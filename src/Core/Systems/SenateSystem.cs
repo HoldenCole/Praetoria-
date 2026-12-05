@@ -426,6 +426,44 @@ public sealed class SenateSystem
     /// <summary>The declared or predicted stance of a house: a declared vote if any, else the sign of its lean.</summary>
     public int Stance(World w, Motion m, string houseId) => m.Votes.TryGetValue(houseId, out var v) ? v : Owes(w, m, houseId) ? 1 : Math.Sign(Lean(w, m, houseId));
 
+    // ---------------- the vote declared for the head (docs/SENATE.md, "Votes declared for you"; docs/QOL_PLAYTEST.md, item 1) ----------------
+
+    /// <summary>Who a house's vote on a motion comes from: the head declared it; the chancellor will declare it as told; or, with no
+    /// chancellor, the house is counted as it leans.</summary>
+    public const string ByHead = "head", ByChancellor = "chancellor", ByLean = "lean";
+    /// <summary>How a house votes on a motion if its head does nothing more: the head's own vote if declared; else as its chancellor is told
+    /// (as the house leans, as its patron votes, or standing aside), unless the chancellor brought this one to the head; else as it leans,
+    /// as the count takes a house nobody declared for. A favour owed to the mover is a vote for it.</summary>
+    public (int Stance, string By) DefaultVote(World w, Motion m, string houseId)
+    {
+        if (m.Votes.TryGetValue(houseId, out int declared)) return (declared, ByHead);
+        var house = w.House(houseId);
+        bool upstairs = houseId == w.Protagonist?.HouseId && w.WorldCounters.ContainsKey(HouseholdSystem.UpstairsKey(m.Id));
+        if (house?.Duty(HouseholdSystem.Chancellor) is { } d && w.Char(d.HolderId) is { Alive: true } && !upstairs)
+        {
+            if (d.Favour == HouseholdSystem.Abstain) return (0, ByChancellor);
+            string follow = d.Favour == HouseholdSystem.WithPatron && house.PatronId.Length > 0 && w.House(house.PatronId) != null ? house.PatronId : houseId;
+            return (follow != houseId && m.Votes.TryGetValue(follow, out int theirs) ? theirs : Math.Sign(Lean(w, m, follow)), ByChancellor);
+        }
+        return (Owes(w, m, houseId) ? 1 : Math.Sign(Lean(w, m, houseId)), ByLean);
+    }
+    /// <summary>A close vote: the house's own weight could turn it, or it stands within a tenth of the votes cast. The tally counts the
+    /// house as it would be counted if its head does nothing more.</summary>
+    public bool IsClose(World w, Motion m, string houseId)
+    {
+        int f = 0, a = 0;
+        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)))
+        {
+            int s = h.Id == houseId ? DefaultVote(w, m, houseId).Stance : Stance(w, m, h.Id);
+            if (s > 0) f += Weight(w, h.Id); else if (s < 0) a += Weight(w, h.Id);
+        }
+        return CloseRun(f, a, Weight(w, houseId));
+    }
+    /// <summary>The rule for a close vote, on the figures: within twice the house's weight (its vote moved from one side to the other), or
+    /// within a tenth of the votes cast. A house with no vote in the chamber has no close vote.</summary>
+    public static bool CloseRun(int forWeight, int againstWeight, int ownWeight) =>
+        ownWeight > 0 && Math.Abs(forWeight - againstWeight) <= Math.Max(2 * ownWeight, (forWeight + againstWeight) / 10);
+
     public (int forWeight, int againstWeight) Tally(World w, Motion m)
     {
         int f = 0, a = 0;

@@ -62,7 +62,7 @@ public sealed partial class HouseholdSystem
     {
         (Chancellor, AsTheyJudge) => "As the house leans",
         (Chancellor, WithPatron) => "As our patron votes",
-        (Chancellor, Abstain) => "Declare nothing",
+        (Chancellor, Abstain) => "Stand aside",
         (Spymaster, AsTheyJudge) => "The Reach at large",
         (Spymaster, WatchHome) => "Our own house",
         (Envoy, AsTheyJudge) => "Whoever thinks worst of us",
@@ -75,7 +75,7 @@ public sealed partial class HouseholdSystem
     {
         (Chancellor, AsTheyJudge) => "On each motion decided this year that you have not voted on, the house is declared the way its own interests lean. You can still vote yourself: your word stands.",
         (Chancellor, WithPatron) => "The house is declared the way its patron votes or leans. With no patron, as the house leans.",
-        (Chancellor, Abstain) => "The chancellor declares nothing. What you do not vote on, the house does not vote on.",
+        (Chancellor, Abstain) => "The house stands aside on each motion decided this year that you have not voted on. What you do not vote on, the house does not vote on.",
         (Spymaster, AsTheyJudge) => "Fresh reports each year on the fleets of the strongest houses, more of them with skill and with informers.",
         (Spymaster, WatchHome) => "Reads the books of everyone who holds a post of yours. What has gone missing is found years sooner than it would be.",
         (Envoy, AsTheyJudge) => "Calls each year on the head, among the houses you are not at war with, who thinks worst of you.",
@@ -132,7 +132,7 @@ public sealed partial class HouseholdSystem
         var open = w.Motions.Where(m => m.Open && m.ProposedTurn < w.Turn && !m.Votes.ContainsKey(house.Id)).OrderBy(m => m.Id, StringComparer.Ordinal).ToList();
         int upstairs = house.Id == w.Protagonist?.HouseId ? open.RemoveAll(m => w.WorldCounters.ContainsKey(UpstairsKey(m.Id))) : 0;
         if (open.Count == 0) { d.LastReport = upstairs > 0 ? "Brought the year's one doubtful vote to you, and declared nothing else: nothing else wanted the house's voice." : "Nothing was decided this year that wanted the house's voice."; return; }
-        if (d.Favour == Abstain) { d.LastReport = $"Declared nothing on {Counted.Motions(open.Count)}, as told."; return; }
+        if (d.Favour == Abstain) { foreach (var m in open) m.Votes[house.Id] = 0; d.LastReport = $"Stood the house aside on {Counted.Motions(open.Count)}, as told."; return; }   // as told: the house is not counted as it leans
         string follow = d.Favour == WithPatron && house.PatronId.Length > 0 && w.House(house.PatronId) != null ? house.PatronId : house.Id; int yes = 0, no = 0, none = 0; bool stood = false;
         foreach (var m in open)
         {

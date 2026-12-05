@@ -50,12 +50,12 @@ public class AlertsTests
     }
 
     [Fact]
-    public void AnEmptyGovernorsChair_IsADangerOfTheGovernorKind_ThatOpensItsSystem()
+    public void AnEmptyGovernorsChair_IsADangerOfTheGovernorKind_ThatOpensTheChairOnTheEstate()
     {
         var (content, tc) = Start("the_old_lion"); var w = tc.World;
         var world = w.HoldingsOf(w.Protagonist!.HouseId).First(h => h.IsPlanet); world.GovernorId = "";
         var a = Assert.Single(Now(content, tc), x => x.Text.StartsWith(world.Name + " has no governor"));
-        Assert.Equal(Alerts.Governor, a.Kind); Assert.Equal(Alerts.Danger, a.Severity); Assert.Equal("galaxy:" + world.SystemId, a.Go);
+        Assert.Equal(Alerts.Governor, a.Kind); Assert.Equal(Alerts.Danger, a.Severity); Assert.Equal(Alerts.GovernorChair + world.Id, a.Go);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class AlertsTests
         w.WorldFlags.Add("fuel_short"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("market_crash"); w.WorldFlags.Add("election_near");
         var list = Now(content, tc);
         var fuel = Assert.Single(list, x => x.Text.StartsWith("The tanks are dry"));
-        Assert.Equal((Alerts.Fleet, Alerts.Danger, "exchange:goods"), (fuel.Kind, fuel.Severity, fuel.Go));
+        Assert.Equal((Alerts.Fleet, Alerts.Danger, "exchange:goods:helium3"), (fuel.Kind, fuel.Severity, fuel.Go));
         var war = Assert.Single(list, x => x.Text.StartsWith("The Senate has made war on"));
         Assert.Equal(Alerts.Beyond, war.Kind); Assert.Contains(": fleets may be sent", war.Text);
         Assert.Equal(Alerts.Exchange, Assert.Single(list, x => x.Text.StartsWith("The Exchange has fallen")).Kind);
@@ -87,7 +87,7 @@ public class AlertsTests
         Assert.Equal(Alerts.Good, Alerts.FromNews(w, new NewsItem { Tone = "good", Text = "Carried", Target = "senate:chamber" }).Severity);
         var kin = w.Characters.Values.First(c => c.Alive && c.HouseId == me.HouseId && c.Id != me.Id); kin.Flags.Add(LifeSystem.IllChar);
         var ill = Alerts.FromNews(w, new NewsItem { Tone = "warn", Text = kin.Name + " is ill", Target = "dynasty", SubjectId = kin.Id });
-        Assert.Equal((Alerts.Health, Alerts.Danger, "dynasty:tree:" + kin.Id), (ill.Kind, ill.Severity, ill.Go));
+        Assert.Equal((Alerts.Health, Alerts.Danger, Alerts.Physicians), (ill.Kind, ill.Severity, ill.Go));
         Assert.Equal("Wars: at an end", Alerts.FromNews(w, new NewsItem { Text = "Wars — at an end", Target = "" }).Text);
     }
 

@@ -505,6 +505,19 @@ public sealed class DutyCommand : ICommand
     public void Execute(CommandContext ctx) => LadderSystem.DecideDuty(ctx.World, _offices, _policy, ctx.World.Char(ActorId)!, _kind, _choice);
 }
 
+/// <summary>A duty done "every year as last year" (docs/LADDER.md; docs/QOL_PLAYTEST.md, item 1): on, the year's seat or posting left
+/// undone is done at the year's end as the head last chose it; off, it waits on the head each year. Costs nothing, and is kept until changed.</summary>
+public sealed class StandingDutyCommand : ICommand
+{
+    private readonly string _kind; private readonly bool _on;
+    public StandingDutyCommand(string actorId, string kind, bool on) { ActorId = actorId; _kind = kind; _on = on; }
+    public string ActorId { get; }
+    public string Describe() => $"{_kind} every year as last year: {(_on ? "on" : "off")}";
+    public string? Refusal(CommandContext ctx) => LadderSystem.StandingRefusal(ctx.World, ctx.World.Char(ActorId), _kind);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => LadderSystem.SetStanding(ctx.World, ctx.World.Char(ActorId)!, _kind, _on);
+}
+
 /// <summary>What the head of a house does on the Caesar road (docs/CAESAR.md): bring a recalled general home, cross the line,
 /// declare for a side in another's civil war, or pay the crews a donative in their commander's name.</summary>
 public sealed class CaesarCommand : ICommand

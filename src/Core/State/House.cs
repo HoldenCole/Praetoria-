@@ -117,6 +117,10 @@ public sealed class House
     public int SeatSince { get; set; }
     /// <summary>Standing duties handed to members of the house (docs/HOUSEHOLD.md).</summary>
     public List<Duty> Duties { get; set; } = new();
+    /// <summary>The year's duties the head does "every year as last year" (docs/LADDER.md, "Every year as last year"): the kind of
+    /// duty (the seat, a posting ashore, a desk) and the choice it is done with when the year ends with it undone. A kind held with
+    /// "" waits for the head's next choice. Kept until the head changes it; <see cref="Systems.LadderSystem.Standing"/> reads it.</summary>
+    public Dictionary<string, string> StandingDuties { get; set; } = new();
     /// <summary>The house's own court (docs/COURT.md): the small positions of the household, which follow the house and not any rank it holds.</summary>
     public List<Retainer> Court { get; set; } = new();
     public Retainer? Position(string role) => Court.FirstOrDefault(r => r.Role == role);
