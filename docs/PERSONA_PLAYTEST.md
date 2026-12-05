@@ -1,0 +1,213 @@
+# Three players: a Paradox veteran, a war gamer and a reader of science fiction (2026-12-05)
+
+The owner asked for the game to be played by three kinds of player, and for what each would think while playing: someone used
+to Paradox Interactive's games, someone who likes war games, and someone who has read a great deal of science fiction. Three
+agents played the build at main 9657a91 in a browser, each in character, each for 16 to 20 years. Their full reports, with a
+running log of what they thought in the moment, are in the session's scratchpad (persona/paradox.md, war.md and scifi.md), with
+their screenshots (persona/shots/).
+
+## The three verdicts
+
+| Player | Start | Years | Score | In a line |
+|---|---|---|---|---|
+| The Paradox veteran (EU4, CK3, Stellaris, HoI4, Victoria 3, Imperator) | The Old Lion, Guided | 16 | 7 of 10, recommended | "Imperator's Senate done properly, with CK3's family and a Stellaris map, and it explains itself better than any of them." The economy's numbers, war and the map let it down. |
+| The war gamer (HoI4, Total War, Distant Worlds, War in the East, Battlefleet Gothic) | The Old Lion, Hard, invasions Often | 20 | 6 of 10, mixed, leaning positive | "It gets you into a war faster than any grand strategy game I know", and the Senate is "a true front of its own"; but "you never see a ship fight", and each battle is one roll. |
+| The reader of science fiction (Dune, Foundation, the Culture, Leckie, Martine, LoGH, Red Rising) | The Fallen House | 18 | 7 of 10, recommended with reservations | It brings to mind Harris's *Imperium* far more than *Dune*: the prose is the best thing in it, but the setting is "Rome with lanes", and the big moments are filed in a list. |
+
+## What each of them thought
+
+### The Paradox veteran
+
+- **The first ten minutes.** The title screen is "gorgeous", the starts are like CK3's bookmarks, and the new-game screen is "a real
+  setup screen". The top bar's itemised tooltips were "the moment I relaxed: this developer has played EU4". The help is tidier
+  than a Paradox game's at launch. The first map is crowded (the first-steps list, the aim, the outliner, alerts and a notice
+  over the aim), "but Stellaris has the same problem on day one". The background cards show their numbers as icons only.
+- **What they loved.** The Senate: "the best parliament screen I have used in the genre", with the benches, the tally, the cost
+  and who will remember the vote, and speaking from the chair moving real numbers. The open arithmetic of battles, crises and
+  the year's treasury. The death screen, the seat passing and funerals "built from what the dead actually did". Requests with
+  "Not yet" and "Not for ten years". Undo, "Every year as last year", quiet by default ("I never felt nagged by pop-ups, which is
+  more than I can say for Stellaris on default settings"). The story was emergent: "None of that was scripted. That is the genre."
+- **What frustrated them.** They could not trust the economy's numbers: a venture promised +1,700 a year was booked as −100 and
+  3 helium-3, then valued at "earns 3,200"; recurring costs sat under "This year only" every year. One pool, treasury actions,
+  never spends, and an alert warns every year that its refill is lost. No opinion breakdown: a house at war "leans your way +2",
+  its head at −40 on one screen and −60 on another. Numbers shown as icons with no words. The shipyard hidden at the bottom of
+  one world's build list ("I found it in Year XII"). Wars of single hulls trading coin flips over four-year sieges, and fleets
+  moving a lane a year, "the lanes decorative". Milestones (First Citizen, an election, a verdict) passing as one line.
+- **Would they keep playing?** After an hour, "yes, gladly". After ten hours, "probably, but on probation". What would make them
+  quit: "Finding out that a number I planned around was wrong again."
+
+### The war gamer
+
+- **The first ten minutes.** They chose The Old Lion over The Risen Officer because the officer "has no fleet". Five minutes from
+  the title screen to a declared war, with the fleet ordered to the enemy's world: "No game I know gets you there faster." The
+  Command Deck is "the HOI4 army screen in miniature". There is no Move button: "right-click a world to send it there" is said
+  only once a fleet is picked.
+- **What they loved.** The honest battle report with every modifier, and "The weaker side won: at these odds that happens 14 times
+  in 100", "a sentence I have wanted from Stellaris for years". The staff's estimate before committing ("a Total War auto-resolve
+  bar written as prose"). Holding ground matters. Fuel as a real wall: "the Distant Worlds and War in the East feeling". The
+  Senate as a political front: recalls, wars voted beyond the Reach, peace over your head, and the Caesar tab's count of who would
+  follow you. To a friend: "It is Crusader Kings with a Roman Senate, where war is a dice roll you can read and supply is a real
+  wall. You will not see a single ship fight."
+- **What frustrated them.** Battles told, never shown. One roll with all-or-nothing losses: 6 hulls against 2 lost 4 to none. The
+  order of battle a blind guess, worth 15 in 100. Readiness falling from 100 to 44 with no word why. Helium at about four
+  cruisers a unit, with no warning before the tanks run dry. Sieges four empty years. The Senate's peace handing back a world they
+  took over four years. No mercenaries to hire. The fleet merge crashing every time.
+- **Would they keep playing?** After an hour, yes. After ten, "probably not, as it stands": by year 10 they had seen all the war
+  layer does (pick a stance, right-click, read the odds, end the year, read the result). "The depth is in the politics around
+  war, not in war itself."
+
+### The reader of science fiction
+
+- **The first ten minutes.** The tagline, "You don't play an empire. You play a family trying to survive one", "is exactly the
+  promise I want". The backgrounds are the best writing in the first ten minutes ("Nobody knows your name. A great many people
+  know your handwriting."). The map hints at something older (a capital of the old kings, caverns a mile down) that the game
+  never explains. And the Fallen House has no fall: the start promises debts, and the ledger says nothing is owed.
+- **What they loved.** The voice: "plain, dry, adult, and often witty in its last clause", with lines like "a court still
+  performing every ceremony of an empire, and found it hard to hate them". The feudal Republic, where houses make private war and
+  "the Senate does not make war between houses and does not stop it", closer to the late Republic or LoGH than to Dune.
+  Consequences that travel across years: the lawsuit becomes a war, the theft a trial, the murder an attempt on one's kin. "It
+  never winks at me."
+- **What frustrated them.** "Rome is used almost raw": nothing in the politics would change if the worlds were Italian towns. The
+  nations are "history in costume". No past, almost no religion, no machines or aliens, not even a taboo explaining their
+  absence. Science and scale that do not hold (a world growing from 842 million to 2.16 billion in seven years under siege). The
+  big moments (the attempt on their wife, the fall of their last world, the murder of their enemy) reaching them only as single
+  lines in a chronicle of sixty. A lawsuit every single year; the same suitor three times; a Senate that votes 107 to 0.
+- **Would they keep playing?** After an hour, yes: "The prose earned it." After ten, "probably not, as it stands": "when the murder
+  of my nemesis gets the same weight as a barracks being finished, the game is telling me it doesn't know which story it is in."
+
+## Where they agree
+
+- **Big moments pass as a line.** All three: the reader's first change ("turn the big beats into reports with faces"), the Paradox
+  veteran's seventh ("give milestones a moment ... at the top of the year in brief"), and the war gamer's wish for a war summary.
+- **Numbers that disagree with each other or the prose.** All three, each in their own corner: the economy (Paradox), suits and
+  tribute (reader and war gamer), battle counts and odds (war gamer and Paradox).
+- **War as a reported roll.** The war gamer's first two changes, the Paradox veteran's sixth, and the reader's "battles are a
+  weight and a percentage".
+- **Pronouns and small slips.** All three found "their" and "them" for named men and women.
+- **What they praise is the same.** The Senate and the politics around war; the honest arithmetic; the writing; the deaths and the
+  passing of the seat.
+
+## Bugs found
+
+Merged and numbered by area. The finder is P (Paradox veteran), W (war gamer) or S (science-fiction reader), with the number in
+that player's report.
+
+### Words and screens (A)
+
+| # | What | Found by |
+|---|---|---|
+| A1 | "They", "them", "their", "themselves" for named people in the engine's lines and in content: "took the defeat as their own", "the charge against themselves", "who was above them. Somebody else will have to notice their work", "Was convicted of what they did in office", "blood on their hands", "stands well above them in rank", the ambitions ("Put 200 credits of their own into the house", "Let them court whom they choose", "wants a command of their own"), requests ("Speak for their promotion", "stake them") and the General tab ("Order them home") | S1 to S5, W7, P7 |
+| A2 | "Granting it costs the admiral who has it now will not thank you", even with no admiral | W4, P8 |
+| A3 | "1 seats", "(1 hulls)", "the The Lucent Bank", "has what they wantedwed", "Governor · Governor", "Rush nothing and 0 more", "Buy 5 nothing", "14 live there" with no unit, "House Harrow it holds a province under you" | S26, W8, W19, P20, P23, P35 |
+| A4 | Events that never name their subject: The Act Carries, An Act Before the Senate, The Senate's Act Falls on a Friend (the Act); The Enemy Is Dead (who died); The Knife Traced Home (which house) | S30, W18 |
+| A5 | Undo in the engine's own words ("build mint on body 1 of Anvil's Rest"); 1 clout sold for 200 undone as "exchange 1 influence → 400 credits" | P5 |
+| A6 | An answer that says "(1 influence)" charges 1 clout | P6 |
+| A7 | "Nobody of the house may stand for consul who is in the capital": the rule is the other way | P22 |
+| A8 | "hale · ill", "You are hale, and ill", "sound · ill" | S22, P21 |
+| A9 | Labels: "Captain" over the consul's charge; a child of another house captioned "your child", and "a steward" when there is none; "3 of the grown are living" leaves out the head; "2 of the house have died of late" on a tab counting 3; divorcing one's own wife "an insult" to one's own house | P42, S23, W26, P41, S21 |
+| A10 | Outliner rows cut short ("1 y..."), a notice over the aim, a notice that a fleet is picked shown twice; the year in brief not opening by itself with "Every year" set (may be the driver) | P44, P45 |
+
+### Money, the Exchange and the worlds (B)
+
+| # | What | Found by |
+|---|---|---|
+| B1 | Treasury actions are spent only by fleet orders, though the primer and the lecture say building and the market spend them; an alert says every year that the refill is lost | P1 |
+| B2 | A venture's income three ways: +1,700 a year before founding, −100 and 3 helium-3 in the ledger after, "earns 3,200" in Shares; its cost 1,200 on the card and 1,100 in the tooltip | P2 |
+| B3 | Allowances, the keep, tutors and stipends filed under "This year only" every year | P3 |
+| B4 | A loan's sums: "Owe 2,600: 400 a year for 7 years" (2,800), then "owes 2,200, 400 a year, 6 years" (2,400) | P4 |
+| B5 | An edict capping helium-3's price ignored by the Exchange; a war's tribute values helium-3 at 100 a unit against about 775 | S10, S11 |
+| B6 | The Exchange's header says "The Reach at peace" during a war beyond | W12 |
+| B7 | An order larger than the stock: "Buy 5 nothing", and a standing order that buys none of the 3 there are | W13 |
+| B8 | A lot of one at 1,906 "a unit for this lot", against "one unit alone is 1,694" | W14 |
+| B9 | Forecasts that disagree with the top bar: "Before ruin" (2,500, 1,500, 700) against 1,830 and +300 a year; the marshal's "2 helium-3, two turns at most" against +1 | P39, P38 |
+| B10 | An answer granting 1,000 for a venture also takes 6 manpower it does not show | P30 |
+| B11 | The Fallen House is promised debts; it owes nothing, and the aim's "Clear the house's debts" is ticked at once | S18 |
+| B12 | Tribute of 600 may have raised the treasury by 300 (unsure) | W23 |
+| B13 | Population: a world from 842 million to 2.16 billion in seven years under siege, another from 3.2 to 6.48 billion in ten; a city 328 million in one place and 28 million in another; a great city of 0 | S12, S13, P34 |
+| B14 | Development shown three ways at once ("3", "growing toward 60", "39/100") | P33 |
+
+### War and fleets (C)
+
+| # | What | Found by |
+|---|---|---|
+| C1 | Folding one fleet into another breaks the game (KeyNotFound): **mended** (each window reads the fresh state) | W1 |
+| C2 | A battle fought after the Senate's peace was made, at the same turn of the year | W2 |
+| C3 | The Line Breaks: hull counts that disagree with the battle's record, and "the survivors are limping home" when none survived | S9 |
+| C4 | "No house is at war" on Service, "0 of them standing" on Wars, and a nation "neutral, 0" on Near, all while at war | W15, W16, W17 |
+| C5 | "The Senate Votes Peace" three times in one year | W20 |
+| C6 | Stale after a peace: "Ashgrove has only its last world" when it had none; the campaign's goal still shown; "Campaign on" offered for the war's own goal; "The Campaign Opens" four years late | W10, W11, P13, P32 |
+| C7 | The Camps Rise uses the words of a revolt for a world ceded at the peace | W9 |
+| C8 | Two fleets called "The Orlov Levy"; a levy's arrival written twice | W25, P31 |
+| C9 | The merge refusal says a levy sails "under its own house's officers", and then one of yours takes command of one | W24 |
+| C10 | The General tab's battle counts disagree ("12", "0 of 3", "2 of 4", "2 of 7") | W27, P28 |
+| C11 | Odds of 66 in 100 when the fleet was sent, 61 in the report | P15 |
+| C12 | The office's squadron loses supply at the capital | P36 |
+| C13 | Wars that never end: eight houses at war with a house with no world and no hull, none fighting; a house at war again the same year as the peace, with no report | S25, S (writing) |
+| C14 | "Take as a client" offered against the greatest house | S27 |
+| C15 | A house's new head +10 toward the house that has just taken its last world | W28 |
+| C16 | A request for a command already held ("gives Corvin ... over Corvin Castellan"); the herald's "go to the fleet" with no fleet | W5, S (writing) |
+| C17 | Years written two ways: battles under the new year, deaths and the Senate under the old; a world's taking a year late in the war's history | W21, P14 |
+| C18 | An ambition's "Go there" opens an admiral list without the head on it, with no reason | P19 |
+| C19 | A warehouse founded is filed under War in the Chronicle | W22 |
+
+### People, the house and its story (D)
+
+| # | What | Found by |
+|---|---|---|
+| D1 | A petition from someone who has died stays open ("Take her in: No such person") | S15 |
+| D2 | The Last World Lost did not come when the house's last world fell | S16 |
+| D3 | "Restore the house: Won", and the name "the Great", for a house that has just lost its last world | S17 |
+| D4 | The Old Blood calls the Fallen House risen ("Your house rose. His was always there."), and the You window marks its head a parvenu | S19 |
+| D5 | The Heir Is Named says the heir is not the law's choice, after the law's heir was confirmed | W3 |
+| D6 | The aim and the ambition stale: "command a fleet of your own" after the ambition was won; "wants a command of their own" while commanding | P18 |
+| D7 | Health above the cap the same screen gives ("no better than 90" with 91) | P9 |
+| D8 | "Corvin Castellan lent House Castellan the money" (his own house) | P11 |
+| D9 | The health alert for a daughter opens your own page | P43 |
+| D10 | The You window's deeds out of order by age; the loss of the last world and the killing of an enemy not among them | S28 |
+| D11 | A portrait that does not age (24 and 42 the same face) | S29 |
+| D12 | A nation's page in Houses: "Proconsul", "a house of no order", "Arms 0" with 27 hulls, "No one of the name still lives"; its description not shown | S20 |
+| D13 | The same suitor three times with the same words, and the same line in the chronicle each time | S (writing) |
+
+### The Senate, offices and courts (E)
+
+| # | What | Found by |
+|---|---|---|
+| E1 | Suits: "paid 0 credits" after a ruling; "Take terms +700" that paid 200 and "+500" that paid 0; a fine of 1,000 taken as 200 and 400; a settlement reported as "the court found against you" | S6, S7, S8, W6, P29 |
+| E2 | A suit heard by a praetor no longer on the bench | S24 |
+| E3 | A quaestor removed from office still sent his office's accounts, and called quaestor in the chronicle; "finds them in order" in the years he was stealing from them | S14 |
+| E4 | The dead listed as ruling in "What others did" | P24 |
+| E5 | An election for the magistracies never reported; a praetor losing her seat silently | P16 |
+| E6 | A charge answered, then lapsed with no reason | P17 |
+| E7 | Duties' results say "Nothing that can be counted changed by it", against their tooltips (crews' loyalty, lawlessness) | P10 |
+| E8 | "It is close: your vote may decide it" after the count moved to 91 to 50 | P12 |
+| E9 | Move offered while a motion is pending; the refusal comes only after the motion is written | P25 |
+| E10 | Standing that disagrees between screens: "2nd of 30" while first in the list; a head at −40 and −60; a house at war "leans your way +2" | P26 |
+| E11 | "Who minds how you vote" turns a province around: the house you hold under is said to hold under you | P27 |
+| E12 | "Rook Dreyer lost at the count to one of your house" when he did not stand against your nominee | P37 |
+| E13 | A vacancy alert for a post whose commission is already before the chamber | P40 |
+| E14 | A suit every year, on five grounds (the salvage of a wreck five times), and a suit over a boundary between estates against a house with none | S (writing) |
+
+## What they asked for that is a choice for the owner
+
+The three top-ten lists, less the bugs above, merged and ranked by how many asked and how much it weighed with them:
+
+1. **Show the big moments.** The attempt on a spouse, a last world lost, a murder succeeding or traced, a friend's death, rank
+   won, an election, a verdict: a report with faces, or a banner at the top of the year in brief, keeping quiet by default.
+   (S1, P7, W war summary)
+2. **Show the battle.** A short replay or a log by phases, with hulls lost in each. (W1, P6)
+3. **Losses that scale with the odds**, and intelligence on the enemy's stance before choosing one's own. (W2, W4, P6)
+4. **One ledger that every forecast agrees with**, the purse included, goods valued at the market. (P1)
+5. **Opinion with its reasons**, and the same figure on every screen. (P2; part of this was item 12 of docs/QOL_PLAYTEST.md)
+6. **A past for the setting and its starts**: why the Fallen House fell, who the old kings were, a religion with a name, a stance
+   on machines and alien life. (S2, S6)
+7. **Name every thing an event is about** (done as bug A4) and **fewer repeats** (suits, suitors). (S3, S7)
+8. **Readiness, fuel and a Move button**: readiness and its causes in the staff's estimate; a fuel planner and cheaper helium; a
+   Move order on the fleet card, waypoints, right-click inside a system. (W5, W6, W7)
+9. **Sieges with choices** (storm, starve, bribe), and **a say in the Senate's peace** for the mover of its war. (W8, W9)
+10. **A Senate less unanimous**: fewer votes of 107 to 0, more that turn on interest. (S5)
+11. **Labels beside every number**, not only in its tooltip, and a real shipyard reached from the fleet. (P4, P5)
+12. **Alerts by kind with three levels** (pop-up, pause, notify), quiet by default. (P10)
+13. **Fleets to hire** for one's own war. (W10)
+14. **Plausible scale**: population, the prices of ships against buildings, a word on fuel and travel. (S10; the population is
+    bug B13)
+15. **The ancestry in a house's header** ("House Castellan · Mediterranean") reads oddly in a far future. (P frustrations)
