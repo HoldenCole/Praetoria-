@@ -96,7 +96,7 @@ void main(){
 const TERR_VS = `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TERR_FS = `
 uniform sampler2D uCand; uniform sampler2D uField; uniform sampler2D uSites; uniform sampler2D uPal;
-uniform vec4 uBox; uniform vec3 uTier; uniform float uDpr; uniform float uSupply; uniform float uRegions;
+uniform vec4 uBox; uniform vec3 uTier; uniform float uDpr; uniform float uSupply; uniform float uRegions; uniform float uOver;
 varying vec2 vW;
 const vec3 IVORY = vec3(0.890, 0.827, 0.643);   // the Reach's outer edge, #E3D3A4
 const vec3 OWN = vec3(0.914, 0.725, 0.286);     // your land, #E9B949
@@ -201,6 +201,14 @@ void main(){
   if (uSupply > 0.001 && inside && !outer) {
     if (a1.z > 0.5) over(outc, vec3(0.55, 0.77, 0.49), 0.10 * cover * uSupply);
     else { over(outc, vec3(0.0), 0.38 * cover * uSupply); over(outc, vec3(0.72, 0.27, 0.18), (0.08 + 0.30 * hatch) * cover * uSupply); }
+  }
+  // the overlays (docs/GALAXY.md, "Map modes"): who is hostile, the deposits, the unrest. The land is dimmed and each cell takes the colour
+  // its system's row of the sites gives it (row 2), brightest just inside its edge; a cell with nothing to say stays dim
+  if (uOver > 0.001 && inside && !outer) {
+    vec4 oc = texelFetch(uSites, ivec2(int(ida + 0.5), 2), 0);
+    over(outc, vec3(0.0), 0.34 * cover * uOver);
+    over(outc, oc.rgb, oc.a * (0.75 + 0.25 * exp(-max(pAny, 0.0) / 14.0)) * cover * uOver);
+    if (oc.a > 0.01) over(outc, oc.rgb, band(pAny, 0.5, 1.5) * 0.35 * uOver);
   }
   gl_FragColor = outc;
 }`;
@@ -325,6 +333,7 @@ export class Galaxy {
     this.nebula.position.set(bcx, bcy, -900); this.nebula.scale.set(Math.max(1, (bw + 3000) / 6000), Math.max(1, (bh + 3000) / 4000), 1);
     this.stars.position.set(bcx - 1200, bcy + 600, 0); this.stars.scale.set(Math.max(1, (bw + 2400) / 4200), Math.max(1, (bh + 2400) / 3700), 1);
     this.buildTerritory(model);
+    this.paintOverlay();
     this.buildLanes(model, byId);
     this.buildStars(model);
     this.buildPins(model, byId);
@@ -386,8 +395,9 @@ export class Galaxy {
     }
     const mkTex = (data, type, filter) => { const t = new THREE.DataTexture(data, GW, GH, THREE.RGBAFormat, type); t.minFilter = t.magFilter = filter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t; };
     const candTex = mkTex(ci, THREE.FloatType, THREE.NearestFilter), fieldTex = mkTex(fieldData, THREE.HalfFloatType, THREE.LinearFilter);
-    const sites = new Float32Array(N * 2 * 4); S.forEach((s, i) => { sites.set([sx[i], sy[i], sh[i], sr[i]], i * 4); sites.set([sg[i], s.isPlayer ? 1 : 0, s.supply ? 1 : 0, 0], (N + i) * 4); });
-    const siteTex = new THREE.DataTexture(sites, N, 2, THREE.RGBAFormat, THREE.FloatType); siteTex.minFilter = siteTex.magFilter = THREE.NearestFilter; siteTex.needsUpdate = true;
+    const sites = new Float32Array(N * 3 * 4); S.forEach((s, i) => { sites.set([sx[i], sy[i], sh[i], sr[i]], i * 4); sites.set([sg[i], s.isPlayer ? 1 : 0, s.supply ? 1 : 0, 0], (N + i) * 4); });
+    const siteTex = new THREE.DataTexture(sites, N, 3, THREE.RGBAFormat, THREE.FloatType); siteTex.minFilter = siteTex.magFilter = THREE.NearestFilter; siteTex.needsUpdate = true;
+    this.siteData = sites; this.siteTex = siteTex;
     // the palette: a holder's fill and line by kind (0 nobody, 1 a house, 2 yours, 3 a nation), a realm's line and fill by kind (0 the Reach, 1 a nation, 2 a state, 3 nobody's)
     const PW = Math.max(hk.length, rk.length, nreg), pal = new Float32Array(PW * 5 * 4); this.holderCol = {};
     const any = k => S.find(s => holderOf(s) === k), anyR = k => S.find(s => realmOf(s) === k);
@@ -410,7 +420,7 @@ export class Galaxy {
     const palTex = new THREE.DataTexture(pal, PW, 5, THREE.RGBAFormat, THREE.FloatType); palTex.minFilter = palTex.magFilter = THREE.NearestFilter; palTex.needsUpdate = true;
     if (this.terrMesh) { this.terrMesh.geometry.dispose(); for (const u of ['uCand', 'uField', 'uSites', 'uPal']) this.terrMesh.material.uniforms[u].value?.dispose?.(); this.terrMesh.material.dispose(); }
     const mat = new THREE.ShaderMaterial({ vertexShader: TERR_VS, fragmentShader: TERR_FS, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false,
-      uniforms: { uCand: { value: candTex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 } } });
+      uniforms: { uCand: { value: candTex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
     mat.__shared = true;
     this.terrMesh = new THREE.Mesh(new THREE.PlaneGeometry(GW * cell, GH * cell), mat); this.terrMesh.position.set(x0 + GW * cell / 2, y0 + GH * cell / 2, 0); this.terrMesh.renderOrder = 1; this.terrMesh.frustumCulled = false;
     this.objects.add(this.terrMesh);
@@ -481,7 +491,7 @@ export class Galaxy {
       if (s.id === this.selected.systemId) marks += '<i class="mk sel"></i>';
       const stn = (s.stations || 0) + (s.deepWorks || 0); if (stn) marks += `<span class="stn" title="${stn === 1 ? 'A station' : stn + ' stations and works'} in orbit"><svg class="icon ico steel" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-station"/></svg>${stn > 1 ? `<b>${stn}</b>` : ''}</span>`;   // a 12px glyph of the icon set in the steel ramp (8.1), never a boxed square
       el.innerHTML = marks + (s.capital ? `<span class="cap">${ico('crown', 'brass')}</span>` : '')
-        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${esc(s.name)}</span>${deps}</div>`;
+        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}${s.holding ? ' has-hn' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${esc(s.name)}</span>${deps}${s.holding ? `<span class="hn">${esc(s.holding)}</span>` : ''}</div>`;
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
       this.pins.push({ s, el, lab, name: el.querySelector('.sys-label') });
     }
@@ -700,6 +710,34 @@ export class Galaxy {
       el.style.backgroundImage = `url(${c.toDataURL()})`; el.style.setProperty('--rc', col); el.classList.add('drawn');
     }
   }
+  /** The overlays of the console (docs/GALAXY.md, "Map modes"): "hostile", "deposits", "unrest", or null for none. */
+  setOverlay(mode) {
+    this.overlay = mode || null; this.paintOverlay();
+    if (this.terrMesh) this.terrMesh.material.uniforms.uOver.value = this.overlay ? 1 : 0;
+    this.labelRenderer.domElement.dataset.overlay = this.overlay || '';
+    if (this.overlay && !this.sys && this.distance > 2000) { this.distance = HOME_D; const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
+    this.dirty = true;
+  }
+  /** Each system's colour under the overlay, written into the third row of the sites: [r, g, b, strength]. */
+  paintOverlay() {
+    const d = this.siteData, m = this.model; if (!d || !m || !this.siteTex) return; const N = m.systems.length; if (d.length < N * 12) return;
+    const STANCE = { mine: [0.91, 0.73, 0.29, .34], friend: [0.36, 0.78, 0.42, .42], warm: [0.55, 0.76, 0.5, .24], neutral: [0.62, 0.66, 0.74, .1], cool: [0.88, 0.64, 0.3, .26], hostile: [0.93, 0.42, 0.2, .4], war: [0.88, 0.14, 0.12, .58] };
+    const DEP = { helium3: [0.45, 0.72, 0.98], rare_earths: [0.9, 0.84, 0.56], isotopes: [0.98, 0.46, 0.24] };
+    m.systems.forEach((s, i) => {
+      let c = [0, 0, 0, 0];
+      if (this.overlay === 'hostile') c = STANCE[s.dip] || c;
+      else if (this.overlay === 'deposits' && s.rich > 0) { const k = (s.dep || []).slice().sort((a, b) => (s.depRich?.[b] || 0) - (s.depRich?.[a] || 0))[0]; const col = DEP[k] || [0.8, 0.8, 0.8]; c = [...col, Math.min(.62, .16 + .1 * s.rich)]; }
+      else if (this.overlay === 'unrest' && s.ownerId) { const r = Math.max(0, Math.min(1, s.restless || 0)); const col = r < .5 ? [0.4 + r * 1.0, 0.75 - r * 0.1, 0.38 - r * 0.3] : [0.9, 0.7 - (r - .5) * 1.1, 0.23 - (r - .5) * 0.2]; c = [...col, .16 + .42 * r]; }
+      d.set(c, (2 * N + i) * 4);
+    });
+    this.siteTex.needsUpdate = true; this.dirty = true;
+  }
+  /** The map moved by a held key: a part of the view a second, as far at any zoom (js/shell.js). */
+  nudge(x, y, dt) {
+    const step = this.distance * 0.9 * dt;
+    if (this.sys) { this.target.x += x * step; this.target.y += y * step; this.updateCamera(true); this.focused = null; return; }
+    this.panTo(this.target.x + x * step, this.target.y + y * step); this.keepZoom = performance.now();
+  }
   /** The Supply mode of the console (3.8): the territory shaded by where your fleets are fed. */
   setSupply(on) { this.supply = !!on; if (this.terrMesh) this.terrMesh.material.uniforms.uSupply.value = this.supply ? 1 : 0; this.dirty = true; }
   /** The interface's rectangles (js/shell.js): the map re-offsets to the free part of the screen and keeps its names out from under them. */
@@ -714,16 +752,28 @@ export class Galaxy {
   // ---------------- input ----------------
   bindInput() {
     const el = this.renderer.domElement; let down = null, moved = false;
-    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pt: this.planePoint(e.clientX, e.clientY) }; moved = false; el.setPointerCapture(e.pointerId); });
+    // the right button sends the picked fleet to the world under it (docs/QOL_PLAYTEST.md, item 4); the left picks, and drags the map
+    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, pt: this.planePoint(e.clientX, e.clientY), right: e.button === 2 }; moved = false; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('pointermove', e => {
-      if (down) { if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 3) moved = true; const pt = this.planePoint(e.clientX, e.clientY); if (pt && down.pt && moved) { this.panTo(this.target.x - (pt.x - down.pt.x), this.target.y - (pt.y - down.pt.y)); } el.style.cursor = 'grabbing'; return; }
+      if (down) { if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 3) moved = true; if (down.right) return; const pt = this.planePoint(e.clientX, e.clientY); if (pt && down.pt && moved) { this.panTo(this.target.x - (pt.x - down.pt.x), this.target.y - (pt.y - down.pt.y)); } el.style.cursor = 'grabbing'; return; }
       const hit = this.pick(e.clientX, e.clientY); el.style.cursor = hit ? 'pointer' : 'grab'; this.showTip(hit);
     });
     el.addEventListener('pointerleave', () => { if (!down) this.showTip(null); });   // onto a window, the bar or the list: the note does not stay behind
-    el.addEventListener('pointerup', e => { if (down && !moved) { const hit = this.pick(e.clientX, e.clientY); if (hit) this.dotnet?.invokeMethodAsync('OnPick', hit.kind, hit.id); else this.dotnet?.invokeMethodAsync('OnPick', 'none', ''); } down = null; el.style.cursor = 'grab'; });
+    el.addEventListener('pointerup', e => {
+      if (down && !moved && down.right) { const to = this.sendTo(this.pick(e.clientX, e.clientY)); if (to) this.dotnet?.invokeMethodAsync('OnPick', 'send', to); }
+      else if (down && !moved) { const hit = this.pick(e.clientX, e.clientY); if (hit) this.dotnet?.invokeMethodAsync('OnPick', hit.kind, hit.id); else this.dotnet?.invokeMethodAsync('OnPick', 'none', ''); }
+      down = null; el.style.cursor = 'grab';
+    });
     el.addEventListener('wheel', e => { e.preventDefault(); this.zoom(e.deltaY > 0 ? 1.15 : 0.87, e.clientX, e.clientY); }, { passive: false });
     // twice on a system goes into it; twice on a world, once inside, goes to the world
     el.addEventListener('dblclick', e => { const hit = this.pick(e.clientX, e.clientY); if (!hit) return; if (!this.sys && hit.kind === 'system') this.dotnet?.invokeMethodAsync('OnPick', 'enter', hit.id); else if (this.sys && hit.kind === 'body') this.dotnet?.invokeMethodAsync('OnPick', 'world', hit.id); });
+  }
+  /** The system a right-click sends to: a star, the system a fleet lies at, a gate's far side, or, inside a system, the system itself. */
+  sendTo(hit) {
+    if (!hit) return null;
+    if (hit.kind === 'system') return hit.id; if (hit.kind === 'fleet') return hit.systemId || (this.sys ? this.sys.id : null); if (hit.kind === 'exit') return hit.id;
+    return this.sys ? this.sys.id : null;
   }
   /** What is under the pointer: inside a system by its shapes; on the map of the Reach in screen space, a fleet's token first, then the nearest star within reach. */
   pick(px, py) {
@@ -1253,6 +1303,7 @@ window.praetoriaSpace = {
   regions(id, on) { this.galaxies.get(id)?.setRegions(on); }, thumbs(id) { try { this.galaxies.get(id)?.regionThumbs(); } catch { /* a list without pictures */ } },
   // the close map of one system: a chart to go into it (or to draw it again as it now stands), null to come back out to the Reach
   setSystem(id, json) { const g = this.galaxies.get(id); if (!g) return false; g.setSystem(json ? JSON.parse(json) : null); return true; },
+  overlay(id, mode) { this.galaxies.get(id)?.setOverlay(mode); },
   zoom(id, f) { this.galaxies.get(id)?.zoom(f); }, home(id) { this.galaxies.get(id)?.home(); }, fit(id) { this.galaxies.get(id)?.fit(); }, focus(id, x, y) { this.galaxies.get(id)?.focus(x, y); },
   minimap(id, canvas) { this.galaxies.get(id)?.setMinimap(canvas); },
   /** js/shell.js: the rectangles of the screen the interface covers (the docked window, the bar, the rail, the outliner, the console, the alerts, the toasts). */

@@ -54,7 +54,7 @@ public class AlertsTests
     {
         var (content, tc) = Start("the_old_lion"); var w = tc.World;
         var world = w.HoldingsOf(w.Protagonist!.HouseId).First(h => h.IsPlanet); world.GovernorId = "";
-        var a = Assert.Single(Now(content, tc), x => x.Text.StartsWith(world.Name + " has no governor"));
+        var a = Assert.Single(Now(content, tc), x => x.Text.StartsWith(Places.Holding(w, world) + " has no governor"));   // named with its system
         Assert.Equal(Alerts.Governor, a.Kind); Assert.Equal(Alerts.Danger, a.Severity); Assert.Equal(Alerts.GovernorChair + world.Id, a.Go);
     }
 

@@ -1543,3 +1543,48 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
   .alerts-row:has(> .cut4) > :is(.ab-i4, .ab-i5, .ab-i6, .ab-i7, .ab-i8, .more.full, .more.cut6) { display: none; }
   .alerts-row > .alert-badge.more.cut4 { display: grid; }
 }
+
+/* ---- the map's keys, search and overlays (docs/QOL_PLAYTEST.md, items 5, 10, 21; docs/WEB_CLIENT.md, "The map's keys and search") ---- */
+/* the console has a second row of tools: the three overlays and the search; the minimap keeps its size under it */
+.gs-shell.game { --cs-h: 17.8667rem; }
+.console .cs-tools.cs-row2 { left: 1.3333rem; top: 3.0667rem; justify-content: flex-start; }
+.console .mm { top: 5.6rem; }
+.console .cs-find { flex: 1 1 auto; min-width: 0; display: flex; }
+.console .cs-find input { width: 100%; min-width: 0; height: 2rem; padding: 0 .6rem; border: 1px solid #000; border-radius: 2px; background: #0a0d13; color: var(--ink);
+  font: 500 .8667rem/1 var(--f-ui); box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(165,129,58,.3); }
+.console .cs-find input::placeholder { color: var(--ink-mute); }
+.console .cs-find input:focus { outline: 0; box-shadow: inset 0 1px 3px #000, 0 0 0 1px var(--brass); }
+.console .cs-found { position: absolute; right: 0; bottom: calc(100% + .4rem); width: var(--cs-w); max-height: 22rem; overflow-y: auto; margin: 0; padding: .3rem 0; list-style: none; z-index: 31;
+  background: linear-gradient(180deg, rgba(24,28,38,.98), rgba(10,12,17,.98)); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.55), var(--sh-drop); }
+.console .cs-found li { display: flex; flex-direction: column; gap: .1333rem; padding: .3333rem .8rem; cursor: pointer; font: 500 .8667rem/1.25 var(--f-ui); color: var(--ink); }
+.console .cs-found li b { font-weight: 600; } .console .cs-found li.mine b { color: #f3d68e; }
+.console .cs-found li span { color: var(--ink-mute); font-size: .8rem; }
+.console .cs-found li.on { background: linear-gradient(90deg, rgba(201,162,74,.18), rgba(255,255,255,.02)); box-shadow: inset 2px 0 0 var(--brass); }
+.console .cs-found li.none { cursor: default; color: var(--ink-dim); font-style: italic; }
+/* the key of the overlay that is on: beside the console, at the foot of the free map */
+.gs-shell.game .ov-key { position: absolute; right: calc(var(--edge) + var(--cs-w) + var(--ey-out, 0px) + 1rem); bottom: var(--edge); z-index: 22; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem;
+  max-width: min(40rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--edge) - var(--ey-out, 0px) - 2.6rem)); padding: .5rem .8rem; font: 500 .8667rem/1.3 var(--f-ui); color: var(--ink-dim);
+  background: linear-gradient(180deg, rgba(24,28,38,.95), rgba(10,12,17,.95)); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.45), var(--sh-drop); pointer-events: none; }
+.gs-shell.game .ov-key b { color: var(--brass-ink); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
+.gs-shell.game .ov-key .sw { background: var(--sw); }
+.gs-shell.game:has(.galaxy .legend .hint) .ov-key, .gs-shell.game.legend-on .ov-key { bottom: calc(var(--edge) + 4.2rem); }
+/* the outliner's fleets (item 10): the errand on the second line, readiness and supply on the third, the hulls at the right */
+.outliner .ol-row.fl .k2 { font: 400 .8rem/1.2 var(--f-ui); color: var(--ink-mute); margin-top: .1333rem; }
+.outliner .ol-row .k.warn, .outliner .ol-row .k2 .warn { color: var(--warn); } .outliner .ol-row .k2 .bad { color: var(--bad); }
+.outliner .ol-row.fl.battle { box-shadow: inset 2px 0 0 var(--ember); }
+.outliner .ol-row .m.hulls { display: inline-flex; align-items: center; gap: .2rem; flex: none; max-width: none; color: var(--ink-dim); }
+.outliner .ol-row .m.hulls .icon { width: .8667rem; height: .8667rem; }
+.outliner .ol-row > .icon { flex: none; }
+/* the question's choice (the war's goal, item 21): rows to pick one of, the picked one lit */
+.confirm-box .cb-choices { display: grid; gap: .3rem; margin: 0 0 .9rem; }
+.confirm-box .cb-choice-h { font: 600 .7333rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); margin-bottom: .2rem; }
+.confirm-box .cb-choice { display: flex; align-items: flex-start; gap: .6rem; width: 100%; padding: .4rem .6rem; text-align: left; cursor: pointer; border: 1px solid rgba(201,162,74,.22); border-radius: 2px;
+  background: rgba(10,12,17,.6); color: var(--ink); font: 500 .9333rem/1.3 var(--f-ui); }
+.confirm-box .cb-choice span { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; } .confirm-box .cb-choice small { color: var(--ink-mute); font-size: .8rem; }
+.confirm-box .cb-choice .cb-dot { flex: none; width: .8rem; height: .8rem; margin-top: .2rem; border-radius: 50%; border: 1px solid var(--brass); }
+.confirm-box .cb-choice.on { border-color: var(--brass); background: linear-gradient(90deg, rgba(201,162,74,.16), rgba(10,12,17,.6)); }
+.confirm-box .cb-choice.on .cb-dot { background: radial-gradient(circle, #f0d996 45%, transparent 50%); }
+.confirm-box .cb-choice:disabled { cursor: default; opacity: .55; }
+.confirm-box .cb-choice:not(:disabled):hover { border-color: var(--brass-mid); }
+/* the shipyard's quantity */
+.hs-pick .hs-lay-n { flex: none; }

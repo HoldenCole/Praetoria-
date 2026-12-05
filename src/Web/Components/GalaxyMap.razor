@@ -41,26 +41,34 @@
             var move = sel != null && sel.SystemId != selectedFleet.SystemId ? new MoveFleetCommand(pid, selectedFleet.Id, sel.SystemId, c.Fleets) : null;
             string? no = move?.Refusal(ctx); int jumps = move != null && no == null ? w.Galaxy!.Hops(selectedFleet.SystemId, sel!.SystemId, MoveFleetCommand.Barred(w, selectedFleet.OwnerId)) : 0;
             var odds = move != null && no == null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, sel!.SystemId) : null;
+            // under way: the odds and the supply where it is bound stay in the bar, so a fleet sent by a right-click still says what it sails into
+            var bound = selectedFleet.Moving && !selectedFleet.IsAway ? selectedFleet.DestinationId : null;
+            var boundOdds = bound != null ? G.Turn!.Fleets.OddsAt(w, playerHouse, new[] { selectedFleet }, bound) : null;
+            var fsys = G.Turn!.Fleets;
             /* the picked fleet's order bar: what it is and where it is, the way to the picked world, and the order as a plate (an order is
-               given by a button, never by looking: docs/PLAYTHROUGH.md 10, 11) */
+               given by a button or a right-click on a world, never by looking: docs/PLAYTHROUGH.md 10, 11; docs/QOL_PLAYTEST.md, item 4) */
             <div class="order-bar" data-order="@selectedFleet.Id">
                 <span class="ob-chev" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /></svg></span>
                 <div class="ob-text"><div class="ob-name"><b>@selectedFleet.Name</b> is picked: @Counted.Hulls(selectedFleet.Strength) @(selectedFleet.Moving ? "under way" : "at " + here).</div>
                     <div class="ob-line">
-                    @if (selectedFleet.Moving) { <span>It is bound for @(pos.TryGetValue(selectedFleet.DestinationId, out var dn) ? dn.Name : selectedFleet.DestinationId), @Counted.Years(selectedFleet.Eta) off.</span> }
-                    else if (move == null) { <span class="muted">Click a world to see the way there. Nothing is ordered until you say so.</span> }
+                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in year @(w.Turn + Math.Max(1, selectedFleet.Eta)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : "No enemy fleet is known to be there.")</span>
+                        <span class="@(fsys.InSupply(w, playerHouse, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
+                    else if (selectedFleet.Moving) { <span>It is beyond the Reach.</span> }
+                    else if (move == null) { <span class="muted">Right-click a world to send it there, or click one to see the way first.</span> }
                     else if (no != null) { <span class="bad">It cannot be sent to @sel!.Name: @no.</span> }
                     else { <span>To @sel!.Name: @Counted.Jumps(jumps), there in @Counted.Years(jumps). @(odds != null ? Praetoria.Core.Systems.FleetSystem.Say(odds) : "No enemy fleet is known to be there.")</span>
-                        @if (w.Fleets.TryGetValue(selectedFleet.Id, out var going)) { <span class="@(G.Turn!.Fleets.InSupply(w, playerHouse, sel.SystemId) ? "muted" : "warn")" data-supply-forecast="1">@(" " + G.Turn!.Fleets.SupplySays(w, going, sel.SystemId))</span> } }
+                        <span class="@(fsys.InSupply(w, playerHouse, sel.SystemId) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, sel.SystemId))</span> }
                     </div>
                 </div>
                 <div class="order-row">
-                    @if (move != null && no == null) { <Plate Label="@($"Send it to {sel!.Name}")" Icon="compass" Primary="true" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"Order {selectedFleet.Name} to {sel!.Name}. It costs one treasury action.")" OnClick="() => Send(selectedFleet.Id, sel!.SystemId, jumps)" data-send="1" /> }
-                    @if (selectedFleet.Moving) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); int back = RecallFleetCommand.YearsBack(selectedFleet);
+                    @if (move != null && no == null) { <Plate Label="@($"Send it to {sel!.Name}")" Icon="compass" Primary="true" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"Order {selectedFleet.Name} to {sel!.Name}. It costs one treasury action. A right-click on a world does the same.")" OnClick="() => Send(selectedFleet.Id, sel!.SystemId, jumps)" data-send="1" /> }
+                    @if (selectedFleet.Moving && !selectedFleet.IsAway) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); int back = RecallFleetCommand.YearsBack(selectedFleet);
                         <Plate Label="@(back == 0 ? "Strike out the order" : $"Call it back ({back} yr)")" Icon="anticlockwise-rotation" Small="true" Locked="@(why != null)" Need="@(why ?? "")" ShowNeed="false"
                                Tip="@(back == 0 ? "The order was given this year: it is struck out and the fleet stays" : $"It has sailed {Counted.Years(back)}: it takes as long to come back")" OnClick="() => G.Execute(rc)" data-recall="1" /> }
+                    <button class="ui-btn sm ob-more @(_orders ? "on" : "")" data-fleet-orders="@selectedFleet.Id" aria-expanded="@(_orders ? "true" : "false")" title="The fleet's main orders here: its stance, drill, lay up, merge, detach, and a campaign" @onclick="() => _orders = !_orders"><Icon Name="scroll-quill" Tone="ivory" Size="15" />Orders<Icon Name="chev" Tone="brass" Size="12" Class="ob-more-chev" /></button>
                     <Plate Label="Let it be" Small="true" Tip="Put the fleet down: nothing is ordered" OnClick="() => _fleetId = null" data-deselect="1" />
                 </div>
+                @if (_orders) { @FleetOrders(w, c, selectedFleet, sel, ctx) }
             </div>
         }
         @* the world strip stands in the free map only while no window is open: with the system window open, the window shows the body
@@ -117,9 +125,9 @@
             <span class="lg" title="A world of the Reach's that a nation has taken or been ceded, or a world of a nation's that a house of the Reach holds: a broken ring in the holder's colour. It can be taken back."><i class="sw conq"></i>Conquered</span>
             <span class="lg"><i class="sw ck"></i>Chokepoint</span>
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
-            @if (selectedFleet != null) { <span class="hint">@selectedFleet.Name is picked: click a ringed world to see the way there, then give the order in the bar above</span> }
+            @if (selectedFleet != null) { <span class="hint">@selectedFleet.Name is picked: right-click a world to send it there</span> }
             else if (chart != null) { <span class="muted">Click a world to pick it, twice to go to it · click a gate to follow its lane · pull back with the wheel to leave</span> }
-            else { <span class="muted">Drag to pan · wheel to zoom · click a world or a fleet · twice on a system to go into it</span> }
+            else { <span class="muted">Drag or the arrows to pan · wheel to zoom · click a world or a fleet · twice on a system to go into it · F picks your fleets · Home your seat</span> }
         </div>
     </div>
 
@@ -322,7 +330,7 @@
                         var dw = new DeclareWarCommand(pid, owner.Id, c.Fleets);
                         <Section Title="@("With " + owner.Name)" Class="mw-deal">
                             <div class="mw-acts">
-                                <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="Already at war, or no influence" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id)" Class="opt" />
+                                <Plate Label="@($"Declare war on {owner.Name}")" Icon="crossed-sabres" Locked="@(!dw.CanExecute(ctx))" Need="Already at war, or no influence" CostIcon="influence_pool" CostText="2" Tip="@($"War with {owner.Name}. It costs 2 influence.")" OnClick="() => G.AskWar(owner.Id, sel.SystemId)" Class="opt" />
                                 @if (G.Court().Reclaims?.FirstOrDefault(r => r.HoldingId == planet?.Id) is { } rc) { <Plate Label="@($"Buy {rc.HoldingName} back")" Icon="coins-pile" Locked="@(rc.Refusal != null)" Need="@(rc.Refusal ?? "")" CostIcon="credits" CostText="@Money.Show(rc.Price)" Tip="@($"Buy {rc.HoldingName} back from {rc.FreeHouseName} for {Money.Show(rc.Price)} credits")" OnClick="() => G.Execute(new ReclaimFreeholdCommand(pid, rc.HoldingId))" Class="opt" /> }
                             </div>
                         </Section>
@@ -414,7 +422,7 @@
     [Parameter] public EventCallback OnPicked { get; set; }
     /// <summary>Open another window from the map ("screen:tab"), as an alert does: the shell's own Go.</summary>
     [Parameter] public EventCallback<string> OnGo { get; set; }
-    private bool _regions, _regionsSent;
+    private bool _regions, _regionsSent, _orders;
     private string _sideTab = "system";
     private string? _fleetId, _systemId; private ElementReference _host, _minimap; private readonly string _id = Guid.NewGuid().ToString("N");
     private DotNetObjectReference<GalaxyMap>? _self; private bool _created; private string _pendingModel = "";
@@ -459,6 +467,17 @@
             _systemId = id; _ = OnPicked.InvokeAsync();
             G.Saw(FirstStepsSystem.MapPlace);   // a world picked on the map: the first years' "find your world" (docs/ACADEMY.md)
         }
+        else if (kind == "send")
+        {
+            // a right-click on a world sends the picked fleet there (docs/QOL_PLAYTEST.md, item 4): the bar shows the way, the odds and
+            // the supply first, and stays to show them after; with no fleet picked, or one that cannot go, it is a pick like any other
+            _systemId = id; _ = OnPicked.InvokeAsync();
+            if (_fleetId != null && w.Fleets.TryGetValue(_fleetId, out var sf2) && sf2.OwnerId == w.Protagonist!.HouseId && sf2.SystemId != id)
+            {
+                var cmd = new MoveFleetCommand(w.ProtagonistId, sf2.Id, id, G.Content!.Fleets);
+                if (cmd.Refusal(G.Ctx) == null) Send(sf2.Id, id, w.Galaxy!.Hops(sf2.SystemId, id, MoveFleetCommand.Barred(w, sf2.OwnerId)));
+            }
+        }
         else if (kind == "enter") { Enter(id); _ = OnPicked.InvokeAsync(); return; }
         else if (kind == "leave") { Leave(); }
         else if (kind == "body" || kind == "world")
@@ -501,6 +520,66 @@
         G.Ask($"Send {name} to {to}?", $"It is {years} years there. Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. Readiness falls a little every year under way.", "Send it", () => G.Execute(cmd));
     }
     private void ClickFleet(MapFleet f) { if (f.IsPlayer) { _fleetId = _fleetId == f.FleetId ? null : f.FleetId; } _systemId = f.SystemId; }
+    /// <summary>The next of your fleets (or the one before), picked and brought into view: the F key (docs/QOL_PLAYTEST.md, item 5).
+    /// Your fleets in the order Military lists them; one beyond the Reach is passed over, as the map does not show it.</summary>
+    public async Task CycleFleet(int step)
+    {
+        var w = G.World; if (w?.Protagonist == null) return;
+        var mine = w.Fleets.Values.Where(f => f.OwnerId == w.Protagonist.HouseId && !f.IsAway && f.SystemId.Length > 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
+        if (mine.Count == 0) return;
+        int at = mine.FindIndex(f => f.Id == _fleetId);
+        var next = mine[at < 0 ? (step > 0 ? 0 : mine.Count - 1) : ((at + step) % mine.Count + mine.Count) % mine.Count];
+        if (_inSystem != null && _inSystem != next.SystemId) Leave();
+        _fleetId = next.Id; await Select(next.SystemId); StateHasChanged();
+    }
+    /// <summary>The picked fleet's main orders, opened from the order bar (docs/QOL_PLAYTEST.md, item 20): its stance, drill, lay up,
+    /// merge with a fleet of yours lying with it, detach hulls as a guard, and a campaign on the picked world of an enemy's. The same
+    /// orders as on its card in Military, and the same commands.</summary>
+    private RenderFragment FleetOrders(World w, ContentDatabase c, Fleet f, MapNode? sel, CommandContext ctx) => __builder =>
+    {
+        var pid = w.ProtagonistId; var fs = G.Turn!.Fleets; string fid = f.Id; bool own = !f.Office && f.LevyOf.Length == 0;
+        <div class="ob-orders" data-fleet-orders-open="@f.Id">
+            <span class="mo"><span class="mo-l">Stance</span>
+                <span class="ob-seg">
+                @foreach (var st in Praetoria.Core.Systems.FleetSystem.Stances)
+                {
+                    string sid = st; var sc = new SetStanceCommand(pid, fid, sid); string? sno = sc.Refusal(ctx);
+                    <button class="ob-sg @(f.Stance == sid ? "on" : "")" data-stance="@sid" disabled="@(sno != null && f.Stance != sid)" title="@(sno != null ? Cap(sno) : StanceSays(sid))" @onclick="() => G.Execute(new SetStanceCommand(pid, fid, sid))">@Cap(sid)</button>
+                }
+                </span>
+            </span>
+            @if (own)
+            {
+                bool drilling = f.Drilling; var dc = new DrillFleetCommand(pid, fid, !drilling, fs); string? dno = dc.Refusal(ctx); int dcost = fs.DrillCost(f);
+                <Plate Label="@(drilling ? "End the drill" : "Drill")" Small="true" Icon="target-arrows" Class="@(drilling ? "lit" : "")" CostIcon="@(drilling ? "" : "manpower")" CostText="@(drilling ? "" : dcost + " a year")" Locked="@(dno != null)" Disabled="@(dno != null)" ShowNeed="false" Need="@Cap(dno ?? "")" data-drill="@fid"
+                       Tip="@(drilling ? $"[target-arrows] At drill\n{dcost} manpower a year while it lies at a world of yours, and a step of veterancy each year. It stands at {f.Veterancy}." : $"[target-arrows] Keep it at drill\nEach year it lies at a world or station of your own it takes {dcost} manpower and gains a step of veterancy, up to {c.Fleets.DrillCap}. It stands at {f.Veterancy}.")" OnClick="() => G.Execute(dc)" />
+                bool laidUp = f.LaidUp; var lay = new LayUpFleetCommand(pid, fid, !laidUp, fs); string? layNo = lay.Refusal(ctx);
+                <Plate Label="@(laidUp ? "Recommission" : "Lay up")" Small="true" Icon="wooden-chair" Class="@(laidUp ? "lit" : "")" Locked="@(layNo != null)" Disabled="@(layNo != null)" ShowNeed="false" Need="@Cap(layNo ?? "")" data-layup="@fid"
+                       Tip="@(laidUp ? "[wooden-chair] Recommission\nPut it back in commission: it may sail again and starts with no readiness. One treasury action." : "[wooden-chair] Lay it up here\nThe hulls are kept and the crews paid off, for a part of the keep. While it lies there it has no readiness and takes no order to sail; if it is attacked it fights at half weight. One treasury action.")"
+                       OnClick='() => G.ExecuteTold(lay, f.Name + (laidUp ? " is back in commission" : " is laid up"), laidUp ? "Put it back in commission" : "Lay it up")' />
+            }
+            @if (own && !f.IsAway && f.Strength > 1)
+            {
+                var det = new DetachHullsCommand(pid, fid, 1, c.Fleets, c.ShipClasses); string? detNo = det.Refusal(ctx);
+                <Plate Label="Detach a guard" Small="true" Icon="flag-objective" Locked="@(detNo != null)" Disabled="@(detNo != null)" ShowNeed="false" Need="@Cap(detNo ?? "")" data-detach="@fid"
+                       Tip="@("[flag-objective] Detach a guard\n" + (detNo != null ? Cap(detNo) : $"The lightest hull of {f.Name} stays here as a fleet of its own, to guard the system. More hulls, a class or a captain: its card in Military."))" OnClick="() => G.Execute(det)" />
+            }
+            @foreach (var o in w.Fleets.Values.Where(o => o.Id != fid && o.OwnerId == f.OwnerId && !o.Moving && !o.IsAway && o.SystemId == f.SystemId).OrderBy(o => o.Id, StringComparer.Ordinal))
+            {
+                string oid = o.Id; string? mno = new MergeFleetsCommand(pid, oid, fid).Refusal(ctx);
+                <Plate Label="@($"Fold in {o.Name}")" Small="true" Icon="fleet" Locked="@(mno != null)" Disabled="@(mno != null)" ShowNeed="false" Need="@Cap(mno ?? "")" data-merge-from="@oid" data-merge-into="@fid"
+                       Tip="@($"[fleet] Merge\n{o.Name}'s {Counted.Hulls(o.Strength)} join {f.Name}, which keeps its name, its admiral and its captain.")" OnClick="() => G.Execute(new MergeFleetsCommand(pid, oid, fid))" />
+            }
+            @if (sel != null && sel.OwnerHouseId != null && w.AtWar(f.OwnerId, sel.OwnerHouseId))
+            {
+                var camp = new DeclareCampaignCommand(pid, sel.SystemId, c.Fleets); string? cno = camp.Refusal(ctx); string target = sel.Name;
+                <Plate Label="@($"Campaign on {target}")" Small="true" Icon="flag-objective" CostIcon="influence" CostText="@c.Fleets.CampaignCost.ToString()" Locked="@(cno != null)" Disabled="@(cno != null)" ShowNeed="false" Need="@Cap(cno ?? "")" data-campaign="@sel.SystemId"
+                       Tip="@($"[flag-objective] Declare a campaign on {target}\n{c.Fleets.CampaignCost} influence: for {Counted.Years(c.Fleets.CampaignTurns)} {target} is the war's object; your fleets within {Counted.Lanes(c.Fleets.CampaignRange)} of it are fed there and fight a tenth harder.")" OnClick="() => G.Execute(camp)" />
+            }
+            else if (Praetoria.Core.Systems.FleetSystem.CampaignTarget(w, f.OwnerId) is { } ct) { <span class="ob-note muted" data-campaign-on="@ct">The campaign's object is @(w.Galaxy!.System(ct)?.Name ?? ct).</span> }
+        </div>
+    };
+    private static string StanceSays(string s) => s switch { "press" => "The charge: more power, more losses; beats the skirmish, beaten by the line", "skirmish" => "Harass and evade: less power, far fewer losses; beats the line, beaten by the press", "boarding" => "The press with prize crews: on a victory, manpower takes some of the enemy's hulls", _ => "The line: steady; beats the press, beaten by the skirmish" };
     /// <summary>Bring a system forward: centred, picked, its panel open. For alerts and lists that name a place.</summary>
     public async Task Select(string systemId) { try { await JS.InvokeAsync<object>("praetoriaSpace.select", systemId, _id); } catch { } }
     /// <summary>Pick a fleet of the player's, as a click on its marker does, and bring the map to where it lies: its row in the list at the right does this (docs/PLAYTHROUGH.md, Easy: "a fleet's row in the outliner selects the fleet").</summary>
@@ -541,6 +620,9 @@
     private string BuildModel(World w, ContentDatabase c, IReadOnlyList<MapNode> nodes, IReadOnlyList<MapFleet> fleets, IReadOnlyList<MapRegion> regions, Fleet? selectedFleet, CommandContext ctx)
     {
         var pid = w.ProtagonistId;
+        // the overlays' facts (docs/GALAXY.md, "Map modes"): each holder's stance toward you, asked once a holder
+        var stances = new Dictionary<string, string>(StringComparer.Ordinal); string mine = w.Protagonist!.HouseId;
+        string Dip(string? holder) { if (holder == null) return ""; if (!stances.TryGetValue(holder, out var st)) stances[holder] = st = MapModes.Stance(w, mine, holder); return st; }
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -568,7 +650,11 @@
                 deepWorks = SystemWorks.Any(w) && w.Galaxy!.System(n.SystemId) is { } deepSys ? SystemWorks.In(w, n.SystemId).Count(x => x.Body >= 0 && x.Body < deepSys.Bodies.Count && deepSys.Bodies[x.Body].IsSpace) : 0,
                 industry = n.PlanetHoldingId != null ? Labels.Sentence(c.Holdings.Spec(w.Holding(n.PlanetHoldingId)!.Specialization)?.Name) : null,
                 siege = siege != null ? (double?)Math.Clamp(siege.Turns / (double)Math.Max(1, siege.Required), 0, 1) : null,
-                bloc = owner != null && owner.Bloc.Length > 0 ? (owner.Bloc == GreatCrisisSystem.HegemonBloc ? "hegemon" : "alliance") : null, target };
+                bloc = owner != null && owner.Bloc.Length > 0 ? (owner.Bloc == GreatCrisisSystem.HegemonBloc ? "hegemon" : "alliance") : null, target,
+                // the holding's own name, written under the system's where they differ (docs/QOL_PLAYTEST.md, item 5), and the overlays
+                holding = Places.Under(w, n.SystemId), dip = Dip(n.OwnerHouseId), dipSays = MapModes.Say(Dip(n.OwnerHouseId)),
+                rich = n.Deposits == null ? 0 : n.Deposits.Values.Sum(), depRich = n.Deposits ?? new Dictionary<string, int>(),
+                restless = n.OwnerHouseId == null ? 0 : MapModes.Restless(n.Unrest, n.Rebellion > 0) };
         }).ToList();
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
         {

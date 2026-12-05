@@ -265,10 +265,19 @@
           window.addEventListener('click', e => { if (e.detail > 0) { const b = e.target && e.target.closest && e.target.closest('button'); if (b && b === document.activeElement) b.blur(); } }, true);
           window.addEventListener('keydown', e => {
             // Ctrl+S (Cmd+S on a Mac) saves the saga, anywhere in the game; js/handling.js refuses the browser's own save of the page
-            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.repeat && (e.key === 's' || e.key === 'S')) { e.preventDefault(); ref.invokeMethodAsync('Key', 'save'); return; }
-            if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return; if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const mod = (e.ctrlKey || e.metaKey) && !e.altKey, letter = (e.key || '').toLowerCase();
+            if (mod && !e.repeat && letter === 's') { e.preventDefault(); ref.invokeMethodAsync('Key', 'save'); return; }
+            // Ctrl+F finds a system or a world on the map, in the console's box (the browser's own find is refused, js/handling.js)
+            if (mod && !e.shiftKey && letter === 'f') { e.preventDefault(); if (!e.repeat) ref.invokeMethodAsync('Key', 'find'); return; }
+            if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+            // Ctrl+Z takes back the last order, as Undo in the game menu does (outside a field, where it takes back the typing)
+            if (mod && !e.shiftKey && letter === 'z') { e.preventDefault(); if (!e.repeat) ref.invokeMethodAsync('Key', 'undo'); return; }
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
             // Enter on a control the keyboard went to (by Tab) presses that control, and only that
             if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, a[href], [role=button]')) return;
+            // Home or H goes back to your seat; F picks your next fleet, Shift+F the one before (the arrows and W A S D move the map: js/shell.js)
+            if (e.key === 'Home' || letter === 'h') { e.preventDefault(); if (!e.repeat) ref.invokeMethodAsync('Key', 'home'); return; }
+            if (letter === 'f') { if (!e.repeat) ref.invokeMethodAsync('Key', e.shiftKey ? 'fleet-back' : 'fleet'); return; }
             if (e.key === 'Enter' || e.key === 'Escape' || e.key === '?' || /^[0-9=-]$/.test(e.key)) ref.invokeMethodAsync('Key', e.key);
           });
         }

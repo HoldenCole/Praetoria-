@@ -132,7 +132,7 @@ turn so the outliner and events can mark the passing. The player's house never e
 Nineteen systems hold a strategic deposit (`deposits` in the galaxy JSON; see ECONOMY.md "The strategic three"): helium-3
 where a gas giant rides, rare earths in a belt, isotopes in a dead world's crust — richness 1..3, multiplying what a
 skimmer, refinery, works or claim brings up. The map marks them under the system's name (³He · RE · Iso); the planet card
-lists them. Holding the only rich giant in a sector is a thing worth a war.
+lists them, and the console's Deposits mode shows them all at once. Holding the only rich giant in a sector is a thing worth a war.
 
 ## Systems, bodies and the lane web
 
@@ -175,3 +175,34 @@ colour of anything.
 
 The galaxy screen is laid out twice as wide as before, draws every region as a soft highlighted area around its systems (the ring's tint, the dominant house's hairline), every system with its bodies on their orbits, the three rings as faint ellipses, the capital with a double ring, a world in revolt with a red
 pulse, and lists the regions by ring with allegiance (⚜) and lawlessness (☠). The orrery's plaques carry the ring.
+
+## Map modes and orders on the map
+
+Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds three overlays; a button puts
+its overlay on and the same button takes it off, and one overlay is on at a time. Each tints every world in the
+territory's own shading (row three of the sites texture, `uOver` in `js/space.js`), brings the map in to its opening
+distance if it is drawn back further, and sets a key of its colours over the console. Core says what each world is (`Presentation/MapModes.cs`).
+
+- **Diplomacy**: who is hostile to you. Each world in the colour of its holder's stance toward you: yours in gold, a
+  friend green, warm a paler green, neutral grey, cool amber, hostile orange, at war red. The stance is the holder's
+  regard for you (`DealingsSystem.RegardOf`) cut at the regard thresholds, and war over all (`MapModes.Stance`).
+- **Deposits**: where the strategic three lie, in the colour of the richest deposit in each system and the brighter the
+  richer (`MapModes.Richness`); a system with none stays dark.
+- **Unrest**: how restless each held world is, quiet green to restless amber to red near revolt or in rebellion
+  (`MapModes.Restless`).
+
+A holding whose name differs from its system's has its own name in smaller letters under the system's
+(`Places.Under`), and is called by both elsewhere, "The Lion's March · Greywater" (`Places.Holding`).
+
+**The right button sends.** With a fleet of yours picked, a right-click on a world sends it there, and the order bar
+stays to say where it is bound, the year it arrives, the odds and the supply forecast; a click still only looks. The
+bar's Orders hold the fleet card's main orders: stance, drill, lay up, detach a guard, fold in a fleet, campaign.
+
+**The war's goal is named in its declaration.** Declaring war on a house asks for its goal in the same box: one of its
+worlds, nearest your seat first (`DeclareWarCommand.Goals`), or "No goal yet". A goal makes that world the object of a
+campaign at once, as Declare a campaign on Military's Wars tab would: for eight years the fleets within two lanes of it
+fight a tenth harder and are fed there. The campaign keeps its own price, so the war with a goal costs 2 influence and
+the campaign 2 more, 4 in all; a goal cannot be named without a fleet to campaign with, or while a campaign is already
+under way (`DeclareWarCommand.GoalRefusal`). A war with no goal costs 2 as before, and a campaign can be named later. The
+box says what the goal gives and its price, and the log says what was chosen. The war's alert opens the Wars tab, where
+the war, its score and the terms of peace stand first, with the campaign under them.

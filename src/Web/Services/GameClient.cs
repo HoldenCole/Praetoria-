@@ -48,24 +48,55 @@ public sealed class GameClient
     private void Notify() => Changed?.Invoke();
 
     /// <summary>Something that cannot be taken back is about to be done: the player is asked first (docs/PLAYTHROUGH.md 2, 7).</summary>
-    public sealed record ConfirmAsk(string Title, string Text, string Yes, Action OnYes, string No);
+    public sealed record ConfirmAsk(string Title, string Text, string Yes, Action OnYes, string No)
+    {
+        /// <summary>A choice made in the same box, as the war's goal is chosen in its declaration (docs/QOL_PLAYTEST.md, item 21): the rows to
+        /// pick from, what the pick is called, and what is done with the pick on yes (in place of <see cref="OnYes"/>).</summary>
+        public IReadOnlyList<AskChoice>? Choices { get; init; }
+        public string ChoiceLabel { get; init; } = "";
+        public Action<string>? OnChoose { get; init; }
+    }
+    /// <summary>A row of a choice in the box: its id, its line, a line under it, and why it cannot be picked (null when it can).</summary>
+    public sealed record AskChoice(string Id, string Label, string Sub, string? Refusal = null);
+    /// <summary>The row picked in the box's choice.</summary>
+    public string AskPicked { get; private set; } = "";
+    public void AskPick(string id) { AskPicked = id; Notify(); }
     public ConfirmAsk? Asking { get; private set; }
     public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it") { Asking = new ConfirmAsk(title, text, yes, onYes, no); Notify(); }
     /// <summary>Ask, and on yes carry out one command: for the things that cannot be taken back (docs/PLAYTHROUGH.md, "Confirm before what cannot be undone").</summary>
     public void AskDo(string title, string text, string yes, ICommand command) => Ask(title, text, yes, () => Execute(command));
-    public void Answer(bool yes) { var a = Asking; Asking = null; if (yes) a?.OnYes(); Notify(); }
+    public void Answer(bool yes) { var a = Asking; Asking = null; if (yes) { if (a?.OnChoose != null) a.OnChoose(AskPicked); else a?.OnYes(); } Notify(); }
     // ---- the questions asked before what starts a war or binds the house (docs/PLAYTHROUGH.md 7) ----
 
     /// <summary>War on a house: what it costs, what it has, who will send it ships.</summary>
-    public void AskWar(string targetId)
+    public void AskWar(string targetId, string? goal = null)
     {
         var w = World!; var me = w.Protagonist!; var t = w.House(targetId); if (t == null) return;
         int mine = FleetSystem.StrengthOf(w, me.HouseId), theirs = FleetSystem.StrengthOf(w, targetId), levies = 0, myLevies = 0;
         foreach (var h in w.Holdings.Values) { if (!h.IsPlanet) continue; for (int i = 1; i < h.Provinces.Count; i++) { string holder = ProvinceSystem.HolderOf(h, i); if (holder == h.OwnerId || ProvinceSystem.Dues(w, Content!.Holdings, h, i).IsEmpty() && !w.EnemiesOf(h.OwnerId).Any() && h.Provinces[i].Dues <= 0) continue; if (h.OwnerId == targetId && holder != me.HouseId) levies++; else if (h.OwnerId == me.HouseId && holder != targetId) myLevies++; } }
         string text = t.Name + " has about " + Praetoria.Core.Counted.Hulls(theirs) + " of its own to your " + mine + "."
             + (levies > 0 ? " The houses with provinces under it may send it as many as " + Praetoria.Core.Counted.Squadrons(levies) + "." : "") + (myLevies > 0 ? " Those under you may send you " + myLevies + "." : "")
-            + " Its head will think far worse of you. The war ends when either side sues for peace and the other will have it, or when one cannot fight on. It costs 2 influence of this year's.";
-        Ask("Declare war on " + t.Name + "?", text, "Declare war", () => Execute(new DeclareWarCommand(me.Id, targetId, Content!.Fleets)));
+            + " Its head will think far worse of you. The war ends when either side sues for peace and the other will have it, or when one cannot fight on. It costs " + Content!.Fleets.DeclareWarCost + " influence of this year's.";
+        // the war's goal, named in the declaration as a casus belli is (docs/QOL_PLAYTEST.md, item 21): a world of theirs becomes the object of
+        // a campaign at once, for the campaign's price besides; or none, and a campaign can be declared later on Military's Wars tab
+        var rules = Content!.Fleets; var goals = DeclareWarCommand.Goals(w, me.HouseId, targetId); int both = DeclareWarCommand.Cost(rules, true);
+        if (goals.Count == 0) { Ask("Declare war on " + t.Name + "?", text, "Declare war", () => Execute(new DeclareWarCommand(me.Id, targetId, rules))); return; }
+        bool canBoth = Ctx.PoolsOf(me.Id).CanAfford(new Dictionary<string, int> { [Pool.Influence] = both });
+        var seat = w.HoldingsOf(me.HouseId).Where(h => h.IsPlanet).Select(h => h.SystemId).FirstOrDefault();
+        var rows = new List<AskChoice> { new("", "No goal yet", "Declare the war alone; a campaign can be named later, on Military's Wars tab") };
+        foreach (var g in goals.Take(6))
+        {
+            int hops = seat != null ? w.Galaxy!.Hops(seat, g) : -1; var held = w.PlanetOf(g);
+            rows.Add(new(g, held != null ? Places.Holding(w, held) : w.Galaxy!.System(g)?.Name ?? g, (hops > 0 ? Praetoria.Core.Counted.Lanes(hops) + " from your seat · " : "") + "a campaign for " + Praetoria.Core.Counted.Years(rules.CampaignTurns) + ", " + both + " influence in all",
+                canBoth ? null : "needs " + both + " influence in all"));
+        }
+        AskPicked = !canBoth ? "" : goal != null && goals.Take(6).Contains(goal) ? goal : goals[0];   // from the map, the world looked at; else the nearest
+        Asking = new ConfirmAsk("Declare war on " + t.Name + "?", text + " Name its goal and the fleets within " + Praetoria.Core.Counted.Lanes(rules.CampaignRange) + " of it fight a tenth harder and are fed there, for " + rules.CampaignCost + " influence more.", "Declare war", () => { }, "Leave it")
+        {
+            Choices = rows, ChoiceLabel = "The war's goal",
+            OnChoose = goal => Execute(new DeclareWarCommand(me.Id, targetId, rules, goal)),
+        };
+        Notify();
     }
     /// <summary>A holder asked to step down: whether it will go or fight is known before it is asked, and said.</summary>
     public void AskSeat(Holding planet, int index, string forId)

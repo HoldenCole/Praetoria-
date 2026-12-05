@@ -92,14 +92,14 @@ else
            diamond for danger), the name beside a socket at once on hover (and under it with "Show rail labels"), the standard at the foot *@
         <nav class="rail" aria-label="The windows">
             <div class="rail-stack">
-                @{ int railAt = 0; var groups = RailGroups().ToList(); }
+                @{ var groups = RailGroups().ToList(); }
                 @for (int gi = 0; gi < groups.Count; gi++)
                 {
                     if (gi > 0) { <i class="rail-div" aria-hidden="true"></i> }
                     <div class="rail-grp">
                         @foreach (var (id, icon, label) in groups[gi])
                         {
-                            string railKey = railAt < RailKeys.Length ? RailKeys[railAt].ToString() : ""; railAt++;
+                            string railKey = ShellKeys.KeyOf(id);   // the key stands with its window, wherever the role puts the window on the rail
                             var (waiting, danger) = Waiting(id, alerts, unanswered);
                             string says = label + (waiting > 0 ? " · " + waiting + " waiting" : "") + (railKey.Length > 0 && _set.NumberKeys ? " · key " + railKey : "");
                             <button class="rail-btn sock @(_screen == id ? "active on" : "")" data-label="@says" aria-label="@says" data-rail="@id" @onclick="() => Go(id)">
@@ -164,12 +164,46 @@ else
                     <button class="tool @(_mode == "supply" ? "on" : "")" data-mode="supply" title="@("[fuel-tank] Supply\nWhere your fleets are fed: a world of yours within reach, a depot or your campaign's target. Beyond it the map is hatched in ember, and a fleet there loses supply each year.")" @onclick='() => MapDo("supply")'><Icon Name="fuel-tank" Tone="ivory" Size="18" /></button>
                 </span>
                 <span class="gap"></span>
-                <button class="tool @(_legend ? "on" : "")" data-map="legend" aria-pressed="@_legend" title="@("[info] The legend\nWhat the marks on the map mean. The map zooms on the wheel, and on Page Up and Page Down.")" @onclick="() => _legend = !_legend"><Icon Name="info" Tone="ivory" Size="18" /></button>
+                <button class="tool @(_legend ? "on" : "")" data-map="legend" aria-pressed="@_legend" title="@("[info] The legend\nWhat the marks on the map mean. The map zooms on the wheel, and on Page Up and Page Down; it moves on the arrows or W A S D; Home or H goes back to your seat, F picks your fleets in turn, and a right-click sends the picked fleet.")" @onclick="() => _legend = !_legend"><Icon Name="info" Tone="ivory" Size="18" /></button>
             </div>
+            @* the second row (docs/QOL_PLAYTEST.md, items 5 and 21): the three overlays, who is hostile, the deposits and the unrest, each on
+               the same button again to take it off; and the search for a place by any of its names (Ctrl+F) *@
+            <div class="cs-tools cs-row2">
+                <span class="modes over">
+                    <button class="tool @(_mode == "hostile" ? "on" : "")" data-mode="hostile" title="@("[crossed-sabres] Diplomacy\nWho is hostile to you: every world in the colour of its holder's stance toward you, from a friend in green to an enemy at war in red. Your own land is gold.")" @onclick='() => MapDo("hostile")'><Icon Name="crossed-sabres" Tone="ivory" Size="18" /></button>
+                    <button class="tool @(_mode == "deposits" ? "on" : "")" data-mode="deposits" title="@("[rare_earths] Deposits\nWhere helium-3, rare earths and isotopes lie in the ground: the richer, the brighter, in the colour of the richest")" @onclick='() => MapDo("deposits")'><Icon Name="rare_earths" Tone="ivory" Size="18" /></button>
+                    <button class="tool @(_mode == "unrest" ? "on" : "")" data-mode="unrest" title="@("[threat] Unrest\nHow restless each held world is: quiet in green, restless in amber, near revolt or in rebellion in red")" @onclick='() => MapDo("unrest")'><Icon Name="threat" Tone="ivory" Size="18" /></button>
+                </span>
+                <span class="gap"></span>
+                <span class="cs-find" data-find>
+                    <input @ref="_findBox" type="text" maxlength="40" placeholder="Find a system or world" aria-label="Find a system or world (Ctrl+F)" title="Find a system or a world by any of its names (Ctrl+F). Enter goes to the first; the arrows move down the list; Esc lets go."
+                           value="@_findQ" @oninput="e => { _findQ = e.Value?.ToString() ?? string.Empty; _findAt = 0; }" @onkeydown="FindKey" @onfocus="() => _findOpen = true" @onblur="FindBlur" />
+                </span>
+            </div>
+            @if (_findOpen && _findQ.Trim().Length >= 2)
+            {
+                var hits = Places.Find(G.World!, _findQ);
+                <ul class="cs-found" data-found="@hits.Count" role="listbox">
+                    @if (hits.Count == 0) { <li class="none">Nothing on the map is called that.</li> }
+                    @for (int k = 0; k < hits.Count; k++)
+                    {
+                        var hit = hits[k]; int at = k;
+                        <li class="@(k == _findAt ? "on" : "") @(hit.Mine ? "mine" : "")" role="option" aria-selected="@(k == _findAt ? "true" : "false")" data-found-system="@hit.SystemId" @onmousedown="() => FindGo(hit.SystemId)" @onmouseover="() => _findAt = at"><b>@hit.Label</b><span>@hit.Sub</span></li>
+                    }
+                </ul>
+            }
             <div class="mm"><canvas @ref="_mini" width="278" height="146" title="The whole Reach: click to travel there"></canvas></div>
             <div class="cap"><b>@ModeName</b><span data-near></span></div>
             <i class="cs-frame" aria-hidden="true"></i>
         </div>
+        @if (_screen == "galaxy" && _mode is "hostile" or "deposits" or "unrest")
+        {
+            @* the key of the overlay that is on, over the console (docs/GALAXY.md, "Map modes") *@
+            <div class="ov-key" data-overlay-key="@_mode">
+                <b>@ModeName</b>
+                @foreach (var (sw, says) in OverlayKey(_mode)) { <span><i class="sw" style="--sw:@sw"></i>@says</span> }
+            </div>
+        }
         @if (!m.DynastyDead)
         {
             <div class="endturn-dock">
@@ -297,7 +331,37 @@ else
 
     /* the shell's own state: the game menu, the legend, the map's mode (as the map reports it), a screen under 1500px wide */
     private bool _menu, _legend, _narrow; private string _mode = "houses", _miniId = ""; private ElementReference _mini;
-    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "supply" => "Supply", _ => "Houses" };
+    private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", _ => "Houses" };
+    /// <summary>The key of an overlay: each colour and what it means, in the order of the map's own colours (js/space.js, paintOverlay).</summary>
+    private static IEnumerable<(string, string)> OverlayKey(string mode) => mode switch
+    {
+        "hostile" => MapModes.Stances.Select(st => (st switch { MapModes.Mine => "#e9b949", MapModes.Friend => "#5cc76b", MapModes.Warm => "#8cc280", MapModes.Neutral => "#9ea8bd", MapModes.Cool => "#e0a34c", MapModes.Hostile => "#ed6b33", _ => "#e0241f" }, Cap(MapModes.Say(st)))),
+        "deposits" => new[] { ("#73b8fa", "Helium-3"), ("#e6d68f", "Rare earths"), ("#fa753d", "Isotopes"), ("#3a3f4a", "None: the brighter, the richer") },
+        _ => new[] { ("#66bf61", "Quiet"), ("#e6b33a", "Restless"), ("#e6352e", "Near revolt, or in rebellion") },
+    };
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /* the map's search on the console (docs/QOL_PLAYTEST.md, item 5): what is typed, which row is lit, whether the list is open */
+    private string _findQ = ""; private int _findAt; private bool _findOpen, _findFocus; private ElementReference _findBox;
+    private async Task FindKey(KeyboardEventArgs e)
+    {
+        var hits = _findQ.Trim().Length >= 2 ? Places.Find(G.World!, _findQ) : Array.Empty<PlaceHit>();
+        if (e.Key == "ArrowDown") _findAt = Math.Min(_findAt + 1, Math.Max(0, hits.Count - 1));
+        else if (e.Key == "ArrowUp") _findAt = Math.Max(0, _findAt - 1);
+        else if (e.Key == "Enter" && hits.Count > 0) await FindGo(hits[Math.Clamp(_findAt, 0, hits.Count - 1)].SystemId);
+        else if (e.Key == "Escape") { _findQ = ""; _findOpen = false; try { await JS.InvokeVoidAsync("praetoriaShell.blur"); } catch { } }
+    }
+    private async Task FindBlur() { await Task.Delay(150); _findOpen = false; StateHasChanged(); }
+    /// <summary>A place found: the map comes forward on its system, picked, its panel open.</summary>
+    private async Task FindGo(string systemId)
+    {
+        _findQ = ""; _findOpen = false; _screen = "galaxy";
+        try { await JS.InvokeVoidAsync("praetoriaShell.blur"); } catch { }
+        StateHasChanged(); if (_map != null) await _map.Select(systemId);
+    }
+    /* Enter is not heard for half a second after a box in front closes (docs/QOL_PLAYTEST.md, item 24) */
+    private bool _frontWas; private long _frontShut = long.MinValue;
+    private bool InFront() => G.World == null ? false : _openReport != null || _succession != null || _primer || _saves || _settings || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /// <summary>A tool of the console: the map is moved by js/shell.js through the map's own script, never drawn by it.</summary>
     private async Task MapDo(string what) { try { await JS.InvokeVoidAsync("praetoriaShell.map", what); } catch { } }
     /// <summary>The map's mode, as the camera's distance makes it (js/shell.js): "realms" from far off, "houses", "systems" close to, "system" inside one.</summary>
@@ -321,15 +385,18 @@ else
         if (_perfRender != 0) { Console.WriteLine($"PERF render after the turn: {System.Diagnostics.Stopwatch.GetElapsedTime(_perfRender).TotalMilliseconds:F0} ms"); _perfRender = 0; }
         if (G.Turn != null) await CheckPrimer();
         await FirstYearsCheck();
+        NoteFront();
+        if (_findFocus) { _findFocus = false; try { await _findBox.FocusAsync(); } catch { } }
         if (first) { _self = DotNetObjectReference.Create(this); try { await JS.InvokeVoidAsync("praetoria.keys", _self); } catch { } }
         try { await JS.InvokeVoidAsync("praetoriaFx.paint"); await JS.InvokeVoidAsync("praetoriaBust.paint"); } catch { }
     }
 
-    /// <summary>The keys of the rail, in its order: the first nine windows by number, then 0, - and = for the rest.</summary>
-    private const string RailKeys = "1234567890-=";
-    /// <summary>Keyboard: the rail's keys switch windows (while a report is open, the digits pick its choices instead), Enter opens each
-    /// unanswered report in turn and then ends the year (when no report is open), Escape closes a window, ? opens the primer. A box over
-    /// everything takes every key first.</summary>
+    /// <summary>The keys of the rail, in their fixed order (<see cref="ShellKeys"/>): the first nine windows by number, then 0 and - for the rest.</summary>
+    private const string RailKeys = ShellKeys.RailKeys;
+    /// <summary>Keyboard: the rail's keys switch windows, each to one window whatever the role, and the same key closes it (while a report is
+    /// open, the digits pick its choices instead); Enter opens each unanswered report in turn and then ends the year (when no report is open,
+    /// and not in the half second after a box closed); Escape closes a window; ? opens the primer; Ctrl+Z takes back the last order; Home
+    /// or H goes back to your seat; F picks your fleets in turn; Ctrl+F finds a place. A box over everything takes every key first.</summary>
     [JSInvokable]
     public async Task Key(string key)
     {
@@ -362,6 +429,7 @@ else
         else if (key == "Enter" && _openReport == null && _succession == null)
         {
             if (!_set.EnterEnds) return;
+            if (ShellKeys.EnterHeld(Environment.TickCount64 - _frontShut)) return;   // a second press meant for the box that just closed
             // Enter goes on to what is waiting before it ends the year: each unanswered report that can be answered opens once, and with
             // none left the year ends (a click on End Year still sets them aside, and its count says how many)
             var next = G.Court().Briefing.FirstOrDefault(b => !b.Resolved && !_enterShown.Contains(b.Item) && b.Choices.Any(c => c.Available));
@@ -378,7 +446,11 @@ else
             if (!card.Choices[n - 1].Available) { _eventWin?.Press(n - 1); return; }   // a locked answer says what it needs, as a click on it does
             Choose((card, card.Choices[n - 1].Id));
         }
-        else if (_set.NumberKeys && key.Length == 1 && RailKeys.IndexOf(key[0]) is >= 0 and var i && G.World?.InAcademy != true) { var rail = Rail().ToList(); if (i < rail.Count) _screen = rail[i].id; }
+        else if (_set.NumberKeys && key.Length == 1 && RailKeys.IndexOf(key[0]) >= 0 && G.World?.InAcademy != true) { if (ShellKeys.Press(key, _screen) is { } to) { _screen = to; _tab = ""; } else return; }
+        else if (key == "undo") { if (!G.CanUndo) return; Undo(); return; }
+        else if (key == "home") { _screen = "galaxy"; StateHasChanged(); await Task.Yield(); await MapDo("home"); return; }
+        else if (key is "fleet" or "fleet-back") { _screen = "galaxy"; if (_map != null) await _map.CycleFleet(key == "fleet" ? 1 : -1); }
+        else if (key == "find") { if (G.World?.InAcademy == true) return; _findOpen = true; _findFocus = true; }
         else return;
         StateHasChanged();
     }
