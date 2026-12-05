@@ -116,7 +116,7 @@ public sealed class ChargeSystem
         var x = new Exile { CharacterId = who.Id, HouseId = who.HouseId, WasHead = head, NationId = nid, NationName = nname, Since = w.Turn, AccuserId = c?.AccuserId ?? "", ChargeId = c?.Id ?? "" };
         w.Exiles.Add(x); who.Flags.Add(ExiledChar);
         // the offices of the Reach and the magistracies lapse
-        w.Magistrates.RemoveAll(m => m.CharacterId == who.Id); w.Candidacies.RemoveAll(cd => cd.CharacterId == who.Id);
+        LadderSystem.Unseat(w, who.Id); w.Candidacies.RemoveAll(cd => cd.CharacterId == who.Id);
         foreach (var o in w.Offices.Where(o => o.CharacterId == who.Id).ToList()) { if (_offices.Def(o.OfficeId) is { } def) OfficeSystem.Strip(w, def, $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} gone into exile", false); else w.Offices.Remove(o); }
         LayCommandDown(w, who, $"{who.Name} has gone into exile", TriumphSystem.WentAbroad);
         TriumphSystem.Forgo(w, who, TriumphSystem.WentAbroad, waiting: true);   // and a triumph still to be answered is void: it is had at the gate of the Reach
@@ -355,7 +355,7 @@ public sealed class ChargeSystem
         w.WorldCounters[CaesarSystem.BarredKey(who.Id)] = w.Turn + CaesarSystem.BarredYears; w.WorldCounters[CourtBarKey(who.Id)] = w.Turn + CaesarSystem.BarredYears;
         c.Sentence = LaidDown; Bump(w, LaidDownKey);
         if (late && w.House(c.HouseId) is { } h) LegitimacyBook.Move(w, h, -TakenLegitimacy, LegitimacyBook.Courts, "The court's officers took a command that was not laid down");
-        LifeSystem.Note(w, who, "office", "Was convicted while in command, and laid the command down.");
+        LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was convicted while in command, and laid the command down.");
         w.Log(late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down." : $"{who.Name} of {Nm(w, who.HouseId)} lays the command down, as the court ordered.");
     }
 

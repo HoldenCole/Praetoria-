@@ -450,15 +450,23 @@ public static partial class VoteMarks
 
     /// <summary>A rung of the ladder counted: if one of the player's house stood for it and lost, those who won it; if one of the
     /// player's house won it, those of other houses who lost it. One pair of victor and loser is live at a time: where the house lost on
-    /// two rungs in one count, the second rung's pair replaces the first's, so a report never pairs one rung's victor with the other's loser.</summary>
-    public static void LadderCounted(World w, IReadOnlyList<Character> candidates, IReadOnlyList<Character> winners, string? mine)
+    /// two rungs in one count, the second rung's pair replaces the first's, so a report never pairs one rung's victor with the other's loser.
+    /// One "lost to one of your house" only if one of the house took the seat that would have been theirs: of the others who lost, the
+    /// first by the tally, as many as the house won seats (persona playtest E12: a man said to have lost to your nominee who never stood
+    /// near him). Without a tally, the candidates are taken in the order given.</summary>
+    public static void LadderCounted(World w, IReadOnlyList<Character> candidates, IReadOnlyList<Character> winners, string? mine, IReadOnlyDictionary<string, int>? tally = null)
     {
         if (mine == null) return;
         bool oursLost = candidates.Any(c => c.HouseId == mine && !winners.Contains(c)), oursWon = winners.Any(c => c.HouseId == mine);
         if (oursLost && winners.Any(c => c.HouseId != mine)) foreach (var c in w.Characters.Values) { c.Flags.Remove(BeatYoursChar); c.Flags.Remove(OursLostChar); }
         if (oursLost) foreach (var c in winners.Where(c => c.HouseId != mine)) c.Flags.Add(BeatYoursChar);
         if (oursLost && winners.Any(c => c.HouseId != mine)) foreach (var c in candidates.Where(c => c.HouseId == mine && !winners.Contains(c))) c.Flags.Add(OursLostChar);
-        if (oursWon) foreach (var c in candidates.Where(c => c.HouseId != mine && !winners.Contains(c))) c.Flags.Add(LostToYoursChar);
+        if (oursWon)
+        {
+            int displaced = winners.Count(c => c.HouseId == mine);
+            var losers = candidates.Select((c, at) => (c, at)).Where(x => !winners.Contains(x.c)).OrderByDescending(x => tally != null && tally.TryGetValue(x.c.Id, out var v) ? v : 0).ThenBy(x => x.at).Select(x => x.c);
+            foreach (var c in losers.Take(displaced).Where(c => c.HouseId != mine)) c.Flags.Add(LostToYoursChar);   // the seats yours took would have gone to these
+        }
     }
 
     /// <summary>The ladder's marks go when the count is no longer news.</summary>

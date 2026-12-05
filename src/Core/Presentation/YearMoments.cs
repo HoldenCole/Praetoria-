@@ -310,7 +310,7 @@ public static class YearMoments
         // a suit brought against the house by another (docs/LADDER.md, "The docket"): heard at the end of the next year
         foreach (var b in LadderSystem.SuitsNaming(w, house.Id).Where(b => b.Turn >= year && LadderSystem.PlaintiffOf(w, b) != house.Id))
         {
-            var foe = w.House(LadderSystem.OtherIn(b, house.Id)); string foeName = foe?.Name ?? "A house"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null; var judge = w.Char(b.HolderId);
+            var foe = w.House(LadderSystem.OtherIn(b, house.Id)); string foeName = foe?.Name ?? "A house"; var foeHead = foe != null ? Economy.HeadOf(w, foe) : null; var judge = LadderSystem.JudgeOf(w, b);
             string heard = LadderSystem.HeardSays(w, b.Turn), stake = Money.Credits(LadderSystem.StakeOf(b));
             var around = new List<MomentFace>(); if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor · to hear it")); around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Suit, "suit:" + b.Id, Sued, "The courts", $"{foeName} sues your house",

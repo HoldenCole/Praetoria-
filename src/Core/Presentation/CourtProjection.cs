@@ -83,7 +83,15 @@ public sealed record MotionCard(string Id, string KindId, string KindName, strin
   public int Default { get; init; }
   public string DefaultBy { get; init; } = "";
   /// <summary>A close vote: your house's weight could turn it, or it stands within a tenth (SenateSystem.IsClose). An open motion only.</summary>
-  public bool Close { get; init; } }
+  public bool Close { get; init; }
+  /// <summary>The count is within a tenth of the votes cast, as it stands (SenateSystem.Narrow). An open motion only.</summary>
+  public bool Narrow { get; init; }
+  /// <summary>Your house's own vote carries it or throws it out, as the others stand (SenateSystem.Decides). An open motion only.</summary>
+  public bool Decides { get; init; }
+  /// <summary>What the card says of how near it is, for one who has not declared: "It is close: your vote may decide it." only when the
+  /// count is close and your vote turns it (persona playtest E8: said of a count of 91 to 50).</summary>
+  public string NearSays => !Open ? "" : Narrow && Decides ? "It is close: your vote may decide it." : Narrow ? "It is close, though your vote alone would not turn it."
+      : Decides ? "It is not close, but your house's weight could still turn it." : ""; }
 /// <summary>A motion the player could move, with its targets.</summary>
 public sealed record MotionProposal(string KindId, string KindName, string Description, int Influence, string TargetType, IReadOnlyList<(string Id, string Name)> Targets, string? Refusal, bool NeedsOffice = false, IReadOnlyList<(string Id, string Name)>? Offices = null,
     bool NeedsLaw = false, IReadOnlyList<ActLawChoice>? Laws = null);
@@ -98,7 +106,8 @@ public sealed record ElectionCard(int NextIn, int TermTurns, IReadOnlyList<(stri
 /// <summary>The Senate as a place of action (GDD §6.1): the docket, the history, what the player may move, and their weight in the chamber.</summary>
 public sealed record SenateCard(IReadOnlyList<MotionCard> Docket, IReadOnlyList<MotionCard> History, IReadOnlyList<MotionProposal> Proposals, int MyWeight, int TotalWeight, bool MayPropose, bool Embargoed, int EmbargoLifts, IReadOnlyList<OfficeCard>? Offices = null,
     IReadOnlyList<FactionCard>? Factions = null, string? FoundRefusal = null, string? LeaveRefusal = null, int Followers = 0, ElectionCard? Election = null,
-    string? HeadAbroad = null);   // why the house may move nothing but its own exile's return, said to the player: its head is in exile (docs/LADDER.md, "Exile")
+    string? HeadAbroad = null,   // why the house may move nothing but its own exile's return, said to the player: its head is in exile (docs/LADDER.md, "Exile")
+    string? MoveBarred = null);   // why the house may move no motion at all now, said on every Move plate before a motion is written (persona playtest E9)
 
 /// <summary>One option of a law: in force or not, what it does, what the estates think of it, and why it cannot be chosen.</summary>
 public sealed record LawOptionCard(string Id, string Name, bool InForce, string Effects, IReadOnlyList<(string Estate, string Name, int Opinion)> Opinions, string? Refusal);
@@ -623,7 +632,7 @@ public static class CourtProjection
             return new MotionCard(m.Id, m.Kind, def?.Name ?? m.Kind, senate.ProposerName(w, m), SenateSystem.IsPetition(m) ? SenateSystem.EstateAccent : proposer?.AccentColor ?? "#888", targetName, senate.Describe(w, m) + (senate.Ground(w, m) is { Length: > 0 } ground ? " " + ground : "") + (m.Open ? ActToYou(w, house, senate, m, fleets) : ""), m.ProposedTurn, m.Open, m.Passed,
                 f, a, m.Votes.GetValueOrDefault(house.Id), m.ProposerHouseId == house.Id, againstMe, stances, SenateSystem.IsPetition(m),
                 m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null)
-                { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id) };
+                { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id), Narrow = m.Open && SenateSystem.Narrow(f, a), Decides = m.Open && senate.Decides(w, m, house.Id) };
         }
         var docket = SenateSystem.Docket(w).Select(Card).ToList();
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();
@@ -684,7 +693,7 @@ public static class CourtProjection
         }
         return new SenateCard(docket, history, proposals, senate.Weight(w, house.Id), total, senate.MayPropose(w, house.Id), SenateSystem.Embargoed(w, house.Id), Math.Max(0, w.Counter("embargo:" + house.Id) - w.Turn), offices,
             factions, new FoundFactionCommand(p.Id).Refusal(ctx), new LeaveFactionCommand(p.Id).Refusal(ctx), FoundFactionCommand.Followers(w, house.Id).Count, election,
-            ChargeSystem.HeadAbroadSays(w, house, p.Id));
+            ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house));
     }
 
     /// <summary>Battles about to be joined, the campaign, and the protagonist's own command style (docs/MILITARY.md).</summary>

@@ -38,7 +38,7 @@ public static class ReportFacts
         {
             bool won = flags.Contains("case_won") || flags.Contains(LadderSystem.SuitWonFlag);
             var j = w.Judgments.LastOrDefault(x => x.Kind == "suit" && (won ? x.WinnerId == mine : x.LoserId == mine));
-            return j == null ? "" : $"The case: {Nm(j.WinnerId)} against {Nm(j.LoserId)}{(j.Matter.Length > 0 ? " over " + j.Matter : "")}, year {j.Turn}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, " + j.How : char.ToUpperInvariant(j.How[0]) + j.How[1..])}. {Nm(j.LoserId)} paid {Money.Credits(j.Sum)}.";
+            return j == null ? "" : $"The case: {Nm(j.WinnerId)} against {Nm(j.LoserId)}{(j.Matter.Length > 0 ? " over " + j.Matter : "")}, year {j.Turn}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, " + j.How : char.ToUpperInvariant(j.How[0]) + j.How[1..])}. {Nm(j.LoserId)} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}.";
         }
         if (flags.Contains("battle_won") || flags.Contains("battle_lost"))
         {
@@ -64,7 +64,7 @@ public static class ReportFacts
         {
             /* which offence it was: the charge a praetor found proved, or the money an audit followed (docs/PLAYTHROUGH.md, Easy, P101) */
             var j = w.Judgments.LastOrDefault(x => x.Kind == "charge" && x.LoserId == mine && x.Turn >= w.Turn - 1);
-            if (j != null) return $"The charge, year {j.Turn}: {(j.Matter.Length > 0 ? j.Matter : j.How)}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, heard it. " : "")}{Nm(j.WinnerId)} brought it{(j.Sum > 0 ? $", and {Money.Credits(j.Sum)} were paid" : "")}.";
+            if (j != null) return $"The charge, year {j.Turn}: {(j.Matter.Length > 0 ? j.Matter : j.How)}. {(j.Judge.Length > 0 ? j.Judge + ", praetor, heard it. " : "")}{Nm(j.WinnerId)} brought it{(j.Owed > 0 ? $", and the house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : "")}.";
             string me = Nm(mine);
             return w.History.LastOrDefault(h => h.Turn >= w.Turn - 1 && h.Text.StartsWith("It comes out that") && h.Text.Contains(me))?.Text ?? "";
         }

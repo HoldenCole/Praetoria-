@@ -11,6 +11,8 @@
     var charge = LadderSystem.DutyOf(w, pid, LadderSystem.Charge); string chargeTitle = charge == null ? "" : "Your charge as " + (offices.Def(charge.RungId)?.Name ?? "an officer of the Reach");
     string chargeSays = charge == null ? "" : LadderSystem.DutySays(w, policy, charge); bool holdsCharge = w.Offices.Any(o => o.CharacterId == pid && LadderSystem.ChargeOf(offices.Def(o.OfficeId)).Length > 0);
     var officers = w.OfficeWork.Where(b => b.Kind == LadderSystem.Charge && b.HolderId != pid && b.Choice.Length > 0 && b.Choice != "left" && b.Turn == (w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(x => x.Turn))).Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null).ToList();
+    // one who did the year's work and died at its turn is said to be dead, not shown as acting still (persona playtest E4)
+    string Of(Character x) => x.HouseId == house.Id ? " (yours" + (x.Alive ? ")" : ", since dead)") : " of " + w.House(x.HouseId)?.Name + (x.Alive ? "" : " (since dead)");
     string DidCharge(OfficeBusiness b, Character who) => b.Choice switch
     {
         LadderSystem.Account => "called the magistrates to account",
@@ -166,13 +168,13 @@
                 <details class="sn-det"><summary><Icon Name="chev" Size="11" Class="flat" />What the officers of the Reach did this year (@officers.Count)</summary>
                     @foreach (var (b, who) in officers)
                     {
-                        <div class="sn-tx ui-dim">@who!.Name@(who.HouseId == house.Id ? " (yours)" : " of " + w.House(who.HouseId)?.Name), @(offices.Def(b.RungId)?.Name ?? "officer"): @DidCharge(b, who).</div>
+                        <div class="sn-tx ui-dim">@who!.Name@(Of(who)), @(offices.Def(b.RungId)?.Name ?? "officer"): @DidCharge(b, who).</div>
                     }
                 </details>
             }
             @foreach (var (b, who) in kin)
             {
-                <div class="sn-note sn-pad"><Icon Name="scales" Tone="ivory" Size="15" /><span>@who!.Name@(who.HouseId == house.Id ? " (yours)" : " of " + w.House(who.HouseId)?.Name), on the bench: @Did(b).</span></div>
+                <div class="sn-note sn-pad"><Icon Name="scales" Tone="ivory" Size="15" /><span>@who!.Name@(Of(who)), on the bench: @Did(b).</span></div>
             }
         </Section>
     }

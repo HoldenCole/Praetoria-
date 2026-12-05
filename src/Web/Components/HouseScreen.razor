@@ -295,7 +295,7 @@
                 @foreach (var jr in lastRulings)
                 {
                     bool won = jr.WinnerId == house.Id;
-                    <div class="hs-kv"><span class="hs-k"><Icon Name="scales" Tone="ivory" Size="16" />Last year, by order of the court</span><span class="hs-v"><b class="@(won ? "ui-up" : "ui-down")">@(won ? "+" : "−")@Money.Show(jr.Sum) credits</b> <small class="ui-mute">@(won ? "from" : "to") @(w.House(won ? jr.LoserId : jr.WinnerId)?.Name)</small></span></div>
+                    <div class="hs-kv"><span class="hs-k"><Icon Name="scales" Tone="ivory" Size="16" />@(LadderSystem.OnTerms(jr) ? "Last year, on terms" : "Last year, by order of the court")</span><span class="hs-v"><b class="@(won ? "ui-up" : "ui-down")">@(won ? "+" : "−")@Money.Show(jr.Sum) credits</b> <small class="ui-mute">@(won ? "from" : "to") @(w.House(won ? jr.LoserId : jr.WinnerId)?.Name)</small></span></div>
                 }
                 </ChildContent>
             </Section>

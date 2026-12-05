@@ -172,11 +172,12 @@ public sealed class OrderSystem
     public static (int lean, List<string> why) Sway(World w, House voter, House target)
     {
         var why = new List<string>(); int lean = 0; if (voter.Id == target.Id) return (0, why);
+        if (w.AtWar(voter.Id, target.Id)) return (0, why);   // a house at war leans no way of its enemy's, whatever it owes it, as a province held under it does not (persona playtest E10)
         if (voter.PatronId == target.Id) { lean += 3; why.Add("its client"); }
         if (target.PatronId == voter.Id) { lean += 2; why.Add("its patron"); }
         if (voter.PatronId.Length > 0 && voter.PatronId == target.PatronId) { lean += 1; why.Add("a fellow client"); }
         if (voter.Debt > 0 && voter.LenderId == target.Id || DealingsSystem.LoanBetween(w, target.Id, voter.Id) != null) { lean += 2; why.Add("in its debt"); }
-        if (ProvinceSystem.LeanUnder(w, voter.Id, target.Id) is > 0 and var under) { lean += under; why.Add("holds a province under it"); }   // (docs/PROVINCES.md)
+        if (ProvinceSystem.LeanUnder(w, voter.Id, target.Id) is > 0 and var under) { lean += under; why.Add(ProvinceSystem.HeldUnderSays(w, voter.Id, target.Id)); }   // (docs/PROVINCES.md), naming the province (persona playtest E11)
         if (target.Corners.Contains(Resource.Helium3) && !voter.Corners.Contains(Resource.Helium3) && w.Fleets.Values.Any(f => f.OwnerId == voter.Id)) { lean += 1; why.Add("its fleets burn that house's fuel"); }
         // a fleet that loads torpedoes arms from isotopes (FleetSystem: a battle burns one), so a house that makes a quarter of the Reach's
         // has those fleets' owners depending on it too (content/text/orders.json, the_corner: "every fleet that burns it or arms from it")

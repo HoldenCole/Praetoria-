@@ -21,6 +21,8 @@
     string workSays = work == null ? "" : LadderSystem.Says(w, offices, work);
     int latest = w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(b => b.Turn);   // drawn up at the year's turning, so it carries last year's number
     var done = w.OfficeWork.Where(b => b.Turn == latest && b.Choice.Length > 0 && b.Choice != "left").Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null).ToList();
+    // one who did the year's work and died at its turn is said to be dead, not shown as acting still (persona playtest E4)
+    string Of(Character x) => x.HouseId == house.Id ? " (yours" + (x.Alive ? ")" : ", since dead)") : " of " + w.House(x.HouseId)?.Name + (x.Alive ? "" : " (since dead)");
     string Did(OfficeBusiness b) => b.Choice switch
     {
         LadderSystem.Straight => "closed the accounts as they stood",
@@ -83,7 +85,7 @@
             <details class="sn-det"><summary><Icon Name="chev" Size="11" Class="flat" />What the magistrates did this year (@done.Count)</summary>
                 @foreach (var (b, who) in done)
                 {
-                    <div class="sn-tx ui-dim">@who!.Name@(who.HouseId == house.Id ? " (yours)" : " of " + w.House(who.HouseId)?.Name), @(offices.Rung(b.RungId)?.Name.ToLowerInvariant() ?? "in office"): @Did(b).</div>
+                    <div class="sn-tx ui-dim">@who!.Name@(Of(who)), @(offices.Rung(b.RungId)?.Name.ToLowerInvariant() ?? "in office"): @Did(b).</div>
                 }
             </details>
         }
@@ -104,6 +106,7 @@
                             var x = w.Char(h.CharacterId); if (x == null) continue;
                             <span class="sn-who @(x.HouseId == house.Id ? "mine" : "")" title="@(x.HouseId == house.Id ? $"{x.Name}, of your house" : $"{x.Name} of {w.House(x.HouseId)?.Name}")"><Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@(w.House(x.HouseId)?.AccentColor ?? "#888")" Size="30" Height="36" />@x.Name</span>
                         }
+                        @if (holders.Count > 0 && holders.Count < rung.Seats) { <i class="ui-mute" title="Nobody holds it until the next count.">and @Counted.Of(rung.Seats - holders.Count, "seat") empty</i> }   @* a seat nobody fills is said to be empty (persona playtest E5) *@
                     </div>
                     @foreach (var cd in ours)
                     {

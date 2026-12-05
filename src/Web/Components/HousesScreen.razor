@@ -16,7 +16,9 @@
     int great = TheHouses.Of(w).Count(h => w.HoldingsOf(h.Id).Any(x => x.IsPlanet)), nameOnly = allHouses - great;
     var fh = _focus != null ? w.House(_focus) : null;
     int maxHulls = Math.Max(1, TheHouses.Of(w).Concat(nations).Max(h => FleetSystem.StrengthOf(w, h.Id))), maxSeats = Math.Max(1, TheHouses.Of(w).Max(h => senate.Weight(w, h.Id))), maxWorlds = Math.Max(1, TheHouses.Of(w).Concat(nations).Max(h => w.HoldingsOf(h.Id).Count(x => x.IsPlanet)));
-    int myRank = 1 + housesAll.Count(h => c.Titles.RankOf(h.Title) > c.Titles.RankOf(mine.Title) || (c.Titles.RankOf(h.Title) == c.Titles.RankOf(mine.Title) && h.Legitimacy > mine.Legitimacy));
+    // where you stand, and the list by rank, read one order: your house is in its own place in it, not pinned above (persona playtest E10)
+    var byStanding = TheHouses.ByStanding(w, c.Titles.RankOf); int myRank = 1 + Math.Max(0, byStanding.FindIndex(h => h.Id == mine.Id));
+    var rows = _sort is "wealth" or "senate" or "arms" or "commerce" or "disposition" or "hulls" or "seats" or "worlds" ? houses.Prepend(mine).ToList() : byStanding;
 
     // The picture (docs/DASHBOARDS.md): where you stand among the houses, who is with you and against you, and who is strongest. Who thinks
     // well or ill of you is by the head, whose figure the house acts on, and by the words' own marks: well disposed and above, cool and below
@@ -94,7 +96,7 @@
                     <th class="hu-bench">Bench</th>
                 </tr></thead>
                 <tbody>
-                @foreach (var h in houses.Prepend(mine))
+                @foreach (var h in rows)
                 {
                     int worlds = w.HoldingsOf(h.Id).Count(x => x.IsPlanet), hulls = FleetSystem.StrengthOf(w, h.Id), seats = senate.Weight(w, h.Id); int disp = h.Id == mine.Id ? 0 : Disp(h); bool atWar = w.AtWar(mine.Id, h.Id); var bench = FactionSystem.Of(w, h.Id); string hid = h.Id;
                     string wtier = w.Foreign(h.Id) ? "" : Wealth.TierFor(w, h.Id);

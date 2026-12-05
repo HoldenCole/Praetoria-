@@ -85,9 +85,10 @@
             {
                 var s = w.OfficeWork.First(x => x.Id == eid); var other = w.House(e.OtherId); string otherName = other?.Name ?? string.Empty; bool forUs = e.Good; int stake = e.Sum;
                 var noSettle = new SuitCommand(pid, SuitCommand.Settle, eid).Refusal(G.Ctx); var noCounter = new SuitCommand(pid, SuitCommand.Counter, eid).Refusal(G.Ctx);
-                string ruled = forUs ? "If the praetor rules on the law, " + otherName + " pays you " + Money.Show(stake) + "." : "If the praetor rules on the law, you pay " + otherName + " " + Money.Show(stake) + ".";
+                @* what terms offer is what they pay, and a ruling says a house pays no more than it has (persona playtest E1) *@
+                string ruled = LadderSystem.RuledSays(w, s, house.Id); int terms = forUs ? LadderSystem.TermsOf(w, s) : LadderSystem.TermsAsked(s);
                 string pleads = e.Pleader.Length > 0 ? " " + e.Pleader + " is to plead it." : string.Empty;
-                string settleTip = noSettle ?? (forUs ? otherName + " pays you " + Money.Show(stake / 2) + " now and the suit is withdrawn: half, but certain, whatever the praetor is" : "You pay " + otherName + " " + Money.Show(stake / 2) + " now and the suit is withdrawn: half of what a ruling on the law would cost");
+                string settleTip = noSettle ?? LadderSystem.TermsSays(w, s, house.Id);
                 string counterTip = noCounter ?? CounterSays(otherName, stake);
                 <div class="sn-ent suit court-suit @(forUs ? string.Empty : "warn")" data-suit="@eid" data-kind="@e.Kind">
                     <span class="sn-pic"><Sigil HouseId="@e.OtherId" Accent="@(other?.AccentColor ?? "#888")" Size="34" /></span>
@@ -96,7 +97,7 @@
                         <div class="sn-sub2">over @e.Over · @Money.Credits(stake) turn on it · heard @e.Heard by @e.Judge@(e.JudgeIs.Length > 0 ? ", who is " + e.JudgeIs : string.Empty)</div>
                         <div class="sn-tx">@e.Law @ruled@pleads</div>
                         <div class="sn-acts suit-acts">
-                            <Plate Label="@(forUs ? "Take terms" : "Come to terms")" Small="true" Locked="@(noSettle != null)" Disabled="@(noSettle != null)" Tip="@settleTip" CostIcon="credits" CostText="@(Money.Show(stake / 2) + (forUs ? " to you" : ""))" OnClick="() => AskSettle(eid, forUs, otherName, stake / 2)" data-settle="@eid" />
+                            <Plate Label="@(forUs ? "Take terms" : "Come to terms")" Small="true" Locked="@(noSettle != null)" Disabled="@(noSettle != null)" Tip="@settleTip" CostIcon="credits" CostText="@(Money.Show(terms) + (forUs ? " to you" : ""))" OnClick="() => AskSettle(eid, forUs, otherName, settleTip)" data-settle="@eid" />
                             @if (e.Kind == Docket.Against && !s.Countered) { <Plate Label="Counter-sue" Small="true" Locked="@(noCounter != null)" Disabled="@(noCounter != null)" Tip="@counterTip" OnClick="() => AskCounter(eid, otherName, stake)" data-counter="@eid"><Cost><Icon Name="credits" Tone="brass" Size="14" />@Money.Show(LadderSystem.FeeOf(stake)) <Icon Name="laurels" Tone="brass" Size="14" />@LadderSystem.CounterClout</Cost></Plate> }
                             @foreach (var a in pleaders)
                             {
@@ -128,7 +129,9 @@
         @foreach (var q in quarrels.Take(_allQuarrels ? 12 : 3))
         {
             string qid = q.Id; var judge = LadderSystem.Bench(w, house.Id, qid); bool war = w.AtWar(house.Id, qid);
-            string why = war ? "at war with your house" : "its head and you think ill of each other (" + Counted.Figure(-LadderSystem.Heat(w, house, q)) + " between you)";
+            @* each head's own figure, as the Houses window shows it, and then the two together (persona playtest E10: −40 there, −60 here) *@
+            int theirs = LadderSystem.HeadRegard(w, q, house), yours = LadderSystem.HeadRegard(w, house, q);
+            string why = war ? "at war with your house" : "its head thinks " + Counted.Figure(theirs) + " of you and you " + Counted.Figure(yours) + " of its head: " + Counted.Figure(theirs + yours) + " between you";
             string hears = judge == null ? "No praetor of a third house sits to hear it." : "It would come before " + judge.Name + " of " + (w.House(judge.HouseId)?.Name ?? string.Empty) + ", who is " + Nature(judge) + ".";
             <div class="sn-ent suit court-quarrel" data-quarrel="@qid">
                 <span class="sn-pic"><Sigil HouseId="@q.Id" Accent="@q.AccentColor" Size="34" /></span>
@@ -159,7 +162,7 @@
             @foreach (var r in rulings)
             {
                 bool won = r.WinnerId == house.Id; var them = w.House(won ? r.LoserId : r.WinnerId);
-                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {Money.Credits(r.Sum)}" : $"you paid {them?.Name} {Money.Credits(r.Sum)}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@r.How</span></span></div>
+                <div class="sn-hist suit court-ruling @(won ? "good" : "warn")"><b class="sn-chip @(won ? "up" : "down")">year @r.Turn</b><span class="sn-hist-t"><b>@(won ? $"{them?.Name} paid you {LadderSystem.PaidOf(r.Sum, r.Owed)}" : $"you paid {them?.Name} {LadderSystem.PaidOf(r.Sum, r.Owed, "your")}")</b><span class="ui-mute">@(r.Matter.Length > 0 ? " over " + r.Matter : "") · @(r.Judge.Length > 0 ? r.Judge + ", praetor: " : "")@r.How</span></span></div>
             }
             @if (w.Judgments.Count > 5) { <div class="sn-more"><Link Label="@(_allRulings ? "Show fewer" : "Show all " + w.Judgments.Count)" OnClick="() => _allRulings = !_allRulings" /></div> }
         </Section>
@@ -241,8 +244,7 @@
     private void AskAdmit(string chargeId, string who) => G.Ask("Admit the charge against " + who + "?",
         "The house pays the fine of " + Money.Credits(LadderSystem.FineCredits) + " now and loses " + LadderSystem.AdmitLegitimacy + " legitimacy. It is not heard: " + who + " keeps what they hold and may stand. A conviction would cost " + LadderSystem.ConvictLegitimacy + " legitimacy, " + LadderSystem.BarYears + " years out of office and votes at every count for " + LadderSystem.ScandalYears + " years.",
         "Admit it, and pay", () => G.Execute(new ChargeCommand(G.World!.ProtagonistId, ChargeCommand.Admit, chargeId, G.Content!.Offices)), "Let it be heard");
-    private void AskSettle(string suitId, bool forUs, string other, int half) => G.Ask(forUs ? "Take terms from " + other + "?" : "Come to terms with " + other + "?",
-        forUs ? other + " pays you " + Money.Credits(half) + " now and the suit is withdrawn. A ruling on the law would have paid twice that, if the praetor ruled on the law." : "You pay " + other + " " + Money.Credits(half) + " now and the suit is withdrawn. A ruling on the law would cost twice that.",
+    private void AskSettle(string suitId, bool forUs, string other, string says) => G.Ask(forUs ? "Take terms from " + other + "?" : "Come to terms with " + other + "?", says,
         forUs ? "Take the terms" : "Pay, and end it", () => G.Execute(new SuitCommand(G.World!.ProtagonistId, SuitCommand.Settle, suitId)), "Let it be heard");
     private const string Intro = "A magistrate cannot be touched while they sit. When the term is over, what they took is still on the record, and any house may bring it before a sitting praetor. The verdict is that praetor's.";
     private const string ChargeTip = "If it is proved they may not stand for five years, their house pays and is thought the less of, and yours the better. If they are let go, your house looks the worse for bringing it. Either way their house will not forgive you.";

@@ -37,14 +37,25 @@ public static partial class LadderSystem
         w.Log($"{other?.Name ?? "A house"} brings a suit against {w.House(mine)?.Name} over {MatterOf(b)}: {Money.Credits(StakeOf(b))} turn on it. {judge.Name}, praetor, hears it at the year's end. {LawFor(w, b, mine)}");
     }
 
+    /// <summary>The praetor who hears a waiting suit: the one it was given to while they still sit as praetor, of neither house; else
+    /// another of neither house who sits (<see cref="Bench"/>). A praetor whose seat has ended hears nothing (persona playtest E2: a
+    /// suit "heard by Octavia Lucent", who was no longer on the bench).</summary>
+    public static Character? JudgeOf(World w, OfficeBusiness b) =>
+        w.Char(b.HolderId) is { Alive: true } j && Seat(w, j.Id)?.OfficeId == Praetor && j.HouseId != b.HouseA && j.HouseId != b.HouseB ? j : Bench(w, b.HouseA, b.HouseB);
+
     /// <summary>The suits held from last year are heard, before this year's business is made.</summary>
     private static void HearHeld(World w, OfficeCatalog offices)
     {
         var mine = w.Protagonist?.HouseId;
         foreach (var b in w.OfficeWork.Where(b => b.Held && b.Choice.Length == 0 && b.Turn < w.Turn).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())   // one brought this year waits for the next
         {
-            var judge = w.Char(b.HolderId);
-            if (judge is not { Alive: true } && Bench(w, b.HouseA, b.HouseB) is { } next) { b.HolderId = next.Id; judge = next; }   // another praetor of neither house takes it up
+            var judge = JudgeOf(w, b);
+            if (judge != null && judge.Id != b.HolderId)   // another praetor of neither house takes it up, and the house is told who
+            {
+                var was = w.Char(b.HolderId); b.HolderId = judge.Id;
+                string why = was == null ? "" : !was.Alive ? "is dead" : Seat(w, was.Id)?.OfficeId != Praetor ? "no longer sits on the bench" : "is now of one of the two houses";
+                w.Log($"{judge.Name}, praetor, takes up the suit over {MatterOf(b)}{(why.Length > 0 ? $": {was!.Name} {why}" : "")}.");
+            }
             if (judge is not { Alive: true } || mine == null)
             {
                 b.Choice = Lapsed; w.Log($"The suit over {MatterOf(b)} lapses: the praetor who was to hear it is gone.");
@@ -65,31 +76,76 @@ public static partial class LadderSystem
         }
     }
 
-    /// <summary>A ruling that touched the player's house is written down where the house can find it.</summary>
-    private static void Judged(World w, string judge, string winner, string loser, int sum, OfficeBusiness? b, string how, string kind = "suit")
+    /// <summary>A ruling that touched the player's house is written down where the house can find it: what was paid, and what was owed.</summary>
+    private static void Judged(World w, string judge, string winner, string loser, int sum, OfficeBusiness? b, string how, string kind = "suit", int set = 0)
     {
         var mine = w.Protagonist?.HouseId; if (mine == null || (winner != mine && loser != mine)) return;
-        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind });
+        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind });
         if (w.Judgments.Count > 40) w.Judgments.RemoveRange(0, w.Judgments.Count - 40);
+    }
+
+    public const string HousesTermsHow = "settled between the two houses before the hearing", PraetorTermsHow = "brought to terms by the praetor: half of what was asked";
+    /// <summary>Whether a ruling was terms and not a finding: the two houses came to them, or a praetor brought them to them. Terms are
+    /// never reported as the court finding against the house (persona playtest E1).</summary>
+    public static bool OnTerms(JudgmentRecord j) => j.Kind == "suit" && (j.Judge.Length == 0 || j.How == PraetorTermsHow);
+    /// <summary>A ruling as the house's alert says it: "The court found for you: House Oriel paid 500 credits", "You came to terms with
+    /// House Oriel: you paid 200 credits".</summary>
+    public static string RulingSays(World w, JudgmentRecord j, string houseId)
+    {
+        bool won = j.WinnerId == houseId; string other = w.House(won ? j.LoserId : j.WinnerId)?.Name ?? "another house";
+        string paid = won ? $"{other} paid {PaidOf(j.Sum, j.Owed)}" : $"you paid {other} {PaidOf(j.Sum, j.Owed, "your")}";
+        if (!OnTerms(j)) return (won ? "The court found for you: " : "The court found against you: ") + paid;
+        return (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}: " : $"You came to terms with {other}: ") + paid;
+    }
+    /// <summary>What a house pays now of a sum it owes: all of it, or what its treasury holds if that is less (persona playtest E1).</summary>
+    public static int Payable(House? payer, int sum) => Math.Min(sum, Math.Max(0, payer?.Treasury.Credits ?? 0));
+    /// <summary>A sum paid, in words, and why when it is less than was owed: "500 credits", "200 credits of the 500 owed, for its treasury
+    /// held no more", "nothing of the 500 credits owed, for its treasury was empty". Every report of a ruling says it this way, so that the
+    /// offer, the payment and the report are one figure (persona playtest E1).</summary>
+    public static string PaidOf(int paid, int owed, string whose = "its") =>
+        paid >= owed ? Money.Credits(paid) : paid <= 0 ? $"nothing of the {Money.Credits(owed)} owed, for {whose} treasury was empty" : $"{Money.Credits(paid)} of the {Money.Credits(owed)} owed, for {whose} treasury held no more";
+    /// <summary>The house the law is against in a suit: the one that pays on terms out of court.</summary>
+    public static string WrongIn(OfficeBusiness b) => b.RightId == b.HouseA ? b.HouseB : b.HouseA;
+    /// <summary>What terms out of court ask: half of what turns on the suit.</summary>
+    public static int TermsAsked(OfficeBusiness b) => StakeOf(b) / 2;
+    /// <summary>What coming to terms would move now: half of what turns on the suit, or what the paying side holds if that is less. What
+    /// "Take terms" offers is what is paid (persona playtest E1: "Take terms +700" paid 200).</summary>
+    public static int TermsOf(World w, OfficeBusiness b) => Payable(w.House(WrongIn(b)), TermsAsked(b));
+    /// <summary>What coming to terms does, in words, for the house: the sum that would move, and why it is less than half when it is.</summary>
+    public static string TermsSays(World w, OfficeBusiness b, string houseId)
+    {
+        string other = w.House(OtherIn(b, houseId))?.Name ?? "the other house"; int asked = TermsAsked(b), now = TermsOf(w, b);
+        if (b.RightId != houseId) return $"You pay {other} {Money.Credits(asked)} now and the suit is withdrawn: half of what a ruling on the law would cost.";
+        return now >= asked ? $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: half, but certain."
+            : $"{other} pays you {Money.Credits(now)} now and the suit is withdrawn: half would be {Money.Credits(asked)}, and its treasury holds no more.";
+    }
+    /// <summary>What a ruling on the law would move, in words, and that a house pays no more than it has.</summary>
+    public static string RuledSays(World w, OfficeBusiness b, string houseId)
+    {
+        var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b);
+        if (b.RightId != houseId) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
+        return $"If the praetor rules on the law, {name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");
     }
 
     public static string? SettleRefusal(World w, Character? head, OfficeBusiness? b)
     {
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house comes to terms for it";
         if (b == null || !b.Held || b.Choice.Length > 0 || (b.HouseA != house.Id && b.HouseB != house.Id)) return "no such suit is waiting";
-        var other = w.House(OtherIn(b, house.Id)); int half = StakeOf(b) / 2;
+        var other = w.House(OtherIn(b, house.Id)); int half = TermsAsked(b);
         if (b.RightId != house.Id) return house.Treasury.Credits >= half ? null : $"the house has {Money.Held(house.Treasury)} credits and terms would take {Money.Show(half)}";
-        return WeightOf(b) == Doubtful ? $"the law is doubtful: {other?.Name} would rather be heard than pay" : null;
+        if (WeightOf(b) == Doubtful) return $"the law is doubtful: {other?.Name} would rather be heard than pay";
+        return half > 0 && TermsOf(w, b) <= 0 ? $"{other?.Name} has nothing in its treasury to pay terms with" : null;   // terms of nothing are no terms (persona playtest E1: "+500" paid 0)
     }
-    /// <summary>Come to terms before the hearing: the side the law is against pays half of what was asked, now, and the suit is over.</summary>
+    /// <summary>Come to terms before the hearing: the side the law is against pays half of what was asked, now, or what it holds if that is
+    /// less, and the suit is over.</summary>
     public static void SettleOut(World w, Character head, OfficeBusiness b)
     {
         var house = w.House(head.HouseId)!; var other = w.House(OtherIn(b, house.Id)); var right = w.House(b.RightId); var wrong = b.RightId == house.Id ? other : house;
-        int half = Math.Min(StakeOf(b) / 2, Math.Max(0, wrong?.Treasury.Credits ?? 0));
+        int asked = TermsAsked(b), half = Payable(wrong, asked);
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
         b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
-        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard. {wrong?.Name} pays {Money.Credits(half)}, and the suit is withdrawn.");
-        Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, "settled between the two houses before the hearing");
+        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
+        Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
     }
 
     public static string? PleadRefusal(World w, Character? head, OfficeBusiness? b, Character? advocate)
