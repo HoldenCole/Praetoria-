@@ -140,6 +140,13 @@ public sealed partial class HouseholdSystem
     /// <summary>Whether this person stands at the house's door asking for this place.</summary>
     public static bool Asked(House house, Character person, string kind) => house.Petitions.Any(pe => pe.PersonId == person.Id && pe.As == kind);
 
+    /// <summary>Someone has died (called from <see cref="DynastySystem.Die"/>): what they asked at any house's door is asked no longer, from
+    /// the day of the death and not at the year's turn, so that no question to take in the dead stands open (docs/PERSONA_PLAYTEST.md, D1).</summary>
+    public static void Died(World w, Character dead)
+    {
+        foreach (var h in w.Houses.Values) h.Petitions.RemoveAll(pe => pe.PersonId == dead.Id);
+    }
+
     /// <summary>Bring someone into the house. They keep their name. The head stands as their mentor.</summary>
     public static void TakeIn(World w, Character head, Character person, string kind)
     {

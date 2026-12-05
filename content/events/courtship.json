@@ -1036,6 +1036,17 @@
               "present": true
             }
           ]
+        },
+        {
+          "name": "in_law",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "in_law",
+              "flag": "in_law",
+              "value": true
+            }
+          ]
         }
       ],
       "when": [

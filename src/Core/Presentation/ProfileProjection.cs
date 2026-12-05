@@ -105,9 +105,9 @@ public static class ProfileProjection
         foreach (var k in w.Characters.Values.Where(k => k.Id != c.Id && (k.FatherId == c.Id || k.MotherId == c.Id)).OrderByDescending(k => k.Age).ThenBy(k => k.Id, StringComparer.Ordinal))
             kin.Add(new ProfileKin(k.Id, k.Name, k.Sex == "female" ? "daughter" : k.Sex == "male" ? "son" : "child", k.Age, k.Alive));
 
-        var deeds = (c.Life?.Deeds ?? new List<Deed>()).OrderByDescending(d => d.Turn).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
+        var deeds = LifeSystem.Newest(c.Life).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
 
-        return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
+        return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c, w), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
             you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c.Health), renown, LifeSystem.RenownName(renown), c.Stress,
             content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
     }

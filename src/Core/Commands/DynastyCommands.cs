@@ -163,6 +163,10 @@ public sealed class AssassinateCommand : ICommand
             bool traced = FeudSystem.Traced(w, t, actor);
             w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} dies suddenly. {(traced ? $"Nobody in {w.House(t.HouseId)?.Name} doubts whose hand it was." : "Nothing is proven.")}");
             if (traced) FeudSystem.Blood(w, t, actor.HouseId, actor.Id, "knife");
+            // the head's own deed, written into the life as one, and not an enemy merely outlived (docs/PERSONA_PLAYTEST.md, D10)
+            if (actor.Life != null) { actor.Life.Enemies.Remove(t.Id); actor.Life.Friends.Remove(t.Id); }
+            string theirs = w.House(t.HouseId)?.Name is { } tn ? " of " + tn : "";
+            LifeSystem.Note(w, actor, LifeSystem.BloodKind, traced ? $"Had {t.Name}{theirs} killed, and it was known whose hand it was." : $"Had {t.Name}{theirs} killed. Nothing was proven.");
             DynastySystem.Die(w, t.Id, "by a knife in the dark");
             if (player) w.WorldCounters["corruption"] = w.Counter("corruption") + 1;
         }

@@ -119,9 +119,12 @@ lost, is the case it is for.
 
 ## A fallen house (`FallenHouse`, content/events/fallen.json)
 
-At each year's end the player's house holding no world where it held one a year before raises the flag
-`the_last_world_lost`, marked as news, so the report The Last World Lost comes in the year after (a set piece, weight 80, five
-times likelier while it is news). It says plainly what happened and the roads back the game already has: a command by service
+The player's house holding no world where it held one when last looked raises the flag `the_last_world_lost`, marked as news.
+It is looked at as the year opens, after the fleets have taken what they take (`FallenHouse.Check`), and again at the year's end
+for a world given up in the year (`FallenHouse.Tick`). The report The Last World Lost (a set piece, `"moment": true`) is then
+drawn first among that year's reports, and once, instead of waiting on the year's one draw: the persona playtest lost its last
+world in Year IX and the report never came, that year or the next (docs/PERSONA_PLAYTEST.md, D2). Its card stands in front after
+End Year too (`YearMoments.CardAt` is the weight of the last world lost), and the loss is written into the head's life. It says plainly what happened and the roads back the game already has: a command by service
 (Military), a marriage into a house with land (Dynasty), a grant of a world petitioned for (Worlds), or the money to buy one
 (House, Purses and the will). The answers are how the head takes it: swear the house will hold land again (Strain +4,
 legitimacy +2), say nothing and work, or tell the household a house is its people (Strain −4, legitimacy −3). The flag comes

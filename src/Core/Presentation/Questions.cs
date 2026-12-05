@@ -346,7 +346,7 @@ public static class Questions
     {
         foreach (var s in w.Courtships.Where(x => x.Incoming).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
-            var suitor = w.Char(s.SuitorId); var kin = w.Char(s.TargetId); if (suitor == null || kin == null) continue;
+            var suitor = w.Char(s.SuitorId); var kin = w.Char(s.TargetId); if (suitor is not { Alive: true } || kin is not { Alive: true }) continue;
             var sh = w.House(suitor.HouseId); bool you = kin.Id == me.Id; int due = s.Since + CourtshipSystem.SuitLapseYears;
             var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
             bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, wePay ? house.Id : suitor.HouseId, CourtshipSystem.Customary);
@@ -358,11 +358,13 @@ public static class Questions
             var refuse = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Refuse);
             var refuseItems = new List<StakeItem>(); if (sh != null && Economy.HeadOf(w, sh) is { } theirHead) refuseItems.Add(Regard(w, theirHead, me, -8));
             if (!you && s.Favour >= CourtshipSystem.LoveAt) refuseItems.Add(Regard(w, kin, me, -15));
+            // a suitor who was refused before says so, and is not asked about as if for the first time (docs/PERSONA_PLAYTEST.md, D13)
+            int before = CourtshipSystem.RefusedIn(w, suitor.Id, kin.Id); string again = before > 0 ? $" {Cap(He(suitor))} asked once before, {Counted.Years(w.Turn - before)} ago, and was refused; {He(suitor)} asks again." : "";
             string wish = you ? "" : s.Favour >= CourtshipSystem.LoveAt ? $" {First(kin)} wants the match." : s.Favour < 25 ? $" {First(kin)} does not want it, and would hold it against you if it were made." : $" {First(kin)} is willing.";
             list.Add(new Question
             {
                 Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
-                Body = $"{suitor.Name} of {sh?.Name ?? "another house"} asks for {(you ? "your hand" : Kinship.Said(w, kin) + "'s hand")}. {Cap(He(suitor))} is {suitor.Age}, of a {(sh == null ? "" : Progression.Title.StyleOf(sh.Title, w.Era) + " ")}house with a legitimacy of {sh?.Legitimacy ?? 0}.{wish}\n"
+                Body = $"{suitor.Name} of {sh?.Name ?? "another house"} asks for {(you ? "your hand" : Kinship.Said(w, kin) + "'s hand")}. {Cap(He(suitor))} is {suitor.Age}, of a {(sh == null ? "" : Progression.Title.StyleOf(sh.Title, w.Era) + " ")}house with a legitimacy of {sh?.Legitimacy ?? 0}.{again}{wish}\n"
                      + $"On custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
                 Facts = ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, the suit is withdrawn, and {sh?.Name ?? "their house"} thinks the worse of you for it.",
@@ -381,7 +383,7 @@ public static class Questions
     {
         foreach (var s in w.Courtships.Where(x => !x.Incoming && x.Own && x.SuitorId != me.Id && x.AskingSince >= 0 && !x.Forbidden && !x.Betrothed).OrderBy(x => x.Id, StringComparer.Ordinal))
         {
-            var kin = w.Char(s.SuitorId); var t = w.Char(s.TargetId); if (kin == null || t == null) continue;
+            var kin = w.Char(s.SuitorId); var t = w.Char(s.TargetId); if (kin is not { Alive: true } || t is not { Alive: true }) continue;
             var th = w.House(t.HouseId); int due = s.AskingSince + CourtshipSystem.BlessingWaitYears;
             var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
             bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, wePay ? house.Id : t.HouseId, CourtshipSystem.Customary);
@@ -443,7 +445,7 @@ public static class Questions
     {
         foreach (var pe in house.Petitions.OrderBy(x => x.PersonId, StringComparer.Ordinal))
         {
-            if (w.Char(pe.PersonId) is not { } who) continue;
+            if (w.Char(pe.PersonId) is not { Alive: true } who) continue;   // the dead ask for nothing (docs/PERSONA_PLAYTEST.md, D1)
             var wh = w.House(who.HouseId); int due = pe.Since + HouseholdSystem.PetitionYears; bool ward = pe.As == HouseholdSystem.Ward;
             var take = new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, who.Id, pe.As); var decline = new HouseholdCommand(me.Id, HouseholdCommand.Decline, who.Id);
             var shut10 = new HouseholdCommand(me.Id, HouseholdCommand.DeclineTen, who.Id); var shutAll = new HouseholdCommand(me.Id, HouseholdCommand.DeclineNever, who.Id);

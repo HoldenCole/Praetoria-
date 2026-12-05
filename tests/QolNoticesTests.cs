@@ -142,7 +142,7 @@ public class QolNoticesTests
         var ill = new NewsItem { Tone = "warn", Text = kin.Name + " is ill", Target = "dynasty", SubjectId = kin.Id };
         Assert.Equal(Notices.OnAlert, Notices.Of(w, Content, ill));
         var standing = Assert.Single(Now(tc), a => a.Text.StartsWith(kin.Name + " is ill", StringComparison.Ordinal));
-        Assert.Equal((Alerts.Health, Alerts.Physicians), (standing.Kind, standing.Go));
+        Assert.Equal((Alerts.Health, Alerts.Person(kin.Id)), (standing.Kind, standing.Go));
         // anything else is a toast, and news is not repeated as an alert
         w.Tell("warn", "A test of the news", "senate:chamber");
         var plain = w.NewsNow().Last(); Assert.Equal(Notices.OnToast, Notices.Of(w, Content, plain)); Assert.Contains(plain, Notices.Toasted(w, Content));

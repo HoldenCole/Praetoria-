@@ -74,7 +74,7 @@ public static class YearMoments
     /// <summary>The weight from which a moment is a card that stands in front after End Year (docs/WEB_CLIENT.md, "After End Year"): a death
     /// in the close family, war declared on the house, the great seat or the last world lost. Anything lighter (a birth, a wedding, coming of
     /// age, a battle, a charge) is a notice in the corner and a line in the year in brief: the game does not stop the player for it.</summary>
-    public const int CardAt = WarDeclared;
+    public const int CardAt = LastWorldLost;   // not WarDeclared, which left the great seat and the last world lost as lines (docs/PERSONA_PLAYTEST.md, D2)
     public static List<Moment> Cards(World w, ContentDatabase content) => For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList();
 
     // ---------------- the deaths ----------------
@@ -279,8 +279,8 @@ public static class YearMoments
             var holder = w.House(h.OwnerId); var holderHead = holder != null ? Economy.HeadOf(w, holder) : null;
             // a world taken by a power the wars' accounts do not keep (a nation beyond the Reach): told, and so a moment
             if (n.Target == WarLedger.Target && h.IsPlanet && !changes.Any(c => c.HoldingId == h.Id))
-                list.Add(new Moment(WorldLost, "world_lost:" + h.Id, WorldTaken, "World lost", $"{h.Name} is lost",
-                    $"{(holder != null ? holder.Name : "Another power")} has taken {h.Name} from your house.", "Bear it", "ringed-planet",
+                list.Add(new Moment(WorldLost, "world_lost:" + h.Id, Goals.WorldsHeld(w, house.Id) == 0 ? LastWorldLost : WorldTaken, "World lost", $"{h.Name} is lost",
+                    $"{(holder != null ? holder.Name : "Another power")} has taken {h.Name} from your house.{(Goals.WorldsHeld(w, house.Id) == 0 ? " It was the last world your house held." : "")}", "Bear it", "ringed-planet",
                     Lead(holderHead, holder != null ? "head of " + holder.Name : ""), new[] { new MomentFace(head.Id, "you") }, h.OwnerId,
                     h.Id, YearInBrief.War, "warn", n.Text, WarLedger.Target));
             // the house's own seat, the manor or the great house or the palace, lost with the world it stood on (docs/WEALTH.md)

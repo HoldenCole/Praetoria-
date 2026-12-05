@@ -397,10 +397,18 @@ public static class CourtshipSystem
         return true;
     }
 
+    /// <summary>A suitor refused, or whose suit went unanswered, does not ask for the same hand again for this many years, and then says
+    /// so (docs/PERSONA_PLAYTEST.md, D13: the same suitor came three times in four years with the same words).</summary>
+    public const int RefusedYears = 10;
+    public static string RefusedKey(string suitorId, string targetId) => "suit_refused:" + suitorId + ":" + targetId;
+    /// <summary>The year this suitor was last refused this hand, or 0 if never.</summary>
+    public static int RefusedIn(World w, string suitorId, string targetId) => w.WorldCounters.TryGetValue(RefusedKey(suitorId, targetId), out int y) ? y : 0;
+
     /// <summary>Refuse a suit another house brought for one of your kin.</summary>
     public static void RefuseSuit(World w, Courtship c)
     {
         var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); w.Courtships.Remove(c);
+        w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
         Sour(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8);
         if (t != null && c.Favour >= LoveAt) { Sour(w, t, Head(w, t.HouseId), -15); Mark(w, SuitRefusedFlag); }
         w.Log($"{w.House(t?.HouseId ?? "")?.Name} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
@@ -607,11 +615,14 @@ public static class CourtshipSystem
         }
         if (t.HouseId == mine && t.Id != w.ProtagonistId)
         {
+            int refused = RefusedIn(w, s.Id, t.Id);
+            if (refused > 0 && w.Turn - refused < RefusedYears) return true;   // refused not long ago: he does not ask again so soon
             if (!w.Courtships.Any(c => c.Incoming && c.TargetId == t.Id))
             {
                 int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
                 w.Courtships.Add(new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Incoming = true, Since = w.Turn, Favour = StartFavour(w, s, t), Consent = 100 });
-                w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} asks for the hand of {t.Name}. The head of the house must answer.");
+                w.Log(refused > 0 ? $"{s.Name} of {w.House(s.HouseId)?.Name} asks again for the hand of {t.Name}, refused {Counted.Years(w.Turn - refused)} ago. The head of the house must answer."
+                    : $"{s.Name} of {w.House(s.HouseId)?.Name} asks for the hand of {t.Name}. The head of the house must answer.");
             }
             return true;
         }
@@ -670,6 +681,14 @@ public static class CourtshipSystem
     /// <see cref="Sync"/> still sweeps any marriage ended some other way.</summary>
     public static void Bereave(World w, Character dead)
     {
+        // a suit by or for the dead comes to nothing the day they die, not at the year's turn, so no question to answer it stands open
+        // (docs/PERSONA_PLAYTEST.md, D1); a rival who has died presses nobody's suit
+        foreach (var c in w.Courtships.Where(c => c.SuitorId == dead.Id || c.TargetId == dead.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        {
+            w.Courtships.Remove(c);
+            if (w.Char(c.SuitorId) is { } s && w.Char(c.TargetId) is { } t) w.Log($"The match between {s.Name} and {t.Name} has come to nothing.");
+        }
+        foreach (var c in w.Courtships.Where(c => c.RivalId == dead.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         var m = w.MarriageOf(dead.Id); if (m == null) return;
         w.Marriages.Remove(m);
         var survivor = w.Char(m.Other(dead.Id)); if (survivor is not { Alive: true }) return;
@@ -711,7 +730,7 @@ public static class CourtshipSystem
             {
                 if (w.Turn - c.Since >= SuitLapseYears)
                 {
-                    w.Courtships.Remove(c); Sour(w, Head(w, s.HouseId), Head(w, t.HouseId), -5);
+                    w.Courtships.Remove(c); Sour(w, Head(w, s.HouseId), Head(w, t.HouseId), -5); w.WorldCounters[RefusedKey(s.Id, t.Id)] = Math.Max(1, w.Turn);   // silence is a no
                     w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} withdrew the suit for {t.Name}; it had gone unanswered.");
                 }
                 continue;

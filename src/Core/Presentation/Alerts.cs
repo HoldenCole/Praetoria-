@@ -52,7 +52,7 @@ public static class Alerts
     public static string Worst(IEnumerable<Alert> alerts) => alerts.Select(a => a.Severity).OrderBy(Rank).FirstOrDefault() ?? Info;
 
     /// <summary>A news line of the year (World.NewsNow) in the form of an alert: its kind by the window it opens, its severity by its tone. A
-    /// warning about someone of the house who is ill is a matter of health, and opens on the physicians (You, A life). A place on the map
+    /// warning about someone of the house who is ill is a matter of health, and opens on that person, where the physicians are sent. A place on the map
     /// is a world's, not a fleet's (docs/QOL_PLAYTEST.md, B12: a finished building was filed under Fleets). The toasts read it; the
     /// alerts row holds what stands, not the news (<see cref="Notices"/>).</summary>
     public static Alert FromNews(World w, NewsItem n)
@@ -68,7 +68,7 @@ public static class Alerts
             : t.StartsWith("exchange") ? Exchange
             : t.StartsWith("houses") ? Houses
             : t.StartsWith("house") ? Money : News;
-        if (n.Tone == "warn" && n.SubjectId.Length > 0 && w.Char(n.SubjectId) is { Alive: true } c && c.Flags.Contains(LifeSystem.IllChar) && c.HouseId == w.Protagonist?.HouseId) { kind = Health; go = Physicians; }
+        if (n.Tone == "warn" && n.SubjectId.Length > 0 && w.Char(n.SubjectId) is { Alive: true } c && c.Flags.Contains(LifeSystem.IllChar) && c.HouseId == w.Protagonist?.HouseId) { kind = Health; go = c.Id == w.ProtagonistId ? Physicians : Person(c.Id); }
         return new Alert(kind, n.Tone == "warn" ? Danger : n.Tone == "good" ? Good : Info, Plain(n.Text), go);
     }
 
@@ -99,7 +99,7 @@ public static class Alerts
         /* the year's news is told once, by a card or a toast (Notices): what stands is alerted here. Kin who are ill stand until they are
            well, and the alert opens on the physicians */
         foreach (var ill in w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != me.Id && c.Flags.Contains(LifeSystem.IllChar)).OrderBy(c => c.Id, StringComparer.Ordinal).Take(2))
-            Add(Health, Danger, $"{ill.Name} is ill: your physicians can be sent", Physicians);
+            Add(Health, Danger, $"{ill.Name} is ill: your physicians can be sent", Person(ill.Id));   // the one who is ill, where the physicians are sent to them (docs/PERSONA_PLAYTEST.md, D9)
         foreach (var su in LadderSystem.SuitsNaming(w, house.Id))
             Add(Court, su.RightId == house.Id ? Info : Danger, (LadderSystem.PlaintiffOf(w, su) == house.Id ? $"Your suit against {w.House(LadderSystem.OtherIn(su, house.Id))?.Name}" : $"{w.House(LadderSystem.OtherIn(su, house.Id))?.Name} sues your house") + $" over {LadderSystem.MatterOf(su)}: {Praetoria.Core.Money.Credits(LadderSystem.StakeOf(su))}, heard {LadderSystem.HeardSays(w, su.Turn)}", Asks(Questions.Suit + ":" + su.Id, "senate:ladder"));
         foreach (var ch in LadderSystem.ChargesOn(w, house.Id)) Add(Court, Danger, $"{w.House(ch.AccuserId)?.Name} charges {w.Char(ch.AccusedId)?.Name}: heard {LadderSystem.HeardSays(w, ch.Turn)}" + (LadderSystem.PleaderOf(w, ch) == null ? ", and nobody is to answer it" : ""), Asks(Questions.Powerful + ":" + ch.Id, Asks(Questions.Charge + ":" + ch.Id, "senate:ladder")));
@@ -220,7 +220,7 @@ public static class Alerts
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
-        foreach (var pe in house.Petitions) Add(Household, Decision, $"{w.Char(pe.PersonId)?.Name} asks for a place in your household", Asks(Questions.Door + ":" + pe.PersonId, "house:household"));
+        foreach (var pe in house.Petitions.Where(pe => w.Char(pe.PersonId) is { Alive: true })) Add(Household, Decision, $"{w.Char(pe.PersonId)?.Name} asks for a place in your household", Asks(Questions.Door + ":" + pe.PersonId, "house:household"));
         if (house.Duties.Any(du => w.Char(du.HolderId)?.Flags.Contains(HouseholdSystem.SkimmingChar) == true)) Add(Household, Danger, "The steward's accounts do not add up", "house:council");
         if (house.Court.Any(r => r.UnpaidYears > 0)) Add(Household, Danger, "The household's wages are unpaid", "house:court");
         if (w.MarriageOf(w.ProtagonistId) is { Estranged: true }) Add(Family, Danger, "You and your spouse live apart", "dynasty:marriages");
@@ -235,6 +235,10 @@ public static class Alerts
     /// physicians (You, A life); the governor's chair of a world, open, on House, Estate ("house:estate:" and the world's id); the wars and
     /// their terms (Military, Wars); helium-3 on the Exchange.</summary>
     public const string Physicians = "you:life", GovernorChair = "house:estate:", Wars = "military:wars", Fuel = "exchange:goods:" + Resource.Helium3;
+    /// <summary>Where an alert about one person goes: "person:" and their id opens that person's card, with what may be done for them there
+    /// (the physicians for one of the house who is ill). Your own health opens on <see cref="Physicians"/>.</summary>
+    public const string PersonGo = "person:";
+    public static string Person(string id) => PersonGo + id;
     /// <summary>The fuel alert comes this many years before the tanks run dry (docs/QOL_PLAYTEST.md, item 6).</summary>
     public const int FuelWarnYears = 2;
 

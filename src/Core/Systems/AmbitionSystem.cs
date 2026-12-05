@@ -224,7 +224,9 @@ public sealed class AmbitionSystem
         var house = w.House(head.HouseId)!;
         if (who == null) { house.NamedHeirId = ""; w.Log($"{head.Name} names no heir: the succession of {house.Name} is by its law."); return; }
         house.NamedHeirId = ""; var lawful = DynastySystem.FindHeir(w, head);
-        house.NamedHeirId = who.Id; Mark(w, HeirNamedFlag);
+        house.NamedHeirId = who.Id;
+        // the report The Heir Is Named is of an heir named over the law's: confirming the law's own heir is no such news (docs/PERSONA_PLAYTEST.md, D5)
+        if (lawful == null || lawful.Id != who.Id) Mark(w, HeirNamedFlag);
         if (lawful != null && lawful.Id != who.Id) { LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "An heir named over the lawful one"); Regard(w, lawful, head, -PassedOverRegard); Regard(w, lawful, who, -PassedOverRegard); }
         w.Log($"{head.Name} names {who.Name} heir to {house.Name}{(lawful != null && lawful.Id != who.Id ? $", over {lawful.Name}" : lawful?.Id == who.Id ? ", as the law would have it, and settles the line" : "")}.");
     }

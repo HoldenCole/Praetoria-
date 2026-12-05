@@ -39,9 +39,16 @@ public static class OwnAim
             }
             case "restore_house_fortunes":
             {
-                int near = Math.Clamp(house.Wealth * 100 / AmbitionSystem.RestoredAt, 0, 100);
-                return new Aim(wants, near, near >= 100, $"The house is worth {Money.Show(house.Wealth)}; at {Money.Show(AmbitionSystem.RestoredAt)} it is rich again. Its worth is its treasury, its stores, its worlds and its ventures, less what it owes.",
-                    near >= 100 ? "" : house.Debt > 0 ? "Clear the house's debt: what is owed is taken straight off its worth." : "Found or enlarge a venture, or build on a world: what yields is counted in the house's worth.", "house:ledger");
+                // rich again is read from the house as it stands now: worth enough, and a world held, nothing owed and the treasury not below
+                // nought; a house that has lost its last world, or is insolvent, is not restored however its worth is reckoned (docs/PERSONA_PLAYTEST.md, D3)
+                int near = Math.Clamp(house.Wealth * 100 / AmbitionSystem.RestoredAt, 0, 100), worlds = Goals.WorldsHeld(w, house.Id);
+                bool landless = worlds == 0, owes = house.Debt > 0, insolvent = house.Treasury.Credits < 0;
+                bool had = near >= 100 && !landless && !owes && !insolvent;
+                if (!had) near = Math.Min(near, 90);
+                string but = landless ? " But the house holds no world." : owes ? $" But the house owes {Money.Credits(house.Debt)}." : insolvent ? " But the treasury is below nought." : "";
+                return new Aim(wants, near, had, $"The house is worth {Money.Show(house.Wealth)}; at {Money.Show(AmbitionSystem.RestoredAt)} it is rich again, if it holds a world and owes nothing. Its worth is its treasury, its stores, its worlds and its ventures, less what it owes.{but}",
+                    had ? "" : landless ? "Win back a world: by a grant petitioned for, by a marriage into a house with land, or by force." : owes ? "Clear the house's debt: what is owed is taken straight off its worth."
+                    : insolvent ? "Bring the treasury back above nought." : "Found or enlarge a venture, or build on a world: what yields is counted in the house's worth.", landless ? "galaxy" : "house:ledger");
             }
             case "master_the_senate":
             {
