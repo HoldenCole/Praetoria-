@@ -434,7 +434,7 @@
     /// <summary>Go into a system's close map.</summary>
     public void Enter(string systemId) { if (G.World?.Galaxy?.System(systemId) == null) return; _inSystem = systemId; _systemId = systemId; _body = -1; _world = false; _regions = false; _sideTab = "system"; StateHasChanged(); }
     /// <summary>Come back out a step: from a world to its system, from a system to the Reach. False when there was nowhere to come back from.</summary>
-    public bool Up() { if (_inSystem == null) return false; if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
+    public bool Up() { if (_inSystem == null) { if (_systemId == null && !_regions) return false; CloseSide(); StateHasChanged(); return true; }   /* Escape closes a system's or the Reach's window before it opens the menu (docs/QOL_PLAYTEST.md, part B's leftovers) */ if (_world) { _world = false; } else { _inSystem = null; _body = -1; } StateHasChanged(); return true; }
     private void Leave() { _inSystem = null; _body = -1; _world = false; }
     /// <summary>The back plate the breadcrumb shows when it is too narrow for every step: up one level.</summary>
     private void Back() { if (_world) _world = false; else Leave(); }
