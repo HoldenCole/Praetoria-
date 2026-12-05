@@ -81,7 +81,7 @@ public static partial class LadderSystem
         else if (committee == FleetCommittee)
         {
             EducationSystem.Gain(w, who, "logistics", 2); PolicySystem.Sway(w, house.Id, "officers", 1);
-            foreach (var f in w.Fleets.Values.Where(f => w.Offices.Any(o => o.HouseId == f.OwnerId) && f.Readiness < 100).OrderBy(f => f.Id, StringComparer.Ordinal).Take(2)) f.Readiness = Math.Min(100, f.Readiness + 5);
+            foreach (var f in w.Fleets.Values.Where(f => w.Offices.Any(o => o.HouseId == f.OwnerId) && f.Readiness < 100).OrderBy(f => f.Id, StringComparer.Ordinal).Take(2)) { int was = f.Readiness; f.Readiness = Math.Min(100, f.Readiness + 5); ReadinessBook.Note(w, f, ReadinessBook.Committee, was); }
         }
         else { EducationSystem.Gain(w, who, "law", 2); PolicySystem.Sway(w, house.Id, "magistrates", 1); MoveTrust(w, 1); }
         bool chair = ChairOf(w, committee)?.Id == house.Id;

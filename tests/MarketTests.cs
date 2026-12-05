@@ -30,7 +30,7 @@ public class MarketTests
     public void TheCatalogLoads_SixGoods_AndEveryWorldOpensItsMarkets()
     {
         Assert.Equal(new[] { "materials", "manpower", "exotics", "helium3", "rare_earths", "isotopes" }, Content.Market.Goods.Select(g => g.Id).ToArray());
-        Assert.Equal(6.0, Content.Market.Good("helium3")!.Base); Assert.False(Content.Market.Good("manpower")!.Sell); Assert.Equal("isotope_market", Content.Market.Good("isotopes")!.License);
+        Assert.Equal(4.0, Content.Market.Good("helium3")!.Base);   /* six until the fuel wish of 2026-12 made helium-3 cheaper (docs/MILITARY.md, "Fuel") */ Assert.False(Content.Market.Good("manpower")!.Sell); Assert.Equal("isotope_market", Content.Market.Good("isotopes")!.License);
         Assert.Null(Content.Market.Good("influence")); Assert.Null(Content.Market.Good("credits"));   // influence is never sold
         Assert.Equal(10, Content.Market.Rules.SpreadPct); Assert.Equal(30, Content.Market.Rules.CaravanSpreadPct);
         var (w, _) = Start();

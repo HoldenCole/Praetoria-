@@ -101,6 +101,55 @@ public sealed class Fleet
     public string Errand { get; set; } = "";
 
     public bool Moving => DestinationId.Length > 0;
+
+    /// <summary>The stops still to come after <see cref="DestinationId"/> (docs/MILITARY.md, "Orders and waypoints"): system ids, in order.
+    /// On arrival the fleet sails on to the first of them if it may, and the route is struck out when it may not.</summary>
+    public List<string> Waypoints { get; set; } = new();
+
+    /// <summary>What moved its readiness and by how much (docs/MILITARY.md, "Readiness and its causes"): the last years' moves, kept by
+    /// <see cref="Systems.ReadinessBook"/> for the fleets of the player's house, the oldest first.</summary>
+    public List<ReadinessMove> ReadinessLog { get; set; } = new();
+    /// <summary>The readiness the book last saw, or -1 when it has not begun to keep this fleet's account.</summary>
+    public int ReadinessKnown { get; set; } = -1;
+
+    /// <summary>The free company this fleet is (docs/MILITARY.md, "Free companies"), or "": hired by <see cref="OwnerId"/> for its war,
+    /// commanded by the company's own captain, paid by the year and gone at the peace.</summary>
+    public string Company { get; set; } = "";
+}
+
+/// <summary>One move of a fleet's readiness: the year, the cause (a key of <see cref="Systems.ReadinessBook"/>), by how much it moved, and
+/// where it stood after.</summary>
+public sealed class ReadinessMove
+{
+    public int Turn { get; set; }
+    public string Cause { get; set; } = "";
+    public int Delta { get; set; }
+    public int After { get; set; }
+}
+
+/// <summary>A free company of the Reach (docs/MILITARY.md, "Free companies"): hulls and a captain for hire. The content gives what it is;
+/// this is how it stands: who has hired it, since when, what it asks now, and the hulls it has.</summary>
+public sealed class FreeCompany
+{
+    public string Id { get; set; } = "";
+    /// <summary>The house that has hired it, or "" while it waits at its harbour.</summary>
+    public string HiredBy { get; set; } = "";
+    public int Since { get; set; }
+    /// <summary>The fleet it sails as while hired ("" while it waits).</summary>
+    public string FleetId { get; set; } = "";
+    /// <summary>Its hulls by class while it waits (a hired company's are in its fleet).</summary>
+    public Dictionary<string, int> Ships { get; set; } = new();
+    /// <summary>Hulls lost in its employers' wars: each puts its price up.</summary>
+    public int Scars { get; set; }
+    /// <summary>What its employer pays it a year (the price when it was hired, or the bid that took it from another house).</summary>
+    public int Pay { get; set; }
+    /// <summary>Its hulls when the year was last reckoned: fewer now, and the difference was lost in its employer's battles.</summary>
+    public int HullsKnown { get; set; }
+    /// <summary>What its captain is worth to it in battle (FreeCompanySystem.CaptainFactor), kept here so the battle reads it as it
+    /// reads an admiral's.</summary>
+    public double CaptainFactor { get; set; } = 1.0;
+    /// <summary>The house that left it unpaid last: it will not serve that house again.</summary>
+    public string Spurned { get; set; } = "";
 }
 
 /// <summary>

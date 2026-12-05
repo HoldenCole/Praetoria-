@@ -176,7 +176,7 @@ public sealed class TurnController
         _crises = content.Crises.Count == 0 ? null : new CrisisEngine(content.Crises, content.Recovery);
         _spheres = content.Spheres.IsEmpty ? null : new SphereSystem(content.Spheres, world.Difficulty, content.Offices);
         _progression = content.Titles.IsEmpty ? null : new ProgressionSystem(content.Titles);
-        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction); _fleets.Bind(world);
+        _fleets = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses, content.Friction); _fleets.Bind(world); FreeCompanySystem.Ensure(world, content.Companies);
         _senate = new SenateSystem(content.Motions, content.Titles, _fleets, content.Offices) { Policies = content.Policies, Nations = content.Nations };
         if (world.Galaxy != null) { Praetoria.Core.Galaxy.SystemBodies.Furnish(world.Galaxy, content.Holdings); SystemWorks.Migrate(world, content.Holdings); }   // every system its sun, moons and features, once (docs/SYSTEMS.md): a save from before them gets them here
         _nations = new NationSystem(content.Nations, _fleets); if (world.Turn == 0) NationSystem.Seed(world, content.Nations); SystemWorks.SeedDevelopment(world, content.Holdings); ProvinceSystem.Seed(world, content.Holdings);   // the nations beyond the Reach (docs/FOREIGN_NATIONS.md)
@@ -270,9 +270,11 @@ public sealed class TurnController
         using (Perf.Time("begin:_regions.Tick")) { _regions.Tick(World); }        // the rings: lawlessness, allegiance, risings and secessions (GDD §19) — seeded only for a new leader's name
         using (Perf.Time("begin:_pirates.Tick")) { _pirates.Tick(World); }        // raiders gather where the lanes are lawless, roam and plunder (GAP §6) — RNG-free
         MercenarySystem.Tick(World);   // companies out on hire: the year's pay, and whether they come home
+        FreeCompanySystem.Tick(World, _content.Companies);   // the free companies: losses, pay, the peace, rebuilding, and who else hires (docs/MILITARY.md, "Free companies")
         using (Perf.Time("begin:_nations.BeforeBattles")) { _nations.BeforeBattles(World); }   // the Senate's peace beyond the Reach, before a fleet moves: no battle is fought after it is made
         using (Perf.Time("begin:_fleets.Tick")) { _fleets.Tick(World); }         // fleets move, eat, arrive; the intel picture refreshes (GDD §19) — RNG-free
         using (Perf.Time("begin:_fleets.ResolveBattles")) { _fleets.ResolveBattles(World, _rng); }   // warring fleets that share a system fight (seeded roll)
+        ReadinessBook.Settle(World, ReadinessBook.Battle);   // what the battles took from each fleet's readiness, put down to them (docs/MILITARY.md, "Readiness and its causes")
         using (Perf.Time("begin:PirateSystem.AfterBattles")) { PirateSystem.AfterBattles(World, _fleets.LastBattles); PirateSystem.WriteFlags(World); }
         using (Perf.Time("begin:_fleets.ResolveConquests")) { _fleets.ResolveConquests(World); }       // an unopposed fleet in enemy space takes its holdings
         using (Perf.Time("begin:_fleets.UpdateIntel")) { _fleets.UpdateIntel(World); }            // ...and the picture after the fighting

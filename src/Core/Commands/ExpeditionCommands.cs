@@ -121,6 +121,7 @@ public sealed class SendExpeditionCommand : ICommand
         if (n.OnMap) return $"{d.Name} is on the map: a fleet sails there by the lanes";
         if (!n.AtWar) return $"the Reach is not at war with {d.Name}";
         if (f.IsAway) return "already beyond the Reach";
+        if (f.Company.Length > 0) return "a free company serves in the Reach and not beyond it";
         if (f.Moving) return "under way";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
         if (f.SystemId.Length == 0) return "nowhere to sail from";

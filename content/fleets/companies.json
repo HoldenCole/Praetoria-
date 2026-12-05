@@ -1,0 +1,35 @@
+{
+  // FREE COMPANIES (docs/MILITARY.md, "Free companies"): hulls and a captain any house at war may hire for its own war. Each waits at
+  // its harbour until hired; hired, it sails under the employer's colours and orders, fights its battles as the employer's own, and is
+  // paid by the year (credits, internal units: the screens show a hundred times this). It fuels and keeps itself. Its losses are its
+  // own: each hull lost puts a credit on its price, and it rebuilds at its harbour a hull a year. It leaves at the peace, or when it is
+  // not paid; a greedy company changes sides for a quarter more, a fickle one for a tenth more, a steady one never.
+  // "price" is a year at full strength. Hire-out pays the sender two credits a hull (MercenarySystem); a free company asks a little more,
+  // and gives its captain with it.
+  "companies": [
+    {
+      "id": "iron_lanterns", "name": "The Iron Lanterns", "temper": "steady", "price": 9, "harbour": "last_harbour",
+      "captain": { "name": "Hesper Vane", "sex": "female", "tactics": 5, "gunnery": 3, "leadership": 3 },
+      "ships": { "frigate": 3, "cruiser": 1 },
+      "description": "Old marines of the Ashen Verge who keep their word and their lamps lit. They have never turned on a paymaster."
+    },
+    {
+      "id": "grey_wake", "name": "The Grey Wake", "temper": "greedy", "price": 9, "harbour": "saltmere",
+      "captain": { "name": "Otto Marrin", "sex": "male", "tactics": 4, "gunnery": 4, "leadership": 2 },
+      "ships": { "frigate": 5 },
+      "description": "Five frigates out of the Lantern Shoals and a captain who counts the pay twice. A better offer is always heard."
+    },
+    {
+      "id": "free_lances", "name": "Callow's Free Lances", "temper": "fickle", "price": 8, "harbour": "drake_crossing",
+      "captain": { "name": "Idris Callow", "sex": "male", "tactics": 3, "gunnery": 2, "leadership": 4 },
+      "ships": { "corvette": 4, "frigate": 2 },
+      "description": "Light hulls, fast crews and a captain the crews would follow anywhere, including to the other side."
+    },
+    {
+      "id": "salt_widows", "name": "The Salt Widows", "temper": "steady", "price": 10, "harbour": "drydock_nine",
+      "captain": { "name": "Bryn Ashe", "sex": "female", "tactics": 6, "gunnery": 2, "leadership": 3 },
+      "ships": { "cruiser": 2, "frigate": 1 },
+      "description": "Two heavy cruisers bought from the yards of Drydock Nine by the crews' own shares. Dear, and worth it."
+    }
+  ]
+}

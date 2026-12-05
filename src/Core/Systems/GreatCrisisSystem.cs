@@ -228,7 +228,7 @@ public sealed class GreatCrisisSystem
 
     private void Climax(World w)
     {
-        foreach (var f in w.Fleets.Values) f.Readiness = Math.Min(100, f.Readiness + 20);     // everyone commits what they have
+        foreach (var f in w.Fleets.Values) { int was = f.Readiness; f.Readiness = Math.Min(100, f.Readiness + 20); ReadinessBook.Note(w, f, ReadinessBook.Crisis, was); }     // everyone commits what they have
         var player = w.Protagonist?.HouseId;
         if (player != null && w.House(player)?.Bloc == HegemonBloc) w.WorldCounters["coalition_pressure"] = SphereSystem.MaxCoalitionPressure;
     }

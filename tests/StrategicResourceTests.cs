@@ -86,7 +86,10 @@ public class StrategicResourceTests
         var trade = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir()).Trade;
         var buy = new BuyGoodCommand("self", Resource.Helium3, 2, trade);
         w.House("vega")!.Treasury.Credits = 5; Assert.StartsWith("needs", buy.Refusal(ctx));
-        w.House("vega")!.Treasury.Credits = 40; int cost = buy.Cost(w); Assert.InRange(cost, 12, 20);   // two units near the base of six, the caravaneers' spread on top
+        // two units near the base price, the caravaneers' spread on top: the base was six and is four since the fuel wish of 2026-12
+        // (docs/MILITARY.md, "Fuel"), so the band is the same share of it it always was (12 to 20 at six)
+        double heBase = trade.Market.Good(Resource.Helium3)!.Base;
+        w.House("vega")!.Treasury.Credits = 40; int cost = buy.Cost(w); Assert.InRange(cost, (int)(2 * heBase), (int)Math.Ceiling(2 * heBase * 20 / 12.0));
         Assert.True(ex.TryExecute(buy, ctx));
         Assert.Equal(2, w.House("vega")!.Treasury.Helium3); Assert.Equal(40 - cost, w.House("vega")!.Treasury.Credits); Assert.Equal(2, w.Counter("procured"));
         Assert.StartsWith("weapons-grade isotopes cannot be bought on any open market", new BuyGoodCommand("self", Resource.Isotopes, 1, trade).Refusal(ctx));
@@ -134,7 +137,7 @@ public class StrategicResourceTests
         Assert.Equal(1, content.ShipClasses.Resolve("cruiser").Cost.RareEarths); Assert.Equal(2, content.ShipClasses.Resolve("battleship").Cost.Isotopes);
         Assert.NotNull(content.Holdings.Building("helium_skimmers")); Assert.Equal(Resource.Helium3, content.Holdings.Building("helium_skimmers")!.RequiresDeposit);
         Assert.Equal(Resource.Isotopes, content.Businesses.Def("enrichment_concern")!.RequiresDeposit);
-        Assert.Equal(3, content.Fleets.FuelHullsPerUnit);
+        Assert.Equal(12, content.Fleets.FuelHullsPerUnit);   // twelve hull shares a unit since the fuel wish of 2026-12 (docs/MILITARY.md, "Fuel"): it was three hulls a unit, and a war ate 63% of a house's income in fuel
         Assert.NotNull(content.Market.Good(Resource.Helium3)); Assert.Equal("isotope_market", content.Market.Good(Resource.Isotopes)!.License);   // fuel is traded freely; isotopes only under the Senate's licence
         Assert.All(w.Houses.Values.Where(h => w.Fleets.Values.Where(f => f.OwnerId == h.Id).Sum(f => f.Strength) >= 2), h => Assert.True(h.Treasury.Helium3 >= 14));   // tanks start part full
     }

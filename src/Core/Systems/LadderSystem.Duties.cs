@@ -537,7 +537,7 @@ public static partial class LadderSystem
                         w.PoolsFor(who.Id).Influence += 2; MoveTrust(w, -1); break;
                     case Balance:
                         Purse(BalanceSum(b)); MoveTrust(w, 1); Legit(1);
-                        if (BudgetOf(b) is { Surplus: < 0 }) foreach (var f in w.Fleets.Values.Where(f => f.Office).OrderBy(f => f.Id, StringComparer.Ordinal)) f.Readiness = Math.Max(0, f.Readiness - FleetShort);   // a year of shortfall, and the books square: the fleet goes short
+                        if (BudgetOf(b) is { Surplus: < 0 }) foreach (var f in w.Fleets.Values.Where(f => f.Office).OrderBy(f => f.Id, StringComparer.Ordinal)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - FleetShort); ReadinessBook.Note(w, f, ReadinessBook.Office, was); }   // a year of shortfall, and the books square: the fleet goes short
                         break;
                     case Remit:
                     {

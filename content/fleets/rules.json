@@ -13,9 +13,12 @@
     "confidenceInTerritory": 100,
     "confidenceAdjacent": 65,
     "movePoolCost": 1,
-    // FUEL (GDD §17): a navy of two hulls or more burns one helium-3 a turn per this many hulls (rounded up). Dry tanks: readiness
+    // FUEL (GDD §17; docs/MILITARY.md, "Fuel"): a navy of two hulls or more burns one helium-3 a turn per this many hull shares
+    // (rounded up). A hull at rest within two lanes of a world of its house is one share; under way, abroad or further off, two.
+    // Measured with `praetoria fuel` (a house at war ten years): at three hulls a unit, whatever their state, fuel ate 63% of a
+    // warring house's income against 14% for the fleets' keep; at six shares a unit it is about a fifth. Dry tanks: readiness
     // slides fifteen a turn and no fleet of the house may sail until the tanks are filled, from a skimmer, or the open market.
-    "fuelHullsPerUnit": 3,
+    "fuelHullsPerUnit": 12,
 
     // COMBAT. Power = hulls × (0.5 + readiness/200); the house holding the system defends at
     // ×(1 + defenderBonus + Σ holding/building `defense`). A seeded roll on power share picks the winner; the
