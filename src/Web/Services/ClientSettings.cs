@@ -9,12 +9,18 @@ namespace Praetoria.Web.Services;
 /// "Guided or sandbox"): on, the map shows the player's aim; off (a sandbox) it shows only the warning before ruin. <see cref="Motion"/> is
 /// the motion chosen in Options, "full" or "reduced" (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8), or null while the player
 /// has not chosen, when the page follows the system's own preference (index.html sets &lt;html data-motion&gt; from either).
-/// <see cref="HideAlerts"/> is the kinds of alert the player said never to show (docs/QOL_PLAYTEST.md, item 2), kept as "hideAlerts", a list of
-/// Core's Alerts.Kinds; here joined by commas, so that two settings alike are equal.</summary>
-public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "")
+/// <see cref="HideAlerts"/> and <see cref="StopAlerts"/> are each kind of alert's level (Core's AlertLevels; the persona playtest, wish 12):
+/// the kinds set to Quiet, kept as "hideAlerts" (the old "never show this kind", docs/QOL_PLAYTEST.md item 2, which was quiet in all but
+/// name), and the kinds set to Stop, kept as "stopAlerts"; each a list of Core's Alerts.Kinds, here joined by commas so that two settings
+/// alike are equal. A kind in neither is an Alert, the default.</summary>
+public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys, bool RailLabels = false, bool? RailLabelsChosen = null, bool Guided = true, string? Motion = null, string HideAlerts = "", string StopAlerts = "")
 {
-    /// <summary>The kinds of alert never shown.</summary>
+    /// <summary>The kinds of alert set to Quiet: the chronicle only.</summary>
     public HashSet<string> HiddenAlerts => HideAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    /// <summary>The kinds of alert set to Stop: a box at the start of the year, and the alerts row.</summary>
+    public HashSet<string> StoppingAlerts => StopAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    /// <summary>A kind's level: Stop, Alert or Quiet (Core's AlertLevels).</summary>
+    public string AlertLevel(string kind) => Praetoria.Core.Presentation.AlertLevels.Of(kind, StoppingAlerts, HiddenAlerts);
     public static ClientSettings Default { get; } = new("normal", true, true, false);
     /// <summary>Read what the page's store holds; anything missing or unreadable is the default.</summary>
     public static ClientSettings Parse(string? json)
@@ -28,9 +34,9 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             bool B(string name) => !r.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.False;
             bool? chosen = r.TryGetProperty("railLabels", out var rl) && rl.ValueKind is JsonValueKind.True or JsonValueKind.False ? rl.ValueKind == JsonValueKind.True : null;
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
-            string hide = r.TryGetProperty("hideAlerts", out var ha) && ha.ValueKind == JsonValueKind.Array
+            string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, hide);
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"));
         }
         catch { return Default; }
     }

@@ -55,14 +55,18 @@
                 <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="The buttons neither lift nor move: they change at once, and a button held down still shows it" @onclick='() => SetMotion("reduced")'>Reduced</button>
             </div>
         </div>
-        @* the kinds of alert never shown (docs/QOL_PLAYTEST.md, item 2): one switch a kind; a kind switched off is not drawn in the alerts row *@
-        <div class="set-row set-alerts" data-set-alerts="@_hide.Count">
-            <Icon Name="alert" Tone="brass" Size="20" /><b>Alerts</b><span class="ui-info" title="The badges under the top bar, kind by kind. Press a kind to never show it; press it again to show it. A right-click on a badge hides its kind for the year only. What an alert says is still in its window." tabindex="0" aria-label="What it does">i</span>
-            <div class="set-pick set-kinds" data-set="alerts">
+        @* each kind of alert at one of three levels (the persona playtest, wish 12; Core's AlertLevels): Stop, a box at the start of the
+           year that must be closed; Alert, the alerts row, as before and the default; Quiet, the chronicle only *@
+        <div class="set-row set-alerts" data-set-alerts="@_hide.Count" data-set-stops="@_stop.Count">
+            <Icon Name="alert" Tone="brass" Size="20" /><b>Alerts</b><span class="ui-info" title="@AlertsTip" tabindex="0" aria-label="What it does">i</span>
+            <div class="set-levels" data-set="alerts">
                 @foreach (var kind in Alerts.Kinds)
                 {
-                    string k = kind; bool hidden = _hide.Contains(k);
-                    <button class="opt inline set-kind @(hidden ? "" : "on")" data-alert-kind="@k" aria-pressed="@(hidden ? "false" : "true")" title="@(Alerts.Title(k) + (hidden ? ": never shown. Press to show it." : ": shown. Press to never show this kind."))" @onclick="() => ToggleAlert(k)"><Icon Name="@AlertsRow.Glyph(k)" Tone="@(hidden ? "steel" : "brass")" Size="14" />@Alerts.Title(k)</button>
+                    string k = kind; string level = AlertLevels.Of(k, _stop, _hide);
+                    <div class="set-level @level" data-alert-kind="@k" data-alert-level="@level">
+                        <Icon Name="@AlertsRow.Glyph(k)" Tone="@(level == AlertLevels.Quiet ? "steel" : "brass")" Size="14" /><span class="set-level-nm">@Alerts.Title(k)</span>
+                        <Segmented Options="@Levels(k)" Value="@level" OnChange="v => SetAlertLevel(k, v)" Class="set-level-seg" />
+                    </div>
                 }
             </div>
         </div>
@@ -91,8 +95,8 @@
     /// <summary>A setting changed: whoever reads the settings should read them again.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
     private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true;
-    /// <summary>The kinds of alert never shown.</summary>
-    private HashSet<string> _hide = new();
+    /// <summary>The kinds of alert set to Quiet and to Stop (Core's AlertLevels); every other kind is an Alert.</summary>
+    private HashSet<string> _hide = new(), _stop = new();
     /// <summary>The rail's labels are on by themselves, a first game's first years, and the player has not chosen.</summary>
     private bool _railAuto;
     /// <summary>The interface's size (InterfaceScale): the size it is at now, the size that fits this screen, the most the screen holds,
@@ -145,12 +149,17 @@
     {
         var s = Praetoria.Web.Services.ClientSettings.Parse(json);
         _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _railLabels = s.RailLabelsChosen ?? (G.Turn != null && G.LabelsByThemselves);
-        _railAuto = s.RailLabelsChosen == null && _railLabels; _hide = s.HiddenAlerts;
+        _railAuto = s.RailLabelsChosen == null && _railLabels; _hide = s.HiddenAlerts; _stop = s.StoppingAlerts;
     }
-    private async Task ToggleAlert(string kind)
+    private const string AlertsTip = "Each kind of alert at one of three levels. Stop: a box at the start of the year that must be closed, and the badge under the top bar. Alert: the badge under the top bar, as before. Quiet: the chronicle only, under This year in the Chronicle window. A right-click on a badge puts its kind away for the year only.";
+    /// <summary>The three plates of a kind, each saying what it does with that kind.</summary>
+    private static IReadOnlyList<(string key, string text, string tip)> Levels(string kind) =>
+        AlertLevels.All.Select(l => (l, AlertLevels.Name(l), $"{Alerts.Title(kind)}: {AlertLevels.Says(l)}")).ToList();
+    /// <summary>Set a kind's level: it is kept in the kinds set to stop ("stopAlerts") or to quiet ("hideAlerts"), or in neither.</summary>
+    private async Task SetAlertLevel(string kind, string level)
     {
-        var next = new HashSet<string>(_hide); if (!next.Remove(kind)) next.Add(kind);
-        try { Read(await JS.InvokeAsync<string>("praetoriaSettings.set", "hideAlerts", next.OrderBy(k => k, StringComparer.Ordinal).ToArray())); } catch { }
+        var (stop, quiet) = AlertLevels.With(kind, level, _stop, _hide);
+        try { await JS.InvokeAsync<string>("praetoriaSettings.set", "stopAlerts", stop.ToArray()); Read(await JS.InvokeAsync<string>("praetoriaSettings.set", "hideAlerts", quiet.ToArray())); } catch { }
         await OnChanged.InvokeAsync();
     }
     private async Task Set(string field, object value)

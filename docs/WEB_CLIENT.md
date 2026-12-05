@@ -97,6 +97,7 @@ played in it; the page reads them before the game starts, so the title is alread
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
+| Alerts | Each kind of alert (Core's `Alerts.Kinds`: governors, health, the Senate's votes, fleets and the rest) at one of three levels: **Stop**, a box at the start of the year that must be closed, and the badge under the top bar; **Alert**, the badge under the top bar, as before and the default for every kind; **Quiet**, the chronicle only. Kept as `stopAlerts` and `hideAlerts`, each a list of kinds; `hideAlerts` is the old "never show this kind", read as Quiet, so a browser that hid a kind keeps it hidden. See "Alerts by kind" below. |
 
 The window also lists the keys. They cannot be changed to others; that is not built. Ctrl+S (Cmd+S on a Mac) saves the saga as
 Save in the game menu does, from anywhere in a game; the browser's own save of the page never happens (js/handling.js refuses it).
@@ -154,6 +155,25 @@ is either grave or the answer to something the player has just done. So:
   the browser as `praetoria.brief.every` = "1") brings it back each year.
 - The answers the game waits on (docs/EVENTS.md, "Answers the game waits on") stand in the year's list with their deadline and
   their alert, and open only when the player opens them.
+
+## Alerts by kind (2026-12-05)
+
+From the persona playtest (docs/PERSONA_PLAYTEST.md, wish 12, P10): "alerts by kind with three levels (pop-up, pause, notify), quiet
+by default". Options offered only shown or never shown. Each kind of alert now has one of three levels, set in Options under Alerts
+with three joined plates a kind (`Core/Presentation/AlertLevels.cs`), and quiet by default still holds: no kind stops the year until
+the player sets it to.
+
+| level | where the kind's alerts go |
+|---|---|
+| **Stop** | A box at the start of the year (`AlertStopBox.razor`): after End Year, once the year's moments are closed and before the year in brief, it lists the alerts of the Stop kinds that stand as the year opens, the gravest first, each with a way to what it is about. It must be closed: Close, Enter or Escape; a click on the map around it does not. The alerts stand in the alerts row as well. |
+| **Alert** | The alerts row under the top bar, counted on the rail's pips. The default for every kind, so a game nobody has set behaves as before. |
+| **Quiet** | The chronicle only: not in the alerts row and not counted on the rail. The Chronicle window's "This year" lists them under "Set quiet", each a row that goes to what it is about. |
+
+The levels are kept in the browser's settings as two lists, `stopAlerts` and `hideAlerts` (the old "never show this kind", which was
+Quiet in all but name, so nothing a player had hidden comes back). A kind found in both is read as Quiet. A right-click on a badge
+still puts its kind away for the year only. Tested in `tests/WishAlertsGTests.cs`: every kind is an Alert by default and the row is
+unchanged, a Stop kind's alerts go to the box and stay in the row, a Quiet kind's leave the row and are all listed for the chronicle,
+and a kind moves cleanly between the lists.
 
 ## After End Year
 
