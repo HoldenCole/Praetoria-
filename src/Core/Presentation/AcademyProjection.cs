@@ -69,7 +69,7 @@ public static class AcademyProjection
                          : $"No throne stands. The houses govern through the Senate. {(chair != null ? $"{chair.Name} holds {capital} and with it the chair, under {Head(chair)}" : $"No house holds {capital}; the chair stands empty")}."));
         var parties = w.Factions.Select(f => (f, seats: f.Members.Sum(m => senate.Weight(w, m)))).OrderByDescending(x => x.seats).ThenBy(x => x.f.Name, StringComparer.Ordinal).ToList();
         if (parties.Count > 0)
-            facts.Add(new AcademyFact("The parties", string.Join(" ", parties.Select(x => $"{x.f.Name}: {x.f.Members.Count} house{(x.f.Members.Count == 1 ? "" : "s")}, {x.seats} seats, led by {w.House(x.f.LeaderHouseId)?.Name ?? "no one"}.")) +
+            facts.Add(new AcademyFact("The parties", string.Join(" ", parties.Select(x => $"{x.f.Name}: {x.f.Members.Count} house{(x.f.Members.Count == 1 ? "" : "s")}, {Counted.Seats(x.seats)}, led by {w.House(x.f.LeaderHouseId)?.Name ?? "no one"}.")) +
                 (FactionSystem.Of(w, house.Id) is { } mine ? $" {house.Name} sits with {mine.Name}." : $" {house.Name} sits with no party.")));
         if (!w.IsImperium)
         {
@@ -89,7 +89,7 @@ public static class AcademyProjection
             : $"{w.Wars.Count} war{(w.Wars.Count == 1 ? "" : "s")} between houses: " + string.Join("; ", w.Wars.Take(4).Select(x => $"{w.House(x.HouseA)?.Name} against {w.House(x.HouseB)?.Name}")) + "."));
         var sour = w.Nations.Where(n => content.Nations.Def(n.Id) != null).OrderBy(n => n.Disposition).Take(3).ToList();
         if (sour.Count > 0)
-            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {n.Strength} hulls) {(n.AtWar ? "is at war with the Reach" : n.Disposition <= -30 ? "is hostile" : n.Disposition <= -10 ? "is cold" : "is at peace with the Reach")}."; }))));
+            facts.Add(new AcademyFact("Beyond the Reach", string.Join(" ", sour.Select(n => { var d = content.Nations.Def(n.Id)!; return $"{d.Name} ({d.Temper}, {Counted.Hulls(n.Strength)}) {(n.AtWar ? "is at war with the Reach" : n.Disposition <= -30 ? "is hostile" : n.Disposition <= -10 ? "is cold" : "is at peace with the Reach")}."; }))));
 
         int Hulls(string id) => w.Fleets.Values.Where(f => f.OwnerId == id).Sum(f => f.Strength);
         int Worlds(string id) => w.HoldingsOf(id).Count(x => x.IsPlanet);

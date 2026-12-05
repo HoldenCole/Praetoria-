@@ -276,7 +276,7 @@ public sealed class VentureSystem
     public void Settle(World w, Character head, Business b, Character on)
     {
         b.HeldById = on.Id; Bump(w, SettledCounter); if (w.House(head.HouseId) is { } hs && hs.PledgedId == b.Id) hs.PledgedId = "";   // what is someone's own is no longer the house's to pledge
-        if (on.Id != head.Id) { RegardBook.Move(w, on.Id, head.Id, SettleRegard, RegardBook.Venture); LifeSystem.Note(w, on, "venture", $"Was given the {b.Name} as their own."); }
+        if (on.Id != head.Id) { RegardBook.Move(w, on.Id, head.Id, SettleRegard, RegardBook.Venture); LifeSystem.Note(w, on, "venture", $"Was given the {b.Name} as {Pronoun.His(on)} own."); }
         w.Log(on.Id == head.Id ? $"{head.Name} takes the {b.Name} as {Pronoun.His(head)} own, apart from the house." : $"{head.Name} settles the {b.Name} on {on.Name}. It is {Pronoun.Hers(on)}: what it earns, and the say in selling it.");
     }
     /// <summary>A venture that is someone's own is not sold, listed or given up over their head: they must think well enough of
@@ -284,7 +284,7 @@ public sealed class VentureSystem
     public static string? ConsentRefusal(World w, Business? b)
     {
         if (b == null || HolderOf(w, b) is not { } holder) return null; var head = HeadOfHouse(w, b.OwnerId); if (head == null || head.Id == holder.Id) return null;
-        return (w.GetRelationship(holder.Id, head.Id)?.Disposition ?? 0) >= ConsentAt ? null : $"it is {holder.Name}'s own, and they will not agree to it";
+        return (w.GetRelationship(holder.Id, head.Id)?.Disposition ?? 0) >= ConsentAt ? null : $"it is {holder.Name}'s own, and {Pronoun.He(holder)} will not agree to it";
     }
     /// <summary>The price of a venture that was someone's own is theirs. One that was the house's but was founded by one of its
     /// people pays the founder a part, and they mind its going (less, if it was failing).</summary>
@@ -548,7 +548,7 @@ public sealed class VentureSystem
             Bump(w, SackedCounter); sacked++;
             if (owner != null) Bump(w, ClaimKey(owner.Id, conquerorId), SackClaimALevel * Math.Max(1, b.Level));   // written down, to be laid before whoever makes the peace
             var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null; bool theirs = founder is { Alive: true } && owner != null && founder.HouseId == owner.Id;
-            if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which they founded, was sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
+            if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, was sacked when its world fell."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
             if (owner?.Id == mine) { w.WorldFlags.Add(SackedFlag); w.Log($"The {b.Name} is sacked as its world falls to {taker?.Name ?? "the enemy"}. Nothing of it comes back."); }
             else if (conquerorId == mine) w.Log($"Your people sack the {b.Name} of {owner?.Name}: {Money.Credits(SackPlunder * Math.Max(1, b.Level))} are carried off.");
         }
@@ -566,7 +566,7 @@ public sealed class VentureSystem
         w.WorldCounters[FailedCounter] = w.Counter(FailedCounter) + 1;
         var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null;
         bool theirs = founder is { Alive: true } && founder.HouseId == owner.Id;
-        if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which they founded, failed and was wound up."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
+        if (theirs) { AmbitionSystem.Setback(w, founder!, $"The {b.Name}, which {Pronoun.He(founder!)} founded, failed and was wound up."); w.WorldCounters[FailedFounderKey(founder!.Id)] = w.Turn; }
         if (owner.Id == mine)
         {
             w.WorldFlags.Add(FailedFlag); if (theirs && founder!.Id != w.ProtagonistId) founder.Flags.Add(FounderFailedChar);

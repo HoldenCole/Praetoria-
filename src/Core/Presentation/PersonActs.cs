@@ -82,24 +82,24 @@ public static class PersonActs
 
         // the harsh acts
         var slight = new NeedleRivalCommand(pid, them.Id);
-        list.Add(new PersonAct("slight", "Slight them", "harsh", $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}.", slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
-            Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}. It costs 1 influence.", AskYes: "Slight them"));
+        list.Add(new PersonAct("slight", $"Slight {him}", "harsh", $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}.", slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
+            Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}. It costs 1 influence.", AskYes: $"Slight {him}"));
         if (ours && grown)
         {
             bool struck = DisownSystem.IsStruck(them);
             var strike = new DisownCommand(pid, struck ? DisownCommand.Restore : DisownCommand.Strike, them.Id);
             string strikeSays = struck ? DisownSystem.RestoreSays(w, them) : DisownSystem.StrikeSays(w, them);
             list.Add(new PersonAct(struck ? "restore" : "strike", struck ? "Restore to the line" : "Strike from the line", "harsh", strikeSays, strike.Refusal(ctx), strike,
-                Ask: "plain", AskTitle: (struck ? "Restore " : "Strike ") + them.Name + (struck ? " to the line?" : " from the line?"), AskBody: strikeSays, AskYes: struck ? "Restore them" : "Strike them out"));
+                Ask: "plain", AskTitle: (struck ? "Restore " : "Strike ") + them.Name + (struck ? " to the line?" : " from the line?"), AskBody: strikeSays, AskYes: struck ? $"Restore {him}" : $"Strike {him} out"));
             var cast = new DisownCommand(pid, DisownCommand.CastOut, them.Id);
             list.Add(new PersonAct("cast_out", "Cast out", "harsh", DisownSystem.CastOutSays(w, them), cast.Refusal(ctx), cast,
-                Ask: "plain", AskTitle: "Cast " + them.Name + " out of the house?", AskBody: DisownSystem.CastOutSays(w, them), AskYes: "Cast them out"));
+                Ask: "plain", AskTitle: "Cast " + them.Name + " out of the house?", AskBody: DisownSystem.CastOutSays(w, them), AskYes: $"Cast {him} out"));
         }
         else if (!ours && DisownSystem.Standing(w, them, DisownSystem.CastOut)?.HouseId == mine.Id)
         {
             var back = new DisownCommand(pid, DisownCommand.TakeBack, them.Id);
             list.Add(new PersonAct("take_back", "Take back into the house", "kind", DisownSystem.TakeBackSays(w, them), back.Refusal(ctx), back,
-                Ask: "plain", AskTitle: "Take " + them.Name + " back into the house?", AskBody: DisownSystem.TakeBackSays(w, them), AskYes: "Take them back"));
+                Ask: "plain", AskTitle: "Take " + them.Name + " back into the house?", AskBody: DisownSystem.TakeBackSays(w, them), AskYes: $"Take {him} back"));
         }
         if (!ours && grown)
         {

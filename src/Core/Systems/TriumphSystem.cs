@@ -67,7 +67,7 @@ public static class TriumphSystem
         var waiting = t.FleetIds.Select(id => w.Fleets.GetValueOrDefault(id)).Where(f => f != null).Select(f => f!.AdmiralId.Length > 0 ? f.Name + " has been given to " + (w.Char(f.AdmiralId)?.Name ?? "another")
             : f.Name + " waits " + (FleetSystem.CaptainOf(w, f) is { } cap ? "under its captain, " + cap.Name : "with nobody in command")).ToList();
         return (me ? "You are" : t.Name + " is") + " home for the triumph until the end of year " + t.HomeUntil + ", and " + (me ? "hold" : "holds") + " no command until then. " + (waiting.Count == 0 ? "No fleet waits." : string.Join("; ", waiting) + ".")
-            + " The crews' regard does not fade meanwhile, and the command is taken up again when the year is out if it is still " + (me ? "yours" : "theirs") + ".";
+            + " The crews' regard does not fade meanwhile, and the command is taken up again when the year is out if it is still " + (me ? "yours" : w.Char(t.CharacterId) is { } held ? Pronoun.Hers(held) : "theirs") + ".";
     }
     /// <summary>Is the fleet held for a general home for a triumph? Then nobody is given it unasked, and its crews' devotion does not fade.</summary>
     public static bool Held(World w, Fleet f) => HeldBy(w, f) != null;
@@ -194,11 +194,11 @@ public static class TriumphSystem
         else if (wars.Count > 0) Add(2, "the fleet is at war");
         if (wars.Any(x => owners.Where(x.Involves).Any(o => x.Lead(o) < 0))) Add(1, "and the war is going badly");
         Add(g.Ambition switch { "seize_the_throne" => 2, "command_a_fleet" or "earn_a_command" => 1, "outshine_all_rivals" or "master_the_senate" => -2, _ => 0 },
-            g.Ambition is "seize_the_throne" ? "the crews are the road to what they want" : g.Ambition is "outshine_all_rivals" or "master_the_senate" ? "the day in the capital is what they want" : "the command is what they want");
-        if (g.NatureTraits.Contains("Loyal") || g.NatureTraits.Contains("Honorable") || g.NatureTraits.Contains("Just")) Add(-1, "they keep the Senate's custom");
-        if (g.NatureTraits.Contains("Proud") || g.NatureTraits.Contains("Arrogant") || g.NatureTraits.Contains("Ambitious")) Add(-1, "they want to be seen");
+            (g.Ambition is "seize_the_throne" ? "the crews are the road to " : g.Ambition is "outshine_all_rivals" or "master_the_senate" ? "the day in the capital is " : "the command is ") + $"what {Pronoun.He(g)} {Pronoun.Verb(g, "want", "wants")}");
+        if (g.NatureTraits.Contains("Loyal") || g.NatureTraits.Contains("Honorable") || g.NatureTraits.Contains("Just")) Add(-1, $"{Pronoun.He(g)} {Pronoun.Verb(g, "keep", "keeps")} the Senate's custom");
+        if (g.NatureTraits.Contains("Proud") || g.NatureTraits.Contains("Arrogant") || g.NatureTraits.Contains("Ambitious")) Add(-1, $"{Pronoun.He(g)} {Pronoun.Verb(g, "want", "wants")} to be seen");
         if (g.NatureTraits.Contains("Ruthless") || g.NatureTraits.Contains("Cruel") || g.NatureTraits.Contains("Paranoid")) Add(1, "what is let go may not come back");
-        if (ElectionNear(w, offices) && CouldStand(w, offices, g)) Add(-1, "an election is near and the triumph brings them home to stand");
+        if (ElectionNear(w, offices) && CouldStand(w, offices, g)) Add(-1, $"an election is near and the triumph brings {Pronoun.Him(g)} home to stand");
         return list;
     }
     public static bool WouldKeep(World w, OfficeCatalog offices, Character g) => Weigh(w, offices, g).Sum(x => x.by) > 0;

@@ -16,7 +16,7 @@ public sealed record VoteStake(string Kind, string HouseId, string HouseName, st
     {
         get
         {
-            if (Kind == "follows") return $"{HouseName} {Why}: it leans {Follows} the way you vote, for or against.";
+            if (Kind == "follows") return $"{HouseName}: {Why}, and so it leans {Follows} the way you vote, for or against.";   // Why is said of the house as "it" (SenateSystem.YouSay)
             string wants = Wants > 0 ? "wants it carried" : Wants < 0 ? "wants it thrown out" : "minds it";
             if (!Counts) return $"{HouseName}, {Why}, {wants}. Its head keeps no account of how you vote on it.";
             var parts = new List<string>();

@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -74,7 +75,7 @@ public class OwnLivesTests
             {
                 foreach (var s in w.Courtships.Where(x => x.Incoming && x.TargetId == kin.Id).ToList()) w.Courtships.Remove(s);   // keep her free of others' suits
                 Year(tc); if (w.IsDynastyDead) break;
-                if (w.History.Any(h => h.Text.StartsWith("Test Kin has begun, of their own accord"))) return true;
+                if (w.History.Any(h => h.Text.StartsWith("Test Kin has begun, of " + Pronoun.His(kin) + " own accord"))) return true;
             }
             return false;
         }

@@ -47,7 +47,7 @@ public static class HeadSystem
     public static string? Cause(Character head, Character challenger)
     {
         if (challenger.Id == head.Id || challenger.Age < DynastySystem.AgeOfMajority) return null;
-        if (challenger.CareerRank >= head.CareerRank + RankLead) return "stands well above them in rank";
+        if (challenger.CareerRank >= head.CareerRank + RankLead) return $"stands well above {Pronoun.Him(head)} in rank";
         bool failing = head.Age >= VeryOldAt || (head.Age >= OldAt && head.Health < LifeSystem.Frail);
         if (failing && challenger.Age < OldAt) return head.Age >= VeryOldAt ? "the head is very old" : "the head is old and failing";
         return null;
@@ -86,8 +86,8 @@ public static class HeadSystem
             }
             if (Challenger(w, h, head) is not { } ch || Hash($"{h.Id}:{w.Turn}:head") / 11 % ChallengeOneIn != 0) continue;
             h.HeadId = ch.who.Id; w.WorldCounters[ChallengesKey] = w.Counter(ChallengesKey) + 1;
-            string line = ch.why == "stands well above them in rank"
-                ? $"{head.Name} stands aside as head of {h.Name}: {ch.who.Name} stands well above them in rank, and the house would have it so."
+            string line = ch.why.StartsWith("stands well above", StringComparison.Ordinal)
+                ? $"{head.Name} stands aside as head of {h.Name}: {ch.who.Name} {ch.why}, and the house would have it so."
                 : $"{head.Name} stands aside as head of {h.Name}: {ch.why}, and {ch.who.Name} leads it now.";
             w.Log(line); Passed(w, h, head, ch.who, line);
         }

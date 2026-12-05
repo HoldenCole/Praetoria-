@@ -243,7 +243,8 @@
                             @if (planet.InRebellion) { <WarnStrip Icon="threat" Lead="Rising.">In revolt for @Counted.Years(planet.Rebellion) · breaks away after @RegionSystem.SecessionTurns</WarnStrip> }
                             @if (gov != null)
                             {
-                                <Row Name="@gov.Name" SubText="@($"Governor · {c.Careers.RankName(gov.CareerTrack, gov.CareerRank, G.World!.Era) ?? ""} · aged {gov.Age}")" Class="gov-line" Tip="@SkillWords.For("administration")">
+                                string? govRank = c.Careers.RankName(gov.CareerTrack, gov.CareerRank, G.World!.Era);
+                                <Row Name="@gov.Name" SubText="@(string.Join(" · ", new[] { "Governor", govRank is { Length: > 0 } && !govRank.Equals("Governor", StringComparison.OrdinalIgnoreCase) ? govRank : null, $"aged {gov.Age}" }.Where(x => x != null)))" Class="gov-line" Tip="@SkillWords.For("administration")">
                                     <Picture><Portrait Id="@gov.Id" Name="@gov.Name" Sex="@gov.Sex" Age="@gov.Age" Alive="@gov.Alive" Accent="@(owner?.AccentColor ?? "#888")" Size="44" /></Picture>
                                     <Cells><span class="ui-cell" title="Administration, of 10"><Icon Name="tied-scroll" Tone="ivory" Size="16" /><b>@gov.Skill("administration")</b></span></Cells>
                                 </Row>
@@ -517,7 +518,7 @@
         var w = G.World!; var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, systemId, G.Content!.Fleets);
         if (years < 3) { G.Execute(cmd); return; }
         string to = w.Galaxy?.System(systemId)?.Name ?? systemId, name = w.Fleets.TryGetValue(fleetId, out var f) ? f.Name : "The fleet";
-        G.Ask($"Send {name} to {to}?", $"It is {years} years there. Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. Readiness falls a little every year under way.", "Send it", () => G.Execute(cmd));
+        G.Ask($"Send {name} to {to}?", $"It is {Counted.Years(years)} there. Until it arrives it fights nowhere and guards nothing; it can be called back on the way, and coming back takes as long as it has sailed. Readiness falls a little every year under way.", "Send it", () => G.Execute(cmd));
     }
     private void ClickFleet(MapFleet f) { if (f.IsPlayer) { _fleetId = _fleetId == f.FleetId ? null : f.FleetId; } _systemId = f.SystemId; }
     /// <summary>The next of your fleets (or the one before), picked and brought into view: the F key (docs/QOL_PLAYTEST.md, item 5).

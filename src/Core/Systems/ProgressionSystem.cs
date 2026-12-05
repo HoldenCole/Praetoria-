@@ -114,7 +114,7 @@ public sealed class ProgressionSystem
         var c = w.Char(actorId); if (RiseRefusal(w, c, needsFooting: false) is { } no) return no;
         if (c!.CareerRank < 2) return "only an officer of some rank has the men to do it";
         var next = NextTitle(w, c.HouseId)!; int need = Title.RankOf(next.Id) * SeizeHullsPerRank, have = OwnHulls(w, c.HouseId);
-        return have >= need ? null : $"needs {need} hulls of the house's own to take the rank of {next.NameIn(w.Era)}: it has {have}";
+        return have >= need ? null : $"needs {Counted.Hulls(need)} of the house's own to take the rank of {next.NameIn(w.Era)}: it has {have}";
     }
     public bool CanSeize(World w, string actorId) => SeizeRefusal(w, actorId) == null;
     /// <summary>The roads by which a house could take the next rung this year, as things stand, with nothing counted but the rule:

@@ -71,7 +71,7 @@ public class RichHouseTests
         var (_, w, me, mine, ctx) = Start(); var child = Kin(w, mine, "child", 9); mine.Treasury.Credits = 100;
         Assert.True(Do(ctx, new EndowCommand(me.Id, child.Id))); Assert.Contains(w.History, h => h.Text.Contains("kept for him until he is of age"));
         Assert.Equal(0, child.Purse); WealthSystem.Tick(w); WealthSystem.Tick(w);
-        Assert.Equal(2 * WealthSystem.EstatePays, child.Purse); Assert.Equal("Kept for them until they are of age.", child.LastSpend);
+        Assert.Equal(2 * WealthSystem.EstatePays, child.Purse); Assert.Equal($"Kept for {Pronoun.Him(child)} until {Pronoun.He(child)} {Pronoun.Is(child)} of age.", child.LastSpend);
         Assert.DoesNotContain(child, WealthSystem.Members(w, mine));   // no allowance and no purse to give to: only what their land brings
         // a grown son's land is weighed by the family of the one he is to marry
         var son = Kin(w, mine, "son", 24); var bride = w.LivingCharacters().Where(c => c.HouseId != mine.Id && !World.Outsider(c.HouseId) && c.Sex == "female" && c.Age is >= 18 and <= 40 && DynastySystem.Spouse(w, c) == null).OrderBy(c => c.Id, StringComparer.Ordinal).First();

@@ -224,7 +224,7 @@ public static class ServiceSystem
     public static string? WillRefusal(World w, Character c, Character taker)
     {
         int will = Regard(w, c, taker); if (will >= ServeRegard) return null;
-        string under = taker.Id == w.ProtagonistId ? "you" : "them";
+        string under = taker.Id == w.ProtagonistId ? "you" : Pronoun.Him(taker);
         return $"{(c.Id == w.ProtagonistId ? "you think" : c.Name + " thinks")} too ill of {Who(w, taker)} ({Fig(will)}) to serve under {under}: it takes {Fig(ServeRegard)} or better";
     }
 
@@ -288,7 +288,7 @@ public static class ServiceSystem
             if (f.CaptainId.Length > 0 && w.Char(f.CaptainId)?.HouseId == s.CommanderHouseId && s.CommanderHouseId != f.OwnerId) f.CaptainId = "";
         }
         FleetSystem.RefreshAdmiralFlags(w);
-        var c = w.Char(s.CommanderId); string won = s.Won > 0 ? $" Under them it won {Counted.Of(s.Won, "battle")}." : "";
+        var c = w.Char(s.CommanderId); string won = s.Won > 0 ? $" Under {(c != null ? Pronoun.Him(c) : "them")} it won {Counted.Of(s.Won, "battle")}." : "";
         if (c is { Alive: true }) LifeSystem.Note(w, c, "post", keepCommand ? $"Commanded {s.FleetName} of {Nm(w, s.OwnerId)} by service no longer, and kept the command: {how}.{won}" : $"Gave up the command of {s.FleetName} of {Nm(w, s.OwnerId)}: {how}.{won}");
         w.Log(keepCommand ? $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} commands {s.FleetName} of {Nm(w, s.OwnerId)} by service no longer, but keeps the command: {how}."
                           : $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} no longer commands {s.FleetName} of {Nm(w, s.OwnerId)}: {how}.");
@@ -335,7 +335,7 @@ public static class ServiceSystem
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == general.Id && f.OwnerId != house.Id && f.DevotedTo == general.Id && f.Devotion >= CaesarSystem.DevotedAt).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())
         {
             string from = f.OwnerId;
-            if (Of(w, f) is { } s) End(w, s, $"{general.Name} crossed the line, and the crews went with them", keepCommand: true);
+            if (Of(w, f) is { } s) End(w, s, $"{general.Name} crossed the line, and the crews went with {Pronoun.Him(general)}", keepCommand: true);
             f.OwnerId = house.Id; f.Office = false; hulls += f.Strength; Bump(w, WentOverKey);
             w.Log($"The crews of {f.Name} were {general.Name}'s before they were {Nm(w, from)}'s: {Counted.Hulls(f.Strength)} go over with {general.Name} to {house.Name}.");
         }
@@ -356,7 +356,7 @@ public static class ServiceSystem
         if (c.Flags.Contains(LifeSystem.FrailChar)) return $"{c.Name} is too frail for the sea";
         if (c.Flags.Contains(LifeSystem.RetiredChar)) return $"{c.Name} has laid down {Pronoun.His(c)} work";
         bool atTheGate = TriumphSystem.HeldFor(w, f, c.Id);   // home for a triumph, or to stand: the command waits for them, and lapses only by its own rules (docs/CAESAR.md)
-        if (CaesarSystem.Barred(w, c) && !atTheGate) return "the Senate had them lay it down";
+        if (CaesarSystem.Barred(w, c) && !atTheGate) return $"the Senate had {Pronoun.Him(c)} lay it down";
         if (f.AdmiralId != s.CommanderId && !atTheGate) return "another was given the command";
         if (w.House(s.CommanderHouseId) == null) return $"{Nm(w, s.CommanderHouseId)} is no more";
         if (c.HouseId != s.CommanderHouseId) return c.HouseId == f.OwnerId ? $"{c.Name} is of {Nm(w, f.OwnerId)} now" : $"{c.Name} has left {Nm(w, s.CommanderHouseId)}";
@@ -553,7 +553,7 @@ public static class ServiceSystem
         return a.Kind switch
         {
             AskLend => $"{asker?.Name} of {Nm(w, asker?.HouseId ?? "")}, at war with {Nm(w, a.EnemyId)}, asks your leave to take {who?.Name} of your house to command {fleet}.",
-            AskOffer => $"{who?.Name} of {Nm(w, who?.HouseId ?? "")} offers their service, to command {fleet} of {owner}.",
+            AskOffer => $"{who?.Name} of {Nm(w, who?.HouseId ?? "")} offers {(who != null ? Pronoun.His(who) : "their")} service, to command {fleet} of {owner}.",
             _ => $"{asker?.Name}, {AuthorityName(a.Authority)}, would name you legate of {fleet}."
         };
     }

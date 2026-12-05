@@ -39,7 +39,7 @@ public static partial class ThroneSystem
         string? capital = w.Galaxy is { Capital.Length: > 0 } g ? w.PlanetHolder(g.Capital) : e.Id;
         if (capital == e.Id) parts.Add(("holds the capital", 10)); else if (capital != null) parts.Add(("the capital is in another's hands", -15));
         int years = w.WorldCounters.TryGetValue(SinceKey, out int since) ? w.Turn - since : 20;
-        parts.Add(years < 5 ? ("new to the throne", -5) : ($"{years} years on the throne", Math.Min(10, years / 2)));
+        parts.Add(years < 5 ? ("new to the throne", -5) : ($"{Counted.Years(years)} on the throne", Math.Min(10, years / 2)));
         if (w.Counter(HowKey) == 1 && years < 10) parts.Add(("took it by force", -10));
         if (head == null) parts.Add(("nobody of the house to sit on it", -20)); else if (head.Age < DynastySystem.AgeOfMajority) parts.Add(("a child on the throne", -15));
         int away = w.Polities.Count; if (away > 0) parts.Add(($"{away} state{(away == 1 ? "" : "s")} broken away", -Math.Min(15, 5 * away)));
@@ -66,7 +66,7 @@ public static partial class ThroneSystem
         var head = Economy.HeadOf(w, house); if (head == null || head.Age < DynastySystem.AgeOfMajority) return "the house has nobody grown to lead it";
         if (w.Counter(LastRisingKey) > 0 && w.Turn - w.Counter(LastRisingKey) < RestYears) return "the last pretender is too lately dead: nobody would follow another yet";
         int mine = Hulls(w, house.Id), theirs = Hulls(w, e.Id);
-        return mine >= 3 && mine * 100 >= theirs * CrediblePct ? null : $"nobody would follow so small a fleet against the throne's ({mine} hulls to {theirs})";
+        return mine >= 3 && mine * 100 >= theirs * CrediblePct ? null : $"nobody would follow so small a fleet against the throne's ({Counted.Hulls(mine)} to {theirs})";
     }
 
     /// <summary>The standard is raised: a war with the house on the throne, and every other house but the player's weighs the two heads

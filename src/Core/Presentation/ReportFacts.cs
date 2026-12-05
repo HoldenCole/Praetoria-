@@ -71,7 +71,7 @@ public static class ReportFacts
         if (flags.Contains(FleetSystem.ConquestMadeFlag))
         {
             var taken = w.HoldingsOf(mine).Where(h => w.WorldCounters.ContainsKey(FleetSystem.ConqueredKey(h.Id))).OrderByDescending(h => w.Counter(FleetSystem.ConqueredKey(h.Id))).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-            return taken == null ? "" : $"The world: {taken.Name}, taken in year {w.Counter(FleetSystem.ConqueredKey(taken.Id))}{(taken.FormerOwnerId.Length > 0 ? " from " + Nm(taken.FormerOwnerId) : "")}. Its unrest stands at {taken.Unrest}, and {taken.Population} live there.";
+            return taken == null ? "" : $"The world: {taken.Name}, taken in year {w.Counter(FleetSystem.ConqueredKey(taken.Id))}{(taken.FormerOwnerId.Length > 0 ? " from " + Nm(taken.FormerOwnerId) : "")}. Its unrest stands at {taken.Unrest}, and {Census.Say(Census.Citizens(w, taken))} citizens live there.";
         }
         if (flags.Contains(FleetSystem.DeclaredOnMeFlag))
         {

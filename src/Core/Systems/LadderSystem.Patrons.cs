@@ -37,10 +37,10 @@ public static partial class LadderSystem
         {
             bool was = who.PatronId == above.Id; if (was) { who.PatronId = ""; w.WorldCounters.Remove(PostKey(who.Id)); }
             w.WorldCounters.Remove(UnderKey(who.Id, above.Id)); Bump(w, FallingsOutCounter);
-            LifeSystem.Note(w, who, "office", was ? $"Fell out with {above.Name}, who had been their patron." : $"Fell out with {above.Name}, who was above them.");
+            LifeSystem.Note(w, who, "office", was ? $"Fell out with {above.Name}, who had been {Pronoun.His(who)} patron." : $"Fell out with {above.Name}, who was above {Pronoun.Him(who)}.");
             if (ours)
             {
-                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under {Pronoun.Him(above)} count for nothing now." : $"{who.Name} has fallen out with {above.Name}, who was above them. Somebody else will have to notice their work.");
+                w.Log(was ? $"{who.Name} and {above.Name} have fallen out. {above.Name} had been {who.Name}'s patron; the years under {Pronoun.Him(above)} count for nothing now." : $"{who.Name} has fallen out with {above.Name}, who was above {Pronoun.Him(who)}. Somebody else will have to notice {Pronoun.His(who)} work.");
                 if (!me) { who.Flags.Add(FellOutChar); Mark(w, FellOutFlag); }
             }
             return;

@@ -61,9 +61,9 @@ public static class EducationSystem
     {
         var list = new List<(string, int)>(); if (c.Age < SchoolAge || c.Age >= Adult || c.Id == head.Id) return list;
         var (_, _, against) = Lesson(w, c);
-        if (against) { list.Add(("set against their bent", RaisedAgainst)); return list; }
+        if (against) { list.Add(($"set against {Pronoun.His(c)} bent", RaisedAgainst)); return list; }
         if ((w.GetRelationship(c.Id, head.Id)?.Disposition ?? 0) >= RaisedCap) return list;
-        list.Add(("brought up as their own bent runs", RaisedWell));
+        list.Add(($"brought up as {Pronoun.His(c)} own bent runs", RaisedWell));
         if (c.Tutor > 0) list.Add(("a tutor paid for", RaisedTutor));
         return list;
     }

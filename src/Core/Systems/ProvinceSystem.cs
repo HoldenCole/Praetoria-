@@ -458,7 +458,7 @@ public static class ProvinceSystem
                 var bench = FactionSystem.Of(w, mine.Id); if (bench == null) return "you sit on no bench";
                 if (bench.Members.Contains(asker.Id)) return $"{asker.Name} sits on your own bench: it will not stand against one of its own";
                 int ours = BenchSeats(w, weight, mine.Id), theirs = BenchSeats(w, weight, asker.Id);
-                return ours > theirs ? null : $"your bench has {ours} seats to their {theirs}: it would not face them down";
+                return ours > theirs ? null : $"your bench has {Counted.Seats(ours)} to their {theirs}: it would not face them down";
             default: return "no such answer";
         }
     }
@@ -468,16 +468,16 @@ public static class ProvinceSystem
         var planet = w.Holding(d.HoldingId)!; var asker = w.House(d.ById)!; string what = What(planet, d.Province); int years = cat.Provinces.SettleYears;
         switch (how)
         {
-            case Coin: return $"{asker.Name} is paid {Money.Credits(BuyOffPrice(planet, d))} and lets it lie. {what} is yours, and may not be asked for again for {years} years.";
+            case Coin: return $"{asker.Name} is paid {Money.Credits(BuyOffPrice(planet, d))} and lets it lie. {what} is yours, and may not be asked for again for {Counted.Years(years)}.";
             case Court:
                 var (forHolder, why) = CourtFinds(w, planet, d); string cost = $"It costs {CourtInfluence} influence and {Money.Credits(CourtFee)} in fees. ";
                 if (!forHolder) return cost + $"But {why}, and you would have to step down as if you had been asked and agreed.";
                 return cost + Cap(why) + ". " + (Abides(w, asker, mine)
-                    ? $"{asker.Name} would abide by it: {what} is yours and may not be asked for again for {years} years, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
+                    ? $"{asker.Name} would abide by it: {what} is yours and may not be asked for again for {Counted.Years(years)}, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
                     : $"{asker.Name} is not one to abide by a court and has the stronger fleet: it would be war. It loses {CourtLegitimacy} legitimacy for defying the court, and you fight with the law on your side.");
             default:
                 var bench = FactionSystem.Of(w, mine.Id); bool lead = bench?.LeaderHouseId == mine.Id;
-                return $"{bench?.Name ?? "Your bench"} stands behind you with {BenchSeats(w, weight, mine.Id)} seats to {asker.Name}'s {BenchSeats(w, weight, asker.Id)}, and {asker.Name} lets it lie: {what} is yours and may not be asked for again for {years} years. {asker.Name}'s head thinks {BenchRegard} the worse of you"
+                return $"{bench?.Name ?? "Your bench"} stands behind you with {Counted.Seats(BenchSeats(w, weight, mine.Id))} to {asker.Name}'s {BenchSeats(w, weight, asker.Id)}, and {asker.Name} lets it lie: {what} is yours and may not be asked for again for {Counted.Years(years)}. {asker.Name}'s head thinks {BenchRegard} the worse of you"
                     + (lead || bench == null ? "." : $", and you owe {w.House(bench.LeaderHouseId)?.Name} a favour for it.");
         }
     }

@@ -273,8 +273,8 @@ public sealed class PolitySystem
         if (w.CivilWar?.HouseId == house.Id) return "the house is marching on the capital";
         var (own, with, total, _) = Control(w, house, regionId);
         if (total == 0 || own == 0) return $"the house holds no world of {region.Name}";
-        if (own * 100 < OwnShare * total) return $"the house holds {own} of the {total} worlds of {region.Name}, and must hold a quarter";
-        return !march && with * 100 < ControlShare * total ? $"with the houses that would follow, {with} of the {total} worlds of {region.Name} would go: it takes three in five" : null;
+        if (own * 100 < OwnShare * total) return $"the house holds {own} of the {Counted.Worlds(total)} of {region.Name}, and must hold a quarter";
+        return !march && with * 100 < ControlShare * total ? $"with the houses that would follow, {with} of the {Counted.Worlds(total)} of {region.Name} would go: it takes three in five" : null;
     }
 
     // ---------------- the older rules, as states (docs/BREAKAWAY.md, "Free marches and free holds") ----------------
@@ -388,8 +388,8 @@ public sealed class PolitySystem
         if (!p.Regions.Any(r => Borders(w, r, regionId))) return $"{region.Name} does not border {p.Name}";
         var (own, with, total, _) = Control(w, house, regionId);
         if (total == 0 || own == 0) return $"the house holds no world of {region.Name}";
-        if (own * 100 < OwnShare * total) return $"the house holds {own} of the {total} worlds of {region.Name}, and must hold a quarter";
-        return with * 100 < ControlShare * total ? $"with the houses that would follow, {with} of the {total} worlds of {region.Name} would go: it takes three in five" : null;
+        if (own * 100 < OwnShare * total) return $"the house holds {own} of the {Counted.Worlds(total)} of {region.Name}, and must hold a quarter";
+        return with * 100 < ControlShare * total ? $"with the houses that would follow, {with} of the {Counted.Worlds(total)} of {region.Name} would go: it takes three in five" : null;
     }
 
     /// <summary>The house goes over to the state. Alone, the Reach loses a house and resents it. With a region, the Reach either
@@ -690,7 +690,7 @@ public sealed class PolitySystem
             else if (years >= 2 && lead <= LoseLead) Dissolve(w, p, "it is beaten in the field");
             else if (years >= WinYears && share >= HoldShare && (lead >= WinLead || Will(w, p) <= 0))
             {
-                w.Log(lead >= WinLead ? $"{p.Name} has beaten what the Reach sent against it." : $"After {years} years the Reach has no more will to bring {p.Name} back.");
+                w.Log(lead >= WinLead ? $"{p.Name} has beaten what the Reach sent against it." : $"After {Counted.Years(years)} the Reach has no more will to bring {p.Name} back.");
                 Recognise(w, p);
             }
         }

@@ -86,7 +86,7 @@ public sealed class AmbitionSystem
             else continue;
             if (c.Id == w.ProtagonistId)
                 w.Tell("good", commands ? "You have earned your command by your rank, and you hold one. What you want now is to keep a fleet of your own." : "You have earned your command by your rank. What you want now is a fleet of your own to command.", "you");
-            else if (c.HouseId == mine) c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = "Has earned a command by rank, and wants a fleet of their own." };
+            else if (c.HouseId == mine) c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = $"Has earned a command by rank, and wants a fleet of {Pronoun.His(c)} own." };
         }
     }
 
@@ -97,12 +97,16 @@ public sealed class AmbitionSystem
         RegardBook.Move(w, from.Id, to.Id, delta, RegardBook.Ambition);
     }
 
-    public static string Wants(string goal) => goal switch
+    /// <summary>What a goal is, said of someone whose sex is not known ("a command of their own").</summary>
+    public static string Wants(string goal) => Wants(goal, "their");
+    /// <summary>What a goal is, said of this person ("a command of his own").</summary>
+    public static string Wants(string goal, Character c) => Wants(goal, Pronoun.His(c));
+    private static string Wants(string goal, string his) => goal switch
     {
-        "command_a_fleet" or "earn_a_command" => "a command of their own",
-        "amass_a_fortune" => "a fortune of their own",
+        "command_a_fleet" or "earn_a_command" => $"a command of {his} own",
+        "amass_a_fortune" => $"a fortune of {his} own",
         "restore_house_fortunes" => "to see the house rich again",
-        "master_the_senate" => "to rise in their service and be heard",
+        "master_the_senate" => $"to rise in {his} service and be heard",
         "outshine_all_rivals" => "to be the first of the house",
         "seize_the_throne" => "the seat of the house",
         "win_a_great_love" => "a great love",
@@ -118,18 +122,21 @@ public sealed class AmbitionSystem
         return u.Request switch
         {
             Command => $"asks for the command of {(w.Fleets.TryGetValue(u.RequestArg, out var f) ? f.Name : "a fleet")}",
-            Stake => $"asks the house to stake them {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
-            Word => "asks you to speak for their promotion",
+            Stake => $"asks the house to stake {Pronoun.Him(c)} {(int.TryParse(u.RequestArg, out int staked) ? Money.Credits(staked) : u.RequestArg + " credits")} to found a venture",
+            Word => $"asks you to speak for {Pronoun.His(c)} promotion",
             Heir => "asks to be named your heir",
             _ => ""
         };
     }
     public static string GrantCosts(World w, Character c) => c.Pursuit?.Request switch
     {
-        Command => "the admiral who has it now will not thank you",
+        // the one who commands it now thinks the worse of the head for it; with nobody in command, it costs nothing (docs/PERSONA_PLAYTEST.md, A2)
+        Command => w.Fleets.TryGetValue(c.Pursuit.RequestArg, out var asked) && w.Char(asked.AdmiralId) is { } now && now.Id != c.Id
+            ? now.Id == w.ProtagonistId ? "your own command of it" : $"the regard of {now.Name}, who has the command now"
+            : "nothing",
         Stake => $"{(int.TryParse(c.Pursuit.RequestArg, out int staked) ? Money.Credits(staked) : c.Pursuit.RequestArg + " credits")} from the treasury",
         Word => $"{WordInfluence} influence",
-        Heir => PassedOverBy(w, w.Protagonist, c) is { } loser ? $"the house's standing, a little, and the regard of {loser.Name}, who would have had it" : "the house's standing, a little, if someone stood before them",
+        Heir => PassedOverBy(w, w.Protagonist, c) is { } loser ? $"the house's standing, a little, and the regard of {loser.Name}, who would have had it" : "the house's standing, a little, if someone stood before " + Pronoun.Him(c),
         _ => ""
     };
 
@@ -137,7 +144,7 @@ public sealed class AmbitionSystem
 
     public string? AnswerRefusal(World w, Character? head, Character? who, bool grant, ActionPools? pools)
     {
-        if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Pursuit is not { Request.Length: > 0 } u) return "they have asked for nothing";
+        if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Pursuit is not { Request.Length: > 0 } u) return who != null ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} asked for nothing" : "they have asked for nothing";
         if (!grant) return null;
         var house = w.House(head.HouseId)!;
         return u.Request switch
@@ -145,7 +152,7 @@ public sealed class AmbitionSystem
             Command => ChargeSystem.NoCommandSays(w, who) ?? (CaesarSystem.Barred(w, who) ? $"the Senate had {who.Name} lay a command down" : null)   // an exile, or one a court or the Senate barred (docs/LADDER.md)
                 ?? (w.Fleets.TryGetValue(u.RequestArg, out var f) && f.OwnerId == house.Id ? null : "the fleet is gone"),
             Stake => house.Treasury.Credits >= int.Parse(u.RequestArg) ? null : "the treasury does not hold it",
-            Word => (pools?.Influence ?? 0) >= WordInfluence ? (who.CareerRank < (_careers.ById(who.CareerTrack)?.MaxRank ?? 0) ? null : "they are at the top of their service") : "no influence",
+            Word => (pools?.Influence ?? 0) >= WordInfluence ? (who.CareerRank < (_careers.ById(who.CareerTrack)?.MaxRank ?? 0) ? null : $"{Pronoun.He(who)} {Pronoun.Is(who)} at the top of {Pronoun.His(who)} service") : "no influence",
             Heir => NameHeirRefusal(w, head, who),   // one struck from the line asks, and cannot be granted it (docs/HOUSEHOLD.md)
             _ => null
         };
@@ -247,17 +254,17 @@ public sealed class AmbitionSystem
         Answer(w, head, who, false, executor, ctx);
         w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
         if (years <= 0) Regard(w, who, head, -NeverRegard);
-        w.Log(years > 0 ? $"{head.Name} tells {who.Name} not to ask again for {years} years." : $"{head.Name} tells {who.Name} never to ask again.");
+        w.Log(years > 0 ? $"{head.Name} tells {who.Name} not to ask again for {Counted.Years(years)}." : $"{head.Name} tells {who.Name} never to ask again.");
     }
     /// <summary>Lift a standing no: they may ask again when they next would.</summary>
     public static string? HearRefusal(World w, Character? head, Character? who) =>
-        head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId ? "not one of the house" : HushedUntil(w, who) == 0 ? "they are free to ask already" : null;
+        head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId ? "not one of the house" : HushedUntil(w, who) == 0 ? $"{Pronoun.He(who)} {Pronoun.Is(who)} free to ask already" : null;
     public static void Hear(World w, Character head, Character who) { w.WorldCounters.Remove(HushKey(who.Id)); w.Log($"{head.Name} lets {who.Name} ask again."); }
 
     public const int DeferRegard = 2;
     public static string? DeferRefusal(World w, Character? head, Character? who)
     {
-        if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Pursuit is not { Request.Length: > 0 } u) return "they have asked for nothing";
+        if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Pursuit is not { Request.Length: > 0 } u) return who != null ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} asked for nothing" : "they have asked for nothing";
         return u.Deferred ? "you have said not yet once: it is yes or no now" : null;
     }
     /// <summary>Not yet: the request stands and the wait for an answer begins again. It can be said once.</summary>
@@ -271,16 +278,16 @@ public sealed class AmbitionSystem
     public static string HelpSays(World w, Character c)
     {
         var u = c.Pursuit; if (u == null || u.Fulfilled) return "";
-        var house = w.House(c.HouseId);
+        var house = w.House(c.HouseId); string he = Pronoun.He(c), him = Pronoun.Him(c), his = Pronoun.His(c);
         return u.Goal switch
         {
-            "command_a_fleet" or "earn_a_command" => "A fleet to command: under Military, a fleet's Command. A rank in the navy and skill at tactics bring them nearer without one.",
-            "amass_a_fortune" => $"It is their own purse that counts: {Money.Show(c.Purse)} of the {Money.Show(FortuneAt)} they call a fortune. An allowance or a gift, under Purses and the will, or a venture settled on them.",
-            "restore_house_fortunes" => $"It is reckoned by what they have put into the house themselves: {Money.Show(u.Given)} of {Money.Show(GivenAt)}. A fuller purse of their own lets them give more.",
-            "master_the_senate" => "An office, or a rise in their service: back them when they stand (Senate, the ladder), or speak for their promotion when they ask.",
-            "outshine_all_rivals" => "They measure themselves against the best of the house: a tutor or a course of study (Dynasty, learning) and a higher rank close the gap.",
-            "seize_the_throne" => house != null && house.NamedHeirId == c.Id ? "They are your named heir." : "Only standing to inherit satisfies it: name them heir, in this panel, or do not.",
-            "win_a_great_love" => "Let them court whom they choose, and give your blessing when they ask: Dynasty, courtship.",
+            "command_a_fleet" or "earn_a_command" => $"A fleet to command: under Military, a fleet's Command. A rank in the navy and skill at tactics bring {him} nearer without one.",
+            "amass_a_fortune" => $"It is {his} own purse that counts: {Money.Show(c.Purse)} of the {Money.Show(FortuneAt)} {he} {Pronoun.Verb(c, "call", "calls")} a fortune. An allowance or a gift, under Purses and the will, or a venture settled on {him}.",
+            "restore_house_fortunes" => $"It is reckoned by what {he} {Pronoun.Verb(c, "have", "has")} put into the house {Pronoun.Himself(c)}: {Money.Show(u.Given)} of {Money.Show(GivenAt)}. A fuller purse of {his} own lets {him} give more.",
+            "master_the_senate" => $"An office, or a rise in {his} service: back {him} when {he} {Pronoun.Verb(c, "stand", "stands")} (Senate, the ladder), or speak for {his} promotion when {he} {Pronoun.Verb(c, "ask", "asks")}.",
+            "outshine_all_rivals" => $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "measure", "measures")} {Pronoun.Himself(c)} against the best of the house: a tutor or a course of study (Dynasty, learning) and a higher rank close the gap.",
+            "seize_the_throne" => house != null && house.NamedHeirId == c.Id ? $"{Pronoun.HeCap(c)} {Pronoun.Is(c)} your named heir." : $"Only standing to inherit satisfies it: name {him} heir, in this panel, or do not.",
+            "win_a_great_love" => $"Let {him} court whom {he} {Pronoun.Verb(c, "choose", "chooses")}, and give your blessing when {he} {Pronoun.Verb(c, "ask", "asks")}: Dynasty, courtship.",
             _ => ""
         };
     }
@@ -311,11 +318,11 @@ public sealed class AmbitionSystem
         var house = head != null ? w.House(head.HouseId) : null;
         if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of the house can";
         if (forWhom?.Alive != true || forWhom.HouseId != house.Id || forWhom.Id == head.Id) return "not one of your house";
-        if (Quarrel(w, forWhom) is not { } q) return "they quarrel with nobody";
+        if (Quarrel(w, forWhom) is not { } q) return $"{Pronoun.He(forWhom)} {Pronoun.Verb(forWhom, "quarrel", "quarrels")} with nobody";
         if (q.prize.StartsWith("the office", StringComparison.Ordinal))
-            return CourtshipSystem.Wilful(q.other) && w.FamilyAutonomy > 0 ? $"{q.other.Name} will not take their name down at your word: it is their name, and they are not one to be told" : null;
+            return CourtshipSystem.Wilful(q.other) && w.FamilyAutonomy > 0 ? $"{q.other.Name} will not take {Pronoun.His(q.other)} name down at your word: it is {Pronoun.His(q.other)} name, and {Pronoun.He(q.other)} {Pronoun.Is(q.other)} not one to be told" : null;
         if (q.prize.StartsWith("the command", StringComparison.Ordinal))
-            return forWhom.Pursuit is { Request: Command } ? AnswerRefusal(w, head, forWhom, true, pools) : "they have not asked for the command";
+            return forWhom.Pursuit is { Request: Command } ? AnswerRefusal(w, head, forWhom, true, pools) : $"{Pronoun.He(forWhom)} {Pronoun.Verb(forWhom, "have", "has")} not asked for the command";
         return NameHeirRefusal(w, head, forWhom);
     }
     /// <summary>What finding for one moves: what they think the better of the head, what the other thinks the worse of the head, and
@@ -333,7 +340,7 @@ public sealed class AmbitionSystem
     public string SettleSays(World w, Character head, Character forWhom)
     {
         if (Quarrel(w, forWhom) is not { } q) return "";
-        string does = q.prize.StartsWith("the office", StringComparison.Ordinal) ? $"{q.other.Name} takes their name down and {forWhom.Name} stands alone for the house."
+        string does = q.prize.StartsWith("the office", StringComparison.Ordinal) ? $"{q.other.Name} takes {Pronoun.His(q.other)} name down and {forWhom.Name} stands alone for the house."
             : q.prize.StartsWith("the command", StringComparison.Ordinal) ? $"{forWhom.Name} is given {q.prize}, and {q.other.Name} is told no."
             : $"{forWhom.Name} is named heir to the house.";
         var m = SettleMoves(w, head, forWhom);
@@ -352,7 +359,7 @@ public sealed class AmbitionSystem
         RegardBook.Set(w, other.Id, head.Id, Math.Clamp(before - moves.otherLoss, -100, 100), RegardBook.Ambition);
         RegardBook.Set(w, other.Id, forWhom.Id, Math.Clamp(between - moves.between, -100, 100), RegardBook.Ambition);
         if (other.Pursuit != null) { other.Pursuit.StoodAside = prize; other.Pursuit.RivalId = ""; other.Pursuit.RivalPrize = ""; other.Pursuit.Note = $"Told by the head to leave {prize} to {forWhom.Name}."; }
-        if (forWhom.Pursuit != null) { forWhom.Pursuit.RivalId = ""; forWhom.Pursuit.RivalPrize = ""; forWhom.Pursuit.Note = $"The head found for them over {prize}."; }
+        if (forWhom.Pursuit != null) { forWhom.Pursuit.RivalId = ""; forWhom.Pursuit.RivalPrize = ""; forWhom.Pursuit.Note = $"The head found for {Pronoun.Him(forWhom)} over {prize}."; }
         forWhom.Flags.Remove(QuarrelFirst); forWhom.Flags.Remove(QuarrelSecond); other.Flags.Remove(QuarrelFirst); other.Flags.Remove(QuarrelSecond);
         w.WorldCounters[SettledCounter] = w.Counter(SettledCounter) + 1;
         w.Log($"{head.Name} settles it: {prize} is {forWhom.Name}'s to try for, and {other.Name} is told to leave it.");
@@ -432,8 +439,8 @@ public sealed class AmbitionSystem
                 // three times they tried and failed: they give it up and turn to something else
                 string[] other = { "amass_a_fortune", "restore_house_fortunes", "outshine_all_rivals", "master_the_senate", "win_a_great_love" };
                 string was = u.Goal; c.Ambition = other.First(n => n != was); c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = "Gave the old hope up, and has taken another." };
-                LifeSystem.Note(w, c, "failure", $"Gave up on what they had wanted: {Wants(was)}."); if (u.Helped == 0) Regard(w, c, p, -4, floor: -50); Mark(w, GaveUpFlag);
-                w.Log($"{c.Name} has failed {GiveUpAfter} times at what {Pronoun.He(c)} wanted ({Wants(was)}) and gives it up.");
+                LifeSystem.Note(w, c, "failure", $"Gave up on what {Pronoun.He(c)} had wanted: {Wants(was, c)}."); if (u.Helped == 0) Regard(w, c, p, -4, floor: -50); Mark(w, GaveUpFlag);
+                w.Log($"{c.Name} has failed {GiveUpAfter} times at what {Pronoun.He(c)} wanted ({Wants(was, c)}) and gives it up.");
                 continue;
             }
             if (u.Fulfilled)
@@ -443,7 +450,7 @@ public sealed class AmbitionSystem
                 {
                     string[] next = { "outshine_all_rivals", "master_the_senate", "amass_a_fortune", "restore_house_fortunes", "command_a_fleet" };
                     c.Ambition = next.First(n => n != u.Goal && !(n == "command_a_fleet" && u.Goal == "earn_a_command"));
-                    c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = "Has set their mind on something new." };
+                    c.Pursuit = new Pursuit { Goal = c.Ambition, Since = w.Turn, Note = $"Has set {Pronoun.His(c)} mind on something new." };
                 }
                 continue;
             }
@@ -461,7 +468,7 @@ public sealed class AmbitionSystem
                     if (mine != null) { u.Progress = Math.Min(100, u.Progress + 34); u.Note = mine.OwnerId == house.Id ? $"Commands {mine.Name}." : $"Commands {mine.Name}, of {w.House(mine.OwnerId)?.Name ?? mine.OwnerId}, by service."; break; }
                     var fleets = w.Fleets.Values.Where(f => f.OwnerId == house.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
                     u.Progress = Math.Min(60, c.CareerRank * 12 + c.Skill("tactics") * 4);
-                    if (fleets.Count == 0) { u.Note = "The house keeps no ships. They look to their own service."; if (mayAsk && canRise) Ask(w, c, Word, ""); break; }
+                    if (fleets.Count == 0) { u.Note = $"The house keeps no ships. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "look", "looks")} to {Pronoun.His(c)} own service."; if (mayAsk && canRise) Ask(w, c, Word, ""); break; }
                     // the fleet whose admiral they think they could better
                     var want = fleets.Select(f => (f, adm: w.Char(f.AdmiralId))).Where(x => x.adm == null || (x.adm.Id != p.Id && x.adm.Skill("tactics") < c.Skill("tactics")))
                         .OrderBy(x => x.adm?.Skill("tactics") ?? -1).ThenBy(x => x.f.Id, StringComparer.Ordinal).Select(x => x.f).FirstOrDefault();
@@ -477,7 +484,7 @@ public sealed class AmbitionSystem
                     {
                         // one who means to see the house rich again keeps little back while it is poor, and a third while it is only thin
                         int spare = c.Purse - RestoreKeeps; int gift = house.Treasury.Credits < PoorAt ? spare : Math.Max(1, spare / 3);
-                        c.Purse -= gift; house.Treasury.Credits += gift; u.Given += gift; u.Note = $"Put {Money.Credits(gift)} of their own into the house.";
+                        c.Purse -= gift; house.Treasury.Credits += gift; u.Given += gift; u.Note = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house.";
                     }
                     // what they founded goes on bringing in money, and they count that as theirs to have given
                     if (restore) u.Given += w.BusinessesOf(house.Id).Where(b => b.FounderId == c.Id).Sum(b => Math.Max(1, b.Level) * VentureCounts);
@@ -485,7 +492,7 @@ public sealed class AmbitionSystem
                     bool hasVenture = w.Founders.Values.Contains(c.Id) || w.Businesses.Values.Any(b => b.FounderId == c.Id);
                     if (!hasVenture && cheapest > 0 && c.Purse >= cheapest + 3 && Found(w, house, c, executor, ctx, fromPurse: true)) break;
                     if (!hasVenture && mayAsk && cheapest > 0 && c.Purse < cheapest + 3 && house.Treasury.Credits >= cheapest + 20 && Opening(w, house, c, ctx, cheapest * 2) is { } open) Ask(w, c, Stake, open.cost.ToString());
-                    else if (u.Note.Length == 0) u.Note = hasVenture ? "Minds what they founded." : "Saves what they can.";
+                    else if (u.Note.Length == 0) u.Note = hasVenture ? $"Minds what {Pronoun.He(c)} founded." : $"Saves what {Pronoun.He(c)} can.";
                     break;
                 }
                 case "master_the_senate":
@@ -495,7 +502,7 @@ public sealed class AmbitionSystem
                     int climbed = (c.Cursus.Contains(LadderSystem.Quaestor) ? 25 : 0) + (c.Cursus.Contains(LadderSystem.Aedile) ? 15 : 0) + (c.Cursus.Contains(LadderSystem.Praetor) ? 45 : 0);
                     u.Progress = office ? 100 : Math.Min(100, c.CareerRank * 8 + c.Skill("oratory") * 4 + climbed);
                     var sits = LadderSystem.Seat(w, c.Id); var stands = w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id);
-                    u.Note = office ? "Holds an office of state." : sits != null ? $"Sits as {sits.OfficeId}." : stands != null ? $"Is standing for {stands.RungId}." : "Works at their service and their speaking.";
+                    u.Note = office ? "Holds an office of state." : sits != null ? $"Sits as {sits.OfficeId}." : stands != null ? $"Is standing for {stands.RungId}." : $"Works at {Pronoun.His(c)} service and {Pronoun.His(c)} speaking.";
                     if (!office && mayAsk && canRise) Ask(w, c, Word, "");
                     break;
                 }
@@ -504,7 +511,7 @@ public sealed class AmbitionSystem
                     var rival = members.Where(m => m.Id != c.Id).OrderByDescending(Standing).ThenBy(m => m.Id, StringComparer.Ordinal).FirstOrDefault();
                     if (rival == null) { u.Progress = 100; u.Note = "There is nobody of the house to outshine."; break; }
                     int lead = Standing(c) - Standing(rival); u.Progress = Math.Clamp(50 + lead * 5, 0, 100);
-                    u.Note = lead > 0 ? $"Ahead of {rival.Name}, and means to stay there." : $"Measures themselves against {rival.Name}.";
+                    u.Note = lead > 0 ? $"Ahead of {rival.Name}, and means to stay there." : $"Measures {Pronoun.Himself(c)} against {rival.Name}.";
                     Regard(w, c, rival, -1, floor: -30); Regard(w, rival, c, -1, floor: -30);
                     if (mayAsk && canRise && lead <= 0) Ask(w, c, Word, "");
                     break;
@@ -513,7 +520,7 @@ public sealed class AmbitionSystem
                 {
                     if (heir?.Id == c.Id) { u.Progress = 100; u.Note = "Stands to inherit, and knows it."; break; }
                     int lead = heir != null ? Standing(c) - Standing(heir) : 10; u.Progress = Math.Clamp(45 + lead * 4, 0, 95);
-                    u.Note = heir != null ? $"Thinks themselves fitter than {heir.Name}." : "Sees the seat with nobody before it.";
+                    u.Note = heir != null ? $"Thinks {Pronoun.Himself(c)} fitter than {heir.Name}." : "Sees the seat with nobody before it.";
                     if (mayAsk && u.Progress >= 55) Ask(w, c, Heir, "");
                     break;
                 }
@@ -521,7 +528,7 @@ public sealed class AmbitionSystem
                 {
                     var m = w.MarriageOf(c.Id); var suit = w.Courtships.FirstOrDefault(s => s.SuitorId == c.Id && !s.Incoming);
                     u.Progress = m is { Kind: CourtshipSystem.Love } ? 100 : suit != null ? Math.Min(90, suit.Favour) : 0;
-                    u.Note = m is { Kind: CourtshipSystem.Love } ? "Married for love." : m != null ? "Married, and not for love." : suit != null ? $"Is courting {w.Char(suit.TargetId)?.Name}." : "Has not found them yet.";
+                    u.Note = m is { Kind: CourtshipSystem.Love } ? "Married for love." : m != null ? "Married, and not for love." : suit != null ? $"Is courting {w.Char(suit.TargetId)?.Name}." : "Has not found one yet.";
                     break;
                 }
                 default: u.Note = ""; break;
@@ -530,14 +537,14 @@ public sealed class AmbitionSystem
             if (u.Progress >= 100 && !u.Fulfilled)
             {
                 u.Fulfilled = true; u.FulfilledTurn = w.Turn; u.Request = ""; u.RequestArg = ""; c.Flags.Remove(AskingChar); c.Flags.Add(FulfilledChar); Mark(w, FulfilledFlag);
-                Regard(w, c, p, 4 + 6 * Math.Min(2, u.Helped)); LifeSystem.Note(w, c, "fulfilled", $"Had what they had wanted: {Wants(u.Goal)}.");
-                w.Log($"{c.Name} has what {Pronoun.He(c)} wanted: {Wants(u.Goal)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knows")} what {p.Name} did toward it." : "")}");
+                Regard(w, c, p, 4 + 6 * Math.Min(2, u.Helped)); LifeSystem.Note(w, c, "fulfilled", $"Had what {Pronoun.He(c)} had wanted: {Wants(u.Goal, c)}.");
+                w.Log($"{c.Name} has what {Pronoun.He(c)} wanted: {Wants(u.Goal, c)}.{(u.Helped > 0 ? $" {Pronoun.HeCap(c)} {Pronoun.Verb(c, "know", "knows")} what {p.Name} did toward it." : "")}");
             }
             else if (!u.Fulfilled && w.Turn - u.Since >= ThwartedAfter && u.Progress < 30 && u.Refused > u.Helped)
             {
                 // years of wanting it, little to show, and the head has said no more often than yes
                 Regard(w, c, p, -1, floor: -50);
-                if (c.Flags.Add(ThwartedChar)) { Mark(w, ThwartedFlag); w.Log($"{c.Name} has wanted {Wants(u.Goal)} for {w.Turn - u.Since} years and is no nearer it."); }
+                if (c.Flags.Add(ThwartedChar)) { Mark(w, ThwartedFlag); w.Log($"{c.Name} has wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and is no nearer it."); }
             }
             if (u.Request.Length > 0) w.WorldFlags.Add(AskingFlag);
         }
@@ -567,7 +574,7 @@ public sealed class AmbitionSystem
             foreach (var m in withB) Regard(w, m, a, -SideRegard, floor: -40);
             if (withA.Count + withB.Count > 0)
             {
-                a.Pursuit.Note = (a.Pursuit.Note + $" {withA.Count} of the house with them, {withB.Count} against.").Trim(); b.Pursuit.Note = (b.Pursuit.Note + $" {withB.Count} of the house with them, {withA.Count} against.").Trim();
+                a.Pursuit.Note = (a.Pursuit.Note + $" {withA.Count} of the house with {Pronoun.Him(a)}, {withB.Count} against.").Trim(); b.Pursuit.Note = (b.Pursuit.Note + $" {withB.Count} of the house with {Pronoun.Him(b)}, {withA.Count} against.").Trim();
             }
             if (fresh && !w.HasFlag(QuarrelFlag))
             {
@@ -590,11 +597,11 @@ public sealed class AmbitionSystem
     {
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return ("only the head of the house can", "", 0);
         if (who?.Alive != true || who.HouseId != house.Id || who.Id == head.Id) return ("not one of your house", "", 0);
-        int failed = w.Counter(VentureSystem.FailedFounderKey(who.Id)); if (failed <= 0) return ("nothing they founded has failed", "", 0);
-        if (w.Turn - failed > SecondStartYears) return ("it is too long ago: they have given it up", "", 0);
-        if (w.Businesses.Values.Any(b => b.FounderId == who.Id && b.OwnerId == house.Id) || w.Founders.Values.Contains(who.Id)) return ("they have a venture of their own again", "", 0);
+        int failed = w.Counter(VentureSystem.FailedFounderKey(who.Id)); if (failed <= 0) return ($"nothing {Pronoun.He(who)} founded has failed", "", 0);
+        if (w.Turn - failed > SecondStartYears) return ($"it is too long ago: {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} given it up", "", 0);
+        if (w.Businesses.Values.Any(b => b.FounderId == who.Id && b.OwnerId == house.Id) || w.Founders.Values.Contains(who.Id)) return ($"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} a venture of {Pronoun.His(who)} own again", "", 0);
         var open = Opening(w, house, who, ctx, house.Treasury.Credits);
-        return open == null ? ("the treasury can found nothing for them now", "", 0) : (null, open.Value.def.Name, open.Value.cost);
+        return open == null ? ($"the treasury can found nothing for {Pronoun.Him(who)} now", "", 0) : (null, open.Value.def.Name, open.Value.cost);
     }
     /// <summary>The head stakes a founder whose venture failed to another. It is the house's money and the founder's venture;
     /// the failure is not forgotten, but it is no longer the last word.</summary>

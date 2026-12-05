@@ -13,6 +13,8 @@ public static class Pronoun
     public static string His(Character c) => F(c) ? "her" : M(c) ? "his" : "their";
     /// <summary>"hers" or "his" standing alone ("it is hers"); "theirs" when the sex is not known.</summary>
     public static string Hers(Character c) => F(c) ? "hers" : M(c) ? "his" : "theirs";
+    /// <summary>"himself" or "herself" ("answers it himself"); "themselves" when the sex is not known.</summary>
+    public static string Himself(Character c) => F(c) ? "herself" : M(c) ? "himself" : "themselves";
     /// <summary>He or she with a capital, to open a sentence.</summary>
     public static string HeCap(Character c) => F(c) ? "She" : M(c) ? "He" : "They";
     public static string HisCap(Character c) => F(c) ? "Her" : M(c) ? "His" : "Their";

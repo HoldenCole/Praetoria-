@@ -486,7 +486,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.StartsWith(kin.Name + " is in exile", ServiceSystem.FreeRefusal(w, kin));
         Assert.Empty(TriumphSystem.HomeFor(w, mine.Id));                                                                               // the gate no longer says they are home
         w.Turn++; YearEnd(tc, w); w.Turn++; YearEnd(tc, w);
-        Assert.DoesNotContain(w.News, n => n.Text.Contains("the Senate had them lay a command down")); Assert.DoesNotContain(w.History, e => e.Text.Contains("has no command to take up"));
+        Assert.DoesNotContain(w.News, n => n.Text.Contains("the Senate had") && n.Text.Contains("lay a command down")); Assert.DoesNotContain(w.History, e => e.Text.Contains("has no command to take up"));
 
         // should one abroad still have the year at home open, nothing holds the fleet for them, every refusal gives the exile, and the year's end says so
         var (tc2, w2, me2, mine2, ctx2) = Start(); var f2 = Legion(w2, mine2, me2);

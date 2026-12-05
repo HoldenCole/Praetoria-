@@ -214,7 +214,7 @@ public sealed partial class HouseholdSystem
         if (target == null || theirHead == null) { d.LastReport = "There was nobody to call on."; return; }
         if (w.AtWar(target.Id, house.Id)) { d.LastReport = $"{target.Name} is at war with us and would not receive an envoy."; return; }
         int before = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0; theirHead.Flags.Add(EnvoyTargetChar);
-        if (before >= EnvoyCap) { d.LastReport = $"{theirHead.Name} of {target.Name} already thinks as well of you as an envoy can make them ({before:+0;-0;0})."; return; }
+        if (before >= EnvoyCap) { d.LastReport = $"{theirHead.Name} of {target.Name} already thinks as well of you as an envoy can make {Pronoun.Him(theirHead)} ({before:+0;-0;0})."; return; }
         house.Treasury.Credits -= cost;
         // one with no gift for it, sent to a head who thinks ill of the house, is one year in three shown the door
         if (skill == 0 && before <= -30 && Hash($"{holder.Id}:snub:{target.Id}:{w.Turn}") % 3 == 0)
@@ -224,7 +224,7 @@ public sealed partial class HouseholdSystem
         }
         Regard(w, theirHead, head, Math.Min(gain, EnvoyCap - before)); int after = w.GetRelationship(theirHead.Id, head.Id)?.Disposition ?? 0;
         if (before < EnvoyWarmAt && after >= EnvoyWarmAt) { Mark(w, EnvoyWarmFlag); w.Log($"{holder.Name} has made a friend of {theirHead.Name} of {target.Name} for {house.Name}."); }
-        d.LastReport = $"Called on {theirHead.Name} of {target.Name} with gifts ({Money.Credits(cost)}). They think {after:+0;-0;0} of you now, from {before:+0;-0;0}.";
+        d.LastReport = $"Called on {theirHead.Name} of {target.Name} with gifts ({Money.Credits(cost)}). {Pronoun.HeCap(theirHead)} {Pronoun.Verb(theirHead, "think", "thinks")} {after:+0;-0;0} of you now, from {before:+0;-0;0}.";
     }
 
     /// <summary>The advocate: every suit naming the house is pleaded without the head's influence, and one plainly lost is settled

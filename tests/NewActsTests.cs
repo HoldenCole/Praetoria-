@@ -403,8 +403,8 @@ public class NewActsTests
         var elder = w.LivingCharacters().Where(x => x.HouseId == mine.Id && x.Id != young.Id).OrderBy(x => x.Id, StringComparer.Ordinal).First();
         elder.CareerTrack = "law"; elder.CareerRank = Math.Max(elder.CareerRank, consul.MinRank); foreach (var r in offices.Rungs) elder.Cursus.Add(r.Id); elder.Age = consul.MinAge - 3; w.WorldCounters.Remove(LadderSystem.BarredKey(elder.Id));
         string relaxed = SenateActs.ToHouse(w, mine, law.DefaultOption, law.Option("relaxed")!, offices);
-        Assert.Contains($"{young.Name} ({young.Age}) could stand for {aedile.Name.ToLowerInvariant()} at once, where now they wait for {aedile.MinAge}", relaxed);
-        Assert.Contains($"{elder.Name} ({elder.Age}) could stand for consul at once, where now they wait for {consul.MinAge}", relaxed);
+        Assert.Contains($"{young.Name} ({young.Age}) could stand for {aedile.Name.ToLowerInvariant()} at once, where now {Pronoun.He(young)} {Pronoun.Verb(young, "wait", "waits")} for {aedile.MinAge}", relaxed);
+        Assert.Contains($"{elder.Name} ({elder.Age}) could stand for consul at once, where now {Pronoun.He(elder)} {Pronoun.Verb(elder, "wait", "waits")} for {consul.MinAge}", relaxed);
         Assert.DoesNotContain(" it waits", relaxed);
         Assert.Equal(2, SenateActs.Interest(w, mine, law.DefaultOption, law.Option("relaxed")!, offices));   // two of the house would stand sooner
         elder.Age = consul.MinAge + 2; young.Age = aedile.MinAge + 2;

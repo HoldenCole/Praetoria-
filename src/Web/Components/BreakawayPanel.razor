@@ -127,7 +127,7 @@
         {
             string rid = r.Id; var (mine, with, total, backers) = PolitySystem.Control(w, house, r.Id); var (temper, why) = ps.Temper(w, house, r.Id);
             string? no = new SecessionCommand(pid, SecessionCommand.Declare, rid, _form, ps).Refusal(G.Ctx);
-            string holdLine = "You hold " + mine + " of its " + total + " worlds" + (backers.Count > 0 ? "; with " + string.Join(", ", backers.Select(b => b.Name)) + ", " + with : "; nobody else there would follow you") + ".";
+            string holdLine = "You hold " + mine + " of its " + Counted.Worlds(total) + (backers.Count > 0 ? "; with " + string.Join(", ", backers.Select(b => b.Name)) + ", " + with : "; nobody else there would follow you") + ".";
             var alone = ps.StandAlone(w, house, r.Id);
             var here = PolitySystem.Neighbours(w, house).Where(h => w.Holdings.Values.Any(x => x.IsPlanet && x.OwnerId == h.Id && w.Galaxy!.System(x.SystemId)?.RegionId == rid)).ToList();
             string temperLine = (temper <= 0 ? "The Reach would let it go" : "The Reach would fight for it (will " + temper + ")") + (why.Count > 0 ? ": " + string.Join("; ", why) + "." : ".");

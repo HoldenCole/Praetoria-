@@ -219,8 +219,8 @@ public sealed class RaiseFleetCommand : ICommand
         if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[_rules.DefaultClass] = fleet.Strength;   // materialise the default composition
         fleet.Ships[cls.Id] = fleet.Ships.GetValueOrDefault(cls.Id) + _count;
         fleet.Recount();
-        w.Log(_count == 1 ? $"{fleet.Name} takes on a {cls.Name.ToLowerInvariant()} at {h.Name} ({fleet.Strength} hulls)."
-            : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({fleet.Strength} hulls).");
+        w.Log(_count == 1 ? $"{fleet.Name} takes on a {cls.Name.ToLowerInvariant()} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
+            : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)}).");
         w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + _count;
     }
 }
@@ -684,7 +684,7 @@ public sealed class MergeFleetsCommand : ICommand
         w.Fleets.Remove(a.Id); w.Intel.Remove(a.Id);
         FleetSystem.RefreshAdmiralFlags(w);
         string commands = FleetSystem.AdmiralOf(w, b) is { } adm ? $"; {adm.Name} commands it" : FleetSystem.CaptainOf(w, b) is { } cap ? $"; its captain, {cap.Name}, commands it" : "";
-        w.Log($"{a.Name} is folded into {b.Name} ({b.Strength} hulls){commands}.");
+        w.Log($"{a.Name} is folded into {b.Name} ({Counted.Hulls(b.Strength)}){commands}.");
     }
 }
 

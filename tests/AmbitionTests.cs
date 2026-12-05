@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -32,7 +33,7 @@ public class AmbitionTests
         var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "officer", "command_a_fleet"); c.Skills["tactics"] = 9;
         var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).First(); var sitting = Kin(w, mine, me, "sitting", ""); fleet.AdmiralId = sitting.Id;
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
-        Assert.Equal("they have asked for nothing", new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, tc.Ambitions).Refusal(ctx));
+        Assert.Equal($"{Pronoun.He(c)} {Pronoun.Verb(c, "have", "has")} asked for nothing", new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, tc.Ambitions).Refusal(ctx));
         Years(tc, w, ctx, 2); Assert.Equal(AmbitionSystem.Command, c.Pursuit!.Request);
         Assert.Contains("under Military", AmbitionSystem.HelpSays(w, c));                         // what would help is said whether or not they ask
         // not yet: the request stands, the wait begins again, and it costs less than a no

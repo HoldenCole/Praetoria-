@@ -126,13 +126,13 @@ public static class ProfileProjection
         if (c.Life?.Friends.ContainsKey(me.Id) == true) why.Add($"an old friend, since year {c.Life.Friends[me.Id]}");
         if (c.Life?.Enemies.ContainsKey(me.Id) == true) why.Add($"an old enemy, since year {c.Life.Enemies[me.Id]}");
         if (c.PatronId == me.Id) why.Add("your client"); else if (me.PatronId == c.Id) why.Add("your patron");
-        if (c.MentorId == me.Id) why.Add("you are their mentor"); else if (me.MentorId == c.Id) why.Add("your mentor");
+        if (c.MentorId == me.Id) why.Add($"you are {Pronoun.His(c)} mentor"); else if (me.MentorId == c.Id) why.Add("your mentor");
         if (theirHouse != null && theirHouse.Id != me.HouseId)
         {
             if (w.AtWar(theirHouse.Id, me.HouseId)) why.Add("your houses are at war");
             var mine = FactionSystem.Of(w, me.HouseId); var theirs = FactionSystem.Of(w, theirHouse.Id);
             if (mine != null && theirs != null) why.Add(mine.Id == theirs.Id ? "of your bench in the Senate" : "of another bench in the Senate");
-            if (WealthSystem.FavourOwed(w, theirHouse.Id, me.HouseId)) why.Add("their house owes yours a favour"); else if (WealthSystem.FavourOwed(w, me.HouseId, theirHouse.Id)) why.Add("your house owes theirs a favour");
+            if (WealthSystem.FavourOwed(w, theirHouse.Id, me.HouseId)) why.Add($"{Pronoun.His(c)} house owes yours a favour"); else if (WealthSystem.FavourOwed(w, me.HouseId, theirHouse.Id)) why.Add("your house owes theirs a favour");
         }
         return why;
     }

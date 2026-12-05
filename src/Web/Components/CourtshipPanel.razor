@@ -281,7 +281,7 @@
     private const string DivKey = "div:", BrkKey = "brk:";
     private void Ask(string what, string id) => _confirm = what + id;
     private static string First(string name) => name.Split(' ')[0];
-    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{n} years";
+    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{Counted.Years(n)}";
     private static string DivorceTip(World w, Marriage m, House? theirs) =>
         $"Divorce\nThe house loses standing{(w.IsImperium ? " (more under a throne)" : "")}; {(theirs == null ? "their family" : theirs.Name)} takes it as an insult{(m.Estranged ? ", less so as they already live apart" : "")}{(m.Dowry > 0 ? "; the dowry goes back" : "")}. The children stay.";
     /// <summary>The family's answer is "verdict: why"; the verdict is coloured and the reason stays in ink, so no whole sentence is red

@@ -135,7 +135,7 @@
                         </div>
                     }
                     @if (honors.Count > 0) { <div class="you-kv"><span class="k">Honours</span><span class="v">@string.Join(", ", honors)</span><span></span></div> }
-                    @if (flags.Count > 0) { <div class="you-kv"><span class="k">Marked as</span><span class="v you-marks">@foreach (var f in flags) { <em class="mark-word" title="@Marks.Tip(f)">@Marks.Label(f)</em> }</span><span></span></div> }
+                    @if (flags.Count > 0) { <div class="you-kv"><span class="k">Marked as</span><span class="v you-marks">@for (int i = 0; i < flags.Count; i++) { var f = flags[i]; @if (i > 0) { <span class="mark-sep">, </span> }<em class="mark-word" title="@Marks.Tip(f, p, you: true)">@Marks.Label(f, p, you: true)</em> }</span><span></span></div> }
                     <div class="you-kv" title="Yours, not the house's: physicians, gifts and bribes 'of your own' are paid from it, and it goes by your will. Move coin between the two in House, under Purses and the will.">
                         <span class="k">Your own purse</span><span class="v">Apart from the house's treasury</span><span class="ui-cell"><Icon Name="credits" Tone="brass" Size="17" />@Money.Show(p.Purse)</span>
                     </div>

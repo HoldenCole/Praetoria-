@@ -554,7 +554,7 @@ public class EdictTests
         // the player is told, and told whose purse it came out of
         var told = w.News.Last(n => n.Seq > before);
         Assert.Equal("laws", told.Target); Assert.Contains($"{kin.Name} of your house, consul, proclaims a corn dole for the whole Reach", told.Text);
-        Assert.Contains("and pays the 1,000 credits out of their own purse", told.Text); Assert.True(Plain(told.Text));
+        Assert.Contains($"and pays the 1,000 credits out of {Pronoun.His(kin)} own purse", told.Text); Assert.True(Plain(told.Text));
         // a relative short of coin is refused for want of their own, however full the house's treasury
         mine.Treasury.Credits = 300; kin.Purse = 1; Assert.Equal("needs 800 credits of your own, and you have 100", No(w, Issue(kin, "close_lanes")));
         // and only that relative may take the edict back: the Senate's refusal does not send the player to a button there is not

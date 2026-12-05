@@ -526,7 +526,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} spoke well, in public, of what they had been taught and who had taught it. It was the right thing and it was also true."
+              "text": "{self.name} spoke well, in public, of what {self.he} had been taught and who had taught it. It was the right thing and it was also true."
             }
           ]
         },

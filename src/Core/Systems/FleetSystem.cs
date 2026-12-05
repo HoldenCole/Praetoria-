@@ -483,7 +483,7 @@ public sealed class FleetSystem
         if (burnedAYear <= 0) return new FuelOutlook(inTanks, 0, brought, -1, brought > 0 ? $"{inTanks} in the tanks · nothing is burning it, and {brought} comes up a year" : $"{inTanks} in the tanks · nothing is burning it");
         if (netAYear >= 0) return new FuelOutlook(inTanks, burnedAYear, brought, -1, $"{inTanks} in the tanks · {brought} comes up a year and {burnedAYear} is burned: the tanks " + (netAYear > 0 ? $"fill by {netAYear} a year" : "hold level"));
         int years = inTanks / -netAYear;
-        string end = years == 0 ? "dry within the year" : years == 1 ? "dry in a year" : $"dry in {years} years";
+        string end = years == 0 ? "dry within the year" : years == 1 ? "dry in a year" : $"dry in {Counted.Years(years)}";
         return new FuelOutlook(inTanks, burnedAYear, brought, years, $"{inTanks} in the tanks · {(brought > 0 ? brought + " comes up a year" : "none comes up")} and {burnedAYear} is burned: {-netAYear} short each year, {end}");
     }
 
@@ -522,7 +522,7 @@ public sealed class FleetSystem
                 else victim.Strength -= 1;
                 if (victim.Strength <= 0) { w.Fleets.Remove(victim.Id); w.Intel.Remove(victim.Id); }
                 w.WorldCounters["laid_up"] = w.Counter("laid_up") + 1;
-                w.Log($"Dry these {turns} years, {house.Name} lays up a hull of {victim.Name} for want of helium-3.");
+                w.Log($"Dry these {Counted.Years(turns)}, {house.Name} lays up a hull of {victim.Name} for want of helium-3.");
             }
         }
     }
@@ -688,7 +688,7 @@ public sealed class FleetSystem
             return flag.Id == f.Id ? $"{c.Name} is its admiral: nobody is admiral and captain at once" : $"{c.Name} is admiral of {flag.Name}: nobody is admiral and captain at once";
         if (ChargeSystem.NoCommandSays(w, c) is { } away) return away;   // in exile, or a court's order, said before a year at home
         if (TriumphSystem.HomeRefusal(w, c) is { } home) return home;   // home for a triumph (docs/CAESAR.md)
-        if (CaesarSystem.Barred(w, c)) return "the Senate had them lay a command down";
+        if (CaesarSystem.Barred(w, c)) return $"the Senate had {Pronoun.Him(c)} lay a command down";
         if (Captive(c)) return $"{c.Name} is a prisoner of war, and holds no command until the war is over";
         return null;
     }

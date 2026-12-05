@@ -156,8 +156,8 @@ public static class LifeSystem
         }
         if (c.Id == p.Id || p.Life == null) return;
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
-        { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {w.Turn - since} years."); }
-        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {w.Turn - hated} years."); }
+        { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}."); }
+        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}."); }
         p.Life.Friends.Remove(c.Id); p.Life.Enemies.Remove(c.Id);
     }
 
@@ -219,14 +219,14 @@ public static class LifeSystem
             if (frail || (ours && c.Id != p!.Id && c.Age >= KinRetireAge))
             {
                 bool laidDown = false;
-                if (ServiceSystem.Held(w, c) != null) { ServiceSystem.Leave(w, c, frail ? $"{c.Name} is too frail for the sea" : $"{c.Name} has laid down their work, full of years"); laidDown = true; }   // a command by service ends with its reason told (docs/MILITARY.md)
+                if (ServiceSystem.Held(w, c) != null) { ServiceSystem.Leave(w, c, frail ? $"{c.Name} is too frail for the sea" : $"{c.Name} has laid down {Pronoun.His(c)} work, full of years"); laidDown = true; }   // a command by service ends with its reason told (docs/MILITARY.md)
                 foreach (var fl in w.Fleets.Values.Where(x => x.AdmiralId == c.Id)) { fl.AdmiralId = ""; laidDown = true; }
                 foreach (var fl in w.Fleets.Values.Where(x => x.CaptainId == c.Id)) { fl.CaptainId = ""; laidDown = true; }   // and a captaincy with it
                 if (ours && c.Id != p!.Id)
                 {
                     foreach (var d in house!.Duties.Where(d => d.HolderId == c.Id).ToList()) { house.Duties.Remove(d); laidDown = true; }
                     foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == c.Id)) { h.GovernorId = ""; laidDown = true; }
-                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? "Laid down their work, their health gone." : "Laid down their work, full of years."); w.Log($"{c.Name} lays down {Pronoun.His(c)} work."); } }
+                    if (laidDown || !frail) { if (c.Flags.Add(RetiredChar)) { Note(w, c, "retired", frail ? $"Laid down {Pronoun.His(c)} work, {Pronoun.His(c)} health gone." : $"Laid down {Pronoun.His(c)} work, full of years."); w.Log($"{c.Name} lays down {Pronoun.His(c)} work."); } }
                 }
             }
 
@@ -325,7 +325,7 @@ public static class LifeSystem
         }
         if (asked == AskPeace && Peace(AskedMore) || asked == AskEase && Ease(AskedMore, 1) || asked == AskSpeak && Speak(AskedMore)) { e.Life.Counsel += " You had asked it."; return; }
         if (Peace(0) || Ease(0, 50) || Speak(0)) { if (asked.Length > 0) e.Life.Counsel += " What you asked could not be done this year."; return; }
-        e.Life.Counsel = asked.Length > 0 ? "What you asked could not be done this year, and nothing else wanted doing." : "Kept their own counsel this year.";
+        e.Life.Counsel = asked.Length > 0 ? "What you asked could not be done this year, and nothing else wanted doing." : $"Kept {Pronoun.His(e)} own counsel this year.";
     }
 
     public const string AskPeace = "peace", AskEase = "ease", AskSpeak = "speak"; public const int AskedMore = 2;

@@ -373,7 +373,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took the defeat as their own, in front of the fleet. Legitimacy bled; loyalty did not."
+              "text": "{self.name} took the defeat as {self.his} own, in front of the fleet. Legitimacy bled; loyalty did not."
             }
           ]
         },

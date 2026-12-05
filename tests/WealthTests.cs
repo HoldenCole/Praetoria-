@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -60,7 +61,7 @@ public class WealthTests
         Assert.Contains("of his own into the house", loyal.LastSpend); Assert.True(mine.Treasury.Credits > -30); Assert.True(w.HasFlag(WealthSystem.KinGaveFlag)); Assert.Contains(WealthSystem.GaveChar, loyal.Flags);
         mine.Treasury.Credits = 100; proud.Purse = 40; plain.Purse = 90; WealthSystem.Tick(w);
         Assert.Contains("being seen", proud.LastSpend); Assert.True(proud.Purse < 40 + WealthSystem.Pay(proud) + 1);
-        Assert.Equal("Lived within their means.", plain.LastSpend); Assert.Equal(WealthSystem.ComfortablePurse, plain.Purse);
+        Assert.Equal($"Lived within {Pronoun.His(plain)} means.", plain.LastSpend); Assert.Equal(WealthSystem.ComfortablePurse, plain.Purse);
     }
 
     [Fact]

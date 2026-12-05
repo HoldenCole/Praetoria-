@@ -138,7 +138,7 @@ public sealed class SendExpeditionCommand : ICommand
         f.Away = _nationId; f.AwayPhase = "out"; f.AwayTurns = years; f.HomeSystemId = f.SystemId; f.SystemId = ""; f.DestinationId = ""; f.Eta = 0; f.Plunder = 0; f.ExpeditionWins = 0;
         w.WorldCounters[NationSystem.ExpeditionsCounter] = w.Counter(NationSystem.ExpeditionsCounter) + 1;
         if (actor.HouseId == w.Protagonist?.HouseId) w.WorldFlags.Add("expedition_sent");
-        w.Log($"{f.Name} sails beyond the Reach against {d.Name}: {years} year{(years == 1 ? "" : "s")} out, with {f.Strength} hulls{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
+        w.Log($"{f.Name} sails beyond the Reach against {d.Name}: {years} year{(years == 1 ? "" : "s")} out, with {Counted.Hulls(f.Strength)}{(f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is { } c ? $" under {c.Name}" : "")}.");
     }
 }
 

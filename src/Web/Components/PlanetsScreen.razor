@@ -20,9 +20,9 @@
     int withDeposits = nodes.Values.Count(n => n.Deposits is { Count: > 0 }), oursDeposits = nodes.Values.Count(n => n.IsPlayerTerritory && n.Deposits is { Count: > 0 });
     int stationsAll = w.Holdings.Values.Count(h => !h.IsPlanet);
     string story, storyTone;
-    if (worst is { Unrest: >= 50 }) { story = $"{worst.Name}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {oursHere} of the Reach's {worlds.Count} worlds{beyondToo}."; storyTone = "bad"; }
+    if (worst is { Unrest: >= 50 }) { story = $"{worst.Name}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}."; storyTone = "bad"; }
     else if (ours.Count == 0) { story = $"You hold no world. {Counted.Systems(unclaimed)} lie unclaimed, and {restless} of the Reach's {peopled.Count} peopled worlds are restless."; storyTone = ""; }
-    else { story = $"You hold {oursHere} of the Reach's {worlds.Count} worlds{beyondToo}, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worst.Name}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
+    else { story = $"You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worst.Name}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
     var great = CitySystem.Great(w, c.Holdings).ToList();
     var sites = SystemWorks.ColonySites(w, c.Holdings, house); var me = w.Protagonist!;
 

@@ -790,7 +790,7 @@ public class RegisterTests
     public void A7_The_head_can_stake_a_founder_whose_venture_failed_to_a_second_start()
     {
         var (tc, w, me, mine, ctx) = Start(); Alone(w, mine, me); var k = Blood(w, me, Kin(w, mine, me, "founder")); var sys = tc.Ambitions; mine.Treasury.Credits = 500; w.Turn = 20;
-        Assert.Equal("nothing they founded has failed", sys.SecondStartOffer(w, me, k, ctx).refusal);
+        Assert.Equal($"nothing {Pronoun.He(k)} founded has failed", sys.SecondStartOffer(w, me, k, ctx).refusal);
         w.WorldCounters[VentureSystem.FailedFounderKey(k.Id)] = w.Turn - AmbitionSystem.SecondStartYears - 1; Assert.Contains("too long ago", sys.SecondStartOffer(w, me, k, ctx).refusal);
         w.WorldCounters[VentureSystem.FailedFounderKey(k.Id)] = w.Turn; mine.Treasury.Credits = 0; Assert.Contains("treasury", sys.SecondStartOffer(w, me, k, ctx).refusal);
         mine.Treasury.Credits = 500; var offer = sys.SecondStartOffer(w, me, k, ctx); Assert.Null(offer.refusal); Assert.True(offer.cost > 0); Assert.NotEqual("", offer.what);

@@ -197,7 +197,7 @@ public static partial class WealthSystem
         if (who.Id != head.Id) Regard(w, who, head, fromPurse ? TownHousePurseRegard : TownHouseRegard);
         LifeSystem.Note(w, who, "deed", who.Id == head.Id ? $"Took a house at {CapitalName(w)}." : $"Was given a house at {CapitalName(w)} by {head.Name}.");
         if (house.Id == w.Protagonist?.HouseId)
-            w.Log(who.Id == head.Id ? $"{head.Name} takes a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? ", out of their own purse" : "")}." : $"{head.Name} buys {who.Name} a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? ", out of their own purse" : "")}. It is theirs.");
+            w.Log(who.Id == head.Id ? $"{head.Name} takes a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}." : $"{head.Name} buys {who.Name} a house at {CapitalName(w)} for {Money.Credits(cost)}{(fromPurse ? $", out of {Pronoun.His(head)} own purse" : "")}. It is {Pronoun.Hers(who)}.");
         return item;
     }
     private static Heirloom MakeTownHouse(World w, House house, Character who, int cost)
@@ -259,7 +259,7 @@ public static partial class WealthSystem
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age < Adult).OrderBy(c => c.Id, StringComparer.Ordinal))
         {
             int income = EstateIncome(w, c.Id); if (income <= 0) continue;
-            c.Purse += income; c.LastSpend = "Kept for them until they are of age.";
+            c.Purse += income; c.LastSpend = $"Kept for {Pronoun.Him(c)} until {Pronoun.He(c)} {Pronoun.Is(c)} of age.";
         }
         foreach (var c in Members(w, house).Where(c => c.Id != head.Id)) KinTownHouse(w, house, c);
     }

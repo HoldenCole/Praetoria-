@@ -106,7 +106,7 @@ public class TriumphAtTheGateTests
         var f = Legion(w, rival, g);
         // keeps the Senate's custom, and at peace: comes home
         g.NatureTraits.Clear(); g.NatureTraits.Add("Loyal"); g.Ambition = "";
-        Assert.False(TriumphSystem.WouldKeep(w, Offices, g)); Assert.Contains(TriumphSystem.Weigh(w, Offices, g), x => x.why == "they keep the Senate's custom");
+        Assert.False(TriumphSystem.WouldKeep(w, Offices, g)); Assert.Contains(TriumphSystem.Weigh(w, Offices, g), x => x.why == $"{Pronoun.He(g)} {Pronoun.Verb(g, "keep", "keeps")} the Senate's custom");
         // wants the throne, will not let go, and the fleet is at war: keeps it
         g.NatureTraits.Clear(); g.NatureTraits.Add("Ruthless"); g.Ambition = "seize_the_throne"; War(w, rival.Id, mine.Id);
         var why = TriumphSystem.Weigh(w, Offices, g);

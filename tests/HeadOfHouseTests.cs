@@ -65,7 +65,7 @@ public class HeadOfHouseTests
     {
         var (w, _, other) = Start(); var elder = Add(w, other, "elder", 61, rank: 1); var able = Add(w, other, "able", 40, rank: 1 + HeadSystem.RankLead); Add(w, other, "third", 45, rank: 2);
         HeadSystem.Tick(w); Assert.Equal(elder.Id, other.HeadId);
-        Assert.Equal("stands well above them in rank", HeadSystem.Cause(elder, able)); Assert.Equal(able.Id, HeadSystem.Challenger(w, other, elder)!.Value.who.Id);
+        Assert.Equal("stands well above her in rank", HeadSystem.Cause(elder, able)); Assert.Equal(able.Id, HeadSystem.Challenger(w, other, elder)!.Value.who.Id);
         UntilChallenged(w, other, elder);
         Assert.Equal(able.Id, other.HeadId); Assert.True(elder.Alive); Assert.Equal(other.Id, elder.HouseId); Assert.True(w.Counter(HeadSystem.ChallengesKey) >= 1);
         Assert.Contains(w.History, h => h.Text.Contains("stands aside as head of " + other.Name) && h.Text.Contains(able.Name));

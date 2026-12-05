@@ -161,6 +161,10 @@ public static class ScenarioLoader
         return list;
     }
 
+    /// <summary>A venture's name without an article of its own: every line says "the {name}" ("the enlargement of the Lucent Bank"),
+    /// so a name written "The Lucent Bank" would read "the The Lucent Bank" (docs/PERSONA_PLAYTEST.md, A3).</summary>
+    public static string Bare(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? name[4..] : name;
+
     private static IReadOnlyList<Business> ParseBusinesses(JsonElement root)
     {
         var list = new List<Business>();
@@ -169,7 +173,7 @@ public static class ScenarioLoader
                 list.Add(new Business
                 {
                     Id = ConditionParser.Str(b, "id"), OwnerId = ConditionParser.Str(b, "owner"), Kind = ConditionParser.Str(b, "kind"),
-                    SystemId = ConditionParser.OptStr(b, "system", ""), Name = ConditionParser.OptStr(b, "name", ""), Level = Math.Max(1, ConditionParser.Int(b, "level", 1))
+                    SystemId = ConditionParser.OptStr(b, "system", ""), Name = Bare(ConditionParser.OptStr(b, "name", "")), Level = Math.Max(1, ConditionParser.Int(b, "level", 1))
                 });
         return list;
     }
