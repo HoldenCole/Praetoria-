@@ -55,6 +55,17 @@
                 <button class="opt inline @(_reduced ? "on" : "")" data-motion="reduced" aria-pressed="@(_reduced ? "true" : "false")" title="The buttons neither lift nor move: they change at once, and a button held down still shows it" @onclick='() => SetMotion("reduced")'>Reduced</button>
             </div>
         </div>
+        @* the kinds of alert never shown (docs/QOL_PLAYTEST.md, item 2): one switch a kind; a kind switched off is not drawn in the alerts row *@
+        <div class="set-row set-alerts" data-set-alerts="@_hide.Count">
+            <Icon Name="alert" Tone="brass" Size="20" /><b>Alerts</b><span class="ui-info" title="The badges under the top bar, kind by kind. Press a kind to never show it; press it again to show it. A right-click on a badge hides its kind for the year only. What an alert says is still in its window." tabindex="0" aria-label="What it does">i</span>
+            <div class="set-pick set-kinds" data-set="alerts">
+                @foreach (var kind in Alerts.Kinds)
+                {
+                    string k = kind; bool hidden = _hide.Contains(k);
+                    <button class="opt inline set-kind @(hidden ? "" : "on")" data-alert-kind="@k" aria-pressed="@(hidden ? "false" : "true")" title="@(Alerts.Title(k) + (hidden ? ": never shown. Press to show it." : ": shown. Press to never show this kind."))" @onclick="() => ToggleAlert(k)"><Icon Name="@AlertsRow.Glyph(k)" Tone="@(hidden ? "steel" : "brass")" Size="14" />@Alerts.Title(k)</button>
+                }
+            </div>
+        </div>
         <div class="set-row" data-set-sound>
             <Icon Name="public-speaker" Tone="steel" Size="20" /><b>Sound</b><span class="ui-info" title="The game has no music or sound yet, so there is nothing here to turn up or down." tabindex="0" aria-label="What it says">i</span>
             <div class="set-pick"><span class="set-none">None in the game yet</span></div>
@@ -75,6 +86,8 @@
     /// <summary>A setting changed: whoever reads the settings should read them again.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
     private string _text = "normal"; private bool _enterEnds = true, _numberKeys = true, _brief = true, _railLabels, _guided = true;
+    /// <summary>The kinds of alert never shown.</summary>
+    private HashSet<string> _hide = new();
     /// <summary>The rail's labels are on by themselves, a first game's first years, and the player has not chosen.</summary>
     private bool _railAuto;
     /// <summary>The interface's size (InterfaceScale): the size it is at now, the size that fits this screen, the most the screen holds,
@@ -127,7 +140,13 @@
     {
         var s = Praetoria.Web.Services.ClientSettings.Parse(json);
         _text = s.Text; _enterEnds = s.EnterEnds; _numberKeys = s.NumberKeys; _guided = s.Guided; _railLabels = s.RailLabelsChosen ?? (G.Turn != null && G.LabelsByThemselves);
-        _railAuto = s.RailLabelsChosen == null && _railLabels;
+        _railAuto = s.RailLabelsChosen == null && _railLabels; _hide = s.HiddenAlerts;
+    }
+    private async Task ToggleAlert(string kind)
+    {
+        var next = new HashSet<string>(_hide); if (!next.Remove(kind)) next.Add(kind);
+        try { Read(await JS.InvokeAsync<string>("praetoriaSettings.set", "hideAlerts", next.OrderBy(k => k, StringComparer.Ordinal).ToArray())); } catch { }
+        await OnChanged.InvokeAsync();
     }
     private async Task Set(string field, object value)
     {

@@ -219,6 +219,28 @@ public sealed class AmbitionSystem
     // ---------------- more than yes or no (docs/PLAYTHROUGH.md, Medium, Family, F36 and F88) ----------------
 
     /// <summary>What "not yet" costs with the one who asked.</summary>
+    // ---------------- a standing answer (docs/QOL_PLAYTEST.md, item 16) ----------------
+    // "The same request comes back year after year": a no can be said for ten years, or for good, and the game keeps it. Until then
+    // the one told asks for nothing. A no for good costs a little more of their regard than a plain no.
+    public const int HushYears = 10, NeverRegard = 4;
+    public static string HushKey(string personId) => "kin_hushed:" + personId;
+    /// <summary>The year until which one of the house asks for nothing (int.MaxValue: never again), or 0 when they may ask.</summary>
+    public static int HushedUntil(World w, Character c) => w.WorldCounters.TryGetValue(HushKey(c.Id), out int until) && w.Turn < until ? until : 0;
+    /// <summary>The standing answer in a line, for the panel: "told not to ask before year 31", "told never to ask again"; null when none.</summary>
+    public static string? HushSays(World w, Character c) => HushedUntil(w, c) switch { 0 => null, int.MaxValue => "told never to ask again", int y => $"told not to ask before year {y}" };
+    /// <summary>Say no, and that the answer stands: for <paramref name="years"/> years, or for good when it is 0.</summary>
+    public void RefuseFor(World w, Character head, Character who, int years, CommandExecutor executor, CommandContext ctx)
+    {
+        Answer(w, head, who, false, executor, ctx);
+        w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
+        if (years <= 0) Regard(w, who, head, -NeverRegard);
+        w.Log(years > 0 ? $"{head.Name} tells {who.Name} not to ask again for {years} years." : $"{head.Name} tells {who.Name} never to ask again.");
+    }
+    /// <summary>Lift a standing no: they may ask again when they next would.</summary>
+    public static string? HearRefusal(World w, Character? head, Character? who) =>
+        head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId ? "not one of the house" : HushedUntil(w, who) == 0 ? "they are free to ask already" : null;
+    public static void Hear(World w, Character head, Character who) { w.WorldCounters.Remove(HushKey(who.Id)); w.Log($"{head.Name} lets {who.Name} ask again."); }
+
     public const int DeferRegard = 2;
     public static string? DeferRefusal(World w, Character? head, Character? who)
     {
@@ -414,7 +436,7 @@ public sealed class AmbitionSystem
             }
             // an unanswered request lapses, and is taken as a no
             if (u.Request.Length > 0 && w.Turn - u.RequestSince >= RequestYears) { u.Request = ""; u.RequestArg = ""; u.Refused++; c.Flags.Remove(AskingChar); Regard(w, c, p, -5); }
-            bool mayAsk = u.Request.Length == 0 && w.Turn - u.LastAsked >= AskEvery && w.Turn > u.Since; u.Note = "";
+            bool mayAsk = u.Request.Length == 0 && w.Turn - u.LastAsked >= AskEvery && w.Turn > u.Since && HushedUntil(w, c) == 0; u.Note = "";   // a standing no keeps them from asking
             var career = _careers.ById(c.CareerTrack); bool canRise = career != null && c.CareerRank < career.MaxRank;
 
             switch (u.Goal)

@@ -9,6 +9,9 @@ namespace Praetoria.Core.Commands;
 public sealed class HouseholdCommand : ICommand
 {
     public const string TakeIn = "take_in", Adopt = "adopt", Release = "release", Decline = "decline";
+    /// <summary>A standing no at the door (docs/QOL_PLAYTEST.md, item 16): turn this one away and shut the door for ten years, or for good;
+    /// and open it again.</summary>
+    public const string DeclineTen = "decline_ten", DeclineNever = "decline_never", OpenDoor = "open_door";
     private readonly string _what, _personId, _kind;
     public HouseholdCommand(string actorId, string what, string personId, string kind = "") { ActorId = actorId; _what = what; _personId = personId; _kind = kind; }
     public string ActorId { get; }
@@ -28,7 +31,8 @@ public sealed class HouseholdCommand : ICommand
             TakeIn => HouseholdSystem.TakeInRefusal(w, head, person, _kind),
             Adopt => HouseholdSystem.AdoptRefusal(w, head, person),
             Release => person is { Alive: true } && person.HouseId == house.Id && HouseholdSystem.IsFound(person) ? (HouseholdSystem.HomeOf(w, person) != null ? null : w.House(person.BornHouseId) != null ? "the house they were born to cast them out: they have nowhere else" : "the house they were born to is gone: they have nowhere else") : "not one of those you took in",
-            Decline => house.Petitions.Any(p => p.PersonId == _personId) ? null : "nobody is asking",
+            Decline or DeclineTen or DeclineNever => house.Petitions.Any(p => p.PersonId == _personId) ? null : "nobody is asking",
+            OpenDoor => HouseholdSystem.DoorShutUntil(w, house) > 0 ? null : "the door is open already",
             _ => "no such thing"
         };
         return no ?? (ctx.PoolsOf(ActorId).Short(Cost(_what)));
@@ -43,6 +47,10 @@ public sealed class HouseholdCommand : ICommand
             case Adopt: HouseholdSystem.Adopt(w, head, w.Char(_personId)!); break;
             case Release: HouseholdSystem.Release(w, head, w.Char(_personId)!); break;
             case Decline: house.Petitions.RemoveAll(p => p.PersonId == _personId); w.Log($"{head.Name} has no place for {w.Char(_personId)?.Name} in the household."); break;
+            case DeclineTen or DeclineNever:
+                house.Petitions.RemoveAll(p => p.PersonId == _personId); HouseholdSystem.ShutDoor(w, house, _what == DeclineTen ? HouseholdSystem.DoorShutYears : 0);
+                w.Log($"{head.Name} has no place for {w.Char(_personId)?.Name} in the household, and will hear nobody else ask {(_what == DeclineTen ? $"for {HouseholdSystem.DoorShutYears} years" : "again")}."); break;
+            case OpenDoor: w.WorldCounters.Remove(HouseholdSystem.DoorShutKey(house.Id)); w.Log($"{head.Name} will hear those who ask for a place in the household again."); break;
         }
     }
 }
@@ -277,6 +285,8 @@ public sealed class WealthCommand : ICommand
 public sealed class AmbitionCommand : ICommand
 {
     public const string Grant = "grant", Refuse = "refuse", NameHeir = "name_heir", SecondStart = "second_start", Settle = "settle", Later = "later";
+    /// <summary>A standing no (docs/QOL_PLAYTEST.md, item 16): not for ten years, never, and lifting it.</summary>
+    public const string RefuseTen = "refuse_ten", RefuseNever = "refuse_never", Hear = "hear";
     private readonly string _what, _personId; private readonly AmbitionSystem _system;
     public AmbitionCommand(string actorId, string what, string personId, AmbitionSystem system) { ActorId = actorId; _what = what; _personId = personId; _system = system; }
     public string ActorId { get; }
@@ -288,6 +298,7 @@ public sealed class AmbitionCommand : ICommand
         if (_what == SecondStart) return _system.SecondStartOffer(w, head, who, ctx).refusal;
         if (_what == Settle) return _system.SettleRefusal(w, head, who, ctx.PoolsOf(ActorId));
         if (_what == Later) return AmbitionSystem.DeferRefusal(w, head, who);
+        if (_what == Hear) return AmbitionSystem.HearRefusal(w, head, who);
         return _system.AnswerRefusal(w, head, who, _what == Grant, ctx.PoolsOf(ActorId));
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
@@ -297,6 +308,8 @@ public sealed class AmbitionCommand : ICommand
         if (_what == SecondStart) { _system.SecondStart(w, head, who!, new CommandExecutor(), ctx); return; }
         if (_what == Settle) { _system.Settle(w, head, who!, new CommandExecutor(), ctx); return; }
         if (_what == Later) { AmbitionSystem.Defer(w, head, who!); return; }
+        if (_what == Hear) { AmbitionSystem.Hear(w, head, who!); return; }
+        if (_what is RefuseTen or RefuseNever) { _system.RefuseFor(w, head, who!, _what == RefuseTen ? AmbitionSystem.HushYears : 0, new CommandExecutor(), ctx); return; }
         if (_what == NameHeir) AmbitionSystem.NameHeir(w, head, who); else _system.Answer(w, head, who!, _what == Grant, new CommandExecutor(), ctx);
     }
 }

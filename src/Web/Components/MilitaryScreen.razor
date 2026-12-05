@@ -16,7 +16,10 @@
     var mapFleets = GalaxyProjection.Fleets(w);
     var battles = w.History.Where(h => h.Text.Contains("battle", StringComparison.OrdinalIgnoreCase) || h.Text.Contains("destroyed") || h.Text.Contains("desert") || h.Text.Contains("Prize crews")).Reverse().Take(8).ToList();
     int fuelBurn = FleetSystem.FuelBillFor(w, house.Id, c.Fleets.FuelHullsPerUnit); var officeHulls = w.Fleets.Values.Where(f => f.Office && f.OwnerId == house.Id).Sum(f => f.Strength);
-    var mil = m.Military; var nations = mil?.Nations ?? new List<NationCard>(); var warAbroad = nations.FirstOrDefault(n => n.AtWar);
+    var mil = m.Military; var nations = mil?.Nations ?? new List<NationCard>(); var warBeyond = nations.FirstOrDefault(n => n.AtWar);
+    // the house's own war beyond the rim: one another house made on its own account is shown on Beyond, and is not yours (docs/QOL_PLAYTEST.md, B14)
+    string? warOfOther = warBeyond != null && G.World!.Nation(warBeyond.Id) is { WarOf.Length: > 0 } wb && wb.WarOf != G.World.Protagonist!.HouseId ? wb.WarOf : null;
+    var warAbroad = warOfOther == null ? warBeyond : null;
     var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || h.Text.Contains("sues for peace") || h.Text.Contains("is at war with") || h.Text.Contains("gutters out") || h.Text.Contains("is lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
     int maxStr = Math.Max(1, nations.Count == 0 ? 1 : nations.Max(n => Math.Max(n.Strength, n.FullStrength)));
     // the plot: every system on a flat chart, lanes, fronts, our supply, our fleets and the enemy's as reported
@@ -212,20 +215,20 @@
     }
     else if (_view == "abroad")
     {
-        string abroadStory = nations.Count == 0 ? "No nation lies beyond the rim." : warAbroad != null ? $"The Reach is at war with {warAbroad.Name}: the tally stands {warAbroad.ScoreReach} to {warAbroad.ScoreNation}, and {warAbroad.Threshold} clear ends it."
+        string abroadStory = nations.Count == 0 ? "No nation lies beyond the rim." : warBeyond != null ? $"{(warOfOther != null ? $"{G.World!.House(warOfOther)?.Name ?? warOfOther}, not your house, is at war with {warBeyond.Name} on its own account" : $"The Reach is at war with {warBeyond.Name}")}: the tally stands {warBeyond.ScoreReach} to {warBeyond.ScoreNation}, and {warBeyond.Threshold} clear ends it."
             : $"{Counted.Of(nations.Count, "nation")} lie beyond the rim, and the Reach is at war with none. Each comes through its march; the Senate makes war, and houses send fleets.";
-        <p class="ui-lede mil-lede @(warAbroad != null ? "bad" : "")">@Bold(abroadStory)</p>
+        <p class="ui-lede mil-lede @(warBeyond != null ? "bad" : "")">@Bold(abroadStory)</p>
         <div class="panel abroad mil-abroad">
-            @if (warAbroad != null)
+            @if (warBeyond != null)
             {
-                int tot = Math.Max(1, warAbroad.ScoreReach + warAbroad.ScoreNation); int lead = warAbroad.ScoreReach - warAbroad.ScoreNation;
-                <Section Title="@("War with " + warAbroad.Name)" Info="@(warAbroad.OnMap ? $"Sail to their worlds by the lanes. A fleet that raids sacks a world in a season and leaves it; one that takes and holds besieges it. Their host beaten counts two; a world of the Reach freed, or one of theirs taken, three; their capital, {warAbroad.Capital}, ends it. A squadron of the Reach beaten counts one for them and a world occupied three. The house that does most takes the triumph." : $"Each victory abroad brings {Money.Show(warAbroad.Wealth)} credits of plunder home and a point of valour to a commander at the front; the house whose fleets win most takes the triumph.")">
-                    <Right><span>since turn <b>@warAbroad.WarSince</b></span></Right>
+                int tot = Math.Max(1, warBeyond.ScoreReach + warBeyond.ScoreNation); int lead = warBeyond.ScoreReach - warBeyond.ScoreNation;
+                <Section Title="@("War with " + warBeyond.Name)" Info="@(warBeyond.OnMap ? $"Sail to their worlds by the lanes. A fleet that raids sacks a world in a season and leaves it; one that takes and holds besieges it. Their host beaten counts two; a world of the Reach freed, or one of theirs taken, three; their capital, {warBeyond.Capital}, ends it. A squadron of the Reach beaten counts one for them and a world occupied three. The house that does most takes the triumph." : $"Each victory abroad brings {Money.Show(warBeyond.Wealth)} credits of plunder home and a point of valour to a commander at the front; the house whose fleets win most takes the triumph.")">
+                    <Right><span>since turn <b>@warBeyond.WarSince</b></span></Right>
                     <ChildContent>
                     <div class="mil-tally war abroad-war">
-                        <div class="mt-line"><span>@(warAbroad.OnMap ? "Fought on the map" : Counted.Fleets(warAbroad.Expeditions) + " of the Reach in their space") · they hold @Counted.Hulls(warAbroad.Strength)</span><b>@warAbroad.ScoreReach : @warAbroad.ScoreNation</b></div>
-                        <Meter Kind="diverging" Value="@lead" Max="@Math.Max(1, warAbroad.Threshold)" Text="@Signed(lead)" Label="The tally" Tip="@($"{warAbroad.Threshold} clear subdues them; {warAbroad.Threshold} the other way and the chair buys peace")" />
-                        @if (warAbroad.OnMap) { <div class="mt-note">@(G.World!.Nation(warAbroad.Id) is { WarOf.Length: > 0 } own ? $"Only {G.World!.House(own.WarOf)?.Name ?? own.WarOf} is at war with them: no other house's fleets will fight theirs, and theirs come only for that house." : "Every house of the Reach is at war with them.")</div> }
+                        <div class="mt-line"><span>@(warBeyond.OnMap ? "Fought on the map" : Counted.Fleets(warBeyond.Expeditions) + " of the Reach in their space") · they hold @Counted.Hulls(warBeyond.Strength)</span><b>@warBeyond.ScoreReach : @warBeyond.ScoreNation</b></div>
+                        <Meter Kind="diverging" Value="@lead" Max="@Math.Max(1, warBeyond.Threshold)" Text="@Signed(lead)" Label="The tally" Tip="@($"{warBeyond.Threshold} clear subdues them; {warBeyond.Threshold} the other way and the chair buys peace")" />
+                        @if (warBeyond.OnMap) { <div class="mt-note">@(G.World!.Nation(warBeyond.Id) is { WarOf.Length: > 0 } own ? $"Only {G.World!.House(own.WarOf)?.Name ?? own.WarOf} is at war with them: no other house's fleets will fight theirs, and theirs come only for that house." : "Every house of the Reach is at war with them.")</div> }
                     </div>
                     </ChildContent>
                 </Section>

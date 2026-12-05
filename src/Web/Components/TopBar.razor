@@ -47,10 +47,10 @@
             @Res("isotopes", "ember", t.Isotopes, fc?.Isotopes, "[isotopes] Isotopes\nWeapons-grade; battleships, bastion guns, arsenals. Never sold on the open market." + Ahead(ya, Resource.Isotopes))
         </div>
         <i class="stud"></i>
-        <div class="well tb-pools" title="What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year.">
-            <span class="res pool inf" title="Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)."><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="v">@pools.Influence</span></span>
-            <span class="res pool tre" title="Treasury actions this year: orders that take the house's officers (a build, a fleet order). They come back each year."><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="v">@pools.Treasury</span></span>
-            <span class="res pool agt" title="Agents this year: people you can send on quiet business. They come back each year."><Icon Name="cowled" Tone="ivory" Size="21" /><span class="v">@pools.Agents</span></span>
+        <div class="well tb-pools @(pools.FullLines().Count > 0 ? "full" : "")" title="@("What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year, to no more than " + pools.Cap + " each." + string.Concat(pools.FullLines().Select(l => "\n" + l)))">
+            <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="v">@pools.Influence</span></span>
+            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a build, a fleet order). They come back each year." + Full(pools, Pool.Treasury))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="v">@pools.Treasury</span></span>
+            <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="v">@pools.Agents</span></span>
         </div>
     </div>
     </div>
@@ -96,6 +96,8 @@
     /// <summary>A choice from the menu: the menu closes (if it was open) and the choice is made.</summary>
     private async Task Pick(EventCallback what) { if (MenuOpen) await OnMenu.InvokeAsync(); await what.InvokeAsync(); }
 
+    /// <summary>A pool that is full, on its tooltip's own line: next year's refill would be lost (docs/QOL_PLAYTEST.md, item 6).</summary>
+    private static string Full(ActionPools pools, string pool) => pools.FullLine(pool) is { } l ? "\n" + l : "";
     private static string Nth(int n) => n % 100 is 11 or 12 or 13 ? n + "th" : (n % 10) switch { 1 => n + "st", 2 => n + "nd", 3 => n + "rd", _ => n + "th" };
     /// <summary>The generation as a word on the date plate: "second head", up to the twelfth; past it, the figure.</summary>
     private static string Ordinal(int n) => n >= 1 && n <= 12 ? new[] { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth" }[n - 1] : Nth(n);

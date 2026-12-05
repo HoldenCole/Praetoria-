@@ -103,7 +103,17 @@
                         <Plate Label="Not yet" Icon="hourglass" Small="true" Locked="@(laterNo != null)" Disabled="@(laterNo != null)" Need="@LifePanel.Say(laterNo)" ShowNeed="false" data-not-yet="@cid"
                                Tip="@($"Not yet\nThe request stands and they wait {AmbitionSystem.RequestYears} years more for an answer. They think {AmbitionSystem.DeferRegard} the worse of you for it, where a no costs 8 (15 when what is asked is to be named heir). It can be said once.")" OnClick="() => G.Execute(later)" />
                         <Plate Label="Say no" Small="true" Tip="They will remember it." OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.Refuse, cid, sys))" />
+                        @* a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or is lifted here *@
+                        <Plate Label="Not for ten years" Small="true" data-refuse-ten="@cid" Tip="@($"Not for ten years\nNo, and {First(c.Name)} asks you for nothing for {AmbitionSystem.HushYears} years. It costs what a no costs.")" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.RefuseTen, cid, sys))" />
+                        <Plate Label="Never ask again" Small="true" data-refuse-never="@cid" Tip="@($"Never ask again\nNo, and {First(c.Name)} asks you for nothing again, unless you let them here. It costs {AmbitionSystem.NeverRegard} more of their regard than a no.")" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.RefuseNever, cid, sys))" />
                         <span class="you-lbl">Costs @AmbitionSystem.GrantCosts(w, c).</span>
+                    </div>
+                }
+                else if (AmbitionSystem.HushSays(w, c) is { } hushed)
+                {
+                    <div class="you-acts dy-acts" data-hushed="@cid">
+                        <span class="you-lbl">@First(c.Name) is @hushed.</span>
+                        <Plate Label="Let them ask" Small="true" Tip="Lift the standing no: they ask again when they next would." OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.Hear, cid, sys))" />
                     </div>
                 }
             </div>
