@@ -680,7 +680,7 @@
                                 }
                                 @if (h.Ships.Count > 0)
                                 {
-                                    <div class="hs-sub-hd">The shipyard <span>@h.Ships.Count</span></div>
+                                    <div class="hs-sub-hd">The shipyard <span>@h.Ships.Count</span>@if (holding.SystemId.Length > 0) { string yardSys = holding.SystemId; <Link Class="hs-yard-open" data-open-yard="@hid" Label="Open the shipyard" Tip="The shipyard: every yard of the house, what each class costs and gives, and the fleets that can be refitted" OnClick='() => OnGo.InvokeAsync("shipyard:" + yardSys)' /> }</div>
                                     @foreach (var sh in h.Ships)
                                     {
                                         string shClass = sh.ClassId; string layKey = hid + ":" + shClass;

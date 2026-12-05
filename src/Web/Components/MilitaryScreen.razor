@@ -504,7 +504,7 @@
             }
         }
         <Section Title="Your fleets" Count="@m.Fleets.Count.ToString()" Info="Movement is ordered on the map: pick a fleet in the outliner or on the map, then a world. Here you set how each fights (its stance and its loadout), who commands it and from where, and what is done with its hulls.">
-            <Right><Link data-to-shipyard="1" Tip="Hulls are laid down at a world of yours: the House window lists your worlds, and each has its shipyard's buttons" OnClick='() => OnGo.InvokeAsync("house:estate")' Label="Lay down hulls" /></Right>
+            <Right><Link data-to-shipyard="1" Tip="Open the shipyard: where your house can lay hulls down, what each class costs and gives, and the fleets that can be refitted" OnClick='() => OnGo.InvokeAsync("shipyard")' Label="Lay down hulls" /></Right>
             <ChildContent>
             @if (mil != null)
             {
@@ -546,7 +546,7 @@
                     <div data-hull-block="@go"><EmptyState Icon="fleet" Text="@hb.says" LinkLabel="@GoLabel(go)" OnLink="() => OnGo.InvokeAsync(go)" /></div>
                     @if (hb.cost is { } hc) { <div class="mil-shortfall"><ShortfallBuy Cost="@hc" Refusal="@house.Treasury.Short(hc)" What="the hull" Small="false" /></div> }
                 }
-                else { <EmptyState Icon="fleet" Text="No hull flies your colours. One can be laid down now at a world of yours." LinkLabel="Open your worlds" OnLink='() => OnGo.InvokeAsync("house:estate")' /> }
+                else { <EmptyState Icon="fleet" Text="No hull flies your colours. One can be laid down now at a world of yours." LinkLabel="Open the shipyard" OnLink='() => OnGo.InvokeAsync("shipyard")' /> }
             }
             @foreach (var f in m.Fleets)
             {
@@ -614,6 +614,7 @@
                         <Plate Label="Refit" Small="true" Icon="gears" CostIcon="materials" CostText="@((RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
                                Tip="@($"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
                         @if (fullReady) { <span class="mf-note" title="Refit brings readiness back to 100 at once: there is nothing to bring back">at full readiness</span> }
+                        @if (!fleet.Office && fleet.LevyOf.Length == 0) { string yardAt = fleet.SystemId; <Plate Label="Shipyard" Small="true" Icon="orbital_yard" data-fleet-yard="@f.Id" Tip="[orbital_yard] The shipyard\nLay hulls down at the yard where it lies (they join it there), or at another world of yours; refit from there" OnClick='() => OnGo.InvokeAsync("shipyard:" + yardAt)' /> }
                         @* the one plate for the rest of the fleet's orders (4.7): drill, lay up, and the drawers (rename, admiral, captain,
                            hulls, hire out, merge) in a menu in the medium frame *@
                         <span class="mf-menu-wrap">

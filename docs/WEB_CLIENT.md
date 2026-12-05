@@ -643,7 +643,11 @@ Reports open as event windows with the cast's portraits; the first visitor steps
 - `Pages/Index.razor` — the shell and its state: current screen, open report, succession interstitial, epilogue; the rail,
   the docked-window host, the console and End Year.
 - `Components/TopBar.razor`, `Outliner.razor`, `AlertsRow.razor`, `Toasts.razor`, `EventWindow.razor` — the frame;
-  `Components/Ui/Box.razor` — the framed box the year in brief, the handbook, the saves and the settings stand in;
+  `Components/Ui/Box.razor` — the framed box the year in brief, the handbook, the saves, the settings and the shipyard stand in;
+  `Components/ShipyardBox.razor` — **the shipyard** (2026-12-05, the persona playtest's wish 11): opened from a fleet's card and
+  "Lay down hulls" on the Military window and from a world's shipyard on the House window, by `Go("shipyard:<system>")`; the yards,
+  where new hulls go, each class's price, power, keep and needs, the fleets to refit and the year's work at the yards, with the
+  engine's own orders (docs/MILITARY.md, "The shipyard"). Esc closes it;
   `wwwroot/js/shell.js` — tells the map what the interface covers (`praetoria:covered`), works the console, zooms on Page
   Up and Page Down, moves the map while an arrow or W A S D is held, and places the picked fleet's bar and the alerts clear
   of the aim (`layout`).
