@@ -236,7 +236,7 @@ else
         @if (_cards.Count > 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } mw)
         {
             @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief *@
-            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" OnClose="NextCard" />
+            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="_briefAfter" OnClose="NextCard" />
         }
         @if (_brief && !_primer && _succession == null && _openReport == null && G.World is { InAcademy: false, IsDynastyDead: false })
         {

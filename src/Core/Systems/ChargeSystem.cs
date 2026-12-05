@@ -84,7 +84,7 @@ public sealed class ChargeSystem
     /// <summary>Why this person can do nothing in the Reach's politics, or null: they are in exile. <paramref name="you"/>: the
     /// refusal is shown to the player about themselves.</summary>
     public static string? AbroadSays(World w, Character? c, bool you = false) =>
-        !Abroad(w, c) ? null : (you ? "you are" : c!.Name + " is") + " in exile " + WhereSays(ExileOf(w, c!.Id)) + " until the Senate votes " + (you ? "you" : "them") + " home";
+        !Abroad(w, c) ? null : (you ? "you are" : c!.Name + " is") + " in exile " + WhereSays(ExileOf(w, c!.Id)) + " until the Senate votes " + (you ? "you" : Pronoun.Him(c!)) + " home";
     /// <summary>A command laid down at a court's order bars another until this year (as the Senate's recall does, <see cref="CaesarSystem.BarredKey"/>).</summary>
     public static string CourtBarKey(string characterId) => "court_no_command:" + characterId;
     /// <summary>Why this person may hold no command now, or null: they are in exile, or a court had them lay one down.</summary>
@@ -117,7 +117,7 @@ public sealed class ChargeSystem
         w.Exiles.Add(x); who.Flags.Add(ExiledChar);
         // the offices of the Reach and the magistracies lapse
         w.Magistrates.RemoveAll(m => m.CharacterId == who.Id); w.Candidacies.RemoveAll(cd => cd.CharacterId == who.Id);
-        foreach (var o in w.Offices.Where(o => o.CharacterId == who.Id).ToList()) { if (_offices.Def(o.OfficeId) is { } def) OfficeSystem.Strip(w, def, "they have gone into exile", false); else w.Offices.Remove(o); }
+        foreach (var o in w.Offices.Where(o => o.CharacterId == who.Id).ToList()) { if (_offices.Def(o.OfficeId) is { } def) OfficeSystem.Strip(w, def, $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} gone into exile", false); else w.Offices.Remove(o); }
         LayCommandDown(w, who, $"{who.Name} has gone into exile", TriumphSystem.WentAbroad);
         TriumphSystem.Forgo(w, who, TriumphSystem.WentAbroad, waiting: true);   // and a triumph still to be answered is void: it is had at the gate of the Reach
         if (c != null)
@@ -131,13 +131,13 @@ public sealed class ChargeSystem
         if (house != null) LegitimacyBook.Move(w, house, -ExileLegitimacy * (head ? 2 : 1), LegitimacyBook.Courts, head ? "The head of the house went into exile rather than face a charge" : "One of the house went into exile rather than face a charge");
         Bump(w, ExiledKey);
         LifeSystem.Note(w, who, "exile", $"Went into exile {WhereSays(x)} rather than wait for the verdict{(accuser != null ? " on the charge " + accuser.Name + " brought" : "")}.");
-        w.Log($"{who.Name} of {house?.Name} does not wait for the verdict, and leaves the Reach for exile {WhereSays(x)}, with what is in {(who.Sex == "female" ? "her" : who.Sex == "male" ? "his" : "their")} own purse. {(head ? "The house is run by letter." : "What they held lapses.")}");
+        w.Log($"{who.Name} of {house?.Name} does not wait for the verdict, and leaves the Reach for exile {WhereSays(x)}, with what is in {(who.Sex == "female" ? "her" : who.Sex == "male" ? "his" : "their")} own purse. {(head ? "The house is run by letter." : $"What {Pronoun.He(who)} held lapses.")}");
         if (who.HouseId == mine)
         {
             if (who.Id == w.ProtagonistId) Mark(w, WentAbroadFlag);
             w.Tell("warn", who.Id == w.ProtagonistId
                 ? $"You have gone into exile {WhereSays(x)}. Your house is still yours, and you may run it by letter, but you may hold no office and no command, bring nothing before the courts and move nothing in the Senate but your own return. The Senate must vote you home."
-                : $"{who.Name} has gone into exile {WhereSays(x)}. What they held has lapsed. The Senate must vote them home.", "senate:ladder", who.Id);
+                : $"{who.Name} has gone into exile {WhereSays(x)}. What {Pronoun.He(who)} held has lapsed. The Senate must vote {Pronoun.Him(who)} home.", "senate:ladder", who.Id);
         }
     }
 
@@ -270,7 +270,7 @@ public sealed class ChargeSystem
         {
             Bump(w, AcquittedKey);
             LegitimacyBook.Move(w, accuser, -AcquittalLegitimacy, LegitimacyBook.Courts, "A charge against one of the powerful thrown back");
-            LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} and acquitted, and the Reach thought the more of them for it.");
+            LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} and acquitted, and the Reach thought the more of {Pronoun.Him(who)} for it.");
             if (who.HouseId == mine) Mark(w, ThrownBackFlag);
             w.Log($"The charge {accuser.Name} brought against {who.Name} is thrown back, and {accuser.Name} is laughed at for it.");
             if (accuser.Id == mine) w.Tell("warn", $"{who.Name} is acquitted. The charge cost your house {1 + AcquittalLegitimacy} legitimacy, and made {who.Name} better known.", "senate:ladder", who.Id);

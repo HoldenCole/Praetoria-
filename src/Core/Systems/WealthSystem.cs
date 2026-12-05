@@ -119,7 +119,7 @@ public static partial class WealthSystem
         {
             LegitimacyBook.Move(w, house, -BreakLegitimacy, LegitimacyBook.Family, "An entail broken in court"); PolicySystem.Sway(w, house.Id, "old_blood", -EntailSway - 1);
             foreach (var k in Members(w, house).Where(k => k.Id != head.Id && !HouseholdSystem.IsFound(k))) Regard(w, k, head, -BreakRegard);
-            Mark(w, EntailBrokenFlag); w.Log($"{head.Name} has the entail on {item.Name} broken in court. It is theirs to sell now, and the family knows why.");
+            Mark(w, EntailBrokenFlag); w.Log($"{head.Name} has the entail on {item.Name} broken in court. It is {Pronoun.Hers(head)} to sell now, and the family knows why.");
         }
     }
 
@@ -485,7 +485,7 @@ public static partial class WealthSystem
                 int spent = Math.Min(c.Purse, 3 + h % 4) + (h >= 85 ? 6 : 0); c.Purse -= spent; c.LastSpend = $"Spent {Money.Credits(spent)} on being seen.";
             }
             else if (c.AptitudeTraits.Contains("Greedy") || c.Ambition == "amass_a_fortune") c.LastSpend = "Put it by.";
-            else { c.Purse = Math.Min(c.Purse, ComfortablePurse); c.LastSpend = "Lived within their means."; }
+            else { c.Purse = Math.Min(c.Purse, ComfortablePurse); c.LastSpend = $"Lived within {Pronoun.His(c)} means."; }
 
             // what they were lent by the head: paid back as they can; left too long, it sits between the two
             if (c.Flags.Remove(LoanForgivenChar) && c.OwesHead > 0) { c.OwesHead = 0; c.OwesSince = -1; }   // the head said it was forgotten (an event's choice)

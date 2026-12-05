@@ -65,12 +65,12 @@
     var facts = new List<(string icon, string text, string tip)>
     {
         ("greek-temple", seatedText, seatedTip),
-        ("flying-flag", myBench != null ? "Your bench, " + Plain(myBench.Name) : "You sit on no bench", myBench != null ? $"{myBench.Name}: {benchSeats} seats{(largest ? ", the largest bench" : "")}, {(benchSeats >= majority ? "a majority of the chamber" : $"{majority - benchSeats} short of a majority")}" : "You vote alone; a bench votes together"),
+        ("flying-flag", myBench != null ? "Your bench, " + Plain(myBench.Name) : "You sit on no bench", myBench != null ? $"{myBench.Name}: {Counted.Seats(benchSeats)}{(largest ? ", the largest bench" : "")}, {(benchSeats >= majority ? "a majority of the chamber" : $"{majority - benchSeats} short of a majority")}" : "You vote alone; a bench votes together"),
         ("throne-king", throneLine, w.IsImperium ? "Who holds the throne of the Reach" : "The Republic has no throne; it ends only if a house ends it"),
         ("sundial", consulFact, consulTip)
     };
     string seatNote = myWeight == 0 ? "the house has no seat" : topSeat.h == null || topSeat.h.Id == house.Id ? $"the most of the {allHouses} houses" : $"{Ordinal(seatRank)} of the {allHouses} houses · {topSeat.h.Name} has {topSeat.weight}";
-    string benchNote = myBench == null ? "you vote alone; a bench votes together" : benchSeats >= majority ? $"{benchSeats} seats: a majority of the chamber" : $"{benchSeats} seats{(largest ? ", the largest bench" : "")} · {majority - benchSeats} short of a majority";
+    string benchNote = myBench == null ? "you vote alone; a bench votes together" : benchSeats >= majority ? $"{Counted.Seats(benchSeats)}: a majority of the chamber" : $"{Counted.Seats(benchSeats)}{(largest ? ", the largest bench" : "")} · {majority - benchSeats} short of a majority";
     string motionNote = sen == null ? "" : motions == 0 ? (sen.MayPropose ? "you may move one" : sen.HeadAbroad != null ? "and you may move only a return from exile" : "and you may not move one") : againstMe != null ? "one of them against you" : $"{carry} to carry, {motions - carry} to fail, as it stands";
     var figures = new List<WindowHeader.Figure>
     {
@@ -82,7 +82,7 @@
         figures.Add(new("throne-king", th.ToString(), "The throne", th < ThroneSystem.RiseAt || up != null ? "ember" : th < ThroneSystem.ShakenAt ? "ivory" : "good", Of: "100",
             Tip: $"[throne-king] The throne · {ThroneSystem.HoldName(th)}\n{Cap(up != null ? $"{up.Name} has raised a standard" : sits.Id == house.Id ? "your hold on it" : $"the hold of {sits.Name}")}.\nHow firmly the house on the throne holds it, out of 100. Below {ThroneSystem.RiseAt} for two years and a house of the rank of {c.Titles.NameOf(Praetoria.Core.Progression.Title.Duke, w.Era)} or higher, or one with a claim, raises a standard. What it is made of is under Offices."));
     }
-    else figures.Add(new("flying-flag", benchSeats.ToString(), myBench != null ? "Bench seats" : "No bench", myBench != null && benchSeats >= majority ? "good" : "ivory", Tip: $"[flying-flag] Your bench{(myBench != null ? " · " + myBench.Name : "")}\n{Cap(benchNote)}.\nA majority is {majority} of {totalSeats} seats."));
+    else figures.Add(new("flying-flag", benchSeats.ToString(), myBench != null ? "Bench seats" : "No bench", myBench != null && benchSeats >= majority ? "good" : "ivory", Tip: $"[flying-flag] Your bench{(myBench != null ? " · " + myBench.Name : "")}\n{Cap(benchNote)}.\nA majority is {majority} of {Counted.Seats(totalSeats)}."));
     figures.Add(new("scroll-quill", motions.ToString(), motions == 1 ? "Motion" : "Motions", againstMe != null ? "ember" : "ivory", Tip: $"[scroll-quill] Before the chamber\n{(motionNote.Length > 0 ? Cap(motionNote) + ".\n" : "")}Motions are voted at the year's end, by weight of seats."));
     // the mark is said in words beside the figure, not as "52/40": it is where the houses draw together, not a ceiling (docs/STEAM_REVIEW.md, item 8)
     figures.Add(new("threat", threat.ToString(), $"Fear of you, mark {SphereSystem.CoalitionThreshold}", threat >= SphereSystem.CoalitionThreshold ? "ember" : "ivory",
@@ -343,7 +343,7 @@
     else if (_view == "move")
     {
         var oweMe = WealthSystem.OweMe(w, house.Id); var iOwe = WealthSystem.IOwe(w, house.Id);
-        <p class="ui-lede sn-lede">@Bold(sen!.MayPropose ? $"Your house may move a motion. It costs influence of this year's and is voted at the end of the year after it is moved, by weight of seats; you hold {myWeight} of {totalSeats}." : sen.HeadAbroad != null ? $"Your house may move nothing but a return from exile of its own. It votes on every motion with its {myWeight} seats." : $"Your house may not move a motion yet. It votes on every motion with its {myWeight} seats; a house above yours may move one in its own name.")</p>
+        <p class="ui-lede sn-lede">@Bold(sen!.MayPropose ? $"Your house may move a motion. It costs influence of this year's and is voted at the end of the year after it is moved, by weight of seats; you hold {myWeight} of {totalSeats}." : sen.HeadAbroad != null ? $"Your house may move nothing but a return from exile of its own. It votes on every motion with its {Counted.Seats(myWeight)}." : $"Your house may not move a motion yet. It votes on every motion with its {Counted.Seats(myWeight)}; a house above yours may move one in its own name.")</p>
         @if (oweMe.Count + iOwe.Count > 0)
         {
             <Section Title="Favours" Count="@((oweMe.Count + iOwe.Count).ToString())" Info="A favour owed leans a house your way on the next motion you move, and is spent at that vote. One you owe is settled by voting for that house's next motion.">

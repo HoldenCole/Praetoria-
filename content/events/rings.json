@@ -436,6 +436,19 @@
           "value": 2
         }
       ],
+      "roles": [
+        {
+          "name": "sender",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "sender",
+              "flag": "sent_the_knife",
+              "value": true
+            }
+          ]
+        }
+      ],
       "choices": [
         {
           "id": "name_them",
@@ -460,8 +473,14 @@
               "value": false
             },
             {
+              "type": "setCharFlag",
+              "role": "sender",
+              "flag": "sent_the_knife",
+              "value": false
+            },
+            {
               "type": "log",
-              "text": "{self.name} laid the assassin's seal before the chamber and named the house that sent it. Some believed it. The rest remembered it."
+              "text": "{self.name} laid the assassin's seal before the chamber and named {sender.house} as the house that sent it. Some believed it. The rest remembered it."
             }
           ]
         },
@@ -477,6 +496,12 @@
             {
               "type": "setWorldFlag",
               "flag": "assassin_any",
+              "value": false
+            },
+            {
+              "type": "setCharFlag",
+              "role": "sender",
+              "flag": "sent_the_knife",
               "value": false
             },
             {
@@ -509,8 +534,14 @@
               "value": false
             },
             {
+              "type": "setCharFlag",
+              "role": "sender",
+              "flag": "sent_the_knife",
+              "value": false
+            },
+            {
               "type": "log",
-              "text": "{self.name} sent an answer the same way the question had come. Two houses now knew what the other was willing to do."
+              "text": "{self.name} sent an answer the same way the question had come. {self.house} and {sender.house} now knew what the other was willing to do."
             }
           ]
         }

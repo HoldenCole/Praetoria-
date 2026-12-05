@@ -80,7 +80,7 @@
         else if (kind == "kin") G.Execute(new RetainerCommand(pid, RetainerCommand.Appoint, role, id, names));
     }
     private static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..] + ".";
-    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{n} years";
+    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{Counted.Years(n)}";
     /// <summary>Skill as five drawn pips, the held ones lit (the Unicode dots are gone: docs/VISUAL_SYSTEM.md 8.1).</summary>
     private static RenderFragment Pips(int n) => b =>
     {

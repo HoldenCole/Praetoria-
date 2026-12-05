@@ -214,7 +214,7 @@ public static partial class LadderSystem
         $"If it is found proved, {who.Name} is put out of any office and may not stand for {BarYears} years, the house pays {Money.Credits(FineCredits)} and loses {ConvictLegitimacy} legitimacy, and its candidates lose votes for {ScandalYears} years.";
     /// <summary>What admitting it would cost, in words.</summary>
     public static string AdmitSays(World w, Character who) =>
-        $"The house pays the fine of {Money.Credits(FineCredits)} now and loses {AdmitLegitimacy} legitimacy. There is no trial: {who.Name} keeps what they hold and may stand, and no scandal is laid on the house's candidates.";
+        $"The house pays the fine of {Money.Credits(FineCredits)} now and loses {AdmitLegitimacy} legitimacy. There is no trial: {who.Name} keeps what {Pronoun.He(who)} {Pronoun.Verb(who, "hold", "holds")} and may stand, and no scandal is laid on the house's candidates.";
 
     /// <summary>Another house charges one of the player's house, or anybody charges one of the powerful (docs/LADDER.md, "A charge
     /// against the powerful"): it is not heard this year. It is written down, and the house is told; another house's accused is
@@ -263,7 +263,7 @@ public static partial class LadderSystem
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {
         c.PleaderId = pleader.Id; var who = w.Char(c.AccusedId); Remember(w, head, pleader);
-        w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? "themselves" : who?.Name)} for {w.House(head.HouseId)?.Name} (law and oratory {DefenceOf(w, pleader)}; {w.House(c.AccuserId)?.Name}'s best has {Craft(Advocate(w, c.AccuserId))}).");
+        w.Log($"{pleader.Name} is to answer the charge against {(who?.Id == pleader.Id ? Pronoun.Himself(pleader) : who?.Name)} for {w.House(head.HouseId)?.Name} (law and oratory {DefenceOf(w, pleader)}; {w.House(c.AccuserId)?.Name}'s best has {Craft(Advocate(w, c.AccuserId))}).");
     }
     /// <summary>What sending this pleader would do, in words, for the docket.</summary>
     public static string ChargePleadSays(World w, Indictment c, Character pleader)
@@ -298,7 +298,7 @@ public static partial class LadderSystem
             if (w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id) wronged.Treasury.Credits += FineCredits; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id) chair.Treasury.Credits += FineCredits;
             LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
-            LifeSystem.Note(w, who, "office", "Admitted what they did in office before it was heard, and the house paid for it.");
+            LifeSystem.Note(w, who, "office", $"Admitted what {Pronoun.He(who)} did in office before it was heard, and the house paid for it.");
             Judged(w, "", c.AccuserId, house.Id, FineCredits, null, $"{who.Name} {DeedSays(w, offices, d)}: admitted before it was heard, and the fine paid", "charge");
             if (who.Id != head.Id) { foreach (var x in w.Characters.Values) x.Flags.Remove(AdmittedChar); who.Flags.Add(AdmittedChar); Mark(w, ChargeAdmittedFlag); }
             w.Log($"{house.Name} admits the charge {accuser?.Name} brought: {who.Name} {DeedSays(w, offices, d)}. The fine of {Money.Credits(FineCredits)} is paid, and it is not heard.");

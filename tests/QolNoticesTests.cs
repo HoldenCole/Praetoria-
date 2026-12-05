@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
@@ -241,7 +242,7 @@ public class QolNoticesTests
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
         void Years(int n) { for (int i = 0; i < n; i++) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); } }
         Years(2); Assert.Equal(AmbitionSystem.Command, c.Pursuit!.Request);
-        Assert.Equal("they are free to ask already", new AmbitionCommand(me.Id, AmbitionCommand.Hear, c.Id, tc.Ambitions).Refusal(ctx));
+        Assert.Equal($"{Pronoun.He(c)} {Pronoun.Is(c)} free to ask already", new AmbitionCommand(me.Id, AmbitionCommand.Hear, c.Id, tc.Ambitions).Refusal(ctx));
         int regard = w.Relationship(c.Id, me.Id).Disposition;
         Assert.True(tc.Executor.TryExecute(new AmbitionCommand(me.Id, AmbitionCommand.RefuseNever, c.Id, tc.Ambitions), ctx));
         Assert.Equal("", c.Pursuit.Request); Assert.Equal(int.MaxValue, AmbitionSystem.HushedUntil(w, c)); Assert.Equal("told never to ask again", AmbitionSystem.HushSays(w, c));

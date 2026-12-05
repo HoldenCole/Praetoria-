@@ -147,9 +147,9 @@ public static class FactionSystem
         if (won)
         {
             f.LeaderHouseId = mine.Id; w.WorldCounters[LedByContestCounter] = w.Counter(LedByContestCounter) + 1; if (mine.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("faction_leader");
-            w.Log($"{f.Name} is asked to choose, and chooses {mine.Name} over {leader.Name}: {c.mine} seats to {c.leaders}.");
+            w.Log($"{f.Name} is asked to choose, and chooses {mine.Name} over {leader.Name}: {Counted.Seats(c.mine)} to {c.leaders}.");
         }
-        else w.Log($"{mine.Name} asks {f.Name} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {c.leaders} seats to {c.mine}.");
+        else w.Log($"{mine.Name} asks {f.Name} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
         return won;
     }
 

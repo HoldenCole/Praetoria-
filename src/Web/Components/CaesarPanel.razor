@@ -111,10 +111,11 @@
                 string recallWhat = meRecalled ? "Come home and you may not hold a command for " + CaesarSystem.BarredYears + " years, but the house is seen to keep the law."
                     : rg != null && CourtshipSystem.Wilful(rg) ? rName + " has not come home, and is waiting to hear what you will do."
                     : rName + " keeps the law, and will come home next year unless the house crosses the line first.";
+                string orderHome = rg != null ? $"Order {Pronoun.Him(rg)} home" : "Order the general home";
                 <div class="caesar-recall mc-recall">
                     <WarnStrip Icon="greek-temple" Bad="true" Lead="@recallHead">
                         <ChildContent>@recallWhat If it is left unanswered the Senate's officers take the command, and the house is thought less of.</ChildContent>
-                        <Action><Plate Label="@(meRecalled ? ComeHome : OrderHome)" Small="true" Tip="@("[anticlockwise-rotation] " + (meRecalled ? ComeHome : OrderHome) + "\nThe command is laid down and the general comes home.")" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Obey, string.Empty, cz))" /></Action>
+                        <Action><Plate Label="@(meRecalled ? ComeHome : orderHome)" Small="true" Tip="@("[anticlockwise-rotation] " + (meRecalled ? ComeHome : orderHome) + "\nThe command is laid down and the general comes home.")" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Obey, string.Empty, cz))" /></Action>
                     </WarnStrip>
                 </div>
             }
@@ -166,7 +167,7 @@
 
 @code {
     private const string GoodPill = "good", Met = "met", NotMet = "not yet";
-    private const string MotionTriumph = "triumph", GoodClass = "high", Plus = "+", ComeHome = "Come home", OrderHome = "Order them home";
+    private const string MotionTriumph = "triumph", GoodClass = "high", Plus = "+", ComeHome = "Come home";
     private const string TriumphTip = "The Senate votes next session. If it carries, the general must come home and lay the command down for a year to have it (legitimacy, the crews' regard, and the general's name), or may decline it and keep the fleet. If it is refused, that is a cause.";
     private const string JoinSenateTip = "Your fleets go to war with the general's house. It is remembered when it ends.";
     private const string JoinGeneralTip = "Your fleets go to war with the house that carries the Senate's war. If the general falls, so does your standing.";

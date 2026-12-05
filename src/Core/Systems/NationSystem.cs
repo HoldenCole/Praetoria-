@@ -187,7 +187,7 @@ public sealed partial class NationSystem
         n.AtWar = true; n.BeganIt = false; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.WarSince = w.Turn; n.ScoreReach = 0; n.ScoreNation = 0; n.LastBattleTurn = w.Turn; n.Wars += 1; n.Disposition = Math.Max(-100, n.Disposition - 20);
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
-        w.Log($"The Reach is at war with {d.Name}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. The fleets that sail against it must beat {n.Strength} hulls; a score of {SuesAt(n, d)} subdues it.");
+        w.Log($"The Reach is at war with {d.Name}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdues it.");
         FleetSystem.RefreshWarFlags(w);   // a nation on the map is every house's enemy now (World.EnemiesOf): at_war_any follows
     }
 
@@ -365,7 +365,7 @@ public sealed partial class NationSystem
                     n.Commander = NewCommander(w, n, d);
                 }
             }
-            w.Log($"{f.Name} beats the fleets of {d.Name}{under} in their own space: {committed} hulls met, {lost} of ours lost, {Money.Credits(d.Wealth)} taken. The tally stands {n.ScoreReach} to {n.ScoreNation}.");
+            w.Log($"{f.Name} beats the fleets of {d.Name}{under} in their own space: {Counted.Hulls(committed)} met, {lost} of ours lost, {Money.Credits(d.Wealth)} taken. The tally stands {n.ScoreReach} to {n.ScoreNation}.");
             if (f.OwnerId == mine) w.WorldFlags.Add("expedition_victory");
             CaesarSystem.ExpeditionVictory(w, f, commander);
             if (commander != null)

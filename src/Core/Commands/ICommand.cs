@@ -1,3 +1,5 @@
+using Praetoria.Core.State;
+
 namespace Praetoria.Core.Commands;
 
 /// <summary>
@@ -13,6 +15,11 @@ public interface ICommand
 
     /// <summary>Human/debug description of the intent (also the replay-log line).</summary>
     string Describe();
+
+    /// <summary>What it does in the player's words, with the names of things where the replay log has ids: what the Undo button says it
+    /// would take back (docs/PERSONA_PLAYTEST.md, A5). Said before it is done. A command that does not say it otherwise is said by
+    /// <see cref="Describe"/>, whose ids the client names where it can.</summary>
+    string Said(World w) => Describe();
 
     /// <summary>True if the intent is legal right now: requirements met and pools affordable.
     /// Must not mutate State.</summary>

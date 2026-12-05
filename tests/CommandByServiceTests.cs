@@ -187,7 +187,7 @@ public class CommandByServiceTests
         // and when the command ends the captain of the commander's house goes with them
         ServiceSystem.End(w, s, "resigned");
         Assert.Equal("", cor.AdmiralId); Assert.Equal("", cor.CaptainId);
-        Assert.Contains(me.Life.Deeds, d => d.Text == "Gave up the command of The cor of House Corwin: resigned. Under them it won 1 battle.");
+        Assert.Contains(me.Life.Deeds, d => d.Text == $"Gave up the command of The cor of House Corwin: resigned. Under {Pronoun.Him(me)} it won 1 battle.");
     }
 
     // ---------------- how it ends ----------------
@@ -336,7 +336,7 @@ public class CommandByServiceTests
         var lt = Person(w, "lt", "corwin", tactics: 5); Regard(w, "self", "corwin_head", 5); Regard(w, "corwin_head", "self", 5);
         for (int t = 0; t < 12 && !w.ServiceAsks.Any(); t++) { w.Turn++; ServiceSystem.Tick(w, Offices); }
         var ask = Assert.Single(w.ServiceAsks); Assert.Equal((ServiceSystem.AskOffer, "lt", "mine"), (ask.Kind, ask.CharacterId, ask.FleetId));
-        Assert.Equal("Officer lt of House Corwin offers their service, to command The mine of House Vega.", ServiceSystem.AskSays(w, ask));
+        Assert.Equal($"Officer lt of House Corwin offers {Pronoun.His(w.Char(ask.CharacterId)!)} service, to command The mine of House Vega.", ServiceSystem.AskSays(w, ask));
         Assert.True(ex.TryExecute(new AnswerServiceCommand("self", ask.Id, true, Offices), ctx));
         var s = Assert.Single(w.Service); Assert.Equal(("lt", "mine", ServiceSystem.Lent, true), (s.CommanderId, s.FleetId, s.Kind, s.Sought));
     }
@@ -586,7 +586,7 @@ public class CommandByServiceTests
         Assert.Same(lt, CaesarSystem.GeneralOf(w, corwin));
         int hulls = ServiceSystem.GoOver(w, lt, corwin);
         Assert.Equal(6, hulls); Assert.Equal("corwin", squadron.OwnerId); Assert.False(squadron.Office); Assert.Equal("lt", squadron.AdmiralId);
-        Assert.Empty(w.Service); Assert.Equal("Officer lt crossed the line, and the crews went with them", w.PastService.Single().How);
+        Assert.Empty(w.Service); Assert.Equal($"Officer lt crossed the line, and the crews went with {Pronoun.Him(w.Char("lt")!)}", w.PastService.Single().How);
         Assert.Equal(1, w.Counter(ServiceSystem.WentOverKey));
     }
 

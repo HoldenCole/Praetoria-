@@ -40,6 +40,12 @@
     }
     root.classList.toggle('alerts-under', under);
     if (a) root.style.setProperty('--aim-b', Math.round(a.bottom) + 'px'); else root.style.removeProperty('--aim-b');
+    const toasts = q('.gs-shell.game .toasts'), t = box(toasts);
+    if (a && t && t.left < a.right + .6 * rem) {
+      let low = a.bottom; const r = under ? box(row) : null; if (r && r.bottom > low) low = r.bottom;
+      const top = toasts.offsetParent ? toasts.offsetParent.getBoundingClientRect().top : 0;
+      root.style.setProperty('--toasts-top', Math.round(low + .6 * rem - top) + 'px');
+    } else root.style.removeProperty('--toasts-top');
     if (ob) {
       let low = a ? a.bottom : 0;
       for (const b of row ? row.querySelectorAll(':scope > .alert-badge') : []) { const r = box(b); if (r && r.bottom > low && r.right > ob.getBoundingClientRect().left - 8 && r.left < ob.getBoundingClientRect().right + 8) low = r.bottom; }

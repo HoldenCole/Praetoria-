@@ -90,8 +90,8 @@
                     else
                     {
                         /* the next level: what it adds under the name, its cost inside the plate after a hairline (docs/VISUAL_SYSTEM.md 4.11) */
-                        string costLine = $"Level {SystemWorks.Roman(next)} · {CourtProjection.Bundle(t.CostOf(next))}{(t.YearsOf(next) > 1 ? $" · {t.YearsOf(next)} years" : "")} · development +{rules.DevPerLevel}";
-                        <div class="sw-cost infra-next"><span class="sw-sub">Level @SystemWorks.Roman(next) · development +@rules.DevPerLevel@(t.YearsOf(next) > 1 ? $" · {t.YearsOf(next)} years" : "")</span>
+                        string costLine = $"Level {SystemWorks.Roman(next)} · {CourtProjection.Bundle(t.CostOf(next))}{(t.YearsOf(next) > 1 ? $" · {Counted.Years(t.YearsOf(next))}" : "")} · development +{rules.DevPerLevel}";
+                        <div class="sw-cost infra-next"><span class="sw-sub">Level @SystemWorks.Roman(next) · development +@rules.DevPerLevel@(t.YearsOf(next) > 1 ? $" · {Counted.Years(t.YearsOf(next))}" : "")</span>
                             @if (mine) { <Plate Label="Lay it" Small="true" Icon="gears" Locked="@(no != null)" Disabled="@(no != null)" Need="@(no != null ? Cap(no) : "")" ShowNeed="false" Class="opt" Tip="@($"[gears] Lay level {SystemWorks.Roman(next)} of {t.Name}\n{costLine}.")" OnClick="() => G.Execute(new InvestInfrastructureCommand(me.Id, sys.Id, tid, cat))"><Cost>@CostIcons(t.CostOf(next))</Cost></Plate> }
                             else { <span class="sw-c" title="@costLine">@CostIcons(t.CostOf(next))</span> }
                         </div>
@@ -449,7 +449,7 @@
 
 @code {
     /* how long a thing takes, on every line: a building on a world stands at once only when it takes no years; a work or a province's building of one year stands at once too */
-    private static string Takes(int turns, int atOnceUpTo) => turns <= atOnceUpTo ? " · at once" : turns == 1 ? " · 1 year" : $" · {turns} years";
+    private static string Takes(int turns, int atOnceUpTo) => turns <= atOnceUpTo ? " · at once" : turns == 1 ? " · 1 year" : $" · {Counted.Years(turns)}";
     /* said before the click: whether this holder is the house's match (docs/PLAYTHROUGH.md, Easy, B18 and B20) */
     private string HeavySays(string holderId)
     {

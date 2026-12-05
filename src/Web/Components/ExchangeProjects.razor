@@ -51,7 +51,7 @@
                         }
                         else
                         {
-                            <Plate Label="Rush" Icon="hourglass" Small="true" CostText="@($"{p.Remaining} and {Money.Show(p.RushCredits)} more")" Locked="@(p.RushRefusal != null)" Disabled="@(p.RushRefusal != null)" ShowNeed="false" Need="@(p.RushRefusal ?? "")" Tip="@("Everything still owed is paid now, and " + Money.Show(p.RushCredits) + " credits more for the haste: it is done next year")" OnClick="() => G.Execute(new RushProjectCommand(pid, pidr))" />
+                            <Plate Label="Rush" Icon="hourglass" Small="true" CostText="@(p.RushRefusal != null ? "" : p.Remaining == CourtProjection.Nothing ? $"{Money.Show(p.RushCredits)} more" : $"{p.Remaining} and {Money.Show(p.RushCredits)} more")" Locked="@(p.RushRefusal != null)" Disabled="@(p.RushRefusal != null)" ShowNeed="false" Need="@(p.RushRefusal ?? "")" Tip="@("Everything still owed is paid now, and " + Money.Show(p.RushCredits) + " credits more for the haste: it is done next year")" OnClick="() => G.Execute(new RushProjectCommand(pid, pidr))" />
                         }
                         <Plate Label="Abandon" Small="true" CostText="@($"get back {p.Refund}")" Tip="Half of what was paid comes back" OnClick='() => G.AskDo("Abandon " + p.Name + "?", "The site is cleared. Of the " + p.Paid + " paid so far, " + p.Refund + " comes back and the rest is lost. It cannot be taken up again where it was left.", "Abandon it", new AbandonProjectCommand(pid, pidr))' />
                     </div>

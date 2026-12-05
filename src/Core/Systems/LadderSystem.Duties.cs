@@ -102,8 +102,8 @@ public static partial class LadderSystem
         string key = ServedKey(who.Id, who.CareerRank); int years = w.Counter(key) + 1; w.WorldCounters[key] = years;
         if (years < ServedYears || who.CareerRank >= (who.Age - DynastySystem.AgeOfMajority) / DynastySystem.YearsPerRank) return;
         w.WorldCounters.Remove(key); who.CareerRank++; Bump(w, ServedCounter);
-        LifeSystem.Note(w, who, "office", $"Went up a step after {years} years' work.");
-        w.Log($"{who.Name} has done {years} years' work at the bottom of the table, and goes up a step in the service: it is the years that did it, and nobody's word.");
+        LifeSystem.Note(w, who, "office", $"Went up a step after {Counted.Years(years)}{(years == 1 ? "'s" : "'")} work.");
+        w.Log($"{who.Name} has done {Counted.Years(years)}{(years == 1 ? "'s" : "'")} work at the bottom of the table, and goes up a step in the service: it is the years that did it, and nobody's word.");
     }
     private static void Speak(World w, Character above, Character who)
     {
@@ -438,7 +438,7 @@ public static partial class LadderSystem
                         if (ours && who.Id == p!.Id) Mark(w, DeskExposedFlag);
                     }
                 }
-                if (choice != Skim && who.Life?.Marks.Add("desk") != false) LifeSystem.Note(w, who, "office", "Had the year's returns across their desk.");
+                if (choice != Skim && who.Life?.Marks.Add("desk") != false) LifeSystem.Note(w, who, "office", $"Had the year's returns across {Pronoun.His(who)} desk.");
                 break;
             }
             case Brief:
@@ -619,7 +619,7 @@ public static partial class LadderSystem
         int regard = w.GetRelationship(above.Id, who.Id)?.Disposition ?? 0; bool kin = above.HouseId == who.HouseId;
         string thinks = regard >= StandingAt ? "thinks well of you" : regard >= 5 ? "has begun to notice you" : regard <= -10 ? "thinks little of you" : "does not yet know your name";
         string whose = kin ? "of your own house" : "of " + (w.House(above.HouseId)?.Name ?? "another house");
-        if (who.PatronId == above.Id) thinks = "has taken you up: where they go, you go, and when they rise you are taken along";
+        if (who.PatronId == above.Id) thinks = $"has taken you up: where {Pronoun.He(above)} {Pronoun.Verb(above, "go", "goes")}, you go, and when {Pronoun.He(above)} {Pronoun.Verb(above, "rise", "rises")} you are taken along";
         else if (regard >= StandingAt && above.CareerRank > who.CareerRank) thinks += $" ({Math.Min(SpokenAfter, w.Counter(UnderKey(who.Id, above.Id)))} of the {SpokenAfter} good years it takes to be taken up)";
         else if (regard <= FallOutAt + 8 && regard > FallOutAt) thinks += ", and is close to having done with you";
         return b.Kind switch

@@ -26,7 +26,7 @@
                 <Meter Label="Health" Value="@p.Health" Max="100" Target="@cap" Color="@(p.Health < LifeSystem.Frail ? "#e0553f" : p.Health < LifeSystem.Sound ? "#e3a64a" : "#8cc47e")" Tip="@($"Health {p.Health}; at {p.Age} it can be no better than {cap} (the mark)")" />
                 <Meter Label="Renown" Value="@renown" Max="100" Color="#c9a24a" Tip="What you are apart from your house: how far you rose and what you did" />
             </div>
-            <p class="you-note">You are <b class="@(p.Health < LifeSystem.Sound ? "ui-down" : "")">@LifeSystem.HealthName(p.Health)</b>@(ill ? ", and ill" : "")@(wounded ? ", and carrying a wound" : "")@(life is { Wounds: > 0 } ? $", wounded {Counted.Times(life.Wounds)} in your life" : ""). At @p.Age you can be no better than @cap.@(p.Health < LifeSystem.Frail ? " The frail lay their commands down, and do not live long." : "")</p>
+            <p class="you-note">You are <b class="@(p.Health < LifeSystem.Sound ? "ui-down" : "")">@LifeSystem.HealthName(p)</b>@(LifeSystem.IllBesides(p) ? ", and ill" : "")@(wounded ? ", and carrying a wound" : "")@(life is { Wounds: > 0 } ? $", wounded {Counted.Times(life.Wounds)} in your life" : ""). At @p.Age you can be no better than @cap.@(p.Health < LifeSystem.Frail ? " The frail lay their commands down, and do not live long." : "")</p>
             @if (w.Academy is { Graduated: true } year)
             {
                 string laurels = AcademySystem.LaurelsName(p); int got = AcademySystem.Laurels(p);
@@ -54,7 +54,7 @@
             @foreach (var x in unwell)
             {
                 string xid = x.Id; var send = new LifeCommand(pid, LifeCommand.Send, xid).Refusal(G.Ctx); bool xill = x.Flags.Contains(LifeSystem.IllChar);
-                <Row Wrap="true" Name="@($"{x.Name} is {(xill ? "ill" : LifeSystem.HealthName(x.Health))}")" SubText="@($"{Cap(LifeSystem.HealthName(x.Health))}, health {x.Health}. A physician can be sent for from your own purse.")" Class="you-unwell">
+                <Row Wrap="true" Name="@($"{x.Name} is {LifeSystem.HealthName(x)}{(LifeSystem.IllBesides(x) ? ", and ill" : "")}")" SubText="@($"Health {x.Health}. A physician can be sent for from your own purse.")" Class="you-unwell">
                     <Picture><Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@house.AccentColor" Size="46" Height="56" Condition="@(xill ? "pill" : "")" ConditionTip="Ill" /></Picture>
                     <Action><Plate Label="Send physicians" Icon="caduceus" Small="true" CostIcon="credits" CostText="@Money.Show(LifeSystem.PhysicianCredits)" Locked="@(send != null)" Disabled="@(send != null)" Need="@Say(send)" ShowNeed="false"
                                    Tip="@($"[caduceus] Send your physicians\n{SendTip}")" OnClick="() => G.Execute(new LifeCommand(pid, LifeCommand.Send, xid))" /></Action>

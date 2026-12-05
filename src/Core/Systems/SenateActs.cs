@@ -361,9 +361,9 @@ public static class SenateActs
     private static List<string> Parts(World w, House h, LawOptionDef cur, LawOptionDef next, OfficeCatalog offices, FleetSystem? fleets, bool bound)
     {
         var parts = new List<string>(); var planets = w.HoldingsOf(h.Id).Where(x => x.IsPlanet && !x.InRebellion).ToList(); int worlds = planets.Count;
-        string Each(int n) => n == 1 ? "your one world" : $"each of your {n} worlds";
+        string Each(int n) => n == 1 ? "your one world" : $"each of your {Counted.Worlds(n)}";
         if (bound && D(cur, next, "credits_per_world") is var cpw && cpw != 0 && worlds > 0)
-            parts.Add(cpw < 0 ? $"your house would pay {Money.Credits(-cpw * worlds)} a year, {Money.Credits(-cpw)} for {(worlds == 1 ? "its one world" : $"each of its {worlds} worlds")}" : $"your house would take in {Money.Credits(cpw * worlds)} more a year");
+            parts.Add(cpw < 0 ? $"your house would pay {Money.Credits(-cpw * worlds)} a year, {Money.Credits(-cpw)} for {(worlds == 1 ? "its one world" : $"each of its {Counted.Worlds(worlds)}")}" : $"your house would take in {Money.Credits(cpw * worlds)} more a year");
         if (bound && D(cur, next, "unrest_drift") is var ud && ud != 0 && worlds > 0) parts.Add($"unrest on {Each(worlds)} would move {Math.Abs(ud)} a year {(ud < 0 ? "lower" : "higher")}");
         if (bound && D(cur, next, "pop_growth") is var pg && pg != 0 && worlds > 0) parts.Add($"the people of {Each(worlds)} would grow by {Math.Abs(pg)} {(pg > 0 ? "more" : "less")} a year");
         if (bound && D(cur, next, "prosperity_drift") is var pd && pd != 0 && worlds > 0) parts.Add($"the prosperity of {Each(worlds)} would settle {2 * Math.Abs(pd)} {(pd > 0 ? "higher" : "lower")}");   // where it settles, once: not a gain every year
@@ -432,7 +432,7 @@ public static class SenateActs
             else parts.Add("your house could deal with any other out of its store, and pay nothing to the chair for it");
         }
         foreach (var (who, office, now, then) in bound ? Years(w, h, cur, next, offices) : new())
-            parts.Add(who.Age >= then ? $"{who.Name} ({who.Age}) could stand for {office} at once, where now they wait for {now}" : $"{who.Name} ({who.Age}) would wait until {then} to stand for {office}");
+            parts.Add(who.Age >= then ? $"{who.Name} ({who.Age}) could stand for {office} at once, where now {Pronoun.He(who)} {Pronoun.Verb(who, "wait", "waits")} for {now}" : $"{who.Name} ({who.Age}) would wait until {then} to stand for {office}");
         if (D(cur, next, RegionAllegiance) is var al && al != 0 && w.Galaxy is { } g3)
         {
             var mine = planets.Select(x => g3.System(x.SystemId)?.RegionId).Where(r => r != null).Distinct().OrderBy(r => r, StringComparer.Ordinal).Select(r => $"{g3.Region(r!)?.Name ?? r} at {RegionSystem.StateOf(w, r!).Allegiance}").ToList();

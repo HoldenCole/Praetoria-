@@ -409,10 +409,10 @@ public sealed partial class HouseholdSystem
             int draw = DrawFor(house, d, cost, purse);
             if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
             string unmet = d.Favour.Length == 0 || favoured ? ""
-                : d.Favour == FavourVentures ? "No venture of the house can be enlarged now, so they build. "
-                : $"Nothing that yields {(d.Favour == Resource.Helium3 ? "helium-3" : d.Favour)} can be begun on your worlds now, so they do as they judge. ";
+                : d.Favour == FavourVentures ? $"No venture of the house can be enlarged now, so {Pronoun.He(holder)} {Pronoun.Verb(holder, "build", "builds")}. "
+                : $"Nothing that yields {(d.Favour == Resource.Helium3 ? "helium-3" : d.Favour)} can be begun on your worlds now, so {Pronoun.He(holder)} {Pronoun.Verb(holder, "do", "does")} as {Pronoun.He(holder)} {Pronoun.Verb(holder, "judge", "judges")}. ";
             string drawn = draw > 0 ? $"{Money.Show(draw)} of it is drawn from your purse, so that the treasury keeps the reserve of {Money.Show(d.Reserve)}. " : "";
-            return (did, cost, acts, drawn + unmet + (acts > 1 ? "Skilled enough for two things a year: a second follows if the treasury still stands above the reserve after the first." : "One thing a year, at their skill."), draw);
+            return (did, cost, acts, drawn + unmet + (acts > 1 ? "Skilled enough for two things a year: a second follows if the treasury still stands above the reserve after the first." : $"One thing a year, at {Pronoun.His(holder)} skill."), draw);
         }
         if (StewardHeldBack(w, house, holder, d, ctx) is { } held) return (null, null, acts, held.cost.Credits <= 0 ? $"Will begin nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set." : $"Will begin nothing: the cheapest work, {Work(held.did)}, needs {Money.Credits(held.cost.Credits)}, and that would leave the treasury below the reserve of {Money.Credits(d.Reserve)} you set.", 0);
         return (null, null, acts, $"Finds nothing to begin that leaves {Money.Credits(d.Reserve)} in the treasury and the materials the sites already rising will want{(purse > 0 ? ", even with your purse" : "")}.", 0);
@@ -502,8 +502,8 @@ public sealed partial class HouseholdSystem
             if (refit.Refusal(ctx) is { } no) { unrefitted++; why ??= no; continue; }
             if (executor.TryExecute(refit, ctx)) refits++;
         }
-        if (refits > 0) done.Add(refits == 1 ? "put a fleet into refit" : $"put {refits} fleets into refit");
-        if (unrefitted > 0) held.Add($"left {(unrefitted == 1 ? "a fleet" : $"{unrefitted} fleets")} unrefitted: {why}");
+        if (refits > 0) done.Add(refits == 1 ? "put a fleet into refit" : $"put {Counted.Fleets(refits)} into refit");
+        if (unrefitted > 0) held.Add($"left {(unrefitted == 1 ? "a fleet" : $"{Counted.Fleets(unrefitted)}")} unrefitted: {why}");
         var said = done.Concat(held).ToList();
         d.LastReport = said.Count > 0 ? Cap(string.Join("; ", said)) + "." : hulls == 0 ? "The house keeps no ships." : "The fleets wanted nothing this year.";
     }
@@ -630,7 +630,7 @@ public sealed partial class HouseholdSystem
             int years = w.Counter(UnpaidKey(c.Id)) + 1; w.WorldCounters[UnpaidKey(c.Id)] = years;
             if (years >= LeavesAfter && c.Age >= Adult && (w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard && HomeOf(w, c) != null)
             {
-                w.WorldCounters.Remove(UnpaidKey(c.Id)); Mark(w, LeftUnpaidFlag); c.Flags.Add(LeftUnpaidChar); w.Log($"{c.Name} has gone unpaid in {house.Name} for {years} years, and goes."); Release(w, p, c, theirChoice: true);
+                w.WorldCounters.Remove(UnpaidKey(c.Id)); Mark(w, LeftUnpaidFlag); c.Flags.Add(LeftUnpaidChar); w.Log($"{c.Name} has gone unpaid in {house.Name} for {Counted.Years(years)}, and goes."); Release(w, p, c, theirChoice: true);
             }
         }
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
@@ -642,7 +642,7 @@ public sealed partial class HouseholdSystem
             if (years >= LeavesAfter && (w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard)
             {
                 house.Duties.Remove(d); w.WorldCounters.Remove(UnpaidKey(holder.Id)); Mark(w, LeftUnpaidFlag); holder.Flags.Add(LeftUnpaidChar);
-                w.Log($"{holder.Name} has done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {years} years, and lays it down.");
+                w.Log($"{holder.Name} has done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {Counted.Years(years)}, and lays it down.");
             }
         }
         if (unpaid > 0) { w.WorldFlags.Add(UnpaidFlag); w.Log($"{house.Name} cannot pay for its household this year. {unpaid} of its people go without, and know it."); }

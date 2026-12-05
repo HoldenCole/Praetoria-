@@ -1,8 +1,14 @@
+using System.Text.RegularExpressions;
+using Praetoria.Core.State;
+
 namespace Praetoria.Core.Presentation;
 
 /// <summary>What a mark on a person means, for a tooltip. A mark is a flag something done or suffered has left; most are read by one
 /// later report. Each mark a page can show has a sentence of its own (docs/QOL_PLAYTEST.md, item 25: "opaque marks on house pages");
-/// the few that are only the game's bookkeeping (a report already heard, an office or a command shown elsewhere) are not shown at all.</summary>
+/// the few that are only the game's bookkeeping (a report already heard, an office or a command shown elsewhere) are not shown at all.
+/// A sentence is written once for anyone: {he}, {him}, {his}, {hers} and {himself} (capitalised to open a sentence) stand for the person,
+/// and {plain|withS} for a verb that agrees with them. Said of a named person it is he or she (docs/PERSONA_PLAYTEST.md, A1); said of
+/// nobody in particular it is "they".</summary>
 public static class Marks
 {
     private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal)
@@ -10,21 +16,21 @@ public static class Marks
         // the house and the line
         ["parvenu"] = $"The old houses look down on yours: the head of any house whose legitimacy is {Systems.DynastySystem.ParvenuGap} or more above yours cools toward you a point a year. It goes when your legitimacy catches up.",
         ["regent"] = "Rules the house in the name of a head who is still a child.",
-        ["hidden"] = "Fostered away in secret. No report can reach them, and they are still an heir.",
+        ["hidden"] = "Fostered away in secret. No report can reach {him}, and {he} {are|is} still an heir.",
         ["fostered"] = "Brought up by another family, by an agreement between the houses.",
         ["grandchild_of_the_head"] = "A grandchild of the head of the house, born lately.",
-        ["passed_over"] = "A grown child of the old head, passed over when the house went to another. They resent the new head for it.",
+        ["passed_over"] = "A grown child of the old head, passed over when the house went to another. {He} {resent|resents} the new head for it.",
         ["passed_over_at_the_will"] = "A grown child of the dead head who was not the heir, passed over at the reading of the will.",
         ["remembered_in_the_will"] = "Left a part of the dead head's purse in the will.",
-        [Systems.DisownSystem.StruckChar] = "Struck out of the line of succession by the head of the house. They stand after everyone else, and have the house only if nobody else is left.",
-        [Systems.DisownSystem.CastOutChar] = "Cast out of the house they were born to. They live in another now, and remember it.",
-        ["defected"] = "Once left their house for a rival one.",
+        [Systems.DisownSystem.StruckChar] = "Struck out of the line of succession by the head of the house. {He} {stand|stands} after everyone else, and {have|has} the house only if nobody else is left.",
+        [Systems.DisownSystem.CastOutChar] = "Cast out of the house {he} {were|was} born to. {He} {live|lives} in another now, and {remember|remembers} it.",
+        ["defected"] = "Once left {his} house for a rival one.",
         ["defiant"] = "Defies the head of the house, and will not be told.",
-        ["lesser_branch"] = "Of a lesser branch of their house, not of the head's own line.",
+        ["lesser_branch"] = "Of a lesser branch of {his} house, not of the head's own line.",
         ["kept_the_house"] = "Kept the house while its head lay ill.",
         ["eloped_kin"] = "Married without the head's leave.",
-        ["chose_own_road"] = "Came of age bound for a service neither parent was in: they chose their own road.",
-        ["doubted_by_the_head"] = "The head of the house thinks the road they chose the wrong one, and said so.",
+        ["chose_own_road"] = "Came of age bound for a service neither parent was in: {he} chose {his} own road.",
+        ["doubted_by_the_head"] = "The head of the house thinks the road {he} chose the wrong one, and said so.",
         // the household
         ["adopted"] = "Adopted into the house by its head, and of its line now.",
         ["taken_in"] = "Taken into the household from outside it.",
@@ -34,8 +40,8 @@ public static class Marks
         ["ward_of_age"] = "A ward of the household who has come of age, and must choose whether to stay.",
         ["your_protege"] = "Taken on as your protégé.",
         ["left_unpaid"] = "Went unpaid by the household for years, and left it.",
-        ["skimming"] = "Has been taking from the accounts they keep.",
-        ["skimmed"] = "Kept a quiet margin of the treasury's books for themselves.",
+        ["skimming"] = "Has been taking from the accounts {he} {keep|keeps}.",
+        ["skimmed"] = "Kept a quiet margin of the treasury's books for {himself}.",
         // marriage
         ["wed"] = "Married.",
         ["widowed"] = "Widowed, and not married again.",
@@ -44,45 +50,45 @@ public static class Marks
         ["in_law"] = "Head of a house your house is married into.",
         ["torn_between"] = "Married into another house and torn between the two families while they quarrel.",
         // ambition, schooling and the ladder
-        ["asking_the_head"] = "Has asked the head of the house for help toward what they want, and waits on an answer.",
-        ["has_what_they_wanted"] = "Has what they wanted from life.",
-        ["thwarted"] = "Thwarted in what they wanted.",
-        ["has_failed"] = "Tried for what they wanted and failed.",
+        ["asking_the_head"] = "Has asked the head of the house for help toward what {he} {want|wants}, and waits on an answer.",
+        ["has_what_they_wanted"] = "Has what {he} wanted from life.",
+        ["thwarted"] = "Thwarted in what {he} wanted.",
+        ["has_failed"] = "Tried for what {he} wanted and failed.",
         ["quarrel_first"] = "In a quarrel with a kinsman or kinswoman over what each wants.",
         ["quarrel_second"] = "In a quarrel with a kinsman or kinswoman over what each wants.",
         ["reconciled_by_the_elder"] = "An old quarrel in the house made up by its eldest.",
-        ["founded_a_venture"] = "Founded a venture of their own.",
+        ["founded_a_venture"] = "Founded a venture of {his} own.",
         ["founded_what_failed"] = "Founded a venture that has since failed.",
-        ["invested_of_their_own"] = "Bought shares of a company out of their own purse.",
-        ["gave_to_the_house"] = "Gave of their own purse to the house's treasury.",
-        ["had_a_thing_made"] = "Had something made of their own purse, for the house to keep.",
+        ["invested_of_their_own"] = "Bought shares of a company out of {his} own purse.",
+        ["gave_to_the_house"] = "Gave of {his} own purse to the house's treasury.",
+        ["had_a_thing_made"] = "Had something made of {his} own purse, for the house to keep.",
         ["in_debt"] = "In debt.",
         ["lent_to_kin"] = "Lent money to one of the house, or borrowed it from one.",
         ["is_owed_by_the_head"] = "Lent to the head of the house, and has waited years to be paid.",
         ["owes_too_long"] = "Has owed the head of the house money for years, and neither mentions it.",
         ["loan_forgiven"] = "A loan between you was said to be forgotten.",
-        ["prodigy"] = "A prodigy: as a child they learn as the grown do.",
-        ["resists_lessons"] = "Resists the lessons set for them.",
-        ["would_not_study"] = "Would not study what the head of the house set for them.",
+        ["prodigy"] = "A prodigy: as a child {he} {learn|learns} as the grown do.",
+        ["resists_lessons"] = "Resists the lessons set for {him}.",
+        ["would_not_study"] = "Would not study what the head of the house set for {him}.",
         ["taught_one_of_the_house"] = "Taught one of the house this year.",
         ["found_a_mentor"] = "Found a mentor outside the house.",
-        ["mentor_proud"] = "Their mentor is proud of them.",
+        ["mentor_proud"] = "{His} mentor is proud of {him}.",
         ["duel_masters_pupil"] = "Taught by the house's duel master.",
-        ["has_a_patron"] = "Has a patron above them in their service.",
-        ["fell_out_above"] = "Fell out with the patron above them in their service.",
-        ["taken_along"] = "Taken along by their patron to a better posting.",
-        ["spoken_for"] = "Spoken for by someone above them in their service.",
+        ["has_a_patron"] = "Has a patron above {him} in {his} service.",
+        ["fell_out_above"] = "Fell out with the patron above {him} in {his} service.",
+        ["taken_along"] = "Taken along by {his} patron to a better posting.",
+        ["spoken_for"] = "Spoken for by someone above {him} in {his} service.",
         ["standing_for_office"] = "Stands for an office at the next count.",
         ["newly_elected"] = "Elected to an office at the last count.",
         ["lost_at_the_count"] = "Stood for an office at the last count and lost.",
         ["beat_yours_at_the_count"] = "Beat one of your house at the last count for an office.",
         ["lost_to_yours_at_the_count"] = "Lost to one of your house at the last count for an office.",
         ["lost_with_grace"] = "Lost at the count and congratulated the winner; it is remembered at the next count.",
-        ["blames_the_head"] = "Stood for an office alone, lost, and blames the head of the house, who spoke no word for them.",
+        ["blames_the_head"] = "Stood for an office alone, lost, and blames the head of the house, who spoke no word for {him}.",
         ["removed_from_office"] = "Removed from an office for what was found in it.",
         ["admitted_a_charge"] = "Admitted a charge brought before the courts.",
         ["promised_the_seat"] = "Was promised the head's seat on a day named.",
-        ["retired"] = "Has laid down their work and lives in retirement.",
+        ["retired"] = "Has laid down {his} work and lives in retirement.",
         // health
         ["ill"] = "Ill. Physicians can cure it.",
         ["frail"] = "Frail with age or illness.",
@@ -90,80 +96,81 @@ public static class Marks
         ["physician_cured"] = "Cured of an illness by the house's physician.",
         // regard and quarrels
         ["feud"] = "There is a quarrel between you that has not been made up.",
-        ["humiliated"] = "Shamed in public, and they remember who did it.",
-        ["humbled"] = "Was made to bend to the houses that stood against them.",
-        ["owes_you"] = "They owe you a turn, and know it.",
+        ["humiliated"] = "Shamed in public, and {he} {remember|remembers} who did it.",
+        ["humbled"] = "Was made to bend to the houses that stood against {him}.",
+        ["owes_you"] = "{He} {owe|owes} you a turn, and {know|knows} it.",
         ["owes_you_a_favour"] = "Owes you a favour, and knows it.",
-        ["indebted"] = "Bound to you by a debt or a kindness they have not repaid.",
+        ["indebted"] = "Bound to you by a debt or a kindness {he} {have|has} not repaid.",
         ["creditor"] = "Lent your house money in a lean season.",
         ["reconciled"] = "An old quarrel with you has been made up.",
-        ["marked_for_death"] = "Somebody has paid, or sworn, to see them dead.",
+        ["marked_for_death"] = "Somebody has paid, or sworn, to see {him} dead.",
         ["old_friend"] = "An old friend of the head of your house: friends for eight years or more.",
         ["old_enemy"] = "An old enemy of the head of your house: enemies for eight years or more.",
         ["grudge_against_you"] = "Holds a grudge against you.",
         ["quarrel_with_you"] = "Had words with you at a feast that were not taken back.",
         ["slighted"] = "Feels slighted by you, and has not forgotten it.",
         ["wary"] = "Watches your house warily since it grew in strength.",
-        ["stood_together"] = "Was told to stand together with their kin, and did.",
-        ["covered_for"] = "Was covered for when they failed at their post.",
-        ["framed"] = "Framed by your house, in answer to a wrong they did it.",
-        ["sabotaged"] = "Had their work sabotaged by a rival.",
+        ["stood_together"] = "Was told to stand together with {his} kin, and did.",
+        ["covered_for"] = "Was covered for when {he} failed at {his} post.",
+        ["framed"] = "Framed by your house, in answer to a wrong {he} did it.",
+        ["sabotaged"] = "Had {his} work sabotaged by a rival.",
         ["pamphlet_war"] = "In a war of pamphlets with your house after an election.",
-        ["you_hold_their_secret"] = "You hold a secret of theirs that they would not have told.",
+        ["you_hold_their_secret"] = "You hold a secret of {hers} that {he} would not have told.",
         ["debt_to_crown"] = "You took the Crown's favour and owe for it. The Crown will call the debt in, in a year of its choosing.",
-        ["spied_on"] = "Their house is the one your spymaster watches.",
-        ["envoy_called_on"] = "Their house is the one your envoy called on last.",
-        ["guard_held_for"] = "Your household guard was set to watch over them.",
+        ["spied_on"] = "{His} house is the one your spymaster watches.",
+        ["envoy_called_on"] = "{His} house is the one your envoy called on last.",
+        ["guard_held_for"] = "Your household guard was set to watch over {him}.",
         // gifts
         ["sent_a_gift"] = "Sent your house a gift to mend a quarrel.",
         ["asks_a_favour"] = "Sent your house a gift, and has a motion before the Senate.",
-        ["asks_for_their_standard"] = "Asks for a standard your house won from theirs to be given back.",
+        ["asks_for_their_standard"] = "Asks for a standard your house won from {his} house to be given back.",
         ["won_a_standard"] = "Took an enemy's standard in battle.",
         ["gave_wedding_plate"] = "Gave plate as a wedding gift to your house.",
-        ["orrery_sent_back"] = "The gift they sent your house was sent back.",
-        ["plate_sent_back"] = "The plate they sent to mend a quarrel was sent back.",
-        ["favour_it_asked_declined"] = "Their gift was kept, and the favour it asked declined.",
-        ["staked_by_you"] = "You put money into their venture.",
-        ["war_partner"] = "You put money into their raids beyond the rim.",
+        ["orrery_sent_back"] = "The gift {he} sent your house was sent back.",
+        ["plate_sent_back"] = "The plate {he} sent to mend a quarrel was sent back.",
+        ["favour_it_asked_declined"] = "{His} gift was kept, and the favour it asked declined.",
+        ["staked_by_you"] = "You put money into {his} venture.",
+        ["war_partner"] = "You put money into {his} raids beyond the rim.",
         // the Senate
-        ["moves_a_motion"] = "Has a motion of their house before the Senate.",
+        ["moves_a_motion"] = "Has a motion of {his} house before the Senate.",
         ["moves_against_you"] = "Has a motion before the Senate against your house.",
-        ["against_yours"] = "Their house leans against your motion before the Senate.",
-        ["undecided_on_yours"] = "Their house has not made up its mind on your motion before the Senate.",
-        ["wants_your_vote"] = "Their house has a motion before the Senate on which your vote is to be had.",
-        ["may_bargain_with_you"] = "Their house is one with which a bargain may be struck this session.",
-        ["no_bargain_with_you"] = "Their house will strike no new bargain with yours: a favour already stands between you, or you broke your word to it lately.",
-        ["weakest_on_the_bench"] = "The least weighty of their bench that would vote against you, and the one most likely to be split off.",
+        ["against_yours"] = "{His} house leans against your motion before the Senate.",
+        ["undecided_on_yours"] = "{His} house has not made up its mind on your motion before the Senate.",
+        ["wants_your_vote"] = "{His} house has a motion before the Senate on which your vote is to be had.",
+        ["may_bargain_with_you"] = "{His} house is one with which a bargain may be struck this session.",
+        ["no_bargain_with_you"] = "{His} house will strike no new bargain with yours: a favour already stands between you, or you broke your word to it lately.",
+        ["weakest_on_the_bench"] = "The least weighty of {his} bench that would vote against you, and the one most likely to be split off.",
         ["coalition_leader"] = "Leads the coalition of houses against yours.",
-        ["coalition_broken"] = "Their coalition against your house was broken.",
-        ["voted_with_you"] = "Their house voted with yours at the last count.",
-        ["voted_against_you"] = "Their house voted against yours at the last count.",
-        ["voted_for_your_house"] = "Their house voted for the motion for your house at the last count.",
-        ["voted_against_your_house"] = "Their house voted against the motion for your house at the last count.",
-        ["voted_your_recognition"] = "Their house voted to recognise yours at the last count, and it carried.",
-        ["voted_your_censure"] = "Their house voted to censure yours at the last count, and it carried.",
-        ["noticed_your_abstention"] = "Noticed that your house abstained on their motion.",
+        ["coalition_broken"] = "{His} coalition against your house was broken.",
+        ["voted_with_you"] = "{His} house voted with yours at the last count.",
+        ["voted_against_you"] = "{His} house voted against yours at the last count.",
+        ["voted_for_your_house"] = "{His} house voted for the motion for your house at the last count.",
+        ["voted_against_your_house"] = "{His} house voted against the motion for your house at the last count.",
+        ["voted_your_recognition"] = "{His} house voted to recognise yours at the last count, and it carried.",
+        ["voted_your_censure"] = "{His} house voted to censure yours at the last count, and it carried.",
+        ["noticed_your_abstention"] = "Noticed that your house abstained on {his} motion.",
         ["took_your_purse"] = "Took your house's money for a vote.",
-        ["act_went_against_them"] = "An Act of the Senate went against their house this session.",
+        ["act_went_against_them"] = "An Act of the Senate went against {his} house this session.",
+        [Commands.AssassinateCommand.KnifeChar] = "Sent a knife against your house that missed, and was traced.",
         ["bought_your_vote"] = "Bought your house's vote.",
-        ["sold_your_vote"] = "Your house sold them its vote.",
-        ["calls_in_your_vote"] = "Calls in, unpaid, the vote they once bought from you.",
+        ["sold_your_vote"] = "Your house sold {him} its vote.",
+        ["calls_in_your_vote"] = "Calls in, unpaid, the vote {he} once bought from you.",
         ["debt_called_in"] = "Owed you a debt that you have called in.",
         ["owes_you_a_vote"] = "Owes your house a vote.",
-        ["their_house_owes_you_a_vote"] = "Their house owes yours a vote.",
+        ["their_house_owes_you_a_vote"] = "{His} house owes yours a vote.",
         ["promised_your_vote"] = "Was promised your house's vote.",
-        ["promised_repeal"] = "Was promised that you would move to repeal an Act that fell on them.",
+        ["promised_repeal"] = "Was promised that you would move to repeal an Act that fell on {him}.",
         ["promised_to_stand"] = "Was promised that your house will vote at the next count of the bench.",
-        ["promised_to_be_spoken_for"] = "Was promised that the head of the house will speak for them at the count.",
-        ["dined_with_you"] = "A consul who dined with you at the start of the term: once in it, they will let a motion of yours stand.",
-        ["divided_the_year"] = "Your colleague in the consulship, who divided its business with you: they neither veto your motions nor speak against them.",
+        ["promised_to_be_spoken_for"] = "Was promised that the head of the house will speak for {him} at the count.",
+        ["dined_with_you"] = "A consul who dined with you at the start of the term: once in it, {he} will let a motion of yours stand.",
+        ["divided_the_year"] = "Your colleague in the consulship, who divided its business with you: {he} will neither veto your motions nor speak against them.",
         ["met_as_colleague"] = "Your colleague in the consulship.",
-        ["a_friend_in_the_chair"] = "A consul courted after a veto: once in the term they will veto a motion against your house.",
+        ["a_friend_in_the_chair"] = "A consul courted after a veto: once in the term {he} will veto a motion against your house.",
         ["the_other_consul"] = "The consul who did not strike your motion, with a veto unspent this term.",
         ["holds_emergency_powers"] = "Holds the emergency powers the Senate grants in a crisis.",
         ["laid_down_the_powers"] = "Laid down the emergency powers when the crisis passed.",
         ["sued_by_the_house"] = "Sued by your house in the courts.",
-        ["in_exile"] = "In exile, convicted by the courts. The house may move for their return.",
+        ["in_exile"] = "In exile, convicted by the courts. The house may move for {his} return.",
         ["pretender"] = "Has raised a standard against the throne.",
         ["broken_pretender"] = "Raised a standard against the throne, and was broken.",
         // war
@@ -176,19 +183,19 @@ public static class Marks
         ["in_the_battle"] = "Stood in the line of a battle the house fought this year.",
         ["in_a_won_battle"] = "Stood in a battle the house won this year.",
         ["in_a_lost_battle"] = "Stood in a battle the house lost this year.",
-        ["taken_prisoner"] = "Taken prisoner in battle. They go home when the two houses are at peace.",
+        ["taken_prisoner"] = "Taken prisoner in battle. {He} {go|goes} home when the two houses are at peace.",
         ["held_to_the_peace"] = "A prisoner your house keeps until the peace.",
-        ["on_parole"] = "A prisoner released on their word.",
-        ["bears_down_on_us"] = "Their fleet bears down on yours this year.",
-        ["ships_known"] = "Their ships were counted at a parley; their order of battle is known.",
-        ["offering_terms"] = "Ahead in a weary war with your house, they have sent their terms and wait on the answer.",
+        ["on_parole"] = "A prisoner released on {his} word.",
+        ["bears_down_on_us"] = "{His} fleet bears down on yours this year.",
+        ["ships_known"] = "{His} ships were counted at a parley; {his} order of battle is known.",
+        ["offering_terms"] = "Ahead in a weary war with your house, {he} {have|has} sent {his} terms and {wait|waits} on the answer.",
         ["suing_for_peace"] = "Sues for peace.",
-        ["sacked_beyond"] = "Their fleet sacked a world beyond the rim this year.",
+        ["sacked_beyond"] = "{His} fleet sacked a world beyond the rim this year.",
         ["won_a_duel"] = "Won a duel.",
         ["refused_the_field"] = "Refused a challenge to a duel.",
         ["blood_on_their_hands"] = "Blamed for a death in a feud between houses.",
         [Systems.FleetSystem.AchillesFlag] = "Has led from the front through so many victories that the Reach speaks the name as it speaks of Achilles.",
-        ["loved_by_the_fleet"] = "So loved by the fleet that its hulls would follow them anywhere.",
+        ["loved_by_the_fleet"] = "So loved by the fleet that its hulls would follow {him} anywhere.",
         ["great_name"] = "A general of the first rank whose name is great in the Reach.",
         ["triumphator"] = "Has been granted a triumph.",
         ["new_triumphator"] = "Granted a triumph this year.",
@@ -213,10 +220,37 @@ public static class Marks
     /// <summary>Whether a mark has a sentence of its own.</summary>
     public static bool HasSentence(string flag) => Known.ContainsKey(flag) || flag.StartsWith("honor:", StringComparison.Ordinal);
 
-    public static string Label(string flag) => flag.StartsWith("honor:", StringComparison.Ordinal) ? "honour: " + Words(flag["honor:".Length..]) : Words(flag);
+    public static string Label(string flag) => Label(flag, null);
+    /// <summary>The mark in a few words, said of this person ("blood on his hands"), or of the player (<paramref name="you"/>: "blood on
+    /// your hands"); "they" when there is nobody in particular.</summary>
+    public static string Label(string flag, Character? c, bool you = false)
+    {
+        string words = flag.StartsWith("honor:", StringComparison.Ordinal) ? "honour: " + Words(flag["honor:".Length..]) : Words(flag);
+        return c == null && !you ? words : Regex.Replace(words, @"\b(themselves|theirs|their|they|them)\b", m => Say(m.Value, c, you));
+    }
     private static string Words(string s) => s.Replace('_', ' ').Replace(':', ' ');
 
-    public static string Tip(string flag) => Known.TryGetValue(flag, out var s) ? s
-        : flag.StartsWith("honor:", StringComparison.Ordinal) ? $"Invested with an honour for what they have done: the {Words(flag["honor:".Length..])}."
-        : "A mark that something done or suffered has left. Later reports read it: it can open a choice, close one, or bring what was owed.";
+    public static string Tip(string flag) => Tip(flag, null);
+    /// <summary>What the mark means, said of this person ("Has what he wanted from life."), or of the player (<paramref name="you"/>);
+    /// "they" when there is nobody in particular.</summary>
+    public static string Tip(string flag, Character? c, bool you = false) => Fill(Known.TryGetValue(flag, out var s) ? s
+        : flag.StartsWith("honor:", StringComparison.Ordinal) ? $"Invested with an honour for what {{he}} {{have|has}} done: the {Words(flag["honor:".Length..])}."
+        : "A mark that something done or suffered has left. Later reports read it: it can open a choice, close one, or bring what was owed.", c, you);
+
+    private static string Fill(string s, Character? c, bool you)
+    {
+        if (!s.Contains('{')) return s;
+        s = Regex.Replace(s, @"\{([a-z]+)\|([a-z]+)\}", m => c != null && !you ? Pronoun.Verb(c, m.Groups[1].Value, m.Groups[2].Value) : m.Groups[1].Value);
+        return Regex.Replace(s, @"\{(he|him|his|hers|himself|He|His)\}", m => m.Groups[1].Value switch
+        {
+            "he" => Say("they", c, you), "him" => Say("them", c, you), "his" => Say("their", c, you), "hers" => Say("theirs", c, you), "himself" => Say("themselves", c, you),
+            "He" => Cap(Say("they", c, you)), _ => Cap(Say("their", c, you))
+        });
+    }
+    /// <summary>A word for the person in the place of they, them, their, theirs or themselves.</summary>
+    private static string Say(string they, Character? c, bool you) => you
+        ? they switch { "their" => "your", "theirs" => "yours", "themselves" => "yourself", _ => "you" }
+        : c == null ? they
+        : they switch { "themselves" => Pronoun.Himself(c), "theirs" => Pronoun.Hers(c), "their" => Pronoun.His(c), "they" => Pronoun.He(c), _ => Pronoun.Him(c) };
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

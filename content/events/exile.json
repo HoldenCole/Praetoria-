@@ -86,7 +86,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} spent freely at the court that had taken them in, and was soon dining with its ministers. Letters from abroad began to reach the Senate in more than one hand."
+              "text": "{self.name} spent freely at the court that had taken {self.him} in, and was soon dining with its ministers. Letters from abroad began to reach the Senate in more than one hand."
             }
           ]
         }

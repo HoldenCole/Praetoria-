@@ -290,7 +290,7 @@ public static class EdictSystem
         if (mine != null && actor.Id != w.ProtagonistId)
         {
             if (target?.Id == mine) w.Tell("warn", $"{actor.Name}, {position}, has named your house in proscriptions: half its treasury is taken, and the lists stay open until year {e.Until}.", "laws", e.Id);
-            else if (d.Reach) w.Tell(AnnulLean(w, w.House(mine)!, e) >= 2 ? "warn" : "info", $"{actor.Name} of {(house.Id == mine ? "your house" : house.Name)}, {position}, proclaims {Lower(d.Name)}{named} for the whole Reach, until year {e.Until}{(house.Id == mine && d.Credits > 0 ? $", and pays the {Money.Credits(d.Credits)} out of their own purse" : "")}: {EffectsSay(e.Effects, true, "every world", good.Length > 0 ? good : null)}.{(e.Annullable && AnnulRefusal(w, e.Id, mine) == null ? " The Senate may be asked to strike it down." : "")}", "laws", e.Id);
+            else if (d.Reach) w.Tell(AnnulLean(w, w.House(mine)!, e) >= 2 ? "warn" : "info", $"{actor.Name} of {(house.Id == mine ? "your house" : house.Name)}, {position}, proclaims {Lower(d.Name)}{named} for the whole Reach, until year {e.Until}{(house.Id == mine && d.Credits > 0 ? $", and pays the {Money.Credits(d.Credits)} out of {Pronoun.His(actor)} own purse" : "")}: {EffectsSay(e.Effects, true, "every world", good.Length > 0 ? good : null)}.{(e.Annullable && AnnulRefusal(w, e.Id, mine) == null ? " The Senate may be asked to strike it down." : "")}", "laws", e.Id);
         }
         return e;
     }

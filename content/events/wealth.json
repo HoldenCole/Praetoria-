@@ -1038,7 +1038,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that money made under the house's name should be placed in the house's name. {kin.name} paid a little into the treasury and kept their shares, and their own counsel."
+              "text": "{self.name} said that money made under the house's name should be placed in the house's name. {kin.name} paid a little into the treasury and kept {kin.his} shares, and {kin.his} own counsel."
             }
           ]
         }

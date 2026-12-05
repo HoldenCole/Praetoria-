@@ -48,7 +48,7 @@ else
                 <span class="ex-quote">@Money.Show(sel.Price) a share</span>
                 <span class="ui-order-sp"></span>
                 <Stepper Label="Lot" LabelTip="How many shares to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" Input="true" Live="true" InputLabel="Shares in the lot" OnChange="v => _qty[sid] = v" />
-                <Plate Label="@($"Buy {qty}")" CostIcon="credits" CostText="@(buy.Credits > 0 ? Money.Show(buy.Credits) : "nothing")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(buy, sel, wouldControl)" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
+                <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Credits > 0 ? "credits" : "")" CostText="@(buy.Credits > 0 ? Money.Show(buy.Credits) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(buy, sel, wouldControl)" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
                 @if (sel.Held > 0) { <Plate Label="@($"Sell {qty}")" CostIcon="credits" CostText="@(sell.Refusal == null ? Money.Show(sell.Credits) : "nothing")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="false" Need="@(sell.Refusal ?? "")" Tip="@($"{Money.Show(sell.UnitPrice)} a share with your order's weight")" OnClick="() => G.Execute(new SellSharesCommand(pid, sid, qty, cs))" /> }
             }
             </OrderBar>

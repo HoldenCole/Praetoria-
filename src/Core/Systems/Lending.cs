@@ -74,7 +74,7 @@ public static class Lending
             if (bad) { rate += BadNamePct; because.Add($"{BadNamePct} more to a house known for bad business"); }
             rate = Math.Max(LeastRate, rate);
             string? no = w.AtWar(owner.Id, borrowerId) ? "you are at war with them"
-                : regard <= WontAt ? $"{head?.Name ?? owner.Name} will not lend to you: they think {regard:+0;-0} of you, and {WontAt} is where a banker stops"
+                : regard <= WontAt ? $"{head?.Name ?? owner.Name} will not lend to you: {(head != null ? Pronoun.He(head) + " " + Pronoun.Verb(head, "think", "thinks") : "it thinks")} {regard:+0;-0} of you, and {WontAt} is where a banker stops"
                 : Elsewhere(owner.Id);
             string why = $"A bank of level {bank.level} lends {Money.Show(PerBankLevel)} for each level, and {Money.Show(PerWorld)} more for each world you hold. The rate is {baseRate} in the hundred"
                 + (because.Count > 0 ? "; " + string.Join("; ", because) : "") + ".";

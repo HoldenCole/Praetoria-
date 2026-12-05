@@ -169,5 +169,5 @@
         ("grown", "Someone grown", "A grown person, as a protégé in your own service or a companion.")
     };
     private static string Fig(int n) => n > 0 ? "+" + n : Counted.Figure(n);
-    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{n} years";
+    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{Counted.Years(n)}";
 }

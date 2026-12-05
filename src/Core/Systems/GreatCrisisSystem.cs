@@ -258,7 +258,7 @@ public sealed class GreatCrisisSystem
             LegitimacyBook.Move(w, h, legitimacy, LegitimacyBook.War, "The great war won"); h.Glory = Math.Min(12, h.Glory + glory);
             if (Progression.Title.RankOf(h.Title) < 4) h.Title = Progression.Title.Duke;
         }
-        string after = years > 0 ? $" after {years} years" : ""; string name = WarName(w); int nth = w.Counter(WarsCounter) + 1; w.WorldCounters[WarsCounter] = nth;
+        string after = years > 0 ? $" after {Counted.Years(years)}" : ""; string name = WarName(w); int nth = w.Counter(WarsCounter) + 1; w.WorldCounters[WarsCounter] = nth;
         // what is kept of it for good, after its flags are cleared a generation on: when it began, when it ended, and how
         w.WorldCounters[BeganOf(nth)] = w.Counter(BeganKey); w.WorldCounters[EndedOf(nth)] = w.Turn; w.WorldFlags.Add(HowOf(nth, ending));
         if (victor == null) w.Log($"{name} ends{after}. Nobody is left to say who won it.");

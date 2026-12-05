@@ -684,7 +684,7 @@ public sealed class SenateSystem
             var want = WantedBy(w, e.Id); if (want == null) continue;
             w.WorldCounters["petition_cd:" + e.Id] = w.Turn + PetitionCooldown;
             var m = Add(w, EstatePrefix + e.Id, "petition", "", lawId: want.Value.law.Id, lawOption: want.Value.option.Id);
-            w.Log($"{e.Name} are hostile in {hostile} houses of the Reach, and have come to the Senate's door.");
+            w.Log($"{e.Name} are hostile in {Counted.Houses(hostile)} of the Reach, and have come to the Senate's door.");
             return;
         }
     }

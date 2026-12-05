@@ -75,7 +75,7 @@ public static class ProfileProjection
 
         int renown = LifeSystem.Renown(c);
         string story = !c.Alive ? $"Dead at {c.Age}. {Cap(LifeSystem.RenownName(renown))}."
-            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c.Health))}, and {LifeSystem.RenownName(renown)}."
+            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {LifeSystem.RenownName(renown)}."
               + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" Wants to {amb.Name.ToLowerInvariant()}." : "");
 
         ProfileRegard? theirs = null, yours = null;
@@ -108,7 +108,7 @@ public static class ProfileProjection
         var deeds = LifeSystem.Newest(c.Life).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
 
         return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c, w), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
-            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c.Health), renown, LifeSystem.RenownName(renown), c.Stress,
+            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, LifeSystem.RenownName(renown), c.Stress,
             content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
     }
 
@@ -126,13 +126,13 @@ public static class ProfileProjection
         if (c.Life?.Friends.ContainsKey(me.Id) == true) why.Add($"an old friend, since year {c.Life.Friends[me.Id]}");
         if (c.Life?.Enemies.ContainsKey(me.Id) == true) why.Add($"an old enemy, since year {c.Life.Enemies[me.Id]}");
         if (c.PatronId == me.Id) why.Add("your client"); else if (me.PatronId == c.Id) why.Add("your patron");
-        if (c.MentorId == me.Id) why.Add("you are their mentor"); else if (me.MentorId == c.Id) why.Add("your mentor");
+        if (c.MentorId == me.Id) why.Add($"you are {Pronoun.His(c)} mentor"); else if (me.MentorId == c.Id) why.Add("your mentor");
         if (theirHouse != null && theirHouse.Id != me.HouseId)
         {
             if (w.AtWar(theirHouse.Id, me.HouseId)) why.Add("your houses are at war");
             var mine = FactionSystem.Of(w, me.HouseId); var theirs = FactionSystem.Of(w, theirHouse.Id);
             if (mine != null && theirs != null) why.Add(mine.Id == theirs.Id ? "of your bench in the Senate" : "of another bench in the Senate");
-            if (WealthSystem.FavourOwed(w, theirHouse.Id, me.HouseId)) why.Add("their house owes yours a favour"); else if (WealthSystem.FavourOwed(w, me.HouseId, theirHouse.Id)) why.Add("your house owes theirs a favour");
+            if (WealthSystem.FavourOwed(w, theirHouse.Id, me.HouseId)) why.Add($"{Pronoun.His(c)} house owes yours a favour"); else if (WealthSystem.FavourOwed(w, me.HouseId, theirHouse.Id)) why.Add("your house owes theirs a favour");
         }
         return why;
     }

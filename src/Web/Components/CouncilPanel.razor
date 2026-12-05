@@ -111,7 +111,7 @@
     private static string NextSays(string did) => did.StartsWith("began ") ? "Would begin " + did[6..] : did.StartsWith("enlarged ") ? "Would enlarge " + did[9..] : did;
     private static string First(string name) => name.Split(' ')[0];
     private static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..] + ".";
-    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{n} years";
+    private static string Years(int n) => n <= 0 ? "this year" : n == 1 ? "a year" : $"{Counted.Years(n)}";
     /// <summary>The post's glyph, for its empty well.</summary>
     private static string Glyph(string role) => role switch
     {

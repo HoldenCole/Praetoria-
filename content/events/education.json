@@ -224,7 +224,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} began to teach what they had learned to whoever of the house would sit still for it. Knowing a thing and being known to know it are different kinds of wealth."
+              "text": "{self.name} began to teach what {self.he} had learned to whoever of the house would sit still for it. Knowing a thing and being known to know it are different kinds of wealth."
             }
           ]
         },

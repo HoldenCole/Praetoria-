@@ -256,9 +256,12 @@
         if (role == "dead") return who != null && w.Protagonist is { } me && YearMoments.Tie(w, me, who) is { Length: > 0 } tie ? tie : "of the house";
         // one of your own house a report is about is said by the tie ("your son"), where the part is only that they are of the house
         if (role is "kin" or "accused" && who != null && w.Protagonist is { } p && who.HouseId == p.HouseId && who.Id != p.Id && Kinship.Of(w, p, who) is { Length: > 0 } kinWord) return kinWord;
+        // a part named for a tie ("child", "heir", "ward") is yours only where the tie is: a child of another house is a child (docs/PERSONA_PLAYTEST.md, A9)
+        if (Ties.Contains(role) && who != null && w.Protagonist is { } head && who.HouseId != head.HouseId && Kinship.Of(w, head, who).Length == 0) return role.Replace('_', ' ');
         if (role == "sovereign" && !w.IsImperium) return h != null && RegionSystem.CapitalHolder(w)?.Id == h.Id ? "holds the chair" : h != null ? Praetoria.Core.Progression.Title.StyleOf(h.Title, w.Era) : "of higher rank";
         string r = role.Replace('_', ' ');
         return Yours.Contains(role) ? "your " + r : r;
     }
+    private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
     private static readonly HashSet<string> Yours = new() { "superior", "rival", "kin", "heir", "enemy", "beloved", "friend", "comrade", "child", "mentor", "creditor", "debtor", "steward", "patron", "client", "second", "junior", "officer", "admiral", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister", "ward", "protege", "tutor", "marshal" };
 }

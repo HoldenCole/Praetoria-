@@ -3,7 +3,7 @@
     {
       "id": "a_child_with_nowhere_to_go",
       "title": "A Child With Nowhere to Go",
-      "body": "{child.name} of {child.house} is the kind of child houses talk about in lowered voices: a family that cannot keep {child.him}, or will not, and no one stepping forward. A steward mentions it to you in passing, in the tone of someone mentioning the weather, and waits.",
+      "body": "{child.name} of {child.house} is the kind of child houses talk about in lowered voices: a family that cannot keep {child.him}, or will not, and no one stepping forward. One of the household mentions it to you in passing, in the tone of someone mentioning the weather, and waits.",
       "choices": {
         "take_the_child_in": "Take the child into your house.",
         "find_them_a_place": "Find {child.him} a place, and pay for it.",

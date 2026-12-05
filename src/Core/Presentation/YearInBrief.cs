@@ -197,7 +197,7 @@ public static class YearInBrief
             lines.Add(new BriefLine(Courts, won ? "good" : "warn", $"{(j.Judge.Length > 0 ? j.Judge + ", praetor, ruled" : "It was settled")} {(won ? "for you against " + Nm(j.LoserId) : "against you for " + Nm(j.WinnerId))}{(j.Matter.Length > 0 ? ": " + j.Matter : "")}{(j.Sum > 0 ? $". {Praetoria.Core.Money.Credits(j.Sum)} {(won ? "came to" : "left")} the house" : "")}.", "senate:ladder", Grave: won ? 0 : GraveRuling));
         }
         foreach (var c in w.Counts.Where(c => c.Turn == year && c.HouseId == mine).OrderBy(c => c.RungId, StringComparer.Ordinal))
-            lines.Add(new BriefLine(Senate, c.Won ? "good" : "info", $"{c.Name} {(c.Won ? "was elected " : "stood for ")}{c.Rung.ToLowerInvariant()}{(c.Won ? "" : " and was not chosen")}, with {c.Votes} votes.", "senate:ladder", c.CharacterId));
+            lines.Add(new BriefLine(Senate, c.Won ? "good" : "info", $"{c.Name} {(c.Won ? "was elected " : "stood for ")}{c.Rung.ToLowerInvariant()}{(c.Won ? "" : " and was not chosen")}, with {Praetoria.Core.Counted.Of(c.Votes, "vote")}.", "senate:ladder", c.CharacterId));
 
         // where the treasury stood and stands, in the three parts of last year's accounts; and the stores
         if (TreasurySays(w) is { } treasury) lines.Add(new BriefLine(Money, house.Treasury.Credits < 0 ? "warn" : "info", treasury, "house:ledger", Grave: house.Treasury.Credits < 0 ? GraveInsolvent : 0));

@@ -309,7 +309,7 @@ public sealed class CaesarSystem
         if (RegionSystem.CapitalHolder(w)?.Id == house.Id) return "the house sits in the capital already: there is nowhere to march";
         var g = GeneralOf(w, house); if (g == null) return "nobody of the house commands a fleet";
         int hulls = DevotedHulls(w, g);
-        if (hulls < MarchHulls) return $"{hulls} hulls would follow {g.Name} against the Senate, and it takes {MarchHulls}";
+        if (hulls < MarchHulls) return $"{Counted.Hulls(hulls)} would follow {g.Name} against the Senate, and it takes {MarchHulls}";
         int s = Sway(w, g);
         if (s < MarchSway) return $"{g.Name} has not the name for it (sway {s} of {MarchSway})";
         return Grievance(w, house) == null ? "the Senate has given no cause: no recall, no triumph refused, no censure, no charge against the house's great" : null;
@@ -406,7 +406,7 @@ public sealed class CaesarSystem
         for (int i = 0; i < cw.With.Count && cw.Against.Count > 0; i++) _fleets.DeclareWar(w, cw.With[i], cw.Against[i % cw.Against.Count]);
         string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(id => w.House(id)?.Name ?? id).DefaultIfEmpty("nobody"));
         w.Log($"The houses declare. With {g.Name}: {Names(cw.Declared.Where(kv => kv.Value == General).Select(kv => kv.Key))}. For the Senate: {Names(cw.Declared.Where(kv => kv.Value == Senate).Select(kv => kv.Key))}."
-            + (cw.SwordHouseId.Length > 0 ? $" The Senate gives its war to {w.House(cw.SwordHouseId)?.Name}{(stateHulls > 0 ? $", and with it the Reach's own {stateHulls} hulls" : "")}." : " Nobody stands in the gate."));
+            + (cw.SwordHouseId.Length > 0 ? $" The Senate gives its war to {w.House(cw.SwordHouseId)?.Name}{(stateHulls > 0 ? $", and with it the Reach's own {Counted.Hulls(stateHulls)}" : "")}." : " Nobody stands in the gate."));
         if (house.Id == mine) Mark(w, CrossedFlag); else Mark(w, MarchesFlag);
         if (cw.Against.Count == 0) Win(w, cw);
     }
@@ -432,7 +432,7 @@ public sealed class CaesarSystem
         else
         {
             if (fights) { cw.Against.Add(house.Id); _fleets.DeclareWar(w, house.Id, cw.HouseId); }
-            if (cw.SwordHouseId.Length == 0) { cw.SwordHouseId = house.Id; int hulls = ArmTheSword(w, cw); if (hulls > 0) w.Log($"The Senate puts the Reach's own {hulls} hulls under {house.Name}."); }
+            if (cw.SwordHouseId.Length == 0) { cw.SwordHouseId = house.Id; int hulls = ArmTheSword(w, cw); if (hulls > 0) w.Log($"The Senate puts the Reach's own {Counted.Hulls(hulls)} under {house.Name}."); }
             LegitimacyBook.Move(w, house, 2, LegitimacyBook.War, "The Senate put the Reach's own fleet under the house");
         }
         if (general != null && Economy.HeadOf(w, general) is { } gh && Economy.HeadOf(w, house) is { } hh)
@@ -665,7 +665,7 @@ public sealed class CaesarSystem
                 else if (hulls == 0) Lose(w, cw, $"{g.Name} has no fleet left");
                 else if (years >= 1 && hulls * 4 <= cw.StartHulls) Lose(w, cw, $"{g.Name}'s fleets are broken");
                 else if (standing <= -DecisiveLead) Lose(w, cw, $"{g.Name} is beaten in the field");
-                else if (years >= WarYears) Lose(w, cw, $"after {years} years the crews will follow {g.Name} no further");
+                else if (years >= WarYears) Lose(w, cw, $"after {Counted.Years(years)} the crews will follow {g.Name} no further");
             }
         }
 

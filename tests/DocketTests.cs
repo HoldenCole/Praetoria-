@@ -320,7 +320,7 @@ public class DocketTests
         Assert.False(w.WorldCounters.ContainsKey(LadderSystem.BarredKey(kin.Id))); Assert.False(LadderSystem.Tainted(w, mine.Id)); Assert.DoesNotContain(LadderSystem.ExposedChar, kin.Flags);
         // the lasting record: the ruling, and the life
         var ruling = Assert.Single(w.Judgments); Assert.Equal("charge", ruling.Kind); Assert.Equal(mine.Id, ruling.LoserId); Assert.Equal(accuser.Id, ruling.WinnerId); Assert.Equal(LadderSystem.FineCredits, ruling.Sum); Assert.Contains("admitted before it was heard", ruling.How);
-        Assert.Contains(kin.Life!.Deeds, e => e.Text.Contains("Admitted what they did in office"));
+        Assert.Contains(kin.Life!.Deeds, e => e.Text.Contains($"Admitted what {Pronoun.He(kin)} did in office"));
         Assert.True(w.HasFlag(LadderSystem.ChargeAdmittedFlag)); Assert.Contains(LadderSystem.AdmittedChar, kin.Flags); Assert.True(Eligible(w, "a_charge_admitted"));
         Assert.Equal("no such charge is waiting", Cmd(me.Id, charge.Id).Refusal(ctx));
         // it is not heard afterwards

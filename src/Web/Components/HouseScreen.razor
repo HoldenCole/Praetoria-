@@ -40,7 +40,7 @@
     string story, storyTone;
     if (m.Treasury.Insolvent) { story = "The house cannot pay its way. Unrest climbs on every populated world and unpaid crews will desert until the treasury is above nought."; storyTone = "bad"; }
     else if (besieged != null) { story = $"{besieged.Name} is under siege. Nothing it yields reaches the house until the siege is lifted."; storyTone = "bad"; }
-    else if (net < 0 && lasts >= 10) { story = $"The house does not quite pay its way: {Money.Show(-net)} more goes out each year than comes in{(drain != null ? $", the most of it on {drain.Source}" : "")}. The treasury would bear that for {lasts} years."; storyTone = "warn"; }
+    else if (net < 0 && lasts >= 10) { story = $"The house does not quite pay its way: {Money.Show(-net)} more goes out each year than comes in{(drain != null ? $", the most of it on {drain.Source}" : "")}. The treasury would bear that for {Counted.Years(lasts)}."; storyTone = "warn"; }
     else if (net < 0) { story = $"The house spends {Money.Show(-net)} more than it takes in each year{(drain != null ? $", the most of it on {drain.Source}" : "")}. The treasury lasts {(lasts == 0 ? "less than a year" : lasts == 1 ? "one more year" : lasts + " years")} at this rate."; storyTone = "warn"; }
     else if (weakest is { Unrest: >= 50 }) { story = $"{weakest.Name} is restless, at loyalty {100 - weakest.Unrest}. A restless world yields less and may rise; the house otherwise clears {Money.Show(net)} a year."; storyTone = "warn"; }
     else if (lg is { Debt: > 0 }) { story = $"The house owes {Money.Show(lg.Debt)}{(lg.LenderName != null ? $" to the bank of {lg.LenderName}" : " to the counting-houses")}, " + (instalYear > 0 ? $"and pays {Money.Show(instalYear)} of it a year: it clears {Sg(net + instalYear)} a year before the instalment, and {Sg(net)} after it." : $"and none of it falls due this year: it clears {Sg(net)} a year."); storyTone = "warn"; }
@@ -131,7 +131,7 @@
             @foreach (var h in m.Household)
             {
                 var pc = w.Char(h.Id); int pd = w.GetRelationship(h.Id, pid)?.Disposition ?? 0; string hid = h.Id; bool on = _focus == h.Id;
-                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition)) : null }.Where(x => !string.IsNullOrEmpty(x)));
+                string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition, pc)) : null }.Where(x => !string.IsNullOrEmpty(x)));
                 <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : "Click for what they want and what they are like")" data-household-person="@h.Id">
                     <Picture><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Accent="@m.HouseAccent" Size="46" Height="56" /></Picture>
                     <Sub>@h.Age@(h.Sex.Length > 0 ? $" · {h.Sex}" : "")@(h.Married ? " · wed" : "")@(h.Hidden ? " · fostered away" : "")@(what.Length > 0 ? " · " + what : "")</Sub>
@@ -189,7 +189,7 @@
                 @if (s.Claims.Count > 0) { <div class="hs-kv"><span class="hs-k"><Icon Name="claim" Tone="ivory" Size="16" />Claims</span><span class="hs-v">@string.Join(", ", s.Claims.Select(tid => c.Titles.NameOf(tid, G.World!.Era)))</span></div> }
                 <div class="hs-kv">
                     <span class="hs-k"><Icon Name="legitimacy" Tone="ivory" Size="16" />Legitimacy</span>
-                    <span class="hs-v"><b>@house.Legitimacy</b> <small class="ui-mute">@(m.Standing is { Instability: > 0 } si2 ? $"the rank of {titleName} outstrips it by {si2.Instability}" : m.Standing is { NextTitle: not null, NextRequirement: > 0 } sn2 ? $"{sn2.NextRequirement} is needed for {sn2.NextTitle} · {Ordinal(legitRank)} of the {legitOf} houses" : $"{Ordinal(legitRank)} of the {legitOf} houses")</small>
+                    <span class="hs-v"><b>@house.Legitimacy</b> <small class="ui-mute">@(m.Standing is { Instability: > 0 } si2 ? $"the rank of {titleName} outstrips it by {si2.Instability}" : m.Standing is { NextTitle: not null, NextRequirement: > 0 } sn2 ? $"{sn2.NextRequirement} is needed for {sn2.NextTitle} · {Ordinal(legitRank)} of the {Counted.Houses(legitOf)}" : $"{Ordinal(legitRank)} of the {Counted.Houses(legitOf)}")</small>
                         @if (m.Standing?.Made != null) { <Link Tip="How rightful the house is held to be. It is what a petition for a higher title is judged on. Click to see what it is made of." OnClick="() => _made = !_made" Label='@(_made ? "Close" : "What it is made of")' /> }
                     </span>
                 </div>
@@ -680,7 +680,7 @@
                                             <span class="hs-pick-art none"><Icon Name="ship" Tone="steel" Size="15" /></span>
                                             <span class="hs-pick-nm">@Cap(c.ShipClasses.ById(sh.ClassId)?.Name ?? sh.ClassId)</span><span class="hs-pick-sub" title="@sh.Label">@sh.Label</span>
                                             @if (layMax > 1) { <Stepper Value="layN" Min="1" Max="layMax" OnChange="v => _layCount[layKey] = v" Tip="@($"How many to lay down in one order: up to {layMax}, what the treasury pays for now")" Class="hs-lay-n" /> }
-                                            <Plate Label="@(layN == 1 ? "Lay down" : $"Lay down {layN}")" Icon="ship" Small="true" Locked="@(layNo != null)" Disabled="@(layNo != null)" ShowNeed="false" Need="@(layNo ?? "")" Tip="@(layN == 1 ? sh.Label : $"{layN} hulls of the class, for {layN} times the price, in one order. {sh.Label}")" OnClick="() => G.Execute(layCmd)" data-lay-count="@layN" />
+                                            <Plate Label="@(layN == 1 ? "Lay down" : $"Lay down {layN}")" Icon="ship" Small="true" Locked="@(layNo != null)" Disabled="@(layNo != null)" ShowNeed="false" Need="@(layNo ?? "")" Tip="@(layN == 1 ? sh.Label : $"{Counted.Hulls(layN)} of the class, for {layN} times the price, in one order. {sh.Label}")" OnClick="() => G.Execute(layCmd)" data-lay-count="@layN" />
                                         </div>
                                     }
                                 }

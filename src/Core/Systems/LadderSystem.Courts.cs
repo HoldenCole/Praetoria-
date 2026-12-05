@@ -104,14 +104,14 @@ public static partial class LadderSystem
         d.Answered = true; if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
         var mine = w.Protagonist; bool ours = mine != null && accuser.Id == mine.HouseId, theirs = mine != null && d.HouseId == mine.HouseId;
         var pleader = Advocate(w, accuser.Id) ?? head;
-        string charges = held != null ? $"The charge {accuser.Name} brought against {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}, is heard{(defender != null ? $", and {(defender.Id == who.Id ? "they answer it themselves" : defender.Name + " answers it")}" : ", and nobody answers it")}."
+        string charges = held != null ? $"The charge {accuser.Name} brought against {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}, is heard{(defender != null ? $", and {(defender.Id == who.Id ? $"{Pronoun.He(who)} {Pronoun.Verb(who, "answer", "answers")} it {Pronoun.Himself(who)}" : defender.Name + " answers it")}" : ", and nobody answers it")}."
             : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}.";
         if (held != null)
         {
             held.Outcome = guilty ? Proved : LetGo;
             if (defender != null && HouseholdSystem.IsAdvocateOf(w, d.HouseId, defender.Id)) HouseholdSystem.AdvocateHeard(w, !guilty);
-            if (defender != null && !guilty) LifeSystem.Note(w, defender, "office", defender.Id == who.Id ? "Answered a charge in open court, and was let go." : $"Answered the charge against {who.Name}, and they were let go.");
-            if (!guilty && defender?.Id != who.Id) LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} with what they did in office, and let go.");
+            if (defender != null && !guilty) LifeSystem.Note(w, defender, "office", defender.Id == who.Id ? "Answered a charge in open court, and was let go." : $"Answered the charge against {who.Name}, and {Pronoun.He(who)} {Pronoun.Was(who)} let go.");
+            if (!guilty && defender?.Id != who.Id) LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} with what {Pronoun.He(who)} did in office, and let go.");
             if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
         }
         if (guilty)
@@ -126,7 +126,7 @@ public static partial class LadderSystem
             }
             LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25, RegardBook.Suit);
             bool election = d.What == BoughtElection;
-            who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, "office", election ? "Was convicted of buying an election." : "Was convicted of what they did in office."); LifeSystem.Note(w, pleader, "office", $"Prosecuted {who.Name} and won.");
+            who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, "office", election ? "Was convicted of buying an election." : $"Was convicted of what {Pronoun.He(who)} did in office."); LifeSystem.Note(w, pleader, "office", $"Prosecuted {who.Name} and won.");
             if (ours) Mark(w, ProsecutionWonFlag);
             // what is written for one removed from office is about what was done in it: a bought election is told plainly instead
             if (theirs && election) w.Tell("warn", $"{who.Name} is convicted of buying the election: no office for {Counted.Years(BarYears)}, the house pays, and it is talked of", "senate:ladder");

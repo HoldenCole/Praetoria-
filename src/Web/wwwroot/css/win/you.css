@@ -88,7 +88,7 @@
 .you-kv .ui-cell[title] { cursor: help; }
 .you-next { display: block; margin-top: .2rem; color: var(--ink-dim); font-size: .9333rem; } .you-next b { color: var(--ink); } .you-next .ui-link { margin-left: .4rem; }
 .you-marks em, .mark-word { font: italic 500 1.1333rem/1 var(--f-prose); color: #ecdfbd; cursor: help; }
-.you-marks em + em::before { content: ", "; font-style: normal; color: var(--ink-dim); }
+.you-marks .mark-sep { font-style: normal; color: var(--ink-dim); }
 .you-meters { padding: .8rem var(--yg-r) 2px var(--yg-l); display: grid; gap: .4rem; }
 .you-note { margin: 0; padding: .4rem var(--yg-r) 2px var(--yg-l); font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
 .you-note b { color: var(--ink); font-weight: 600; }

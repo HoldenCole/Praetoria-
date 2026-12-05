@@ -85,6 +85,8 @@ public sealed class BuildInProvinceCommand : ICommand
     public BuildInProvinceCommand(string actorId, string holdingId, int index, string workId, HoldingCatalog catalog) { ActorId = actorId; _holdingId = holdingId; _index = index; _workId = workId; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"build {_workId} in province {_index} of {_holdingId}";
+    public string Said(World w) => _catalog.Work(_workId) is { } def && w.Holding(_holdingId) is { } planet && _index >= 0 && _index < planet.Provinces.Count
+        ? $"build {(def.Name.StartsWith("The ", StringComparison.Ordinal) ? def.Name : "the " + def.Name)} in {planet.Provinces[_index].Name}" : Describe();
     public string? Refusal(CommandContext ctx) => Refusal(ctx, true);
     private string? Refusal(CommandContext ctx, bool explain)
     {
@@ -109,6 +111,8 @@ public sealed class GrantProvinceCommand : ICommand
     public GrantProvinceCommand(string actorId, string holdingId, int index, string toHouseId) { ActorId = actorId; _holdingId = holdingId; _index = index; _toId = toHouseId; }
     public string ActorId { get; }
     public string Describe() => $"give province {_index} of {_holdingId} to {_toId}";
+    public string Said(World w) => w.Holding(_holdingId) is { } planet && _index >= 0 && _index < planet.Provinces.Count
+        ? $"give {planet.Provinces[_index].Name} to {w.House(_toId)?.Name ?? _toId}" : Describe();
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;

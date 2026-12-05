@@ -358,10 +358,11 @@ public sealed class GameClient
         if (Turn == null || World == null) return false;
         Changing();
         Base();
+        string what = command.Said(World);   // in the player's words, said before it is done (docs/PERSONA_PLAYTEST.md, A5)
         bool ok = Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World)));
         Turn.SyncRng();
-        LastNotice = ok ? null : $"Could not: {command.Describe()}.";
-        if (ok) { ActedThisYear = true; _done.Add((command.Describe(), () => Turn != null && World != null && Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World))))); }
+        LastNotice = ok ? null : $"Could not: {Plain(what)}.";
+        if (ok) { ActedThisYear = true; _done.Add((what, () => Turn != null && World != null && Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World))))); }
         Settled(); Notify();
         return ok;
     }

@@ -224,7 +224,7 @@ public static class CourtshipSystem
         w.Courtships.Add(c);
         w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
             : s.Id == w.ProtagonistId ? $"{s.Name} begins to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
-            : own ? $"{s.Name} has begun, of their own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
+            : own ? $"{s.Name} has begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
             : $"{w.House(s.HouseId)?.Name} looks to arrange a match between {s.Name} and {t.Name} of {w.House(t.HouseId)?.Name}.");
         return c;
     }
@@ -418,7 +418,7 @@ public static class CourtshipSystem
     {
         if (c == null || c.Incoming || c.Betrothed) return "no such suit";
         if (IsChildMatch(w, c)) return "they are a child";
-        return c.Favour >= ElopeAt ? null : $"{w.Char(c.TargetId)?.Name} would not leave their family for it (favour {c.Favour} of {ElopeAt})";
+        return c.Favour >= ElopeAt ? null : $"{w.Char(c.TargetId)?.Name} would not leave {(w.Char(c.TargetId) is { } leaves ? Pronoun.His(leaves) : "their")} family for it (favour {c.Favour} of {ElopeAt})";
     }
 
     /// <summary>Marry without the family's leave: no dowry, the children yours, their house's anger and some of your standing.</summary>
