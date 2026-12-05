@@ -144,7 +144,7 @@ public sealed class GameClient
         ScenarioId = scenarioId; Seed = seed;
         MoneySettings.Begin(world);
         if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, scenarioId);   // the first years (docs/ACADEMY.md); a sandbox begins without them
-        Turn = new TurnController(world, content);
+        Turn = new TurnController(world, content, briefingBudget: ReportsAYear);
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
         Turn.BeginTurn();
@@ -174,7 +174,7 @@ public sealed class GameClient
         ScenarioId = "a character of your own"; Seed = seed;
         MoneySettings.Begin(world);
         if ((FirstGame && Guided) || world.InAcademy) FirstStepsSystem.Begin(world, content.Academy.FirstYears, "custom");   // the first years (docs/ACADEMY.md); a sandbox begins without them
-        Turn = new TurnController(world, content);
+        Turn = new TurnController(world, content, briefingBudget: ReportsAYear);
         CharacterWorkshop.Finish(Turn, spec);
         Turn.SyncRng();
         _base = null; _done.Clear(); _answered.Clear();
@@ -370,6 +370,9 @@ public sealed class GameClient
     /// its settings: guided, the map shows the player's aim; a sandbox shows only the warning before ruin, and a saga begun in one has no
     /// first years' list unless it opens at the Academy.</summary>
     public bool Guided { get; set; } = true;
+    /// <summary>How many reports a year brings by itself (docs/WEB_CLIENT.md, "Quiet by default"): the engine's one, unless the address asks
+    /// for more with <c>?reports=N</c> (1 to 5), as a browser script that reads the reports themselves does.</summary>
+    public int ReportsAYear { get; set; } = TurnController.ReportsAYear;
     private FirstStepsModel? _steps; private bool _stepsBuilt;
     /// <summary>The first years' list as it stands, or null when it is not on the screen.</summary>
     public FirstStepsModel? FirstSteps()
@@ -420,7 +423,7 @@ public sealed class GameClient
         Changing();
         var world = SaveSystem.Deserialize(json);
         _base = json; _done.Clear(); ActedThisYear = world.MidYear != null;
-        Turn = new TurnController(world, Content!);
+        Turn = new TurnController(world, Content!, briefingBudget: ReportsAYear);
         ScenarioId = "(saved game)"; Seed = world.RngState;
         if (!world.IsDynastyDead) Turn.Resume(); else world.MidYear = null;
         Told = null; _answered.Clear();

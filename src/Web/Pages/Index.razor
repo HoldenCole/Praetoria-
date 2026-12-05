@@ -388,6 +388,7 @@ else
         G.Changed += OnChanged;
         Praetoria.Core.Diagnostics.Perf.Enabled = Nav.Uri.Contains("perf");
         _parts = new Uri(Nav.Uri).Query.Contains("parts");
+        if (System.Text.RegularExpressions.Regex.Match(new Uri(Nav.Uri).Query, @"[?&]reports=([1-5])\b") is { Success: true } rq) G.ReportsAYear = int.Parse(rq.Groups[1].Value);   // a script's pace of reports
         await G.LoadAsync();
         await ReadSaves(); await ReadSettings();
         try { _beenBefore = !string.IsNullOrEmpty(await JS.InvokeAsync<string?>("localStorage.getItem", "praetoria.academy.graduated")); } catch { }

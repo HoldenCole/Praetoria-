@@ -23,7 +23,7 @@ const LAUNCH = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-g
     const errors = []; page.on('pageerror', e => errors.push(e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
     // a browser that has had its first game: no primer, no first years' list (set before the page reads them)
     await page.addInitScript(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.setItem('praetoria.firstyears', 'done'); } catch (e) {} });
-    await page.goto(require('./address')(), { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
+    await page.goto(require('./address')('reports=3'), { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
     await page.click(`.scenario:has-text("${scenario}")`); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 120000 });
     await page.waitForTimeout(2500);
     return { page, errors };

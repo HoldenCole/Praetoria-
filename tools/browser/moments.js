@@ -19,6 +19,7 @@ const BIG = { width: 1600, height: 1000 }, SMALL = { width: 1366, height: 768 };
   const errors = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); }); page.on('pageerror', e => errors.push('PAGEERROR ' + e.message.slice(0, 300)));
   const fails = []; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
   const wait = ms => page.waitForTimeout(ms);
+  await page.addInitScript(() => { try { localStorage.setItem('praetoria.brief.every', '1'); } catch (e) {} });   // read before the game starts
   await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForSelector('.title-screen', { timeout: 120000 });
   await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); localStorage.setItem('praetoria.brief.every', '1');   /* the year in brief is off unless asked for (docs/WEB_CLIENT.md, "Quiet by default"): this script reads it */ } catch (e) {} });
   await page.click('.scenario:has-text("' + title + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 120000 });
