@@ -129,7 +129,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
         const row = document.querySelector('[data-good=helium3]'); const q = document.querySelector('.ex-quote'); const buy = document.querySelector('[data-lot-buy]'); const sell = document.querySelector('[data-lot-sell]');
         return { price: row.querySelector('.ex-price').innerText, tip: row.getAttribute('title') || row.dataset.tip || '', head: (document.querySelector('.ex-table th:nth-child(2)') || {}).innerText || '',
           quote: q ? q.innerText : '', pay: q ? q.dataset.quotePay : '', get: q ? q.dataset.quoteGet : '',
-          buy: buy ? { exact: +buy.dataset.lotBuy, unit: +buy.dataset.lotUnit, n: +buy.dataset.lotCount, shown: buy.innerText, tip: buy.getAttribute('title') || buy.dataset.tip || '', off: buy.disabled } : null,
+          buy: buy ? { exact: +buy.dataset.lotBuy, unit: +buy.dataset.lotUnit, n: +buy.dataset.lotCount, shown: buy.innerText, tip: buy.getAttribute('title') || buy.dataset.tip || '', off: buy.disabled, need: ((buy.closest('.ui-plate-wrap') || buy).querySelector('.ui-need') || {}).innerText || '' } : null,
           sell: sell ? { exact: +sell.dataset.lotSell, unit: +sell.dataset.lotUnit, n: +sell.dataset.lotCount, shown: sell.innerText, tip: sell.getAttribute('title') || sell.dataset.tip || '' } : null };
       });
       const tl = ex.tip.split('\n'); const line = k => (tl.find(l => l.startsWith(k)) || '').slice(k.length);
@@ -139,7 +139,11 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       check(num(line('You pay: ')) === num(ex.pay) && num(line('You get: ')) === num(ex.get), `year ${y}: the tooltip's "you pay ${line('You pay: ')}" and "you get ${line('You get: ')}" are the order bar's`);
       check(num(ex.pay) >= num(ex.get), `year ${y}: you pay (${ex.pay}) no less than you get (${ex.get})`);
       let spent = 0;
-      if (ex.buy) {
+      // a lot the merchants cannot fill has no price: the plate says why beside it (docs/PERSONA_PLAYTEST.md B7), and the tooltip too
+      if (ex.buy && ex.buy.exact === 0) {
+        check(ex.buy.off && ex.buy.need.length > 0 && ex.buy.tip.includes(ex.buy.need), `year ${y}: Buy ${ex.buy.n} cannot be had, and the plate and its tooltip say why ("${ex.buy.need}")`);
+        if (ex.sell) check(ex.sell.exact === ex.sell.unit * ex.sell.n, `year ${y}: Sell ${ex.sell.n} is ${ex.sell.exact}: ${ex.sell.n} at ${ex.sell.unit} a unit`);
+      } else if (ex.buy) {
         check(ex.buy.exact === ex.buy.unit * ex.buy.n && num(ex.buy.shown.replace(/^Buy \d+/, '')) === ex.buy.exact, `year ${y}: Buy ${ex.buy.n} is ${ex.buy.shown.replace(/\s+/g, ' ').replace(/^Buy \d+\s*/, '')}: ${ex.buy.n} at ${ex.buy.unit} a unit`);
         check(new RegExp(`${ex.buy.n} at ${ex.buy.unit.toLocaleString('en-GB')}: ${ex.buy.exact.toLocaleString('en-GB')}`).test(ex.buy.tip), `year ${y}: its tooltip says the same (${(ex.buy.tip.split('\n')[2] || '')})`);
         if (ex.sell) check(ex.sell.exact === ex.sell.unit * ex.sell.n, `year ${y}: Sell ${ex.sell.n} is ${ex.sell.exact}: ${ex.sell.n} at ${ex.sell.unit} a unit`);
