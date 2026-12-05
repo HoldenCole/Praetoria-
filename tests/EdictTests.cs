@@ -148,9 +148,9 @@ public class EdictTests
         men = mine.Treasury.Manpower; var head = Economy.HeadOf(w, other)!; int regard = w.GetRelationship(head.Id, me.Id)?.Disposition ?? 0; int theirs = other.Treasury.Manpower;
         Assert.True(Do(w, Issue(me, "requisition"))); Assert.Equal(men + senders.Count, mine.Treasury.Manpower); Assert.Equal(theirs - 1, other.Treasury.Manpower);
         Assert.Equal(regard + EdictSystem.RequisitionRegard, w.GetRelationship(head.Id, me.Id)!.Disposition);
-        // a thanksgiving: every region a little closer to the capital, the magistrates a little better thought of
+        // a public holiday: every region a little closer to the capital, the magistrates a little better thought of
         (tc, w, me, mine) = Start(); Rich(w, me); Consul(w, mine, me); foreach (var r in w.Galaxy!.ReachRegions) RegionSystem.StateOf(w, r.Id).Allegiance = 50; w.WorldCounters[LadderSystem.TrustKey] = 50;
-        Assert.True(Do(w, Issue(me, "thanksgiving"))); Assert.All(w.Galaxy.ReachRegions, r => Assert.Equal(54, RegionSystem.StateOf(w, r.Id).Allegiance)); Assert.Equal(52, LadderSystem.Trust(w));
+        Assert.True(Do(w, Issue(me, "public_holiday"))); Assert.All(w.Galaxy.ReachRegions, r => Assert.Equal(54, RegionSystem.StateOf(w, r.Id).Allegiance)); Assert.Equal(52, LadderSystem.Trust(w));
         // the praetor's edicts and the aedile's move the Reach's trust in its magistrates; the aedile of the player's house pays from the purse
         (tc, w, me, mine) = Start(); var kin = Kin(w, mine, me); Rich(w, kin); Seat(w, kin, LadderSystem.Praetor); w.WorldCounters[LadderSystem.TrustKey] = 50;
         Assert.True(Do(w, Issue(kin, "strict_letter"))); Assert.Equal(52, LadderSystem.Trust(w));
@@ -197,10 +197,10 @@ public class EdictTests
         plain = Copy(w); Assert.True(Do(w, Issue(me, "jubilee"))); Assert.Equal(coin - 2 * Worlds(w, mine).Count, Credits(mine));
         foreach (var h in w.Holdings.Values) { h.Unrest = 0; plain.Holding(h.Id)!.Unrest = 0; }   // set aside what it did at once
         eco.Accrue(plain); eco.Accrue(w); Assert.Equal(plain.Holding(room.Id)!.Population + 1, w.Holding(room.Id)!.Population);
-        // a corn dole and a thanksgiving: every world of the Reach a point the quieter a year
+        // a corn dole and a public holiday: every world of the Reach a point the quieter a year
         (tc, w, me, mine) = Start(); eco = tc.Economy!; Rich(w, me); Consul(w, mine, me); other = Other(w, mine); theirWorld = Worlds(w, other)[0]; theirU = Unrest(theirWorld);
         Assert.True(Do(w, Issue(me, "corn_dole"))); Assert.Equal(theirU - 1, Unrest(theirWorld));
-        Assert.True(Do(w, Issue(me, "thanksgiving"))); Assert.Equal(theirU - 2, Unrest(theirWorld));
+        Assert.True(Do(w, Issue(me, "public_holiday"))); Assert.Equal(theirU - 2, Unrest(theirWorld));
         // a requisition: a man more a year from every world of every house, and a point more unrest
         (tc, w, me, mine) = Start(); eco = tc.Economy!; Rich(w, me); Consul(w, mine, me); other = Other(w, mine); int theirMen = Manpower(other); theirU = Unrest(Worlds(w, other)[0]);
         Assert.True(Do(w, Issue(me, "requisition"))); Assert.InRange(Manpower(other) - theirMen, 1, Worlds(w, other).Count); Assert.Equal(theirU + 1, Unrest(Worlds(w, other)[0]));

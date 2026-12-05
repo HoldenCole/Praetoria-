@@ -68,7 +68,7 @@ The individual's personal climb through an institution. Each heir starts a fresh
 - **Military:** cadet → officer → ship command → fleet command → Grand Admiral. Decisions: battles, deployments, loyalty-vs-orders.
 - **Stewardship / Economy:** administrator → governor → minister → Imperial Treasurer. Decisions: resource policy, corruption, megaprojects.
 - **Law / Politics:** clerk → magistrate → senator → consul. Decisions: legislation, trials, voting blocs, intrigue.
-- *[Later tracks]:* Intelligence/Espionage, Church/Ideology, Science/Exploration.
+- *[Later tracks]:* Intelligence/Espionage, Science/Exploration. (No church: the game has no religion, the owner, 2026-12-05.)
 
 Your career track determines which advisor seat you can eventually occupy yourself, and which pillar you have *native authority* in. A military character is an outsider in politics and needs allies there.
 
@@ -88,7 +88,7 @@ Each pillar is genuinely deep and has its own advisor. The player's domain is si
 
 ## 7. The Power-Balance System (strategic heart)
 
-Imperial power is divided among **spheres / estates** — Navy, Treasury, Senate (later: Church, Intelligence). Each house holds **influence in each sphere**. Total influence in any sphere is **finite** — your gain is someone's loss.
+Imperial power is divided among **spheres / estates** — Navy, Treasury, Senate (later: Intelligence). Each house holds **influence in each sphere**. Total influence in any sphere is **finite** — your gain is someone's loss.
 
 - Domination of one sphere is checked by rivals' control of others (e.g., Vega holds the Navy, but Corwin holds the Senate's funding/legal authority over it).
 - Your **career feeds your house's sphere-influence.** A Vega Grand Admiral spikes the family's Navy control — which frightens other houses, who gang up where you're weak.
@@ -151,7 +151,7 @@ Must be **replayable** — not a fixed Suzerain-style script. Design `[TBD — n
 - Planet building deepening.
 - AI sentience & uprising (placate / fight / prevent paths).
 - Increased "Apocalypse"-scale content (bigger megastructures, planet-killers).
-- Additional career tracks (Intelligence, Church, Science).
+- Additional career tracks (Intelligence, Science).
 - Further immersion systems.
 
 Design `[TBD]`.

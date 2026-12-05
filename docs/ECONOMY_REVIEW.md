@@ -62,7 +62,7 @@ This page is that sampling. Nothing in the game was changed to write it.
 | Covered Market | 2,600 | 150 | 17 years | 6% |
 | Spaceport | 4,400 | 150 | 29 years | 3% |
 | Waystation | 3,400 | 50 | 68 years | 1% |
-| Public Granary, Hospital Quarter, Great Temple | 1,300 to 4,600 | −100 | never | pays in calm, health or standing |
+| Public Granary, Hospital Quarter | 1,300 to 4,600 | −100 | never | pays in calm, health or standing |
 | Bastion Batteries, Fleet Anchorage, Moon Fort | 3,900 to 4,900 | −100 to −250 | never | defence |
 
 ### Great works (a sample of 10 of about 40)
@@ -148,7 +148,7 @@ Borrow 2,000, repay 2,600 at 400 a year: about **7 to 8% a year**. War bonds pay
 | The census fee, to be enrolled in a higher order | 6,000 |
 | A gift to take a client | 1,000 |
 | Buying off a demand for a province | 2,000 a level; 6,000 for a world |
-| A shrine, a library, commissioned | 2,400, 3,600 |
+| A statue, a library, commissioned | 2,400, 3,600 |
 | A mercenary fleet, hired | 200 a hull |
 
 ## 5. The same things in the real world

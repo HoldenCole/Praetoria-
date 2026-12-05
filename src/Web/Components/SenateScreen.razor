@@ -64,7 +64,7 @@
         + (nationNames.Count > 0 ? $" The {Counted.Nations(nationNames.Count)} beyond the Reach ({string.Join(", ", nationNames.Select(TheLower))}) are not houses and have no seat." : "");
     var facts = new List<(string icon, string text, string tip)>
     {
-        ("greek-temple", seatedText, seatedTip),
+        ("columns", seatedText, seatedTip),
         ("flying-flag", myBench != null ? "Your bench, " + Plain(myBench.Name) : "You sit on no bench", myBench != null ? $"{myBench.Name}: {Counted.Seats(benchSeats)}{(largest ? ", the largest bench" : "")}, {(benchSeats >= majority ? "a majority of the chamber" : $"{majority - benchSeats} short of a majority")}" : "You vote alone; a bench votes together"),
         ("throne-king", throneLine, w.IsImperium ? "Who holds the throne of the Reach" : "The Republic has no throne; it ends only if a house ends it"),
         ("sundial", consulFact, consulTip)
@@ -95,7 +95,7 @@
     if (!ladderOn && _view == "ladder") _view = "chamber";
     var tabs = new List<Tabs.Tab>
     {
-        new("chamber", "Chamber", "greek-temple", motions > 0 ? motions.ToString() : "", againstMe != null || (sen?.Docket.Any(d => w.Motions.FirstOrDefault(x => x.Id == d.Id) is { } mm && !mm.Votes.ContainsKey(house.Id)) ?? false), Tip: "The chamber: its seats and benches, the motions before it, and what it decided lately"),
+        new("chamber", "Chamber", "columns", motions > 0 ? motions.ToString() : "", againstMe != null || (sen?.Docket.Any(d => w.Motions.FirstOrDefault(x => x.Id == d.Id) is { } mm && !mm.Votes.ContainsKey(house.Id)) ?? false), Tip: "The chamber: its seats and benches, the motions before it, and what it decided lately"),
         new("move", "Motions", "scroll-quill", Tip: "Move a motion: what your house may put before the chamber"),
         new("offices", "Offices", "podium", elect is { NextIn: 0 } ? "!" : "", elect is { NextIn: 0 }, Tip: "The consulship, the offices of the Reach, the parties, your rank and the crises"),
         new("duties", "Duties", "tied-scroll", workWaits ? workWaiting.ToString() : "", workWaits, Tip: "Your duties this year: what your positions ask of you"),
@@ -104,7 +104,7 @@
     };
 }
 <div class="sn-win" data-senate="@_view">
-    <WindowHeader Scene="senate" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="greek-temple" Figures="figures" Class="sn-head">
+    <WindowHeader Scene="senate" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="columns" Figures="figures" Class="sn-head">
         <Facts>
             @for (int i = 0; i < facts.Count; i++) { var (icon, text, tip) = facts[i]; <span class="@(i >= 2 ? "sn-fx2" : "")" title="@tip"><Icon Name="@icon" Tone="ivory" Size="16" />@text</span> }
             @if (facts.Count > 2) { <span class="sn-fmore" title="@string.Join("\n", facts.Skip(2).Select(x => x.text + ": " + x.tip))">@string.Join(" · ", facts.Skip(2).Select(x => x.text))</span> }
@@ -112,7 +112,7 @@
     </WindowHeader>
     <Tabs Items="tabs" Active="@_view" OnPick="Pick" />
     <div class="ui-wbody fades sn-body">
-    @if (sen == null && _view is "chamber" or "move") { <EmptyState Icon="greek-temple" Text="The Senate does not sit in this age." /> }
+    @if (sen == null && _view is "chamber" or "move") { <EmptyState Icon="columns" Text="The Senate does not sit in this age." /> }
     else if (_view == "chamber")
     {
         <p class="ui-lede sn-lede @storyTone">@Bold(story)</p>

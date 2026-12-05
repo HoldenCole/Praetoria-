@@ -221,8 +221,8 @@
         {
             string k = kind; var no = new WealthCommand(pid, WealthCommand.Commission, string.Empty, k).Refusal(G.Ctx);
             <Row Name="@($"A {k} of your own")" SubText="@MadeLine(k)" Class="hs-made-row" Tip="@MadeTip(k)">
-                <Picture><span class="ui-medal hs-medal"><Icon Name="@(k == WealthSystem.Library ? "open-book" : "greek-temple")" Tone="ivory" Size="22" /></span></Picture>
-                <Action><Plate Label="@($"A {k}")" Small="true" Icon="@(k == WealthSystem.Library ? "open-book" : "greek-temple")" CostIcon="swap-bag" CostText="@Money.Show(WealthSystem.CommissionCost(k))" data-commission="@k" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"Have it made, out of your own purse. {MadeTip(k)}")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Commission, string.Empty, k))" /></Action>
+                <Picture><span class="ui-medal hs-medal"><Icon Name="@(k == WealthSystem.Library ? "open-book" : "stone-bust")" Tone="ivory" Size="22" /></span></Picture>
+                <Action><Plate Label="@($"A {k}")" Small="true" Icon="@(k == WealthSystem.Library ? "open-book" : "stone-bust")" CostIcon="swap-bag" CostText="@Money.Show(WealthSystem.CommissionCost(k))" data-commission="@k" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@($"Have it made, out of your own purse. {MadeTip(k)}")" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Commission, string.Empty, k))" /></Action>
             </Row>
         }
         @if (mine.Count == 0 && others.Count == 0) { <EmptyState Icon="crown" Text="Nothing has been handed down in this house. A new name has to make its own." /> }
@@ -404,8 +404,8 @@
     private static string MadeLine(string kind) => kind == WealthSystem.Library ? "Made to order, out of your purse: whoever studies learns faster" : "Made to order, out of your purse: the commons think better of the house";
     private static string MadeTip(string kind) => kind == WealthSystem.Library
         ? "A library of your own house: everyone in it who has set themselves a study learns it a little faster. It is yours, and the house's after you."
-        : $"A shrine in your house's name: the commons think a point better of the house each year, while they think less than {WealthSystem.ShrineCeiling} of it. It is yours, and the house's after you.";
-    private static string ItemIcon(string kind) => kind switch { "standard" => "flying-flag", "library" => "open-book", "shrine" => "greek-temple", "plate" => "coins-pile", "town_house" => "family-house", "estate" => "castle", _ => "crown" };
+        : $"A statue in your house's name, in the forum of its seat: the commons think a point better of the house each year, while they think less than {WealthSystem.StatueCeiling} of it. It is yours, and the house's after you.";
+    private static string ItemIcon(string kind) => kind switch { "standard" => "flying-flag", "library" => "open-book", "statue" => "stone-bust", "plate" => "coins-pile", "town_house" => "family-house", "estate" => "castle", _ => "crown" };
     private const string EntailTip = "It goes with the house from now on, to whoever has it, and cannot be sold, given or willed away. The old families approve.";
     private const string BreakTip = "Done in a court. The house loses standing, the old families think the worse of it, and your blood kin do not forget why.";
     private const string Treasury = "treasury", Purse = "purse", Zero = "0", LoanSum = "10";

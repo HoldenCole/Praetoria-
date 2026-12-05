@@ -621,23 +621,23 @@ public class RegisterTests
     // ---------------- W8: a house comes by new things ----------------
 
     [Fact]
-    public void W8_A_person_has_a_shrine_or_a_library_made_out_of_their_own_purse_and_other_houses_do_too()
+    public void W8_A_person_has_a_statue_or_a_library_made_out_of_their_own_purse_and_other_houses_do_too()
     {
         var (_, w, me, mine, _) = Start(); w.Heirlooms.Clear(); me.Purse = 10;
-        Assert.Contains("purse", WealthSystem.CommissionRefusal(w, me, WealthSystem.Shrine)); Assert.False(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Shrine)));
+        Assert.Contains("purse", WealthSystem.CommissionRefusal(w, me, WealthSystem.Statue)); Assert.False(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Statue)));
         Assert.Equal("nobody can make that to order", WealthSystem.CommissionRefusal(w, me, "signet"));
         me.Purse = 70; int before = mine.Treasury.Credits;
-        Assert.True(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Shrine)));
-        var shrine = Assert.Single(w.Heirlooms); Assert.Equal(70 - WealthSystem.ShrineCost, me.Purse); Assert.Equal(before, mine.Treasury.Credits);
-        Assert.Equal(me.Id, shrine.HolderId); Assert.Equal(mine.Id, shrine.OfHouseId); Assert.True(shrine.Value < WealthSystem.ShrineCost); Assert.False(shrine.Entailed);
-        Assert.Contains("already", WealthSystem.CommissionRefusal(w, me, WealthSystem.Shrine));
-        Assert.True(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Library))); Assert.True(WealthSystem.HasLibrary(w, mine.Id)); Assert.Equal(70 - WealthSystem.ShrineCost - WealthSystem.LibraryCost, me.Purse);
+        Assert.True(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Statue)));
+        var statue = Assert.Single(w.Heirlooms); Assert.Equal(70 - WealthSystem.StatueCost, me.Purse); Assert.Equal(before, mine.Treasury.Credits);
+        Assert.Equal(me.Id, statue.HolderId); Assert.Equal(mine.Id, statue.OfHouseId); Assert.True(statue.Value < WealthSystem.StatueCost); Assert.False(statue.Entailed);
+        Assert.Contains("already", WealthSystem.CommissionRefusal(w, me, WealthSystem.Statue));
+        Assert.True(Do(w, new WealthCommand(me.Id, WealthCommand.Commission, "", WealthSystem.Library))); Assert.True(WealthSystem.HasLibrary(w, mine.Id)); Assert.Equal(70 - WealthSystem.StatueCost - WealthSystem.LibraryCost, me.Purse);
         Assert.Equal(2, w.Counter(WealthSystem.CommissionedKey));
 
-        // the shrine: the commons think a point better of the house each year, up to a ceiling
+        // the statue: the commons think a point better of the house each year, up to a ceiling
         w.WorldCounters[PolicySystem.ApprovalKey(w, mine.Id, "commons")] = 0; WealthSystem.Tick(w); Assert.Equal(1, PolicySystem.Approval(w, mine.Id, "commons"));
-        w.WorldCounters[PolicySystem.ApprovalKey(w, mine.Id, "commons")] = WealthSystem.ShrineCeiling; WealthSystem.Tick(w); Assert.Equal(WealthSystem.ShrineCeiling, PolicySystem.Approval(w, mine.Id, "commons"));
-        Assert.Contains("commons", WealthSystem.Does(w, shrine));
+        w.WorldCounters[PolicySystem.ApprovalKey(w, mine.Id, "commons")] = WealthSystem.StatueCeiling; WealthSystem.Tick(w); Assert.Equal(WealthSystem.StatueCeiling, PolicySystem.Approval(w, mine.Id, "commons"));
+        Assert.Contains("commons", WealthSystem.Does(w, statue));
 
         // other houses, rich enough, have things made in their own time; a poor one never does
         var rich = w.Houses.Values.Where(h => h.Id != mine.Id && h.Id != PirateSystem.HouseId && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
@@ -869,14 +869,14 @@ public class RegisterTests
     public void W9_One_of_the_house_has_a_thing_made_in_their_own_name_with_their_own_money()
     {
         var (_, w, me, mine, _) = Start(); Alone(w, mine, me); w.Heirlooms.Clear(); var k = Blood(w, me, Kin(w, mine, me, "maker")); mine.Treasury.Credits = 200; int years = 0;
-        while (WealthSystem.HeldBy(w, k.Id).Count == 0 && years++ < 40) { w.Turn++; k.Purse = WealthSystem.ShrineCost + WealthSystem.KinKeepsBack; WealthSystem.Tick(w); }
-        var made = Assert.Single(WealthSystem.HeldBy(w, k.Id)); Assert.Equal(WealthSystem.Shrine, made.Kind); Assert.Equal(mine.Id, made.OfHouseId); Assert.True(years > 1, "not the first year they could");
+        while (WealthSystem.HeldBy(w, k.Id).Count == 0 && years++ < 40) { w.Turn++; k.Purse = WealthSystem.StatueCost + WealthSystem.KinKeepsBack; WealthSystem.Tick(w); }
+        var made = Assert.Single(WealthSystem.HeldBy(w, k.Id)); Assert.Equal(WealthSystem.Statue, made.Kind); Assert.Equal(mine.Id, made.OfHouseId); Assert.True(years > 1, "not the first year they could");
         Assert.StartsWith("Had", k.LastSpend); Assert.True(w.HasFlag(WealthSystem.KinMadeFlag)); Assert.Contains(WealthSystem.KinMadeChar, k.Flags); Assert.Equal(1, w.Counter(WealthSystem.KinMadeKey));
         Fires(w, "one_of_yours_has_a_thing_made");
-        // one of a kind to a house: the next of them with money does not build a second shrine
+        // one of a kind to a house: the next of them with money does not raise a second statue
         var other = Blood(w, me, Kin(w, mine, me, "second"));
-        for (int y = 0; y < 30; y++) { w.Turn++; other.Purse = WealthSystem.ShrineCost + WealthSystem.KinKeepsBack; WealthSystem.Tick(w); }
-        Assert.DoesNotContain(w.Heirlooms, h => h.Kind == WealthSystem.Shrine && h.HolderId == other.Id);
+        for (int y = 0; y < 30; y++) { w.Turn++; other.Purse = WealthSystem.StatueCost + WealthSystem.KinKeepsBack; WealthSystem.Tick(w); }
+        Assert.DoesNotContain(w.Heirlooms, h => h.Kind == WealthSystem.Statue && h.HolderId == other.Id);
     }
 
     [Fact]

@@ -30,9 +30,9 @@ require('fs').mkdirSync(shots, { recursive: true });
   console.log('panel: ' + (/NaN|undefined|Exception|@\(/.test(text) ? 'SUSPICIOUS TEXT' : 'ok') + ' · ' + await head());
   console.log('took: ' + (await press('take 5') || 'could not')); await page.waitForTimeout(200);
   console.log('allowance: ' + (await press('generous') || 'could not')); await page.waitForTimeout(200);
-  // a thing made to order: enough into the purse for a shrine, then have one made (docs/WEALTH.md "New things")
+  // a thing made to order: enough into the purse for a statue, then have one made (docs/WEALTH.md "New things")
   for (let i = 0; i < 7; i++) { await press('take 5'); await page.waitForTimeout(300); }
-  console.log('made to order: ' + (await press('A shrine') || 'could not: ' + await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth button')].find(e => e.innerText.trim().startsWith('A shrine')); return b ? b.title : 'no button'; }))); await page.waitForTimeout(300);
+  console.log('made to order: ' + (await press('A statue') || 'could not: ' + await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth button')].find(e => e.innerText.trim().startsWith('A statue')); return b ? b.title : 'no button'; }))); await page.waitForTimeout(300);
   console.log('heirlooms: ' + await page.evaluate(() => { const sec = document.querySelector('.panel.wealth [data-purse-sec="heirlooms"]'); return sec ? [...sec.querySelectorAll('.suit .ui-row, .suit-acts, .ui-empty')].map(n => n.innerText.replace(/\s+/g, ' ').slice(0, 80)).join(' || ') : 'NO SECTION'; }));
   // the will is a row a person with a select for their share (docs/VISUAL_SYSTEM.md 4.12): open the first one's and choose half
   console.log('legatee picked: ' + await page.evaluate(() => { const row = document.querySelector('.panel.wealth [data-legacies] .ui-row'); const b = row && row.querySelector('.ui-select-btn'); if (b) b.click(); return row ? row.querySelector('.ui-row-nm').innerText : 'nobody to name'; }));
@@ -41,9 +41,9 @@ require('fs').mkdirSync(shots, { recursive: true });
   console.log('now: ' + await head()); await page.locator('.screen.window').screenshot({ path: shots + '/wealth-begin.png', timeout: 180000 });
   for (let y = 0; y < years; y++) { await endTurn(); await rail('House'); await tab('Purse'); await page.waitForTimeout(300); }
   console.log('after ' + years + ' years (turn ' + await turnNo() + (short ? ', ' + short + ' of them ended short when asked' : '') + '): ' + await head());
-  // the treasury of a poor start does not hold a shrine at once: try again with the years' income
+  // the treasury of a poor start does not hold a statue at once: try again with the years' income
   for (let i = 0; i < 6; i++) { await press('take 5'); await page.waitForTimeout(300); }
-  console.log('made to order, later: ' + (await press('A shrine') || 'could not: ' + await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth button')].find(e => e.innerText.trim().startsWith('A shrine')); return b ? b.title : 'no button'; }))); await page.waitForTimeout(400);
+  console.log('made to order, later: ' + (await press('A statue') || 'could not: ' + await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth button')].find(e => e.innerText.trim().startsWith('A statue')); return b ? b.title : 'no button'; }))); await page.waitForTimeout(400);
   // shares in the head's own name: buy one of whatever is offered, and say what the panel then shows (docs/WEALTH.md)
   for (let i = 0; i < 4; i++) { await press('take 5'); await page.waitForTimeout(300); }
   // shares of your own are one table with one order bar (docs/VISUAL_SYSTEM.md 4.13): pick each offered company in turn and press Buy on the bar
@@ -55,7 +55,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   // a thing given to the head of another house is a favour asked (docs/WEALTH.md "A gift that asks")
   const gave = await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth .suit .suit-acts button')].find(e => !e.disabled && / of /.test(e.innerText) && !/Sell|Send it home/.test(e.innerText)); if (b) b.click(); return b ? b.innerText.replace(/\s+/g, ' ') : 'nobody to give it to'; });
   await page.waitForTimeout(400);
-  console.log('gave the shrine to: ' + gave + ' · ' + await page.evaluate(() => { const el = document.querySelector('.panel.wealth [data-favours]'); return el ? el.innerText.replace(/\s+/g, ' ') : 'no favours line'; }));
+  console.log('gave the statue to: ' + gave + ' · ' + await page.evaluate(() => { const el = document.querySelector('.panel.wealth [data-favours]'); return el ? el.innerText.replace(/\s+/g, ' ') : 'no favours line'; }));
   // the favour that gift bought is called in for money (docs/WEALTH.md "A favour called in")
   const called = await page.evaluate(() => { const b = [...document.querySelectorAll('.panel.wealth button')].find(e => e.innerText.includes('Call it in for')); if (b && !b.disabled) b.click(); return b ? (b.disabled ? 'cannot: ' + b.title : b.innerText.replace(/\s+/g, ' ')) : 'no button'; });
   await page.waitForTimeout(400);

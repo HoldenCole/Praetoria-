@@ -320,7 +320,7 @@ public sealed class AmbitionSystem
             "master_the_senate" => $"An office, or a rise in {his} service: back {him} when {he} {Pronoun.Verb(c, "stand", "stands")} (Senate, the ladder), or speak for {his} promotion when {he} {Pronoun.Verb(c, "ask", "asks")}.",
             "outshine_all_rivals" => $"{Pronoun.HeCap(c)} {Pronoun.Verb(c, "measure", "measures")} {Pronoun.Himself(c)} against the best of the house: a tutor or a course of study (Dynasty, learning) and a higher rank close the gap.",
             "seize_the_throne" => house != null && house.NamedHeirId == c.Id ? $"{Pronoun.HeCap(c)} {Pronoun.Is(c)} your named heir." : $"Only standing to inherit satisfies it: name {him} heir, in this panel, or do not.",
-            "win_a_great_love" => $"Let {him} court whom {he} {Pronoun.Verb(c, "choose", "chooses")}, and give your blessing when {he} {Pronoun.Verb(c, "ask", "asks")}: Dynasty, courtship.",
+            "win_a_great_love" => $"Let {him} court whom {he} {Pronoun.Verb(c, "choose", "chooses")}, and give your leave when {he} {Pronoun.Verb(c, "ask", "asks")}: Dynasty, courtship.",
             _ => ""
         };
     }

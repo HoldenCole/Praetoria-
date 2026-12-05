@@ -180,10 +180,10 @@ Amounts are as the game shows them. Unrest and lawlessness are a year's drift; p
 |---|---|
 | The tithe of this world | Tiberius remitted for five years the tribute of the cities of Asia thrown down by the earthquake of AD 17; the later Empire laid the superindiction, an extraordinary levy, on a province that could bear it. |
 | The garrison | The Quartering Acts of 1765 and 1774 billeted the king's troops on the American colonies; the rule of the Major-Generals, 1655 to 1657, put the counties of England under soldiers. |
-| The charter | The Flavian municipal charter of Irni in Spain, about AD 91, and the Magdeburg rights of the medieval towns; the free imperial cities of the Holy Roman Empire answered to the Emperor alone. |
+| The charter | The Flavian municipal charter of Irni in Spain, about AD 91, and the Magdeburg rights of the medieval towns; the free imperial cities of the old German empire answered to the Emperor alone. |
 | The port | Rome made Delos a free port in 166 BC, and it became the great mart of the pirates; Livorno was opened to all nations in 1593. The Staple fixed at Calais in 1363 made all English wool pass one harbour. |
 | Settlement | The headright grants of Virginia, 1618, gave fifty acres for every person brought over; Sulla and Augustus settled their discharged legions in colonies on land taken from its holders. |
-| The labour levy | The royal corvee of France, made general in 1738, took days of unpaid labour for the king's roads; the Highways Act of 1555 laid statute labour on every English parish. |
+| The labour levy | The royal corvee of France, made general in 1738, took days of unpaid labour for the king's roads; the Highways Act of 1555 laid four days of statute labour a year on the householders of England. |
 | Bread and games | The corn law of Gaius Gracchus, 123 BC, sold grain to the citizens of Rome below its price, and Clodius made it free in 58 BC; Juvenal's bread and circuses. |
 | The gates | The edicts of 1633 to 1639 that closed Japan to all but one Dutch factory; the Spanish Crown's closing of the trade of the Indies to every foreigner through the House of Trade at Seville, founded 1503. |
 

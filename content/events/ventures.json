@@ -151,7 +151,7 @@
           "effects": [
             { "type": "adjustResource", "resource": "credits", "delta": -8 },
             { "type": "adjustLegitimacy", "delta": 3 },
-            { "type": "log", "text": "The richest house in the Reach endowed a hospital, a chapel and a bridge, and {self.name} let the chroniclers spell the name correctly." }
+            { "type": "log", "text": "The richest house in the Reach endowed a hospital, a library and a bridge, and {self.name} let the chroniclers spell the name correctly." }
           ]
         },
         {

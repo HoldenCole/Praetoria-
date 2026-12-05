@@ -171,11 +171,14 @@ its own.
 
 | Kind | How it is come by | What it does |
 |---|---|---|
-| **Shrine** | Made to order, out of a person's own purse: 2,400 credits. One to a house. | The commons think a point better of its holder's house each year, while they think less than 40 of it. |
+| **Statue** | Made to order, out of a person's own purse: 2,400 credits. One to a house. It stands in the forum of the house's seat, in the house's name. | The commons think a point better of its holder's house each year, while they think less than 40 of it. |
 | **Library** | Made to order the same way: 3,600 credits. One to a house. | What a library always did: everyone of the house who has set a study learns it a little faster. |
 | **Standard** | Taken in a battle. About one victory in four over another house brings one home, and it belongs to whoever commanded, not to the house. A house keeps two at most. Raiders fly nothing worth taking. | Flown from the flagship of whoever holds it, that fleet is a point more loyal each year, up to 90. In a hall it does nothing. |
 | **Plate** | Sent by the other house at a wedding between two houses, about one wedding in twelve: to the bride if a dowry came with her, to the groom if none did. It is that person's own. | Its holder and the head of the house that sent it think a point better of each other each year, up to 40. |
 
+- **The statue was a shrine** until 2026-12-05 (the owner: "the game has no religion"). It does what the shrine did and costs
+  what it cost; a game saved with a shrine has a statue in its place, its holder's, of the same worth, called "the Vega
+  statue" for "the Vega shrine" (src/Core/Systems/RetiredContent.cs). Its mark on a screen is a bust.
 - A thing made to order is worth two thirds of what it cost, so having one made and selling it loses money.
 - **Selling plate** is an answer to whoever sent it: the head of that house thinks 12 worse of the seller.
 - **Other houses** have things made too: a house with 8,000 credits or more does so about once in eighty years, out of its
@@ -210,7 +213,7 @@ same day: see the next section.
   the button on the standard itself.
 - A standard that has come home is that house's own again and nobody resents it.
 
-**A relative has a thing made.** One of your house with a shrine's price and 600 credits beside has one made in their
+**A relative has a thing made.** One of your house with a statue's price and 600 credits beside has one made in their
 own name, in about one year in four: a library instead if they are learned and can pay for it. One of a kind to a
 house still holds. An event for the head: it does the house credit, add the house's money to it, or it should have
 been the house's to give.
@@ -234,7 +237,7 @@ standard is ever taken in a war. Both were closed the same day: see the next sec
 
 - Whoever governed the world for the beaten house can lose a signet, a sword, a library or a standard: the most
   valuable of them, in about one storming in two. If that was the house's last world, its head's things are at risk
-  too. Land and a shrine stay where they are; plate and an orrery are not touched.
+  too. Land and a statue stay where they are; plate and an orrery are not touched.
 - The commander who took the world has it. An entail does not bring it back. The house that lost it loses a point of
   standing.
 - **Everything said of a taken standard is now true of any taken thing**: the house it was taken from resents whoever
@@ -264,7 +267,7 @@ Measured over sixty runs of sixty years: 47 things were carried off when a world
 favours were spent on a vote. Houses holding something they were not born with: 36%, as before.
 
 Not seen in play: no broken house surrendered a signet in the probe or the soak, so that rests on a test. In the
-browser the shrine was given to another head and the panel read "Owe you a favour: House Aurelian".
+browser the shrine (now the statue) was given to another head and the panel read "Owe you a favour: House Aurelian".
 
 Found while building it, and mapped (W13): a favour is one thing, a lean on one vote; and other houses never refuse
 or return a gift. Both were closed the next day: see the next section.

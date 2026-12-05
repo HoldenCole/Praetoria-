@@ -44,7 +44,7 @@ WORKS = {
     "isotope_pits": "a deep open pit mine at night with an eerie green glow at the bottom, excavators on the terraces, warning lights",
     "mass_driver": "a miles-long electromagnetic rail launcher on a moon firing an ore canister into space, a planet on the horizon",
     "moon_fort": "close view of a massive concrete fortress with three huge gun turrets on a bright grey cratered moon, sunlit, long cannon barrels raised, a blue planet behind, black sky",
-    "hermitage": "a tiny stone chapel and a few cells on an icy comet, a single lamp in a window, a glowing comet tail across the stars",
+    "retreat": "a small lone stone house with a few cells on a frozen plain at night, a single lamp in a window, a glowing comet tail across the stars",   # until painted: the old picture of this work, its grave-marker painted out
     "observatory": "a great telescope dome on a dark icy ridge under a blazing field of stars and a nebula, a few lit windows",
     "listening_post": "close view of three giant white satellite dishes on a bright sunlit grey moon surface, steel lattice supports, a small bunker, black sky with stars",
     "orbital_batteries": "armoured space weapon platforms with long cannons floating in orbit high above the curved horizon of a planet, running lights, starfield",
@@ -58,7 +58,7 @@ WORKS = {
     "governors_palace": "a grand governor's palace of white marble with a great dome, colonnades and banners above a colony city, guards on the steps small in the distance, golden hour",
     "forum": "a wide stone forum square ringed with colonnades in a colony city, market stalls and a crowd far off, a rostrum, statues, morning light",
     "academy": "an academy campus of domed halls, libraries and courtyards on a hill, students in robes small in the distance, cypress trees, a ringed planet in the evening sky",
-    "great_temple": "a vast temple with a towering portico and a huge bronze door on a rocky hill, braziers burning, pilgrims climbing the long stair, dusk",
+    "_taken_out_1": None,   # a work taken out of the game (docs/BUILDINGS.md, "Taken out"): a blank, so the seeds of the works after it do not move
     "barracks_quarter": "a walled military barracks quarter with drill squares, armouries and watchtowers, ranks of soldiers on parade small in the distance, banners, dawn",
     "spaceport": "a busy spaceport on the ground, landing pads with cargo spacecraft, control tower, warehouses, cranes, floodlights, a city behind, dusk",
     "hospital": "interior of a large hospital ward, two long rows of white beds, tall arched windows, doctors and nurses in white, clean bright light",
@@ -85,7 +85,7 @@ WORKS = {
     "great_dig": "an archaeological excavation of colossal ancient alien ruins half buried in dust, scaffolds, floodlights, tiny figures",
     "vault_archive": "an endless underground archive of shelves and sealed vaults in a great cavern, warm lamps, catwalks, a deep shaft",
     "undersea_colony": "glowing glass dome cities on a dark sea floor seen underwater, lit windows, submarines with headlights, a ceiling of blue ice high above, shafts of pale light",
-    "ice_choir": "a cathedral hall carved into blue glacier ice, light blazing through the walls, a procession of robed pilgrims, mist",
+    "singing_hall": "a vast hall carved into blue glacier ice, light blazing through the walls, a few travellers small in the distance, mist",   # until painted: the hollowed world's cavern, mirrored and turned to ice blue
     "garden_estates": "white villas and terraced gardens along a lush green valley, cypress trees, fountains, a lake, warm afternoon light",
     "old_capital_restored": "an ancient ruined palace city being restored, vast domes and colonnades, scaffolding, banners, golden hour",
     "reef_cities": "a town of white houses and towers built on top of giant coral reef rocks rising out of a turquoise sea, stone bridges between them, close view",
@@ -93,7 +93,7 @@ WORKS = {
     "mantle_forge": "a colossal foundry sunk into a glowing chasm of magma on a volcanic world, rivers of molten metal, gantries",
     "moon_port": "rockets and spacecraft parked on landing pads beside domes on the grey surface of the moon, a control tower, the Earth in the black sky",
     "hollow_arsenal": "a secret fleet dock inside a hollow moon, warships berthed in a vast cavern, armoured doors opening to stars",
-    "comet_watch": "a small gilded chapel riding an icy comet with a brilliant tail, lamps burning, the sun far off, deep stars",
+    "comet_watch": "a small gilded domed observatory riding an icy comet with a brilliant tail, lamps burning, the sun far off, deep stars",   # until painted: the observatory's night, mirrored, with the comet drawn across it
     "flare_harvesters": "huge thin golden collector sails spread in outer space in front of a blazing star throwing out a great arc of solar flare, small harvester spacecraft, starfield",
     "twin_crown": "two suns setting side by side over a desert horizon, a bright beam of light joining the two suns, double sunset",
     # ---- infrastructure: the system's own ----
@@ -127,7 +127,7 @@ WORKS = {
     "bonded_warehouses": "long rows of great stone warehouses along a quay, cranes, stacked cargo, landed freighters, customs towers, dusk",
     "citadel": "a massive star-shaped citadel fortress on a rock above a city, gun towers, banners, barrack squares, storm light",
     "collegium": "a great university of domes, colonnades and libraries around a green quadrangle, scholars small in the distance, golden morning",
-    "pilgrim_basilica": "an enormous domed basilica on a hill above a pilgrim city, long stairways, incense smoke, crowds far off, sunrise",
+    "_taken_out_2": None,   # (the same)
     "deep_workings": "a huge mine pithead complex above a canyon, headframes, ore elevators, rows of company housing blocks, floodlights, dusk",
     "covered_market": "the inside of a vast glass and iron market hall seen from a high gallery, rows of stalls with plain awnings far below, hanging lamps, warm light",
     "great_granaries": "towering grain silos and elevators beside golden fields and a rail yard, harvest carts, a wide sky, late afternoon",
@@ -141,7 +141,7 @@ WORKS = {
 # things that are in space: the model reaches for a sea and a shore unless it is told not to
 SPACE = {"skimmer_fleet", "orbital_batteries", "fleet_anchorage", "waystation", "customs_cordon", "relay_beacon", "patrol_base", "minefields", "belt_foundry", "prospectors_exchange",
          "hidden_dock", "rare_earth_diggings", "orbital_ring", "dyson_lattice", "sun_foundry", "gate_anchor", "grand_arsenal", "lighthouse", "breakers_yard", "lode_works", "flare_harvesters",
-         "twin_crown", "orbital_traffic", "outworks", "defence_grid", "orbital_foundry", "ring_habitat", "comet_watch", "hermitage", "moon_port", "moon_fort", "listening_post", "the_aegis", "storm_tap"}
+         "twin_crown", "orbital_traffic", "outworks", "defence_grid", "orbital_foundry", "ring_habitat", "comet_watch", "retreat", "moon_port", "moon_fort", "listening_post", "the_aegis", "storm_tap"}
 NEG_SPACE = ", sea, ocean, water, waves, lake, shore, boat, sailing ship, battleship, warship at sea, clouds, mountains, horizon"
 RETHROWN = {k: 1 for k in ("domed_colony", "sun_fields", "skimmer_fleet", "moon_fort", "listening_post", "orbital_batteries", "fleet_anchorage", "customs_cordon", "minefields",
                            "belt_foundry", "prospectors_exchange", "hidden_dock", "rare_earth_diggings", "dyson_lattice", "sun_foundry", "sky_harbour", "grand_arsenal", "ring_habitat",
@@ -163,7 +163,7 @@ RETHROWN.update({k: 1 for k in ("covered_market", "lode_pit")})
 
 def paint(work):
     os.makedirs(work, exist_ok=True)
-    todo = [k for k in WORKS if not os.path.exists(os.path.join(work, k + ".png"))]
+    todo = [k for k in WORKS if WORKS[k] and not os.path.exists(os.path.join(work, k + ".png"))]
     if not todo: print("nothing to paint"); return
     import torch
     from diffusers import AutoPipelineForText2Image, LCMScheduler
@@ -175,7 +175,7 @@ def paint(work):
         pipe(prompt=WORKS[k] + ", " + STYLE, negative_prompt=NEG + (NEG_SPACE if k in SPACE else "") + NEG_EXTRA.get(k, ""), num_inference_steps=6, guidance_scale=1.5, width=576, height=352, generator=g).images[0].save(os.path.join(work, k + ".png"))
         print(k, f"{time.time() - t:.0f}s", flush=True)
 
-SIGNED = {"spaceport": 20, "pilgrim_basilica": 22, "deep_workings": 22}
+SIGNED = {"spaceport": 20, "deep_workings": 22}
 
 def pack(work, out, width=432, quality=80):
     from PIL import Image

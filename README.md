@@ -169,7 +169,7 @@ and NPC houses share — so AI and player are one interface, every run is replay
 the turn is a formal **Briefing → Action → Resolve** cycle.
 
 ```
-/docs                   GDD · Build Spec · content guide · vocab bible · milestone notes
+/docs                   GDD · Build Spec · content guide · vocabulary · milestone notes
 /src
   /Core                 PLAIN C#, no Godot — the whole game
     /State              World, Character, House, Holding, Relationship, ActiveCrisis, Resources, Pools

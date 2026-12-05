@@ -73,7 +73,7 @@
             @* a refusal that every row would repeat is said once, over the list, and kept in each locked plate's tooltip *@
             var allNo = takers.Select(t => new SeekCommandCommand(pid, seeker.Id, t, c.Offices).Refusal(G.Ctx)).ToList(); string? sameNo = allNo.Count > 1 && allNo.All(x => x != null && x == allNo[0]) ? allNo[0] : null;
             @if (sameNo != null) { <WarnStrip Icon="padlock" Lead="Not now." Class="sv-strip">@Cap(sameNo).</WarnStrip> }
-            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="greek-temple" Text="@NoTakers(w, house.Id)" /></div> }
+            @if (takers.Count == 0) { <div data-service-none="takers"><EmptyState Icon="columns" Text="@NoTakers(w, house.Id)" /></div> }
             @foreach (var t in takers)
             {
                 string tid = t, sid = seeker.Id; var seek = new SeekCommandCommand(pid, sid, tid, c.Offices); string? seekNo = seek.Refusal(G.Ctx);

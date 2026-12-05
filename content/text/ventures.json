@@ -44,7 +44,7 @@
       "title": "The Richest House in the Reach",
       "body": "The counting-houses agree on it, and the counting-houses agree on nothing: no house in the Reach is worth more than {self.house}. Envoys arrive with proposals. Cousins arrive with needs. The other great houses arrive with nothing at all, and that is the thing to watch.",
       "choices": {
-        "endow": "Endow a hospital, a chapel and a bridge, and let the chroniclers spell the name correctly.",
+        "endow": "Endow a hospital, a library and a bridge, and let the chroniclers spell the name correctly.",
         "hoard": "Buy nothing the house does not need. Say nothing it does not have to."
       }
     },

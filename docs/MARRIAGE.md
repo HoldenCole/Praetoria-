@@ -23,13 +23,13 @@ You play one person (docs/PROCESS.md, "One person, not a house"). Only your own 
 | Whose | Who does the courting | What the head does |
 |---|---|---|
 | Your own | You, one act a year | Everything below |
-| One of the house, by their own choice | They do. It advances by itself and never lapses for want of your attention | Optional help with the family (a gift, speaking for them, a word against a rival). When it is serious they ask your **blessing**: give it (and the match goes to the other family with the terms you set) or **forbid** it |
+| One of the house, by their own choice | They do. It advances by itself and never lapses for want of your attention | Optional help with the family (a gift, speaking for them, a word against a rival). When it is serious they ask your **leave**: give it (and the match goes to the other family with the terms you set) or **forbid** it |
 | One of the house, arranged by you | They do their part if they are willing | You choose the match and deal with the family. They have a **wish** about it, shown before you choose |
 | A child | Nobody | The families agree a promise |
 
 - **Kin choose for themselves.** Each year an unmarried adult of the house may take a liking to someone, more often if a
   great love is their ambition. How often scales with the family autonomy setting; at zero they wait to be matched.
-- **Asking your blessing.** At favour 60 they ask. They wait three years. Blessing it pleases them. No answer in three
+- **Asking your leave.** At favour 60 they ask. They wait three years. Giving it pleases them. No answer in three
   years, and most give it up and think less of you.
 - **Forbidding it.** The loyal obey and mind a little. Others mind a lot. One who is wilful (ambitious, proud, or set on
   a great love) and far gone (favour 75) marries anyway, without anyone's leave, at a small cost to the house's standing.
@@ -127,7 +127,7 @@ married without your leave.
 - World flags set each year: `courting`, `courtship_rival`, `suit_received`, `child_betrothed`, `married`,
   `marriage_warm`, `marriage_cold`, `estranged`.
 - World flags raised by a deed and kept for the next events phase: `just_wed`, `love_match`, `jilted`, `eloped`,
-  `divorced`, `betrothal_broken`, `undermining_exposed`, `widowed_now`, `suit_refused`, `kin_asks_blessing`, `kin_eloped`,
+  `divorced`, `betrothal_broken`, `undermining_exposed`, `widowed_now`, `suit_refused`, `kin_asks_leave`, `kin_eloped`,
   `match_forbidden`.
 - Character flags: `courted` (someone the protagonist is courting), `rival_suitor`, `widowed`, `eloped_kin`.
 - Counters: `marriage_warmth`, `courtship_standing`, `love_matches`.

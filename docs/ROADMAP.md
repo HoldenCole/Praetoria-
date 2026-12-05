@@ -296,7 +296,7 @@ of the look and feel pass and the custom character: a line of history for every 
 3. *The Commons*: tribunes with a veto, the grain dole, riots in the capital, and politics by the crowd.
 4. *Veterans*: land for discharged crews, colonies founded by a general, and whose clients those colonists become.
 5. *Pacts*: a formal compact between two or three great houses to share the offices, and what happens when it breaks.
-6. *Priesthoods and omens*: colleges that can delay a vote or bless a war, as another, softer road to standing.
+6. ~~*Priesthoods and omens*~~: dropped. The game has no religion (the owner, 2026-12-05): no priesthood, faith, church or god, here or anywhere.
 7. *Trade routes*: prices by region, convoys, insurance, and piracy as a business.
 8. *The saga as a book*: export a finished run as a readable chronicle.
 9. *Other galaxies*: a generated map, or an editor. The content is already data.

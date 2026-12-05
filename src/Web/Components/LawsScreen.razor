@@ -15,7 +15,7 @@
     var positions = new List<(string icon, string text)> { ("castle", "Head of " + house.Name) };
     if (PolicySystem.HoldsScope(w, house.Id, "world")) positions.Add(("ringed-planet", $"Holder of {Counted.Worlds(w.HoldingsOf(house.Id).Count(h => h.IsPlanet))}"));
     var dom = PolicySystem.RegionsDominated(w, house.Id).Select(r => w.Galaxy?.Regions.FirstOrDefault(x => x.Id == r)?.Name ?? r).ToList(); if (dom.Count > 0) positions.Add(("flying-flag", "Dominant in " + string.Join(", ", dom)));
-    if (PolicySystem.HoldsScope(w, house.Id, "chair")) positions.Add(("office-chair", "The chair")); if (PolicySystem.HoldsScope(w, house.Id, "emperor")) positions.Add(("throne-king", "The throne")); if (PolicySystem.HoldsScope(w, house.Id, "bench")) positions.Add(("greek-temple", "Leader of a bench"));
+    if (PolicySystem.HoldsScope(w, house.Id, "chair")) positions.Add(("office-chair", "The chair")); if (PolicySystem.HoldsScope(w, house.Id, "emperor")) positions.Add(("throne-king", "The throne")); if (PolicySystem.HoldsScope(w, house.Id, "bench")) positions.Add(("columns", "Leader of a bench"));
     foreach (var o in OfficeSystem.HeldBy(w, house.Id)) positions.Add(("podium", c.Offices.Def(o.OfficeId)?.Name ?? o.OfficeId));
     int offCustom = w.Laws.TryGetValue(house.Id, out var set) ? set.Count(kv => c.Policies.Law(kv.Key) is { } ld && ld.DefaultOption.Id != kv.Value) : 0;
 
@@ -51,14 +51,14 @@
             Tip: $"[public-speaker] Influence to spend\nChanging a law costs influence, and a law changed is settled for some years. {(held.Count == 0 ? "No law is in your gift." : changeable == 0 ? (pool == 0 ? "None this year: no law can be changed." : "No law is free to be changed this year.") : $"Enough to change {changeable} of your {held.Count} laws this year.")}"),
         new("scales", held.Count.ToString(), "In your gift", "brass",
             Tip: $"[scales] Laws in your gift\nWhat your positions let you set. A law off the custom is one you, or the holder before you, have changed. {offCustom} off the custom{(settled > 0 ? $", {settled} settled" : "")}{(notHeld.Count > 0 ? $", {notHeld.Count} beyond your gift" : "")}."),
-        new("greek-temple", reachLaws.ToString(), "Reach laws", "ivory",
-            Tip: $"[greek-temple] The law of the Reach\n{(ch.Bound ? "These bind every house of the Reach. One changes only by an Act carried in the chamber." : "These bind the houses of the Reach. Your house has broken away, and is bound only by its own laws.")} {byAct} of them change only by an Act of the Senate; {(carried == 0 ? "none has been carried yet" : $"{carried} stand by an Act carried")}.")
+        new("columns", reachLaws.ToString(), "Reach laws", "ivory",
+            Tip: $"[columns] The law of the Reach\n{(ch.Bound ? "These bind every house of the Reach. One changes only by an Act carried in the chamber." : "These bind the houses of the Reach. Your house has broken away, and is bound only by its own laws.")} {byAct} of them change only by an Act of the Senate; {(carried == 0 ? "none has been carried yet" : $"{carried} stand by an Act carried")}.")
     };
     var tabs = new List<Tabs.Tab>
     {
         new("estates", "Estates", "three-friends", hostile.Count > 0 ? hostile.Count.ToString() : "", hostile.Count > 0, Tip: "The estates: how each thinks of the house, where the laws are taking it, and what would warm it"),
         new("yours", "Your laws", "scales", held.Count.ToString(), Tip: "The laws in your gift, what lies beyond it, and the law of single worlds"),
-        new("reach", "The Reach", "greek-temple", carried > 0 ? carried.ToString() : "", Hidden: ch?.Reach is not { Count: > 0 }, Tip: "The law of the Reach: who set each law, and where it stands"),
+        new("reach", "The Reach", "columns", carried > 0 ? carried.ToString() : "", Hidden: ch?.Reach is not { Count: > 0 }, Tip: "The law of the Reach: who set each law, and where it stands"),
         new("edicts", "Edicts", "scroll-quill", edictsHere > 0 ? edictsHere.ToString() : "", Tip: "Edicts: decrees in force that touch your house, and what you may decree")
     };
 }

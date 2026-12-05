@@ -6,6 +6,14 @@
 - **Clout.** The house's store of political capital is called clout, so that it is not taken for the year's influence
   (docs/PLAYTHROUGH.md, "Two things called influence").
 
+### Removed
+- **Religion.** The game has no religion (the owner). The holy city, the Great Temple and the Pilgrims' Basilica are gone;
+  the Hermitage is the Retreat, the Ice Choir the Singing Hall, the Comet Watch an observatory; the day of thanksgiving is a
+  public holiday with the same rules; a shrine of one's own is a statue; kin ask your leave to marry; the Senate's icon is a
+  hall of columns. A game saved before loads: its cities are laid out again, what came down is paid back, and an answer
+  given in the middle of a year is kept under its new name (docs/CITIES.md, "Kinds taken out"; docs/BUILDINGS.md, "Taken
+  out, and recast").
+
 ### Fixed
 - **The Easy list, third and fourth batches.** A Public Granary eases its world's unrest by 2 more a year (it did nothing);
   every building says what it gives; a stalled site can be paid at once; "Lay down" says keep, fuel and readiness;

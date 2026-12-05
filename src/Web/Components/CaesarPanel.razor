@@ -71,7 +71,7 @@
                         else
                         {
                             <div class="suit-acts mc-acts">
-                                <Plate Label="Declare for the Senate" Small="true" Icon="greek-temple" Tip="@("[greek-temple] Declare for the Senate\n" + JoinSenateTip)" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Join, CaesarSystem.Senate, cz))" />
+                                <Plate Label="Declare for the Senate" Small="true" Icon="columns" Tip="@("[columns] Declare for the Senate\n" + JoinSenateTip)" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Join, CaesarSystem.Senate, cz))" />
                                 <Plate Label="@("Declare for " + gName)" Small="true" Icon="eagle-emblem" Tip="@("[eagle-emblem] Declare for the general\n" + JoinGeneralTip)" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Join, CaesarSystem.General, cz))" />
                                 <span class="ui-dim">Or say nothing, and stand aside.</span>
                             </div>
@@ -113,7 +113,7 @@
                     : rName + " keeps the law, and will come home next year unless the house crosses the line first.";
                 string orderHome = rg != null ? $"Order {Pronoun.Him(rg)} home" : "Order the general home";
                 <div class="caesar-recall mc-recall">
-                    <WarnStrip Icon="greek-temple" Bad="true" Lead="@recallHead">
+                    <WarnStrip Icon="columns" Bad="true" Lead="@recallHead">
                         <ChildContent>@recallWhat If it is left unanswered the Senate's officers take the command, and the house is thought less of.</ChildContent>
                         <Action><Plate Label="@(meRecalled ? ComeHome : orderHome)" Small="true" Tip="@("[anticlockwise-rotation] " + (meRecalled ? ComeHome : orderHome) + "\nThe command is laid down and the general comes home.")" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Obey, string.Empty, cz))" /></Action>
                     </WarnStrip>
@@ -141,7 +141,7 @@
         <Section Title="The Republic" Info="@(troubles.Count == 0 ? "Nothing is wrong that the Senate cannot manage." : $"{CaesarSystem.TroubledAt} troubles at once are what make the houses look for a strong hand.")">
             <Right><span class="@(troubles.Count == 0 ? "ui-up" : troubles.Count < CaesarSystem.TroubledAt ? "ui-warn-t" : "ui-down")">@Cap(republic)</span></Right>
             <ChildContent>
-            <div class="ac-fact mc-fact"><Icon Name="greek-temple" Tone="@(troubles.Count == 0 ? "ivory" : "ember")" Size="20" /><span class="k">The Republic is @republic</span><p>@republicLine</p></div>
+            <div class="ac-fact mc-fact"><Icon Name="columns" Tone="@(troubles.Count == 0 ? "ivory" : "ember")" Size="20" /><span class="k">The Republic is @republic</span><p>@republicLine</p></div>
             @if (greatNames.Length > 0) { <div class="caesar-recall mc-fact great"><Icon Name="laurels" Tone="brass" Size="20" /><b>A name on every lip: @greatNames.</b><p>A commander of the first rank, and loved. If the times turn, this is who the Reach would look to. A recall, moved on the Senate screen, is the Senate's answer; so is being the house that stands in the way.</p></div> }
             @if (watched.Count > 0) { <div class="ac-fact mc-fact"><Icon Name="spyglass" Tone="ivory" Size="20" /><span class="k">Names the Senate watches</span><p>@watchedLine. A recall is moved on the Senate screen.</p></div> }
             </ChildContent>

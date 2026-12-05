@@ -8,9 +8,9 @@ namespace Praetoria.Core.Systems;
 /// kind of its own and does its own thing.</summary>
 public static partial class WealthSystem
 {
-    public const string Shrine = "shrine", Standard = "standard", Plate = "plate", Library = "library";
-    public static readonly string[] Commissions = { Shrine, Library };
-    public const int ShrineCost = 24, LibraryCost = 36, MadeWorthPct = 66, ShrineCeiling = 40, StandardCeiling = 90, PlateCeiling = 40;
+    public const string Statue = "statue", Standard = "standard", Plate = "plate", Library = "library";
+    public static readonly string[] Commissions = { Statue, Library };
+    public const int StatueCost = 24, LibraryCost = 36, MadeWorthPct = 66, StatueCeiling = 40, StandardCeiling = 90, PlateCeiling = 40;
     public const int StandardOneIn = 4, StandardsAHouse = 2, StandardValue = 12, PlateOneIn = 12, PlateValue = 14, SoldGiftRegard = 12;
     public const int OthersCommissionAt = 80, OthersCommissionOneIn = 80;
     public const string StandardWonFlag = "standard_won", WonStandardChar = "won_a_standard", WeddingGiftFlag = "wedding_gift_given", GaveGiftChar = "gave_wedding_plate";
@@ -19,9 +19,9 @@ public static partial class WealthSystem
     private static void Count(World w, string key) => w.WorldCounters[key] = w.Counter(key) + 1;
     private static string Bare(House h) => h.Name.Replace("House ", "");
 
-    public static int CommissionCost(string kind) => kind == Library ? LibraryCost : ShrineCost;
+    public static int CommissionCost(string kind) => kind == Library ? LibraryCost : StatueCost;
 
-    /// <summary>A person has a thing made out of their own purse. One of a kind to a house: a second shrine is only a bigger one.</summary>
+    /// <summary>A person has a thing made out of their own purse. One of a kind to a house: a second statue is only a bigger one.</summary>
     public static string? CommissionRefusal(World w, Character? who, string kind)
     {
         var house = who != null ? w.House(who.HouseId) : null; if (who?.Alive != true || house == null) return "no house";
@@ -42,7 +42,7 @@ public static partial class WealthSystem
 
     private static Heirloom Make(World w, House house, Character holder, string kind, int value)
     {
-        string name = kind == Library ? $"the {Bare(house)} library" : $"the {Bare(house)} shrine";
+        string name = kind == Library ? $"the {Bare(house)} library" : $"the {Bare(house)} statue";
         var item = new Heirloom { Id = $"made_{kind}_{house.Id}_{w.Turn}", Name = name, Kind = kind, HolderId = holder.Id, OfHouseId = house.Id, Value = value };
         w.Heirlooms.Add(item); Count(w, CommissionedKey); return item;
     }
@@ -130,7 +130,7 @@ public static partial class WealthSystem
     /// <summary>The year's work of the three kinds a house comes by.</summary>
     private static void MadeThings(World w, Heirloom item, Character holder)
     {
-        if (item.Kind == Shrine) { if (PolicySystem.Approval(w, holder.HouseId, "commons") < ShrineCeiling) PolicySystem.Sway(w, holder.HouseId, "commons", 1); }
+        if (item.Kind == Statue) { if (PolicySystem.Approval(w, holder.HouseId, "commons") < StatueCeiling) PolicySystem.Sway(w, holder.HouseId, "commons", 1); }
         else if (item.Kind == Standard) { if (FlagshipOf(w, holder.Id) is { } f && f.Loyalty < StandardCeiling) f.Loyalty += 1; }
         else if (item.Kind == Orrery) { if (holder.Study.Length > 0) EducationSystem.Gain(w, holder, holder.Study, 1); }
         else if (item.Kind == Plate && w.House(item.FromHouseId) is { } from && from.Id != holder.HouseId && Economy.HeadOf(w, from) is { Alive: true } giver)
@@ -220,12 +220,12 @@ public static partial class WealthSystem
     }
 
     /// <summary>One of the house with enough put by has a thing made in their own name, some years: a library if they study,
-    /// a shrine otherwise. Returns what they had made, if anything.</summary>
+    /// a statue otherwise. Returns what they had made, if anything.</summary>
     private static Heirloom? KinCommission(World w, Character c, int h)
     {
         if (h % KinMakesOneIn != 0) return null;
-        string kind = c.Skill("law") + c.Skill("economics") + c.Skill("administration") >= 6 ? Library : Shrine;
-        if (c.Purse < CommissionCost(kind) + KinKeepsBack || CommissionRefusal(w, c, kind) != null) { kind = Shrine; if (c.Purse < ShrineCost + KinKeepsBack || CommissionRefusal(w, c, kind) != null) return null; }
+        string kind = c.Skill("law") + c.Skill("economics") + c.Skill("administration") >= 6 ? Library : Statue;
+        if (c.Purse < CommissionCost(kind) + KinKeepsBack || CommissionRefusal(w, c, kind) != null) { kind = Statue; if (c.Purse < StatueCost + KinKeepsBack || CommissionRefusal(w, c, kind) != null) return null; }
         var item = Commission(w, c, kind); Count(w, KinMadeKey); c.Flags.Add(KinMadeChar); Mark(w, KinMadeFlag);
         c.LastSpend = $"Had {item.Name} made, with {Pronoun.His(c)} own money."; return item;
     }

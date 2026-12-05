@@ -176,7 +176,7 @@ public class KinEventsTests
         var late = Sixteen(); late.Char("kid")!.Age = 17; Assert.False(IsEligible(late, "a_life_of_their_own"));
         World Fulfilled() { var w = Base(); var c = Child(w, "kid", 24); c.Flags.Add("doubted_by_the_head"); c.Flags.Add(AmbitionSystem.FulfilledChar); w.WorldFlags.Add(AmbitionSystem.FulfilledFlag); return w; }
         EveryChoice("you_were_wrong_about_them", Fulfilled, (w, b, _) => Assert.DoesNotContain("doubted_by_the_head", Who(w, b, "kid").Flags));
-        var blessed = Fulfilled(); blessed.Char("kid")!.Flags.Remove("doubted_by_the_head"); Assert.False(IsEligible(blessed, "you_were_wrong_about_them"));
+        var approved = Fulfilled(); approved.Char("kid")!.Flags.Remove("doubted_by_the_head"); Assert.False(IsEligible(approved, "you_were_wrong_about_them"));
     }
 
     // ---------------- brothers and sisters ----------------

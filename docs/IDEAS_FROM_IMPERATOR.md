@@ -845,7 +845,7 @@ system of peoples. Make the cost fade, which is what Imperator's players asked f
 ### 22. A match with a nation's ruling family
 
 **What it is.** At peace, with a nation that does not hate the Reach, the head may seek a match for a grown relative
-in a khan's or the Crown's family, or a relative may seek it and ask the head's blessing. Under the Republic it is put
+in a khan's or the Crown's family, or a relative may seek it and ask the head's leave. Under the Republic it is put
 to the Senate, which may forbid it, and a house married abroad is watched, as Antony was. It gives the nation's regard
 for that house, no raid on its worlds while the marriage holds, a marriage as a term a nation can offer in a peace,
 and a child who can be put forward as a pretender when that nation's ruler dies. A war with that nation strains the
@@ -992,7 +992,8 @@ adds to them.
   after death, which fits a Republic: honours voted for a dead person of great renown who held the consulship or a
   triumph, whose heir carries the name "child of the honoured" for life, with a little legitimacy and part of the dead
   commander's crews' devotion (Octavian, 42 BC; C2's second half). Keep it rare and out of the Caesar gates, and ask
-  the owner if it reads as a faith (R13).
+  the owner if it reads as a faith (R13). The owner answered on 2026-12-05 that the game has no religion: the honours
+  voted after death are not built; the roll of ancestors and of the magistrates is.
 - **15. Ill fame.** Imperator's tyranny, from launch to 2.0, is a second, political kind of bad name: it rises with
   proscription, ruling over the Senate's head, rigging candidates, assassination and forcing a measure through, and it
   fades, faster for the charming and the popular ([Tyranny](https://imperator.paradoxwikis.com/Tyranny)). It is feared
@@ -1025,7 +1026,7 @@ adds to them.
   feeds so many hulls, a fleet larger than that drains even in supply, and a stores ship lets it go further, beside
   the entry's burning of one's own stores. Ask the owner first, since supply lines as objects were declined; a stores
   ship inside a fleet is not one. A sanctuary world, kept for standing or stripped once for a fortune at a heavy cost
-  in name, is a particular prize for the taker
+  in name, is a particular prize for the taker (dropped on 2026-12-05: the game has no religion)
   ([Paradox](https://www.paradoxinteractive.com/en/divine-changes-coming-to-imperator-rome)). It closes U4 of the
   buildings table with entry 17.
 - **18. The demand before an invasion.** In Imperator a great power can threaten war to take a province without
@@ -1093,7 +1094,7 @@ adds to them.
   counted from named people: the share of the Reach's hulls, weight and sway held by houses whose heads think −30 or
   worse of the chair or carry a grievance, with each named and why, and a warning above a quarter. Use it as a warning
   and a cause of the great war's pressure, never as a trigger or a clock (Q5).
-- **Worth weighing, the Senate: "Colleges of priests and the watching of signs".** At launch an augur's office made
+- **Dropped (the owner, 2026-12-05: "the game has no religion"), the Senate: "Colleges of priests and the watching of signs".** At launch an augur's office made
   omens 2% stronger for each point of the holder's zeal ([gamepressure
   guide](https://www.gamepressure.com/imperator-rome/government-and-laws/zdc361)), and from 1.2 an omen was paid for
   by being locked to it for its whole term ([diary
@@ -1523,9 +1524,9 @@ Shorter entries. Each says what it is, where it comes from, what the game has, a
   region is kept (entry 21).
 - **A state religion.** Deities and omens, holy sites that strengthen a god, conversion, a ruler made a god in the
   pantheon, a conquered people's god taken in, and four standing observances chosen by a head of the rites. A faith is
-  not for now (R13), and players called Imperator's religion "too bland". Kept: the college as an office of the state
-  (a Crusader Kings entry), divine honours as a Senate vote (under entry 14), and the festival, which already exists
-  as edicts ("A day of thanksgiving", "A day of games", docs/EDICTS.md).
+  not for now (R13), and players called Imperator's religion "too bland". On 2026-12-05 the owner said the game has no
+  religion at all, so the college of priests and divine honours are dropped too. Kept: the festival, which exists as
+  edicts with no gods in them ("A public holiday", "A day of games", docs/EDICTS.md).
 - **Monarch power and other spendable points.** Imperator removed them itself in 1.2.
 - **Thirteen kinds of subject.** Mostly flavour copies that differ by small numbers; three kinds are kept (entry 11).
 - **The road to a crown.** Requesting or demanding a line of succession, governments that run one way, tyranny that

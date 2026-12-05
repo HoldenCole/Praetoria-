@@ -345,7 +345,7 @@
           ]
         },
         {
-          "id": "send_your_blessing",
+          "id": "send_your_good_wishes",
           "effects": [
             {
               "type": "adjustStress",
@@ -366,7 +366,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent a blessing to {parent.name} for the child, and kept to the day's work."
+              "text": "{self.name} sent good wishes to {parent.name} for the child, and kept to the day's work."
             }
           ]
         }
@@ -1860,7 +1860,7 @@
       ],
       "choices": [
         {
-          "id": "bless_it_before_the_house",
+          "id": "approve_it_before_the_house",
           "effects": [
             {
               "type": "setCharFlag",
@@ -1876,7 +1876,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} blessed {kid.name}'s choice of service before the house."
+              "text": "{self.name} approved {kid.name}'s choice of service before the house."
             }
           ]
         },

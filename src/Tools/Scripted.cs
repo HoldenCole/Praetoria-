@@ -160,7 +160,7 @@ internal static class Scripted
         },
         Never = (c, d) => NoBreakaway(c, d) || NoMarch(c, d) || NoThrone(c, d) || c is DeclareWarCommand || c is LeaveFactionCommand
             || c is AmbitionCommand && Starts(d, AmbitionCommand.Refuse) || c is MentorCommand && Starts(d, "leave"),
-        Prefers = new[] { "accept", "thank", "bless", "agree", "grant", "welcome", "pay", "stand" },
+        Prefers = new[] { "accept", "thank", "approve", "good_wishes", "agree", "grant", "welcome", "pay", "stand" },
         Milestones = new[]
         {
             new Milestone("the head is wed", (w, _) => w.Protagonist is { } p && w.Marriages.Any(m => m.Has(p.Id))),

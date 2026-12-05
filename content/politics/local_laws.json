@@ -19,7 +19,7 @@
       ] },
     { "id": "charter", "name": "The charter", "cost": 1, "cooldown": 6,
       "description": "Whether this world governs itself. A chartered town keeps its own council and its own courts: it is calmer and richer, it pays the house less, and the old blood do not like to see burghers sit as magistrates.",
-      "model": "The Flavian municipal charter of Irni in Spain, about AD 91, and the Magdeburg rights of the medieval towns; the free imperial cities of the Holy Roman Empire answered to the Emperor alone.",
+      "model": "The Flavian municipal charter of Irni in Spain, about AD 91, and the Magdeburg rights of the medieval towns; the free imperial cities of the old German empire answered to the Emperor alone.",
       "options": [
         { "id": "governed", "name": "Governed from the seat", "short": "governed from the seat", "default": true },
         { "id": "chartered", "name": "A town charter", "short": "a town charter", "effects": { "unrest_drift": -1, "prosperity_drift": 2, "credits_per_world": -1 }, "opinions": { "commons": 5, "merchants": 10, "old_blood": -10 } },
@@ -43,7 +43,7 @@
       ] },
     { "id": "labour_levy", "name": "The labour levy", "cost": 1, "cooldown": 4,
       "description": "Whether the people of this world owe the house days of work on its roads, docks and walls. The work is done for nothing and is resented for exactly that.",
-      "model": "The royal corvee of France, made general in 1738, took days of unpaid labour for the king's roads; the Highways Act of 1555 laid statute labour on every English parish.",
+      "model": "The royal corvee of France, made general in 1738, took days of unpaid labour for the king's roads; the Highways Act of 1555 laid four days of statute labour a year on the householders of England.",
       "options": [
         { "id": "none", "name": "No levy of labour", "short": "no levy of labour", "default": true },
         { "id": "corvee", "name": "A levy for public works", "short": "a labour levy", "effects": { "materials_per_world": 2, "unrest_drift": 3, "prosperity_drift": -1 }, "opinions": { "commons": -10, "magistrates": 5 } },

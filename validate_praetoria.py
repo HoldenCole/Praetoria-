@@ -28,7 +28,7 @@ OFFICES={"sovereign","head","consul","magistrate","office","commander","admiral"
 # §4b: engine-written projections of the player's house — gate on them, but never adjustCounter them.
 READONLY_COUNTERS={"title_rank","house_legitimacy","title_instability"}
 
-# === §8 LOCKED CONTROLLED VOCABULARIES (canonical bible — see docs/PRAETORIA_VOCAB.md) ===
+# === §8 LOCKED CONTROLLED VOCABULARIES (the canonical lists — see docs/PRAETORIA_VOCAB.md) ===
 NATURE={"Ambitious","Arrogant","Cruel","Honorable","Just","Loyal","Proud","Ruthless","Vengeful"}
 APTITUDE={"Administrator","Brilliant","Diplomat","Duelist","Greedy","Orator","Paranoid","Quartermaster","Schemer","Strategist","Tactician"}
 SKILLS={"administration","charisma","diplomacy","discipline","economics","engineering","gunnery","intrigue","law","leadership","logistics","oratory","tactics"}

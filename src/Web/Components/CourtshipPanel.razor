@@ -19,7 +19,7 @@
    would get; and a match to make, the prospects as a table that sorts. "panel courtship", its .suit blocks, table.prospects and the
    data-* attributes are what tools/browser reads. *@
 <div class="panel courtship dy-court">
-    <p class="ui-lede dy-lede">@LawsScreen.Bold($"{marriages.Count} of the house {(marriages.Count == 1 ? "is" : "are")} married, {suits.Count} {(suits.Count == 1 ? "courtship is" : "courtships are")} in hand{(incoming.Count > 0 ? $", and {incoming.Count} {(incoming.Count == 1 ? "suit waits" : "suits wait")} for your answer" : "")}. Your kin court for themselves and come to you for your blessing.")</p>
+    <p class="ui-lede dy-lede">@LawsScreen.Bold($"{marriages.Count} of the house {(marriages.Count == 1 ? "is" : "are")} married, {suits.Count} {(suits.Count == 1 ? "courtship is" : "courtships are")} in hand{(incoming.Count > 0 ? $", and {incoming.Count} {(incoming.Count == 1 ? "suit waits" : "suits wait")} for your answer" : "")}. Your kin court for themselves and come to you for your leave.")</p>
 
     <Section Title="Marriages" Count="@marriages.Count.ToString()" Info="Warm marriages bear more children and ease their partners. Cold ones do the opposite. At the bottom the couple live apart and no children come. Marriage moves nobody: each partner goes on living with their own house."
              IsEmpty="@(marriages.Count == 0)" EmptyIcon="marriage" EmptyLine="Nobody of the house is married.">
@@ -109,7 +109,7 @@
                         var (dowry, kids) = TermsOf(sid); var ans = CourtshipSystem.Answer(w, s, dowry, kids); bool acted = s.ActedTurn >= w.Turn;
                         var elope = CourtshipSystem.ElopeRefusal(w, s); var ask = new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids).Refusal(G.Ctx);
                         @if (s.Forbidden) { <div class="dy-blk-sub ui-down">You forbade it. @First(who.Name) has not given it up.</div> }
-                        else if (asking) { <div class="dy-ask"><b>@First(who.Name) wants this match and has asked for your blessing.</b> They will wait @Counted.MoreYears(Math.Max(1, CourtshipSystem.BlessingWaitYears - (w.Turn - s.AskingSince))) for an answer.</div> }
+                        else if (asking) { <div class="dy-ask"><b>@First(who.Name) wants this match and has asked for your leave.</b> They will wait @Counted.MoreYears(Math.Max(1, CourtshipSystem.LeaveWaitYears - (w.Turn - s.AskingSince))) for an answer.</div> }
                         else if (theirOwn) { <div class="dy-blk-sub">@First(who.Name) sees to the courting. When it is serious they will ask your leave. You can help with the family, or not.</div> }
                         else if (!mine && !child) { <div class="dy-blk-sub">A match you are arranging. @First(who.Name) @(s.Wish >= CourtshipSystem.LoveAt ? "likes the idea" : s.Wish >= 40 ? "is willing" : s.Wish >= CourtshipSystem.UnwillingWish ? "is not keen" : "does not want it, and will hold it against you")@(s.Wish >= 40 ? $" and will do {Pronoun.His(who)} own part of the courting." : ".")</div> }
                         <div class="dy-meters">
@@ -133,8 +133,8 @@
                         <TermsPicker W="w" Suit="s" Dowry="@dowry" Kids="@kids" OnChange="x => _terms[sid] = x" />
                         <div class="dy-answer">Asked now, on these terms: <b class="@(ans.ok ? "ui-up" : "ui-down")">@Verdict(ans.why)</b>@Reason(ans.why).@(!child && s.Favour >= CourtshipSystem.LoveAt ? $" {First(t.Name)} is arguing for it at home." : "")</div>
                         <div class="you-acts dy-acts suit-acts">
-                            <Plate Label="@(child ? "Propose the betrothal" : theirOwn ? "Give your blessing" : "Propose the match")" Icon="marriage" Small="true" Primary="@(ans.ok && ask == null)" Locked="@(ask != null)" Disabled="@(ask != null)" Need="@LifePanel.Say(ask)" ShowNeed="false"
-                                   Tip="@((child ? "Propose the betrothal" : theirOwn ? "Give your blessing and ask the family" : "Propose the match") + "\n" + (ans.ok ? "They will agree." : "They will refuse, and think a little less of the match for being asked too soon."))" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids))" />
+                            <Plate Label="@(child ? "Propose the betrothal" : theirOwn ? "Give your leave" : "Propose the match")" Icon="marriage" Small="true" Primary="@(ans.ok && ask == null)" Locked="@(ask != null)" Disabled="@(ask != null)" Need="@LifePanel.Say(ask)" ShowNeed="false"
+                                   Tip="@((child ? "Propose the betrothal" : theirOwn ? "Give your leave and ask the family" : "Propose the match") + "\n" + (ans.ok ? "They will agree." : "They will refuse, and think a little less of the match for being asked too soon."))" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids))" />
                             @if (!child && mine) { <Plate Label="Marry without leave" Small="true" Locked="@(elope != null)" Disabled="@(elope != null)" Need="@LifePanel.Say(elope)" ShowNeed="false" Tip="Marry without the family's leave: no dowry, the children yours, their house's lasting anger and some of your standing." OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Elope))" /> }
                             @if (!theirOwn) { <Plate Label="Let it drop" Small="true" Tip="End this courtship" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.BreakOff))" /> }
                             else if (_confirm == BrkKey + sid) { <Plate Label="Yes, forbid it" Small="true" Class="dy-veto" Tip="Forbid the match" OnClick="() => { _confirm = null; G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.BreakOff)); }" /> <Plate Label="No" Small="true" Tip="Let it stand" OnClick="() => _confirm = null" /> }
@@ -143,7 +143,7 @@
                             {
                                 var wait = new SettleSuitCommand(pid, sid, SettleSuitCommand.Wait); var waitNo = wait.Refusal(G.Ctx);
                                 <Plate Label="Ask them to wait" Icon="hourglass" Small="true" Locked="@(waitNo != null)" Disabled="@(waitNo != null)" Need="@LifePanel.Say(waitNo)" ShowNeed="false" data-wait="@sid"
-                                       Tip="@($"Neither yes nor no: they wait {CourtshipSystem.BlessingWaitYears} years more for your answer, and think {CourtshipSystem.WaitRegard} the worse of you for it. It can be said once.")" OnClick="() => G.Execute(wait)" />
+                                       Tip="@($"Neither yes nor no: they wait {CourtshipSystem.LeaveWaitYears} years more for your answer, and think {CourtshipSystem.WaitRegard} the worse of you for it. It can be said once.")" OnClick="() => G.Execute(wait)" />
                             }
                         </div>
                     }
@@ -154,7 +154,7 @@
     }
 
     <div class="suit begin">
-        <Section Title="A match to make" Class="dy-match" Info="@($"Your kin court for themselves and come to you for your blessing. You can also arrange a match for one of them, and they will have a view of it. Your own courtship is yours to press: choose for whom, then whom. The figures in the table run from 0 to 100, as they would stand on the first day of the courtship. Favour is what the one courted would feel; Family is how near their family is to saying yes, and they agree at {CourtshipSystem.AcceptAt}. Wish is what your own relative thinks of the match: under {CourtshipSystem.UnwillingWish} they are unwilling. Both move in the years of the courtship.")">
+        <Section Title="A match to make" Class="dy-match" Info="@($"Your kin court for themselves and come to you for your leave. You can also arrange a match for one of them, and they will have a view of it. Your own courtship is yours to press: choose for whom, then whom. The figures in the table run from 0 to 100, as they would stand on the first day of the courtship. Favour is what the one courted would feel; Family is how near their family is to saying yes, and they agree at {CourtshipSystem.AcceptAt}. Wish is what your own relative thinks of the match: under {CourtshipSystem.UnwillingWish} they are unwilling. Both move in the years of the courtship.")">
             <Right><span>@(full ? "As many in hand as you can manage" : free.Count == 0 ? "Nobody free to be matched" : $"{free.Count} free")</span></Right>
             <ChildContent>
             @if (full || free.Count == 0) { <div class="suit-head dy-note">@(full ? "You have as many matches in hand as you can manage." : "Nobody of the house is free to be matched.")</div> }

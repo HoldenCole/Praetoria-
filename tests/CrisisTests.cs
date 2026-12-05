@@ -82,7 +82,7 @@ public class CrisisTests
         e.Trigger(cw, w, rng);
 
         Assert.Empty(e.AvailableDampers(cw, w, rng));               // goodwill 0 — no rally available
-        w.WorldCounters["goodwill"] = 4;                            // a ruler who kept faith with the people
+        w.WorldCounters["goodwill"] = 4;                            // a ruler who kept their word to the people
         Assert.Contains(e.AvailableDampers(cw, w, rng), d => d.Id == "rally_loyalists");
     }
 

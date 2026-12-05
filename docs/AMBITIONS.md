@@ -145,6 +145,6 @@ leave it has the prize written on their pursuit (`StoodAside`) and does not quar
 (`CourtshipSystem.Wilful`) does not take their name down at the head's word, and the refusal says so beforehand.
 
 **Not yet** (`AmbitionSystem.Defer`, `AmbitionCommand.Later`): once for each request; the wait begins again; 2 regard.
-**Wait** for one who asks a blessing (`CourtshipSystem.TellToWait`, `SettleSuitCommand.Wait`): once; 3 regard.
+**Wait** for one who asks your leave to marry (`CourtshipSystem.TellToWait`, `SettleSuitCommand.Wait`): once; 3 regard.
 
 **What would help** (`AmbitionSystem.HelpSays`): a line for each ambition saying what the head can do toward it and where.

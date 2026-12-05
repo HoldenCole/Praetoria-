@@ -72,8 +72,8 @@
     },
     {
       "id": "the_prank",
-      "title": "The Chapel Roof",
-      "body": "A plan is going round the dormitory: every stick of furniture in {target.name}'s study, moved onto the chapel roof overnight and arranged exactly as it was. Nobody would be hurt. {target.first} would be furious. The plotters need one more pair of hands for the desk.",
+      "title": "The Clock-Tower Roof",
+      "body": "A plan is going round the dormitory: every stick of furniture in {target.name}'s study, moved onto the clock-tower roof overnight and arranged exactly as it was. Nobody would be hurt. {target.first} would be furious. The plotters need one more pair of hands for the desk.",
       "choices": {
         "join_in": "Carry the desk.",
         "talk_them_out_of_it": "Talk them out of it.",
@@ -146,7 +146,7 @@
       "title": "The Night Before",
       "body": "Tomorrow the year passes out and the world begins. Tonight there is nothing left to revise.",
       "choices": {
-        "stand_with_friends": "Up on the chapel roof with the others.",
+        "stand_with_friends": "Up on the clock-tower roof with the others.",
         "write_home": "Write home.",
         "walk_the_square_once_more": "Walk the square once more."
       }

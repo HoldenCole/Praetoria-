@@ -69,15 +69,15 @@ public class CityTests
         var home = w.HoldingsOf(house.Id).First(h => h.IsPlanet && h.Provinces.Count > 1); var p = home.Provinces[1];
         // what a city gives a year is in its province's yield
         p.CityKind = "port"; var port = Cat.Cities.Kind("port")!; int with = ProvinceSystem.Yield(w, Cat, home, p).Credits;
-        p.CityKind = "shrine"; Assert.Equal(with - port.Yield.Credits, ProvinceSystem.Yield(w, Cat, home, p).Credits);
-        // a holy city quiets the world and a company town troubles it, by name, in the list the year's unrest is reckoned from
-        var shrine = Cat.Cities.Kind("shrine")!; Assert.Contains(eco.UnrestWhy(w, home), c => c.what.StartsWith(p.City) && c.by == shrine.Unrest);
+        p.CityKind = "craftsmen"; Assert.Equal(with - port.Yield.Credits, ProvinceSystem.Yield(w, Cat, home, p).Credits);   // a city of craftsmen gives no credits
+        // a resort quiets the world and a company town troubles it, by name, in the list the year's unrest is reckoned from
+        p.CityKind = "resort"; var resort = Cat.Cities.Kind("resort")!; Assert.True(resort.Unrest < 0); Assert.Contains(eco.UnrestWhy(w, home), c => c.what.StartsWith(p.City) && c.by == resort.Unrest);
         p.CityKind = "mining"; Assert.Contains(eco.UnrestWhy(w, home), c => c.what.StartsWith(p.City) && c.by == Cat.Cities.Kind("mining")!.Unrest);
         // a resort lifts where the world's prosperity heads
         int target = eco.ProsperityTarget(w, home); p.CityKind = "resort"; Assert.Contains(eco.ProsperityWhy(w, home), c => c.what.StartsWith(p.City) && c.by == Cat.Cities.Kind("resort")!.Prosperity);
         Assert.True(eco.ProsperityTarget(w, home) >= Math.Min(100, target));
         // a garrison city adds to the world's defence and to what its holder can keep under arms
-        p.CityKind = "shrine"; double def = ProvinceSystem.Defense(Cat, home); int cap = Economy.MusterCap(w, house.Id, Cat);
+        p.CityKind = "craftsmen"; double def = ProvinceSystem.Defense(Cat, home); int cap = Economy.MusterCap(w, house.Id, Cat);
         p.CityKind = "garrison"; var garrison = Cat.Cities.Kind("garrison")!; Assert.Equal(def + garrison.Defense, ProvinceSystem.Defense(Cat, home), 6); Assert.Equal(cap + garrison.Muster, Economy.MusterCap(w, house.Id, Cat));
         Assert.False(string.IsNullOrWhiteSpace(CitySystem.Says(garrison)));
     }

@@ -88,8 +88,8 @@ The system's own world, where its people live and its holder sits, has **more to
 other place:
 
 - its **own buildings**, the ones its specialization allows (the last table here), as before;
-- **eight buildings only a home world takes** (below): a palace, a forum, an academy, a temple, a barracks, a spaceport,
-  a hospital, a mint;
+- **seven buildings only a home world takes** (below): a palace, a forum, an academy, a barracks, a spaceport, a
+  hospital, a mint;
 - the **ordinary buildings of its kind** of world (a forge home world takes the smelters a forge sister-world takes),
   all but the ones that make no sense on a settled world (an outpost, a domed colony);
 - and its site for a great work, among them the three only a home world can have (the Orbital Ring, the Great Stair, the Aegis).
@@ -101,7 +101,6 @@ All of them share **one row of slots**, the largest in the system. Which to spen
 | Governor's Palace | +1 inf · upkeep 100 cr · unrest −1/yr · legitimacy +2 once | 2,400 cr, 14 mat, 1 inf | 2 | one to a system |
 | Forum | +200 cr, 1 inf · upkeep 100 cr · prosperity +3 | 3,500 cr, 24 mat | 2 | one to a system |
 | Academy | +2 inf · upkeep 200 cr · prosperity +2 | 4,900 cr, 25 mat, 3 inf | 3 | one to a system |
-| Great Temple | upkeep 100 cr · unrest −2/yr · legitimacy +1 once | 2,200 cr, 16 mat | 3 | one to a system |
 | Barracks Quarter | +2 men · upkeep 100 cr · defence +0.25 | 1,600 cr, 14 mat, 2 men | 2 | one to a system |
 | Spaceport | +300 cr · upkeep 1 mat · room +6 · prosperity +2 | 2,000 cr, 16 mat | 2 | one to a system |
 | Hospital Quarter | upkeep 100 cr · room +10 · unrest −1/yr | 1,600 cr, 10 mat | 2 | one to a system |
@@ -173,7 +172,7 @@ the world, all three provinces and every holding in the system has the slot more
 | Cold Granaries | upkeep 100 cr · room +4 · unrest -1/yr | 1,400 cr, 10 mat | 1 | only here |
 | Penal Colony | +2 mat, 1 men · upkeep 100 cr · prosperity -1 · unrest -1/yr | 1,900 cr, 15 mat | 1 |  |
 | Isotope Pits | +1 isotopes ×richness · upkeep 200 cr | 3,100 cr, 19 mat, 5 men | 2 | needs a isotopes deposit; rank 1 |
-| Hermitage | +1 inf · upkeep 100 cr · unrest -1/yr | 2,000 cr, 12 mat, 2 inf | 1 | one to a system |
+| Retreat | +1 inf · upkeep 100 cr · unrest -1/yr | 2,000 cr, 12 mat, 2 inf | 1 | one to a system |
 | Observatory | +1 inf · upkeep 100 cr | 2,200 cr, 13 mat, 2 exo | 2 | one to a system |
 | Listening Post | upkeep 100 cr · defence +0.25 | 1,000 cr, 6 mat | 1 | one to a system |
 | Orbital Batteries | upkeep 100 cr, 1 mat · defence +0.5 | 1,800 cr, 14 mat | 2 |  |
@@ -224,7 +223,7 @@ the world, all three provinces and every holding in the system has the slot more
 | Isotope Pits | +1 isotopes ×richness · upkeep 200 cr | 2,000 cr, 12 mat, 3 men | 2 | needs a isotopes deposit; rank 1 |
 | Mass Driver | +3 mat · upkeep 100 cr | 1,700 cr, 13 mat | 2 | only here |
 | Moon Fort | upkeep 100 cr · defence +0.5 | 1,800 cr, 16 mat, 2 men | 2 | only here |
-| Hermitage | +1 inf · upkeep 100 cr · unrest -1/yr | 1,000 cr, 6 mat, 1 inf | 1 | one to a system |
+| Retreat | +1 inf · upkeep 100 cr · unrest -1/yr | 1,000 cr, 6 mat, 1 inf | 1 | one to a system |
 | Observatory | +1 inf · upkeep 100 cr | 1,400 cr, 8 mat, 1 exo | 2 | one to a system |
 | Listening Post | upkeep 100 cr · defence +0.25 | 1,000 cr, 6 mat | 1 | one to a system |
 | Fleet Anchorage | upkeep 200 cr · defence +0.25 · depot | 2,200 cr, 18 mat | 2 | one to a system |
@@ -235,7 +234,7 @@ the world, all three provinces and every holding in the system has the slot more
 |---|---|---|---|---|
 | Outpost | +1 mat, 1 men · upkeep 100 cr · room +4 | 800 cr, 6 mat, 2 men | 1 |  |
 | Ice Works | +200 cr, 1 mat · upkeep 100 cr | 1,000 cr, 6 mat | 1 |  |
-| Hermitage | +1 inf · upkeep 100 cr · unrest -1/yr | 1,000 cr, 6 mat, 1 inf | 1 | one to a system |
+| Retreat | +1 inf · upkeep 100 cr · unrest -1/yr | 1,000 cr, 6 mat, 1 inf | 1 | one to a system |
 | Observatory | +1 inf · upkeep 100 cr | 1,400 cr, 8 mat, 1 exo | 2 | one to a system |
 | Listening Post | upkeep 100 cr · defence +0.25 | 1,000 cr, 6 mat | 1 | one to a system |
 
@@ -300,7 +299,7 @@ One to a body, on its site. All are years in the raising and wanted for the name
 | The Great Dig | Ruins older than the Reach | dead world, arid world, moon | +4 inf, 2 exo · upkeep 200 cr · glory +6 | 11,800 cr, 94 mat, 8 inf | 6 |
 | The Vault Archive | Deep vaults | dead world, frozen world, moon | +3 inf, 400 cr · upkeep 100 cr · prosperity +4 · legitimacy +2 once · glory +4 | 13,900 cr, 152 mat, 10 inf | 6 |
 | The Sunless Cities | A buried sea | frozen world, moon | +600 cr, 4 men · upkeep 1 mat · room +18 · glory +4 | 7,400 cr, 103 mat, 12 men | 6 |
-| The Ice Choir | Singing ice | frozen world, comet | +3 inf · upkeep 100 cr · unrest -1/yr · legitimacy +2 once · glory +4 | 12,200 cr, 110 mat, 10 inf | 5 |
+| The Singing Hall | Singing ice | frozen world, comet | +3 inf · upkeep 100 cr · unrest -1/yr · legitimacy +2 once · glory +4 | 12,200 cr, 110 mat, 10 inf | 5 |
 | The Garden Estates | A garden country | living world | +700 cr, 2 inf · upkeep 100 cr · prosperity +6 · glory +4 | 14,100 cr, 113 mat, 9 inf | 5 |
 | The Old Capital Restored | A capital of the old kings | living world, ocean world, arid world | +4 inf, 500 cr · upkeep 300 cr · prosperity +5 · legitimacy +8 once · glory +8 | 17,700 cr, 177 mat, 14 inf | 8 |
 | The Reef Cities | The great reefs | ocean world | +600 cr, 3 men · upkeep 100 cr · room +14 · prosperity +3 · glory +4 | 6,900 cr, 90 mat, 9 men | 6 |
@@ -357,17 +356,41 @@ moved to its site.
 ## Artwork
 
 `tools/art/works.py` paints a small wide picture for every building, great work, track and world building (100 of them),
-keyed by the id in content, with the same openly licensed model as the portraits; the panel shows it beside the thing. (115 since the cities.)
+keyed by the id in content, with the same openly licensed model as the portraits; the panel shows it beside the thing. (115 since the cities;
+113 since two were taken out, below.)
 They are AI-generated (docs/ART_DIRECTION.md).
 
 The owner's rule (2026-11-20) is that a picture matches its subject or is not there, and that a set has all its pictures
 or none. The fifteen buildings of the cities (docs/CITIES.md) were painted on 2026-11-21 and audited the same way: a market
 hall with lettering on a banner and a pit that came out as a refinery in a valley were painted again from simpler prompts,
-and two the model had captioned along the bottom were trimmed. The set is 115 and ships whole. The first hundred were
+and two the model had captioned along the bottom were trimmed. The set is 113 and ships whole. The first hundred were
 audited on contact sheets on 2026-11-20: nineteen that did not show their subject were painted
 again from simpler prompts and a different composition (a hospital as a ward with beds, a breakers' yard as a hull in a
 hangar with men cutting it, a sensor array as a row of dishes), and one that the model had signed in a corner was
 trimmed. The set ships whole.
+
+## Taken out, and recast (2026-12-05)
+
+The owner, 2026-12-05: "the game has no religion. Remove the holy cities and the temples, and every other trace of
+religion."
+
+- **Taken out:** the Great Temple (a home world's, unrest −2 a year, legitimacy +1 once) and the Pilgrims' Basilica (the
+  holy city's own building; the holy city is gone too, docs/CITIES.md, "Kinds taken out"). Nothing replaces them: the
+  Governor's Palace, the Hospital Quarter, the Public Granary and the Retreat already quiet a world, and the home world's
+  row of slots has one choice the fewer.
+- **Recast, the same rules:** the Hermitage is the **Retreat** ("a few cells and a hall a long way from anywhere; the great
+  come here to be seen to think"); the Ice Choir is **The Singing Hall** (travellers, not pilgrims, come to hear the ice);
+  the Comet Watch is an observatory that rides the comet, not a chapel, and its return is kept as a holiday.
+- **Pictures:** the two taken out are gone from img/works. Until `tools/art/works.py` paints the three recast from their new
+  descriptions, they have stand-ins: the Retreat's old picture with its grave-marker painted out, the hollowed world's
+  cavern mirrored and turned to ice blue for the Singing Hall, and the observatory's night mirrored with the comet drawn
+  across it for the Comet Watch. The two removed keep their place in the script as blanks, so no other picture's seed moves.
+- **An older save** (src/Core/Systems/RetiredContent.cs, run each time a game is opened): the Retreat and the Singing Hall
+  keep their place, level and holder under their new ids; a Great Temple or a Pilgrims' Basilica that stands comes down and
+  the house that holds it is paid back what it cost, every level of it (a level costs the price times the level it leaves,
+  so a third level stands on four prices), at the game's setting for how easy money is; one still being built is stopped
+  and what was paid on it handed back. Nothing is said in the chronicle. tests/NoReligionHTests.cs loads such a save and plays
+  a year of it.
 
 ## Decided by the owner
 
@@ -424,7 +447,7 @@ stands:
   region's lanes, its men by the world's unrest, as the world's line in `Economy.Compute` is.
 
 **A year** is the net at this year's prices (`Economy.WorthOf`), to the nearest hundred. **Pays back** is the cost at this year's
-prices over that, rounded up to whole years; "never" when the net is nothing or less (a hospital, a temple, batteries: they are built
+prices over that, rounded up to whole years; "never" when the net is nothing or less (a hospital, a palace, batteries: they are built
 for what they do, not for money). A test holds that a building yields what the ledger then shows, to one hundred.
 
 The House window's Estate gives the list as a table: what, cost, yields, keep, a year, pays back, and the plate. Every head sorts it;

@@ -18,7 +18,7 @@
       "choices": {
         "go_to_them": "Go to them yourself, today, and let the house's business wait (1 clout).",
         "a_gift_from_the_house": "Send a gift from the house worthy of it.",
-        "send_your_blessing": "Send your blessing, and keep to your work. {parent.first} had hoped you would come."
+        "send_your_good_wishes": "Send your good wishes, and keep to your work. {parent.first} had hoped you would come."
       }
     },
     {
@@ -101,7 +101,7 @@
       "title": "A Life of {kid.His} Own",
       "body": "{kid.Rel}, {kid.first}, is sixteen, and has been entered on the rolls of a service that neither of {kid.his} parents was in, without asking anyone: {kid.rankName} {kid.name}, from this year. The people of this house choose their own service, and {kid.first} has chosen. What {kid.he} wants now is to hear what you think of it.",
       "choices": {
-        "bless_it_before_the_house": "Give {kid.him} your blessing before the house.",
+        "approve_it_before_the_house": "Give {kid.him} your approval before the house.",
         "write_to_someone_in_that_service": "Write to someone you know in that service. It will put {kid.him} a step ahead.",
         "learn_the_house_first": "Ask {kid.him} to learn the house's business for a year first.",
         "the_wrong_road": "Say it is the wrong road for {kid.him}."

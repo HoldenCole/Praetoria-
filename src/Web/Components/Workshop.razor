@@ -35,7 +35,7 @@
         new("house", "The house", "castle", Tip: "Family name, rank, legitimacy, culture, party, colour and treasury"),
         new("holdings", "What it holds", "ringed-planet", c.Worlds.Count > 0 ? c.Worlds.Count.ToString() : "", Tip: "Worlds on the map of the Reach, the fleet and ventures"),
         new("family", "The family", "family-tree", kin > 0 ? kin.ToString() : "", Tip: "Spouse, children, brothers and sisters, father and mother"),
-        new("world", "The world", "greek-temple", Tip: "The age, where the story opens, a friend and a rival, and the rules of the world")
+        new("world", "The world", "columns", Tip: "The age, where the story opens, a friend and a rival, and the rules of the world")
     };
 }
 <div class="workshop" data-ws-tab="@_tab">
@@ -336,7 +336,7 @@
                 <div class="cc-two">
                     <div class="cc-block" data-setting="seat">
                         <div class="cc-k">The Senate<span>@(c.Seat ? "a seat by the census" : "no seat of its own")</span></div>
-                        <PickCard Icon="greek-temple" Label="A seat by the census" Sub="Move motions and stand for office without land or the bench" On="@c.Seat" Mark="@(free ? "" : "4 points")" Tip="Enrolled by the census: the house may move motions and stand for office without land or the bench. Click again to go without." OnClick="() => { c.Seat = !c.Seat; Changed(); }" data-seat="1" />
+                        <PickCard Icon="columns" Label="A seat by the census" Sub="Move motions and stand for office without land or the bench" On="@c.Seat" Mark="@(free ? "" : "4 points")" Tip="Enrolled by the census: the house may move motions and stand for office without land or the bench. Click again to go without." OnClick="() => { c.Seat = !c.Seat; Changed(); }" data-seat="1" />
                     </div>
                     <div class="cc-block" data-setting="patron">
                         <div class="cc-k">Patron<span>@(patron?.Name ?? "none: the house stands alone")@(patron != null && !free ? ", 3 points" : "")</span></div>
@@ -594,7 +594,7 @@
                 <div class="cc-block" data-setting="era">
                     <div class="cc-k">The age<span>@(c.Imperium ? "the Imperium" : "the Republic")</span></div>
                     <div class="ws-pair">
-                        <PickCard Big="true" Icon="greek-temple" Label="The Republic" Sub="A Senate of houses; consuls elected" On="@(!c.Imperium)" Tip="The Republic of houses: a Senate, its benches and its elections." OnClick="() => SetEra(false)" data-era="republic" />
+                        <PickCard Big="true" Icon="columns" Label="The Republic" Sub="A Senate of houses; consuls elected" On="@(!c.Imperium)" Tip="The Republic of houses: a Senate, its benches and its elections." OnClick="() => SetEra(false)" data-era="republic" />
                         <PickCard Big="true" Icon="throne-king" Label="The Imperium" Sub="Under a living Emperor" On="@c.Imperium" Tip="The Imperium, under a living Emperor: a court and a ladder of ranks." OnClick="() => SetEra(true)" data-era="imperium" />
                     </div>
                 </div>

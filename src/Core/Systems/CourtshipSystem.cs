@@ -26,23 +26,23 @@ public static class CourtshipSystem
     // world flags raised by a deed, kept through the next events phase
     public const string JustWedFlag = "just_wed", LoveMatchFlag = "love_match", JiltedFlag = "jilted", ElopedFlag = "eloped", DivorcedFlag = "divorced",
         BetrothalBrokenFlag = "betrothal_broken", ExposedFlag = "undermining_exposed", WidowedFlag = "widowed_now", SuitRefusedFlag = "suit_refused",
-        KinAsksFlag = "kin_asks_blessing", KinElopedFlag = "kin_eloped", ForbiddenFlag = "match_forbidden", RememberedFlag = "wedding_remembered";
+        KinAsksFlag = "kin_asks_leave", KinElopedFlag = "kin_eloped", ForbiddenFlag = "match_forbidden", RememberedFlag = "wedding_remembered";
     /// <summary>The head of the player's spouse's family (the house the spouse was born to, if they live in the player's), re-reckoned
     /// every year so that a report can bind them (docs/events/family.md); and how often a marriage is remembered.</summary>
     public const string InLawChar = "in_law"; public const int RememberEvery = 10;
     // character flags re-reckoned every year, so an event can bind the person
     public const string CourtedChar = "courted", RivalChar = "rival_suitor", WidowedChar = "widowed", ElopedChar = "eloped_kin";
-    public const int KinAdult = 18, BlessingWaitYears = 3, WillNotBelow = 15, UnwillingWish = 25;
+    public const int KinAdult = 18, LeaveWaitYears = 3, WillNotBelow = 15, UnwillingWish = 25;
     public const string WarmthCounter = "marriage_warmth", StandingCounter = "courtship_standing", OpenedCounter = "marriages_opened";
     private static readonly string[] TickFlags = { CourtingFlag, RivalFlag, SuitFlag, BetrothedFlag, MarriedFlag, WarmFlag, ColdFlag, EstrangedFlag };
     private static readonly string[] DeedFlags = { JustWedFlag, LoveMatchFlag, JiltedFlag, ElopedFlag, DivorcedFlag, BetrothalBrokenFlag, ExposedFlag, WidowedFlag, SuitRefusedFlag, KinAsksFlag, KinElopedFlag, ForbiddenFlag, RememberedFlag };
 
-    /// <summary>What telling one of the house to wait for a blessing costs with them.</summary>
+    /// <summary>What telling one of the house who has asked your leave to wait costs with them.</summary>
     public const int WaitRegard = 3;
-    /// <summary>Why the head may not tell one of the house who has asked a blessing to wait, or null: only one who has asked, and once.</summary>
+    /// <summary>Why the head may not tell one of the house who has asked leave to marry to wait, or null: only one who has asked, and once.</summary>
     public static string? WaitRefusal(World w, Courtship c)
     {
-        if (!c.Own || c.AskingSince < 0) return "nobody has asked your blessing for it";
+        if (!c.Own || c.AskingSince < 0) return "nobody has asked your leave for it";
         if (c.Forbidden) return "you forbade it";
         return c.ToldToWait ? "you have told them to wait once: it is yes or no now" : null;
     }
@@ -755,11 +755,11 @@ public static class CourtshipSystem
                         c.AskingSince = w.Turn; Mark(w, KinAsksFlag);
                         w.Log($"{s.Name} asks {p.Name}'s leave to marry {t.Name} of {w.House(t.HouseId)?.Name}.");
                     }
-                    else if (c.AskingSince >= 0 && w.Turn - c.AskingSince >= BlessingWaitYears)
+                    else if (c.AskingSince >= 0 && w.Turn - c.AskingSince >= LeaveWaitYears)
                     {
                         if (Wilful(s) && c.Favour >= ElopeAt && w.FamilyAutonomy >= 1) { KinElopes(w, c); continue; }
                         w.Courtships.Remove(c); Sour(w, s, p, -10);
-                        w.Log($"{s.Name} waited {BlessingWaitYears} years for an answer about {t.Name} and has given it up.");
+                        w.Log($"{s.Name} waited {LeaveWaitYears} years for an answer about {t.Name} and has given it up.");
                         continue;
                     }
                 }

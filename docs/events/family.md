@@ -11,7 +11,7 @@ Files: `content/events/kin.json`, `content/text/kin.json`, `tests/KinEventsTests
 `src/Core/Systems/DynastySystem.cs`, `CourtshipSystem.cs` and `HouseholdSystem.cs`, described at the end.
 
 The rule they keep is "one person, not a house" (docs/PROCESS.md): every report is about something one of your people did or
-wants, and what you have is influence over it, not control. A child of sixteen has chosen; you may bless it, help it or say it is
+wants, and what you have is influence over it, not control. A child of sixteen has chosen; you may approve it, help it or say it is
 wrong, and you cannot change it. The one who kept the house asks you to stand aside; you may, or put them off, and they remember.
 
 ## What exists already, and how these differ
@@ -116,9 +116,9 @@ Director reads only those for the five-fold weight of fresh news.
 - **Choices.**
   - *Go to them yourself, today, and let the house's business wait (1 influence)*: influence -1, stress -4, the parent's regard +8.
   - *A gift from the house worthy of it* (needs 500 credits): credits -5, legitimacy +1, the parent's regard +5.
-  - *Send your blessing, and keep to your work*: your stress -4, the parent's regard -2 (round 1: it gave influence from nowhere).
+  - *Send your good wishes, and keep to your work*: your stress -4, the parent's regard -2 (round 1: it gave influence from nowhere).
 - **Numbers.** 500 credits is a gift, and +1 legitimacy is what the house is seen to gain by a line that goes on. Round 2: the visit
-  was free and gave stress -8 and regard +8, and the blessing (stress -2, regard -3) was never the better answer. Now the visit costs
+  was free and gave stress -8 and regard +8, and the good wishes (stress -2, regard -3) was never the better answer. Now the visit costs
   a day of the house's business, and staying at your work rests you as much: the choice is the parent's regard against the influence.
 - **Nearest.** None.
 
@@ -240,7 +240,7 @@ Director reads only those for the five-fold weight of fresh news.
   (Core, round 1: bound for a service neither parent was in), not `fostered`. Repeatable; weight 30, kept: it now comes for a few
   children of sixteen, not all of them, so the old card has the rest back.
 - **Choices.**
-  - *Give them your blessing before the house*: regard +10.
+  - *Give them your approval before the house*: regard +10.
   - *Write to someone you know in that service* (1 influence): a step in rank for them, regard +6.
   - *Ask them to learn the house's business for a year first*: their administration +1, regard -3.
   - *Say it is the wrong road for them*: regard -10, their stress +8, marked `doubted_by_the_head`.
@@ -419,7 +419,7 @@ lose, spread thinly: no file lost more than 0.7 of a point.
 
 ## Round 1 of review (2026-11-27)
 
-- The naming and the grandchild claim no "first"; the grandchild comes once for each head, and a blessing gives no influence.
+- The naming and the grandchild claim no "first"; the grandchild comes once for each head, and good wishes give no influence.
 - *A Life of Their Own* is for the child who chose their own road; *Coming of Age* is for the rest, and never for the same child in
   the same year. No new family report was added in its place: the card was narrowed, not cut, and the family set was already the
   second largest of the four.
@@ -437,7 +437,7 @@ lose, spread thinly: no file lost more than 0.7 of a point.
 
 - *A Family Divided* binds the head of the spouse's family (`in_law`) at war with you, not the spouse's own house; its white peace
   is made with the in-law's house, and its chronicle line is in the past tense ("while the war lasted").
-- *A Grandchild Is Born*: the visit costs 1 influence and rests you less, the blessing rests you as much and costs less regard.
+- *A Grandchild Is Born*: the visit costs 1 influence and rests you less, the good wishes rest you as much and costs less regard.
 - *The Wedding Remembered*: the feast is the public choice (legitimacy +2, warmth +4); the body no longer says "another ten years".
 - *They Ask You to Stand Aside* has a plain "not yet" for any head.
 - Words: *A Spouse's Ambition* ("who spoke for those who were"), *Left Behind*'s two chronicle lines, *You Were Wrong About Them*'s.
