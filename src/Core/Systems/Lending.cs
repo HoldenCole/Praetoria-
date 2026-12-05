@@ -41,6 +41,18 @@ public static class Lending
     /// <summary>The yearly instalment on what is owed, in the proportion the standing loan has always been paid.</summary>
     public static int Instalment(FinanceRules f, int owed) => owed <= 0 ? 0 : Math.Max(1, (owed * f.LoanInstalment + f.LoanRepay - 1) / Math.Max(1, f.LoanRepay));
     public static int Years(int owed, int instalment) => owed <= 0 || instalment <= 0 ? 0 : (owed + instalment - 1) / instalment;
+    /// <summary>How what is owed is paid off, year by year, in words whose sums add up to it: "400 a year for 6 years, then 200 the
+    /// year after" for 2,600 at 400 (not "400 a year for 7 years", which is 2,800: docs/PERSONA_PLAYTEST.md B4); "400 a year for 6
+    /// years" when it divides; "200 this year clears it" when one payment does. Every screen that says how a loan is paid says this.</summary>
+    public static string Schedule(int owed, int instalment)
+    {
+        if (owed <= 0) return "nothing is owed";
+        if (instalment <= 0) return "nothing falls due";
+        if (owed <= instalment) return $"{Money.Show(owed)} this year clears it";
+        int full = owed / instalment, rest = owed % instalment;
+        string each = $"{Money.Show(instalment)} a year for {Counted.Years(full)}";
+        return rest == 0 ? each : $"{each}, then {Money.Show(rest)} the year after";
+    }
     /// <summary>What a house pays this year on what it owes.</summary>
     public static int InstalmentOf(House h, FinanceRules f) => h.Debt <= 0 ? 0 : Math.Min(h.Debt, h.LoanInstalment > 0 ? h.LoanInstalment : f.LoanInstalment);
     /// <summary>What a house pays this year on what it owes, in the world as it stands: nothing while a moratorium on debts is in force (docs/EDICTS.md).</summary>

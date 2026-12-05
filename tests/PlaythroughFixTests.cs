@@ -368,10 +368,12 @@ public class PlaythroughFixTests
         Fill(ctx, me);
         var cmd = new SueForPeaceCommand(me.Id, foe.Id, rules, HousePeace.Cede, world.HoldingId); Assert.True(cmd.CanExecute(ctx)); cmd.Execute(ctx);
         Assert.False(w.AtWar(house.Id, foe.Id)); Assert.Equal(house.Id, w.Holding(world.HoldingId)!.OwnerId);
-        // tribute: what is owed is the lead times the rate, and goods stand in for coin that is not there
+        // tribute: what is owed is the lead times the rate, and goods stand in for coin that is not there, each at its market price
+        // (docs/PERSONA_PLAYTEST.md B12): the credits and the goods' worth come to what is owed, to within the last unit handed over
         var war2 = new War { HouseA = house.Id, HouseB = foe.Id, Since = w.Turn }; w.Wars.Add(war2); war2.AddScore(house.Id, 4); int mats = house.Treasury.Materials, cr = house.Treasury.Credits;
         Fill(ctx, me); new SueForPeaceCommand(me.Id, foe.Id, rules, HousePeace.Tribute).Execute(ctx);
-        Assert.Equal(4 * rules.TributePerScore, (house.Treasury.Credits - cr) + (house.Treasury.Materials - mats));
+        double paid = (house.Treasury.Credits - cr) + (house.Treasury.Materials - mats) * HousePeace.UnitWorth(w, Resource.Materials);
+        Assert.InRange(paid, 4 * rules.TributePerScore, 4 * rules.TributePerScore + HousePeace.UnitWorth(w, Resource.Materials));
         // behind, a white peace is refused and said why; giving a world always ends it
         var war3 = new War { HouseA = house.Id, HouseB = foe.Id, Since = w.Turn }; w.Wars.Add(war3); war3.AddScore(foe.Id, 6); Hulls(w, foe.Id, 40);
         terms = HousePeace.Terms(w, fleets, rules, house.Id, foe.Id);
@@ -1125,7 +1127,9 @@ public class PlaythroughFixTests
         Assert.True(house.Treasury.Manpower <= Economy.MusterCap(w, house.Id, Content.Holdings));
         Assert.Contains(w.News, n => n.Text.StartsWith("Your worlds can muster no more"));
         // no house in the Reach ends a long run with a host its worlds could not keep: above its cap only while an excess stands down
-        // a quarter a year, as the host of a house that loses a world late in the run does
+        // a quarter a year, as the host of a house that loses a world late in the run does. The excess stands down at the next year's
+        // reckoning, against the cap the worlds then have: a world lost after the year's reckoning is felt the year after
+        // (a house that lost a world as one year opened held 82 against a cap of 33, then 70, then 61)
         var bound = w.Houses.Values.ToDictionary(h => h.Id, h => Math.Max(Math.Max(Economy.MusterCap(w, h.Id, Content.Holdings), 60), h.Treasury.Manpower));
         for (int y = 0; y < 12; y++)
         {
@@ -1134,7 +1138,7 @@ public class PlaythroughFixTests
             foreach (var h in w.Houses.Values)
             {
                 int now = Economy.MusterCap(w, h.Id, Content.Holdings), was = capBefore.GetValueOrDefault(h.Id, now);
-                bound[h.Id] = Math.Max(Math.Max(Math.Max(now, was), 60), Economy.MusterSettle(bound.GetValueOrDefault(h.Id, 60), 0, Math.Min(now, was)));
+                bound[h.Id] = Math.Max(Math.Max(Math.Max(now, was), 60), Economy.MusterSettle(bound.GetValueOrDefault(h.Id, 60), 0, Math.Max(now, was)));
             }
         }
         foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id))) Assert.True(h.Treasury.Manpower <= bound[h.Id], h.Name + " holds " + h.Treasury.Manpower + " of " + Economy.MusterCap(w, h.Id, Content.Holdings));

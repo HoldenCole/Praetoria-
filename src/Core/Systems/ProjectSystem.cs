@@ -25,6 +25,23 @@ public static class ProjectSystem
         return new Instalments(each, each, years);
     }
 
+    /// <summary>Every year's share of a cost, the first paid at once: the even share of <see cref="Split"/>, never more than is still
+    /// owed, so the last is what is left (23 over two years is 12, then 11). It is what <see cref="NextInstalment"/> charges, year by year,
+    /// so a card that says what a work costs a year says what is paid (docs/PERSONA_PLAYTEST.md B2: "1,200 a year" against a second
+    /// share of 1,100).</summary>
+    public static List<Resources> Schedule(Resources cost, int years)
+    {
+        years = Math.Max(1, years); var each = Split(cost, years).Yearly; var left = new Resources(); var list = new List<Resources>();
+        foreach (var r in Resource.All) left.Set(r, Math.Max(0, cost.Get(r)));
+        for (int y = 0; y < years; y++)
+        {
+            var share = new Resources();
+            foreach (var r in Resource.All) { int n = Math.Min(each.Get(r), left.Get(r)); share.Set(r, n); left.Add(r, -n); }
+            list.Add(share);
+        }
+        return list;
+    }
+
     /// <summary>What is still owed on a project.</summary>
     public static Resources Remaining(Project p) { var rem = new Resources(); foreach (var r in Resource.All) rem.Set(r, Math.Max(0, p.Cost.Get(r) - p.Paid.Get(r))); return rem; }
     /// <summary>The next instalment: an even share of the cost, never more than what is still owed.</summary>

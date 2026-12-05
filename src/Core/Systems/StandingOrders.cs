@@ -42,7 +42,9 @@ public static class StandingOrders
     }
 
     /// <summary>What an order would do if the year turned now: how many units, and what they come to in single credits (a cost for a
-    /// purchase, what is fetched for a sale). A purchase the treasury cannot pay for in full is cut to what it can.</summary>
+    /// purchase, what is fetched for a sale). A purchase the merchants or the treasury cannot meet in full is cut to what they can, and
+    /// the reason given is what stops the next unit: "the merchants hold only 3" when 3 are bought of 4, and the treasury's want when not
+    /// even one can be paid for, not the stock that was never the bar (docs/PERSONA_PLAYTEST.md B7: "0 of 4: the merchants hold only 3").</summary>
     public static (int units, long exact, string? why) Preview(World w, TradeRules t, StandingOrder o)
     {
         var house = w.House(o.HouseId); if (house == null) return (0, 0, "no house");
@@ -53,12 +55,14 @@ public static class StandingOrders
             return q.Refusal != null ? (0, 0, q.Refusal) : (n, q.Exact, n < o.Units ? $"only {n} held" : null);
         }
         var full = MarketSystem.QuoteBuy(w, t, o.HouseId, o.Good, o.Units); if (full.Refusal == null) return (o.Units, full.Exact, null);
+        string? why = full.Refusal;
         for (int n = o.Units - 1; n >= 1; n--)
         {
             var q = MarketSystem.QuoteBuy(w, t, o.HouseId, o.Good, n);
-            if (q.Refusal == null) return (n, q.Exact, full.Refusal);
+            if (q.Refusal == null) return (n, q.Exact, why);
+            why = q.Refusal;   // what stops this many, so that what is said is what stops the next unit after those bought
         }
-        return (0, 0, full.Refusal);
+        return (0, 0, why);
     }
 
     /// <summary>What a house's standing orders will add and take in the year ahead, one line each: the good in, the credits out (a

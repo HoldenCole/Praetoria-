@@ -19,6 +19,7 @@
 .sysp-dev .dv-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .2667rem; }
 .sysp-dev .dv-l { display: flex; align-items: baseline; gap: .5333rem; font: 400 .8667rem/1.2 var(--f-ui); } .sysp-dev .dv-l b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
 .sysp-dev .ui-meter { grid-template-columns: 1fr 3.4667rem; }
+.sysp-dev .ui-meter.dv-meter { grid-template-columns: 1fr; } .sysp-dev .ui-meter.dv-meter .ui-val { display: none; }
 .sysp-dev { margin-bottom: .4rem; }
 .sysp > .local-laws, .sysp > .ll, .sysp > section, .sysp > div.ll-block { margin-left: var(--g-l); margin-right: var(--g-r); }
 .sysp-claims { margin: .6667rem var(--g-r) .4rem var(--g-l); }

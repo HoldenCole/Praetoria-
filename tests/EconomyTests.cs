@@ -23,8 +23,12 @@ public class EconomyTests
     public void Accrue_GrowsPopulation_OnPopulatedHoldings()
     {
         var w = TestContent.EconomyWorld();
-        new Economy(TestContent.EconomyCatalog()).Accrue(w);
-        Assert.Equal(22, w.Holding("barony")!.Population);   // +2 popGrowth
+        var eco = new Economy(TestContent.EconomyCatalog()); var barony = w.Holding("barony")!;
+        eco.Accrue(w);
+        // popGrowth 2, each point a quarter of a point on a world of 20 (Economy.GrowthShare): half a point, carried to the next year
+        Assert.Equal(20, barony.Population); Assert.Equal(50, barony.GrowthCarry);
+        eco.Accrue(w);
+        Assert.Equal(21, barony.Population); Assert.Equal(0, barony.GrowthCarry);
     }
 
     [Fact]

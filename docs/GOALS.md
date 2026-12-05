@@ -19,7 +19,7 @@ rules waits on it.
 | The New Man | Win a seat in the Senate | the house notable in commerce (a standing of 20); 6,000 credits put by for the census; enrolled, and the seat taken (any of the four doors counts) |
 | The Old Lion | See the seat pass safely | an heir named; the heir married; the heir given a place (a rank of 3 in a service, or an office); the seat handed on with every world kept. Once the seat has passed the goal is over, and says whether every world was kept |
 | The Circling Heir | Hold the house, and rise in the Senate | no grown relative at −25 or colder toward you; an heir named; an office of the Reach |
-| The Fallen House | Restore the house | the debts cleared; the house worth 15,000 credits; a second world |
+| The Fallen House | Restore the house | the treasury at 2,000 credits with nothing owed; the house worth 15,000 credits; a second world |
 | The Risen Officer | Earn a command and a name | a fleet commanded (or a command by service); a battle won; a rank of 4; a world of the house's own |
 | The Imperial Court | Rise at the Emperor's court | the Emperor at 25 or warmer toward you; the house raised a rank above where it began; an office |
 | The Academy, The Institute | Make your name in the service | after passing out: a fleet commanded; a battle won; a rank of 2 |

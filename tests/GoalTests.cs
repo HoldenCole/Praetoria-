@@ -173,11 +173,13 @@ public class GoalTests
     }
 
     [Fact]
-    public void The_treasury_is_kept_at_each_years_end_three_years_back()
+    public void The_treasury_is_kept_as_each_year_opens_three_years_back()
     {
+        // kept as the year opens, its income in: the figure the top bar shows, so the warning before ruin and the forecast read the
+        // same treasury (docs/PERSONA_PLAYTEST.md B9)
         var (_, tc) = Start("the_new_man");
         var w = tc.World; var house = w.House(w.Protagonist!.HouseId)!;
-        Assert.Empty(TreasuryTrend.Ends(w));
+        Assert.Equal(new[] { house.Treasury.Credits }, TreasuryTrend.Ends(w));
         foreach (int t in new[] { 50, 40, 30, 20 }) { house.Treasury.Credits = t; TreasuryTrend.Record(w); }
         Assert.Equal(new[] { 40, 30, 20 }, TreasuryTrend.Ends(w));
     }

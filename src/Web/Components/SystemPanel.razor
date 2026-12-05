@@ -21,9 +21,9 @@
     var rules = cat.Rules; int dev = SystemWorks.Development(w, sys.Id), devLevel = dev / 10, devTop = SystemWorks.DevelopmentCeiling(w, cat, sys.Id), levelMay = SystemWorks.LevelAllowed(w, cat, sys.Id);
     string devParts = string.Join(" · ", SystemWorks.CeilingParts(w, cat, sys.Id).Select(x => x.what + " " + x.points));
     int nextWorld = rules.DevelopmentWorld.Where(l => l > devLevel).DefaultIfEmpty(0).Min(), nextBody = rules.DevelopmentBody.Where(l => l > devLevel).DefaultIfEmpty(0).Min(), nextUp = rules.UpgradeAt.Where(l => l > devLevel).DefaultIfEmpty(0).Min();
-    string devNext = (nextWorld > 0 ? "A slot more on the home world at " + nextWorld : "") + (nextBody > 0 ? (nextWorld > 0 ? ", on every other place at " : "A slot more on every other place at ") + nextBody : "") + (nextWorld > 0 || nextBody > 0 ? ". " : "")
-        + "Buildings may stand at level " + SystemWorks.Roman(levelMay) + (nextUp > 0 ? "; " + SystemWorks.Roman(levelMay + 1) + " at " + nextUp + "." : ".");
-    string devTrend = dev < devTop ? "growing toward " + devTop : dev > devTop ? "more than it can bear: falling toward " + devTop : "as high as it can bear";
+    string devNext = (nextWorld > 0 ? "A slot more on the home world at development level " + nextWorld : "") + (nextBody > 0 ? (nextWorld > 0 ? ", on every other place at level " : "A slot more on every other place at development level ") + nextBody : "") + (nextWorld > 0 || nextBody > 0 ? ". " : "")
+        + "Buildings may stand at level " + SystemWorks.Roman(levelMay) + (nextUp > 0 ? "; " + SystemWorks.Roman(levelMay + 1) + " at development level " + nextUp + "." : ".");
+    string devTrend = dev < devTop ? "it can bear " + devTop + ", and grows toward it" : dev > devTop ? "it can bear only " + devTop + ", and falls toward it" : "as high as it can bear";
 }
 <div class="sysp @(Infrastructure ? "infra" : "")" data-system="@sys.Id">
     @if (sys.Description.Length > 0 && !Infrastructure) { <p class="sysp-lede">@sys.Description</p> }
@@ -35,7 +35,7 @@
             else
             {
                 <div class="empty-line">Nobody holds this system. A colony would make its world yours, and every body round its sun yours to build on.</div>
-                <div class="sysp-cost">@CourtProjection.Bundle(ProjectSystem.Split(cat.Colony.Cost, cat.Colony.BuildTurns).First) now@(cat.Colony.BuildTurns > 1 ? $", the same in each of {Counted.MoreYears(cat.Colony.BuildTurns - 1)}" : ""); it lands in @cat.Colony.BuildTurns years.</div>
+                <div class="sysp-cost">@CourtProjection.SharesSaid(cat.Colony.Cost, cat.Colony.BuildTurns); it lands in @cat.Colony.BuildTurns years.</div>
                 <button class="opt" disabled="@(why != null)" title="@(why ?? $"Ships, settlers and stores. The cost is paid a share a year while they are on the way: {CourtProjection.Bundle(cat.Colony.Cost)} in all. Only the first share is needed in hand to send it. A fleet that stood in the system to make the claim may leave once the colony has sailed.")" @onclick="() => G.Execute(new FoundColonyCommand(me.Id, sys.Id, cat))">Send a colony</button>
                 @if (why != null) { <div class="muted small">@Cap(why).</div> }
             }
@@ -44,10 +44,11 @@
     else if (!mine) { <div class="muted small sysp-note">Held by @(w.House(planet.OwnerId)?.Name ?? "another"). What is built here is theirs while they hold the world, and would be yours if you took it.</div> }
     @if (planet != null)
     {
-        <div class="sysp-dev" data-development="@dev" title="@($"[upgrade] Development {dev} of 100\nIt can bear {devTop} (the tick): {devParts}. It grows a point a year toward that, two on a prosperous world, and falls under siege or revolt.\n{devNext}")">
-            <span class="dv-level" title="@($"Level {devLevel}: a tenth of the development")">@devLevel</span>
-            <span class="dv-text"><span class="dv-l"><b>Development</b><span class="ui-dim">@devTrend</span></span>
-                <Meter Value="@dev" Target="@devTop" Text="@($"{dev}")" Small="/100" Color="@(dev > devTop ? "#c4472f" : "#c9a24a")" /></span>
+        <div class="sysp-dev" data-development="@dev" title="@($"[upgrade] Development {dev} of 100, level {devLevel}\nIt can bear {devTop} (the tick): {devParts}. It grows a point a year toward that, two on a prosperous world, and falls under siege or revolt. Its level is a tenth of it.\n{devNext}")">
+            @* one figure, said with its words: the development of a hundred, its level (a tenth of it, which the slots and the buildings'
+               levels go by) and what it can bear, the meter's tick (docs/PERSONA_PLAYTEST.md B14: "3", "growing toward 60" and "39/100" at once) *@
+            <span class="dv-text"><span class="dv-l"><b>Development @dev of 100</b><span class="ui-dim">level @devLevel · @devTrend</span></span>
+                <Meter Value="@dev" Target="@devTop" Text="" Class="dv-meter" Color="@(dev > devTop ? "#c4472f" : "#c9a24a")" Tip="@($"Development {dev} of 100; the tick is what it can bear, {devTop}")" /></span>
         </div>
         @if (mine && ClaimSystem.Of(w, sys.Id, house.Id).ToList() is { Count: > 0 } claims)
         {
@@ -170,7 +171,8 @@
                             var holderHouse = w.House(holderId); var ck = CitySystem.KindOf(cat, pv);
                             var cb = ck != null && ck.Building.Length > 0 ? cat.Work(ck.Building) : null; bool cbStands = cb != null && (pv.Buildings.Contains(cb.Id) || (pidx == 0 && w.BodyWorks.Any(x => x.SystemId == sys.Id && x.DefId == cb.Id)));
                             string cityDoes = ck != null ? CitySystem.Says(ck) : ""; string cityOnly = cb == null ? "" : " Only here: " + cb.Name + (cbStands ? " (it stands)." : pidx == 0 ? ", raised on the home world." : ", raised in the province's slots.");
-                            string cityLine = ck == null ? "" : $"{pv.City}, {ck.Name}: {Census.Say(CitySystem.Citizens(w, cat, planet, pidx))} citizens.\n{ck.What} {(cityDoes.Length > 0 ? cityDoes + "." : "")}{cityOnly}";
+                            long cityFolk = ck == null ? 0 : CitySystem.Citizens(w, cat, planet, pidx);
+                            string cityLine = ck == null ? "" : $"{pv.City}, {ck.Name}: {Census.Say(cityFolk)} citizens in the city, of {Census.Say(Census.CitizensOfProvince(w, planet, pidx))} in the province.\n{ck.What} {(cityDoes.Length > 0 ? cityDoes + "." : "")}{cityOnly}";
                             string tenure = pidx > 0 && holderId != planet.OwnerId ? (pv.Since > 0 ? " since year " + pv.Since : ", for life") : pidx == 0 ? ", with the world" : "";
                             string holds = (pmine ? "Yours" : holderHouse?.Name ?? "nobody's") + tenure;
                             string doesLine = holds + " · " + (pyield.IsEmpty() ? "pays nothing" : "+" + CourtProjection.Bundle(pyield) + " a year") + (pf != null && pf.Defense > 0 ? " · defence +" + (pf.Defense * Math.Max(1, pv.Level)).ToString("0.##") : "") + (atWar ? " · withheld: its house is at war with the holder of the world" : "");
@@ -182,7 +184,7 @@
                                 : pv.Dues <= ProvinceSystem.Forgiven ? "Its dues are forgiven: nothing is owed, no levy is sent, and " + youLean + " " + overName + "'s way in the Senate the more for it."
                                 : (pmine ? "You owe" : "It owes") + " " + overName + " " + (owed.IsEmpty() ? "nothing this year" : Bundle(owed) + " a year") + " (" + ProvinceSystem.DuesName(pv.Dues) + " dues)" + (warNow ? ", levy included, and a squadron of " + squad + " under one of " + (pmine ? "your" : "its") + " own officers sails for " + (mine ? "you" : "that house") + " until the peace" : "; in a war of " + (mine ? "yours" : "that house's") + ", a levy too and a squadron of " + squad) + (pv.Dues >= ProvinceSystem.Heavy ? ". Heavy dues buy no voice in the Senate." : ", and " + youLean + " that way in the Senate.");
                             long owedCr = owed.Get(Resource.Credits); string duesFig = !under ? "" : pv.Withheld ? "withheld" : pv.EasedUntil > w.Turn ? "commuted" : pv.Dues <= ProvinceSystem.Forgiven ? "forgiven" : owedCr == 0 ? "0" : pmine ? "−" + Money.Show(owedCr) : "+" + Money.Show(owedCr);
-                            string rowTip = $"[region] {pv.Name}\n{(pf?.Name ?? pv.Focus)}{(planet.Population > 0 ? " · " + Census.Say(Census.CitizensOfProvince(w, planet, pidx)) + " citizens" : "")}\n{doesLine}." + (cityLine.Length > 0 ? "\n" + cityLine : "");
+                            string rowTip = $"[region] {pv.Name}\n{(pf?.Name ?? pv.Focus)}{(planet.Population > 0 ? " · " + Census.Say(Census.CitizensOfProvince(w, planet, pidx)) + " citizens in the province" : "")}\n{doesLine}." + (cityLine.Length > 0 ? "\n" + cityLine : "");
                             <div class="sysp-prov @(pmine ? "mine" : "") @(atWar ? "war" : "")" data-province="@pv.Focus" data-holder="@holderId">
                                 <Row Name="@pv.Name" Class="@("prov-row" + (ck?.Great == true ? " great" : ""))" Tip="@rowTip" Wrap="true">
                                     <Picture>
@@ -190,7 +192,7 @@
                                         else { <span class="prov-pic arms" data-city="@(ck?.Id ?? "")">@if (holderHouse != null) { <Sigil HouseId="@holderHouse.Id" Accent="@holderHouse.AccentColor" Size="30" /> } else { <Icon Name="region" Tone="ivory" Size="22" /> }</span> }
                                     </Picture>
                                     <NameExtra>@LevelPips(pv.Level)</NameExtra>
-                                    <Sub><span class="prov-l1">@if (ck != null) { <span class="prov-city @(ck.Great ? "great" : "")" title="@cityLine"><b>@pv.City</b>, <span class="city-kind">@ck.Name</span>@(planet.Population > 0 ? " · " + Census.Short(Census.CitizensOfProvince(w, planet, pidx)) : "")</span> } else { <span>@Cap(pf?.Name ?? pv.Focus)</span> }</span><span class="prov-l2">@if (holderHouse != null) { <Sigil HouseId="@holderHouse.Id" Accent="@holderHouse.AccentColor" Size="14" /> }@holds</span></Sub>
+                                    <Sub><span class="prov-l1">@if (ck != null) { <span class="prov-city @(ck.Great ? "great" : "")" title="@cityLine"><b>@pv.City</b>, <span class="city-kind">@ck.Name</span>@(cityFolk > 0 ? " · " + Census.Short(cityFolk) : "")</span> } else { <span>@Cap(pf?.Name ?? pv.Focus)</span> }</span><span class="prov-l2">@if (holderHouse != null) { <Sigil HouseId="@holderHouse.Id" Accent="@holderHouse.AccentColor" Size="14" /> }@holds</span></Sub>
                                     <Cells>
                                         @if (!under || pmine) { <span class="ui-cell @(atWar ? "bad" : "")" title="@($"[credits] What it yields\n{doesLine}.")"><Icon Name="@(pyield.Get(Resource.Credits) != 0 || pyield.IsEmpty() ? "credits" : YieldIcon(pyield))" Tone="brass" Size="15" />@(pyield.IsEmpty() ? "0" : "+" + YieldMain(pyield))</span> }
                                         @if (under) { <span class="ui-cell prov-dues @(pv.Withheld ? "warn" : "") @(pmine && !pv.Withheld && duesFig.StartsWith("−") ? "bad" : "")" title="@($"[receive-money] Its dues: {(pv.Withheld ? "withheld" : ProvinceSystem.DuesName(pv.Dues))}\n{owesLine}")"><Icon Name="receive-money" Tone="@(pv.Withheld ? "ember" : "brass")" Size="15" />@duesFig</span> }

@@ -4,7 +4,7 @@ namespace Praetoria.Core.State;
 public static class Pool
 {
     public const string Influence = "influence"; // plots, Senate maneuvers, favors
-    public const string Treasury = "treasury";   // builds, fleet orders, bribes
+    public const string Treasury = "treasury";   // fleet orders, seizing a rank or the throne, some answers (never building or the market)
     public const string Agents = "agents";       // advisor attention / concurrent schemes
 }
 
@@ -96,8 +96,12 @@ public sealed class ActionPools
             : $"{name} {are} nearly full: {lost} of next year's refill of {RegenOf(pool)} is lost unless {(pool == Pool.Influence ? "some is" : "some are")} spent";
     }
 
-    /// <summary>The <see cref="FullLine"/> of every pool that has one, influence first.</summary>
-    public List<string> FullLines() => new[] { Pool.Influence, Pool.Treasury, Pool.Agents }.Select(FullLine).OfType<string>().ToList();
+    /// <summary>The <see cref="FullLine"/> of every pool that has one, influence first. Treasury actions are left out when nothing the
+    /// party has could spend one (<paramref name="treasuryOfUse"/> false): they pay for fleet orders and the seizing of a rank or the
+    /// throne, never for building or the market, so a house without a fleet is not warned each year of a refill it could not have used
+    /// (docs/PERSONA_PLAYTEST.md B1).</summary>
+    public List<string> FullLines(bool treasuryOfUse = true) =>
+        new[] { Pool.Influence, Pool.Treasury, Pool.Agents }.Where(p => treasuryOfUse || p != Pool.Treasury).Select(FullLine).OfType<string>().ToList();
 
     public ActionPools Clone() => new()
     {

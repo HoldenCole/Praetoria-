@@ -208,7 +208,7 @@ else
         @if (!m.DynastyDead)
         {
             <div class="endturn-dock">
-                <button class="endturn" title="@((unanswered > 0 ? $"[hourglass] End the year\n{Counted.Reports(unanswered)} still unanswered: ending the year sets them aside." + string.Concat(dueNow.Select(d => "\n* " + d.Title + ": " + d.Lapse)) : "[hourglass] End the year\nThe year ends and the next begins.") + string.Concat(G.Turn!.PlayerPools.FullLines().Select(l => "\n* " + l)) + (!_set.EnterEnds ? "" : unanswered > 0 ? "\nkey: [Enter] opens each of them in turn, then ends the year" : "\nkey: Press [Enter] to end the year"))" @onclick="EndTurn">
+                <button class="endturn" title="@((unanswered > 0 ? $"[hourglass] End the year\n{Counted.Reports(unanswered)} still unanswered: ending the year sets them aside." + string.Concat(dueNow.Select(d => "\n* " + d.Title + ": " + d.Lapse)) : "[hourglass] End the year\nThe year ends and the next begins.") + string.Concat(G.Turn!.PlayerFullLines().Select(l => "\n* " + l)) + (!_set.EnterEnds ? "" : unanswered > 0 ? "\nkey: [Enter] opens each of them in turn, then ends the year" : "\nkey: Press [Enter] to end the year"))" @onclick="EndTurn">
                     <i class="ring" aria-hidden="true"></i><span class="med"><Icon Name="hourglass" Tone="dark" Size="44" /></span><span class="rib">End Year</span>
                     @if (unanswered > 0) { <span class="cnt" data-n="@unanswered" aria-label="@Counted.Reports(unanswered) unanswered"></span> }
                 </button>

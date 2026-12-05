@@ -47,6 +47,11 @@ public sealed record AssetsCard(IReadOnlyList<ProjectCard> Projects, IReadOnlyLi
 /// <summary>A venture the house could found: a kind in a system, with the reason it cannot (null = it can).</summary>
 public sealed record VentureOption(string DefId, string Name, string Description, string SystemId, string SystemName, string Cost, string? Refusal, int PerYear = 0, string Payback = "", int BuildTurns = 0, string First = "", string Sector = "")
 {
+    /// <summary>What it would bring up and cost a year, good by good, as the ledger will book it once it is founded ("+3 helium-3, −100
+    /// credits"); <see cref="PerYear"/> is that at this year's prices (docs/PERSONA_PLAYTEST.md B2).</summary>
+    public string Yields { get; init; } = "";
+    /// <summary>How its cost is paid, share by share (<see cref="CourtProjection.SharesSaid"/>).</summary>
+    public string Shares { get; init; } = "";
     /// <summary>What its earnings swing on, where they do: a war, the peace, a price that is spiking. Empty for a steady trade.</summary>
     public string Swing { get; init; } = "";
     /// <summary>The region its system lies in, for the filter (docs/QOL_PLAYTEST.md 9).</summary>
@@ -164,6 +169,11 @@ public sealed record GoodLine(string Id, string Name, double Price, double Base,
     /// <summary>The plain word: who holds it, if a house holds a third or more; and what a corner would take this house, or why it cannot be bought.</summary>
     public string CornerHeld { get; init; } = "";
     public string CornerTake { get; init; } = "";
+    /// <summary>The ceiling an edict of maximum prices sets a unit (0 when none stands on the good), the year it lapses, and the price
+    /// the market would stand at without it. <see cref="Price"/> is already held under it (docs/PERSONA_PLAYTEST.md B5).</summary>
+    public double Ceiling { get; init; }
+    public int CeilingUntil { get; init; }
+    public double Uncapped { get; init; }
 }
 /// <summary>One house's store of a good and its share of all there is.</summary>
 public sealed record HolderLine(string HouseId, string Name, string Accent, int Units, int SharePct, bool Mine);
@@ -286,7 +296,7 @@ public static class CourtProjection
                 // the prospectus: what it would net a year at this year's prices, and how long until it has paid for itself
                 double perYear = Economy.WorthOf(w, b.Yield) * (b.RequiresDeposit != null ? Math.Max(1, w.Galaxy?.System(h.SystemId)?.Deposit(b.RequiresDeposit) ?? 1) : 1) - Economy.WorthOf(w, b.Upkeep); double cost = Economy.WorthOf(w, b.Cost);
                 string payback = perYear > 0.5 ? $"pays for itself in {Counted.Years((long)(Math.Ceiling(cost / perYear)))}" : "does not pay in coin";
-                string years = b.BuildTurns > 1 ? $" · {b.BuildTurns} years, {Bundle(ProjectSystem.Split(b.Cost, b.BuildTurns).First)} a year" : b.BuildTurns == 1 ? " · a year" : "";
+                string years = b.BuildTurns > 1 ? $" · {b.BuildTurns} years: {SharesSaid(b.Cost, b.BuildTurns)}" : b.BuildTurns == 1 ? " · a year" : "";
                 builds.Add(new BuildOption(h.Id, b.Id, $"{(b.Megastructure ? "Raise" : "Build")} {b.Name}  ({Bundle(b.Cost)}{years})",
                     (b.Id == Economy.GranaryId ? $"unrest eases {Economy.GranaryCalm} more each year" : b.Id == "supply_depot" ? "your fleets are in supply within 2 lanes of here, not 1" : $"yield {Bundle(b.Yield)}") + (b.Upkeep.IsEmpty() ? "" : $" · upkeep {Bundle(b.Upkeep)}") + $" · worth {Money.Show(perYear)} credits a year now · {payback}" + (b.MinTitleRank > 0 ? $" · needs the rank of {Progression.Title.StyleOf(Progression.Title.OfRank(b.MinTitleRank), w.Era)}" : "") + (cmd.Refusal(ctx) is { } why ? $" · {why}" : ""), cmd.CanExecute(ctx)));
             }
@@ -333,7 +343,7 @@ public static class CourtProjection
                 var bids = vs == null || b.CompanyId.Length > 0 ? new List<VentureBid>() : vs.Bidders(w, b).Take(3).Select(x => new VentureBid(x.house.Id, x.house.Name, x.house.AccentColor, x.bid, w.PlanetHolder(b.SystemId) == x.house.Id)).ToList();
                 bool enlarging = ProjectSystem.Underway(w, house.Id, Project.Expansion, b.Kind, b.Id);
                 string expandCost = def.BuildTurns > 1 ? $"{Bundle(def.ExpandCost)} over {def.BuildTurns} years" : Bundle(def.ExpandCost);
-                businessCards.Add(new BusinessCard(b.Id, b.Name, def.Name, w.Galaxy?.System(b.SystemId)?.Name, b.Level, def.MaxLevel, delta.IsEmpty() ? "" : Bundle(delta),
+                businessCards.Add(new BusinessCard(b.Id, b.Name, def.Name, w.Galaxy?.System(b.SystemId)?.Name, b.Level, def.MaxLevel, delta.IsEmpty() ? "" : SignedBundle(delta),
                     holder != null && holder != house.Id && def.Charter > 0 ? $"{Money.Credits(def.Charter * b.Level)} a year to {w.House(holder)?.Name}" : null, value,
                     new Option("expand", b.Level >= def.MaxLevel ? "At its height" : enlarging ? "Being enlarged" : $"Expand to level {b.Level + 1}  ({expandCost})", new ExpandBusinessCommand(p.Id, b.Id, bc).Refusal(ctx)),
                     new Option("sell", $"Sell on the open market for {Money.Credits(vs != null ? vs.MarketPrice(w, b) : value)}", vs == null ? "no market for ventures" : new SellVentureCommand(p.Id, b.Id, "", vs).Refusal(ctx)),
@@ -351,7 +361,8 @@ public static class CourtProjection
                         var region = w.Galaxy.Region(sys.RegionId);
                         ventureOptions.Add(new VentureOption(def.Id, def.Name, def.Description, sys.Id, sys.Name, Bundle(def.Cost), refusal, perYear, double.IsInfinity(payback) ? "never, at these prices" : $"{Counted.Years((long)(Math.Ceiling(payback)))}",
                             def.BuildTurns, Bundle(ProjectSystem.Split(def.Cost, def.BuildTurns).First), def.Sector)
-                        { Swing = SwingOf(def), RegionId = sys.RegionId, RegionName = region?.Name ?? "", PaybackYears = double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)) });
+                        { Swing = SwingOf(def), RegionId = sys.RegionId, RegionName = region?.Name ?? "", PaybackYears = double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)),
+                          Yields = vs != null ? SignedBundle(vs.ProspectLine(w, house.Id, def, sys.Id)) : "", Shares = SharesSaid(def.Cost, def.BuildTurns) });
                     }
                 // lanes from the house's own systems, one search from all of them at once: the belts within reach are listed first (docs/QOL_PLAYTEST.md 9)
                 var lanes = new Dictionary<string, int>(StringComparer.Ordinal); var frontier = new Queue<string>();
@@ -527,7 +538,7 @@ public static class CourtProjection
             .Select(s => new SiegeLine(w.Holding(s.HoldingId)?.Name ?? s.HoldingId, w.House(s.BesiegerId)?.Name ?? s.BesiegerId, s.Turns, s.Required, w.Holding(s.HoldingId)?.OwnerId == house.Id)).ToList();
         // the story is told when the line ends, or while the player's own house sits a throne it took: not because some other house took one (docs/THRONE.md)
         string? epilogue = w.IsDynastyDead || (w.HasFlag(ThroneSystem.ProclaimedFlag) || w.HasFlag(ThroneSystem.SeizedFlag)) && ThroneSystem.Emperor(w)?.Id == house.Id ? Epilogue.Generate(w, content) : null;
-        var advisors = AdvisorReports.Build(w, content);
+        var advisors = AdvisorReports.Build(w, content, YearAhead.For(tc, content));
         GreatCrisisCard? great = null;
         if (content.GreatCrisis is { } gc)
         {
@@ -597,6 +608,26 @@ public static class CourtProjection
     /// <summary>What an empty bundle says: a word, never a dash standing for nothing (the owner's style, docs/VISUAL_SYSTEM.md rule 9).</summary>
     public const string Nothing = "nothing";
     /// <summary>A bundle in words ("1,200 credits, 3 materials"), or <see cref="Nothing"/> when it holds nothing.</summary>
+    /// <summary>How a cost is paid over the years, in words whose shares add up to it: "1,200 credits, 6 materials now, then 1,100
+    /// credits, 6 materials the year after"; "400 credits now and as much each year for 2 more years" when the shares are even
+    /// (<see cref="ProjectSystem.Schedule"/>; docs/PERSONA_PLAYTEST.md B2).</summary>
+    public static string SharesSaid(Resources cost, int years)
+    {
+        var shares = ProjectSystem.Schedule(cost, years); if (shares.Count <= 1) return Bundle(cost) + " at once";
+        bool Same(Resources a, Resources b) => Resource.All.All(k => a.Get(k) == b.Get(k));
+        int same = shares.Skip(1).TakeWhile(x => Same(x, shares[0])).Count(); var rest = shares.Skip(1 + same).ToList();
+        string said = Bundle(shares[0]) + " now" + (same > 0 ? $"{(rest.Count == 0 ? " and" : ",")} as much each year for {Counted.Of(same, "more", "year")}" : "");
+        for (int i = 0; i < rest.Count; i++)
+            said += $", then {Bundle(rest[i])}" + (i == rest.Count - 1 ? (same == 0 && rest.Count == 1 ? " the year after" : " in the last year") : "");
+        return said;
+    }
+    /// <summary>A bundle with its signs, for what a year adds and takes: "+3 helium-3, −100 credits" (the true minus).</summary>
+    public static string SignedBundle(Resources r)
+    {
+        var parts = Resource.All.Where(k => r.Get(k) != 0).OrderByDescending(k => r.Get(k) > 0).Select(k => $"{Money.SignedOf(k, r.Get(k))} {Resource.Label(k)}").ToList();
+        return parts.Count == 0 ? Nothing : string.Join(", ", parts);
+    }
+
     public static string Bundle(Resources r)
     {
         var parts = Resource.All.Where(k => r.Get(k) != 0).Select(k => $"{Money.Of(k, r.Get(k))} {Resource.Label(k)}").ToList();
@@ -764,14 +795,17 @@ public static class CourtProjection
             var g = m.Goods[d.Id]; var buy = MarketSystem.QuoteBuy(w, t, house.Id, d.Id, 1); var sell = MarketSystem.QuoteSell(w, t, house.Id, d.Id, 1);
             double then = g.History.Count > 5 ? g.History[^6] : g.History.Count > 0 ? g.History[0] : g.Price;
             var standing = CornerSystem.Standing(w, t.Market, d.Id); var top = standing.Top; bool felt = top != null && CornerSystem.Felt(top.Units, standing.All);
-            return new GoodLine(d.Id, d.Name, g.Price, d.Base, MarketSystem.BuyPrice(w, t, house.Id, d.Id), MarketSystem.SellPrice(w, t, house.Id, d.Id), (int)Math.Floor(g.Stock),
-                then <= 0 ? 0 : (int)Math.Round((g.Price - then) / then * 100), g.History.ToList(), g.Cause, house.Treasury.Get(d.Id), net?.Get(d.Id) ?? 0, d.Buy, d.Sell,
+            // the market's price as it may be traded: under an edict of maximum prices, its ceiling (docs/PERSONA_PLAYTEST.md B5)
+            double price = MarketSystem.PriceOf(w, t.Market, d.Id); var ceiling = EdictSystem.CeilingOn(w, d);
+            return new GoodLine(d.Id, d.Name, price, d.Base, MarketSystem.BuyPrice(w, t, house.Id, d.Id), MarketSystem.SellPrice(w, t, house.Id, d.Id), (int)Math.Floor(g.Stock),
+                then <= 0 ? 0 : (int)Math.Round((price - then) / then * 100), g.History.ToList(), g.Cause, house.Treasury.Get(d.Id), net?.Get(d.Id) ?? 0, d.Buy, d.Sell,
                 buy.Refusal != null && !buy.Refusal.StartsWith("needs ") ? buy.Refusal : null, sell.Refusal != null && !sell.Refusal.StartsWith("you hold only") ? sell.Refusal : null, (int)Math.Round(g.Deficit * 100))
             {
                 All = standing.All, Holders = CornerSystem.Listed(standing, house.Id).Select(h => new HolderLine(h.HouseId, h.Name, h.Accent, h.Units, h.SharePct, h.HouseId == house.Id)).ToList(),
                 CornerHouseId = felt ? top!.HouseId : "", CornerHouseName = felt ? top!.Name : "", Cornered = felt && CornerSystem.Cornered(top!.Units, standing.All), CornerMine = felt && top!.HouseId == house.Id,
                 CornerSharePct = felt ? top!.SharePct : 0, PremiumPct = felt ? (int)Math.Round(100 * Math.Min(CornerSystem.Premium(top!.Units, standing.All), SenateActs.CornerCap(w, top!.HouseId))) : 0,
                 CornerHeld = CornerSystem.Held(w, t, house.Id, d.Id), CornerTake = CornerSystem.Take(w, t, house.Id, d.Id),
+                Ceiling = ceiling?.ceiling ?? 0, CeilingUntil = ceiling?.edict.Until ?? 0, Uncapped = g.Price,
             };
         }).ToList();
         bool own = MarketSystem.HasMarket(w, house.Id, t.Holdings);

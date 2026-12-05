@@ -8,7 +8,7 @@
 @{
     var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!;
     var eligible = HouseholdSystem.Eligible(w, house);
-    var seats = AdvisorReports.Build(w, c).ToDictionary(a => a.Role, a => a);
+    var seats = AdvisorReports.Build(w, c, G.YearAhead()).ToDictionary(a => a.Role, a => a);
     string Rank(Character x) => c.Careers.RankName(x.CareerTrack, x.CareerRank, w.Era) ?? (x.Age < 16 ? "a child" : "of no office");
     string Best(Character x) => x.Skills.Count == 0 ? "no training" : string.Join(", ", x.Skills.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(3).Select(kv => $"{kv.Key} {kv.Value}"));
     var postLaws = c.Policies.Laws.Where(l => l.Scope.StartsWith("post:")).ToDictionary(l => l.Scope["post:".Length..], l => l);

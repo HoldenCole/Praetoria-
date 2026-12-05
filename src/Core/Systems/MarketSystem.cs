@@ -131,8 +131,16 @@ public sealed class MarketSystem
         {
             var g = m.Goods[d.Id]; var (produced, needed) = ledgers[d.Id];
             // men past what a house's worlds can muster (Economy.MusterCap) were not taken into its service: the worlds still raised
-            // them and they are there for hire, so they count as made, and they are not counted as used up
-            double unkept = 0; if (d.Id == Resource.Manpower) { unkept = w.Counter(Economy.UnmusteredKey(w.Turn - 1)); w.WorldCounters.Remove(Economy.UnmusteredKey(w.Turn - 1)); }
+            // them and they are there for hire, so they count as made, and they are not counted as used up. They are this year's: the
+            // year's reckoning (Economy.Accrue) runs after the year is turned and before the market, and keeps them under this year.
+            // Read a year late, as they were, every year that more went unmustered than the last was counted as men used up, and the
+            // price of manpower climbed in a peace while the houses held more than ever (docs/PERSONA_PLAYTEST.md B13)
+            double unkept = 0;
+            if (d.Id == Resource.Manpower)
+            {
+                unkept = w.Counter(Economy.UnmusteredKey(w.Turn));
+                w.WorldCounters.Remove(Economy.UnmusteredKey(w.Turn)); w.WorldCounters.Remove(Economy.UnmusteredKey(w.Turn - 1));   // and a save from before this keeps none
+            }
             int total = Total(w, d.Id); double imports = Imports(w, d.Id);
             // conservation: what the houses hold changed by production less consumption, plus what they bought, less what they sold
             double consumed = Math.Max(needed, produced - unkept - (total - g.LastTotal) + (g.Bought - g.Sold));
@@ -232,9 +240,16 @@ public sealed class MarketSystem
     /// <summary>The price a house would pay for the next unit, with its spread and the tariff, before its order's own weight. Never less
     /// than what the merchants would pay the house for one (<see cref="SellPrice"/>): a law of trade that takes more off a purchase than
     /// the half of the spread used to leave the price to buy below the price to sell, so that a good bought and sold again at once made
-    /// money (docs/STEAM_REVIEW.md 8: "buy 1,186, sell 1,309"). The law's saving stops at the merchants' own price.</summary>
+    /// money (docs/STEAM_REVIEW.md 8: "buy 1,186, sell 1,309"). The law's saving stops at the merchants' own price.
+    /// Under an edict of maximum prices no house pays more than its ceiling, spread and law of trade and all (docs/EDICTS.md: "that good
+    /// bought and sold at no more than 125 in the hundred"; docs/PERSONA_PLAYTEST.md B5: the ceiling was put on the market's price and the
+    /// spread laid on top).</summary>
     public static double BuyPrice(World w, TradeRules t, string houseId, string good) =>
-        t.Market.Good(good) is { } d ? Math.Max(EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 + Spread(w, houseId, t) / 2) * Tariff(w, houseId, t), SellPrice(w, t, houseId, good)) : double.MaxValue;   // under an edict of maximum prices, no dearer than its ceiling (docs/EDICTS.md)
+        t.Market.Good(good) is { } d ? EdictSystem.Capped(w, d, Math.Max(EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 + Spread(w, houseId, t) / 2) * Tariff(w, houseId, t), SellPrice(w, t, houseId, good))) : double.MaxValue;
+    /// <summary>The market's price of a good as it may be traded: the year's price, held under an edict's ceiling where one stands on
+    /// it. What the Exchange shows as the market's price, and what goods are worth when they are paid in place of credits.</summary>
+    public static double PriceOf(World w, MarketCatalog m, string good) =>
+        m.Good(good) is { } d ? EdictSystem.Capped(w, d, w.Market?.Good(d.Id)?.Price ?? d.Base) : 0;   // read only: a world with no market yet stands at base
     /// <summary>What the law of trade and its edicts add to a purchase or take off it, as a share of the price ("−18" in the hundred), for
     /// the Exchange's words.</summary>
     public static int TariffPct(World w, TradeRules t, string houseId) => (int)Math.Round((Tariff(w, houseId, t) - 1) * 100);
@@ -257,6 +272,7 @@ public sealed class MarketSystem
         if (g.Stock < units) return new TradeQuote(0, 0, g.Stock < 1 ? $"the merchants have no {Resource.Label(good)} to sell" : $"the merchants hold only {Math.Floor(g.Stock):0}");
         double unit = BuyPrice(w, t, houseId, good); double reference = Math.Max(4, g.StockRef); double already = Math.Max(0, g.Bought - g.Sold);
         double cost = unit * (units + t.Market.Rules.ImpactPct / 100.0 * (units * already + units * units / 2.0) / reference);
+        cost = Math.Min(cost, EdictSystem.Capped(w, d, cost / units) * units);   // however large the lot, no unit above an edict's ceiling
         // every unit at the same price, to the single credit and rounded up: the lot is that price times the count
         int each = Math.Max(1, (int)Math.Ceiling(cost * Money.PerUnit / units - 1e-6)); long exact = (long)each * units;
         int credits = (int)((exact + Money.PerUnit - 1) / Money.PerUnit);

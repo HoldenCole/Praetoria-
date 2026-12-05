@@ -26,17 +26,17 @@ public class Version05Tests
     {
         var catalog = new HoldingCatalog(new[]
         {
-            new HoldingSpec { Id = "agri", BaseYield = new Resources { Manpower = 3 }, Slots = 1, PopGrowth = 5, MaxPopulation = 24, PopManpower = 10 }
+            new HoldingSpec { Id = "agri", BaseYield = new Resources { Manpower = 3 }, Slots = 1, PopGrowth = 10, MaxPopulation = 21, PopManpower = 10 }
         }, Array.Empty<BuildingDef>());
         var w = TestContent.EconomyWorld();
         w.Holding("barony")!.Specialization = "agri";          // pop 20
 
         new Economy(catalog).Accrue(w);
-        Assert.Equal(24, w.Holding("barony")!.Population);      // 20 + 5, capped at 24
-        Assert.Equal(3 + 24 / 10, w.House("vega")!.Treasury.Manpower);   // spec 3 + 2 from people
+        Assert.Equal(21, w.Holding("barony")!.Population);      // 20 + 2.5 (ten points of growth, a quarter of a point each), capped at 21
+        Assert.Equal(3 + 21 / 10, w.House("vega")!.Treasury.Manpower);   // spec 3 + 2 from people
 
         new Economy(catalog).Accrue(w);
-        Assert.Equal(24, w.Holding("barony")!.Population);      // stays capped
+        Assert.Equal(21, w.Holding("barony")!.Population);      // stays capped
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class Version05Tests
         var w = TestContent.EconomyWorld();
         new Economy(TestContent.EconomyCatalog()).Accrue(w);
         Assert.Equal(3, w.House("vega")!.Treasury.Manpower);
-        Assert.Equal(22, w.Holding("barony")!.Population);
+        Assert.Equal(20, w.Holding("barony")!.Population); Assert.Equal(50, w.Holding("barony")!.GrowthCarry);   // half a point of growth, carried
     }
 
     // ---- era ----

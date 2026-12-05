@@ -172,14 +172,14 @@
                 {
                     <Select Options="@pickKind.Places.Select(x => new Select.Option(x.SystemId, x.SystemName, $"{HouseScreen.Sg(x.PerYear)} a year, pays back {(x.PaybackYears == int.MaxValue ? "never" : "in " + x.Payback)}{(x.RegionName.Length > 0 ? " · " + x.RegionName : "")}")).ToList()" Value="@pick.SystemId" Pick="found-where" Tip="Where to found it: each place with what it would earn there" OnChange="v => _where[pk] = v" />
                 }
-                <span class="ex-quote">@(canFound ? $"at {pick.SystemName} · " : "")@pick.Cost@(pick.BuildTurns > 1 ? $" · {pick.First} a year" : "")</span>
+                <span class="ex-quote">@(canFound ? $"at {pick.SystemName} · " : "")@(pick.BuildTurns > 1 ? pick.Shares : pick.Cost)</span>
                 @if (!canFound) { <span class="ui-need ex-order-warn">@Cap(foundNo ?? "")</span> }
                 else if (share != null) { <span class="ui-need ex-order-warn" data-found-share-warn>@share</span> }
                 <span class="ui-order-sp"></span>
                 @if (!canFound && def != null) { <ShortfallBuy Cost="@Shortfall.Now(def.Cost, def.BuildTurns)" Refusal="@pick.Refusal" What="@pick.Name.ToLowerInvariant()" Small="false" /> }
                 <Plate Label="Found" Icon="build" Primary="true" Locked="@(foundNo != null)" Disabled="@(foundNo != null)" ShowNeed="false" Need="@(foundNo ?? "")" Class="@(share != null ? "warn" : "")"
                        CostIcon="@(share != null && def != null ? "credits" : "")" CostText="@(share != null && def != null ? Money.Show(def.Cost.Credits) + " in all" : "")"
-                       Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all, {pick.First} a year over {pick.BuildTurns} years" : "")}\nEarns: {HouseScreen.Sg(pick.PerYear)} a year at this year's prices\nPays back: {pick.Payback}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
+                       Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all: {pick.Shares}" : "")}\nEarns: {HouseScreen.Sg(pick.PerYear)} a year at this year's prices{(pick.Yields.Length > 0 ? $": it yields {pick.Yields} a year, as the ledger will book it; the worth of the goods moves with their price" : "")}\nPays back: {pick.Payback}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
             }
             </OrderBar>
         </DataTable>

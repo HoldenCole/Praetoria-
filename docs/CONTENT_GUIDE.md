@@ -686,7 +686,7 @@ chain is documented.
     "yield":  { "materials": 4 },     // gross per-turn production (any of the 5 resources)
     "upkeep": { "credits": 2 },       // per-turn running cost
     "slots": 3,                        // how many buildings can be slotted here
-    "popGrowth": 1,                    // population added per turn; >0 marks a POPULATED world (carries unrest)
+    "popGrowth": 1,                    // growth a turn, each point worth 1% of the population (at least a quarter point); >0 marks a POPULATED world (carries unrest)
     "maxPopulation": 40,               // population ceiling (0/omitted = uncapped)
     "popManpower": 20 }                // +1 Manpower per this many population ("people are soldiers"; 0 = decorative)
 ]}
@@ -713,7 +713,8 @@ Resource keys (everywhere): `credits, materials, manpower, influence, exotics`.
 
 **Economy mechanics that make these matter (so you can tune):**
 - Each turn, every holding feeds its owner's treasury: `spec.yield + Σ building.yield − all upkeep`.
-- Populated worlds (`popGrowth>0`) grow to `maxPopulation`, add `population / popManpower` Manpower a
+- Populated worlds (`popGrowth>0`) grow toward `maxPopulation` (each point of growth is 1% of the people there, at least a quarter
+  of a point, the fraction carried to the next turn; nothing under a siege), add `population / popManpower` Manpower a
   turn, and carry **unrest**: when the owning house's **Credits < 0**, unrest climbs +5/turn and
   **suppresses Manpower output** (`× (100−unrest)/100`); when solvent it decays −3/turn. This is the §17
   "the one you run out of" tension. NPC houses build on their own holdings when they can afford to.

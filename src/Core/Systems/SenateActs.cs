@@ -365,7 +365,7 @@ public static class SenateActs
         if (bound && D(cur, next, "credits_per_world") is var cpw && cpw != 0 && worlds > 0)
             parts.Add(cpw < 0 ? $"your house would pay {Money.Credits(-cpw * worlds)} a year, {Money.Credits(-cpw)} for {(worlds == 1 ? "its one world" : $"each of its {worlds} worlds")}" : $"your house would take in {Money.Credits(cpw * worlds)} more a year");
         if (bound && D(cur, next, "unrest_drift") is var ud && ud != 0 && worlds > 0) parts.Add($"unrest on {Each(worlds)} would move {Math.Abs(ud)} a year {(ud < 0 ? "lower" : "higher")}");
-        if (bound && D(cur, next, "pop_growth") is var pg && pg != 0 && worlds > 0) parts.Add($"the people of {Each(worlds)} would grow by {Math.Abs(pg)} {(pg > 0 ? "more" : "less")} a year");
+        if (bound && D(cur, next, "pop_growth") is var pg && pg != 0 && worlds > 0) parts.Add($"the people of {Each(worlds)} would grow {Economy.GrowthSaid(pg)}");
         if (bound && D(cur, next, "prosperity_drift") is var pd && pd != 0 && worlds > 0) parts.Add($"the prosperity of {Each(worlds)} would settle {2 * Math.Abs(pd)} {(pd > 0 ? "higher" : "lower")}");   // where it settles, once: not a gain every year
         if (D(cur, next, "lawlessness_drift") is var ld && ld != 0) parts.Add($"lawlessness would move {Math.Abs(ld)} a year {(ld < 0 ? "lower" : "higher")} in every region, your own among them");
         if (bound && D(cur, next, "tolls_bonus") is var tb && tb != 0 && w.Galaxy is { } g0 && planets.Count(x => g0.IsChokepoint(x.SystemId)) is var lanes && lanes > 0)

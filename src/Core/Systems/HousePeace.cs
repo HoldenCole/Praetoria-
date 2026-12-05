@@ -13,7 +13,7 @@ public static class HousePeace
     public const string White = "white", Tribute = "tribute", Cede = "world";
     /// <summary>Ahead by this, a world may be asked for at the peace. (At <see cref="FleetSystem.CessionLead"/> one is given whatever the house behind would like.)</summary>
     public const int WorldLead = 5;
-    /// <summary>What a house that has nothing in its treasury pays tribute in, in order, one for one.</summary>
+    /// <summary>What a house that has nothing in its treasury pays tribute in, in order, each at its market price.</summary>
     private static readonly string[] InLieu = { Resource.Materials, Resource.Helium3, Resource.RareEarths, Resource.Isotopes, Resource.Exotics };
 
     public sealed record Term(string Kind, string HoldingId, string Label, string What, bool Accepted, string Why);
@@ -21,17 +21,33 @@ public static class HousePeace
     public static int TributeOwed(World w, FleetRules rules, string asker, string other) =>
         w.Wars.FirstOrDefault(x => x.Between(asker, other)) is { } war ? Math.Abs(war.Lead(asker)) * rules.TributePerScore : 0;
 
-    /// <summary>What <paramref name="payer"/> could actually hand over of a tribute: credits first, then goods one for one.</summary>
+    /// <summary>What <paramref name="payer"/> could actually hand over of a tribute: credits first, then goods, each counted at what it
+    /// is worth on the market this year (<see cref="Economy.WorthOf(World, string)"/>), not at a hundred credits a unit: a helium-3 at
+    /// 775 pays 775 of what is owed (docs/PERSONA_PLAYTEST.md B5 and B12).</summary>
     public static (int credits, List<(string good, int n)> goods, int unpaid) Payable(World w, string payer, int owed)
     {
         var t = w.House(payer)?.Treasury; var goods = new List<(string, int)>(); if (t == null) return (0, goods, owed);
         int credits = Math.Clamp(t.Credits, 0, owed), left = owed - credits;
-        foreach (var g in InLieu) { if (left <= 0) break; int n = Math.Clamp(t.Get(g), 0, left); if (n > 0) { goods.Add((g, n)); left -= n; } }
+        foreach (var g in InLieu)
+        {
+            if (left <= 0) break;
+            double each = UnitWorth(w, g); int need = (int)Math.Ceiling(left / each - 1e-9), n = Math.Clamp(t.Get(g), 0, need);
+            if (n <= 0) continue;
+            goods.Add((g, n)); left = n >= need ? 0 : Math.Max(0, left - (int)Math.Round(n * each));
+        }
         return (credits, goods, left);
     }
-    private static string Paid((int credits, List<(string good, int n)> goods, int unpaid) p) =>
-        string.Join(", ", new[] { p.credits > 0 ? Money.Credits(p.credits) : "" }.Concat(p.goods.Select(g => g.n + " " + Resource.Label(g.good))).Where(x => x.Length > 0))
-        + (p.goods.Count > 0 ? $" (goods stand at {Money.Credits(1)} each)" : "");   // tribute is reckoned in the books' hundreds, and a good stands for one of them
+    /// <summary>What one unit of a good counts for in a tribute, in the books' hundreds: its market price this year.</summary>
+    public static double UnitWorth(World w, string good) => Math.Max(0.01, Economy.WorthOf(w, good));
+    /// <summary>What a tribute's goods are worth together, in the books' hundreds.</summary>
+    public static double GoodsWorth(World w, IEnumerable<(string good, int n)> goods) => goods.Sum(g => g.n * UnitWorth(w, g.good));
+    /// <summary>What is handed over, said: "300 credits and 1 helium-3 (worth 775 at this year's price)".</summary>
+    private static string Paid(World w, (int credits, List<(string good, int n)> goods, int unpaid) p)
+    {
+        var parts = new[] { p.credits > 0 ? Money.Credits(p.credits) : "" }.Concat(p.goods.Select(g => g.n + " " + Resource.Label(g.good))).Where(x => x.Length > 0).ToList();
+        string said = parts.Count <= 1 ? string.Join("", parts) : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
+        return said + (p.goods.Count > 0 ? $" ({(p.goods.Count == 1 ? "worth" : "the goods worth")} {Money.Show(GoodsWorth(w, p.goods))} at this year's {(p.goods.Count == 1 ? "price" : "prices")})" : "");
+    }
 
     /// <summary>The worlds of <paramref name="loser"/> that could change hands at a peace: never the capital of the Reach, never its last.</summary>
     public static List<Holding> Cedable(World w, string loser)
@@ -61,7 +77,7 @@ public static class HousePeace
             terms.Add(new Term(White, "", lead > 0 ? "Peace, and ask nothing" : "A white peace", "Each side keeps what it holds and nothing is paid." + (lead > 0 ? " " + them + " will remember that you asked nothing." : ""), listens, listens ? "" : deaf));
             if (lead > 0)
             {
-                var p = Payable(w, other, owed); string got = Paid(p);
+                var p = Payable(w, other, owed); string got = Paid(w, p);
                 terms.Add(new Term(Tribute, "", $"Peace for tribute ({Money.Show(owed)})", $"{them} owes {Money.Show(owed)} ({lead} ahead × {Money.Show(rules.TributePerScore)}). " + (p.unpaid == 0 ? $"It pays {got}." : got.Length > 0 ? $"It can pay {got}; the other {Money.Show(p.unpaid)} it does not have." : "Its treasury is empty: it has nothing to pay with. Ask a world instead, or fight on."),
                     listens && got.Length > 0, !listens ? deaf : got.Length > 0 ? "" : them + " has nothing to pay with"));
             }
@@ -76,7 +92,7 @@ public static class HousePeace
         }
         else
         {
-            var p = Payable(w, asker, owed); string got = Paid(p);
+            var p = Payable(w, asker, owed); string got = Paid(w, p);
             terms.Add(new Term(White, "", "A white peace", "Each side keeps what it holds and nothing is paid.", suing, suing ? "" : $"{them} is ahead by {-lead}: it wants something for stopping"));
             terms.Add(new Term(Tribute, "", $"Peace, paying tribute ({Money.Show(owed)})", $"You owe {Money.Show(owed)} ({-lead} behind × {Money.Show(rules.TributePerScore)})" + (p.unpaid == 0 ? $" and pay {got}." : got.Length > 0 ? $": you can pay {got}, and the other {Money.Show(p.unpaid)} is let go." : ": the treasury is empty, and it is let go."),
                 listens || weary, listens || weary ? "" : deafPrice));
@@ -98,7 +114,7 @@ public static class HousePeace
             var from = w.House(behind)!.Treasury; var to = w.House(ahead)!.Treasury;
             from.Add(Resource.Credits, -p.credits); to.Add(Resource.Credits, p.credits);
             foreach (var (g, n) in p.goods) { from.Add(g, -n); to.Add(g, n); }
-            string got = Paid(p);
+            string got = Paid(w, p);
             w.Log(got.Length > 0 ? $"By the terms of the peace, {bn} pays {an} {got} in tribute{(p.unpaid > 0 ? $" ({Money.Show(p.unpaid)} more was owed and could not be found)" : "")}." : $"By the terms of the peace {bn} owed {an} {Money.Show(owed)} in tribute, and had nothing to pay it with.");
         }
         else if (kind == Cede && w.Holding(holdingId) is { } h && h.OwnerId == behind) fleets.CedeWorld(w, h, behind, ahead);

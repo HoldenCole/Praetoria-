@@ -512,7 +512,7 @@ public sealed class DealingsSystem
     public string LendSays(World w, House theirs, int amount, int ratePct)
     {
         int owed = Lending.Owed(w, amount, ratePct, w.Protagonist?.HouseId ?? "", theirs.Id), each = InstalmentOf(owed);   // the player's house lends
-        return $"{theirs.Name} would owe you {Money.Credits(owed)}, and pay {Money.Show(each)} into your treasury each year for {Counted.Years(Lending.Years(owed, each))}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
+        return $"{theirs.Name} would owe you {Money.Credits(owed)}, and pay it into your treasury, {Lending.Schedule(owed, each)}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
             + "While it owes you it leans your way in the chamber.";
     }
     /// <summary>The loan is made: by the player's head, or by another house's steward.</summary>

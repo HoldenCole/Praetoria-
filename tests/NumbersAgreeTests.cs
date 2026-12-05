@@ -48,9 +48,11 @@ public class NumbersAgreeTests
                 var shown = ya.Shown(r, 5); Assert.True(shown.Count <= 5);
                 Assert.Equal(ya.Net.Get(r), shown.Sum(l => l.By));          // the small lines grouped with their sum: still adds up
             }
-            // the House window's figures: what the ledger clears a year is its lines; the year ahead is that less this year only
+            // the House window's figures: what the ledger clears a year is its lines; the year ahead is that less what the household
+            // takes each year and what goes out this year only (docs/PERSONA_PLAYTEST.md B3), with the standing orders
             Assert.Equal(ya.Standing(Resource.Credits), ya.Ledger.Lines.Sum(l => l.Delta.Credits));
-            Assert.Equal(ya.Net.Credits, ya.Standing(Resource.Credits) - ya.ThisYearOnly(Resource.Credits));
+            Assert.Equal(ya.Net.Credits, ya.Standing(Resource.Credits) - ya.EachYear(Resource.Credits) - ya.ThisYearOnly(Resource.Credits) + ya.ByOrders(Resource.Credits));
+            Assert.Equal(ya.GoesOut(Resource.Credits), ya.EachYear(Resource.Credits) + ya.ThisYearOnly(Resource.Credits));
             tc.EndTurn();
         }
     }
@@ -62,16 +64,17 @@ public class NumbersAgreeTests
         house.Treasury.Credits = 40; Assert.True(Do(ctx, new TakeLoanCommand(me.Id, Content.Businesses)), "a loan is taken");
         Assert.True(Do(ctx, new WealthCommand(me.Id, WealthCommand.Allowance, "", WealthSystem.Generous)));
         var ya = YearAhead.For(tc, Content)!;
-        Assert.True(ya.Instalment > 0); Assert.True(ya.ThisYearOnly(Resource.Credits) > 0);
+        Assert.True(ya.Instalment > 0); Assert.True(ya.EachYear(Resource.Credits) > 0);
         // clears a year, after the instalment: every line of the ledger, the instalment among them
         int clears = ya.Standing(Resource.Credits);
         Assert.Equal(clears, ya.Ledger.Lines.Sum(l => l.Delta.Credits));
         Assert.Contains(ya.Ledger.Lines, l => l.Source == "loan instalment" && l.Delta.Credits == -ya.Instalment);
         // before the instalment: every line but it
         Assert.Equal(clears + ya.Instalment, ya.Ledger.Lines.Where(l => l.Source != "loan instalment").Sum(l => l.Delta.Credits));
-        // the year ahead: clears a year less what goes out this year only, as the top bar has it
+        // the year ahead: clears a year less what goes out beside it, as the top bar has it; the allowances come back each year, and are
+        // not said to go out this year only (docs/PERSONA_PLAYTEST.md B3)
         Assert.Equal(ya.Net.Credits, clears - ya.Outgoings.Sum(o => o.cost.Credits));
-        Assert.Contains(ya.Lines(Resource.Credits), l => l.Once && l.What.StartsWith("allowances"));
+        Assert.Contains(ya.Lines(Resource.Credits), l => l.Yearly && !l.Once && l.What.StartsWith("allowances"));
     }
 
     [Theory]

@@ -25,6 +25,9 @@ public sealed class Holding
 
     /// <summary>Population (Manpower source). Grows on populated specializations; suppressed by unrest.</summary>
     public int Population { get; set; }
+    /// <summary>Growth carried over to next year, in hundredths of a point of <see cref="Population"/> (0 to 99): a world grows by a
+    /// share of the people it has, and a share is seldom a whole point (docs/PERSONA_PLAYTEST.md B13).</summary>
+    public int GrowthCarry { get; set; }
 
     /// <summary>0..100. Rises when the owning house is insolvent; decays when solvent (GDD §17).</summary>
     public int Unrest { get; set; }

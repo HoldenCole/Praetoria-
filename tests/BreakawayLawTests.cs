@@ -65,17 +65,19 @@ public class BreakawayLawTests
     [Fact]
     public void The_Land_Law_moves_prosperity_and_growth_on_the_worlds_of_the_Reach_and_not_on_a_breakaway_house_s()
     {
-        int Pop(string option, bool broke)
+        // the world's people in hundredths of a point, and what a point of growth adds to them a year (Economy.GrowthShare)
+        (int people, int share) Pop(string option, bool broke)
         {
             var (tc, w, stays, gone, _) = Start(); var h = broke ? gone : stays; if (option.Length > 0) Act(w, "land_law", option);
-            var world = FirstWorld(w, h); tc.Economy!.Accrue(w); return world.Population;
+            var world = FirstWorld(w, h); int share = Economy.GrowthShare(world); tc.Economy!.Accrue(w); return (world.Population * 100 + world.GrowthCarry, share);
         }
         int Pros(string option, bool broke)
         {
             var (tc, w, stays, gone, _) = Start(); var h = broke ? gone : stays; if (option.Length > 0) Act(w, "land_law", option);
             return tc.Economy!.ProsperityTarget(w, FirstWorld(w, h));
         }
-        Assert.Equal(Pop("", false) + 1, Pop("allotments", false));
+        var (stays, share) = Pop("", false);
+        Assert.Equal(stays + share, Pop("allotments", false).people);
         Assert.Equal(Pop("", true), Pop("allotments", true));
         Assert.True(Pros("great_estates", false) > Pros("", false), "the great estates did not raise prosperity in the Reach");
         Assert.Equal(Pros("", true), Pros("great_estates", true));
