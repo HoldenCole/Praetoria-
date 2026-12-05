@@ -72,6 +72,52 @@ world (`GameClient.YearAhead`). As the head ends a year the turn keeps what it f
 accounts (`YearInBrief.Accounts`, to the single credit) read it as their second part. `tests/NumbersAgreeTests.cs` holds all of it, and
 `tools/browser/numbers.js` checks it on the screen.
 
+### The ledger's goods, and the year's turn besides (2026-12-05)
+
+From the map's playtest (docs/QOL_PLAYTEST.md): the ledger gave goods without their worth, a holding or a venture read "0" in the
+ledger while the Exchange said it paid, and last year's accounts said "the year's turn besides +1,675" and nothing of what it was.
+
+- **What goods are worth.** Each line of the ledger that brings or costs goods has a chip beside its credits with what the goods come to
+  at this year's prices (`Economy.LineWorth`: the credits, the goods' worth and the two together). Under the lines, one row says what
+  the year clears with the goods at this year's prices.
+- **A line that reads "0".** A venture's line is in goods as well as credits (a skimmer fleet brings helium-3), so it read "0" in
+  credits while the Exchange gave it what it earns. With the chip the two agree: a venture's line in the ledger is worth its
+  `VentureEarnings`, and a test holds it.
+- **The year's turn besides, in lines** (`TurnStages`). As the year turns, the player's treasury is read before and after each part of
+  the turn (the household and the court, the other houses, the Senate, the offices, the fleets, the building sites, the market and the
+  rest), and what the top bar foretold is laid against the part that pays it. Each line is a part's change less what was foretold of
+  it, and what fell outside every part is the last line ("Everything else at the turn"), so the lines add up to the turn besides to the
+  single credit. The parts are the turn's own named blocks (`Perf.Time`), told to a watch while one is set: no line of the turn is
+  changed to do it. The lines show under "the year's turn besides" in the House window's ledger; a test holds the sum.
+- **Standing orders** (docs/ECONOMY_MARKET.md, "Standing orders") are part of the year ahead: what they buy is an outgoing and what they
+  sell an income, each a line of the top bar's tooltip and the ledger ("each year").
+
+## When the money traps itself (2026-12-05)
+
+From docs/QOL_PLAYTEST.md 18: the steward kept a reserve of 2,000 while the treasury was short and the head's purse grew; later the
+treasury and the purse held many years of what the house spent and nothing said so; a project's yearly shares took the year ahead below
+nothing and the site stalled, and stayed stalled when money came. Each answer is a note where the choice is made, not an alert
+(docs/WEB_CLIENT.md, "Quiet by default"). `MoneyTrap` (`src/Core/Presentation/MoneyTrap.cs`) holds the notes.
+
+| What a player met | What it is now |
+|---|---|
+| The steward begins nothing for want of the reserve while the purse is full | The head may give the steward leave to draw on the purse (below). Without leave, a line on every tab of the House window says what the steward would begin with it and what he would draw, with the one plate that gives the leave |
+| Wealth that lies still, with no word of it | When the treasury and the purse together hold five years of what the house spends (at least 10,000) and the house owes nothing, the Ledger says so and what it could do: a venture, a building that pays back, a link to Found a venture |
+| A project whose yearly shares take the year ahead below nothing | The Begin plate on the build list and the Found plate on the Exchange give the whole cost ("6,000 in all") and turn amber; the tooltip says "In all 6,000: 1,200 now and as much each year for 4 more" and what the share does: takes the year ahead from +400 to −800, or, when the treasury could not pay it either, that the site would stall. It is a warning, never a refusal |
+| A stalled site never starts again | It starts again by itself at the turn of the year once the treasury holds the share it missed and the next one (`ProjectSystem.Restart`, in the turn's "end:sites", after the standing orders and before the household), and says so in the year's report |
+
+### The steward and your purse
+
+The purse is the head's own: no creditor of the house can reach it (docs/WEALTH.md). So the steward never draws on it unasked. The head
+gives leave on the House window's Purse tab ("The steward and your purse": Never, or When short); it is kept as the id of the head who
+gave it (`House.PurseLeaveOf`), so it lapses with that head and an heir decides afresh. With leave, a steward who would begin something
+the treasury cannot pay for and still keep the reserve takes what it lacks from the purse (`HouseholdSystem.DrawFor`: the reserve plus
+the cost less the treasury, never more than the purse), and says so in the year's report: "drew 1,200 from your purse toward it, with
+your leave". If the thing then cannot be begun, the draw goes back. Without leave, `HouseholdSystem.PurseWouldHelp` gives the line that
+offers it. Why leave and not a draw by right: a draw by right would make the purse the house's in all but name, and the rule that keeps
+it from creditors would mean nothing; a warning alone would leave the player to move money by hand each year, which is the chore the
+playtest named.
+
 ## Settings: how easy money is, and boosts
 
 What the owner said (2026-11-23): *"I think having settings for how easy it is to make money and even some cheats to

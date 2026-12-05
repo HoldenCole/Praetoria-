@@ -561,3 +561,47 @@ is told so in the first year, and their prices rise. The rule was left to say wh
 - A motion against forestalling in the Senate, or an event for a market corner (`the_corner` is still the maker's one).
 - The premium does not apply the moment the share is bought: like every price, it moves at the year's reckoning. The
   screen's word changes at once.
+
+## 18. Standing orders, buying the shortfall, and ventures by kind (2026-12-05)
+
+From docs/QOL_PLAYTEST.md 9 and 20: a deficit of helium-3 had to be bought by hand every year; a plate locked for want of four
+materials sent the player to the Exchange and back; Found a venture listed every kind once for each place it could go.
+
+### Standing orders
+
+A house tells the Exchange to buy or sell so many units of a good every year (`StandingOrders`, `src/Core/Systems/StandingOrders.cs`;
+`StandingOrderCommand`), as Stellaris's market does. One order a good a house, to buy or to sell, from 1 to 99 units a year; 0 takes it
+away. Each order is given under the goods table on the Exchange, on the good picked: buy or sell, how many (it starts at what the house
+burns of that good a year), and the plate. The house's orders are listed under the table, each with what it did last.
+
+- **When it runs.** At the turn of the year, in the turn's "end:orders", before the house's people act. Each order is an ordinary
+  order on the Exchange at the price the house pays (its spread, the law of trade, the size of the order), so it moves the price as a
+  hand order would, and the same licences bind it.
+- **When it cannot be done in full.** A purchase the treasury cannot pay for in full buys as many as it can; a sale sells what is held.
+  An order that does what it was told is quiet; one that fell short says so once, in the year's report, with a link to the good.
+- **In the year ahead.** What the orders will buy is an outgoing and what they sell an income: a line each in the top bar's tooltip and
+  the House window's ledger ("each year"), counted in the year ahead (`YearAhead`), so the figure the player ends the year on includes
+  them.
+- **The marshal and the fuel.** The marshal already buys fuel when the tanks will not last the year (docs/MONEY.md; the household's
+  duties). The orders run first, so the marshal buys only what an order has left short, and the two never buy the same fuel twice: a
+  player who sets an order for helium-3 takes the buying into his own hands, and the marshal is the fallback for what it does not cover.
+  A test holds it.
+
+AI houses do not give standing orders; they buy as they always have.
+
+### Buying the shortfall
+
+When what stops a thing is goods the house does not hold (the refusal is the treasury's "… short", and some of what is short is not
+credits), the locked plate offers "Buy the shortfall" with its price on it (`Shortfall`, `BuyShortfallCommand`): one order on the
+Exchange for each good it lacks, to the single credit, at the price the house pays. It is locked, with why, when a good cannot be had or
+the treasury could not pay for the goods and then the credits the thing itself asks on the day (the first share, for a thing built over
+years): buying goods for something the treasury then cannot pay for is no help. It is on the build list, the system panel, Found a venture, and Military when no hull can be
+laid down. The thing itself is not begun by the same click: the player sees it unlocked and begins it.
+
+### Ventures by kind
+
+Found a venture has one row a kind of venture, with where it can go chosen in the order bar (each place with its region and what it
+would earn there). Filters: possible now, the trade, the region, and those that never pay back, hidden by default. Payback is the
+venture's cost over its earnings at this year's prices, as for a building (docs/BUILDINGS.md, "What a building yields"). Belt claims list
+those within reach first: the lanes from the nearest world of the house (`ClaimOption.Lanes`), a claim one lane off or nearer being in
+reach.
