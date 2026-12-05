@@ -164,28 +164,28 @@ public static class Alerts
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("estate_hostile:")).Take(2)) Add(Estates, Danger, $"{content.Policies.Estate(f["estate_hostile:".Length..])?.Name ?? f} are hostile to the house", "laws:estates");
         if (w.HasFlag("governor_revolt")) Add(Governor, Danger, "A governor has declared a world for themselves", "worlds");
         if (w.HasFlag("freehold_of_ours")) Add(Holdings, Info, "A world of yours is a free hold: buy it back or take it", "galaxy:" + (m.Reclaims?.FirstOrDefault() is { } fr ? w.Holding(fr.HoldingId)?.SystemId ?? "" : ""));
-        if (w.HasFlag("capital_taken")) Add(War, Good, "You hold the capital", "senate");
+        if (w.HasFlag("capital_taken")) Add(War, Good, "You hold the capital", "military:general");
         // the military depth (docs/MILITARY.md): battles about to be joined, crews and supply, the campaign, the Achilles name
         foreach (var sys in w.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving).Select(f => f.SystemId).Distinct().Where(sid => w.Fleets.Values.Any(e => !e.Moving && e.SystemId == sid && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId))).Take(2))
         {
             var enemy = w.Fleets.Values.First(e => !e.Moving && e.SystemId == sys && e.OwnerId != house.Id && w.AtWar(house.Id, e.OwnerId));
             Add(War, Danger, $"Battle at {w.Galaxy?.System(sys)?.Name ?? sys} at the turn's end: {w.House(enemy.OwnerId)?.Name ?? "the enemy"} in the sky; set your stance", "galaxy:" + sys);
         }
-        if (w.HasFlag("fleet_mutinous")) Add(Fleet, Danger, "A fleet has mutinied: hulls are deserting", "military");
-        else if (w.HasFlag("fleet_restive")) Add(Fleet, Danger, "A fleet's crews are restive and will not sail", "military");
-        if (w.HasFlag("out_of_supply")) Add(Fleet, Danger, "A fleet is out of supply: hulls will desert", "military");
-        else if (w.HasFlag("supply_low")) Add(Fleet, Info, "A fleet is running short of supply", "military");
-        if (w.HasFlag("campaign_over")) Add(Fleet, Info, "The campaign is over: the fleet is recalled", "military");
-        if (w.HasFlag("became_achilles")) Add(Military, Good, "The Reach speaks your name as it speaks of Achilles", "military");
-        if (w.HasFlag("hulls_captured")) Add(Fleet, Good, "Prize crews have taken enemy hulls", "military");
-        if (w.HasFlag("capital_lost")) Add(War, Danger, "The capital is lost", "senate");
+        if (w.HasFlag("fleet_mutinous")) Add(Fleet, Danger, "A fleet has mutinied: hulls are deserting", "military:deck");
+        else if (w.HasFlag("fleet_restive")) Add(Fleet, Danger, "A fleet's crews are restive and will not sail", "military:deck");
+        if (w.HasFlag("out_of_supply")) Add(Fleet, Danger, "A fleet is out of supply: hulls will desert", "military:deck");
+        else if (w.HasFlag("supply_low")) Add(Fleet, Info, "A fleet is running short of supply", "military:deck");
+        if (w.HasFlag("campaign_over")) Add(Fleet, Info, "The campaign is over: the fleet is recalled", "military:deck");
+        if (w.HasFlag("became_achilles")) Add(Military, Good, "The Reach speaks your name as it speaks of Achilles", "military:general");
+        if (w.HasFlag("hulls_captured")) Add(Fleet, Good, "Prize crews have taken enemy hulls", "military:deck");
+        if (w.HasFlag("capital_lost")) Add(War, Danger, "The capital is lost", "military:general");
         if (w.HasFlag("rebellion")) Add(Holdings, Danger, "A world of yours is in revolt", "galaxy:" + (w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion)?.SystemId ?? ""));
         // the next rank is within reach: said the year it becomes so, and while it stays so (docs/PLAYTHROUGH.md, Medium, The Senate)
         if (progression is { } prog && prog.NextTitle(w, house.Id) is { } nextRank && prog.OpenRoads(w, w.ProtagonistId) is { Count: > 0 } roads) Add(Office, Decision, RankWithinReach(nextRank.NameIn(w.Era), roads, prog.Voted(nextRank)), "senate:offices");
         if (w.HasFlag("fief_granted")) Add(Holdings, Good, w.IsImperium ? "You have been granted a fief" : "You have been entrusted with a world", "worlds");
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("house_fell:"))) Add(Houses, Info, $"{f["house_fell:".Length..]} has passed out of the rolls", "houses");
         if (m.GreatCrisis is { Stage: not null, Resolved: false } gc) Add(Crisis, Info, $"{gc.Name}: {gc.Stage}", "senate:offices");
-        if (!w.Characters.Values.Any(c => c.Alive && c.HouseId == house.Id && c.Id != w.ProtagonistId)) Add(Family, Danger, "No heir: the line hangs by a thread", "dynasty");
+        if (!w.Characters.Values.Any(c => c.Alive && c.HouseId == house.Id && c.Id != w.ProtagonistId)) Add(Family, Danger, "No heir: the line hangs by a thread", "dynasty:marriages");
         foreach (var su in w.Courtships.Where(x => x.Incoming)) Add(Family, Decision, $"{w.Char(su.SuitorId)?.Name} asks for {w.Char(su.TargetId)?.Name}'s hand: answer it", Asks(Questions.Suitor + ":" + su.Id, "dynasty:marriages"));
         foreach (var su in w.Courtships.Where(x => !x.Incoming && !x.Betrothed && x.SuitorId == w.ProtagonistId && x.RivalId.Length > 0 && x.RivalStanding > CourtshipSystem.Standing(w, x))) Add(Family, Danger, $"A rival is ahead in the suit for {w.Char(su.TargetId)?.Name}", "dynasty:marriages");
         if (w.Courtships.Any(x => !x.Incoming && !x.Betrothed && x.SuitorId == w.ProtagonistId && x.ActedTurn < w.Turn)) Add(Family, Decision, "Your suit waits on this year's attention", "dynasty:marriages");
@@ -214,7 +214,7 @@ public static class Alerts
             else if (!civil.Declared.ContainsKey(me.HouseId)) Add(War, Decision, $"{w.Char(civil.GeneralId)?.Name} marches on the capital: declare for a side, or stand aside", Asks(Questions.CivilWar + ":" + civil.Since.ToString(System.Globalization.CultureInfo.InvariantCulture), "military:general"));
         }
         else if (w.HasFlag(CaesarSystem.GreatNameFlag) && w.Characters.Values.FirstOrDefault(c => c.Alive && c.Flags.Contains(CaesarSystem.GreatNameChar)) is { } rising)
-            Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military");
+            Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military:general");
         else if (w.HasFlag(CaesarSystem.LaurelsFlag)) Add(Military, Info, "The house's general has the victories for a triumph: move it in the Senate", "senate:move");
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
