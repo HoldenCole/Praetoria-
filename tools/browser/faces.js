@@ -38,6 +38,12 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
       console.log('     NOT SAVED ' + name);
     } finally { await still(false); }
   };
+  // a start begun on a page that already holds a running saga asks first (Begin a new saga?): say yes
+  const begin = async s => {
+    await page.click('.scenario:has-text("' + s + '")'); await page.click('button.begin');
+    for (let i = 0; i < 20 && !(await page.$('.gs-shell')); i++) { if (await page.$('[data-confirm=yes]')) { await page.click('[data-confirm=yes]'); break; } await wait(250); }
+    await page.waitForSelector('.gs-shell', { timeout: 360000 }); await wait(2500); await closeAll();
+  };
   const title = async (query = '') => {
     await page.goto(require('./address')(query), { waitUntil: 'networkidle', timeout: 360000 });
     if (!query) { await page.waitForSelector('.title-screen', { timeout: 360000 }); await page.evaluate(() => { try { localStorage.setItem('praetoria.primer.seen', '1'); } catch (e) {} }); }
@@ -105,7 +111,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
     return n;
   };
   for (const s of starts) {
-    await title(); await page.click('.scenario:has-text("' + s + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 360000 }); await wait(2500); await closeAll();
+    await title(); await begin(s);
     console.log(`${s}:`);
     await open('house', 'council'); console.log(`     the council: ${await fill('[data-post]', ':not(.empty)')} posts given`); await audit('the council', s); await shot(`faces-${slug(s)}-council`);
     await open('house', 'court'); console.log(`     the court: ${await fill('[data-position]', '[data-held="1"]')} places filled`); await audit('the court', s); await shot(`faces-${slug(s)}-court`);
@@ -124,7 +130,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
 
   // ---- 4. an infant on the real screen
   if (years > 0) {
-    const s = starts[0]; await title(); await page.click('.scenario:has-text("' + s + '")'); await page.click('button.begin'); await page.waitForSelector('.gs-shell', { timeout: 360000 }); await wait(2500); await closeAll();
+    const s = starts[0]; await title(); await begin(s);
     const turn = () => page.evaluate(() => { const d = document.querySelector('[data-turn]'); return d ? +d.dataset.turn : -1; });
     let found = false, birth = false;
     for (let y = 0; y < years && !found; y++) {
