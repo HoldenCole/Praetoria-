@@ -66,7 +66,8 @@ public static class StandingOrders
     }
 
     /// <summary>What a house's standing orders will add and take in the year ahead, one line each: the good in, the credits out (a
-    /// purchase), or the other way (a sale), in the books' units, the credits rounded as a lot is (up for a purchase, down for a sale).</summary>
+    /// purchase), or the other way (a sale): the credits as the lot is paid, in the books' hundreds with the single credits beside them
+    /// in <see cref="Resources.Coin"/> (negative for a purchase), so the forecast is the lot to the credit.</summary>
     public static List<(string what, Resources delta)> Ahead(World w, TradeRules t, string houseId)
     {
         var list = new List<(string, Resources)>();
@@ -74,7 +75,8 @@ public static class StandingOrders
         {
             var (n, exact, _) = Preview(w, t, o); if (n <= 0) continue;
             var d = new Resources(); d.Set(o.Good, o.Sell ? -n : n);
-            d.Credits = o.Sell ? (int)(exact / Money.PerUnit) : -(int)((exact + Money.PerUnit - 1) / Money.PerUnit);
+            // to the single credit, as the lot is paid (docs/MONEY.md, "One ledger"): the hundreds, and the single credits beside them
+            int sign = o.Sell ? 1 : -1; d.Credits = sign * (int)(exact / Money.PerUnit); d.Coin = sign * (int)(exact % Money.PerUnit);
             list.Add(($"standing order: {(o.Sell ? "sell" : "buy")} {n} {Resource.Label(o.Good)}", d));
         }
         return list;

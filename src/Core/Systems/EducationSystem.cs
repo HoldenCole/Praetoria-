@@ -298,13 +298,14 @@ public static class EducationSystem
         if (!w.HasFlag(StudyRefusedFlag)) foreach (var ch in w.Characters.Values) ch.Flags.Remove(StudyRefusedChar);
         if (!w.HasFlag(KinTaughtFlag)) foreach (var ch in w.Characters.Values) ch.Flags.Remove(TaughtKinChar);
 
-        // tutors are paid for, or let go
+        // tutors are paid for, or let go; booked apart, as the top bar foretells them (docs/MONEY.md, "One ledger")
         if (mine != null)
+            using (Praetoria.Core.Diagnostics.Perf.Time("book:tutors"))
             foreach (var c in w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Tutor > 0).OrderBy(c => c.Id, StringComparer.Ordinal))
             {
                 int cost = TutorCost(c.Tutor);
                 if (mine.Treasury.Credits >= cost) mine.Treasury.Credits -= cost;
-                else { c.Tutor = 0; Mark(w, TutorDismissedFlag); w.Log($"{mine.Name} cannot pay {c.Name}'s tutor, who has gone."); w.Tell("warn", $"{c.Name}'s tutor has gone: the treasury held {Money.Held(mine.Treasury)} credits and the year's fee was {Money.Show(cost)}. Another can be engaged when there is coin", "dynasty", c.Id); }
+                else { Presentation.TurnStages.Unpaid(w, "tutors", (long)cost * Money.PerUnit); c.Tutor = 0; Mark(w, TutorDismissedFlag); w.Log($"{mine.Name} cannot pay {c.Name}'s tutor, who has gone."); w.Tell("warn", $"{c.Name}'s tutor has gone: the treasury held {Money.Held(mine.Treasury)} credits and the year's fee was {Money.Show(cost)}. Another can be engaged when there is coin", "dynasty", c.Id); }
             }
 
         var admirals = w.Fleets.Values.Select(f => f.AdmiralId).Where(a => a.Length > 0).ToHashSet();

@@ -12,24 +12,37 @@ public static class Wealth
 {
     public const int PlanetValue = 30, StationValue = 12, ClaimValue = 8;
 
-    /// <summary>What is banked counts at two-thirds of what the market would pay for it (influence at four): a hoard is worth what it would fetch.</summary>
-    public static int Of(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null)
+    /// <summary>What a house is worth: the sum of <see cref="Parts"/>.</summary>
+    public static int Of(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null) =>
+        Parts(w, house, holdings, ventures, economy).Sum(p => p.worth);
+
+    /// <summary>What a house is worth, part by part, in the books' hundreds; the parts add up to <see cref="Of"/> (docs/MONEY.md, "One
+    /// ledger"). Goods in store count at this year's prices (<see cref="Economy.WorthOf(World, string)"/>), the price the ledger's goods,
+    /// a venture's earnings and the top bar's tooltips count them at (influence at four, as nothing trades it): before 2026-12-05 a hoard
+    /// counted at two-thirds of it, and the stores and the house's worth gave two prices for one unit. A part that is nought is left out.</summary>
+    public static List<(string what, int worth)> Parts(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null)
     {
+        var parts = new List<(string, int)>(); void Add(string what, int worth) { if (worth != 0) parts.Add((what, worth)); }
         var t = house.Treasury;
-        double goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits && r != Resource.Influence) goods += t.Get(r) * Economy.WorthOf(w, r) * 2 / 3;
-        int v = t.Credits + t.Influence * 4 + (int)goods;
+        Add("credits in the treasury", t.Credits);
+        double goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits) goods += t.Get(r) * Economy.WorthOf(w, r);
+        Add("goods and clout in store, at this year's prices", (int)goods);
+        int land = 0, built = 0;
         foreach (var h in w.HoldingsOf(house.Id))
         {
-            v += h.IsPlanet ? PlanetValue + h.Prosperity / 5 : h.IsClaim ? ClaimValue : StationValue;
-            foreach (var b in h.Buildings) { var d = holdings.Building(b); if (d != null) v += d.Cost.Credits + d.Cost.Materials; }
+            land += h.IsPlanet ? PlanetValue + h.Prosperity / 5 : h.IsClaim ? ClaimValue : StationValue;
+            foreach (var b in h.Buildings) { var d = holdings.Building(b); if (d != null) built += d.Cost.Credits + d.Cost.Materials; }
         }
+        Add("worlds, stations and claims", land); Add("what is built on them, at what it cost", built);
         // ventures at what they would fetch (six years' earnings, half their book at least); one inside a company counts through its shares
-        foreach (var b in w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0)) v += economy != null ? economy.VentureValue(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0;
-        foreach (var p in w.ProjectsOf(house.Id).Where(p => p.CompanyId.Length == 0)) v += (int)(Economy.WorthOf(w, p.Paid) / 2);   // a thing half built is worth half what has been sunk in it
-        v += PaperOf(w, house.Id);
+        Add("ventures, at six years of what they earn", w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Sum(b => economy != null ? economy.VentureValue(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0));
+        Add("works half built, at half what is sunk in them", w.ProjectsOf(house.Id).Where(p => p.CompanyId.Length == 0).Sum(p => (int)(Economy.WorthOf(w, p.Paid) / 2)));
+        Add("shares and bonds", PaperOf(w, house.Id));
         // what one house has lent another (docs/WEALTH.md, "Dealings between houses"): the lender's to come, the borrower's to pay
-        foreach (var l in w.HouseLoans) { if (l.LenderId == house.Id) v += l.Owed; else if (l.BorrowerId == house.Id) v -= l.Owed; }
-        return v - house.Debt;
+        Add("lent to other houses", w.HouseLoans.Where(l => l.LenderId == house.Id).Sum(l => l.Owed));
+        Add("owed to other houses", -w.HouseLoans.Where(l => l.BorrowerId == house.Id && l.LenderId != house.Id).Sum(l => l.Owed));
+        Add("the loan", -house.Debt);
+        return parts;
     }
 
     /// <summary>What a house's paper is worth: its shares at the Exchange's price and its bonds at face (docs/ECONOMY_MARKET.md stage C).</summary>

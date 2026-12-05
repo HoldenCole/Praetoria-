@@ -138,10 +138,12 @@ public static partial class WealthSystem
             if (h.Treasury.Credits < keep)
             {
                 bool first = !w.WorldCounters.ContainsKey(SeatShutKey(h.Id)); w.WorldCounters[SeatShutKey(h.Id)] = w.Turn;
+                if (h.Id == mine) Presentation.TurnStages.Unpaid(w, "allowances", (long)keep * Money.PerUnit);
                 if (h.Id == mine && first) w.Log($"{h.Name} cannot pay the {Money.Credits(keep)} its {name} costs a year. The house is shut up, and gives nothing until its keep is paid.");
                 continue;
             }
-            h.Treasury.Credits -= keep; w.WorldCounters.Remove(SeatShutKey(h.Id));
+            using (Praetoria.Core.Diagnostics.Perf.Time("book:seat")) h.Treasury.Credits -= keep;   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
+            w.WorldCounters.Remove(SeatShutKey(h.Id));
             if (h.SeatGrade >= 2 && h.Legitimacy < (h.SeatGrade >= 3 ? PalaceMendsBelow : SeatMendsBelow)) LegitimacyBook.Move(w, h, 1, LegitimacyBook.Works, "The house's seat gives its standing something to rest on");
             if (h.SeatGrade >= 3 && Economy.HeadOf(w, h) is { Alive: true } host && Guest(w, h, host) is { } guest)
             {

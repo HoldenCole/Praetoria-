@@ -249,17 +249,16 @@ public static class Goals
     /// <summary>The warning before ruin: given when, at what the year will add or take (the ledger's forecast less what is being
     /// built and paid out), the treasury will be empty within <see cref="RuinYears"/> years. It says how fast, names the two
     /// largest drains, and gives two ways out that fit them.</summary>
-    public static RuinWarning? Ruin(TurnController tc, ContentDatabase content, House house, Character p)
+    public static RuinWarning? Ruin(TurnController tc, ContentDatabase content, House house, Character p, YearAhead? ahead = null)
     {
         var w = tc.World;
-        if (tc.Economy?.Forecast(w, house.Id, tc.Fleets) is not { } fc) return null;
-        var outs = HouseAccounts.Outgoings(w, content.Holdings, house, tc.Economy);
-        int net = fc.Credits - HouseAccounts.Total(outs).Credits;
-        // the drains: the ledger's costs this year and what goes out
-        var drains = tc.Economy.Compute(w, house.Id, tc.Fleets).Lines.Where(l => l.Delta.Credits < 0).Select(l => (l.Source, -l.Delta.Credits))
-            .Concat(outs.Where(o => o.cost.Credits > 0).Select(o => (o.what, o.cost.Credits))).ToList();
+        // the one reckoning of the year (docs/MONEY.md, "One ledger"): the top bar's year ahead, the standing orders among it, so the
+        // warning and the bar cannot disagree (docs/PERSONA_PLAYTEST.md B9)
+        var ya = ahead ?? YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade); if (ya == null) return null;
+        // the drains: every line of the year ahead that takes credits, the largest first
+        var drains = ya.Lines(Resource.Credits).Where(l => l.By < 0).Select(l => (l.What, -l.By)).ToList();
         // what the forecast sees first; failing that, a treasury that has fallen year on year for reasons it cannot see
-        return Ruin(net, house.Treasury.Credits, drains, p.Purse) ?? Falling(TreasuryTrend.Ends(w), house.Treasury.Credits, drains, p.Purse);
+        return Ruin(ya.Net.Credits, house.Treasury.Credits, drains, p.Purse, ya.Exact) ?? Falling(TreasuryTrend.Ends(w), house.Treasury.Credits, drains, p.Purse);
     }
 
     /// <summary>The warning from the years behind: the treasury fell at each of the last two years' openings, it stands no higher now
@@ -280,16 +279,18 @@ public static class Goals
         return warn with { Says = says };
     }
 
-    /// <summary>The warning from the figures: the year's change, the treasury, what drains it, and the head's own purse.</summary>
-    public static RuinWarning? Ruin(int net, int have, IEnumerable<(string what, int cost)> drains, int purse)
+    /// <summary>The warning from the figures: the year's change, the treasury, what drains it, and the head's own purse. <paramref name="exact"/>,
+    /// given, is the year's change to the single credit as the top bar shows it (<see cref="YearAhead.Exact"/>), and is the figure said.</summary>
+    public static RuinWarning? Ruin(int net, int have, IEnumerable<(string what, int cost)> drains, int purse, long? exact = null)
     {
+        if (exact is { } x) net = (int)Math.Floor(x / (double)Money.PerUnit);   // a year that loses 50 credits loses, in the books' hundreds
         if (net >= 0) return null;
         int years = have <= 0 ? 0 : have / -net;   // whole years the treasury lasts at this rate
         if (years >= RuinYears) return null;
         var top = drains.GroupBy(d => d.what).Select(g => (what: g.Key, cost: g.Sum(d => d.cost))).Where(d => d.cost > 0)
             .OrderByDescending(d => d.cost).ThenBy(d => d.what, StringComparer.Ordinal).Take(2).ToList();
         string when = have + net < 0 ? "The treasury will not last the year" : $"At this rate the treasury runs out within {Counted.Of(years + 1, "year")}";
-        string says = $"{when}: the house pays out {Money.Credits(-net)} a year more than it takes in."
+        string says = $"{when}: the house pays out {(exact is { } e ? Money.Coin(-e) : Money.Credits(-net))} a year more than it takes in."
             + (top.Count > 0 ? " Most goes on " + string.Join(" and ", top.Select(d => $"{d.what} ({Money.Credits(d.cost)})")) + "." : "");
         var ways = new List<(string, string)>();
         foreach (var (what, _) in top)

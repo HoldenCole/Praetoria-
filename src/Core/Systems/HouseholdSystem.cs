@@ -365,7 +365,7 @@ public sealed partial class HouseholdSystem
         house.Treasury.Credits += draw; try { return test(); } finally { house.Treasury.Credits -= draw; }
     }
     /// <summary>The draw itself: credits out of the head's purse into the treasury, or (a negative draw) back again.</summary>
-    private static void Draw(World w, House house, int amount) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; }
+    private static void Draw(World w, House house, int amount) { if (amount == 0 || Economy.HeadOf(w, house) is not { } head) return; head.Purse -= amount; house.Treasury.Credits += amount; if (house.Id == w.Protagonist?.HouseId) Presentation.PurseBook.Moved(w, amount); }
 
     /// <summary>Everything the steward might begin, in the order they would try it. Each is tried only if it leaves the reserve and
     /// the materials the sites already rising will want this year (docs/PLAYTHROUGH.md, Easy, F41). <paramref name="purse"/> is what of
@@ -620,13 +620,16 @@ public sealed partial class HouseholdSystem
         // Keeping them (docs/HOUSEHOLD.md): a credit a year for each who is not of the blood, and a stipend into the purse of whoever
         // does the head's work. A house that cannot pay keeps them anyway, and they notice.
         int unpaid = 0;
+        // the keep the top bar foretells, booked apart from the rest of the household's step (docs/MONEY.md, "One ledger")
+        using (Praetoria.Core.Diagnostics.Perf.Time("book:keep"))
+        {
         // One who goes unpaid two years running, and does not think well enough of the head to bear it, goes: a grown person
         // taken in goes home, if there is a home; one doing the head's work lays it down. A child stays where they were put.
         foreach (var c in Found(w, house.Id))
         {
             int keep = KeepOf(c);
             if (house.Treasury.Credits >= keep) { house.Treasury.Credits -= keep; w.WorldCounters.Remove(UnpaidKey(c.Id)); continue; }
-            unpaid++; if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, c, p, -2);
+            unpaid++; Presentation.TurnStages.Unpaid(w, "keep", (long)keep * Money.PerUnit); if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, c, p, -2);
             int years = w.Counter(UnpaidKey(c.Id)) + 1; w.WorldCounters[UnpaidKey(c.Id)] = years;
             if (years >= LeavesAfter && c.Age >= Adult && (w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard && HomeOf(w, c) != null)
             {
@@ -644,6 +647,7 @@ public sealed partial class HouseholdSystem
                 house.Duties.Remove(d); w.WorldCounters.Remove(UnpaidKey(holder.Id)); Mark(w, LeftUnpaidFlag); holder.Flags.Add(LeftUnpaidChar);
                 w.Log($"{holder.Name} has done the {RoleName(d.Role).ToLowerInvariant()}'s work unpaid for {Counted.Years(years)}, and lays it down.");
             }
+        }
         }
         if (unpaid > 0)
         {

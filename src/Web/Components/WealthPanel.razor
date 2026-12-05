@@ -17,11 +17,14 @@
     var heir = DynastySystem.FindHeir(w, p); var will = p.Will; var legatee = will != null && will.LegateeId.Length > 0 ? w.Char(will.LegateeId) : null;
     var people = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != pid && c.Age >= 6).OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
     var spouse = DynastySystem.Spouse(w, p); if (spouse != null && !people.Contains(spouse)) people.Insert(0, spouse);
-    int income = WealthSystem.Pay(p) + WealthSystem.EstateIncome(w, pid); int bill = WealthSystem.AllowanceBill(w, house);
+    // the purse reckoned with the treasury (docs/MONEY.md, "One ledger"): what it takes in as the year turns, line by line, and its year just ended
+    var purseLines = PurseBook.Ahead(w, p, G.Content!, G.Turn?.Economy); int income = purseLines.Sum(l => l.By); var purseLast = PurseBook.Accounts(w);
+    string incomeTip = "Your purse's year ahead" + PurseBook.AheadSays(purseLines);
+    int bill = WealthSystem.AllowanceBill(w, house);
     int keep = HouseholdSystem.Keep(w, house); string keepLine = keep > 0 ? ", the household's keep " + Money.Show(keep) + " a year" : "";
 }
 <section class="panel wealth hs-purse" data-purse-now="@PartNow">
-    <p class="ui-lede hs-lede" data-purse-head>@HouseScreen.Bold($"Your own purse holds {Money.Show(p.Purse)}{(income > 0 ? $", and takes in {Money.Show(income)} a year from your service and estates" : "")}. The allowance costs {Money.Show(bill)} a year{keepLine}.")</p>
+    <p class="ui-lede hs-lede" data-purse-head title="@incomeTip">@HouseScreen.Bold($"Your own purse holds {Money.Show(p.Purse)}{(income > 0 ? $", and takes in {Money.Show(income)} as the year turns" : "")}. The allowance costs {Money.Show(bill)} a year{keepLine}.")</p>
 
     @* three parts under one switch (docs/VISUAL_SYSTEM.md 4.11, segmented), so the tab is three short pages and not one long form: the
        purses, the will and heirlooms, the seat and land. Every part is drawn and the others hidden, so a control keeps its place and
@@ -51,10 +54,15 @@
             var noPut = moveSum <= 0 ? "type a sum in credits" : new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()).Refusal(G.Ctx);
             var picks = WealthSystem.MoveChoices(w, p);
         }
-        <Row Name="Your purse" SubText="@(income > 0 ? $"Takes in {Money.Show(income)} a year from your service and estates" : "Takes in nothing of its own each year")" Class="hs-purse-row">
+        <Row Name="Your purse" SubText="@(income > 0 ? $"Takes in {Money.Show(income)} as the year turns: " + string.Join(", ", purseLines.Select(l => $"{l.What} {Money.Show(l.By)}")) : "Takes in nothing of its own each year")" Class="hs-purse-row">
             <Picture><span class="ui-medal hs-medal lit"><Icon Name="swap-bag" Tone="brass" Size="22" /></span></Picture>
-            <Cells><Cell Icon="swap-bag" Tone="brass" Value="@Money.Show(p.Purse)" Tip="@($"{Money.Credits(p.Purse)} in your own purse")" /><Cell Icon="credits" Value="@Money.Held(house.Treasury)" Tip="The house's treasury" /></Cells>
+            <Cells><Cell Icon="swap-bag" Tone="brass" Value="@Money.Show(p.Purse)" Tip="@($"{Money.Credits(p.Purse)} in your own purse" + PurseBook.AheadSays(purseLines))" /><Cell Icon="credits" Value="@Money.Held(house.Treasury)" Tip="The house's treasury" /></Cells>
         </Row>
+        @if (purseLast != null)
+        {
+            @* the purse's year just ended in the treasury's three parts, which add up to its change (docs/MONEY.md, "One ledger") *@
+            <p class="hs-note" data-purse-last="@purseLast.Change" data-purse-besides="@purseLast.Besides">@PurseBook.Says(purseLast)</p>
+        }
         <div class="hs-order hs-move" data-purse-any="1">
             <span class="ui-step-wrap hs-move-sum" title="Any sum, in credits. The books move whole hundreds, so it is taken to the nearest hundred."><span class="ui-seg-l">Sum</span>
                 <span class="ui-step input"><input type="number" min="0" step="100" inputmode="numeric" placeholder="credits" value="@_typed" aria-label="The sum to move, in credits" data-purse-sum="@moveSum" onfocus="this.select()" @oninput="e => _typed = e.Value?.ToString() ?? string.Empty" /></span></span>

@@ -57,6 +57,7 @@ try
         "survive"  => Probes.Survive(opts),
         "balance"  => Probes.Balance(opts),
         "econ"     => Probes.Econ(opts),
+        "scale"    => ScaleProbe.Run(opts),
         "laws"     => LawsProbe.Run(opts),
         "edicts"   => EdictsProbe.Run(opts),
         "caesar"   => Probes.Caesar(opts),
@@ -128,6 +129,7 @@ static int Help()
     Console.WriteLine("  roads    [--scenario id|all] [--seeds N] [--turns N]   three players with an end in view (general, seceder, courtier): how far each gets, and what refuses them");
     Console.WriteLine("  events   [--scenario id|all] [--years N] [--seeds N] [--act]   each start played by a stand-in who answers reports: repeats, waiting times and misfires");
     Console.WriteLine("  fuel     [--scenario id|all] [--seeds N] [--turns N]   the player's house at war ten years, buying its fuel: what helium-3 costs against its income");
+    Console.WriteLine("  scale    [--scenario id|all] [--years N] [--seeds N]   what a hull costs against a building, and the people of the Reach over thirty years");
     Console.WriteLine("  turn [--seed N] [--turns N]   full Briefing→Action→Resolve cycle with pools + NPCs");
     Console.WriteLine("  economy [--seed N] [--turns N] domain economy: holdings accrue, invest in buildings");
     Console.WriteLine("  crisis [--seed N]              crisis gate/cascade/damper demonstration");

@@ -317,7 +317,7 @@ public sealed class TurnController
         NoteMoments();
 
         Presentation.TurnStages.End(World);
-        Presentation.YearInBrief.Mark(World);   // where the treasury stands as the year opens, and how it moved over the last (the year in brief)
+        Presentation.YearInBrief.Mark(World); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
@@ -421,13 +421,13 @@ public sealed class TurnController
         // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
         var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;
-        Presentation.YearInBrief.MarkActed(World, ahead);
+        Presentation.YearInBrief.MarkActed(World, ahead); Presentation.PurseBook.MarkActed(World, _content, _economy);   // the head's purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
         Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
         using (Perf.Time("end:orders")) { StandingOrders.Run(World, _content.Trade); }   // the standing orders on the Exchange, before the marshal buys fuel: he buys only what they left short (docs/ECONOMY_MARKET.md, "Standing orders") — RNG-free
         using (Perf.Time("end:sites")) { ProjectSystem.Restart(World); }   // a stalled site whose house now has the money starts again (docs/MONEY.md) — RNG-free
         using (Perf.Time("end:lapse")) { EdictSystem.Lapse(World); }   // edicts whose years are run lapse before the court is paid: an edict is read on as many paydays as it has years (docs/EDICTS.md); RNG-free
         using (Perf.Time("end:household")) { _household.Tick(World, Executor, Context()); CourtSystem.Tick(World, _content.Policies); PayrollSystem.Tick(World, _content.ShipClasses); }   // those the head has handed work to do it; the household's own lives go on (docs/HOUSEHOLD.md)
-        using (Perf.Time("end:ambitions")) { _ambitions.Tick(World, Executor, Context()); _ventures?.PayHolders(World); }   // the people of the house go after what they want (docs/AMBITIONS.md) — RNG-free
+        using (Perf.Time("end:ambitions")) { _ambitions.Tick(World, Executor, Context()); using (Perf.Time("book:holders")) _ventures?.PayHolders(World); }   // the people of the house go after what they want (docs/AMBITIONS.md) — RNG-free
         using (Perf.Time("end:npc")) { _npcAi.Act(Executor, Context(), _crises, _economy == null ? null : _content.Holdings, _fleets.Rules, _content.Businesses); }   // NPCs act, invest, sail, and may author a crisis
         using (Perf.Time("end:edicts")) { EdictSystem.Tick(World, _content, Executor, Context()); }   // edicts lapse at the year's turn, and other houses and magistrates issue theirs (docs/EDICTS.md) — RNG-free
         using (Perf.Time("end:locallaw")) { LocalLawSystem.Tick(World, _content.Policies, Executor, Context(), _content.Holdings); }   // the other houses make law for single worlds (docs/POLITICS.md, "Local law") — RNG-free

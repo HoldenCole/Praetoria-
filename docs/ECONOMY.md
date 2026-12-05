@@ -94,9 +94,10 @@ flush. Content reads `in_debt`.
 One number for what a house is worth, reckoned and ranked every turn (`Wealth.Of`, `House.Wealth`):
 
 ```
-credits + ⅔ materials + 4 × influence + 6 × exotics
+credits + every good in store at this year's price (influence at 4)
 + 30 + prosperity/5 per world (+ what is built on it) + 12 per station + 8 per claim
-+ each venture at book value − debt
++ each venture at six years of its earnings + half of what is sunk in works half built + shares and bonds
++ what is lent to other houses − what is owed them − debt
 ```
 
 Tiers are relative (GDD §17 "gated behind wealth"): destitute below zero, else by rank among the houses — the top sixth
@@ -158,12 +159,103 @@ Rival stewards buy fuel before they spend a pool point on anything else (three t
 one when it is not), work a deposit before anything else they could build, value a strategic yield at its exchange worth
 when choosing a venture, sell a hoard, and buy the rare earths a heavy hull wants. The yards lay down no hull the tanks
 could not carry three turns, and no navy out of proportion to its worlds (ten hulls, plus six a world and one a station
-or claim). Wealth counts stocks at 200, 300 and 500 credits a unit.
+or claim). Wealth counts stocks at this year's price, as the ledger does (docs/MONEY.md, "One ledger").
 
 Flags for content: `deposit:<res>` (a world or claim of yours sits on one), `strategic:<res>` (you hold a unit),
 `fuel_short`; counters `deposits_held`, `procured`, `fuel_short:<house>`. Conditions: `wealth` (tier compare) and
 `deposit`. Six events ship in `content/events/resources.json` — *Dry Tanks*, *The Skimmer Barons*, *A Vein of Rare
 Earths*, *The Arms Broker* (rich, no isotopes: buy from a man with a false name), *The Fuel Contract*, *The Embargo*.
+
+## The scale of things (2026-12-05)
+
+The players' wish 14 (the reader of science fiction, S10): "science and scale that do not hold". Three things: what a hull costs
+against what a building costs, the people of the Reach over thirty years, and a word on fuel and travel. `dotnet run --project
+src/Tools -c Release -- scale --scenario all --seeds 2` prints the first two (`ScaleProbe`, docs/TOOLS.md); `tests/WishScaleDTests.cs`
+holds them.
+
+### A hull against a building
+
+All in at the usual prices (a good at its base price on the Exchange, influence at four), in credits. A hull is raised at once
+from the house's stores; a building or a work is paid by the year as it rises.
+
+| | Before | Now | Against a barracks quarter (4,100) | Against the slipways (3,700) | For each point of attack and defence |
+|---|---|---|---|---|---|
+| Corvette | 750 | 750 | 0.18 | 0.20 | 375 |
+| Frigate | 1,700 | 1,700 | 0.41 | 0.46 | 425 |
+| Cruiser | 3,800 | **4,550** | **1.11** (was 0.93) | 1.23 (was 1.03) | 650 (was 543) |
+| Carrier | 6,100 | **7,150** | 1.74 (was 1.49) | 1.93 | 715 (was 610) |
+| Battleship | 10,600 | **12,100** | 2.95 (was 2.59) | 3.27 | 864 (was 757) |
+
+Beside them: the cheapest building 1,300 (a supply depot, a granary), the dearest 10,000 (a patronage office); the least great work
+13,400 (the Moon-Port), the middle one 25,300 (the Orbital Ring), the dearest 52,550 (the Lighthouse of the Lanes).
+
+The ratios chosen, and why:
+
+- **A cruiser costs more than a barracks quarter, and more than the slipways that lay its keel, but not half as much again.** A
+  cruiser is a ship of the line: armour, a reactor, drives, sensors and its crews, laid down at once. A barracks quarter is a
+  garrison's lodgings, drill fields and armouries inside a city's walls. Before, the cruiser was the cheaper (0.93), and at the
+  shipyard it read as 400 credits against the barracks quarter's 1,600, because a hull's credits are the least of its price. The
+  heavy hulls now take half as much material again (a cruiser 15, a carrier 21, a battleship 30; their credits, crews and strategic
+  goods are as they were): it is their hulls and armour that are heavier, and materials are what a house's worlds make, so a house
+  pays for them in its own goods rather than in coin it has not got. Over ten years in commission a cruiser costs more again: 200 a
+  year to keep against the barracks quarter's 100, and a third of a helium-3 a year.
+- **Each heavier class costs more for each point of attack and defence it brings** (375, 425, 650, 715, 864). A heavy hull is bought
+  for what it puts in one place under one commander, whose cap counts hulls and not points; it is not the cheap way to buy
+  strength, and a screen of corvettes is.
+- **A battleship costs about three barracks quarters, and less than the least great work.** A great work is a city, a ring or a
+  lattice raised over four to twelve years; a battleship is the greatest thing a yard makes in a year. The middle great work is two
+  battleships, the dearest four.
+- **A corvette costs less than any building**: a patrol boat, against a granary for a world.
+
+**Where a reader sees it.** A hull's plate at the shipyard gives its price all in beside its bundle ("400 credits, 15 materials, 5
+manpower, 1 rare earths: about 4,550 in all at this year's prices"), the House window's build table gives a building's under its
+bundle ("about 6,300"), and the system panel gives a work's ("about 4,100 in all"), each from this year's market
+(`Economy.WorthOf`), so that a hull and a building can be laid side by side.
+
+### The people of the Reach over thirty years
+
+A world's people are points; its citizens are two million times the square of the points, times its habitability and its ring
+(`Census`). B13 (docs/PERSONA_PLAYTEST.md) made a point of growth a share of the people (one in the hundred) rather than a whole
+point, and a siege stop growth. Measured with a passive player, two seeds of each of the eight starts, as it now stands:
+
+| | Year 0 | Year 10 | Year 20 | Year 30 |
+|---|---|---|---|---|
+| Worlds settled | 24 to 26 | 23 to 26 | 24 to 26 | 24 to 26 |
+| A world's points: least, middle, most | 4 to 8, 18 to 22, 50 | 4 to 12, 22 to 26, 50 | 4 to 16, 28 to 33, 50 to 64 | 4 to 15, 33 to 40, 60 to 64 |
+| The middle world | 417 to 468 million | 552 to 731 million | 818 million to 1.16 billion | 1.06 to 1.71 billion |
+| The largest world | 6.96 to 7.33 billion | the same | 7.33 to 8.25 billion | 7.33 to 11.4 billion |
+| The Reach | 25.7 to 30.4 billion | 28.9 to 39 billion | 40.5 to 56 billion | 53.7 to 70.3 billion |
+| Worlds at their most | 2 to 4 in 50 | the same | 8 to 22 in 50 | about half to two-thirds |
+
+The range holds: no world past about twelve billion (Earth holds eight), the middle world a billion or so at thirty years, the Reach
+a little more than doubled (2.1 to 2.3 times, two and a half to three in the hundred a year: a frontier filling, faster than any
+nation of Earth has grown for long, but not past belief for settled space). Before the change below, the Reach at thirty years was
+55.9 to 72.1 billion and the largest world 12.1 billion.
+
+What did not hold was one world at a time. A house that stacked every law and edict that speeds the people (homesteads, land for
+settlers, settlers' grants on the world, the commons' favour, a thriving world) had a growth of five or six, and a world of 2.62
+billion became one of 5.7 billion in seven years: B13's case over again. **A settled world (past the settlers' floor of 25 points)
+now grows by three in the hundred of its points a year at the most** (`Economy.MostGrowthPctOfPeople`), about six in the hundred of
+its citizens, a doubling in twelve years. With the cap the same world went from 2.91 to 4.54 billion in seven years, and in the
+three starts measured no world of a billion or more grew by more than 0.58 of itself in seven years (before, 1.17). A colony under
+the floor fills by settlers as before (a world of 19 million can hold 75 million seven years on), a siege still stops growth, a law
+that slows the people slows them as before, and a world of 40 at the usual growth of two still gains 0.8 of a point a year.
+
+**What it did to the economy** (`econ --seeds 2`, the Old Lion's Reach, every house; the middle house at year 30, hulls and
+treasury). The hull prices and the cap moved it by less than the seeds move it: standard money with no wages, 87 hulls and 4,737
+credits with the one ledger alone (docs/MONEY.md), 87 and 4,725 with the dearer hulls, 86 and 4,742 with the cap too (92 and 5,129
+before any of this work). No row has more than one house in sixty in the red, as before. The AI raises the heaviest class it holds
+twice the goods for, and with the dearer heavy hulls it raises as many hulls as before.
+
+### Fuel and travel
+
+In the glossary (content/academy/academy.json, under War): *Lane* (one of the few ways between two stars; a ship climbs far out of a
+star's pull before it can take one and falls as far in at the other end, so a fleet goes a lane a year, and what the house knows
+of a far system is as old as the last ship from there) and *Helium-3* (the fuel of the fusion drives and of the reactors that keep a
+crew alive, burned every year in port or under way because a ship's reactor is never let go cold, none for a hull laid up; it comes
+only from the clouds of the few gas giants that hold it, or from the Exchange). The engine bears both out, and the test reads it: a
+fleet's voyage is the lanes it crosses, a year each (`MoveFleetCommand`), and the fuel bill counts every hull in commission and none
+laid up (`FleetSystem.FuelBillFor`).
 
 ## What comes next
 Prices, ventures as assets, projects, companies, shares, war bonds and the Senate's and throne's hand on the Exchange are built: see docs/ECONOMY_MARKET.md, section 10, for what shipped and the formulas.

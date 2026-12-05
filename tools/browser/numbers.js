@@ -84,17 +84,17 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
         return { ahead: ah ? +ah.dataset.houseAhead : null, clears: ah ? +ah.dataset.houseClears : null, delta: ah ? (ah.querySelector('.d') || {}).innerText : '', tip: ah ? (ah.getAttribute('title') || ah.dataset.tip || '') : '', lede,
           land: g('[data-land]'), estateClears: g('[data-estate-clears]'), estateAhead: g('[data-estate-ahead]') };
       });
-      check(est.ahead === barCredits && num(est.delta) === barCredits * 100, `year ${y}: the House plinth's year ahead (${est.delta}) is the top bar's (${barCredits * 100})`);
+      check(est.ahead === barCredits && num(est.delta) === barCredits, `year ${y}: the House plinth's year ahead (${est.delta}) is the top bar's (${barCredits}), to the single credit`);
       const tipLines = est.tip.split('\n'); const row = k => { const l = tipLines.find(x => x.startsWith(k)); return l ? num(l.slice(k.length)) : NaN; };
       const once = tipLines.filter(l => /, this year only = |, each year = /.test(l)).map(l => num(l.split(' = ').pop()));
       check(row('Takes in a year: ') + row('Spends a year: ') === row('Clears a year: ') && row('Clears a year: ') + once.reduce((a, b) => a + b, 0) === row('The year ahead: ') && row('The year ahead: ') === num(est.delta),
         `year ${y}: the plinth's tooltip adds up: takes in ${row('Takes in a year: ')}, spends ${row('Spends a year: ')}, clears ${row('Clears a year: ')}, this year only ${once.join(' ') || 'nothing'}, the year ahead ${row('The year ahead: ')}`);
       // in debt the lede gives two named figures, before the loan's instalment and after it; otherwise one
       const twoSaid = /clears ([+−-][\d,]+) a year before the instalment, and ([+−-][\d,]+) after it/.exec(est.lede);
-      if (twoSaid) check(num(twoSaid[2]) === est.clears * 100 && num(twoSaid[1]) - num(twoSaid[2]) === -row('Of that, the loan\'s instalment: '), `year ${y}: the lede's "${twoSaid[1]} a year before the instalment, and ${twoSaid[2]} after it" are what the ledger clears with and without the instalment (${row('Of that, the loan\'s instalment: ')})`);
-      const clearsSaid = twoSaid ? null : /clears ([+−-][\d,]+) a year/.exec(est.lede); if (clearsSaid) check(num(clearsSaid[1]) === est.clears * 100, `year ${y}: the lede's "clears ${clearsSaid[1]} a year" is what the ledger clears`);
-      const aheadSaid = /the year ahead comes to ([+−-]?[\d,]+)/.exec(est.lede); if (aheadSaid) check(num(aheadSaid[1]) === est.ahead * 100, `year ${y}: the lede's year ahead (${aheadSaid[1].replace(/,$/, "")}) is the plinth's`);
-      if (est.estateClears != null) check(+est.estateClears === est.clears && (est.estateAhead == null || +est.estateAhead === est.ahead), `year ${y}: the Estate's land section ends on the same figures (clears ${est.estateClears * 100}${est.estateAhead != null ? ', the year ahead ' + est.estateAhead * 100 : ''})`);
+      if (twoSaid) check(num(twoSaid[2]) === est.clears && num(twoSaid[1]) - num(twoSaid[2]) === -row('Of that, the loan\'s instalment: '), `year ${y}: the lede's "${twoSaid[1]} a year before the instalment, and ${twoSaid[2]} after it" are what the ledger clears with and without the instalment (${row('Of that, the loan\'s instalment: ')})`);
+      const clearsSaid = twoSaid ? null : /clears ([+−-][\d,]+) a year/.exec(est.lede); if (clearsSaid) check(num(clearsSaid[1]) === est.clears, `year ${y}: the lede's "clears ${clearsSaid[1]} a year" is what the ledger clears`);
+      const aheadSaid = /the year ahead comes to ([+−-]?[\d,]+)/.exec(est.lede); if (aheadSaid) check(num(aheadSaid[1]) === est.ahead, `year ${y}: the lede's year ahead (${aheadSaid[1].replace(/,$/, "")}) is the plinth's`);
+      if (est.estateClears != null) check(+est.estateClears === est.clears && (est.estateAhead == null || +est.estateAhead === est.ahead), `year ${y}: the Estate's land section ends on the same figures (clears ${est.estateClears}${est.estateAhead != null ? ', the year ahead ' + est.estateAhead : ''})`);
       if (y === 1 || y === years) await shot(`house-estate-y${y}`);
       await page.click('[data-tab=ledger]'); await wait(900);
       const led = await page.evaluate(() => {
@@ -109,11 +109,11 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       });
       if (check(!!led, `year ${y}: the Ledger has its lines`)) {
         const sum = led.lines.reduce((a, t) => a + num(t), 0);
-        check(sum === num(led.clears) && num(led.clears) === est.clears * 100, `year ${y}: the Ledger's ${led.lines.length} lines add up to what the house clears a year (${led.clears})`);
+        check(sum === num(led.clears) && num(led.clears) === est.clears, `year ${y}: the Ledger's ${led.lines.length} lines add up to what the house clears a year (${led.clears})`);
         const plain = led.once.every(t => /^[−-][\d,]+$/.test(t.trim()));
         const ahead = led.ahead != null ? num(led.ahead) : num(led.clears);
         if (plain) check(num(led.clears) + led.once.reduce((a, t) => a + num(t), 0) === ahead, `year ${y}: clears a year (${led.clears}) and this year only (${led.once.join(', ') || 'nothing'}) make the year ahead (${led.ahead ?? led.clears})`);
-        check(ahead === est.ahead * 100, `year ${y}: the Ledger's year ahead is the plinth's and the top bar's (${est.ahead * 100})`);
+        check(ahead === est.ahead, `year ${y}: the Ledger's year ahead is the plinth's and the top bar's (${est.ahead})`);
         check(num(led.end) === led.endAt && num(led.end) === num(led.held.split(' now')[0].replace('it holds ', '')) + ahead, `year ${y}: at the year's end ${led.end}: ${led.held}`);
       }
       if (y === 1 || y === years) await shot(`house-ledger-y${y}`);
@@ -188,7 +188,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       else if (await has('[data-brief-close]')) { await page.click('[data-brief-close]'); await wait(500); }
       const barCredits = await bar(t);
       if (y === 1 || y === years) { await page.hover('.topbar .res[data-res=credits]'); await wait(800); await shot(`bar-y${t}`, { x: 0, y: 0, width: 1600, height: 760 }); await page.mouse.move(5, 500); }
-      await house(t, barCredits / 100);
+      await house(t, barCredits);   // to the single credit since 2026-12-05 (docs/MONEY.md, "One ledger")
       spent = await exchange(t);
       if (boost && y === 1) spent -= await purse();
       await closeWindows();

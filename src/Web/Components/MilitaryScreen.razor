@@ -66,7 +66,7 @@
     int avgReady = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Readiness), avgLoyal = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Loyalty), avgSupply = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Supply);
     bool dry = w.HasFlag("fuel_short") && house.Treasury.Helium3 == 0; /* helium bought this year lets the fleet sail at once, and the screen says so */ int he3 = house.Treasury.Helium3;
     /* the forecast counts what the house brings up, not only what it burns (docs/PLAYTHROUGH.md, Medium, War and peace: S72, S42, S68) */
-    var fuel = FleetSystem.Outlook(he3, fuelBurn, G.Turn!.Economy?.Forecast(w, house.Id, G.Turn.Fleets)?.Helium3 ?? -fuelBurn); int fuelYears = fuel.Years < 0 ? 99 : fuel.Years;
+    var fuel = FleetSystem.Outlook(he3, fuelBurn, G.YearAhead()?.Net.Helium3 ?? G.Turn!.Economy?.Forecast(w, house.Id, G.Turn.Fleets)?.Helium3 ?? -fuelBurn); int fuelYears = fuel.Years < 0 ? 99 : fuel.Years;
     int net = m.Ledger?.Net.Credits ?? 0; int gross = Math.Max(1, net + upkeep); int upkeepPct = Math.Clamp(100 * upkeep / gross, 0, 100);
     var firstBattle = mil?.Brief.FirstOrDefault(); int odds = firstBattle == null ? 0 : (int)Math.Round(100 * firstBattle.OurPower / Math.Max(0.01, firstBattle.OurPower + firstBattle.TheirPower));
     var coldest = w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId && Economy.HeadOf(w, h) != null).OrderBy(h => RegardOf(h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();

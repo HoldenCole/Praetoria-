@@ -92,7 +92,7 @@ public class NumbersAgreeTests
             // the head acts in the year: a lot of materials bought, paid to the single credit, and something sold
             Do(ctx, new BuyGoodCommand(me.Id, Resource.Materials, 3, Content.Trade));
             if (house.Treasury.Exotics > 0) Do(ctx, new SellGoodCommand(me.Id, Resource.Exotics, 1, Content.Trade));
-            long acted = house.Treasury.Total; int foretold = YearAhead.For(tc, Content)!.Net.Credits;   // what the bar shows as the year is ended
+            long acted = house.Treasury.Total; long foretold = YearAhead.For(tc, Content)!.Exact;   // what the bar shows as the year is ended, to the single credit
             var goodsAt = YearInBrief.Kept.ToDictionary(r => r, r => house.Treasury.Get(r)); var goodsForetold = YearInBrief.Kept.ToDictionary(r => r, r => YearAhead.For(tc, Content)!.Net.Get(r));
             tc.EndTurn(); if (w.IsDynastyDead) break; reports = tc.BeginTurn();
             if (w.Protagonist!.HouseId != house.Id) break;
@@ -101,7 +101,9 @@ public class NumbersAgreeTests
             Assert.Equal(open, acc.Open); Assert.Equal(house.Treasury.Total, acc.Close);
             Assert.Equal(acc.Change, acc.Lines.Sum(l => l.By));                       // the three parts add up to the change, to the single credit
             Assert.Equal(acted - open, acc.Acts);                                       // your own acts
-            Assert.Equal((long)foretold * Money.PerUnit, acc.AsForetold);               // the bar's small figure as you ended the year
+            // the bar's small figure as you ended the year. Moved 2026-12-05 from its hundreds: the bar keeps single credits now, a tariff's
+            // tenth and a law's share of a fleet's keep among them, so what it foretold is what the year books (docs/MONEY.md, "One ledger")
+            Assert.Equal(foretold, acc.AsForetold);
             Assert.Equal(acc.Change - acc.Acts - acc.AsForetold, acc.Besides);          // and what the turn brought besides
             // the brief says the year it is of and each part; its plinth shows the same change
             string says = YearInBrief.TreasurySays(w)!;

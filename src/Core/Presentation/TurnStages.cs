@@ -10,39 +10,60 @@ namespace Praetoria.Core.Presentation;
 /// is laid against the part that pays it (the standing ledger against the year's income, the shares of what is building against the
 /// building sites, the tutors against schooling, and so on). Each line of the turn besides is a part's change less what was foretold of
 /// it; what fell outside every part is the last line, so the lines add up to the turn besides to the single credit.
+/// <para>One ledger (docs/MONEY.md, "One ledger", the Paradox player's P1): each thing the top bar foretells is booked in a part of its
+/// own (<see cref="Foretold"/>: the standing ledger, the fleets' keep, the standing orders, the shares of the works, the household's keep,
+/// the tutors, the allowances and the seat, a relative's own earnings), so what the year booked of it can be laid beside what was
+/// foretold of it, item by item (<see cref="Items"/>). Where the system that pays one of them does other things in the same step (the
+/// household's step also pays the court's wages), the payment is a named block of its own ("book:keep"), told to the watch inside the
+/// step's block.</para>
 /// <para>The parts are the turn's own named blocks (<see cref="Perf.Time"/>), told to a watch while one is set: no line of the turn is
 /// changed to do it. Credits only, in single credits. The counters are written over, never removed (see
 /// <see cref="YearInBrief.ForetoldAtKey"/>).</para>
 /// </summary>
 public static class TurnStages
 {
-    /// <summary>The parts of the turn, in the order they are said, with the words for each.</summary>
+    /// <summary>The parts of the turn, in the order they are said, with the words for each. The first <see cref="Foretold"/> are what the
+    /// top bar foretells; the rest are what no forecast sees.</summary>
     public static readonly (string key, string says, string what)[] Parts =
     {
-        ("income", "Income and upkeep as the year turned", "What the worlds, ventures, charters and the loan brought or took when the year turned, against what the standing ledger said: yields that moved with prosperity, unrest or a siege, prices, a world won or lost."),
+        ("income", "The standing ledger as the year turned", "What the worlds, ventures, charters and the loan brought or took when the year turned, against what the standing ledger said: a law, a war, a governor or a world won or lost since you ended the year."),
+        ("upkeep", "The fleets' keep", "What the fleets cost as the year turned, against what the standing ledger said: a hull lost, laid down or laid up since you ended the year, or a law on their keep."),
         ("orders", "Your standing orders on the Exchange", "What your standing orders bought and sold at the turn of the year, against what the top bar said they would: prices that moved, a treasury that could not pay for all of it."),
         ("sites", "Building sites", "The year's shares of what is being built, against what the top bar said: a site that stalled or started again, one finished or abandoned."),
-        ("household", "The household, the court and the council", "The keep of those taken in, the stipends of the council, the court's wages, and what the steward and the marshal bought or began."),
-        ("ambitions", "Your people's own pursuits", "What the people of the house did with what they want, and a relative's own venture's earnings paid over to them."),
+        ("keep", "The household's keep and stipends", "The keep of those taken in and the stipends of the council, against what the top bar said: one taken in or gone, a post filled or left, a keep the treasury could not pay."),
+        ("tutors", "Tutors", "What the tutors were paid, against what the top bar said: a tutor engaged or let go."),
+        ("allowances", "Allowances and your seat", "The allowances to the family and the keep of your seat, against what the top bar said: one come of age, married out or dead, or an allowance the treasury could not pay."),
+        ("holders", "A relative's own venture", "A relative's own venture's earnings paid over to them, against what the top bar said."),
+        ("household", "The court, the council and the steward", "The court's wages, and what the steward and the marshal bought or began."),
+        ("ambitions", "Your people's own pursuits", "What the people of the house did with what they want."),
         ("houses", "The other houses", "What the other houses did at the turn of the year that touched your treasury: a purchase, a payment, a sale."),
         ("senate", "The Senate, edicts and the law", "What the Senate's motions, the edicts and the law of single worlds took or gave."),
         ("offices", "Offices, commands and the courts", "Stipends and pay of office, commands, triumphs, charges, the courts' rulings and the magistrates."),
         ("life", "Lives, the throne and feuds", "Physicians, the throne's hold, emergency powers and blood between houses."),
-        ("wealth", "Allowances, your seat and dealings between houses", "The allowances to the family, the keep of your seat, loans and trade deals between houses, and what your people gave the house from their own purses."),
-        ("education", "Tutors and schooling", "What the tutors were paid."),
+        ("wealth", "Dealings between houses, and gifts", "Loans and trade deals between houses, and what your people gave the house from their own purses."),
+        ("education", "Schooling", "What schooling cost besides the tutors."),
         ("family", "Marriages, births and deaths", "Dowries, weddings, funerals, inheritances and the family's own doings."),
-        ("fleets", "Fleets, battles and raids", "The fleets' keep against what the standing ledger said, battles, conquests, raiders and the nations beyond the Reach."),
+        ("fleets", "Battles and raids", "Battles, conquests, raiders and the nations beyond the Reach."),
         ("market", "The market and the Exchange", "The year's prices, ventures' offers, the companies' dividends and their cash."),
     };
+    /// <summary>How many of <see cref="Parts"/>, from the first, are things the top bar foretells.</summary>
+    public const int Foretold = 8;
     public const string Rest = "rest";
     public const string RestSays = "Everything else at the turn", RestWhat = "What the turn did outside the parts above: the regions, the crisis, the year's own reports and the rest.";
+    /// <summary>A named block inside a step that pays one thing the top bar foretells (docs/MONEY.md, "One ledger").</summary>
+    public const string BookPrefix = "book:";
 
     /// <summary>The part of the turn a named block belongs to.</summary>
     public static string PartOf(string block) => block switch
     {
         "begin:_economy.Accrue" => "income",
+        "begin:_fleets.Tick" => "upkeep",
         "end:orders" => "orders",
         "begin:ProjectSystem.Tick" or "end:sites" => "sites",
+        "book:keep" => "keep",
+        "book:tutors" => "tutors",
+        "book:allowances" or "book:seat" => "allowances",
+        "book:holders" => "holders",
         "end:household" => "household",
         "end:ambitions" => "ambitions",
         "end:npc" => "houses",
@@ -52,7 +73,7 @@ public static class TurnStages
         "end:wealth" => "wealth",
         "end:education" => "education",
         "end:courtship" or "end:dynasty" or "end:family" or "end:disown" or "end:houses" => "family",
-        "begin:_fleets.Tick" or "begin:_fleets.ResolveBattles" or "begin:PirateSystem.AfterBattles" or "begin:_fleets.ResolveConquests" or "begin:_fleets.UpdateIntel" or "begin:_pirates.Tick" or "begin:_nations.BeforeBattles" or "begin:_nations.Tick" => "fleets",
+        "begin:_fleets.ResolveBattles" or "begin:PirateSystem.AfterBattles" or "begin:_fleets.ResolveConquests" or "begin:_fleets.UpdateIntel" or "begin:_pirates.Tick" or "begin:_nations.BeforeBattles" or "begin:_nations.Tick" => "fleets",
         "begin:_market.Tick" or "begin:_companies.Tick" or "begin:_ventures.Tick" => "market",
         _ => Rest
     };
@@ -61,37 +82,59 @@ public static class TurnStages
     private static string ForetoldKey(string part) => "year_stage_foretold:" + part;
     private static string LastKey(string part) => "year_last:stage:" + part;
     private static string LastForetoldKey(string part) => "year_last:stage_foretold:" + part;
+    private static string UnpaidKey(string part) => "year_stage_unpaid:" + part;
+    private static string LastUnpaidKey(string part) => "year_last:stage_unpaid:" + part;
     private const string AtKey = "year_stage_at", LastKeptKey = "year_last:stage:kept";
 
-    private sealed class Watch { public World W = null!; public string HouseId = ""; public long Last; public int Depth; }
+    private sealed class Watch { public World W = null!; public string HouseId = ""; public long Last; public readonly List<string> Open = new(); }
     [ThreadStatic] private static Watch? _on;
 
-    /// <summary>The part of the year ahead each line of it is paid in, in single credits: the standing ledger's fleets and fuel in the
-    /// fleets' part and the rest of it in the year's income; what goes out this year only in the part that pays it; the orders in theirs.</summary>
-    private static string ForetoldPartOf(string what) =>
+    /// <summary>The part of the year ahead each of its outgoings is paid in: what goes out this year only in the building sites, the
+    /// household's in the step that pays each.</summary>
+    public static string ForetoldPartOf(string what) =>
         what.StartsWith("building ", StringComparison.Ordinal) || what.StartsWith("hastening ", StringComparison.Ordinal) || what.StartsWith("a gang hastening ", StringComparison.Ordinal) ? "sites"
-        : what == "tutors" ? "education"
-        : what == "the household's keep and stipends" ? "household"
-        : what == "allowances to the family" || what.StartsWith("the keep of the ", StringComparison.Ordinal) ? "wealth"
-        : what.StartsWith("the earnings of the ", StringComparison.Ordinal) ? "ambitions"
+        : what == "tutors" ? "tutors"
+        : what == "the household's keep and stipends" ? "keep"
+        : what == "allowances to the family" || what.StartsWith("the keep of the ", StringComparison.Ordinal) ? "allowances"
+        : what.StartsWith("the earnings of the ", StringComparison.Ordinal) ? "holders"
         : Rest;
+
+    /// <summary>What the year ahead foretells of each part, in single credits: the standing ledger's fleets and fuel in the fleets' keep and
+    /// the rest of it in the year's income; what goes out beside it in the part that pays it; the orders in theirs. They add up to
+    /// <see cref="YearAhead.Exact"/>.</summary>
+    public static Dictionary<string, long> ForetoldOf(YearAhead ahead)
+    {
+        var by = new Dictionary<string, long>(StringComparer.Ordinal);
+        void Lay(string part, long credits) { if (credits != 0) by[part] = by.GetValueOrDefault(part) + credits; }
+        foreach (var l in ahead.Ledger.Lines) Lay(l.Kind is "fleet" or "fuel" ? "upkeep" : "income", (long)l.Delta.Credits * Money.PerUnit + l.Delta.Coin);
+        // single credits the ledger keeps with no line of their own are the year's income's
+        Lay("income", ahead.Ledger.Coin - ahead.Ledger.Lines.Sum(l => (long)l.Delta.Coin));
+        foreach (var (what, cost) in ahead.Outgoings) Lay(ForetoldPartOf(what), -((long)cost.Credits * Money.PerUnit + cost.Coin));
+        foreach (var (_, delta) in ahead.Orders) Lay("orders", (long)delta.Credits * Money.PerUnit + delta.Coin);
+        return by;
+    }
 
     /// <summary>Called as the head ends the year, after what the top bar foretold is kept: the year's parts begin at nought, what was
     /// foretold is laid against them, and the watch is set.</summary>
     public static void Begin(World w, YearAhead? ahead)
     {
         if (w.Protagonist == null || w.House(w.Protagonist.HouseId) == null) return;
-        foreach (var (key, _, _) in Parts) { w.WorldCounters[Key(key)] = 0; w.WorldCounters[ForetoldKey(key)] = 0; }
+        foreach (var (key, _, _) in Parts) { w.WorldCounters[Key(key)] = 0; w.WorldCounters[ForetoldKey(key)] = 0; w.WorldCounters[UnpaidKey(key)] = 0; }
         w.WorldCounters[Key(Rest)] = 0; w.WorldCounters[ForetoldKey(Rest)] = 0;
-        if (ahead != null)
-        {
-            void Lay(string part, int hundreds) { if (hundreds != 0) w.WorldCounters[ForetoldKey(part)] = w.Counter(ForetoldKey(part)) + hundreds * Money.PerUnit; }
-            foreach (var l in ahead.Ledger.Lines) Lay(l.Kind is "fleet" or "fuel" ? "fleets" : "income", l.Delta.Credits);
-            foreach (var (what, cost) in ahead.Outgoings) Lay(ForetoldPartOf(what), -cost.Credits);
-            foreach (var (_, delta) in ahead.Orders) Lay("orders", delta.Credits);
-        }
+        if (ahead != null) foreach (var (part, credits) in ForetoldOf(ahead)) w.WorldCounters[ForetoldKey(part)] = (int)Math.Clamp(credits, int.MinValue, int.MaxValue);
         w.WorldCounters[AtKey] = w.Turn;
         Resume(w);
+    }
+
+    /// <summary>Something the top bar foretold that the treasury could not pay when the year came to it: an allowance, a keep, a tutor's
+    /// fee, a share of a work that stalled, a relative's earnings paid over only in part. Told by the system that pays it, while the year
+    /// is watched; the item says it (<see cref="Item.Unpaid"/>), so a shortfall is not taken for a forecast that was wrong.</summary>
+    public static void Unpaid(World w, string part, Resources cost) => Unpaid(w, part, (long)cost.Credits * Money.PerUnit + cost.Coin);
+    /// <inheritdoc cref="Unpaid(World, string, Resources)"/>
+    public static void Unpaid(World w, string part, long credits)
+    {
+        if (credits <= 0 || _on is not { } on || !ReferenceEquals(on.W, w)) return;
+        w.WorldCounters[UnpaidKey(part)] = (int)Math.Clamp(w.Counter(UnpaidKey(part)) + credits, int.MinValue, int.MaxValue);
     }
 
     /// <summary>The watch is set again (as the next year opens, the second half of the turn).</summary>
@@ -121,15 +164,35 @@ public static class TurnStages
         {
             w.WorldCounters[LastKey(part)] = kept ? w.Counter(Key(part)) : 0;
             w.WorldCounters[LastForetoldKey(part)] = kept ? w.Counter(ForetoldKey(part)) : 0;
+            w.WorldCounters[LastUnpaidKey(part)] = kept ? w.Counter(UnpaidKey(part)) : 0;
         }
         w.WorldCounters[LastKeptKey] = kept ? 1 : 0;
     }
 
+    /// <summary>A block opens or closes. A step's block is credited with what moved while it was open; a "book:" block inside it is
+    /// credited with what moved inside it, and the step with the rest.</summary>
     private static void Told(string block, bool opens)
     {
         if (_on is not { } on) return;
-        if (opens) { if (on.Depth++ == 0) Credit(on, Rest); }
-        else if (on.Depth > 0 && --on.Depth == 0) Credit(on, PartOf(block));
+        bool book = block.StartsWith(BookPrefix, StringComparison.Ordinal);
+        if (opens)
+        {
+            if (on.Open.Count == 0) Credit(on, Rest);
+            else if (book) Credit(on, Outer(on));
+            on.Open.Add(block);
+        }
+        else if (on.Open.Count > 0)
+        {
+            on.Open.RemoveAt(on.Open.Count - 1);
+            if (book) Credit(on, PartOf(block));
+            else if (on.Open.Count == 0) Credit(on, PartOf(block));
+        }
+    }
+    /// <summary>The part what moves now is credited to: the innermost "book:" block open, else the outermost step.</summary>
+    private static string Outer(Watch on)
+    {
+        for (int i = on.Open.Count - 1; i >= 0; i--) if (on.Open[i].StartsWith(BookPrefix, StringComparison.Ordinal)) return PartOf(on.Open[i]);
+        return PartOf(on.Open[0]);
     }
     private static void Credit(Watch on, string part)
     {
@@ -154,5 +217,24 @@ public static class TurnStages
         long rest = besides - lines.Sum(l => l.By);
         if (rest != 0) lines.Add(new YearInBrief.AccountLine(RestSays, rest, RestWhat));
         return lines;
+    }
+
+    /// <summary>One thing the top bar foretold, last year: what it was, what was foretold of it, what the year then booked of it, and what
+    /// of it the treasury could not pay when the year came to it, in single credits.</summary>
+    public sealed record Item(string Key, string Says, string What, long AsForetold, long AsBooked, long Unpaid = 0)
+    {
+        /// <summary>What was booked beyond what was foretold (below nought: less came in, or more went out).</summary>
+        public long Off => AsBooked - AsForetold;
+        /// <summary>What the year changed of it besides what the treasury could not pay: a law, a world, a hull, one of the household.
+        /// Nought when the year booked what was foretold, or all it could of it.</summary>
+        public long Changed => Off - Unpaid;
+    }
+    /// <summary>Last year, item by item: each thing the top bar foretold as the head ended the year, and what the year booked of it
+    /// (docs/MONEY.md, "One ledger"). Only the items that were foretold or booked; empty when the year was turned before they were kept.</summary>
+    public static IReadOnlyList<Item> Items(World w)
+    {
+        if (w.Counter(LastKeptKey) != 1) return Array.Empty<Item>();
+        return Parts.Take(Foretold).Select(p => new Item(p.key, p.says, p.what, w.Counter(LastForetoldKey(p.key)), w.Counter(LastKey(p.key)), w.Counter(LastUnpaidKey(p.key))))
+            .Where(i => i.AsForetold != 0 || i.AsBooked != 0).ToList();
     }
 }

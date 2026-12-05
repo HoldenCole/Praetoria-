@@ -304,7 +304,9 @@ public sealed class VentureSystem
         foreach (var b in w.Businesses.Values.Where(b => b.HeldById.Length > 0).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             var holder = HolderOf(w, b); var owner = w.House(b.OwnerId); if (holder == null || owner == null) { b.HeldById = ""; continue; }
-            int pay = Math.Min(Math.Max(0, Earnings(w, b)), Math.Max(0, owner.Treasury.Credits)); if (pay <= 0) continue;
+            int earned = Math.Max(0, Earnings(w, b)), pay = Math.Min(earned, Math.Max(0, owner.Treasury.Credits));
+            if (owner.Id == w.Protagonist?.HouseId) Presentation.TurnStages.Unpaid(w, "holders", (long)(earned - pay) * Money.PerUnit);
+            if (pay <= 0) continue;
             owner.Treasury.Credits -= pay; holder.Purse += pay; Bump(w, HeldIncomeCounter, pay);
         }
     }

@@ -8,7 +8,7 @@
    Shares. Rules go in "i" tooltips; sections and rows, never cards. *@
 @{
     var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var t = c.Trade;
-    int yearNet = HouseScreen.YearNet(G, w, house);
+    long yearNet = HouseScreen.YearExact(G, w, house);   // to the single credit, as the top bar says it (docs/MONEY.md, "One ledger")
     var mk = m.Market;
     var mover = mk?.Goods.OrderByDescending(g => Math.Abs(g.ChangePct)).FirstOrDefault();
     // the wars the market feels: between the houses, and the Reach's own beyond it (MarketSystem counts both; docs/PERSONA_PLAYTEST.md B6)
@@ -21,7 +21,7 @@
     static int Against(GoodLine g) => g.Base > 0 ? (int)Math.Round(100 * (g.Price - g.Base) / g.Base) : 0;
     var dearest = goods.OrderByDescending(Against).FirstOrDefault(); var cheapest = goods.OrderBy(Against).FirstOrDefault();
     var lacking = goods.Where(g => g.Held <= 0 && g.NetPerTurn < 0).OrderBy(g => g.NetPerTurn).FirstOrDefault();
-    int ventures = m.Businesses?.Count ?? 0, earning = m.Businesses?.Sum(x => x.Earnings) ?? 0, sites = m.Assets?.Projects.Count ?? 0, net = m.Ledger?.Net.Credits ?? 0;
+    int ventures = m.Businesses?.Count ?? 0, earning = m.Businesses?.Sum(x => x.Earnings) ?? 0, sites = m.Assets?.Projects.Count ?? 0; long net = m.Ledger?.Lines.Sum(l => HouseScreen.X(l.Delta)) ?? 0;
     string terms = mk == null ? "" : mk.OwnMarket ? "through your own market" : "through the caravaneers";
     string story, storyTone;
     if (mk == null) { story = "There is no market in this age."; storyTone = ""; }
@@ -38,8 +38,8 @@
 
     var figures = new List<WindowHeader.Figure>
     {
-        new("credits", Money.Held(house.Treasury), "To trade with", m.Treasury.Insolvent ? "ember" : "brass", Delta: yearNet == 0 ? "" : HouseScreen.Sg(yearNet),
-            Tip: $"[credits] Credits to trade with\nIn the treasury: {Money.Held(house.Treasury)}\nThe house clears a year: {HouseScreen.Sg(net)}{(net != yearNet ? $"\nThe household, the works of this year and the standing orders: {HouseScreen.Sg(yearNet - net)}" : "")}\nThe year ahead: {HouseScreen.Sg(yearNet)}\nThe year ahead is the top bar's small figure, before anything you do in the year. The House window's Ledger has every line.")
+        new("credits", Money.Held(house.Treasury), "To trade with", m.Treasury.Insolvent ? "ember" : "brass", Delta: yearNet == 0 ? "" : HouseScreen.SgX(yearNet),
+            Tip: $"[credits] Credits to trade with\nIn the treasury: {Money.Held(house.Treasury)}\nThe house clears a year: {HouseScreen.SgX(net)}{(net != yearNet ? $"\nThe household, the works of this year and the standing orders: {HouseScreen.SgX(yearNet - net)}" : "")}\nThe year ahead: {HouseScreen.SgX(yearNet)}\nThe year ahead is the top bar's small figure, before anything you do in the year. The House window's Ledger has every line.")
     };
     if (mk != null)
     {

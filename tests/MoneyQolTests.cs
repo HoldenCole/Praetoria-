@@ -146,7 +146,10 @@ public class MoneyQolTests
         var ahead = YearAhead.For(tc, Content)!;
         var line = Assert.Single(ahead.Orders); Assert.Equal(5, line.delta.Helium3); Assert.True(line.delta.Credits < 0);
         Assert.Equal(5, ahead.ByOrders(Resource.Helium3));
-        var (n, exact, _) = StandingOrders.Preview(w, t, o); Assert.Equal(5, n); Assert.Equal(-(int)((exact + Money.PerUnit - 1) / Money.PerUnit), line.delta.Credits);
+        var (n, exact, _) = StandingOrders.Preview(w, t, o); Assert.Equal(5, n);
+        // the order's price to the single credit, as the year books it. Moved 2026-12-05 from the price rounded up to the next hundred:
+        // the year ahead now keeps single credits, so what it foretells is what the order costs (docs/MONEY.md, "One ledger")
+        Assert.Equal(-exact, (long)line.delta.Credits * Money.PerUnit + line.delta.Coin); Assert.Equal(-exact, ahead.ByOrdersExact);
 
         long total = mine.Treasury.Total; StandingOrders.Run(w, t);
         Assert.Equal(5, mine.Treasury.Helium3); Assert.Equal(total - exact, mine.Treasury.Total);

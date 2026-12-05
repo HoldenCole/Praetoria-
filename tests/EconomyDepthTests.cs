@@ -285,7 +285,9 @@ public class EconomyDepthTests
         var w = Reach(credits: 30); var cat = Catalog(); var v = Ventures(); var eco = new Economy(cat, v);
         eco.Reckon(w);
         var vega = w.House("vega")!; var corwin = w.House("corwin")!;
-        Assert.Equal(30 + (int)(10 * 1.5 * 2 / 3) + Wealth.PlanetValue + 10, vega.Wealth);          // credits, materials at two-thirds of the market's price, a world at par
+        // credits, materials at the market's price, a world at par. Moved 2026-12-05 from two-thirds of the market's price: goods in store
+        // now count at this year's price, the one the stores, the ledger and the top bar give a unit (docs/MONEY.md, "One ledger")
+        Assert.Equal(30 + (int)(10 * 1.5) + Wealth.PlanetValue + 10, vega.Wealth);
         Assert.True(vega.Wealth > corwin.Wealth);
         Assert.Equal(1, w.Counter("wealth_rank")); Assert.True(w.HasFlag("richest:vega"));
         Assert.Equal("comfortable", Wealth.Tier(vega.Wealth));

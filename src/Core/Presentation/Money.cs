@@ -53,6 +53,8 @@ public static class Money
     public static int ToBooks(long credits) => (int)Math.Clamp((credits + PerUnit / 2) / PerUnit, int.MinValue, int.MaxValue);
     /// <summary>A sum already reckoned in single credits, as a bare number: 2595 is "2,595".</summary>
     public static string Exact(long credits) => credits < 0 ? "−" + N(-credits) : N(credits);
+    /// <summary>A change already reckoned in single credits, with its sign and the true minus: "+2,595", "−75", "0".</summary>
+    public static string SignedExact(long credits) => credits > 0 ? "+" + N(credits) : credits < 0 ? "−" + N(-credits) : "0";
     /// <summary>An amount that is already in single credits (a servant's wage): "1 credit", "6 credits".</summary>
     public static string Coin(long credits) => credits == 1 ? "1 credit" : N(credits) + " credits";
 }
