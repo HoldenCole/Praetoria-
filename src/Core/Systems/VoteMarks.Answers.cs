@@ -145,6 +145,10 @@ public static partial class VoteMarks
     /// <summary>The first year the word may be kept, and the last: <see cref="RepealYears"/> from the year the chamber will hear it, and a
     /// year more for each in which it could not hear a motion of the player's house (<see cref="RepealBlocked"/>).</summary>
     private static (int from, int by) RepealYearsOf(World w, string key, string lawId) { int from = Math.Max(w.Counter(key), Opens(w, lawId)); return (from, from + RepealYears - 1 + w.Counter(BlockedKey(key))); }
+    /// <summary>The player's words to move a repeal, as they stand (the obligations on You, docs/QOL_PLAYTEST.md, item 22): to which house,
+    /// the law in a sentence, the turn the word was given, the first year it may be kept and the last.</summary>
+    public static List<(string HouseId, string Law, int Given, int From, int By)> RepealsPromised(World w) =>
+        RepealKeys(w).Select(k => { var (h, l, _) = Parse(k); var (from, by) = RepealYearsOf(w, k, l); return (HouseId: h, Law: LawOf(SenateActs.Of(w).Law(l)), Given: w.Counter(k), From: from, By: by); }).Where(x => x.HouseId.Length > 0).ToList();
     /// <summary>Why the player's house could not have moved the repeal this year, for a reason not of its choosing, or null: no voice in
     /// the Senate (ProposeMotionCommand: no door, its head abroad), rule by decree, the docket full with other houses' business, or a motion
     /// of its own still before the Senate that was moved before the word could be kept.</summary>

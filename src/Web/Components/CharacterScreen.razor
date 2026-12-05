@@ -16,6 +16,8 @@
     var friends = m.Connections.Where(x => x.Disposition > 0).OrderByDescending(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
     var rivals = m.Connections.Where(x => x.Disposition < 0).OrderBy(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
     int tieCount = friends.Count + rivals.Count;
+    // what your house has promised and is owed, each with where it stands (docs/QOL_PLAYTEST.md, item 22)
+    var promises = Obligations.Of(w, c); int promisesAtRisk = promises.Count(o => o.Tone == "warn");
     int valour = w.Counter(FleetSystem.ValourKey(p.Id)); string style = SetCommandStyleCommand.StyleOf(p);
     // The picture (docs/DASHBOARDS.md): what you are, what state you are in, and what you are best at.
     int cap = LifeSystem.Cap(p.Age), renown = LifeSystem.Renown(p); string healthName = LifeSystem.HealthName(p.Health);
@@ -62,6 +64,7 @@
         new("life", "A life", "heart-organ", alarm != null ? "!" : "", alarm != null, Tip: "Your service, your health and renown, your old friends and enemies, and what you have done"),
         new("family", "Family", "family-tree", livingKin > 0 ? livingKin.ToString() : "", Tip: "Your spouse and your children"),
         new("ties", "Relations", "shaking-hands", tieCount > 0 ? tieCount.ToString() : "", Tip: "Those outside your house who think well of you, and those who think ill, each with why"),
+        new("promises", "Promises", "tied-scroll", promises.Count > 0 ? promises.Count.ToString() : "", promisesAtRisk > 0, Hidden: promises.Count == 0 && _tab != "promises", Tip: "What your house has promised and is owed: votes, repeals and favours, each with where it stands"),
         new("learning", "Learning", "open-book", Tip: "Your skills, what feeds them this year, and what you study"),
         new("record", "Record", "scroll-unfurled", mine.Count > 0 ? mine.Count.ToString() : "", Hidden: mine.Count == 0 && _tab != "record", Tip: "What the chronicle has written of you")
     };
@@ -182,6 +185,20 @@
                 </Section>
             }
         }
+        else if (_tab == "promises")
+        {
+            <Section Title="Promised and owed" Count="@promises.Count.ToString()" Info="Every word your house has given on a vote or a repeal, every word given to it, and the favours it owes and is owed, each with where it stands. A word kept is remembered well; one broken costs the regard of the house it was given to, and that house takes no word of yours on a vote for some years."
+                     IsEmpty="@(promises.Count == 0)" EmptyIcon="tied-scroll" EmptyLine="Your house has promised nothing, and is owed nothing." data-obligations="@promises.Count">
+                @foreach (var o in promises)
+                {
+                    string target = "houses:" + o.HouseId; var oh = w.House(o.HouseId);
+                    <Row Name="@o.What" SubText="@o.Status" Wrap="true" Class="@($"you-ob {(o.Tone == "warn" ? "ui-down" : o.Tone == "good" ? "ui-up" : "")}")" data-obligation="@o.Kind" data-obligation-house="@o.HouseId">
+                        <Picture><span class="ui-medal"><Icon Name="@ObIcon(o.Kind)" Tone="@(o.Tone == "warn" ? "ember" : "brass")" Size="20" /></span></Picture>
+                        <Action>@if (oh != null) { <Link Label="@oh.Name" Tip="@($"Open the page of {oh.Name}")" OnClick="() => OnGo.InvokeAsync(target)" /> }</Action>
+                    </Row>
+                }
+            </Section>
+        }
         else if (_tab == "learning") { <LearningPanel /> }
         else
         {
@@ -204,7 +221,8 @@
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) OpenOn(Tab); } }
-    private void OpenOn(string tab) { if (tab is "life" or "family" or "learning" or "ties" or "record") _tab = tab; }
+    private void OpenOn(string tab) { if (tab is "life" or "family" or "learning" or "ties" or "promises" or "record") _tab = tab; }
+    private static string ObIcon(string kind) => kind switch { Obligations.YourVote or Obligations.TheirVote => "vote", Obligations.Repeal => "scroll-quill", Obligations.Stand => "flying-flag", Obligations.Place => "crown", _ => "shaking-hands" };
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     private static string Pc(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
