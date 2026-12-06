@@ -12,7 +12,7 @@
     int earns = mine.Sum(b => b.Earnings), worth = mine.Sum(b => b.Value); long earnsX = mine.Sum(b => b.EarnsExact); bool embargoed = SenateSystem.Embargoed(w, w.Protagonist!.HouseId);
     // one count, of kinds, with its meaning (round 2, K-11: "42 could be founded" was places, beside "1 can be founded now", kinds)
     int kindsNow = open.Select(v => v.DefId).Distinct().Count(), kindsLack = (m.Ventures ?? new List<VentureOption>()).Select(v => v.DefId).Distinct().Count() - kindsNow;
-    string foundSays = (kindsNow == 0 ? "None can be founded now" : $"{kindsNow} can be founded now") + (kindsLack > 0 ? $"; {kindsLack} {(kindsNow == 0 ? "" : "more ")}need a world, a rank, coin or goods the house lacks" : "");
+    string foundSays = (kindsNow == 0 ? "None can be founded now" : $"{kindsNow} can be founded now") + (kindsLack > 0 ? $"; {kindsLack} {(kindsNow == 0 ? "" : "more ")}need what the house lacks" : "");
     var settleOn = new[] { w.Protagonist! }.Concat(WealthSystem.Members(w, w.House(w.Protagonist!.HouseId)!).Where(k => k.Id != pid)).ToList();
     var boards = w.Companies.Where(x => !x.Chartered && x.ControllerId == w.Protagonist!.HouseId).OrderBy(x => x.Id, StringComparer.Ordinal).ToList(); if (boards.All(x => x.Id != _payFrom)) _payFrom = string.Empty;
     // one row a kind of venture, with where it could be founded (docs/QOL_PLAYTEST.md 9): its places now, the best first, or why it can be
@@ -151,7 +151,7 @@
 }
 
 <Section Title="Found a venture" Count="@kinds.Count.ToString()" Info="One row a kind of venture: what it would earn at this year's prices where it would do best, and how long until it has paid for itself. What it yields is goods, not coin; prices move. Click a row to put it in the order bar, where you choose where to found it, with what it costs and the Found plate. A company you direct can pay for it from its own cash, and the venture is then the company's.">
-    <Right><span data-found-count="@kindsNow">@foundSays</span></Right>
+    <Right><span data-found-count="@kindsNow" title="@(kindsLack > 0 ? $"{kindsLack} more need a world, a rank, coin or goods the house lacks: untick Possible now to see them, with why not" : null)">@foundSays</span></Right>
     <ChildContent>
     @if (boards.Count > 0)
     {
@@ -188,7 +188,7 @@
                 <tr class="@(on ? "on" : "") @(can ? "" : "ex-locked")" data-found-kind="@k.DefId" data-found-places="@k.Places.Count" data-earns="@v.PerYear" title="@($"{v.Name}: {v.Description}{(v.Sector.Length > 0 ? $" ({v.Sector})" : "")}{(v.Swing.Length > 0 ? $"\n{v.Swing}" : "")}\nEarns {Money.SignedExact(v.EarnsExact)} a year at the price your house would get, {Money.SignedExact(v.MarketExact)} at the market's price{(v.SaleSays.Length > 0 ? $": {v.SaleSays}" : "")}.{(v.Flood.Length > 0 ? $"\n{v.Flood}" : "")}{(can ? $"\nCan be founded at {string.Join(", ", k.Places.Select(x => x.SystemName))}" : $"\nNot now: {v.Refusal}")}\nkey: Click to put it in the order bar")" @onclick="() => _pick = kid">
                     <td>@if (can) { <Icon Name="factory" Tone="@(v.PerYear > 0 ? "brass" : "ivory")" Size="16" /> } else { <Icon Name="padlock" Tone="ivory" Size="14" /> }@v.Name</td>
                     <td class="ex-td-l">@(can ? v.SystemName : "nowhere now")@if (k.Places.Count > 1) { <small> and @(k.Places.Count - 1) more</small> }</td>
-                    <td class="@(v.PerYear > 0 ? "ui-up" : "ui-warn-t")" data-market-year="@v.MarketExact">@Money.SignedExact(v.EarnsExact)@if (v.MarketExact != v.EarnsExact) { <small class="ui-mute" title="At the market's price, before your spread and your own weight on it">&nbsp;market @Money.SignedExact(v.MarketExact)</small> }@if (v.Swing.Length > 0) { <small class="ex-swing" data-swing title="@v.Swing">&nbsp;swings</small> }@if (v.Flood.Length > 0) { <small class="ui-warn-t" data-flood title="@v.Flood">&nbsp;floods</small> }</td>
+                    <td class="@(v.PerYear > 0 ? "ui-up" : "ui-warn-t")" data-market-year="@v.MarketExact">@Money.SignedExact(v.EarnsExact)@if (v.Swing.Length > 0) { <small class="ex-swing" data-swing title="@v.Swing">&nbsp;swings</small> }@if (v.Flood.Length > 0) { <small class="ui-warn-t" data-flood title="@v.Flood">&nbsp;floods</small> }@if (v.MarketExact != v.EarnsExact) { <small class="ui-mute ex-mkt" title="At the market's price, before your spread and your own weight on it">market @Money.SignedExact(v.MarketExact)</small> }</td>
                     @* a kind that swings or floods: its payback as a range over the last five years, this year's figure on hover (round 2, K-04) *@
                     <td title="@(v.RangeSays.Length > 0 ? v.RangeSays : null)" data-payback-span="@(v.PaybackSpan.Length > 0 ? v.PaybackSpan : null)">@(v.PaybackSpan.Length > 0 ? v.PaybackSpan : v.Payback)</td>
                     <td>@(v.BuildTurns <= 0 ? "at once" : v.BuildTurns == 1 ? "a year" : $"{v.BuildTurns} years")</td>
@@ -229,7 +229,8 @@
     var cspec = c.Holdings.Spec(StakeClaimCommand.Spec); int cbase = cspec?.BaseYield.Materials ?? 0, ckeep = cspec?.Upkeep.Credits ?? 0;
     <div data-claims>
     <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness, one claim a house: a belt your house has staked is marked yours. Each further claim in a belt yields less, and staking one costs {ClaimSystem.StakeYears} years of what it would bring up, so a rich belt costs more than a poor one.")">
-        <Right><span title="@($"Each good a claim would bring up a year, at this year's price, times {ClaimSystem.StakeYears}; the materials the stake takes are counted against it. Hover a price for its parts.")">One claim a belt for each house · a claim costs @ClaimSystem.StakeYears years of what it would bring up, at this year's prices, and <b>@c.Businesses.Finance.ClaimMaterials</b> materials: never less than <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits</span></Right>
+        @* short enough for the head at 1600 by 1000 (round 2, after the merge: it ran past the window's edge); the whole rule on hover *@
+        <Right><span data-claim-rule title="@($"One claim a belt for each house. A claim costs {ClaimSystem.StakeYears} years of what it would bring up, at this year's prices, and {c.Businesses.Finance.ClaimMaterials} materials: never less than {Money.Show(c.Businesses.Finance.ClaimCredits)} credits. Each good is counted at this year's price, times {ClaimSystem.StakeYears}; the materials the stake takes are counted against it. Hover a price for its parts.")">One a belt for each house · costs @ClaimSystem.StakeYears years of what it brings up, and @c.Businesses.Finance.ClaimMaterials materials</span></Right>
         <ChildContent>
         @* the list keeps its order when a claim is staked, and the belt staked stays in the order bar (round 1, K-19: "the list re-sorts") *@
         @{ var claimsOrdered = cl.OrderBy(k => k.InReach ? 0 : 1).ThenByDescending(k => k.Belt).ThenBy(k => k.Lanes).ThenBy(k => k.SystemName, StringComparer.Ordinal).ToList();

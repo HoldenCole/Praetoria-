@@ -93,7 +93,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
       const twoSaid = /clears ([+−-][\d,]+) a year before the instalment, and ([+−-][\d,]+) after it/.exec(est.lede);
       if (twoSaid) check(num(twoSaid[2]) === est.clears && num(twoSaid[1]) - num(twoSaid[2]) === -row('Of that, the loan\'s instalment: '), `year ${y}: the lede's "${twoSaid[1]} a year before the instalment, and ${twoSaid[2]} after it" are what the ledger clears with and without the instalment (${row('Of that, the loan\'s instalment: ')})`);
       const clearsSaid = twoSaid ? null : /clears ([+−-][\d,]+) a year/.exec(est.lede); if (clearsSaid) check(num(clearsSaid[1]) === est.clears, `year ${y}: the lede's "clears ${clearsSaid[1]} a year" is what the ledger clears`);
-      const aheadSaid = /the year ahead comes to ([+−-]?[\d,]+)/.exec(est.lede); if (aheadSaid) check(num(aheadSaid[1]) === est.ahead, `year ${y}: the lede's year ahead (${aheadSaid[1].replace(/,$/, "")}) is the plinth's`);
+      const aheadSaid = /the year ahead comes to [^=.]*= ([+−-]?[\d,]+)/.exec(est.lede) || /the year ahead comes to ([+−-]?[\d,]+)/.exec(est.lede); if (aheadSaid) check(num(aheadSaid[1]) === est.ahead, `year ${y}: the lede's year ahead (${aheadSaid[1].replace(/,$/, "")}) is the plinth's`);
       if (est.estateClears != null) check(+est.estateClears === est.clears && (est.estateAhead == null || +est.estateAhead === est.ahead), `year ${y}: the Estate's land section ends on the same figures (clears ${est.estateClears}${est.estateAhead != null ? ', the year ahead ' + est.estateAhead : ''})`);
       if (y === 1 || y === years) await shot(`house-estate-y${y}`);
       await page.click('[data-tab=ledger]'); await wait(900);
