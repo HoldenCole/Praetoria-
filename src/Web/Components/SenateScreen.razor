@@ -518,7 +518,7 @@
                             <Action>
                                 @if (pr.TargetType == "none" && !pr.NeedsLaw) { <Plate Label="Move it" Small="true" Icon="scroll-quill" Stop="true" Locked="@(pr.Refusal != null)" Disabled="@(pr.Refusal != null)" Need="@(pr.Refusal != null ? Cap(pr.Refusal) : "")" ShowNeed="false" Tip="@(pr.Refusal ?? "Put it before the chamber")" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" OnClick="() => MoveNone(prk)" /> }
                                 else if (sen.MoveBarred is { } barred && !picked) { <Plate Label="Move" Small="true" Icon="scroll-quill" Stop="true" Locked="true" Disabled="true" Need="@Cap(barred)" ShowNeed="false" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" Tip="@barred" /> }
-                                else if (picked) { <Plate Label="Close" Small="true" Icon="close" Stop="true" Tip="Put it away" OnClick="() => _pickMotion = null" /> }   @* Close alone, without the cost (C-20) *@
+                                else if (picked) { @* Close alone, without the cost (C-20) *@ <Plate Label="Close" Small="true" Icon="close" Stop="true" Tip="Put it away" OnClick="() => _pickMotion = null" /> }
                                 else { <Plate Label="Move" Small="true" Icon="scroll-quill" Stop="true" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" Tip="Choose what it is about, then move it" OnClick="() => _pickMotion = prk" /> }
                             </Action>
                         </Row>
