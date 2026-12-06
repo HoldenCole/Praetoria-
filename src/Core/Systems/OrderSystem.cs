@@ -331,6 +331,7 @@ public sealed class OrderSystem
     {
         h.Treasury.Credits -= CanvassCredits; w.WorldCounters[CanvassKey(nomineeId)] = w.Counter(CanvassKey(nomineeId)) + 1; w.WorldCounters[CanvassedKey(h.Id)] = w.Counter(CanvassedKey(h.Id)) + 1;
         if (nomineeId != h.Id && w.House(nomineeId) is { } n) Warm(w, n, h, 5);
+        if (SenateActs.CoinCanvassRecorded(w)) LadderSystem.BoughtConsulVotes(w, h, nomineeId);   // the strict law writes it down as votes bought (D-12)
         w.Log(nomineeId == h.Id ? $"{h.Name} spends {Money.Credits(CanvassCredits)} on the voters in its own name." : $"{h.Name} spends {Money.Credits(CanvassCredits)} on the voters in the name of {w.House(nomineeId)?.Name}.");
     }
     public static void SweepCanvass(World w) { foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("canvass:") || k.StartsWith("canvassed:")).ToList()) w.WorldCounters.Remove(k); }

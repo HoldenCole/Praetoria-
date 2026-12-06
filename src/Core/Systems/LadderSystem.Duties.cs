@@ -121,7 +121,10 @@ public static partial class LadderSystem
 
     /// <summary>Which kind of charge an office of the Reach carries, or "" if it carries none (the Admiral has the fleets).</summary>
     public static string ChargeOf(OfficeDef? def) => def == null ? "" : def.Elected ? Consul : def.Sphere == "treasury" ? Treasurer : def.Sphere == "senate" ? Speaker : "";
-    public static string[] ChoicesOf(OfficeCatalog offices, OfficeBusiness b) => b.Kind != Charge ? DutyChoices(b.Kind) : ChargeOf(offices.Def(b.RungId)) switch
+    /// <summary>The choices of a duty as this one stands. A hearing offers "whatever the law says" only for the side the law is against
+    /// (persona playtest, round 2, D-15: "The law, read plainly, is with the merchants", yet "Find for the merchants, whatever the law says").</summary>
+    public static string[] ChoicesOf(OfficeCatalog offices, OfficeBusiness b) => b.Kind == Hearing ? (b.RightId == Estate ? new[] { Law, ForHouse } : new[] { Law, ForEstate })
+        : b.Kind != Charge ? DutyChoices(b.Kind) : ChargeOf(offices.Def(b.RungId)) switch
     {
         Consul => new[] { Account, Sweep, Party }, Treasurer => new[] { Balance, Remit, Contracts }, _ => new[] { Fair, Own, Silence }
     };
@@ -395,6 +398,10 @@ public static partial class LadderSystem
     {
         if (w.House(head.HouseId) is not { } house || Standing(house, duty.Kind) is not { } kept) return (null, null);
         if (kept.Length == 0) kept = PlainChoice(duty.Kind);   // kept before any choice was made, in a game saved so: the plain work
+        if (duty.Kind == Hearing && !ChoicesOf(offices, duty).Contains(kept)) kept = Law;   // a finding "whatever the law says" for the side the law is with this year is a ruling on the law
+        if (duty.Kind == Works && DecideRefusal(w, head, kept) != null)   // the works kept: the lanes where none want repair are grain, and grain the purse cannot pay for is nothing (D-19)
+            kept = new[] { kept, Grain, Nothing }.First(c => c == Nothing || DecideRefusal(w, head, c) == null);
+        if (duty.Kind == Accounts && kept == Relief && DecideRefusal(w, head, kept) != null) kept = Straight;   // nowhere to send it: closed as they stand
         if (NewIn(w, duty) is { } fresh && duty.Kind is Hearing or Case) return (kept, "there is something new in this one: " + fresh);   // a chore with a kinsman, a rival or a bribe in it still asks
         return (kept, duty.Kind is Accounts or Works or Case ? DecideRefusal(w, head, kept) : DutyRefusal(w, offices, head, duty.Kind, kept));
     }
@@ -586,7 +593,7 @@ public static partial class LadderSystem
                         if (Hash(b.Id + ":exposed") % 4 == 0 && def != null)
                         {
                             OfficeSystem.Strip(w, def, "the Reach's contracts were let to their own house", false);
-                            PutOut(w, who, def.Name, b.Turn); MoveTrust(w, -2); if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "The Reach's contracts were let to the house itself");
+                            PutOut(w, who, def.Name, b.Turn); OfficeSystem.Barred(w, offices, who); MoveTrust(w, -2); if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "The Reach's contracts were let to the house itself");
                             who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
                             if (ours) Mark(w, who.Id == p!.Id ? ExposedFlag : KinExposedFlag);
                         }
@@ -706,7 +713,9 @@ public static partial class LadderSystem
                 if (KeptFor(w, offices, p, b) is { choice: { } kept, refusal: null })
                 {
                     string said = b.Kind == Hearing ? StakesSay(StakesOf(w, policy, null, b, kept)) : "";
+                    string? standing = house != null ? Standing(house, b.Kind) : null;
                     DecideDuty(w, offices, policy, p, b.Kind, kept); Bump(w, KeptCounter);
+                    if (house != null && standing is { Length: > 0 }) house.StandingDuties[b.Kind] = standing;   // the choice kept stays, whatever this year's case made of it (D-15)
                     if (b.Kind == Hearing) w.Log($"You heard the case before your bench as last year: {DutyLabel(kept).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");   // quiet: one line in the brief
                 }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.Kind is Hearing or Appeal or SeatKind or Charge or Desk or Posting or Brief or Ledgers or Watch).ToList())

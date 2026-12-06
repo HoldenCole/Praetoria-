@@ -22,7 +22,7 @@ public static class ElectionSystem
     public static bool Due(World w)
     {
         if (w.Turn <= 0 || w.Era == "imperium") return false;
-        if (w.Emergency is { } e) { if (w.Turn % Every == 0) e.SkippedElection = true; return false; }
+        if (w.Emergency is { } e && e.Terms != ConsulSystem.Narrow) { if (w.Turn % Every == 0) e.SkippedElection = true; return false; }   // on the short terms the Senate keeps its elections (D-01)
         return w.Turn % Every == 0 || w.Counter(OwedKey) > 0;
     }
     /// <summary>For a screen, in the year being played: years until the consuls are elected. Nought in the year it is held at the end of.</summary>
@@ -248,10 +248,54 @@ public static class ElectionSystem
             // the seats pledged to the player's house, which was not standing at the count: they were never counted for it, so the favour owed for them goes
             else if (parts.Length == 2 && parts[1] == mine && !nominees.Any(n => n.houseId == mine)) Uncounted(w, parts[0], mine, "your house was not standing when the consuls were elected");
         }
-        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("stands_for_consul:")).ToList()) w.WorldFlags.Remove(f);
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith("stands_for_consul:") || f.StartsWith(OfficeSystem.SuffectPrefix, StringComparison.Ordinal)).ToList()) w.WorldFlags.Remove(f);   // a chair a suffect was owed is filled by the count
         OrderSystem.SweepCanvass(w);
         w.WorldCounters["elections"] = w.Counter("elections") + 1; w.WorldFlags.Add("election_held"); w.WorldCounters["mark:election_held"] = w.Turn;   // marked, so the year's reports of it come in its year (docs/events/votes.md)
         w.Log($"The Senate elects its consuls: {string.Join(", ", winners.Select((kv, i) => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value}) as {consuls[Math.Min(i, consuls.Count - 1)].Name}"))}.{(nominees.Count > winners.Count ? " Also standing: " + string.Join(", ", tally.Where(kv => winners.All(x => x.Key != kv.Key)).OrderByDescending(kv => kv.Value).Select(kv => $"{w.House(kv.Key)?.Name ?? kv.Key} ({kv.Value})")) + "." : "")}");
+    }
+
+    // ---------------- the suffect consul (persona playtest, round 2, D-02) ----------------
+
+    /// <summary>The consuls' chairs left empty by a death in the term, owed a suffect.</summary>
+    public static List<OfficeDef> SuffectChairs(World w, OfficeCatalog offices) =>
+        ConsulOffices(offices).Where(d => w.HasFlag(OfficeSystem.SuffectPrefix + d.Id) && OfficeSystem.Holding(w, d.Id) == null).ToList();
+
+    /// <summary>At the end of a year that is not the consuls' count, a chair whose consul died in the term is filled: the nominees are
+    /// found as for the consulship (no house that sits in the other chair, nor one elected at the last count), counted the same way,
+    /// and the first sits out the rest of the term in the chair left empty. The "since" year is this year. A small count, kept for the
+    /// year in brief. Not under a throne, nor while emergency powers run (the chair waits for them to be laid down). Each candidate's
+    /// coin spent on the voters is spent if they are seated; a loser's still counts at the regular count. A player standing is counted,
+    /// and stands still at the regular count if not seated.</summary>
+    public static void HoldSuffect(World w, OfficeCatalog offices, Func<string, int> weight)
+    {
+        if (w.Era == "imperium" || w.Emergency != null) return;
+        var chairs = SuffectChairs(w, offices); if (chairs.Count == 0) return;
+        var mine = w.Protagonist?.HouseId;
+        var sitting = ConsulOffices(offices).Select(d => OfficeSystem.HolderHouse(w, d.Id)).Where(x => x != null).ToHashSet();
+        var nominees = Nominees(w, offices, weight).Where(n => !sitting.Contains(n.houseId)).ToList();
+        if (nominees.Count == 0) { w.Log("No house could stand to be suffect consul, and the chair stays empty for another year."); return; }
+        var tally = Tally(w, offices, weight, nominees);
+        var winners = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(chairs.Count).ToList();
+        w.ConsulCounts.RemoveAll(c => c.Suffect);
+        foreach (var (hid, votes) in tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            int seat = winners.FindIndex(x => x.Key == hid); var office = seat >= 0 ? chairs[seat] : chairs[0];
+            var who = OfficeSystem.Candidate(w, office, hid);
+            w.ConsulCounts.Add(new CountRecord { Turn = w.Turn, RungId = seat >= 0 ? office.Id : "", Rung = seat >= 0 ? office.Name : "", CharacterId = who?.Id ?? "", Name = who?.Name ?? w.House(hid)?.Name ?? hid, HouseId = hid, Votes = votes, Won = seat >= 0, Suffect = true });
+        }
+        var said = new List<string>();
+        for (int i = 0; i < winners.Count; i++)
+        {
+            var def = chairs[i]; var who = OfficeSystem.Candidate(w, def, winners[i].Key); if (who == null) continue;
+            OfficeSystem.Grant(w, def, winners[i].Key, who);
+            w.WorldFlags.Remove(OfficeSystem.SuffectPrefix + def.Id);
+            w.WorldCounters["consul_term:" + winners[i].Key] = w.Turn - w.Turn % Every;   // a suffect sits out the term, and may not stand at the next count as a consul elected at the last may not
+            w.WorldCounters.Remove(OrderSystem.CanvassKey(winners[i].Key));
+            w.WorldFlags.Remove(StandFlag(winners[i].Key));
+            said.Add($"{who.Name} of {w.House(winners[i].Key)?.Name} as {def.Name}, with {Counted.Figure(winners[i].Value)}");
+            if (winners[i].Key == mine) w.Tell("good", $"The Senate elects {(who.Id == w.ProtagonistId ? "you" : who.Name)} suffect {def.Name}, with {Counted.Of(winners[i].Value, "vote")}, to sit out the term.", "senate:offices", who.Id);
+        }
+        if (said.Count > 0) w.Log($"The Senate elects a suffect consul: {string.Join("; ", said)}.");
     }
 
     /// <summary>The seats a house pledged to the player's at the player's asking (AskAbove, backing) were never counted for it: the favour

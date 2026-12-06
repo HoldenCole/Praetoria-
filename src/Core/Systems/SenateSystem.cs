@@ -95,7 +95,9 @@ public sealed class SenateSystem
         return Door(w, h) != null;
     }
 
-    public static IEnumerable<Motion> Docket(World w) => w.Motions.Where(m => m.Open).OrderBy(m => m.ProposedTurn).ThenBy(m => m.Id, StringComparer.Ordinal);
+    public static IEnumerable<Motion> Docket(World w) => w.Motions.Where(m => m.Open).OrderBy(m => m.Consular ? 0 : 1).ThenBy(m => m.ProposedTurn).ThenBy(m => m.Id, StringComparer.Ordinal);   // a consul's own motion is heard first (D-01)
+    /// <summary>The places taken on the docket: a consul's own motion, moved from the chair, takes none (ConsulSystem).</summary>
+    public static int Places(World w) => Docket(w).Count(m => !m.Consular);
 
     /// <summary>How a rival house leans on a motion before lobbying: positive for, negative against, zero abstain. Deterministic.</summary>
     public int Lean(World w, Motion m, string houseId) => ReadCache.Active ? ReadCache.Get("lean:" + m.Id + ":" + houseId, () => LeanNow(w, m, houseId)) : LeanNow(w, m, houseId);
@@ -681,12 +683,13 @@ public sealed class SenateSystem
         LadderSystem.ChairActs(w, this);   // the Speaker orders the docket and the presiding consul speaks from the chair (docs/LADDER.md, "The chair")
         // a motion the player gave their word on in a vote for a vote is counted first: their side of the bargain is judged before the vote
         // their house owes for it is given on the player's own motion at the same count (docs/events/votes.md, "Promises", round 2)
-        var counted = Docket(w).Where(m => m.ProposedTurn < w.Turn).OrderBy(m => mine != null && w.VotePledges.Any(p => p.MotionId == m.Id && p.ByHouseId == mine && p.Bargain) ? 0 : 1).ToList();
+        var counted = Docket(w).Where(m => m.ProposedTurn < w.Turn).OrderBy(m => m.Consular ? 0 : 1).ThenBy(m => mine != null && w.VotePledges.Any(p => p.MotionId == m.Id && p.ByHouseId == mine && p.Bargain) ? 0 : 1).ToList();
         foreach (var m in counted) Resolve(w, m, mine);
         FactionSystem.SessionDone(w, counted.Count > 0, counted.Any(m => m.ProposerHouseId == mine));   // the bench fed or whipped was for this count, if it counted anything; a vote against the bench at it is remembered at the count of the player's next motion
         OfficeSystem.Tick(w, _offices);
         if (LadderSystem.Due(w, _offices)) LadderSystem.Hold(w, _offices, id => Weight(w, id));   // every fifth year the magistrates below the consulship (docs/LADDER.md), before the consuls
         if (ElectionSystem.Due(w)) ElectionSystem.Hold(w, _offices, id => Weight(w, id));   // every tenth turn the consuls are elected (docs/REPUBLIC.md)
+        else ElectionSystem.HoldSuffect(w, _offices, id => Weight(w, id));   // and in another year, a chair whose consul died is filled by a suffect (docs/REPUBLIC.md)
         w.WorldFlags.Remove("election_near"); if (w.Era != "imperium" && ElectionSystem.NextIn(w) <= 2) w.WorldFlags.Add("election_near");
         FactionSystem.Tick(w, id => Weight(w, id));
         ElectionSystem.NoteBench(w, _offices, id => Weight(w, id));   // the bench's backing in the nomination as the year opens, so a change can be said (C-05)
@@ -849,7 +852,7 @@ public sealed class SenateSystem
     /// eighth of them, with a Senate law whose option would please it, no petition already on the docket, and not lately heard.</summary>
     public void Petition(World w)
     {
-        if (_motions.Def("petition") == null || Policies.IsEmpty || Docket(w).Count() >= DocketSize || w.Motions.Any(m => m.Open && IsPetition(m))) return;
+        if (_motions.Def("petition") == null || Policies.IsEmpty || Places(w) >= DocketSize || w.Motions.Any(m => m.Open && IsPetition(m))) return;
         var houses = w.Houses.Values.Where(h => w.OfTheReach(h.Id)).ToList(); int need = Math.Max(PetitionMinHouses, houses.Count / 8);   // the houses of the Reach, whose law it would be
         foreach (var e in Policies.Estates.OrderByDescending(e => houses.Count(h => PolicySystem.Approval(w, h.Id, e.Id) <= PolicySystem.Hostile)).ThenBy(e => e.Id, StringComparer.Ordinal))
         {
@@ -965,7 +968,7 @@ public sealed class SenateSystem
     /// coffers to fill, a lawless home region, a hated rival to censure or embargo.</summary>
     private void Propose(World w, string? mine)
     {
-        if (Docket(w).Count() >= DocketSize || EdictSystem.Cowed(w, "") != null) return;   // nobody brings business while the holder rules by decree (docs/EDICTS.md)
+        if (Places(w) >= DocketSize || EdictSystem.Cowed(w, "") != null) return;   // nobody brings business while the holder rules by decree (docs/EDICTS.md)
         if (Generals(w, mine)) return;
         if (Invaded(w, mine)) return;   // an invasion from beyond: the levy of the common defence is moved (docs/BEYOND.md, "Invasions")
         if (EdictSystem.MoveAnnulment(w, this, mine)) return;   // a house an edict galls moves to have it struck down

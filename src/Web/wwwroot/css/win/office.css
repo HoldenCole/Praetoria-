@@ -124,7 +124,9 @@
 .or-panel .ui-sec { padding-right: 1.6rem; } .or-kv, .or-who, .or-traits, .or-lines, .or-figs { padding-right: 1.6rem; }
 .or-who h2 { overflow-wrap: anywhere; }
 .or-letter:hover::before { content: ""; position: absolute; inset: -.3333rem; border-radius: 3px; box-shadow: 0 0 0 2px rgba(246,226,160,.75); }
-.or-panel .or-great .ui-meter { grid-template-columns: 4.8rem minmax(4rem, 1fr) 3.6rem; }   /* the track keeps its room in the narrow panel */
+.or-panel .or-great .ui-meter { grid-template-columns: 4.8rem minmax(3rem, 1fr) auto; height: auto; min-height: 1.3333rem; }   /* the track keeps its room in the narrow panel; the figure ("12 / 40") its own width, never cut at the right (D-28) */
+/* the fade at the panel's foot falls on its padding, not on the last row (the great war's meter, D-28) */
+.or-panel-body { padding-bottom: calc(32px + .2667rem); }
 /* the clamp cuts at the padding box: the space between lines is margin, so no half of a third line shows under the second */
 .or-lines .line { padding-top: 0; padding-bottom: 0; margin: .4rem 0; } .or-lines .line::before { top: .5rem; }
 .or-lines .line:not(:last-child) { padding-bottom: 0; box-shadow: 0 .4rem 0 -1px transparent; }

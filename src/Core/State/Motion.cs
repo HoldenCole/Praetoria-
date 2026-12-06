@@ -25,6 +25,9 @@ public sealed class Motion
     public bool Vetoed { get; set; }
     /// <summary>Put off a year by the Speaker (docs/LADDER.md, "The chair"). A motion can be held over once.</summary>
     public bool HeldOver { get; set; }
+    /// <summary>Moved by a consul from the chair (ConsulSystem; persona playtest, round 2, D-01): it takes no place on the docket and is
+    /// heard first.</summary>
+    public bool Consular { get; set; }
     /// <summary>What the presiding consul said of it from the chair: +1 for, −1 against, 0 nothing.</summary>
     public int Chair { get; set; }
     public string VetoedBy { get; set; } = "";

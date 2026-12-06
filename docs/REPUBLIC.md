@@ -276,3 +276,39 @@ From the playthroughs (docs/PLAYTHROUGH.md, Medium, The Senate, P9 and P99). `Ch
 as the nomination does: each other member to whichever of the two its head thinks the better of, by seats. Strictly
 more than the leader's and the house leads. 2 influence; 15 regard with the old leader if won, 10 if lost; once in
 five years. Other houses do not challenge.
+
+## The consul's office (persona playtest, round 2, 2026-12)
+
+"The consulship, the prize of twenty years, is a duty card with three choices." Now it is an office (`ConsulSystem`,
+`ConsulPanel.razor`, `tests/R2OfficesDTests.cs`). While the player's house holds a consulship the Senate window has a **Consul**
+tab, gathering on one page:
+
+- **The term**: the years left, the colleague with the regard each holds the other in, and whether the year's business is
+  divided between you.
+- **A motion of your own**, once a year: moved from the chair, it takes no place on the docket and is heard first
+  (`Motion.Consular`, `FromChair`, `SenateSystem.Places`). It is written under Senate, Motions as any other.
+- **The veto**, once a term, with each motion it could strike and what striking it costs: the head of the house that moved
+  it thinks −6 of you (`VetoRegard`); a colleague who divided the business with you thinks the worse by the broken word
+  instead (−15, `ElectionSystem.DivisionBroken`). Presiding, you may speak for or against from the chair, as before.
+- **Your edicts**, as on Laws, Edicts.
+- **The Reach's fleet in a crisis**: while the Reach is in danger (the great war at a stage that allows the powers, or an
+  invasion), the consul may take command of the office hulls for the year (`ConsulFleetCommand`). They go back to the Admiral,
+  or the chair, when the year is out or the consul leaves the chair (`ConsulSystem.Lapse`). Not in a civil war, where the
+  Senate's sword commands them.
+- **The emergency's terms**: before the powers are asked for, the consul names them (`EmergencyTermsCommand`). *Short
+  terms*: two years, the Admiral keeps the fleet, the Senate keeps its elections and its purse (no levy without a vote), and
+  each house leans +2 to grant them. *The custom*: as the powers always were. *Wide terms*: four years, the holder commands
+  the office hulls, the Senate keeps nothing but its voice, and each house leans −2. The motion is moved from the same page.
+- **The year's charge**, the duty card, as one item of the tab.
+
+Only for the player's house, and only under the Republic.
+
+## The suffect consul (persona playtest, round 2, 2026-12)
+
+"When a consul dies, Rome elected a replacement. Here the chair sat empty for five years, or passed to an heir." An office
+is the person's: a consul who dies leaves the chair empty the day they die, and the Senate elects a suffect consul at the
+year's end, for the rest of the term (`ElectionSystem.HoldSuffect`). The nominees are found as for the consulship, less the
+house in the other chair; the count is small and kept for the year in brief (`CountRecord.Suffect`), and the "since" year is
+the year the suffect took the chair. A suffect may not stand at the next count, as a consul elected at the last may not.
+While emergency powers run the chair waits for them to be laid down. Not under a throne, where an office passes within the
+house as before.

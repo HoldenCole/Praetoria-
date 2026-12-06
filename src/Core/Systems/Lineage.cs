@@ -31,6 +31,10 @@ public static class Lineage
             var parent = father != null && mother != null ? (TakesAfterFather(c.Id) ? father : mother) : father ?? mother;
             if (parent != null) return Of(w, cat, parent, depth + 1);
         }
+        // one cast out with nowhere to go, who founded a name of their own, is still of the blood they were born to: their face and their
+        // children's do not change with the new name (a daughter's face changed the year her mother was put out of office and cast out)
+        if (c.BornHouseId.Length == 0 && w.Disownings.LastOrDefault(d => d.PersonId == c.Id && d.Kind == DisownSystem.CastOut && d.WentHow == DisownSystem.Alone && d.WentTo == c.HouseId) is { } cast)
+            return OfHouse(w, cat, cast.WasBornHouseId.Length > 0 && w.House(cast.WasBornHouseId) != null ? cast.WasBornHouseId : cast.HouseId);
         return OfHouse(w, cat, c.BornHouseId.Length > 0 && w.House(c.BornHouseId) != null ? c.BornHouseId : c.HouseId);
     }
     /// <summary>Whether a child of two known parents takes after the father (else the mother): the dice of the child's own id.</summary>

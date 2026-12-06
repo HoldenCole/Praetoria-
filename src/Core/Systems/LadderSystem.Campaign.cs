@@ -69,6 +69,15 @@ public static partial class LadderSystem
         w.Log($"{head.Name} puts {Money.Credits(cost)} of the house's behind {(who.Id == head.Id ? Pronoun.His(head) + " own canvass" : who.Name + "'s canvass")} for {office}: {CampaignName(size)}{(recorded ? ", and one that will be talked of" : "")}.");
         return fund;
     }
+    /// <summary>Coin spent on the voters at the consuls' count under a law that forbids it: written down against the head of the house that
+    /// paid, as votes bought for its own consulship or for the nominee it paid for (persona playtest, round 2, D-12).</summary>
+    public const string ConsulCount = "consul";
+    public static void BoughtConsulVotes(World w, House paid, string nomineeId)
+    {
+        if (Economy.HeadOf(w, paid) is not { } head) return;
+        string id = $"deed_consul_canvass_{w.Turn}_{head.Id}"; if (w.OfficeRecord.Any(d => d.Id == id)) return;
+        w.OfficeRecord.Add(new OfficeDeed { Id = id, CharacterId = head.Id, HouseId = paid.Id, RungId = ConsulCount, Turn = w.Turn, What = BoughtElection, AgainstId = nomineeId == paid.Id ? "" : nomineeId, Answered = false });
+    }
     private static void BoughtVotes(World w, Character who, string houseId, string rungId)
     {
         string id = $"deed_election_{w.Turn}_{who.Id}"; if (w.OfficeRecord.Any(d => d.Id == id)) return;
@@ -127,5 +136,29 @@ public static partial class LadderSystem
     {
         var candidates = Candidates(w, offices, rung); var tally = Tally(w, offices, rung, candidates, weight);
         return candidates.OrderByDescending(c => tally[c.Id]).ThenBy(c => c.Id, StringComparer.Ordinal).Select(c => (c, tally[c.Id])).ToList();
+    }
+
+    /// <summary>A rough forecast of one of the house's place at the count, as the clerks hear it, for a house with nobody at the capital to hear
+    /// the poll (persona playtest, round 2, D-13: "ten names for two seats, and no forecast"): likely elected, on the edge, or unlikely, with
+    /// its reasons in words and no figures. The house at the capital buys the poll with its figures (<see cref="CountAsItStands"/>).</summary>
+    public static (string Word, string Says) RoughForecast(World w, OfficeCatalog offices, RungDef rung, Character who, Func<string, int> weight)
+    {
+        var stands = CountAsItStands(w, offices, rung, weight); int seats = Math.Max(1, rung.Seats), place = stands.FindIndex(x => x.who.Id == who.Id);
+        if (place < 0) return ("unknown", "The clerks have not heard the name yet.");
+        bool me = who.Id == w.ProtagonistId; string you = me ? "you" : who.Name, your = me ? "your" : Pronoun.His(who), are = me ? "are" : "is";
+        var why = new List<string> { $"{Counted.Word(stands.Count)} {(stands.Count == 1 ? "name" : "names")} for {Counted.Word(seats)} {(seats == 1 ? "seat" : "seats")}" };
+        var merit = stands.Select(x => Merit(x.who)).OrderBy(m => m).ToList(); int mine = Merit(who), median = merit[merit.Count / 2];
+        why.Add(mine > median ? $"{your} speaking and record stand above most of the field" : mine < median ? $"{your} speaking and record stand below most of the field" : $"{your} speaking and record are middling in this field");
+        int rivals = RivalCampaigns(w, rung.Id).Count; if (rivals > 0) why.Add($"{Counted.Word(rivals)} {(rivals == 1 ? "rival has" : "rivals have")} coin behind {(rivals == 1 ? "a canvass" : "their canvasses")}");
+        if (CampaignOf(w, who.Id) != null) why.Add($"the house's coin is behind {(me ? "you" : Pronoun.Him(who))}");
+        string word;
+        if (stands.Count <= seats) word = "likely elected";
+        else
+        {
+            int votes = stands[place].votes, last = stands[seats - 1].votes, firstOut = stands[seats].votes;
+            word = place < seats && votes * 100 >= firstOut * 115 ? "likely elected" : place < seats || votes * 100 >= last * 85 ? "on the edge" : "unlikely";
+        }
+        string verdict = word == "likely elected" ? $"{are} likely elected" : word == "on the edge" ? $"{are} on the edge" : $"{are} unlikely to be chosen";
+        return (word, $"By what the clerks hear, {you} {verdict}: {string.Join("; ", why)}.");
     }
 }

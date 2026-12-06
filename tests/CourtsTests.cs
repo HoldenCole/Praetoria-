@@ -165,7 +165,7 @@ public class CourtsTests
             w.Turn++; Sit(w, j1, LadderSystem.Praetor); Sit(w, j2, LadderSystem.Praetor); LadderSystem.Tick(w, Offices, Content.Policies);   // no election is held here, so the bench is kept filled by hand
             foreach (var b in w.OfficeWork.Where(b => b.Turn == w.Turn && b.Kind == LadderSystem.Case && b.HouseA.Length > 0))
             {
-                Assert.InRange(b.Weight, LadderSystem.Doubtful, LadderSystem.Plain); Assert.Contains(b.Stake, new[] { LadderSystem.Damages, LadderSystem.Damages * 2, LadderSystem.Damages * 3 }); Assert.NotEqual("", b.Matter);
+                Assert.InRange(b.Weight, LadderSystem.Doubtful, LadderSystem.Plain); Assert.Contains(b.Stake, new[] { LadderSystem.Damages, LadderSystem.Damages * 2, LadderSystem.Damages * 3, LadderSystem.Damages * 4 });   // a prize may be worth four (persona playtest, round 2, D-14: each kind of case its own stakes) Assert.NotEqual("", b.Matter);
                 seen.Add(b.Weight); stakes.Add(b.Stake); matters.Add(b.Matter); cases++;
                 string says = LadderSystem.Says(w, Offices, b); Assert.Contains(Money.Credits(b.Stake) + " turn on it", says); Assert.Contains(" over ", says);
                 Assert.Contains(b.Weight == LadderSystem.Plain ? "read plainly" : b.Weight == LadderSystem.Arguable ? "arguable" : "doubtful", says);

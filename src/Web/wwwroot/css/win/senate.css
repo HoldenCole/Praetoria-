@@ -608,3 +608,9 @@ p.sn-say { margin: .2667rem 0; }
 .hemicycle .seat.against { stroke: #05070a; stroke-width: 3.8; filter: drop-shadow(0 0 .8px rgba(240,236,224,.95)) drop-shadow(0 0 .8px rgba(240,236,224,.95)); }
 .sn-key i.for { box-shadow: inset 0 0 0 2px #ffffff; }
 .sn-key i.against { box-shadow: inset 0 0 0 2px #05070a, 0 0 0 1px rgba(240,236,224,.95); }
+
+/* the Consul tab (persona playtest, round 2, D-01): notes and plates inside the section gutters; the emergency's three terms side by side, stacked on a narrow window */
+.consul-office > .sn-note, .consul-office > .sn-say, .consul-office > .sn-acts { padding: 0 var(--sn-gr) 0 var(--sn-gl); margin-bottom: .4rem; }
+.consul-office .sn-note .ui-link { margin-left: .4rem; white-space: nowrap; }
+.consul-terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5333rem; padding: .4rem var(--sn-gr) .2667rem var(--sn-gl); }
+@media (max-width: 1100px) { .consul-terms { grid-template-columns: 1fr; } }

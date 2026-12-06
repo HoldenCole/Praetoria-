@@ -96,7 +96,7 @@ public class SenateSaysTests
         if (watch.Lines.FirstOrDefault(l => l.CharacterId == late.Id) is { } l2) { Assert.Equal("barred", l2.Status); Assert.Contains("too late", l2.Says); }
         Assert.All(watch.Lines, l => Assert.DoesNotContain(" they ", " " + l.Says + " "));
         int news = w.News.Count; ElectionWatches.Warn(w, offices);
-        Assert.Contains(w.News.Skip(news), n => n.Text.StartsWith("The magistrates are elected", StringComparison.Ordinal) && n.Target == "senate:ladder");
+        Assert.Contains(w.News.Skip(news), n => n.Text.StartsWith("The magistrates are elected", StringComparison.Ordinal) && n.Target == LadderSystem.CountGo);   // filed with the offices, not the courts (round 2, D-26)
         w.Turn++; news = w.News.Count; ElectionWatches.Warn(w, offices);
         Assert.DoesNotContain(w.News.Skip(news), n => n.Text.StartsWith("The magistrates are elected", StringComparison.Ordinal));   // told once, not every year
     }

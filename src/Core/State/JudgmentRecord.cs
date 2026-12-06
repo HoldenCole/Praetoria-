@@ -23,4 +23,7 @@ public sealed class JudgmentRecord
     /// <summary>What turned on a suit when it was decided, after any counter-suit had doubled it; 0 for a charge, or a ruling kept before
     /// this was written down (persona playtest round 1, H-15: "I had doubled it to 1,000, and the verdict speaks of 500").</summary>
     public int Stake { get; set; }
+    /// <summary>The house that brought the suit, so the case is named plaintiff first (persona playtest, round 2, D-22: "Thalen's suit against
+    /// me, called House Corvan against House Thalen"); "" for a charge, or a ruling kept before this was written down.</summary>
+    public string PlaintiffId { get; set; } = "";
 }

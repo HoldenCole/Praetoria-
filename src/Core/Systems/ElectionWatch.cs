@@ -11,11 +11,12 @@ public sealed record StandLine(string CharacterId, string Name, string Office, s
 
 /// <summary>A count coming: the magistrates' ("ladder") or the consuls' ("consul"), the year it is held at the end of, how many years
 /// off it is, and the house's people before it.</summary>
-public sealed record ElectionWatch(string Kind, string Title, int Year, int In, IReadOnlyList<StandLine> Lines)
+public sealed record ElectionWatch(string Kind, string Title, int Year, int In, IReadOnlyList<StandLine> Lines, string Empty = "")
 {
     public string When => In <= 0 ? "at the end of this year" : In == 1 ? $"at the end of next year, year {Year}" : $"at the end of year {Year}";
-    /// <summary>The warning in a sentence or three: when, who may stand, and what bars the rest.</summary>
-    public string Says => $"{Title} are elected {When}. " + (Lines.Count == 0 ? "Nobody of the house is of an age to stand." : string.Join(" ", Lines.Select(l => l.Says)));
+    /// <summary>The warning in a sentence or three: when, who may stand, and what bars the rest. With nobody to say, the true reason
+    /// (persona playtest, round 2, D-08: "Nobody of the house is of an age to stand", said to a praetor of 41).</summary>
+    public string Says => $"{Title} are elected {When}. " + (Lines.Count == 0 ? (Empty.Length > 0 ? Empty : "Nobody of the house is of an age to stand.") : string.Join(" ", Lines.Select(l => l.Says)));
 }
 
 /// <summary>The warning before each election (docs/QOL_PLAYTEST.md, item 14: "an election comes without warning, and the remedies offered
@@ -28,22 +29,29 @@ public static class ElectionWatches
     /// at the year's end, so that it is read at the start of the year before the count's.</summary>
     public const int Ahead = 2, MostLines = 6;
 
-    public static List<ElectionWatch> Of(World w, OfficeCatalog offices, int within = Ahead)
+    /// <summary>The watches for the counts <paramref name="within"/> years off. <paramref name="ended"/>: read at the year's end, once the
+    /// year's birthdays are had (<see cref="Warn"/>), so that an age is counted from the year the news is read in.</summary>
+    public static List<ElectionWatch> Of(World w, OfficeCatalog offices, int within = Ahead, bool ended = false)
     {
         var list = new List<ElectionWatch>(); var me = w.Protagonist; var house = me != null ? w.House(me.HouseId) : null;
         if (me is not { Alive: true } || house == null || w.IsImperium || w.Emergency != null || !PolitySystem.InReach(w, house.Id)) return list;
-        if (LadderSystem.Active(w, offices) && offices.Rungs.Count > 0 && LadderSystem.CountIn(w, offices) is var lin && lin <= within) list.Add(Ladder(w, offices, me, house, lin));
-        if (ElectionSystem.ConsulOffices(offices).FirstOrDefault() is { } consul && ElectionSystem.CountIn(w) is var cin && cin <= within) list.Add(Consul(w, offices, consul, me, house, cin));
+        if (LadderSystem.Active(w, offices) && offices.Rungs.Count > 0 && LadderSystem.CountIn(w, offices) is var lin && lin <= within) list.Add(Ladder(w, offices, me, house, lin, ended));
+        if (ElectionSystem.ConsulOffices(offices).FirstOrDefault() is { } consul && ElectionSystem.CountIn(w) is var cin && cin <= within) list.Add(Consul(w, offices, consul, me, house, cin, ended));
         return list;
     }
+
+    /// <summary>The year in which one is of an age (persona playtest, round 2, D-09: "not 25 until year 6" in the brief and "until year 7" on
+    /// the Ladder): the one rule every screen uses. An age is had at the turn of a year, and a count at a year's end asks the age had in
+    /// that year; so it is the year being played plus the years to go, or, at the year's end once the birthdays are had, the next year's.</summary>
+    public static int YearOfAge(World w, Character c, int age, bool ended = false) => w.Turn + (ended ? 1 : 0) + Math.Max(0, age - c.Age);
 
     /// <summary>At the year's end, after the year's deaths (TurnController, persona playtest round 1, H-12: the brief put forward for consul a
     /// man who had died the same night): the news of a count that is two years off, read at the start of the year before it.</summary>
     public static void Warn(World w, OfficeCatalog offices)
     {
         Struck(w, offices);
-        foreach (var watch in Of(w, offices).Where(x => x.In == Ahead))
-            w.Tell(watch.Lines.Any(l => l.Status is "can" or "in_time") ? "info" : "warn", watch.Says, watch.Kind == "consul" ? "senate:offices" : "senate:ladder");
+        foreach (var watch in Of(w, offices, ended: true).Where(x => x.In == Ahead))
+            w.Tell(watch.Lines.Any(l => l.Status is "can" or "in_time") ? "info" : "warn", watch.Says, watch.Kind == "consul" ? "senate:offices" : LadderSystem.CountGo);
     }
 
     /// <summary>The one the house put forward for consul, written down when the house declares (StandForConsulCommand).</summary>
@@ -72,10 +80,10 @@ public static class ElectionWatches
         w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= LadderSystem.Adult && !c.Flags.Contains(LifeSystem.RetiredChar) && !c.Flags.Contains(DynastySystem.HiddenFlag))
             .OrderByDescending(c => c.Id == me.Id).ThenByDescending(c => c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal);
 
-    private static ElectionWatch Ladder(World w, OfficeCatalog offices, Character me, House house, int ahead)
+    private static ElectionWatch Ladder(World w, OfficeCatalog offices, Character me, House house, int ahead, bool ended)
     {
-        int year = w.Turn + ahead; var lines = new List<StandLine>();
-        foreach (var c in People(w, house, me))
+        int year = w.Turn + ahead; var lines = new List<StandLine>(); var climbed = new List<Character>(); var people = People(w, house, me).ToList();
+        foreach (var c in people)
         {
             bool you = c.Id == me.Id; string name = you ? "You" : c.Name;
             if (w.Candidacies.FirstOrDefault(x => x.CharacterId == c.Id) is { } cd && offices.Rung(cd.RungId) is { } standing)
@@ -85,18 +93,29 @@ public static class ElectionWatches
                 lines.Add(new StandLine(c.Id, c.Name, next.Name, "can", you ? $"You may stand for {Lower(next.Name)}." : $"{c.Name} may stand for {Lower(next.Name)}: it is for {Pronoun.Him(c)} to put {Pronoun.His(c)} name down, and you may speak for {Pronoun.Him(c)} once {Pronoun.He(c)} has.", you ? "stand" : "", next.Id));
                 continue;
             }
-            int at = c.Cursus.Select(id => IndexOf(offices, id)).DefaultIfEmpty(-1).Max() + 1; if (at >= offices.Rungs.Count) continue;   // the top of the ladder: the consulship is its own count
+            int at = c.Cursus.Select(id => IndexOf(offices, id)).DefaultIfEmpty(-1).Max() + 1;
+            if (at >= offices.Rungs.Count)
+            {
+                // the top of the ladder: the consulship is its own count, and the head is told so rather than nothing (D-08)
+                climbed.Add(c);
+                if (you) lines.Add(new StandLine(c.Id, c.Name, offices.Rungs[^1].Name, "barred", $"You have been {Lower(offices.Rungs[^1].Name)}: no rung of this count is left to you, and the consuls are elected at the end of year {w.Turn + ElectionSystem.CountIn(w)}."));
+                continue;
+            }
             var aim = offices.Rungs[at]; string? bar = LadderSystem.Bar(w, offices, c, aim); if (bar == null) continue;
-            if (Barred(w, offices, c, aim, bar, year, you) is { } line) lines.Add(line);
+            if (Barred(w, offices, c, aim, bar, year, you, ended) is { } line) lines.Add(line);
         }
         // every one who stands or may, then those a remedy reaches in time, then the rest: the head is always said
         var said = lines.Where(l => l.CharacterId == me.Id).Concat(lines.Where(l => l.CharacterId != me.Id && l.Status is "stands" or "can"))
             .Concat(lines.Where(l => l.CharacterId != me.Id && l.Status == "in_time")).Concat(lines.Where(l => l.CharacterId != me.Id && l.Status == "barred").Take(2)).Take(MostLines).ToList();
-        return new ElectionWatch("ladder", "The magistrates", year, ahead, said);
+        string empty = people.Count == 0 ? "Nobody of the house is of an age to stand."
+            : climbed.Count > 0 ? $"Nobody of the house has a rung left to stand for at this count: {Names(climbed.Take(3).Select(x => x.Name).ToList())} {(climbed.Count == 1 ? "has" : "have")} climbed the ladder to {Lower(offices.Rungs[^1].Name)}, and the consuls are elected at the end of year {w.Turn + ElectionSystem.CountIn(w)}."
+            : "Nobody of the house may stand at this count: none has a place in a service, or the rung each would want is barred to them.";
+        return new ElectionWatch("ladder", "The magistrates", year, ahead, said, empty);
     }
+    private static string Names(IReadOnlyList<string> names) => names.Count <= 1 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
 
     /// <summary>What bars one of the house from the next rung, and whether anything mends it before the count.</summary>
-    private static StandLine? Barred(World w, OfficeCatalog offices, Character c, RungDef aim, string bar, int year, bool you)
+    private static StandLine? Barred(World w, OfficeCatalog offices, Character c, RungDef aim, string bar, int year, bool you, bool ended)
     {
         string name = you ? "You" : c.Name, rung = Lower(aim.Name);
         int asked = SenateActs.AgeFor(w, aim.MinAge);
@@ -107,7 +126,7 @@ public static class ElectionWatches
             return new StandLine(c.Id, c.Name, aim.Name, "barred", $"{name} must first have been {Lower(offices.Rung(aim.Requires)?.Name ?? aim.Requires)} to stand for {rung}, and that is filled at this same count.");
         if (bar.StartsWith("not before ", StringComparison.Ordinal))
         {
-            int then = w.Turn + (asked - c.Age);
+            int then = YearOfAge(w, c, asked, ended);
             return then <= year
                 ? new StandLine(c.Id, c.Name, aim.Name, "in_time", $"{name} {(you ? "are" : "is")} {asked} in year {then}, in time to stand for {rung} before the count.")
                 : new StandLine(c.Id, c.Name, aim.Name, "barred", $"{name} {(you ? "are" : "is")} not {asked} until year {then}, too late to stand for {rung} at this count.");
@@ -125,7 +144,7 @@ public static class ElectionWatches
         return null;
     }
 
-    private static ElectionWatch Consul(World w, OfficeCatalog offices, OfficeDef consul, Character me, House house, int ahead)
+    private static ElectionWatch Consul(World w, OfficeCatalog offices, OfficeDef consul, Character me, House house, int ahead, bool ended)
     {
         int year = w.Turn + ahead; var lines = new List<StandLine>(); string Name(Character c) => c.Id == me.Id ? "You" : c.Name;
         var who = OfficeSystem.Candidate(w, consul, house.Id);
@@ -147,7 +166,7 @@ public static class ElectionWatches
             foreach (var c in People(w, house, me).Where(c => (consul.Track.Length == 0 || c.CareerTrack == consul.Track) && c.CareerRank >= consul.MinRank))
             {
                 if (lines.Count >= 3) break;
-                int then = w.Turn + Math.Max(0, asked - c.Age);
+                int then = YearOfAge(w, c, asked, ended);
                 if (req == null || c.Cursus.Contains(req.Id))
                 { if (then <= year) lines.Add(new StandLine(c.Id, c.Name, consul.Name, "in_time", $"{Name(c)} {(c.Id == me.Id ? "are" : "is")} {asked} in year {then}, in time to stand for consul.")); continue; }
                 if (ladderAt < year && then <= year && LadderSystem.Bar(w, offices, c, req) == null)

@@ -39,7 +39,8 @@ public static class OfficeSystem
     public static Character? Candidate(World w, OfficeDef def, string houseId, bool evenAway = false) =>
         w.LivingCharacters().Where(c => c.HouseId == houseId && (def.Track.Length == 0 || c.CareerTrack == def.Track) && c.CareerRank >= def.MinRank
                 && c.Age >= (def.Elected ? SenateActs.AgeFor(w, def.MinAge) : def.MinAge) && (def.Requires.Length == 0 || c.Cursus.Contains(def.Requires))   // the ladder: an age, and a rung already held (docs/LADDER.md)
-                && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c))   // nor one in exile (docs/LADDER.md, "A charge against the powerful")   // one removed from office for taking money holds no office of the Reach until the bar is out (docs/PLAYTHROUGH.md: a convicted man was elected consul, a banned man commissioned)
+                && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c)
+                && (!def.Elected || !w.Counts.Any(r => r.Turn == w.Turn && r.CharacterId == c.Id)))   // one who stood at this year's count of the ladder does not stand for consul as well (persona playtest, round 2, D-03: "elected both Junior Consul and praetor")   // nor one in exile (docs/LADDER.md, "A charge against the powerful")   // one removed from office for taking money holds no office of the Reach until the bar is out (docs/PLAYTHROUGH.md: a convicted man was elected consul, a banned man commissioned)
             .OrderByDescending(c => c.Id == w.ProtagonistId).ThenByDescending(c => c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
 
     /// <summary>What a fleet held by office may be used for, by whom and for how long, as these rules have it
@@ -50,6 +51,9 @@ public static class OfficeSystem
         var def = offices.Defs.FirstOrDefault(d => d.CommandsFleets); var held = def != null ? Holding(w, def.Id) : null; var chair = RegionSystem.CapitalHolder(w);
         string pays = chair != null ? $"{(chair.Id == f.OwnerId ? "Your house, which holds the capital, pays" : chair.Name + ", which holds the capital, pays")} its upkeep, and the state's bunkers fuel it." : "No house holds the capital, so its upkeep falls on the house that sails it.";
         if (w.CivilWar is { SwordHouseId.Length: > 0 } cw && cw.SwordHouseId == f.OwnerId) return $"The Reach's squadron, under the Senate's sword while the civil war lasts. {pays}";
+        if (ConsulSystem.FleetHouse(w) is { } consul && consul == f.OwnerId)
+            return w.Emergency is { Terms: ConsulSystem.Wide } em && em.HouseId == consul ? $"The Reach's squadron, under the consul's command while the emergency powers run (to year {em.Until}). {pays}"
+                : $"The Reach's squadron, under the consul's command for the year: it returns to the Admiral or the chair at the end of next year's session. {pays}";
         if (def == null || held == null || held.HouseId != f.OwnerId) return $"The Reach's squadron. No house holds the office that commands it, so it sails under the colours of the house that holds the capital. {pays}";
         string who = w.Char(held.CharacterId)?.Name ?? "one of the house", treason = chair != null && chair.Id != f.OwnerId ? $", or the house makes war on {chair.Name}, which is treason and strips the office" : "";
         return $"The Reach's squadron, under your colours while {who} is {def.Name} (since year {held.SinceTurn}). There is no term: it is the house's until the Senate commissions another, no one of the house has the rank to hold the office{treason}. "
@@ -67,7 +71,7 @@ public static class OfficeSystem
         w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = who.Id, SinceTurn = w.Turn });
         var house = w.House(houseId); if (house != null) LegitimacyBook.Move(w, house, GrantLegitimacy, LegitimacyBook.Offices, "An office granted: " + def.Name);
         who.Flags.Add("office:" + def.Id); who.Flags.Add(AmbitionSystem.HeldPrefix + def.Id);   // kept when the office is gone: the ladder of an ambition counts it (C-16)
-        if (def.CommandsFleets) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = houseId;
+        if (def.CommandsFleets && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = houseId;   // not while a consul commands them (D-01)
         w.WorldCounters["offices_granted"] = w.Counter("offices_granted") + 1;
         if (houseId == mine) w.WorldFlags.Add("office_granted");
         w.Log($"{who.Name} is commissioned {def.Name}{(def.CommandsFleets ? "; the office fleets sail under the colours of " + (house?.Name ?? houseId) : "")}.");
@@ -85,6 +89,55 @@ public static class OfficeSystem
         w.Log(treason
             ? $"{house?.Name ?? h.HouseId} turns the Reach's guns on the chair: {who?.Name ?? "its admiral"} is stripped of the {def.Name} for treason, and the office fleets return to the chair."
             : $"{who?.Name ?? "The holder"} is relieved of the {def.Name}: {reason}.");
+    }
+
+    /// <summary>The flag of a consul's chair whose holder died in the term: a suffect is elected at the year's end
+    /// (<see cref="ElectionSystem.HoldSuffect"/>).</summary>
+    public const string SuffectPrefix = "suffect_due:";
+
+    /// <summary>The year's deaths, at once (persona playtest, round 2, D-02): every office whose holder has died falls vacant the day
+    /// the holder dies, so no chair is shown held by the dead for a year. Run after the year's deaths; the yearly <see cref="Tick"/>
+    /// does the same for a death at any other step. Not under a throne, where the Emperor's house holds every office.</summary>
+    public static void Deaths(World w, OfficeCatalog offices)
+    {
+        if (offices.IsEmpty || w.Era == "imperium") return;
+        foreach (var def in offices.Defs)
+            if (Holding(w, def.Id) is { } h && w.Char(h.CharacterId) is not { Alive: true } && w.House(h.HouseId) != null) Fell(w, def, h, w.Char(h.CharacterId));
+    }
+
+    /// <summary>A holder has died: the office falls vacant. Not a loss the house is blamed for, so no legitimacy goes and the player is
+    /// not told they were relieved of it. A commission is the Senate's to give again; a consul's chair is filled by a suffect, elected
+    /// at the year's end for the rest of the term.</summary>
+    private static void Fell(World w, OfficeDef def, OfficeHolding h, Character? who)
+    {
+        var mine = w.Protagonist?.HouseId; var house = w.House(h.HouseId);
+        w.Offices.Remove(h); who?.Flags.Remove("office:" + def.Id);
+        if (def.CommandsFleets) { var back = FleetsDefaultOwner(w); foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == h.HouseId)) f.OwnerId = back ?? f.OwnerId; }
+        string name = who?.Name ?? "the holder";
+        if (def.Elected)
+        {
+            w.WorldFlags.Add(SuffectPrefix + def.Id);
+            string when = w.Emergency != null ? "when the emergency powers are laid down" : "at the year's end";
+            w.Tell(h.HouseId == mine ? "warn" : "info", $"{name} died {Article(def.Name)} {def.Name}, and the chair is empty: the Senate will elect a suffect consul {when}, to sit out the term.", "senate:offices", who?.Id ?? "");
+        }
+        else
+        {
+            w.Log($"The {def.Name} falls vacant at the death of {name}{(house != null ? " of " + house.Name : "")}: the Senate will commission another{(def.CommandsFleets ? ", and the office fleets return to the chair" : "")}.");
+            if (h.HouseId == mine) w.Tell("info", $"{name} died {Article(def.Name)} {def.Name}, and the office falls vacant: it does not pass to the house, and the Senate will commission another.", "senate:offices", who?.Id ?? "");
+        }
+    }
+    private static string Article(string office) => office.Length > 0 && "AEIOU".Contains(char.ToUpperInvariant(office[0])) ? "an" : "a";
+
+    /// <summary>One a court or a reading of the accounts has put out of office and barred (persona playtest, round 2, D-05: "Ulric Ferro
+    /// is removed and may not stand again for 5 years, and the Offices tab kept him as Speaker"): every commission he holds goes at
+    /// once, the same day. A consulship runs its term.</summary>
+    public static void Barred(World w, OfficeCatalog offices, Character who)
+    {
+        if (offices.IsEmpty) return;
+        int until = w.Counter(LadderSystem.BarredKey(who.Id)); if (until <= w.Turn) return;
+        foreach (var def in offices.Defs.Where(d => !d.Elected).ToList())
+            if (Holding(w, def.Id) is { } h && h.CharacterId == who.Id)
+                Strip(w, def, $"a court has barred {Pronoun.Him(who)} from office until year {until}, and the office falls vacant", false);
     }
 
     /// <summary>The Emperor holds every office by the throne (GDD §8).</summary>
@@ -112,6 +165,7 @@ public static class OfficeSystem
         if (offices.IsEmpty) return;
         var mine = w.Protagonist?.HouseId; var chair = RegionSystem.CapitalHolder(w);   // turn flags are cleared by SenateSystem.Tick before motions resolve
         if (w.Era == "imperium" && ThroneSystem.Emperor(w) is { } emperor) TakeAll(w, offices, emperor.Id);   // the Emperor holds every office by the throne
+        ConsulSystem.Lapse(w, offices);   // a consul's command of the office hulls whose year is out (D-01)
         foreach (var def in offices.Defs)
         {
             var h = Holding(w, def.Id); if (h == null) continue;
@@ -119,8 +173,12 @@ public static class OfficeSystem
             if (house == null) { w.Offices.Remove(h); continue; }
             if (who is not { Alive: true })
             {
+                // an office is the person's, not the house's (persona playtest, round 2, D-02): a dead holder's chair falls vacant, a
+                // commission to be given again and a consulship to a suffect elected at the year's end. Under a throne the Emperor's
+                // house holds every office by the throne, and it passes with the throne as before
+                if (w.Era != "imperium") { Fell(w, def, h, who); continue; }
                 var next = Candidate(w, def, house.Id, evenAway: true);   // succeeding to a seat is not standing for it: one who commands away may take it up (docs/LADDER.md)
-                if (next != null) { h.CharacterId = next.Id; next.Flags.Add("office:" + def.Id); w.Log($"{next.Name} takes up the {def.Name} for {house.Name}."); }
+                if (next != null) { h.CharacterId = next.Id; h.SinceTurn = w.Turn; next.Flags.Add("office:" + def.Id); w.Log($"{next.Name} takes up the {def.Name} for {house.Name}."); }
                 else { Strip(w, def, "no one of the house has the rank to hold it", false); continue; }
             }
             // a holder a court has barred from office gives a commission up (persona playtest, round 1, C-12: "Ulric Ferro, convicted and barred,
@@ -129,7 +187,7 @@ public static class OfficeSystem
             { Strip(w, def, $"a court has barred {Pronoun.Him(barred)} from office until year {w.Counter(LadderSystem.BarredKey(barred.Id))}, and the office falls vacant", false); continue; }
             if (def.CommandsFleets && chair != null && chair.Id != house.Id && w.AtWar(house.Id, chair.Id)) { Strip(w, def, "treason", true); continue; }
             if (def.Stipend > 0 && chair != null && chair.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= paid; house.Treasury.Credits += paid; Presentation.TurnStages.Note(w, house, $"The stipend of the {def.Name}, from {chair.Name}", paid); Presentation.TurnStages.Note(w, chair, $"The stipend of the {def.Name}, to {house.Name}", -paid); AnnalsSystem.Earned(w, house.Id, AnnalsSystem.OfficesTally, paid); }
-            if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 }) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
+            if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 } && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
         }
         if (w.CivilWar is { SwordHouseId.Length: > 0 } cw) CaesarSystem.ArmTheSword(w, cw);   // the Senate's sword commands them while the war lasts
         else if (!offices.Defs.Any(d => d.CommandsFleets && Holding(w, d.Id) != null) && FleetsDefaultOwner(w) is { } chairId)

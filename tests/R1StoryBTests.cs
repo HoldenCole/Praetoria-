@@ -260,7 +260,8 @@ public class R1StoryBTests
         Stood(a, "Gaius Ahead", 30, true); Stood(b, "Livia Second", 28, true); Stood(house, me.Name, 9, false); Stood(c, "Vibia Severin", 12, false);
         NextYear(w);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.Part == YearInBrief.TheCount && l.Text.StartsWith("Quaestor"));
-        Assert.Equal("Quaestor, 2 seats: Gaius Ahead 30, Livia Second 28. The last seat went at 28; Vibia Severin, with 12, was third of four. " + me.Name + " of your house had 9, fourth.", line.Text);
+        // the rung's true seats, and those the count left empty (persona playtest, round 2, D-04: "Quaestor, 2 seats" for a four-seat rung)
+        Assert.Equal("Quaestor, 4 seats, two of them left empty for want of candidates: Gaius Ahead 30, Livia Second 28. The last seat went at 28; Vibia Severin, with 12, was third of four. " + me.Name + " of your house had 9, fourth.", line.Text);
         Assert.True(line.Bold); Assert.Equal(YearInBrief.Senate, line.Kind); Plain(line.Text);
     }
 

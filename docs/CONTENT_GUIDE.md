@@ -223,6 +223,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `seated_friend` | the seated house whose head thinks best of yours | live |
 | `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
 | `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
+| `damages_paid` | what a suit the house won or lost paid: all ("Damages of 1,500 credits have been paid over"), part, or nothing, for an empty treasury | live, from the last ruling |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 

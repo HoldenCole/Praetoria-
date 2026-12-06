@@ -104,11 +104,13 @@
     bool ladderOn = LadderSystem.Active(w, c.Offices);   // the Imperium has no ladder of offices: no tab for it (docs/QOL_PLAYTEST.md, B11)
     int ladderCount = ladderOn ? Docket.Of(w, c.Offices, house.Id).Count + (LadderSystem.BusinessOf(w, pid) != null ? 1 : 0) : 0;
     if (!ladderOn && _view == "ladder") _view = "chamber";
+    if (_view == "consul" && ConsulSystem.Chair(w, c.Offices, house.Id) == null) _view = "offices";   /* the consulship lost: its tab is gone (D-01) */
     var tabs = new List<Tabs.Tab>
     {
         new("chamber", "Chamber", "columns", motions > 0 ? motions.ToString() : "", againstMe != null || (sen?.Docket.Any(d => w.Motions.FirstOrDefault(x => x.Id == d.Id) is { } mm && !mm.Votes.ContainsKey(house.Id)) ?? false), Tip: "The chamber: its seats and benches, the motions before it, and what it decided lately"),
         new("move", "Motions", "scroll-quill", Tip: "Move a motion: what your house may put before the chamber"),
         new("offices", "Offices", "podium", elect is { NextIn: 0 } ? "!" : "", elect is { NextIn: 0 }, Tip: "The consulship, the offices of the Reach, the parties, your rank and the crises"),
+        new("consul", "Consul", "podium-winner", Hidden: ConsulSystem.Chair(w, c.Offices, house.Id) == null, Tip: "Your consulship: the term, your own motion, the veto, the chair, your edicts, the Reach's fleet and the emergency's terms"),   /* D-01 */
         new("duties", "Duties", "tied-scroll", workWaits ? workWaiting.ToString() : "", workWaits, Tip: "Your duties this year: what your positions ask of you"),
         new("ladder", "Ladder", "stairs-goal", ladderCount > 0 ? ladderCount.ToString() : "", ladderCount > 0, Hidden: !ladderOn, Tip: "The ladder of offices, and the courts"),
         new("orders", "Orders", "laurels", Tip: "The three orders, patronage, and breaking away")
@@ -545,7 +547,7 @@
                     <div class="ui-row sn-row off-row @(o.Mine ? "mine" : "") @(o.HolderHouse == null ? "vacant" : "")" title="@o.Description">
                         <div>@Face(w, holder, "podium")</div>
                         <div class="sn-rmain"><div class="ui-row-nm">@o.Name</div>
-                            <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse} · since year {o.Since}") } else { <i>vacant until the election</i> }</div></div>
+                            <div class="ui-row-sub">@if (o.HolderHouse != null) { <Sigil HouseId="@o.HolderHouseId" Accent="@o.HolderAccent" Size="14" /> <b>@o.HolderName</b>@($" of {o.HolderHouse} · since year {o.Since}") } else if (el.NextIn > 0 && w.HasFlag(OfficeSystem.SuffectPrefix + o.Id)) { <i title="Its consul died in the term; the Senate elects another at this year's end, to sit out the term">vacant: a suffect consul is elected at the year's end</i> } else { <i>vacant until the election</i> }</div></div>
                         <div class="ui-cols"><span class="ui-cell" title="Weight in the chamber while in office"><Icon Name="vote" Tone="brass" Size="16" />+@(o.Id == "consul_senior" ? 4 : 3)<i class="fw">votes</i></span><span class="sn-tag" title="A consul may strike one motion from the docket a term">the veto</span></div>
                         <div></div>
                     </div>
@@ -573,7 +575,7 @@
                 else if (danger != null)
                 {
                     <div class="ui-wstrip bad sn-strip"><Icon Name="crisis" Tone="ember" Size="18" />
-                        <span class="ui-wstrip-t muted small">The Reach is in danger: @danger. The Senate may be asked to give a consul its emergency powers for @EmergencySystem.Years years.</span>
+                        <span class="ui-wstrip-t muted small">The Reach is in danger: @danger. The Senate may be asked to give a consul its emergency powers for @(el.AmConsul ? Counted.Years(ConsulSystem.TermYears(ConsulSystem.TermsOf(w, house.Id))) + ", on the terms you name under Consul" : Counted.Years(EmergencySystem.Years)).</span>
                         @if (el.AmConsul) { <Plate Label="Ask for them" Small="true" Locked="@(askNo != null)" Disabled="@(askNo != null)" Tip="@(askNo ?? "Put it to the Senate. The graver the danger the readier it is; a consul it fears is refused.")" OnClick='() => MoveSelf("emergency")' /> }
                     </div>
                 }
@@ -587,7 +589,7 @@
                             <div class="sn-rmain"><div class="ui-row-nm"><Sigil HouseId="@n.HouseId" Accent="@n.Accent" Size="15" /> @n.HouseName</div>
                                 <div class="ui-row-sub"><i class="sn-sw" style="background:@n.PartyAccent"></i>for @n.Party</div></div>
                             <div class="ui-cols"><span class="ui-cell tally-n" title="Votes at the count as it stands"><Icon Name="vote" Tone="brass" Size="16" />@n.Tally<i class="fw">@FigureWords.Of("vote", n.Tally.ToString())</i></span></div>
-                            <div><Plate Label="Canvass" Small="true" Locked="@(canvassNo != null)" Disabled="@(canvassNo != null)" Tip="@(canvassNo ?? "Largesse in the candidate's name: one more vote's weight at the election")" CostIcon="credits" CostText="@Money.Show(OrderSystem.CanvassCredits)" OnClick="() => Canvass(nid)" /></div>
+                            <div><Plate Label="Canvass" Small="true" Locked="@(canvassNo != null)" Disabled="@(canvassNo != null)" Tip="@(canvassNo ?? "Largesse in the candidate's name: one more vote's weight at the election." + (SenateActs.CoinCanvassRecorded(w) ? " " + SenateActs.LawName(w, SenateActs.CanvassLaw) + " forbids coin at elections. " + SenateActs.RecordedWarning : ""))" Icon="@(SenateActs.CoinCanvassRecorded(w) ? "alert" : "")" IconTone="ember" CostIcon="credits" CostText="@Money.Show(OrderSystem.CanvassCredits)" OnClick="() => Canvass(nid)" /></div>
                         </div>
                     }
                     @{ string chances = ChancesSay(el, c.Offices); int stop = chances.IndexOf(". ", StringComparison.Ordinal); }
@@ -672,7 +674,7 @@
                             @if (el.StandRefusal != null) { <span class="sn-no">@(Cap(el.StandRefusal.TrimEnd('.')) + ".")</span> }
                         </div></div>
                     <div class="ui-cols"></div>
-                    <div><Plate Label="@(el.AmConsul ? ConsulIs(c.Offices) : StandWord(c.Offices, el.Standing))" Icon="podium" Small="true" Locked="@(el.StandRefusal != null)" Disabled="@(el.StandRefusal != null)" Tip="@(el.StandRefusal ?? StandSays(c.Offices))" CostIcon="@(el.AmConsul || el.Standing ? "" : "public-speaker")" CostText="@(el.AmConsul || el.Standing ? "" : ElectionSystem.StandInfluence.ToString())" OnClick="() => G.Execute(new StandForConsulCommand(pid, c.Offices))" /></div>
+                    <div><Plate Label="@(el.AmConsul ? ConsulIs(c.Offices) : StandWord(c.Offices, el.Standing))" Icon="podium" Small="true" Locked="@(el.StandRefusal != null)" Disabled="@(el.StandRefusal != null)" Tip="@(el.StandRefusal ?? StandSays(c.Offices))" CostIcon="@(el.AmConsul || el.Standing ? "" : "public-speaker")" CostText="@(el.AmConsul || el.Standing ? "" : ElectionSystem.StandInfluence.ToString())" OnClick='() => G.AskDo("Stand for consul?", StandAsk.Consul(w, c.Offices, id => G.Turn!.Senate.Weight(w, id)), "Stand", new StandForConsulCommand(pid, c.Offices))' /></div>
                 </div>
                 @if (el.AmConsul)
                 {
@@ -876,6 +878,7 @@
         }
     }
     else if (_view == "duties") { <DutiesPanel /> }
+    else if (_view == "consul") { <ConsulPanel OnGo="OnGo" /> }
     else if (_view == "ladder") { @foreach (var watch in ElectionWatches.Of(w, c.Offices).Where(x => x.Kind == "ladder")) { @WatchStrip(watch) } <LadderPanel /><CourtsPanel /> }
     else if (_view == "orders") { <OrdersPanel /><BreakawayPanel /> }
     </div>
@@ -1025,7 +1028,7 @@
     [Parameter] public string Tab { get; set; } = "";
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
-    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "consuls" => "offices", "chamber" or "move" or "offices" or "duties" or "ladder" or "orders" => Tab, _ => _view }; } }
+    protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "consuls" => "offices", "ladder:count" => "ladder", "chamber" or "move" or "offices" or "duties" or "ladder" or "orders" or "consul" => Tab, _ => _view }; } }
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     /// <summary>The Offices tab's opening line, as the engine has it in each age: under the Imperium no consul is elected and the throne holds
     /// the offices (OfficeSystem.TakeAll, at each year's end); in the Republic the count to the election, and the offices by commission.</summary>

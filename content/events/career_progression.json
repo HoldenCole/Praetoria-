@@ -699,8 +699,18 @@
               "delta": -2
             },
             {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": 5
+            },
+            {
               "type": "log",
-              "text": "{self.name} took the governor's seat and governed as though the people on the ledger had faces, because they did. The province prospered slower and steadier than a harder hand would have driven it, and stayed loyal through the lean year that broke {self.his} harsher neighbours. Justice is a slow economy. It pays in crises."
+              "text": "{self.name} took the governor's seat and governed as though the people on the ledger had faces, because they did. The province prospered slower and steadier than a harder hand would have driven it, and the house paid for the difference out of its own treasury. The commons noticed, and so did the Senate: a governor who pays to be just is a house that means to last."
             }
           ]
         },
@@ -720,6 +730,16 @@
               "type": "adjustCounter",
               "key": "unrest",
               "delta": 1
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:commons",
+              "delta": -4
+            },
+            {
+              "type": "adjustCounter",
+              "key": "estate_offset:merchants",
+              "delta": 3
             },
             {
               "type": "log",

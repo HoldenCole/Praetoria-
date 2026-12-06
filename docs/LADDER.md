@@ -36,7 +36,8 @@ Every fifth year, before the consular election in a year that has both.
   going to every door and 3 for a little spent (*The Canvass*), 2 for having congratulated the winner at the count before
   (*The Count Goes Against You*), each counted at the next count and gone with it (`LadderSystem.ReportVotes`).
 - **No count under emergency powers.** The magistrates sit on, and the count that fell due is held at the first session
-  after the powers are laid down (docs/EMERGENCY.md).
+  after the powers are laid down (docs/EMERGENCY.md). On the short terms a consul may name, the Senate keeps its elections
+  (docs/REPUBLIC.md, "The consul's office").
 - The highest rung is filled first, so nobody is given two.
 - The chronicle prints the result with each winner's count.
 - **Nobody stands who commands a fleet away from the capital**, for a rung or for the consulship, unless the Senate has
@@ -1078,6 +1079,70 @@ player is (`NextStep`, `NextStepSays`): "Commander: a battle won in command (0 o
   it, and the refusal names the ruling (`Province.RuledForId`, `ProvinceSystem.RuledFor`).
 - **A suit over a debt** is brought only where one house owes the other, and names the debt: who borrowed what of whom, in
   which year, and what is owed still (`DebtBetween`, `RecordOf`, `OfficeBusiness.Record`).
+
+## Offices, elections and the courts after the persona playtest (round 2, area D)
+
+What five players in character found wrong at the edges of the ladder, the offices and the praetor's court, and what each now
+does (`tests/R2OfficesDTests.cs`).
+
+### Who stands, and who sits
+
+- **One rung at a count.** The rungs are drawn highest first, and one who stood for a higher rung this year is not put up for a
+  lower one: the house puts up the best of those whose rung it is (`LadderSystem.Candidates`, its `stood`). One who stood at
+  this year's count of the ladder does not stand for consul as well (`OfficeSystem.Candidate`).
+- **Every one elected sits, or the Ladder says why.** One too frail to sit is not put up (`LadderSystem.Bar`: a frail
+  magistrate's seat lapses at once, so one elected frail never sat). A seat that is empty though the count filled it names the
+  one chosen and why (`LadderSystem.EmptySeats`: died, barred, went higher, laid the work down). THE COUNT gives the rung's true
+  seats and those left empty for want of candidates ("Quaestor, 4 seats, two of them left empty for want of candidates: ...").
+- **Put out and barred, out of every office.** A magistrate removed for what the accounts or a court found gives up any
+  commission the same day (`OfficeSystem.Barred`), so a praetor removed is no longer Speaker.
+- **The reason none of the house stands** is each person's own ("You have been praetor: no rung of this count is left to
+  you, and the consuls are elected at the end of year 20"), and the year one is of age is one figure everywhere (`ElectionWatches.YearOfAge`).
+- **The consuls' count is said in its own year**: "elected at the turn's end" only in the year of the count.
+- **Call in what is owed** once a year for each who stands: the plate costs what it says and greys with "called in this
+  year" (`LadderSystem.BackRefusal`, `CalledIn`).
+- **A rough forecast** without a house at the capital: "By what the clerks hear, Rhea Corvan is likely elected / on the edge /
+  unlikely for two seats", with its reasons; the house at the capital buys the poll with its figures
+  (`LadderSystem.RoughForecast`).
+- **A canvass in coin under the strict law** carries the same warning on both buttons, the coin canvass and the lavish one:
+  it goes on the record as votes bought (`SenateActs.CoinCanvassRecorded`, `RecordedWarning`).
+- **Standing, and the house at the capital, ask first.** Standing for a rung or for consul, and buying a house at the
+  capital, open the "Before it is done" box with what it costs and gives: the count's year and how it stands
+  (`Presentation/StandAsk.cs`).
+- **The count is the offices' news**: the Reach's elections go under the offices in the alerts, not the courts.
+- **A house standing alone is of its bench**: the nominee list says "for the Optimates", not "independent".
+
+### The office held
+
+An office is the person's, not the house's. A holder who dies leaves it vacant the day they die (`OfficeSystem.Deaths`, after
+the year's deaths, and the yearly `Tick`): a commission is the Senate's to give again, and a consul's chair is filled by a
+suffect consul elected at the year's end, for the rest of the term (docs/REPUBLIC.md, "The suffect consul"). Not under a
+throne. The Office window's header names the highest office held now, as the You and Duties headers do, and its card keeps the
+great war's meter whole at the window's smallest size.
+
+### The praetor's court and the duties
+
+- **Nine kinds of case.** Besides a boundary, a debt, a contract, an inheritance and a salvage: a prize a fleet took, a charter
+  to a world's lanes, a charge of violence between two houses' people, and an appeal from a governor's ruling. Each has its own
+  grounds (`LadderSystem.Docket.cs`), words and stakes (a prize up to four times the damages; blood money; a charter's dues; the
+  governor's award). A praetor is given a kind not heard in the term where one fits (`CaseKindYears`), and the same two houses
+  are never before a court over the same kind twice in a term (`SuitYears`). The case is said plaintiff first, with the side
+  the law is on.
+- **Hearing choices built from the case** (`LadderSystem.ChoicesOf`, `DutyChoices`): "whatever the law says" only where the law
+  is against that side; where the friend has the law, "Rule for a friend" is "Rule on the law, as a favour", with a small cost
+  to the court's trust.
+- **The risk on the button**: a chance of being found out is a red chip beside the gain ("1 in 3: out of office"), first
+  (`LadderSystem.Stakes.cs`).
+- **True refusals**: the accounts say which it was, no lawless region or a purse too thin; the lanes are offered for repair
+  only where they are lawless; the works say "where your house's worlds are" only while they are there.
+- **Every year as last year** holds for the works and the accounts: a year that cannot do what is kept does the next best
+  (grain for lanes nobody needs mended; nothing where the purse cannot pay), and the choice kept stays.
+- **Suits.** The plaintiff is kept on the ruling and named first in its report (`JudgmentRecord.PlaintiffId`). Terms on an odd
+  stake say "about half" (`HalfWord`). The pleading is said for the praetor who will hear it: one who rules on the law needs no
+  pleader to keep him to it; the pleaders' law and oratory, and whether that turns doubtful law (`PleadSays`). The report of a
+  ruling says what was paid: all, part or nothing (`{fact:damages_paid}`).
+- **The Governor's Seat** (`career_progression`): governing justly costs the house and buys legitimacy and the commons' regard;
+  governing efficiently pays, and the merchants like it while the commons resent it.
 
 ## Where it is
 

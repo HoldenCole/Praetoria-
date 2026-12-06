@@ -83,7 +83,7 @@
     {
       "id": "the_court_finds_for_you",
       "title": "The Court Finds for You",
-      "body": "The praetor has ruled, and the ruling is for the house. Damages have been paid over. It is a small sum and a larger satisfaction, and the other house will remember who sat on the bench.",
+      "body": "The praetor has ruled, and the ruling is for the house. {fact:damages_paid|Damages have been paid over}. Whatever the sum, the satisfaction is larger, and the other house will remember who sat on the bench.",
       "choices": {
         "take_it_gracefully": "Take it gracefully.",
         "let_them_hear_about_it": "Let them hear about it."
@@ -92,7 +92,7 @@
     {
       "id": "the_court_finds_against_you",
       "title": "The Court Finds Against You",
-      "body": "The praetor has ruled against the house, and damages have been paid out of the treasury. Whether the law was read straight or bent is a thing the house may have its own opinion about. The ruling stands either way.",
+      "body": "The praetor has ruled against the house. {fact:damages_paid|Damages have been paid out of the treasury}. Whether the law was read straight or bent is a thing the house may have its own opinion about. The ruling stands either way.",
       "choices": {
         "pay_and_say_nothing": "Pay, and say nothing.",
         "say_the_bench_was_bought": "Say in the Senate that the bench was bought.",

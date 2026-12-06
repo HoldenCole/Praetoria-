@@ -357,7 +357,7 @@ public static class Questions
                 Body = LadderSystem.DutySays(w, policy, bench),
                 Lapse = "Left unheard by the end of the year, it is noticed.",
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
-                Answers = LadderSystem.DutyChoices(bench.Kind).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesOf(offices, bench).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
                 Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",
             });
         }
@@ -370,7 +370,7 @@ public static class Questions
                 Body = LadderSystem.Says(w, offices, work),
                 Lapse = "Left undone by the end of the year, the clerks close it, and it is noticed.",
                 Go = "senate:ladder", GoSays = "See the ladder of offices, in the Senate",
-                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, BusinessLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, LadderSystem.BusinessLabel(w, work, ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
                 Standing = work.Kind,
             });
         }

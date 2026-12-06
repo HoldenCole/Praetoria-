@@ -382,14 +382,16 @@ public class TriumphAtTheGateTests
     }
 
     [Fact]
-    public void A_consul_who_dies_in_office_is_followed_by_one_of_the_house_though_they_command_away()
+    public void A_consul_who_dies_in_office_is_followed_under_a_throne_by_one_of_the_house_though_they_command_away()
     {
         var (tc, w, me, mine, ctx) = Start(); var rival = Rival(w, mine); var holder = Economy.HeadOf(w, rival)!; var consul = Offices.Def("consul_senior")!;
         w.Wars.Clear(); w.Offices.RemoveAll(o => o.OfficeId == consul.Id); w.Offices.Add(new OfficeHolding { OfficeId = consul.Id, HouseId = rival.Id, CharacterId = holder.Id, SinceTurn = w.Turn });
         foreach (var x in w.LivingCharacters().Where(x => x.HouseId == rival.Id && x.Id != holder.Id)) x.Cursus.Clear();
         var heir = Officer(w, rival, "consul_heir"); heir.Age = 50; heir.CareerRank = 3; heir.Cursus.AddRange(new[] { LadderSystem.Quaestor, LadderSystem.Praetor });
         Legion(w, rival, heir); Assert.NotNull(TriumphSystem.AwayRefusal(w, heir));   // they could not stand for it
-        holder.Alive = false; OfficeSystem.Tick(w, Offices);
+        // under the Republic an office is the person's: the chair falls vacant, and a suffect is elected (persona playtest, round 2, D-02);
+        // under a throne an office still passes within the house, as this test had it before (the Republic case: R2OfficesDTests)
+        w.Era = "imperium"; holder.Alive = false; OfficeSystem.Tick(w, Offices);
         Assert.Equal(heir.Id, OfficeSystem.Holding(w, consul.Id)?.CharacterId);   // but succeeding to the seat is not standing for it
         Assert.Equal(rival.Id, OfficeSystem.Holding(w, consul.Id)?.HouseId);
     }

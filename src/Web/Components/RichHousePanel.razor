@@ -102,8 +102,8 @@
                         <Select Value="@thFor" Class="hs-who" Tip="Whom it is for"
                                 Options="@lack.Select(c => new Select.Option(c.Id, c.Id == pid ? "You" : c.Name, $"{Money.Show(WealthSystem.TownHouseCost(w, c))} · takes in {Money.Show(WealthSystem.YearlyIncome(w, c))} a year", c.Id, c.Sex, c.Age, house.AccentColor)).ToList()"
                                 OnChange="v => _town = v" />
-                        <Plate Label="From the treasury" Small="true" CostIcon="credits" CostText="@Money.Show(tcost)" data-town-house="@thFor" Locked="@(noT != null)" Disabled="@(noT != null)" ShowNeed="false" Need="@(noT ?? "")" Tip="@($"{TreasuryTip} {takes}")" OnClick="() => G.Execute(new TownHouseCommand(pid, thFor, false))" />
-                        <Plate Label="From your purse" Small="true" data-town-house-purse="@thFor" Locked="@(noP != null)" Disabled="@(noP != null)" ShowNeed="false" Need="@(noP ?? "")" Tip="@PurseTip" OnClick="() => G.Execute(new TownHouseCommand(pid, thFor, true))" />
+                        <Plate Label="From the treasury" Small="true" CostIcon="credits" CostText="@Money.Show(tcost)" data-town-house="@thFor" Locked="@(noT != null)" Disabled="@(noT != null)" ShowNeed="false" Need="@(noT ?? "")" Tip="@($"{TreasuryTip} {takes}")" OnClick='() => G.AskDo("Buy a house at the capital?", StandAsk.TownHouse(w, tw!, false), "Buy it", new TownHouseCommand(pid, thFor, false))' />
+                        <Plate Label="From your purse" Small="true" data-town-house-purse="@thFor" Locked="@(noP != null)" Disabled="@(noP != null)" ShowNeed="false" Need="@(noP ?? "")" Tip="@PurseTip" OnClick='() => G.AskDo("Buy a house at the capital?", StandAsk.TownHouse(w, tw!, true), "Buy it", new TownHouseCommand(pid, thFor, true))' />
                     </span>
                 }
             </Action>
@@ -123,7 +123,7 @@
                     @foreach (var size in LadderSystem.CampaignSizes)
                     {
                         string sz = size; var no = new FundCampaignCommand(pid, xid, sz, offices).Refusal(G.Ctx); int due = LadderSystem.CampaignCost(sz) - (fund?.Spent ?? 0);
-                        string tip = LadderSystem.CampaignVotes(sz) + " votes at the count in all." + (sz == LadderSystem.Lavish ? " It goes on the record as votes bought: any house that thinks ill enough of yours may charge them with it, and one convicted loses the office and may not stand for " + Counted.Years(LadderSystem.BarYears) + "." : ""); string fk = xid + "|" + sz; bool done = due <= 0 && fund != null;
+                        string tip = LadderSystem.CampaignVotes(sz) + " votes at the count in all." + (SenateActs.CanvassRecorded(w, sz) ? " " + SenateActs.RecordedWarning : ""); string fk = xid + "|" + sz; bool done = due <= 0 && fund != null;
                         <Plate Label="@(done ? Cap(sz) + ": paid for" : Cap(sz))" Small="true" CostIcon="@(done ? "" : "credits")" CostText="@(done ? "" : Money.Show(Math.Max(0, due)))" data-fund="@fk" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@(no ?? "")" Tip="@tip" OnClick="() => G.Execute(new FundCampaignCommand(pid, xid, sz, offices))" />
                     }
                 </span></Action>
