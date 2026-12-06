@@ -62,6 +62,7 @@
     string seatedText = sitting == allHouses ? $"{Counted.Houses(allHouses)} · {Counted.Seats(totalSeats)}" : $"{sitting} of the {allHouses} houses sit · {Counted.Seats(totalSeats)}";
     string seatedTip = (sitting == allHouses ? $"All {Counted.Houses(allHouses)} of the Reach sit in the chamber" : $"{sitting} of the {allHouses} houses sit in the chamber") + $", with {Counted.Seats(totalSeats)} between them, on {benches.Count} {(benches.Count == 1 ? "bench" : "benches")}. A motion carries with more for it than against, of those who vote; {majority}, more than half the chamber, is a sure majority."
         + (unseated.Count > 0 ? $" {string.Join(", ", unseated.Select(h => h.Name))} {(unseated.Count == 1 ? "has" : "have")} broken away from the Reach and {(unseated.Count == 1 ? "has" : "have")} no seat." : "")
+        + (senate.SeatsSay(w, house.Id).chamber is { } chamberMoved ? " " + chamberMoved.text : "")   // the chamber's change over the last year, with the houses that made it (C-06)
         + (nationNames.Count > 0 ? $" The {Counted.Nations(nationNames.Count)} beyond the Reach ({string.Join(", ", nationNames.Select(TheLower))}) are not houses and have no seat." : "");
     var facts = new List<(string icon, string text, string tip)>
     {
@@ -75,7 +76,7 @@
     string motionNote = sen == null ? "" : motions == 0 ? (sen.MayPropose ? "you may move one" : sen.HeadAbroad != null ? "and you may move only a return from exile" : "and you may not move one") : againstMe != null ? "one of them against you" : $"{carry} to carry, {motions - carry} to fail, as it stands";
     var figures = new List<WindowHeader.Figure>
     {
-        new("vote", myWeight.ToString(), "Your seats", myWeight == 0 ? "ember" : "brass", Of: totalSeats.ToString(), Tip: $"[vote] Your seats\n{Cap(seatNote)}.\nA house votes with the weight of its seats.")
+        new("vote", myWeight.ToString(), "Your seats", myWeight == 0 ? "ember" : "brass", Of: totalSeats.ToString(), Tip: $"[vote] Your seats\n{Cap(seatNote)}.\nA house votes with the weight of its seats." + (SenateSystem.LastSeatChange(w) is { } seatsMoved ? "\n" + seatsMoved : ""))   /* the last change, with its cause (C-06) */
     };
     if (ThroneSystem.Emperor(w) is { } sits)
     {
@@ -127,7 +128,15 @@
     else if (_view == "chamber")
     {
         <p class="ui-lede sn-lede @storyTone">@Bold(story)</p>
-        @if (sen!.Embargoed) { <div class="ui-wstrip bad sn-strip"><Icon Name="customs_post" Tone="ember" Size="18" /><span class="ui-wstrip-t"><b>Embargo, @Counted.Years(sen.EmbargoLifts).</b> The Reach does not trade with you until it lifts.</span></div> }
+        @if (sen!.Embargoed)
+        {
+            /* the way out of an embargo (persona playtest, round 2, C-27): pay the house that moved it to move its lifting itself */
+            var buyCmd = new BuyOffEmbargoCommand(pid, senate); string? buyNo = buyCmd.Refusal(G.Ctx); var embargoBy = SenateSystem.EmbargoBy(w, house.Id) is { } ebId ? w.House(ebId) : null;
+            int buyPrice = embargoBy != null ? SenateSystem.BuyOffPrice(w, house, embargoBy) : 0;
+            string buySays = embargoBy == null ? "" : $"{embargoBy.Name} moved the embargo. Pay it {Money.Show(buyPrice)} and it moves the lifting itself: the motion is voted at the end of next year, its mover for it, and the rest of the chamber as it leans.";
+            <div class="ui-wstrip bad sn-strip" data-embargo-by="@(embargoBy?.Id ?? "")"><Icon Name="customs_post" Tone="ember" Size="18" /><span class="ui-wstrip-t"><b>Embargo, @Counted.Years(sen.EmbargoLifts).</b> The Reach does not trade with you until it lifts, or the Senate lifts it@(embargoBy != null ? $". {embargoBy.Name} moved it" : "").</span>
+                @if (embargoBy != null) { <Plate Label="Buy it off" Small="true" Icon="credits" Locked="@(buyNo != null)" Disabled="@(buyNo != null)" Tip="@(buyNo != null ? Cap(buyNo) + "." : buySays)" CostIcon="credits" CostText="@Money.Show(buyPrice)" OnClick='() => G.AskDo("Buy off the embargo?", buySays, "Pay it", buyCmd)' data-buy-off="@buyPrice" /> }</div>
+        }
         <TriumphGate />
         @* the chamber: the seats on their arcs, each bench a wedge in its colour; the benches beside it with their seats *@
         <div class="sn-chamber">
@@ -198,6 +207,36 @@
                 </div>
                 <button class="ui-round sn-x" title="Close the house" aria-label="Close" @onclick="() => _focus = null"><Icon Name="close" Tone="ivory" Size="11" /></button>
             </div>
+        }
+
+        @* the leader's tools (persona playtest, round 2, C-24): the bench's nominee for consul, and a house that broke its line twice *@
+        @if (myBench != null && myBench.LeaderHouseId == house.Id)
+        {
+            var namedNominee = SenateSystem.NamedNominee(w, myBench) is { } nnId ? w.House(nnId) : null;
+            var mayStand = elect != null ? myBench.Members.Where(id => id != house.Id && ElectionSystem.Eligible(w, c.Offices, id)).OrderByDescending(id => senate.Weight(w, id)).ThenBy(id => id, StringComparer.Ordinal).Select(id => w.House(id)).OfType<House>().Take(6).ToList() : new List<House>();
+            var lineBreakers = myBench.Members.Where(id => id != house.Id && SenateSystem.BrokeTwice(w, id)).Select(id => w.House(id)).OfType<House>().ToList();
+            @if (mayStand.Count > 0 || lineBreakers.Count > 0)
+            {
+                <div class="sn-lead" data-bench-lead="@myBench.Id">
+                    <div class="sn-lead-h"><Icon Name="crown" Tone="brass" Size="14" /><b>You lead @myBench.Name.</b> <span class="ui-mute">@(namedNominee != null ? $"Its nominee for consul is {namedNominee.Name}, as you named it, while it may stand." : "Its nominee for consul is its weightiest house that may stand, unless you name one.") You may set its line on any motion below.</span></div>
+                    @if (mayStand.Count > 0)
+                    {
+                        <div class="sn-acts" data-nominee-pick="@mayStand.Count"><span class="sn-say">Name its nominee:</span>
+                            @foreach (var nh in mayStand)
+                            {
+                                var nomCmd = new NameNomineeCommand(pid, nh.Id, senate); string? nomNo = nomCmd.Refusal(G.Ctx); string nomSays = nomNo == null ? senate.NomineeSays(w, myBench, nh) : Cap(nomNo) + "."; string nhName = nh.Name;
+                                <Plate Label="@nh.Name" Small="true" Locked="@(nomNo != null)" Disabled="@(nomNo != null)" Tip="@nomSays" OnClick='() => G.AskDo("Name " + nhName + " the nominee?", nomSays, "Name it", nomCmd)' data-nominee="@nh.Id" />
+                            }
+                        </div>
+                    }
+                    @foreach (var bh in lineBreakers)
+                    {
+                        var exCmd = new ExpelFromBenchCommand(pid, bh.Id); string? exNo = exCmd.Refusal(G.Ctx); string exSays = senate.ExpelSays(w, myBench, bh); string bhName = bh.Name;
+                        <div class="sn-acts" data-expel-row="@bh.Id"><span class="sn-say">@bh.Name has voted against your line twice in @Counted.Years(SenateSystem.ExpelWithinYears).</span>
+                            <Plate Label="Expel it" Small="true" Icon="close" Locked="@(exNo != null)" Disabled="@(exNo != null)" Tip="@(exNo != null ? Cap(exNo) + "." : exSays)" CostIcon="public-speaker" CostText="@SenateSystem.ExpelInfluence.ToString()" OnClick='() => G.AskDo("Expel " + bhName + " from the bench?", exSays, "Expel it", exCmd)' /></div>
+                    }
+                </div>
+            }
         }
 
         @* the motions before the chamber: each one an entry, its tally as a bar, the house's vote as joined plates, the roll call under it *@
@@ -301,6 +340,30 @@
                                     <Plate Label="Speak against it" Small="true" Icon="public-speaker" Locked="@(againstNo != null)" Disabled="@(againstNo != null)" Tip="@(againstNo ?? "As presiding consul: the houses lean with the chair. Once a year.")" OnClick="() => G.Execute(new ChairCommand(pid, mo.Id, LadderSystem.SpeakAgainst, G.Turn!.Senate))" />
                                 }
                                 @if (consul) { <Plate Label="Veto" Small="true" Icon="close" Class="sn-veto" Locked="@(mo.VetoRefusal != null)" Disabled="@(mo.VetoRefusal != null)" Tip="@(mo.VetoRefusal ?? "The consul's veto: struck from the docket, once a term")" OnClick='() => G.AskDo("Veto this motion?", mo.Text + " It is struck from the docket and cannot be moved again this term. A consul has one veto a term: this spends yours. The house that moved it will not thank you.", "Veto it", new VetoCommand(pid, mo.Id, c.Offices, G.Turn!.Senate))' /> }
+                            </div>
+                        }
+                        @* the bench's line, for its leader, and the committee's order of business, for its chair (persona playtest, round 2, C-24, C-26) *@
+                        @{ string? committeeOf = motionNow != null ? senate.ChairsFor(w, house.Id, motionNow) : null; bool leadsBench = motionNow != null && myBench?.LeaderHouseId == house.Id; }
+                        @if (leadsBench || committeeOf != null)
+                        {
+                            <div class="sn-acts" data-lead-acts="@mo.Id">
+                                @if (leadsBench)
+                                {
+                                    int lineNow = motionNow!.Lines.GetValueOrDefault(myBench!.Id);
+                                    foreach (var ls in new[] { 1, -1 })
+                                    {
+                                        var lineCmd = new SetLineCommand(pid, mo.Id, ls, senate); string? lineNo = lineCmd.Refusal(G.Ctx); string lineSays = senate.LineSays(w, motionNow, myBench, ls); string lineQ = ls > 0 ? "Set the bench's line for it?" : "Set the bench's line against it?";
+                                        <Plate Label="@(lineNow == ls ? (ls > 0 ? "The line is for it" : "The line is against it") : ls > 0 ? "Set the line for it" : "Set the line against it")" Small="true" Icon="flying-flag" Locked="@(lineNo != null)" Disabled="@(lineNo != null)" Tip="@(lineNo != null ? Cap(lineNo) + "." : lineSays)" CostIcon="public-speaker" CostText="@SenateSystem.LineInfluence.ToString()" OnClick='() => G.AskDo(lineQ, lineSays, "Set the line", lineCmd)' data-line-side="@ls" />
+                                    }
+                                }
+                                @if (committeeOf != null)
+                                {
+                                    foreach (var (what, label, q) in new[] { (SenateSystem.CommitteeHold, "Hold it over in committee", "Hold it over in committee?"), (SenateSystem.CommitteeFirst, "Bring it on first", "Bring it on first?") })
+                                    {
+                                        var cmCmd = new CommitteeChairCommand(pid, mo.Id, what, senate); string? cmNo = cmCmd.Refusal(G.Ctx); string cmSays = SenateSystem.CommitteeSays(committeeOf, what);
+                                        <Plate Label="@label" Small="true" Icon="@(what == SenateSystem.CommitteeHold ? "hourglass" : "scroll-quill")" Locked="@(cmNo != null)" Disabled="@(cmNo != null)" Tip="@(cmNo != null ? Cap(cmNo) + "." : cmSays)" CostIcon="public-speaker" CostText="@SenateSystem.CommitteeInfluence.ToString()" OnClick='() => G.AskDo(q, cmSays, "Do it", cmCmd)' data-committee="@what" />
+                                    }
+                                }
                             </div>
                         }
                         @* a speech to the motion, your oratory against the other side's best (persona playtest, round 1, C-21) *@
@@ -1221,7 +1284,7 @@
     {
         "censure" => "alert", "recognition" => "medal", "elevation" => "stairs-goal", "levy" => "receive-money", "relief" => "sprout", "peace" => "dove", "commission" => "podium",
         "act" => "scales", "petition" => "three-friends", "foreign_war" => "war", "foreign_peace" => "peace", "breakup" => "trade", "rescue" => "money-stack", "triumph" => "laurels",
-        "absence" => "sundial", "recall" => "eagle-emblem", "home" => "family-house", "reconquest" => "flying-flag", "embargo" => "customs_post", "emergency" => "crisis",
+        "absence" => "sundial", "recall" => "eagle-emblem", "home" => "family-house", "reconquest" => "flying-flag", "embargo" => "customs_post", "lift_embargo" => "customs_post", "emergency" => "crisis",
         "for_life" => "throne-king", "annul" => "scroll-unfurled", _ => "vote"
     };
     private static string MotionIcon(MotionCard mo) => mo.AgainstMe ? "threat" : KindIcon(mo.KindId);

@@ -86,8 +86,9 @@ public class R1PoliticsCTests
         var m = TheyMove(g, o[3]); m.Lines[f.Id] = -1;
         foreach (var h in new[] { warm, cold }) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) - g.Senate.RawLean(g.W, m, h.Id) - SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!);
         int warmRaw = g.Senate.RawLean(g.W, m, warm.Id), coldRaw = g.Senate.RawLean(g.W, m, cold.Id);
-        Assert.Equal(warmRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.Discipline, g.Senate.Lean(g.W, m, warm.Id));
-        Assert.Equal(coldRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.DisciplineCold, g.Senate.Lean(g.W, m, cold.Id));
+        // on a line, each is held one harder than by a lean (round 2, C-24); the cold one still the less
+        Assert.Equal(warmRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.Discipline - SenateSystem.LineHold, g.Senate.Lean(g.W, m, warm.Id));
+        Assert.Equal(coldRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.DisciplineCold - SenateSystem.LineHold, g.Senate.Lean(g.W, m, cold.Id));
     }
 
     [Fact]

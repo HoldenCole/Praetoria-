@@ -86,11 +86,11 @@ public static class VoteStakes
                 Add("follows", h, string.Join(", and ", ties.Select(SenateSystem.YouSay)), 0, 0, 0, 0, by);
             }
         // the house that moved it, and the one it names
-        // each keeps account (persona playtest, round 2, C-17: "its head keeps no account of how you vote on it"): the mover of a motion you
-        // vote down, a petition for a rank the more; the house a censure names, of a vote for it (SenateSystem.KeepAccount)
+        // each keeps account where it has cause (persona playtest, round 2, C-17: "its head keeps no account of how you vote on it"): a
+        // house of its petition for a rank voted down; the house a censure names, of a vote for it (SenateSystem.KeepAccount)
         bool rankPetition = m.Kind == ProgressionSystem.PetitionKind;
         if (w.House(m.ProposerHouseId) is { } moved && !SenateSystem.IsPetition(m) && !Listed(moved.Id))
-            Add("mover", moved, rankPetition ? "which petitions for the rank, and will remember who voted it down" : "which moved it, and will remember who voted it down", 1, 0, -(rankPetition ? SenateSystem.PetitionKilledRegard : SenateSystem.MotionKilledRegard), 0);
+            Add("mover", moved, rankPetition ? "which petitions for the rank, and will remember who voted it down" : "which moved it", 1, 0, rankPetition ? -SenateSystem.PetitionKilledRegard : 0, 0);
         if (def.Target == "house" && w.House(m.TargetId) is { } named && !Listed(named.Id))
             Add("target", named, m.Kind == "censure" ? "which it censures, and will remember who voted for it" : "which it names", def.Interest is "censure" or "embargo" or "breakup" or "recall" or "reconquest" ? -1 : 1, m.Kind == "censure" ? -SenateSystem.CensureVotedRegard : 0, 0, 0);
         return list;

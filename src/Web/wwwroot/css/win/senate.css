@@ -219,6 +219,9 @@ p.sn-say { margin: .2667rem 0; }
 .sn-roll-nm { min-width: 0; display: flex; flex-direction: column; gap: .1333rem; }
 .sn-roll-nm .bn { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem; min-width: 0; font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
 .sn-roll-nm .bn small { font-weight: 400; font-size: .8667rem; color: var(--ink-mute); }
+/* the leader's block (round 2, C-24): the bench's nominee and a house to expel */
+.sn-lead { display: flex; flex-direction: column; gap: .3333rem; margin: .5333rem 0; padding: .5333rem .6667rem; border: 1px solid var(--line); border-radius: .2667rem; }
+.sn-lead-h { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem; font: 400 .9333rem/1.35 var(--f-ui); }
 /* the whip row (round 2, C-28): the plates in one group, the reasons across the row under the name, bench names whole */
 .sn-roll-acts { display: flex; flex-wrap: wrap; gap: .3333rem; justify-content: flex-end; }
 .sn-roll-row > .sn-roll-why { grid-column: 2 / -1; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-mute); }

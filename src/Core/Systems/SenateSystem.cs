@@ -113,12 +113,13 @@ public sealed partial class SenateSystem
         // a member follows its leader only where its own lean, its bench's platform counted, is within one of nought (or two, where the
         // leader has set the bench's line on it, and one more where the player who leads it has fed or whipped it): a house with reasons
         // of its own votes them (persona playtest, round 2, C-02: "one whip moves 117 seats", a leader's temper on the day deciding seventy)
-        if (f != null && f.LeaderHouseId != houseId && m.TargetId != houseId && m.ProposerHouseId != houseId && (OldModel || Math.Abs(lean) <= FollowWindow(w, m, f)))
+        if (f != null && f.LeaderHouseId != houseId && m.TargetId != houseId && m.ProposerHouseId != houseId && Math.Abs(lean) <= FollowWindow(w, m, f))
         {
             int ls = LeaderStance(w, m, f); string leaderName = w.House(f.LeaderHouseId)?.Name ?? "its leader";
             // a leader whose vote is paid for, in coin or with a favour owed to the player's house, is followed in what it is for of itself (LeaderStance)
             bool paidFor = m.Bought.ContainsKey(f.LeaderHouseId) || Owes(w, m, f.LeaderHouseId);
             int disc = FactionSystem.DisciplineOf(w, houseId, f, out int cold); string coldSaid = disc < FactionSystem.Discipline ? $", though its head thinks ill of {leaderName} ({Presentation.Regard.Signed(cold)}) and follows it the less" : "";
+            if (m.Lines.ContainsKey(f.Id)) disc += LineHold;   // a line set holds a member harder than a leader's lean: one within two of nought votes it (C-24)
             Add(ls * disc, (m.Lines.ContainsKey(f.Id) ? "it holds the line " + leaderName + " has set for " + f.Name : paidFor ? "it follows what " + leaderName + ", who leads " + f.Name + ", is for of its own accord" : "it follows " + leaderName + ", who leads " + f.Name) + coldSaid); Add(m.Lobby.GetValueOrDefault(f.LeaderHouseId) / 2, "its leader has been lobbied");
             Add(ls * FactionSystem.Followed(w, f, m, out var closer), closer);   // the leader's table: the player's bench follows the player's vote the more closely at the next count (docs/events/votes.md, "Promises")
         }
@@ -186,7 +187,7 @@ public sealed partial class SenateSystem
     /// another at the count).</summary>
     public int LeaderLean(World w, Motion m, string leaderId)
     {
-        int lean = RawLean(w, m, leaderId, false, null, yourWay: OldModel);   // a leader who leans the way you vote moves its own seats, not its bench (C-02)
+        int lean = RawLean(w, m, leaderId, false, null, yourWay: false);   // a leader who leans the way you vote moves its own seats, not its bench (C-02)
         if (FactionSystem.Of(w, leaderId) is { } f && m.TargetId != leaderId && _motions.Def(m.Kind) is { } pd) lean += PlatformLean(f, pd);
         return lean;
     }
@@ -202,7 +203,6 @@ public sealed partial class SenateSystem
     public int LeaderStance(World w, Motion m, Faction f)
     {
         if (m.Lines.TryGetValue(f.Id, out int line) && line != 0) return line;
-        if (OldModel) return m.Votes.TryGetValue(f.LeaderHouseId, out var v0) && !m.Bought.ContainsKey(f.LeaderHouseId) && !Owes(w, m, f.LeaderHouseId) ? v0 : Math.Sign(LeaderLean(w, m, f.LeaderHouseId));   // TEMP-R1
         return f.LeaderHouseId == w.Protagonist?.HouseId && m.Votes.TryGetValue(f.LeaderHouseId, out var v) && !m.Bought.ContainsKey(f.LeaderHouseId) && !Owes(w, m, f.LeaderHouseId) ? v : Math.Sign(LeaderLean(w, m, f.LeaderHouseId));
     }
 
@@ -283,6 +283,12 @@ public sealed partial class SenateSystem
                 if (m.Kind == "censure" && houseId != m.TargetId && w.WorldCounters.TryGetValue(LadderSystem.ScandalKey(m.TargetId), out var scandal) && w.Turn - scandal < CensureScandalYears)
                     Add(1, $"its member was removed for taking money in year {scandal}");   // a censure is the easier after a scandal (round 2, C-18)
                 if (m.Kind == RecallConsulKind && houseId != m.TargetId) Add(-1, "a consul is not recalled lightly");
+                break;
+            case LiftKind:   // the lifting of an embargo (C-27): the house under it for it, the one that moved it against it, friends and foes by regard
+                if (houseId == m.TargetId) Add(4, "it is the house under the embargo");
+                else if (EmbargoBy(w, m.TargetId) == houseId) Add(-3, "it moved the embargo");
+                else if (targetHouse != null && (toTarget >= 30 || (h.Bloc.Length > 0 && h.Bloc == targetHouse.Bloc))) Add(2, "it stands with " + tn);
+                else if (targetHouse != null && (toTarget <= -20 || w.AtWar(houseId, m.TargetId))) Add(-2, "it is no friend of " + tn);
                 break;
             case "recognition":
                 if (houseId == m.TargetId) Add(4, "it is the house to be recognised");
@@ -756,13 +762,13 @@ public sealed partial class SenateSystem
         // votes written: so the order in which the houses are taken moves nothing, and the count is the forecast of this moment (C-02)
         bool undeclared = mine != null && !m.Votes.ContainsKey(mine);
         var counted = new List<(string id, int vote)>();
-        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => OldModel && undeclared && h.Id == mine ? 1 : 0).ThenBy(h => OldModel && FactionSystem.Of(w, h.Id)?.LeaderHouseId == h.Id ? 0 : 1).ThenBy(h => h.Id, StringComparer.Ordinal).ToList())
+        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
             if (m.Votes.ContainsKey(h.Id)) continue;
             fromLean.Add(h.Id);
             int lean = Math.Sign(Lean(w, m, h.Id));
             if (Owes(w, m, h.Id)) { owed[h.Id] = lean > 0; lean = 1; }
-            if (OldModel) m.Votes[h.Id] = lean; else counted.Add((h.Id, lean));   // TEMP-R1
+            counted.Add((h.Id, lean));
         }
         foreach (var (id, vote) in counted) m.Votes[id] = vote;
         // a purse comes out one time in four: the vote it bought is struck, and the house that paid is thought the less of. Before the
@@ -792,6 +798,7 @@ public sealed partial class SenateSystem
         }
         m.OpenStances.Clear();
         KeepAccount(w, m, mine, playerCast: !undeclared, judged);   // the mover of a motion voted down, and the house a censure names, remember it (C-17)
+        MarkLineBreaks(w, m);   // a member that voted against the line its leader set is marked (C-24)
         // a vote against the bench that the player cast: not one their house was counted to cast by its lean, when they left it alone
         if (mine != null && !undeclared && FactionSystem.Of(w, mine) is { } bench && bench.LeaderHouseId != mine && m.TargetId != mine && m.Votes.GetValueOrDefault(mine) != 0)
         {
@@ -979,8 +986,15 @@ public sealed partial class SenateSystem
                 ? $"An Act of the Senate: the Reach no longer keeps {Counted.A(Counted.Lower(opt.Name[3..]))}."
                 : $"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)}{Throughout(opt.Name)}.");
         }
+        if (def.Interest == LiftKind && target != null)   // the embargo lifted by the Senate's vote (C-27)
+        {
+            w.WorldCounters.Remove("embargo:" + target.Id); w.WorldFlags.RemoveWhere(f => f.StartsWith(EmbargoByFlag(target.Id), StringComparison.Ordinal));
+            w.WorldCounters["embargoes_lifted"] = w.Counter("embargoes_lifted") + 1;
+            if (target.Id == mine) w.Tell("good", "The Senate lifts its embargo on your house: the exchanges and the houses of the Reach trade with you again.", "senate:chamber");
+        }
         if (def.EmbargoTurns > 0 && target != null)
         {
+            w.WorldFlags.RemoveWhere(f => f.StartsWith(EmbargoByFlag(target.Id), StringComparison.Ordinal)); w.WorldFlags.Add(EmbargoByFlag(target.Id) + m.ProposerHouseId);   // who moved it, to be bought off (C-27)
             w.WorldCounters["embargo:" + target.Id] = w.Turn + def.EmbargoTurns;
             if (target.Id == mine) w.WorldFlags.Add("embargoed");
         }

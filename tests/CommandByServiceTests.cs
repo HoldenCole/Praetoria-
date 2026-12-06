@@ -734,7 +734,9 @@ public class CommandByServiceTests
     {
         List<string> Run()
         {
-            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 5); var tc = new TurnController(w, Content);
+            // seed 6: since the Senate counts as it forecasts (persona playtest, round 2, C-02), seed 5's first command by service comes in
+            // its twenty-first year, one past this window; seeds 1 to 6 all find one within twenty-one years, seed 6 in its twelfth
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 6); var tc = new TurnController(w, Content);
             for (int t = 0; t < 20; t++) { foreach (var i in tc.BeginTurn()) { var ch = tc.Offer(i).FirstOrDefault(x => x.Available); if (ch != null) tc.Resolve(i, ch.Choice.Id); } tc.EndTurn(); }
             return w.PastService.Concat(w.Service).Select(s => $"{s.Since}:{s.CommanderId}:{s.FleetId}:{s.Kind}:{s.Ended}").ToList();
         }

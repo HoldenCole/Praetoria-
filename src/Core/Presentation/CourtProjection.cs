@@ -838,6 +838,7 @@ public static class CourtProjection
                 : d.Target == "edict" ? EdictSystem.Annullable(w).Select(e => (Id: e.Id, Name: EdictSystem.Title(w, e))).ToList() : new List<(string Id, string Name)>();   // the edicts the Senate may strike down (docs/EDICTS.md)
             var commissionable = senate.Offices.Defs.Where(o => !o.Elected).ToList();
             if (d.Office) targets = targets.Where(x => commissionable.Any(o => OfficeSystem.Candidate(w, o, x.Id) != null)).ToList();   // only houses with someone of the rank
+            if (d.Interest == SenateSystem.LiftKind) targets = targets.Where(x => SenateSystem.Embargoed(w, x.Id)).ToList();   // only a house under embargo (C-27)
             if (d.Id == SenateSystem.RecallConsulKind) targets = targets.Where(x => w.House(x.Id) is { } th && ReachPeace.RecallRefusal(w, senate.Offices, th) == null).ToList();   // only a consul who made war on a senator (C-15)
             if (d.TargetSelfAllowed) targets = targets.OrderByDescending(x => x.Id == house.Id).ToList();   // your own house first, then the rest by name (docs/QOL_PLAYTEST.md, item 25)
             string firstOffice = d.Office && commissionable.Count > 0 ? commissionable[0].Id : "";
@@ -1083,7 +1084,8 @@ public static class CourtProjection
         if (d.Id == "censure") parts.Add(SenateSystem.CensureDoes);   // each consequence of a censure said (persona playtest, round 2, C-18)
         if (d.LegitimacyProposer != 0) parts.Add($"the mover {(d.LegitimacyProposer > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyProposer)} legitimacy");
         if (d.LevyCredits != 0) parts.Add($"every house pays {Money.Credits(d.LevyCredits)} to the chair");
-        if (d.EmbargoTurns > 0) parts.Add($"the exchanges are closed to the house named for {d.EmbargoTurns} years");
+        if (d.EmbargoTurns > 0) parts.Add(SenateSystem.EmbargoSays(d.EmbargoTurns));   // what an embargo stops, from its rules (C-27)
+        if (d.Interest == SenateSystem.LiftKind) parts.Add("the embargo on the house named ends at once, and the Reach trades with it again");
         if (d.LawlessnessRegion != 0) parts.Add($"the region's lawlessness {(d.LawlessnessRegion < 0 ? "falls" : "rises")} by {Math.Abs(d.LawlessnessRegion)}");
         if (d.AllegianceRegion != 0) parts.Add($"the region's allegiance {(d.AllegianceRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.AllegianceRegion)}");
         if (d.ProsperityRegion != 0) parts.Add($"its worlds' prosperity {(d.ProsperityRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.ProsperityRegion)}");

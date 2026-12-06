@@ -24,7 +24,7 @@ public class SenateTests
     [Fact]
     public void TheCatalogLoads_AndWeightIsInfluencePlusTitle()
     {
-        Assert.Equal(23, Motions.Defs.Count); Assert.True(Motions.Def("recall_consul") is { Target: "house", Interest: "censure" });   // 23 since the persona playtest, round 1 (C-15): the Senate may recall a consul who makes war on a house of the Senate
+        Assert.Equal(24, Motions.Defs.Count);   // 24 since round 2 (C-27): the Lifting of an Embargo Assert.True(Motions.Def("recall_consul") is { Target: "house", Interest: "censure" });   // 23 since the persona playtest, round 1 (C-15): the Senate may recall a consul who makes war on a house of the Senate
         Assert.True(Motions.Def("elevation")!.Rank); Assert.NotNull(Motions.Def("censure")); Assert.True(Motions.Def("act")!.Law); Assert.True(Motions.Def("petition")!.Law); Assert.True(Motions.Def("commission")!.Office); Assert.True(Motions.Def("peace")!.TargetMustBeAtWar);
         var (w, senate, _) = Chamber();
         Assert.Equal(4 + Titles.RankOf("duke"), senate.Weight(w, "aurelian"));       // influence + title

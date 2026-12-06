@@ -82,6 +82,7 @@ public sealed class ProposeMotionCommand : ICommand
         {
             var t = w.House(_targetId); if (t == null || World.Outsider(_targetId)) return "no such house";
             if (_targetId == house.Id && !def.TargetSelfAllowed) return "not against yourself";
+            if (def.Interest == SenateSystem.LiftKind && !SenateSystem.Embargoed(w, _targetId)) return "no embargo lies on that house";
             if (def.TargetMustBeAtWar && !w.Wars.Any(x => x.Involves(_targetId))) return $"{t.Name} is at peace";
             if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.TargetId == _targetId)) return "already before the Senate";
             if (def.Interest == "triumph" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.TriumphRefusal(w, t)) is { } noTriumph) return noTriumph;
@@ -432,4 +433,65 @@ public sealed class ChairCommand : ICommand
         var w = ctx.World; var m = w.Motions.First(x => x.Id == _motionId);
         LadderSystem.Chair(w, w.Char(ActorId)!, m, _what, _senate.Describe(w, m));
     }
+}
+
+/// <summary>A bench's leader sets the bench's line on a motion (persona playtest, round 2, C-24): each member within two of nought votes
+/// it; the rest are named as likely to break it.</summary>
+public sealed class SetLineCommand : ICommand
+{
+    private readonly string _motionId; private readonly int _side; private readonly SenateSystem _senate;
+    public SetLineCommand(string actorId, string motionId, int side, SenateSystem senate) { ActorId = actorId; _motionId = motionId; _side = side; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"set line {_side} {_motionId}";
+    public string? Refusal(CommandContext ctx) => _senate.LineRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Motions.FirstOrDefault(x => x.Id == _motionId), _side);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.SetLine(ctx.World, ctx.World.Char(ActorId)!, ctx.World.Motions.First(x => x.Id == _motionId), _side);
+}
+
+/// <summary>A bench's leader expels a house that has voted against the line twice in five years (C-24).</summary>
+public sealed class ExpelFromBenchCommand : ICommand
+{
+    private readonly string _houseId;
+    public ExpelFromBenchCommand(string actorId, string houseId) { ActorId = actorId; _houseId = houseId; }
+    public string ActorId { get; }
+    public string Describe() => $"expel {_houseId}";
+    public string? Refusal(CommandContext ctx) => SenateSystem.ExpelRefusal(ctx.World, ctx.World.Char(ActorId), _houseId);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => SenateSystem.Expel(ctx.World, ctx.World.Char(ActorId)!, ctx.World.House(_houseId)!);
+}
+
+/// <summary>A bench's leader names the bench's nominee for consul among its houses (C-24).</summary>
+public sealed class NameNomineeCommand : ICommand
+{
+    private readonly string _houseId; private readonly SenateSystem _senate;
+    public NameNomineeCommand(string actorId, string houseId, SenateSystem senate) { ActorId = actorId; _houseId = houseId; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"name nominee {_houseId}";
+    public string? Refusal(CommandContext ctx) => _senate.NomineeRefusal(ctx.World, ctx.World.Char(ActorId), _houseId);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.NameNominee(ctx.World, ctx.World.Char(ActorId)!, ctx.World.House(_houseId)!);
+}
+
+/// <summary>A house under embargo pays the house that moved it to move its lifting (C-27).</summary>
+public sealed class BuyOffEmbargoCommand : ICommand
+{
+    private readonly SenateSystem _senate;
+    public BuyOffEmbargoCommand(string actorId, SenateSystem senate) { ActorId = actorId; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => "buy off the embargo";
+    public string? Refusal(CommandContext ctx) => _senate.BuyOffRefusal(ctx.World, ctx.World.Char(ActorId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.BuyOff(ctx.World, ctx.World.Char(ActorId)!);
+}
+
+/// <summary>A committee's chair holds a motion in its field over, or brings it on first (C-26).</summary>
+public sealed class CommitteeChairCommand : ICommand
+{
+    private readonly string _motionId, _what; private readonly SenateSystem _senate;
+    public CommitteeChairCommand(string actorId, string motionId, string what, SenateSystem senate) { ActorId = actorId; _motionId = motionId; _what = what; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"committee {_what} {_motionId}";
+    public string? Refusal(CommandContext ctx) => _senate.CommitteeRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Motions.FirstOrDefault(x => x.Id == _motionId), _what);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.CommitteeAct(ctx.World, ctx.World.Char(ActorId)!, ctx.World.Motions.First(x => x.Id == _motionId), _what);
 }

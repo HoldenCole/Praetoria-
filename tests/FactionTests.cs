@@ -61,7 +61,7 @@ public class FactionTests
         var m = senate.Add(w, "corwin", "censure", "vega");                                          // nobody on the bench cares about Vega by interest
         int rawDrake = senate.RawLean(w, m, "drake") + SenateSystem.PlatformLean(f, Content.Motions.Def("censure")!); Assert.InRange(rawDrake, -1, 1);   // within one of nought: it follows (round 2, C-02)
         m.Lines[f.Id] = -1;                                                                          // the duke sets the bench's line against (an AI leader's declared vote is its own, round 2)
-        Assert.Equal(rawDrake - FactionSystem.Discipline, senate.Lean(w, m, "drake"));
+        Assert.Equal(rawDrake - FactionSystem.Discipline - SenateSystem.LineHold, senate.Lean(w, m, "drake"));   // a line holds one harder than a lean (round 2, C-24)
         m.Lines.Remove(f.Id); m.Lobby["aurelian"] = 4;                                               // two whips on the leader
         Assert.True(senate.Lean(w, m, "drake") >= rawDrake + 2);                                      // half of it reaches the bench
         var targeted = senate.Add(w, "corwin", "censure", "drake"); targeted.Votes["aurelian"] = 1;

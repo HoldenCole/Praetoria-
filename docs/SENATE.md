@@ -448,3 +448,40 @@ Built 2026-12-06 for the persona playtest, round 1, area C (the Senate and the r
 Records on the world for the year in brief: `consul_recalled:<house>`, `reach_peace_broken:<house>` (and the flag
 `reach_peace_broken_on_me`), `bench_lead_lost:<bench>`, `speeches`, `vote_trades`, and the deeds `broke_peace` on the courts'
 record.
+
+## The chamber as the persona playtest asked for it (round 2)
+
+Built 2026-12-06 for the persona playtest, round 2, area C (the Senate and its votes). Each rule has its test in
+`tests/R2SenateCTests.cs`, named by its item (C-01 to C-29).
+
+- **The count is the forecast** (`SenateSystem.Count.cs`): a vote the head declared stands whatever moves in the year (a client
+  taken, a report answered, another house's whip or purse); every house not declared is counted at once, as the forecast reads it,
+  so the order the houses are taken in moves nothing. A member follows its leader only where its own reasons, its bench's platform
+  counted, are within one of nought; a leader who leans the way you vote moves its own seats, not its bench. A count further than
+  twenty from the year's forecast names who moved and why. Over the soak (8 starts): 568 of 680 counts within ten of the forecast
+  under the round-1 model, 596 of 675 under this one.
+- **Houses keep account** (`KeepAccount`): the house whose petition for a rank you vote down, a client whose motion you fail, the
+  house a censure you vote for names, each thinks the worse of you, with the deed in its book; a house that judges the vote by
+  another rule already (patron, leader, overlord, a word, a favour, a threat) does not judge it twice.
+- **A censure weighs** (`CensureDoes`): carried, the house moves no motion and may not stand for consul for three years, its head
+  speaks two worse in the chamber, and its own bench keeps its distance from what it asks.
+- **The leader's tools** (`SenateSystem.Bench.cs`, on the Chamber for the leader of a bench): **set the bench's line** on a motion
+  (1 influence): a member within two of nought votes it (a line holds one harder than a lean, `LineHold`); the rest are named with
+  their reason before it is set. A member that votes against the line is marked; one marked twice in five years may be **expelled**
+  (2 influence): its head thinks 20 the worse of you, the others of the bench 2 the better or, where they broke it too, the worse.
+  **Name the bench's nominee** for consul among its houses: each weightier house passed over thinks 4 the worse of you; the
+  election puts the one named forward while it may stand, for one election.
+- **A committee's chair** (`CommitteeAct`), once a year, on a motion in the committee's field, for 1 influence: **hold it over**
+  (as the Speaker's hold: voted next year, once per motion, its mover minds) or **bring it on first** (counted before the others, so
+  what it carries and the regard it moves are in force when the next is counted).
+- **The embargo** (`EmbargoStops`, one list the chamber and the Exchange both read): what it stops and what it leaves, said before
+  it is voted. **Lifting of an Embargo** (`lift_embargo`) may be moved by any house, the one under it included; **buy it off**: the
+  house that moved the embargo takes a price (from the years left, its head's regard and its purse) and moves the lifting itself.
+- **Seats that change** (`SenateSystem.Seats.cs`): every house's seats and their parts are kept as each year opens; the year in brief
+  says, under The Senate, each change in your seats and in the chamber's size with its cause ("Your house sits 9 now, from 13:
+  lowered to Prefect (−1)"), and the seats figure keeps the last change.
+
+Records on the world: `counts_forecast_made`, `counts_within_ten`, `declared_votes_kept`, `motions_withdrawn`, `censured_until:<house>`,
+`line_broke_last:<house>`, `line_broke_prev:<house>`, the flags `bench_nominee:<bench>:<house>` and `embargo_by:<house>:<mover>`,
+`committee_chair_acts`, `embargoes_lifted`, `embargoes_bought_off`, and the facts `senate_seats_open`, `senate_seats_last`,
+`senate_seats_change`.

@@ -4,6 +4,8 @@
     { "id": "censure", "name": "Censure", "target": "house", "interest": "censure", "proposeInfluence": 2,
       "description": "{proposer} moves that the Senate censure {target} for conduct unbecoming a house of the Reach.",
       "legitimacyTarget": -6 },
+    { "id": "lift_embargo", "name": "Lifting of an Embargo", "target": "house", "interest": "lift_embargo", "proposeInfluence": 2, "targetSelfAllowed": true,
+      "description": "{proposer} moves that the Senate lift its embargo on {target}, and that the Reach trade with it again." },
     { "id": "recognition", "name": "Recognition", "target": "house", "interest": "recognition", "proposeInfluence": 2, "targetSelfAllowed": true,
       "description": "{proposer} moves that the Senate recognise the title and standing of {target}.",
       "legitimacyTarget": 6 },

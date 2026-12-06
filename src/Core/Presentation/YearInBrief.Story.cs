@@ -14,7 +14,7 @@ namespace Praetoria.Core.Presentation;
 public static partial class YearInBrief
 {
     /// <summary>The parts of a section, under a small heading of their own: the votes of the year and the count, in the Senate's.</summary>
-    public const string Votes = "The votes", TheCount = "The count", Beyond = "Beyond the Reach";
+    public const string Votes = "The votes", TheCount = "The count", Beyond = "Beyond the Reach", TheSeats = "The seats";
 
     /// <summary>The sources of the year in brief beyond the house's news: each gives lines for the year just ended (<c>year</c>). Add one
     /// here to give a system its own lines; keep each line's kind one of <see cref="Order"/>.</summary>
@@ -22,9 +22,21 @@ public static partial class YearInBrief
     {
         ("senate votes", SenateVotes),
         ("the count", Count),
+        ("the seats", Seats),
         ("wars beyond", WarsBeyond),
         ("companies hired", CompaniesHired),
     };
+
+    // ---------------- the seats ----------------
+
+    /// <summary>A change over the year in the house's seats, and in the chamber's size, each with its cause (persona playtest, round 2,
+    /// C-06): "Your house sits 9 now, from 13: lowered to Prefect (−2)".</summary>
+    private static IEnumerable<BriefLine> Seats(World w, ContentDatabase content, int year, string mine)
+    {
+        var (me, chamber) = YearMoments.SenateFor(content).SeatsSay(w, mine);
+        if (me is { } m) yield return new BriefLine(Senate, m.by < 0 ? "warn" : "good", m.text, "senate:chamber", Bold: true, Part: TheSeats);
+        if (chamber is { } c) yield return new BriefLine(Senate, "info", c.text, "senate:chamber", Part: TheSeats);
+    }
 
     // ---------------- the votes of the year ----------------
 

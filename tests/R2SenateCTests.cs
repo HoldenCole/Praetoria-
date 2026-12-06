@@ -129,8 +129,8 @@ public class R2SenateCTests
         g.W.Relationship(g.HeadOf(cold).Id, g.HeadOf(leader).Id).Disposition = FactionSystem.ColdAt;
         var m = TheyMove(g, o[3]); m.Lines[f.Id] = -1;
         Own(g, m, warm, 0); Own(g, m, cold, 0);
-        Assert.Equal(-FactionSystem.Discipline, g.Senate.Lean(g.W, m, warm.Id));
-        Assert.Equal(-FactionSystem.DisciplineCold, g.Senate.Lean(g.W, m, cold.Id));
+        Assert.Equal(-FactionSystem.Discipline - SenateSystem.LineHold, g.Senate.Lean(g.W, m, warm.Id));   // a line holds one harder than a lean (C-24)
+        Assert.Equal(-FactionSystem.DisciplineCold - SenateSystem.LineHold, g.Senate.Lean(g.W, m, cold.Id));
     }
 
     [Fact]
@@ -423,5 +423,283 @@ public class R2SenateCTests
         Assert.Equal("\nStand aside: House Harker −5", VoteStakes.PriceSays(stakes, 0));
         Assert.Equal("\nVote against it: House Harker −15, House Aurelian −15", VoteStakes.PriceSays(stakes, -1));
         Assert.Equal("\nNobody minds if you stand aside", VoteStakes.PriceSays(stakes.Skip(1), 0));
+    }
+
+    // ------------------------------------------------------------------ C-24: the tools of a bench's leader
+
+    /// <summary>The player's house leads a bench of five, the others added from houses that lead none.</summary>
+    private static Faction Lead(G g)
+    {
+        var mates = Others(g).Where(h => !g.W.Factions.Any(f => f.LeaderHouseId == h.Id)).Take(4).Select(h => h.Id).ToList();
+        return FactionSystem.Form(g.W, g.Mine.Id, mates, g.Mine.Id);
+    }
+
+    [Fact]
+    public void C24_TheLeaderSetsTheLine_ThoseWithinTwoVoteIt_TheRestAreNamedWithWhy_AndAHouseThatBreaksItTwiceMayBeExpelled()
+    {
+        var g = Start(); var bench = Lead(g); var mates = bench.Members.Where(id => id != g.Mine.Id).Select(id => g.W.House(id)!).ToList();
+        foreach (var h in mates) g.W.Relationship(g.HeadOf(h).Id, g.Me.Id).Disposition = 10;
+        var mover = Others(g).First(h => !bench.Members.Contains(h.Id) && g.Senate.MayPropose(g.W, h.Id));
+        var follower = mates[0]; var rebel = mates[1];
+        Motion Moved()
+        {
+            var m = TheyMove(g, mover);
+            Own(g, m, follower, -2); Own(g, m, rebel, -6); foreach (var x in mates.Skip(2)) Own(g, m, x, 0);
+            return m;
+        }
+        var m1 = Moved();
+        Assert.Equal("only a bench's leader sets its line", new SetLineCommand(g.HeadOf(rebel).Id, m1.Id, 1, g.Senate).Refusal(g.Ctx));
+        var line = new SetLineCommand(g.Me.Id, m1.Id, 1, g.Senate); Assert.Null(line.Refusal(g.Ctx));
+        string says = g.Senate.LineSays(g.W, m1, bench, 1);
+        Assert.Contains($"{rebel.Name} will not follow: ", says); Assert.DoesNotContain(follower.Name, says);
+        int inf = g.W.PoolsFor(g.Me.Id).Influence;
+        Assert.True(g.Do(line));
+        Assert.Equal(inf - SenateSystem.LineInfluence, g.W.PoolsFor(g.Me.Id).Influence);
+        Assert.Equal(1, m1.Lines[bench.Id]);
+        Assert.True(g.Senate.Lean(g.W, m1, follower.Id) > 0);   // two the other way of itself: it votes the line
+        Assert.True(g.Senate.Lean(g.W, m1, rebel.Id) < 0);      // six: its own reasons
+        Assert.Equal("the line is set for it already", line.Refusal(g.Ctx));
+        Assert.True(g.Told($"{rebel.Name} will not follow"));
+        // the count marks the house that broke the line, once; it may not be expelled yet
+        Session(g); Session(g); Assert.True(m1.Resolved);
+        Assert.Equal(m1.ResolvedTurn, g.W.Counter(SenateSystem.LineBrokeLastKey(rebel.Id))); Assert.Equal(0, g.W.Counter(SenateSystem.LineBrokeLastKey(follower.Id)));
+        var expel = new ExpelFromBenchCommand(g.Me.Id, rebel.Id);
+        if (!bench.Members.Contains(rebel.Id)) bench.Members.Add(rebel.Id);   // (a house that defies its bench may leave it of itself at a count: kept here to be expelled)
+        Assert.Equal($"only a house that has voted against the bench's line twice in {Counted.Years(SenateSystem.ExpelWithinYears)} may be expelled", expel.Refusal(g.Ctx));
+        // a second time, and it may
+        if (!bench.Members.Contains(rebel.Id)) bench.Members.Add(rebel.Id);   // (a house that defies its bench may leave it of itself at a count: kept here to be expelled)
+        var m2 = Moved(); Assert.True(g.Do(new SetLineCommand(g.Me.Id, m2.Id, 1, g.Senate)));
+        Session(g); Session(g); Assert.True(m2.Resolved);
+        if (!bench.Members.Contains(rebel.Id)) bench.Members.Add(rebel.Id);
+        Assert.True(SenateSystem.BrokeTwice(g.W, rebel.Id));
+        Assert.Null(expel.Refusal(g.Ctx));
+        Assert.Contains($"Its head thinks {SenateSystem.ExpelledRegard} the worse of you", g.Senate.ExpelSays(g.W, bench, rebel));
+        int rebelWas = Regard(g.W, g.HeadOf(rebel), g.Me), followerWas = Regard(g.W, g.HeadOf(follower), g.Me);
+        Assert.True(g.Do(expel));
+        Assert.DoesNotContain(rebel.Id, bench.Members);
+        Assert.Equal(rebelWas - SenateSystem.ExpelledRegard, Regard(g.W, g.HeadOf(rebel), g.Me));
+        Assert.Equal(followerWas + SenateSystem.ExpelSeenRegard, Regard(g.W, g.HeadOf(follower), g.Me));   // it kept the line, and sees the one that did not go
+    }
+
+    [Fact]
+    public void C24_TheLeaderNamesTheBenchsNominee_ThePassedOverThinkTheWorse_AndTheElectionPutsItForward()
+    {
+        var g = Start(); var bench = Lead(g);
+        int Weight(string id) => g.Senate.Weight(g.W, id);
+        var may = bench.Members.Where(id => id != g.Mine.Id && ElectionSystem.Eligible(g.W, Content.Offices, id)).OrderByDescending(Weight).ThenBy(id => id, StringComparer.Ordinal).ToList();
+        Assert.True(may.Count >= 2, "two of the bench may stand");
+        var heavy = g.W.House(may[0])!; var light = g.W.House(may[^1])!;
+        if (Weight(heavy.Id) == Weight(light.Id)) heavy.SphereInfluence["senate"] = heavy.SphereInfluence.GetValueOrDefault("senate") + 3;
+        Assert.Equal("your own house stands by your own word, on the Offices tab", new NameNomineeCommand(g.Me.Id, g.Mine.Id, g.Senate).Refusal(g.Ctx));
+        var name = new NameNomineeCommand(g.Me.Id, light.Id, g.Senate); Assert.Null(name.Refusal(g.Ctx));
+        Assert.Contains(heavy.Name, g.Senate.NomineeSays(g.W, bench, light)); Assert.Contains($"each head thinks {SenateSystem.PassedOverRegard} the worse of you", g.Senate.NomineeSays(g.W, bench, light));
+        Assert.DoesNotContain((light.Id, (string?)bench.Id), ElectionSystem.Nominees(g.W, Content.Offices, Weight));   // the weightiest goes forward, unnamed
+        int was = Regard(g.W, g.HeadOf(heavy), g.Me);
+        Assert.True(g.Do(name));
+        Assert.Equal(light.Id, SenateSystem.NamedNominee(g.W, bench));
+        Assert.Equal(was - SenateSystem.PassedOverRegard, Regard(g.W, g.HeadOf(heavy), g.Me));
+        Assert.Contains((light.Id, (string?)bench.Id), ElectionSystem.Nominees(g.W, Content.Offices, Weight));
+        Assert.Equal("it is the bench's nominee already", name.Refusal(g.Ctx));
+    }
+
+    // ------------------------------------------------------------------ C-26: a committee's chair orders its business
+
+    [Fact]
+    public void C26_TheChairOfACommittee_HoldsAMotionInItsFieldOver_OrBringsItOnFirst_OnceAYear()
+    {
+        var g = Start(); var o = Others(g);
+        g.Mine.Committee = LadderSystem.Purse; g.W.WorldCounters[LadderSystem.StandingKey(g.Mine.Id)] = LadderSystem.StandingMax;
+        Assert.Equal(g.Mine.Id, LadderSystem.ChairOf(g.W, LadderSystem.Purse)?.Id);
+        var other = g.Senate.Add(g.W, o[1].Id, "censure", o[2].Id); var levy = g.Senate.Add(g.W, o[0].Id, "levy", ""); Only(g, levy, other);
+        g.W.Turn++;   // both are counted at the end of this year: the censure, moved first, would be counted first
+        Assert.Equal(LadderSystem.Purse, g.Senate.ChairsFor(g.W, g.Mine.Id, levy)); Assert.Null(g.Senate.ChairsFor(g.W, g.Mine.Id, other));
+        Assert.Equal("only the chair of the committee whose field it is in", new CommitteeChairCommand(g.Me.Id, other.Id, SenateSystem.CommitteeHold, g.Senate).Refusal(g.Ctx));
+        Assert.Contains("counted first", SenateSystem.CommitteeSays(LadderSystem.Purse, SenateSystem.CommitteeFirst));
+        // bring it on first: it is counted before the other
+        var first = new CommitteeChairCommand(g.Me.Id, levy.Id, SenateSystem.CommitteeFirst, g.Senate); Assert.Null(first.Refusal(g.Ctx));
+        int inf = g.W.PoolsFor(g.Me.Id).Influence; Assert.True(g.Do(first));
+        Assert.True(levy.First); Assert.Equal(inf - SenateSystem.CommitteeInfluence, g.W.PoolsFor(g.Me.Id).Influence);
+        Assert.Equal("the chair has ordered its committee's business once this year", new CommitteeChairCommand(g.Me.Id, levy.Id, SenateSystem.CommitteeHold, g.Senate).Refusal(g.Ctx));
+        Assert.True(g.Told("As chair, you bring"));
+        foreach (var h in o) { levy.Lobby[h.Id] = 50; other.Lobby[h.Id] = h.Id == o[2].Id ? 0 : 50; }
+        int from = g.W.History.Count; g.Senate.Tick(g.W);
+        Assert.True(levy.Resolved && other.Resolved);
+        var carried = g.W.History.Skip(from).Where(e => e.Text.StartsWith("The Senate carries it", StringComparison.Ordinal)).Select(e => e.Text).ToList();
+        int li = carried.FindIndex(t => t.Contains(o[0].Name)), ci = carried.FindIndex(t => t.Contains(o[2].Name));
+        Assert.True(li >= 0 && ci >= 0 && li < ci, string.Join(" | ", carried));
+        // the next year, hold one over: it is not counted, and its mover minds
+        var again = g.Senate.Add(g.W, o[3].Id, "levy", ""); Only(g, again);
+        g.W.Turn++;
+        int moverWas = Regard(g.W, g.HeadOf(o[3]), g.Me);
+        var hold = new CommitteeChairCommand(g.Me.Id, again.Id, SenateSystem.CommitteeHold, g.Senate); Assert.Null(hold.Refusal(g.Ctx));
+        Assert.True(g.Do(hold));
+        Assert.True(again.HeldOver); Assert.Equal(g.W.Turn, again.ProposedTurn);
+        Assert.Equal(moverWas + LadderSystem.HeldRegard, Regard(g.W, g.HeadOf(o[3]), g.Me));
+        g.Senate.Tick(g.W); Assert.True(again.Open);   // not counted this year
+        g.W.Turn++;
+        Assert.Equal("it has been held over once already, and must be reached", new CommitteeChairCommand(g.Me.Id, again.Id, SenateSystem.CommitteeHold, g.Senate).Refusal(g.Ctx));
+    }
+
+    // ------------------------------------------------------------------ C-27: the embargo, and the ways out of it
+
+    [Fact]
+    public void C27_TheEmbargo_SaysWhatItStops_AndMayBeLiftedByAMotion_OrBoughtOffFromTheHouseThatMovedIt()
+    {
+        var g = Start(); var o = Others(g);
+        string does = CourtProjection.MotionDoes(Content.Motions.Def("embargo")!);
+        foreach (var stop in SenateSystem.EmbargoStops) Assert.Contains(stop, does);
+        Assert.Contains(SenateSystem.EmbargoLeaves, does);
+        // a lifting is moved only on a house under embargo
+        var mover = o.First(h => g.Senate.MayPropose(g.W, h.Id) && ProposeMotionCommand.Barred(g.W, h, g.Senate) == null);
+        Assert.Equal("no embargo lies on that house", new ProposeMotionCommand(g.Me.Id, SenateSystem.LiftKind, o[1].Id, g.Senate).Refusal(g.Ctx));
+        // the embargo carried on the player's house: who moved it is kept
+        var em = g.Senate.Add(g.W, mover.Id, "embargo", g.Mine.Id); Only(g, em);
+        foreach (var h in o) em.Lobby[h.Id] = 50;
+        Session(g); Session(g); Assert.True(em.Passed);
+        Assert.True(SenateSystem.Embargoed(g.W, g.Mine.Id)); Assert.Equal(mover.Id, SenateSystem.EmbargoBy(g.W, g.Mine.Id));
+        // buy it off: the price paid to the mover, which moves the lifting itself and is for it
+        g.Mine.Treasury.Credits = 1;
+        int price = SenateSystem.BuyOffPrice(g.W, g.Mine, mover);
+        var buy = new BuyOffEmbargoCommand(g.Me.Id, g.Senate);
+        Assert.StartsWith($"needs {Money.Show(price)}", buy.Refusal(g.Ctx));
+        g.Mine.Treasury.Credits = price + 10; long moverHad = mover.Treasury.Credits;
+        Assert.True(g.Do(buy), buy.Refusal(g.Ctx));
+        Assert.Equal(10, g.Mine.Treasury.Credits); Assert.Equal(moverHad + price, mover.Treasury.Credits);
+        var lift = g.W.Motions.Single(x => x.Open && x.Kind == SenateSystem.LiftKind);
+        Assert.Equal(mover.Id, lift.ProposerHouseId); Assert.Equal(g.Mine.Id, lift.TargetId); Assert.Equal(g.Mine.Id, lift.MovedFor);
+        Assert.True(g.Senate.Lean(g.W, lift, mover.Id) > 0);
+        Assert.Contains(g.Senate.Why(g.W, lift, g.Mine.Id), x => x.why == "it is the house under the embargo" && x.by > 0);
+        Assert.Equal("its lifting is before the Senate already", buy.Refusal(g.Ctx));
+        // carried, the embargo ends at once
+        Only(g, lift); foreach (var h in o) lift.Lobby[h.Id] = 50;
+        Session(g); Session(g); Assert.True(lift.Passed);
+        Assert.False(SenateSystem.Embargoed(g.W, g.Mine.Id)); Assert.Null(SenateSystem.EmbargoBy(g.W, g.Mine.Id));
+        Assert.True(g.Told("The Senate lifts its embargo on your house"));
+    }
+
+    // ------------------------------------------------------------------ C-06: seats that change are said with their cause
+
+    [Fact]
+    public void C06_AChangeInYourSeatsOrTheChambersSize_IsSaidWithItsCause_InTheBriefAndOnTheSeatsFigure()
+    {
+        var g = Start(); var o = Others(g);
+        g.Senate.MarkSeats(g.W); int was = g.Senate.Weight(g.W, g.Mine.Id), chamberWas = TheHouses.Of(g.W).Sum(h => g.Senate.Weight(g.W, h.Id));
+        // the house loses a rank in the year; another gains influence in the Senate
+        int rank = Content.Titles.RankOf(g.Mine.Title); var lower = Content.Titles.ByRank.First(t => t.Rank == rank - 1);
+        g.Mine.Title = lower.Id; o[0].SphereInfluence["senate"] = o[0].SphereInfluence.GetValueOrDefault("senate") + 5;
+        int year = g.W.Turn; g.W.Turn++; g.Senate.MarkSeats(g.W);
+        int now = g.Senate.Weight(g.W, g.Mine.Id), chamberNow = TheHouses.Of(g.W).Sum(h => g.Senate.Weight(g.W, h.Id));
+        var (mine, chamber) = g.Senate.SeatsSay(g.W, g.Mine.Id);
+        Assert.Equal($"Your house sits {now} now, from {was}: lowered to {lower.NameIn(g.W.Era)} (−1).", mine!.Value.text);
+        Assert.StartsWith($"The chamber sits {chamberNow}, from {chamberWas}: {o[0].Name} +5, its influence in the Senate rose (+5)", chamber!.Value.text);
+        var brief = YearInBrief.For(g.W, Content).Where(l => l.Part == YearInBrief.TheSeats).ToList();
+        Assert.Contains(brief, l => l.Text == mine.Value.text && l.Kind == YearInBrief.Senate); Assert.Contains(brief, l => l.Text == chamber.Value.text);
+        Assert.Equal($"In year {year}: {mine.Value.text}", SenateSystem.LastSeatChange(g.W));
+        // a year in which nothing moved says nothing, and the figure keeps the last change
+        g.W.Turn++; g.Senate.MarkSeats(g.W);
+        Assert.Null(g.Senate.SeatsSay(g.W, g.Mine.Id).mine);
+        Assert.Equal($"In year {year}: {mine.Value.text}", SenateSystem.LastSeatChange(g.W));
+    }
+
+    // ------------------------------------------------------------------ C-03, C-23: what a whip does, and which way
+
+    [Fact]
+    public void C03_C23_AWhip_SaysWhatItWouldNotDo_GivesHalfToAFeud_AndLeansYourWayNeverTheMotions()
+    {
+        var g = Start(); var o = Others(g);
+        var c = TheyMove(g, o[0], "censure", g.Mine.Id);
+        Assert.Equal(-1, g.Senate.WhipSide(g.W, c, g.Mine.Id));   // a motion against your house: your whip leans against it, said or not
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, c.Id, 1)));
+        Assert.Equal(1, g.Senate.WhipSide(g.W, c, g.Mine.Id));    // your declared vote, whatever it is
+        var m = TheyMove(g, o[1]); var mate = o[2];
+        Own(g, m, mate, 3);
+        Assert.Contains("votes your way already", g.Senate.WhipHolds(g.W, m, mate.Id, 1));
+        g.W.Feuds.Add(new BloodFeud { Id = "feud_c03", WrongedId = mate.Id, OwingId = g.Mine.Id, Since = g.W.Turn });
+        Assert.Equal(SenateSystem.LobbyWeight / 2, SenateSystem.WhipWeight(g.W, g.Mine.Id, mate.Id));
+        Assert.Contains("holds a blood feud with you", g.Senate.WhipHolds(g.W, m, mate.Id, -1));
+    }
+
+    // ------------------------------------------------------------------ C-07, C-08: refusals that say what and when
+
+    [Fact]
+    public void C07_C08_ASecondCommissionToAnOffice_IsRefused_AndAFullDocketOrYourOwnMotion_SaysWhen()
+    {
+        var g = Start(); var o = Others(g);
+        var office = Content.Offices.Defs.First(d => !d.Elected);
+        var first = g.Senate.Add(g.W, o[0].Id, "commission", o[0].Id); first.OfficeId = office.Id;
+        var second = new ProposeMotionCommand(g.Me.Id, "commission", g.Mine.Id, g.Senate, officeId: office.Id);
+        Assert.Equal("a commission to that office is before the Senate already: vote on it", second.Refusal(g.Ctx));
+        g.W.Motions.Clear();
+        var mine = IMove(g);
+        Assert.StartsWith("your house has a motion before the Senate already: the levy", ProposeMotionCommand.Barred(g.W, g.Mine, g.Senate));
+        Assert.Contains($"voted at the end of year {mine.ProposedTurn + 1}", ProposeMotionCommand.Barred(g.W, g.Mine, g.Senate));
+        while (SenateSystem.Docket(g.W).Count() < SenateSystem.DocketSize) g.Senate.Add(g.W, o[SenateSystem.Docket(g.W).Count()].Id, "levy", "");
+        Assert.Equal($"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end", ProposeMotionCommand.Barred(g.W, o[5], g.Senate));
+    }
+
+    // ------------------------------------------------------------------ C-15: a speech is told
+
+    [Fact]
+    public void C15_ASpeech_IsToldInOneLineFromItsPool_AndAtTheCountWhatItDid()
+    {
+        var g = Start(); var o = Others(g); var m = TheyMove(g, o[0]);
+        foreach (var pool in new[] { Speeches.MovedMany, Speeches.MovedOne, Speeches.MovedNone, Speeches.Answered }) Assert.True(pool.Length >= 6);
+        int told = g.W.News.Count;
+        var speak = new SpeakCommand(g.Me.Id, m.Id, 1, g.Senate); Assert.True(g.Do(speak), speak.Refusal(g.Ctx));
+        Assert.Contains(g.W.News.Skip(told), n => n.Target == "senate:chamber" && n.Text.Contains("levy") && n.Text.Contains("for"));   // one line, naming the motion and the side
+        Session(g); Session(g); Assert.True(m.Resolved);
+        string said = Speeches.AtTheCount(g.W, m, g.Mine.Id);
+        Assert.True(said.StartsWith("Your speech") || said.Contains("heard your speech"), said);
+    }
+
+    // ------------------------------------------------------------------ C-16: the living Emperor holds the offices
+
+    [Fact]
+    public void C16_TheThroneTakesEveryOffice_InTheNameOfTheLivingHead_NeverTheDead()
+    {
+        var g = Start(); var o = Others(g); var head = g.HeadOf(o[0]);
+        OfficeSystem.TakeAll(g.W, Content.Offices, o[0].Id);
+        foreach (var h in g.W.Offices.Where(x => x.HouseId == o[0].Id)) h.CharacterId = "the_dead_emperor";   // an Emperor who has died since
+        OfficeSystem.TakeAll(g.W, Content.Offices, o[0].Id);
+        Assert.All(Content.Offices.Defs, d => Assert.Equal(head.Id, OfficeSystem.Holding(g.W, d.Id)!.CharacterId));
+        Assert.All(Content.Offices.Defs, d => Assert.Contains("office:" + d.Id, head.Flags));
+    }
+
+    // ------------------------------------------------------------------ C-22: a vetoed motion keeps its count
+
+    [Fact]
+    public void C22_AVetoedMotion_KeepsItsRollAndCount_AndTheBriefSaysWhoStruckIt()
+    {
+        var g = Start(); var o = Others(g);
+        var consul = ElectionSystem.ConsulOffices(Content.Offices).First();
+        g.W.Offices.RemoveAll(x => x.OfficeId == consul.Id);
+        g.W.Offices.Add(new OfficeHolding { OfficeId = consul.Id, HouseId = g.Mine.Id, CharacterId = g.Me.Id, SinceTurn = g.W.Turn });
+        var m = TheyMove(g, o[0]); foreach (var h in o) m.Lobby[h.Id] = 50;
+        var veto = new VetoCommand(g.Me.Id, m.Id, Content.Offices, g.Senate); Assert.True(g.Do(veto), veto.Refusal(g.Ctx));
+        Assert.True(m.Vetoed); Assert.True(m.ForWeight > m.AgainstWeight); Assert.NotEmpty(m.Seats);
+        g.W.Turn++;
+        Assert.Contains(YearInBrief.For(g.W, Content), l => l.Part == YearInBrief.Votes && l.Text.Contains($"carrying {m.ForWeight} to {m.AgainstWeight} as the benches leaned, then struck by the veto of"));
+    }
+
+    // ------------------------------------------------------------------ C-25: a vote for a vote, offered on the whip row
+
+    [Fact]
+    public void C25_AVoteForAVote_OnTheWhipRow_SaysTheAnswerBeforeItIsAsked_AndPutsBothWordsInThePromises()
+    {
+        var g = Start(); var o = Others(g); var theirs = o[0];
+        var tm = TheyMove(g, theirs, "recognition", o[1].Id); var mm = IMove(g); Only(g, tm, mm);
+        g.W.Relationship(g.HeadOf(theirs).Id, g.Me.Id).Disposition = 10; Own(g, mm, theirs, 0);
+        // the row offers it where that house has a motion of its own on the docket
+        Assert.Equal(tm, SenateSystem.Docket(g.W).FirstOrDefault(x => x.ProposerHouseId == theirs.Id && !x.Vetoed));
+        var (yes, why) = g.Tc.Dealings.TradeAnswer(g.W, theirs, g.Mine, g.HeadOf(theirs), mm);
+        Assert.True(yes); Assert.Contains("it will take the bargain", why);
+        string value = DealingsSystem.TradeValue(tm.Id, mm.Id);
+        Assert.True(g.Do(new DealingsCommand(g.Me.Id, DealingsCommand.TradeVotes, theirs.Id, g.Tc.Dealings, value)));
+        Assert.Contains(g.W.VotePledges, p => p.Bargain && p.MotionId == tm.Id && p.ByHouseId == g.Mine.Id);
+        Assert.Contains(g.W.VotePledges, p => p.Bargain && p.MotionId == mm.Id && p.ByHouseId == theirs.Id);
+        // one that leans too far against your motion says so, before it is asked
+        g.W.VotePledges.Clear(); tm.Votes.Remove(g.Mine.Id); mm.Votes.Remove(theirs.Id); Own(g, mm, theirs, -6);
+        var (no, whyNot) = g.Tc.Dealings.TradeAnswer(g.W, theirs, g.Mine, g.HeadOf(theirs), mm);
+        Assert.False(no); Assert.Contains("too far to trade its vote for it", whyNot);
     }
 }

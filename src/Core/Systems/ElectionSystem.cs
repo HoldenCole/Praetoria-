@@ -45,8 +45,10 @@ public static class ElectionSystem
             // weightiest eligible member is, as when the player does not stand. A house that has pledged its seats to the player's,
             // standing, does not stand against it, on its own bench or any other (AskAbove: "they are counted for you")
             bool mineHere = mineStands && f.Members.Contains(mine!);
+            // a nominee its leader named, while it may stand (persona playtest, round 2, C-24)
+            string? named = SenateSystem.NamedNominee(w, f) is { } nn && f.Members.Contains(nn) && Eligible(w, offices, nn) && !(mineStands && PledgedTo(w, nn) == mine) ? nn : null;
             string? pick = mineHere && BenchContest(w, offices, weight, f) is { won: true } ? mine
-                : f.Members.Where(h => Eligible(w, offices, h) && h != mine && !(mineStands && PledgedTo(w, h) == mine)).OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
+                : named ?? f.Members.Where(h => Eligible(w, offices, h) && h != mine && !(mineStands && PledgedTo(w, h) == mine)).OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
             if (pick != null) list.Add((pick, f.Id));
         }
         if (mine != null && w.HasFlag(StandFlag(mine)) && Eligible(w, offices, mine) && !list.Any(x => x.Item1 == mine)) list.Add((mine, null));
@@ -236,6 +238,7 @@ public static class ElectionSystem
         TermEnds(w, offices);   // a new term: what the last consuls promised the player lapses with their chairs, and the player is told
         var nominees = Nominees(w, offices, weight); var tally = Tally(w, offices, weight, nominees);
         NominationTaken(w, offices, weight, nominees);
+        w.WorldFlags.RemoveWhere(f => f.StartsWith("bench_nominee:", StringComparison.Ordinal));   // a named nominee serves for one election
         var winners = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(consuls.Count).ToList();
         // the count as it stood, every house that stood, for the year in brief ("The count"): read before the chairs change hands
         w.ConsulCounts.Clear();

@@ -14,7 +14,7 @@ public sealed partial class SenateSystem
     // ------------------------------------------------------------------ houses keep account (persona playtest, round 2, C-17)
 
     /// <summary>What a mover's head thinks the worse of you for a motion of its own you voted down: a petition for a rank much more.</summary>
-    public const int MotionKilledRegard = 3, PetitionKilledRegard = 10;
+    public const int PetitionKilledRegard = 10;
     /// <summary>What the head of a house censured thinks the worse of you for a vote you cast for it.</summary>
     public const int CensureVotedRegard = 6;
     /// <summary>What a client's head thinks of its patron for a vote on the client's own motion: the better for one with it, the worse
@@ -46,11 +46,8 @@ public sealed partial class SenateSystem
         string Named() => m.Kind == ProgressionSystem.PetitionKind ? "petition for the rank of " + (_titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId) : Counted.Lower(def.Name);
         if (m.ProposerHouseId != mine && w.House(m.ProposerHouseId) is { } client && client.PatronId == mine && Economy.HeadOf(w, client) is { } ch && !JudgedAlready(client.Id))
             RegardBook.Move(w, ch.Id, myHead.Id, v > 0 ? ClientBackedRegard : -ClientFailedRegard, RegardBook.Patron, deed: v > 0 ? $"Our patron voted for our {Named()}, year {w.Turn}." : $"Our patron voted against our {Named()}, year {w.Turn}.");
-        else if (!m.Passed && v < 0 && m.ProposerHouseId != mine && w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } mh && !JudgedAlready(mover.Id))
-        {
-            bool rank = m.Kind == ProgressionSystem.PetitionKind;
-            RegardBook.Move(w, mh.Id, myHead.Id, -(rank ? PetitionKilledRegard : MotionKilledRegard), RegardBook.Vote, deed: $"Voted down our {Named()}, year {w.Turn}.");
-        }
+        else if (!m.Passed && v < 0 && m.Kind == ProgressionSystem.PetitionKind && m.ProposerHouseId != mine && w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } mh && !JudgedAlready(mover.Id))
+            RegardBook.Move(w, mh.Id, myHead.Id, -PetitionKilledRegard, RegardBook.Vote, deed: $"Voted down our {Named()}, year {w.Turn}.");
         if (m.Kind == "censure" && v > 0 && m.TargetId != mine && w.House(m.TargetId) is { } censured && Economy.HeadOf(w, censured) is { } th && !JudgedAlready(censured.Id))
             RegardBook.Move(w, th.Id, myHead.Id, -CensureVotedRegard, RegardBook.Censure, deed: $"Voted to censure us, year {w.Turn}.");
     }
@@ -92,8 +89,6 @@ public sealed partial class SenateSystem
     /// <summary>A count this far or nearer to the forecast made as the year opened is counted near it (the soak's figure); one further than
     /// <see cref="MovedFar"/> names its movers.</summary>
     public const int NearForecast = 10, MovedFar = 20;
-    /// <summary>TEMP-R1: the round-1 model, for measuring the soak before and after. Removed before commit.</summary>
-    internal static readonly bool OldModel = Environment.GetEnvironmentVariable("PRAETORIA_R1_MODEL") == "1";
     public const string CountsForecastKey = "counts_forecast_made", CountsNearKey = "counts_within_ten", DeclaredKeptKey = "declared_votes_kept", WithdrawnKey = "motions_withdrawn";
 
     // ---------------- the vote the head declared (C-01) ----------------
@@ -146,6 +141,7 @@ public sealed partial class SenateSystem
             }
             m.OpenFor = f; m.OpenAgainst = a;
         }
+        MarkSeats(w);   // every house's seats as the year opens, so a change is said with its cause (C-06)
     }
 
     /// <summary>The houses within one of turning on a motion (C-02): not declared, owing nothing, with a seat, leaning between −1 and +1, the
