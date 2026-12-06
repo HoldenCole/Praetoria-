@@ -94,6 +94,44 @@ public class R2PeopleMTests
         var m = w.MarriageOf(groom.Id)!; Assert.Equal(pay.Paid, m.Dowry); Assert.Equal(set, m.DowryAgreed); Assert.Equal(before + pay.Paid, mine.Treasury.Credits);
     }
 
+    // ---------------- M-03: "Two Sets of Books" ----------------
+
+    [Theory]
+    [InlineData("the_skimming_steward", "quiet_dismissal", true)]
+    [InlineData("the_skimming_steward", "make_example", true)]
+    [InlineData("the_skimming_steward", "take_a_cut", false)]
+    [InlineData("the_accounts_do_not_add_up", "dismiss_them", true)]
+    [InlineData("the_accounts_do_not_add_up", "make_them_repay_it", false)]
+    public void A_steward_caught_keeping_two_sets_of_books_carries_the_mark_and_leaves_the_post_when_the_answer_says_so(string eventId, string choiceId, bool leaves)
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var mira = Person(w, mine, "mira_s", "female"); mira.NatureTraits.Add("Just"); mira.NatureTraits.Add("Proud"); mira.Skills["economics"] = 4; w.Pools[mira.Id] = ActionPools.ForNpc();
+        Assert.True(tc.Executor.TryExecute(new DelegateCommand(me.Id, HouseholdSystem.Steward, mira.Id, 0), ctx), new DelegateCommand(me.Id, HouseholdSystem.Steward, mira.Id, 0).Refusal(ctx));
+        Assert.Equal(mira.Id, mine.Duty(HouseholdSystem.Steward)!.HolderId);
+        var choice = Content.Event(eventId)!.Choice(choiceId)!;
+        var ectx = new EvalContext(w, new Binding(me.Id).With("steward", mira.Id), TestContent.Rng(), Content);
+        // the answer's chips say she leaves, where she does
+        Assert.Equal(leaves, ChoiceStakes.Items(choice, ectx, me).Any(i => i.Kind == "post" && i.PersonId == mira.Id));
+        foreach (var e in choice.Effects) e.Apply(ectx);
+        Assert.Equal(w.Turn, HouseholdSystem.CaughtIn(w, mira));
+        Assert.Equal($"caught keeping two sets of books, year {w.Turn}", HouseholdSystem.CaughtSays(w, mira));
+        if (leaves)
+        {
+            Assert.Null(mine.Duty(HouseholdSystem.Steward));
+            Assert.Contains(w.History, e => e.Text == $"The steward's seat of {mine.Name} is empty: {mira.Name} has left it, caught keeping two sets of books.");
+            Assert.Contains(Vacancies.Open(w), v => v.Kind == Vacancies.Council && v.Id == HouseholdSystem.Steward && v.LeftById == mira.Id);
+        }
+        else Assert.Equal(mira.Id, mine.Duty(HouseholdSystem.Steward)?.HolderId);
+        // her record and her profile carry the mark, and nobody calls her just for ten years; her other nature is still said
+        Assert.Contains(mira.Life!.Deeds, d => d.Kind == LifeSystem.Disgrace && d.Text.StartsWith("Caught keeping two sets of books"));
+        var profile = ProfileProjection.Build(w, Content, mira.Id)!;
+        Assert.Contains($"caught keeping two sets of books, year {w.Turn}", profile.Marks);
+        Assert.DoesNotContain(profile.Nature, t => t.Name == "Just"); Assert.Contains(profile.Nature, t => t.Name == "Proud");
+        Assert.DoesNotContain("Just", HouseholdSystem.NatureSaid(w, mira));
+        w.Turn += HouseholdSystem.CaughtYears; Assert.Contains("Just", HouseholdSystem.NatureSaid(w, mira));
+        Assert.Equal($"caught keeping two sets of books, year {w.Turn - HouseholdSystem.CaughtYears}", HouseholdSystem.CaughtSays(w, mira));   // the mark itself stays
+    }
+
     // ---------------- M-17: a confirm before a marriage is made ----------------
 
     [Fact]

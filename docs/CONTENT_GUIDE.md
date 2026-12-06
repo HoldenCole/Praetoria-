@@ -387,6 +387,7 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `marriage` | `role`(default `self`), `warmth` | warm or cool that character's marriage |
 | `beginCourtship` | `suitor`(default `self`), `target`, `favour` | begin a courtship if nothing bars it, with a head start in favour |
 | `takeIn` | `role`, `as`(ward, protege, companion) | bring that character into the protagonist's household (docs/HOUSEHOLD.md); a child always comes as a ward. Nobody comes who is the head of their own house, married into another, of a house at war with yours, or into a full household (`HouseholdSystem.HardRefusal`); the chronicle then says they stayed |
+| `caught` | `role`, `leavePost`(default false) | one of the house caught keeping two sets of books: the mark ("caught keeping two sets of books, year 14", in the profile and their record), nobody calls them just, honourable or loyal for ten years (`HouseholdSystem.NatureSaid`), and with `leavePost` they leave every post of the house they hold, which stands empty with a line (`Vacancies.Dismissed`; docs/HOUSEHOLD.md) |
 | `setUpbringing` | `role`, `course`(arms, forum, counting, or empty) | set the course a child of the house is brought up on (docs/EDUCATION.md) |
 | `setTitle` | `role`(default `self`), `title` | set the house's title outright — grant / usurp / abdicate (GDD §13) |
 | `kill` | `role` | kill a character — assassination / duel / Bloody Event; if it's the protagonist, succession fires (GDD §14). The choice's chips say "{name} is killed" |

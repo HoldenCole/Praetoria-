@@ -428,6 +428,7 @@
         {
           "id": "make_example",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": true },
             {
               "type": "adjustResource",
               "resource": "credits",
@@ -458,6 +459,7 @@
         {
           "id": "quiet_dismissal",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": true },
             {
               "type": "adjustResource",
               "resource": "credits",
@@ -492,6 +494,7 @@
             }
           ],
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": false },
             {
               "type": "adjustResource",
               "resource": "credits",

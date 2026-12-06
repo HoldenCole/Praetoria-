@@ -46,6 +46,31 @@ public sealed partial class HouseholdSystem
     private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorTaughtFlag, "kin_found_a_mentor", LeftUnpaidFlag,
         SpyReportFlag, SpyCaughtFlag, EnvoyWarmFlag, EnvoyColdFlag, AdvocateWonFlag, AdvocateLostFlag, ChancellorVotedFlag };
 
+    // ---- a theft found out (the persona playtest, round 2, M-03: "'Mira ... is just' in the same year she was caught keeping two sets of books") ----
+    /// <summary>Whoever is caught stealing from the house carries the mark for good, as their record says, and for <see cref="CaughtYears"/>
+    /// years nobody speaks of them as just, honourable or loyal (<see cref="NatureSaid"/>).</summary>
+    public const int CaughtYears = 10;
+    public const string CaughtPrefix = "caught:";
+    /// <summary>The traits a theft gives the lie to, while the mark is fresh.</summary>
+    public static readonly string[] HonestTraits = { "Just", "Honorable", "Loyal" };
+    /// <summary>The year they were caught, or 0.</summary>
+    public static int CaughtIn(World w, Character c) => w.Counter(CaughtPrefix + c.Id);
+    /// <summary>The mark in words: "caught keeping two sets of books, year 14"; null for none.</summary>
+    public static string? CaughtSays(World w, Character c) => CaughtIn(w, c) is > 0 and var y ? $"caught {CaughtDeed}, year {y}" : null;
+    /// <summary>What a steward is caught at: the one theft from within the house the game has.</summary>
+    public const string CaughtDeed = "keeping two sets of books";
+    /// <summary>The nature traits that may be said of someone: all of them, but those a theft gives the lie to while the mark is fresh.</summary>
+    public static IEnumerable<string> NatureSaid(World w, Character c) =>
+        CaughtIn(w, c) is > 0 and var y && w.Turn - y < CaughtYears ? c.NatureTraits.Where(t => !HonestTraits.Contains(t, StringComparer.Ordinal)) : c.NatureTraits;
+    /// <summary>Someone of the house is caught keeping two sets of books: the mark, a line in their own record, and with
+    /// <paramref name="leave"/> out of every post they hold, the posts empty with a line (<see cref="Vacancies.Dismissed"/>).</summary>
+    public static void Caught(World w, Character c, bool leave)
+    {
+        w.WorldCounters[CaughtPrefix + c.Id] = Math.Max(1, w.Turn); c.Flags.Remove(SkimmingChar);
+        LifeSystem.Note(w, c, LifeSystem.Disgrace, $"Caught {CaughtDeed}{(leave ? ", and left the house's service" : "")}.");
+        if (leave) Vacancies.Dismissed(w, c, $"caught {CaughtDeed}");
+    }
+
     private readonly HoldingCatalog _holdings; private readonly BusinessCatalog _ventures; private readonly TitleCatalog? _titles; private readonly TradeRules _trade; private readonly int _fuelHullsPerUnit;
     public HouseholdSystem(HoldingCatalog holdings, BusinessCatalog ventures, TitleCatalog? titles, TradeRules trade, int fuelHullsPerUnit = 3)
     { _holdings = holdings; _ventures = ventures; _titles = titles; _trade = trade; _fuelHullsPerUnit = fuelHullsPerUnit; }

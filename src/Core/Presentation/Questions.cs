@@ -503,7 +503,7 @@ public static class Questions
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (prospect != null ? $" It would be {prospect.Says}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
-                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(content, c)}. Granting it costs " + costs + ".",
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
@@ -670,10 +670,12 @@ public static class Questions
         return new StakeItem("pool:" + pool, ChoiceStakes.PoolIcon(pool), -n, Counted.Figure(-n), (pool == Pool.Treasury ? Counted.TreasuryActions(n) : pool == Pool.Agents ? Counted.Agents(n) : n + " " + pool) + " this year", false, Counted.Figure(now), Counted.Figure(now - n));
     }
     /// <summary>", and is ambitious and brave": what someone is like, by their nature, for a sentence about them.</summary>
-    private static string Traits(ContentDatabase content, Character c)
+    private static string Traits(World w, ContentDatabase content, Character c)
     {
-        var names = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
-        return names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}";
+        var names = HouseholdSystem.NatureSaid(w, c).OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
+        // a theft found out is said with them, and gives the lie to "just" for some years (the persona playtest, round 2, M-03)
+        string caught = HouseholdSystem.CaughtSays(w, c) is { } mark ? $"; {Pronoun.He(c)} was {mark}" : "";
+        return (names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}") + caught;
     }
     /// <summary>A regard an answer moves, as it will be booked: no further than +100 or −100, and said so when it is there already
     /// (persona playtest round 1, H-23: "Grant it +12 regard"; the result "+1 regard").</summary>
