@@ -22,6 +22,8 @@ public static class Pronoun
     public static string Is(Character c) => F(c) || M(c) ? "is" : "are";
     /// <summary>"was" for he or she, "were" for they.</summary>
     public static string Was(Character c) => F(c) || M(c) ? "was" : "were";
+    /// <summary>The style of one who holds the throne, by sex: "Empress" for a woman, "Emperor" otherwise (round 2, F-03).</summary>
+    public static string Monarch(Character c) => F(c) ? "Empress" : "Emperor";
     /// <summary>The one this person is married to, by the person's sex: a woman's husband, a man's wife.</summary>
     public static string Spouse(Character c) => F(c) ? "husband" : M(c) ? "wife" : "husband or wife";
     /// <summary>The subject of a line about a person and its verb: "you have" for the player, "he has" or "she has" by sex, "they have"

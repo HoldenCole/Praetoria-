@@ -284,6 +284,30 @@
                   "trait": "Diplomat",
                   "kind": "aptitude",
                   "present": true
+                },
+                {
+                  "type": "all",
+                  "of": [
+                    {
+                      "type": "track",
+                      "role": "self",
+                      "track": "law",
+                      "present": true
+                    },
+                    {
+                      "type": "rank",
+                      "role": "self",
+                      "op": "gte",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "skill",
+                  "role": "self",
+                  "skill": "law",
+                  "op": "gte",
+                  "value": 2
                 }
               ]
             }
@@ -329,6 +353,595 @@
             {
               "type": "log",
               "text": "{self.name} sent {collector.name} away with nothing but a promise. The fief kept its coin for one more season. The crown keeps longer books than that."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "an_audience",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_audience",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_a_favour",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked a favour of {sovereign.name}, and had it: a word in the right ministry. The court noted the price of the house."
+            }
+          ]
+        },
+        {
+          "id": "speak_for_a_client",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked nothing for {self.house}, and spoke instead for a house that depends on it. {sovereign.name} listened."
+            }
+          ]
+        },
+        {
+          "id": "ask_nothing",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had an audience of {sovereign.name} and asked for nothing. The court notices who asks nothing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_emperors_commission",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_commission",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_the_place",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} knelt before {sovereign.name} and rose with a place at court."
+            }
+          ]
+        },
+        {
+          "id": "decline_with_thanks",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} declined the place {sovereign.name} offered, with thanks. The throne will offer again, or it will not."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_rival_at_court",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        },
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "rival",
+              "flag": "court:rival",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_rival",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "outshine_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -12
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} answered {rival.name} before the throne, and answered better. {rival.first} will not forget the evening."
+            }
+          ]
+        },
+        {
+          "id": "make_common_cause",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": 15
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "self",
+              "to": "rival",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} took {rival.name} to supper, and they found they wanted the same things of the court, for now."
+            }
+          ]
+        },
+        {
+          "id": "let_it_pass",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {rival.name} talk. The court heard a great deal about {self.house} that season."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_consorts_request",
+      "scene": "audience",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        },
+        {
+          "name": "consort",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "consort",
+              "flag": "court:consort",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_consort",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "grant_it",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 4
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "consort",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} lent {consort.name}'s cousin the money, quietly, in {self.his} own name. The throne heard of it by the next morning."
+            }
+          ]
+        },
+        {
+          "id": "offer_counsel",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "consort",
+              "to": "self",
+              "delta": 5
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave {consort.name} counsel in place of coin. It was taken politely."
+            }
+          ]
+        },
+        {
+          "id": "decline_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "consort",
+              "to": "self",
+              "delta": -12
+            },
+            {
+              "type": "log",
+              "text": "{self.name} declined what {consort.name} asked, as kindly as it could be done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_petition_heard",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_petition",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_remission",
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{sovereign.name} granted {self.house} remission of a year's levy on its worlds, and remembered that it had been asked."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_a_ruling",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{sovereign.name} ruled for {self.house} in a matter of its rights, from the throne, before the court."
+            }
+          ]
+        },
+        {
+          "id": "withdraw_it",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} withdrew the petition at the last and thanked the throne for the hearing. It was thought well done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_name_on_the_list",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 10,
+      "repeatable": true,
+      "cooldown": 0,
+      "moment": true,
+      "roles": [
+        {
+          "name": "sovereign",
+          "when": [
+            {
+              "type": "office",
+              "role": "sovereign",
+              "office": "sovereign",
+              "present": true
+            }
+          ]
+        },
+        {
+          "name": "fugitive",
+          "when": [
+            {
+              "type": "charFlag",
+              "role": "fugitive",
+              "flag": "court:fugitive",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "era",
+          "era": "imperium"
+        },
+        {
+          "type": "worldFlag",
+          "flag": "court_name_on_the_list",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "shelter_them",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": -15
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "fugitive",
+              "to": "self",
+              "delta": 40
+            },
+            {
+              "type": "log",
+              "text": "{self.name} hid {fugitive.name} of {fugitive.house} from the lists. Somebody in the Reach owes {self.house} a life."
+            }
+          ]
+        },
+        {
+          "id": "hand_them_over",
+          "effects": [
+            {
+              "type": "adjustRelationship",
+              "from": "sovereign",
+              "to": "self",
+              "delta": 10
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "fugitive",
+              "to": "self",
+              "delta": -60
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent for the officers, and {fugitive.name} of {fugitive.house} was taken from the gate."
+            }
+          ]
+        },
+        {
+          "id": "pay_their_way",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "fugitive",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid {fugitive.name}'s passage out of the Reach that night. The ship sailed before the lists reached the port."
             }
           ]
         }

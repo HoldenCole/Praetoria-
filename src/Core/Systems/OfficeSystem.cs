@@ -40,6 +40,7 @@ public static class OfficeSystem
         w.LivingCharacters().Where(c => c.HouseId == houseId && (def.Track.Length == 0 || c.CareerTrack == def.Track) && c.CareerRank >= def.MinRank
                 && c.Age >= (def.Elected ? SenateActs.AgeFor(w, def.MinAge) : def.MinAge) && (def.Requires.Length == 0 || c.Cursus.Contains(def.Requires))   // the ladder: an age, and a rung already held (docs/LADDER.md)
                 && w.Counter(LadderSystem.BarredKey(c.Id)) <= w.Turn && (!def.Elected || evenAway || TriumphSystem.MayStand(w, c)) && !ChargeSystem.Abroad(w, c)
+                && (!def.Elected || w.Counter(ChargeSystem.CourtBarKey(c.Id)) <= w.Turn)   // one a court convicted is not elected to the chair that commands the office hulls while the bar runs (round 2, F-09)
                 && (!def.Elected || !w.Counts.Any(r => r.Turn == w.Turn && r.CharacterId == c.Id)))   // one who stood at this year's count of the ladder does not stand for consul as well (persona playtest, round 2, D-03: "elected both Junior Consul and praetor")   // nor one in exile (docs/LADDER.md, "A charge against the powerful")   // one removed from office for taking money holds no office of the Reach until the bar is out (docs/PLAYTHROUGH.md: a convicted man was elected consul, a banned man commissioned)
             .OrderByDescending(c => c.Id == w.ProtagonistId).ThenByDescending(c => c.CareerRank).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
 
@@ -147,13 +148,29 @@ public static class OfficeSystem
     public static void TakeAll(World w, OfficeCatalog offices, string houseId)
     {
         var house = w.House(houseId); var head = house != null ? Economy.HeadOf(w, house) : null; if (head == null) return;
-        foreach (var def in offices.Defs)
+        EndConsulships(w, offices);   // the consuls are the Republic's: no consulship under a throne, held by the throne or by anyone (round 2, F-09)
+        foreach (var def in offices.Defs.Where(d => !d.Elected))
         {
             var h = Holding(w, def.Id); if (h?.HouseId == houseId && h.CharacterId == head.Id) continue;
             if (h?.HouseId == houseId) { w.Char(h.CharacterId)?.Flags.Remove("office:" + def.Id); h.CharacterId = head.Id; h.SinceTurn = w.Turn; head.Flags.Add("office:" + def.Id); continue; }   // the living Emperor, never the dead one (persona playtest, round 2, C-16)
             if (h != null) { w.Offices.Remove(h); w.Char(h.CharacterId)?.Flags.Remove("office:" + def.Id); }
             w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = head.Id, SinceTurn = w.Turn });
             head.Flags.Add("office:" + def.Id);
+        }
+    }
+
+    /// <summary>The consuls' terms end at the throne (persona playtest, round 2, F-09: "You are elected Junior Consul. Aldric Voss of House
+    /// Voss sits beside you as Senior Consul", under the throne of Aldric Voss): every elected chair is left, with no standing lost for it,
+    /// and a chair owed a suffect is owed none. Under a throne only; each chair once.</summary>
+    public static void EndConsulships(World w, OfficeCatalog offices)
+    {
+        if (!w.IsImperium) return;
+        foreach (var def in offices.Defs.Where(d => d.Elected))
+        {
+            w.WorldFlags.Remove(SuffectPrefix + def.Id);
+            if (Holding(w, def.Id) is not { } h) continue;
+            w.Offices.Remove(h); var who = w.Char(h.CharacterId); who?.Flags.Remove("office:" + def.Id);
+            w.Log($"{who?.Name ?? "The consul"} leaves the {def.Name}'s chair: a throne stands, and the Reach has no consuls.");
         }
     }
 
@@ -190,7 +207,10 @@ public static class OfficeSystem
             if (!def.Elected && w.Char(h.CharacterId) is { } barred && w.Counter(LadderSystem.BarredKey(barred.Id)) > w.Turn)
             { Strip(w, def, $"a court has barred {Pronoun.Him(barred)} from office until year {w.Counter(LadderSystem.BarredKey(barred.Id))}, and the office falls vacant", false); continue; }
             if (def.CommandsFleets && chair != null && chair.Id != house.Id && w.AtWar(house.Id, chair.Id)) { Strip(w, def, "treason", true); continue; }
-            if (def.Stipend > 0 && chair != null && chair.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= paid; house.Treasury.Credits += paid; Presentation.TurnStages.Note(w, house, $"The stipend of the {def.Name}, from {chair.Name}", paid); Presentation.TurnStages.Note(w, chair, $"The stipend of the {def.Name}, to {house.Name}", -paid); AnnalsSystem.Earned(w, house.Id, AnnalsSystem.OfficesTally, paid); }
+            // the stipend comes from the chair; under a throne from the throne's house, which pays nothing to itself (round 2, F-09:
+            // "The stipends come 'from House Aurelian'" to an Emperor who had cast it down)
+            var payer = w.IsImperium && ThroneSystem.Emperor(w) is { } throne ? throne : chair;
+            if (def.Stipend > 0 && payer != null && payer.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, payer.Treasury.Credits)); payer.Treasury.Credits -= paid; house.Treasury.Credits += paid; Presentation.TurnStages.Note(w, house, $"The stipend of the {def.Name}, from {payer.Name}", paid); Presentation.TurnStages.Note(w, payer, $"The stipend of the {def.Name}, to {house.Name}", -paid); AnnalsSystem.Earned(w, house.Id, AnnalsSystem.OfficesTally, paid); }
             if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 } && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
         }
         if (w.CivilWar is { SwordHouseId.Length: > 0 } cw) CaesarSystem.ArmTheSword(w, cw);   // the Senate's sword commands them while the war lasts

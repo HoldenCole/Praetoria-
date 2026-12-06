@@ -159,7 +159,7 @@
         // a nation beyond the Reach is not a house (docs/PERSONA_PLAYTEST.md, D12): its page says what it is from its own description, its
         // ruler for a title, and its people are its ruler and its commander, who are not of the Reach (World.Foreigners)
         var natDef = natPage != null ? c.Nations.Def(natPage.Id) : null;
-        var members = (foreignPage ? w.Foreigners() : w.LivingCharacters()).Where(x => x.HouseId == fh.Id).OrderByDescending(x => x.CareerRank).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();
+        var members = (foreignPage ? w.Foreigners() : w.LivingCharacters()).Where(x => x.HouseId == fh.Id).OrderByDescending(x => Praetoria.Core.Systems.ImperialCourt.IsMonarch(w, x)).ThenByDescending(x => x.CareerRank).ThenBy(x => x.Id, StringComparer.Ordinal).ToList();   // the Emperor or the Empress first (round 2, F-03)
         string NationTitle(Character x) => natDef == null || natPage == null ? "" : natPage.Ruler?.CharacterId == x.Id ? (natPage.Ruler.Great && natDef.GreatTitle.Length > 0 ? natDef.GreatTitle : natDef.RulerTitle) : natPage.Commander?.CharacterId == x.Id ? natDef.CommanderTitle : "";
         var rgPage = fh.Id == mine.Id || foreignPage ? null : regardOf.TryGetValue(fh.Id, out var rgx) ? rgx : Regard.Of(w, fh, mine);
         int disp = rgPage?.Head ?? natPage?.Disposition ?? 0;
@@ -173,6 +173,7 @@
                 : foreignPage ? $"{fh.Name}, a nation beyond the Reach{(natPage?.AtWar == true ? ", at war with the Reach" : "")}: not a house, with no seat in the Senate. It thinks {Signed(disp)} of the Reach."
                 : $"{fh.Name}, {c.Titles.NameOf(fh.Title, w.Era)}{(atWar ? ", is at war with you" : "")}. {Regard.Line(rgPage!)} It {bench0} with {Counted.Seats(seats0)}.")</p>
             @if (natDef is { Description.Length: > 0 }) { <p class="ui-lede hu-lede" data-nation-description="@natDef.Id">@natDef.Description</p> }
+            @if (Praetoria.Core.Systems.ImperialCourt.ProscribedSays(w, fh.Id) is { } listed) { <p class="ui-lede hu-lede bad" data-proscribed="@fh.Id">@(listed).</p> }
             <div class="hu-id">
                 <Sigil HouseId="@fh.Id" Accent="@fh.AccentColor" Size="58" Mode="seal" />
                 <div class="hu-id-who">
@@ -447,7 +448,7 @@
                      IsEmpty="@(members.Count == 0)" EmptyIcon="three-friends" EmptyLine="@(foreignPage ? "Nobody of the nation is known by name in the Reach." : "No one of the name still lives.")">
             @foreach (var ch in members.Take(6))
             {
-                conns.TryGetValue(ch.Id, out var cn); var rel = w.GetRelationship(ch.Id, pid); int d = Opinion.Of(w, ch.Id, pid); string? crn = foreignPage ? (NationTitle(ch) is { Length: > 0 } nt ? nt : null) : c.Careers.RankName(ch.CareerTrack, ch.CareerRank, G.World!.Era);
+                conns.TryGetValue(ch.Id, out var cn); var rel = w.GetRelationship(ch.Id, pid); int d = Opinion.Of(w, ch.Id, pid); string? crn = foreignPage ? (NationTitle(ch) is { Length: > 0 } nt ? nt : null) : Praetoria.Core.Systems.ImperialCourt.IsMonarch(w, ch) ? Praetoria.Core.Systems.ImperialCourt.Station(w, ch, c.Careers.RankName(ch.CareerTrack, ch.CareerRank, G.World!.Era)) : c.Careers.RankName(ch.CareerTrack, ch.CareerRank, G.World!.Era);
                 var acts = new List<Praetoria.Core.Presentation.Option>();
                 if (cn != null) { var matches = cn.Actions.Where(o => o.Id.StartsWith("marry:")).ToList(); var willing = matches.Where(o => o.Refusal == null).ToList(); acts.AddRange(willing.Count > 0 ? willing.Take(3) : matches.Take(1)); acts.AddRange(cn.Actions.Where(o => !o.Id.StartsWith("marry:"))); }
                 var first = acts.OrderBy(o => o.Refusal == null ? 0 : 1).FirstOrDefault(); var more = acts.Where(o => o != first).ToList();

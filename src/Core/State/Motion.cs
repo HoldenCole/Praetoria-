@@ -54,6 +54,9 @@ public sealed class Motion
     public string Swing { get; set; } = "";
     /// <summary>Who has already spent influence lobbying whom this motion: "lobbyist→target".</summary>
     public HashSet<string> Lobbied { get; set; } = new();
+    /// <summary>The throne's word on a motion the Senate carried under it (round 2, F-10): "" in the Republic, else "confirmed", "struck",
+    /// or "awaits" while the player on the throne has not answered (SenateSystem.ThroneWord).</summary>
+    public string Throne { get; set; } = "";
     public bool Resolved { get; set; }
     public bool Passed { get; set; }
     public int ForWeight { get; set; }

@@ -185,7 +185,8 @@ public sealed class ProgressionSystem
             return m;
         }
         h.Title = next.Id; Rose(w, h.Id);
-        w.Log($"{c.Name} is GRANTED the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}.");
+        if (w.IsImperium) ImperialCourt.Granted(w, h);   // under a throne the rank is the throne's gift (round 2, F-01)
+        w.Log($"{c.Name} is GRANTED the {(w.IsImperium ? "title" : "rank")} of {next.NameIn(w.Era)}{(ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id ? " by " + ImperialCourt.Styled(w, giver) : "")}.");
         return null;
     }
 
@@ -204,6 +205,14 @@ public sealed class ProgressionSystem
             return false;
         }
         h.Title = next!.Id; Rose(w, h.Id);
+        // under a throne the Senate advises and the throne grants: the monarch is named as the giver (round 2, F-01 and F-10)
+        if (ImperialCourt.Monarch(w) is { } giver && giver.HouseId != h.Id)
+        {
+            ImperialCourt.Granted(w, h);
+            w.Log($"{ImperialCourt.Styled(w, giver)} GRANTS {h.Name} the title of {asked}, as the Senate advised, {m.ForWeight} to {m.AgainstWeight}.");
+            if (mine) w.Tell("good", $"{ImperialCourt.Styled(w, giver)} names {h.Name} {Counted.A(asked.ToLowerInvariant())}'s house, as the Senate advised, {m.ForWeight} to {m.AgainstWeight}", "senate:ladder", giver.Id);
+            return true;
+        }
         w.Log($"{h.Name} is GRANTED the {(w.IsImperium ? "title" : "rank")} of {asked} by vote of the Senate, {m.ForWeight} to {m.AgainstWeight}.");
         if (mine) w.Tell("good", $"The Senate has carried your petition, {m.ForWeight} to {m.AgainstWeight}: your house holds the rank of {asked}", "senate:ladder");
         return true;
@@ -214,6 +223,8 @@ public sealed class ProgressionSystem
     {
         var h = w.House(m.TargetId); if (h == null || h.Id != w.Protagonist?.HouseId) return;
         string asked = _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId; int wait = Math.Max(1, w.Counter(AskedKey(h.Id, m.TitleId)) - w.Turn);
+        if (m.Throne == SenateSystem.StruckDown && ImperialCourt.Monarch(w) is { } monarch)   // the Senate advised it, and the throne would not (round 2, F-10)
+        { w.Tell("warn", $"The Senate advised your petition for the rank of {asked}, {m.ForWeight} to {m.AgainstWeight}, but {ImperialCourt.Styled(w, monarch)} would not grant it. The house may ask again in {Counted.Years(wait)}", "senate:ladder", monarch.Id); return; }
         w.Tell("warn", $"The Senate has thrown out your petition for the rank of {asked}, {m.AgainstWeight} to {m.ForWeight}. The house may ask again in {Counted.Years(wait)}", "senate:ladder");
     }
 

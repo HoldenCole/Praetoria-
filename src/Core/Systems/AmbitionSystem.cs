@@ -143,6 +143,7 @@ public sealed class AmbitionSystem
     /// of that rank; the leadership as the head of the house that leads a bench.</summary>
     public static (int score, string reached, string next) SenateRise(World w, Character c)
     {
+        if (w.IsImperium) return ImperialCourt.Rise(w, c);   // under a throne the aim is the court's ladder (the persona playtest, round 2, F-02)
         var house = w.House(c.HouseId); bool head = house != null && Economy.HeadOf(w, house)?.Id == c.Id;
         bool Held(string officeId) => c.Flags.Contains("office:" + officeId) || c.Flags.Contains(HeldPrefix + officeId) || w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId == officeId);
         bool consul = w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) || c.Flags.Any(f => f.StartsWith(HeldPrefix + "consul", StringComparison.Ordinal));
@@ -152,6 +153,9 @@ public sealed class AmbitionSystem
         if (rung < 0) return (Math.Min(SenateUnheard, c.CareerRank * 2 + c.Skill("oratory")), "", SenateLadder[0].rung);
         return (SenateLadder[rung].at, SenateLadder[rung].rung, rung + 1 < SenateLadder.Length ? SenateLadder[rung + 1].rung : "");
     }
+    /// <summary>An ambition's name as the age has it: "Master the Senate" is "Rise at Court" under a throne, where the Senate advises and the
+    /// court rises (the persona playtest, round 2, F-02).</summary>
+    public static string NameIn(World w, string id, string name) => w.IsImperium && id == "master_the_senate" ? "Rise at Court" : name;
     /// <summary>A lasting mark that a person once held an office of the Reach (OfficeSystem.Grant), kept when the office is gone.</summary>
     public const string HeldPrefix = "held:";
     public const int FirstCitizenRank = 5;

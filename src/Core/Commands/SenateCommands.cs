@@ -58,8 +58,10 @@ public sealed class ProposeMotionCommand : ICommand
         var def = _senate.Motions.Def(_kind); if (def == null) return "no such motion";
         if (_kind == "petition") return "only an estate brings a petition";
         if (def.Rank) return "a rank is asked for by petition, from the ladder of titles";
+        if (def.Law && SenateActs.Dormant(w, _lawId) is { } dormant) return dormant;   // a law on elections, where none is held (round 2, F-02)
         if ((def.Interest != ChargeSystem.HomeKind || _targetId != house.Id) && ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;   // only its own exile's return
         if (!_senate.MayPropose(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
+        if (SenateSystem.ThroneBars(w, _kind) is { } throne) return throne;   // for a house the Senate hears: under a throne it advises; it does not grant powers, offices or honours (round 2, F-10)
         if (Barred(w, house, _senate) is { } barred) return barred;
         if (Unchosen(def, _targetId, _officeId, _lawId, _optionId) is { } choose) return choose;   // a form half filled is not "no such house" (C-10)
         string staleOn = def.Law ? _lawId + ":" + _optionId : def.Target == "none" ? "" : def.Office ? _targetId + ":" + _officeId : _targetId;
@@ -370,7 +372,7 @@ public sealed class StandForConsulCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
         if (actor?.Alive != true || house == null) return "no house";
         if (!ElectionSystem.ConsulOffices(_offices).Any()) return "there is no consulship in this age";
-        if (w.Era == "imperium") return "the Emperor holds every office";
+        if (w.Era == "imperium") return Systems.ImperialCourt.Monarch(w) is { } monarch ? $"the {Pronoun.Monarch(monarch)} holds every office" : "the throne holds every office";
         if (w.HasFlag(ElectionSystem.StandFlag(house.Id))) return "you already stand";
         if (ElectionSystem.PledgedTo(w, house.Id) is { } pledged) return $"your seats are pledged to {w.House(pledged)?.Name ?? "another"}: take that back first";   // a pledge says they are counted for that nominee (ElectionSystem.PledgeSays)
         if (ElectionSystem.IsConsul(w, _offices, house.Id)) return "you hold the consulship";

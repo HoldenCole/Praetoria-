@@ -267,7 +267,12 @@ public static class LifeSystem
             {
                 bool laidDown = false;
                 if (ServiceSystem.Held(w, c) != null) { ServiceSystem.Leave(w, c, frail ? $"{c.Name} is too frail for the sea" : $"{c.Name} has laid down {Pronoun.His(c)} work, full of years"); laidDown = true; }   // a command by service ends with its reason told (docs/MILITARY.md)
-                foreach (var fl in w.Fleets.Values.Where(x => x.AdmiralId == c.Id)) { fl.AdmiralId = ""; laidDown = true; }
+                foreach (var fl in w.Fleets.Values.Where(x => x.AdmiralId == c.Id).OrderBy(x => x.Id, StringComparer.Ordinal))
+                {
+                    fl.AdmiralId = ""; laidDown = true;
+                    // the head's own command is never let go without a word (persona playtest, round 2, F-12: "No line said why")
+                    if (c.Id == p?.Id && fl.OwnerId == c.HouseId) w.Tell("warn", $"Your health will not bear the sea: you lay down the command of {fl.Name}, which has no admiral until you name one.", "military", fl.Id);
+                }
                 foreach (var fl in w.Fleets.Values.Where(x => x.CaptainId == c.Id)) { fl.CaptainId = ""; laidDown = true; }   // and a captaincy with it
                 if (ours && c.Id != p!.Id)
                 {

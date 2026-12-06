@@ -102,6 +102,7 @@ public static class SceneArt
         YearMoments.Fallen => "funeral-2",   // a death that changes your world (round 2, B-01)
         YearMoments.BenchLed => "senate-dome",   // the lead of a bench won (round 2, B-17)
         YearMoments.Ambition => "ambition",
+        YearMoments.Reign => "audience",
         _ => "dispatch",
     };
 

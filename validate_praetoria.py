@@ -22,7 +22,7 @@ RES={"credits","materials","manpower","influence","exotics","helium3","rare_eart
 SPHERES={"navy","treasury","senate"}; TITLES={"landless","knight","baron","count","duke","archduke","emperor"}
 # the fields a {role.field} token may name (src/Core/Events/TextRenderer.cs, docs/CONTENT_GUIDE.md "Tokens"): the name, the given
 # name, the house, the ranks, the pronouns by the person's sex (a capital opens a sentence), and how the person stands to you
-TOKEN_FIELDS={"name","first","house","rank","rankName","service","title","rel","Rel","who","Who","want","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
+TOKEN_FIELDS={"name","first","house","rank","rankName","service","monarch","title","rel","Rel","who","Who","want","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
 # the "office" condition (docs/CONTENT_GUIDE.md): the kinds of holder, the offices of the Reach and the rungs of the ladder
 OFFICES={"sovereign","head","consul","magistrate","office","commander","admiral","treasurer","speaker","consul_senior","consul_junior","quaestor","aedile","praetor"}
 # §4b: engine-written projections of the player's house — gate on them, but never adjustCounter them.

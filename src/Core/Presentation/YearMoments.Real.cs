@@ -41,12 +41,13 @@ public static partial class YearMoments
     private static void Consulship(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
         var chairs = ElectionSystem.ConsulOffices(content.Offices).ToList(); if (chairs.Count == 0) return;
+        if (w.IsImperium || w.ConsulCounts.All(c => c.Turn != year)) return;   // only a count elects a consul: not the throne, which elects nobody (round 2, F-09)
         var heir = DynastySystem.FindHeir(w, head);
         foreach (var held in w.Offices.Where(o => o.HouseId == house.Id && o.SinceTurn == year && chairs.Any(d => d.Id == o.OfficeId)).OrderBy(o => o.OfficeId, StringComparer.Ordinal))
         {
             if (w.Char(held.CharacterId) is not { } who || (who.Id != head.Id && who.Id != heir?.Id)) continue;
             bool you = who.Id == head.Id; var chair = chairs.First(d => d.Id == held.OfficeId);
-            var other = w.Offices.Where(o => o != held && o.SinceTurn == year && chairs.Any(d => d.Id == o.OfficeId)).Select(o => (o, c: w.Char(o.CharacterId))).FirstOrDefault(x => x.c != null);
+            var other = w.Offices.Where(o => o != held && o.CharacterId != held.CharacterId && o.SinceTurn == year && chairs.Any(d => d.Id == o.OfficeId)).Select(o => (o, c: w.Char(o.CharacterId))).FirstOrDefault(x => x.c != null);
             var mine = w.ConsulCounts.FirstOrDefault(c => c.Turn == year && c.HouseId == house.Id);
             var theirs = other.c != null ? w.ConsulCounts.FirstOrDefault(c => c.Turn == year && c.HouseId == other.o.HouseId) : null;
             string votes = mine != null ? $" with {Counted.Of(mine.Votes, "vote")}" : "";

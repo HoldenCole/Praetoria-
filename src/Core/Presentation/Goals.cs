@@ -88,8 +88,11 @@ public static class Goals
 
     /// <summary>The step of the start's aim that is the favour of the head of the house on the throne, in quotation marks, or null for a
     /// start without one: when that head gives way, the favour goes with them (HeadSystem says so in the news).</summary>
-    public static string? FavourStep(World w) => w.Start == "the_imperial_court" ? "\u201c" + FavourStepText + "\u201d" : null;
+    /// <paramref name="of"/>: the monarch whose favour it was (the one who has died, for the step undone), else the one who reigns.
+    public static string? FavourStep(World w, Character? of = null) => w.Start == "the_imperial_court" ? "\u201c" + FavourStepFor(w, of) + "\u201d" : null;
     public const string FavourStepText = "Win the Emperor's favour";
+    /// <summary>The favour step in the words of the reign: the Emperor's, or the Empress's (round 2, F-03).</summary>
+    public static string FavourStepFor(World w, Character? of = null) => (of ?? ImperialCourt.Monarch(w)) is { } m ? $"Win the {Pronoun.Monarch(m)}'s favour" : FavourStepText;
 
     public static int WorldsHeld(World w, string houseId) => w.HoldingsOf(houseId).Count(h => h.Kind == Holding.Planet);
 
@@ -217,16 +220,20 @@ public static class Goals
             }
             case "the_imperial_court":
             {
-                title = "Rise at the Emperor's court";
-                why = "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching.";
-                var emperor = ThroneSystem.Emperor(w) is { } eh ? Economy.HeadOf(w, eh) : null;
+                var emperor = ThroneSystem.Emperor(w) is { } eh ? Economy.HeadOf(w, eh) : null; string style = emperor != null ? Pronoun.Monarch(emperor) : "Emperor";
+                title = $"Rise at the {style}'s court";
+                why = $"A minor house inside a standing empire: there is a ladder to climb and {(style == "Empress" ? "an Empress" : "an Emperor")} watching.";
                 int regard = emperor == null ? 0 : Opinion.Of(w, emperor.Id, p.Id);
-                steps.Add(new GoalStep(FavourStepText, emperor != null && regard >= FavourAt,
-                    emperor == null ? "There is no Emperor." : $"{emperor.Name} stands at {Counted.Figure(regard)} toward you; {FavourAt} is favour.", "houses"));
+                steps.Add(new GoalStep(FavourStepFor(w), emperor != null && regard >= FavourAt,
+                    emperor == null ? "No one sits on the throne." : $"{emperor.Name} stands at {Counted.Figure(regard)} toward you; {FavourAt} is favour.", "houses"));
                 int startRank = w.Counter(StartRankKey), now = Title.RankOf(house.Title);
                 string next = content.Titles.NameOf(Title.OfRank(Math.Max(1, startRank + 1)), w.Era);
                 steps.Add(new GoalStep($"Raise the house to {next}", now > startRank, $"The house is {content.Titles.NameOf(house.Title, w.Era)}.", "house"));
-                steps.Add(new GoalStep("Hold an office", office, office ? "You hold one." : "Offices are under Senate.", "senate"));
+                // under a throne no office is put to the Senate: the step is a place at court, which the throne gives (round 2, F-02)
+                int place = ImperialCourt.PlaceOf(w, p);
+                if (w.IsImperium) steps.Add(new GoalStep("Win a place at court", place > 0 || emperor?.Id == p.Id,
+                    place > 0 ? $"You are {ImperialCourt.PlaceName(w, p, place)}." : $"The throne gives {ImperialCourt.PlaceName(w, p, 1)} at its regard of {Counted.Signed(ImperialCourt.Ladder[0].Regard)}.", "houses"));
+                else steps.Add(new GoalStep("Hold an office", office, office ? "You hold one." : "Offices are under Senate.", "senate"));
                 break;
             }
             case "the_academy":

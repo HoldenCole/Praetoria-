@@ -627,7 +627,7 @@ public static class CourtProjection
 
         var members = house.Members.Select(w.Char).Where(c => c != null && c!.Id != p.Id).Select(c => c!)
             .Select(c => { var rel = w.GetRelationship(c.Id, p.Id); return new MemberLine(c.Name,
-                c.Alive ? $"{content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? $"rank {c.CareerRank}"}, {c.Age}" : "dead",
+                c.Alive ? $"{ImperialCourt.Station(w, c, content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? $"rank {c.CareerRank}")}, {c.Age}" : "dead",
                 c.Alive, Opinion.Of(w, c.Id, p.Id), BondName(rel)); }).ToList();
 
         var suitors = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Age >= DynastySystem.AgeOfMajority && c.Sex != "" && !ProposeMarriageCommand.IsMarried(w, c.Id))
@@ -651,7 +651,8 @@ public static class CourtProjection
                     var kill = new AssassinateCommand(p.Id, c.Id, content.Friction);
                     actions.Add(new Option("assassinate", $"Arrange an accident  (2 agents · {AssassinateCommand.OddsSays(w, p, c)})", kill.CanExecute(ctx) ? null : "unreachable, or no agents"));
                 }
-                return new ConnectionLine(c.Id, c.Name, w.House(c.HouseId)?.Name ?? c.HouseId, content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? (c.Age < DynastySystem.AgeOfMajority ? $"child, {c.Age}" : $"{c.Age}, untitled"), d, BondName(rel),
+                // the one on the throne is the Emperor or the Empress first, the service second (round 2, F-03)
+                return new ConnectionLine(c.Id, c.Name, w.House(c.HouseId)?.Name ?? c.HouseId, ImperialCourt.IsMonarch(w, c) ? ImperialCourt.Station(w, c, content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era)) : content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? (c.Age < DynastySystem.AgeOfMajority ? $"child, {c.Age}" : $"{c.Age}, untitled"), d, BondName(rel),
                     c.Flags.Where(f => !f.StartsWith("background:")).OrderBy(f => f, StringComparer.Ordinal).ToList(), d < -20, actions);
             }).ToList();
 

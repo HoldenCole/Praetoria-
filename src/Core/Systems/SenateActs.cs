@@ -460,11 +460,16 @@ public static class SenateActs
     /// First a house hurt by a law of the Reach in force moves its repeal, the most hurt first; else the benches, one after another
     /// from a different one each year, each move the Act of their platform that they count best placed to carry, if they count
     /// enough for it. A bench the player leads moves nothing of itself. Returns the Act moved, or null.</summary>
+    /// <summary>The laws of the Reach that bear only on elections: under a throne no election is held, and they lie dormant (the persona
+    /// playtest, round 2, F-02: "The Senate moves a 'Law on Canvassing: coin forbidden at elections' where 'no election is held'").</summary>
+    public static readonly string[] ElectionLaws = { "canvassing", "law_of_years" };
+    /// <summary>Why an Act on this law is not moved now, or null: an election law under a throne.</summary>
+    public static string? Dormant(World w, string lawId) => w.IsImperium && ElectionLaws.Contains(lawId) ? "it is dormant under the throne: no election is held" : null;
     public static Motion? Legislate(World w, SenateSystem senate, string? mine)
     {
         var cat = senate.Policies; var def = senate.Motions.Def("act");
         if (def == null || cat.IsEmpty || SenateSystem.Docket(w).Any() || EdictSystem.Cowed(w, "") != null) return null;   // nobody brings business while the holder rules by decree (docs/EDICTS.md)
-        var acts = cat.Laws.Where(l => l.Scope == "senate" && !PolicySystem.OnCooldown(w, PolicySystem.SenateHolder, l.Id)).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
+        var acts = cat.Laws.Where(l => l.Scope == "senate" && !PolicySystem.OnCooldown(w, PolicySystem.SenateHolder, l.Id) && Dormant(w, l.Id) == null).OrderBy(l => l.Id, StringComparer.Ordinal).ToList();
         if (acts.Count == 0) return null;
         bool Free(House h) => h.Id != mine && !World.Outsider(h.Id) && senate.MayPropose(w, h.Id) && Economy.HeadOf(w, h) != null && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id);
         bool Counts((int f, int a) c, int pct) => c.f > 0 && c.f * 100 >= c.a * pct;

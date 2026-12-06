@@ -261,12 +261,18 @@ public sealed class CaesarSystem
         if (proposer != null && Economy.HeadOf(w, target) is { } th && Economy.HeadOf(w, proposer) is { } ph && th.Id != ph.Id)
         { RegardBook.Move(w, th.Id, ph.Id, -((passed ? 20 : 10)), RegardBook.General); }
         if (!passed) return;
+        // no order recalls a general who has crossed the line, nor one under a throne (persona playtest, round 2, F-11: "The Senate Orders
+        // You Home" came a year after a march that "no order can recall", and its deadline took the command on the day of the throne, F-12)
+        if (Marching(w, target.Id) || w.IsImperium) { w.Log($"The Senate votes {g.Name} of {target.Name} home, but {(w.IsImperium ? "a throne stands, and the Senate recalls nobody" : $"{g.Name} has crossed the line already, and no order can recall {Pronoun.Him(g)}")}."); return; }
         w.Recalls.Add(new Recall { CharacterId = g.Id, HouseId = target.Id, Since = w.Turn, Deadline = w.Turn + RecallYears });
         g.Flags.Add(RecalledChar); w.WorldCounters["recalls_voted"] = w.Counter("recalls_voted") + 1;
         w.Log($"The Senate orders {g.Name} of {target.Name} to lay down the command and come home, within {RecallYears} years.");
     }
 
-    public string? ObeyRefusal(World w, House? house) => house != null && w.Recalls.Any(r => r.HouseId == house.Id) ? null : "nobody of the house is under recall";
+    public string? ObeyRefusal(World w, House? house) => house != null && Marching(w, house.Id) ? "the house has crossed the line: there is no going home now" : house != null && w.Recalls.Any(r => r.HouseId == house.Id) ? null : "nobody of the house is under recall";
+    /// <summary>Is this house's general marching on the capital, or marching with one: the line crossed, the civil war not over? No recall
+    /// reaches it (round 2, F-11).</summary>
+    public static bool Marching(World w, string houseId) => w.CivilWar is { } cw && (cw.HouseId == houseId || cw.With.Contains(houseId));
 
     /// <summary>The general comes home. <paramref name="ordered"/>: the head of the house told him to, against what he would have done.</summary>
     public void Obey(World w, House house, bool ordered, bool late = false)
@@ -431,6 +437,7 @@ public sealed class CaesarSystem
         if (side == General)
         {
             if (fights) { cw.With.Add(house.Id); if (cw.SwordHouseId.Length > 0) _fleets.DeclareWar(w, house.Id, cw.SwordHouseId); }
+            MarkCivil(w, cw);   // the general's side's wars are the march's too, one war (round 2, F-08)
         }
         else
         {
@@ -524,6 +531,10 @@ public sealed class CaesarSystem
         w.WorldCounters[PolitySystem.CivilWarEndedKey] = w.Turn;
         foreach (var (id, side) in cw.Declared) if (side == Senate) w.WorldCounters[PolitySystem.OpposedKey(id)] = w.Turn;   // they need not kneel (docs/BREAKAWAY.md)
         ThroneSystem.Enthrone(w, house.Id, seized: true, byCharacterId: g?.Id);
+        OfficeSystem.EndConsulships(w, _offices);   // the consuls' terms end at the throne, the day it is taken (round 2, F-09)
+        // the Republic's bars on command do not bind the throne, and the general keeps the fleet that took it (round 2, F-12: "the
+        // legion's admiral was gone the year I was crowned, and nothing said so")
+        foreach (var c in new[] { g, ghead }.Where(c => c != null).Distinct()) { w.WorldCounters.Remove(BarredKey(c!.Id)); w.WorldCounters.Remove(ChargeSystem.CourtBarKey(c.Id)); }
         w.WorldFlags.Add(RepublicFallenFlag); w.WorldCounters["republics_ended"] = w.Counter("republics_ended") + 1;
         if (g != null) { g.Flags.Remove(CaesarChar); g.Flags.Add("first_emperor"); LifeSystem.Note(w, g, "throne", "Marched on the capital and ended the Republic."); }
         foreach (var (id, side) in cw.Declared.OrderBy(kv => kv.Key, StringComparer.Ordinal))
@@ -685,7 +696,7 @@ public sealed class CaesarSystem
         foreach (var r in w.Recalls.ToList())
         {
             var house = w.House(r.HouseId); var g = w.Char(r.CharacterId);
-            if (house == null || g is not { Alive: true } || w.IsImperium || !w.Fleets.Values.Any(f => f.AdmiralId == g.Id)) { w.Recalls.Remove(r); g?.Flags.Remove(RecalledChar); continue; }
+            if (house == null || g is not { Alive: true } || w.IsImperium || Marching(w, house.Id) || !w.Fleets.Values.Any(f => f.AdmiralId == g.Id)) { w.Recalls.Remove(r); g?.Flags.Remove(RecalledChar); continue; }
             if (w.Turn <= r.Since) continue;
             if (house.Id != mine) { if (w.CivilWar == null && WouldCross(w, house) && CrossRefusal(w, house) == null) Cross(w, house); else Obey(w, house, ordered: false); }
             else if (g.Id != p!.Id && w.FamilyAutonomy > 0 && !CourtshipSystem.Wilful(g)) Obey(w, house, ordered: false);     // it is the law, and he keeps it

@@ -1,0 +1,110 @@
+@preservewhitespace true
+@using Praetoria.Core.Systems
+@using Praetoria.Core.Commands
+@inject GameClient G
+@* The throne's war powers (the persona playtest, round 2, F-14: "After the throne I expected to declare war and make peace for the Reach,
+   command the levies, and name the admirals of the Reach's squadrons"): on the Military window's Throne tab, shown only while the player
+   sits on the throne. War and peace for the Reach with no vote (the chair's box, ChairPeaceBox, where a lost war waits on the house), the
+   great houses' levies, and the admirals of the Reach's own squadrons. Each asks before it is done, with its cost. ThroneWar in Core.
+   Styles: .thr-powers in css/win/military.css. *@
+@{
+    var w = G.World!; var c = G.Content!; var me = w.Protagonist!; var pid = me.Id; var throne = ThroneWar.Throne(w, me);
+}
+@if (throne != null)
+{
+    var nations = c.Nations.Defs.Where(d => w.Nation(d.Id) is { Fallen: false }).ToList();
+    var called = ThroneWar.Called(w);
+    var levyCmd = new CallLeviesCommand(pid); string? levyNo = levyCmd.Refusal(G.Ctx); string levySays = ThroneWar.LevySays(w, me);
+    var squadrons = w.Fleets.Values.Where(f => f.Office && f.Strength > 0).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
+    <p class="ui-lede mil-lede" data-throne-powers="1">From the throne you make war and peace for the Reach with no vote of the Senate, call the great houses' levies under your flag, and name the admirals of the Reach's own squadrons.</p>
+    <div class="panel thr-powers">
+        <Section Title="War and peace for the Reach" Count="@nations.Count.ToString()" Info="@($"The throne declares war on a power beyond and makes its peace without the Senate's vote; the Senate is told. A war counts as lost when the nation stands the threshold ahead in the tally, and its peace is then made on the chair's terms. A war a house fights on its own account stays that house's to end. Declaring war costs {ThroneWar.DeclareCost} influence; making peace, {ThroneWar.PeaceCost}.")">
+            <ChildContent>
+            @foreach (var d in nations)
+            {
+                var n = w.Nation(d.Id)!; string nid = d.Id;
+                bool war = n.AtWar && n.WarOf.Length == 0, own = n.AtWar && n.WarOf.Length > 0;
+                string state = war ? $"At war with the Reach since year {n.WarSince}: the tally stands {n.ScoreReach} to {n.ScoreNation}, {NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}"
+                    : own ? $"At war with {w.House(n.WarOf)?.Name ?? "a house"} on its own account"
+                    : n.Subdued(w.Turn) ? "Pays tribute to the Reach" : $"At peace · {Counted.Hulls(n.Strength)} in the field";
+                <div class="thr-row" data-throne-nation="@nid">
+                    <span class="thr-ic"><Icon Name="@(n.AtWar ? "crossed-sabres" : "world")" Tone="@(n.AtWar ? "ember" : "ivory")" Size="20" /></span>
+                    <span class="thr-main"><b>@d.Name</b><small>@state</small></span>
+                    <span class="thr-act">
+                    @if (war)
+                    {
+                        var peace = new ThronePeaceCommand(pid, nid, c.Nations); string? no = peace.Refusal(G.Ctx); string says = ThroneWar.PeaceSays(w, c.Nations, nid);
+                        <Plate Label="Make peace" Small="true" Icon="dove" CostIcon="public-speaker" CostText="@ThroneWar.PeaceCost.ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")"
+                               Tip="@("[dove] Make peace for the Reach\n" + (no != null ? Cap(no) : says))" OnClick='() => G.Ask("Make peace with " + d.Name + "?", says, "Make peace", () => G.Execute(new ThronePeaceCommand(pid, nid, c.Nations)), "Fight on")' data-throne-peace="@nid" />
+                    }
+                    else
+                    {
+                        var declare = new ThroneWarCommand(pid, nid, c.Nations); string? no = declare.Refusal(G.Ctx); string says = ThroneWar.DeclareSays(w, c.Nations, nid);
+                        <Plate Label="Declare war" Small="true" Icon="crossed-sabres" CostIcon="public-speaker" CostText="@ThroneWar.DeclareCost.ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")"
+                               Tip="@("[crossed-sabres] Declare war for the Reach\n" + (no != null ? Cap(no) : says))" OnClick='() => G.Ask("Declare war on " + d.Name + "?", says, "Declare war", () => G.Execute(new ThroneWarCommand(pid, nid, c.Nations)), "Keep the peace")' data-throne-war="@nid" />
+                    }
+                    </span>
+                </div>
+                @if (war) { <ChairPeaceBox NationId="@nid" /> }
+            }
+            </ChildContent>
+        </Section>
+        <Section Title="The levies" Count="@(called.Count > 0 ? called.Count.ToString() : "")" Info="@($"For a war, the throne calls one squadron from each great house: never its strongest fleet, which keeps its worlds, and none from a house in a war of its own. The levies sail under your flag and their own officers until the peace, then go home whole. Each house's head thinks {Counted.Signed(ThroneWar.LevyRegard)} of you for it, and {Counted.Signed(ThroneWar.LevyLostRegard)} more for a squadron lost. It costs {ThroneWar.LevyCost} influence.")">
+            <ChildContent>
+            @if (called.Count > 0)
+            {
+                @foreach (var (f, from) in called)
+                {
+                    <div class="mil-line" data-throne-levy="@f.Id"><Icon Name="fleet" Tone="brass" Size="16" /><span><b>@f.Name</b>, @Counted.Hulls(f.Strength), sent by @(w.House(from)?.Name ?? "a house")@(FleetSystem.AdmiralOf(w, f) is { } adm ? $", under {adm.Name}" : ""): under your flag until the peace.</span></div>
+                }
+            }
+            else
+            {
+                <p class="thr-say">@(levyNo == null ? levySays : Cap(levyNo) + ".")</p>
+                <div class="thr-row solo">
+                    <span class="thr-act">
+                        <Plate Label="Call the levies" Small="true" Icon="rally-the-troops" CostIcon="public-speaker" CostText="@ThroneWar.LevyCost.ToString()" Locked="@(levyNo != null)" Disabled="@(levyNo != null)" ShowNeed="false" Need="@Cap(levyNo ?? "")"
+                               Tip="@("[rally-the-troops] Call the levies of the Reach\n" + (levyNo != null ? Cap(levyNo) : levySays))" OnClick='() => G.Ask("Call the levies?", levySays, "Call the levies", () => G.Execute(new CallLeviesCommand(pid)), "Not now")' data-throne-levies="1" />
+                    </span>
+                </div>
+            }
+            </ChildContent>
+        </Section>
+        <Section Title="The Reach's squadrons" Count="@squadrons.Count.ToString()" Info="@($"The Reach's own squadrons answer to the throne. Name one of your house to command one, as on the fleet's card, or an officer of another house as its legate by the throne's authority: the victories and the crews' regard are the commander's, the hulls the Reach's. A legate of another house serves only one who thinks {Counted.Signed(ServiceSystem.ServeRegard)} of you or better, thinks the better of you for it, and one put out of the command the worse. It costs one agent.")"
+                 IsEmpty="@(squadrons.Count == 0)" EmptyLine="The Reach has no squadron of its own in commission." EmptyIcon="fleet">
+            <ChildContent>
+            @foreach (var f in squadrons)
+            {
+                string fid = f.Id; var adm = FleetSystem.AdmiralOf(w, f);
+                var cands = Officers(w, f);
+                string pick = _pick.GetValueOrDefault(fid, cands.FirstOrDefault()?.Id ?? string.Empty);
+                var name = new ThroneAdmiralCommand(pid, fid, pick, c.Offices); string? no = pick.Length == 0 ? "nobody is free to command it" : name.Refusal(G.Ctx);
+                var picked = w.Char(pick);
+                string says = picked == null ? "" : $"{picked.Name} of {w.House(picked.HouseId)?.Name ?? "no house"} takes the command of {f.Name}, {Counted.Hulls(f.Strength)}{(adm != null ? $", and {adm.Name} lays it down" : "")}. "
+                    + (picked.HouseId == me.HouseId ? "One of your house commands it, as on the fleet's card." : "Named legate by the throne's authority: it lasts while you hold the throne.") + " It costs one agent.";
+                <div class="thr-row" data-throne-squadron="@fid">
+                    <span class="thr-ic"><Icon Name="fleet" Tone="brass" Size="20" /></span>
+                    <span class="thr-main"><b>@f.Name</b><small>@Counted.Hulls(f.Strength) · @(adm != null ? $"under {adm.Name} of {w.House(adm.HouseId)?.Name ?? "no house"}, tactics {adm.Skill("tactics")}" : "no admiral")</small></span>
+                    <span class="thr-act">
+                        <span class="thr-pick" title="@(picked != null ? RegardWhy.Card(w, picked.Id, pid, c) : "")"><Select Value="@pick" Placeholder="Nobody free" Tip="Whom to name the squadron's admiral"
+                            Options="@cands.Select(k => new Select.Option(k.Id, k.Name, $"{w.House(k.HouseId)?.Name} · tactics {k.Skill("tactics")} · thinks {Counted.Signed(Opinion.Of(w, k.Id, pid))} of you", k.Id, k.Sex, k.Age, w.House(k.HouseId)?.AccentColor ?? "#888")).ToList()" OnChange="v => _pick[fid] = v" /></span>
+                        <Plate Label="Name admiral" Small="true" Icon="eagle-emblem" CostIcon="cowled" CostText="1" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")"
+                               Tip="@("[eagle-emblem] Name the squadron's admiral\n" + (no != null ? Cap(no) : says))" OnClick='() => G.Ask("Name " + (picked?.Name ?? "an admiral") + " to " + f.Name + "?", says, "Name admiral", () => G.Execute(new ThroneAdmiralCommand(pid, fid, pick, c.Offices)), "Not now")' data-throne-admiral="@fid" />
+                    </span>
+                </div>
+            }
+            </ChildContent>
+        </Section>
+    </div>
+}
+@code {
+    private readonly Dictionary<string, string> _pick = new(StringComparer.Ordinal);
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>Who may be named: the grown of the player's house who command nothing, then the best commanders of other houses.</summary>
+    private static List<Praetoria.Core.State.Character> Officers(Praetoria.Core.State.World w, Praetoria.Core.State.Fleet f)
+    {
+        var me = w.Protagonist!;
+        var own = w.LivingCharacters().Where(k => k.HouseId == me.HouseId && ServiceSystem.FreeRefusal(w, k) == null).OrderByDescending(k => k.Skill("tactics")).ThenBy(k => k.Id, StringComparer.Ordinal).Take(4);
+        return own.Concat(ServiceSystem.Candidates(w, f, 8).Where(k => k.HouseId != me.HouseId)).ToList();
+    }
+}

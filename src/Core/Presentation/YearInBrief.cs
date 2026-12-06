@@ -227,6 +227,9 @@ public static partial class YearInBrief
         // the house's rank as the year opens, and as the last one opened: a rank lost in the year is one of its moments (YearMoments)
         if (w.WorldCounters.TryGetValue(OpenKey(RankKey), out int rankWas)) w.WorldCounters[LastKey("open", RankKey)] = rankWas; else w.WorldCounters.Remove(LastKey("open", RankKey));
         w.WorldCounters[OpenKey(RankKey)] = Progression.Title.RankOf(house.Title);
+        // and the age the year opened in, so a rank is named as it was then: a count's house was a Legate's in the Republic (round 2, F-13)
+        if (w.WorldCounters.TryGetValue(OpenKey(EraKey), out int eraWas)) w.WorldCounters[LastKey("open", EraKey)] = eraWas; else w.WorldCounters.Remove(LastKey("open", EraKey));
+        w.WorldCounters[OpenKey(EraKey)] = w.IsImperium ? 1 : 0;
         // the head's life ambition, won or not, as the year opens and as the last one opened: one won in the year is a moment (B-04)
         OwnAim.Record(w);   // the year the ambition was first had, kept so it is told once and stays won (round 2, B-19)
         if (w.WorldCounters.TryGetValue(OpenKey(AimKey), out int aimWas)) w.WorldCounters[LastKey("open", AimKey)] = aimWas; else w.WorldCounters.Remove(LastKey("open", AimKey));
@@ -235,6 +238,10 @@ public static partial class YearInBrief
     }
     /// <summary>The key the house's rank is kept under as each year opens (<see cref="OpenKey"/>, and <see cref="LastKey"/> with "open").</summary>
     public const string RankKey = "rank";
+    /// <summary>The key the age is kept under as each year opens: 1 under a throne, 0 in the Republic.</summary>
+    public const string EraKey = "era_imperium";
+    /// <summary>The age the year that has just ended opened in: the Imperium's, or the Republic's.</summary>
+    public static string EraOpened(World w) => w.WorldCounters.TryGetValue(LastKey("open", EraKey), out int imp) ? (imp == 1 ? World.EraImperium : World.EraRepublic) : w.Era;
     /// <summary>The key the head's ambition is kept under as each year opens: 1 when it is won.</summary>
     public const string AimKey = "aim";
 
@@ -297,11 +304,19 @@ public static partial class YearInBrief
                 + string.Join(" ", evs.Select(e => NationSystem.TallySays(w, e, mine))), "military:abroad", Part: Beyond));
         }
         // a war declared in the year, on the house or by it: a war declared as the year turned is the year that ended's (War.SinceYear)
-        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.Involves(mine)).DistinctBy(x => (x.HouseA, x.HouseB, x.Since)))
+        // the march on the capital is one war, however many houses stood in it; a house in arms against the player's throne is a rebel;
+        // and "you declared war" is only for a war the player's own word made (round 2, F-08)
+        var declared = w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.Involves(mine)).DistinctBy(x => (x.HouseA, x.HouseB, x.Since)).ToList();
+        if (declared.Where(x => x.Civil).Select(x => x.Other(mine)).Distinct().OrderBy(id => id, StringComparer.Ordinal).ToList() is { Count: > 0 } civil)
+            lines.Add(new BriefLine(War, "warn", $"The march on the capital is one war: {ImperialCourt.And(civil.Select(Nm).ToList())} {(civil.Count == 1 ? "stands" : "stand")} on the other side of it.", "military", civil[0]));
+        foreach (var war in declared.Where(x => !x.Civil))
         {
             string other = war.HouseA == mine ? war.HouseB : war.HouseA;
-            if (lines.Any(l => l.Kind == War && l.Text.Contains(Nm(other)) && l.Text.Contains("declared war"))) continue;
-            lines.Add(new BriefLine(War, "warn", war.HouseA == mine ? $"You declared war on {Nm(other)}{(war.Why.Length > 0 ? ", " + war.Why : "")}." : $"{Nm(other)} declared war on your house{(war.Why.Length > 0 ? ", " + war.Why : "")}.", "military", other));
+            if (lines.Any(l => l.Kind == War && l.Text.Contains(Nm(other)) && (l.Text.Contains("declared war") || l.Text.Contains("bend the knee") || l.Text.Contains("sent your fleets")))) continue;
+            string said = war.Rebel && war.HouseB == mine ? $"{Nm(other)} will not bend the knee: it is in arms against the throne."
+                : war.Sent && war.HouseA == mine ? $"{(w.IsImperium ? "The throne" : "The Reach")} sent your fleets against {Nm(other)}, which has left the Reach."
+                : war.HouseA == mine ? $"You declared war on {Nm(other)}{(war.Why.Length > 0 ? ", " + war.Why : "")}." : $"{Nm(other)} declared war on your house{(war.Why.Length > 0 ? ", " + war.Why : "")}.";
+            lines.Add(new BriefLine(War, "warn", said, "military", other));
         }
         foreach (var j in w.Judgments.Where(j => j.Turn == year && (j.WinnerId == mine || j.LoserId == mine)))
         {

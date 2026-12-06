@@ -273,6 +273,15 @@ public static class MomentWords
             "There is a gap in the Reach where the hostility used to stand.",
             "You find you have nothing to say about it, and say nothing.",
         },
+        [YearMoments.Reign] = new[]   // the new reign (round 2, F-06)
+        {
+            "The court bows to a new face, and learns it.",
+            "A throne does not mourn. It is only sat on again.",
+            "Every favour at court is owed to a person, and the person has changed.",
+            "The chamberlain has a new list of names, and yours is somewhere on it.",
+            "The old reign is a portrait in the gallery now.",
+            "Nobody at court says what the last one would have done. Not aloud.",
+        },
         [YearMoments.Ambition] = new[]
         {
             "What you wanted for years is yours. It is quieter than you thought.",

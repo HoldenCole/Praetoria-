@@ -658,11 +658,15 @@ public class R2SenateCTests
     public void C16_TheThroneTakesEveryOffice_InTheNameOfTheLivingHead_NeverTheDead()
     {
         var g = Start(); var o = Others(g); var head = g.HeadOf(o[0]);
+        g.W.Era = World.EraImperium;   // as ThroneSystem.Enthrone sets it before the throne takes the offices
         OfficeSystem.TakeAll(g.W, Content.Offices, o[0].Id);
         foreach (var h in g.W.Offices.Where(x => x.HouseId == o[0].Id)) h.CharacterId = "the_dead_emperor";   // an Emperor who has died since
         OfficeSystem.TakeAll(g.W, Content.Offices, o[0].Id);
-        Assert.All(Content.Offices.Defs, d => Assert.Equal(head.Id, OfficeSystem.Holding(g.W, d.Id)!.CharacterId));
-        Assert.All(Content.Offices.Defs, d => Assert.Contains("office:" + d.Id, head.Flags));
+        var offices = Content.Offices.Defs.Where(d => !d.Elected).ToList(); Assert.NotEmpty(offices);
+        Assert.All(offices, d => Assert.Equal(head.Id, OfficeSystem.Holding(g.W, d.Id)!.CharacterId));
+        Assert.All(offices, d => Assert.Contains("office:" + d.Id, head.Flags));
+        // the consulships are the Republic's: under a throne nobody holds them, the throne included (round 2, F-09)
+        Assert.All(Content.Offices.Defs.Where(d => d.Elected), d => Assert.Null(OfficeSystem.Holding(g.W, d.Id)));
     }
 
     // ------------------------------------------------------------------ C-22: a vetoed motion keeps its count

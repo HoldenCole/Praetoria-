@@ -316,6 +316,13 @@ public sealed class TurnController
                 FallenHouse.Open(World);
                 if (Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { FallenHouse.OpeningFlag }, _briefing.Select(b => b.Fired.Def.Id)) is { } how) { _briefing.Add(new BriefingItem(how)); told = 1; }
             }
+            // the Imperial court's report of the year, if it has one, is the year's report (ImperialCourt; round 2, F-01 and F-05)
+            if (ImperialCourt.Check(World) is { } court)
+            {
+                var heard = Engine.DrawMoment(World, new HashSet<string>(StringComparer.Ordinal) { court }, _briefing.Select(b => b.Fired.Def.Id));
+                if (heard != null) _briefing.Add(new BriefingItem(heard));
+                ImperialCourt.Drawn(World, court, heard != null);
+            }
             int left = _briefingBudget - _briefing.Count + told;
             if (left > 0)
                 foreach (var fired in Engine.SelectBriefing(World, left))
@@ -462,7 +469,7 @@ public sealed class TurnController
         using (Perf.Time("end:ladder")) { LadderSystem.Tick(World, _content.Offices, _content.Policies); LadderSystem.CommandYear(World, _content.Careers); }   // seats lapse, magistrates are paid, the house's people put their names down (docs/LADDER.md) — RNG-free
         using (Perf.Time("end:opposition")) { Opposition.Tick(World, _senate, _content.Offices); HousePacts.Tick(World); }   // the houses that hate the player answer with the player's own tools, and the long reply; pacts lapse and are made (round 2, E-03, E-10, E-11); RNG-free
         using (Perf.Time("end:life")) { LifeSystem.Tick(World, _content); HeadSystem.Tick(World); }   // health, the record of each life, ties that have lasted (docs/LIFE.md) — RNG-free
-        using (Perf.Time("end:throne")) { ThroneSystem.Tick(World, _content.Titles, _fleets); }   // the hold on a throne, and a pretender when it fails (docs/THRONE.md) — RNG-free
+        using (Perf.Time("end:throne")) { ThroneSystem.Tick(World, _content.Titles, _fleets); ThroneWar.Tick(World); }   // the hold on a throne, and a pretender when it fails (docs/THRONE.md) — RNG-free
         using (Perf.Time("end:emergency")) { EmergencySystem.Tick(World, _content.Offices); }   // emergency powers: due, laid down, kept or taken away (docs/EMERGENCY.md) — RNG-free
         using (Perf.Time("end:feud")) { FeudSystem.Tick(World); }   // blood between houses: asked for, answered, or let lie (docs/FEUD.md) — RNG-free
         using (Perf.Time("end:wealth")) { WealthSystem.Tick(World); _dealings.Tick(World); _houseTrade.Tick(World); _companies?.PrivateHolders(World); }   // allowances are paid, and people do as they like with their own money (docs/WEALTH.md) — RNG-free

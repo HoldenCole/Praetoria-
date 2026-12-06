@@ -49,6 +49,7 @@ public sealed class EventEngine
         foreach (var def in _content.Events)
         {
             if (only != null && !only(def)) continue;
+            if (only == null && Systems.ImperialCourt.Reports.Contains(def.Id)) continue;   // a court report is drawn by the court alone (ImperialCourt.Check), so the deck binds none of its roles and draws no dice for it (round 2, F-01)
             if (!def.Repeatable && world.HasFlag(EventFlags.Fired(def.Id))) continue;
             if (Waiting(def, world)) continue;   // it came to this head too lately (docs/EVENTS.md, "Waiting times")
             // the Academy is apart from the world (docs/ACADEMY.md): in session, only its own events; out of it, none of them
@@ -221,6 +222,7 @@ public sealed class EventEngine
         foreach (var effect in choice.Effects)
             effect.Apply(ctx);
         Systems.VoteMarks.Bargains(world, world.Protagonist?.HouseId);   // a vote given or promised in the choice is owed from now, so the whip count and the reminder have it (docs/events/votes.md, "Promises")
+        Systems.ImperialCourt.Answered(world, fired.Def.Id, choiceId, fired.Binding);   // what the throne does with a court report's answer (round 2, F-01)
         for (int i = before; i < world.History.Count; i++) world.History[i].EventId ??= fired.Def.Id;   // the chronicle knows which report wrote each line
         Again(world, before);
 

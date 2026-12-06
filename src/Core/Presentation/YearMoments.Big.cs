@@ -129,18 +129,25 @@ public static partial class YearMoments
 
     // ---------------- a rank won ----------------
 
-    private static void RankRose(World w, ContentDatabase content, Character head, House house, int was, int now, List<Moment> list)
+    private static void RankRose(World w, ContentDatabase content, Character head, House house, int year, int was, int now, List<Moment> list)
     {
-        string wasName = was > 0 ? content.Titles.NameOf(Progression.Title.OfRank(was), w.Era) : "", nowName = content.Titles.NameOf(Progression.Title.OfRank(now), w.Era);
+        // the rank held as the year opened is named in the age it opened in: a Legate's house that took the throne was not a count's (round 2, F-13)
+        string wasName = was > 0 ? content.Titles.NameOf(Progression.Title.OfRank(was), YearInBrief.EraOpened(w)) : "", nowName = content.Titles.NameOf(Progression.Title.OfRank(now), w.Era);
         // the petition that carried it, with its count (B-04, 2): a rank the Senate voted is said with the vote
         var petition = w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.TargetId == house.Id && m.ResolvedTurn >= w.Turn - 1 && content.Motions.Def(m.Kind) is { Rank: true })
             .OrderByDescending(m => m.ResolvedTurn).FirstOrDefault();
-        string voted = petition != null ? $" The Senate carried the petition {petition.ForWeight} to {petition.AgainstWeight}." : "";
+        // under a throne the rank is the monarch's to give, and the card names who gave it and shows the face (round 2, F-01: "the card does
+        // not name the Emperor who granted the petition, the one person my aim was about")
+        var giver = ImperialCourt.Giver(w, house.Id, year);
+        string voted = petition != null ? (giver != null ? $" The Senate advised it {petition.ForWeight} to {petition.AgainstWeight}, and the throne granted it." : $" The Senate carried the petition {petition.ForWeight} to {petition.AgainstWeight}.") : "";
+        string given = giver != null ? $"{giver.Name}, {Pronoun.Monarch(giver)}, names {house.Name} {Article(nowName)} {nowName.ToLowerInvariant()}'s house. " : "";
+        var lead = giver != null ? new[] { new MomentFace(giver.Id, Join(Pronoun.Monarch(giver), "gives the rank")) } : new[] { new MomentFace(head.Id, "you · head of " + house.Name) };
+        var around = giver != null ? new[] { new MomentFace(head.Id, "you · head of " + house.Name) } : Array.Empty<MomentFace>();
         list.Add(new Moment(RankWon, "rank_won:" + was + ":" + now, RankRises, "Rank won", $"The house rises to {nowName}",
-            (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now)}", "Mark the day", "laurels",
-            new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), house.Id,
+            given + (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now, w.IsImperium)}", "Mark the day", "laurels",
+            lead, around, house.Id,
             // the count is the petition's own line under The votes: the rank's line does not say it again (round 2, B-06)
-            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}.", "senate")
+            house.Id, YearInBrief.Senate, "good", (giver != null ? given : "") + (was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}."), "senate")
         {
             Arms = true,
             Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house as the year opened; the Reach names it {Article(nowName)} {nowName.ToLowerInvariant()}'s now, and will remember who raised it."
@@ -150,8 +157,9 @@ public static partial class YearMoments
 
     /// <summary>What a rank gives, in a line (B-04, 2): each rung of rank is a voice more in the Senate (SenateSystem.WeightNow adds the
     /// rank to the house's weight), so the house of this rank speaks with that many from its rank alone.</summary>
-    public static string RankGifts(int rank) =>
-        rank <= 0 ? "" : $"With it comes a voice more in the Senate: the house's rank alone now gives it {Counted.Of(rank, "voice")} there.";
+    public static string RankGifts(int rank, bool imperium = false) =>
+        rank <= 0 ? "" : imperium && Progression.Title.OfRank(rank) == Progression.Title.Emperor ? "With it comes the Reach: its fleets, its offices and its law."   // the throne is not a voice in the Senate (round 2, F-13)
+        : $"With it comes a voice more in the Senate: the house's rank alone now gives it {Counted.Of(rank, "voice")} there.";
 
     private static string Article(string word) => word.Length > 0 && "AEIOUaeiou".Contains(word[0]) ? "an" : "a";
 

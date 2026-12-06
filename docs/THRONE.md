@@ -158,3 +158,51 @@ Already built: seizing a throne (`ThroneSystem`), taking sides in a civil war (`
 temper toward breakaways (`PolitySystem.ThroneTemper`), blood between houses, emergency powers.
 Not built, and needed along the way: something for the other houses to do under a throne at all (C8), so that there
 are houses with reasons to rise.
+
+## The Imperium as one set of rules (round 2)
+
+The persona playtest's second round found the court start empty of a court, and a throne taken by the march still running the
+Republic's machinery. Under any Imperium, whether from the court start or from a Republic the player ended, these now hold.
+
+### The court
+
+`ImperialCourt` makes the monarch a person who speaks to a player whose house is not the throne's. At most one court report a year,
+drawn by the court as the year's report and never by the deck (so a game without a court draws no dice for them): **An Audience** the first time the monarch's regard passes 10 (once a reign), **The Emperor's
+Commission** when the regard reaches the next place on the court's ladder, and three further reports a life on a slow clock (a rival
+at court, the consort's request, a petition heard), four years apart at the least. A vote on a motion the throne's house moved brings
+the monarch's thanks (+6) or anger (−10), said in the brief. A rank the throne grants is named on the card as the monarch's gift. When
+the monarch dies, **The New Reign** card names the heir, the heir's regard of you, and the favour lost with the old reign.
+
+"Master the Senate" becomes **Rise at Court** under a throne. It climbs the court's ladder: a seat on the council (30, given at the
+throne's regard 25), a ministry by service (50, at 40), the Speaker in the Senate (75, at 55), and first of the council (100, at 70).
+Each place is a commission, offered again three years after it is declined.
+
+A proscription puts a line on the house's page ("Proscribed by the throne in year N"), names its people under THE SENATE, and passes
+its offices, and its richest world other than its seat, to the house that proscribed it, each named. When the player has a tie to someone on the list, **A Name on the List**
+puts that person at the gate: shelter them (−15 with the throne), hand them over (+10, and the list's friends remember it), or pay
+their passage out of the Reach.
+
+The monarch is shown first, as Emperor or Empress (`Pronoun.Monarch`), on Relations, the house page and the cards. The glossary has
+"The Imperium" and "The Emperor". Where the throne was taken in play, the entry and the lecture's first paragraph are read from the
+throne's record: the year, who took it and how, the houses proscribed since, and what the Senate kept.
+
+### The Senate under a throne
+
+The Senate sits and votes by weight. What it carries is advice: the throne confirms or strikes it. When the player holds the throne,
+the advice is a question ("The Senate Advises"), and silence confirms it at the next count. Laws on elections (canvassing, the law of
+years) are dormant, and nobody moves them. There is no consul: the consuls' terms end the day the throne is taken, no consular count
+or suffect is held, and the consul's office (`ConsulSystem`) is shut. No recall reaches a general who has crossed the line, nor anyone
+under a throne. The general keeps the fleet that took the capital, and the Republic's bars on command do not bind the throne.
+
+### The throne's war powers
+
+`ThroneWar`, on the Military window's Throne tab, for the player as monarch. Each power has a confirm box and its cost:
+
+- **Declare war** on a power beyond, for the Reach and without a vote, for 3 influence. **Make peace** for 1, on the terms the war
+  has earned: the loss terms (`NationSystem.LossTerms`, through `ChairPeaceBox`) when the war is lost.
+- **Call the levies** for a war the throne is fighting, for 2 influence. Each house with a free fleet of two hulls or more beside
+  its strongest sends it under the throne's flag. A house at war with the throne, or fighting its own war, sends none. Each
+  sender's head thinks −6 of the throne, and −10 more if the levy is lost. The levies go home at the peace, when the throne passes,
+  or when the sender takes up arms against the throne.
+- **Name an admiral** for each of the Reach's squadrons, from the throne's house or the Reach's officers, as a legate under the throne's
+  authority (`ServiceSystem.ByThrone`).

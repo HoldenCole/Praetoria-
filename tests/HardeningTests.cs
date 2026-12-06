@@ -299,7 +299,7 @@ public class CareerLadderTests
         var w = TestContent.ThreeCadetWorld();
         var self = w.Char("self")!;
         self.CareerTrack = "stewardship";
-        self.CareerRank = 4;                                          // Imperial Treasurer — the top
+        self.CareerRank = 4;                                          // Grand Intendant — the top
 
         new AdvanceCareerEffect("self").Apply(new EvalContext(w, new Binding("self"), TestContent.Rng(), content));
         Assert.Equal(4, self.CareerRank);

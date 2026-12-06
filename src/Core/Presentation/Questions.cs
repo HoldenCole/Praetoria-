@@ -53,9 +53,9 @@ public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
         Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
-        Pact = "pact", Scheme = "scheme";
+        Pact = "pact", Scheme = "scheme", Advice = "throne_advice";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Bench, Office, Suitor, Leave, Request, Door, Triumph, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Bench, Office, Suitor, Leave, Request, Door, Triumph, Advice, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -81,6 +81,7 @@ public static class Questions
         Requests(w, tc, content, ctx, me, house, list);
         AtTheDoor(w, ctx, me, house, list);
         Triumphs(w, tc, ctx, me, list);
+        Advices(w, tc, ctx, me, list);
         PeaceSays(w, tc, content, ctx, me, house, list);
         PeaceAbroad(w, tc, ctx, me, house, list);
         Ventures(w, tc, content, ctx, me, house, list);
@@ -149,6 +150,7 @@ public static class Questions
     // ---------------- the Senate recalls the house's general ----------------
     private static void Recalls(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
     {
+        if (w.IsImperium || CaesarSystem.Marching(w, house.Id)) return;   // no order recalls a general who has crossed the line (round 2, F-11)
         foreach (var r in w.Recalls.Where(x => x.HouseId == house.Id).OrderBy(x => x.CharacterId, StringComparer.Ordinal))
         {
             var g = w.Char(r.CharacterId); if (g is not { Alive: true }) continue;
@@ -614,6 +616,31 @@ public static class Questions
                 new QuestionAnswer("keep", "Decline it and keep the fleet", keep, keep.Refusal(ctx), Array.Empty<StakeItem>(), TriumphSystem.KeepSays),
             },
         });
+    }
+
+    // ---------------- the Senate's advice, waiting on the player's throne (the persona playtest, round 2, F-10) ----------------
+    private static void Advices(World w, TurnController tc, CommandContext ctx, Character me, List<Question> list)
+    {
+        foreach (var m in w.Motions.Where(m => m.Throne == SenateSystem.Awaits).OrderBy(m => m.Id, StringComparer.Ordinal))
+        {
+            string name = tc.Senate.Motions.Def(m.Kind)?.Name ?? m.Kind, text = m.Said.Length > 0 ? m.Said : tc.Senate.Describe(w, m);
+            var mover = w.House(m.ProposerHouseId); var moverHead = mover != null ? Economy.HeadOf(w, mover) : null;
+            var yes = new ThroneAdviceCommand(me.Id, m.Id, true, tc.Senate); var no = new ThroneAdviceCommand(me.Id, m.Id, false, tc.Senate);
+            var strikeItems = moverHead != null && moverHead.Id != me.Id ? new[] { Regard(w, moverHead, me, -5) } : Array.Empty<StakeItem>();
+            list.Add(new Question
+            {
+                Key = Advice + ":" + m.Id, Kind = Advice, Title = "The Senate Advises", Scene = "senate", Due = w.Turn,
+                Body = $"The Senate has carried {Counted.Lower(Counted.The(name))}, {m.ForWeight} to {m.AgainstWeight}, on the motion of {(mover?.Id == me.HouseId ? "your own house" : mover?.Name ?? "a house")}: {text}\n"
+                     + "Under the throne the Senate advises, and the throne decides: confirm the advice and it is done; strike it and it is not.",
+                Lapse = "Left unanswered, the throne's silence confirms it at the next count.",
+                Go = "senate:chamber", GoSays = "See it on the Senate's docket",
+                Answers = new[]
+                {
+                    new QuestionAnswer("confirm", "Confirm it", yes, yes.Refusal(ctx), Array.Empty<StakeItem>(), "It is done as the Senate advised."),
+                    new QuestionAnswer("strike", "Strike it", no, no.Refusal(ctx), strikeItems, moverHead != null && moverHead.Id != me.Id ? $"It is struck from the throne, and {moverHead.Name}, who moved it, thinks the worse of you." : "It is struck from the throne."),
+                },
+            });
+        }
     }
 
     // ---------------- a peace moved in the Senate, for a war the house moved: its say before the vote ----------------

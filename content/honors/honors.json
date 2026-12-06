@@ -10,7 +10,7 @@
       "when": [ { "type": "counter", "key": "battles_won", "op": "gte", "value": 3 } ],
       "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 10 }, { "type": "adjustCounter", "key": "standing", "delta": 3 }, { "type": "adjustCounter", "key": "navy_influence", "delta": 2 } ] },
     { "id": "iron_ledger", "name": "Keeper of the Iron Ledger",
-      "description": "Imperial Treasurer, or a steward whose house treasury never ran dry through a long tenure.",
+      "description": "A Grand Intendant of the Administration, or a steward whose house treasury never ran dry through a long tenure.",
       "when": [ { "type": "track", "role": "self", "track": "stewardship" }, { "type": "rank", "role": "self", "op": "gte", "value": 4 } ],
       "effects": [ { "type": "adjustLegitimacy", "role": "self", "delta": 8 }, { "type": "adjustCounter", "key": "treasury_influence", "delta": 2 } ] },
     { "id": "silver_tongue", "name": "Voice of the Chambers",

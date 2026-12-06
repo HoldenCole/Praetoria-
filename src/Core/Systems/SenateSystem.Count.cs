@@ -279,6 +279,7 @@ public sealed partial class SenateSystem
     public string? GoneWhy(World w, Motion m)
     {
         var def = _motions.Def(m.Kind); if (def == null || !m.Open) return null;
+        if (ThroneBars(w, m.Kind) is { } throne) return throne;   // moved in the Republic, and a throne stands now (round 2, F-10)
         if (def.Peace && def.Target == "house" && w.House(m.TargetId) is { } at && !w.Wars.Any(x => x.Involves(at.Id))) return "the war it named is over";
         if (def.Interest == "foreign_peace" && w.Nation(m.TargetId) is { } np && (!np.AtWar || np.Fallen)) return $"the war with {Nations.Def(m.TargetId)?.Name ?? "the nation"} is over";
         if (def.Interest == "foreign_war" && w.Nation(m.TargetId) is { } nw && (nw.Fallen || nw.Subdued(w.Turn) || nw.AtWar && nw.WarOf.Length == 0)) return nw.Fallen ? $"{Nations.Def(m.TargetId)?.Name ?? "the nation"} is no more" : nw.AtWar ? $"the Reach is at war with {Nations.Def(m.TargetId)?.Name ?? "the nation"} already" : $"{Nations.Def(m.TargetId)?.Name ?? "the nation"} pays tribute";
