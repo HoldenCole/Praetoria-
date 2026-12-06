@@ -835,6 +835,12 @@ What the five playtesters found wrong with the layout, and what stands now.
   died at 62"). A result chip of nought is not drawn, and the overflow chip reads "3 more" in a dashed style of its own
   (`ChipLines.Shown`, `More`). An edict's effect has its word beside its glyph and "a year" after its figure where it recurs ("unrest
   −10", "unrest −1 a year"). The outliner's held world has its name on one line and its siege or claim on the next, full width.
+- **Rooms that look out on space** (N-15). A report nothing chooses a painting for opens on the hall with a window on a ringed world;
+  the Senate window, its notices, the Houses window, the year in brief and the chronicle open on the new rooms, and half the
+  Senate's, the dispatches' and the intrigues' reports on the twin of their painting (docs/ART_DIRECTION.md, "Rooms that look out on
+  space").
+- **Faces that age** (N-14). The picture of a face follows the age by one function on every card; a woman's middle age is painted
+  again from her own old age, so she is grey-streaked at 46 to 61 and no longer thirty (docs/ART_DIRECTION.md, "Ageing").
 
 ## Art and how it is made
 

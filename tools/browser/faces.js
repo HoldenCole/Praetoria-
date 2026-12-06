@@ -8,6 +8,13 @@
 //   4. With a number of years after the starts, plays the first start until an infant is on its family tree (or a birth card comes), and
 //      photographs the swaddled stand-in there.
 //
+// Two cases for the eye, from the persona loop's round 2 (N-14; tests/R2InterfaceNTests.cs holds the rule, docs/ART_DIRECTION.md "Ageing"):
+//   5. A woman seen on two cards a few years apart in middle age (Marcella Severin of The Imperial Court, 58 on the war's card and 61 on
+//      the peace's): the same picture on both, grey-streaked, a woman of about fifty-five, and white-haired only from 62. Before the
+//      repaint the middle-age picture was a woman of thirty, so she aged forty years in three.
+//   6. A wife grown from 24 to 44 (Elara, the same start's, on the family tree in year I and year XXI): the grown picture on both, by design,
+//      greying at the brow from 38 and 42 (the plate's age marks, on a plate of 40 pixels and up); the middle-age picture from 46.
+//
 //   node tools/browser/faces.js ["African"] ["The Old Lion"] ["The Fallen House"] [years]      (the client served, see README.md)
 //
 // Pictures at deviceScaleFactor 2 (PRAETORIA_SCALE) in PRAETORIA_SHOTS: faces-workshop, faces-family-tab, faces-<start>-council, -court,

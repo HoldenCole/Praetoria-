@@ -70,7 +70,7 @@
    house's own page is the second tab: its name and arms, how it stands with you, the dealings, the trade, its standing, its people as
    faces, its children, its domain, and war or peace. *@
 <div class="hu-win" style="--accent:@mine.AccentColor" data-houses="@_tab">
-    <WindowHeader Scene="audience" Glyph="flying-flag" Kicker="@(w.IsImperium ? "Houses · of the Imperium" : "Houses · of the Reach")" Title="@(w.IsImperium ? "The Great Houses" : "The Houses")" Figures="figures" Class="hu-head">
+    <WindowHeader Scene="hall-ring" Glyph="flying-flag" Kicker="@(w.IsImperium ? "Houses · of the Imperium" : "Houses · of the Reach")" Title="@(w.IsImperium ? "The Great Houses" : "The Houses")" Figures="figures" Class="hu-head">
         <Facts>@for (int i = 0; i < 3; i++) { var (icon, text, tip) = facts[i]; <span class="@(i >= 2 ? "hu-fx2" : "")" title="@tip"><Icon Name="@icon" Tone="ivory" Size="16" />@text</span> }</Facts>
     </WindowHeader>
     <Tabs Items="tabs" Active="@_tab" OnPick="Pick" />

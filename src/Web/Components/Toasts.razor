@@ -92,7 +92,7 @@
             : t.StartsWith("senate:ladder") ? "In the courts" : t.StartsWith("senate") ? "In the Senate" : t.StartsWith("exchange") ? "On the Exchange"
             : t.StartsWith("military") ? "Of the fleets" : t.StartsWith("laws") ? "Of the estates" : t.StartsWith("houses") ? "Among the houses" : "News of the Reach";
         // the picture by subject: the Senate's chamber for the Senate, the court for the estates and the courts, the bridge for the fleets
-        string scene = kicker switch { "In the Senate" => "senate", "Of the estates" or "In the courts" => "court", "Of the fleets" => "bridge", "On the Exchange" => "market", "Among the houses" => "audience", _ => SceneArt.For(t, n.Text) };
+        string scene = kicker switch { "In the Senate" => "senate-dome", "Of the estates" or "In the courts" => "court", "Of the fleets" => "bridge", "On the Exchange" => "market", "Among the houses" => "audience", _ => SceneArt.For(t, n.Text) };
         return new Shown { Seq = n.Seq, Text = a.Text, Kicker = kicker, Person = c != null ? c.Id : "", Scene = scene, Go = a.Go };
     }
     public void Dispose() => _disposed = true;

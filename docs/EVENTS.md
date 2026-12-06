@@ -65,6 +65,12 @@ Each kind that comes again has three paintings, chosen in turn so the same one n
 variants were made from the existing scenes by `tools/art/variants.py` (crops, light and colour, in the same style), as the machine
 had no room for the painting model; the prompts for a true repaint are in `tools/art/scenes.py`.
 
+Most of the paintings were colonnades. Five rooms that look out on space were painted for the persona loop's round 2 (N-15;
+docs/ART_DIRECTION.md, "Rooms that look out on space") and stand among them: a peace opens on the treaty room over a planet's limb,
+an act, an election and a rank lost on the Senate under its dome of stars, and the hall on a ringed world and the gallery on a moon
+take a turn on the cards of a rank, a consul, an ambition and an enemy dead. On the Senate's, the peace's and the ambition's cards the
+columns are fewer than half (`tests/R2InterfaceNTests.cs`).
+
 ### Reports that name their subject, and fewer repeats
 
 - A report names what it is about with a fact token (`{fact:key|words}`; docs/CONTENT_GUIDE.md, "Facts"): the charge proved and

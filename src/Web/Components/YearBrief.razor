@@ -26,7 +26,7 @@
 <div class="overlay box-veil yb-veil" data-year-brief="1">
     <WindowFrame Class="@("box brief yb" + (any ? "" : " quiet"))" Scrolls="@any" role="dialog" aria-modal="true" aria-label="The year in brief">
         <Header>
-            <WindowHeader Scene="dispatch" Glyph="sundial" Kicker="@(year >= 1 ? $"Year {Roman(year)} in brief" : "The year before in brief")" Title="@house.Name" Figures="Figures(w, house, moves)">
+            <WindowHeader Scene="dock-office" Glyph="sundial" Kicker="@(year >= 1 ? $"Year {Roman(year)} in brief" : "The year before in brief")" Title="@house.Name" Figures="Figures(w, house, moves)">
                 <Lede>@(any ? "What the year did to the house. Each line opens where it can be seen." : "The year before, and what it left in the stores.")</Lede>
                 <Facts>
                     @* every good the house holds or the year moved, beyond the plinth's four (E-07): rare earths, exotics, isotopes, clout *@
@@ -268,6 +268,6 @@
     private static string SceneOf(string kind, BriefLine l) => kind switch
     {
         YearInBrief.Family => "family", YearInBrief.War => "battle", YearInBrief.Senate => "senate", YearInBrief.Courts => "court",
-        YearInBrief.Works => "world", YearInBrief.Money => "market", _ => SceneArt.For(l.Target, l.Text) is var s && s != "audience" ? s : "dispatch",
+        YearInBrief.Works => "world", YearInBrief.Money => "market", _ => SceneArt.For(l.Target, l.Text) is var s && s != SceneArt.Fallback && s != "audience" ? s : "dispatch",
     };
 }

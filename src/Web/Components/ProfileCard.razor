@@ -155,7 +155,7 @@
     }
     private static string Signed(int v) => v > 0 ? "+" + v : Counted.Figure(v);
     /// <summary>The painting at the head of the card, by what the person is (docs/VISUAL_SYSTEM.md 4.2: a person by career).</summary>
-    private static string Scene(PersonProfile p) => !p.Alive ? "funeral" : SceneArt.For(p.Station, p.Station + " " + string.Join(" ", p.Offices)) is var s && s != "audience" ? s : p.Age < 16 ? "family" : "court";
+    private static string Scene(PersonProfile p) => !p.Alive ? "funeral" : SceneArt.For(p.Station, p.Station + " " + string.Join(" ", p.Offices)) is var s && s != SceneArt.Fallback && s != "audience" ? s : p.Age < 16 ? "family" : "court";
     private static string Tone(int v) => v >= 10 ? "good" : v <= -10 ? "bad" : "";
     /// <summary>A bar from the middle: rightward for regard, leftward for dislike.</summary>
     private static string Fill(int v) { int half = Math.Min(50, Math.Abs(v) / 2); return v >= 0 ? $"left:50%;width:{half}%" : $"left:{50 - half}%;width:{half}%"; }

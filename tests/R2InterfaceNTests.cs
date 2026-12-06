@@ -148,6 +148,68 @@ public class R2InterfaceNTests
         Assert.Contains("ChipLines.Shown(", chips); Assert.Contains("ChipLines.More(", chips); Assert.DoesNotContain("+@rest.Count", chips);
     }
 
+    // ---------------- N-15: paintings that look out on space ----------------
+
+    /// <summary>The paintings that are a colonnade or a hall of columns (seen on the sheet of every scene; docs/ART_DIRECTION.md, "The
+    /// event window"). The new rooms on space are not among them.</summary>
+    private static readonly HashSet<string> Columns = new(StringComparer.Ordinal)
+    {
+        "audience", "ambition", "birth-2", "birth-3", "broken-peace", "consuls", "court", "dispatch", "election-2", "election-3", "family",
+        "feast", "funeral-3", "honours", "intrigue", "senate", "wedding-2", "wedding-3",
+    };
+    private static readonly string[] OnSpace = { "hall-ring", "senate-dome", "dock-office", "treaty-room", "gallery-moon" };
+
+    /// <summary>The rooms that look out on space are paintings there are, each on the disk; a report nothing chooses a painting for opens on
+    /// the hall with the window on a ringed world; the Senate window, the peace's card and the Senate's cards open on them; most of the Senate's,
+    /// the peace's and the ambition's cards are not columns; and half the Senate's, the dispatches' and the intrigues' reports open on the twin.</summary>
+    [Fact]
+    public void The_rooms_that_look_out_on_space_are_painted_and_shown()
+    {
+        string dir = Path.Combine(Root(), "src", "Web", "wwwroot", "img", "scenes");
+        foreach (var s in OnSpace) { Assert.Contains(s, SceneArt.Scenes); Assert.True(File.Exists(Path.Combine(dir, s + ".webp")), s); Assert.DoesNotContain(s, Columns); }
+        Assert.Equal("hall-ring", SceneArt.For("a_quiet_matter", "A quiet matter"));
+        Assert.Equal("audience", SceneArt.For("a_client_calls", "A client calls"));
+        Assert.Equal("treaty-room", SceneArt.For("the_terms_of_peace", "The terms of peace"));
+        Assert.Equal("treaty-room", SceneArt.ForMoment(YearMoments.WarOver)); Assert.Equal("senate-dome", SceneArt.ForMoment(YearMoments.Act));
+        Assert.Equal("senate-dome", SceneArt.ForMoment(YearMoments.Election));
+        foreach (var kind in new[] { YearMoments.Election, YearMoments.RankLost, YearMoments.Act, YearMoments.Consul, YearMoments.WarOver, YearMoments.Ambition, YearMoments.RankWon })
+        {
+            var v = SceneArt.Variants(kind);
+            Assert.True(v.Count(Columns.Contains) * 2 < v.Count, $"{kind}: {string.Join(", ", v)}");
+        }
+        string senate = File.ReadAllText(Path.Combine(Root(), "src", "Web", "Components", "SenateScreen.razor"));
+        Assert.Contains("<WindowHeader Scene=\"senate-dome\"", senate);
+        // the twins: one report always opens on the same painting, and neither of a pair takes nearly all of its reports
+        foreach (var (plain, twin) in SceneArt.Twins)
+        {
+            var mine = Content.Events.Select(e => SceneArt.For(e, Content.Texts.TryGetValue(e.Id, out var t) ? t.Title ?? "" : "")).Where(s => s == plain || s == twin).ToList();
+            int twins = mine.Count(s => s == twin);
+            Assert.True(mine.Count < 8 || (twins * 5 >= mine.Count && twins * 5 <= mine.Count * 4), $"{plain}: {twins} of {mine.Count} on {twin}");
+        }
+        foreach (var e in Content.Events.Take(200)) Assert.Equal(SceneArt.For(e.Id, e.Id), SceneArt.For(e.Id, e.Id));
+        // across every event, the paintings of columns are no longer most of what the reports open on
+        var all = Content.Events.Select(e => SceneArt.For(e, Content.Texts.TryGetValue(e.Id, out var t) ? t.Title ?? "" : "")).ToList();
+        Assert.True(all.Count(Columns.Contains) * 2 < all.Count, $"{all.Count(Columns.Contains)} of {all.Count} reports open on columns");
+    }
+
+    // ---------------- N-14: the faces' ages ----------------
+
+    /// <summary>The stage of a face follows the age by one function, for women as for men: a woman of 58 and of 61 is shown in middle age
+    /// on every card, and old from 62; a woman of 24 and of 44 grown, with the greying mark from 38. The fault the players saw (a woman of
+    /// 58 who looks thirty) is in the paintings of middle age, not in the choice (docs/ART_DIRECTION.md, "Ageing").</summary>
+    [Fact]
+    public void A_face_is_shown_at_the_stage_of_its_age_for_women_as_for_men()
+    {
+        foreach (var sex in new[] { "female", "male" })
+        {
+            Assert.Equal("older", FaceCast.Band(58, sex)); Assert.Equal("older", FaceCast.Band(61, sex)); Assert.Equal("elder", FaceCast.Band(62, sex));
+            Assert.Equal("adult", FaceCast.Band(24, sex)); Assert.Equal("adult", FaceCast.Band(44, sex));
+            string? last = null; int changes = 0;
+            for (int age = 0; age <= 90; age++) { var b = FaceCast.Band(age, sex); if (b != last) changes++; last = b; }
+            Assert.Equal(5, changes);   // from none: child, youth, grown, middle age, old, each once and never back
+        }
+    }
+
     private static string? Git(params string[] args)
     {
         try

@@ -49,8 +49,19 @@ SCENES = {
     "honours-2": "new arms of a noble house carved and gilded over a palace gate, scaffolding still up, banners, dawn over a capital",
     "ambition": "a lamplit study at night, an open ledger and a laurel wreath on a desk, a model starship, a window onto a glittering capital",
     "title":    "a vast marble capital city of domes and colonnades at dusk under a huge ringed planet, a fleet of great starships crossing the sky, red banners, epic key art",
+    # rooms that look out on space (the persona loop, round 2, N-15: "colonnades everywhere ... more of the paintings should look out of a
+    # window at a world or a ship"): the report window's own when nothing else fits, the Senate's window, and among the moments' paintings
+    "hall-ring":    "a giant ringed planet and stars filling a vast window that is the whole far wall of a dark audience room, seen from inside, a heavy desk in silhouette before it, a red banner, lamplight on a polished floor",
+    "senate-dome":  "a vast round senate chamber of curved tiered benches under a great glass dome open to the stars and a violet nebula, robed figures tiny in the distance, cool starlight",
+    "dock-office":  "seen from inside a dark office on an orbital station, a vast panoramic window filled by a starship dock, huge starships moored at lit gantries in space, stars, a desk with a brass lamp in silhouette",
+    "treaty-room":  "a treaty room aboard a space station, a long table with two chairs and sealed documents, a great curved window onto the glowing limb of a blue planet at sunrise",
+    "gallery-moon": "the observation gallery of a space station at night, a wall of floor-to-ceiling glass, a huge cratered moon outside filling the view, a starship passing, moonlight on a polished dark floor",
 }
-RETHROWN = {"bridge": 1, "battle": 2, "unrest": 1, "dispatch": 1, "shipyard": 1, "triumph": 1}   # painted again with a better description
+RETHROWN = {"bridge": 1, "battle": 2, "unrest": 1, "dispatch": 1, "shipyard": 1, "triumph": 1, "hall-ring": 1, "dock-office": 1, "gallery-moon": 2}   # painted again with a better description
+# what a painting must not have besides NEG: the rooms on space are rooms with windows, not another colonnade, and none is a temple
+NOT = {k: "columns, colonnade, pillars, arches in a row, temple, church, altar, statue, crowd" for k in ("hall-ring", "senate-dome", "dock-office", "treaty-room", "gallery-moon")}
+# cut to the same proportion before packing: a scrawl like a maker's mark the model put in the bottom right corner
+CROP = {"dock-office": (0, 0, 726, 333)}
 if __name__ == "__main__":
     work, out = sys.argv[1], sys.argv[2]; os.makedirs(work, exist_ok=True); os.makedirs(out, exist_ok=True)
     only = sys.argv[3:] or list(SCENES)
@@ -63,10 +74,13 @@ if __name__ == "__main__":
         pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config); pipe.set_progress_bar_config(disable=True)
         for i, k in enumerate(todo):
             t = time.time(); g = torch.Generator().manual_seed(4200 + list(SCENES).index(k) + 1000 * RETHROWN.get(k, 0))
-            pipe(prompt=SCENES[k] + ", " + STYLE, negative_prompt=NEG, num_inference_steps=6, guidance_scale=1.5, width=768, height=352, generator=g).images[0].save(os.path.join(work, k + ".png"))
+            pipe(prompt=SCENES[k] + ", " + STYLE, negative_prompt=NEG + (", " + NOT[k] if k in NOT else ""), num_inference_steps=6, guidance_scale=1.5, width=768, height=352, generator=g).images[0].save(os.path.join(work, k + ".png"))
             print(k, f"{time.time() - t:.0f}s", flush=True)
     from PIL import Image
     for k in only:
         p = os.path.join(work, k + ".png")
-        if os.path.exists(p): Image.open(p).convert("RGB").save(os.path.join(out, k + ".webp"), "WEBP", quality=80, method=6)
+        if not os.path.exists(p): continue
+        im = Image.open(p).convert("RGB")
+        if k in CROP: im = im.crop(CROP[k]).resize(im.size, Image.LANCZOS)
+        im.save(os.path.join(out, k + ".webp"), "WEBP", quality=80, method=6)
     print("packed", len(os.listdir(out)))

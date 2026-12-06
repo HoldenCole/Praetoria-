@@ -9,6 +9,7 @@ gives each character an identity by a hash of their id and shows the picture for
     ./venv/bin/pip install diffusers transformers accelerate safetensors pillow
     ./venv/bin/python tools/art/portraits.py paint  <workdir> [--per-sex 12] [--foreign 4] [--steps 5]
     ./venv/bin/python tools/art/portraits.py pack   <workdir> src/Web/wwwroot/img/portraits
+    ./venv/bin/python tools/art/portraits.py age    <workdir> [name ...] [--strength 0.5]     (a woman's middle age, from her old age)
 
 `paint` is resumable: it skips pictures already in the work directory, and paints the adult faces first so a part-finished library
 is usable. `pack` shrinks what is there to WebP and writes manifest.json. Raising --per-sex and running both again adds faces
@@ -113,6 +114,32 @@ def paint(a):
             img = pipe(prompt=who(sex, band, d) + ", " + STYLE, negative_prompt=NEG, num_inference_steps=a.steps, guidance_scale=a.cfg, width=512, height=512, generator=g).images[0]
             img.save(path); print(f"{name}_{band} {time.time() - t:.0f}s", flush=True)
 
+def women_in_middle_age(d):
+    """The words for a woman's middle age painted from her old age: the model paints "a 55 year old woman" as one of thirty."""
+    return f"a 56 year old woman, middle-aged, {d['skin']}, grey-streaked {d['hair']}, {d['cut']}, {d['face']}, a few lines at the eyes, stern, wearing {d['dress']}"
+
+def age(a):
+    """A woman's middle age painted again from her own old age (docs/ART_DIRECTION.md, "Ageing"; the persona loop, round 2, N-14): the
+    model painted the women of 55 as women of thirty, so a woman of 58 was young on one card and white-haired at 62 on the next. Brought
+    back from the picture at 78 (image to image, at --strength), the face, the dress and the brooch hold and the hair stays grey. The first
+    picture is kept as <name>_older.first.png; resumable; then `pack` again. Names after the work directory paint only those."""
+    import torch
+    from PIL import Image
+    from diffusers import AutoPipelineForImage2Image, LCMScheduler
+    torch.set_num_threads(os.cpu_count() or 4)
+    pipe = AutoPipelineForImage2Image.from_pretrained(a.model, torch_dtype=torch.float32, safety_checker=None)
+    if "lcm" in a.model.lower(): pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
+    pipe.set_progress_bar_config(disable=True)
+    for name, sex, anc, seed, d, bands in identities():
+        if sex != "f" or (a.names and name not in a.names) or "older" not in bands: continue
+        path, first, old = (os.path.join(a.work, f"{name}_{x}.png") for x in ("older", "older.first", "elder"))
+        if os.path.exists(first) or not os.path.exists(old): continue
+        t = time.time(); g = torch.Generator().manual_seed(seed)
+        img = pipe(prompt=women_in_middle_age(d) + ", " + STYLE, negative_prompt=NEG, image=Image.open(old).convert("RGB").resize((512, 512)),
+                   strength=a.strength, num_inference_steps=a.steps, guidance_scale=a.cfg, generator=g).images[0]
+        if os.path.exists(path): os.replace(path, first)
+        img.save(path); print(f"{name}_older {time.time() - t:.0f}s", flush=True)
+
 def pack(a):
     from PIL import Image
     os.makedirs(a.out, exist_ok=True); faces = {}
@@ -134,5 +161,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(); s = p.add_subparsers(dest="cmd", required=True)
     q = s.add_parser("paint"); q.add_argument("work"); q.add_argument("--per-sex", type=int, default=12); q.add_argument("--foreign", type=int, default=4)
     q.add_argument("--steps", type=int, default=5); q.add_argument("--cfg", type=float, default=1.5); q.add_argument("--model", default="Lykon/dreamshaper-8-lcm"); q.set_defaults(fn=paint)
+    q = s.add_parser("age"); q.add_argument("work"); q.add_argument("names", nargs="*"); q.add_argument("--strength", type=float, default=0.5); q.add_argument("--steps", type=int, default=8)
+    q.add_argument("--cfg", type=float, default=1.5); q.add_argument("--model", default="Lykon/dreamshaper-8-lcm"); q.set_defaults(fn=age)
     q = s.add_parser("pack"); q.add_argument("work"); q.add_argument("out"); q.add_argument("--size", type=int, default=448); q.add_argument("--quality", type=int, default=84); q.add_argument("--trim", type=float, default=0.07); q.set_defaults(fn=pack)
     a = p.parse_args(); a.fn(a)

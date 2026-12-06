@@ -193,7 +193,7 @@ public class WishMomentsFTests
         w.Counts.Add(new CountRecord { Turn = w.Turn, RungId = "praetor", Rung = "Praetor", CharacterId = rival.Id, Name = rival.Name, HouseId = foe.Id, Votes = 9, Won = false });
         NextYear(w);
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Election);
-        Assert.Equal("You are elected praetor", m.Title); Assert.Equal(YearMoments.HeadElected, m.Weight); Assert.Equal("senate", m.Scene);
+        Assert.Equal("You are elected praetor", m.Title); Assert.Equal(YearMoments.HeadElected, m.Weight); Assert.Equal("senate-dome", m.Scene);   // the Senate under its dome of stars (the persona loop, round 2, N-15)
         // the first left out is said as that, never as one the chosen stood "ahead of" (the persona playtest, B-02)
         Assert.Equal($"The count is in: you were chosen praetor with 14 votes; the first left out was {rival.Name}, with 9.", m.Text);
         Assert.Contains(m.Around, f => f.Id == rival.Id && f.Says == $"{foe.Name} · not chosen");

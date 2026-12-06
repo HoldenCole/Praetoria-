@@ -115,7 +115,7 @@
     };
 }
 <div class="sn-win" data-senate="@_view">
-    <WindowHeader Scene="senate" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="columns" Figures="figures" Class="sn-head">
+    <WindowHeader Scene="senate-dome" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="columns" Figures="figures" Class="sn-head">
         <Facts>
             @for (int i = 0; i < facts.Count; i++) { var (icon, text, tip) = facts[i]; <span class="@(i >= 2 ? "sn-fx2" : "")" title="@tip"><Icon Name="@icon" Tone="ivory" Size="16" />@text</span> }
             @if (facts.Count > 2) { <span class="sn-fmore" title="@string.Join("\n", facts.Skip(2).Select(x => x.text + ": " + x.tip))">@string.Join(" · ", facts.Skip(2).Select(x => x.text))</span> }
