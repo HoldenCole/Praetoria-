@@ -35,6 +35,20 @@
             </Row>
             continue;
         }
+        if (EducationSystem.FosteredIn(w, c) is { } fosterHouse)
+        {
+            // raised in another house until sixteen (the persona playtest, round 1, I-14): that house's choices, not yours
+            var fl = EducationSystem.Lesson(w, c); string fosterSays = EducationSystem.FosterSays(w, c);
+            <Row Name="@c.Name" Class="suit dy-up dy-fostered" Tip="@($"{c.Name}, {c.Age}. {fosterSays}")" data-child="@cid" data-fostered="@fosterHouse.Id">
+                <Picture><Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
+                <NameExtra><small class="dy-age">@c.Age</small><span class="dy-tag" title="@fosterSays">Raised in @fosterHouse.Name</span></NameExtra>
+                <Sub><span class="suit-who">@fosterSays</span></Sub>
+                <Cells>
+                    <span class="ui-cell dy-lesson" title="@($"[{CharacterScreen.SkillIcon(fl.skill)}] This year's lesson, in {fosterHouse.Name}\n{fl.skill}, +{fl.points} toward the next step.")"><Icon Name="@CharacterScreen.SkillIcon(fl.skill)" Tone="@(fl.against ? "ember" : "ivory")" Size="17" /><b class="ui-up">+@fl.points</b><i class="fw">@fl.skill</i></span>
+                </Cells>
+            </Row>
+            continue;
+        }
         string bent = EducationSystem.BentGroup(c); var lesson = EducationSystem.Lesson(w, c); int have = c.Learning.GetValueOrDefault(lesson.skill), need = EducationSystem.Need(c.Skill(lesson.skill));
         bool ward = c.Flags.Contains(HouseholdSystem.Ward), prodigy = c.Flags.Contains(EducationSystem.ProdigyChar);
         string learned = $"Has learned: {Best(c)}.", thisYear = $"This year: {lesson.skill}, +{lesson.points} point{(lesson.points == 1 ? "" : "s")} toward the next step ({have} of {need} so far).";

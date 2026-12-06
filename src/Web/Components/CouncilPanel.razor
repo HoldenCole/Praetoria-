@@ -16,6 +16,14 @@
 }
 <section class="panel household council hs-council" data-council-panel>
     <p class="ui-lede hs-lede" data-council>@HouseScreen.Bold($"Six posts you can give away, {house.Duties.Count} of them held{(warned > 0 ? $", and {warned} with something to say" : "")}. An empty post is work you do yourself, or work nobody does.")</p>
+    @* every post a death or a succession emptied, filled at once in one box (the persona playtest, round 1, I-15) *@
+    @if (EmptyPosts.Plan(w, c) is { Count: > 0 } emptied)
+    {
+        <WarnStrip Icon="round-table" Lead="@(emptied.Count == 1 ? "A post stands empty." : $"{Counted.Of(emptied.Count, "post")} stand empty.")" data-fill-open="@emptied.Count">
+            <ChildContent>Left by a death or a succession: @string.Join(", ", emptied.Select(e => e.Post.What.ToLowerInvariant())).</ChildContent>
+            <Action><Plate Label="Fill the empty posts" Small="true" Icon="round-table" Tip="@("[round-table] Fill the empty posts\nOne box: the best of the house proposed for each post, any of them changed, all named at once")" OnClick="() => OnGo.InvokeAsync(EmptyPosts.All)" data-fill-open-go="1" /></Action>
+        </WarnStrip>
+    }
     <Section Title="The council" Count="@($"{house.Duties.Count} of {HouseholdSystem.Roles.Length}")" Info="@($"Nothing has to be given away: an empty post is work you do yourself, or work nobody does. Whoever holds one does it once a year by their own skill, spends only what is above the reserve, and can be anyone grown of the house, born to it or taken in. Each says what it sees. A post is paid {Money.Show(HouseholdSystem.Stipend)} credits a year from the treasury; unpaid for {HouseholdSystem.LeavesAfter} years, its holder gives it up.")">
         <Right><span>Paid <b>@Money.Show(HouseholdSystem.Stipend)</b> a post a year</span></Right>
         <ChildContent>
@@ -27,7 +35,8 @@
             @{
                 // the post's one action (docs/VISUAL_SYSTEM.md 4.12): an Appoint select whose options are the house's grown, each with a face,
                 // the skill and a dim note; one who may not take it keeps their place with the reason as its note
-                var cands = eligible.OrderByDescending(k => HouseholdSystem.Fit(k, role)).ThenBy(k => k.Id, StringComparer.Ordinal).Take(8).ToList();
+                // every one who may hold it, not the best eight (the persona playtest, round 1, I-16: a newcomer to the household was cut off the list)
+                var cands = eligible.OrderByDescending(k => HouseholdSystem.Fit(k, role)).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
                 var appoint = cands.Select(k => { var no = HouseholdSystem.AssignRefusal(w, p, role, k); return new Select.Option(no == null ? k.Id : "x:" + k.Id, $"{k.Name} · skill {HouseholdSystem.Fit(k, role)}", no != null ? "cannot: " + LawsScreen.Say(no) : (HouseholdSystem.IsFound(k) ? "taken in · " : "") + Best(k), k.Id, k.Sex, k.Age, house.AccentColor); }).ToList();
                 if (holder != null) appoint.Insert(0, new Select.Option("", "Take it back", "you do the work yourself again"));
                 string reserveTip = holder != null && d != null ? $"\nThey leave {Money.Show(d.Reserve)} in the treasury and spend only what is above it." : "";
@@ -93,6 +102,8 @@
 </section>
 
 @code {
+    /// <summary>A link out of the panel: the box that fills the empty posts at once opens over the game.</summary>
+    [Parameter] public EventCallback<string> OnGo { get; set; }
     // A panel with no parameters is not redrawn when its parent is, so it listens for the world changing itself.
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);

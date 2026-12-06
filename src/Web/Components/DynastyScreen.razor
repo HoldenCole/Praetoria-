@@ -52,7 +52,8 @@
         ("throne-king", heir != null ? $"Heir: {First(heir.Name)}, {heir.Age}" : "No heir", heir != null ? $"{heir.Name}, {heirBy}" : "The line hangs by a thread", ""),
         ("scales", "Succession by " + law, $"{Cap(DynastySystem.LawSays(house.SuccessionLaw))}. The law is set under House, Household, in Standing: click to go there.", LawAt),
         ("family-tree", $"{living} living" + (dead > 0 ? $", {dead} remembered" : ""), "Those born to the house", ""),
-        ("hourglass", w.Successions.Count == 0 ? "The seat has not passed" : $"The seat has passed {Counted.Times(w.Successions.Count)}", "Each head of the house is a generation", "")
+        ("hourglass", w.Successions.Count == 0 ? "The seat has not passed" : $"The seat has passed {Counted.Times(w.Successions.Count)}", "Each head of the house is a generation", ""),
+        ("spyglass", "Find a person", "Find a person across the Reach: by age, sex, house, unmarried, a skill, a trait, what they think of you and the post they hold. Click to open it.", "finder")   // the persona playtest, round 1, I-17
     };
     // the tree's frame: the span of the nodes in the layout's units, the widest row, and the width it needs so no two plates meet
     double minX = tree.nodes.Count > 0 ? tree.nodes.Min(n => n.x) : 430, maxX = tree.nodes.Count > 0 ? tree.nodes.Max(n => n.x) : 570;

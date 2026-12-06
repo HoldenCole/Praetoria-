@@ -22,7 +22,7 @@ public static class InheritedRegard
     public const int Warmth = 20, Coldness = 20;
     /// <summary>The years over which a warmth or a coldness handed down fades to nothing, a tenth of it each year.</summary>
     public const int FadeYears = 10;
-    public const string Friend = "friend", Enemy = "enemy", Vengeful = "vengeful", LetGo = "let_go", Unseen = "unseen";
+    public const string Friend = "friend", Enemy = "enemy", Vengeful = "vengeful", LetGo = "let_go", Unseen = "unseen", Kin = "kin";
     public const string SuccessionsKey = "regard_handed_successions", FriendsKey = "regard_handed_friends", EnemiesKey = "regard_handed_enemies",
         VengefulKey = "regard_handed_vengeful", LetGoKey = "regard_handed_let_go", UnseenKey = "regard_handed_unseen";
     /// <summary>The part of the old head's regard for the player that another house's new head started with before this rule, kept
@@ -85,6 +85,9 @@ public static class InheritedRegard
             if (!grown) { t.Kind = Unseen; return t; }   // a child was never seen at the parent's side
             t.Kind = Friend; t.Amount = t.Left = Move(w, holder, of, Warmth, old.Id); return t;
         }
+        // a wife does not take up a quarrel against her own husband, nor a child against a parent (the persona playtest, round 1, I-02:
+        // "My wife inherited her kinsman's feud with me")
+        if (Close(w, holder, of) is { Length: > 0 } close) { t.Kind = Kin; t.Nature = close; return t; }
         t.Nature = NatureOf(holder);
         if (t.Nature == "Vengeful")
         {
@@ -96,6 +99,16 @@ public static class InheritedRegard
         }
         if (t.Nature.Length > 0) { t.Kind = LetGo; return t; }
         t.Kind = Enemy; t.Amount = t.Left = Move(w, holder, of, -Coldness, old.Id); return t;
+    }
+
+    /// <summary>What <paramref name="holder"/> is to <paramref name="of"/> that no quarrel handed down can come between: "wife", "husband",
+    /// "daughter", "son", "mother", "father", or "" for anyone else.</summary>
+    public static string Close(World w, Character holder, Character of)
+    {
+        if (DynastySystem.Spouse(w, of)?.Id == holder.Id) return Praetoria.Core.Pronoun.Spouse(of);
+        if (holder.MotherId == of.Id || holder.FatherId == of.Id) return holder.Sex == "female" ? "daughter" : holder.Sex == "male" ? "son" : "child";
+        if (of.MotherId == holder.Id || of.FatherId == holder.Id) return holder.Sex == "female" ? "mother" : holder.Sex == "male" ? "father" : "parent";
+        return "";
     }
 
     /// <summary>One who takes up the old quarrel at once is an old enemy of the player at once: their enmity is the old head's, and it
@@ -170,6 +183,7 @@ public static class InheritedRegard
         var of = ties.Where(t => t.ToId == heir.Id && t.HeirId == heir.Id).ToList(); string poss = Poss(old), was = WasTo(w, heir, old, "your");
         var friends = of.Where(t => t.Kind == Friend && t.Amount != 0).ToList(); var unseen = of.Where(t => t.Kind == Unseen).ToList();
         var vengeful = of.Where(t => t.Kind == Vengeful).ToList(); var letGo = of.Where(t => t.Kind == LetGo).ToList(); var cold = of.Where(t => t.Kind == Enemy && t.Amount != 0).ToList();
+        var kin = of.Where(t => t.Kind == Kin).ToList();
         string Who(InheritedTie t) => t.FromId;
         // the figure each was moved by: a regard near the top or the bottom moves less than the whole of it
         static string By(List<InheritedTie> ts, int sign) { int most = ts.Max(t => sign * t.Amount); return ts.Any(t => sign * t.Amount != most) ? $"up to {most}" : most.ToString(); }
@@ -178,6 +192,7 @@ public static class InheritedRegard
             : unseen.Count > 0 ? $"{Names(w, unseen, Who)} thought well of {Obj(old)}, but you were a child and never seen at {poss} side, and none of it passes to you." : "";
         var parts = new List<string>();
         if (vengeful.Count > 0) parts.Add(vengeful.Count == 1 ? $"{Names(w, vengeful, Who)} is vengeful by nature, and your enemy from this day" : $"{Names(w, vengeful, Who)} are vengeful by nature, and your enemies from this day");
+        foreach (var k in kin) parts.Add($"{Names(w, new[] { k }, Who)} is your {k.Nature}, and takes up none of it");
         if (letGo.Count > 0) parts.Add(letGo.Count == 1 ? $"{Names(w, letGo, Who)} is {letGo[0].Nature.ToLowerInvariant()} by nature, and lets it go" : $"{Names(w, letGo, Who)} are just or loyal by nature, and let it go");
         if (cold.Count > 0) parts.Add((cold.Count == 1 ? $"{Names(w, cold, Who)} thinks" : $"{Names(w, cold, Who)} think") + $" {By(cold, -1)} the worse of you for {poss} sake, and it fades over {Counted.Years(FadeYears)}");
         string e = parts.Count > 0 ? Cap(string.Join("; ", parts)) + "." : "";
@@ -191,7 +206,7 @@ public static class InheritedRegard
         var (ft, f, et, e) = Summary(w, old, heir, made);
         string? Subject(string kind) => made.Where(t => t.ToId == heir.Id && t.Kind == kind).Select(t => w.Char(t.FromId)?.HouseId).FirstOrDefault(h => h is { Length: > 0 });
         if (f.Length > 0) w.Tell(made.Any(t => t.Kind == Friend) ? "good" : "info", $"{ft}: {f}", "houses", Subject(Friend) ?? Subject(Unseen) ?? "");
-        if (e.Length > 0) w.Tell("warn", $"{et}: {e}", "houses", Subject(Vengeful) ?? Subject(Enemy) ?? Subject(LetGo) ?? "");
+        if (e.Length > 0) w.Tell("warn", $"{et}: {e}", "houses", Subject(Vengeful) ?? Subject(Enemy) ?? Subject(LetGo) ?? Subject(Kin) ?? "");
     }
 
     /// <summary>What another house's new head took up of the old head's regard for the player, in a sentence to add to the news that
@@ -206,6 +221,7 @@ public static class InheritedRegard
             Vengeful => $" {now.Name} is vengeful by nature, and takes up {old.Name}'s quarrel with you at once: your enemy now.",
             LetGo => $" {now.Name} is {t.Nature.ToLowerInvariant()} by nature, and lets {old.Name}'s quarrel with you go.",
             Unseen => $" {now.Name} is a child, and takes on nothing of {old.Name}'s good opinion of you.",
+            Kin => $" {now.Name} is your {t.Nature}, and does not take up {old.Name}'s quarrel with you.",
             _ => ""
         };
     }
@@ -230,6 +246,7 @@ public static class InheritedRegard
                     Vengeful => $"Was the enemy of {was}, and is vengeful by nature: your enemy since year {t.Turn}, and it does not fade with the years.",
                     LetGo => $"Was the enemy of {was}, and is {t.Nature.ToLowerInvariant()} by nature: lets it go with {Obj(old)}.",
                     Unseen => $"Thought well of {was}, but you were a child and never seen at {poss} side.",
+                    Kin => $"Was the enemy of {was}, but is your {t.Nature}, and took up none of it.",
                     _ => ""
                 }));
             }
@@ -244,6 +261,7 @@ public static class InheritedRegard
                     Vengeful => $"{was} was your enemy, and {pr} {be} vengeful by nature: your enemy since year {t.Turn}, and it does not fade with the years.",
                     LetGo => $"{was} was your enemy, but {pr} {be} {t.Nature.ToLowerInvariant()} by nature, and {(pr == "they" ? "let" : "lets")} it go.",
                     Unseen => $"{was} thought well of you, but {pr} took the house as a child and took on none of it.",
+                    Kin => $"{was} was your enemy, but {pr} {be} your {t.Nature}, and took up none of it.",
                     _ => ""
                 }));
             }

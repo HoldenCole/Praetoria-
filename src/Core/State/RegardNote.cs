@@ -27,4 +27,15 @@ public sealed class RegardNote
     [JsonPropertyName("y")] public int Turn { get; set; }
     /// <summary>How many times it has moved it.</summary>
     [JsonPropertyName("n")] public int Times { get; set; }
+    /// <summary>What was done, deed by deed, for a cause whose deeds are told one by one (a slight, a visit): the year and the words, the
+    /// latest last, at most <see cref="Systems.RegardBook.DeedsKept"/> (docs/LIFE.md, "Why they think it"). Null for most.</summary>
+    [JsonPropertyName("w")] public List<RegardDeed>? Deeds { get; set; }
+}
+
+/// <summary>One deed behind a note: the year it was done, and what it was in a sentence ("Lucius Aurelian had your name left off the
+/// list for the consul's dinner.").</summary>
+public sealed class RegardDeed
+{
+    [JsonPropertyName("y")] public int Turn { get; set; }
+    [JsonPropertyName("x")] public string Text { get; set; } = "";
 }

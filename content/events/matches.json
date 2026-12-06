@@ -46,6 +46,12 @@
               "role": "match",
               "op": "lte",
               "value": 32
+            },
+            {
+              "type": "charFlag",
+              "role": "match",
+              "flag": "courted",
+              "value": false
             }
           ]
         }
@@ -165,6 +171,134 @@
             {
               "type": "log",
               "text": "{self.name} thanked the patron and declined. A house with one life in it is a house with no future; the patron said so, and was not wrong."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_patron_speaks_for_your_suit",
+      "tier": "situation",
+      "weight": 30,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "match",
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "match",
+              "bond": "marriage",
+              "present": false
+            },
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "match",
+              "bond": "blood",
+              "present": false
+            },
+            {
+              "type": "sex",
+              "role": "match",
+              "op": "neq",
+              "vsRole": "self"
+            },
+            {
+              "type": "charFlag",
+              "role": "match",
+              "flag": "wed",
+              "value": false
+            },
+            {
+              "type": "age",
+              "role": "match",
+              "op": "gte",
+              "value": 16
+            },
+            {
+              "type": "age",
+              "role": "match",
+              "op": "lte",
+              "value": 32
+            },
+            {
+              "type": "charFlag",
+              "role": "match",
+              "flag": "courted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "is_client"
+        },
+        {
+          "type": "charFlag",
+          "role": "self",
+          "flag": "wed",
+          "value": false
+        },
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_the_patron_speak",
+          "effects": [
+            {
+              "type": "addBond",
+              "from": "self",
+              "to": "match",
+              "bond": "marriage",
+              "strength": 65
+            },
+            {
+              "type": "setCharFlag",
+              "role": "self",
+              "flag": "wed",
+              "value": true
+            },
+            {
+              "type": "setCharFlag",
+              "role": "match",
+              "flag": "wed",
+              "value": true
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "match",
+              "to": "self",
+              "delta": 20
+            },
+            {
+              "type": "adjustLegitimacy",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the patron speak for the suit {self.name} had pressed for years. {match.name}'s family said yes to the patron in an evening, and {self.name} married {match.name} of {match.house} within the year. It is the patron who will be thanked for it."
+            }
+          ]
+        },
+        {
+          "id": "win_it_yourself",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} thanked the patron and said the suit for {match.name} was {self.his} own to win. The patron thought it a waste of a good evening, and said so."
             }
           ]
         }

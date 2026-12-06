@@ -20,8 +20,11 @@ public static class LifeSystem
     public const string AilingFlag = "head_ailing", FrailFlag = "head_frail", IllFlag = "head_ill", OldFriendFlag = "has_old_friend", OldEnemyFlag = "has_old_enemy", ElderFlag = "elder_in_the_house";
     // deeds
     public const string WoundedNowFlag = "wounded_now", FriendDiedFlag = "old_friend_died", EnemyDiedFlag = "old_enemy_died", FuneralFlag = "funeral_held", RetiredNowFlag = "head_retired";
+    /// <summary>The old enemy who died was of the family of the player's own spouse (the persona playtest, round 1, I-03: "The family of
+    /// the dead is my wife's, and she now leads it"): the_enemy_is_dead_in_the_family is told in place of the_enemy_is_dead.</summary>
+    public const string EnemyInLawFlag = "old_enemy_was_family";
     private static readonly string[] TickFlags = { AilingFlag, FrailFlag, IllFlag, OldFriendFlag, OldEnemyFlag, ElderFlag };
-    private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag };
+    private static readonly string[] DeedFlags = { WoundedNowFlag, FriendDiedFlag, EnemyDiedFlag, FuneralFlag, RetiredNowFlag, ElderPeaceFlag, EnemyInLawFlag };
 
     private static void Mark(World w, string flag) { w.WorldFlags.Add(flag); w.WorldCounters["mark:" + flag] = w.Turn; }
     /// <summary>How many times this elder has sat these two down: the second time is told as again (docs/EVENTS.md, fewer repeats).</summary>
@@ -189,7 +192,12 @@ public static class LifeSystem
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
         { Mark(w, FriendDiedFlag); p.Stress += 8; Note(w, p, "friend", $"Lost {c.Name}, a friend of {Counted.Years(w.Turn - since)}.", c.Id); }
-        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears) { Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}."); }
+        if (p.Life.Enemies.TryGetValue(c.Id, out int hated) && w.Turn - hated >= OldTieYears)
+        {
+            Mark(w, EnemyDiedFlag); w.WorldFlags.Add(EnemyDiedFlag + ":" + c.Id); Note(w, p, "friend", $"Outlived {c.Name}, an enemy of {Counted.Years(w.Turn - hated)}.");
+            // the dead was of the family of the player's own spouse: the news is told as that
+            if (DynastySystem.Spouse(w, p) is { Alive: true } spouse && spouse.Id != c.Id && (spouse.HouseId == c.HouseId || spouse.BornHouseId == c.HouseId)) Mark(w, EnemyInLawFlag);
+        }
         p.Life.Friends.Remove(c.Id); p.Life.Enemies.Remove(c.Id);
     }
 

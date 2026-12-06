@@ -11,7 +11,13 @@ namespace Praetoria.Core.Presentation;
 /// <param name="Lasts">How it lasts or fades, in a few words ("lasting", "fades by 2 a year, gone in year 31"), or "" for what came before.</param>
 /// <param name="When">When it came, in a few words ("year 12", "4 times, the last in year 20"), or "".</param>
 /// <param name="YearsLeft">The years it has left, for one that fades to nothing; −1 for one that lasts.</param>
-public sealed record RegardLine(string Cause, string Text, int Amount, string Lasts, string When, int YearsLeft);
+/// <param name="Deeds">What was done, deed by deed, the latest first ("Year 5: Lucius Aurelian had your name left off the list for the
+/// consul's dinner."), for a cause told one by one (a slight, a visit); empty for the rest.</param>
+public sealed record RegardLine(string Cause, string Text, int Amount, string Lasts, string When, int YearsLeft, IReadOnlyList<string>? Deeds = null)
+{
+    /// <summary>The deeds, never null.</summary>
+    public IReadOnlyList<string> Done => Deeds ?? Array.Empty<string>();
+}
 
 /// <summary>
 /// Why someone thinks of another as they do, in lines that add up to the figure (docs/QOL_PLAYTEST.md, item 12). Read from the notes
@@ -33,7 +39,7 @@ public static class RegardWhy
             if (n.Cause == RegardBook.Earlier) { earlier += n.Amount; earlierSince = n.Since; continue; }
             if (n.Cause == RegardBook.Start) { lines.Add(new RegardLine(RegardBook.Start, RegardBook.CauseName(RegardBook.Start), n.Amount, "", "", -1)); start = true; continue; }
             var (lasts, left) = Lasting(w, n);
-            lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left));
+            lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left, n.Deeds is { Count: > 0 } d ? d.AsEnumerable().Reverse().Select(x => $"Year {x.Turn}: {x.Text}").ToList() : null));
         }
         earlier += RegardBook.Unnoted(w, fromId, toId);
         if (earlier != 0) lines.Add(new RegardLine(RegardBook.Earlier, RegardBook.CauseName(RegardBook.Earlier), earlier, "", earlierSince > 0 && !start ? $"before year {earlierSince}" : "", -1));
@@ -95,7 +101,7 @@ public static class RegardWhy
     {
         var lines = Of(w, fromId, toId, content);
         if (lines.Count == 0) { yield return "Nothing has moved it: it stands at nought."; yield break; }
-        foreach (var l in lines) yield return Row(l);
+        foreach (var l in lines) { yield return Row(l); foreach (var d in l.Done.Take(3)) yield return "    " + d; }
         if (lines.Count > 1) yield return $"Stands at {Regard.Signed(figure)}";
     }
 
@@ -108,6 +114,15 @@ public static class RegardWhy
     private static string Text(World w, RegardNote n, ContentDatabase? content)
     {
         if (n.Cause == RegardBook.Inherited && w.Char(n.Detail) is { } old) return $"Handed down from {old.Name}";
+        // a visit or a slight is named for who did it (the persona playtest, round 1, I-06: "Visits and amends" stood on the page of one
+        // the player never visited, because she had visited the player)
+        if (n.Cause is RegardBook.Visit or RegardBook.Slight && n.Detail.Length > 0 && w.Char(n.FromId) is { } from && w.Char(n.ToId) is { } to)
+        {
+            bool visit = n.Cause == RegardBook.Visit, toYou = to.Id == w.ProtagonistId;
+            if (n.Detail == to.Id) return visit ? (toYou ? "Your visits and amends" : $"Visits and amends from {to.Name}") : (toYou ? "Your slights" : $"Slights from {to.Name}");
+            if (n.Detail == from.Id) return visit ? $"{Pronoun.HisCap(from)} own visits to {(toYou ? "you" : to.Name)}" : $"Slights {Pronoun.He(from)} dealt {(toYou ? "you" : to.Name)}";
+        }
+        if (n.Cause == RegardBook.Kin && w.Char(n.Detail) is { } spouse) return $"Kin by marriage: {spouse.Name}";
         if (n.Cause == RegardBook.Report && content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{')) return $"A report answered: {title}";
         return RegardBook.CauseName(n.Cause);
     }

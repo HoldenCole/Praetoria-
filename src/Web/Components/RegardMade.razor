@@ -6,7 +6,7 @@
     @if (Lines.Count == 0) { <p class="lm-note">Nothing has moved it: it stands at nought.</p> }
     @foreach (var l in Lines)
     {
-        <div class="lm-row" data-regard-cause="@l.Cause" title="@RegardWhy.Row(l)"><span class="lm-k">@l.Text@if (Detail(l) is { Length: > 0 } d) { <small>@d</small> }</span><b class="lm-v @(l.Amount < 0 ? "ui-down" : l.Amount > 0 ? "ui-up" : string.Empty)">@Regard.Signed(l.Amount)</b></div>
+        <div class="lm-row" data-regard-cause="@l.Cause" title="@Tip(l)"><span class="lm-k">@l.Text@if (Detail(l) is { Length: > 0 } d) { <small>@d</small> }@if (l.Done.Count > 0) { <small class="rg-deed" data-regard-deed>@l.Done[0]@(l.Done.Count > 1 ? $" And {Counted.Word(l.Done.Count - 1)} more, on hover." : "")</small> }</span><b class="lm-v @(l.Amount < 0 ? "ui-down" : l.Amount > 0 ? "ui-up" : string.Empty)">@Regard.Signed(l.Amount)</b></div>
     }
     @if (Sum && Lines.Count > 1) { <div class="lm-row lm-ends lm-sum"><span class="lm-k">Stands at</span><b class="lm-v">@Regard.Signed(Lines.Sum(l => l.Amount))</b></div> }
 </div>
@@ -18,5 +18,7 @@
     /// <summary>Whether to close with the figure the lines make.</summary>
     [Parameter] public bool Sum { get; set; } = true;
     [Parameter] public string Class { get; set; } = "";
+    /// <summary>The row on hover: the line, and under it each deed with its year (the persona playtest, round 1, I-04).</summary>
+    private static string Tip(RegardLine l) => string.Join("\n", new[] { RegardWhy.Row(l) }.Concat(l.Done));
     private static string Detail(RegardLine l) => string.Join(", ", new[] { l.When, l.Lasts == "lasting" ? "" : l.Lasts }.Where(x => x.Length > 0));
 }

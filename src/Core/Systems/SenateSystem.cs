@@ -687,6 +687,7 @@ public sealed class SenateSystem
         {
             int expected = LeaderStance(w, m, bench);
             if (expected != 0 && m.Votes[mine] == -expected) FactionSystem.BreakWhip(w, mine, bench);
+            if (expected != 0) LastingRegard.BenchVote(w, bench, m.Votes[mine] == expected);   // loyal to the bench (docs/LIFE.md)
         }
         FactionSystem.RecordVotes(w, m, m.Kind, platform: !def.Rank && def.Interest != "act");   // an Act is judged by its law, not by a record on Acts at large (PlatformLean)
         VoteMarks.Counted(w, m, mine, def);   // who voted which way on the player's motion, and an abstention the bench's leader saw (docs/events/votes.md)

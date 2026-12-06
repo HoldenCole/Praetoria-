@@ -212,7 +212,7 @@
             </Section>
         }
     }
-    else if (_view == "council") { <CouncilPanel /> }
+    else if (_view == "council") { <CouncilPanel OnGo="OnGo" /> }
     else if (_view == "court") { <CourtPanel /> }
     else if (_view == "purse") { <WealthPanel Part="@_purse" OnPart="v => _purse = v" OnGo="OnGo" /> }
     else if (_view == "ledger")

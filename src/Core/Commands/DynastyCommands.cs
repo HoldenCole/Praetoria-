@@ -86,7 +86,7 @@ public sealed class ProposeMarriageCommand : ICommand
         if (s.HouseId == w.Protagonist?.HouseId && (CourtshipSystem.Promised(w, s.Id) || CourtshipSystem.Promised(w, t.Id))) return "already promised";
         if (w.AtWar(s.HouseId, t.HouseId)) return "not while your houses are at war";
         if (t.Flags.Contains(DynastySystem.HiddenFlag)) return "they cannot be found";
-        if (t.Id == w.ProtagonistId) return s.Flags.Contains(SuitorFlag) ? "your suit is already before them" : null;   // the player decides
+        if (t.Id == w.ProtagonistId) return s.Flags.Contains(SuitorFlag) || w.Courtships.Any(c => c.Incoming && c.SuitorId == s.Id && c.TargetId == t.Id) ? "your suit is already before them" : null;   // the player decides
         if ((w.GetRelationship(t.Id, s.Id)?.Disposition ?? 0) < -10) return "they will not have it";
         int theirs = w.House(t.HouseId)?.Legitimacy ?? 0, ours = w.House(s.HouseId)?.Legitimacy ?? 0;
         if (theirs > ours + 40) return "their house looks too far down on yours";
@@ -102,8 +102,9 @@ public sealed class ProposeMarriageCommand : ICommand
         var s = w.Char(_suitorId)!; var t = w.Char(_targetId)!;
         if (t.Id == w.ProtagonistId)
         {
-            s.Flags.Add(SuitorFlag);
-            w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} seeks {t.Name}'s hand.");
+            // a suit for the head's own hand is a suit to answer, as one for any of the house is: a question of the year, an alert, and it lapses
+            // only after two years unanswered (the persona playtest, round 1, I-13: "in the chronicle only. No report, no window")
+            CourtshipSystem.Intercept(w, s, t);
             return;
         }
         // a proposal that touches the player's house or one of its suits is not settled in a season (docs/MARRIAGE.md)

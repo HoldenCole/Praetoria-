@@ -59,7 +59,7 @@ public static class EducationSystem
     public const int RaisedWell = 1, RaisedTutor = 1, RaisedAgainst = -1, RaisedCap = 40;
     public static List<(string why, int by)> Raised(World w, Character c, Character head)
     {
-        var list = new List<(string, int)>(); if (c.Age < SchoolAge || c.Age >= Adult || c.Id == head.Id) return list;
+        var list = new List<(string, int)>(); if (c.Age < SchoolAge || c.Age >= Adult || c.Id == head.Id || FosteredIn(w, c) != null) return list;
         var (_, _, against) = Lesson(w, c);
         if (against) { list.Add(($"set against {Pronoun.His(c)} bent", RaisedAgainst)); return list; }
         if ((w.GetRelationship(c.Id, head.Id)?.Disposition ?? 0) >= RaisedCap) return list;
@@ -278,9 +278,49 @@ public static class EducationSystem
     public static int TutorPoints(int tutor) => tutor >= 2 ? 2 : tutor == 1 ? 1 : 0;
     public static int TutorCost(int tutor) => tutor >= 2 ? BestTutorCredits : tutor == 1 ? GoodTutorCredits : 0;
 
+    // ---------------- raised in another house (the persona playtest, round 1, I-14) ----------------
+    // A child let go to the other family until sixteen (content/events/kin.json, the_other_family_asks_for_the_child) is brought up there:
+    // the head of that house sets the course and keeps the tutor, at that house's charge, and your own choices wait until the child is home.
+    public const string FosteredFlag = "fostered";
+
+    /// <summary>The house a child of yours is being raised in, until <see cref="Adult"/>, or null when they are raised at home: the house of
+    /// the parent who is not of the child's house (the house that asked for them).</summary>
+    public static House? FosteredIn(World w, Character c)
+    {
+        if (!c.Flags.Contains(FosteredFlag) || c.Age >= Adult) return null;
+        foreach (var pid in new[] { c.MotherId, c.FatherId })
+        {
+            if (w.Char(pid) is not { } parent) continue;
+            foreach (var hid in new[] { parent.BornHouseId, parent.HouseId })
+                if (hid.Length > 0 && hid != c.HouseId && !World.Outsider(hid) && w.House(hid) is { } h) return h;
+        }
+        return null;
+    }
+    /// <summary>The head of the house a fostered child is raised in, who chooses the child's lessons there.</summary>
+    public static Character? FosterHead(World w, Character c) => FosteredIn(w, c) is { } h ? Economy.HeadOf(w, h) : null;
+    /// <summary>The course the foster house sets: what its head is best at, or the child's own bent when it has no head.</summary>
+    public static string FosterCourse(World w, Character c) =>
+        FosterHead(w, c) is { } head && head.Skills.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault() is { } best
+            ? GroupOf(best) : BentGroup(c);
+    /// <summary>The tutor the foster house keeps for the child, at its own charge: its court tutor if it has a good one, a good tutor at least.</summary>
+    public static int FosterTutor(World w, Character c) => FosteredIn(w, c) is { } h ? Math.Max(1, CourtSystem.TutorPoints(w, h.Id)) : 0;
+    /// <summary>"Raised in House Marrow until 16: Vespasian Marrow sets the course (the forum) and keeps a good tutor."</summary>
+    public static string FosterSays(World w, Character c)
+    {
+        if (FosteredIn(w, c) is not { } h) return "";
+        var head = FosterHead(w, c); int tutor = FosterTutor(w, c); string course = GroupName(FosterCourse(w, c));
+        return $"Raised in {h.Name} until {Adult}: {(head != null ? head.Name : "that house")} sets {Pronoun.His(c)} course ({course}{(FosterCourse(w, c) == BentGroup(c) ? ", " + Pronoun.His(c) + " own bent" : ", against " + Pronoun.His(c) + " bent")}) and keeps {(tutor >= 2 ? "the best of tutors" : "a good tutor")} for {Pronoun.Him(c)}, at {h.Name}'s charge. Your own choices wait until {Pronoun.He(c)} {Pronoun.Verb(c, "come", "comes")} home.";
+    }
+
     /// <summary>What a child of this upbringing learns this year: the skill, and how much.</summary>
     public static (string skill, int points, bool against) Lesson(World w, Character c)
     {
+        if (FosteredIn(w, c) != null)
+        {
+            string fb = BentGroup(c), fc = FosterCourse(w, c); bool fa = fc != fb;
+            var fs = GroupSkills(fc).OrderByDescending(s => Ceiling(c, s)).ThenBy(s => s, StringComparer.Ordinal).ToArray();
+            return (c.Age % 3 == 2 && fs.Length > 1 ? fs[1] : fs[0], (fa ? AgainstBentPoints : BentPoints) + TutorPoints(FosterTutor(w, c)), fa);
+        }
         string bent = BentGroup(c); string course = c.Upbringing.Length > 0 ? c.Upbringing : bent; bool against = course != bent;
         // two years in three on what they are best made for in that school, the third on the next: a child of sixteen has one
         // thing they are properly good at, not five they have barely met
@@ -303,6 +343,8 @@ public static class EducationSystem
             using (Praetoria.Core.Diagnostics.Perf.Time("book:tutors"))
             foreach (var c in w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Tutor > 0).OrderBy(c => c.Id, StringComparer.Ordinal))
             {
+                // a child raised in another house has its tutor there: yours is let go, unpaid for nothing
+                if (FosteredIn(w, c) is { } fh) { c.Tutor = 0; w.Log($"{c.Name}'s tutor is let go: {Pronoun.He(c)} is raised in {fh.Name}, which keeps {Pronoun.His(c)} teachers."); continue; }
                 int cost = TutorCost(c.Tutor);
                 if (mine.Treasury.Credits >= cost) mine.Treasury.Credits -= cost;
                 else { Presentation.TurnStages.Unpaid(w, "tutors", (long)cost * Money.PerUnit); c.Tutor = 0; Mark(w, TutorDismissedFlag); w.Log($"{mine.Name} cannot pay {c.Name}'s tutor, who has gone."); w.Tell("warn", $"{c.Name}'s tutor has gone: the treasury held {Money.Held(mine.Treasury)} credits and the year's fee was {Money.Show(cost)}. Another can be engaged when there is coin", "dynasty", c.Id); }
@@ -323,7 +365,7 @@ public static class EducationSystem
                 c.Flags.Remove(ResistsChar);
                 var (skill, points, against) = Lesson(w, c); Gain(w, c, skill, points);
                 if (c.Age % 3 == 0) Gain(w, c, "charisma", 1);
-                if (mine != null && c.HouseId == mine.Id && p != null && c.Id != p.Id)
+                if (mine != null && c.HouseId == mine.Id && p != null && c.Id != p.Id && FosteredIn(w, c) == null)
                 {
                     // what a child thinks of the head follows how they are raised (docs/PLAYTHROUGH.md, Medium, Family, F102)
                     if (against) { c.Flags.Add(ResistsChar); w.WorldFlags.Add(ResistsFlag); }

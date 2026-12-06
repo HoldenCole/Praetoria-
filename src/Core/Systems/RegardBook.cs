@@ -26,7 +26,12 @@ public static class RegardBook
     // the house and its people
     public const string Inherited = "inherited", PassedOver = "passed_over", Marriage = "marriage", Courtship = "courtship", Household = "household", Mentor = "mentor",
         Schooling = "schooling", Office = "office", Feud = "feud", Family = "family", Ambition = "ambition", Disowned = "disowned", Court = "court", Academy = "academy",
-        Life = "life", OldFriend = "old_friend", Risen = "risen", Report = "report";
+        Life = "life", OldFriend = "old_friend", Risen = "risen", Report = "report",
+        // the lasting ties (docs/LIFE.md, "Kin by marriage, and loyalty to the bench"): held while their cause stands
+        Kin = "kin", BenchLoyal = "bench_loyal";
+
+    /// <summary>The deeds told one by one under a note (a slight, a visit): the latest this many.</summary>
+    public const int DeedsKept = 6;
 
     /// <summary>Notes of a pair whose cause last moved them more than this long ago, and that are worth less than <see cref="SmallNote"/>,
     /// are folded into one line, so a long life does not leave a long tail of ones and twos.</summary>
@@ -90,6 +95,8 @@ public static class RegardBook
         OldFriend => "An old friendship, deepening",
         Risen => "Resentment of the risen",
         Report => "A report answered",
+        Kin => "Kin by marriage",
+        BenchLoyal => "Loyal to the bench",
         _ => "Other things",
     };
 
@@ -97,8 +104,10 @@ public static class RegardBook
     public static string Lasts(string cause) => cause switch
     {
         Inherited => $"fades over {InheritedRegard.FadeYears} years",
-        Risen => "a point worse each year their house stands far above yours",
         OldFriend => "a point better each year you stay friends, to 80",
+        Risen => $"a point worse each year their house stands far above yours, to {DynastySystem.RisenMost}",
+        Kin => "held while the marriage stands",
+        BenchLoyal => $"a point for each vote you cast with the bench, to {LastingRegard.BenchMost}; {LastingRegard.BenchBroken} less for each against",
         Start or Earlier => "",
         _ => "lasting",
     };
@@ -106,17 +115,18 @@ public static class RegardBook
     // ---------------------------------------------------------------- moving a regard
 
     /// <summary>Move what <paramref name="fromId"/> thinks of <paramref name="toId"/> by <paramref name="by"/>, held between −100 and +100,
-    /// and note it under <paramref name="cause"/>. Returns what it actually moved by.</summary>
-    public static int Move(World w, string fromId, string toId, int by, string cause, string detail = "")
+    /// and note it under <paramref name="cause"/>. Returns what it actually moved by. <paramref name="deed"/>, when given, is what was done
+    /// in a sentence, kept under the note with its year (a slight, a visit: docs/LIFE.md, "Why they think it").</summary>
+    public static int Move(World w, string fromId, string toId, int by, string cause, string detail = "", string deed = "")
     {
         if (fromId.Length == 0 || toId.Length == 0) return 0;
         var r = w.Relationship(fromId, toId); int before = r.Disposition; r.Disposition = Math.Clamp(before + by, -100, 100);
-        int moved = r.Disposition - before; if (moved != 0) Enter(w, fromId, toId, before, moved, cause, detail);
+        int moved = r.Disposition - before; if (moved != 0 || deed.Length > 0) Enter(w, fromId, toId, before, moved, cause, detail, deed);
         return moved;
     }
     /// <summary>The same between two people, either of whom may be missing or the same person: then nothing moves.</summary>
-    public static int Move(World w, Character? from, Character? to, int by, string cause, string detail = "") =>
-        from == null || to == null || from.Id == to.Id ? 0 : Move(w, from.Id, to.Id, by, cause, detail);
+    public static int Move(World w, Character? from, Character? to, int by, string cause, string detail = "", string deed = "") =>
+        from == null || to == null || from.Id == to.Id ? 0 : Move(w, from.Id, to.Id, by, cause, detail, deed);
     /// <summary>Set a regard outright (one deposed hates the one who deposed them), noting the move under the cause.</summary>
     public static int Set(World w, string fromId, string toId, int value, string cause, string detail = "") =>
         Move(w, fromId, toId, value - (w.GetRelationship(fromId, toId)?.Disposition ?? 0), cause, detail);
@@ -128,23 +138,31 @@ public static class RegardBook
         var home = w.Protagonist?.HouseId; return home != null && w.Char(toId) is { Alive: true } to && to.HouseId == home && fromId != toId;
     }
 
-    private static void Enter(World w, string fromId, string toId, int before, int moved, string cause, string detail)
+    private static void Enter(World w, string fromId, string toId, int before, int moved, string cause, string detail, string deed = "")
     {
         if (!Kept(w, fromId, toId)) return;
         var index = Index(w);
         if (!index.TryGetValue((fromId, toId), out var notes)) { notes = new List<RegardNote>(2); index[(fromId, toId)] = notes; }
         if (notes.Count == 0 && before != 0) Add(w, notes, fromId, toId, Earlier, "", before);
         var note = notes.FirstOrDefault(n => n.Cause == cause && n.Detail == detail);
-        if (note == null) { Add(w, notes, fromId, toId, cause, detail, moved); return; }
-        note.Amount += moved; note.Turn = w.Turn; note.Times++;
-        if (note.Amount == 0) { notes.Remove(note); w.RegardNotes.Remove(note); }
+        if (note == null) { note = Add(w, notes, fromId, toId, cause, detail, moved, deed.Length > 0); if (note != null) Told(w, note, deed); return; }
+        note.Amount += moved; note.Turn = w.Turn; note.Times++; Told(w, note, deed);
+        // a note that comes to nothing goes, unless it keeps the deeds behind it (a regard at the floor still remembers the slight)
+        if (note.Amount == 0 && note.Deeds is not { Count: > 0 }) { notes.Remove(note); w.RegardNotes.Remove(note); }
     }
 
-    private static void Add(World w, List<RegardNote> notes, string fromId, string toId, string cause, string detail, int amount)
+    private static void Told(World w, RegardNote note, string deed)
     {
-        if (amount == 0) return;
+        if (deed.Length == 0) return;
+        note.Deeds ??= new List<RegardDeed>(1); note.Deeds.Add(new RegardDeed { Turn = w.Turn, Text = deed });
+        while (note.Deeds.Count > DeedsKept) note.Deeds.RemoveAt(0);
+    }
+
+    private static RegardNote? Add(World w, List<RegardNote> notes, string fromId, string toId, string cause, string detail, int amount, bool deed = false)
+    {
+        if (amount == 0 && !deed) return null;
         var n = new RegardNote { FromId = fromId, ToId = toId, Cause = cause, Detail = detail, Amount = amount, Since = w.Turn, Turn = w.Turn, Times = cause is Start or Earlier ? 0 : 1 };
-        notes.Add(n); w.RegardNotes.Add(n);
+        notes.Add(n); w.RegardNotes.Add(n); return n;
     }
 
     private static Dictionary<(string, string), List<RegardNote>> Index(World w)

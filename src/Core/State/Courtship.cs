@@ -69,6 +69,9 @@ public sealed class Marriage
     /// <summary>What the contract said the dowry was to be. More than <see cref="Dowry"/> when the bride's house could not raise it all.</summary>
     public int DowryAgreed { get; set; }
     public string DowryFrom { get; set; } = "";
+    /// <summary>The terms the dowry was agreed on: "none", "customary" or "rich" ("" in a save from before they were kept). A rich dowry makes
+    /// the houses closer kin (Systems.LastingRegard).</summary>
+    public string DowryLevel { get; set; } = "";
     /// <summary>They live apart. No children come of it until they are reconciled.</summary>
     public bool Estranged { get; set; }
     /// <summary>The turn the marriage was last tended by the player.</summary>

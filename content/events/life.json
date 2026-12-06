@@ -300,6 +300,11 @@
           "type": "worldFlag",
           "flag": "old_enemy_died",
           "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "old_enemy_was_family",
+          "value": false
         }
       ],
       "choices": [
@@ -342,6 +347,99 @@
             {
               "type": "log",
               "text": "{self.name} had the good wine opened. It was heard of, as these things are."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_enemy_is_dead_in_the_family",
+      "scene": "funeral",
+      "tier": "situation",
+      "weight": 40,
+      "repeatable": true,
+      "roles": [
+        {
+          "name": "spouse",
+          "once": true,
+          "when": [
+            {
+              "type": "bond",
+              "from": "self",
+              "to": "spouse",
+              "bond": "marriage",
+              "present": true
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "worldFlag",
+          "flag": "old_enemy_died",
+          "value": true
+        },
+        {
+          "type": "worldFlag",
+          "flag": "old_enemy_was_family",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "stand_beside_them",
+          "effects": [
+            {
+              "type": "marriage",
+              "role": "self",
+              "warmth": 6
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} stood beside {spouse.name} at the rites for a kinsman of {spouse.his} who had been {self.name}'s enemy for years, and said nothing that was not true. {spouse.name} noticed what it cost."
+            }
+          ]
+        },
+        {
+          "id": "send_a_wreath",
+          "effects": [
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a wreath, correctly worded, to {spouse.name}'s family. {spouse.name} did not know what to make of it, which was partly the point."
+            }
+          ]
+        },
+        {
+          "id": "drink_to_it",
+          "effects": [
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -5
+            },
+            {
+              "type": "marriage",
+              "role": "self",
+              "warmth": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} drank to it, quietly, and not quietly enough. {spouse.name} heard of it from {spouse.his} own family."
             }
           ]
         }

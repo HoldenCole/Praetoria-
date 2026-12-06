@@ -167,6 +167,7 @@ public static class YearInBrief
         {
             lines.Add(new BriefLine(Family, "warn", $"{d.Name} died at {d.Age}{(d.How.Length > 0 ? ", " + d.How : "")}.", "dynasty:dead", d.PersonId, GraveDeath));
             foreach (var post in d.Posts) lines.Add(new BriefLine(Family, "warn", $"Left empty by {d.Name}: {post.What}. Fill it here.", post.Target, d.PersonId));
+            if (d.Posts.Count > 1 && EmptyPosts.Plan(w, content).Count > 1) lines.Add(new BriefLine(Family, "warn", $"Fill the posts {d.Name} left empty all at once: the best of the house is proposed for each.", EmptyPosts.All, d.PersonId));   // the persona playtest, round 1, I-15
             foreach (var passed in d.Passed) lines.Add(new BriefLine(Family, "info", passed, "house:purse"));
         }
 

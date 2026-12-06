@@ -51,6 +51,16 @@
       }
     },
     {
+      "id": "the_enemy_is_dead_in_the_family",
+      "title": "The Enemy Is Dead",
+      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. That person is dead, of nothing you did, and was of {spouse.first}'s own family. {spouse.first} mourns a kinsman; the family of the dead is {spouse.his} family, and they will watch to see what you do.",
+      "choices": {
+        "stand_beside_them": "Stand beside {spouse.first} at the rites.",
+        "send_a_wreath": "Send a wreath to {spouse.first}'s family.",
+        "drink_to_it": "Drink to it."
+      }
+    },
+    {
       "id": "a_death_in_the_house",
       "title": "A Death in the House",
       "body": "{dead.name} is dead, and the house must bury its own. What was said at the graveside is written below, and in the book. How it is done is yours to decide, and everyone who was there will remember it.",
