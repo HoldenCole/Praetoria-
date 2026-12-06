@@ -88,12 +88,12 @@ public sealed class GreatCrisisSystem
     public string NearnessSays(World w)
     {
         int near = Nearness(w), next = NearnessNext(w); var push = Pressure(w);
-        string name = WarName(w);
+        string name = WarName(w), toward = name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;   // "toward the War of the Reach"
         string then = next > near ? $" As things stand it comes to {next} of 100 at the year's end." : next < near ? $" As things stand it eases back to {next} of 100 at the year's end." : "";
         string now = AtWar(w) ? $"{name} is being fought: {Counted.Years(WarYears(w))} so far, and it runs faster the more wars there are between houses."
             : w.HasFlag(ResolvedFlag) ? $"The last great war is over; {Counted.MoreYears(PeaceLeft(w))} before the Reach could come to another."
-            : push.Count == 0 ? $"{near} of 100 toward {name}. Nothing pushes the Reach toward it this year: no house fights another over the Reach's own laws, no house overshadows the rest in arms, no coalition is forming, no general marches." + then
-            : $"{near} of 100 toward {name}. What pushes it this year: " + string.Join("; ", push.Select(x => x.what)) + "." + then;
+            : push.Count == 0 ? $"{near} of 100 toward {toward}. Nothing pushes the Reach toward it this year: no house fights another over the Reach's own laws, no house overshadows the rest in arms, no coalition is forming, no general marches." + then
+            : $"{near} of 100 toward {toward}. What pushes it this year: " + string.Join("; ", push.Select(x => x.what)) + "." + then;
         return now + " The coalition against an over-mighty house feeds it, and so do wars between houses and worlds taken by force. A great war may test the Republic; it never ends it: only a house's own act can do that.";
     }
     /// <summary>Where <see cref="Nearness"/> will stand after this year's count, before the war has begun, if nothing changes: this

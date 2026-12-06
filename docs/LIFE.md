@@ -256,6 +256,16 @@ another house before naming a legate from it, so more legates are named (docs/MI
 - The other houses' heads have no record of old friends and enemies by the years (docs/GAPS.md X1), so for them only the
   figure counts; only where the tie is with you does your own record count, both ways.
 
+## Patronage handed down (2026-12-06)
+
+Built for the persona playtest, round 1 (C-28: "my patron died; her heir thinks +4 of me, so ten years of patronage reset to
+nothing"). The patronage between two houses goes with the house: at a succession in a patron house, or in a client house, the heir
+takes up half (`InheritedRegard.PatronShare`) of the old head's good opinion of the other house's head, and that head half of
+theirs of the old head, where it is more than stands already. The player's own view is the player's own, as ever. The share does
+not fade: it is the tie between the houses, a `patron` tie on `World.InheritedTies`, and the person's page says why. You are told:
+"Lucius Lucent takes up his mother's patronage of your house: he thinks +12 of you, where she thought +24, as half of it passes
+with the patronage." Tested in `tests/R1PoliticsCTests.cs`.
+
 ## Opinion, and why (2026-12-05)
 
 The persona playtest's wish 5 (docs/PERSONA_PLAYTEST.md, P2): a house at war with you "leans your way +2"; its head stood at
