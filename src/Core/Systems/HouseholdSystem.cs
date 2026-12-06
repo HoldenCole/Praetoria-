@@ -152,6 +152,9 @@ public sealed partial class HouseholdSystem
         if (person.HouseId == ours.Id) return "already of your house";
         if (World.Outsider(person.HouseId)) return "not from among the raiders";
         if (person.Flags.Contains(DynastySystem.HiddenFlag)) return "they cannot be found";
+        // the head of a house does not leave it, for a place in yours or at your door (the persona playtest, round 2, M-05: "Urban Ashgrove of
+        // House Ashgrove asks for a place in your household, as a companion. He leads House Ashgrove")
+        if (w.House(person.HouseId) is { } theirs && Economy.HeadOf(w, theirs)?.Id == person.Id) return "the head of a house does not leave it";
         if (w.AtWar(ours.Id, person.HouseId)) return "not while your houses are at war";
         if (kind == Ward ? person.Age >= Adult : person.Age < Adult) return kind == Ward ? "a ward is a child" : "they are a child: take them as a ward";
         if (kind is not (Ward or Protege or Companion)) return "no such place in a household";

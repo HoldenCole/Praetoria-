@@ -276,8 +276,21 @@ public sealed class DynastySystem
             double chance = c.Age >= MortalityAge ? DeathProbability(c.Age) * LifeSystem.DeathFactor(c) : LifeSystem.EarlyDeath(c);
             if (chance <= 0) continue;   // young and well ⇒ no roll, no RNG
             if (rng.NextDouble() < chance)
-                Die(world, id, c.Age >= MortalityAge ? "of old age" : c.Sex == "female" ? "of what ailed her" : c.Sex == "male" ? "of what ailed him" : "of what ailed them");
+                Die(world, id, NaturalCause(c, world.Turn));
         }
+    }
+
+    /// <summary>From this age a natural death is "of old age"; before it, an illness is named (the persona playtest, round 2, M-06: "aunt Vera
+    /// died 'at 54, of old age'. That is young for old age").</summary>
+    public const int OldAgeFrom = 70;
+    private static readonly string[] Illnesses = { "of a wasting illness", "of a fever", "of a failing heart", "of a sickness of the lungs", "of a stroke" };
+    /// <summary>How a natural death is said: "of old age" from <see cref="OldAgeFrom"/>; an illness named, the same for the same person in the
+    /// same year (a hash, no draw), from <see cref="MortalityAge"/>; and "of what ailed her" for the young, whose deaths are of what ails them.</summary>
+    public static string NaturalCause(Character c, int turn)
+    {
+        if (c.Age >= OldAgeFrom) return "of old age";
+        if (c.Age >= MortalityAge) return Illnesses[Hash(c.Id + ":ill:" + turn) % (uint)Illnesses.Length];
+        return c.Sex == "female" ? "of what ailed her" : c.Sex == "male" ? "of what ailed him" : "of what ailed them";
     }
 
     /// <summary>Per-turn natural-death chance, 0 at <see cref="MortalityAge"/> rising to 1 by

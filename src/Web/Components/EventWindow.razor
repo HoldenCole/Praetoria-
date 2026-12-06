@@ -271,10 +271,15 @@
         if (role is "kin" or "accused" && who != null && w.Protagonist is { } p && who.HouseId == p.HouseId && who.Id != p.Id && Kinship.Of(w, p, who) is { Length: > 0 } kinWord) return kinWord;
         // a part named for a tie ("child", "heir", "ward") is yours only where the tie is: a child of another house is a child (docs/PERSONA_PLAYTEST.md, A9)
         if (Ties.Contains(role) && who != null && w.Protagonist is { } head && who.HouseId != head.HouseId && Kinship.Of(w, head, who).Length == 0) return role.Replace('_', ' ');
+        // and a part named for a tie of blood says the tie there is: a foundling the report calls "child", taken in as your ward, is "your ward",
+        // not "your child" (the persona playtest, round 2, M-04); with no tie to you at all it is the part's own word
+        if (Blood.Contains(role) && who != null && w.Protagonist is { } head2 && who.Id != head2.Id) return Kinship.Of(w, head2, who) is { Length: > 0 } tieWord ? tieWord : role.Replace('_', ' ');
         if (role == "sovereign" && !w.IsImperium) return h != null && RegionSystem.CapitalHolder(w)?.Id == h.Id ? "holds the chair" : h != null ? Praetoria.Core.Progression.Title.StyleOf(h.Title, w.Era) : "of higher rank";
         string r = role.Replace('_', ' ');
         return Yours.Contains(role) ? "your " + r : r;
     }
     private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
+    /// <summary>The ties of blood, marriage and wardship: said by what the person truly is to you (Kinship.Of). "heir" is a place, not a tie.</summary>
+    private static readonly HashSet<string> Blood = new() { "child", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
     private static readonly HashSet<string> Yours = new() { "superior", "rival", "kin", "heir", "enemy", "beloved", "friend", "comrade", "child", "mentor", "creditor", "debtor", "steward", "patron", "client", "second", "junior", "officer", "admiral", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister", "ward", "protege", "tutor", "marshal" };
 }

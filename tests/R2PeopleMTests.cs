@@ -132,6 +132,26 @@ public class R2PeopleMTests
         Assert.Equal($"caught keeping two sets of books, year {w.Turn - HouseholdSystem.CaughtYears}", HouseholdSystem.CaughtSays(w, mira));   // the mark itself stays
     }
 
+    // ---------------- M-05: a head of house is never offered as a companion ----------------
+
+    [Fact]
+    public void A_head_of_house_never_asks_for_a_place_in_the_household()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var other = Other(w, mine); var head = Economy.HeadOf(w, other)!;
+        Assert.Equal("the head of a house does not leave it", HouseholdSystem.TakeInRefusal(w, me, head, HouseholdSystem.Companion));
+        // one who asked before becoming head is let go at the year's turn
+        mine.Petitions.Add(new Petition { PersonId = head.Id, As = HouseholdSystem.Companion, Since = w.Turn });
+        tc.Household.Tick(w, tc.Executor, ctx);
+        Assert.DoesNotContain(mine.Petitions, pe => pe.PersonId == head.Id);
+        // and the door, over many years, never brings a head
+        for (int y = 0; y < 30; y++)
+        {
+            w.Turn++; mine.Petitions.Clear(); tc.Household.Tick(w, tc.Executor, ctx);
+            foreach (var pe in mine.Petitions) Assert.False(w.Char(pe.PersonId) is { } asker && w.House(asker.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == asker.Id, $"{pe.PersonId} heads a house");
+        }
+    }
+
     // ---------------- M-17: a confirm before a marriage is made ----------------
 
     [Fact]
@@ -188,5 +208,19 @@ public class R2PeopleMTests
             Assert.Equal("", mira.Pursuit?.Request ?? ""); Assert.Null(tc.QuestionOf(Questions.Request + ":" + mira.Id));
         }
         Assert.Equal(t0 + AmbitionSystem.HushYears - 1, w.Turn); Assert.True(mira.Alive);
+    }
+
+    // ---------------- M-06: old age only when old ----------------
+
+    [Fact]
+    public void A_natural_death_is_of_old_age_only_from_seventy_and_names_an_illness_before()
+    {
+        var vera = new Character { Id = "vera", Name = "Vera", Sex = "female", Age = 54 };
+        string at54 = DynastySystem.NaturalCause(vera, 12);
+        Assert.NotEqual("of old age", at54); Assert.StartsWith("of a", at54);
+        Assert.Equal(at54, DynastySystem.NaturalCause(vera, 12));   // the same each time it is asked
+        vera.Age = DynastySystem.OldAgeFrom - 1; Assert.NotEqual("of old age", DynastySystem.NaturalCause(vera, 12));
+        vera.Age = DynastySystem.OldAgeFrom; Assert.Equal("of old age", DynastySystem.NaturalCause(vera, 12));
+        vera.Age = 30; Assert.Equal("of what ailed her", DynastySystem.NaturalCause(vera, 12));
     }
 }
