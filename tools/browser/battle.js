@@ -48,7 +48,7 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   // back to the bare map: the year's brief and any card closed, a question left, the system's window shut, the menu, a report or a window closed
   const clear = async () => {
     for (let i = 0; i < 8; i++) {
-      const did = await page.evaluate(() => { const c = document.querySelector('[data-brief-close]') || document.querySelector('[data-moment-go]') || document.querySelector('[data-outcome-ok]') || document.querySelector('[data-confirm="no"]') || document.querySelector('.map-side .ui-close'); if (c) c.click(); return !!c; });
+      const did = await page.evaluate(() => { const c = document.querySelector('[data-brief-close]') || document.querySelector('[data-moment-go]') || document.querySelector('[data-outcome-ok]') || document.querySelector('[data-confirm="no"]') || document.querySelector('.succ-veil .succ-go') || document.querySelector('.map-side .ui-close'); if (c) c.click(); return !!c; });
       if (!did) break; await page.waitForTimeout(600);
     }
     if (await has('.menu-veil')) await key('Escape', 500);
