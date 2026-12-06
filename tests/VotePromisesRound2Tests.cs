@@ -45,7 +45,9 @@ public partial class VotePromisesTests
     public void TheEmptySeat_TheChancellorPutsTheHouseOnItsFeetWithTheLeader_OnAVoteTheWordCovers_AndTheWordIsKept()
     {
         var (g, leader, mover, _) = Promised(); Chancellor(g);
-        var m = g.Senate.Add(g.W, mover.Id, "levy", ""); Only(g, m); Leans(g, m, leader, 3); Leans(g, m, g.Mine, 0);   // your house leans neither way: left as it leans, it would sit
+        // your house leans neither way: left as it leans, it would sit. A member near nought follows a leader that leans a way of its own
+        // (round 2, C-02), so the leader's own reasons are at nought too, and its vote is declared for the motion, for a word it gave
+        var m = g.Senate.Add(g.W, mover.Id, "levy", ""); Only(g, m); Leans(g, m, leader, 0); m.Votes[leader.Id] = 1; Leans(g, m, g.Mine, 0);
         int regard = g.Regard(leader), affinity = Affinity(g, leader); g.W.News.Clear();
         g.W.Turn++; g.Tc.Household.Tick(g.W, g.Tc.Executor, g.Ctx);   // the year's end: the chancellor declares what you left alone, before the Senate sits
         Assert.Equal(1, m.Votes[g.Mine.Id]);
@@ -514,6 +516,7 @@ public partial class VotePromisesTests
         FactionSystem.Tick(g.W, Wt(g)); Assert.True(g.W.HasFlag("faction_leader")); Assert.True(due.ProposedTurn < g.W.Turn);
         Answer(g, ReportOf(g, "the_leaders_table"), "a_dinner");
         var levy = IMove(g); Only(g, due, levy); Assert.Equal(g.W.Turn, levy.ProposedTurn);   // your motion, moved the same year as the dinner
+        OwnAt(g, due, member, 0); OwnAt(g, levy, member, 0);   // no reasons of its own: it follows its leader (round 2, C-02)
         Assert.Equal(FactionSystem.FollowedBy, By(g, due, member, "has fed its bench at the house's table"));
         Assert.Equal(0, By(g, levy, member, "has fed its bench at the house's table"));   // not counted at this session: the table is not for it
         YearEnds(g); Assert.True(due.Resolved); Assert.False(g.W.HasFlag(FactionSystem.FedFlag));   // the count that counted something: the table is spent with it

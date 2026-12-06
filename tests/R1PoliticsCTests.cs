@@ -48,7 +48,15 @@ public class R1PoliticsCTests
         return g.W.Motions.Last(m => m.Open && m.ProposerHouseId == g.Mine.Id);
     }
     private static void Session(G g) { g.W.Turn++; g.Senate.Tick(g.W); }
-    private static void Leans(G g, Motion m, House h, int to) { m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id); Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id)); }
+    /// <summary>A house leans this way on a motion, whatever moved it there. A member of a bench whose own reasons are within one of nought
+    /// follows its leader (persona playtest, round 2, C-02), so a lean the lobby cannot bring it to, near nought, is one only a house on no
+    /// bench has: it is taken off its bench for the test.</summary>
+    private static void Leans(G g, Motion m, House h, int to)
+    {
+        for (int i = 0; i < 4 && g.Senate.Lean(g.W, m, h.Id) != to; i++) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id);
+        if (g.Senate.Lean(g.W, m, h.Id) != to && FactionSystem.Of(g.W, h.Id) is { } f && f.LeaderHouseId != h.Id) { f.Members.Remove(h.Id); m.Lobby[h.Id] += to - g.Senate.Lean(g.W, m, h.Id); }
+        Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id));
+    }
     private static int Regard(World w, Character from, Character to) => w.GetRelationship(from.Id, to.Id)?.Disposition ?? 0;
 
     // ------------------------------------------------------------------ C-01, C-02, C-03: the lean and its parts
@@ -73,10 +81,13 @@ public class R1PoliticsCTests
         g.W.Relationship(g.HeadOf(cold).Id, g.HeadOf(leader).Id).Disposition = FactionSystem.ColdAt;
         Assert.Equal(FactionSystem.Discipline, FactionSystem.DisciplineOf(g.W, warm.Id, f, out int r1)); Assert.Equal(10, r1);
         Assert.Equal(FactionSystem.DisciplineCold, FactionSystem.DisciplineOf(g.W, cold.Id, f, out int r2)); Assert.Equal(FactionSystem.ColdAt, r2);
-        var m = TheyMove(g, o[3]); m.Votes[leader.Id] = -1;
+        // the leader sets the bench's line against it, and the two have no reasons of their own (round 2, C-02: a member follows only
+        // within one of nought, two on a line; an AI leader's declared vote is its own, not the bench's)
+        var m = TheyMove(g, o[3]); m.Lines[f.Id] = -1;
+        foreach (var h in new[] { warm, cold }) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) - g.Senate.RawLean(g.W, m, h.Id) - SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!);
         int warmRaw = g.Senate.RawLean(g.W, m, warm.Id), coldRaw = g.Senate.RawLean(g.W, m, cold.Id);
-        Assert.Equal(warmRaw - FactionSystem.Discipline, g.Senate.Lean(g.W, m, warm.Id));
-        Assert.Equal(coldRaw - FactionSystem.DisciplineCold, g.Senate.Lean(g.W, m, cold.Id));
+        Assert.Equal(warmRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.Discipline, g.Senate.Lean(g.W, m, warm.Id));
+        Assert.Equal(coldRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.DisciplineCold, g.Senate.Lean(g.W, m, cold.Id));
     }
 
     [Fact]
@@ -342,7 +353,7 @@ public class R1PoliticsCTests
         Assert.Equal(1, g.W.Counter(DealingsSystem.TradesKey));
         Assert.NotNull(new DealingsCommand(g.Me.Id, DealingsCommand.TradeVotes, theirs.Id, g.Tc.Dealings, value).Refusal(g.Ctx));   // promised already
         // you go back on your word at its count: its word on your motion goes with it
-        tm.Votes[g.Mine.Id] = -1; Session(g);
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, tm.Id, -1))); Session(g);   // the head's own act: nothing else changes a declared vote (round 2, C-01)
         Assert.DoesNotContain(g.W.VotePledges, p => p.ByHouseId == theirs.Id && p.MotionId == mm.Id);
         Assert.True(g.Told($"so {theirs.Name} is no longer bound to vote for your motion"));
     }

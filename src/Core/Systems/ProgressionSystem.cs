@@ -177,7 +177,7 @@ public sealed class ProgressionSystem
         var next = NextTitle(w, h.Id)!;
         if (Voted(next))
         {
-            var m = Senate!.Add(w, h.Id, PetitionKind, h.Id, titleId: next.Id); m.Votes[h.Id] = 1;
+            var m = Senate!.Add(w, h.Id, PetitionKind, h.Id, titleId: next.Id); SenateSystem.Declare(w, m, h.Id, 1);
             w.WorldCounters[AskedKey(h.Id, next.Id)] = w.Turn + AskAgainYears;   // turned away, it may ask again sooner than the chamber's ten years
             int times = w.Counter("petitioned:" + h.Id + ":" + next.Id) + 1; w.WorldCounters["petitioned:" + h.Id + ":" + next.Id] = times;
             if (w.Protagonist != null && h.Id != w.Protagonist.HouseId)   // turned away before, it is said to ask again, and how often (wish 7)

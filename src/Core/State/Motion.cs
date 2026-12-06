@@ -71,5 +71,22 @@ public sealed class Motion
     /// (bought, and the purse came out), <see cref="Systems.SenateSystem.MarkOwed"/> (a favour owed your house), <see cref="Systems.SenateSystem.MarkTraded"/>
     /// (a vote for a vote).</summary>
     public Dictionary<string, string> Marks { get; set; } = new();
+    /// <summary>The votes the player's house declared by the head's own act (persona playtest, round 2, C-01): house id → +1, −1, 0. Nothing
+    /// but the head changes one: the count, and every command, put it back if anything else moved it (Systems.SenateSystem.KeepDeclared).</summary>
+    public Dictionary<string, int> Declared { get; set; } = new();
+    /// <summary>The forecast made when the year of the count opened (C-02): the year (0 for none yet), the weight for and against as the
+    /// houses leaned then, and each house's stance then (+1, −1, 0). The count is set against it, and the movers named.</summary>
+    public int OpenTurn { get; set; }
+    public int OpenFor { get; set; }
+    public int OpenAgainst { get; set; }
+    public Dictionary<string, int> OpenStances { get; set; } = new();
+    /// <summary>The leader of a bench set the bench's line on it (C-24): bench id → +1 for, −1 against.</summary>
+    public Dictionary<string, int> Lines { get; set; } = new();
+    /// <summary>Brought on first by a committee's chair (C-26): counted before the other motions of its session.</summary>
+    public bool First { get; set; }
+    /// <summary>Withdrawn before the count, its subject gone (C-13): why, in words, or "".</summary>
+    public string Withdrawn { get; set; } = "";
+    /// <summary>The influence the mover paid to move it, given back if it is withdrawn (C-13).</summary>
+    public int Paid { get; set; }
     public bool Open => !Resolved;
 }

@@ -86,7 +86,7 @@ public class QolNoticesTests
         w.WorldCounters[HouseholdSystem.UpstairsKey(levy.Id)] = w.Turn; Assert.Equal(SenateSystem.ByLean, senate.DefaultVote(w, levy, mine.Id).By); w.WorldCounters.Remove(HouseholdSystem.UpstairsKey(levy.Id));
         // declared, it is your own
         Assert.True(tc.Executor.TryExecute(new VoteCommand(me.Id, levy.Id, -1), ctx)); Assert.Equal((-1, SenateSystem.ByHead), senate.DefaultVote(w, levy, mine.Id));
-        levy.Votes.Remove(mine.Id);
+        levy.Votes.Remove(mine.Id); levy.Declared.Remove(mine.Id);   // left alone after all, as if never declared (a declared vote is the head's own, round 2, C-01)
         tc.EndTurn();
         Assert.Equal(0, levy.Votes.GetValueOrDefault(mine.Id, 9)); Assert.Contains("aside", mine.Duty(HouseholdSystem.Chancellor)!.LastReport);
         // the chamber's card says how the house will be counted, and by whom

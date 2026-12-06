@@ -215,7 +215,7 @@ public static class ForeignGoldSystem
             {
                 if (o.Ask == Withdraw) { Withdrawn(w, m, o); return; }
                 m.Bought.TryAdd(house.Id, 0);   // a bench does not follow a leader who was paid, whoever paid him (SenateSystem.LeaderStance)
-                if (ours) m.Votes[house.Id] = o.Ask == Against ? -1 : 0;
+                if (ours) SenateSystem.Declare(w, m, house.Id, o.Ask == Against ? -1 : 0);   // the head took it: the head's own vote (C-01)
             }
             if (ours) { w.Log($"{head.Name} takes what {nation} sent. It is not spoken of."); VoteMarks.Wanted(w, house.Id); }   // the vote is held by the gold: no report asks it of the house again
             // the reminder before the count of what the gold binds the house to, in the words the button gave (TakeSays)

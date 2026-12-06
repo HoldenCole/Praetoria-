@@ -63,7 +63,7 @@ public static class VoteStakes
                     Add("overlord", over, $"which you hold {province} under", want, want > 0 ? SenateSystem.ObligeRegard : SenateSystem.DefyRegard, want < 0 ? SenateSystem.ObligeRegard : SenateSystem.DefyRegard, 0);
         // the bench's leader, against whose line a vote cast is a broken whip
         if (FactionSystem.Of(w, mine.Id) is { } bench && bench.LeaderHouseId != mine.Id && m.TargetId != mine.Id && w.House(bench.LeaderHouseId) is { } leader && !Listed(leader.Id)
-            && senate.LeaderStance(w, m, bench) is var line && line != 0)
+            && senate.BenchLine(w, m, bench) is var line && line != 0)
             Add("bench", leader, $"which leads {bench.Name}, your bench", line, line > 0 ? 0 : -FactionSystem.BreakWhipDisposition, line < 0 ? 0 : -FactionSystem.BreakWhipDisposition, 0);
         // the houses that lean the way the player votes (the rule of SenateSystem.YourWay, before any vote is cast)
         bool aimedAtMe = def.Target == "house" && m.TargetId == mine.Id && def.Interest is "commission" or "recognition" or "peace" or "censure" or "embargo" or "breakup";

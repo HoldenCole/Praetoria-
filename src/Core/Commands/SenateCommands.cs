@@ -118,9 +118,10 @@ public sealed class ProposeMotionCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var def = _senate.Motions.Def(_kind)!;
-        ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = Cost(w, actor.HouseId, def) });
+        int cost = Cost(w, actor.HouseId, def); ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = cost });
         var m = _senate.Add(w, actor.HouseId, _kind, def.Target == "none" ? "" : _targetId, def.Office ? _officeId : "", def.Law ? _lawId : "", def.Law ? _optionId : "");
-        m.Votes[actor.HouseId] = 1;
+        m.Paid = cost;   // given back if it is withdrawn, its subject gone (C-13)
+        SenateSystem.Declare(w, m, actor.HouseId, 1);
         LadderSystem.UseSeat(w, ActorId);   // a motion moved is the seat used (docs/LADDER.md, "The seat used")
     }
 }
@@ -141,7 +142,7 @@ public sealed class VoteCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); m.Votes[actor.HouseId] = _stance; LadderSystem.UseSeat(w, ActorId);
+        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); SenateSystem.Declare(w, m, actor.HouseId, _stance); LadderSystem.UseSeat(w, ActorId);   // the head's own: it stands until the head changes it (C-01)
         // a vote the house has given its word on, or sold: the reminder before the count, at the moment it is changed (docs/events/votes.md, "Promises")
         if (actor.HouseId == w.Protagonist?.HouseId && DealingsSystem.PledgeOn(w, actor.HouseId, m.Id) is { } p && p.Side != _stance && w.House(p.ToHouseId) is { } to)
             w.Tell("warn", $"Your vote on this motion is {(p.Paid ? "bought by" : "pledged to")} {to.Name}, {(p.Side > 0 ? "for" : "against")} it. Leave it so at the count, or its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you, it is written down, and {to.Name} takes no word of yours on a vote for {Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", to.Id);
@@ -165,6 +166,7 @@ public sealed class LobbyCommand : ICommand
         var m = w.Motions.FirstOrDefault(x => x.Id == _motionId); if (m == null || !m.Open) return "no such motion before the Senate";
         var target = w.House(_houseId); if (target == null || _houseId == house.Id || World.Outsider(_houseId)) return "no such house";
         if (_side == 0) return "for or against";
+        if (m.Declared.ContainsKey(_houseId)) return "its head has declared its vote, and it stands";   // the player's declared vote is the head's own (C-01)
         if (m.Lobbied.Contains(house.Id + "→" + _houseId)) return "you have already had their ear";
         // a declared vote is struck when the house is lobbied: one declared your way (a favour called in, a vote asked or a debt paid) would be lost by it
         if (m.Votes.TryGetValue(_houseId, out int cast) && cast == _side) return $"it has declared {(cast > 0 ? "for" : "against")} it already";
@@ -187,7 +189,7 @@ public sealed class LobbyCommand : ICommand
         }
         else { ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 }); m.Lobby[_houseId] = m.Lobby.GetValueOrDefault(_houseId) + _side * SenateSystem.LobbyWeight; }
         m.Lobbied.Add(house.Id + "→" + _houseId); LadderSystem.UseSeat(w, ActorId);
-        m.Votes.Remove(_houseId);   // a lobbied house reconsiders
+        if (!m.Declared.ContainsKey(_houseId)) m.Votes.Remove(_houseId);   // a lobbied house reconsiders; never a vote its head declared (C-01)
         var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) RegardBook.Move(w, head.Id, actor.Id, 2, RegardBook.Whip);
         w.WorldCounters["lobbied"] = w.Counter("lobbied") + 1;
         // the one who asked is told that it was heard, and by how much (docs/PLAYTHROUGH.md: "a whip or a bribe says whether it worked")

@@ -416,7 +416,7 @@ public sealed class DealingsSystem
     /// and paid for (VoteMarks.Sell), which kept leaves no favour owed.</summary>
     public static void GiveWord(World w, string byHouseId, string toHouseId, Motion m, int side, bool paid = false, bool bargain = false)
     {
-        w.VotePledges.Add(new VotePledge { ByHouseId = byHouseId, ToHouseId = toHouseId, MotionId = m.Id, Side = side, Turn = w.Turn, Paid = paid, Bargain = bargain }); m.Votes[byHouseId] = side; Count(w, PledgesKey);
+        w.VotePledges.Add(new VotePledge { ByHouseId = byHouseId, ToHouseId = toHouseId, MotionId = m.Id, Side = side, Turn = w.Turn, Paid = paid, Bargain = bargain }); SenateSystem.Declare(w, m, byHouseId, side); Count(w, PledgesKey);   // the player's word is the head's own vote (C-01)
         if (byHouseId == w.Protagonist?.HouseId) VoteMarks.Wanted(w, byHouseId);   // the player's vote is given: no report asks it a second time
     }
 
@@ -486,7 +486,8 @@ public sealed class DealingsSystem
                 // a vote for a vote, both named (C-20): the other side's word on the breaker's motion, not yet counted, goes with it
                 else if (p.Bargain && w.VotePledges.Where(q => q.Bargain && q.ByHouseId == to.Id && q.ToHouseId == by.Id).ToList() is { Count: > 0 } back)
                 {
-                    foreach (var q in back) { w.VotePledges.Remove(q); if (w.Motions.FirstOrDefault(x => x.Id == q.MotionId && x.Open) is { } bm) bm.Votes.Remove(to.Id); }
+                    foreach (var q in back) { w.VotePledges.Remove(q); if (w.Motions.FirstOrDefault(x => x.Id == q.MotionId && x.Open) is { } bm && !bm.Declared.ContainsKey(to.Id)) bm.Votes.Remove(to.Id); }   // never a vote the player's head declared (C-01)
+                    if (to.Id == mine) w.Tell("info", $"{by.Name} did not keep its side of the vote for a vote, so you are free of your word on its motion. Your vote stands as you declared it until you change it.", "senate:chamber", by.Id);
                     if (by.Id == mine) w.Tell("warn", $"You did not keep your side of the vote for a vote, so {to.Name} is no longer bound to vote for your motion: it votes as it leans.", "houses", to.Id);
                     w.Log($"{to.Name} holds itself free of its word to {by.Name}, since {by.Name} did not keep its side of the bargain.");
                 }
