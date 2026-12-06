@@ -61,7 +61,9 @@ const RULES = [
       const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
       for (const el of document.querySelectorAll('[title], [data-tip], [aria-label], [data-gloss]')) {
         if (!vis(el)) continue;
-        for (const at of ['title', 'data-tip', 'aria-label']) { const v = el.getAttribute(at); if (v) look(at + ' of <' + el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') + '>', v); }
+        // a tooltip's own markup is drawn, not printed (js/tips.js): "[icon] " heading a line is its glyph, "key: [Enter]" its keys
+        const bare = v => v.replace(/(^|\n)\[[\w-]+\] /g, '$1').replace(/(^|\n)key: .*/g, '$1');
+        for (const at of ['title', 'data-tip', 'aria-label']) { const raw = el.getAttribute(at); const v = raw && at !== 'aria-label' ? bare(raw) : raw; if (v) look(at + ' of <' + el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') + '>', v); }
       }
       return [...new Set(out)];
     }, RULES);
