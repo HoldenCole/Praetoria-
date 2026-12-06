@@ -459,4 +459,35 @@ public class R2PeopleMTests
         foreach (var id in new[] { "the_physicians_cure", "the_guard_between", "the_nurse_at_the_cradle", "grown_old_in_service", "the_retainer_who_left" })
             Assert.DoesNotContain(Content.Event(id)!.Choices.SelectMany(ch => ch.Effects.OfType<AdjustResourceEffect>()), e => e.ResourceKey == Resource.Coin);
     }
+
+    // ---------------- M-16: the steward told to favour credits values goods at their price ----------------
+
+    [Fact]
+    public void A_steward_told_to_favour_credits_begins_what_pays_best_and_says_what_holds_it_back()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var s = Person(w, mine, "the_steward", "female", 40); s.Skills["administration"] = 2; w.Relationship(s.Id, me.Id).Disposition = 40;
+        mine.Treasury.Credits = 2000; mine.Treasury.Materials = 400;
+        HouseholdSystem.Assign(w, me, HouseholdSystem.Steward, s, 0); var d = mine.Duty(HouseholdSystem.Steward)!; d.Favour = Resource.Credits;
+        // a world of the house with rare earths in the ground, and rare earths dear on the Exchange: a refinery of them pays, though it
+        // brings no credits of its own beyond its keep
+        var refinery = Content.Holdings.Buildings.First(b => b.Id == "rare_earth_refinery");
+        var world = w.HoldingsOf(mine.Id).OrderBy(h => h.Id, StringComparer.Ordinal).First(h =>
+        {
+            w.Galaxy!.System(h.SystemId)!.Deposits[Resource.RareEarths] = 3;
+            return new BuildCommand(s.Id, h.Id, refinery.Id, Content.Holdings, Content.Titles).CanExecute(ctx);
+        });
+        w.Market!.Good(Resource.RareEarths)!.Price = 60;
+        Assert.True(tc.Household.StewardReturn(w, mine, world, refinery) > 0);
+        var plan = tc.Household.StewardPlan(w, mine, ctx);
+        Assert.Equal($"began {refinery.Name} on {world.Name}", plan.next);
+        Assert.DoesNotContain("Nothing that", plan.says);
+        // held back by the materials the first share wants: the card names it and says why, not "nothing that yields credits"
+        mine.Treasury.Materials = 0;
+        var held = tc.Household.StewardPlan(w, mine, ctx);
+        Assert.NotEqual(plan.next, held.next);
+        Assert.Contains($"The {refinery.Name} on {world.Name} would pay best, +", held.says);
+        Assert.Contains("materials, and the house has 0", held.says);
+        Assert.DoesNotContain("yields credits", held.says);
+    }
 }
