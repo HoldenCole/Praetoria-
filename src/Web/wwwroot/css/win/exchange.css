@@ -150,3 +150,20 @@
 .ex-bid-nm { display: inline-flex; align-items: center; gap: .5333rem; min-width: 0; font: 500 .9333rem/1.25 var(--f-ui); color: var(--ink); }
 .ex-bid-nm b { font-weight: 600; overflow-wrap: anywhere; }
 .ex-bid-nm small { font: 500 .8rem/1 var(--f-ui); color: var(--brass-ink); cursor: help; white-space: nowrap; }
+
+/* belt claims (round 2, K-01, K-02): every good a claim brings up with its glyph, and the price with its parts on hover; in a narrow
+   window the lanes give way, not the price */
+.ex-claims .ui-table td.ex-claim-goods { white-space: nowrap; text-align: left; }
+.ex-claim-good { display: inline-flex; align-items: center; gap: .2rem; margin-right: .5333rem; }
+.ex-claim-good .icon, .ex-claim-good svg { margin: 0 !important; }
+.ex-claim-moved { color: var(--warn); cursor: help; }
+@container ex (max-width: 45rem) {
+  .ex-claims.ex-found .ui-table th:nth-child(5), .ex-claims.ex-found .ui-table td:nth-child(5) { display: table-cell; }
+  .ex-claims.ex-found .ui-table th:nth-child(6), .ex-claims.ex-found .ui-table td:nth-child(6) { display: none; }
+  .ex-claim-good .ui-mute { display: none; }
+}
+
+/* the shares order bar (round 2, K-15): the lot and its plates are one group that keeps to one line, and moves under the name as a whole
+   in a narrow window, never "Sell 5" alone on a second row */
+.ex-share-acts { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: .5333rem; margin-left: auto; }
+.ex-shares .ui-order .ex-share-acts .ui-btn { white-space: nowrap; }

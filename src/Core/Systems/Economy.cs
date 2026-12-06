@@ -55,6 +55,8 @@ public sealed class Economy
     public Economy(HoldingCatalog catalog, BusinessCatalog? ventures = null, PolicyCatalog? policies = null) { _catalog = catalog; _ventures = ventures ?? BusinessCatalog.Empty; Policies = policies ?? PolicyCatalog.Empty; }
     /// <summary>Laws and estates (PolicySystem); empty when the content has none.</summary>
     public PolicyCatalog Policies { get; set; }
+    /// <summary>The goods of the exchanges, for an edict's ceiling on what men hired out fetch (<see cref="HireOut"/>); null in a bare test.</summary>
+    public MarketCatalog? Market { get; set; }
     // one table of the house's laws for the length of a ledger: a ledger asks for dozens of keys
     private PolicySystem.HouseLaw? _law; private string _lawHouse = "";
     private int Law(World w, string houseId, string key, string? regionId = null) =>
@@ -122,7 +124,10 @@ public sealed class Economy
     public Resources ClaimYield(World world, string houseId, string systemId)
     {
         var spec = _catalog.Spec(Commands.StakeClaimCommand.Spec); if (spec == null || world.House(houseId) is not { } house) return new Resources();
-        var probe = new Holding { Id = "claim_probe", OwnerId = houseId, Specialization = spec.Id, SystemId = systemId, Kind = Holding.Claim };
+        // a belt the house has staked already: its own claim, counted once among the belt's claims, so the figure is the same before the
+        // claim is staked and after (the persona loop, round 2, K-02: "+3, then +2 after I staked, then +3")
+        string own = world.Holdings.Values.Where(h => h.IsClaim && h.SystemId == systemId && h.OwnerId == houseId).Select(h => h.Id).OrderBy(x => x, StringComparer.Ordinal).FirstOrDefault() ?? "claim_probe";
+        var probe = new Holding { Id = own, OwnerId = houseId, Specialization = spec.Id, SystemId = systemId, Kind = Holding.Claim };
         return HoldingYield(world, probe, spec, houseId, _catalog.Tax(house.TaxPolicy));
     }
     /// <summary>Why a claim brings up the materials it does, step by step, by the reckoning the ledger uses: what a claim and the belt's
@@ -255,7 +260,7 @@ public sealed class Economy
         // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
         // priced when they were hired out, so a price the exchange moves to as the year turns does not move it (round 1: foretold 1520, booked 1850)
-        if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && (world.Counter(HiredFetchKey(houseId)) is > 0 and var at ? at : HireFetch(world, men)) is > 0 and var fetch)
+        if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && (world.Counter(HiredFetchKey(houseId)) is > 0 and var at ? at : HireFetch(world, men, Market)) is > 0 and var fetch)
             ledger.Add($"{(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year, hired out", HireKind, new Resources { Credits = fetch });
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
         if (world.Boosts.Contains(MoneySettings.DoubleIncome) && world.Protagonist?.HouseId == houseId)
@@ -271,7 +276,15 @@ public sealed class Economy
     /// embargo, moved by the tariff law; ten per cent more for each other kind of venture working the same system (three at most: a
     /// forge beside a mine and a shipping line pays more than a forge alone); what it earns from wars, from peace and from spiking
     /// prices; less upkeep and the charter owed to the world's holder.</summary>
-    public Resources VentureLine(World world, Business b)
+    public Resources VentureLine(World world, Business b) => VentureLine(world, b, null);
+    /// <summary>What the state of the Reach was in a year, as a venture's line reads it: the wars being fought (four at most) and the goods
+    /// whose price was spiking. A year gone by is read from the market's record of it (<see cref="MarketSystem.SwingOf"/>).</summary>
+    public sealed record Times(int Wars, int Spikes);
+    /// <summary>The wars a venture's line counts this year: those between houses and the Reach's own beyond it, four at most.</summary>
+    public static int VentureWars(World world) => Math.Min(4, world.Wars.Count + (NationSystem.AtWar(world) != null ? 1 : 0));
+    public static int Spikes(World world) => world.WorldFlags.Count(f => f.StartsWith("price_spike:", StringComparison.Ordinal));
+    /// <summary>The same line as it would have been in a year of <paramref name="at"/>'s wars and spiking goods (null: this year's).</summary>
+    public Resources VentureLine(World world, Business b, Times? at)
     {
         var d = new Resources(); var def = _ventures.Def(b.Kind); if (def == null) return d; string houseId = b.OwnerId;
         var planet = world.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == b.SystemId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -286,10 +299,10 @@ public sealed class Economy
             d.Add(r, v);
         }
         // what the state of the Reach does to this kind of business
-        int wars = Math.Min(4, world.Wars.Count + (NationSystem.AtWar(world) != null ? 1 : 0));
+        int wars = at?.Wars ?? VentureWars(world);
         if (def.WarCredits != 0 && wars > 0) d.Credits += def.WarCredits * wars * b.Level;
         if (def.PeaceCredits != 0 && wars == 0) d.Credits += def.PeaceCredits * b.Level;
-        if (def.SpikeCredits != 0) d.Credits += def.SpikeCredits * b.Level * world.WorldFlags.Count(f => f.StartsWith("price_spike:"));
+        if (def.SpikeCredits != 0) d.Credits += def.SpikeCredits * b.Level * (at?.Spikes ?? Spikes(world));
         if (SenateSystem.Embargoed(world, houseId) && d.Credits > 0) d.Credits /= 2;                      // the Senate's embargo: the factors cannot sell
         int vyp = Law(world, houseId, "venture_yield_pct") + ReachLaw(world, "venture_yield_pct", houseId); if (vyp != 0 && d.Credits > 0) { int raw = d.Credits * Math.Max(0, 100 + vyp); d.Credits = raw / 100; d.Coin = raw % 100; }   // tariffs and the merchants' regard; what is under a hundred is kept as single credits
         int vl = world.Galaxy?.System(b.SystemId) is { } vs && world.Regions.TryGetValue(vs.RegionId, out var vr) ? vr.Lawlessness : 0;
@@ -298,6 +311,19 @@ public sealed class Economy
         return d;
     }
     private static Holding? VenturePlanet(World world, Business b) => world.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == b.SystemId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>What a venture's line stood on, by name, as it is judged (<see cref="Business.LastFacts"/>): so a card can say why it earns
+    /// otherwise now (the persona loop, round 2, K-03: "the two warehouses that paid 1,400 now pay 700 and 600. The ventures tab does not
+    /// say why").</summary>
+    public Dictionary<string, int> VentureFacts(World world, Business b)
+    {
+        var planet = VenturePlanet(world, b); int lawless = world.Galaxy?.System(b.SystemId) is { } vs && world.Regions.TryGetValue(vs.RegionId, out var vr) ? vr.Lawlessness : 0;
+        return new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["level"] = b.Level, ["wars"] = VentureWars(world), ["spikes"] = Spikes(world), ["prosperity"] = planet?.Prosperity ?? 0,
+            ["troubled"] = planet != null && (world.Sieges.ContainsKey(planet.Id) || world.AtWar(b.OwnerId, planet.OwnerId)) ? 1 : 0,
+            ["embargo"] = SenateSystem.Embargoed(world, b.OwnerId) ? 1 : 0, ["charter"] = CharterPaid(world, b), ["lawless"] = lawless,
+        };
+    }
     /// <summary>How a charter paid to another house is kinded on the standing ledger.</summary>
     public const string CharterPaidKind = "charter_paid";
     /// <summary>What a venture pays the house whose world it stands on a year, in the books' hundreds: its charter by the level, and the
@@ -475,14 +501,15 @@ public sealed class Economy
     public static string HiredKey(string houseId) => "hired:" + houseId;
     /// <summary>What those men fetched, at the price of the day they were hired out: this year's ledger line pays that, whatever the price does since.</summary>
     public static string HiredFetchKey(string houseId) => "hired_fetch:" + houseId;
-    /// <summary>What hiring out so many men fetches: the market's price of manpower, less the brokers' cut, a man.</summary>
-    public static int HireFetch(World world, int units) => units <= 0 ? 0 : (int)Math.Round(units * (world.Market?.Good(Resource.Manpower)?.Price ?? 0) * HirePct / 100.0);
+    /// <summary>What hiring out so many men fetches: the market's price of manpower (under any edict's ceiling, given the goods), less the
+    /// brokers' cut, less the glut of men on their hands (<see cref="Systems.HireOut"/>; the persona loop, round 2, K-09).</summary>
+    public static int HireFetch(World world, int units, MarketCatalog? market = null) => Systems.HireOut.Fetch(world, market, units);
     /// <summary>The men the house's worlds raise this year past what they can muster (none kept above the cap, none lost), and what hiring
-    /// them out fetches: the market's price of manpower, less the brokers' cut, a man.</summary>
-    public static (int units, int credits) HireOut(World world, House house, int net, int cap)
+    /// them out fetches (<see cref="HireFetch"/>).</summary>
+    public static (int units, int credits) HireOut(World world, House house, int net, int cap, MarketCatalog? market = null)
     {
         int had = house.Treasury.Manpower, units = Math.Max(0, had + net - Math.Max(cap, had));
-        return (units, HireFetch(world, units));
+        return (units, HireFetch(world, units, market));
     }
     /// <summary>The claims staked in a system's belt, by every house.</summary>
     public static int ClaimsIn(World world, string systemId) => world.Holdings.Values.Count(h => h.IsClaim && h.SystemId == systemId);
@@ -580,6 +607,9 @@ public sealed class Economy
     public void Accrue(World world)
     {
         if (_catalog.IsEmpty || (world.Holdings.Count == 0 && world.Businesses.Count == 0)) return;
+        // the brokers place half the men on their hands, and last year's hires are on them now; every house's men raised past its cap this
+        // year are priced before any of them weighs (the order of the roll does not set the price), and weigh from next year (K-09)
+        Systems.HireOut.Turn(world); int hiredThisTurn = 0;
 
         // interest flows to lenders out of this turn's instalments, so snapshot who is paying before anyone's debt moves
         var paying = world.Houses.Values.Where(h => h.Debt > 0).Select(h => h.Id).ToHashSet();
@@ -646,7 +676,7 @@ public sealed class Economy
             }
             Presentation.TheStart.Booked(world, house.Id, ledger);   // the first turn's ledger, line by line, for the start explained (E-10)
             // and hired out: what they fetch is next year's ledger line (above)
-            if (unmusteredHere > 0 && !World.Outsider(house.Id)) { world.WorldCounters[HiredKey(house.Id)] = unmusteredHere; world.WorldCounters[HiredFetchKey(house.Id)] = HireFetch(world, unmusteredHere); }
+            if (unmusteredHere > 0 && !World.Outsider(house.Id)) { world.WorldCounters[HiredKey(house.Id)] = unmusteredHere; world.WorldCounters[HiredFetchKey(house.Id)] = HireFetch(world, unmusteredHere, Market); hiredThisTurn += unmusteredHere; }
             else { world.WorldCounters.Remove(HiredKey(house.Id)); world.WorldCounters.Remove(HiredFetchKey(house.Id)); }
             if (house.Id == world.Protagonist?.HouseId) { Booked = ledger; BookedTurn = world.Turn; }   // the year's books by source, for the charts (AnnalsSystem)
             if (house.Id == world.Protagonist?.HouseId) foreach (var r in Resource.All) world.WorldCounters[Presentation.YearInBrief.LedgerKey(r)] = ledger.Net.Get(r);   // what the standing ledger really brought this year: last year's accounts read it
@@ -670,6 +700,7 @@ public sealed class Economy
             holding.Prosperity = Math.Clamp(holding.Prosperity + Math.Clamp(target - holding.Prosperity, -ProsperityStep, ProsperityStep), 0, 100);
         }
 
+        Systems.HireOut.Placed(world, hiredThisTurn);
         DealingsSystem.Paid(world, _dues); _dues = null;
         HouseTradeSystem.Settled(world, _deliveries); _deliveries = null;
         Reckon(world);
@@ -713,9 +744,25 @@ public sealed class Economy
         foreach (var f in world.WorldFlags.Where(f => f.StartsWith("deposit:") || f.StartsWith("strategic:")).ToList()) world.WorldFlags.Remove(f);
         var deposits = Deposits(world, mine.Id); world.WorldCounters["deposits_held"] = deposits.Count;
         foreach (var r in deposits) world.WorldFlags.Add("deposit:" + r);
+        // and a gas giant of the house's that nobody skims yet: the Skimmer Magnates offer to try its clouds only there (round 2, K-13:
+        // "offers to 'try the clouds' at The Spire, where my level-3 Skimmer Fleet has worked since year I")
+        world.WorldFlags.Remove(UnskimmedFlag);
+        if (UnskimmedGiant(world, mine.Id, _ventures, _catalog) != null) world.WorldFlags.Add(UnskimmedFlag);
         foreach (var r in Resource.Strategic) if (mine.Treasury.Get(r) > 0) world.WorldFlags.Add("strategic:" + r);
     }
 
+    public const string UnskimmedFlag = "unskimmed:helium3";
+    /// <summary>Whether anyone skims a system's helium-3 already: a venture of any house that works the deposit there, a work on one of its
+    /// bodies, or a building on its world (the persona loop, round 2, K-13). The helium fields a world's province works are its own small take,
+    /// not a fleet in the clouds: every world over a giant has them, so they do not count.</summary>
+    public static bool Skimmed(World world, string systemId, BusinessCatalog? ventures, HoldingCatalog? cat) =>
+        world.Businesses.Values.Any(b => b.SystemId == systemId && (ventures?.Def(b.Kind)?.RequiresDeposit == Resource.Helium3 || b.Kind == "skimmer_fleet"))
+        || world.BodyWorks.Any(x => x.SystemId == systemId && cat?.Work(x.DefId)?.Deposit == Resource.Helium3)
+        || world.Holdings.Values.Any(h => h.IsPlanet && h.SystemId == systemId && h.Buildings.Any(id => cat?.Building(id)?.RequiresDeposit == Resource.Helium3));
+    /// <summary>The first system (by id) where the house holds a world or a claim over helium-3 that nobody skims yet; null where there is none.</summary>
+    public static Galaxy.StarSystem? UnskimmedGiant(World world, string houseId, BusinessCatalog? ventures, HoldingCatalog? cat) =>
+        world.Galaxy == null ? null : world.HoldingsOf(houseId).Where(h => h.IsPlanet || h.IsClaim).Select(h => world.Galaxy.System(h.SystemId))
+            .Where(s => s != null && s.Deposit(Resource.Helium3) > 0 && !Skimmed(world, s.Id, ventures, cat)).OrderBy(s => s!.Id, StringComparer.Ordinal).FirstOrDefault();
     /// <summary>The strategic resources a house sits on: every deposit in a system where it holds a world or a claim.</summary>
     public static HashSet<string> Deposits(World world, string houseId)
     {

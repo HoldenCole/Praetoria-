@@ -147,6 +147,7 @@ public sealed partial class SenateSystem
     public static readonly string[] EmbargoStops =
     {
         "it may not buy or sell goods on the exchanges",
+        "its standing orders on the exchanges wait until it lifts",   // the Exchange's card says it too (K-08)
         "it may not buy or sell shares on the Exchange",
         "no house of the Reach trades with it, and its standing trade deals are held",
         "its buildings earn half their coin, its factors unable to sell",

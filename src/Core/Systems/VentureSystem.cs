@@ -117,8 +117,13 @@ public sealed class VentureSystem
         int asked = Math.Max(Salvage(b), Trading(w, b) * pct / 100);
         // a fair sale pays back in six to ten years of what it would earn the buyer; a seller short of coin takes six, a bargain to watch
         // for (docs/ECONOMY_MARKET.md, "Ventures for sale"); never under what its yards and plant would fetch broken up
+        // and what enlarging it would make it earn, less what enlarging costs, is part of its price (the persona loop, round 2, K-05: a
+        // warehouse bought at four years and enlarged paid back in under three, "the strongest lever in the game")
         if (EarningsFor(w, b, buyerId) is > 0 and var earn)
-            asked = Math.Max(Salvage(b), Distressed(seller) ? Math.Min(asked, FairLeastYears * earn) : Math.Clamp(asked, FairLeastYears * earn, FairMostYears * earn));
+        {
+            int more = Enlarging(w, b, buyerId);
+            asked = Math.Max(Salvage(b), Distressed(seller) ? Math.Min(asked, FairLeastYears * earn + more) : Math.Clamp(asked + more, FairLeastYears * earn + more, FairMostYears * earn + more));
+        }
         // an offer made this year and answered: the answer is their price for the rest of the year
         if (w.Counter(CounterUntilKey(b.Id, buyerId)) > w.Turn && w.Counter(CounterKey(b.Id, buyerId)) is > 0 and var last) asked = Math.Min(asked, last);
         return (asked, null);
@@ -144,7 +149,33 @@ public sealed class VentureSystem
         int regard = Regard(w, seller, buyer);
         int pct = Distressed(seller) ? DistressDownPct : regard >= DownFriend ? FriendDownPct : regard <= DownIll ? IllDownPct : ComesDownPct;
         pct += (int)(Hash($"{b.Id}:{buyerId}:{w.Turn}:mood") % (2 * MoodSwing + 1)) - MoodSwing;
-        return Math.Min(ask, Math.Max(MarketPrice(w, b), ask * pct / 100));   // never less than the open market would give them
+        // never less than the open market would give them, nor than <see cref="LeastYears"/> years of what it would earn the buyer and what
+        // enlarging it would add (K-05: "an offer, taken at once" at well under its worth)
+        int fair = EarningsFor(w, b, buyerId) is > 0 and var earn ? LeastYears * earn + Enlarging(w, b, buyerId) : 0;
+        return Math.Min(ask, Math.Max(Math.Max(MarketPrice(w, b), fair), ask * pct / 100));
+    }
+    /// <summary>The asking price in words, for the Buy plate: the years of what it would earn the buyer, and what enlarging it adds (K-05).</summary>
+    public string AskSays(World w, Business b, string buyerId)
+    {
+        var (ask, no) = Ask(w, b, buyerId); if (no != null) return Cap(no) + ".";
+        int earn = EarningsFor(w, b, buyerId), more = Enlarging(w, b, buyerId);
+        if (earn <= 0) return $"They ask {Money.Show(ask)}: it earns you nothing at this year's prices, so they ask what its yards and plant would fetch.";
+        double years = (ask - more) / (double)earn;
+        return $"They ask {Money.Show(ask)}: about {years:0.#} years of the {Money.Show(earn)} a year it would earn you at this year's prices"
+            + (more > 0 ? $", and {Money.Show(more)} for what enlarging it to level {b.Level + 1} would add ({FairLeastYears} years of the more it would then earn, less what enlarging costs)" : "")
+            + $". Bought{(more > 0 ? " and enlarged" : "")}, it pays back in about {Counted.Years((long)Math.Ceiling((ask + (more > 0 ? Economy.WorthOf(w, _ventures.Def(b.Kind)!.ExpandCost) : 0)) / Math.Max(1.0, earn + (more > 0 ? (more + Economy.WorthOf(w, _ventures.Def(b.Kind)!.ExpandCost)) / FairLeastYears : 0)) - 1e-9))}.";
+    }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>The fewest years of what a venture would earn the buyer that its owner takes for it, a seller short of coin as well.</summary>
+    public const int LeastYears = 5;
+    /// <summary>What enlarging a venture is worth to a buyer, in the books' hundreds: <see cref="FairLeastYears"/> years of what the next
+    /// level would add to what it earns them, less what enlarging costs at this year's prices; nothing at its height, or where enlarging
+    /// would not pay. A buyer pays for it in the price, so a venture bought and enlarged pays back in about the years one founded does.</summary>
+    public int Enlarging(World w, Business b, string buyerId)
+    {
+        var def = _ventures.Def(b.Kind); if (def == null || b.Level >= def.MaxLevel) return 0;
+        int now = EarningsFor(w, b, buyerId), next = (int)Math.Round(Economy.WorthOf(w, _economy.VentureLine(w, new Business { Id = b.Id, OwnerId = buyerId, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level + 1 })));
+        return Math.Max(0, (int)Math.Round(FairLeastYears * (next - now) - Economy.WorthOf(w, def.ExpandCost)));
     }
     /// <summary>The offer below which the owner takes it as an insult.</summary>
     public int Insult(World w, Business b, string buyerId) => Ask(w, b, buyerId).price * InsultPct / 100;
@@ -561,7 +592,7 @@ public sealed class VentureSystem
         {
             if (w.Turn - b.Founded < 1) continue;   // its first year is not judged
             w.WorldCounters[VentureYearsCounter] = w.Counter(VentureYearsCounter) + 1;
-            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn;   // the record the card shows beside this year's earnings (K-05)
+            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn; b.LastFacts = _economy.VentureFacts(w, b);   // the record the card shows beside this year's earnings (K-05), and what it stood on (round 2, K-03)
             if (earned > 0) { b.LosingYears = 0; continue; }
             b.LosingYears++; w.WorldCounters[LossYearsCounter] = w.Counter(LossYearsCounter) + 1;
             if (b.LosingYears < FailsAfter) { if (b.LosingYears == FailsAfter - 1) { if (b.OwnerId == mine) w.WorldFlags.Add(FailingFlag); else OthersAct(w, b, mine); } continue; }
@@ -571,7 +602,7 @@ public sealed class VentureSystem
         foreach (var b in w.Businesses.Values.Where(b => b.CompanyId.Length > 0 && w.Company(b.CompanyId) != null && _ventures.Def(b.Kind) != null).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             if (w.Turn - b.Founded < 1) continue;
-            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn;   // the record the card shows beside this year's earnings (K-05)
+            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn; b.LastFacts = _economy.VentureFacts(w, b);   // the record the card shows beside this year's earnings (K-05), and what it stood on (round 2, K-03)
             if (earned > 0) { b.LosingYears = 0; continue; }
             b.LosingYears++; if (b.LosingYears < FailsAfter) continue;
             var co = w.Company(b.CompanyId)!; int cost = PropCost(w, b);
@@ -665,5 +696,111 @@ public sealed class VentureSystem
     /// (<see cref="Economy.VentureLine"/>). <see cref="Prospectus"/> values it at this year's prices, as <see cref="Economy.VentureEarnings"/>
     /// values the founded venture, so the two agree at the same prices.</summary>
     public Resources ProspectLine(World w, string houseId, BusinessDef def, string systemId) =>
-        _economy.VentureLine(w, new Business { Id = "prospectus", OwnerId = houseId, Kind = def.Id, SystemId = systemId, Level = 1 });
+        _economy.VentureLine(w, Prospect(houseId, def, systemId));
+    private static Business Prospect(string houseId, BusinessDef def, string systemId) => new() { Id = "prospectus", OwnerId = houseId, Kind = def.Id, SystemId = systemId, Level = 1 };
+
+    /* ---- a range for ventures that swing or flood (the persona loop, round 2, K-04: "for 'swings' and 'floods' ventures, show a range
+       at the lowest and highest prices of the last five years, and the current figure"; "paybacks as a range: '4 to never'") ---- */
+
+    /// <summary>The years a range is read over: this one and the four before it, as the market kept their prices, wars and spiking goods.</summary>
+    public const int RangeYears = 5;
+    /// <summary>The lowest and highest a year of <paramref name="worthIn"/> would have been in the last <see cref="RangeYears"/> years
+    /// (this year's among them), in the books' hundreds, and how many years the market kept: each year at its own prices and with its
+    /// own wars and spiking goods. <paramref name="worthIn"/> gets that year's wars and goods (null: this year's) and how many years ago.</summary>
+    public static (double low, double high, int years) RangeOf(World w, Func<Economy.Times?, int, double> worthIn)
+    {
+        double lo = double.PositiveInfinity, hi = double.NegativeInfinity; int n = 0;
+        int kept = w.Market?.Goods.Values.Select(g => g.History.Count).DefaultIfEmpty(1).Min() ?? 1;
+        for (int k = 0; k < RangeYears && k < Math.Max(1, kept); k++)
+        {
+            Economy.Times? at = null;
+            if (k > 0) { at = MarketSystem.SwingOf(w, w.Turn - k); if (at == null) break; }
+            double v = worthIn(at, k); lo = Math.Min(lo, v); hi = Math.Max(hi, v); n++;
+        }
+        return n == 0 ? (0, 0, 0) : (lo, hi, n);
+    }
+    /// <summary>A venture's year over the last five years (<see cref="RangeOf"/>).</summary>
+    public (double low, double high, int years) Range(World w, Business b) => RangeOf(w, (at, k) => MarketSystem.WorthAgo(w, _economy.VentureLine(w, b, at), k));
+    /// <summary>The same for one that would be founded.</summary>
+    public (double low, double high, int years) ProspectRange(World w, string houseId, BusinessDef def, string systemId) => Range(w, Prospect(houseId, def, systemId));
+    /// <summary>What enlarging a venture would add to its year, over the last five years.</summary>
+    public (double low, double high, int years) MoreRange(World w, Business b)
+    {
+        var next = new Business { Id = b.Id, OwnerId = b.OwnerId, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level + 1, Founded = b.Founded, CompanyId = b.CompanyId };
+        return RangeOf(w, (at, k) => MarketSystem.WorthAgo(w, _economy.VentureLine(w, next, at), k) - MarketSystem.WorthAgo(w, _economy.VentureLine(w, b, at), k));
+    }
+    /// <summary>Whether a kind of venture swings with the wars and the spiking goods of the Reach.</summary>
+    public static bool Swings(BusinessDef def) => def.WarCredits != 0 || def.PeaceCredits != 0 || def.SpikeCredits != 0;
+    /// <summary>Whether a range says more than the one figure: it moved by a tenth or more over the years, or across nought.</summary>
+    public static bool Ranges((double low, double high, int years) r) => r.years > 1 && (r.high - r.low) * Money.PerUnit >= 1 && (r.high - r.low >= Math.Abs(r.high) / 10 || r.low <= 0 && r.high > 0);
+    /// <summary>"+200 to +1,400" (the true minus below nought).</summary>
+    public static string RangeSaid((double low, double high, int years) r) => $"{Money.SignedExact((long)Math.Round(r.low * Money.PerUnit))} to {Money.SignedExact((long)Math.Round(r.high * Money.PerUnit))}";
+    /// <summary>The payback over a range: "4 to 9 years", "4 years to never", "never"; one figure where both ends agree.</summary>
+    public static string PaybackSpan(double cost, (double low, double high, int years) r)
+    {
+        long Years(double per) => per * Money.PerUnit >= 1 ? Math.Max(1, (long)Math.Ceiling(cost / per - 1e-9)) : long.MaxValue;
+        long best = Years(r.high), worst = Years(r.low);
+        if (best == worst) return best == long.MaxValue ? "never" : Counted.Years(best);
+        return best == long.MaxValue ? "never" : worst == long.MaxValue ? $"{Counted.Years(best)} to never" : $"{best} to {Counted.Years(worst)}";
+    }
+    /// <summary>The range said in a line, with this year's figure and payback: "over the last 5 years' prices and wars +200 to +1,400 a year,
+    /// paying back in 4 years to never; at this year's prices +700, 6 years". "" where there is no range to show.</summary>
+    public static string RangeSays((double low, double high, int years) r, double cost, string nowYear, string nowPays) =>
+        !Ranges(r) ? "" : $"Over the last {Counted.Years(r.years)}' prices, wars and spiking goods it would have earned {RangeSaid(r)} a year"
+            + (cost > 0 ? $", paying back in {PaybackSpan(cost, r)}" : "") + $"; at this year's prices {nowYear}" + (nowPays.Length > 0 ? $", {nowPays}" : "") + ".";
+
+    /// <summary>What may yet change what a venture earns before it is judged as the year turns, for the promise its card makes ("if they
+    /// hold, it pays its way"): it is judged at this year's prices and spiking goods, but a war begun or ended before then counts (the persona
+    /// loop, round 2, K-06: "the new war with Harker cut its earnings at the turn, so the promise was broken by something the card could not
+    /// show"). "no war comes (a war would cost it 300)"; "" for a venture that does not swing with the wars.</summary>
+    public string MayBreak(World w, Business b)
+    {
+        var def = _ventures.Def(b.Kind); if (def == null) return "";
+        int now = Earnings(w, b), wars = Economy.VentureWars(w), spikes = Economy.Spikes(w);
+        int With(int n) => (int)Math.Round(Economy.WorthOf(w, _economy.VentureLine(w, b, new Economy.Times(n, spikes))));
+        if ((def.PeaceCredits > 0 || def.WarCredits < 0) && wars < 4 && With(wars + 1) is var war && war < now) return $"no new war comes (one would cost it {Money.Show(now - war)})";
+        if (def.WarCredits > 0 && wars > 0 && With(0) is var peace && peace < now) return $"the wars go on (a peace would cost it {Money.Show(now - peace)})";
+        return "";
+    }
+
+    /* ---- why a venture earns otherwise than it did when it was judged (the persona loop, round 2, K-03) ---- */
+
+    /// <summary>A venture that earns a tenth or more otherwise now than when it was judged as the year opened: by how much, and why, from
+    /// the parts that make its line ("−700 since it was judged: fewer goods spiking this year (2, from 4), −800; the prices of its goods,
+    /// +100"). "" where it moved less, or was never judged.</summary>
+    public string WhyMoved(World w, Business b)
+    {
+        if (b.LastJudged < 0 || b.LastFacts.Count == 0) return "";
+        int was = b.LastEarned, now = Earnings(w, b), d = now - was;
+        if (d == 0 || Math.Abs(d) * 10 < Math.Max(1, Math.Abs(was))) return "";
+        var f = b.LastFacts; var nowF = _economy.VentureFacts(w, b); int F(string k) => f.GetValueOrDefault(k); int N(string k) => nowF.GetValueOrDefault(k);
+        int ago = b.LastJudged == w.Turn ? 1 : 0;   // judged as this year opened, at last year's prices; the market has moved since
+        var parts = new List<(string why, int by)>();
+        var thenTimes = new Economy.Times(F("wars"), F("spikes"));
+        double atThen = MarketSystem.WorthAgo(w, _economy.VentureLine(w, b, thenTimes), ago), atNowTimes = MarketSystem.WorthAgo(w, _economy.VentureLine(w, b), ago);
+        int times = (int)Math.Round(atNowTimes - atThen);
+        if (times != 0)
+        {
+            var whys = new List<string>();
+            if (F("spikes") != N("spikes")) whys.Add($"{(N("spikes") < F("spikes") ? "fewer" : "more")} goods spiking this year ({N("spikes")}, from {F("spikes")})");
+            if (F("wars") != N("wars")) whys.Add(N("wars") == 0 ? "no war being fought now" : F("wars") == 0 ? $"{(N("wars") == 1 ? "a war" : $"{N("wars")} wars")} being fought now" : $"{N("wars")} wars being fought, from {F("wars")}");
+            parts.Add((whys.Count > 0 ? string.Join(" and ", whys) : "the wars and the spiking goods of the Reach", times));
+        }
+        int prices = ago == 1 ? (int)Math.Round(Economy.WorthOf(w, _economy.VentureLine(w, b)) - atNowTimes) : 0;
+        if (prices != 0) parts.Add(("this year's prices of its goods", prices));
+        int rest = d - parts.Sum(p => p.by);
+        if (rest != 0)
+        {
+            var whys = new List<string>();
+            if (F("level") != N("level")) whys.Add(N("level") > F("level") ? $"enlarged to level {N("level")}" : $"down to level {N("level")}");
+            if (F("prosperity") != N("prosperity")) whys.Add($"its world's prosperity {(N("prosperity") > F("prosperity") ? "up" : "down")} to {N("prosperity")}, from {F("prosperity")}");
+            if (F("troubled") != N("troubled")) whys.Add(N("troubled") == 1 ? "a war or a blockade over its world, which halves it" : "the war over its world ended");
+            if (F("embargo") != N("embargo")) whys.Add(N("embargo") == 1 ? "the Senate's embargo, which halves its coin" : "the embargo lifted");
+            if (F("charter") != N("charter")) whys.Add($"its charter {(N("charter") > F("charter") ? "up" : "down")} to {Money.Show(N("charter"))} a year");
+            if (F("lawless") != N("lawless")) whys.Add($"the raiders on its lanes {(N("lawless") > F("lawless") ? "worse" : "fewer")}");
+            parts.Add((whys.Count > 0 ? string.Join(" and ", whys) : "its trade and its neighbours on the world", rest));
+        }
+        return $"{Money.Signed(d)} since it was judged as year {b.LastJudged} opened ({Money.Signed(was)} then, {Money.Signed(now)} now): "
+            + string.Join("; ", parts.Where(p => p.by != 0).Select(p => $"{p.why}, {Money.Signed(p.by)}")) + ".";
+    }
 }

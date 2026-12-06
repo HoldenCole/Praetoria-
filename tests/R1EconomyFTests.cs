@@ -222,13 +222,14 @@ public class R1EconomyFTests
         int cap = Economy.MusterCap(w, me.Id, Content.Holdings);
         me.Treasury.Manpower = cap; double price = w.Market!.Good(Resource.Manpower)!.Price;
         var (units, credits) = Economy.HireOut(w, me, 5, cap);
-        Assert.Equal(5, units); Assert.Equal((int)Math.Round(5 * price * Economy.HirePct / 100.0), credits); Assert.Equal(credits, Economy.HireFetch(w, 5));
+        // the brokers pay the market's price less their cut, and less again for the men on their hands, the lot's own counted half (round 2, K-09)
+        Assert.Equal(5, units); Assert.Equal((int)Math.Round(5 * price * Economy.HirePct / 100.0 * HireOut.GlutShare(HireOut.OnHand(w) + 2)), credits); Assert.Equal(credits, Economy.HireFetch(w, 5));
         Assert.Equal((0, 0), Economy.HireOut(w, me, -2, cap));
         // a year's reckoning that leaves men past the cap keeps them for hire, and the next year's ledger books what they fetch
         me.Treasury.Manpower = cap + 40; w.Turn++; tc.Economy!.Accrue(w);
         int men = w.Counter(Economy.HiredKey(me.Id)); Assert.True(men > 0); Assert.True(me.Treasury.Manpower <= cap + 40);
         var hire = tc.Economy.Compute(w, me.Id).Lines.Single(l => l.Kind == Economy.HireKind);
-        Assert.Equal(Economy.HireFetch(w, men), hire.Delta.Credits); Assert.Equal(0, hire.Delta.Manpower);   // the men left at last year's reckoning: only the coin is this year's
+        Assert.Equal(w.Counter(Economy.HiredFetchKey(me.Id)), hire.Delta.Credits); Assert.Equal(0, hire.Delta.Manpower);   // what they fetched as they were hired out (K-09: the men now on the brokers' hands lower the next lot's price); the men left at last year's reckoning: only the coin is this year's
         // priced the day they were hired out: a price the exchange moves to before the books are kept does not move the line, so the
         // reckoning and the booking agree (round 1: foretold 1520 and booked 1850 when manpower dearened as the year turned)
         w.Market!.Good(Resource.Manpower)!.Price *= 1.5;

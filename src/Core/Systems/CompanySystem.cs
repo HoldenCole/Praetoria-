@@ -180,7 +180,7 @@ public sealed partial class CompanySystem
         }
         if (w.Companies.Count(c => !c.Chartered) >= Rules.MaxCompanies) return "the Exchange lists as many companies as it will bear";
         if (_economy.VentureValue(w, b) <= 0) return "worth nothing";
-        return house.Treasury.Influence >= Rules.IncorporateInfluence ? null : $"needs {Rules.IncorporateInfluence} influence for the charter";
+        return house.Treasury.Influence >= Rules.IncorporateInfluence ? null : $"needs {Rules.IncorporateInfluence} clout for the charter (the house has {house.Treasury.Influence})";   // clout, as it is charged (round 2, K-07: "Incorporate 2 influence" took 2 clout)
     }
 
     /// <summary>What incorporating a venture moves, in words, for the confirmation (docs/PERSONA_PLAYTEST.md, round 1, K-11: "moved the

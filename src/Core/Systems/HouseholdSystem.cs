@@ -447,7 +447,7 @@ public sealed partial class HouseholdSystem
     private (double worth, double cost) StewardWorth(World w, House house, Holding h, BuildingDef b)
     {
         var at = Presentation.BuildYields.OfBuilding(w, h, b);
-        return (Presentation.HouseValue.Of(w, _trade, house.Id, new Resources(), at.Net).Worth, at.CostWorth);
+        return (Presentation.HouseValue.Of(w, _trade, house.Id, new Resources(), at.Net, _holdings).Worth, at.CostWorth);
     }
 
     /// <summary>The building the steward is told to favour that would come first but for the reserve the head set or the materials the

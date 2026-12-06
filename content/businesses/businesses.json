@@ -83,7 +83,7 @@
     },
     {
       "id": "insurance_house", "name": "Insurance House", "buildTurns": 1, "sector": "finance", "peaceCredits": 3, "warCredits": -1,
-      "description": "It sells the lanes' safety by the voyage. Three hundred credits a level in a year without a war; every war costs it a hundred.",
+      "description": "It sells the lanes' safety by the voyage: a hundred credits a level, more on a thriving world, and three hundred more a level in a year when the Reach fights no war. Each war it fights takes a hundred a level instead, up to four.",
       "cost": { "credits": 18 }, "yield": { "credits": 1 }, "expandCost": { "credits": 12 }, "maxLevel": 2, "charter": 1,
       "requires": { "populated": true }
     }

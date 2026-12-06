@@ -48,6 +48,36 @@ public static class ClaimSystem
         int credits = Math.Max(f.ClaimCredits, (int)Math.Ceiling(StakeYears * year - f.ClaimMaterials * Economy.WorthOf(w, Resource.Materials)));
         return new Resources { Credits = credits, Materials = f.ClaimMaterials };
     }
+    /// <summary>What staking a claim in this belt costs, part by part (the persona loop, round 2, K-01: "a breakdown of the claim price"):
+    /// each good a claim here would bring up a year at this year's price, its keep, the claims it would share the belt with, the five
+    /// years of it, the materials the stake takes besides, and the least a claim costs where that is more.</summary>
+    public static string StakeSays(World w, HoldingCatalog cat, BusinessCatalog ventures, string systemId, bool joining = true)
+    {
+        var f = ventures.Finance; var y = Expected(w, cat, systemId, joining); double year = Economy.WorthOf(w, y), mats = f.ClaimMaterials * Economy.WorthOf(w, Resource.Materials);
+        var cost = StakeCost(w, cat, ventures, systemId, joining); int crowd = Math.Max(1, Economy.ClaimsIn(w, systemId) + (joining ? 1 : 0));
+        var parts = Resource.All.Where(r => r != Resource.Credits && y.Get(r) > 0)
+            .Select(r => $"{y.Get(r)} {Resource.Label(r)} at {Money.Show(Economy.WorthOf(w, r))} ({Money.Show(y.Get(r) * Economy.WorthOf(w, r))})").ToList();
+        if (y.Credits < 0) parts.Add($"less its keep of {Money.Show(-y.Credits)}");
+        string s = $"A claim costs {StakeYears} years of what it would bring up, at this year's prices. Here: {(parts.Count == 0 ? "nothing" : string.Join(", ", parts))}: {Money.Show(year)} a year"
+            + (crowd > 1 ? $", with the belt shared by {crowd} claims (each brings up less)" : "")
+            + $". {StakeYears} years of it is {Money.Show(StakeYears * year)}; the stake takes {f.ClaimMaterials} materials besides (worth {Money.Show(mats)})";
+        return s + (StakeYears * year - mats <= f.ClaimCredits ? $", which leaves less than the least a claim costs: so it asks {Money.Show(f.ClaimCredits)} credits and the {f.ClaimMaterials} materials."
+            : $", so it asks {Money.Show(cost.Credits)} credits and the {f.ClaimMaterials} materials.");
+    }
+    /// <summary>What staking here would have cost at last year's prices, and why it moved, where it moved by a tenth or more: "Last year
+    /// 870 credits: rare earths doubled (4.00 to 8.00)". "" where it held, or where the market kept no last year.</summary>
+    public static string StakeWas(World w, HoldingCatalog cat, BusinessCatalog ventures, string systemId)
+    {
+        var f = ventures.Finance; var y = Expected(w, cat, systemId); if (w.Market == null) return "";
+        double was = MarketSystem.WorthAgo(w, y, 1), matsWas = f.ClaimMaterials * (MarketSystem.PriceAgo(w, Resource.Materials, 1) ?? Economy.WorthOf(w, Resource.Materials));
+        int then = Math.Max(f.ClaimCredits, (int)Math.Ceiling(StakeYears * was - matsWas)), now = StakeCost(w, cat, ventures, systemId).Credits;
+        if (then <= 0 || Math.Abs(now - then) * 10 < then) return "";
+        var moved = Resource.All.Where(r => r != Resource.Credits && (y.Get(r) > 0 || r == Resource.Materials))
+            .Select(r => (r, a: MarketSystem.PriceAgo(w, r, 1) ?? 0, b: Economy.WorthOf(w, r))).Where(x => x.a > 0 && Math.Abs(x.b - x.a) * 10 >= x.a)
+            .OrderByDescending(x => Math.Abs(x.b - x.a) * Math.Max(1, y.Get(x.r))).Select(x => $"{Resource.Label(x.r)} {Moved(x.a, x.b)} ({Money.Show(x.a)} to {Money.Show(x.b)})").ToList();
+        return $"Last year it would have cost {Money.Show(then)} credits" + (moved.Count > 0 ? ": " + string.Join(", ", moved) : ": the prices of what it brings up moved") + ".";
+    }
+    private static string Moved(double a, double b) => b >= a * 1.9 && b <= a * 2.1 ? "doubled" : a >= b * 1.9 && a <= b * 2.1 ? "halved" : b > a ? $"up {(int)Math.Round((b - a) * 100 / a)}%" : $"down {(int)Math.Round((a - b) * 100 / a)}%";
     /// <summary>Years a fresh claim in this belt takes to pay back its stake at this year's prices, or null when it would not.</summary>
     public static double? Payback(World w, HoldingCatalog cat, BusinessCatalog ventures, string systemId)
     {

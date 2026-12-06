@@ -161,7 +161,7 @@ when choosing a venture, sell a hoard, and buy the rare earths a heavy hull want
 could not carry three turns, and no navy out of proportion to its worlds (ten hulls, plus six a world and one a station
 or claim). Wealth counts stocks at this year's price, as the ledger does (docs/MONEY.md, "One ledger").
 
-Flags for content: `deposit:<res>` (a world or claim of yours sits on one), `strategic:<res>` (you hold a unit),
+Flags for content: `deposit:<res>` (a world or claim of yours sits on one), `unskimmed:helium3` (a world or claim of yours over helium-3 that no venture, work or plant skims yet: *The Skimmer Barons* waits on it), `strategic:<res>` (you hold a unit),
 `fuel_short`; counters `deposits_held`, `procured`, `fuel_short:<house>`. Conditions: `wealth` (tier compare) and
 `deposit`. Six events ship in `content/events/resources.json` — *Dry Tanks*, *The Skimmer Barons*, *A Vein of Rare
 Earths*, *The Arms Broker* (rich, no isotopes: buy from a man with a false name), *The Fuel Contract*, *The Embargo*.

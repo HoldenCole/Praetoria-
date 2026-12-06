@@ -79,6 +79,16 @@
     </WindowHeader>
     <Tabs Items="tabs" Active="@_tab" OnPick="k => _tab = k" />
     <div class="ui-wbody fades ex-body" @key="_tab">
+    @* while the Senate's embargo lies on the house, one card on every tab: what stops, what goes on, and until when; the list of what
+       stops is the Senate's own (SenateSystem.EmbargoStops, C-27), so the motion and the Exchange say the same (round 2, K-08) *@
+    @if (mk is { Embargoed: true })
+    {
+        int until = w.Counter("embargo:" + house.Id), left = SenateSystem.EmbargoLeft(w, house.Id);
+        <WarnStrip Icon="padlock" Lead="@($"Embargoed until year {until}.")" Bad="true" Class="ex-strip ex-embargo">
+            <span data-embargo-card="@left">For @Counted.Years(left) more: @string.Join("; ", SenateSystem.EmbargoStops). Still, @SenateSystem.EmbargoLeaves, and men past the muster cap are still hired out.
+            Every yield and payback on these tabs is reckoned at what your house can get while it lasts: goods it cannot sell are worth nothing to it.</span>
+        </WarnStrip>
+    }
     @if (_tab == "ventures") { <ExchangeVentures Model="m" /> }
     else if (_tab == "projects") { <ExchangeProjects Model="m" OnTab="@(x => _tab = x)" OnGo="OnGo" /> }
     else if (_tab == "shares") { <ExchangeShares Model="m" /> }
@@ -89,7 +99,6 @@
         @if (mk == null) { <EmptyState Icon="trade" Text="No market in this age." /> }
         else
         {
-            @if (mk.Embargoed) { <WarnStrip Icon="padlock" Lead="Embargoed." Bad="true" Class="ex-strip">The Senate's embargo closes the exchanges to your house. Nothing may be bought or sold until it lifts.</WarnStrip> }
             <Section Title="Goods" Count="@goods.Count.ToString()" Info="@MovesAPrice">
                 <Right><span title="@($"{tt.Says()}\n{tt.Terms}")">@Cap(terms) · <b>@mk.SpreadPct%</b> spread · you pay <b>@(tt.BuyPct == 0 ? "0" : Signed(tt.BuyPct))%</b>, get <b>@Signed(tt.SellPct)%</b></span></Right>
                 <ChildContent>
@@ -116,17 +125,26 @@
                         <OrderBar>
                         @if (sel != null)
                         {
-                            int qty = Qty(sel.Id); string sid = sel.Id;
+                            int qty = Qty(sel.Id); string sid = sel.Id; bool men = sel.Id == Resource.Manpower && !sel.CanSell;   // men are hired out, not sold (round 2, K-09)
                             var buy = MarketSystem.QuoteBuy(w, t, house.Id, sel.Id, qty); var sell = MarketSystem.QuoteSell(w, t, house.Id, sel.Id, qty);
                             <span class="ui-order-nm"><Icon Name="@IconOf(sel.Id)" Tone="@ToneOf(sel.Id)" Size="18" />@sel.Name</span>
                             @* whose price each figure is, in words (docs/STEAM_REVIEW.md 8: "buy 1,186, sell 1,309" read as the merchants' prices, backwards) *@
-                            <span class="ex-quote" data-quote-pay="@Money.Show(sel.BuyUnit)" data-quote-get="@Money.Show(sel.SellUnit)" title="@($"For one unit, before your order's own weight.\nYou pay {Money.Show(sel.BuyUnit)}: {PayWorking(sel, tt)}.\nYou get {Money.Show(sel.SellUnit)}: {tt.SellWorking(sel.Price)}.\n{Settled(sel)}")">@(sel.CanBuy && sel.BuyRefusal == null ? $"you pay {Money.Show(sel.BuyUnit)} a unit" : "not to be bought") · you get @Money.Show(sel.SellUnit) a unit</span>
+                            <span class="ex-quote" data-quote-pay="@Money.Show(sel.BuyUnit)" data-quote-get="@Money.Show(sel.SellUnit)" title="@($"For one unit, before your order's own weight.\nYou pay {Money.Show(sel.BuyUnit)}: {PayWorking(sel, tt)}.\n{(men ? HireOut.Says(w, t.Market) : $"You get {Money.Show(sel.SellUnit)}: {tt.SellWorking(sel.Price)}.")}\n{Settled(sel)}")">@(sel.CanBuy && sel.BuyRefusal == null ? $"you pay {Money.Show(sel.BuyUnit)} a unit" : "not to be bought") · @(men ? $"hired out, a man fetches {Money.Show(HireOut.UnitPrice(w, t.Market))}" : $"you get {Money.Show(sel.SellUnit)} a unit")</span>
                             <span class="ui-order-sp"></span>
                             <Stepper Label="Lot" LabelTip="How many units to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" BigStep="5" Input="true" Live="true" InputLabel="Units in the lot" OnChange="v => _qty[sid] = v" />
                             @* a lot is the unit's price times the count, to the single credit: every unit of it at the same price, with the order's weight;
                                a lot that cannot be had at all has no price, and the plate says why beside it, not "nothing" (docs/PERSONA_PLAYTEST.md B7) *@
                             @if (sel.CanBuy) { <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Exact > 0 ? "credits" : "")" CostText="@(buy.Exact > 0 ? Money.Exact(buy.Exact) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="@(buy.Exact <= 0)" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(sel, qty, buy, house)" data-lot-buy="@buy.Exact" data-lot-unit="@buy.Unit" data-lot-count="@qty" OnClick="() => G.Execute(new BuyGoodCommand(pid, sid, qty, t))" /> }
+                            else { <Plate Label="@($"Buy {qty}")" Locked="true" Disabled="true" ShowNeed="false" Need="@(sel.BuyRefusal ?? "not to be bought on the exchanges")" Tip="@($"{sel.Name} cannot be bought now.")" data-lot-buy="0" /> }   @* every plate keeps its slot whatever the good (round 2, K-14) *@
                             @if (sel.CanSell) { <Plate Label="@($"Sell {qty}")" CostIcon="@(sell.Refusal == null ? "credits" : "")" CostText="@(sell.Refusal == null ? Money.Exact(sell.Exact) : "")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="@(sell.Refusal != null)" Need="@(sell.Refusal ?? "")" Tip="@SellTip(sel, qty, sell, house)" data-lot-sell="@sell.Exact" data-lot-unit="@sell.Unit" data-lot-count="@qty" OnClick="() => G.Execute(new SellGoodCommand(pid, sid, qty, t))" /> }
+                            else if (!men) { <Plate Label="@($"Sell {qty}")" Locked="true" Disabled="true" ShowNeed="false" Need="@(sell.Refusal ?? "not sold on the exchanges")" Tip="@($"{sel.Name} cannot be sold now.")" data-lot-sell="0" /> }
+                            @if (men)
+                            {
+                                @* the house may hire out men it holds now, at the brokers' price, which falls as more men are on their hands (K-09) *@
+                                var hire = new HireOutMenCommand(pid, qty, t); string? hireNo = hire.Refusal(w);
+                                <Plate Label="@($"Hire out {qty}")" CostIcon="@(hireNo == null ? "credits" : "")" CostText="@(hireNo == null ? Money.Exact(hire.Fetch(w)) : "")" Locked="@(hireNo != null)" Disabled="@(hireNo != null)" ShowNeed="false" Need="@(hireNo ?? "")" data-hire-out="@(hireNo == null ? hire.Fetch(w) : 0)"
+                                       Tip="@($"[manpower] Hire out {HireOut.Men(qty)} to the free companies, now\n{HireOut.Says(w, t.Market)}\nYour house holds {house.Treasury.Manpower} manpower; your worlds can muster {Economy.MusterCap(w, house.Id, c.Holdings)}. Men raised past that are hired out as the year turns in any case.")" OnClick="() => G.Execute(hire)" />
+                            }
                         }
                         </OrderBar>
                     </DataTable>
@@ -144,7 +162,7 @@
                         <div class="hs-order ex-standing" data-standing-for="@sel.Id" data-standing-on="@(so != null ? (so.Sell ? "sell" : "buy") + ":" + so.Units : "")">
                             <span class="ui-seg-l" title="A standing order: the Exchange buys or sells so many units for the house every year as the year turns, at that year's price, until it is stopped.">Every year</span>
                             <Segmented Value="@(soSell ? "sell" : "buy")" Options="@(new List<(string, string, string)> { ("buy", "Buy", sel.CanBuy ? "Buy so many every year" : "Not to be bought"), ("sell", "Sell", sel.CanSell ? "Sell so many every year, or what is held if less" : "Not to be sold") })"
-                                       Refusal="@(k => k == "buy" && !sel.CanBuy ? "not to be bought" : k == "sell" && !sel.CanSell ? "not to be sold" : null)" OnChange='k => _soSell[soId] = k == "sell"' />
+                                       Refusal="@(k => k == "buy" && !sel.CanBuy ? "not to be bought" : k == "sell" && !sel.CanSell ? (sel.Id == Resource.Manpower ? "men are hired out, not sold: hire them out in the order bar above" : "not to be sold") : null)" OnChange='k => _soSell[soId] = k == "sell"' />
                             <Stepper Label="Units" LabelTip="How many units every year, up to 99." Value="soUnits" BigStep="5" Min="1" Max="@StandingOrders.Most" Input="true" Live="true" InputLabel="Units every year" OnChange="v => _soUnits[soId] = v" />
                             <Plate Label="@(so == null ? "Give the order" : same ? "Order given" : "Change the order")" Icon="trade" Small="true" Class="@(same ? "down" : "")" Locked="@(noGive != null || same)" Disabled="@(noGive != null || same)" ShowNeed="false" Need="@(noGive ?? "")" data-standing-give="@soUnits"
                                    Tip="@($"[trade] {(soSell ? "Sell" : "Buy")} {soUnits} {sel.Name.ToLowerInvariant()} every year\nAs the year turns, before your people act, at that year's price. {StandingOrders.PreviewSays(w, t, sample)} It is counted in the year ahead, and said when it falls short.{(sel.Id == Resource.Helium3 ? "\nYour marshal buys only the fuel it leaves short: the order runs first." : "")}")"
@@ -158,10 +176,11 @@
                         @* a caption, not a paragraph: the year's move in a few words, the rest in the row's tooltip and on Over time (docs/ECONOMY_MARKET.md, "Over time") *@
                         string sid2 = sel.Id;
                         <p class="ex-cause ex-caption" data-good-cause="@sel.Id" title="@Cap(sel.Cause)"><b>@sel.Name:</b> @CaptionOf(sel.Cause)@(sel.BuyRefusal != null ? " · " + sel.BuyRefusal : "")@if (sel.CornerHouseId.Length > 0) { <span data-good-corner-word="@sel.Id" title="@($"{CornerWord(sel)} {RowWord(sel)}")"> · @CornerPill(sel)</span> } · <Link Label="Why, over time" Tip="@($"{sel.Name}: its price for the whole game, the causes of each year's move, and what it is used for")" OnClick="() => History(sid2)" /></p>
+                        @if (sel.Id == Resource.Manpower && !sel.CanSell) { <p class="ex-cause" data-hire-says>@HireOut.Says(w, t.Market)</p> }   @* the hire price, and why it falls (round 2, K-09) *@
                         @* the quote's working, the market's price to each of the house's two prices, and which price that is (K-06, K-08) *@
                         @if (mk is { Embargoed: false })
                         {
-                            <p class="ex-cause" data-quote-working="@sel.Id" title="@tt.Terms">@if (sel.CanBuy && sel.BuyRefusal == null) { <span>You pay <b>@Money.Show(sel.BuyUnit)</b>: @PayWorking(sel, tt). </span> }<span>You get <b>@Money.Show(sel.SellUnit)</b>: @tt.SellWorking(sel.Price). </span><span class="ui-mute">@Settled(sel)</span></p>
+                            <p class="ex-cause" data-quote-working="@sel.Id" title="@tt.Terms">@if (sel.CanBuy && sel.BuyRefusal == null) { <span>You pay <b>@Money.Show(sel.BuyUnit)</b>: @PayWorking(sel, tt). </span> }@if (sel.CanSell) { <span>You get <b>@Money.Show(sel.SellUnit)</b>: @tt.SellWorking(sel.Price). </span> }<span class="ui-mute">@Settled(sel)</span></p>
                         }
                     }
                 </div>

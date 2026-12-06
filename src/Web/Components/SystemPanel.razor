@@ -602,7 +602,7 @@
     private RenderFragment PaysBack(BuildYield at) => __builder =>
     {
         var w = G.World!; var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
-        var y = HouseValue.ForHouse(w, G.Content!.Trade, house.Id, G.YearAhead()?.Net ?? new Resources(), at);
+        var y = HouseValue.ForHouse(w, G.Content!.Trade, house.Id, G.YearAhead()?.Net ?? new Resources(), at, G.Content!.Holdings);
         <span class="muted small sw-pays" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-yield="@y.PerYear"
               title="@($"Clears {Money.SignedExact(y.PerYearExact)} a year at the price your house would get ({Money.SignedExact(y.MarketPerYearExact)} at the market's price){(y.SaleSays.Length > 0 ? ": " + y.SaleSays : "")}; {(y.Pays ? $"pays back what it costs in {y.PaysBack}" : "it never pays back at these prices")}.{(y.Flood.Length > 0 ? " " + y.Flood : "")}")"> · @(y.Pays ? $"{Money.SignedExact(y.PerYearExact)} a year, pays back in {y.PaysBack}" : "never pays back")</span>
     };

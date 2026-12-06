@@ -726,3 +726,67 @@ the alerts stay quiet (counters `corner_resisted`, `corner_resisted_year:<good>`
 
 The Buy shares tooltip says what a holding gives: a fifth of a company's shares and its owner cannot thin your share by floating more
 (`CompanySystem.BlockPct`, `Blocker`); half and you control it. Other houses' companies trade on the Shares tab like any other.
+
+## 21. Honest paybacks: men, swings, the embargo, and a claim's price (2026-12-06)
+
+From the round 2 persona reports (brief K): paybacks were not honest in three cases (manpower, ventures that swing, the whole table under
+an embargo), and the claim's price came with no reason.
+
+### Men hired out, and the glut
+
+Manpower is still not sold on the exchanges: the brokers hire men out (`HireOut`). They pay the market's price of manpower (held under any
+edict's ceiling), less their cut of 15, and less again for the men they still have on their hands across the Reach: a share of
+`Depth / (Depth + on hand)`, with `Depth` 60, so 60 men on their hands halve the price. Half of those on their hands are placed each year
+(counters `hire_glut`, `hire_glut_year`). Men raised past the muster cap are priced as the year turns, before any of them weigh, and weigh
+from the next year. A house may also hire out men it holds now, from the Exchange's manpower row (`HireOutMenCommand`), to the single
+credit; the row says the rule and the price. Every payback that counts manpower values the men the worlds can still muster at the market's
+price and the men past the cap at the hire price (`HouseValue.Men`).
+
+In a twenty-year soak of a peaceful house (The New Man, seed 1), the hire line was the house's largest income in most years from year 6
+(as much as 2,500 a year) before; after, it is never the largest, running third at 300 to 800 a year behind its two worlds, the brokers
+holding 126 to 195 men and paying 1.1 to 1.6 a man. The Imperial Court's house had it largest from year 4 to 21 (up to 5,100); after, only
+in year 4.
+
+### Ventures that swing: a range
+
+The market keeps, with each year's prices, the wars a venture's line counts and the goods that were spiking (`swing_wars:<turn>`,
+`swing_spikes:<turn>`, `MarketSystem.SwingOf`). A venture that swings with the wars or the spiking goods, or floods its own market, shows
+what it would have earned over the last five years at each year's own prices, wars and goods (`VentureSystem.Range`, `ProspectRange`,
+`MoreRange`), and its payback as a range ("4 years to never"; `PaybackSpan`) in the venture table, on its card and on Expand. A card says
+one yield, its charter taken, to the single credit. A venture that earns a tenth or more otherwise than when it was judged says by how much
+and why, part by part (`WhyMoved`, from `Business.LastFacts` kept as it is judged), and the promise "if they hold, it pays its way" names
+what may break it ("if no new war comes": `MayBreak`). The Insurance House's text gives its real rule.
+
+### Ventures for sale
+
+A venture's asking price adds what enlarging it would be worth to the buyer: six years of what the next level would add to what it earns
+them, less what enlarging costs (`VentureSystem.Enlarging`). The owner comes down to no less than five years of what it would earn the buyer
+and that part (`LeastYears`). A venture that would lose the buyer money is not offered, unless it works the buyer's own world, and then
+with why one would buy it; one its owner will not sell reads "not for sale", never "+100 never".
+
+### The embargo on the Exchange
+
+While the Senate's embargo lies on the house, the Exchange opens on a card of what stops (`SenateSystem.EmbargoStops`, which the motion's
+text says too) and what goes on, and until when. Goods the house would sell are worth nothing to it in every payback while it lasts
+(`HouseValue.Of`): the exchanges will not buy them, and they are kept in store. Each refused button says why on hover.
+
+### A claim's price, in parts
+
+The belt claims table gives each belt's stake in a Price column; its tooltip gives the parts (each good at its price, the keep, the claims
+sharing the belt, five years of it, the materials, the least a claim costs: `ClaimSystem.StakeSays`), and where it moved by a tenth or more
+since last year, which goods moved it ("rare earths doubled": `StakeWas`). The A YEAR cell lists every good a claim brings up, and reads the
+same before the house stakes the belt and after (its own claim is counted once among the belt's).
+
+### Projects
+
+A project's card counts the shares of its cost paid beside the years built, and says why the paying runs a year ahead; a paused site owes
+"nothing while it is paused"; a site on a world besieged or lost says its fate on the card, with the choice to abandon it for half
+(`ProjectSystem.FateSays`). A lost site cannot be rushed and is not in the year ahead. The yearly share is "a share each year until it is
+done", not "this year only".
+
+### Smaller things
+
+Incorporating costs clout, and says clout. The Skimmer Magnates offer to try the clouds only of a giant of the house's that no venture,
+work or plant skims yet (flag `unskimmed:helium3`; a world's own helium fields do not count). "Buy the shortfall" asks before it spends more
+than 1,000 credits or a quarter of the treasury, and the order bar keeps a fixed slot for each of its buttons. A company with no dividend yet
+reads "nothing yet".

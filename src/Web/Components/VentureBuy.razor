@@ -16,7 +16,7 @@
     <div class="vbuy" data-venture-buy="@bid">
         @* one line of plates for every venture (the same shape row to row); what stands in the way is one warn line after them *@
         <Plate Label="@(askNo == null ? "Buy" : "Not for sale")" Small="true" CostIcon="@(askNo == null ? "credits" : "")" CostText="@(askNo == null ? Money.Show(ask) : "")" data-buy="@bid"
-               Locked="@(buyNo != null)" Disabled="@(buyNo != null)" ShowNeed="false" Need="@(askNo ?? buyNo ?? "")" Tip="@($"Buy it for {Money.Show(ask)}. The holder of the world it works may match the price and take it first; you then keep your coin.")"
+               Locked="@(buyNo != null)" Disabled="@(buyNo != null)" ShowNeed="false" Need="@(askNo ?? buyNo ?? "")" Tip="@(askNo != null ? $"Not for sale to you: {askNo}." : $"Buy it for {Money.Show(ask)}. {vs.AskSays(w, b, mine)} The holder of the world it works may match the price and take it first; you then keep your coin.")"
                OnClick="() => G.Execute(new BuyVentureCommand(pid, bid, vs))" />
         @if (askNo == null && last > 0)
         {

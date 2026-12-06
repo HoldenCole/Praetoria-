@@ -37,7 +37,7 @@ else
                     <td><span class="ex-co-mark" style="background:@c.ControllerAccent" title="@($"Directed by {c.ControllerName}")"></span>@c.Name@if (c.Directed) { <span class="ex-chip gold">yours</span> }</td>
                     <td>@Money.Show(c.Price) <small class="@(c.ChangePct >= 10 ? "ui-up" : c.ChangePct <= -10 ? "ui-down" : "ui-mute")" title="In five years">@Signed(c.ChangePct)%</small></td>
                     <td><Spark Values="c.History" Color="@(c.ChangePct >= 0 ? "#8cc47e" : "#e0553f")" /></td>
-                    <td title="@($"Earned {Money.Show(c.Earnings)} last year and declared {Money.Show(c.Dividend)}")">@Money.Show(c.Dividend) <small class="ui-mute">@c.YieldPct%</small></td>
+                    <td title="@(c.Dividend > 0 ? $"Earned {Money.Show(c.Earnings)} last year and declared {Money.Show(c.Dividend)}" : c.History.Count <= 1 ? "Newly listed: it has declared no dividend yet" : $"Earned {Money.Show(c.Earnings)} last year and declared no dividend")">@if (c.Dividend > 0) { @Money.Show(c.Dividend) <small class="ui-mute">@c.YieldPct%</small> } else { <span class="ui-mute">@(c.History.Count <= 1 ? "nothing yet" : "nothing")</span> }</td>   @* not "0 0%" (round 2, K-15) *@
                     <td>@c.Float<small class="ui-mute">/@c.Shares</small></td>
                     <td title="@(c.Held > 0 ? $"worth {Money.Credits(c.HeldValue)}" : "")">@if (c.Held > 0) { <b>@c.Held</b> <small class="ui-mute">@(c.Held * 100 / Math.Max(1, c.Shares))%</small> } else { <span class="ui-mute" title="You hold none">·</span> }</td>
                 </tr>
@@ -52,10 +52,14 @@ else
                 <span class="ui-order-nm"><Icon Name="coins-pile" Tone="brass" Size="18" />@sel.Name</span>
                 <span class="ex-quote">@Money.Show(sel.Price) a share</span>
                 <span class="ui-order-sp"></span>
+                @* the lot and its plates as one group, on one line at the window's smallest size; the Sell plate keeps its slot (round 2, K-14, K-15) *@
+                <span class="ex-share-acts">
                 <Stepper Label="Lot" LabelTip="How many shares to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" BigStep="5" Input="true" Live="true" InputLabel="Shares in the lot" OnChange="v => _qty[sid] = v" />
                 @* the plate's sum is what the click takes or pays, to the single credit, and its tooltip the share's price in it (K-10) *@
-                <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Exact > 0 ? "credits" : "")" CostText="@(buy.Exact > 0 ? Money.Exact(buy.Exact) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(buy, sel, qty, wouldControl)" data-share-buy="@buy.Exact" data-share-unit="@buy.Unit" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
-                @if (sel.Held > 0) { <Plate Label="@($"Sell {qty}")" CostIcon="credits" CostText="@(sell.Refusal == null ? Money.Exact(sell.Exact) : "nothing")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="false" Need="@(sell.Refusal ?? "")" Tip="@SellTip(sell, qty)" data-share-sell="@sell.Exact" data-share-unit="@sell.Unit" OnClick="() => G.Execute(new SellSharesCommand(pid, sid, qty, cs))" /> }
+                <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Exact > 0 ? "credits" : "")" CostText="@(buy.Exact > 0 ? Money.Exact(buy.Exact) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@(buy.Refusal == null || buy.Exact > 0 ? BuyTip(buy, sel, qty, wouldControl) : $"You cannot buy {qty} now.")" data-share-buy="@buy.Exact" data-share-unit="@buy.Unit" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
+                @if (sel.Held > 0) { <Plate Label="@($"Sell {qty}")" CostIcon="@(sell.Refusal == null ? "credits" : "")" CostText="@(sell.Refusal == null ? Money.Exact(sell.Exact) : "")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="false" Need="@(sell.Refusal ?? "")" Tip="@(sell.Refusal == null ? SellTip(sell, qty) : $"You cannot sell {qty} now.")" data-share-sell="@sell.Exact" data-share-unit="@sell.Unit" OnClick="() => G.Execute(new SellSharesCommand(pid, sid, qty, cs))" /> }
+                else { <Plate Label="@($"Sell {qty}")" Locked="true" Disabled="true" ShowNeed="false" Need="you hold none of its shares" Tip="@($"You cannot sell {qty} now.")" data-share-sell="0" /> }
+                </span>
             }
             </OrderBar>
         </DataTable>
@@ -172,9 +176,9 @@ else
     </Section>
 }
 
-<Section Title="List a venture" Count="@loose.Count.ToString()" Info="@($"A venture the house owns outright may be listed on the Exchange as a company: a hundred shares, all yours; sell some for coin, or float new ones to build. The charter costs {cs.Rules.IncorporateInfluence} influence. A venture can also be folded into a company you direct, for new shares of what it is worth.")"
+<Section Title="List a venture" Count="@loose.Count.ToString()" Info="@($"A venture the house owns outright may be listed on the Exchange as a company: a hundred shares, all yours; sell some for coin, or float new ones to build. The charter costs {cs.Rules.IncorporateInfluence} clout. A venture can also be folded into a company you direct, for new shares of what it is worth.")"
          IsEmpty="@(loose.Count == 0)" EmptyLine="To list a venture as a company the house must own one outright. Found or buy one on the Ventures tab." EmptyIcon="factory">
-    <Right><span>@cs.Rules.IncorporateInfluence influence for the charter</span></Right>
+    <Right><span>@cs.Rules.IncorporateInfluence clout for the charter</span></Right>
     <ChildContent>
     @foreach (var b in loose)
     {
@@ -182,7 +186,7 @@ else
         <Row Name="@b.Name" SubText="@($"earns {Money.Show(b.Earnings)} a year at the prices of this year{(b.Yield.Length > 0 ? $" ({b.Yield})" : "")} · worth {Money.Show(b.Value)}")">
             <Picture><span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span></Picture>
             <Action><span class="hs-acts">
-                <Plate Label="Incorporate" Icon="coins-pile" Small="true" CostIcon="public-speaker" CostText="@cs.Rules.IncorporateInfluence.ToString()" Locked="@(refusal != null)" Disabled="@(refusal != null)" ShowNeed="false" Need="@(refusal ?? "")" Tip="A hundred shares, all yours; sell some for coin, or float new ones to build" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. Its profit is then paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again. " + cs.IncorporateSays(w, house, w.Businesses[bid]), "Incorporate", new IncorporateCommand(pid, bid, string.Empty, cs))' />
+                <Plate Label="Incorporate" Icon="coins-pile" Small="true" CostIcon="laurels" CostText="@cs.Rules.IncorporateInfluence.ToString()" Locked="@(refusal != null)" Disabled="@(refusal != null)" ShowNeed="false" Need="@(refusal ?? "")" Tip="@($"A hundred shares, all yours; sell some for coin, or float new ones to build. The charter costs {cs.Rules.IncorporateInfluence} clout")" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. Its profit is then paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again. " + cs.IncorporateSays(w, house, w.Businesses[bid]), "Incorporate", new IncorporateCommand(pid, bid, string.Empty, cs))' />
                 @foreach (var c in directed) { string? foldNo = new IncorporateCommand(pid, b.Id, c.Id, cs).Refusal(G.Ctx); string ccid = c.Id; <Plate Label="@($"Fold into {c.Name}")" Small="true" Locked="@(foldNo != null)" Disabled="@(foldNo != null)" ShowNeed="false" Need="@(foldNo ?? "")" Tip="New shares are issued to you for what it is worth" OnClick="() => G.Execute(new IncorporateCommand(pid, bid, ccid, cs))" /> }
             </span></Action>
         </Row>

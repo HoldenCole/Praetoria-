@@ -4,7 +4,7 @@ using Praetoria.Core.Systems;
 namespace Praetoria.Core.Commands;
 
 /// <summary>Incorporate a venture (docs/ECONOMY_MARKET.md stage C): as a new company with a hundred shares, all the founder's, or folded
-/// into a company the house already directs for new shares at today's price. Costs influence for the charter, no credits.</summary>
+/// into a company the house already directs for new shares at today's price. Costs clout for the charter, no credits.</summary>
 public sealed class IncorporateCommand : ICommand
 {
     private readonly string _businessId, _companyId; private readonly CompanySystem _cs;

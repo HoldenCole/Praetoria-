@@ -224,7 +224,7 @@ public static class ProjectSystem
     }
 
     /// <summary>The site is gone: the holding changed hands, the venture was sold, the world's holder is now at war with the founder.</summary>
-    private static bool StillPossible(World w, Project p) => p.Kind switch
+    public static bool StillPossible(World w, Project p) => p.Kind switch
     {
         Project.Building => w.Holding(p.TargetId) is { } h && h.OwnerId == p.OwnerId,
         Project.Expansion => w.Business(p.TargetId) is { } b && b.OwnerId == p.OwnerId,
@@ -237,6 +237,33 @@ public static class ProjectSystem
             : w.Holding(p.TargetId) is { } uh && uh.OwnerId == p.OwnerId && uh.Buildings.Contains(p.DefId),
         _ => w.Galaxy?.System(p.TargetId) != null
     };
+
+    /// <summary>The world a site stands on, where it stands on one: the holding built on, the world of the system worked, the world of the
+    /// province, the world a venture works. None for a colony's site.</summary>
+    public static Holding? WorldOf(World w, Project p) => p.Kind switch
+    {
+        Project.Building => w.Holding(p.TargetId),
+        Project.Work => w.PlanetOf(SystemWorks.Parse(p.TargetId).systemId),
+        Project.Infrastructure => w.PlanetOf(p.TargetId),
+        Project.ProvinceWork => ProvinceSystem.Parse(p.TargetId) is var (ph, _) ? w.Holding(ph) : null,
+        Project.Upgrade => p.TargetId.Contains('@') ? ProvinceSystem.Parse(p.TargetId) is var (uph, _) ? w.Holding(uph) : null
+            : p.TargetId.Contains('#') ? w.PlanetOf(SystemWorks.Parse(p.TargetId).systemId) : w.Holding(p.TargetId),
+        Project.Expansion => w.Business(p.TargetId) is { } b ? w.PlanetOf(b.SystemId) : null,
+        _ => null
+    };
+    /// <summary>A site's fate where its world is lost or besieged, for its card on the Projects tab, with the choice the card offers (the
+    /// persona loop, round 2, K-10: "a great work's fate on a lost world, on the Projects card itself"); "" for a site in no danger.</summary>
+    public static string FateSays(World w, Project p)
+    {
+        var world = WorldOf(w, p); string where = world?.Name ?? "its world";
+        if (!StillPossible(w, p))
+            return p.Kind == Project.Expansion ? "The venture is no longer your house's: as the year turns the site is cleared and nothing comes back. Abandon it now and half of what was paid does."
+                : p.Kind == Project.Colony ? $"{w.PlanetOf(p.TargetId)?.Name ?? "The world"} is settled by another first: as the year turns the site is cleared and nothing comes back. Abandon it now and half of what was paid does."
+                : $"{where} is no longer your house's: what is built there is the holder's while they hold it. As the year turns the site is cleared and nothing comes back; abandon it now and half of what was paid does.";
+        if (world != null && world.OwnerId == p.OwnerId && w.Sieges.ContainsKey(world.Id))
+            return $"{where} is under siege: if it falls, the site falls with it, and what was paid is lost. Abandon it now and half of what was paid comes back; or hold the world.";
+        return "";
+    }
 
     /// <summary>The player's house is told that a thing it was building is finished, with the place to look at it.</summary>
     private static void Finished(World w, Project p)

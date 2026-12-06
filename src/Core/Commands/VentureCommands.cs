@@ -136,6 +136,7 @@ public sealed class RushProjectCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId); var p = w.Projects.FirstOrDefault(x => x.Id == _id); var house = actor != null ? w.House(actor.HouseId) : null;
         if (actor?.Alive != true || house == null || p == null || p.OwnerId != house.Id) return "no such project";
         if (p.CompanyId.Length > 0) return "the company builds at its own pace";
+        if (!ProjectSystem.StillPossible(w, p)) return "the site is lost with its world: abandon it for half of what was paid";   // round 2, K-10
         if (p.TurnsLeft <= 1) return ProjectSystem.DoneNextYear;
         if (p.Great) return "a great work is not bought outright: hasten it, and pay by the year";
         var rem = ProjectSystem.Remaining(p); int premium = ProjectSystem.RushPremium(w, p);

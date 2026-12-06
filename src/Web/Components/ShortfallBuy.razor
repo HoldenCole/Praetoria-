@@ -12,7 +12,8 @@
     <Plate Label="Buy the shortfall" Icon="trade" Small="@Small" CostIcon="credits" CostText="@(q.Exact > 0 ? Money.Exact(q.Exact) : "")"
            Locked="@(q.Refusal != null)" Disabled="@(q.Refusal != null)" ShowNeed="false" Need="@(q.Refusal ?? "")" Class="@("shortfall-buy" + (Class.Length > 0 ? " " + Class : ""))"
            Tip="@($"[trade] Buy the shortfall\nBuys {q.Says} on the Exchange for {Money.Exact(q.Exact)}, at the price the house pays, so that {What} can be begun.{(q.Refusal != null ? $"\nCannot now: {q.Refusal}." : "")}\nkey: Click to buy it")"
-           data-shortfall="@q.Says" data-shortfall-cost="@q.Exact" OnClick="() => G.Execute(new BuyShortfallCommand(pid, cost, G.Content!.Trade))" />
+           data-shortfall="@q.Says" data-shortfall-cost="@q.Exact" data-shortfall-asks="@(Asks(q.Exact, house) ? "1" : null)"
+           OnClick="() => BuyIt(pid, cost, q, house)" />
 }
 @code {
     /// <summary>What the thing asks for on the day it is begun (the first year's share of a project).</summary>
@@ -23,4 +24,16 @@
     [Parameter] public string What { get; set; } = "it";
     [Parameter] public bool Small { get; set; } = true;
     [Parameter] public string Class { get; set; } = "";
+
+    /// <summary>A purchase of more than this many credits, or of more than a quarter of what the treasury holds, is asked about before it
+    /// is made (the persona loop, round 2, K-14: "a buy of 1,610 should not sit where the confirm button was a moment before").</summary>
+    public const long AskOver = 1000; public const int AskOverPct = 25;
+    private static bool Asks(long exact, House house) => exact > AskOver || exact * 100 > Math.Max(0, house.Treasury.Total) * AskOverPct;
+    private void BuyIt(string pid, Resources cost, ShortfallQuote q, House house)
+    {
+        var buy = new BuyShortfallCommand(pid, cost, G.Content!.Trade);
+        if (Asks(q.Exact, house)) G.AskDo($"Buy {q.Says} for {Money.Exact(q.Exact)} credits?", $"The Exchange buys {q.Says} for the house at the price it pays: {Money.Exact(q.Exact)} credits, {Share(q.Exact, house)} of what the treasury holds, so that {What} can be begun.", "Buy the shortfall", buy);
+        else G.Execute(buy);
+    }
+    private static string Share(long exact, House house) => house.Treasury.Total <= 0 ? "more than all" : exact * 100 >= house.Treasury.Total * 100 ? "all" : $"{(int)Math.Round(exact * 100.0 / house.Treasury.Total)} in the hundred";
 }
