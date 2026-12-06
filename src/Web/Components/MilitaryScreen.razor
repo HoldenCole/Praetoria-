@@ -365,11 +365,11 @@
                         @if (NationSystem.ChairAsked(G.World!, wbn.Id) > 0 && wbn.MovedBy == house.Id)
                         {
                             @* the chair's purchase waits on the house that moved the war (round 1, D-21) *@
-                            string wid = warBeyond.Id; var askCtx = G.Ctx;
+                            string wid = warBeyond.Id; var askCtx = G.Ctx; string buysWhen = NationSystem.BuysNextYear(G.World!, wid) ? "at the end of next year" : "at this year's end";
                             var speak = new ChairPeaceSayCommand(G.World!.ProtagonistId, wid, "peace", G.Content!.Nations); var more = new ChairPeaceSayCommand(G.World!.ProtagonistId, wid, "year", G.Content!.Nations);
-                            <WarnStrip Icon="dove" Bad="true" Lead="@($"The chair will buy peace for {Money.Show(NationSystem.ChairPrice(wbd))} at this year's end.")" Class="mil-strip" data-chair-peace="@wid">
+                            <WarnStrip Icon="dove" Bad="true" Lead="@($"The chair will buy peace for {Money.Show(NationSystem.ChairPrice(wbd))} {buysWhen}.")" Class="mil-strip" data-chair-peace="@wid">
                                 <ChildContent>
-                                    @($"You moved this war, and the tally stands {wbn.ScoreNation} to {wbn.ScoreReach} against the Reach: {wbd.Threshold} ahead loses it. {(NationSystem.YearMoreAsked(G.World!, wid) ? "You asked a year more: if the tally turns by the year's end, the war goes on." : "Speak for the peace and it is made now; ask a year more and the chair waits, and buys it then only if the tally still stands against the Reach. Say nothing, and it is bought at the year's end.")}")
+                                    @($"You moved this war, and the tally stands {wbn.ScoreNation} to {wbn.ScoreReach} against the Reach: {wbd.Threshold} ahead loses it. {ChairSays(G.World!, wid)}")
                                     <span class="mn-orders">
                                         <Plate Label="Speak for the peace" Small="true" Icon="dove" Locked="@(speak.Refusal(askCtx) != null)" Disabled="@(speak.Refusal(askCtx) != null)" ShowNeed="false" Need="@Cap(speak.Refusal(askCtx) ?? "")" Tip="[dove] Speak for the peace\nThe chair buys it now, and the line says you spoke for it." OnClick="() => G.Execute(speak)" />
                                         <Plate Label="Ask a year more" Small="true" Icon="hourglass" CostIcon="public-speaker" CostText="@NationSystem.YearMoreCost.ToString()" Locked="@(more.Refusal(askCtx) != null)" Disabled="@(more.Refusal(askCtx) != null)" ShowNeed="false" Need="@Cap(more.Refusal(askCtx) ?? "")" Tip="@($"[hourglass] Ask a year more\n{NationSystem.YearMoreCost} influence. The chair waits a year; if the tally still stands against the Reach at its end, the peace is bought then.")" OnClick="() => G.Execute(more)" />
@@ -1022,6 +1022,11 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     /// <summary>A war on a nation on the house's own account is asked first, as a war on a house is (round 1, D-14: "a war on a house gets a
     /// full 'Before it is done' box with forces and fuel; a war on a 24-hull nation gets none"): their hulls to yours, who else will fight,
     /// what the Senate may do, and the staff's estimate of the fleets and the fuel.</summary>
+    /// <summary>What the mover may still say before the chair buys the peace, and when it will (round 1, D-21).</summary>
+    private static string ChairSays(World w, string nationId) => !NationSystem.YearMoreAsked(w, nationId)
+        ? "Speak for the peace and it is made now; ask a year more and the chair waits, and buys it then only if the tally still stands against the Reach. Say nothing, and it is bought at the year's end."
+        : NationSystem.BuysNextYear(w, nationId) ? "You asked a year more: the chair waits until the end of next year, and if the tally turns by then, the war goes on."
+        : "You asked a year more, and this is the year: if the tally turns by its end, the war goes on.";
     private void AskOwnWar(string nationId)
     {
         var w = G.World!; var c = G.Content!; var me = w.Protagonist!; var house = w.House(me.HouseId)!; var n = w.Nation(nationId); var d = c.Nations.Def(nationId);

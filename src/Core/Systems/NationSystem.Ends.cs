@@ -41,6 +41,8 @@ public sealed partial class NationSystem
     public const int YearMoreCost = 2;
     public static int ChairAsked(World w, string nationId) => w.Counter(ChairAskKey + nationId);
     public static bool YearMoreAsked(World w, string nationId) => w.Counter(ChairYearKey + nationId) > 0;
+    /// <summary>A year more was asked this year: the chair buys at the end of the next, not this one's.</summary>
+    public static bool BuysNextYear(World w, string nationId) => YearMoreAsked(w, nationId) && w.Turn <= w.Counter(ChairYearKey + nationId);
     /// <summary>What the chair will pay to buy the peace of a war lost beyond, from its own treasury.</summary>
     public static int ChairPrice(NationDef d) => d.Tribute * 3;
 
@@ -49,10 +51,18 @@ public sealed partial class NationSystem
     /// year in brief said nothing at all"). True while the peace waits on the mover.</summary>
     private static bool WaitsOnMover(World w, Nation n, NationDef d, string? mine)
     {
-        if (mine == null || n.WarOf.Length > 0 || n.MovedBy != mine || ChairAsked(w, n.Id) > 0) return false;   // the player's house is heard; another mover has no say to wait on
-        w.WorldCounters[ChairAskKey + n.Id] = w.Turn;
+        if (mine == null || n.WarOf.Length > 0 || n.MovedBy != mine) return false;   // the player's house is heard; another mover has no say to wait on
         var chair = RegionSystem.CapitalHolder(w); string mover = w.House(n.MovedBy)?.Name ?? n.MovedBy;
         string why = $"{d.Name} stands {n.ScoreNation} to {n.ScoreReach}, {n.ScoreNation - n.ScoreReach} ahead of the Reach, and the war counts as lost at {d.Threshold} ahead";
+        if (ChairAsked(w, n.Id) > 0)
+        {
+            // asked once: let go, the chair buys at the year's end it named; a year more asked, it waits out that year too, once
+            if (!YearMoreAsked(w, n.Id) || w.Turn > w.Counter(ChairYearKey + n.Id) + 1) return false;
+            w.Log($"The chair waits the year {mover} asked for: {why}. It buys peace at this year's end unless the tally turns.");
+            w.Tell("warn", $"The chair waits the year you asked for: {why}. It buys peace at this year's end unless the tally turns.", "military:abroad", n.HouseId);
+            return true;
+        }
+        w.WorldCounters[ChairAskKey + n.Id] = w.Turn;
         w.Log($"The war with {d.Name} is going to be lost: {why}. The chair{(chair != null ? $" of {chair.Name}" : "")} will buy peace for {Money.Credits(ChairPrice(d))} at this year's end, unless the tally turns; {mover}, who moved the war, is heard first.");
         if (n.MovedBy == mine)
             w.Tell("warn", $"You moved the war with {d.Name}, and it is going to be lost: {why}. The chair{(chair != null ? $" of {chair.Name}" : "")} will buy peace for {Money.Credits(ChairPrice(d))} at this year's end. Speak for the peace and it is made now, or ask a year more ({YearMoreCost} influence): if the tally turns, the war goes on. The choice is under Military, Beyond.", "military:abroad", n.HouseId);

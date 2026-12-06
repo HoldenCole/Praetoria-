@@ -118,6 +118,9 @@ public class NationTests
         var w = Seeded(); var fs = Fleets(); var ns = Nations(fs); NationSystem.DeclareWar(w, Content.Nations, "concord", "vega");
         var n = w.Nation("concord")!; n.ScoreNation = 10; var chair = w.House("aurelian")!; chair.Treasury.Credits = 100; int legit = chair.Legitimacy;
         w.Turn++; ns.Tick(w);
+        // the player's house moved it: the chair's purchase waits the year on the mover's say (round 1, D-21), and is made at its end
+        Assert.True(n.AtWar); Assert.True(NationSystem.ChairAsked(w, "concord") > 0); Assert.Equal(100, chair.Treasury.Credits);
+        w.Turn++; ns.Tick(w);
         Assert.False(n.AtWar); Assert.True(w.HasFlag("war_lost_abroad")); Assert.Equal(100 - 18, chair.Treasury.Credits); Assert.Equal(legit - NationSystem.LegitimacyDefeat, chair.Legitimacy); Assert.Equal(1, w.Counter(NationSystem.LostCounter));
     }
 

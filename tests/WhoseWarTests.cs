@@ -77,9 +77,10 @@ public class WhoseWarTests
     {
         var (w, ns, _, _, mine, _) = Start(); var n = w.Nation("vashti")!; var d = Content.Nations.Def("vashti")!;
         NationSystem.DeclareWar(w, Content.Nations, "vashti", mine.Id); n.Ruler!.Nature = "warlike"; n.ScoreNation = d.Threshold; Year(w, ns);
+        Assert.True(n.AtWar); Assert.True(NationSystem.ChairAsked(w, "vashti") > 0); Year(w, ns);   // the mover is heard first (round 1, D-21)
         Assert.False(n.AtWar); Assert.True(n.Ruler.Great); Assert.Equal(1, w.Counter(NationSystem.GreatAcclaimedCounter + ":vashti")); Assert.True(w.HasFlag("great_ruler_raised:vashti"));
         var (w2, ns2, _, _, mine2, _) = Start(); var n2 = w2.Nation("vashti")!;
-        NationSystem.DeclareWar(w2, Content.Nations, "vashti", mine2.Id); n2.ScoreNation = d.Threshold; Year(w2, ns2);
+        NationSystem.DeclareWar(w2, Content.Nations, "vashti", mine2.Id); n2.ScoreNation = d.Threshold; Year(w2, ns2); Year(w2, ns2);
         Assert.False(n2.AtWar); Assert.False(n2.Ruler!.Great);
     }
 

@@ -797,8 +797,8 @@ Built 2026-11-19 on the owner's answer to decision 21: "Peace can be negotiated 
 ### The war score
 
 Every war with a nation has a score from -100 to +100. It is how far the tally stands toward the lead that ends the
-war: +100 when the Reach is ahead by what makes them sue, -100 when it is behind by what beats it. A nation's card
-shows it, with the tally it comes from.
+war: +100 when the Reach is ahead by what makes them sue, -100 when it is behind by what beats it. Since round 1 no screen
+shows it: every screen says the tally it comes from, and each term as the lead it wants (below, "One scale: the tally").
 
 ### Won
 
@@ -1068,6 +1068,69 @@ Measured with a passive player over 8 starts, 3 seeds, 30 years each (the senate
 peaces were voted, and three of those came to a house that had moved the war and was not moving the peace, which spoke for each. The keep and the tribute come when a house that took worlds sees the war turn,
 or the score win a tribute, before the peace is moved: rare without a player who moves wars. Counters: `peace_say:<answer>`,
 `worlds_kept_at_peace`. Tests: `tests/WishPeaceCTests.cs`.
+
+## Wars beyond in the record, one scale, the victor's terms and the chair's purchase
+
+Built 2026-12 for round 1 of the persona loop (brief D: D-12, D-14, D-16, D-19, D-21). The war gamer fought the Senate's war on the
+Vashti Khanates (lost by the chair) and then his own (won), and neither was listed once it ended; the score was said on two scales
+in one paragraph; the war he won was imposed with no terms box; and the chair bought peace in a war he moved without a word to him.
+
+### Wars beyond in the record
+Every war with a nation is written down as the year turns (`World.BeyondWars`, `BeyondWar`; `NationSystem.Record.cs`): whose it is
+(a house's own, or the Reach's and who moved it in the Senate), the tally each year, the battles on the map and how many the Reach
+won, each house's battles and wins, and the worlds of theirs the Reach holds and of the Reach's they hold. When the war ends its
+record is kept with the peace and the chronicle's line of how it ended, dated as the year it ended (`EndedAtTurn`, `EndedYear`).
+Military, Wars, "Your wars" lists the house's wars beyond beside its wars with houses, ended ones too, each opening its record year by
+year (`NationSystem.RecordOf`, `RecordSays`, `YearSays`), and the page's count of wars counts them. A war beyond is the house's when
+it is the house's own; or the Reach's, on the map (it is fought in everyone's space), or one the house fought in or moved. Another
+house's own war is never the player's, and the "at war" count counts only the house's own (the reader of science fiction's S-9: House
+Pike's war with the Free Cities of Thessar was listed as his). A war begun this year, whose first year has not turned, is read from
+the nation as it stands.
+
+### Your own war, asked first
+"Make war on your own account" asks before it is done, as a war on a house does: their hulls to yours in commission, that only your
+house will be at war with them and theirs will come for yours alone, what it costs in their regard, that the Senate may vote that you
+stop, and the staff's estimate of the war with its fuel. The headline says whose war it is: "Your house is at war with The Vashti
+Khanates on its own account", "House Pike, not your house, is at war with ... on its own account", or "The Reach is at war with ...".
+
+### One scale: the tally
+The war score of −100 to +100 (above, "Negotiated or won") is reckoned as before, but no screen shows it now: everything is said on
+the tally, "5 to 0", with "6 ahead wins it, and 6 behind loses it". Each term is said as the lead in the tally it wants
+(`NationSystem.LeadFor`, `Ahead`: "3 ahead", "2 behind", "level"), and the war's terms are a small table on the Beyond tab
+(`TermsTable`): the score now, to win, to lose, then each term, what it gives, the lead it wants, and whether they would take it now.
+A refusal says it the same way ("they will not hear of it: the tally is level, and that wants 4 ahead"), and so do the nation's card
+(`PeaceNow`), the Senate's peace (`SenatePeace`), the questions of the year and the academy's page on the war score. A warlike or great
+ruler's stubbornness shows as a greater lead for the same terms ("One of the great asks more for the same terms: tribute wants 5
+ahead").
+
+### The victor's terms
+The house whose fleets are winning a war beyond, or whose own war it is, sets the terms the nation is made to take when it sues, from
+a box on the Beyond tab (`NationSystem.WinTerms`; `PeacePostureCommand`): **tribute, and keep what you took** ("300 credits a year to
+your house for 20 years, 6,000 credits in all; and your house keeps what it took: The Long Grass"), or **a client of the Reach and of
+your house** (the tribute and a share to your house while the treaty holds; its ruler keeps the chair and every world goes back to
+it). A client is had only of a nation beaten decisively (its capital taken, the tally twice what makes it sue, or three in four of its
+hulls gone), and only of one on the map; the box says so. When it sues, the house is told the terms it set and what they give, or
+that it set a client and the nation was not beaten decisively, so it pays tribute.
+
+### The chair's purchase, and the mover's say
+When the tally stands the threshold against the Reach in a Senate war that the player's house moved, the chair does not buy peace at
+once (`NationSystem.Ends.cs`). The mover is told ("You moved the war with The Vashti Khanates, and it is going to be lost: they stand 6
+to 0, 6 ahead of the Reach, and the war counts as lost at 6 ahead. The chair of House Aurelian will buy peace for 900 credits at this
+year's end"), with an alert and a strip on the Beyond tab, and may answer (`ChairPeaceSayCommand`):
+
+- **Speak for the peace**: it is bought now.
+- **Ask a year more**, for 2 influence spent in the Senate: the chair waits out the next year too, once, and buys only if the tally
+  still stands against the Reach then.
+- **Let it go**: the chair buys at the year's end.
+
+If the tally turns in the meantime, the chair buys no peace and the war goes on. The line of the loss says who paid, how much, why it
+counted as lost and what the mover said: "The war with The Vashti Khanates is lost: they stand 6 to 0, and 6 ahead loses it for the
+Reach. The chair of House Aurelian buys peace for 900 credits from its own treasury, and the Reach is shamed. House Castellan, who
+moved the war, asked a year more, and the year did not turn it." A war moved by another house is bought at once, as before: there is
+no say of the player's to wait on.
+
+Tests: `tests/R1BattlesDTests.cs` (D12, D16, D19, D21), with `WhoseWarTests`, `NationTests` and `KhanateTests` waiting the year on
+the mover.
 
 ## What is yours to decide
 
