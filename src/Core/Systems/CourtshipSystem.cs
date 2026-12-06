@@ -29,13 +29,17 @@ public static class CourtshipSystem
         KinAsksFlag = "kin_asks_leave", KinElopedFlag = "kin_eloped", ForbiddenFlag = "match_forbidden", RememberedFlag = "wedding_remembered";
     /// <summary>The head of the player's spouse's family (the house the spouse was born to, if they live in the player's), re-reckoned
     /// every year so that a report can bind them (docs/events/family.md); and how often a marriage is remembered.</summary>
-    public const string InLawChar = "in_law"; public const int RememberEvery = 10;
+    public const string InLawChar = "in_law"; public const int RememberEvery = 5, RememberFrom = 10;
+    /// <summary>The years the marriage will have stood in the year its day is remembered ({years:wedding_years} in the report).</summary>
+    public const string WeddingYearsKey = "wedding_years";
+    /// <summary>Whether a marriage of so many years keeps its day: the tenth, and every fifth after it.</summary>
+    public static bool RoundYear(int years) => years >= RememberFrom && years % RememberEvery == 0;
     // character flags re-reckoned every year, so an event can bind the person
     public const string CourtedChar = "courted", RivalChar = "rival_suitor", WidowedChar = "widowed", ElopedChar = "eloped_kin";
     public const int KinAdult = 18, LeaveWaitYears = 3, WillNotBelow = 15, UnwillingWish = 25;
     public const string WarmthCounter = "marriage_warmth", StandingCounter = "courtship_standing", OpenedCounter = "marriages_opened";
-    private static readonly string[] TickFlags = { CourtingFlag, RivalFlag, SuitFlag, BetrothedFlag, MarriedFlag, WarmFlag, ColdFlag, EstrangedFlag };
-    private static readonly string[] DeedFlags = { JustWedFlag, LoveMatchFlag, JiltedFlag, ElopedFlag, DivorcedFlag, BetrothalBrokenFlag, ExposedFlag, WidowedFlag, SuitRefusedFlag, KinAsksFlag, KinElopedFlag, ForbiddenFlag, RememberedFlag };
+    private static readonly string[] TickFlags = { CourtingFlag, RivalFlag, SuitFlag, BetrothedFlag, MarriedFlag, WarmFlag, ColdFlag, EstrangedFlag, RememberedFlag };
+    private static readonly string[] DeedFlags = { JustWedFlag, LoveMatchFlag, JiltedFlag, ElopedFlag, DivorcedFlag, BetrothalBrokenFlag, ExposedFlag, WidowedFlag, SuitRefusedFlag, KinAsksFlag, KinElopedFlag, ForbiddenFlag };
 
     /// <summary>What telling one of the house who has asked your leave to wait costs with them.</summary>
     public const int WaitRegard = 3;
@@ -1144,7 +1148,9 @@ public static class CourtshipSystem
         w.WorldCounters[StandingCounter] = own.Where(c => c.SuitorId == p.Id).Select(c => Standing(w, c)).DefaultIfEmpty(0).Max();
         if (pm != null)
         {
-            if (w.Turn > pm.Since && (w.Turn - pm.Since) % RememberEvery == 0) Mark(w, RememberedFlag);
+            // the year now opening is a round year of the marriage (10, 15, 20...): the day is remembered in that year and no other (the
+            // persona playtest, round 2, M-14: it came "a round number of years" on the eleventh)
+            if (RoundYear(w.Turn + 1 - pm.Since)) { w.WorldFlags.Add(RememberedFlag); w.WorldCounters[WeddingYearsKey] = w.Turn + 1 - pm.Since; }
             if (DynastySystem.Spouse(w, p) is { } spouse)
             {
                 string theirs = spouse.HouseId == p.HouseId && spouse.BornHouseId.Length > 0 ? spouse.BornHouseId : spouse.HouseId;

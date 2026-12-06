@@ -403,4 +403,30 @@ public class R2PeopleMTests
         me.Stress = 50; var whole = ChoiceStakes.Items(ev.Choice("share_the_weight")!, ectx, me).Single(i => i.Kind == "stress");
         Assert.Equal("−12", whole.Figure); Assert.Equal("strain", ChipLines.Beside(w, whole));
     }
+
+    // ---------------- M-14: the wedding remembered in its round year, and the locked answer says why ----------------
+
+    [Fact]
+    public void The_wedding_is_remembered_only_in_a_round_year_says_how_many_and_a_locked_answer_says_why()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var spouse = DynastySystem.Spouse(w, me); if (spouse == null) { var sp = Person(w, Other(w, mine), "the_spouse", me.Sex == "female" ? "male" : "female", 35); CourtshipSystem.Wed(w, me, sp, CourtshipSystem.Love, log: false); spouse = sp; }
+        var m = w.MarriageOf(me.Id)!; int wed = m.Since;
+        var remembered = new List<int>();
+        for (int y = 1; y <= 26; y++)
+        {
+            w.Turn = wed + y - 1; CourtshipSystem.Tick(w); w.Turn++;   // the year's turn, then the year that opens
+            if (w.HasFlag(CourtshipSystem.RememberedFlag)) { remembered.Add(w.Turn - wed); Assert.Equal(w.Turn - wed, w.Counter(CourtshipSystem.WeddingYearsKey)); }
+        }
+        Assert.Equal(new[] { 10, 15, 20, 25 }, remembered);
+        // the report says the years, not "a round number"
+        w.Turn = wed + 14; CourtshipSystem.Tick(w); w.Turn++;
+        var ectx = new EvalContext(w, new Binding(me.Id).With("spouse", spouse!.Id), TestContent.Rng(), Content);
+        string body = TextRenderer.Substitute(Content.Text("the_wedding_remembered")!.Body, ectx);
+        Assert.Contains("fifteen years since you were married", body); Assert.DoesNotContain("round number", body);
+        // the answer for a cold marriage, locked in a warm one, says what it needs
+        m.Warmth = 70; w.WorldFlags.Remove(CourtshipSystem.ColdFlag);
+        var lacks = ChoiceStakes.Unmet(Content.Event("the_wedding_remembered")!.Choice("say_what_has_gone_wrong")!, ectx);
+        Assert.Contains("only in a cold marriage: yours is " + CourtshipSystem.WarmthName(m), lacks);
+    }
 }

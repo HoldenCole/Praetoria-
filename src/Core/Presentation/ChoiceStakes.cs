@@ -316,6 +316,9 @@ public static class ChoiceStakes
             case WorldFlagCondition wf when wf.Flag == Systems.VoteMarks.ClientFlag: return want == wf.Value ? "needs a client house with no favour standing between it and yours, either way" : "";
             case WorldFlagCondition wf when wf.Flag == Systems.VoteMarks.SplittableFlag: return want == wf.Value ? "needs a house of that bench, not its leader, that would vote for the motion and has not declared" : "";
             case WorldFlagCondition wf when wf.Flag == Systems.ElectionSystem.CourtFlag: return want == wf.Value ? "needs another consul, of a third house, with a veto still to use this term" : "";
+            // the marriage's own state, in words (the persona playtest, round 2, M-14: "Not open to you as things stand" with no reason)
+            case WorldFlagCondition wf when wf.Flag == Systems.CourtshipSystem.ColdFlag: return want == wf.Value ? $"only in a cold marriage: yours is {(ctx.World.Protagonist is { } pm && ctx.World.MarriageOf(pm.Id) is { } mm ? Systems.CourtshipSystem.WarmthName(mm) : "not cold")}" : "not in a cold marriage";
+            case WorldFlagCondition wf when wf.Flag == Systems.CourtshipSystem.WarmFlag: return want == wf.Value ? $"only in a warm marriage: yours is {(ctx.World.Protagonist is { } pw && ctx.World.MarriageOf(pw.Id) is { } mw ? Systems.CourtshipSystem.WarmthName(mw) : "not warm")}" : "not in a warm marriage";
             case CounterCondition k when k.Key == Systems.LadderSystem.SuitPaidKey:   // only money that came can be sent back (persona playtest E1)
                 { int got = ctx.World.Counter(k.Key); return !want ? "" : got <= 0 ? "the ruling brought in nothing to send back" : $"the ruling brought in {Money.Credits(got)}, less than {Money.Credits(k.Value)}"; }
             default: return "";   // a flag, a counter, a turn: something that happened or did not, which the story has told

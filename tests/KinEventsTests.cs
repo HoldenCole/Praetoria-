@@ -225,7 +225,7 @@ public class KinEventsTests
     {
         var w = Base(); var senna = w.Char(Spouse)!; senna.BornHouseId = Theirs;   // she lives in the player's house and was born to Harrow
         var harrowHead = Economy.HeadOf(w, w.House(Theirs)!)!;
-        var m = w.MarriageOf(Me)!; m.Since = w.Turn - 10;
+        var m = w.MarriageOf(Me)!; m.Since = w.Turn + 1 - 10;   // the year that opens next is the tenth (round 2, M-14)
         CourtshipSystem.Tick(w);
         Assert.Contains(CourtshipSystem.InLawChar, harrowHead.Flags); Assert.True(w.HasFlag(CourtshipSystem.RememberedFlag));
         Assert.Single(w.Characters.Values, c => c.Flags.Contains(CourtshipSystem.InLawChar));
@@ -235,7 +235,7 @@ public class KinEventsTests
         Assert.DoesNotContain(CourtshipSystem.InLawChar, harrowHead.Flags); Assert.False(w.HasFlag(CourtshipSystem.RememberedFlag));
         // a spouse of the player's own house, born to it, has no other family
         var same = Base(); CourtshipSystem.Tick(same); Assert.DoesNotContain(same.Characters.Values, c => c.Flags.Contains(CourtshipSystem.InLawChar));
-        var nine = Base(); nine.MarriageOf(Me)!.Since = nine.Turn - 9; CourtshipSystem.Tick(nine); Assert.False(nine.HasFlag(CourtshipSystem.RememberedFlag));
+        var nine = Base(); nine.MarriageOf(Me)!.Since = nine.Turn + 1 - 9; CourtshipSystem.Tick(nine); Assert.False(nine.HasFlag(CourtshipSystem.RememberedFlag));
     }
 
     [Fact]
