@@ -291,11 +291,13 @@ public static class DisownSystem
         if (house.Id == w.Protagonist?.HouseId) w.Courtships.RemoveAll(c => c.SuitorId == who.Id || c.TargetId == who.Id);   // their matches are no longer the head's to allow
     }
 
-    /// <summary>They lay down what they held of a house they leave: its posts and its court, its fleets' commands and captaincies, and the
-    /// governing of its worlds.</summary>
-    private static void LayDown(World w, House house, Character who)
+    /// <summary>They lay down what they held of a house they leave: its posts and its court, its fleets' commands and captaincies, the
+    /// governing of its worlds, and a name put down for an office as one of its people (the persona playtest, round 2, M-07: a cousin
+    /// gone to a rival house was still listed under the player's rung and in the canvass).</summary>
+    internal static void LayDown(World w, House house, Character who)
     {
         house.Duties.RemoveAll(x => x.HolderId == who.Id); house.Court.RemoveAll(r => r.KinId == who.Id);
+        if (w.Candidacies.RemoveAll(cd => cd.CharacterId == who.Id) > 0) who.Flags.Remove(LadderSystem.StandingChar);
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id)) { if (f.AdmiralId == who.Id) f.AdmiralId = ""; if (f.CaptainId == who.Id) f.CaptainId = ""; }
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && h.GovernorId == who.Id)) h.GovernorId = "";
     }

@@ -223,4 +223,32 @@ public class R2PeopleMTests
         vera.Age = DynastySystem.OldAgeFrom; Assert.Equal("of old age", DynastySystem.NaturalCause(vera, 12));
         vera.Age = 30; Assert.Equal("of what ailed her", DynastySystem.NaturalCause(vera, 12));
     }
+
+    // ---------------- M-07: a cousin's defection told in order, and listed under the new house from that day ----------------
+
+    [Fact]
+    public void A_cousin_who_leaves_for_a_rival_house_is_told_in_order_and_is_of_the_new_house_from_that_day()
+    {
+        var (tc, w, me, mine, ctx) = Start("the_circling_heir");
+        foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && o.Id != me.Id)) w.Relationship(o.Id, me.Id).Disposition = 50;
+        var castor = w.Char("serval_castor")!; Assert.Equal(mine.Id, castor.HouseId);
+        Assert.Equal("your cousin", Kinship.Said(w, castor));   // the start's own word for him
+        castor.NatureTraits.Remove("Loyal"); castor.Flags.Remove(DynastySystem.HiddenFlag);
+        w.Relationship(castor.Id, me.Id).Disposition = -100; w.FamilyAutonomy = 1;
+        w.Candidacies.Add(new Candidacy { RungId = Content.Offices.Rungs[0].Id, CharacterId = castor.Id }); castor.Flags.Add(LadderSystem.StandingChar);
+        new FamilySystem().Tick(w);
+        Assert.NotEqual(mine.Id, castor.HouseId);
+        var to = w.House(castor.HouseId)!; var head = Economy.HeadOf(w, to)!;
+        // the line, in order, among the family's news
+        var told = w.News.Single(n => n.SubjectId == castor.Id && n.Text.Contains("has left"));
+        Assert.StartsWith($"Your cousin Castor Serval has left {mine.Name} for {to.Name}", told.Text);
+        Assert.EndsWith($"{head.Name} has taken him in.", told.Text);
+        Assert.Equal("dynasty", told.Target);   // the family's news in the brief, not BESIDES
+        // from that day he is of the new house everywhere: not in the house's rolls, nor standing for it, nor in the new house's line
+        Assert.DoesNotContain(castor.Id, mine.Members); Assert.Contains(castor.Id, to.Members);
+        Assert.DoesNotContain(w.Candidacies, cd => cd.CharacterId == castor.Id); Assert.DoesNotContain(LadderSystem.StandingChar, castor.Flags);
+        Assert.False(DisownSystem.OfTheBlood(castor));   // taken in, so the new head has nothing to strike out
+        DisownSystem.Tick(w);
+        Assert.DoesNotContain(w.Disownings, d => d.PersonId == castor.Id);
+    }
 }
