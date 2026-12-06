@@ -60,8 +60,13 @@ public static class FuelPlan
     /// count two shares while under way, and whatever they count where it comes to rest after.</summary>
     public sealed record Voyage(int Years, int BillNow, int BillUnderWay, int BillAfter, int Extra, string Says);
 
-    public static Voyage VoyageOf(World w, FleetRules rules, Fleet f, string destinationId, int years)
+    public static Voyage VoyageOf(World w, FleetRules rules, Fleet f, string destinationId, int years) => VoyageOf(w, rules, f, destinationId, years, null);
+
+    /// <summary>The same, at the pace (docs/MILITARY.md, "Several jumps a year"): under way a hull is a share and a share more for each jump
+    /// it makes in the year, so <paramref name="jumpsByYear"/> gives the jumps of each year of the voyage; null counts two shares a year.</summary>
+    public static Voyage VoyageOf(World w, FleetRules rules, Fleet f, string destinationId, int years, IReadOnlyList<int>? jumpsByYear)
     {
+        if (jumpsByYear is { Count: > 0 }) return Paced(w, rules, f, destinationId, jumpsByYear);
         int per = Math.Max(1, rules.FuelHullsPerUnit);
         var burning = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && FleetSystem.Burns(x)).ToList();
         int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => x.Strength * FleetSystem.FuelWeight(w, x));
@@ -78,5 +83,24 @@ public static class FuelPlan
               + (years > 0 ? $" for {Counted.Years(years)}, {extra} more in all" : "") + "."
               + (billAfter != billNow ? $" Where it comes to rest the house burns {billAfter} a year." : "");
         return new Voyage(years, billNow, billSea, billAfter, extra, says);
+    }
+
+    private static Voyage Paced(World w, FleetRules rules, Fleet f, string destinationId, IReadOnlyList<int> jumpsByYear)
+    {
+        int per = Math.Max(1, rules.FuelHullsPerUnit), years = jumpsByYear.Count;
+        var burning = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && FleetSystem.Burns(x)).ToList();
+        int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => x.Strength * FleetSystem.FuelWeight(w, x));
+        bool counts = FleetSystem.Burns(f) && !World.Outsider(f.OwnerId);
+        int mine = counts ? f.Strength * FleetSystem.FuelWeight(w, f) : 0, after = counts ? f.Strength * FleetSystem.FuelWeightAt(w, f.OwnerId, destinationId, false) : 0;
+        int billNow = BillOf(shares, hulls, per), billAfter = BillOf(shares - mine + after, hulls, per);
+        int Sea(int jumps) => counts ? f.Strength * (FleetSystem.FuelAtRest + Math.Max(1, jumps)) : 0;
+        var bills = jumpsByYear.Select(j => BillOf(shares - mine + Sea(j), hulls, per)).ToList();
+        int extra = bills.Sum(b => b - billNow), most = bills.Max(), jumpsAll = jumpsByYear.Sum();
+        string says = !counts ? (f.Company.Length > 0 ? "A free company fuels itself: the voyage costs your tanks nothing." : "The voyage costs your tanks nothing.")
+            : extra <= 0 ? $"Under way its {Counted.Hulls(f.Strength)} count a share each and one more for each jump of the year, and the house still burns {billNow} a year: the voyage costs no more fuel."
+            : $"Under way its {Counted.Hulls(f.Strength)} count a share each and one more for each jump of the year ({Counted.Jumps(jumpsAll)} in {Counted.Years(years)}): the house burns "
+              + (bills.Distinct().Count() == 1 ? $"{most} a year instead of {billNow}" : $"up to {most} a year instead of {billNow}") + $", {extra} more in all."
+              + (billAfter != billNow ? $" Where it comes to rest the house burns {billAfter} a year." : "");
+        return new Voyage(years, billNow, most, billAfter, extra, says);
     }
 }

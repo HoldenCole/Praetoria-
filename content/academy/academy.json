@@ -433,7 +433,7 @@
           "id": "lane",
           "group": "War",
           "term": "Lane",
-          "means": "One of the few ways between two stars that a ship can take; where there is no lane, there is no way. A lane is a year's journey: a ship must climb far out of a star's pull before it can take one, and fall as far in at the other end, and the crossing between is the shortest part. So a fleet goes a lane a year, and what the house knows of a far system is as old as the last ship from there.",
+          "means": "One of the few ways between two stars that a ship can take; where there is no lane, there is no way. A lane is a season's journey or more: a ship must climb far out of a star's pull before it can take one, and fall as far in at the other end, and the crossing between is the shortest part. So a fleet goes three lanes a year between the inner worlds, two on the rim and one into hostile, lawless or foreign space, and what the house knows of a far system is as old as the last ship from there.",
           "where": "galaxy"
       },
       {
@@ -763,7 +763,7 @@
         "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of Achilles. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
         "Supply is the third. A fleet is supplied within a lane of a world you hold, two with a depot. Beyond that its supply drains; low, it fights at four-fifths; at nothing, hulls desert. A campaign names an enemy world as the war's object for eight years: fleets near it are supplied and fight harder.",
         "Loyalty is the last. Crews are paid in credits and fuel and victories. Under thirty they will not sail; under fifteen they desert a hull a year. A commander can lead only so many hulls without strain, and that number grows with rank.",
-        "Fleets move on the Galaxy map, a lane a year. Everything else is on the Military screen."
+        "Fleets move on the Galaxy map, two or three lanes a year. Everything else is on the Military screen."
       ]
     },
     {

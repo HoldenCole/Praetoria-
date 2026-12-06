@@ -7,6 +7,9 @@ namespace Praetoria.Core.Data;
 /// seeding the RNG state so the run is reproducible (BuildSpec §1.5).</summary>
 public static class WorldBuilder
 {
+    /// <summary>A scenario character's flag: the Senate gave their house leave to stand in absence before the start.</summary>
+    public const string LeaveToStandFlag = "leave_to_stand_in_absence";
+
     public static World FromScenario(Scenario scenario, ulong seed)
     {
         var world = new World
@@ -73,6 +76,11 @@ public static class WorldBuilder
                 throw new ContentException($"Fleet '{fleet.Id}' sits in unknown system '{fleet.SystemId}'.");
             world.Fleets[fleet.Id] = fleet;
         }
+
+        // one the Senate gave leave to stand in absence before the start: the house may stand for office while its head commands a fleet
+        // away from the capital (round 1, J-09: the Old Lion starts in command of his own fleet, at his seat, and still stands for the chair)
+        foreach (var c in world.Characters.Values.OrderBy(c => c.Id, StringComparer.Ordinal))
+            if (c.Flags.Remove(LeaveToStandFlag)) world.WorldCounters[Systems.TriumphSystem.LeaveKey(c.HouseId)] = 0;
 
         // every navy sails with its tanks part full (GDD §17 fuel): ten helium-3 and two per hull, unless the scenario says more
         foreach (var house in world.Houses.Values)

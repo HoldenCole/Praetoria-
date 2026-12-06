@@ -397,6 +397,18 @@
 .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin: 0 var(--g-r) .5333rem calc(var(--g-l) + 3.6rem + .9333rem); }
 .mil-fleet.company > .mf-acts { margin-bottom: .9333rem; }
 .mf-move .mf-route { gap: .3rem .4rem; } .mf-route .mil-chip .ui-link { margin-left: .3rem; }
+/* the route system by system (round 1, J-02): name, who holds it, the danger there, and the season it comes there */
+.mf-legs { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 46rem; display: grid; gap: .1333rem; }
+.mf-legs li { display: grid; grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1.2fr) minmax(8rem, 1fr); gap: .5333rem; align-items: baseline; padding: .2rem .5333rem; border-left: 2px solid rgba(201, 166, 92, .25); font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.mf-legs li.stop { border-left-color: var(--brass, #c9a65c); }
+.mf-legs li.danger { border-left-color: #c4472f; }
+.mf-legs .lg-n { color: var(--ink); display: inline-flex; align-items: center; gap: .3rem; }
+.mf-legs .lg-w { text-align: right; }
+.mf-say { flex: 1 1 18rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+@media (max-width: 760px) {
+  .mf-legs li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mf-legs .lg-w { text-align: left; }
+}
 .mil-table.fuel td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 @container mil (max-width: 46rem) {
   .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin-left: var(--g-l); }

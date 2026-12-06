@@ -139,16 +139,20 @@ public class WishFleetBTests
         var a = Hulls(w, house.Id, 8, seat);
         ReadinessBook.Begin(w, a, ReadinessBook.Raised, 100);
         int was = a.Readiness; a.Readiness -= 15; ReadinessBook.Note(w, a, ReadinessBook.Fuel, was);
-        int years = StaffEstimate.Years(w, a, far); Assert.Equal(w.Galaxy!.Hops(seat, far, MoveFleetCommand.Barred(w, house.Id)), years);
-        int fall = StaffEstimate.FallAYear(Content.Fleets, w, a);
-        var (arrive, says) = StaffEstimate.Readiness(w, Content.Fleets, a, years);
-        Assert.Equal(Math.Max(0, 85 - fall * years), arrive);
-        Assert.Contains("Readiness 85 now (dry tanks −15", says); Assert.Contains($"{arrive} when it comes there", says);
+        // round 1, J-01: a fleet makes several jumps a year, so the estimate is by the jump (a jump a lane) and the years are the route's
+        var legs = StaffEstimate.Legs(w, a, far, null, Content.Fleets);
+        Assert.Equal(w.Galaxy!.Hops(seat, far, MoveFleetCommand.Barred(w, house.Id)), legs.Count);
+        int years = StaffEstimate.Years(w, a, far, null, Content.Fleets); Assert.Equal(FleetSystem.YearsOf(legs), years); Assert.True(years <= legs.Count);
+        int fall = StaffEstimate.FallAJump(Content.Fleets, w, a);
+        var (arrive, says) = StaffEstimate.Readiness(w, Content.Fleets, a, legs);
+        int wear = FleetSystem.WearOf(w, Content.Fleets, a, legs); Assert.True(wear >= fall * legs.Count);
+        Assert.Equal(Math.Max(0, 85 - wear), arrive);
+        Assert.Contains("Readiness 85 now (dry tanks −15", says); Assert.Contains($"falls {fall} a jump", says); Assert.Contains($"{arrive} when it comes there", says);
         string move = StaffEstimate.Move(w, Content.Fleets, a, far);
-        Assert.StartsWith(says, move); Assert.Contains(FuelPlan.VoyageOf(w, Content.Fleets, a, far, years).Says, move);
-        // with a stop on the way the years are the legs' sum
+        Assert.StartsWith(says, move); Assert.Contains(FuelPlan.VoyageOf(w, Content.Fleets, a, far, years, FleetSystem.JumpsByYear(legs)).Says, move);
+        // with a stop on the way the jumps are the legs' sum
         string stop = w.Galaxy.Path(seat, far)[1];
-        Assert.Equal(w.Galaxy.Hops(seat, stop, MoveFleetCommand.Barred(w, house.Id)) + w.Galaxy.Hops(stop, far), StaffEstimate.Years(w, a, stop, new[] { far }));
+        Assert.Equal(w.Galaxy.Hops(seat, stop, MoveFleetCommand.Barred(w, house.Id)) + w.Galaxy.Hops(stop, far), StaffEstimate.Jumps(w, a, stop, new[] { far }, Content.Fleets));
         // before a war: each fleet's readiness with its causes, and what a year of war burns
         string war = StaffEstimate.War(w, Content.Fleets, house.Id, 0);
         Assert.Contains($"{a.Name}, readiness 85 (dry tanks −15", war); Assert.Contains(FuelPlan.For(w, Content.Fleets, house.Id, 0).WarSays, war);
@@ -205,10 +209,12 @@ public class WishFleetBTests
         Assert.Null(order.Refusal(ctx)); order.Execute(ctx);
         Assert.Equal(new[] { a, b }, f.Waypoints); Assert.Equal(a, f.DestinationId);
         Assert.Contains("then " + w.Galaxy!.System(b)!.Name, order.Said(w));
-        w.Turn++; tc.Fleets.Tick(w);   // one lane: it comes to the first stop and sails on
-        Assert.Equal(a, f.SystemId); Assert.Equal(b, f.DestinationId); Assert.Equal(new[] { b }, f.Waypoints);
-        Assert.Contains(w.History, h => h.Text.Contains("sails on for " + w.Galaxy.System(b)!.Name));
+        // at the pace (round 1, J-01: several jumps a year) it comes to the first stop and sails on in the same year, and comes to the second
+        // in the month the staff reckoned: within the year if both jumps fit in it, else the next
+        var legs = FleetSystem.Plan(w, Content.Fleets, f, a, new[] { b }); Assert.Equal(new[] { a, b }, legs.Select(l => l.SystemId));
         w.Turn++; tc.Fleets.Tick(w);
+        Assert.Contains(w.History, h => h.Text.Contains("sails on for " + w.Galaxy.System(b)!.Name));
+        if (legs[^1].Month >= 12) { Assert.Equal(b, f.DestinationId); Assert.Empty(f.Waypoints); w.Turn++; tc.Fleets.Tick(w); }
         Assert.Equal(b, f.SystemId); Assert.False(f.Moving); Assert.Empty(f.Waypoints);
     }
 
@@ -272,11 +278,13 @@ public class WishFleetBTests
         Assert.Contains(HouseAccounts.Keeps(w, house), l => l.what == "the pay of " + d.Name && l.cost.Credits == d.Price);
         w.Turn++; credits = house.Treasury.Credits; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal(credits - d.Price, house.Treasury.Credits); Assert.Equal(house.Id, c.HiredBy);
-        // the peace: it leaves with its hulls, and is free to be hired again
+        // the peace: it leaves with its hulls at once, as the hire box says, and is free to be hired again (round 1, J-11: it used to stay
+        // until the next turn's reckoning, and longer)
         tc.Fleets.MakePeace(w, house.Id, foe.Id, terms: false);
-        w.Turn++; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal("", c.HiredBy); Assert.False(w.Fleets.ContainsKey(f.Id)); Assert.Equal(d.Hulls, c.Ships.Values.Sum());
-        Assert.Contains(w.News, n => n.Text.Contains("have left your service: the war is over"));
+        Assert.Contains(w.News, n => n.Text.Contains("have left your service: the war it was hired for is over"));
+        credits = house.Treasury.Credits; w.Turn++; FreeCompanySystem.Tick(w, Content.Companies);
+        Assert.Equal(credits, house.Treasury.Credits);   // and its pay stops
     }
 
     [Fact]

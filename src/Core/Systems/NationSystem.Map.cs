@@ -268,8 +268,7 @@ public sealed partial class NationSystem
             string? to = turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound);
             if (!IsGuard(n, f)) bound.Add(to ?? f.SystemId);
             if (to == null || to == f.SystemId) continue;
-            int eta = w.Galaxy!.Hops(f.SystemId, to, Commands.MoveFleetCommand.Barred(w, house.Id)); if (eta <= 0) continue;
-            f.DestinationId = to; f.Eta = eta; f.Voyage = eta;
+            if (!FleetSystem.SetCourse(w, f, to, _fleets.Rules)) continue;   // at the pace, as every fleet sails (docs/MILITARY.md, "Several jumps a year")
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
             {
                 Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n);

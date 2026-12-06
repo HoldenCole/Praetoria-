@@ -149,10 +149,11 @@ public class WishScaleDTests
             foreach (var word in new[] { "god", "temple", "priest", "faith", "pray", "holy", "sacred", "church", "worship", "divine" })
                 Assert.DoesNotContain(word, t.Means.Split(' ', ',', '.', ';', ':').Select(x => x.ToLowerInvariant()));
         }
-        Assert.Contains("a fleet goes a lane a year", lane.Means);
+        Assert.Contains("a fleet goes three lanes a year between the inner worlds, two on the rim and one into hostile", lane.Means);   // round 1, J-01: several jumps a year
         Assert.Contains("a hull laid up burns none", helium.Means);
 
-        // a fleet sent one lane is under way a year, and one sent two lanes two (MoveFleetCommand: the voyage is the lanes it crosses)
+        // a fleet sent one lane is there within the year, and one sent two lanes takes the months of both lanes (round 1, J-01: the pace;
+        // MoveFleetCommand: the voyage is the lanes it crosses, each in the months its lane takes)
         var (w, tc) = Start("the_old_lion", 1); tc.BeginTurn();
         string mine = w.Protagonist!.HouseId;
         var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine && !f.Moving && f.Strength > 0).OrderBy(f => f.Id, StringComparer.Ordinal).First();
@@ -162,10 +163,11 @@ public class WishScaleDTests
         var far = g.Systems.Keys.Where(s => g.Hops(from, s) == 2).OrderBy(s => s, StringComparer.Ordinal).First();
         var ctx = new CommandContext(w, TestContent.Rng());
         Assert.True(new CommandExecutor().TryExecute(new MoveFleetCommand(w.ProtagonistId, fleet.Id, near, Content.Fleets), ctx));
-        Assert.Equal(1, fleet.Eta);
-        fleet.DestinationId = ""; fleet.Eta = 0; fleet.Voyage = 0;   // called back before it sails, and sent further
+        Assert.Equal(1, fleet.Eta); Assert.Single(fleet.Route);
+        fleet.DestinationId = ""; fleet.Eta = 0; fleet.Voyage = 0; fleet.Route.Clear();   // called back before it sails, and sent further
         new MoveFleetCommand(w.ProtagonistId, fleet.Id, far, Content.Fleets).Execute(ctx);
-        Assert.Equal(2, fleet.Eta);
+        var legs = FleetSystem.Plan(w, Content.Fleets, fleet, far); Assert.Equal(2, legs.Count); Assert.Equal(2, fleet.Route.Count);
+        Assert.Equal(FleetSystem.YearsOf(legs), fleet.Eta);
 
         // and every navy of two hulls or more burns helium-3 every year, whether it sails or lies in port; a hull laid up burns none
         int burn = FleetSystem.FuelBillFor(w, mine, Content.Fleets.FuelHullsPerUnit);

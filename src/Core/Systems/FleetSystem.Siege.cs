@@ -156,7 +156,7 @@ public sealed partial class FleetSystem
                 besieger.Treasury.Manpower -= men;
                 int roll = SiegeRoll(w, h, s, Storm); bool carried = roll < chance;
                 int loss = StormLoss(walls, carried, hulls); LoseHulls(w, s.BesiegerId, h.SystemId, loss);
-                foreach (var f in Stormers(w, h, s.BesiegerId)) f.Readiness = Math.Max(0, f.Readiness - StormReadiness);
+                foreach (var f in Stormers(w, h, s.BesiegerId)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - StormReadiness); ReadinessBook.Note(w, f, ReadinessBook.StormOf(h.Name), was); }
                 w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
                 if (carried)
                 {

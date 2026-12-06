@@ -22,7 +22,8 @@ public class DepthTests
     {
         var (content, w) = Fresh("the_old_lion");
         Assert.Equal(68, w.Protagonist!.Age);
-        Assert.Equal("corvin_castellan", w.Fleets["fleet_castellan"].AdmiralId);
+        Assert.Equal("aurel_castellan", w.Fleets["fleet_castellan"].AdmiralId);   // the start is the Old Lion's: he commands his own fleet, his heir is its captain (round 1, J-09)
+        Assert.Equal("corvin_castellan", w.Fleets["fleet_castellan"].CaptainId);
         Assert.Equal(2, w.Fleets["fleet_castellan"].Ships["cruiser"]);
         Assert.Equal(4, w.Fleets["fleet_castellan"].Strength);
         Assert.Equal("corvin_castellan", DynastySystem.FindHeir(w, w.Protagonist)!.Id);

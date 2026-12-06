@@ -30,25 +30,26 @@ public class FleetTests
     }
 
     [Fact]
-    public void MoveOrder_TakesOneJumpPerTurn_AndErodesReadiness()
+    public void MoveOrder_MakesSeveralJumpsAYear_AndErodesReadinessByTheJump()
     {
+        // round 1, J-01: a fleet makes several jumps a year by the lanes (it was one a year), and is worn by the jump
         var (content, w) = Fresh();
         var sys = new FleetSystem(content.Fleets);
         var ctx = new CommandContext(w, TestContent.Rng());
-        var cmd = new MoveFleetCommand(w.ProtagonistId, "fleet_vega", "drake_crossing", content.Fleets);   // tessaly→anvil→drake_crossing = 2
+        var f = w.Fleets["fleet_vega"]; int was = f.Readiness;
+        var legs = FleetSystem.Plan(w, content.Fleets, f, "drake_crossing");   // tessaly, then one of two systems, then drake_crossing = 2
+        Assert.Equal(2, legs.Count); Assert.Equal("drake_crossing", legs[^1].SystemId);
+        Assert.Equal(1, FleetSystem.YearsOf(legs));
+        var cmd = new MoveFleetCommand(w.ProtagonistId, "fleet_vega", "drake_crossing", content.Fleets);
         Assert.True(cmd.CanExecute(ctx));
         new CommandExecutor().TryExecute(cmd, ctx);
 
-        var f = w.Fleets["fleet_vega"];
-        Assert.True(f.Moving);
-        Assert.Equal(2, f.Eta);
-        sys.Tick(w);
-        Assert.True(f.Moving);
-        Assert.Equal("tessaly", f.SystemId);
-        Assert.Equal(95, f.Readiness);
+        Assert.True(f.Moving); Assert.Equal(legs.Select(l => l.SystemId), f.Route);
+        Assert.Equal(1, f.Eta); Assert.Equal(2, f.JumpsNext);
         sys.Tick(w);
         Assert.False(f.Moving);
         Assert.Equal("drake_crossing", f.SystemId);
+        Assert.Equal(was - 2 * content.Fleets.ReadinessDecayMoving, f.Readiness);
     }
 
     [Fact]
@@ -97,12 +98,20 @@ public class FleetTests
         var cmd = new RaiseFleetCommand(w.ProtagonistId, "vega_barony", content.Fleets, content.ShipClasses, "frigate", content.Titles);
         Assert.True(cmd.CanExecute(ctx));
         new CommandExecutor().TryExecute(cmd, ctx);
+        // round 1, J-05: a frigate takes half a year on the slips, paid as it is laid down, and joins as the year turns
+        Assert.Equal(1, w.Fleets["fleet_vega"].Strength);
+        var order = Assert.Single(w.YardOrders); Assert.Equal(6, order.Months); Assert.Equal(1, order.Instalments);
+        Assert.Equal(14, house.Treasury.Materials);
+        var sys = new FleetSystem(content.Fleets, content.Holdings, content.ShipClasses);
+        sys.Tick(w);
+        Assert.Empty(w.YardOrders);
         Assert.Equal(2, w.Fleets["fleet_vega"].Strength);           // reinforced the squadron already at Tessaly
         Assert.Equal(2, w.Fleets["fleet_vega"].Ships["frigate"]);  // the default composition was materialised
-        Assert.Equal(14, house.Treasury.Materials);
 
+        house.Treasury.Materials = 20; house.Treasury.Manpower = 10; house.Treasury.Credits = 10;
         w.Fleets["fleet_vega"].DestinationId = "anvil"; w.Fleets["fleet_vega"].Eta = 1;   // away → a new squadron is founded
         new CommandExecutor().TryExecute(new RaiseFleetCommand(w.ProtagonistId, "vega_barony", content.Fleets, content.ShipClasses, "frigate", content.Titles), ctx);
+        sys.Tick(w);
         Assert.Equal(2, w.Fleets.Values.Count(f => f.OwnerId == "vega"));
         Assert.Equal(2, w.Counter("ships_raised"));
 

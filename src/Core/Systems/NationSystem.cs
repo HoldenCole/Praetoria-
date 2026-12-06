@@ -387,7 +387,7 @@ public sealed partial class NationSystem
             n.Strength = Math.Max(0, n.Strength - Math.Max(1, (int)Math.Ceiling(committed * WinStrengthLoss)));
             n.ScoreReach += ScorePerBattle; f.Plunder += d.Wealth; f.ExpeditionWins += 1;
             w.WorldCounters[WinsKey(house.Id, n.Id)] = w.Counter(WinsKey(house.Id, n.Id)) + 1;
-            { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessWin); ReadinessBook.Note(w, f, ReadinessBook.Battle, was); } f.Veterancy = Math.Min(_fleets.Rules.VeterancyMax, f.Veterancy + 1); f.Loyalty = Math.Min(100, f.Loyalty + _fleets.Rules.LoyaltyWin);
+            { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessWin); ReadinessBook.Note(w, f, ReadinessBook.AbroadAgainst(d.Name), was); } f.Veterancy = Math.Min(_fleets.Rules.VeterancyMax, f.Veterancy + 1); f.Loyalty = Math.Min(100, f.Loyalty + _fleets.Rules.LoyaltyWin);
             if (theirs != null)
             {
                 theirs.Defeats++;
@@ -422,7 +422,7 @@ public sealed partial class NationSystem
             int lost = Math.Max(1, (int)Math.Ceiling(f.Strength * LossHullLoss));
             for (int i = 0; i < lost && f.Strength > 1; i++) FleetSystem.ShedHull(w, f);
             n.ScoreNation += ScorePerBattle;
-            { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.Battle, was); } f.Loyalty = Math.Max(0, f.Loyalty - _fleets.Rules.LoyaltyLoss);
+            { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.AbroadAgainst(d.Name), was); } f.Loyalty = Math.Max(0, f.Loyalty - _fleets.Rules.LoyaltyLoss);
             if (theirs != null) { theirs.Victories++; theirs.Skill = Math.Min(9, theirs.Skill + 1); }
             w.Log($"{f.Name} is beaten in the space of {d.Name}{(theirs != null ? $" by {Styled(d, theirs, false)}" : "")}: {lost} hull{(lost == 1 ? "" : "s")} lost against {committed}. The tally stands {n.ScoreReach} to {n.ScoreNation}.");
             if (f.OwnerId == mine) w.WorldFlags.Add("expedition_defeat");
@@ -538,6 +538,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         foreach (var h in w.Houses.Keys.ToList()) { w.WorldCounters.Remove(WinsKey(h, n.Id)); w.WorldCounters.Remove(FoughtKey(h, n.Id)); }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is recalled: the war is over");
         FleetSystem.RefreshWarFlags(w);   // a war with a nation on the map ends the house's enmity with it (World.EnemiesOf)
+        FreeCompanySystem.Released(w);   // and a free company hired for it leaves at its peace (round 1, J-11)
     }
 
     /// <summary>Was this war the player's house's own, for the reports of its peace (docs/events/war.md)? It was if it was the house's

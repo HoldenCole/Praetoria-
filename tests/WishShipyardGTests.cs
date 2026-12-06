@@ -58,7 +58,8 @@ public class WishShipyardGTests
         var carrier = view.Class("carrier")!;
         Assert.Contains("a shipyard world", carrier.Needs);
         Assert.Contains("the rank of", carrier.Needs);
-        Assert.Contains("no queue", Shipyard.HowLong);
+        Assert.Contains("on the slips", Shipyard.HowLong);   // round 1, J-05: each class takes its time, and the yard keeps a queue
+        Assert.Contains("half a year", frigate.Build); Assert.Equal(6, frigate.Months);
     }
 
     [Fact]
@@ -78,6 +79,11 @@ public class WishShipyardGTests
         Assert.Contains(into.Name, yard.Joins);
         int before = into.Strength;
         Assert.True(new CommandExecutor().TryExecute(new RaiseFleetCommand(p.Id, yard.HoldingId, Content.Fleets, Content.ShipClasses, "frigate", Content.Titles, 3), ctx));
+        // round 1, J-05: they go on the slips, and the yard's queue says when they will be ready; they join as the year turns
+        Assert.Equal(before, w.Fleets[into.Id].Strength);
+        var slip = Assert.Single(Shipyard.Of(w, Content, ctx).Slips); Assert.Equal("3 frigates", slip.What); Assert.Equal($"the summer of year {w.Turn}", slip.Ready);
+        Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " lays down 3 frigates at " + yard.Name, StringComparison.Ordinal));
+        new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses).Yards(w);
         Assert.Equal(before + 3, w.Fleets[into.Id].Strength);
         var after = Shipyard.Of(w, Content, ctx);
         Assert.Contains(after.ThisYear, t => t.StartsWith(into.Name + " takes on 3 frigates at " + yard.Name, StringComparison.Ordinal));
@@ -95,6 +101,7 @@ public class WishShipyardGTests
         Assert.Contains("new squadron", yard.Joins);
         var had = w.Fleets.Keys.ToHashSet();
         Assert.True(new CommandExecutor().TryExecute(new RaiseFleetCommand(p.Id, yard.HoldingId, Content.Fleets, Content.ShipClasses, "corvette", Content.Titles), ctx));
+        new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses).Yards(w);   // round 1, J-05: built through the year as it turns
         var made = w.Fleets[Assert.Single(w.Fleets.Keys.Except(had))];
         Assert.Equal((yard.SystemId, Shipyard.NewSquadronReadiness, 1), (made.SystemId, made.Readiness, made.Strength));
         Assert.Contains(Shipyard.Of(w, Content, ctx).ThisYear, t => t.StartsWith(house.Name + " lays down a squadron at " + yard.Name, StringComparison.Ordinal));

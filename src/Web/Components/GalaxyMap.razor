@@ -55,7 +55,7 @@
                 <span class="ob-chev" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /></svg></span>
                 <div class="ob-text"><div class="ob-name"><b>@selectedFleet.Name</b> is picked: @Counted.Hulls(selectedFleet.Strength) @(selectedFleet.Moving ? "under way" : "at " + here).</div>
                     <div class="ob-line">
-                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in year @(w.Turn + Math.Max(1, selectedFleet.Eta)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : "No enemy fleet is known to be there.")</span>
+                    @if (bound != null) { <span>It is bound for @(pos.TryGetValue(bound, out var dn) ? dn.Name : bound), there in @(Praetoria.Core.Systems.FleetSystem.ThereIn(w, selectedFleet, G.Content!.Fleets) is { Length: > 0 } tin ? tin : "year " + (w.Turn + Math.Max(1, selectedFleet.Eta) - 1)). @(boundOdds != null ? Praetoria.Core.Systems.FleetSystem.Say(boundOdds) : "No enemy fleet is known to be there.")</span>
                         <span class="@(fsys.Fed(w, selectedFleet, bound) ? "muted" : "warn")" data-supply-forecast="1">@(" " + fsys.SupplySays(w, selectedFleet, bound))</span> }
                     else if (selectedFleet.Moving) { <span>It is beyond the Reach.</span> }
                     else if (move == null) { <span class="muted">Right-click a world to send it there, or click one to see the way first@(inside != null ? "; inside a system, right-click anywhere in it" : "").</span> }
@@ -217,7 +217,7 @@
                         {
                             <Row Name="@f.Name" Class="fleet-line">
                                 <Picture><span class="fl-pic moving" style="--fc:@(f.IsPlayer ? "#e9b949" : f.AccentColor)"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /><path class="f" d="M11 2.2 L11 14.6 L2 19 Z" /></svg></span></Picture>
-                                <Sub>@(f.IsPlayer ? "Yours" : f.OwnerHouseName) · on its way here, @Counted.Years(f.Eta) off</Sub>
+                                <Sub>@(f.IsPlayer ? "Yours" : f.OwnerHouseName) · on its way here, @Off(f)</Sub>
                                 <Cells><span class="ui-cell" title="Hulls"><Icon Name="fleet" Tone="ivory" Size="16" /><b>@f.Strength</b><i class="fw">@FigureWords.Of("fleet", f.Strength.ToString())</i></span></Cells>
                             </Row>
                         }
@@ -405,6 +405,8 @@
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>The map's own window closes: no system picked, no list of regions.</summary>
     private void CloseSide() { _systemId = null; _regions = false; }
+    /// <summary>How far off a fleet under way is, said by the season it comes: "there in the summer of year 9".</summary>
+    private string Off(MapFleet f) => G.World!.Fleets.TryGetValue(f.FleetId, out var x) && Praetoria.Core.Systems.FleetSystem.ThereIn(G.World!, x, G.Content!.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta) + " off";
     /// <summary>All the player's fleets, wherever they are (docs/VISUAL_SYSTEM.md 5.3, fleets as rows with the fleet token): click one to pick it.</summary>
     private RenderFragment YourFleets(IReadOnlyList<MapFleet> fleets, IReadOnlyDictionary<string, MapNode> pos, IReadOnlySet<string>? listed = null) => __builder =>
     {
@@ -416,7 +418,7 @@
             {
                 <Row Name="@f.Name" Class="@("fleet-line" + (f.FleetId == _fleetId ? " selected" : ""))" On="@(f.FleetId == _fleetId)" OnClick="() => ClickFleet(f)" Tip="Click to pick it">
                     <Picture><span class="fl-pic" style="--fc:#e9b949"><svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z" /><path class="f" d="M11 2.2 L11 14.6 L2 19 Z" /></svg></span></Picture>
-                    <Sub>@(pos.TryGetValue(f.SystemId, out var at) ? at.Name : f.SystemId)@if (f.Moving) { <span>, bound for @(pos.TryGetValue(f.DestinationId, out var d2) ? d2.Name : f.DestinationId), @Counted.Years(f.Eta) off</span> } · readiness @f.Readiness</Sub>
+                    <Sub>@(pos.TryGetValue(f.SystemId, out var at) ? at.Name : f.SystemId)@if (f.Moving) { <span>, bound for @(pos.TryGetValue(f.DestinationId, out var d2) ? d2.Name : f.DestinationId), @Off(f)</span> } · readiness @f.Readiness</Sub>
                     <Cells><span class="ui-cell" title="Hulls"><Icon Name="fleet" Tone="ivory" Size="16" /><b>@f.Strength</b><i class="fw">@FigureWords.Of("fleet", f.Strength.ToString())</i></span></Cells>
                 </Row>
             }
@@ -543,6 +545,17 @@
         return route;
     }
     /// <summary>The stops a fleet of yours under way sails on to, after the leg it is on: drawn on the map after its voyage.</summary>
+    /// <summary>The systems a fleet under way passes through to where it is bound, from where it lies (round 1, J-02: the map draws the
+    /// route through the systems, not a straight line); empty for a fleet at rest or on a voyage reckoned the old way.</summary>
+    private static string[] PathOf(World w, MapFleet f) => w.Fleets.TryGetValue(f.FleetId, out var x) && x.Moving && x.Route.Count > 0 ? new[] { x.SystemId }.Concat(x.Route).ToArray() : Array.Empty<string>();
+    /// <summary>The way on from where a fleet of the player's is bound through its later stops, lane by lane ("Stop there and go on").</summary>
+    private static string[] ViaPath(World w, MapFleet f)
+    {
+        var stops = Via(w, f); if (stops.Length == 0 || w.Galaxy == null) return Array.Empty<string>();
+        var way = new List<string> { f.DestinationId }; string at = f.DestinationId;
+        foreach (var s in stops) { var leg = w.Galaxy.Path(at, s); if (leg.Count < 2) { way.Add(s); } else way.AddRange(leg.Skip(1)); at = s; }
+        return way.ToArray();
+    }
     private static string[] Via(World w, MapFleet f) => f.IsPlayer && w.Fleets.TryGetValue(f.FleetId, out var x) && x.Moving && x.Waypoints.Count > 1 && x.Waypoints[0] == x.DestinationId ? x.Waypoints.Skip(1).ToArray() : Array.Empty<string>();
     private void ClickFleet(MapFleet f) { if (f.IsPlayer) { _fleetId = _fleetId == f.FleetId ? null : f.FleetId; } _systemId = f.SystemId; }
     /// <summary>The next of your fleets (or the one before), picked and brought into view: the F key (docs/QOL_PLAYTEST.md, item 5).
@@ -688,7 +701,7 @@
             bool reach = selectedFleet != null && (selectedFleet.SystemId == l.A || selectedFleet.SystemId == l.B);
             return new { a = l.A, b = l.B, front, reach };
         }).ToList();
-        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), eta = f.Eta, confidence = f.Confidence }).ToList();
+        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence }).ToList();
         var rg = regions.Select(r => new { id = r.Id, name = r.Name, culture = r.Culture, cx = r.CX, cy = r.CY, top = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Min(), bottom = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Max(), accent = r.AccentColor, dominant = r.DominantHouseName, loyalty = 100 - r.Unrest, ring = r.Ring, allegiance = r.Allegiance, lawlessness = r.Lawlessness, free = r.FreeMarch, state = r.StateName, stateWar = r.StateAtWar }).ToList();
         var rings = GalaxyProjection.Rings(w);
         // the way to the picked world, lane by lane, through the stops planned (the first leg routes around a held gate, as the order does)

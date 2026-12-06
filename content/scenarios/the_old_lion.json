@@ -77,9 +77,10 @@
       },
       "ambition": "master_the_senate",
       "flags": [
-        "wed"
+        "wed",
+        "leave_to_stand_in_absence"
       ],
-      "//": "The Old Lion. An Admiral past his prime, two years from the mortality curve's steep part. Every turn is borrowed."
+      "//": "The Old Lion. An Admiral past his prime, two years from the mortality curve's steep part. Every turn is borrowed. He starts in command of his own fleet (round 1, J-09), and the Senate gave him leave long ago to stand for office in absence while he commands it."
     },
     {
       "id": "helene_castellan",
@@ -133,7 +134,7 @@
       "flags": [
         "wed"
       ],
-      "//": "The heir: able, impatient, and already commanding the house fleet."
+      "//": "The heir: able, impatient, and flag captain of the house fleet his father still commands."
     },
     {
       "id": "ysolde_castellan",
@@ -433,7 +434,8 @@
         "frigate": 2,
         "cruiser": 2
       },
-      "admiral": "corvin_castellan"
+      "admiral": "aurel_castellan",
+      "captain": "corvin_castellan"
     },
     {
       "id": "fleet_oriel",

@@ -104,8 +104,11 @@
     if (!dry && m.Fleets.Count > 0 && firstBattle == null && ours > 0 && (avgLoyal < 40 || avgSupply < 50 || avgReady < 50)) { story += avgLoyal < 40 ? " The crews are wavering." : avgSupply < 50 ? " The fleets are short of supply." : " The fleets are not ready to fight."; }
     string condition = m.Fleets.Count == 0 ? "No fleet" : avgLoyal < 30 ? "Will not sail" : avgSupply < 40 ? "Short of supply" : avgReady < 50 ? "Not ready" : avgLoyal < 50 ? "Wavering" : "Ready";
     string conditionTone = condition == "Ready" ? "good" : condition is "Wavering" or "Not ready" ? "warn" : "bad";
-    string StatusOf(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf) && lf.LaidUp ? "laid up" : f.Away.Length > 0 ? "beyond the Reach" : f.Loyalty < 30 ? "will not sail" : dry ? "cannot sail" : f.Moving ? $"under way · {Counted.Jumps(f.Eta)}" : f.Supply < 40 ? "short of supply" : f.Readiness < 50 ? "not ready" : "ready";
-    string StatusTone(FleetLine f) => f.Away.Length > 0 || f.Moving ? "" : f.Loyalty < 30 || dry ? "bad" : f.Supply < 40 || f.Readiness < 50 ? "warn" : "good";
+    string StatusOf(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf) && lf.LaidUp ? "laid up" : f.Away.Length > 0 ? "beyond the Reach" : f.Loyalty < 30 ? "will not sail" : dry && Burns(f) ? "cannot sail" : f.Moving ? $"under way · {Counted.Jumps(Left(f))}" : f.Supply < 40 ? "short of supply" : f.Readiness < 50 ? "not ready" : "ready";
+    bool Burns(FleetLine f) => !w.Fleets.TryGetValue(f.Id, out var bf) || FleetSystem.Burns(bf);   /* a free company keeps and fuels itself: dry tanks of the house do not hold it (round 1, J-15) */
+    int Left(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf2) ? FleetSystem.JumpsLeft(lf2) : f.Eta;
+    string There(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var tf) && FleetSystem.ThereIn(w, tf, c.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta);
+    string StatusTone(FleetLine f) => f.Away.Length > 0 || f.Moving ? "" : f.Loyalty < 30 || (dry && Burns(f)) ? "bad" : f.Supply < 40 || f.Readiness < 50 ? "warn" : "good";
     bool atWar = m.Wars.Count > 0 || nations.Any(n => n.AtWar) || firstBattle != null || w.CivilWar != null;
     int hostileNear = near.Count(x => x.hostile), freshBattles = w.Battles.Count(b => b.Involves(house.Id) && b.Turn >= w.Turn - 1), asks = w.ServiceAsks.Count(a => a.Turn >= w.Turn - 1);
     var hiredOut = MercenarySystem.HiredOutBy(w, house.Id).ToList();
@@ -441,7 +444,7 @@
                         bool hostile = Hostile(f); var (x, y) = spots[f.FleetId];   /* beside its system, clear of every system and every other fleet */
                         <g class="fleet @(f.IsPlayer ? "mine" : hostile ? "enemy" : "other")" transform="translate(@F(x),@F(y))" style="--fc:@(hostile ? "#e0553f" : f.AccentColor)">
                             <path d="M-9 6 L0 -13 L9 6 L0 1 Z" style="fill:@(hostile ? "#c4472f" : f.AccentColor)" /><rect x="-13" y="9" width="26" height="21" rx="1.5" class="flp" />@((MarkupString)$"<text y=\"25.5\" class=\"fl\">{f.Strength}</text>")
-                            <title>@f.Name · @f.OwnerHouseName · @Counted.Hulls(f.Strength)@(f.IsPlayer ? "" : $" · confidence {f.Confidence}%")@(f.Moving ? $" · under way, {Counted.Jumps(f.Eta)}" : "")</title>
+                            <title>@f.Name · @f.OwnerHouseName · @Counted.Hulls(f.Strength)@(f.IsPlayer ? "" : $" · confidence {f.Confidence}%")@(f.Moving ? $" · under way, {Counted.Jumps(w.Fleets.TryGetValue(f.FleetId, out var pf) ? FleetSystem.JumpsLeft(pf) : f.Eta)}" : "")</title>
                         </g>
                     }
                     @* the names, most wanted first, each where it overlaps no other name and no fleet's mark; a name with no clear place is
@@ -587,7 +590,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                         @Token(m.HouseAccent, fleet.LaidUp)
                         <div class="mf-id">
                             <div class="mf-nm"><b>@f.Name</b><span class="mil-st @StatusTone(f)">@StatusOf(f)</span></div>
-                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {Counted.Years(f.Eta)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")</div>
+                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {There(f)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")</div>
                         </div>
                         <span class="mf-adm" title="@(f.AdmiralName == null ? NoAdmiralSays(f) : $"Admiral {f.AdmiralName}: {admSays}")">
                             @if (adm != null) { <Portrait Id="@adm.Id" Name="@adm.Name" Sex="@adm.Sex" Age="@adm.Age" Alive="@adm.Alive" Accent="@(w.House(adm.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" Titled="false" /> } else { <Portrait Size="40" Height="48" EmptyGlyph="office-chair" Name="No admiral" /> }

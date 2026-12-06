@@ -17,6 +17,7 @@
                 <button class="@(k == Value ? "on" : "")" role="option" data-v="@k" aria-selected="@(k == Value ? "true" : "false")" @onclick="() => Choose(k)">
                     @if (o.PersonId.Length > 0) { <Portrait Id="@o.PersonId" Name="@o.Text" Sex="@o.Sex" Age="@o.Age" Accent="@o.Accent" Size="24" Height="28" Opens="false" /> }
                     else if (o.EmptyGlyph.Length > 0) { <Portrait Size="24" Height="28" EmptyGlyph="@o.EmptyGlyph" Opens="false" /> }
+                    else if (o.Icon.Length > 0) { <Icon Name="@o.Icon" Tone="brass" Size="13" /> }
                     @o.Text
                     @if (o.Note.Length > 0) { <small>@o.Note</small> }
                 </button>
@@ -25,7 +26,7 @@
     }
 </span>
 @code {
-    public sealed record Option(string Key, string Text, string Note = "", string PersonId = "", string Sex = "", int Age = 30, string Accent = "#d4a23e", string EmptyGlyph = "", string Group = "");
+    public sealed record Option(string Key, string Text, string Note = "", string PersonId = "", string Sex = "", int Age = 30, string Accent = "#d4a23e", string EmptyGlyph = "", string Group = "", string Icon = "");
     [Parameter] public IReadOnlyList<Option> Options { get; set; } = Array.Empty<Option>();
     [Parameter] public string Value { get; set; } = "";
     [Parameter] public string Placeholder { get; set; } = "Choose";

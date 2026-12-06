@@ -420,9 +420,12 @@ public class PlaythroughFixTests
         int voyage = f.Eta; Assert.Equal(voyage, f.Voyage);
         // struck out the same year: it never left
         new RecallFleetCommand(me.Id, f.Id).Execute(ctx); Assert.False(f.Moving); Assert.Equal(home, f.SystemId);
-        // two years out, it takes two to come home
-        move.Execute(ctx); f.Eta -= 2; Assert.Equal(2, RecallFleetCommand.YearsBack(f)); new RecallFleetCommand(me.Id, f.Id).Execute(ctx);
-        Assert.True(f.Moving); Assert.Equal(home, f.DestinationId); Assert.Equal(2, f.Eta); Assert.NotNull(new RecallFleetCommand(me.Id, f.Id).Refusal(ctx));
+        // two jumps out, it sails back the way it came and takes as long as that way takes (round 1, J-01: a fleet makes several jumps a
+        // year, so the way back is reckoned by its route, not by years)
+        move.Execute(ctx); f.SystemId = f.Route[1]; f.Route.RemoveRange(0, 2);
+        int back = RecallFleetCommand.YearsBack(w, f); Assert.True(back >= 1); new RecallFleetCommand(me.Id, f.Id).Execute(ctx);
+        Assert.True(f.Moving); Assert.Equal(home, f.DestinationId); Assert.Equal(w.Galaxy.Hops(f.SystemId, home), f.Route.Count); Assert.Equal(back, f.Eta);
+        Assert.NotNull(new RecallFleetCommand(me.Id, f.Id).Refusal(ctx));
     }
 
     [Fact]
