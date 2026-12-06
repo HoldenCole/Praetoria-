@@ -105,7 +105,7 @@ const RULES = [
     }
     // the minimap's tooltip comes on a hover and goes on a click elsewhere with no move of the pointer (N-02)
     if (await page.$('.mm canvas')) {
-      await page.hover('.mm canvas'); await page.waitForTimeout(700);
+      await page.mouse.move(2, H - 2); await page.hover('.mm canvas'); await page.waitForTimeout(700);   // from elsewhere: a tooltip comes only to a pointer that moved onto it
       const shown = await tipDepth();
       await page.evaluate(() => { const b = document.querySelector('.rail-btn'); if (b) b.click(); }); await page.waitForTimeout(300);
       const after = await tipDepth();

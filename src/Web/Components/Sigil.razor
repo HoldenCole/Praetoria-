@@ -1,3 +1,4 @@
+@inject GameClient G
 @* A house's marks (docs/VISUAL_SYSTEM.md 4.16 and 3.4), from its id and its colour, so every house has a stable, distinct mark without
    any art asset. The arms (the default): a shield in the house colour with its charge in ivory and a dark keyline, used at 26px in the
    bar, in lists of houses and on map tooltips. Mode "seal": an uneven disc of wax in the house colour, a pressed ring, the shield and
@@ -7,7 +8,7 @@
 @switch (Mode)
 {
     case "seal":
-        <svg class="sigil house-seal" width="@Rem(Size)" height="@Rem(Size)" viewBox="0 0 100 100" aria-label="the seal of @HouseId">
+        <svg class="sigil house-seal" width="@Rem(Size)" height="@Rem(Size)" viewBox="0 0 100 100" aria-label="the seal of @Who">
             <defs><radialGradient id="@("wx" + Key)" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="@Mix(Accent, "#fff3d6", .45)" /><stop offset=".45" stop-color="@Mix(Accent, "#000", .06)" /><stop offset=".8" stop-color="@Mix(Accent, "#000", .38)" /><stop offset="1" stop-color="@Mix(Accent, "#000", .6)" /></radialGradient></defs>
             <polygon points="@WaxEdge" fill="url(#@("wx" + Key))" stroke="rgba(0,0,0,.65)" stroke-width="1.2" />
             <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(30,18,4,.5)" stroke-width="3.2" /><circle cx="49.3" cy="49.3" r="35" fill="none" stroke="rgba(255,236,190,.35)" stroke-width="1.2" />
@@ -19,7 +20,7 @@
         </svg>
         break;
     case "standard":
-        <svg class="sigil house-standard" width="@Rem(Size)" height="@Rem(Size * 150 / 64)" viewBox="0 0 64 150" aria-label="the standard of @HouseId">
+        <svg class="sigil house-standard" width="@Rem(Size)" height="@Rem(Size * 150 / 64)" viewBox="0 0 64 150" aria-label="the standard of @Who">
             <defs>
                 <linearGradient id="@("cl" + Key)" x1="0" x2="1"><stop offset="0" stop-color="@Mix(Cloth, "#000", .55)" /><stop offset=".18" stop-color="@Cloth" /><stop offset=".36" stop-color="@Mix(Cloth, "#000", .3)" /><stop offset=".6" stop-color="@Mix(Cloth, "#fff", .1)" /><stop offset=".82" stop-color="@Mix(Cloth, "#000", .35)" /><stop offset="1" stop-color="@Mix(Cloth, "#000", .6)" /></linearGradient>
                 <linearGradient id="@("cv" + Key)" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45" /><stop offset=".14" stop-color="#000" stop-opacity="0" /><stop offset=".8" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".5" /></linearGradient>
@@ -39,7 +40,7 @@
         </svg>
         break;
     default:
-        <svg class="sigil" width="@Rem(Size)" height="@Rem(Size)" viewBox="0 0 40 44" aria-label="sigil of @HouseId">
+        <svg class="sigil" width="@Rem(Size)" height="@Rem(Size)" viewBox="0 0 40 44" aria-label="the arms of @Who">
             <defs><linearGradient id="@("sg" + Key)" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="@Mix(Accent, "#fff3d6", .18)" /><stop offset="1" stop-color="@Mix(Accent, "#000", .3)" /></linearGradient></defs>
             <path d="@Shield" fill="url(#@("sg" + Key))" stroke="#000" stroke-width="2.4" />
             <path d="@Shield" fill="none" stroke="#e6c77a" stroke-width="1.1" />
@@ -50,6 +51,8 @@
 
 @code {
     [Parameter] public string HouseId { get; set; } = "";
+    /// <summary>Whose marks these are, by name, for a reader that speaks the page: "House Castellan", "The Vashti Khanates", never "nation_vashti".</summary>
+    private string Who => G.World is { } w ? w.House(HouseId)?.Name ?? w.NationOfHouse(HouseId)?.Name ?? HouseId.Replace('_', ' ') : HouseId.Replace('_', ' ');
     [Parameter] public string Accent { get; set; } = "#888";
     [Parameter] public int Size { get; set; } = 28;
     /// <summary>"arms" (the default), "seal" or "standard".</summary>
