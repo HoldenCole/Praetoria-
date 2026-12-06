@@ -389,7 +389,9 @@ public class WhoseWarTests
         // a warlike ruler asks fifteen points more for the same terms, and one of the great twenty-five
         n.ScoreReach = 2; n.Ruler!.Nature = "warlike"; Assert.Equal(15, NationSystem.Stubborn(n)); Assert.Equal(NationSystem.TermsTerritory + 15, NationSystem.Needs(n, "territory")); Assert.Equal("white", NationSystem.Best(n, d));
         n.Ruler.Great = true; Assert.Equal(25, NationSystem.Stubborn(n)); Assert.Equal(NationSystem.TermsTribute + 25, NationSystem.Needs(n, "tribute"));
-        Assert.Contains("War score", NationSystem.PeaceNow(w, n, d, mine.Id)); Assert.Contains("One of the great asks 25 points more", NationSystem.PeaceNow(w, n, d, mine.Id));
+        // said on the one scale, the tally (round 1, D-16): the great one's twenty-five points more is a greater lead for tribute
+        Assert.Contains("War score: the tally is", NationSystem.PeaceNow(w, n, d, mine.Id)); Assert.Contains($"One of the great asks more for the same terms: tribute wants {NationSystem.Ahead(NationSystem.LeadFor(n, d, "tribute"))}", NationSystem.PeaceNow(w, n, d, mine.Id));
+        Assert.DoesNotContain("+100", NationSystem.PeaceNow(w, n, d, mine.Id));
     }
 
     [Fact]

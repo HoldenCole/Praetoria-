@@ -550,7 +550,7 @@ public static class Questions
                 Key = PeaceSay + ":" + m.Id, Kind = PeaceSay, Title = "The Senate's Peace: Your Say", Scene = "senate", Due = m.ProposedTurn + 1,
                 Body = $"{mover?.Name ?? "A house"} has moved a peace with {d.Name}. Your house moved that war in the Senate, and the chamber will hear you before it votes, at the end of the year.\n"
                      + $"As the war stands, the peace would be made on these terms: {NationSystem.TermsName(best)}. {held}",
-                Facts = $"War score {NationSystem.WarScore(n, d):+0;−0;0} (the tally is {n.ScoreReach} to {n.ScoreNation}). The count as it stands: {f} for, {a} against.",
+                Facts = $"The tally is {n.ScoreReach} to {n.ScoreNation}, {NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}; {NationSystem.SuesAt(n, d)} ahead wins it. The count as it stands: {f} for, {a} against.",
                 Lapse = "Left unanswered, the Senate votes the peace without hearing your house, and counts it as it leans.",
                 Go = "senate:chamber", GoSays = "See it on the Senate's docket", Answers = answers,
             });

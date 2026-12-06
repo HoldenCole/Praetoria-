@@ -154,7 +154,7 @@ public sealed record NationCard(string Id, string Name, string Temper, string De
     int Threshold, int Tribute, int Wealth, int Distance, int SubduedUntil, int Wars, bool RaidedLately, int Expeditions, Option War,
     string Ruler = "", string RulerNature = "", string Commander = "", int CommanderSkill = 0, string Marches = "", string Guard = "", int Nearest = 0,
     bool OnMap = false, bool Fallen = false, string Capital = "", string Worlds = "", string Fleets = "", string Occupied = "", string Lost = "",
-    int HoldYears = 3, string Manner = "", string Ransom = "", string Watch = "", string WhoseWar = "", IReadOnlyList<Option>? Orders = null);
+    int HoldYears = 3, string Manner = "", string Ransom = "", string Watch = "", string WhoseWar = "", IReadOnlyList<Option>? Orders = null, int LosesAt = 0);
 /// <summary>A battle about to be joined at the turn's end: our fleets share a system with an enemy's. <see cref="Chance"/> is ours, in a
 /// hundred, by the staff's reckoning of the rounds (docs/MILITARY.md, "A battle in three rounds"); a battle already joined is not here.</summary>
 public sealed record BattleBrief(string SystemId, string SystemName, string EnemyHouseId, string EnemyName, int OurHulls, int EnemyHulls, int Confidence, string OurStance, string TheirStance, int Edge, double OurPower, double TheirPower, int Chance = 50);
@@ -886,7 +886,7 @@ public static class CourtProjection
                     new Option("terms_paid", "Make your own peace: pay them tribute", n.WarOf != house.Id ? "not your war" : NationSystem.WarScore(n, d) >= 0 ? "not offered" : new NegotiateCommand(p.Id, d.Id, "paid", nations).Refusal(ctx)),
                     new Option("client", w.HasFlag(NationSystem.PlayerClientsFlag) ? "Beaten decisively, you would make it a client: say you would keep what you take" : "Beaten decisively, you would keep what you take: say you would make it a client", !n.OnMap ? "not on the map" : null),
                     new Option("raid", w.HasFlag(NationSystem.PlayerRaidsFlag) ? "Order your fleets to take and hold (now they raid)" : "Order your fleets to raid (now they take and hold)", !n.OnMap ? "not on the map" : null),
-                });
+                }, LosesAt: d.Threshold);   // the lead against the Reach that loses the war, beside Threshold, the lead that wins it (round 1, D-16)
         }).ToList();
         var brief = new List<BattleBrief>();
         if (w.Galaxy != null)

@@ -226,6 +226,7 @@ public sealed partial class NationSystem
 
     public void Tick(World w)
     {
+        var endedBefore = w.BeyondWars.Where(r => r.Ended > 0).ToHashSet();   // a war beyond that ends in this tick ends as the year turns (D-12)
         bool heard = Heard(w);
         if (!heard) { Open(w); _heard.Clear(); }
         if (w.WorldFlags.Remove("expedition_sent")) w.WorldFlags.Add("fleet_sailed_abroad");   // the player's order last turn becomes this turn's news
@@ -241,6 +242,7 @@ public sealed partial class NationSystem
             Drift(w, n, d);
             Raid(w, n, d, mine);
             foreach (var f in Expeditions(w, n.Id).ToList()) Sail(w, n, d, f, mine);
+            Chronicle(w, n, d);   // the war's year, written on its record before it is resolved (docs/BEYOND.md, "Wars beyond in the record")
             ResolveWar(w, n, d, mine);
             Keep(w, n, d, afterTheWar: true);   // the peace may have moved its capital and its people
             Strike(w, n, d);                       // a nation that begins wars may begin one (docs/BEYOND.md, the Ardent Concord)
@@ -255,6 +257,7 @@ public sealed partial class NationSystem
         if (mine != null && Expeditions(w).Any(f => f.OwnerId == mine)) w.WorldFlags.Add("expedition_away");
         if (w.Nations.Any(n => n.Subdued(w.Turn))) w.WorldFlags.Add("nation_tributary");
         FleetSystem.RefreshWarFlags(w);   // a nation that struck, a war one house fights on against the Senate's peace: the house's enemies may have changed
+        foreach (var r in w.BeyondWars.Where(r => r.Ended == w.Turn && !endedBefore.Contains(r))) r.EndedAtTurn = true;
     }
 
     /// <summary>Strength regrows toward the content figure (decaying nations lose a hull every ten turns instead); regard drifts by temper, and sours at war.</summary>
@@ -530,6 +533,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
     private static void EndWar(World w, Nation n, NationDef d)
     {
         bool ours = WasOurs(w, n);   // read before the war's counters are struck
+        CloseRecord(w, n, d);          // and its record closed with them (D-12)
         n.AtWar = false; n.BeganIt = false; n.LastWarEnd = w.Turn; w.WorldCounters.Remove(UnpressedKey(n));
         Mark(w, WarOverFlag, n);   // however it ended, it is over: for the reports of what the war left behind (docs/events/war.md)
         if (ours) Mark(w, OurWarOverFlag, n);   // and it was the player's house's war: for the reports of its own peace

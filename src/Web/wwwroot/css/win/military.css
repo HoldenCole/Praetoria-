@@ -341,6 +341,11 @@
 .pt-table > span { display: flex; flex-direction: column; gap: .1rem; } .pt-table small { font: 400 .8rem/1.2 var(--f-ui); color: var(--ink-mute); } .pt-table b { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); }
 .pt-pays { grid-column: 2; margin: 0; padding-left: 1.1rem; font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-mute); } .pt-pays .pt-net { list-style: none; margin-left: -1.1rem; color: var(--ink-dim); font-weight: 600; }
 @container mil (max-width: 46rem) { .peace-terms { margin-left: 0; } .peace-term { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .pt-pays { grid-column: 1; } }
+/* the war beyond's terms as a small table on the tally's one scale (round 1, D-16) */
+.pt-terms { width: 100%; margin: .5333rem 0 0; font: 400 .9333rem/1.35 var(--f-ui); } .pt-terms th { text-align: left; } .pt-terms tr.now td { color: var(--good); } .pt-terms td b { color: var(--ink); }
+/* a battle drawn off from with nothing lost: its own result, not a defeat (round 1, D-05) */
+.mil-battle.withdrew .mb-med { --rim: conic-gradient(from 210deg, #e8eef6, #5d6b7c, #c5d0dc, #2f3946, #e8eef6); }
+.mb-drew { list-style: none; margin-left: -1.2rem; font-style: italic; }
 
 /* ---- the marriage contract (TermsPicker, on the Dynasty window): two choices as joined plates ---- */
 .tp-terms { display: flex; flex-direction: column; gap: .5333rem; margin: .5333rem 0; }

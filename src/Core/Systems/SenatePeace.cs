@@ -52,7 +52,7 @@ public static class SenatePeace
         if (m.Say.Length > 0) return "your house has said its say on this peace";
         var (n, d) = WarOf(w, nations, m); if (n == null || d == null) return "no such war";
         if (say == Keep && Taken(w, d, houseId).Count == 0) return $"your house holds none of {d.Name}'s worlds";
-        if (say == Tribute && NationSystem.Best(n, d) != "tribute") return $"{d.Name} would not pay tribute at this war score ({NationSystem.WarScore(n, d):+0;−0;0}; that wants {NationSystem.Needs(n, "tribute"):+0;−0;0})";
+        if (say == Tribute && NationSystem.Best(n, d) != "tribute") return $"{d.Name} would not pay tribute as the tally stands ({NationSystem.Ahead(n.ScoreReach - n.ScoreNation)}; that wants {NationSystem.Ahead(NationSystem.LeadFor(n, d, "tribute"))})";
         return null;
     }
 

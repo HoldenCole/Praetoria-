@@ -99,8 +99,8 @@
     }
     else if (warAbroad != null)
     {
-        int abroad = nations.Count(n => n.AtWar);
-        story = $"At war beyond the Reach with {warAbroad.Name} since year {warAbroad.WarSince}. The war score stands {warAbroad.ScoreReach} to {warAbroad.ScoreNation}; your {Counted.Hulls(ours)} are in commission{laidSays}." + (abroad > 1 ? $" And {Counted.OtherWars(abroad - 1)} beyond the Reach." : "");
+        int abroad = nations.Count(n => n.AtWar && w.Nation(n.Id) is { } ns && NationSystem.Foe(w, ns, house.Id));   // only the house's own wars beyond (D-12)
+        story = $"At war beyond the Reach with {warAbroad.Name} since year {warAbroad.WarSince}. The tally stands {warAbroad.ScoreReach} to {warAbroad.ScoreNation}, and {warAbroad.Threshold} ahead wins it; your {Counted.Hulls(ours)} are in commission{laidSays}." + (abroad > 1 ? $" And {Counted.OtherWars(abroad - 1)} beyond the Reach." : "");
         storyTone = warAbroad.ScoreReach >= warAbroad.ScoreNation ? "warn" : "bad";
     }
     else if (anyDanger && danger.j.d <= 2) { story = $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}. You have {ours}."; storyTone = "warn"; }
@@ -118,7 +118,7 @@
     var figures = new List<WindowHeader.Figure>
     {
         new("fleet", ours.ToString(), ours == 1 ? "Hull" : "Hulls", "brass",
-            Tip: $"[fleet] Hulls in commission\nYour {Counted.Hulls(ours)} are counted in your strength" + (laidHulls > 0 ? $"; {laidHulls} of yours are laid up and not counted" : "") + "." + (officeHulls > 0 ? $" {officeHulls} of them are office hulls the chair pays for." : "") + $"\nThe {Ordinal(navyRank)} navy of {navies}; the strongest has {strongest}."),
+            Tip: $"[fleet] Hulls in commission\n{FleetSystem.HullsSays(w, house.Id)} The Houses window counts the same." + (officeHulls > 0 ? $" The office hulls are the chair's to pay for." : "") + $"\nThe {Ordinal(navyRank)} navy of {navies}; the strongest has {strongest}."),
         new("trophy", Ordinal(navyRank), $"Navy of {navies}", navyRank == 1 ? "brass" : navies > 1 && navyRank * 2 > navies ? "ember" : "ivory",
             Tip: $"[trophy] Your navy among the houses\nThe {Ordinal(navyRank)} of {navies} navies by hulls in commission. The strongest has {strongest}. The Near tab ranks them all."),
         new("heart-beats", avgReady.ToString(), condition == "Ready" ? "Readiness" : condition, F0(conditionTone), Of: m.Fleets.Count == 0 ? "" : "100",
@@ -163,15 +163,20 @@
         var hist = WarLedger.History(w, house.Id);
         var mineB = w.Battles.Where(b => b.Involves(house.Id)).Reverse().Take(12).ToList(); var othersB = w.Battles.Where(b => !b.Involves(house.Id)).Reverse().Take(10).ToList();
         string Nm(string id) => w.House(id)?.Name ?? id;
-        int standing = hist.own.Count(x => x.Ended == 0), won = mineB.Count(b => b.WinnerId == house.Id);
+        int standing = hist.own.Count(x => x.Ended == 0), won = mineB.Count(b => b.WinnerId == house.Id), drew = mineB.Count(b => b.DrewOff(house.Id));
         /* a war beyond the Reach the house is in stands too, though it is kept under Beyond (the playtest of 2026-12, C4: "0 of them standing" while at war with the Vashti) */
         var abroadNow = w.Nations.Where(n => n.AtWar && NationSystem.Foe(w, n, house.Id)).Select(n => c.Nations.Def(n.Id)?.Name ?? n.Id).ToList();
+        /* every war beyond the house fought, standing and ended, with its years (round 1, D-12); and only the house's own wars are its wars:
+           another house's private war beyond is not (the reader's S-9) */
+        var beyond = NationSystem.RecordOf(w, house.Id, id => c.Nations.Def(id)?.Name ?? id);
+        var warsBeyond = nations.Where(n => n.AtWar && w.Nation(n.Id) is { } ns && NationSystem.Foe(w, ns, house.Id)).ToList();
         string beyondNow = abroadNow.Count == 0 ? "" : $" It is at war beyond the Reach with {string.Join(" and ", abroadNow)}.";
-        <p class="ui-lede mil-lede @(standing + abroadNow.Count > 0 ? "bad" : "")">@Bold(hist.own.Count == 0 && mineB.Count == 0 && abroadNow.Count == 0 ? "Your house has fought no war and no battle. A battle is fought when two fleets at war stand in the same system at the year's end."
-            : $"Your house has fought {(hist.own.Count == 0 ? "no war with another house" : $"{Counted.Wars(hist.own.Count)} with other houses, {standing} of them standing")}, and {Counted.Of(mineB.Count, "battle")}: {won} won and {mineB.Count - won} lost.{beyondNow}")</p>
-        @if (m.Wars.Count > 0 || m.Sieges.Count > 0 || nations.Any(n => n.AtWar))
+        string beyondAll = beyond.Count == 0 ? "" : $", {Counted.Of(beyond.Count, "war")} beyond the Reach";
+        <p class="ui-lede mil-lede @(standing + abroadNow.Count > 0 ? "bad" : "")">@Bold(hist.own.Count == 0 && mineB.Count == 0 && beyond.Count == 0 ? "Your house has fought no war and no battle. A battle is fought when two fleets at war stand in the same system at the year's end."
+            : $"Your house has fought {(hist.own.Count == 0 ? "no war with another house" : $"{Counted.Wars(hist.own.Count)} with other houses, {standing} of them standing")}{beyondAll}, and {Counted.Of(mineB.Count, "battle")}: {won} won, {mineB.Count - won - drew} lost{(drew > 0 ? $" and {drew} drawn off from" : "")}.{beyondNow}")</p>
+        @if (m.Wars.Count > 0 || m.Sieges.Count > 0 || warsBeyond.Count > 0)
         {
-            <Section Title="At war" Count="@((m.Wars.Count + nations.Count(n => n.AtWar)).ToString())" Info="A war's score: a battle won is 2 and a world taken 3. A peace may be offered at any time; what the other side will take depends on how the war stands. An envoy costs 1 influence.">
+            <Section Title="At war" Count="@((m.Wars.Count + warsBeyond.Count).ToString())" Info="A war's score: a battle won is 2 and a world taken 3. A peace may be offered at any time; what the other side will take depends on how the war stands. An envoy costs 1 influence. Only your house's wars are counted here: another house's own war beyond the Reach is not yours.">
                 @foreach (var war in m.Wars)
                 {
                     var wr = w.Wars.First(x => x.Between(house.Id, war.EnemyHouseId)); var eh = w.House(war.EnemyHouseId); int a = wr.Score(house.Id), b = wr.Score(war.EnemyHouseId);
@@ -185,7 +190,7 @@
                         <PeaceTerms War="war" />
                     </div>
                 }
-                @foreach (var nw in nations.Where(n => n.AtWar))
+                @foreach (var nw in warsBeyond)
                 {
                     int na = nw.ScoreReach, nb = nw.ScoreNation;
                     <div class="mil-warrow war" data-nation-war="@nw.Id">
@@ -219,8 +224,8 @@
             </Section>
         }
         <div data-wars="mine">
-            @if (hist.own.Count == 0) { <div data-wars-none="1"><EmptyState Icon="dove" Text="Your house has fought no war with another house. A house declares a war on the Houses window." LinkLabel="Open Houses" OnLink='() => OnGo.InvokeAsync("houses")' /></div> }
-            <Section Title="Your wars" Count="@hist.own.Count.ToString()" IsEmpty="@(hist.own.Count == 0)" Info="A war's year is written down when the year turns, after the battles are fought and the sieges resolved: the battles, the hulls lost and sunk and taken, the worlds that changed hands, the score, and what your fleets in commission cost. A war with a nation beyond the Reach is kept under Beyond.">
+            @if (hist.own.Count == 0 && beyond.Count == 0) { <div data-wars-none="1"><EmptyState Icon="dove" Text="Your house has fought no war with another house. A house declares a war on the Houses window." LinkLabel="Open Houses" OnLink='() => OnGo.InvokeAsync("houses")' /></div> }
+            <Section Title="Your wars" Count="@((hist.own.Count + beyond.Count).ToString())" IsEmpty="@(hist.own.Count == 0 && beyond.Count == 0)" Info="A war's year is written down when the year turns, after the battles are fought and the sieges resolved: the battles, the hulls lost and sunk and taken, the worlds that changed hands, the score, and what your fleets in commission cost. A war beyond the Reach is here too, the Senate's or your own: the tally each year, the battles on the map and your fleets' part, the worlds held each way, and how it ended. Its orders are on Beyond.">
                 @foreach (var wr in hist.own)
                 {
                     var years = WarLedger.ClosedYears(wr).ToList(); string other = wr.HouseA == house.Id ? wr.HouseB : wr.HouseA; var oh = w.House(other);
@@ -234,21 +239,37 @@
                         @foreach (var y in years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Year</span><span>@WarLedger.Say(w, wr, y, house.Id, false)</span></div> }
                     </div>
                 }
+                @foreach (var bw in beyond)
+                {
+                    <div class="mil-war @(bw.Standing ? "standing" : "ended")" data-war-beyond="@bw.NationId" data-war-ended="@bw.Ended">
+                        <div class="mw-top">
+                            <span class="mw-arms"><Icon Name="world" Tone="@(bw.Standing ? "ember" : "ivory")" Size="22" /></span>
+                            <b class="mw-say">@NationSystem.RecordSays(w, bw, house.Id)</b>
+                            @if (bw.Standing) { <span class="mil-st bad">standing</span> }
+                        </div>
+                        @if (bw.Years.Count == 0) { <div class="mw-year ui-mute">No year of it has turned yet: its first account is written when this year ends.</div> }
+                        @foreach (var y in bw.Years) { <div class="mw-year" data-war-year="@y.Turn"><span class="yr">Year @y.Year</span><span>@NationSystem.YearSays(w, bw, y, house.Id)</span></div> }
+                    </div>
+                }
             </Section>
         </div>
         <div data-battles="mine">
             <Section Title="Your battles" Count="@mineB.Count.ToString()" IsEmpty="@(mineB.Count == 0)" EmptyLine="Your house has fought no battle yet." EmptyIcon="crossed-sabres" Info="A battle is joined when two fleets at war stand in the same system as the year turns, and is fought in three rounds. The chance before a shot was fired is the staff's reckoning of those rounds from each side's weight: hulls, readiness, the commander, the captain's gunnery and the ground.">
                 @foreach (var b in mineB)
                 {
-                    bool bwon = b.WinnerId == house.Id; bool att = b.AttackerId == house.Id; int ch = att ? b.AttackerChance() : 100 - b.AttackerChance();
-                    <div class="mil-battle @(bwon ? "won" : "lost")">
-                        <span class="mb-med"><Icon Name="crossed-sabres" Tone="@(bwon ? "brass" : "ember")" Size="22" /></span>
+                    /* the record says what the battle window said: the result in a word (a withdrawal with nothing lost is its own, D-05), the
+                       staff's chance with its working (D-04), one count of hulls lost with its parts (D-03), the prizes and plunder (D-06),
+                       and the rounds told from your side (D-09) */
+                    string res = b.ResultFor(house.Id); bool bwon = res == "won"; bool att = b.AttackerId == house.Id; int ch = att ? b.AttackerChance() : 100 - b.AttackerChance();
+                    string foeId = att ? b.DefenderId : b.AttackerId; var sunkNames = b.SunkNames(house.Id); var theirNames = b.SunkNames(foeId); string spoils = ReportFacts.Spoils(b, house.Id).Trim();
+                    <div class="mil-battle @(bwon ? "won" : res == "withdrew" ? "withdrew" : "lost")" data-battle-result="@res">
+                        <span class="mb-med"><Icon Name="@(res == "withdrew" ? "anticlockwise-rotation" : "crossed-sabres")" Tone="@(bwon ? "brass" : res == "withdrew" ? "ivory" : "ember")" Size="22" /></span>
                         <div class="mb-text">
-                            <div class="mb-nm"><b>@(bwon ? "Won" : "Lost"): the battle of @b.Place</b></div>
-                            <div class="mb-sub">Year @b.Year · against @Nm(att ? b.DefenderId : b.AttackerId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100</div>
+                            <div class="mb-nm"><b>@(bwon ? "Won" : res == "withdrew" ? "Withdrawn" : "Lost"): the battle of @b.Place</b></div>
+                            <div class="mb-sub">Year @b.Year · against @Nm(foeId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100@if (b.ChanceWhy.Length > 0) { <span class="ui-info" title="@b.ChanceWhy" tabindex="0" aria-label="How the staff reckoned it">i</span> }</div>
                             <div class="mb-sides">
-                                <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.AttackerLost, weight @b.AttackerPower.ToString("0.#")</span>
-                                <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.DefenderLost, weight @b.DefenderPower.ToString("0.#")</span>
+                                <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.LostSays(b.AttackerId), weight @b.AttackerPower.ToString("0.#")</span>
+                                <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.LostSays(b.DefenderId), weight @b.DefenderPower.ToString("0.#")</span>
                             </div>
                             @if (b.Rounds.Count > 0)
                             {
@@ -256,13 +277,17 @@
                                     @foreach (var r in b.Rounds)
                                     {
                                         string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
-                                        <li>Round @r.N: yours @BattleTactics.Card(o).Favours, theirs @BattleTactics.Card(t).Favours; you lost @(att ? r.AttackerLost : r.DefenderLost), they lost @(att ? r.DefenderLost : r.AttackerLost)</li>
+                                        <li>Round @r.N: your @FleetSystem.Played(o) against their @FleetSystem.Played(t); you lost @Counted.Hulls(att ? r.AttackerLost : r.DefenderLost), they lost @Counted.Hulls(att ? r.DefenderLost : r.AttackerLost)@(r.Prizes > 0 ? $", and {Counted.Hulls(r.Prizes)} taken as prizes" : "")</li>
                                     }
+                                    @if (b.Withdrew.Length > 0) { <li class="mb-drew">@((b.Withdrew == "attacker") == att ? "You withdrew." : "They withdrew.")</li> }
                                 </ol>
                             }
+                            @if (sunkNames.Count > 0) { <div class="mb-note bt-names">Lost: @BattleProse.Hulls(sunkNames).</div> }
+                            @if (theirNames.Count > 0) { <div class="mb-note bt-names">Sunk of theirs: @BattleProse.Hulls(theirNames).</div> }
+                            @if (spoils.Length > 0) { <div class="mb-note bt-spoils">@spoils</div> }
                             @foreach (var n in b.Notes) { <div class="mb-note">@Cap(n).</div> }
                         </div>
-                        <span class="mb-loss" title="Hulls lost: yours, then theirs"><b class="ui-down">@Counted.Figure(-(att ? b.AttackerLost : b.DefenderLost))</b><small>@Counted.Figure(-(att ? b.DefenderLost : b.AttackerLost)) theirs</small></span>
+                        <span class="mb-loss" title="@($"Hulls lost: yours {b.LostSays(house.Id)}; theirs {b.LostSays(foeId)}")"><b class="ui-down">@Counted.Figure(-b.LostBy(house.Id))</b><small>@Counted.Figure(-b.LostBy(foeId)) theirs</small></span>
                     </div>
                 }
             </Section>
@@ -286,14 +311,16 @@
         {
             <div data-battles="others">
                 <Section Title="Battles between others" Count="@othersB.Count.ToString()">
-                    @foreach (var b in othersB) { <div class="mil-line"><span class="yr">Year @b.Year</span><span><b>@b.Place</b>: @Nm(b.WinnerId) beat @Nm(b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls), lost @b.AttackerLost and @b.DefenderLost</span></div> }
+                    @foreach (var b in othersB) { string loser = b.WinnerId == b.AttackerId ? b.DefenderId : b.AttackerId; <div class="mil-line"><span class="yr">Year @b.Year</span><span><b>@b.Place</b>: @(b.DrewOff(loser) ? $"{Nm(loser)} drew off from {Nm(b.WinnerId)} with nothing lost" : $"{Nm(b.WinnerId)} beat {Nm(loser)}"), @b.AttackerHulls against @Counted.Hulls(b.DefenderHulls); @Nm(b.AttackerId) lost @b.LostSays(b.AttackerId), @Nm(b.DefenderId) @b.LostSays(b.DefenderId)</span></div> }
                 </Section>
             </div>
         }
     }
     else if (_view == "abroad")
     {
-        string abroadStory = nations.Count == 0 ? "No nation lies beyond the rim." : warBeyond != null ? $"{(warOfOther != null ? $"{G.World!.House(warOfOther)?.Name ?? warOfOther}, not your house, is at war with {warBeyond.Name} on its own account" : $"The Reach is at war with {warBeyond.Name}")}: the tally stands {warBeyond.ScoreReach} to {warBeyond.ScoreNation}, and {warBeyond.Threshold} clear ends it."
+        /* one headline: a war that is the house's own says so, as the line under it does (round 1, D-14) */
+        bool ownWar = warBeyond != null && G.World!.Nation(warBeyond.Id) is { WarOf.Length: > 0 } ow && ow.WarOf == house.Id;
+        string abroadStory = nations.Count == 0 ? "No nation lies beyond the rim." : warBeyond != null ? $"{(warOfOther != null ? $"{G.World!.House(warOfOther)?.Name ?? warOfOther}, not your house, is at war with {warBeyond.Name} on its own account" : ownWar ? $"Your house is at war with {warBeyond.Name} on its own account" : $"The Reach is at war with {warBeyond.Name}")}: the tally stands {warBeyond.ScoreReach} to {warBeyond.ScoreNation}; {warBeyond.Threshold} ahead wins it, and {(warBeyond.LosesAt > 0 ? warBeyond.LosesAt : warBeyond.Threshold)} behind loses it."
             : $"{Counted.Of(nations.Count, "nation")} lie beyond the rim, and the Reach is at war with none. Each comes through its march; the Senate makes war, and houses send fleets.";
         <p class="ui-lede mil-lede @(warBeyond != null ? "bad" : "")">@Bold(abroadStory)</p>
         <div class="panel abroad mil-abroad">
@@ -305,9 +332,26 @@
                     <ChildContent>
                     <div class="mil-tally war abroad-war">
                         <div class="mt-line"><span>@(warBeyond.OnMap ? "Fought on the map" : Counted.Fleets(warBeyond.Expeditions) + " of the Reach in their space") · they hold @Counted.Hulls(warBeyond.Strength)</span><b>@warBeyond.ScoreReach : @warBeyond.ScoreNation</b></div>
-                        <Meter Kind="diverging" Value="@lead" Max="@Math.Max(1, warBeyond.Threshold)" Text="@Signed(lead)" Label="The tally" Tip="@($"{warBeyond.Threshold} clear subdues them; {warBeyond.Threshold} the other way and the chair buys peace")" />
+                        <Meter Kind="diverging" Value="@lead" Max="@Math.Max(1, Math.Max(warBeyond.Threshold, warBeyond.LosesAt))" Text="@NationSystem.Ahead(lead)" Label="The tally" Tip="@($"{warBeyond.Threshold} ahead wins the war; {(warBeyond.LosesAt > 0 ? warBeyond.LosesAt : warBeyond.Threshold)} behind loses it")" />
                         @if (warBeyond.OnMap) { <div class="mt-note">@(G.World!.Nation(warBeyond.Id) is { WarOf.Length: > 0 } own ? $"Only {G.World!.House(own.WarOf)?.Name ?? own.WarOf} is at war with them: no other house's fleets will fight theirs, and theirs come only for that house." : "Every house of the Reach is at war with them.")</div> }
                     </div>
+                    @if (G.World!.Nation(warBeyond.Id) is { } wbn && G.Content!.Nations.Def(warBeyond.Id) is { } wbd)
+                    {
+                        @* the war's terms as a small table, on the tally's one scale (round 1, D-16): the score now, to win, to lose, and each term *@
+                        <table class="ui-table pt-terms" data-terms-table="@warBeyond.Id">
+                            <thead><tr><th>Score now</th><th>To win</th><th>To lose</th></tr></thead>
+                            <tbody><tr><td><b>@warBeyond.ScoreReach to @warBeyond.ScoreNation</b>, @NationSystem.Ahead(lead)</td><td>@warBeyond.Threshold ahead</td><td>@(warBeyond.LosesAt > 0 ? warBeyond.LosesAt : warBeyond.Threshold) behind</td></tr></tbody>
+                        </table>
+                        <table class="ui-table pt-terms" data-terms-rows="@warBeyond.Id">
+                            <thead><tr><th>A peace on these terms</th><th>Wants</th><th>Now</th></tr></thead>
+                            <tbody>
+                                @foreach (var tr in NationSystem.TermsTable(wbn, wbd))
+                                {
+                                    <tr class="@(tr.Now ? "now" : "")" data-term-row="@tr.Kind"><td>@Cap(tr.Name)</td><td>@NationSystem.Ahead(tr.Lead)</td><td>@(tr.Now ? "they would take it" : "not yet")</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
                     </ChildContent>
                 </Section>
             }
@@ -941,13 +985,26 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
         switch (id)
         {
             case "peace": G.Execute(new ProposeMotionCommand(me, "foreign_peace", nationId, G.Turn!.Senate)); break;
-            case "own_war": G.Execute(new RaidNationCommand(me, nationId, G.Content!.Nations)); break;
+            case "own_war": AskOwnWar(nationId); break;
             case "obey": G.Execute(new AnswerPeaceCommand(me, true)); break;
             case "defy": G.Execute(new AnswerPeaceCommand(me, false)); break;
             case "raid": G.Execute(new RaidPostureCommand(me, !G.World!.HasFlag(NationSystem.PlayerRaidsFlag))); break;
             case "terms_tribute": case "terms_territory": case "terms_white": case "terms_ceded": case "terms_paid": G.Execute(new NegotiateCommand(me, nationId, id["terms_".Length..], G.Content!.Nations)); break;
             case "client": G.Execute(new PeacePostureCommand(me, !G.World!.HasFlag(NationSystem.PlayerClientsFlag))); break;
         }
+    }
+    /// <summary>A war on a nation on the house's own account is asked first, as a war on a house is (round 1, D-14: "a war on a house gets a
+    /// full 'Before it is done' box with forces and fuel; a war on a 24-hull nation gets none"): their hulls to yours, who else will fight,
+    /// what the Senate may do, and the staff's estimate of the fleets and the fuel.</summary>
+    private void AskOwnWar(string nationId)
+    {
+        var w = G.World!; var c = G.Content!; var me = w.Protagonist!; var house = w.House(me.HouseId)!; var n = w.Nation(nationId); var d = c.Nations.Def(nationId);
+        if (n == null || d == null) return;
+        int mine = FleetSystem.StrengthOf(w, house.Id);
+        string text = $"{d.Name} has {Counted.Hulls(n.Strength)} to your {mine} in commission. Only your house will be at war with them: no other house's fleets will fight theirs, and theirs will come for yours alone."
+            + $" Their regard for the Reach falls by {NationSystem.PrivateRegard}. The Senate has voted nothing, and may vote that you stop."
+            + " " + StaffEstimate.War(w, c.Fleets, house.Id, AdvisorReports.Helium3AYear(w, c, house));
+        G.Ask($"Make war on {d.Name} on your own account?", text, "Make war", () => G.Execute(new RaidNationCommand(me.Id, nationId, c.Nations)), "Leave it");
     }
     /// <summary>Who fights a fleet that has no admiral: its captain, or nobody, and then it fights at 85 in a hundred (FleetSystem.AdmiralFactor).</summary>
     private static string NoAdmiralSays(FleetLine f) => f.CaptainName != null ? $"No admiral: its captain, {f.CaptainName}, commands." : "No admiral and no captain: it fights at 85 in a hundred.";

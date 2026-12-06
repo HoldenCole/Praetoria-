@@ -108,7 +108,7 @@
                             @if (ThroneSystem.Emperor(w)?.Id == h.Id) { <span class="hu-mark" title="Holds the throne"><Icon Name="throne-king" Tone="brass" Size="14" /></span> }</span></td>
                         <td class="hu-dim hu-c-rank">@(c.Titles.NameOf(h.Title, G.World!.Era))</td>
                         <td class="hu-c-worlds"><span class="hu-bar"><i style="width:@(100 * worlds / maxWorlds)%"></i></span>@worlds</td>
-                        <td class="hu-c-n"><span class="hu-bar"><i style="width:@(100 * hulls / maxHulls)%"></i></span>@hulls</td>
+                        <td class="hu-c-n" title="@FleetSystem.HullsSays(w, h.Id)"><span class="hu-bar"><i style="width:@(100 * hulls / maxHulls)%"></i></span>@hulls</td>
                         <td class="hu-c-seats"><span class="hu-bar"><i style="width:@(100 * seats / maxSeats)%"></i></span>@seats</td>
                         <td class="hu-c-wealth">@if (w.Foreign(h.Id)) { <span class="hu-dim" title="A nation beyond the Reach: its wealth is its own treasury and trade, and is not ranked among the houses.">·</span> } else { int lit = WealthMarks(wtier); <span class="hu-tier hu-wpips @wtier" title="@($"{CharacterScreen.Cap(wtier)}: wealth {Money.Show(h.Wealth)}, ranked among the houses of the Reach (the top sixth opulent, the next quarter rich, the bottom quarter poor)")">@for (int k = 0; k < 4; k++) { <i class="@(k < lit ? "on" : "")"></i> }</span> }</td>
                         <td class="ord hu-ord hu-c-ord"><span class="hu-ords">@foreach (var o in OrderSystem.All) { int tier = OrderSystem.Tier(h, o); <span class="ordglyph t@(tier) @(h.Calling == o ? "calling" : "")" title="@($"{OrderSystem.CallingName(h.Calling)}: {OrderSystem.Name(o)} {h.Order(o)}, {OrderSystem.TierName(tier)}")"><Icon Name="@(o == OrderSystem.Senate ? "columns" : o == OrderSystem.Arms ? "eagle-emblem" : "trade")" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="14" /></span> }</span></td>
@@ -485,7 +485,10 @@
                 <Section Title="@(atWar ? "The war" : "War")" Info="A war is declared from here, and its peace is made from here: the terms each side would take and what they would buy.">
                     @if (!atWar)
                     {
-                        <div class="you-acts"><Plate Label="Declare war" Icon="crossed-sabres" Class="dy-veto" CostIcon="public-speaker" CostText="2" Locked="@(!dw.CanExecute(ctx))" Disabled="@(!dw.CanExecute(ctx))" Need="No influence left this year." ShowNeed="false" Tip="@($"[crossed-sabres] Declare war on {fh.Name}\nIt costs 2 influence; you are asked first.")" OnClick="() => G.AskWar(fh.Id)" /></div>
+                        @* the command's own reason when it is refused (round 1, D-15), and the truce a peace left, with what breaking it costs (D-23) *@
+                        string? dwWhy = dw.Refusal(ctx); string truce = FleetSystem.TruceSays(w, mine.Id, fh.Id);
+                        @if (truce.Length > 0) { <div class="mil-line warn" data-truce="@fh.Id"><Icon Name="dove" Tone="brass" Size="16" /><span><b>@truce.</b> @FleetSystem.TruceCostSays(w, mine.Id, fh.Id)</span></div> }
+                        <div class="you-acts"><Plate Label="Declare war" Icon="crossed-sabres" Class="dy-veto" CostIcon="public-speaker" CostText="@c.Fleets.DeclareWarCost.ToString()" Locked="@(dwWhy != null)" Disabled="@(dwWhy != null)" Need="@(dwWhy != null ? CharacterScreen.Cap(dwWhy) + "." : "")" ShowNeed="false" Tip="@($"[crossed-sabres] Declare war on {fh.Name}\nIt costs {c.Fleets.DeclareWarCost} influence; you are asked first.{(truce.Length > 0 ? "\n" + FleetSystem.TruceCostSays(w, mine.Id, fh.Id) : "")}")" OnClick="() => G.AskWar(fh.Id)" /></div>
                     }
                     else { var peace = m.Wars.FirstOrDefault(x => x.EnemyHouseId == fh.Id); if (peace != null) { <div class="hu-peace"><PeaceTerms War="peace" /></div> } }
                 </Section>
