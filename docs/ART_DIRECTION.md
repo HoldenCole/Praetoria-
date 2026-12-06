@@ -245,12 +245,13 @@ on a CPU at about half a minute a picture.
   another face of the same pool, never the player's; where no face of the pool was (a child of the Steppe), and for an
   infant, the plate draws a stand-in.
 - **A woman's middle age, painted again (2026-12-06).** A player of the persona loop's round 2 saw Marcella Severin "a young woman
-  on the war card and an old one on the peace card ... forty years in three", 58 and 62. The choice was right (one function,
+  on the war card and an old one on the peace card ... forty years in three", at 58 and three years on. The choice was right (one function,
   `FaceCast.Band`, the same on every card); the paintings were not: asked for "a 55 year old middle-aged woman", the model painted
   women of about thirty, so a woman went from thirty to white-haired at 62. A woman's middle age is now painted from her own old age,
   image to image at half strength ("a 56 year old woman, middle-aged, grey-streaked hair, a few lines at the eyes";
   `tools/art/portraits.py age`): the face, the dress and the brooch hold, the hair is grey-streaked, and she looks fifty-five. The first
-  pictures are kept beside them in the work directory (`<name>_older.first.png`). The men's middle age was right and is kept.
+  pictures are kept beside them in the work directory (`<name>_older.first.png`). All thirty-nine women's faces were painted so; the
+  men's middle age was right and is kept.
 - **An infant** (under three) has no painted face: the youngest painted is a child of about nine, and no picture is
   better than a wrong one. The plate draws a babe in swaddling instead, in the same dark, featureless style as every
   stand-in (`js/portrait.js`): a hooded bundle, the face an opening onto the house's colour, the wrapping crossed over
@@ -350,12 +351,15 @@ hall before a window of stars: anyone at all, in the same frame and grade as the
 A player of science fiction, in the persona loop's round 2: "Colonnades everywhere: the report window, the Senate, the Laws, the
 chronicle, the peace card and the motion card all use columns; for a space setting, more of the paintings should look out of a window
 at a world or a ship." Eighteen of the thirty-three paintings were halls of columns. Five rooms were painted with `tools/art/scenes.py`
-in the same model, palette and brush: `hall-ring` (a dark audience room whose far wall is one window on a ringed planet), `senate-dome`
-(the tiered benches under a glass dome of stars and a violet nebula), `dock-office` (an office on a station over a dock of moored
-starships), `treaty-room` (a long table before a curved window on a blue planet's limb at sunrise) and `gallery-moon` (a gallery of
-tall windows on a cratered moon and a passing ship). Their prompts name what they must not be (`NOT`): columns, a colonnade, arches in a
-row, a temple, a church, an altar, a statue, a crowd. The first `hall-ring` and `dock-office` were halls of columns and an office with
-blank windows; both were thrown again with the view named first.
+in the same model, palette and brush: `hall-ring` (a dark audience room whose far wall is one window on a glowing planet and the
+stars, a desk in silhouette before it), `senate-dome` (the tiered benches under a glass dome of stars and a violet nebula),
+`dock-office` (a station's room of desks under the hull of a moored starship, its long window on the stars and a planet's glow),
+`treaty-room` (a long table in a round room on a station, a planet in the window at its end and a planet's limb in the windows either
+side) and `gallery-moon` (a long dark gallery that ends in a round window on the moon). Their prompts name what they must not be
+(`NOT`): columns, a colonnade, arches in a row, a temple, a church, an altar, a statue, a crowd. The first `hall-ring` and
+`dock-office` were halls of columns and an office with blank windows; both were thrown again with the view named first, and the office
+is cut a little before packing (`CROP`) to lose a scrawl like a maker's mark in its corner. The gallery was thrown twice more and the
+first kept: the others were an empty room.
 
 - A report nothing chooses a painting for opens on `hall-ring` (`SceneArt.Fallback`); the audience hall stays for clients, gifts and
   visitors. A report about a peace, a treaty or a truce opens on `treaty-room`.

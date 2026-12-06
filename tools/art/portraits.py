@@ -126,7 +126,7 @@ def age(a):
     import torch
     from PIL import Image
     from diffusers import AutoPipelineForImage2Image, LCMScheduler
-    torch.set_num_threads(os.cpu_count() or 4)
+    torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count() or 4)))   # THREADS=2 for each of two or three runs side by side, on names apart
     pipe = AutoPipelineForImage2Image.from_pretrained(a.model, torch_dtype=torch.float32, safety_checker=None)
     if "lcm" in a.model.lower(): pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
     pipe.set_progress_bar_config(disable=True)

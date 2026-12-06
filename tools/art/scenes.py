@@ -55,9 +55,9 @@ SCENES = {
     "senate-dome":  "a vast round senate chamber of curved tiered benches under a great glass dome open to the stars and a violet nebula, robed figures tiny in the distance, cool starlight",
     "dock-office":  "seen from inside a dark office on an orbital station, a vast panoramic window filled by a starship dock, huge starships moored at lit gantries in space, stars, a desk with a brass lamp in silhouette",
     "treaty-room":  "a treaty room aboard a space station, a long table with two chairs and sealed documents, a great curved window onto the glowing limb of a blue planet at sunrise",
-    "gallery-moon": "the observation gallery of a space station at night, a wall of floor-to-ceiling glass, a huge cratered moon outside filling the view, a starship passing, moonlight on a polished dark floor",
+    "gallery-moon": "a long gallery with a wall of tall windows onto a huge cratered moon and a passing starship, a polished floor reflecting it, lamplight, deep blue night",
 }
-RETHROWN = {"bridge": 1, "battle": 2, "unrest": 1, "dispatch": 1, "shipyard": 1, "triumph": 1, "hall-ring": 1, "dock-office": 1, "gallery-moon": 2}   # painted again with a better description
+RETHROWN = {"bridge": 1, "battle": 2, "unrest": 1, "dispatch": 1, "shipyard": 1, "triumph": 1, "hall-ring": 1, "dock-office": 1}   # painted again with a better description
 # what a painting must not have besides NEG: the rooms on space are rooms with windows, not another colonnade, and none is a temple
 NOT = {k: "columns, colonnade, pillars, arches in a row, temple, church, altar, statue, crowd" for k in ("hall-ring", "senate-dome", "dock-office", "treaty-room", "gallery-moon")}
 # cut to the same proportion before packing: a scrawl like a maker's mark the model put in the bottom right corner
