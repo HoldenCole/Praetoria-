@@ -115,8 +115,10 @@
         "strict_letter" => "scales", "equity" => "open-book", "market_edict" => "abacus", "proscription" => "plain-dagger", "rule_by_decree" => "throne-king", "levy_in_mass" => "eagle-emblem",
         _ => issuer switch { "state" => "columns", "praetor" => "scales", "aedile" => "coins-pile", "powers" => "crown", _ => "scroll-quill" }
     };
-    /// <summary>One effect as a chip: a glyph, its tone, a signed figure, and whether it is good (1), bad (−1) or neither (0) for the house.</summary>
-    private sealed record Fx(string Icon, string Tone, string Text, int Good, string Say);
+    /// <summary>One effect as a chip: a glyph, its tone, a signed figure, and whether it is good (1), bad (−1) or neither (0) for the house;
+    /// Word names it beside the glyph and After follows the figure ("unrest −10", then "unrest −1 a year"), so the row reads without a
+    /// hover (the persona loop, round 2, N-17: "the flame, the laurel and the coin are hard to tell apart at this size").</summary>
+    private sealed record Fx(string Icon, string Tone, string Text, int Good, string Say, string Word = "", string After = "");
     private static string S(int v) => Counted.Figure(v) is var f && v > 0 ? "+" + f : f;
     private static string Cr(int v) => v < 0 ? "−" + Money.Show(-v) : "+" + Money.Show(v);
     /// <summary>What an edict does as chips: at once (<paramref name="now"/>) or each year while it runs. The words are EdictSystem's, in the tooltip.</summary>
@@ -125,39 +127,42 @@
         var list = new List<Fx>();
         foreach (var (k, v) in fx)
         {
+            string yr = now ? "" : " a year", world = now ? " a world" : " a world a year";
             Fx f = k switch
             {
-                ("unrest" or "unrest_drift") => new("crisis", "ember", S(v), v < 0 ? 1 : -1, "unrest"),
-                ("prosperity") => new("sprout", "good", S(v), v > 0 ? 1 : -1, "prosperity"),
-                ("prosperity_drift") => new("sprout", "good", S(2 * v), v > 0 ? 1 : -1, "prosperity settles"),
-                ("lawlessness" or "lawlessness_drift") => new("knife", "steel", S(v), v < 0 ? 1 : -1, "lawlessness"),
-                ("allegiance") => new("flying-flag", "ivory", S(v), v > 0 ? 1 : -1, "allegiance to the capital"),
-                ("manpower_per_world") => new("manpower", "ivory", S(v), v > 0 ? 1 : -1, "manpower from each world"),
-                ("credits_per_world") => new("credits", "brass", Cr(v), v > 0 ? 1 : -1, "credits from each world"),
-                ("legitimacy") => new("legitimacy", "ivory", S(v), v > 0 ? 1 : -1, "legitimacy"),
-                ("trust") => new("scales", "ivory", S(v), v > 0 ? 1 : -1, "the Reach's trust in its magistrates"),
-                ("regard") => new("honor", "ivory", S(v), v > 0 ? 1 : -1, "what the other heads think of the issuer"),
-                ("requisition") => new("manpower", "ivory", "+" + v, 1, "manpower from every other house"),
-                ("confiscate") => new("credits", "brass", "+" + Money.Show(v), 1, "at most, from the house named"),
-                ("pop_growth") => new("population", "ivory", S(v), v > 0 ? 1 : -1, "people a year on each world"),
-                ("tolls_bonus") => new("trade", "brass", Cr(v), v > 0 ? 1 : -1, "credits on every toll"),
-                ("market_price_pct") => new("trade", "brass", S(v) + "%", v < 0 ? 1 : -1, "on what the exchanges cost"),
-                ("court_wage") => new("coins-pile", "brass", (v < 0 ? "−" : "+") + Math.Abs(v), v < 0 ? 1 : -1, "credits on each wage of the court"),
-                ("court_loyalty") => new("shaking-hands", "good", S(v), v > 0 ? 1 : -1, "the court's loyalty"),
+                ("unrest") => new("crisis", "ember", S(v), v < 0 ? 1 : -1, "unrest", "unrest"),
+                ("unrest_drift") => new("crisis", "ember", S(v), v < 0 ? 1 : -1, "unrest", "unrest", " a year"),
+                ("prosperity") => new("sprout", "good", S(v), v > 0 ? 1 : -1, "prosperity", "prosperity"),
+                ("prosperity_drift") => new("sprout", "good", S(2 * v), v > 0 ? 1 : -1, "prosperity settles", "prosperity settles"),
+                ("lawlessness") => new("knife", "steel", S(v), v < 0 ? 1 : -1, "lawlessness", "lawlessness"),
+                ("lawlessness_drift") => new("knife", "steel", S(v), v < 0 ? 1 : -1, "lawlessness", "lawlessness", " a year"),
+                ("allegiance") => new("flying-flag", "ivory", S(v), v > 0 ? 1 : -1, "allegiance to the capital", "allegiance"),
+                ("manpower_per_world") => new("manpower", "ivory", S(v), v > 0 ? 1 : -1, "manpower from each world", "manpower", world),
+                ("credits_per_world") => new("credits", "brass", Cr(v), v > 0 ? 1 : -1, "credits from each world", "credits", world),
+                ("legitimacy") => new("legitimacy", "ivory", S(v), v > 0 ? 1 : -1, "legitimacy", "legitimacy"),
+                ("trust") => new("scales", "ivory", S(v), v > 0 ? 1 : -1, "the Reach's trust in its magistrates", "trust"),
+                ("regard") => new("honor", "ivory", S(v), v > 0 ? 1 : -1, "what the other heads think of the issuer", "regard"),
+                ("requisition") => new("manpower", "ivory", "+" + v, 1, "manpower from every other house", "manpower", " from each house"),
+                ("confiscate") => new("credits", "brass", "+" + Money.Show(v), 1, "at most, from the house named", "credits", " at most"),
+                ("pop_growth") => new("population", "ivory", S(v), v > 0 ? 1 : -1, "people a year on each world", "growth", yr),
+                ("tolls_bonus") => new("trade", "brass", Cr(v), v > 0 ? 1 : -1, "credits on every toll", "tolls"),
+                ("market_price_pct") => new("trade", "brass", S(v) + "%", v < 0 ? 1 : -1, "on what the exchanges cost", "prices"),
+                ("court_wage") => new("coins-pile", "brass", (v < 0 ? "−" : "+") + Math.Abs(v), v < 0 ? 1 : -1, "credits on each wage of the court", "court wages"),
+                ("court_loyalty") => new("shaking-hands", "good", S(v), v > 0 ? 1 : -1, "the court's loyalty", "court loyalty", yr),
                 (EdictSystem.DebtsStayed) => new("padlock", "ivory", "debts stayed", 0, "no loan falls due"),
-                (EdictSystem.CourtProof) => new("scales", "ivory", S(v) + "%", 0, "charges found proved"),
-                (EdictSystem.PriceCeiling) => new("trade", "brass", "≤" + v + "%", 0, (good ?? "the dearest good") + ", of its usual price"),
+                (EdictSystem.CourtProof) => new("scales", "ivory", S(v) + "%", 0, "charges found proved", "charges proved"),
+                (EdictSystem.PriceCeiling) => new("trade", "brass", "≤" + v + "%", 0, (good ?? "the dearest good") + ", of its usual price", "price"),
                 (EdictSystem.SenateCowed) => new("columns", "ember", "motions barred", 0, "no other house may move a motion"),
-                ("motion_cost") => new("public-speaker", "ivory", S(v), 0, "influence to move a motion"),
-                _ => new("scroll-quill", "ivory", S(v), 0, k.Replace('_', ' '))
+                ("motion_cost") => new("public-speaker", "ivory", S(v), 0, "influence to move a motion", "motion cost"),
+                _ => new("scroll-quill", "ivory", S(v), 0, k.Replace('_', ' '), k.Replace('_', ' '))
             };
             list.Add(f);
         }
         return list;
     }
-    private static RenderFragment Chip(Fx f, string cls) => @<span class="lw-chip @(f.Good > 0 ? "good" : f.Good < 0 ? "bad" : "") @cls" aria-label="@($"{f.Text} {f.Say}")"><Icon Name="@f.Icon" Tone="@f.Tone" Size="18" /><b>@f.Text</b></span>;
+    private static RenderFragment Chip(Fx f, string cls) => @<span class="lw-chip @(f.Good > 0 ? "good" : f.Good < 0 ? "bad" : "") @cls" aria-label="@($"{f.Text} {f.Say}")"><Icon Name="@f.Icon" Tone="@f.Tone" Size="20" />@if (f.Word.Length > 0) { <i class="lw-fw">@f.Word</i> }<b>@f.Text</b>@if (f.After.Length > 0) { <i class="lw-fw">@f.After.Trim()</i> }</span>;
     /// <summary>What an edict does as one line of chips: at once, then ("then") each year while it runs. Where the window is wide every chip
-    /// shows; where it is narrow (1366 wide, or a larger text size) the first three, or the first two, and a "+N" chip whose tooltip
+    /// shows; where it is narrow (1366 wide, or a larger text size) the first three, or the first two, and a "2 more" chip whose tooltip
     /// names the rest. Which, the CSS picks by the window's width in rem; nothing is dropped without that mark.</summary>
     private static RenderFragment FxLine(List<Fx> now, List<Fx> then) => __b =>
     {
@@ -179,7 +184,7 @@
             {
                 __b.OpenElement(seq++, "span"); __b.AddAttribute(seq++, "class", "lw-chip more m" + keep);
                 __b.AddAttribute(seq++, "title", "[scroll-quill] And then\n" + string.Join("\n", all.Skip(keep).Select(f => $"{f.Text} {f.Say}")));
-                __b.AddContent(seq++, $"+{all.Count - keep}"); __b.CloseElement();
+                __b.AddContent(seq++, ChipLines.More(all.Count - keep)); __b.CloseElement();   // "2 more", never "+2" (N-16)
             }
     };
     /// <summary>Why an edict may not be issued, short enough for its row ("In force already"); the whole sentence is in the row's tooltip.</summary>

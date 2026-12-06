@@ -54,14 +54,14 @@
     var facts = new List<(string icon, string text, string tip)>
     {
         ("flying-flag", $"{allHouses} houses, {great} hold worlds", $"{allHouses} houses, yours among them: {great} hold worlds, and {nameOnly} hold stations or a name.{(nations.Count > 0 ? $" The {Counted.Nations(nations.Count)} beyond the Reach ({string.Join(", ", nations.Select(n => n.Name))}) are not houses, and are listed apart under the standings." : "")}"),
-        ("crown", m.Capital == null ? "No capital" : $"{m.Capital.SystemName}: {(m.Capital.Mine ? "yours" : m.Capital.HolderName ?? "masterless")}", "The capital, the Senate's chair, and a target"),
+        ("crown", m.Capital == null ? "No capital" : $"The capital, {m.Capital.SystemName}, {(m.Capital.Mine ? "is yours" : m.Capital.HolderName is { } capHolder ? "is held by " + capHolder : "has no master")}", "The capital, the Senate's chair, and a target"),   // said as a sentence (the persona loop, round 2, N-18: "Aurelia Prime: House Aurelian" said nothing)
         ("money-stack", richest != null ? $"Richest: {richest.Name.Replace("House ", "")}, {WealthCell(richest)}" : "Richest: you", $"Your house is worth {Money.Exact(mineNow)}"),
         ("castle", $"{nameOnly} hold stations or a name", "Houses with no world to their name")
     };
     var tabs = new List<Tabs.Tab>
     {
         new("standings", "The standings", "flying-flag", allHouses.ToString(), Tip: "Every house, ranked, and the nations beyond the Reach apart; click one to open its page"),
-        new("house", fh?.Name ?? "A house", "castle", fh != null && w.AtWar(mine.Id, fh.Id) ? "!" : "", fh != null && w.AtWar(mine.Id, fh.Id), Hidden: fh == null, Tip: "The house picked in the standings: its people, its dealings with yours, its trade and its domain")
+        new("house", fh != null ? $"A house: {fh.Name}" : "A house", "castle", fh != null && w.AtWar(mine.Id, fh.Id) ? "!" : "", fh != null && w.AtWar(mine.Id, fh.Id), Hidden: fh == null, Tip: "The house picked in the standings: its people, its dealings with yours, its trade and its domain")
     };
 }
 @* The Houses window (docs/VISUAL_SYSTEM.md 5.3): the audience painting, the flag in a brass medallion, the houses of the Reach, and five

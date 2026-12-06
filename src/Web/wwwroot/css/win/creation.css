@@ -396,7 +396,7 @@
 /* Begin with: four check rows, the name and one line of what it gives (the whole in its tooltip) */
 .fr-boosts .boost { grid-template-columns: auto minmax(0, 1fr); min-height: 3.2rem; cursor: pointer; }
 .fr-boost-t { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; }
-.fr-boost-t .fr-boost-does { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-boost-t .fr-boost-does { white-space: normal; text-wrap: pretty; }   /* whole, on as many lines as it takes (the persona loop, round 2, N-12: "Full stores" was cut at "an...") */
 
 /* a short screen (800 of the interface's pixels or less, ui-h800): the header closes to a strip, the portrait small, the title and lede
    on one line, the plinth inline, so the body has the room (as You collapses to a strip) */

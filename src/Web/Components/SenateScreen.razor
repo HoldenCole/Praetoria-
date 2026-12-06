@@ -728,7 +728,7 @@
                                 var askLead = new ChallengeLeaderCommand(pid, senate); string? leadNo = askLead.Refusal(G.Ctx); var count = FactionSystem.LeadCount(w, id => senate.Weight(w, id), house.Id);
                                 <div class="sn-acts" data-lead-count="@(count is { } lc ? lc.mine + ":" + lc.leaders : "")">
                                     @if (count is { } cnt) { <span class="sn-say">If the bench were asked to choose, @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
-                                    <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.Ask("Ask " + faName + " to choose its leader?", askLead.Says(w), "Ask the bench", () => G.Execute(askLead))' data-challenge="1" />
+                                    <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.AskBench(askLead, faName)' data-challenge="1" />
                                 </div>
                             }
                             @if (!fa.Mine && seated != null && fa.JoinRefusal != null) { <div class="sn-no">@Cap(fa.JoinRefusal)</div> }

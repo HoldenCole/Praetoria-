@@ -99,7 +99,7 @@
                     {
                         @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger"); it opens into them *@
                         bool open = _open.Contains("purse");
-                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" />@PurseBook.Says(purse)</button>
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" /><span class="yb-acc-t">@PurseBook.Says(purse)</span></button>
                         @if (open)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-purse-parts="1">
@@ -117,7 +117,7 @@
                     {
                         @* the stores over the same year, each good in the same three parts, opened on asking *@
                         bool open = _open.Contains("goods");
-                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-open="goods" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, good by good")" @onclick="@(() => Toggle("goods"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="cargo-crate" Tone="brass" Size="15" />The stores over year @Roman(year): @string.Join(", ", goods.Select(g => $"{g.label} {YearInBrief.SaysBy(g.a.Resource, g.a.Change)}")).</button>
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-open="goods" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, good by good")" @onclick="@(() => Toggle("goods"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="cargo-crate" Tone="brass" Size="15" /><span class="yb-acc-t">The stores over year @Roman(year): @string.Join(", ", goods.Select(g => $"{g.label} {YearInBrief.SaysBy(g.a.Resource, g.a.Change)}")).</span></button>
                         @if (open)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-goods="@goods.Count">

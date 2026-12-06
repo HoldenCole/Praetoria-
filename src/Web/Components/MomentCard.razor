@@ -75,8 +75,18 @@
         var h = G.World!.House(c.HouseId);
         <div class="mo-who @(lead ? "lead" : "side") @(c.Alive ? "" : "dead")" data-face="@c.Id" data-lead="@(lead ? "1" : null)" data-alive="@(c.Alive ? "1" : "0")">
             <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(h?.AccentColor ?? "#888")" Size="@(lead ? 220 : 100)" Height="@(lead ? 274 : 124)" />
-            <b class="mo-name">@c.Name</b>@if (f.Says.Length > 0) { <span class="mo-says">@f.Says</span> }
+            <b class="mo-name">@c.Name</b>@if (f.Says.Length > 0) { <span class="mo-says">@Parts(f.Says)</span> }
         </div>
+    };
+    /// <summary>A caption in its parts ("House Brannock · your enemy · died at 62"): each part whole, the line breaking only between them, so
+    /// "died at 62" is never split under the portrait (the persona loop, round 2, N-19). The dot keeps to the part before it.</summary>
+    private static RenderFragment Parts(string says) => __builder =>
+    {
+        var parts = says.Split(" · ");
+        for (int i = 0; i < parts.Length; i++)
+        {
+            <span class="mo-part">@parts[i]@(i < parts.Length - 1 ? " ·" : "")</span>@(i < parts.Length - 1 ? " " : "")
+        }
     };
     /// <summary>Half of Lorc's laurels, the spray each side of the kicker (as the succession screen's).</summary>
     private static RenderFragment Laurel(bool flip) => __builder =>

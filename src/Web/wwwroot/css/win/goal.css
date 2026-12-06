@@ -37,8 +37,11 @@
 .aim-ring .fill { stroke: #e9cf86; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(240,217,150,.5)); }
 .aim-plate.reached .aim-ring .fill { stroke: var(--good); }
 .aim-body { min-width: 0; flex: 1 1 auto; }
-.aim-kick { display: flex; align-items: center; justify-content: space-between; gap: .5333rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink); }
-.aim-count { flex: none; letter-spacing: .06em; color: var(--ink-dim); }
+/* the kicker: the name, the year and the count, each whole on one line (the persona loop, round 2, N-03: "YEAR 1 OF / 10"); the parts
+   sit on one line at the plate's width, and should a font run wider the year or the count goes whole to the next line, never split */
+.aim-kick { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4rem; row-gap: .2rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); }
+.aim-kick > span { flex: none; white-space: nowrap; }
+.aim-count { margin-left: auto; letter-spacing: .04em; color: var(--ink-dim); }
 .aim-title { margin-top: .3333rem; font: 600 1.0667rem/1.18 var(--f-display); letter-spacing: .03em; color: #f5e9c9; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
 .aim-plate.folded .aim-title { font-size: .9333rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aim-steps { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .3333rem; }

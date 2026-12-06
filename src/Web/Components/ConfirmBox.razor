@@ -2,15 +2,35 @@
 @implements IDisposable
 @* The one question the game asks before something that cannot be taken back (docs/PLAYTHROUGH.md): any screen calls G.Ask. A small
    box in the window frame (docs/VISUAL_SYSTEM.md 4.1) over the dimmed map: a kicker, the question in Cinzel, what it means, and the
-   two answers, the one that acts as the gold plate. *@
+   two answers, the one that acts as the gold plate. A long box scrolls in its middle with the answers pinned in a footer that never
+   scrolls, and a list of many is a table (the persona loop, round 2, N-08). A box whose deed was done another way meanwhile greys its
+   yes and says why (N-09). *@
 @if (G.Asking is { } a)
 {
+    string? stale = G.AskStale();
     <div class="confirm-veil" @onclick="() => G.Answer(false)">
-        <div class="confirm-box ui-win" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+        <div class="confirm-box ui-win @(a.Table != null ? "wide" : "") @(stale != null ? "stale" : "")" role="dialog" aria-modal="true" data-ask-stale="@(stale != null ? "1" : null)" @onclick:stopPropagation="true">
             <div class="ui-win-body cb-body">
-                <div class="ui-kick"><Icon Name="padlock" Tone="brass" Size="14" />Before it is done</div>
+              <div class="cb-scroll">
+                <div class="ui-kick"><Icon Name="padlock" Tone="brass" Size="14" />@(stale != null ? "No longer to be done" : "Before it is done")</div>
                 <h3>@a.Title</h3>
+                @if (stale != null) { <p class="cb-stale" data-stale-why="1"><Icon Name="alert" Tone="ember" Size="14" />@stale</p> }
                 <p>@a.Text</p>
+                @if (a.Table is { } tb)
+                {
+                    <div class="cb-table" data-ask-table="@tb.Rows.Count">
+                        @if (tb.Caption.Length > 0) { <div class="cb-choice-h">@tb.Caption</div> }
+                        <table class="ui-table cb-tbl">
+                            <thead><tr>@foreach (var hd in tb.Heads) { <th>@hd</th> }</tr></thead>
+                            <tbody>
+                                @foreach (var row in tb.Rows)
+                                {
+                                    <tr class="@row.Tone">@for (int ci = 0; ci < row.Cells.Count; ci++) { <td class="@(ci == 2 ? "cb-side " + row.Tone : "")">@row.Cells[ci]</td> }</tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
                 @if (a.Choices is { Count: > 0 } choices)
                 {
                     <div class="cb-choices" role="radiogroup" aria-label="@a.ChoiceLabel" data-ask-choices="@choices.Count">
@@ -24,9 +44,10 @@
                         }
                     </div>
                 }
+              </div>
                 <div class="confirm-row">
-                    <button class="btn ghost" data-confirm="no" @onclick="() => G.Answer(false)">@a.No</button>
-                    <button class="btn primary" data-confirm="yes" @onclick="() => G.Answer(true)">@a.Yes</button>
+                    <button class="btn ghost" data-confirm="no" @onclick="() => G.Answer(false)">@(stale != null ? "Close" : a.No)</button>
+                    <button class="btn primary" data-confirm="yes" disabled="@(stale != null)" title="@(stale ?? "")" @onclick="() => G.Answer(true)">@a.Yes</button>
                 </div>
             </div>
             <i class="ui-win-frame" aria-hidden="true"></i>
@@ -41,12 +62,14 @@
     <div class="confirm-veil" @onclick="G.Dismiss">
         <div class="confirm-box outcome ui-win" role="dialog" aria-modal="true" data-outcome="1" @onclick:stopPropagation="true">
             <div class="ui-win-body cb-body">
+              <div class="cb-scroll">
                 <div class="outcome-kicker ui-kick"><Icon Name="wax-seal" Tone="brass" Size="14" />What came of it</div>
                 <h3>@t.Title</h3>
                 @if (t.Chose.Length > 0) { <p class="outcome-chose">“@t.Chose”</p> }
                 @if (t.Items.Count > 0) { <div class="outcome-came"><EffectChips Items="t.Items" Tips="true" Max="12" Class="ev-fx-out" data-outcome-chips="1" /></div> }
                 else { <p class="outcome-none" data-later="@t.Later">@GameClient.NothingYet(t)</p> }
                 @if (t.Lines.Count > 0) { <div class="outcome-wrote" data-written="1"><div class="qh">What the chronicle wrote</div>@foreach (var line in t.Lines) { <p>@line</p> }</div> }
+              </div>
                 <div class="confirm-row">
                     <button class="btn primary" data-outcome-ok="1" @onclick="G.Dismiss">So be it</button>
                 </div>

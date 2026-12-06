@@ -31,11 +31,11 @@
             {
                 if (f.OnClick.HasDelegate)
                 {
-                    <button class="ui-fig click" title="@f.Tip" @onclick="f.OnClick" @attributes="f.Attrs">@FigBody(f)</button>
+                    <button class="ui-fig click @(f.Sub.Length > 0 ? "has-sub" : "")" title="@f.Tip" @onclick="f.OnClick" @attributes="f.Attrs">@FigBody(f)</button>
                 }
                 else
                 {
-                    <div class="ui-fig" title="@f.Tip" @attributes="f.Attrs">@FigBody(f)</div>
+                    <div class="ui-fig @(f.Sub.Length > 0 ? "has-sub" : "")" title="@f.Tip" @attributes="f.Attrs">@FigBody(f)</div>
                 }
             }
         </div>
@@ -43,9 +43,11 @@
 </header>
 @code {
     /// <summary>One figure on the plinth: a 24px icon, the value (its ceiling as "/8" when Of is set, a yearly change in Delta), a label.
-    /// With OnClick the figure is a button (what the legitimacy is made of, say); Attrs carries a data-* hook for the scripts.</summary>
+    /// With OnClick the figure is a button (what the legitimacy is made of, say); Attrs carries a data-* hook for the scripts. Sub is a
+    /// second fact on a line of its own under the label ("no debt", "15M citizens"), so a label never wraps inside itself (the persona
+    /// loop, round 2, N-04); with SubDelta the yearly change leads that line ("+700 year ahead") instead of standing beside the value.</summary>
     public sealed record Figure(string Icon, string Value, string Label, string Tone = "", string Of = "", string Delta = "", string Tip = "",
-        EventCallback OnClick = default, IReadOnlyDictionary<string, object>? Attrs = null);
+        EventCallback OnClick = default, IReadOnlyDictionary<string, object>? Attrs = null, string Sub = "", bool SubDelta = false);
     /// <summary>The painting's key in img/scenes (SceneArt's names): world, bridge, court, senate, family, audience, funeral, dispatch...</summary>
     [Parameter] public string Scene { get; set; } = "audience";
     [Parameter] public string Kicker { get; set; } = "";
@@ -71,8 +73,10 @@
     {
         <Icon Name="@f.Icon" Tone="@(f.Tone.Length > 0 ? f.Tone : "ivory")" Size="24" />
         <div class="ui-fig-vv">
-            <span class="ui-fig-v">@f.Value@if (f.Of.Length > 0) { <small>/@f.Of</small> }@if (f.Delta.Length > 0) { <span class="d @(f.Delta.StartsWith("−") || f.Delta.StartsWith("-") ? "ui-down" : f.Delta == "0" ? "ui-mute" : "ui-up")">@f.Delta</span> }</span>
+            <span class="ui-fig-v">@f.Value@if (f.Of.Length > 0) { <small>/@f.Of</small> }@if (f.Delta.Length > 0 && !(f.SubDelta && f.Sub.Length > 0)) { <span class="d @DeltaTone(f.Delta)">@f.Delta</span> }</span>
             <span class="ui-fig-l">@f.Label</span>
+            @if (f.Sub.Length > 0) { <span class="ui-fig-s">@if (f.SubDelta && f.Delta.Length > 0) { <span class="d @DeltaTone(f.Delta)">@f.Delta</span> }@f.Sub</span> }
         </div>
     };
+    private static string DeltaTone(string d) => d.StartsWith("−") || d.StartsWith("-") ? "ui-down" : d == "0" ? "ui-mute" : "ui-up";
 }

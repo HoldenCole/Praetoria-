@@ -99,6 +99,13 @@ details.sysp-grant select { max-width: 20rem; }
 .sw-does { margin: .1333rem 0; font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink); }
 .sw-cost { display: flex; align-items: center; justify-content: space-between; gap: .5333rem; margin-top: .2667rem; font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .sw-cost .opt { flex: 0 0 auto; }
+/* a row that can be built: the cost on one line, what it costs in all and when it pays back on the next, the buttons beside them, or
+   whole under them when the panel is too narrow for both (the persona loop, round 2, N-06: "1,000 credits, 6 / materials · at") */
+.sw-cost.sw-build { flex-wrap: wrap; row-gap: .3333rem; }
+.sw-cost.sw-build .sw-facts { flex: 1 1 15rem; min-width: 0; display: flex; flex-direction: column; gap: .0667rem; }
+.sw-cost.sw-build .sw-facts > span { display: block; }
+.sw-cost.sw-build > :not(.sw-facts) { flex: none; margin-left: auto; }
+.sw-cost.sw-build > :not(.sw-facts) ~ :not(.sw-facts) { margin-left: 0; }
 /* a refusal is a warn strip (4.9), not a bold amber paragraph: a 2px warn rule, a faint wash, the sentence at body size in ink */
 .sw-no { margin-top: .3333rem; padding: .3333rem .6667rem .3333rem .8rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); background: linear-gradient(90deg, rgba(227,166,74,.10), rgba(227,166,74,0) 80%); box-shadow: inset 2px 0 0 var(--warn); }
 .sw-pull { margin-top: .2667rem; text-align: right; }

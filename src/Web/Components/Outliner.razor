@@ -85,10 +85,14 @@
                     string hname = hold != null ? Places.Holding(w, hold) : h.Name;
                     var siege = w.Sieges.Values.FirstOrDefault(x => x.HoldingId == h.Id);
                     string? warn = siege != null ? $"Besieged by {w.House(siege.BesiegerId)?.Name ?? "an enemy"}, {Outline.Siege(siege)}" : h.Besieged ? "Besieged" : h.Unrest >= 50 ? "Restless" : null;
-                    <button class="ol-row @(warn != null ? "rep" : "")" data-ol-holding="@h.Id" title="@($"{hname}: {Labels.Sentence(h.SpecName)}{(h.Unrest >= 50 ? ", restless" : "")}{(warn != null && siege != null ? ". " + warn : "")}. Click and the map goes to it.")" @onclick='() => OnGo.InvokeAsync("galaxy:" + (hold?.SystemId ?? ""))'>
+                    @* a world under siege or a claim: its name whole on its own line, its state on the next at the row's full width (the persona
+                       loop, round 2, N-20: "Besieged by House Severin, 1 of 4 years" crushed into a column beside "Less...") *@
+                    bool claim = hold?.IsClaim == true;
+                    <button class="ol-row @(warn != null || claim ? "rep two" : "")" data-ol-holding="@h.Id" title="@($"{hname}: {Labels.Sentence(h.SpecName)}{(h.Unrest >= 50 ? ", restless" : "")}{(warn != null && siege != null ? ". " + warn : "")}. Click and the map goes to it.")" @onclick='() => OnGo.InvokeAsync("galaxy:" + (hold?.SystemId ?? ""))'>
                         <Globe Class="@cls" Size="18" Ringed="false" />
                         @if (warn != null) { <span class="nm"><span class="title">@hname</span><span class="k warn" data-holding-warn>@warn</span></span> }
-                        else { string hm = Labels.Sentence(h.SpecName); <span class="nm">@hname</span>@if (Room(hname, hm) || hold?.IsClaim == true) { <span class="m">@hm</span> } }   @* every claim carries its tag (the economic player E-05) *@
+                        else if (claim) { <span class="nm"><span class="title">@hname</span><span class="k">@Labels.Sentence(h.SpecName)</span></span> }
+                        else { string hm = Labels.Sentence(h.SpecName); <span class="nm">@hname</span>@if (Room(hname, hm)) { <span class="m">@hm</span> } }   @* every claim carries its tag (the economic player E-05) *@
                     </button>
                 }
                 @foreach (var (uh, ui) in underOthers)
