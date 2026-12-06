@@ -1088,7 +1088,8 @@ public sealed partial class FleetSystem
         if (b == w.Protagonist?.HouseId)
         {
             var theirHead = w.House(a) is { } ah ? Economy.HeadOf(w, ah) : null; int regard = theirHead != null ? w.GetRelationship(theirHead.Id, w.ProtagonistId)?.Disposition ?? 0 : 0;
-            string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})"
+            // the reason in words, the biggest the record keeps, not a figure (round 2, B-08: "thinks ill of you (−28)")
+            string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 && theirHead != null && w.Protagonist is { } you ? Presentation.Reasons.IllOfYou(w, theirHead, you)
                 : Coveted(w, a, b) ? $"your treasury is rich and your navy small ({Money.Credits(w.House(b)?.Treasury.Credits ?? 0)} against {Counted.Hulls(StrengthOf(w, b))}): it wants what you hold"   // round 2, H-20
                 : StrengthOf(w, a) > StrengthOf(w, b) * 2 ? "it has the hulls and you have not" : "it wants what you hold";
             w.Tell("warn", $"{w.House(a)?.Name ?? a} has declared war on your house: {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)} as it declares. Why: {why}.{PeaceBrokenSays(w, w.Wars[^1])}", "military", a);

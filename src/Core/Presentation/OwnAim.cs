@@ -14,24 +14,96 @@ public sealed record Aim(string Wants, int Progress, bool Had, string Stands, st
 /// would count what they gave it, the Reach's offices and the house's rank where a relative would count their own climb. It reads
 /// the world and changes nothing; nothing in the rules waits on it. RNG-free.
 /// </summary>
-public static class OwnAim
+public static partial class OwnAim
 {
-    public static Aim? For(World w, Character p)
+    /// <summary>The head's own ambition as it stands, or null when there is none.</summary>
+    public static Aim? For(World w, Character p) => For(w, p, p.Ambition);
+
+    /// <summary>An ambition as it would stand for the head: their own, or one offered them once theirs is won (<see cref="Offered"/>).
+    /// One the head has won stays won, whatever has happened since (round 2, B-19: "Your ambition is won: to see the house rich again",
+    /// six years after it was won and the moment shown).</summary>
+    public static Aim? For(World w, Character p, string ambition)
     {
-        var house = w.House(p.HouseId); if (house == null || p.Ambition.Length == 0) return null;
-        string wants = AmbitionSystem.Wants(p.Ambition);
-        switch (p.Ambition)
+        var house = w.House(p.HouseId); if (house == null || ambition.Length == 0) return null;
+        var aim = Reckon(w, p, house, ambition, Wants(w, ambition));
+        if (aim is { Had: false } && WonIn(w, p, ambition) is int year && year > 0)
+            return aim with { Progress = 100, Had = true, Stands = $"You had it in year {year}. As things stand now: {aim.Stands}", Next = "" };
+        return aim;
+    }
+
+    /// <summary>The player's ambition said to the player, as what one sets out to do (round 2, B-18: "You set out to rise in THEIR service
+    /// and be heard", "You set out to a command of their own"): "to rise in the Republic's service and be heard".</summary>
+    public static string Wants(World w, string ambition) => ambition switch
+    {
+        "command_a_fleet" or "earn_a_command" => "to win a command of your own",
+        "amass_a_fortune" => "to make a fortune of your own",
+        "restore_house_fortunes" => "to see the house rich again",
+        "master_the_senate" => $"to rise in the {(w.IsImperium ? "Imperium" : "Republic")}'s service and be heard",
+        "outshine_all_rivals" => "to be the first of the house",
+        "seize_the_throne" => "to take the highest seat there is",
+        "win_a_great_love" => "to win a great love",
+        HoldConsulship => "to hold the consulship",
+        MakeHouseFirst => $"to make the house {Progression.Title.StyleOf(Progression.Title.Archduke, w.Era)}",
+        ActStands => $"to see an Act of your own stand {ActYears} years",
+        WinInCommand => "to win a battle in command",
+        CommandTheReach => "to command the Reach's fleet, as its admiral",
+        HoldWorlds => $"to hold {Counted.Word(WorldsAt)} worlds",
+        DoubleFortune => "to make your fortune twice over",
+        RaiseHeir => "to see an heir of your blood grown",
+        _ => "to follow a road of your own"
+    };
+
+    /// <summary>The ladder "rise in your service and be heard" is scored along, said once and in plain words (B-18).</summary>
+    public static string Ladder()
+    {
+        var l = AmbitionSystem.SenateLadder;
+        return $"Quaestor counts {l[0].at}, aedile {l[1].at}, praetor {l[2].at}, consul {l[3].at}, Speaker or First Citizen {l[4].at}; leading your bench, {l[5].at}, wins it.";
+    }
+
+    /// <summary>A squadron, for "Command a Fleet": this many hulls under the head's own flag (B-20: "won the moment I named myself admiral
+    /// of my one frigate").</summary>
+    public const int SquadronAt = 4;
+
+    /// <summary>How the head holds a real command, or null (B-20): a squadron of <see cref="SquadronAt"/> hulls or more under their own flag,
+    /// a command in the Reach's service (the admiralty, an office's fleet, or a fleet commanded by service), or a battle won in command.</summary>
+    public static string? Command(World w, Character p)
+    {
+        if (w.Fleets.Values.Where(f => f.AdmiralId == p.Id && f.Strength >= SquadronAt).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } squadron)
+            return $"You command {squadron.Name}, a squadron of {Counted.Hulls(squadron.Strength)}.";
+        if (w.Offices.Any(o => o.CharacterId == p.Id && o.OfficeId == AdmiralOffice)) return "You hold a command in the Reach's service: you are Admiral of the Reach.";
+        if (w.Fleets.Values.Where(f => f.Office && f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } office)
+            return $"You hold a command in the Reach's service: {office.Name}.";
+        if (ServiceSystem.Held(w, p) is { } served) return $"You hold a command by service: {served.FleetName}, for {w.House(served.OwnerId)?.Name ?? "another house"}.";
+        int won = WonInCommandCount(p);
+        if (won > 0) return won == 1 ? "You have won a battle in command." : $"You have won {Counted.Word(won)} battles in command.";
+        return null;
+    }
+    /// <summary>The office of the Reach that commands its fleets (content/senate/offices.json).</summary>
+    public const string AdmiralOffice = "admiral";
+    /// <summary>The battles a person has won in command, from the record of the life: a fleet's victory, as admiral or captain, and raiders
+    /// turned back; not a duel.</summary>
+    public static int WonInCommandCount(Character c) =>
+        c.Life?.Deeds.Count(d => d.Kind == "victory" && (d.Text.StartsWith("Won a battle", StringComparison.Ordinal) || d.Text.StartsWith("Turned back raiders", StringComparison.Ordinal))) ?? 0;
+
+    private static Aim? Reckon(World w, Character p, House house, string ambition, string wants)
+    {
+        switch (ambition)
         {
             case "command_a_fleet":
             case "earn_a_command":
             {
-                var mine = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (mine != null) return new Aim(wants, 100, true, $"You command {mine.Name}.", "", "military");
-                int near = Math.Min(60, p.CareerRank * 12 + p.Skill("tactics") * 4); bool any = w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.LevyOf.Length == 0 && f.HiredFrom.Length == 0);
+                const string rule = "A command is any one of three: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command.";
+                if (Command(w, p) is { } held) return new Aim(wants, 100, true, held, "", "military");
+                var small = w.Fleets.Values.Where(f => f.AdmiralId == p.Id).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                int near = Math.Min(60, p.CareerRank * 12 + p.Skill("tactics") * 4); if (small != null) near = Math.Max(near, Math.Min(90, 50 + small.Strength * 10));
+                bool any = w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.LevyOf.Length == 0 && f.HiredFrom.Length == 0);
                 // what keeps the head from a command, said where the step is, and Go there opening the list of who may be given a fleet,
                 // the head on it (the playtest of 2026-12, C18: "Go there" led to the Military window, and no reason was given)
                 string? barred = ChargeSystem.NoCommandSays(w, p, true) ?? TriumphSystem.HomeRefusal(w, p) ?? (CaesarSystem.Barred(w, p) ? "the Senate had you lay a command down" : null);
-                return new Aim(wants, near, false, $"You command no fleet. Rank and skill at tactics bring it to {near} of 100 without one; a command is the rest.",
+                if (small != null)
+                    return new Aim(wants, near, false, $"You command {small.Name}, of {Counted.Hulls(small.Strength)}: not yet a squadron. {rule}",
+                        $"Raise {Counted.Hulls(SquadronAt - small.Strength)} more for {small.Name} at a world with a shipyard, or win a battle in command of it.", "military");
+                return new Aim(wants, near, false, $"You command no fleet. Rank and skill at tactics bring it to {near} of 100 without one. {rule}",
                     barred != null ? $"No command can be yours for now: {barred}." : any ? "Name yourself admiral of one of the house's fleets: under Military, Fleets, a fleet's Admiral, where your own name is on the list." : "The house has no fleet: raise hulls at a world with a shipyard, and take the command.",
                     barred == null && any ? "military:admiral" : "military");
             }
@@ -56,12 +128,12 @@ public static class OwnAim
             }
             case "master_the_senate":
             {
-                // scored along the ladder, not had at the first office (persona playtest, round 1, C-16): the rung reached and the next
+                // scored along the ladder, not had at the first office (persona playtest, round 1, C-16): the rung reached and the next; the
+                // ladder said once, in plain words, and not again once it is climbed (round 2, B-18)
                 var (near, reached, next) = AmbitionSystem.SenateRise(w, p);
-                string ladder = "The ladder counts " + string.Join(", ", AmbitionSystem.SenateLadder.Select(x => $"{x.rung} {x.at}")) + ", which is the ambition had.";
-                if (next.Length == 0) return new Aim(wants, 100, true, $"You lead your bench: the top of the ladder. {ladder}", "", "senate");
-                string stands = reached.Length == 0 ? $"You have not yet reached the first rung, {next}: rank in your service and skill at oratory bring it to {near} of 100. {ladder}"
-                    : $"You have reached {reached}: {near} of 100. The next rung is {next}. {ladder}";
+                if (next.Length == 0) return new Aim(wants, 100, true, "You lead your bench: the top of the ladder.", "", "senate");
+                string stands = reached.Length == 0 ? $"You have not yet reached the first rung, {next}: rank in your service and skill at oratory bring it to {near} of 100. {Ladder()}"
+                    : $"You have reached {reached}: {near} of 100. The next rung is {next}. {Ladder()}";
                 string how = next switch
                 {
                     "quaestor" or "aedile" or "praetor" => $"Stand for {next} at the next count: the ladder is under Senate, Offices.",
@@ -96,7 +168,7 @@ public static class OwnAim
                 if (suit != null && t != null) return new Aim(wants, Math.Min(90, suit.Favour), false, $"You are paying court to {t.Name}, whose favour is {suit.Favour} of 100. At {CourtshipSystem.LoveAt} it is love.", "Spend time with them each year, and ask when the family would agree.", "dynasty:marriages");
                 return new Aim(wants, 0, false, "You are unmarried and are courting nobody.", "Begin to pay court to someone: Dynasty, Marriages.", "dynasty:marriages");
             }
-            default: return null;
+            default: return Later(w, p, house, ambition, wants);
         }
     }
 }

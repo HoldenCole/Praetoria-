@@ -121,8 +121,8 @@ public static class MomentWords
             "Two houses drink to it. Their ledgers will have to be introduced.",
             "The musicians play until the lamps are low.",
             "A marriage is a treaty that has to be kept every day.",
-            "The guests will talk about the dowry. The couple will talk about everything else.",
             "Someone's cousin made a speech. It was too long, and nobody minded.",
+            "The couple are toasted until the toasts run out of words.",
             "The house has one more at its table, and one more name to remember.",
         },
         [YearMoments.Birth] = new[]
@@ -160,6 +160,109 @@ public static class MomentWords
             "The benches empty, and your motion is the law.",
             "It was carried by votes, and votes were carried by favours.",
             "Tomorrow it is merely the law, and someone will want it changed.",
+        },
+        // the closing line of a motion carried, by its kind (the persona loop, round 2, B-07: "a censure is not a law"; "Tomorrow it is
+        // merely the law" for an appointment)
+        [ActCensure] = new[]
+        {
+            "The censure is read into the record, and the house it names reads it twice.",
+            "A censure takes nothing but a name's good standing. That is not nothing.",
+            "Those who voted for it will find the censured house has a long memory.",
+            "The chamber has said what it thinks. It rarely says it so plainly.",
+            "The clerks file it under the house's name, where it will stay.",
+            "A house can be fined and forget it. A censure is harder to forget.",
+        },
+        [ActCommission] = new[]
+        {
+            "The commission is sealed, and the one it names has work to do.",
+            "The chamber gives the command. The one who holds it will be judged by it.",
+            "A post given by the Senate can be taken back by the Senate.",
+            "The orders are copied out, and a courier waits at the door.",
+            "Everyone who voted for it will expect to hear how it goes.",
+            "The house that holds it now holds the blame as well.",
+        },
+        [ActRecognition] = new[]
+        {
+            "The chamber acknowledges it, and the heralds take note.",
+            "What was claimed is recognised. What was owed is another matter.",
+            "The name is written into the rolls of the Reach in a fair hand.",
+            "Recognition costs the chamber nothing, and is worth a great deal.",
+            "The other houses will treat the matter as settled. Most of them.",
+            "A vote of the Senate is a kind of witness, and this one is on record.",
+        },
+        [ActPetition] = new[]
+        {
+            "The estate that asked for it has its answer, and will ask again.",
+            "A petition granted is a debt the estate will remember, for a while.",
+            "The clerks send the answer down to the estates by the evening post.",
+            "The chamber listened, which is more than it often does.",
+            "Those who brought the petition are toasting the house that moved it.",
+            "What the estates ask for this year they will expect next year.",
+        },
+        [ActPeace] = new[]
+        {
+            "The fleets will be told to stand down by the morning.",
+            "The chamber has ended the war. The houses have not yet forgiven it.",
+            "A peace made by the Senate is kept because the Senate is watching.",
+            "The yards stop working nights, and the crews come home.",
+            "Nobody won it in the chamber either, but at least it is over.",
+            "The terms are posted at the doors, and read by the families of the dead.",
+        },
+        [ActWar] = new[]
+        {
+            "The Senate has voted for a war. Others will fight it.",
+            "The fleets will want ships, and the treasury will want reasons.",
+            "The chamber is brave tonight. The lanes will be braver.",
+            "War beyond the Reach is cheaper to vote for than to pay for.",
+            "The houses that voted for it will be asked to send hulls.",
+            "The vote was loud. The war will be long.",
+        },
+        // the wedding's closing line by the dowry (B-07: "The guests will talk about the dowry" for a match made with no dowry)
+        [WeddingNoDowry] = new[]
+        {
+            "No dowry changed hands. The guests noticed, and said so in whispers.",
+            "A match made without a dowry is a match somebody wanted.",
+            "The ledgers of the two houses are untouched. The couple are not.",
+            "There was no dowry to speak of, so everyone spoke of the couple instead.",
+            "Nobody paid for this marriage, which is why some will say it was dear.",
+            "The house gives its name and nothing else. It is enough, this time.",
+        },
+        [WeddingSmallDowry] = new[]
+        {
+            "The dowry was modest, and so, for once, was the feast.",
+            "A small dowry and a long table: the guests did not complain.",
+            "The settlement is fair, and the lawyers went home early.",
+            "Two houses drink to it. Their ledgers will have to be introduced.",
+            "The money is the least of what the two houses have promised.",
+            "The house has one more at its table, and one more name to remember.",
+        },
+        [WeddingLavishDowry] = new[]
+        {
+            "The guests will talk about the dowry. The couple will talk about everything else.",
+            "The dowry was counted out in the hall, where everyone could see it.",
+            "A dowry like that buys a great deal of goodwill, and some envy.",
+            "The bankers of both houses attend, and are toasted, and smile.",
+            "The Reach will remember the size of the settlement longer than the vows.",
+            "A lavish match: the house's credit rises with it, for a season.",
+        },
+        // a death that changes your world, and the lead of a bench won (B-01, B-17)
+        [YearMoments.Fallen] = new[]
+        {
+            "The Reach goes into black for the day, and goes back to business by evening.",
+            "The house that leads now will be watched by every other.",
+            "Everything you built with the dead must be built again with the living.",
+            "A great chair is empty, and someone is already measuring it.",
+            "The funeral will be grand. What follows will be grander, or worse.",
+            "You will be at the funeral. So will everyone who wants something.",
+        },
+        [YearMoments.BenchLed] = new[]
+        {
+            "The bench will follow your lead until it does not.",
+            "Leading a bench is mostly listening to it.",
+            "The houses that chose you will want to be remembered for it.",
+            "The leader you displaced still sits on the same bench.",
+            "Your name is first on the bench's roll now. So is your blame.",
+            "The chamber counts your bench as yours, and so do its enemies.",
         },
         [YearMoments.Enemy] = new[]
         {
@@ -218,7 +321,25 @@ public static class MomentWords
     };
 
     /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
-    public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved";
+    public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
+        ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
+        WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingLavishDowry = "wedding_lavish_dowry";
+
+    /// <summary>The pool of a motion carried, by its kind (B-07): an Act of law takes the Act's own.</summary>
+    public static string ActPool(string motionKind) => motionKind switch
+    {
+        "censure" or "embargo" or "breakup" or "recall" or "recall_consul" => ActCensure,
+        "commission" or "triumph" or "absence" or "home" => ActCommission,
+        "recognition" or "elevation" or "lift_embargo" => ActRecognition,
+        "petition" => ActPetition,
+        "peace" or "foreign_peace" => ActPeace,
+        "foreign_war" or "reconquest" => ActWar,
+        _ => "",
+    };
+
+    /// <summary>The pool of a wedding by its dowry (B-07): none, small (the customary terms), lavish (the rich ones).</summary>
+    public static string WeddingPool(Marriage m) =>
+        m.DowryLevel == "rich" ? WeddingLavishDowry : m.DowryLevel == "none" || m.Dowry <= 0 && m.DowryAgreed <= 0 ? WeddingNoDowry : WeddingSmallDowry;
 
     /// <summary>The kinds told like another, for their closing line.</summary>
     private static string PoolOf(string kind) => kind switch
@@ -348,7 +469,7 @@ public static class MomentWords
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
             RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
             RegardBook.Start => worst.Detail.Length > 0 ? Named(worst.Detail, n) : $"{n} has thought ill of you since before your story began.",
-            _ => $"{n} thinks ill of you ({Counted.Figure(RegardBook.Notes(w, from.Id, head.Id).Sum(x => x.Amount))}), {Lower(RegardBook.CauseName(worst.Cause))} above all.",
+            _ => Reasons.IllOfYou(w, from, head) + ".",   // the reason in words, not a figure (round 2, B-08)
         };
     }
 

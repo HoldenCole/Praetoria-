@@ -1,10 +1,10 @@
 {
   "texts": [
     { "id": "the_whip", "title": "The Whip",
-      "body": "{whip.name} of {whip.house} finds you in the galleries of the Senate before the session with a purse and a smile. {whip.house} has a motion before the Senate ({fact:whip_motion|its own}), and {self.house}'s vote has a weight. The purse is six hundred credits. The smile says there are other purses.",
+      "body": "{whip.name} of {whip.house} finds you in the galleries of the Senate before the session with a purse and a smile. {whip.house} has a motion before the Senate, {fact:whip_motion@whip|one of its own}, and {self.house}'s vote has a weight. The purse is six hundred credits. The smile says there are other purses.",
       "versions": [
-        { "body": "{whip.name} of {whip.house} sends a clerk ahead and comes after, which is how a whip says the matter is large. The motion is {fact:whip_motion|the house's own}, and {whip.he} wants {self.house} for it. {whip.He} has brought six hundred credits in a plain purse, and says it is the first offer, not the last." },
-        { "body": "{whip.name} of {whip.house} sits down beside you in the gallery as if by chance. {whip.house} wants the Senate to carry {fact:whip_motion|its motion}, and is buying the votes to do it. Six hundred credits lie on the bench between you. Nobody watching would call it a bribe, and everybody watching knows." }
+        { "body": "{whip.name} of {whip.house} sends a clerk ahead and comes after, which is how a whip says the matter is large. The motion is {fact:whip_motion@whip|the house's own}, and {whip.he} wants {self.house} for it. {whip.He} has brought six hundred credits in a plain purse, and says it is the first offer, not the last." },
+        { "body": "{whip.name} of {whip.house} sits down beside you in the gallery as if by chance. {whip.house} wants the Senate to carry {fact:whip_motion@whip|its motion}, and is buying the votes to do it. Six hundred credits lie on the bench between you. Nobody watching would call it a bribe, and everybody watching knows." }
       ],
       "choices": { "take_the_coin": "Take the purse and promise your vote for the motion of {whip.house}. Six hundred credits.", "name_your_price": "No coin. Your vote for the motion of {whip.house}, for a favour to be named later.", "show_them_the_door": "Show the whip the door, purse and all." } },
     { "id": "a_censure_on_the_docket", "title": "A Motion Against the House",

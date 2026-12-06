@@ -291,6 +291,7 @@ public sealed class TurnController
         using (Perf.Time("begin:_progression.Apply")) { _progression?.Apply(World); }  // title soft-lock instability (GDD §13), also RNG-free
         using (Perf.Time("begin:_honors.Apply")) { _honors.Apply(World, _rng); }  // investitures when a distinction's conditions first hold (GDD §13)
         using (Perf.Time("begin:_greatCrisis.Tick")) { _greatCrisis.Tick(World, _rng); }   // the great clock advances; stages fire (GDD §16, M6)
+        HeadSystem.Succeed(World);   // a head who fell in the battles as the year turned is followed in the year that ended (round 2, B-02); RNG-free
         FallenHouse.Check(World);   // the house's last world lost to the fleets this year is known this year, before its reports are drawn (docs/PERSONA_PLAYTEST.md, D2); RNG-free
 
         World.Turning = false;
@@ -301,6 +302,7 @@ public sealed class TurnController
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
+        Presentation.Lore.Tick(World);   // the clock of the Reach's past: a report of it every five to seven years, in every start (round 2, B-13) — RNG-free
         using (Perf.Time("begin:events"))
         {
             // the house's last world lost is the year's report, and does not wait on the draw: it is drawn first, as a moment of the year,
@@ -465,7 +467,7 @@ public sealed class TurnController
         using (Perf.Time("end:wealth")) { WealthSystem.Tick(World); _dealings.Tick(World); _houseTrade.Tick(World); _companies?.PrivateHolders(World); }   // allowances are paid, and people do as they like with their own money (docs/WEALTH.md) — RNG-free
         using (Perf.Time("end:education")) { EducationSystem.Tick(World); }   // everyone learns by what they do and what they study; children are brought up (docs/EDUCATION.md) — RNG-free
         using (Perf.Time("end:courtship")) { CourtshipSystem.Tick(World); }   // suits advance, rivals press, marriages warm or cool (docs/MARRIAGE.md) — RNG-free
-        using (Perf.Time("end:dynasty")) { _dynasty.Tick(World, _rng); OfficeSystem.Deaths(World, _content.Offices); }   // age, deaths→succession, births (GDD §14). RNG only where life turns.
+        using (Perf.Time("end:dynasty")) { _dynasty.Tick(World, _rng); OfficeSystem.Deaths(World, _content.Offices); HeadSystem.Succeed(World); }   // age, deaths→succession, births (GDD §14). RNG only where life turns.
         using (Perf.Time("end:family")) { _family.Tick(World); }          // kin with wills of their own (GDD §18) — RNG-free
         using (Perf.Time("end:disown")) { DisownSystem.Tick(World); ElectionWatches.Warn(World, _content.Offices); }   // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md); then, after the year's deaths, the warning before a count: the living who may stand (docs/QOL_PLAYTEST.md, item 14) — RNG-free
         using (Perf.Time("end:houses")) { HouseSystem.Tick(World); }      // names that have lost everything pass out of the rolls (GDD §13) — RNG-free

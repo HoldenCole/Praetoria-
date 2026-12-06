@@ -8,7 +8,7 @@
    kind's pool (Moment.Close; docs/EVENTS.md, "The moments' words"); one gold plate. A rank risen sets the house's arms beside the head. Enter or Esc closes it too (Index.Key). The scripts know it by
    .overlay.mo-veil[data-moment], its plates by [data-face] and its plate's button by [data-moment-go]. *@
 @{
-    var w = G.World!; var m = Moment; var mine = w.Protagonist is { } p ? w.House(p.HouseId) : null; string accent = mine?.AccentColor ?? "#888";
+    var w = G.World!; var m = Moment; var mine = w.Protagonist is { } p ? w.House(p.HouseId) : null; string accent = m.Accent.Length > 0 ? m.Accent : mine?.AccentColor ?? "#888";   // a bench's colours on its card (round 2, B-17)
     var lead = m.Lead.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).ToList();
     var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).ToList();
     var left = around.Take((around.Count + 1) / 2).ToList(); var right = around.Skip(left.Count).ToList();
@@ -46,7 +46,9 @@
         </div>
         @if (m.Why.Length > 0)
         {
-            <div class="mo-prose mo-words"><p class="mo-why">@m.Why</p><p class="mo-fig">@m.Text</p>@if (m.Close.Length > 0) { <p class="mo-close">@m.Close</p> }</div>
+            @* under the words, the figures as a small row, and the line they come from behind an (i) (round 2, B-04: "the stat line is still
+               printed under it") *@
+            <div class="mo-prose mo-words"><p class="mo-why">@m.Why</p>@Figures(m)@if (m.Close.Length > 0) { <p class="mo-close">@m.Close</p> }</div>
         }
         else
         {
@@ -68,6 +70,16 @@
     /// <summary>The year in brief opens when the last card closes (it is set to open every year).</summary>
     [Parameter] public bool BriefNext { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+
+    /// <summary>The moment's figures as a small row, with the line they come from behind an (i); the line alone behind it when the moment has
+    /// no figures of its own.</summary>
+    private static RenderFragment Figures(Moment m) => __builder =>
+    {
+        <div class="mo-figs" data-moment-figs="@m.Figures.Count">
+            @foreach (var f in m.Figures) { <span class="mo-fg"><b>@f.Value</b> @f.Label</span> }
+            <details class="mo-more"><summary title="The figures in full" aria-label="The figures in full">i</summary><span class="mo-fig">@m.Text</span></details>
+        </div>
+    };
 
     /// <summary>A person's plate in the cast: the large one for the one the moment is about, a smaller one for the family around.</summary>
     private RenderFragment Plate(MomentFace f, Praetoria.Core.State.Character c, bool lead) => __builder =>

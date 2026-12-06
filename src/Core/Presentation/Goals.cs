@@ -54,6 +54,14 @@ public static class Goals
         "outshine_all_rivals" => "Be the first of the house",
         "seize_the_throne" => "Take the seat of the house",
         "win_a_great_love" => "Find a great love",
+        OwnAim.HoldConsulship => "Hold the consulship",
+        OwnAim.MakeHouseFirst => "Raise the house to the first rank below the throne",
+        OwnAim.ActStands => $"See an Act of your own stand {OwnAim.ActYears} years",
+        OwnAim.WinInCommand => "Win a battle in command",
+        OwnAim.CommandTheReach => "Command the Reach's fleet",
+        OwnAim.HoldWorlds => $"Hold {Counted.Word(OwnAim.WorldsAt)} worlds",
+        OwnAim.DoubleFortune => "Make your fortune twice over",
+        OwnAim.RaiseHeir => "See an heir of your blood grown",
         _ => "Your own road"
     };
     /// <summary>The player's ambition once it is had, said as what is so now and not as what is still wanted (docs/PERSONA_PLAYTEST.md, D6:
@@ -63,10 +71,18 @@ public static class Goals
         "command_a_fleet" or "earn_a_command" => "you command a fleet of your own",
         "amass_a_fortune" => "you have a fortune of your own",
         "restore_house_fortunes" => "the house is rich again",
-        "master_the_senate" => "you hold an office of the Reach",
+        "master_the_senate" => "you lead your bench, at the top of the ladder",
         "outshine_all_rivals" => "you are the first of the house",
         "seize_the_throne" => "the house holds the highest seat there is",
         "win_a_great_love" => "you married for love",
+        OwnAim.HoldConsulship => "you have held the consulship",
+        OwnAim.MakeHouseFirst => "the house stands first below the throne",
+        OwnAim.ActStands => $"an Act of your own has stood {OwnAim.ActYears} years",
+        OwnAim.WinInCommand => "you have won a battle in command",
+        OwnAim.CommandTheReach => "you have commanded the Reach's fleet",
+        OwnAim.HoldWorlds => $"the house holds {Counted.Word(OwnAim.WorldsAt)} worlds",
+        OwnAim.DoubleFortune => "you have a fortune twice over",
+        OwnAim.RaiseHeir => "an heir of your blood is grown",
         _ => "you have what you wanted"
     };
 
@@ -85,6 +101,9 @@ public static class Goals
         var start = Start(w, content, p, house);
         if (start is { Reached: false, Was: "" }) return start with { Ruin = ruin, Own = Own(w, p, w.Start) };
         string was = start == null ? "" : start.Was.Length > 0 ? start.Was : $"{start.Title}: done.";
+        // under the head's own ambition the start's aim is named as the house's, so the two are not one (round 2, B-19: "The ambition plate
+        // now says 'Restore the house: done'")
+        string houseWas = start == null || was.Length == 0 ? "" : start.Reached ? $"The house's aim is met: {start.Title}." : "The house's aim: " + was;
         // a head's aim, once the start's is over (docs/GOALS.md, "An aim for each head"): the year after one is met says so
         if (w.Aim is { } ha && ha.HeadId == p.Id && HouseAims.For(w, content, p, house, ha) is { } mine)
         {
@@ -94,7 +113,7 @@ public static class Goals
         if (OwnAim.For(w, p) is { } aim)
         {
             var step = new GoalStep(aim.Had ? "Done." : aim.Next.Length > 0 ? aim.Next : "Keep at it.", aim.Had, aim.Stands, aim.Target);
-            return new Goal("ambition", AimOf(p.Ambition), aim.Stands, new[] { step }, aim.Progress, aim.Had, was, ruin);
+            return new Goal("ambition", AimOf(p.Ambition), aim.Stands, new[] { step }, aim.Progress, aim.Had, houseWas, ruin);
         }
         return start != null ? start with { Ruin = ruin } : ruin == null ? null : RuinOnly(ruin);
     }

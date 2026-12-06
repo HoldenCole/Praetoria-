@@ -161,6 +161,9 @@
             <div class="bt-who">
                 <b>@(ours ? "Yours" : house?.Name ?? s.HouseId)</b>
                 <span>@(c != null ? c.Name : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
+                @* the biggest reason between their admiral and you, in words (round 2, B-08: "the woman who called me a clerk's child; the game
+                   does not say so") *@
+                @if (!ours && c != null && w.Protagonist is { } you && Reasons.Clause(w, c, you, G.Content) is { Length: > 0 } why) { <span class="bt-reason" data-reason>@why</span> }
                 @if (fallen != null) { <span class="bt-fallen">@fallen.Name @(s.Killed ? "is killed" : "is wounded")</span> }
                 <span class="bt-bar" data-hulls="@left" data-of="@s.Hulls"><Meter Label="Hulls" Value="@left" Max="@Math.Max(1, s.Hulls)" Text="@($"{left} of {s.Hulls}")" Color="@(ours ? "" : "#b8452f")" Tip="@($"{Counted.Hulls(left)} left of the {s.Hulls} that joined the battle")" /></span>
             </div>

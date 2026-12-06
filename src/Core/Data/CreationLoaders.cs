@@ -12,7 +12,7 @@ public static class TraitLoader
     {
         var dir = Path.Combine(contentRoot, "traits");
         if (!Directory.Exists(dir)) return TraitCatalog.Empty;
-        var nature = new List<TraitDef>(); var aptitude = new List<TraitDef>(); var ambitions = new List<TraitDef>();
+        var nature = new List<TraitDef>(); var aptitude = new List<TraitDef>(); var ambitions = new List<TraitDef>(); var later = new List<TraitDef>();
         foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).OrderBy(static p => p, StringComparer.Ordinal))
         {
             try
@@ -21,10 +21,11 @@ public static class TraitLoader
                 Read(doc.RootElement, "nature", nature);
                 Read(doc.RootElement, "aptitude", aptitude);
                 Read(doc.RootElement, "ambitions", ambitions);
+                Read(doc.RootElement, "later", later);
             }
             catch (JsonException ex) { throw new ContentException($"Invalid JSON in '{file}': {ex.Message}", ex); }
         }
-        return new TraitCatalog(nature, aptitude, ambitions);
+        return new TraitCatalog(nature, aptitude, ambitions, later);
     }
 
     private static void Read(JsonElement root, string section, List<TraitDef> into)

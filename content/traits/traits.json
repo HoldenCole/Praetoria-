@@ -113,12 +113,12 @@
     {
       "id": "command_a_fleet",
       "name": "Command a Fleet",
-      "description": "A fleet of their own to command, the military dream made concrete."
+      "description": "A real command: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
     },
     {
       "id": "earn_a_command",
       "name": "Earn a Command",
-      "description": "A real command of their own, won by merit."
+      "description": "A real command, won by merit: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
     },
     {
       "id": "master_the_senate",
@@ -138,12 +138,55 @@
     {
       "id": "seize_the_throne",
       "name": "Take the Seat of the House",
-      "description": "To head the house: its seat, its vote and its name, held in their own right."
+      "description": "The highest seat within reach: the house's own for one of its people, and for its head the highest rank there is."
     },
     {
       "id": "win_a_great_love",
       "name": "Win a Great Love",
       "description": "A personal, romantic, or familial bond above ambition."
+    }
+  ],
+  "later//": "Ambitions offered to a head whose ambition is won, three at a time and suited to what is held (Presentation.OwnAim.Offered, round 2, B-21). Never chosen at creation nor drawn for a relative.",
+  "later": [
+    {
+      "id": "hold_the_consulship",
+      "name": "Hold the Consulship",
+      "description": "To sit in the ivory chair, one of the Republic's two consuls, for a year at least."
+    },
+    {
+      "id": "make_the_house_first",
+      "name": "Make the House First",
+      "description": "To raise the house to the first rank below the throne: First Citizen in the Republic, Archduke under an Emperor."
+    },
+    {
+      "id": "an_act_that_stands",
+      "name": "An Act That Stands",
+      "description": "To see an Act your house moved stand ten years, not overturned."
+    },
+    {
+      "id": "win_a_battle_in_command",
+      "name": "Win a Battle in Command",
+      "description": "To win a battle with a fleet under your own command."
+    },
+    {
+      "id": "command_the_reach",
+      "name": "Command the Reach's Fleet",
+      "description": "To be Admiral of the Reach, the office that commands its fleets."
+    },
+    {
+      "id": "hold_three_worlds",
+      "name": "Hold Three Worlds",
+      "description": "To see the house hold three worlds at once."
+    },
+    {
+      "id": "double_the_fortune",
+      "name": "A Fortune Twice Over",
+      "description": "To make your own purse a fortune twice over."
+    },
+    {
+      "id": "raise_an_heir",
+      "name": "Raise an Heir",
+      "description": "To see an heir of your own blood grown."
     }
   ]
 }

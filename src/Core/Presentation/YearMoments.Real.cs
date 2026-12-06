@@ -62,10 +62,18 @@ public static partial class YearMoments
                 new[] { new MomentFace(who.Id, Join(you ? "you" : Tie(w, head, who), chair.Name.ToLowerInvariant())) }, around, "",
                 who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {chair.Name}{votes}.", "senate:offices")
             {
-                Why = you ? $"Ten years in the Senate come to this: the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
+                Why = you ? $"{SatSays(w, head)}the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
                     : $"{who.Name} takes the ivory chair your house has worked for, and takes it for {house.Name}.",
             });
         }
+    }
+
+    /// <summary>The years the head has sat in the Senate, as the consul's card says them (round 2, B-18: "Ten years in the Senate come to
+    /// this" after twenty, "You have sat 16 of 16 years"): "Sixteen years in the Senate come to this: ", or nothing before the first.</summary>
+    public static string SatSays(World w, Character head)
+    {
+        int sat = LadderSystem.Attendance(w, head).sat;
+        return sat <= 0 ? "" : sat == 1 ? "One year in the Senate comes to this: " : $"{Cap(Counted.Word(sat))} years in the Senate come to this: ";
     }
 
     // ---------------- your own motion carried ----------------
@@ -90,6 +98,8 @@ public static partial class YearMoments
                 house.Id, YearInBrief.Senate, "good", $"{title}, moved by {(ours ? "your house" : mover + " in your name")}: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
             {
                 Why = senate.Describe(w, m) + (against != null ? $" {against.Name} spoke against it, and was outvoted." : " Nobody of weight stood against it."),
+                CloseFrom = MomentWords.ActPool(m.Kind),   // a censure is not a law (round 2, B-07)
+                Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });
         }
     }
@@ -123,20 +133,30 @@ public static partial class YearMoments
     /// war with the head's (LifeSystem.Died keeps it). A grey portrait, and quieter words than a kinsman's death.</summary>
     private static void EnemyDead(World w, Character head, int year, List<Moment> list)
     {
-        foreach (var (key, turn) in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value >= year).OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList())
+        // keyed on the death, dated with the year it is written under: one card, in its year (round 2, B-02: "ENEMY GONE · YEAR XIX", then
+        // "ENEMY GONE · YEAR XX", for one death as the year turned)
+        foreach (var (key, turn) in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value == year).OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList())
         {
             if (w.Char(key[ChiefFoeDiedPrefix.Length..]) is not { Alive: false } foe) continue;
+            if (w.WorldCounters.ContainsKey(FallenPrefix + foe.Id)) continue;   // a death that changes your world is its own card, which says the quarrel
             var theirs = w.House(foe.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
             int regard = w.GetRelationship(foe.Id, head.Id)?.Disposition ?? 0;
             var next = theirs != null ? Economy.HeadOf(w, theirs) : null;
             string after = next != null && theirs != null && theirs.HeadId == foe.Id || (next != null && theirs != null && next.Id != foe.Id && w.Wars.Any(x => x.Between(theirs.Id, head.HouseId)))
                 ? $" {next!.Name} leads {theirs!.Name} now." : "";
-            string grudge = MomentWords.Grudge(w, foe, head);
+            string grudge = DiedGrudge(w, foe, head), reason = DiedWhy(w, foe, head);   // as kept when they died: the regard book lets the notes of the dead go
             list.Add(new Moment(Enemy, "enemy:" + foe.Id, EnemyDies, "Enemy gone", $"{foe.Name} is dead",
                 $"{foe.Name}{of} died at {foe.Age}.{(regard < 0 ? $" {Cap(He(foe))} thought of you at {Counted.Figure(regard)} to the end." : "")}{after}", "Let it pass", "candle-light",
                 new[] { new MomentFace(foe.Id, Join(theirs?.Name ?? "", "your enemy", $"died at {foe.Age}")) }, new[] { new MomentFace(head.Id, "you") }, foe.HouseId,
-                foe.Id, YearInBrief.Other, "info", $"{foe.Name}{of}, your enemy, died at {foe.Age}.", "houses")
-            { Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" is the whip", " was the whip").Replace(" counts your slights", " counted your slights").Replace(" resents", " resented").Replace(" thinks ill", " thought ill") : $"{foe.Name} was the worst enemy you had in the Reach." });
+                foe.Id, YearInBrief.People, "info", $"{foe.Name}{of}, your enemy, died at {foe.Age}.", "person:" + foe.Id)
+            {
+                // the reason in words, the biggest the record keeps (round 2, B-08: "the one thing missing is the reason: neither card says I
+                // convicted him twelve years ago")
+                Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" is the whip", " was the whip").Replace(" counts your slights", " counted your slights").Replace(" resents", " resented").Replace(" thinks ill", " thought ill")
+                    + (reason.StartsWith("whom you", StringComparison.Ordinal) ? $" {Cap(reason.Replace("whom you", "You"))}." : "")
+                    : reason.Length > 0 ? $"{foe.Name}, {reason}, was the worst enemy you had in the Reach." : $"{foe.Name} was the worst enemy you had in the Reach.",
+                Seq = DiedSeq(w, foe),
+            });
         }
     }
 
@@ -149,33 +169,26 @@ public static partial class YearMoments
         int theirs = w.GetRelationship(dead.Id, p.Id)?.Disposition ?? 0;
         bool old = p.Life != null && p.Life.Enemies.TryGetValue(dead.Id, out int hated) && w.Turn - hated >= LifeSystem.OldTieYears;
         bool worst = theirs <= ChiefFoeAt && !w.Relationships.Any(r => r.ToId == p.Id && r.FromId != dead.Id && r.Disposition < theirs && w.Char(r.FromId) is { Alive: true } x && x.HouseId != p.HouseId);
-        if (atWar || worst || old) w.WorldCounters[ChiefFoeDiedPrefix + dead.Id] = w.Turn;
+        if (atWar || worst || old) w.WorldCounters[ChiefFoeDiedPrefix + dead.Id] = w.YearOfRecord;   // the year it is told in, a death as the year turns the year that ended's (B-02)
     }
     /// <summary>A chief enemy thinks this ill of the head, or worse.</summary>
     public const int ChiefFoeAt = -20;
 
     // ---------------- your ambition won ----------------
 
-    /// <summary>The head's life ambition won in the year (B-04, 7): it did not stand as the year opened and stands now, for the same head.</summary>
+    /// <summary>The head's life ambition won in the year (B-04, 7): first had in the year that ended, for the same head, and told that year
+    /// only (round 2, B-19: "Your ambition is won: to see the house rich again", six years after it was won). It is the head's own, and
+    /// says so; the house's aim is another thing, and the aim's plate names it.</summary>
     private static void AmbitionDone(World w, Character head, House house, int year, List<Moment> list)
     {
-        if (w.Counter(YearInBrief.OpenKey(YearInBrief.AimKey)) != 1 || w.Counter(YearInBrief.LastKey("open", YearInBrief.AimKey)) != 0 || !w.WorldCounters.ContainsKey(YearInBrief.LastKey("open", YearInBrief.AimKey))) return;
-        if (w.Successions.Any(s => s.Turn >= year)) return;   // a new head: the ambition is another person's
+        if (year < 1 || OwnAim.WonIn(w, head, head.Ambition) != year) return;
+        if (w.Successions.Any(s => s.Turn == year)) return;   // a new head: the ambition is another person's
         if (OwnAim.For(w, head) is not { Had: true } aim) return;
         list.Add(new Moment(Ambition, "ambition:" + head.Id + ":" + head.Ambition, AmbitionWon, "Ambition won", "What you wanted",
             $"{Cap(aim.Wants)}: it is done. {aim.Stands}", "Mark the day", "laurels",
             new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
-            head.Id, YearInBrief.Family, "good", $"Your ambition is won: {aim.Wants.ToLowerInvariant()}.", "character")
-        { Why = $"You set out to {Bare(aim.Wants)}, and you have." });
-    }
-
-    /// <summary>An ambition's want as it follows "you set out to": "To see the house rich again" is "see the house rich again" (it read
-    /// "You set out to to see the house rich again").</summary>
-    private static string Bare(string wants)
-    {
-        var s = wants.Trim().TrimEnd('.');
-        if (s.StartsWith("to ", StringComparison.OrdinalIgnoreCase)) s = s[3..];
-        return s.Length > 0 ? char.ToLowerInvariant(s[0]) + s[1..] : s;
+            head.Id, YearInBrief.Family, "good", $"Your own ambition is won: {aim.Wants}.", "character")
+        { Why = $"You set out {aim.Wants}, and you have. What you want next is yours to choose, in the You window." });
     }
 
     // ---------------- dressing the year's moments ----------------
@@ -224,5 +237,6 @@ public static partial class YearMoments
         // an enemy's death is kept only for the year it is told in
         foreach (var key in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value < w.Turn - 2).Select(kv => kv.Key).ToList())
             w.WorldCounters.Remove(key);
+        LetGoDeaths(w);
     }
 }

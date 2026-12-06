@@ -214,6 +214,7 @@ public static class FactionSystem
         {
             f.LeaderHouseId = mine.Id; w.WorldCounters[LedByContestCounter] = w.Counter(LedByContestCounter) + 1; if (mine.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("faction_leader");
             w.Log($"{f.Name} is asked to choose, and chooses {mine.Name} over {leader.Name}: {Counted.Seats(c.mine)} to {c.leaders}.");
+            if (mine.Id == w.Protagonist?.HouseId) Presentation.YearMoments.NoteBenchWon(w, f, leader.Id, c.mine, c.leaders);   // a card of the year (round 2, B-17)
         }
         else w.Log($"{mine.Name} asks {f.Name} to choose between it and {leader.Name}, and the bench keeps {leader.Name}: {Counted.Seats(c.leaders)} to {c.mine}.");
         return won;
@@ -229,7 +230,8 @@ public static class FactionSystem
             if (f.Members.Count > 0 && (!w.Houses.ContainsKey(f.LeaderHouseId) || !f.Members.Contains(f.LeaderHouseId)))
             {
                 var next = f.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
-                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {f.Name}."); }
+                string was = f.LeaderHouseId;
+                if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {f.Name}."); if (next == mine) Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.ContainsKey(was) ? was : "", 0, 0); }
             }
             // a ruined house (no world, no province, no hull) does not keep the lead of a bench that has a member of substance: the
             // weightiest such member takes it at the count (persona playtest, round 1, C-25: "Thalen, with no world and no fleet, still
@@ -239,7 +241,7 @@ public static class FactionSystem
                 string fallen = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; f.LeaderHouseId = heir;
                 w.WorldCounters["bench_lead_lost:" + f.Id] = w.Turn;   // a record on the world for the year in brief
                 w.Log($"{fallen} has no world and no fleet left, and {f.Name} will not be led by it: {w.House(heir)?.Name} takes the lead.");
-                if (mine != null && (heir == mine)) w.WorldFlags.Add("faction_leader");
+                if (mine != null && (heir == mine)) { w.WorldFlags.Add("faction_leader"); Presentation.YearMoments.NoteBenchWon(w, f, w.Houses.Values.FirstOrDefault(x => x.Name == fallen)?.Id ?? "", 0, 0); }
             }
             if (f.PartyId.Length == 0 && f.Members.Count < 2)
             {

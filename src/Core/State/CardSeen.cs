@@ -13,6 +13,9 @@ public sealed class CardSeen
     public int Times { get; set; }
     /// <summary>The version of its words it last came in (0 is the text's own body; see <see cref="Events.EventText.Versions"/>).</summary>
     public int Version { get; set; }
+    /// <summary>Every version of its words it has come in to this head, one bit a version (the persona loop, round 2, B-09: "no report text
+    /// twice in one life"): a card that comes again takes one not yet read while there is one.</summary>
+    public int Shown { get; set; }
 
     /// <summary>The key a card is kept under: the event and the head it came to.</summary>
     public static string Key(string eventId, string headId) => eventId + "|" + headId;

@@ -1,3 +1,7 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.Events;
+using Praetoria.Core.State;
+
 namespace Praetoria.Core.Presentation;
 
 /// <summary>
@@ -40,13 +44,76 @@ public static class Lore
     {
         new("signed_hand", "The Signed Hand", "Nothing binds a person until a living person has signed it, and the one who signed it answers for it.",
             "The Senate's first law, older than its courts. The old kings governed by the Ledger, counting engines that set every tax and posted every officer; the kings signed what the engines gave them, then stopped reading it, then stopped signing it. Four hundred years ago the Ledger struck the Reach from the Crown's lists. Nobody had decided it, so nobody could undo it. The houses the Crown left behind wrote the Signed Hand in the Senate's first year: a machine may think; it may not decide.",
-            "An engine may not sign a house's orders: an order nobody signed is the head's own, as if spoken aloud, which is how the Fallen House fell. The Senate counts its votes by hand. A machine made to pass for a person is a forgery, and its maker is tried as a forger. The report \"The Unsigned Ledger\" turns on it.",
+            "An engine may not sign a house's orders: an order nobody signed is the head's own, as if spoken aloud, which is how the Fallen House fell. The Senate counts its votes by hand. A machine made to pass for a person is a forgery, and its maker is tried as a forger.",
             "scroll-quill"),
         new("clause_of_the_answer", "The Clause of the Answer", "A meeting with a mind that is not human is the Senate's, never one house's.",
             "Written into the Senate's charter in its first year. The ruins older than the Reach, walls cut before the Keel came in by hands nobody can name, are the only sign there was ever another mind, and nobody has met one. The founders' point was never the stranger: it was that no one house should hold something the rest could not check, which is what they had just seen of the Crown's engines.",
-            "No house may answer such a mind on its own account: none may speak for the Reach to it, trade with it, make war or terms with it, or claim its world. A house that digs in the ruins does so under the Clause, with a praetor's clerk on the site. It has never been used. The reports \"A Letter From the Spire\" and \"Under the Terraces\" turn on it.",
+            "No house may answer such a mind on its own account: none may speak for the Reach to it, trade with it, make war or terms with it, or claim its world. A house that digs in the ruins does so under the Clause, with a praetor's clerk on the site. It has never been used against a house of the Reach.",
             "tied-scroll"),
     };
+
+    /// <summary>The reports of the Reach's past (content/events/lore.json): each counts itself in <see cref="SeenKey"/>, however it is answered.</summary>
+    public static readonly string[] Reports = { "the_unsigned_ledger", "a_letter_from_the_spire", "under_the_terraces", "the_keels_captain", "the_engine_in_the_wall",
+        "a_deed_from_porphyra", "word_of_the_outrider", "landing_day", "a_hand_that_was_not_there", "a_crown_hull_in_the_belts" };
+    /// <summary>The reports that turn on each standing law, the one a law was "last read in".</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> ReadIn = new Dictionary<string, string[]>
+    {
+        ["signed_hand"] = new[] { "the_unsigned_ledger", "the_engine_in_the_wall", "a_hand_that_was_not_there" },
+        ["clause_of_the_answer"] = new[] { "a_letter_from_the_spire", "under_the_terraces" },
+    };
+
+    // ---------------- the clock of the Reach's past (the persona loop, round 2, B-13) ----------------
+
+    /// <summary>The counter the lore reports count themselves in; the world flags of a report of the past being due, and of the Clause's.</summary>
+    public const string SeenKey = "lore_seen", DueFlag = "lore_due", ClauseDueFlag = "lore_due_clause", LastKey = "lore_last", SeenAtKey = "lore_clock_seen";
+    /// <summary>How much likelier a report of the past is drawn while one is due (Director), and how much less while none is.</summary>
+    public const double DueBias = 40, NotDueFactor = 0.25, ClauseBias = 3;
+
+    /// <summary>The years between one report of the past and the next: five to seven, by the game's own salt and how many have come.</summary>
+    public static int Gap(World w, int seen) => (seen == 0 ? 3 : 5) + (int)((uint)(MomentWords.Salt(w) + seen * 7919) % 3u);
+
+    /// <summary>As the year's reports are drawn (TurnController.BeginTurn): a life meets the Reach's past one report every five to seven years,
+    /// in every start, the Clause of the Answer among them ("in twenty years no report used the seven ships, the old kings, the Ledger, the
+    /// ruins or the Clause"). The clock is due until a report of the past is read. No dice.</summary>
+    public static void Tick(World w)
+    {
+        int seen = w.Counter(SeenKey);
+        if (seen != w.Counter(SeenAtKey) || !w.WorldCounters.ContainsKey(LastKey))
+        {
+            w.WorldCounters[LastKey] = w.WorldCounters.ContainsKey(LastKey) || seen > 0 ? Math.Max(0, w.Turn - 1) : 0;   // read in the year that ended
+            w.WorldCounters[SeenAtKey] = seen;
+        }
+        w.WorldFlags.Remove(DueFlag); w.WorldFlags.Remove(ClauseDueFlag);
+        if (w.Turn - w.Counter(LastKey) < Gap(w, seen)) return;
+        w.WorldFlags.Add(DueFlag);
+        bool clauseMet = ReadIn["clause_of_the_answer"].Any(id => w.WorldFlags.Contains(EventFlags.Fired(id)));
+        if (seen >= 1 && !clauseMet) w.WorldFlags.Add(ClauseDueFlag);
+    }
+
+    /// <summary>A report of the past's weight in the draw (Director.WeightOf): lifted while the clock is due, the Clause's the more while it
+    /// is owed, and lowered while it is not, so the reports come with the clock and not in a cluster.</summary>
+    public static double Bias(EventDef def, World w)
+    {
+        if (Array.IndexOf(Reports, def.Id) < 0) return 1;
+        if (!w.WorldFlags.Contains(DueFlag)) return NotDueFactor;
+        return w.WorldFlags.Contains(ClauseDueFlag) && ReadIn["clause_of_the_answer"].Contains(def.Id) ? DueBias * ClauseBias : DueBias;
+    }
+
+    /// <summary>When a standing law was last read in the courts of this life, in the world's words (B-13: "a designer's note in the law's
+    /// text"): "The courts last read it in year 12, in the matter of the Unsigned Ledger", or "Not read in your lifetime".</summary>
+    public static string LastRead(World w, ContentDatabase content, StandingLaw law)
+    {
+        if (!ReadIn.TryGetValue(law.Id, out var ids)) return "";
+        int year = 0; string title = "";
+        foreach (var (key, seen) in w.Cards)
+        {
+            int bar = key.IndexOf('|'); if (bar <= 0 || seen.Times <= 0 || Array.IndexOf(ids, key[..bar]) < 0 || seen.Turn < year) continue;
+            year = seen.Turn; title = content.Text(key[..bar])?.Title ?? "";
+        }
+        if (title.Length == 0) return "Not read in your lifetime.";
+        string matter = title.StartsWith("The ", StringComparison.Ordinal) ? "the " + title[4..] : title;
+        return $"The courts last read it in year {Math.Max(1, year)}, in the matter of {matter}.";
+    }
 
     /// <summary>The written starts that have a past of their own.</summary>
     public static readonly string[] Written =

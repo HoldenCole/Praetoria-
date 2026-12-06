@@ -1,0 +1,179 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The moments of the year about people beyond the house (the persona loop, round 2, B-01 and B-17; docs/EVENTS.md, "Deaths that change your
+/// world"): a death that changes the player's world (the Emperor, a sitting consul, the leader of the player's own bench) is a card in the year
+/// it happens, the dead in grey and the one who leads after them beside; the leadership of a bench won is a card ranked with a rank won. What
+/// the dead thought of the head, and the biggest reason between them, is kept as they die (<see cref="NoteFallen"/>): the regard book lets
+/// the notes of the dead go as the next year opens, before the year in brief is read. Read only; no dice.
+/// </summary>
+public static partial class YearMoments
+{
+    public const string Fallen = "fallen", BenchLed = "bench_led";
+    /// <summary>A death that changes the player's world, and the bench's leadership won, weigh as a card: the Emperor's with the consulship,
+    /// the rest with an enemy dead; the bench with a rank won (B-17).</summary>
+    public const int EmperorDies = 84, GreatDies = 82, BenchWon = 83;
+
+    /// <summary>Who the dead were to the player's world: the head of state, a sitting consul, the leader of the player's own bench.</summary>
+    public const int AsEmperor = 1, AsConsul = 2, AsBenchLeader = 3;
+    /// <summary>The keys a death beyond the house is kept under, each with the year it is written under (<see cref="World.YearOfRecord"/>):
+    /// one that changes the player's world (<see cref="FallenPrefix"/>, with its role and the dead's regard of the head), and one the head
+    /// had a recorded tie with (<see cref="TieDiedPrefix"/>). The reason between them is kept in <see cref="World.Facts"/>.</summary>
+    public const string FallenPrefix = "fallen:", FallenAsPrefix = "fallen_as:", FallenRegardPrefix = "fallen_regard:", TieDiedPrefix = "tie_died:", DiedWhyFact = "died_why:", DiedGrudgeFact = "died_grudge:";
+
+    /// <summary>Called as anyone dies (LifeSystem.Died), before the house lets their posts go: one who changes the player's world is kept for
+    /// the year's moments, and one the head had a recorded tie with for a line under The people; for both, the reason between them in words.</summary>
+    public static void NoteFallen(World w, Character dead)
+    {
+        var p = w.Protagonist; if (p == null || dead.Id == p.Id || dead.HouseId == p.HouseId) return;
+        int year = w.YearOfRecord; var house = w.House(dead.HouseId);
+        bool heads = house != null && (house.HeadId == dead.Id || house.HeadId.Length == 0 && !w.LivingCharacters().Any(c => c.HouseId == house.Id && c.Age > dead.Age));
+        int role = heads && ThroneSystem.Emperor(w)?.Id == house!.Id ? AsEmperor
+            : w.Offices.Any(o => o.CharacterId == dead.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) ? AsConsul
+            : heads && FactionSystem.Of(w, p.HouseId) is { } f && f.LeaderHouseId == house!.Id ? AsBenchLeader : 0;
+        string why = Reasons.Clause(w, dead, p), grudge = MomentWords.Grudge(w, dead, p);
+        bool tied = why.Length > 0 || (p.Life != null && (p.Life.Friends.ContainsKey(dead.Id) || p.Life.Enemies.ContainsKey(dead.Id)));
+        if (role > 0)
+        {
+            w.WorldCounters[FallenPrefix + dead.Id] = year; w.WorldCounters[FallenAsPrefix + dead.Id] = role;
+            w.WorldCounters[FallenRegardPrefix + dead.Id] = w.GetRelationship(dead.Id, p.Id)?.Disposition ?? 0;
+        }
+        else if (tied) w.WorldCounters[TieDiedPrefix + dead.Id] = year;
+        if (why.Length > 0) w.Facts[DiedWhyFact + dead.Id] = why;
+        if (grudge.Length > 0) w.Facts[DiedGrudgeFact + dead.Id] = grudge;
+    }
+
+    /// <summary>The reason between the head and one who has died, as it was kept when they died (or read now, for one still noted).</summary>
+    public static string DiedWhy(World w, Character dead, Character head) =>
+        w.Facts.TryGetValue(DiedWhyFact + dead.Id, out var kept) && kept.Length > 0 ? kept : Reasons.Clause(w, dead, head);
+    /// <summary>The biggest grudge the dead held against the head, as it was kept when they died.</summary>
+    public static string DiedGrudge(World w, Character dead, Character head) =>
+        w.Facts.TryGetValue(DiedGrudgeFact + dead.Id, out var kept) && kept.Length > 0 ? kept : MomentWords.Grudge(w, dead, head);
+
+    /// <summary>Lets go what was kept of the deaths beyond the house, once the year they were told in is past.</summary>
+    private static void LetGoDeaths(World w)
+    {
+        foreach (var key in w.WorldCounters.Where(kv => (kv.Key.StartsWith(FallenPrefix, StringComparison.Ordinal) || kv.Key.StartsWith(TieDiedPrefix, StringComparison.Ordinal)) && kv.Value < w.Turn - 2).Select(kv => kv.Key).ToList())
+        {
+            string id = key[(key.IndexOf(':') + 1)..];
+            w.WorldCounters.Remove(key); w.WorldCounters.Remove(FallenAsPrefix + id); w.WorldCounters.Remove(FallenRegardPrefix + id);
+            w.Facts.Remove(DiedWhyFact + id); w.Facts.Remove(DiedGrudgeFact + id);
+        }
+    }
+
+    // ---------------- a death that changes your world ----------------
+
+    /// <summary>The Emperor, a sitting consul or the leader of the player's own bench died in the year (B-01): a card in that year, the dead in
+    /// grey with the ribbon, the one who leads their house now beside, and one line from what the game knows: the dead's regard of you
+    /// against the heir's ("He heard your name from his bench. She never has.").</summary>
+    private static void FallenGreat(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var (key, at) in w.WorldCounters.Where(kv => kv.Key.StartsWith(FallenPrefix, StringComparison.Ordinal) && kv.Value == year).OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList())
+        {
+            if (w.Char(key[FallenPrefix.Length..]) is not { Alive: false } dead) continue;
+            int role = w.Counter(FallenAsPrefix + dead.Id), was = w.Counter(FallenRegardPrefix + dead.Id);
+            var theirs = w.House(dead.HouseId); var next = theirs != null ? Economy.HeadOf(w, theirs) : null; if (next?.Id == dead.Id) next = null;
+            int now = next != null ? Opinion.Of(w, next.Id, head.Id) : 0;
+            string emperor = F(dead) ? "Empress" : "Emperor", bench = FactionSystem.Of(w, house.Id)?.Name ?? "your bench";
+            string what = role switch { AsEmperor => $"the {emperor}", AsConsul => "consul", _ => $"leader of {bench}" };
+            string title = role switch { AsEmperor => $"The {emperor} is dead", AsConsul => "A consul is dead", _ => "Your bench's leader is dead" };
+            string leads = next != null && theirs != null ? $" {next.Name} leads {theirs.Name} now{(role == AsEmperor ? $", and the throne is {Pronoun.His(next)}" : "")}." : "";
+            string stood = $" {Cap(He(dead))} stood at {Counted.Figure(was)} toward you{(next != null ? $"; {next.Name} stands at {Counted.Figure(now)}" : "")}.";
+            var around = new List<MomentFace>();
+            if (next != null && theirs != null) around.Add(new MomentFace(next.Id, Join(role == AsEmperor ? (F(next) ? "Empress now" : "Emperor now") : "head of " + theirs.Name + " now", Kin(w, dead, next))));
+            around.Add(new MomentFace(head.Id, "you"));
+            string ofHouse = theirs != null ? " of " + theirs.Name : "";
+            list.Add(new Moment(Fallen, "fallen:" + dead.Id, role == AsEmperor ? EmperorDies : GreatDies, "A death in the Reach", title,
+                $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}{stood}", "Let it pass", "candle-light",
+                new[] { new MomentFace(dead.Id, Join(role == AsEmperor ? emperor : role == AsConsul ? "consul" : "leader of " + bench, $"died at {dead.Age}")) }, around, dead.HouseId,
+                dead.Id, YearInBrief.People, "warn", $"{dead.Name}{ofHouse}, {what}, died at {dead.Age}.{leads}", "person:" + dead.Id)
+            { Why = FallenWhy(w, dead, next, was, now, role), Seq = DiedSeq(w, dead) });
+        }
+    }
+
+    /// <summary>The line of a death that changes your world, from the dead's regard of you and the heir's (B-01): what the dead knew of you,
+    /// and what the one after them does not.</summary>
+    public static string FallenWhy(World w, Character dead, Character? next, int was, int now, int role)
+    {
+        string seat = role switch { AsEmperor => "the throne", AsConsul => "the ivory chair", _ => $"{Pronoun.His(dead)} bench" };
+        string He_ = Cap(He(dead)), nextHe = next == null ? "" : Cap(Pronoun.He(next));
+        string said = next == null ? $"{He_} heard your name from {seat}. Nobody stands where {He(dead)} stood."
+            : was >= 10 && now < 10 ? $"{He_} heard your name from {seat}. {nextHe} never has."
+            : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {next.Name}."
+            : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {nextHe} has nothing yet to forgive."
+            : was <= -10 ? $"{He_} did not like you, and left the dislike to {next.Name} with the rest."
+            : $"{He_} hardly knew your name. Nor does {next.Name}.";
+        // the step of the start's aim that was this head's favour goes with them (Goals.FavourStep)
+        if (role == AsEmperor && Goals.FavourStep(w) is { } step && was >= Goals.FavourAt && now < Goals.FavourAt) said += $" The favour you won is to be won again: {step} is undone.";
+        return said;
+    }
+
+    /// <summary>How the one after the dead stands to them, in a few words ("daughter"), or "heir".</summary>
+    private static string Kin(World w, Character dead, Character next) =>
+        Kinship.Of(w, dead, next) is { Length: > 5 } k && k.StartsWith("your ", StringComparison.Ordinal) ? Pronoun.His(dead) + " " + k[5..] : "";
+
+    /// <summary>Where a death stands in the chronicle: the order the deeds of a year happened in (B-03).</summary>
+    private static int DiedSeq(World w, Character dead)
+    {
+        for (int i = w.History.Count - 1; i >= 0; i--) if (w.History[i].Text.StartsWith(dead.Name + " dies at ", StringComparison.Ordinal)) return i + 1;
+        return 0;
+    }
+
+    // ---------------- the leadership of a bench won ----------------
+
+    /// <summary>The keys the leadership of a bench won is kept under (FactionSystem.Challenge, and the lead taken when the leader is gone): the
+    /// year, keyed by the bench and the house displaced; the count for and against.</summary>
+    public const string BenchWonPrefix = "bench_won:", BenchWonFor = "bench_won_for", BenchWonAgainst = "bench_won_against";
+    public static void NoteBenchWon(World w, Faction bench, string displacedHouseId, int seatsFor, int seatsAgainst)
+    {
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(BenchWonPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);
+        w.WorldCounters[BenchWonPrefix + bench.Id + ":" + displacedHouseId] = w.YearOfRecord;
+        w.WorldCounters[BenchWonFor] = seatsFor; w.WorldCounters[BenchWonAgainst] = seatsAgainst;
+    }
+
+    /// <summary>The head's house chosen to lead its bench in the year (B-17): the bench's colours, its seats, the leader displaced and what
+    /// he thinks of you now, and a line of its own. Its line stands in The Senate.</summary>
+    private static void BenchWonCard(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        var at = w.WorldCounters.FirstOrDefault(kv => kv.Key.StartsWith(BenchWonPrefix, StringComparison.Ordinal) && kv.Value == year);
+        if (at.Key == null) return;
+        string[] parts = at.Key[BenchWonPrefix.Length..].Split(':');
+        var bench = w.Factions.FirstOrDefault(f => f.Id == parts[0]); if (bench == null || bench.LeaderHouseId != house.Id) return;
+        var displaced = parts.Length > 1 ? w.House(parts[1]) : null; var was = displaced != null ? Economy.HeadOf(w, displaced) : null;
+        int yes = w.Counter(BenchWonFor), no = w.Counter(BenchWonAgainst);
+        var senate = SenateFor(content);
+        int seats = bench.Members.Where(id => w.House(id) != null).Sum(id => senate.Weight(w, id));
+        bool largest = w.Factions.Where(f => f != bench).All(f => f.Members.Where(id => w.House(id) != null).Sum(id => senate.Weight(w, id)) < seats);
+        int houses = bench.Members.Count(id => id != house.Id && w.House(id) != null);
+        string count = yes + no > 0 ? $", {Counted.Seats(yes)} to {no}" : "";
+        string over = displaced != null ? $" over {displaced.Name}" : "";
+        string regard = was != null ? $" {was.Name} thinks of you at {Counted.Figure(Opinion.Of(w, was.Id, head.Id))} now." : "";
+        string text = $"{bench.Name} chose your house to lead it{over}{count}. It sits {Counted.Seats(seats)} in the chamber{(largest ? ", the largest bench in the Republic" : "")}.{regard}";
+        string why = displaced != null
+            ? $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now. One of them used to be looked to."
+            : $"{Cap(Counted.Word(houses))} {(houses == 1 ? "house looks" : "houses look")} to you now, and the bench will vote as you lead it.";
+        var around = new List<MomentFace>(); if (was != null && displaced != null) around.Add(new MomentFace(was.Id, $"head of {displaced.Name} · led it until now"));
+        list.Add(new Moment(BenchLed, "bench_led:" + bench.Id + ":" + year, BenchWon, "The bench", $"You lead {bench.Name}",
+            text, "Take the lead", "columns",
+            new[] { new MomentFace(head.Id, $"you · leader of {bench.Name}") }, around, displaced?.Id ?? "",
+            house.Id, YearInBrief.Senate, "good", displaced != null ? $"{bench.Name} has chosen you to lead it, over {displaced.Name}." : $"Your house leads {bench.Name} now.", "senate:offices")
+        { Why = why, Accent = bench.Accent, Figures = Figs(("seats", seats.ToString()), ("for you", yes > 0 ? yes.ToString() : ""), ("for " + (displaced?.Name ?? "the leader"), no > 0 ? no.ToString() : "")) });
+    }
+
+    /// <summary>The small row of figures under a moment's words (B-04): label and figure, those with no figure left out.</summary>
+    private static IReadOnlyList<MomentFigure> Figs(params (string label, string value)[] figs) =>
+        figs.Where(f => f.value.Length > 0).Select(f => new MomentFigure(f.label, f.value)).ToList();
+
+    private static void People(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        FallenGreat(w, head, house, year, list);
+        BenchWonCard(w, content, head, house, year, list);
+    }
+}
+
+/// <summary>One figure under a moment's words, in its small row (B-04): what it counts, and the figure.</summary>
+public sealed record MomentFigure(string Label, string Value);

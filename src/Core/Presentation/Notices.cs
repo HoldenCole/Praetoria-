@@ -34,9 +34,9 @@ public static class Notices
     /// on the card. Read once a year: a card is of the year just ended and does not change while this one is played.</summary>
     public static HashSet<string> Carded(World w, ContentDatabase content)
     {
-        string stamp = $"{w.Turn}:{w.ProtagonistId}:{w.NewsFrom}";
+        string stamp = $"{w.Turn}:{w.ProtagonistId}:{w.NewsFrom}:{w.Deaths.Count}:{w.Deaths.LastOrDefault()?.PersonId}";   // a death in the year is carded when it is told
         if (Cache.TryGetValue(w, out var held) && held.Stamp == stamp) return held.Subjects;
-        var subjects = YearMoments.Cards(w, content).Select(m => m.Subject).Where(s => s.Length > 0).ToHashSet();
+        var subjects = YearMoments.Cards(w, content).Select(m => m.Subject).Where(s => s.Length > 0).Concat(YearMoments.CardedToCome(w)).ToHashSet();   // and a death of this year, carded when it is told (round 2, B-02)
         Cache.AddOrUpdate(w, new Held(stamp, subjects));
         return subjects;
     }

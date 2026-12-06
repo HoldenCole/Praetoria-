@@ -97,7 +97,7 @@
     {
       "id": "first_case",
       "title": "The First Case",
-      "body": "The robe is new on your shoulders and the first case is already harder than they warned: {defendant.name} of {defendant.house} stands before you, and the law points one way while power, friendship, and your own future all murmur another. Every magistrate's reputation is built or broken in the early rulings, when the Reach is still deciding what kind of judge you are.",
+      "body": "The robe is new on your shoulders and the first case is already harder than they warned: {defendant.name} of {defendant.house} stands before you, charged {fact:charge_small@defendant|with an offence against the law of the Reach}. {fact:tie@defendant|You have never had to do with the accused before.} The law points one way while power, friendship, and your own future all murmur another. Every magistrate's reputation is built or broken in the early rulings, when the Reach is still deciding what kind of judge you are.",
       "choices": {
         "rule_by_law": "Rule as the law demands, whatever power prefers. The house is thought the better of for it.",
         "rule_by_favor": "Find the verdict that serves you. Collect the debt judges learn to collect.",
@@ -108,7 +108,7 @@
     {
       "id": "the_great_trial",
       "title": "The Great Trial",
-      "body": "The case of your career so far: {accused.name} of {accused.house}, a power above your station, who walked in assuming that station was armour, and may be right, unless you prove otherwise before the whole court. Convict {accused.him} and the Reach learns your law reaches upward. Let {accused.him} buy {accused.his} way clear and you learn what your robe is really worth.",
+      "body": "The case of your career so far: {accused.name} of {accused.house}, charged {fact:charge_grave@accused|with abusing a great office}. {fact:tie@accused|You have never had to do with the accused before.} A power above your station, {accused.he} walked in assuming that station was armour, and may be right, unless you prove otherwise before the whole court. Convict {accused.him} and the Reach learns your law reaches upward. Let {accused.him} buy {accused.his} way clear and you learn what your robe is really worth.",
       "choices": {
         "convict_the_mighty": "Make the conviction stick. Show the Reach your law reaches up.",
         "accept_the_bribe": "Let {accused.him} pay. Advance as a reliable friend to the powerful, and their hostage.",
@@ -156,6 +156,10 @@
       "id": "the_quiet_competence",
       "title": "The Days Between",
       "body": "No crisis today, no rival, no test, only the work. The inspections, the reports, the hundred small correct decisions that earn no story and prevent a dozen. This is what a career actually is, between the moments anyone remembers.",
+      "versions": [
+        { "body": "A year of reports and inspections, and nothing in it worth a song. You signed what was correct and sent back what was not, and three things that would have gone wrong did not. Nobody will ever know which three." },
+        { "body": "The days run together: the same corridors, the same ledgers, the same faces at the same hour. It is dull, and it is the work. Every name the Reach remembers had years like this one, and does not mention them." }
+      ],
       "choices": {
         "do_the_work": "Do the work. Set-pieces are rare; the days between are the career.",
         "delegate_it": "Push the routine down. Learn what to stop doing. Lead, don't just labour."

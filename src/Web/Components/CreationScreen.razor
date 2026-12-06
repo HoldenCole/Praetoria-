@@ -312,7 +312,7 @@
     {
         _custom = false;
         // the traits chosen begin from the start's own protagonist (ToggleTrait), so they belong to that start and not the next
-        if (id != _scenario) { _nature.Clear(); _aptitude.Clear(); }
+        if (id != _scenario) { _nature.Clear(); _aptitude.Clear(); _ambition = ""; }   // the ambition is the start's own unless chosen for it (round 2, B-20)
         _scenario = id;
         var sc = _scenarios[id];
         _protagonistName = sc.Characters.FirstOrDefault(c => c.Id == sc.ProtagonistId)?.Name ?? "";
@@ -403,7 +403,7 @@
     {
         /// <summary>The service with nothing chosen: the background's leaning, else the start's own (CharacterCreation.Apply).</summary>
         public string TrackOr(BackgroundDef? bg) => bg?.TrackHint ?? Track;
-        public string AmbitionOr(BackgroundDef? bg) => bg?.AmbitionHint ?? Ambition;
+        public string AmbitionOr(BackgroundDef? bg) => Ambition.Length > 0 ? Ambition : bg?.AmbitionHint ?? Ambition;   // the start's own first (round 2, B-20)
     }
     private static WrittenOf Written(Character p) => new(p.CareerTrack, p.Ambition, p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(), p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).ToList());
     /// <summary>The choices as they go to CharacterCreation: nothing for a choice left as the start wrote it, so a start left alone is begun

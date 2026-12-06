@@ -34,6 +34,14 @@ public sealed record Moment(string Kind, string Key, int Weight, string Kicker, 
     /// <summary>When it happened, for the order of the cards within one story (a war won before the war that follows it): the turn
     /// times ten and a step within it; nought where it does not matter.</summary>
     public int When { get; init; }
+    /// <summary>Where the deed stands in the chronicle (its line's place in <see cref="World.History"/>, from one), for the cards of a year in
+    /// the order their deeds happened (the persona loop, round 2, B-03); nought where it is not known.</summary>
+    public int Seq { get; init; }
+    /// <summary>The colours the card stands in where they are not the player's house's (a bench's, B-17); "" for the house's own.</summary>
+    public string Accent { get; init; } = "";
+    /// <summary>The figures under the card's words, as a small row (B-04: "the stat line becomes a small row of figures"); the sentence of
+    /// <see cref="Text"/> opens from an (i) beside it. Empty where the card has none.</summary>
+    public IReadOnlyList<MomentFigure> Figures { get; init; } = Array.Empty<MomentFigure>();
     /// <summary>The arms of <see cref="House"/> stand beside the one it is about (a rank risen: the head and the house's arms).</summary>
     public bool Arms { get; init; }
     /// <summary>Ill news: the line of it in the year in brief is grave by the moment's weight, and may stand in the red band.</summary>
@@ -57,7 +65,7 @@ public static partial class YearMoments
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
         PeaceBroken = "peace_broken";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Consul, RankWon, Act, Marriage, Enemy, Ambition,
+    public static readonly string[] Kinds = { Succession, Death, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Fallen, Consul, RankWon, BenchLed, Act, Marriage, Enemy, Ambition,
         Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
@@ -87,6 +95,7 @@ public static partial class YearMoments
         Courts(w, head, house, year, list);
         Big(w, content, head, house, year, list);   // the knives, a friend lost, the count, the verdicts, a war ended (YearMoments.Big.cs)
         Real(w, content, head, house, year, list);   // the consulship, your own motion carried, your chief enemy dead, your ambition won (YearMoments.Real.cs)
+        People(w, content, head, house, year, list);   // a death that changes your world, a bench's lead won (YearMoments.People.cs)
         var ordered = list.DistinctBy(m => m.Key).OrderByDescending(m => m.Weight).ThenBy(m => Array.IndexOf(Kinds, m.Kind)).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
         return Dress(w, InStoryOrder(ordered));   // one story's cards in the order it happened; each its painting and its closing line
     }
@@ -97,14 +106,34 @@ public static partial class YearMoments
     /// in the close family, war declared on the house, the great seat or the last world lost. Anything lighter (a birth, a wedding, coming of
     /// age, a battle, a charge) is a notice in the corner and a line in the year in brief: the game does not stop the player for it.</summary>
     public const int CardAt = LastWorldLost;   // not WarDeclared, which left the great seat and the last world lost as lines (docs/PERSONA_PLAYTEST.md, D2)
-    public static List<Moment> Cards(World w, ContentDatabase content) => For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList();
+    public static List<Moment> Cards(World w, ContentDatabase content) => InDeedOrder(For(w, content).Where(m => m.Weight >= CardAt).Take(MaxCards).ToList());
+
+    /// <summary>The cards of a year in the order their deeds happened (the persona loop, round 2, B-03: "the vengeance was shown before the
+    /// murder it avenged"): those whose deed the chronicle dates (<see cref="Moment.Seq"/>) take the places they hold among the heaviest in the
+    /// order of the chronicle, so a deed that answers another comes after it; the rest keep their places.</summary>
+    public static List<Moment> InDeedOrder(List<Moment> cards)
+    {
+        var at = cards.Select((m, i) => (m, i)).Where(x => x.m.Seq > 0).Select(x => x.i).ToList();
+        var told = cards.Where(m => m.Seq > 0).OrderBy(m => m.Seq).ToList();
+        for (int i = 0; i < at.Count; i++) cards[at[i]] = told[i];
+        return cards;
+    }
 
     // ---------------- the deaths ----------------
+
+    /// <summary>The people whose deaths in the year still running will stand on a card when it is told (Notices.Carded: one notice for one
+    /// event). A death is dated with the year it is written under and told once, then (round 2, B-02).</summary>
+    public static IEnumerable<string> CardedToCome(World w)
+    {
+        if (w.Protagonist is not { } head || w.House(head.HouseId) is not { } house) return Array.Empty<string>();
+        var list = new List<Moment>(); Deaths(w, head, house, w.YearOfRecord, list);
+        return list.Where(m => m.Weight >= CardAt && m.Subject.Length > 0).Select(m => m.Subject).ToList();
+    }
 
     private static void Deaths(World w, Character head, House house, int year, List<Moment> list)
     {
         // the head who died in the year: the succession screen is this moment's card
-        foreach (var s in w.Successions.Where(s => s.Turn >= year && s.HeirId == head.Id && s.Cause == "death"))
+        foreach (var s in w.Successions.Where(s => s.Turn == year && s.HeirId == head.Id && s.Cause == "death"))
         {
             if (w.Char(s.DeceasedId) is not { } old) continue;
             list.Add(new Moment(Succession, "succession:" + old.Id, HeadDies, "In mourning", "The seat passes",
@@ -112,7 +141,7 @@ public static partial class YearMoments
                 new[] { new MomentFace(old.Id, Join(Tie(w, head, old), "head of the house", $"died at {s.DeceasedAge}")) }, new[] { new MomentFace(head.Id, "you · head now") }, "",
                 old.Id, YearInBrief.Family, "warn", $"{old.Name}, head of the house, died at {s.DeceasedAge}. You are head now.", "dynasty:tree"));
         }
-        foreach (var d in w.Deaths.Where(d => d.Turn >= year))
+        foreach (var d in w.Deaths.Where(d => d.Turn == year))   // dated with the year it is written under: told once, in its year (round 2, B-02)
         {
             if (w.Char(d.PersonId) is not { Alive: false } c) continue;
             bool spouse = Wed(w, head, c), child = ChildOf(c, head), parent = ChildOf(head, c), sibling = Siblings(head, c), elder = FormerHead(c);
@@ -143,7 +172,7 @@ public static partial class YearMoments
             list.Add(new Moment(Death, "death:" + c.Id, weight, "In mourning", title,
                 $"{c.Name} died at {d.Age}{(how.Length > 0 ? ", " + how : "")}.{more}", "Mourn " + Him(c), "candle-light",
                 new[] { new MomentFace(c.Id, Join(tie, $"died at {d.Age}")) }, Faces(w, head, around, c.Id), "",
-                c.Id, YearInBrief.Family, "warn", $"{c.Name} died at {d.Age}.", "dynasty:dead"));
+                c.Id, YearInBrief.Family, "warn", $"{c.Name} died at {d.Age}.", "dynasty:dead") { Seq = DiedSeq(w, c) });
         }
     }
 
@@ -165,8 +194,34 @@ public static partial class YearMoments
             list.Add(new Moment(Birth, "birth:" + c.Id, own ? ChildBorn : GrandchildBorn, "A birth", $"A {noun} is born",
                 $"{c.Name} is born to {to}{where}.", "Welcome " + Him(c), "sprout",
                 new[] { new MomentFace(c.Id, Join(tie, "newborn")) }, Faces(w, head, parents, c.Id), "",
-                c.Id, YearInBrief.Family, "good", $"{c.Name} was born to {to}{where}.", "dynasty"));
+                c.Id, YearInBrief.Family, "good", $"{c.Name} was born to {to}{where}.", "dynasty") { Why = BirthWhy(w, head, house, c, parents, own, place) });
         }
+    }
+
+    /// <summary>A birth in words (the persona loop, round 2, B-04: "a banner with a swaddled stand-in portrait, one sentence"): whose child it
+    /// is and how many came before, whose name it carries (an ancestor of the same first name, or a name new to the house), and the line
+    /// it stands in.</summary>
+    public static string BirthWhy(World w, Character head, House house, Character c, List<Character> parents, bool own, int place)
+    {
+        string he = Cap(He(c)), his = Pronoun.His(c);
+        // how many children the same parents have had, this one with them
+        var father = parents.FirstOrDefault(x => x.Sex != "female") ?? parents.FirstOrDefault(); var mother = parents.FirstOrDefault(x => x != father);
+        int nth = w.Characters.Values.Count(k => (father != null && (k.FatherId == father.Id || k.MotherId == father.Id)) && (mother == null || k.FatherId == mother.Id || k.MotherId == mother.Id));
+        string whose = own ? (mother != null && father != null ? $"Your {WarLedger.Nth(Math.Max(1, nth))} child with {(father.Id == head.Id ? mother : father).Name}" : $"Your {WarLedger.Nth(Math.Max(1, nth))} child")
+            : father != null ? $"The {WarLedger.Nth(Math.Max(1, nth))} child of {father.Name}{(mother != null ? " and " + mother.Name : "")}" : "A child of the house";
+        // the name: an ancestor's, up to the great-grandparents, or one the house has never had
+        string first = c.Name.Split(' ')[0], named = "";
+        var gen = new List<Character> { c };
+        string[] words = { "", "father", "grandfather", "great-grandfather" };
+        for (int g = 1; g <= 3 && named.Length == 0; g++)
+        {
+            gen = gen.SelectMany(x => new[] { w.Char(x.FatherId), w.Char(x.MotherId) }).Where(x => x != null).Select(x => x!).ToList();
+            var same = gen.FirstOrDefault(x => x.Name.Split(' ')[0] == first);
+            if (same != null) named = $", named for {his} {(same.Sex == "female" ? words[g].Replace("father", "mother") : words[g])}, {same.Name}{(same.Alive ? "" : ", who is dead")}";
+        }
+        if (named.Length == 0 && !w.Characters.Values.Any(x => x.Id != c.Id && x.HouseId == house.Id && x.Name.Split(' ')[0] == first)) named = $", with a name new to {house.Name}";
+        string line = place == 1 ? $" {he} is your heir from the day {He(c)} was born." : place > 1 ? $" {he} stands {WarLedger.Nth(place)} in the line of {house.Name}." : "";
+        return $"{whose}{named}.{line}";
     }
 
     // ---------------- the weddings ----------------
@@ -188,7 +243,7 @@ public static partial class YearMoments
                 you ? $"You wed {theirs.Name}{of}{terms}." : $"{ours.Name} weds {theirs.Name}{of}{terms}.", "Raise a glass", "crowned-heart",
                 new[] { new MomentFace(ours.Id, Tie(w, head, ours)), new MomentFace(theirs.Id, Tie(w, head, theirs) is { Length: > 0 } t ? t : of.Trim()) }, Faces(w, head, parents, ""), theirs.HouseId != house.Id ? theirs.HouseId : "",
                 listed.Id, YearInBrief.Family, "good", $"{ours.Name} married {theirs.Name}{of}{terms}.", "dynasty:marriages")
-            { Why = MomentWords.WeddingWhy(w, m, ours, theirs, you, house) });
+            { Why = MomentWords.WeddingWhy(w, m, ours, theirs, you, house), CloseFrom = MomentWords.WeddingPool(m) });   // a line that knows the dowry (round 2, B-07)
         }
     }
 
@@ -293,7 +348,24 @@ public static partial class YearMoments
         var around = foeLead != null ? new[] { new MomentFace(foeLead.Id, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead.Id ? "head of " + foeName : "admiral of " + foeName) } : Array.Empty<MomentFace>();
         list.Add(new Moment(Battle, "battle:" + w.Turn, good ? BattleWon : BattleLost, good ? "A victory" : "A defeat", title, text, "To the fleet", "crossed-sabres",
             lead, around, foeId, "", YearInBrief.War, good ? "good" : "warn",
-            $"The battle of {big.Place}: {(good ? "won against" : "lost to")} {foeName}.", "military:battles"));
+            $"The battle of {big.Place}: {(good ? "won against" : "lost to")} {foeName}.", "military:battles")
+        {
+            Why = BattleWhy(w, head, big, house.Id, admiral, foeLead, foe != null && Economy.HeadOf(w, foe)?.Id == foeLead?.Id),
+            Figures = Figs(("your hulls", ours(big, true).ToString()), ("theirs", theirs(big, true).ToString()), ("you lost", ourLost.ToString()), ("they lost", theirLost.ToString())),
+        });
+    }
+
+    /// <summary>A battle in words (round 2, B-04: "the battle's prose (the Bold burning) does not reach the banner"; B-08: "their admiral
+    /// Vibia Severin (the woman who called me a clerk's child; the game does not say so)"): who led each line, the enemy's with the biggest
+    /// reason between you, and the line that told: the hull left burning, a commander struck down, where the beaten went.</summary>
+    public static string BattleWhy(World w, Character head, BattleRecord b, string mine, Character? admiral, Character? foeLead, bool foeIsHead)
+    {
+        string ours = admiral != null && admiral.Id != head.Id ? $"{admiral.Name} commanded your line" : "You commanded your line";
+        string theirs = foeLead == null ? "" : $" against {Reasons.Named(w, foeLead, head, more: false)}{(foeIsHead ? $", head of {w.House(foeLead.HouseId)?.Name}" : "")}";
+        string told = BattleProse.Burning(b, mine);
+        if (told.Length == 0) told = b.Rounds.Select(r => r.Fell).LastOrDefault(f => f.Length > 0) ?? "";
+        if (told.Length == 0) told = BattleProse.FallBack(b, mine);
+        return $"{ours}{theirs}.{(told.Length > 0 ? " " + told : "")}";
     }
 
     private static void Sieges(World w, Character head, House house, List<Moment> list)
@@ -356,7 +428,7 @@ public static partial class YearMoments
     private static void Rank(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
         if (!w.WorldCounters.TryGetValue(YearInBrief.LastKey("open", YearInBrief.RankKey), out int was) || !w.WorldCounters.TryGetValue(YearInBrief.OpenKey(YearInBrief.RankKey), out int now) || now == was) return;
-        if (w.Successions.Any(s => s.Turn >= year && s.Cause == "adoption")) return;   // another house took up the banner: its rank was never this one's
+        if (w.Successions.Any(s => s.Turn == year && s.Cause == "adoption")) return;   // another house took up the banner: its rank was never this one's
         if (now > was) { RankRose(w, content, head, house, was, now, list); return; }   // a rank won (YearMoments.Big.cs)
         string wasName = content.Titles.NameOf(Progression.Title.OfRank(was), w.Era), nowName = now > 0 ? content.Titles.NameOf(Progression.Title.OfRank(now), w.Era) : "";
         bool last = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed).Any(c => c.FromId == house.Id && c.Seat);

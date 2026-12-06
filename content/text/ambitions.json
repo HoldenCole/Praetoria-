@@ -23,7 +23,7 @@
     {
       "id": "a_venture_of_their_own",
       "title": "A Venture of {kin.His} Own",
-      "body": "{kin.name} has founded something: found the site, struck the bargain, put up the money, all of it without a word to anyone until it was done. It carries the house's name, as everything does. It is {kin.hers} all the same, and {kin.he} would like that to be understood.",
+      "body": "{kin.name} {fact:venture_how@kin|has founded something: found the site, struck the bargain, put up the money, all of it without a word to anyone until it was done}. It carries the house's name, as everything does. It is {kin.hers} all the same, and {kin.he} would like that to be understood.",
       "choices": {
         "wish_them_luck": "Wish {kin.him} luck with it.",
         "send_the_stewards_eye": "Send the steward to look it over.",

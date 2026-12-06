@@ -234,7 +234,7 @@ public class InheritedRegardTests
         Bury(w, elder);
         Assert.Equal(next.Id, other.HeadId);
         Assert.Equal(InheritedRegard.Warmth, Regard(w, next, me));   // not half of 80
-        Assert.Contains(w.News.Skip(news), n => n.SubjectId == other.Id && n.Text.Contains("now leads House") && n.Text.Contains("good opinion of you"));
+        Assert.Contains(w.News.Skip(news), n => n.SubjectId == next.Id && n.Target == "person:" + next.Id && n.Text.Contains("now leads House") && n.Text.Contains("good opinion of you"));
         Assert.Contains(InheritedRegard.Why(w, next.Id, me.Id), l => l.Kind == InheritedRegard.Friend && l.Text.Contains("thought well of you"));
         for (int y = 0; y < InheritedRegard.FadeYears; y++) { w.Turn++; HeadSystem.Tick(w); }
         Assert.Equal(0, Regard(w, next, me));
@@ -249,7 +249,7 @@ public class InheritedRegardTests
             Set(w, elder, me, -60); Bury(w, elder);
             Assert.Equal(expect, Regard(w, next, me));
             Assert.Equal(kind, w.InheritedTies.Single(t => t.FromId == next.Id && t.ToId == me.Id).Kind);
-            Assert.Contains(w.News.Skip(news), n => n.SubjectId == other.Id && n.Text.Contains(next.Name + (kind == InheritedRegard.Vengeful ? " is vengeful by nature" : kind == InheritedRegard.LetGo ? " is " + nature.ToLowerInvariant() + " by nature" : " takes up")));
+            Assert.Contains(w.News.Skip(news), n => n.SubjectId == next.Id && n.Target == "person:" + next.Id && n.Text.Contains(next.Name + (kind == InheritedRegard.Vengeful ? " is vengeful by nature" : kind == InheritedRegard.LetGo ? " is " + nature.ToLowerInvariant() + " by nature" : " takes up")));
             if (kind == InheritedRegard.Vengeful) { Assert.True(me.Life!.Enemies.ContainsKey(next.Id)); Assert.Contains(LifeSystem.OldEnemyChar, next.Flags); Assert.True(LifeSystem.TieVotes(w, me.HouseId) < votes); }
         }
         // a child head of another house takes on no good opinion, but the old quarrel falls on them

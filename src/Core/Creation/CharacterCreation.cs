@@ -72,7 +72,7 @@ public static class CharacterCreation
             foreach (var f in bg.Flags) p.Flags.Add(f);
             p.Stress = Math.Clamp(p.Stress + bg.Stress, 0, 100);
             if (o.CareerTrack == null && bg.TrackHint != null) p.CareerTrack = bg.TrackHint;
-            if (o.Ambition == null && bg.AmbitionHint != null) p.Ambition = bg.AmbitionHint;
+            if (o.Ambition == null && bg.AmbitionHint != null && p.Ambition.Length == 0) p.Ambition = bg.AmbitionHint;   // a start sets its own ambition; a background only leans (round 2, B-20)
             p.Flags.Add("background:" + bg.Id);
         }
 

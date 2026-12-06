@@ -19,6 +19,8 @@ public sealed class TraitCatalog
     public IReadOnlyList<TraitDef> Nature { get; }
     public IReadOnlyList<TraitDef> Aptitude { get; }
     public IReadOnlyList<TraitDef> Ambitions { get; }
+    /// <summary>The later ambitions: offered to a head whose ambition is won, never chosen at creation nor drawn for a relative (round 2, B-21).</summary>
+    public IReadOnlyList<TraitDef> Later { get; private init; } = Array.Empty<TraitDef>();
 
     public TraitCatalog(IEnumerable<TraitDef> nature, IEnumerable<TraitDef> aptitude, IEnumerable<TraitDef> ambitions)
     {
@@ -26,6 +28,11 @@ public sealed class TraitCatalog
         Aptitude = aptitude.ToList();
         Ambitions = ambitions.ToList();
     }
+    public TraitCatalog(IEnumerable<TraitDef> nature, IEnumerable<TraitDef> aptitude, IEnumerable<TraitDef> ambitions, IEnumerable<TraitDef> later)
+        : this(nature, aptitude, ambitions) => Later = later.ToList();
+
+    /// <summary>An ambition by its id, a first one or a later one, or null.</summary>
+    public TraitDef? AmbitionOf(string id) => Ambitions.FirstOrDefault(a => a.Id == id) ?? Later.FirstOrDefault(a => a.Id == id);
 
     public static TraitCatalog Empty { get; } =
         new(Array.Empty<TraitDef>(), Array.Empty<TraitDef>(), Array.Empty<TraitDef>());

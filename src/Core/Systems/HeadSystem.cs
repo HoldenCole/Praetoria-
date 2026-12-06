@@ -66,6 +66,23 @@ public static class HeadSystem
         return best != null ? (best, why!) : null;
     }
 
+    /// <summary>Called straight after the year's deaths (the persona loop, round 2, B-01): a house whose head has died takes its eldest
+    /// at once, so the news of who leads it now is told in the year of the death, under The people, not a year later under Besides. No
+    /// challenge is made here; that waits for <see cref="Tick"/>.</summary>
+    public static void Succeed(World w)
+    {
+        string playerHouse = w.Protagonist?.HouseId ?? "";
+        foreach (var h in w.Houses.Values.OrderBy(x => x.Id, StringComparer.Ordinal).ToList())
+        {
+            if (h.Id == playerHouse || Nation.IsHouse(h.Id) || h.HeadId.Length == 0) continue;
+            if (!w.Characters.TryGetValue(h.HeadId, out var old) || old.Alive) continue;   // only a head who has died
+            var head = HeadOf(w, h); if (head == null) { h.HeadId = ""; continue; }
+            h.HeadId = head.Id;
+            string led = $"{old.Name} is dead, and {head.Name} now leads {h.Name}, as the eldest of it.";
+            w.Log(led); Passed(w, h, old, head, led);
+        }
+    }
+
     /// <summary>The year's turn: a house whose head has died takes its eldest; a head with a reason against them may be made to stand aside.</summary>
     public static void Tick(World w)
     {
@@ -108,6 +125,7 @@ public static class HeadSystem
         string where = $" You stand at {Counted.Figure(stands)} with {now.Name}, where {old.Name} stood at {Counted.Figure(was)} toward you.";
         bool stepLost = throne && Presentation.Goals.FavourStep(w) != null && was >= Presentation.Goals.FavourAt && stands < Presentation.Goals.FavourAt;
         string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w)}, is undone: {now.Name} is to be won over afresh." : "";
-        w.Tell(stepLost || stands < was - 10 ? "warn" : "info", line + InheritedRegard.OfYou(w, made, old, now) + where + lost, "houses", h.Id);
+        // told under The people in the year in brief, opening the new head's card (round 2, B-01: it was "filed under BESIDES")
+        w.Tell(stepLost || stands < was - 10 ? "warn" : "info", line + InheritedRegard.OfYou(w, made, old, now) + where + lost, "person:" + now.Id, now.Id);
     }
 }

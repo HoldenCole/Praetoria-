@@ -153,15 +153,23 @@ public sealed class EventEngine
     }
 
     /// <summary>The version of its words a card is drawn in (docs/EVENTS.md, "Versions"): for a text with one body, its own; otherwise one
-    /// chosen by the world's dice, never the one the card last came in, so a card that returns does not return word for word.</summary>
+    /// chosen by the world's dice among those this head has not yet read (round 2, B-09: "no report text twice in one life"), and when all
+    /// have been read, never the one the card last came in, so a card that returns does not return word for word. One throw of the dice
+    /// either way, so the first card of a game opens on a version of its own seed.</summary>
     private int PickVersion(EventDef def, World world)
     {
         int n = _content.Text(def.Id)?.VersionCount ?? 1;
         if (n <= 1) return 0;
-        int last = LastVersion(def.Id, world);
+        int last = LastVersion(def.Id, world), shown = ShownVersions(def.Id, world);
+        var fresh = Enumerable.Range(0, Math.Min(n, 30)).Where(v => (shown & (1 << v)) == 0).ToList();
+        if (fresh.Count > 0 && fresh.Count < n) return fresh[Rng.NextInt(0, fresh.Count)];
         int pick = Rng.NextInt(0, last >= 0 ? n - 1 : n);
         return last >= 0 && pick >= last ? pick + 1 : pick;
     }
+
+    /// <summary>The versions of a card this head has read (<see cref="CardSeen.Shown"/>; a card kept before that, by the one it last came in).</summary>
+    private static int ShownVersions(string eventId, World world) =>
+        world.Cards.TryGetValue(CardSeen.Key(eventId, world.ProtagonistId), out var seen) && seen.Times > 0 ? seen.Shown | (1 << Math.Clamp(seen.Version, 0, 30)) : 0;
 
     /// <summary>The version the card last came in, to any head, or -1 if it has not come.</summary>
     private static int LastVersion(string eventId, World world)
@@ -214,9 +222,25 @@ public sealed class EventEngine
             effect.Apply(ctx);
         Systems.VoteMarks.Bargains(world, world.Protagonist?.HouseId);   // a vote given or promised in the choice is owed from now, so the whip count and the reminder have it (docs/events/votes.md, "Promises")
         for (int i = before; i < world.History.Count; i++) world.History[i].EventId ??= fired.Def.Id;   // the chronicle knows which report wrote each line
+        Again(world, before);
 
         Remember(fired.Def, fired.Binding, world, fired.Version, head);
         MarkFired(fired.Def, world);
+    }
+
+    /// <summary>The chronicle never writes the same paragraph twice (round 2, B-09: "wrote the same chronicle paragraph twice"): a line a report
+    /// has just written that the chronicle holds already, word for word, keeps its first sentence and says it was answered as in that year.</summary>
+    public static void Again(World world, int from)
+    {
+        for (int i = from; i < world.History.Count; i++)
+        {
+            var line = world.History[i]; HistoryEntry? earlier = null;
+            for (int j = from - 1; j >= 0; j--) if (world.History[j].Text == line.Text) { earlier = world.History[j]; break; }
+            if (earlier == null) continue;
+            int stop = line.Text.IndexOf(". ", StringComparison.Ordinal);
+            string first = stop > 0 ? line.Text[..(stop + 1)] : line.Text.TrimEnd('.') + ".";
+            line.Text = $"{first} It was answered as it had been in year {earlier.Turn}.";
+        }
     }
 
     /// <summary>The card has come to the head (docs/EVENTS.md, "Waiting times"): when, how often, in which words, and, for a role that binds
@@ -226,6 +250,7 @@ public sealed class EventEngine
         string key = CardSeen.Key(def.Id, headId ?? world.ProtagonistId);
         if (!world.Cards.TryGetValue(key, out var seen)) world.Cards[key] = seen = new CardSeen();
         if (seen.Times == 0 || seen.Turn != world.Turn) { seen.Times++; seen.Turn = world.Turn; seen.Version = version; }
+        if (version is >= 0 and < 31) seen.Shown |= 1 << version;
         foreach (var role in def.Roles)
             if (role.Once && binding.TryGet(role.Name, out var id)) world.CardsMet.TryAdd(CardSeen.Met(def.Id, role.Name, id), world.Turn);
     }

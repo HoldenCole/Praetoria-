@@ -23,7 +23,7 @@ public static class CreationPreview
             string.IsNullOrWhiteSpace(o.Name) ? p.Name : o.Name.Trim(),
             o.Sex ?? p.Sex,
             o.CareerTrack ?? bg?.TrackHint ?? p.CareerTrack,
-            o.Ambition ?? bg?.AmbitionHint ?? p.Ambition,
+            o.Ambition ?? (p.Ambition.Length > 0 ? p.Ambition : bg?.AmbitionHint ?? p.Ambition),   // the start's own unless chosen (round 2, B-20)
             Traits(o.Nature, p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal), bg?.Nature),
             Traits(o.Aptitude, p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal), bg?.Aptitude),
             bg);

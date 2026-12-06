@@ -483,6 +483,7 @@
 .bt-who { display: flex; flex-direction: column; gap: .2rem; min-width: 0; flex: 1; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
 .bt-who > b { font: 600 1.0667rem/1.2 var(--f-display); color: var(--ink); }
 .bt-fallen { color: var(--bad); font-weight: 600; }
+.bt-reason { font-style: italic; color: var(--muted, #b9ad8f); }
 .bt-noface { width: 4.8rem; height: 5.8667rem; display: grid; place-items: center; background: var(--well); box-shadow: var(--sh-inset); }
 .bt-bar { display: block; margin-top: .2rem; }
 .bt-vs { font: italic 400 .9333rem/1 var(--f-prose); color: var(--ink-mute); text-align: center; }

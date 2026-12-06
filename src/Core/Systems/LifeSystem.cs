@@ -122,7 +122,7 @@ public static class LifeSystem
     public static void Note(World w, Character? c, string kind, string text, string about = "")
     {
         if (c == null || !Followed(w, c)) return;
-        c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.Turn, Age = c.Age, Kind = kind, Text = text, About = about });
+        c.Life ??= new Life(); c.Life.Deeds.Add(new Deed { Turn = w.YearOfRecord, Age = c.Age, Kind = kind, Text = text, About = about });   // a deed as the year turns is the year that ended's (round 2, B-02)
         if (c.Life.Deeds.Count > MaxDeeds) c.Life.Deeds.Remove(c.Life.Deeds.OrderBy(d => Matters(d.Kind)).ThenBy(d => d.Turn).First());
     }
     /// <summary>The record of a life, the newest first: by the year, then by the age it was done at (a birthday falls in the middle of a
@@ -193,6 +193,7 @@ public static class LifeSystem
             Mark(w, FuneralFlag); w.Log($"At the funeral of {c.Name}: {string.Join(" ", f.Lines.Skip(1).Take(2))}");
         }
         Presentation.YearMoments.NoteFoe(w, c);   // the head's chief enemy dead is a moment of the year (the persona playtest, B-04)
+        Presentation.YearMoments.NoteFallen(w, c);   // a death that changes the player's world, or of one the head had a tie with, and why (round 2, B-01)
         if (c.Id == p.Id || p.Life == null) return;
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)
