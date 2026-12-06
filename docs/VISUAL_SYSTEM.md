@@ -653,27 +653,56 @@ Worlds: rows of globes by region. Laws: the estates as diverging meters.
   is placed at (1080, 296): the strip of space above the Reach holds the alert badges.
 
 ### 7.2 Territory, by zoom (the CK3 method the owner asked for)
-Three drawings of the same cells, cross-faded by camera distance:
-- **Far**: realms only. The Reach as one pale wash with its ivory edge, each nation in its toned colour with a faint
-  hatch, realm names.
+Three drawings of the same land, cross-faded by camera distance:
+- **Far**: realms only. The Reach as one pale wash (5% rising to 12% over 24px inside its edge) with its ivory edge, each
+  nation in its toned colour (7% rising to 24%) with a faint hatch, realm names.
 - **Middle (the opening zoom)**: houses. As in the mocks:
-  - the outer edge of each realm is the threshold of a smooth field (a sum of Gaussians, R 205 world units, threshold
-    0.33; the working code is `tools/terr.py`, and B's `map.js` is a JavaScript port to start from), so it is one
-    smooth curve with no scallops and no holes;
-  - inside, every point belongs to its nearest system, split into crisp holder cells;
-  - fills: the holder's toned colour at 6% in the middle rising to 22% over 16px inside its border; nations 5% to 19%
+  - the outer edge of the land is the threshold of a smooth field (a sum of Gaussians, R 205 world units, threshold
+    0.33), so it is one smooth curve with no scallops and no holes;
+  - inside, a point belongs to whoever's influence is strongest there (below), so a border is a smooth curve with
+    rounded corners, never a straight cut between two stars;
+  - fills: the holder's toned colour at 6% in the middle rising to 24% over 18px inside its border; nations 5% to 20%
     with a 1px diagonal hatch every 10px at 9%;
-  - seams: a 1px dark gap at 50%, then the holder's line at 1.3px, hue at 80% saturation, 56% alpha;
-  - region edges inside the Reach: a 1px ivory hairline at 13%;
+  - seams: a 1px dark line at 50%, then the holder's line at 1.3px, hue at 80% saturation, 56% alpha. Where three
+    holders meet, each rounds its corner and the small gap between them is left unfilled, the dark of the seam;
+  - region edges inside the Reach: a 1px ivory hairline at 13%, where no holder's edge runs beside it;
   - the Reach's outer edge: ivory `#e3d3a4`, 1.5px at 82% over a 1px dark line, with a short inward glow (5px, 10%).
     It is the only line that glows;
-  - your land: the brighter gold `--own` at 15% rising to 40%, a 2px `--own-line` border (drawn over the Reach's edge
+  - your land: the brighter gold `--own` at 15% rising to 42%, a 2px `--own-line` border (drawn over the Reach's edge
     where the two meet), and an ivory hairline 4px inside it at 38%. It is the warmest thing on the map.
-- **Near**: systems. A faint tint and a fine line round each cell, so the stars and worlds are what is looked at.
+- **Near**: systems. A faint tint and a fine line round each system's own ground, rounded like the rest, so the stars
+  and worlds are what is looked at.
 
-Lines are drawn in screen space (fat lines or a distance field in the shader), so they stay 1 to 2px at every zoom and
-do not alias under the tilted camera. Borders stay out of the bloom pass. The territory is rasterised into a texture
-only when holdings change, never per frame.
+The borders (`buildTerritory` in `space.js`, 2026-12-06). The mocks split the land into each star's nearest ground
+(`tools/terr.py`, which is not in the repository), and the owner found those borders too pointed, like puzzle pieces;
+the client draws them from influence instead:
+- **Influence.** Each system gives off a soft field: a Gaussian 0.7R wide for a peopled world (0.92 of that for an
+  empty one, and 0.12 more for a capital or a great city) and a narrow bump 0.2R wide at the star, so a star always
+  keeps the ground at its feet. A lane between two systems of one holder adds a soft capsule along it (0.385R wide,
+  at 0.45), so a house's worlds joined by a lane read as one piece of land. A label's field is the sum of its own; a
+  point is the label's whose field is strongest, and the edge between two neighbours is where their fields are equal,
+  one smooth curve.
+- **Nesting.** The realms are found first (from their systems' fields, without lanes), then the holders inside each
+  realm, then the systems inside each holder; a region is the ground of its systems. A holder's edge is its realm's
+  wherever the two meet, and a region's edge is always a system's, so the levels never disagree.
+- **Rounding.** Each level is then opened by r = 0.2R (41 world units on the medium map): its ground deeper than r
+  inside its edge, grown back by r. Every corner gets a radius of r, a sliver thinner than 2r is left out, and where
+  three meet a small rounded gap is left between them. A label too small to keep a core r deep rounds by half its
+  depth instead, so no star loses its ground.
+- **The raster.** For each level a texel (6 world units, or the map's span over 1400) keeps its label, its signed
+  distance in world units to its own rounded edge, and its distance to the level's edges before the rounding. An edge
+  is placed between two texels to a fraction of a texel from the field's own estimate (the log of the two strongest
+  fields' ratio over its gradient), and the nearest point of the edges is carried across the land in two sweeps. It
+  is rasterised only when the holdings change, never per frame: about a third of a second on the medium map and half a
+  second on the extra large in headless Chromium, about twice what the old cells took. A change of supply alone writes
+  the sites again with no new raster. The shader costs what the old one did under SwiftShader.
+- **Drawing.** The shader reads the four texels round each pixel. Against one label, a texel of another label lies
+  outside it by its distance to the edges, so each label gets one smooth signed distance and the pixel takes the label
+  it lies deepest in. That distance is turned into screen pixels through the screen-space derivatives, so every line is
+  1 to 2px and antialiased at every zoom and under the tilted camera. Borders stay out of the bloom pass.
+- **Reading it back.** What is under the cursor (`levelAt`, `siteAt`), the minimap, the region thumbnails and the
+  placing of region names read the same four texels the same way, so they agree with what is drawn. A point in a gap
+  belongs to the label it lies nearest.
 
 ### 7.3 Stars, lanes, labels, fleets
 - **Stars**: an 8 to 12px core and a 24 to 38px soft halo coloured by class (B `#a9c4ff`, F `#f4f0ff`, G `#ffe1a0`, K
@@ -695,8 +724,9 @@ then Held by (the holder's colour square and name), Governor, Citizens, Deposits
 to open the system".
 
 ### 7.5 Minimap
-The same territory toned to 38%, borders between owners as dark lines, the Reach's edge in ivory, the viewport in
-brass, and the caption under it (3.8).
+The same territory, read from the map's own raster and so rounded as on the map, toned to 38%; borders between owners,
+and the gaps where they round their corners, as dark lines; the Reach's edge in ivory, the viewport in brass, and the
+caption under it (3.8).
 
 ## 8. Icons
 
