@@ -208,6 +208,20 @@ public class R2BattleGTests
     }
 
     [Fact]
+    public void G05_NoHullIsNamedLikeAHouse_ASquadron_ANation_AnOfficeOrAPlace()
+    {
+        var names = Content.ShipClasses.Words.HullNames.Values.SelectMany(l => l).ToHashSet(StringComparer.Ordinal);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
+        var taken = Praetoria.Core.Commands.FleetNames.Epithets
+            .Concat(w.Houses.Values.Select(h => h.Name))
+            .Concat(Content.Nations.Defs.Select(n => n.Name))
+            .Concat(Content.Offices.Defs.Select(o => o.Name)).Concat(Content.Offices.Rungs.Select(r => r.Name))
+            .Concat(w.Galaxy!.Systems.Values.Select(s => s.Name)).Concat(w.Holdings.Values.Select(h => h.Name))
+            .SelectMany(s => s.Replace("'s", " ").Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToHashSet(StringComparer.Ordinal);
+        Assert.Empty(names.Where(n => taken.Contains(n)).OrderBy(n => n, StringComparer.Ordinal));   // "the Ardent was sunk" read as a squadron, "the Consul" as a man
+    }
+
+    [Fact]
     public void G05_AHullKeepsItsName_NoTwoAfloatShareOne_AndASunkNameIsNotGivenAgainSoon_NorEverByItsHouse()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);

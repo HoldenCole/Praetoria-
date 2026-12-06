@@ -1107,7 +1107,11 @@ order the hulls were counted): no two hulls afloat share a name; a name lost in 
 (`World.HullsLost`), and never again by the house that lost it. A house's new hulls take the next free names of the class's list in an
 order of its own; hulls that leave a fleet without a battle (merged, split off, laid down) hand their names on or free them. The
 lists are 250 names (`battle_words.json`, `hullNames`: birds for corvettes, virtues for frigates, stars for cruisers, and so on), with
-no man's name among them.
+no man's name among them, and none that a house, a squadron's epithet, a nation, an office, a system or a holding also uses: "the
+Ardent was sunk" read as a squadron, "the Consul" as a man and "the Quill" as a house, so those names (and Vega, Mira, the Anvil,
+Cinder, Lodestar, Meridian, Lantern, Bulwark, Rampart, Concord, Praetor, Steadfast, Watchful, Wren, Harbour, Keep, Garrison) gave
+way to others of the same kind (`G05_NoHullIsNamedLikeAHouse_ASquadron_ANation_AnOfficeOrAPlace`). Older examples in this file that
+say "the Ardent" are from before.
 
 ### The read, the words and the sums
 **"Favours" only of a settled habit**: the read says "Their admiral favours the press (about 6 in 10)" only where the press is his
