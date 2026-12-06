@@ -108,7 +108,7 @@ public class R2OfficesDTests
     public void D04_one_too_frail_to_sit_does_not_stand_and_an_empty_seat_says_why()
     {
         var (_, w, me, mine, _) = Start(); var others = Others(w, mine); var frail = Person(w, others[0], "frail_one"); frail.Flags.Add(LifeSystem.FrailChar);
-        Assert.Equal("they are too frail to sit", LadderSystem.Bar(w, Offices, frail, Offices.Rung(LadderSystem.Quaestor)));
+        Assert.Equal($"{Pronoun.Says(w, frail, "are", "is")} too frail to sit", LadderSystem.Bar(w, Offices, frail, Offices.Rung(LadderSystem.Quaestor)));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         var dead = Person(w, others[1], "dead_quaestor"); dead.Alive = false;
         w.Counts.Add(new CountRecord { Turn = w.Turn, RungId = LadderSystem.Quaestor, Rung = "Quaestor", CharacterId = dead.Id, Name = dead.Name, HouseId = others[1].Id, Votes = 30, Won = true });
         var empty = Assert.Single(LadderSystem.EmptySeats(w, LadderSystem.Quaestor)); Assert.Equal(dead.Id, empty.who.CharacterId); Assert.Equal("he died", empty.why);

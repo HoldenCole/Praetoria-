@@ -120,7 +120,7 @@ public sealed partial class NationSystem
     }
 
     private static string GuardName(NationDef d, string capital) => d.GuardName.Length > 0 ? d.GuardName : $"The Guard of {capital.Replace("The ", "")}";
-    private static string HostName(NationDef d, int i = 0) => (d.HostName.Length > 0 ? d.HostName : $"The Host of {d.Name.Replace("The ", "")}") + (d.Hosts > 1 ? i switch { 0 => ", First Division", 1 => ", Second Division", _ => ", Third Division" } : "");
+    private static string HostName(NationDef d, int i = 0) => (d.HostName.Length > 0 ? d.HostName : $"The Host of {Counted.Mid(d.Name)}") + (d.Hosts > 1 ? i switch { 0 => ", First Division", 1 => ", Second Division", _ => ", Third Division" } : "");
     /// <summary>How many of its hulls stay with the ruler: half for a nation with one host, a third for one with two.</summary>
     public static int GuardShare(NationDef d, int total) => Math.Max(2, total / (d.Hosts + 1));
 

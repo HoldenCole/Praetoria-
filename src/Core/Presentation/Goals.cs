@@ -105,8 +105,8 @@ public static class Goals
     {
         if (OwnAim.For(w, p) is not { } own) return null;
         if (own.Had) return new GoalStep("For yourself: " + HadOf(p.Ambition), true, own.Stands, own.Target);
-        if (HouseAims.PullsAgainst(p.Ambition, aim)) return new GoalStep("Then, for yourself: " + AimOf(p.Ambition).ToLowerInvariant(), false, "It waits on the house's aim: a purse of your own filled from the treasury would pull against it.", own.Target);
-        return new GoalStep("For yourself: " + AimOf(p.Ambition).ToLowerInvariant(), own.Had, own.Stands, own.Target);
+        if (HouseAims.PullsAgainst(p.Ambition, aim)) return new GoalStep("Then, for yourself: " + Counted.Lower(AimOf(p.Ambition)), false, "It waits on the house's aim: a purse of your own filled from the treasury would pull against it.", own.Target);
+        return new GoalStep("For yourself: " + Counted.Lower(AimOf(p.Ambition)), own.Had, own.Stands, own.Target);
     }
 
     /// <summary>What a sandbox shows of a goal (docs/GOALS.md, "Guided or sandbox"): no aim and no steps, only the warning before

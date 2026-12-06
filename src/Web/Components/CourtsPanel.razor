@@ -47,7 +47,7 @@
                         <div class="sn-sub2">@e.Over · heard @e.Heard by @e.Judge@(e.JudgeIs.Length > 0 ? ", who is " + e.JudgeIs : string.Empty)</div>
                         <div class="sn-tx">@e.Law @answers</div>
                         <div class="sn-acts suit-acts">
-                            <Plate Label="Admit it" Small="true" Locked="@(noAdmit != null)" Disabled="@(noAdmit != null)" Tip="@admitTip" CostIcon="credits" CostText="@Money.Show(LadderSystem.FineCredits)" OnClick="() => AskAdmit(eid, accused.Name)" data-admit="@eid" />
+                            <Plate Label="Admit it" Small="true" Locked="@(noAdmit != null)" Disabled="@(noAdmit != null)" Tip="@admitTip" CostIcon="credits" CostText="@Money.Show(LadderSystem.FineCredits)" OnClick="() => AskAdmit(eid, accused)" data-admit="@eid" />
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noDefend = new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid).Refusal(G.Ctx); string defendTip = noDefend ?? LadderSystem.ChargePleadSays(w, charge, a);
@@ -209,7 +209,7 @@
         @foreach (var j in bench)
         {
             string jid = j.Id; var no = new ProsecutionCommand(pid, ProsecutionCommand.Buy, jid, offices).Refusal(G.Ctx); string nature = Nature(j); bool mine = LadderSystem.BoughtBy(w, j) == house.Id;
-            string tip = nature == "upright" ? UprightTip : nature == "known to be for sale" ? SaleTip : MaybeTip;
+            string tip = nature == "upright" ? UprightTip(j) : nature == "known to be for sale" ? SaleTip(j) : MaybeTip(j);
             <div class="ui-row sn-row suit court-bench">
                 <div>@SenateScreen.Face(w, j, "scales")</div>
                 <div class="sn-rmain"><div class="ui-row-nm">@j.Name</div><div class="ui-row-sub">of @(w.House(j.HouseId)?.Name) · <span class="@(nature == "upright" ? "ui-up" : nature == "known to be for sale" ? "ui-warn-t" : "")">@nature</span></div></div>
@@ -243,8 +243,8 @@
             + "It costs " + Money.Credits(LadderSystem.FeeOf(g.Stake)) + " and " + LadderSystem.BringClout + " clout now. " + them.Name + " may answer with a counter-suit, which doubles what turns on it.",
             "Bring the suit", () => G.Execute(new BringSuitCommand(G.World!.ProtagonistId, houseId, matter, G.Content!.Offices)), "Not this year");
     }
-    private void AskAdmit(string chargeId, string who) => G.Ask("Admit the charge against " + who + "?",
-        "The house pays the fine of " + Money.Credits(LadderSystem.FineCredits) + " now and loses " + LadderSystem.AdmitLegitimacy + " legitimacy. It is not heard: " + who + " keeps what they hold and may stand. A conviction would cost " + LadderSystem.ConvictLegitimacy + " legitimacy, " + LadderSystem.BarYears + " years out of office and votes at every count for " + LadderSystem.ScandalYears + " years.",
+    private void AskAdmit(string chargeId, Character accused) => G.Ask("Admit the charge against " + accused.Name + "?",
+        "The house pays the fine of " + Money.Credits(LadderSystem.FineCredits) + " now and loses " + LadderSystem.AdmitLegitimacy + " legitimacy. It is not heard: " + accused.Name + " keeps what " + Pronoun.He(accused) + " " + Pronoun.Verb(accused, "hold", "holds") + " and may stand. A conviction would cost " + LadderSystem.ConvictLegitimacy + " legitimacy, " + LadderSystem.BarYears + " years out of office and votes at every count for " + LadderSystem.ScandalYears + " years.",
         "Admit it, and pay", () => G.Execute(new ChargeCommand(G.World!.ProtagonistId, ChargeCommand.Admit, chargeId, G.Content!.Offices)), "Let it be heard");
     /// <summary>Terms out of court, done at once and said in the result box with what was paid, as the report's own answer does (persona
     /// playtest round 1, H-14: "Come to terms 500 on the courts page did nothing; the same choice in the report worked"). The plate's
@@ -252,9 +252,10 @@
     private void Settle(string suitId, bool forUs) => G.ExecuteTold(new SuitCommand(G.World!.ProtagonistId, SuitCommand.Settle, suitId), "A suit before the praetor", forUs ? "Take terms" : "Come to terms");
     private const string Intro = "A magistrate cannot be touched while they sit. When the term is over, what they took is still on the record, and any house may bring it before a sitting praetor. The verdict is that praetor's.";
     private static string ChargeTip(Character who) => $"If it is proved {Pronoun.He(who)} may not stand for {Counted.Years(LadderSystem.BarYears)}, {Pronoun.His(who)} house pays and is thought the less of, and yours the better. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house looks the worse for bringing it. Either way {Pronoun.His(who)} house will not forgive you.";
-    private const string UprightTip = "Upright. They would refuse, and say in open court what you offered: your house would lose standing and its candidates votes.";
-    private const string SaleTip = "Known to be for sale. They would take it. A bought ruling comes out one time in three, and you fall with them.";
-    private const string MaybeTip = "They might take it, if they do not think ill of you. If they do not, they say nothing and think the less of you.";
+    // the judge said by name and sex (the persona loop, round 2, A-01: "Upright. They would refuse" of Lucius Lucent)
+    private static string UprightTip(Character j) => $"Upright. {j.Name} would refuse, and say in open court what you offered: your house would lose standing and its candidates votes.";
+    private static string SaleTip(Character j) => $"Known to be for sale. {j.Name} would take it. A bought ruling comes out one time in three, and you fall with {Pronoun.Him(j)}.";
+    private static string MaybeTip(Character j) => $"{j.Name} might take it, if {Pronoun.He(j)} {Pronoun.Verb(j, "do", "does")} not think ill of you. If {Pronoun.He(j)} {Pronoun.Verb(j, "do", "does")} not take it, {Pronoun.He(j)} {Pronoun.Verb(j, "say", "says")} nothing and {Pronoun.Verb(j, "think", "thinks")} the less of you.";
     protected override void OnInitialized() => G.Changed += Redraw;
     private void Redraw() => InvokeAsync(StateHasChanged);
     public void Dispose() => G.Changed -= Redraw;

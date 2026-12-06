@@ -254,7 +254,7 @@ public static class ProjectSystem
                 if (w.Holding(p.TargetId) is { } holding && holdings.Building(p.DefId) is { } building) Commands.BuildCommand.Raise(w, house, holding, building, p.OwnerId == w.Protagonist?.HouseId);
                 break;
             case Project.Venture:
-                if (ventures.Def(p.DefId) is { } def && w.Galaxy?.System(p.TargetId) is { } sys) { var b = Commands.FoundBusinessCommand.Open(w, house, def, sys); b.CompanyId = p.CompanyId; }
+                if (ventures.Def(p.DefId) is { } def && w.Galaxy?.System(p.TargetId) is { } sys) { var b = Commands.FoundBusinessCommand.Open(w, house, def, sys, logged: true); b.CompanyId = p.CompanyId; }
                 break;
             case Project.Expansion:
                 if (w.Business(p.TargetId) is { } biz && ventures.Def(biz.Kind) is { } bd && biz.Level < bd.MaxLevel) biz.Level++;
@@ -287,6 +287,14 @@ public static class ProjectSystem
     public static int SlotsUnderway(World w, string holdingId) => w.Projects.Count(p => p.Kind == Project.Building && p.TargetId == holdingId);
 
     /// <summary>What rushing would cost in credits on top of what is still owed: a quarter of the remainder at this year's prices.</summary>
+    /// <summary>Why a work is not rushed, hastened or ganged: it is done next year whatever is paid (the persona loop, round 2, A-10: "it
+    /// is done next year done next year as it is").</summary>
+    public const string DoneNextYear = "it is done next year as it is, so there is nothing to speed";
+    /// <summary>What rushing a work does, in one sentence: what is still owed paid now and the haste's price, or "at no more" when there
+    /// is none (never "0 credits more").</summary>
+    public static string RushSays(int premium) => premium > 0
+        ? $"Everything still owed is paid now, and {Money.Credits(premium)} more for the haste: it is done next year."
+        : "Everything still owed is paid now, at no more for the haste: it is done next year.";
     public static int RushPremium(World w, Project p) => (int)Math.Ceiling(Economy.WorthOf(w, Remaining(p)) * RushPremiumPct / 100.0);
     /// <summary>What abandoning gives back: half of what was paid.</summary>
     public static Resources Refund(Project p) { var back = new Resources(); foreach (var r in Resource.All) back.Set(r, p.Paid.Get(r) * AbandonRefundPct / 100); return back; }

@@ -89,7 +89,7 @@ public class DocketTests
     {
         var (_, w, me, mine, ctx, them, _) = Quarrel(); var friend = Others(w, mine)[1];
         Assert.Empty(LadderSystem.Grounds(w, mine, friend));
-        string no = new BringSuitCommand(me.Id, friend.Id, "debt", Offices).Refusal(ctx)!; Assert.Contains("no quarrel with " + friend.Name, no); Assert.Contains("-30", no); Assert.Contains("40", no);
+        string no = new BringSuitCommand(me.Id, friend.Id, "debt", Offices).Refusal(ctx)!; Assert.Contains("no quarrel with " + friend.Name, no); Assert.Contains("−30", no); Assert.Contains("40", no);
         // the quarrel itself is always a ground, and it says what it is over, for how much and how the law leans
         var grounds = LadderSystem.Grounds(w, mine, them); Assert.NotEmpty(grounds); Assert.Contains(grounds, g => g.Record.Contains("standing quarrel"));
         Assert.Equal(grounds.Count, grounds.Select(g => g.Matter).Distinct().Count());

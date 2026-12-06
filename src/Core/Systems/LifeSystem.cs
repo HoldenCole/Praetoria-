@@ -382,7 +382,7 @@ public static class LifeSystem
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of the house asks it";
         if (what is not (AskPeace or AskEase or AskSpeak)) return "no such thing to ask";
         var e = ElderOf(w, house); if (e == null) return "the house has no elder";
-        if (e.Flags.Contains(IllChar) || e.Health < Frail) return "they are too unwell to be asked";
+        if (e.Flags.Contains(IllChar) || e.Health < Frail) return $"{e.Name} is too unwell to be asked";
         if ((w.GetRelationship(e.Id, head.Id)?.Disposition ?? 0) < 0) return $"{e.Name} {Pronoun.Verb(e, "keep", "keeps")} {Pronoun.His(e)} own counsel where you are concerned";
         return e.Life?.Asked == what ? "you have asked it" : null;
     }

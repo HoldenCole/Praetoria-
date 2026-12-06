@@ -103,6 +103,8 @@ public static class ConditionParser
                 return new InLineCondition(Str(el, "role"), OptStr(el, "vsRole", "self"), Bool(el, "value", true));
             case "buried":
                 return new BuriedCondition(Str(el, "role"), Int(el, "years", 1));
+            case "outlived":
+                return new OutlivedCondition(Str(el, "role"));
             case "office":
                 return new OfficeCondition(OptStr(el, "role", "self"), Str(el, "office"), Bool(el, "present", true));
             case "ventures":

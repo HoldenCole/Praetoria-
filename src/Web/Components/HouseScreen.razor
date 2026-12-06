@@ -146,7 +146,7 @@
             {
                 var pc = w.Char(h.Id); int pd = Opinion.Of(w, h.Id, pid); string hid = h.Id; bool on = _focus == h.Id;
                 string what = pc == null ? "" : string.Join(" · ", new[] { c.Careers.RankName(pc.CareerTrack, pc.CareerRank, w.Era), pc.Ambition.Length > 0 && pc.Age >= 16 ? (HasWhatTheyWant(pc) ? "has what " + Pronoun.He(pc) + " wanted" : "wants " + AmbitionSystem.Wants(pc.Ambition, pc)) : null }.Where(x => !string.IsNullOrEmpty(x)));
-                <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : "Click for what they want and what they are like")" data-household-person="@h.Id">
+                <Row Class="hs-person" Name="@h.Name" On="on" OnClick="() => _focus = on ? null : hid" Tip="@(on ? "Click to close" : pc != null ? $"Click for what {Pronoun.He(pc)} {Pronoun.Verb(pc, "want", "wants")} and what {Pronoun.He(pc)} {Pronoun.Is(pc)} like" : "Click for what they want and what they are like")" data-household-person="@h.Id">
                     <Picture><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Accent="@m.HouseAccent" Size="46" Height="56" /></Picture>
                     <Sub>@h.Age@(h.Sex.Length > 0 ? $" · {h.Sex}" : "")@(h.Married ? " · wed" : "")@(h.Hidden ? " · fostered away" : "")@(what.Length > 0 ? " · " + what : "")</Sub>
                     <NameExtra>@if (h.Id == pid) { <span class="hs-tag">you</span> }</NameExtra>
@@ -157,7 +157,7 @@
                         {
                             var oo = o;
                             if (o.Id == "defiant") { <span class="hs-tag bad" title="They will not do as the head says">defiant</span> }
-                            else { <Plate Label="@(o.Id == "foster" ? "Foster away" : o.Id == "recall" ? "Recall" : Cap(o.Label))" Small="true" CostIcon="@(o.Id == "foster" ? "agents_pool" : "")" CostText="@(o.Id == "foster" ? "1" : "")" Locked="@(o.Refusal != null)" Disabled="@(o.Refusal != null)" ShowNeed="false" Need="@(o.Refusal ?? "")" Tip="@($"{Cap(o.Label)}\n{HouseholdWords.Tip(o.Id)}")" OnClick="() => G.Execute(Household(oo.Id, hid))" /> }
+                            else { <Plate Label="@(o.Id == "foster" ? "Foster away" : o.Id == "recall" ? "Recall" : Cap(o.Label))" Small="true" CostIcon="@(o.Id == "foster" ? "agents_pool" : "")" CostText="@(o.Id == "foster" ? "1" : "")" Locked="@(o.Refusal != null)" Disabled="@(o.Refusal != null)" ShowNeed="false" Need="@(o.Refusal ?? "")" Tip="@($"{Cap(o.Label)}\n{HouseholdWords.Tip(o.Id, pc)}")" OnClick="() => G.Execute(Household(oo.Id, hid))" /> }
                         }
                         </span>
                     </Action>
@@ -557,7 +557,7 @@
                     </tbody>
                 </table>
             </div>
-            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at this year's prices: @Money.Exact(storesWorth) credits@(lg != null ? $", two of the parts of the house's worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth has the rest)" : "").</p> }
+            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at this year's prices: @Money.Exact(storesWorth) credits@(lg != null ? $", out of the house's whole worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth gives the rest, part by part)" : "").</p> }
             <p class="hs-note deposits">Deposits under your worlds and claims: @(m.Deposits is { Count: > 0 } ? string.Join(" · ", m.Deposits.Select(Resource.Label)) : "none; what you need, you buy")</p>
             </ChildContent>
         </Section>

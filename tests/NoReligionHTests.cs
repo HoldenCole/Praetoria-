@@ -21,7 +21,9 @@ public class NoReligionHTests
         @"\b(shrines?|holy|holiness|temples?|pilgrim\w*|sacred|priest\w*|gods?|goddess\w*|saints?|saintly|sanctuar(y|ies)|supplicatio\w*|worship\w*|" +
         @"faiths?|creeds?|religio\w*|church\w*|chapels?|cathedrals?|basilicas?|monaster\w*|monks?|nuns?|abbots?|abbeys?|bishops?|clergy|clerics?|" +
         @"deity|deities|divine|divinity|pray\w*|altars?|hermit\w*|bless\w*|repent\w*|bibles?|biblical|leviticus|scriptures?|prophet\w*|heaven\w*|" +
-        @"sermons?|hymns?|incense|pious|piety|devout\w*|martyr\w*|sacrament\w*|heresy|heretic\w*|oracles?|parish\w*|psalms?|vicars?|pontiff|pope)\b",
+        @"sermons?|hymns?|incense|pious|piety|devout\w*|martyr\w*|sacrament\w*|heresy|heretic\w*|oracles?|parish\w*|psalms?|vicars?|pontiff|pope|" +
+        // the persona loop, round 2, A-05: "a ship's chaplain" and the system "Parson's Light"
+        @"chaplain\w*|parsons?|parsonage\w*|deacons?|rectors?|vicarage\w*|monaster\w*|convents?|nunner\w*|friar\w*|bishopric\w*)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static string Root => Path.GetDirectoryName(ContentLocator.FindContentDir().TrimEnd(Path.DirectorySeparatorChar))!;

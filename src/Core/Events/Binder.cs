@@ -52,6 +52,16 @@ public static class Binder
                 binding = binding.With(role.Name, buried.Id); used.Add(buried.Id);
                 continue;
             }
+            // the old enemy whose death is the year's news (OutlivedCondition): drawn from the deaths marked, in the order of their ids
+            if (role.Constraints.Any(k => k is OutlivedCondition o && o.Role == role.Name))
+            {
+                string mark = Systems.LifeSystem.EnemyDiedFlag + ":";
+                var foe = world.WorldFlags.Where(f => f.StartsWith(mark, StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal)
+                    .Select(f => world.Char(f[mark.Length..])).FirstOrDefault(c => c is { Alive: false } && !used.Contains(c.Id) && AllHold(role.Constraints, new EvalContext(world, binding.With(role.Name, c.Id), rng)));
+                if (foe == null) return null;
+                binding = binding.With(role.Name, foe.Id); used.Add(foe.Id);
+                continue;
+            }
             // Deterministic candidate order (by Id), filtered by the role's constraints
             // evaluated with the candidate provisionally bound to this role.
             var candidates = new List<Character>();

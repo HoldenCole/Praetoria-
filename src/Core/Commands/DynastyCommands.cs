@@ -85,9 +85,9 @@ public sealed class ProposeMarriageCommand : ICommand
         if (IsMarried(w, s.Id) || IsMarried(w, t.Id)) return "already wed";
         if (s.HouseId == w.Protagonist?.HouseId && (CourtshipSystem.Promised(w, s.Id) || CourtshipSystem.Promised(w, t.Id))) return "already promised";
         if (w.AtWar(s.HouseId, t.HouseId)) return "not while your houses are at war";
-        if (t.Flags.Contains(DynastySystem.HiddenFlag)) return "they cannot be found";
+        if (t.Flags.Contains(DynastySystem.HiddenFlag)) return $"{Pronoun.He(t)} cannot be found";
         if (t.Id == w.ProtagonistId) return s.Flags.Contains(SuitorFlag) || w.Courtships.Any(c => c.Incoming && c.SuitorId == s.Id && c.TargetId == t.Id) ? "your suit is already before them" : null;   // the player decides
-        if ((w.GetRelationship(t.Id, s.Id)?.Disposition ?? 0) < -10) return "they will not have it";
+        if ((w.GetRelationship(t.Id, s.Id)?.Disposition ?? 0) < -10) return $"{Pronoun.He(t)} will not have it";
         int theirs = w.House(t.HouseId)?.Legitimacy ?? 0, ours = w.House(s.HouseId)?.Legitimacy ?? 0;
         if (theirs > ours + 40) return "their house looks too far down on yours";
         if (PlayersTreaty(w, s, t) && CourtshipSystem.TreatyAnswer(w, s, t, _dowry, _childrenTo) is { ok: false } no) return no.why + ": a courtship could bring them round";

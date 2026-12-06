@@ -28,7 +28,8 @@
             var refusals = kin.Select(c => new EndowCommand(pid, c.Id).Refusal(G.Ctx)).ToList(); string? allNo = refusals.Count > 1 && refusals.All(r => r != null && r == refusals[0]) ? refusals[0] : null;
             string landFor = _land.Length > 0 && kin.Any(k => k.Id == _land) ? _land : (kin.FirstOrDefault(k => new EndowCommand(pid, k.Id).Refusal(G.Ctx) == null) ?? kin.FirstOrDefault())?.Id ?? "";
             var lw = w.Char(landFor); int lcost = lw != null ? WealthSystem.EstateCost(w, lw) : 0; var lno = lw != null ? new EndowCommand(pid, landFor).Refusal(G.Ctx) : "there is nobody to settle it on";
-            string gives = lw == null ? "" : "Brings " + (lw.Id == pid ? "you " : "them ") + estatePays + " a year: " + (WealthSystem.EstatePays * 100.0 / Math.Max(1, lcost)).ToString("F1") + " in the hundred on its price. They think " + WealthSystem.EstateRegard + " the better of you.";
+            // the one it is settled on said by sex, and not "them" (the persona loop, round 2, A-01)
+            string gives = lw == null ? "" : "Brings " + (lw.Id == pid ? "you " : Pronoun.Him(lw) + " ") + estatePays + " a year: " + (WealthSystem.EstatePays * 100.0 / Math.Max(1, lcost)).ToString("F1") + " in the hundred on its price." + (lw.Id == pid ? "" : " " + Pronoun.HeCap(lw) + " " + Pronoun.Verb(lw, "think", "thinks") + " " + WealthSystem.EstateRegard + " the better of you.");
         }
         @if (allNo != null) { <p class="hs-note hs-need" data-endow-all-no><Icon Name="padlock" Tone="ember" Size="14" />@LawsScreen.Say(allNo).</p> }
         <Row Class="rich-row hs-pick-row" Name="Settle land" SubText="@(settled.Count == 0 ? "On one of the house, for life: nobody holds any yet" : $"On one of the house, for life: {Counted.Of(settled.Count, "estate")} settled so far")" Tip="@gives">

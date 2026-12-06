@@ -647,7 +647,7 @@ public class PlaythroughFixTests
         var (w, tc, house, me, _) = Start(); tc.BeginTurn(); var foe = w.Houses.Values.First(h => h.Id != house.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null);
         var m = new Motion { Id = "t_m", Kind = "censure", ProposerHouseId = foe.Id, TargetId = house.Id, ProposedTurn = w.Turn }; w.Motions.Add(m);
         w.Relationship(Economy.HeadOf(w, foe)!.Id, me.Id).Disposition = -45;
-        Assert.Contains("thinks ill of", tc.Senate.Ground(w, m)); Assert.Contains("-45", tc.Senate.Ground(w, m));
+        Assert.Contains("thinks ill of", tc.Senate.Ground(w, m)); Assert.Contains("−45", tc.Senate.Ground(w, m));   // the true minus (the persona loop, round 2, A-03)
         w.Wars.Add(new War { HouseA = foe.Id, HouseB = house.Id, Since = w.Turn }); Assert.Contains("at war", tc.Senate.Ground(w, m));
         Assert.Equal("", tc.Senate.Ground(w, new Motion { Id = "t_l", Kind = "levy", ProposerHouseId = foe.Id }));
     }

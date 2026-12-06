@@ -16,7 +16,8 @@
     string trustWord = trust < LadderSystem.TrustLow ? "for sale, and everyone knows it" : trust < 50 ? "not much trusted" : trust < 70 ? "trusted, more or less" : "trusted";
     string trustDoes = LadderSystem.TrustSays(w); int taint = LadderSystem.TaintCost(w, house.Id); int scandal = w.Counter(LadderSystem.ScandalKey(house.Id));
     string taintLine = taint == 0 ? "" : "One of your house was removed from office in year " + scandal + ". Until year " + (scandal + LadderSystem.ScandalYears) + " its candidates lose " + Counted.Of(taint, "vote") + " at every count, for consul as well.";
-    string trustClass = trust < LadderSystem.TrustLow ? "pill bad" : trust < 50 ? "pill warn" : "pill good";
+    // a word in a sentence is coloured, not set in capitals as a label is (the persona loop, round 2, A-13: "The magistrates are TRUSTED, MORE OR LESS")
+    string trustClass = trust < LadderSystem.TrustLow ? "ui-down" : trust < 50 ? "ui-warn-t" : "ui-up";
     string workTitle = work == null ? "" : "The business of your office: " + (work.Kind == LadderSystem.Case ? "a case" : work.Kind == LadderSystem.Works ? "the works" : "the accounts");
     string workSays = work == null ? "" : LadderSystem.Says(w, offices, work);
     int latest = w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(b => b.Turn);   // drawn up at the year's turning, so it carries last year's number
@@ -187,7 +188,7 @@
                     @if (sitsHere && rung.Games > 0)
                     {
                         var games = new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices).Refusal(G.Ctx);
-                        <div class="sn-acts suit-acts"><Plate Label="Give games" Small="true" Icon="laurels" Locked="@(games != null)" Disabled="@(games != null)" Tip="@(games ?? $"Legitimacy +2 ({house.Legitimacy} to {Math.Min(100, house.Legitimacy + 2)}), and it is written into your life. It costs {Money.Credits(rung.Games)} of your own purse ({Money.Show(p.Purse)} to {Money.Show(p.Purse - rung.Games)}).")" CostIcon="credits" CostText="@Money.Show(rung.Games)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices))" /><span class="sn-say ui-mute">credits of your own</span></div>
+                        <div class="sn-acts suit-acts"><Plate Label="Give games" Small="true" Icon="laurels" Locked="@(games != null)" Disabled="@(games != null)" Tip="@(games ?? $"Legitimacy +2 ({house.Legitimacy} to {Math.Min(100, house.Legitimacy + 2)}), and it is written into your life. It costs {Money.Credits(rung.Games)} of your own purse ({Money.Show(p.Purse)} to {Money.Show(p.Purse - rung.Games)}).")" CostIcon="credits" CostText="@Money.Show(rung.Games)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices))" /><span class="sn-say ui-mute">of your own</span></div>
                     }
                 </div>
             </div>

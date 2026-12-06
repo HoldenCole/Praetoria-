@@ -574,7 +574,7 @@ public static class Questions
                 var items = say switch
                 {
                     SenatePeace.Keep => taken.Select(h => new StakeItem("world", "ringed-planet", 0, "Kept", $"{h.Name} stays yours if the Senate carries the peace", true)).ToArray(),
-                    SenatePeace.Tribute => new[] { new StakeItem("resource:" + Resource.Credits, "credits", d.Tribute, "+" + Money.Show(d.Tribute), $"+{Money.Credits(d.Tribute)} a year for {NationSystem.TermsYears} years, to your house, if the Senate carries it", true) },
+                    SenatePeace.Tribute => new[] { StakeItem.Sum("resource:" + Resource.Credits, "credits", d.Tribute, $"{Money.Signed(d.Tribute)} credits a year for {NationSystem.TermsYears} years, to your house, if the Senate carries it") },
                     SenatePeace.Against => new[] { Legitimacy(house, -SenatePeace.AgainstLostLegitimacy) with { Words = $"Legitimacy −{SenatePeace.AgainstLostLegitimacy} if the Senate carries it all the same" } },
                     _ => Array.Empty<StakeItem>(),
                 };
@@ -631,12 +631,13 @@ public static class Questions
             {
                 Key = Venture + ":" + o.Id, Kind = Venture, Title = "A Venture Offered", Scene = "market", Due = w.Turn,
                 Body = $"{from?.Name ?? "A house"} offers you {b.Name}, {Article(kind)}{(w.Galaxy?.System(b.SystemId)?.Name is { } sys ? " at " + sys : "")}, for {Money.Credits(o.Price)}. {Cap(o.Reason)}.",
-                Facts = $"A year of what it yields is worth about {Money.Credits(perYear)} at today's prices, after its keep and the charter. What it yields is goods, not coin.",
+                Facts = perYear >= 0 ? $"A year of what it yields is worth about {Money.Credits(perYear)} at today's prices, after its keep and the charter. What it yields is goods, not coin."
+                    : $"A year of it costs about {Money.Credits(-perYear)} more than what it yields is worth at today's prices, after its keep and the charter. What it yields is goods, not coin.",
                 Lapse = "Left unanswered by the end of the year, the offer lapses.",
                 Cast = Roles(("offers_the_venture", from != null ? Economy.HeadOf(w, from)?.Id : null)), Go = "exchange:ventures", GoSays = "See the ventures, on the Exchange",
                 Answers = new[]
                 {
-                    new QuestionAnswer("take", "Take it", take, take.Refusal(ctx), new[] { Credits(house, -o.Price), new StakeItem("venture", "receive-money", perYear, "+" + Money.Show(perYear), $"About {Money.Credits(perYear)} a year from {b.Name}", true) }, $"{b.Name} is yours for {Money.Credits(o.Price)}."),
+                    new QuestionAnswer("take", "Take it", take, take.Refusal(ctx), new[] { Credits(house, -o.Price), StakeItem.Sum("venture", "receive-money", perYear, perYear >= 0 ? $"About {Money.Credits(perYear)} a year from {b.Name}" : $"About {Money.Credits(-perYear)} a year lost on {b.Name}", " a year") }, $"{b.Name} is yours for {Money.Credits(o.Price)}."),
                     new QuestionAnswer(LetItLie, "Let it pass", null, null, Array.Empty<StakeItem>(), "The offer lapses at the year's end; nothing is paid and nothing is lost."),
                 },
             });

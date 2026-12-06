@@ -39,7 +39,7 @@
     if (warring.Count > 0) story = $"You are at war with {string.Join(" and ", warring.Take(2).Select(h => h.Name))}{(warring.Count > 2 ? $" and {warring.Count - 2} more" : "")}. You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, with {Counted.Hulls(myHulls)} to {(strongest != null ? $"{strongest.Name}'s {theirHulls}, the most of any" : "nobody's")}.";
     else if (enemies.Count > friends.Count && coldest != null) story = $"More heads of houses think ill of you than well: {enemies.Count} against {friends.Count}. {HeadOf(coldest)} {Regard.Thinks(regard[coldest.Id])} ({Signed(regard[coldest.Id])}). You stand {Ordinal(myRank)} of the {allHouses} houses by {by}.";
     else story = $"You stand {Ordinal(myRank)} of the {allHouses} houses by {by}, at war with none. {HeadsThink(friends.Count)} well of you and {(enemies.Count == 0 ? "none" : enemies.Count.ToString())} ill"
-            + (strongest != null ? (theirHulls > myHulls ? $"; {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)} to your {myHulls}." : $"; no house has more hulls than your {myHulls}.") : ".");
+            + (strongest != null ? (theirHulls > myHulls ? $"; {strongest.Name} is strongest in arms, with {Counted.Hulls(theirHulls)} to your {myHulls}." : $"; no house has more hulls than your {myHulls}.") : ".");
     string Names(List<House> hs) => hs.Count == 0 ? "None." : string.Join(", ", hs.Select(h => $"{h.Name} ({Signed(regard[h.Id])})")) + ".";
 
     var figures = new List<WindowHeader.Figure>
@@ -49,7 +49,7 @@
         new("shaking-hands", friends.Count.ToString(), "Think well of you", friends.Count > enemies.Count ? "good" : "ivory", Of: houses.Count.ToString(), Tip: $"[shaking-hands] Think well of you\nOf the other {Counted.Houses(houses.Count)}, those whose head is well disposed to you or better, +{Regard.Disposed} and above: what the head thinks is what the house acts on.\n{Names(friends)}"),
         new("threat", enemies.Count.ToString(), "Think ill of you", enemies.Count > friends.Count ? "ember" : "ivory", Of: houses.Count.ToString(), Tip: $"[threat] Think ill of you\nOf the other {Counted.Houses(houses.Count)}, those whose head is cool toward you or worse, {Counted.Figure(-Regard.Disposed)} and below: what the head thinks is what the house acts on.\n{Names(enemies)}"),
         // the strongest's hulls are said in words, not as "12/40": they are another house's, not a ceiling of yours (docs/STEAM_REVIEW.md, item 8)
-        new("fleet", myHulls.ToString(), strongest != null && theirHulls > myHulls ? $"Your hulls; {strongest.Name.Replace("House ", "")} {theirHulls}" : "Your hulls", strongest != null && myHulls * 2 < theirHulls ? "ember" : "steel", Tip: $"[fleet] Your hulls against the strongest\nYou have {Counted.Hulls(myHulls)}.{(strongest != null ? $" {strongest.Name} are strongest in arms, with {Counted.Hulls(theirHulls)}." : "")}")
+        new("fleet", myHulls.ToString(), strongest != null && theirHulls > myHulls ? $"Your hulls; {strongest.Name.Replace("House ", "")} {theirHulls}" : "Your hulls", strongest != null && myHulls * 2 < theirHulls ? "ember" : "steel", Tip: $"[fleet] Your hulls against the strongest\nYou have {Counted.Hulls(myHulls)}.{(strongest != null ? $" {strongest.Name} is strongest in arms, with {Counted.Hulls(theirHulls)}." : "")}")
     };
     var facts = new List<(string icon, string text, string tip)>
     {
@@ -430,9 +430,9 @@
                 if (cn != null) { var matches = cn.Actions.Where(o => o.Id.StartsWith("marry:")).ToList(); var willing = matches.Where(o => o.Refusal == null).ToList(); acts.AddRange(willing.Count > 0 ? willing.Take(3) : matches.Take(1)); acts.AddRange(cn.Actions.Where(o => !o.Id.StartsWith("marry:"))); }
                 var first = acts.OrderBy(o => o.Refusal == null ? 0 : 1).FirstOrDefault(); var more = acts.Where(o => o != first).ToList();
                 <div class="person hu-person">
-                    <Row Name="@ch.Name" Tip="@(string.Join("\n", (cn != null ? Marks.Of(cn.Flags).Select(f => Capital(Marks.Label(f, ch)) + ": " + Marks.Tip(f, ch)) : Enumerable.Empty<string>()).Concat(more.Select(o => "Also: " + ActOf(o).verb + (o.Refusal is { Length: > 0 } rr ? " (" + LawsScreen.Say(rr) + ")" : "")))))">
+                    <Row Name="@ch.Name" Tip="@(string.Join("\n", (cn != null ? Marks.Of(cn.Flags).Select(f => Capital(Marks.Label(f, ch, w: w)) + ": " + Marks.Tip(f, ch)) : Enumerable.Empty<string>()).Concat(more.Select(o => "Also: " + Said(o) + (o.Refusal is { Length: > 0 } rr ? " (" + LawsScreen.Say(rr) + ")" : "")))))">
                         <Picture><Portrait Id="@ch.Id" Name="@ch.Name" Sex="@ch.Sex" Age="@ch.Age" Accent="@fh.AccentColor" Size="46" Height="56" /></Picture>
-                        <Sub>@(crn != null ? crn + " · " : "")@ch.Age@(ch.Id == head?.Id ? " · head" : "")@(ch.Flags.Contains(FleetSystem.AchillesFlag) ? " · a name the Reach speaks" : "")@if (cn != null && Marks.Of(cn.Flags).Where(f => f != FleetSystem.AchillesFlag).ToList() is { Count: > 0 } shownMarks) { <span class="you-marks hu-marks">@for (int i = 0; i < Math.Min(2, shownMarks.Count); i++) { var f = shownMarks[i]; @if (i > 0) { <span class="mark-sep">, </span> }<em title="@Marks.Tip(f, ch)">@Marks.Label(f, ch)</em> }</span> }</Sub>
+                        <Sub>@(crn != null ? crn + " · " : "")@ch.Age@(ch.Id == head?.Id ? " · head" : "")@(ch.Flags.Contains(FleetSystem.AchillesFlag) ? " · a name the Reach speaks" : "")@if (cn != null && Marks.Of(cn.Flags).Where(f => f != FleetSystem.AchillesFlag).ToList() is { Count: > 0 } shownMarks) { <span class="you-marks hu-marks">@for (int i = 0; i < Math.Min(2, shownMarks.Count); i++) { var f = shownMarks[i]; bool more = i + 1 < Math.Min(2, shownMarks.Count); <em title="@Marks.Tip(f, ch)">@Marks.Label(f, ch, w: w)@(more ? "," : "")</em> }</span> }</Sub>
                         <Cells>@if (ch.Id != pid) { <span class="ui-cell @(d < -20 ? "ui-down" : d > 20 ? "ui-up" : "")" title="@RegardWhy.Card(w, ch.Id, pid, c)" data-regard="@d">@Signed(d)@if (rel?.Bond is { } bnd && bnd != BondType.None) { <small>&nbsp;@bnd.ToString().ToLowerInvariant()</small> }</span> }</Cells>
                         <Action><span class="hs-acts hu-acts">
                             @if (first != null)
@@ -443,7 +443,7 @@
                             @if (more.Count > 0)
                             {
                                 string cnid2 = cn!.Id;
-                                @Menu("more:" + ch.Id, "", "", "What else may be done: " + string.Join(", ", more.Select(o => ActOf(o).verb)), more.Select(o => { var oo = o; var (verb, ci, ct, say) = ActOf(o); return new Offer(verb, ct.Length > 0 ? ct + (ci == "cowled" ? " agents" : " influence") : "", o.Refusal is { Length: > 0 } r ? LawsScreen.Say(r) : o.Refusal, say, () => AskConn(oo.Id, oo.Label, cnid2), "data-act", o.Id, o.Id.StartsWith("marry:") ? o.Id : ""); }).ToList(), null, "right more")
+                                @Menu("more:" + ch.Id, "", "", "Also: " + string.Join("; ", more.Select(o => Said(o))), more.Select(o => { var oo = o; var (verb, ci, ct, say) = ActOf(o); return new Offer(verb, ct.Length > 0 ? ct + (ci == "cowled" ? " agents" : " influence") : "", o.Refusal is { Length: > 0 } r ? LawsScreen.Say(r) : o.Refusal, say, () => AskConn(oo.Id, oo.Label, cnid2), "data-act", o.Id, o.Id.StartsWith("marry:") ? o.Id : ""); }).ToList(), null, "right more")
                             }
                         </span></Action>
                     </Row>
@@ -584,6 +584,14 @@
         string ci = cost.Success ? (cost.Groups[2].Value.StartsWith("agent") ? "cowled" : "public-speaker") : "", ct = cost.Success ? cost.Groups[1].Value : "";
         if (o.Id.StartsWith("marry:")) { var who = G.World!.Char(o.Id[6..]); return ("Propose " + (who == null || who.Id == G.World.ProtagonistId ? "yourself" : First(who.Name)), ci, ct, say); }
         return o.Id switch { "assassinate" => ("Arrange accident", ci, ct, say), "foster" => ("Foster away", ci, ct, say), "recall" => ("Recall", ci, ct, say), _ => (o.Label.Split("  (")[0], ci, ct, say) };
+    }
+    /// <summary>An act as a line says it, not as a plate's short label: "propose a match for Hanne Kessler", not "Propose Hanne"
+    /// (the persona loop, round 2, A-18).</summary>
+    private string Said(Praetoria.Core.Presentation.Option o)
+    {
+        if (o.Id.StartsWith("marry:")) { var who = G.World!.Char(o.Id[6..]); return who == null || who.Id == G.World.ProtagonistId ? "offer your own hand in marriage" : $"propose a match for {who.Name}"; }
+        if (o.Id == "assassinate") return "arrange an accident";
+        string verb = ActOf(o).verb; return verb.Length == 0 ? verb : char.ToLowerInvariant(verb[0]) + verb[1..];
     }
     private HouseTradeCommand Trade(string what, string houseId, string good, int units, int years = 0, string dealId = "") => new(G.World!.ProtagonistId, what, houseId, G.Turn!.HouseTrade, good, units, years, dealId);
     private static string Here(bool on) => on ? "on" : "";

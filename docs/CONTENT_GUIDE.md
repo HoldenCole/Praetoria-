@@ -125,12 +125,14 @@ File names don't matter to the engine (it loads every `*.json` in each dir); gro
   "vsRole": "self" }` binds someone outranking you.
 - **If any role can't bind, the event is ineligible** — it simply won't fire. This is a feature: an
   event about a rival only happens when a rival exists.
-- Roles bind the living. The one exception is a role with a `buried` condition on itself: it binds one of
+- Roles bind the living, with two exceptions. A role with a `buried` condition on itself binds one of
   the player's house who has died and been buried (a funeral is kept for each, docs/LIFE.md), the most
   recent first and without the dice, so a funeral can name whom it buries (`a_death_in_the_house`:
   `{dead.name} is dead`). Pair it with a `charFlag` the choices set (`mourned`) so the same death is not
   reported twice. The event window shows such a role's face in grey with the black ribbon, and the
-  report's facts are what was said at the graveside.
+  report's facts are what was said at the graveside. A role with an `outlived` condition on itself binds the
+  player's old enemy whose death is the year's news (`the_enemy_is_dead`: `{dead.name} is dead, of nothing you
+  did`), so the report says him or her of the dead and never "them".
 
 ### Choices
 - `requires` gates *visibility-as-enabled*: a failing requirement shows the choice **disabled** (the
@@ -188,6 +190,7 @@ Only these resolve. Anything else is left intact **and flagged by the validator*
 | `{role.house}` | the character's house name |
 | `{role.rank}` | the character's career rank (number) |
 | `{role.rankName}` | the rung's name from `/content/careers` ("Lieutenant"); falls back to the number |
+| `{role.service}` | the service the person is on the rolls of, by the era's name from `/content/careers` ("the Navy", "the Imperial Courts"); "a service" where they have none. Name the service wherever a text speaks of it |
 | `{role.title}` | the house's rung by the era's name ("Prefect" in the Republic, "Baron" under the Imperium) |
 | `{role.he}` `{role.him}` `{role.his}` `{role.hers}` `{role.himself}` | he, him, his, his, himself for a man; she, her, her, hers, herself for a woman. `his` stands before a noun ("{kin.his} claim"); `hers` stands alone ("it is {kin.hers}") |
 | `{role.He}` `{role.Him}` `{role.His}` `{role.Hers}` `{role.Himself}` | the same with a capital, to open a sentence |
@@ -274,6 +277,27 @@ The check refuses a fact with a key not in `Said.Keys`, a role the event did not
 - **One clock for a stamp**: a record made as the year turns is dated `World.YearOfRecord` (a battle's
   `BattleRecord.Year`), the year the chronicle and the year in brief give it.
 
+### The words, round 2 (persona loop, round 2, area A)
+- **A named person is he or she** in every refusal, tip and line the engine writes: `Pronoun.He/Him/His/Hers/Is/Verb`
+  for a person, the same taking a sex string (`Pronoun.He(r.Sex)`) for a screen that holds only that, and
+  `Pronoun.Says(w, c, "are", "is")` for a refusal that may be about the player ("you are too frail to sit", "she is").
+  "They" is for nobody in particular (`HouseholdSystem.FavourName("")` is "As they judge"; given the steward, "As she judges").
+- **A signed sum is the true minus, and a chip is green only for a gain**: `Money.Signed`, `Counted.Figure` for a bare
+  figure, `Regard.Signed` for regard, `CourtProjection.SignedBundle` for a bundle; a chip of credits is `StakeItem.Sum`,
+  never `"+" + figure`, which made "+−100".
+- **A choice's label says a cost bare and a gain with its plus**: "(200 credits)" is paid, "(+200 credits)" is received,
+  and the sum is the one the choice moves (`tests/R2WordsATests.cs` reads every label against its effects).
+- **A name that begins "The" says it once**: `Counted.Mid("The Cinder Gate")` is "the Cinder Gate" inside a name or a
+  sentence ("The Host of the Vashti Clans", "The Orlov Levy of the Anvil's Rest March"); `Counted.Bare` drops it after
+  a word that is its own article ("to finish its Patronage Office", never "its the").
+- **Every line of the chronicle, the news and the year in brief ends with a full stop**: `World.Log` and `World.Tell`
+  store `Counted.Stop(text)`, which adds one unless the line ends with ". ! ? :" (or a closing quote or bracket after one).
+- **A founding is dated the year it was made**: a venture built over years is written "House Voss founds a skimmer
+  fleet at The Spire, to open in 2 years." in that year; its opening writes no second line.
+- **A mark is said as a line**: `Marks.Label(flag, c, w: w)` gives "wed to Elara Thorne" and "has held the Speaker's
+  chair"; the You and Family windows list them under "Of note".
+- **A role's own id is never a word on a plate**: "kid" is said as "child" (or the tie, "your daughter").
+
 ### What the check refuses
 `validate` (`ContentValidator`, run by CI) fails on each of these in every title, body, choice and `log`
 text, and, outside the events, in every string of prose in `/content` (`ContentValidator.ValidateFiles`:
@@ -336,7 +360,8 @@ AND). Comparison `op` ∈ `eq, neq, lt, lte, gt, gte` (symbols `==, !=, <, <=, >
 | `claim` | `role`(default `self`), `title`, `present:bool` | does the house hold a claim to this title? (GDD §13) |
 | `eventFired` | `event`, `value:bool` | has an event already fired this run? |
 | `inLine` | `role`, `vsRole`(default `self`), `value:bool` | does `role` stand in the line of succession to `vsRole`: of the same house, and not struck from the line unless nobody else is left? (docs/HOUSEHOLD.md, "Struck from the line") |
-| `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? The only condition that binds the dead (see Roles & binding) |
+| `buried` | `role`, `years`(default 1) | is `role` one of the player's house who died and was buried in the last `years` years? With `outlived`, the only conditions that bind the dead (see Roles & binding) |
+| `outlived` | `role` | is `role` the player's old enemy whose death is this year's news (`old_enemy_died`)? Binds the dead, as `buried` does |
 | `office` | `role`(default `self`), `office`, `present:bool` | does the role hold that office now? `sovereign` (the head of the house on the throne; in the Republic the head of the house that holds the chair, the capital), `head` (the head of their own house), `consul` (either chair), `magistrate` (any rung of the ladder), `office` (any office of the Reach), `commander` (commands a fleet), or an office id (`admiral`, `treasurer`, `speaker`, `consul_senior`, `consul_junior`) or a rung (`quaestor`, `aedile`, `praetor`). A role named for an office binds by it, so it is always whoever really holds it |
 | `ventures` | `role`(default `self`), `op`, `value` | how many ventures the role's house owns: a card that speaks of the house's ventures requires one |
 | `topRank` | `role`(default `self`), `present:bool` | does the role stand on the top rung of the ladder of their own service? A card whose answer is a step up is gated on `present: false`. Read in an event's `when` or a choice's `requires` (a role's own `when` is read without the career ladders) |
@@ -949,14 +974,14 @@ TITLES     landless knight baron count duke archduke emperor   (§13 ladder ids)
 OPS        eq neq lt lte gt gte   (== != < <= > >=)
 BONDS      none | blood | sworn | marriage
 TRAIT KIND nature | aptitude | any
-TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.title} {role.rel|Rel} {role.want}
+TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.service} {role.title} {role.rel|Rel} {role.who|Who} {role.want}
            {role.he|him|his|hers|himself} {role.He|Him|His|Hers|Himself} {era:A|B} {years:counter}   (role = self or a declared role)
 WORDS      a name in full once, then first or he/she · a named person is never they · reports say you, logs say {self.name}
 REFUSED    a {role.name} twice in a string · stress (say strain) · county outside {era:..|county} · of age as a death · American spelling
 TRACKS     military | stewardship | law                 (ladders + rung names in /content/careers)
 CLAMPS     disposition −100..100 · stress 0..100 · bondStrength 0..100 · legitimacy ≥0 · Credits may be negative
 FLAGS      background:<id> char flag (set at creation)       regency · dynasty_adopted world flags
-CONDITIONS all any not const worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried
+CONDITIONS all any not const worldFlag charFlag relationship bond skill trait rank track era turn age sex counter resource sphere title claim fleetStrength atWar warLead bloc eventFired inLine buried outlived
 EVENT KEYS id tier weight repeatable roles when choices ambitions
 FLEETS     incursions · ships_raised · fleets_raised counters · incursion:<house> flags   (system-written, §19)
 WAR        battles · battles_won · battles_lost · conquests · wars_declared counters · battle_fought · conquest_made · holding_lost · at_war:<house> flags · suing_for_peace char flag

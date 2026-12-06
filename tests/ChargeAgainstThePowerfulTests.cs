@@ -115,7 +115,7 @@ public class ChargeAgainstThePowerfulTests
         var c = Assert.Single(w.Indictments); Assert.True(c.Powerful); Assert.Equal(mine.Id, c.AccuserId); Assert.False(d.Answered);  // not heard this year
         Assert.Contains(w.History, e => e.Text.Contains(" charges " + head.Name) && e.Text.Contains("hears it at the end of next year"));   // the chronicle and the news agree
         Assert.Contains(ChargeSystem.Touching(w, mine.Id), x => x.Id == c.Id);
-        Assert.Equal("there is nothing on the record to charge them with, or they still sit", No(ctx, new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, d.Id, Offices)));   // it is under charge
+        Assert.Equal($"there is nothing on the record to charge {Pronoun.Him(head)} with, or {Pronoun.He(head)} still {Pronoun.Verb(head, "sit", "sits")}", No(ctx, new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, d.Id, Offices)));   // it is under charge; he or she, never "they" (round 2, A-01)
         Year(tc, w);
         Assert.Equal(LadderSystem.LetGo, c.Outcome); Assert.Equal(1, w.Counter(ChargeSystem.AcquittedKey));
         Assert.Equal(legit - 1 - ChargeSystem.AcquittalLegitimacy, mine.Legitimacy);                                                   // a point for any charge let go, and three more

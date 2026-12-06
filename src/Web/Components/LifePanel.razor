@@ -42,13 +42,13 @@
                        Tip="@($"[caduceus] The physicians\nHealth +6, and an illness cured. {Money.Credits(LifeSystem.PhysicianCredits)} from your own purse.")" OnClick="() => G.Execute(new LifeCommand(pid, LifeCommand.Physicians))" />
                 @if (_confirm)
                 {
-                    <Plate Label="Yes, lay it down" Icon="wooden-chair" Tip="@($"[wooden-chair] Lay the house down\n{heir?.Name} has the house and you play on as {(heir != null ? Pronoun.Him(heir) : "the heir")}.")" OnClick="() => { _confirm = false; G.Execute(new LifeCommand(pid, LifeCommand.Retire)); }" Class="you-veto" />
+                    <Plate Label="Yes, lay it down" Icon="wooden-chair" Tip="@($"[wooden-chair] Lay the house down\n{heir?.Name ?? "Your heir"} has the house and you play on as {(heir != null ? Pronoun.Him(heir) : "the heir")}.")" OnClick="() => { _confirm = false; G.Execute(new LifeCommand(pid, LifeCommand.Retire)); }" Class="you-veto" />
                     <Plate Label="No" Tip="Keep the house" OnClick="() => _confirm = false" />
                 }
                 else
                 {
                     <Plate Label="Step down" Icon="wooden-chair" KeepIcon="true" Locked="@(retire != null)" Disabled="@(retire != null)" Need="@Say(retire)" ShowNeed="false"
-                           Tip="@($"[wooden-chair] Lay the house down\n{(heir != null ? heir.Name + " has the house and you play on as them." : "Your heir has the house and you play on as them.")} You stay as its elder and teach them.")" OnClick="() => _confirm = true" />
+                           Tip="@($"[wooden-chair] Lay the house down\n{(heir != null ? $"{heir.Name} has the house and you play on as {Pronoun.Him(heir)}. You stay as its elder and teach {Pronoun.Him(heir)}." : "Your heir has the house and you play on as the heir. You stay as its elder and teach the heir.")}")" OnClick="() => _confirm = true" />
                 }
             </div>
             @foreach (var x in unwell)

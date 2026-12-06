@@ -56,7 +56,7 @@
                     <span class="yd-do">
                         @if (most > 1) { <Stepper Value="n" Min="1" Max="most" OnChange="v => _count[key] = v" Tip="@($"How many to lay down in one order: up to {most}, what the treasury pays for now")" Class="yd-step" data-yard-count="@cls.Id" /> }
                         <Plate Label="@(n == 1 ? "Lay down" : $"Lay down {n}")" Icon="ship" Small="true" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")" data-yard-lay="@cls.Id"
-                               Tip="@($"[ship] Lay down {Counted.Of(n, cls.Name.ToLowerInvariant())} at {yard.Name}\n{CourtProjection.Bundle(now)}, paid now{(shares ? ", and the same again as each later year of work begins" : "")}. {(cls.Months > 0 ? Cap(cls.Build) + ". When done, " + Goes(yard.Joins, n).ToLowerInvariant() : Goes(yard.Joins, n) + ", this year")}.")" OnClick="() => Lay(order, key)" />
+                               Tip="@($"[ship] Lay down {Counted.Of(n, cls.Name.ToLowerInvariant())} at {yard.Name}\n{CourtProjection.Bundle(now)}, paid now{(shares ? ", and the same again as each later year of work begins" : "")}. {(cls.Months > 0 ? Cap(cls.Build) + ". When done, " + Low(Goes(yard.Joins, n)) : Goes(yard.Joins, n) + ", this year")}.")" OnClick="() => Lay(order, key)" />
                     </span>
                 </div>
             }
@@ -116,6 +116,9 @@
     private void Lay(RaiseFleetCommand order, string key) { if (G.Execute(order)) _count.Remove(key); }
     private Task GoTo(string to) => OnGo.InvokeAsync(to);
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>A sentence carried on after a comma: its first letter only made small, so a fleet's name keeps its capitals ("it joins the
+    /// Greywater Remnant", the persona loop, round 2, A-15).</summary>
+    private static string Low(string s) => s.Length == 0 ? s : char.ToLowerInvariant(s[0]) + s[1..];
     /// <summary>Where the hulls of one order go, said of them: "They join the Vega Squadron, ...", "It founds a new squadron there, ...".</summary>
     private static string Goes(string joins, int n) => n != 1 ? "They " + joins
         : joins.StartsWith("join ", StringComparison.Ordinal) ? "It joins " + joins[5..] : joins.StartsWith("found ", StringComparison.Ordinal) ? "It founds " + joins[6..] : "It goes to " + joins;

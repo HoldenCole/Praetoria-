@@ -622,9 +622,11 @@ public static class ProvinceSystem
         "the " + string.Join(" ", id.Split('_').Select(x => x is "of" or "the" or "and" or "a" ? x : x.Length > 0 ? char.ToUpperInvariant(x[0]) + x[1..] : x)).Replace("the The ", "the ");
     /// <summary>A levy's name: "The Orlov Levy", or, where a fleet already bears that name (the same house sends levies from two
     /// provinces), the province's too, "The Orlov Levy of Merion", so no two fleets are called alike and no arrival is written twice
-    /// in the same words (the playtest of 2026-12, C8).</summary>
+    /// in the same words (the playtest of 2026-12, C8). A province or world whose name begins "The" says it small inside the name: "The
+    /// Orlov Levy of the Anvil's Rest March", never "of The" (the persona loop, round 2, A-08).</summary>
     public static string LevyName(World w, string of, string province, string world)
     {
+        province = Counted.Mid(province); world = Counted.Mid(world);
         bool Taken(string name) => w.Fleets.Values.Any(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase));
         foreach (var name in new[] { $"The {of} Levy", $"The {of} Levy of {province}", $"The {of} Levy of {province}, {world}" }) if (!Taken(name)) return name;
         for (int i = 2; ; i++) if (!Taken($"The {of} Levy of {province} ({i})")) return $"The {of} Levy of {province} ({i})";

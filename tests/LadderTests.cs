@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -46,7 +47,7 @@ public class LadderTests
         var (_, w, _, mine, _) = Start(); var young = Kin(w, mine, "young", 22); var fresh = Kin(w, mine, "fresh", 30); var idle = Kin(w, mine, "idle", 30); idle.CareerTrack = ""; idle.CareerRank = 0;
         Assert.Contains("not before 25", LadderSystem.Bar(w, Offices, young, Offices.Rung("quaestor"))); Assert.Null(LadderSystem.Bar(w, Offices, fresh, Offices.Rung("quaestor")));
         var late = Kin(w, mine, "late", 36); Assert.Contains("been quaestor", LadderSystem.Bar(w, Offices, late, Offices.Rung("praetor"))); Assert.Contains("place in a service", LadderSystem.Bar(w, Offices, idle, Offices.Rung("quaestor")));
-        fresh.Cursus.Add("quaestor"); fresh.Age = 34; Assert.Null(LadderSystem.Bar(w, Offices, fresh, Offices.Rung("praetor"))); Assert.Equal("they have held it", LadderSystem.Bar(w, Offices, fresh, Offices.Rung("quaestor")));
+        fresh.Cursus.Add("quaestor"); fresh.Age = 34; Assert.Null(LadderSystem.Bar(w, Offices, fresh, Offices.Rung("praetor"))); Assert.Equal($"{Pronoun.Says(w, fresh, "have", "has")} held it", LadderSystem.Bar(w, Offices, fresh, Offices.Rung("quaestor")));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         Assert.Equal("praetor", LadderSystem.Next(w, Offices, fresh)!.Id);   // a person stands for the highest rung open to them
     }
 
@@ -98,10 +99,10 @@ public class LadderTests
     public void The_head_stands_for_themselves_only_and_may_put_weight_behind_anyone_of_the_house()
     {
         var (tc, w, me, mine, ctx) = Start(); me.Cursus.Clear(); me.CareerTrack = "law"; me.CareerRank = 2; me.Age = 30; var k = Kin(w, mine, "kin", 30); w.PoolsFor(me.Id).Influence = 6;
-        Assert.Equal("whether they stand is their own affair", new LadderCommand(me.Id, LadderCommand.Stand, k.Id, "quaestor", Offices).Refusal(ctx));
+        Assert.Equal($"whether {Pronoun.He(k)} {Pronoun.Verb(k, "stand", "stands")} is {Pronoun.His(k)} own affair", new LadderCommand(me.Id, LadderCommand.Stand, k.Id, "quaestor", Offices).Refusal(ctx));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         Assert.True(tc.Executor.TryExecute(new LadderCommand(me.Id, LadderCommand.Stand, me.Id, "quaestor", Offices), ctx)); Assert.Equal(4, w.PoolsFor(me.Id).Influence);
         Assert.False(tc.Executor.TryExecute(new LadderCommand(me.Id, LadderCommand.Stand, me.Id, "quaestor", Offices), ctx));   // already standing
-        Assert.Equal("they are not standing", new LadderCommand(me.Id, LadderCommand.Back, k.Id, "", Offices).Refusal(ctx));
+        Assert.Equal($"{Pronoun.Says(w, k, "are", "is")} not standing", new LadderCommand(me.Id, LadderCommand.Back, k.Id, "", Offices).Refusal(ctx));   // he or she, never "they" (the persona loop, round 2, A-01)
         w.Candidacies.Add(new Candidacy { RungId = "quaestor", CharacterId = k.Id }); int regard = w.Relationship(k.Id, me.Id).Disposition;
         Assert.True(tc.Executor.TryExecute(new LadderCommand(me.Id, LadderCommand.Back, k.Id, "", Offices), ctx)); Assert.Equal(LadderSystem.BackVotes, w.Candidacies.First(c => c.CharacterId == k.Id).Backing);
         Assert.Equal(regard + 6, w.Relationship(k.Id, me.Id).Disposition);
@@ -135,7 +136,7 @@ public class LadderTests
         Assert.DoesNotContain(w.Candidacies, c => c.CharacterId == loyal.Id); Assert.True(w.Relationship(loyal.Id, me.Id).Disposition < was);
         Assert.True(tc.Executor.TryExecute(new LadderCommand(me.Id, LadderCommand.Dissuade, proud.Id, "", Offices), ctx));
         Assert.Contains(w.Candidacies, c => c.CharacterId == proud.Id);   // it is their name
-        Assert.Equal("you have asked them once", new LadderCommand(me.Id, LadderCommand.Dissuade, proud.Id, "", Offices).Refusal(ctx));
+        Assert.Equal($"you have asked {Pronoun.Him(proud)} once", new LadderCommand(me.Id, LadderCommand.Dissuade, proud.Id, "", Offices).Refusal(ctx));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         // the one who stood down does not put their name back this term; the head may not withdraw another's name outright
         w.Turn = 4; LadderSystem.Tick(w, Offices); Assert.DoesNotContain(w.Candidacies, c => c.CharacterId == loyal.Id);
         Assert.NotNull(new LadderCommand(me.Id, LadderCommand.Withdraw, proud.Id, "", Offices).Refusal(ctx));

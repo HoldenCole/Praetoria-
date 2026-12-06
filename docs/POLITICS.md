@@ -170,7 +170,7 @@ Amounts are as the game shows them. Unrest and lawlessness are a year's drift; p
 | **The labour levy** (1 influence, settled 4 years) | No levy of labour (the default) | as things are |  |
 |  | A levy for public works | 2 more materials a year; unrest rises by 3 a year; prosperity settles 2 lower | commons -10, magistrates +5 |
 |  | The heavy levy | 4 more materials a year; unrest rises by 5 a year; prosperity settles 4 lower; its people grow by 1 less a year | commons -20, magistrates +5, merchants +5 |
-| **Bread and games** (1 influence, settled 4 years) | No dole (the default) | as things are |  |
+| **The corn dole** (1 influence, settled 4 years; it was "Bread and games", a proverb said word for word, until the persona loop's round 2, A-19) | No dole (the default) | as things are |  |
 |  | A corn dole | costs 200 credits a year; unrest eases by 3 a year | commons +10, magistrates -5 |
 |  | A corn dole and games | costs 400 credits a year; unrest eases by 5 a year | commons +15, magistrates -10, old blood -5 |
 | **The gates** (2 influence, settled 8 years) | Open to the Reach (the default) | as things are |  |
@@ -184,7 +184,7 @@ Amounts are as the game shows them. Unrest and lawlessness are a year's drift; p
 | The port | Rome made Delos a free port in 166 BC, and it became the great mart of the pirates; Livorno was opened to all nations in 1593. The Staple fixed at Calais in 1363 made all English wool pass one harbour. |
 | Settlement | The headright grants of Virginia, 1618, gave fifty acres for every person brought over; Sulla and Augustus settled their discharged legions in colonies on land taken from its holders. |
 | The labour levy | The royal corvee of France, made general in 1738, took days of unpaid labour for the king's roads; the Highways Act of 1555 laid four days of statute labour a year on the householders of England. |
-| Bread and games | The corn law of Gaius Gracchus, 123 BC, sold grain to the citizens of Rome below its price, and Clodius made it free in 58 BC; Juvenal's bread and circuses. |
+| The corn dole | The corn law of Gaius Gracchus, 123 BC, sold grain to the citizens of Rome below its price, and Clodius made it free in 58 BC; Juvenal's bread and circuses. |
 | The gates | The edicts of 1633 to 1639 that closed Japan to all but one Dutch factory; the Spanish Crown's closing of the trade of the Indies to every foreigner through the House of Trade at Seville, founded 1503. |
 
 ### What was measured

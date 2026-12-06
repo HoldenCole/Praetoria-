@@ -47,7 +47,7 @@
             </Row>
             <div class="ex-under">
                 <p class="hs-note ex-pays">@(b.Yield.Length == 0 ? "Yields nothing this year" : "Pays " + b.Yield)@(b.Charter != null ? $" · charter {b.Charter}" : "")</p>
-                @if (b.Level < b.MaxLevel && b.Expand.Label.StartsWith("Expand", StringComparison.Ordinal)) { <p class="hs-note ex-expand-says" data-expand-says="@b.Id">@b.Expand.Label.</p> }
+                @if (b.Level < b.MaxLevel && b.Expand.Label.StartsWith("Expand", StringComparison.Ordinal)) { <p class="hs-note ex-expand-says" data-expand-says="@b.Id">@Counted.Stop(b.Expand.Label)</p> }
                 @if (b.Record.Length > 0 && raw is { LosingYears: > 0 }) { <p class="hs-note ex-record" data-venture-record="@b.Id">@b.Record</p> }
                 @if (vs != null && raw is { LosingYears: > 0 } failing)
                 {
@@ -125,7 +125,7 @@
             <div class="vcard offer">
             <Row Name="@o.BusinessName" SubText="@($"{o.KindName}{(o.SystemName != null ? $" · {o.SystemName}" : "")} · from {o.FromName}. {Cap(o.Reason)}.")">
                 <Picture><span class="ui-thumb hs-thumb-none"><Icon Name="receive-money" Tone="good" Size="20" /></span></Picture>
-                <Cells><Cell Icon="credits" Value="@("+" + Money.Show(o.PerYear))" Word="credits a year" Class="ui-up" Tip="What it yields is goods, not coin: this is what a year of it is worth at today's prices, after its keep and the charter." /></Cells>
+                <Cells><Cell Icon="credits" Value="@Money.Signed(o.PerYear)" Word="credits a year" Class="@(o.PerYear < 0 ? "ui-down" : "ui-up")" Tip="What it yields is goods, not coin: this is what a year of it is worth at today's prices, after its keep and the charter." /></Cells>
                 <Action><Plate Label="Take it" Small="true" CostIcon="credits" CostText="@Money.Show(o.Price)" Locked="@(o.Refusal != null)" Disabled="@(o.Refusal != null)" ShowNeed="false" Need="@(o.Refusal ?? "")" Tip="@($"Take it for {Money.Credits(o.Price)}")" OnClick="() => G.Execute(new AcceptVentureOfferCommand(pid, oid, vs))" /></Action>
             </Row>
             </div>
@@ -226,7 +226,7 @@
             @foreach (var k in claimsShown)
             {
                 string ksys = k.SystemId; bool on = claim == k;
-                <tr class="@(on ? "on" : "") @(k.Refusal != null ? "ex-locked" : "")" title="@($"The {k.SystemName} belt: richness {k.Belt}, {k.Staked} of {k.Belt} staked{(k.Refusal != null ? $"\nYou cannot stake it: {k.Refusal}" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _claim = ksys">
+                <tr class="@(on ? "on" : "") @(k.Refusal != null ? "ex-locked" : "")" title="@($"{Cap(Counted.The(k.SystemName))} belt: richness {k.Belt}, {k.Staked} of {k.Belt} staked{(k.Refusal != null ? $"\nYou cannot stake it: {k.Refusal}" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _claim = ksys">
                     <td data-claim-mine="@(k.Mine ? "1" : null)">@if (k.Mine) { <Icon Name="checked-shield" Tone="brass" Size="15" /> } else if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@($"{k.SystemName} belt")@if (k.Mine) { <span class="ex-chip" title="Your house has a claim in this belt: one a belt for each house">yours</span> }</td>
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
@@ -243,7 +243,7 @@
                 @if (claim.Mine) { <span class="ui-need ex-order-warn">Your house has its claim here: a belt takes one claim from each house</span> }
                 else if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-says="@claim.SystemId" data-claim-payback="@(cpay is { } py ? Math.Round(py, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" title="What the year's ledger books for a claim staked here now, at par prosperity: prosperity and the raiders on the lanes move it as the years go, and each further claim in the belt shares it.">@Cap(claim.YieldSays) · @(cpay is { } yrs ? $"pays back in {Counted.Of((int)Math.Ceiling(yrs), "year")}" : "does not pay back")</span> }
                 <span class="ui-order-sp"></span>
-                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(stake.Credits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(stake.Credits)} credits and {stake.Materials} materials. One claim a belt for each house.")" data-claim-stake="@csys" OnClick="() => { _claim = csys; G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses)); }" />
+                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(stake.Credits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in {Counted.The(claim.SystemName)} belt: {Money.Show(stake.Credits)} credits and {stake.Materials} materials. One claim a belt for each house.")" data-claim-stake="@csys" OnClick="() => { _claim = csys; G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses)); }" />
             }
             </OrderBar>
         </DataTable>

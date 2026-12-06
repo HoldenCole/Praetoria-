@@ -31,15 +31,15 @@
                 <Cells>
                     @if (r != null)
                     {
-                        <span class="ui-cell" title="How good they are at it, of five. It is what the position is worth where it acts. One of the commons grows a point better every six years in the place.">@skill<small>&nbsp;of @CourtSystem.MaxSkill</small></span>
+                        <span class="ui-cell" title="@($"How good {Pronoun.He(r.Sex)} {Pronoun.Is(r.Sex)} at it, of five. It is what the position is worth where it acts. One of the commons grows a point better every six years in the place.")">@skill<small>&nbsp;of @CourtSystem.MaxSkill</small></span>
                         @if (r.KinId.Length == 0)
                         {
-                            <Cell Icon="credits" Value="@Money.Exact(CourtSystem.Paid(r, lawWage))" Word="credits a year" Tip="@($"Their wage a year: {CourtSystem.WageFloor} to {CourtSystem.WageCeiling} by what the post is worth and how good they are at it, beside the council's stipend of {Money.Show(HouseholdSystem.Stipend)}. It rises as they grow better in the work.")" />
-                            <span class="ui-cell @(r.Loyalty < 30 ? "ui-down" : "")" title="How far they are the house's own. It grows each year they are paid and falls hard each year they are not. At 60 they stay through unpaid years; under it, two unpaid years and they go.">@r.Loyalty<small>&nbsp;loyal</small></span>
+                            <Cell Icon="credits" Value="@Money.Exact(CourtSystem.Paid(r, lawWage))" Word="credits a year" Tip="@($"{Pronoun.HisCap(r.Sex)} wage a year: {CourtSystem.WageFloor} to {CourtSystem.WageCeiling} by what the post is worth and how good {Pronoun.He(r.Sex)} {Pronoun.Is(r.Sex)} at it, beside the council's stipend of {Money.Show(HouseholdSystem.Stipend)}. It rises as {Pronoun.He(r.Sex)} {Pronoun.Verb(r.Sex, "grow", "grows")} better in the work.")" />
+                            <span class="ui-cell @(r.Loyalty < 30 ? "ui-down" : "")" title="@($"How far {Pronoun.He(r.Sex)} {Pronoun.Is(r.Sex)} the house's own. It grows each year {Pronoun.He(r.Sex)} {Pronoun.Is(r.Sex)} paid and falls hard each year {Pronoun.He(r.Sex)} {Pronoun.Is(r.Sex)} not. At 60 {Pronoun.He(r.Sex)} {Pronoun.Verb(r.Sex, "stay", "stays")} through unpaid years; under it, two unpaid years and {Pronoun.He(r.Sex)} {Pronoun.Verb(r.Sex, "go", "goes")}.")">@r.Loyalty<small>&nbsp;loyal</small></span>
                         }
                     }
                 </Cells>
-                <Action>@if (r != null) { <Plate Label="@(r.KinId.Length > 0 ? "Take it back" : "Let them go")" Small="true" data-dismiss="@role" Tip="@(r.KinId.Length > 0 ? "Take the place back from them." : "Let them go. Somebody who has served eight years or more is not turned out without the rest of the household seeing it.")" OnClick="() => G.Execute(new RetainerCommand(pid, RetainerCommand.Dismiss, rl, string.Empty, names))" /> }
+                <Action>@if (r != null) { <Plate Label="@(r.KinId.Length > 0 ? "Take it back" : $"Let {Pronoun.Him(r.Sex)} go")" Small="true" data-dismiss="@role" Tip="@(r.KinId.Length > 0 ? $"Take the place back from {r.Name}." : $"Let {r.Name} go. Somebody who has served eight years or more is not turned out without the rest of the household seeing it.")" OnClick="() => G.Execute(new RetainerCommand(pid, RetainerCommand.Dismiss, rl, string.Empty, names))" /> }
                     else
                     {
                         @* one Appoint select (docs/VISUAL_SYSTEM.md 4.12): the commons who offer this year, with their skill of five and their wage, and the
@@ -56,7 +56,7 @@
             @if (r != null)
             {
             <div class="hs-post-body">
-                @if (r.UnpaidYears > 0) { <WarnStrip Icon="credits" Lead="Unpaid." Bad="true">They have gone unpaid for @Counted.Years(r.UnpaidYears).</WarnStrip> }
+                @if (r.UnpaidYears > 0) { <WarnStrip Icon="credits" Lead="Unpaid." Bad="true">@Pronoun.HeCap(r.Sex) @(Pronoun.Verb(r.Sex, "have", "has")) gone unpaid for @Counted.Years(r.UnpaidYears).</WarnStrip> }
                 <p class="hs-says"><Icon Name="sprout" Tone="good" Size="15" />@Worth(role, skill)</p>
                 @if (r.From.Length > 0) { <p class="hs-note">@Sentence(r.From)</p> }
             </div>

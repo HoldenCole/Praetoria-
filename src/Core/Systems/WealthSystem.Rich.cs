@@ -48,7 +48,7 @@ public static partial class WealthSystem
         if (!IsHead(w, head, out var house)) return "only the head of the house settles its land";
         if (to?.Alive != true || to.HouseId != house.Id) return "not of your house";
         if (to.Id == head!.Id) return "an estate is settled on one of the house, not on its head";
-        int held = EstatesHeld(w, to.Id); if (held >= EstatesAPerson) return $"they hold {Counted.Of(held, "estate")} already, and no more is settled on one person";
+        int held = EstatesHeld(w, to.Id); if (held >= EstatesAPerson) return $"{Pronoun.Says(w, to, "hold", "holds")} {Counted.Of(held, "estate")} already, and no more is settled on one person";
         int cost = EstateCost(w, to);
         return house.Treasury.Credits >= cost ? null : $"it costs {Money.Credits(cost)} and {Holds(house)}";
     }
@@ -183,8 +183,8 @@ public static partial class WealthSystem
     {
         if (!IsHead(w, head, out var house)) return "only the head of the house buys for its people";
         if (who?.Alive != true || who.HouseId != house.Id) return "not of your house";
-        if (who.Age < Adult) return "they are a child: a house at the capital is for one who is grown";
-        if (AtTheCapital(w, who.Id)) return who.Id == head!.Id ? "you have a house at the capital already" : "they have a house at the capital already";
+        if (who.Age < Adult) return $"{Pronoun.He(who)} {Pronoun.Is(who)} a child: a house at the capital is for one who is grown";
+        if (AtTheCapital(w, who.Id)) return who.Id == head!.Id ? "you have a house at the capital already" : $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} a house at the capital already";
         int cost = TownHouseCost(w, who);
         if (fromPurse) return head!.Purse >= cost ? null : $"it costs {Money.Credits(cost)} and your purse holds {Money.Show(head.Purse)}";
         return house.Treasury.Credits >= cost ? null : $"it costs {Money.Credits(cost)} and {Holds(house)}";

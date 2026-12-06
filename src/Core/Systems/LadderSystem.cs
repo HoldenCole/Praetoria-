@@ -90,14 +90,14 @@ public static partial class LadderSystem
         if (!Active(w, offices)) return "there are no elections under a throne";
         if (!PolitySystem.InReach(w, c.HouseId)) return "the house has left the Reach";
         if (ChargeSystem.AbroadSays(w, c, c.Id == w.ProtagonistId) is { } away) return away;
-        if (w.Counter(BarredKey(c.Id)) > w.Turn) return $"they were {(w.OfficeRecord.Any(d => d.CharacterId == c.Id && d.What == BoughtElection && d.Answered) ? "convicted of buying an election" : "removed from office for taking money")}, and may not stand until year {w.Counter(BarredKey(c.Id))}";
+        if (w.Counter(BarredKey(c.Id)) > w.Turn) return $"{Pronoun.Says(w, c, "were", "was")} {(w.OfficeRecord.Any(d => d.CharacterId == c.Id && d.What == BoughtElection && d.Answered) ? "convicted of buying an election" : "removed from office for taking money")}, and may not stand until year {w.Counter(BarredKey(c.Id))}";
         if (SenateActs.AgeFor(w, rung.MinAge) is var asked && c.Age < asked) return asked == rung.MinAge ? $"not before {asked}" : $"not before {asked}: {SenateActs.LawName(w, SenateActs.OfficeAge)} asks {asked} where the custom asked {rung.MinAge}";
-        if (c.CareerRank < rung.MinRank || c.CareerTrack.Length == 0) return "they must first have a place in a service";
-        if (rung.Requires.Length > 0 && !c.Cursus.Contains(rung.Requires)) return $"they must first have been {offices.Rung(rung.Requires)?.Name.ToLowerInvariant() ?? rung.Requires}";
-        if (c.Cursus.Contains(rung.Id)) return "they have held it";
-        int at = IndexOf(offices, rung.Id); if (c.Cursus.Any(id => IndexOf(offices, id) > at)) return "they have already gone higher";
-        if (c.Flags.Contains(LifeSystem.RetiredChar) || c.Flags.Contains(DynastySystem.HiddenFlag)) return "they have laid their work down";
-        if (c.Flags.Contains(LifeSystem.FrailChar)) return "they are too frail to sit";   // a frail magistrate's seat lapses at once, so one elected frail would never sit (persona playtest, round 2, D-04)
+        if (c.CareerRank < rung.MinRank || c.CareerTrack.Length == 0) return $"{Pronoun.Says(w, c, "must", "must")} first have a place in a service";
+        if (rung.Requires.Length > 0 && !c.Cursus.Contains(rung.Requires)) return $"{Pronoun.Says(w, c, "must", "must")} first have been {offices.Rung(rung.Requires)?.Name.ToLowerInvariant() ?? rung.Requires}";
+        if (c.Cursus.Contains(rung.Id)) return $"{Pronoun.Says(w, c, "have", "has")} held it";
+        int at = IndexOf(offices, rung.Id); if (c.Cursus.Any(id => IndexOf(offices, id) > at)) return $"{Pronoun.Says(w, c, "have", "has")} already gone higher";
+        if (c.Flags.Contains(LifeSystem.RetiredChar) || c.Flags.Contains(DynastySystem.HiddenFlag)) return $"{Pronoun.Says(w, c, "have", "has")} laid {(c.Id == w.ProtagonistId ? "your" : Pronoun.His(c))} work down";
+        if (c.Flags.Contains(LifeSystem.FrailChar)) return $"{Pronoun.Says(w, c, "are", "is")} too frail to sit";   // a frail magistrate's seat lapses at once, so one elected frail would never sit (persona playtest, round 2, D-04)
         return TriumphSystem.AwayRefusal(w, c);   // one who commands away from the capital stands only by the Senate's leave (docs/LADDER.md)
     }
 
@@ -246,7 +246,7 @@ public static partial class LadderSystem
     public static string? StandRefusal(World w, OfficeCatalog offices, Character? head, Character? who, string rungId)
     {
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId) return "not of your house";
-        if (who.Id != head.Id) return "whether they stand is their own affair";
+        if (who.Id != head.Id) return $"whether {Pronoun.He(who)} {Pronoun.Verb(who, "stand", "stands")} is {Pronoun.His(who)} own affair";
         if (w.Candidacies.Any(c => c.CharacterId == who.Id)) return "you are standing already";
         return Bar(w, offices, who, offices.Rung(rungId));
     }
@@ -258,8 +258,8 @@ public static partial class LadderSystem
     public static string? BackRefusal(World w, Character? head, Character? who)
     {
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId) return "not of your house";
-        var cd = w.Candidacies.FirstOrDefault(c => c.CharacterId == who.Id); if (cd == null) return "they are not standing";
-        if (cd.Backing >= BackVotes * 2) return "you have done what can be done for them";
+        var cd = w.Candidacies.FirstOrDefault(c => c.CharacterId == who.Id); if (cd == null) return $"{Pronoun.Says(w, who, "are", "is")} not standing";
+        if (cd.Backing >= BackVotes * 2) return who.Id == head.Id ? "you have done what can be done for yourself" : $"you have done what can be done for {Pronoun.Him(who)}";
         // once a year (persona playtest, round 2, D-10: "after one click my influence went from 5 to 1"): the plate greys when it is used
         return w.Counter(BackedKey(who.Id)) == w.Turn && w.Turn > 0 ? (who.Id == head.Id ? CalledIn : $"you have spoken for {Pronoun.Him(who)} this year") : null;
     }
@@ -279,9 +279,9 @@ public static partial class LadderSystem
     public static string? DissuadeRefusal(World w, OfficeCatalog offices, Character? head, Character? who)
     {
         if (head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId || who.Id == head.Id) return "not one of your house";
-        if (!w.Candidacies.Any(c => c.CharacterId == who.Id)) return "they are not standing";
+        if (!w.Candidacies.Any(c => c.CharacterId == who.Id)) return $"{Pronoun.Says(w, who, "are", "is")} not standing";
         if (SpeakPromised(w, who.Id)) return $"you told {Pronoun.Him(who)} you would speak for {Pronoun.Him(who)} the next time {Pronoun.He(who)} stood: asking {Pronoun.Him(who)} not to stand would break that";
-        return w.Counter(AskedKey(who.Id)) == Term(w, offices) ? "you have asked them once" : null;
+        return w.Counter(AskedKey(who.Id)) == Term(w, offices) ? $"you have asked {Pronoun.Him(who)} once" : null;
     }
     /// <summary>The head asks one of the house not to stand. It is their name and their choice: the loyal withdraw, the wilful
     /// stay in and remember being asked. True if they stood down.</summary>

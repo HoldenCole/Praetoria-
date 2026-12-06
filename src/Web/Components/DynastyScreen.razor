@@ -132,7 +132,7 @@
                     <div class="you-kv dy-kv"><span class="k">@(fc.Id == pid ? "What you are" : $"What {Pronoun.He(fc)} {Pronoun.Is(fc)}")</span><span class="v dy-traits">@foreach (var t in Praetoria.Core.Systems.HouseholdSystem.NatureSaid(w, fc).Concat(fc.AptitudeTraits)) { <span class="dy-trait" title="@ProfileProjection.TraitName(c, t)"><Icon Name="@CharacterScreen.TraitIcon(t)" Tone="ivory" Size="15" />@ProfileProjection.TraitName(c, t)</span> }@if (fc.Ambition.Length > 0) { <span class="dy-trait amb" title="@(fc.Id == pid ? "What you want" : $"What {Pronoun.He(fc)} {Pronoun.Verb(fc, "want", "wants")}")"><Icon Name="@CharacterScreen.AmbitionIcon(fc.Ambition)" Tone="brass" Size="15" />@(fc.Id == pid ? "You want" : "Wants") to @((c.Traits.Ambitions.FirstOrDefault(a => a.Id == fc.Ambition)?.Name ?? fc.Ambition.Replace('_', ' ')).ToLowerInvariant())</span> }</span><span></span></div>
                 }
                 @if (fc.Skills.Any(k => k.Value > 0)) { <div class="you-kv dy-kv"><span class="k">Best at</span><span class="v dy-traits">@foreach (var k in fc.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(4)) { <span class="dy-trait" title="@SkillWords.For(k.Key)"><Icon Name="@CharacterScreen.SkillIcon(k.Key)" Tone="ivory" Size="15" />@CharacterScreen.Cap(k.Key) <b>@k.Value</b></span> }</span><span></span></div> }
-                @if (Marks.Of(fc.Flags) is { Count: > 0 } fcMarks) { <div class="you-kv dy-kv"><span class="k">Marked as</span><span class="v you-marks sc-flags">@for (int i = 0; i < fcMarks.Count; i++) { var f = fcMarks[i]; @if (i > 0) { <span class="mark-sep">, </span> }<em title="@Marks.Tip(f, fc, you: fc.Id == pid)">@Marks.Label(f, fc, you: fc.Id == pid)</em> }</span><span></span></div> }
+                @if (Marks.Of(fc.Flags) is { Count: > 0 } fcMarks) { <div class="you-kv dy-kv"><span class="k">Of note</span><span class="v you-marks sc-flags">@for (int i = 0; i < fcMarks.Count; i++) { var f = fcMarks[i]; @if (i > 0) { <span class="mark-sep"> · </span> }<em title="@Marks.Tip(f, fc, you: fc.Id == pid)">@Cap(Marks.Label(f, fc, you: fc.Id == pid, w: w))</em> }</span><span></span></div> }
                 @if (hl != null && hl.Actions.Count > 0)
                 {
                     <div class="you-acts sc-actions">
@@ -140,7 +140,7 @@
                     {
                         var opt = o;
                         if (o.Id == "defiant") { <span class="dy-tag warn" title="@($"{Pronoun.HeCap(fc)} will not do as {Pronoun.He(fc)} {Pronoun.Is(fc)} bid")">Defiant</span> }
-                        else { <Plate Label="@opt.Label" Small="true" Locked="@(opt.Refusal != null)" Disabled="@(opt.Refusal != null)" Need="@LifePanel.Say(opt.Refusal)" ShowNeed="false" Tip="@HouseholdWords.Tip(opt.Id)" OnClick="() => G.Execute(Household(opt.Id, hl.Id))" /> }
+                        else { <Plate Label="@opt.Label" Small="true" Locked="@(opt.Refusal != null)" Disabled="@(opt.Refusal != null)" Need="@LifePanel.Say(opt.Refusal)" ShowNeed="false" Tip="@HouseholdWords.Tip(opt.Id, w.Char(hl.Id))" OnClick="() => G.Execute(Household(opt.Id, hl.Id))" /> }
                     }
                     </div>
                 }

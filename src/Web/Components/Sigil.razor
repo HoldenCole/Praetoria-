@@ -52,7 +52,7 @@
 @code {
     [Parameter] public string HouseId { get; set; } = "";
     /// <summary>Whose marks these are, by name, for a reader that speaks the page: "House Castellan", "The Vashti Khanates", never "nation_vashti".</summary>
-    private string Who => G.World is { } w ? w.House(HouseId)?.Name ?? w.NationOfHouse(HouseId)?.Name ?? HouseId.Replace('_', ' ') : HouseId.Replace('_', ' ');
+    private string Who => G.World is { } w ? w.House(HouseId)?.Name ?? (w.NationOfHouse(HouseId) is { } n ? G.Content?.Nations.Def(n.Id)?.Name : null) ?? HouseId.Replace('_', ' ') : HouseId.Replace('_', ' ');
     [Parameter] public string Accent { get; set; } = "#888";
     [Parameter] public int Size { get; set; } = 28;
     /// <summary>"arms" (the default), "seal" or "standard".</summary>

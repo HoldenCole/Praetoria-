@@ -6,7 +6,7 @@
     @if (Lines.Count == 0) { <p class="lm-note">Nothing has moved it: it stands at nought.</p> }
     @foreach (var l in Lines)
     {
-        <div class="lm-row" data-regard-cause="@l.Cause" title="@Tip(l)"><span class="lm-k">@l.Text@if (Detail(l) is { Length: > 0 } d) { <small>@d</small> }@if (l.Done.Count > 0) { <small class="rg-deed" data-regard-deed>@l.Done[0]@(l.Done.Count > 1 ? $" And {Counted.Word(l.Done.Count - 1)} more, on hover." : "")</small> }</span><b class="lm-v @(l.Amount < 0 ? "ui-down" : l.Amount > 0 ? "ui-up" : string.Empty)">@Regard.Signed(l.Amount)</b></div>
+        <div class="lm-row" data-regard-cause="@l.Cause" title="@Tip(l)"><span class="lm-k">@l.Text@if (Detail(l) is { Length: > 0 } d) { @(" ")<small>@d</small> }@if (l.Done.Count > 0) { <small class="rg-deed" data-regard-deed>@l.Done[0]@(l.Done.Count > 1 ? $" And {Counted.Word(l.Done.Count - 1)} more, on hover." : "")</small> }</span><b class="lm-v @(l.Amount < 0 ? "ui-down" : l.Amount > 0 ? "ui-up" : string.Empty)">@Regard.Signed(l.Amount)</b></div>
     }
     @if (Sum && Lines.Count > 1) { <div class="lm-row lm-ends lm-sum"><span class="lm-k">Stands at</span><b class="lm-v">@Regard.Signed(Lines.Sum(l => l.Amount))</b></div> }
 </div>

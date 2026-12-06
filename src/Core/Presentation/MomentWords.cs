@@ -399,7 +399,8 @@ public static class MomentWords
         if (both == 2) return $"{a.Name} and {b.Name} were elected in the same count.";
         // a verdict between their houses
         var j = w.Judgments.LastOrDefault(j => j.Turn < courtBefore && ((j.WinnerId == a.HouseId && j.LoserId == b.HouseId) || (j.WinnerId == b.HouseId && j.LoserId == a.HouseId)));
-        if (j != null && a.HouseId != b.HouseId) return $"Their houses last met in court in year {j.Turn}, and {(w.House(j.WinnerId)?.Name ?? "one of them")} won.";
+        // both houses named, never "their houses" with nobody before it (the persona loop, round 2, A-01)
+        if (j != null && a.HouseId != b.HouseId && w.House(a.HouseId) is { } ha && w.House(b.HouseId) is { } hb) return $"{ha.Name} and {hb.Name} last met in court in year {j.Turn}, and {(w.House(j.WinnerId)?.Name ?? "one of them")} won.";
         // an offer refused: a whip shown the door, a gift sent back, a suit turned down (the persona playtest, B-18)
         var refused = RegardBook.Notes(w, a.Id, b.Id).Where(n => n.Amount < 0 && (n.Cause == RegardBook.Report && RefusedReports.ContainsKey(n.Detail)
                 || n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship)).OrderBy(n => n.Turn).LastOrDefault();
@@ -408,7 +409,7 @@ public static class MomentWords
         static string From(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
         if (a.HouseId != b.HouseId && w.Marriages.FirstOrDefault(m => !m.Has(a.Id) && !m.Has(b.Id) && w.Char(m.A) is { Alive: true } x && w.Char(m.B) is { Alive: true } y
                 && ((From(x) == a.HouseId && From(y) == b.HouseId) || (From(x) == b.HouseId && From(y) == a.HouseId))) is { } tie)
-            return $"Their houses are bound by the marriage of {w.Char(tie.A)!.Name} and {w.Char(tie.B)!.Name}.";
+            return $"{w.House(a.HouseId)?.Name ?? "One house"} and {w.House(b.HouseId)?.Name ?? "the other"} are bound by the marriage of {w.Char(tie.A)!.Name} and {w.Char(tie.B)!.Name}.";
         return "";
     }
 

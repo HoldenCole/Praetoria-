@@ -58,7 +58,9 @@ public sealed partial class HouseholdSystem
     private static string Named(World w, string instruction) =>
         instruction.StartsWith(HousePrefix, StringComparison.Ordinal) ? w.House(instruction[HousePrefix.Length..])?.Name ?? "a house"
         : instruction.StartsWith(NationPrefix, StringComparison.Ordinal) ? w.House(w.Nations.FirstOrDefault(n => n.Id == instruction[NationPrefix.Length..])?.HouseId ?? "")?.Name ?? "a nation" : "";
-    public static string InstructionName(World w, string role, string instruction) => role == Steward ? FavourName(instruction) : (role, instruction) switch
+    /// <summary>The name of one thing a post can be told; <paramref name="holder"/>, when there is one, is said by name and sex in a name that
+    /// speaks of them ("As she judges", not "As they judge": the persona loop, round 2, A-01).</summary>
+    public static string InstructionName(World w, string role, string instruction, Character? holder = null) => role == Steward ? FavourName(instruction, holder) : (role, instruction) switch
     {
         (Chancellor, AsTheyJudge) => "As the house leans",
         (Chancellor, WithPatron) => "As our patron votes",
@@ -98,7 +100,7 @@ public sealed partial class HouseholdSystem
     public static void Instruct(World w, Character head, string role, string instruction)
     {
         var house = w.House(head.HouseId)!; var d = house.Duty(role)!; if (d.Favour == instruction) return; d.Favour = instruction; KeepOrders(house, d);
-        w.Log($"{head.Name} tells the {RoleName(role).ToLowerInvariant()}: {InstructionName(w, role, instruction).ToLowerInvariant()}.");
+        w.Log($"{head.Name} tells the {RoleName(role).ToLowerInvariant()}: {InstructionName(w, role, instruction, w.Char(d.HolderId)).ToLowerInvariant()}.");
     }
 
     // ---------------- the year's work ----------------

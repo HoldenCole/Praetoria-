@@ -78,7 +78,7 @@ public static class SchemeSystem
         if (!Kinds.Contains(kind)) return "no such scheme";
         if (owner.Id == t.Id || owner.HouseId == t.HouseId) return "not against one of your own house";
         if (t.Age < DynastySystem.AgeOfMajority) return "not against a child";
-        if (t.Flags.Contains(DynastySystem.HiddenFlag) || World.Outsider(t.HouseId)) return "they cannot be reached";
+        if (t.Flags.Contains(DynastySystem.HiddenFlag) || World.Outsider(t.HouseId)) return $"{Pronoun.He(t)} cannot be reached";
         if (Against(w, owner.Id, t.Id) is { } running) return $"your agents are at work on {Pronoun.Him(t)} already ({Name(running.Kind).ToLowerInvariant()})";
         if (kind == Befriend && HoldOver(w, owner.Id, t.Id) != null) return $"you hold {Pronoun.Him(t)} already";
         if (By(w, owner.Id).Count >= MaxSchemes) return $"your agents have {MaxSchemes} schemes in hand already";

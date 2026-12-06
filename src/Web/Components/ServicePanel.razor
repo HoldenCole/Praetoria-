@@ -26,7 +26,7 @@
             <div class="sv-row" data-service-held="@s.FleetId">
                 @Face(k, house.AccentColor)
                 <span class="sv-t">@ServiceSystem.Says(w, s)</span>
-                <Plate Label="@(who == pid ? "Resign it" : "Call them home")" Small="true" Locked="@(resignNo != null)" Disabled="@(resignNo != null)" ShowNeed="false" Need="@Cap(resignNo ?? "")" data-resign="@who" Tip="@("[anticlockwise-rotation] " + (who == pid ? "Resign it" : "Call them home") + "\n" + (resignNo != null ? Cap(resignNo) : ResignHelp(who)))" OnClick="() => G.Execute(new ResignServiceCommand(pid, who))" />
+                <Plate Label="@(who == pid ? "Resign it" : $"Call {Him(k)} home")" Small="true" Locked="@(resignNo != null)" Disabled="@(resignNo != null)" ShowNeed="false" Need="@Cap(resignNo ?? "")" data-resign="@who" Tip="@("[anticlockwise-rotation] " + (who == pid ? "Resign it" : $"Call {Him(k)} home") + "\n" + (resignNo != null ? Cap(resignNo) : ResignHelp(who, k)))" OnClick="() => G.Execute(new ResignServiceCommand(pid, who))" />
             </div>
         }
     </Section>
@@ -35,11 +35,11 @@
         <Section Title="Under another's command" Count="@underOthers.Count.ToString()">
             @foreach (var s in underOthers)
             {
-                var relieve = new RelieveServiceCommand(pid, s.FleetId); string? relieveNo = relieve.Refusal(G.Ctx); string fid = s.FleetId, fname = s.FleetName; var k = w.Char(s.CommanderId);
+                var relieve = new RelieveServiceCommand(pid, s.FleetId); string? relieveNo = relieve.Refusal(G.Ctx); string fid = s.FleetId, fname = s.FleetName; var k = w.Char(s.CommanderId); string relieveSay = RelieveHelp(k);
                 <div class="sv-row" data-service-under="@s.FleetId">
                     @Face(k, w.House(s.CommanderHouseId)?.AccentColor ?? "#888")
                     <span class="sv-t">@ServiceSystem.Says(w, s)</span>
-                    <Plate Label="Relieve" Small="true" Locked="@(relieveNo != null)" Disabled="@(relieveNo != null)" ShowNeed="false" Need="@Cap(relieveNo ?? "")" data-relieve="@fid" Tip="@("[anticlockwise-rotation] Relieve the commander\n" + (relieveNo != null ? Cap(relieveNo) : RelieveHelp))" OnClick='() => G.AskDo("Relieve the commander of " + fname + "?", RelieveHelp, "Relieve them", new RelieveServiceCommand(pid, fid))' />
+                    <Plate Label="Relieve" Small="true" Locked="@(relieveNo != null)" Disabled="@(relieveNo != null)" ShowNeed="false" Need="@Cap(relieveNo ?? "")" data-relieve="@fid" Tip="@("[anticlockwise-rotation] Relieve the commander\n" + (relieveNo != null ? Cap(relieveNo) : relieveSay))" OnClick='() => G.AskDo("Relieve the commander of " + fname + "?", relieveSay, "Relieve " + Him(k), new RelieveServiceCommand(pid, fid))' />
                 </div>
             }
         </Section>
@@ -49,12 +49,12 @@
         <Section Title="Asked of you" Count="@asks.Count.ToString()">
             @foreach (var a in asks)
             {
-                string aid = a.Id; var yes = new AnswerServiceCommand(pid, aid, true, c.Offices); string? yesNo = yes.Refusal(G.Ctx);
+                string aid = a.Id; var yes = new AnswerServiceCommand(pid, aid, true, c.Offices); string? yesNo = yes.Refusal(G.Ctx); var ak = w.Char(a.CharacterId);
                 <div class="sv-row ask" data-service-ask="@a.Id">
                     <span class="sv-med"><Icon Name="wax-seal" Tone="brass" Size="20" /></span>
                     <span class="sv-t">@ServiceSystem.AskSays(w, a)</span>
                     <span class="sv-acts">
-                        <Plate Label="@YesWord(a.Kind)" Small="true" Locked="@(yesNo != null)" Disabled="@(yesNo != null)" ShowNeed="false" Need="@Cap(yesNo ?? "")" data-answer-ask="@aid" data-answer="yes" Tip="@("[check] " + YesWord(a.Kind) + "\n" + (yesNo != null ? Cap(yesNo) : YesHelp(a.Kind)))" OnClick="() => G.Execute(new AnswerServiceCommand(pid, aid, true, c.Offices))" />
+                        <Plate Label="@YesWord(a.Kind, ak)" Small="true" Locked="@(yesNo != null)" Disabled="@(yesNo != null)" ShowNeed="false" Need="@Cap(yesNo ?? "")" data-answer-ask="@aid" data-answer="yes" Tip="@("[check] " + YesWord(a.Kind, ak) + "\n" + (yesNo != null ? Cap(yesNo) : YesHelp(a.Kind, ak)))" OnClick="() => G.Execute(new AnswerServiceCommand(pid, aid, true, c.Offices))" />
                         <Plate Label="@NoWord(a.Kind)" Small="true" data-answer-ask="@aid" data-answer="no" Tip="@("[close] " + NoWord(a.Kind) + "\n" + NoHelp)" OnClick="() => G.Execute(new AnswerServiceCommand(pid, aid, false, c.Offices))" />
                     </span>
                 </div>
@@ -83,7 +83,7 @@
                     @if (tk != null) { <Portrait Id="@tk.Id" Name="@tk.Name" Sex="@tk.Sex" Age="@tk.Age" Accent="@(tkh?.AccentColor ?? "#888")" Size="46" Height="56" /> }
                     else { <span class="sv-med"><Icon Name="podium" Tone="ivory" Size="20" /></span> }
                     <span class="sv-t"><b>@ServiceSystem.TakerName(w, c.Offices, tid)</b>@if (seekNo != null && sameNo == null) { <span class="ui-need"> · @Cap(seekNo)</span> }</span>
-                    <Plate Label="@offerLabel" Small="true" Locked="@(seekNo != null)" Disabled="@(seekNo != null)" ShowNeed="false" Need="@Cap(seekNo ?? "")" data-seek-command="@tid" Tip="@("[rally-the-troops] Offer service\n" + (seekNo != null ? Cap(seekNo) : SeekHelp(plan)))" OnClick="() => G.Execute(new SeekCommandCommand(pid, sid, tid, c.Offices))" />
+                    <Plate Label="@offerLabel" Small="true" Locked="@(seekNo != null)" Disabled="@(seekNo != null)" ShowNeed="false" Need="@Cap(seekNo ?? "")" data-seek-command="@tid" Tip="@("[rally-the-troops] Offer service\n" + (seekNo != null ? Cap(seekNo) : SeekHelp(plan, seeker, pid)))" OnClick="() => G.Execute(new SeekCommandCommand(pid, sid, tid, c.Offices))" />
                 </div>
             }
         }
@@ -91,7 +91,7 @@
     </Section>
     @if (enemy != null && borrowFleet != null)
     {
-        <Section Title="Borrow an officer" Info="@($"For your war with {w.House(enemy)?.Name ?? enemy}. {ServiceSystem.AgentCost} agent; the head of their house gives leave or refuses it. {BorrowHelp}")">
+        <Section Title="Borrow an officer" Info="@($"For your war with {w.House(enemy)?.Name ?? enemy}. {ServiceSystem.AgentCost} agent; the head of their house gives leave or refuses it. {BorrowHelp(null)}")">
             <div class="sv-pick" data-borrow-fleet>
                 <span class="mo-l">For</span>
                 <Select Options="@FleetOptions(w, borrowFleets)" Value="@borrowFleet.Id" OnChange="v => _borrowFleet = v" Tip="The fleet the officer would command" />
@@ -102,7 +102,7 @@
                 <div class="sv-row" data-borrow-who="@kid">
                     @Face(k, w.House(k.HouseId)?.AccentColor ?? "#888")
                     <span class="sv-t"><b>@k.Name</b> of @(w.House(k.HouseId)?.Name) · tactics @k.Skill("tactics")@if (borrowNo != null) { <span class="ui-need"> · @Cap(borrowNo)</span> }</span>
-                    <Plate Label="Ask for them" Small="true" Locked="@(borrowNo != null)" Disabled="@(borrowNo != null)" ShowNeed="false" Need="@Cap(borrowNo ?? "")" data-borrow="@kid" Tip="@("[shaking-hands] Ask for them\n" + (borrowNo != null ? Cap(borrowNo) : BorrowHelp))" OnClick="() => G.Execute(new BorrowOfficerCommand(pid, bfid, kid))" />
+                    <Plate Label="@($"Ask for {Him(k)}")" Small="true" Locked="@(borrowNo != null)" Disabled="@(borrowNo != null)" ShowNeed="false" Need="@Cap(borrowNo ?? "")" data-borrow="@kid" Tip="@($"[shaking-hands] Ask for {Him(k)}\n" + (borrowNo != null ? Cap(borrowNo) : BorrowHelp(k)))" OnClick="() => G.Execute(new BorrowOfficerCommand(pid, bfid, kid))" />
                 </div>
             }
         </Section>
@@ -143,14 +143,25 @@
         if (k != null) { <Portrait Id="@k.Id" Name="@k.Name" Sex="@k.Sex" Age="@k.Age" Alive="@k.Alive" Accent="@accent" Size="46" Height="56" /> }
         else { <Portrait Size="46" Height="56" EmptyGlyph="rally-the-troops" Name="Nobody" /> }
     };
-    private const string RelieveHelp = "The command is taken back: the fleet is without an admiral until one is named, and the one relieved thinks the worse of you.";
+    /* the one named by sex, "they" only for nobody in particular (the persona loop, round 2, A-01: "Take them on" of Aldous Wren) */
+    private static string Him(Character? k) => k != null ? Pronoun.Him(k) : "them";
+    private static string RelieveHelp(Character? k) => $"The command is taken back: the fleet is without an admiral until one is named, and {(k != null ? k.Name + " thinks" : "the one relieved thinks")} the worse of you.";
     private const string NoHelp = "Whoever asked thinks a little the worse of you for it.";
-    private const string BorrowHelp = "They command this fleet in your war until the war is over, you relieve them, they resign, or your houses fall out. Their victories and their crews' regard are theirs; the fleet and its spoils stay yours.";
-    private string ResignHelp(string who) => who == G.World!.ProtagonistId ? "Give the command up. Whoever named you thinks a little the worse of it." : "Call them home: the command is given up, and whoever named them thinks a little the worse of it.";
-    private static string YesWord(string kind) => kind == ServiceSystem.AskLend ? "Give leave" : kind == ServiceSystem.AskOffer ? "Take them on" : "Accept";
+    private static string BorrowHelp(Character? k) => k == null
+        ? "The one lent commands this fleet in your war until the war is over, you relieve the officer, the officer resigns, or your houses fall out. The victories and the crews' regard are the officer's; the fleet and its spoils stay yours."
+        : $"{k.Name} commands this fleet in your war until the war is over, you relieve {Pronoun.Him(k)}, {Pronoun.He(k)} {Pronoun.Verb(k, "resign", "resigns")}, or your houses fall out. {Pronoun.HisCap(k)} victories and {Pronoun.His(k)} crews' regard are {Pronoun.Hers(k)}; the fleet and its spoils stay yours.";
+    private string ResignHelp(string who, Character? k) => who == G.World!.ProtagonistId ? "Give the command up. Whoever named you thinks a little the worse of it." : $"Call {Him(k)} home: the command is given up, and whoever named {Him(k)} thinks a little the worse of it.";
+    private static string YesWord(string kind, Character? k) => kind == ServiceSystem.AskLend ? "Give leave" : kind == ServiceSystem.AskOffer ? $"Take {Him(k)} on" : "Accept";
     private static string NoWord(string kind) => kind == ServiceSystem.AskLend ? "Refuse" : "Decline";
-    private static string YesHelp(string kind) => kind == ServiceSystem.AskLend ? "They are lent for the war: its victories and their crews' regard are theirs, and the house that asked thinks the better of you."
-        : kind == ServiceSystem.AskOffer ? "They take the command. The fleet, its keep and its spoils stay yours." : "You take the command as legate: the victories are yours, the fleet stays theirs.";
-    private static string SeekHelp(ServiceSystem.Plan? plan) => plan == null ? string.Empty
-        : $"They would be given {plan.Fleet.Name}, {Counted.Hulls(plan.Fleet.Strength)}, by {plan.Taker.Name}, as {(plan.Kind == ServiceSystem.Legate ? "legate" : "an officer lent")}.";
+    private static string YesHelp(string kind, Character? k)
+    {
+        string who = k?.Name ?? "The one asked for";
+        string his = k != null ? Pronoun.His(k) : "the";
+        string hers = k != null ? Pronoun.Hers(k) : "the officer's";
+        string offered = k?.Name ?? "The one offered";
+        return kind == ServiceSystem.AskLend ? $"{who} is lent for the war: the victories and {his} crews' regard are {hers}, and the house that asked thinks the better of you."
+            : kind == ServiceSystem.AskOffer ? $"{offered} takes the command. The fleet, its keep and its spoils stay yours." : "You take the command as legate: the victories are yours, the fleet stays the owner's.";
+    }
+    private static string SeekHelp(ServiceSystem.Plan? plan, Character seeker, string pid) => plan == null ? string.Empty
+        : $"{(seeker.Id == pid ? "You" : seeker.Name)} would be given {plan.Fleet.Name}, {Counted.Hulls(plan.Fleet.Strength)}, by {plan.Taker.Name}, as {(plan.Kind == ServiceSystem.Legate ? "legate" : "an officer lent")}.";
 }

@@ -233,6 +233,17 @@ public sealed class BuriedCondition : ICondition
     }
 }
 
+/// <summary>The old enemy of the player whose death is this year's news (docs/LIFE.md, "Old friends and old enemies"): with <see cref="BuriedCondition"/>,
+/// the only way a role binds the dead. The Binder draws such a role from the deaths LifeSystem marks, without the dice, so the report of an
+/// enemy's death can name the dead and say him or her of them (the persona loop, round 2, A-01: "arranged against them" of Rowena Thalen).
+/// JSON: { "type": "outlived", "role": "dead" }.</summary>
+public sealed class OutlivedCondition : ICondition
+{
+    public string Role { get; }
+    public OutlivedCondition(string role) { Role = role; }
+    public bool Evaluate(EvalContext ctx) => ctx.Actor(Role) is { Alive: false } c && ctx.World.WorldFlags.Contains(Systems.LifeSystem.EnemyDiedFlag + ":" + c.Id);
+}
+
 /// <summary>Does the role hold the office named (docs/CONTENT_GUIDE.md, "office")? So that a role named for an office binds to whoever really
 /// holds it. JSON: { "type": "office", "role": "sovereign", "office": "sovereign", "present": true }. The offices: "sovereign" is the head of the
 /// house on the throne, or in the Republic the head of the house that holds the chair (the capital); "head" the head of their own house;

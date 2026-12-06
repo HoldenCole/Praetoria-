@@ -47,7 +47,7 @@ public static partial class LadderSystem
         if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of the house spends its treasury on an election";
         if (who?.Alive != true || who.HouseId != house.Id) return "not of your house";
         if (!Active(w, offices)) return "there are no elections under a throne";
-        if (!w.Candidacies.Any(c => c.CharacterId == who.Id)) return who.Id == head.Id ? "you are not standing" : "they are not standing";
+        if (!w.Candidacies.Any(c => c.CharacterId == who.Id)) return who.Id == head.Id ? "you are not standing" : $"{Pronoun.He(who)} {Pronoun.Is(who)} not standing";
         if (SizeRank(size) < 0) return "no such canvass";
         if (SenateActs.CanvassForbidden(w, size)) return $"{SenateActs.LawName(w, SenateActs.CanvassLaw)} forbids {CampaignName(size)}: {CampaignName(Handsome)} is the most coin may do, and that is written down";
         var fund = CampaignOf(w, who.Id);
