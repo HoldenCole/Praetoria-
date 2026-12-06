@@ -183,7 +183,7 @@ public class PersonaMoneyBTests
         var more = tc.Ambitions.StakeAlsoTakes(w, c, ctx); Assert.Equal(6, more.Manpower);
         string says = tc.Ambitions.GrantCosts(w, c, ctx);
         Assert.StartsWith(AmbitionSystem.GrantCosts(w, c), says);
-        Assert.EndsWith("and 6 manpower for the Free Company it founds", says);
+        Assert.EndsWith("and 6 manpower for the Convoy Guard it founds", says);   // round 1, J-16: the venture is no longer named as the hired fleets are
     }
 
     // ---------------------------------------------------------------- B11: the Fallen House's promise

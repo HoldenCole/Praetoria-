@@ -848,6 +848,7 @@ public sealed class SenateSystem
     {
         if (Docket(w).Count() >= DocketSize || EdictSystem.Cowed(w, "") != null) return;   // nobody brings business while the holder rules by decree (docs/EDICTS.md)
         if (Generals(w, mine)) return;
+        if (Invaded(w, mine)) return;   // an invasion from beyond: the levy of the common defence is moved (docs/BEYOND.md, "Invasions")
         if (EdictSystem.MoveAnnulment(w, this, mine)) return;   // a house an edict galls moves to have it struck down
         uint hash = 2166136261; foreach (var ch in "senate:" + w.Turn) hash = (hash ^ ch) * 16777619;
         if (hash % 3 != 0) return;
@@ -895,6 +896,19 @@ public sealed class SenateSystem
                 if (rival.Legitimacy > 20 && _motions.Def("censure") != null && !Stale(w, h.Id, "censure", rival.Id)) { Add(w, h.Id, "censure", rival.Id); return; }
             }
         }
+    }
+
+    /// <summary>An invasion from beyond has begun (NationSystem.Invasions; round 1, J-17: "the Senate gets a motion to answer it"): the chair,
+    /// or else the house of most weight in the Senate that may move, moves the levy of the common defence, unless one is before the Senate.
+    /// True if it was moved.</summary>
+    private bool Invaded(World w, string? mine)
+    {
+        if (!w.WorldFlags.Remove(NationSystem.InvasionMotionFlag) || _motions.Def("levy") == null || w.Motions.Any(m => m.Open && m.Kind == "levy")) return false;
+        var mover = w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && MayPropose(w, h.Id) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && !Stale(w, h.Id, "levy", "") && Economy.HeadOf(w, h) != null)
+            .OrderByDescending(h => RegionSystem.CapitalHolder(w)?.Id == h.Id).ThenByDescending(h => h.SphereInfluence.GetValueOrDefault("senate")).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (mover == null) return false;
+        Add(w, mover.Id, "levy", ""); w.WorldCounters["invasion_levies_moved"] = w.Counter("invasion_levies_moved") + 1;
+        return true;
     }
 
     /// <summary>The generals' business (docs/CAESAR.md) is moved whoever else has business: a house asks a triumph for its own general

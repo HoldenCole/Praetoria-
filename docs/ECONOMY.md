@@ -70,7 +70,7 @@ three lanes, a world of your own, a title rank, a planet class, a specialization
 | Merchant Bank | your own world, a count's rank | credits, influence; holds other houses' loans |
 | Salvage Guild | a barren, frozen or belt world | materials, an exotic |
 | Spice Syndicate | a research world | credits, an exotic |
-| Free Company | a peopled world | credits; costs people |
+| Convoy Guard | a peopled world | credits; costs people |
 | Academy Patronage | your own peopled world | influence |
 
 The two landless houses of the Reach each start with one. NPC stewards found one where the catalog lets them when they

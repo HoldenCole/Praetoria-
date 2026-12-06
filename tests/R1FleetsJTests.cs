@@ -63,16 +63,21 @@ public class R1FleetsJTests
     }
 
     [Fact]
-    public void J01_A_lane_into_an_enemys_system_takes_a_year_and_a_worn_fleet_goes_half_as_slow_again()
+    public void J01_A_lane_into_an_enemys_world_is_a_common_one_into_an_enemy_fleet_takes_a_year_and_a_worn_fleet_goes_half_as_slow_again()
     {
         var w = Rings(); var fs = Fleets(); var r = Content.Fleets; w.Turn = 3; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 4;
         var f = At(w, "first", "vega", "tessaly", 4);
-        var legs = FleetSystem.Plan(w, r, f, "prime");
-        Assert.Equal(FleetSystem.HardLane, legs[0].Lane); Assert.True(legs[0].Danger.Hostile); Assert.Equal("held by an enemy", legs[0].Danger.Says);
+        var held = FleetSystem.Plan(w, r, f, "prime");
+        Assert.Equal(FleetSystem.CommonLane, held[0].Lane); Assert.True(held[0].Danger.Hostile); Assert.Equal("held by an enemy", held[0].Danger.Says);
+        Assert.Equal(FleetSystem.MainLane, held[1].Lane);   // and on from it into the core, a main lane
+        Assert.Equal(FleetSystem.CommonLane, FleetSystem.Plan(w, r, f, "empty")[0].Lane);
+        At(w, "theirs", "corwin", "empty", 2);   // an enemy fleet lies there: contested, one a year
+        var legs = FleetSystem.Plan(w, r, f, "empty");
+        Assert.Equal(FleetSystem.HardLane, legs[0].Lane); Assert.Equal("an enemy fleet lies there", legs[0].Danger.Says);
         Assert.Equal(r.MonthsHardLane - 1, legs[0].Month);
         // worn under fifty, each jump takes half as long again
         f.Readiness = 40;
-        var slow = FleetSystem.Plan(w, r, f, "prime");
+        var slow = FleetSystem.Plan(w, r, f, "empty");
         Assert.Equal(r.MonthsHardLane * r.SlowPct / 100 - 1, slow[0].Month);
         Assert.True(slow[^1].Month > legs[^1].Month);
     }
@@ -384,5 +389,73 @@ public class R1FleetsJTests
         var fs = Fleets(); var a = At(w, "plain", "vega", "prime", 2, readiness: 30); var b = At(w, "tended", "vega", "prime", 2, readiness: 30); b.Tender = true;   // two lanes from the barony: out of supply
         a.Supply = 30; b.Supply = 30; w.Turn++; fs.Tick(w);
         Assert.Equal(a.Readiness + 3, b.Readiness); Assert.True(b.Supply > a.Supply);
+    }
+
+    // ---------------- J-16: the venture's name, and the ventures asked for ----------------
+
+    [Fact]
+    public void J16_The_venture_is_the_Convoy_Guard_and_those_of_the_house_ask_for_different_ventures()
+    {
+        Assert.Equal("Convoy Guard", Content.Businesses.Def("mercenary_company")!.Name);
+        Assert.DoesNotContain(Content.Businesses.Defs, d => d.Name == "Free Company");
+        var (w, tc, house, me, ctx) = OldLion(); tc.BeginTurn();
+        house.Treasury.Manpower = 100; house.Treasury.Materials = 100; house.Treasury.Influence = 20;
+        var founds = new HashSet<string>();
+        for (int i = 0; i < 8; i++)
+        {
+            var c = new Character { Id = "kin_" + i, Name = "Kin " + i, HouseId = house.Id, Age = 30, Sex = "male", Ambition = "amass_a_fortune" };
+            w.Characters[c.Id] = c; house.Members.Add(c.Id);
+            c.Pursuit = new Pursuit { Goal = "amass_a_fortune", Request = AmbitionSystem.Stake, RequestArg = "60" };
+            var d = tc.Ambitions.StakeFounds(w, c, ctx); Assert.NotNull(d); Assert.True(d!.Cost.Credits <= 60);
+            Assert.Same(d, tc.Ambitions.StakeFounds(w, c, ctx));   // the same answer each time it is asked
+            founds.Add(d.Id);
+        }
+        Assert.True(founds.Count >= 3, string.Join(", ", founds));
+    }
+
+    // ---------------- J-17: invasions on Hard and Often ----------------
+
+    private static void Year(TurnController tc) { foreach (var i in tc.BeginTurn()) { var ch = tc.Offer(i).FirstOrDefault(x => x.Available); if (ch != null) tc.Resolve(i, ch.Choice.Id); } tc.EndTurn(); }
+
+    private static string Stats(World w) =>
+        $"invasions {w.Counter(NationSystem.InvasionsCounter)}, worlds taken {w.Counter(NationSystem.InvasionWorldsCounter)}, years held {w.Counter(NationSystem.InvasionYearsHeldCounter)}, battles {w.Counter(FleetSystem.BattlesCounter)}, "
+        + $"battles with nations {w.Counter(NationSystem.MapBattlesCounter)}, levies {w.Counter("invasion_levies_moved")}, stopped {w.Counter(FleetSystem.InterceptedCounter)}, turn {w.Turn}";
+
+    [Fact]
+    public void J17_On_Hard_with_invasions_Often_great_hosts_come_with_an_aim_take_a_world_and_hold_it_and_the_Republic_stands()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
+        w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
+        Assert.True(NationSystem.InvasionsOn(w));
+        var tc = new TurnController(w, Content);
+        for (int y = 0; y < 18 && !w.IsDynastyDead; y++) Year(tc);
+        string stats = Stats(w);
+        Assert.True(w.Counter(NationSystem.InvasionsCounter) >= 2, stats);   // a host three to five years after the last war with beyond is over: one at a time
+        Assert.True(w.Counter(NationSystem.InvasionWorldsCounter) >= 1, stats);
+        Assert.True(w.Counter(NationSystem.InvasionYearsHeldCounter) >= 2, stats);   // and held, not taken for a season
+        Assert.True(w.Counter("invasion_levies_moved") >= 1, stats);   // the Senate is asked to answer it
+        Assert.Contains(w.History, h => h.Text.Contains("invades the Reach") && (h.Text.Contains("to take") || h.Text.Contains("for tribute") || h.Text.Contains("to make the march")));
+        Assert.Equal(0, w.Counter("republics_ended"));
+        Assert.False(w.IsImperium);
+    }
+
+    [Fact]
+    public void J17_No_invasion_comes_on_Standard_and_one_never_comes_for_the_capital_or_a_house_s_last_world()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
+        Assert.False(NationSystem.InvasionsOn(w)); w.Difficulty = 1.5; Assert.False(NationSystem.InvasionsOn(w)); w.BeyondAggression = "often"; Assert.True(NationSystem.InvasionsOn(w));
+        var plain = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
+        var tc = new TurnController(plain, Content);
+        for (int y = 0; y < 8; y++) Year(tc);
+        Assert.Equal(0, plain.Counter(NationSystem.InvasionsCounter));
+        var tw = new TurnController(w, Content); Year(tw);
+        foreach (var d in Content.Nations.Defs)
+        {
+            var n = w.Nation(d.Id); if (n == null || !n.OnMap) continue;
+            var target = NationSystem.InvasionTargetFor(w, d, NationSystem.Border(w, n, d)); if (target == null) continue;
+            Assert.NotEqual(w.Galaxy!.Capital, target.SystemId);
+            Assert.True(w.Holdings.Values.Count(h => h.OwnerId == target.OwnerId && h.IsPlanet) > 1);
+            Assert.InRange(NationSystem.InvasionHulls(w, target), NationSystem.HostLeast + 3, NationSystem.InvasionMost);
+        }
     }
 }

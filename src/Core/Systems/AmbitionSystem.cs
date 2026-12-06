@@ -152,7 +152,7 @@ public sealed class AmbitionSystem
     public BusinessDef? StakeFounds(World w, Character c, CommandContext ctx) =>
         c.Pursuit is { Request: Stake } u && w.House(c.HouseId) is { } house && int.TryParse(u.RequestArg, out int budget) ? Opening(w, house, c, ctx, budget)?.def : null;
     /// <summary>What founding the staked venture takes from the house besides the credits staked: its manpower, materials and the rest
-    /// (a Free Company's 6 manpower). Empty where it takes nothing more, or nothing would be founded.</summary>
+    /// (a Convoy Guard's 6 manpower). Empty where it takes nothing more, or nothing would be founded.</summary>
     public Resources StakeAlsoTakes(World w, Character c, CommandContext ctx)
     {
         var more = new Resources(); if (StakeFounds(w, c, ctx) is not { } def) return more;
@@ -401,19 +401,28 @@ public sealed class AmbitionSystem
     // ---------------- what they do themselves ----------------
 
     /// <summary>The cheapest venture the house could found now, and where.</summary>
+    /// <summary>The venture one of the house would found with <paramref name="budget"/>, and where: one of those that can be founded within
+    /// it, a kind the house has not yet before one it has, and among them the one this person favours (round 1, J-16: "Caden asks for 1,000
+    /// credits and 6 manpower for a Free Company, exactly as Hanne did"; it was always the cheapest). RNG-free: by the person's id.</summary>
     private (BusinessDef def, string systemId, int cost)? Opening(World w, House house, Character actor, CommandContext ctx, int budget)
     {
         var systems = w.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).Select(h => h.SystemId).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
         if (systems.Count == 0 && w.Galaxy != null) systems = w.Galaxy.Systems.Values.Where(s => s.Belt > 0).Select(s => s.Id).OrderBy(s => s, StringComparer.Ordinal).Take(6).ToList();
+        var open = new List<(BusinessDef def, string sys)>();
         foreach (var def in _ventures.Defs.Where(d => !d.Lender && d.Cost.Credits > 0 && d.Cost.Credits <= budget).OrderBy(d => d.Cost.Credits).ThenBy(d => d.Id, StringComparer.Ordinal))
             foreach (var sys in systems)
             {
                 int had = house.Treasury.Credits; house.Treasury.Credits = Math.Max(had, def.Cost.Credits + 1000);   // ask whether it could be founded, the money aside
                 string? no = new FoundBusinessCommand(actor.Id, def.Id, sys, _ventures, _holdings, _titles).Refusal(ctx);
                 house.Treasury.Credits = had;
-                if (no == null) return (def, sys, def.Cost.Credits);
+                if (no == null) { open.Add((def, sys)); break; }
             }
-        return null;
+        if (open.Count == 0) return null;
+        var kinds = w.Businesses.Values.Where(b => b.OwnerId == house.Id).Select(b => b.Kind).ToHashSet(StringComparer.Ordinal);
+        var fresh = open.Where(o => !kinds.Contains(o.def.Id)).ToList(); if (fresh.Count > 0) open = fresh;
+        ulong h = 14695981039346656037UL; foreach (var ch in actor.Id) h = (h ^ ch) * 1099511628211UL;
+        var (pick, at) = open[(int)(h % (ulong)open.Count)];
+        return (pick, at, pick.Cost.Credits);
     }
     public int CheapestVenture() => _ventures.Defs.Where(d => !d.Lender && d.Cost.Credits > 0).Select(d => d.Cost.Credits).DefaultIfEmpty(0).Min();
 

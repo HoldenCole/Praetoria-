@@ -95,7 +95,7 @@ This page is that sampling. Nothing in the game was changed to write it.
 | Trading Company | 1,800 | 300 | 6.0 years | 17% | |
 | Shipyard Company | 3,500 | 200 | 18 years | 6% | +100 a level for each war |
 | Insurance House | 1,800 | 100 | 18 years | 6% | +300 a level in a year of peace, −100 for each war |
-| Free Company | 2,200 | 100 | 22 years | 5% | +100 a level for each war |
+| Convoy Guard | 2,200 | 100 | 22 years | 5% | +100 a level for each war |
 | Commodity Warehouse | 2,300 | 100 | 23 years | 4% | +200 a level for each good that is spiking |
 | Arsenal Concern | 3,000 | 100 | 30 years | 3% | +200 a level for each war |
 

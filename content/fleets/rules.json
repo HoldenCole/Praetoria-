@@ -74,9 +74,10 @@
     "campaignCost": 2, "campaignTurns": 8, "campaignRange": 2, "campaignBonus": 0.10,
 
     // PACE (docs/MILITARY.md, "Several jumps a year"; the war gamer of round 1: "One jump a year is far too slow"). The months a jump
-    // takes: monthsMainLane between two systems of the core and middle rings (three a year), monthsCommonLane on the rim (two a year),
-    // monthsHardLane into a system an enemy holds or lies in, through a region lawlessPassage lawless or more, or beyond the Reach (one a
-    // year). A fleet under slowReadiness, or short of supply, takes slowPct in a hundred of that. Readiness and fuel are charged by the jump.
+    // takes: monthsMainLane between two systems of the core and middle rings (three a year), monthsCommonLane on the rim, beyond the Reach
+    // or into a world an enemy holds (two a year), monthsHardLane into a system where an enemy fleet lies or through a region lawlessPassage
+    // lawless or more (one a year). A fleet under slowReadiness, or short of supply, takes slowPct in a hundred of that. Readiness and fuel
+    // are charged by the jump.
     "monthsMainLane": 4, "monthsCommonLane": 6, "monthsHardLane": 12, "slowReadiness": 50, "slowPct": 150, "lawlessPassage": 60,
 
     // LOYALTY (GDD §6 "loyalty-vs-orders"). A fleet's loyalty to its house drifts with pay, fuel, victories and the officers'

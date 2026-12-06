@@ -4,8 +4,9 @@ namespace Praetoria.Core.Systems;
 
 /// <summary>
 /// The pace of the fleets (docs/MILITARY.md, "Several jumps a year"; the war gamer of round 1: "One jump a year is far too slow ... Make a war
-/// fit in two or three years"). A jump takes months by the lane: four on a main lane of the core and middle rings, six on a common lane of the
-/// rim, twelve on a hard one, into a system an enemy holds or lies in, through a lawless region or beyond the Reach; half as long again for a
+/// fit in two or three years"). A jump takes months by the lane: four on a main lane of the core and middle rings, six on a common lane (the
+/// rim, beyond the Reach, or into a world an enemy holds), twelve on a hard one, into a system where an enemy fleet lies or through a lawless
+/// region; half as long again for a
 /// fleet worn under fifty readiness or short of supply. The year's turn sails every fleet under way month by month, together, so that a fleet
 /// coming into a system held against it is stopped there in the month it comes (<see cref="Holds"/>), and the year's battles are fought in
 /// the order the fleets met. A fleet stands at the last system it came to; the months toward the next are carried into the next year.
@@ -49,7 +50,8 @@ public sealed partial class FleetSystem
         public string Kind(string from, string to)
         {
             var g = _w.Galaxy!; string rf = g.RingOf(from), rt = g.RingOf(to);
-            if (rf == Galaxy.Ring.Beyond || rt == Galaxy.Ring.Beyond || _held.Contains(to) || _guarded.Contains(to) || Lawless(to)) return HardLane;
+            if (_guarded.Contains(to) || Lawless(to)) return HardLane;   // contested or lawless: one a year
+            if (rf == Galaxy.Ring.Beyond || rt == Galaxy.Ring.Beyond || _held.Contains(to)) return CommonLane;   // foreign space, or a world held against it
             return rf is Galaxy.Ring.Core or Galaxy.Ring.Middle && rt is Galaxy.Ring.Core or Galaxy.Ring.Middle ? MainLane : CommonLane;
         }
         public int LaneMonths(string kind) => kind switch { MainLane => _r.MonthsMainLane, CommonLane => _r.MonthsCommonLane, _ => _r.MonthsHardLane };

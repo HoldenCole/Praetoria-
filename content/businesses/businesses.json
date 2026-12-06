@@ -51,8 +51,9 @@
       "requires": { "specializations": ["research_station", "research_enclave"] }
     },
     {
-      "id": "mercenary_company", "name": "Free Company", "buildTurns": 1, "sector": "arms", "warCredits": 1,
-      "description": "Veterans under contract, paid by whoever is frightened this season. Costs you people; pays in coin.",
+      // Named Convoy Guard (round 1, J-16): it was the Free Company, the name of the hired fleets of the Military window, and is a trade venture.
+      "id": "mercenary_company", "name": "Convoy Guard", "buildTurns": 1, "sector": "arms", "warCredits": 1,
+      "description": "Veterans under contract who ride with merchant convoys, paid by whoever is frightened this season. Costs you people; pays in coin. Not a fleet: the free companies for hire are on the Military window.",
       "cost": { "credits": 10, "manpower": 6 }, "yield": { "credits": 3 }, "upkeep": { "manpower": 1 }, "expandCost": { "credits": 8, "manpower": 4 }, "maxLevel": 3, "charter": 0,
       "requires": { "populated": true }
     },

@@ -218,7 +218,8 @@ public sealed partial class FleetSystem
     /// <see cref="NpcBribeReserve"/> in hand; else it starves the world. A nation beyond the rim starves it.</summary>
     public static string NpcSiegeWay(World w, Holding h, Siege s)
     {
-        var house = w.House(s.BesiegerId); if (house == null || !w.OfTheReach(s.BesiegerId) || s.Turns < 2) return Starve;
+        var house = w.House(s.BesiegerId); if (house == null || s.Turns < 2) return Starve;
+        if (!w.OfTheReach(s.BesiegerId) && w.NationOfHouse(s.BesiegerId)?.InvasionTarget != h.Id) return Starve;   // a host from beyond starves a world out, but an invasion's host storms the world it came for (docs/BEYOND.md, "Invasions")
         int walls = Math.Max(0, s.Required - s.Turns); if (walls <= 0) return Starve;
         var (hulls, _, _, _, storm) = StormOdds(w, h, s.BesiegerId, walls);
         if (hulls >= 3 && storm >= NpcStormAt && house.Treasury.Manpower >= StormManpower(walls)) return Storm;

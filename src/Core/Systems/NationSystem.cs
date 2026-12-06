@@ -246,6 +246,7 @@ public sealed partial class NationSystem
             Strike(w, n, d);                       // a nation that begins wars may begin one (docs/BEYOND.md, the Ardent Concord)
             Tribute(w, n, d, mine);
         }
+        Invasions(w);   // on Hard and Often, a great host comes through a march every few years (docs/BEYOND.md, "Invasions")
         w.WorldFlags.Remove("ransom_answer_take"); w.WorldFlags.Remove("ransom_answer_keep"); w.WorldFlags.Remove(PeaceObeyFlag); w.WorldFlags.Remove(PeaceDefyFlag);   // the player's answer to a ransom has been read by whichever nation offered it
         _heardIn = null; _heardTurn = -1; _heard.Clear();
         // standing flags

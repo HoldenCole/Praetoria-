@@ -60,8 +60,9 @@ public sealed class FleetRules
     public int SupplyLow { get; init; } = 40; public double SupplyLowPower { get; init; } = 0.8;
     public int CampaignCost { get; init; } = 2; public int CampaignTurns { get; init; } = 8; public int CampaignRange { get; init; } = 2; public double CampaignBonus { get; init; } = 0.10;
     // ---- pace (docs/MILITARY.md, "Several jumps a year") ----
-    /// <summary>The months a jump takes: on a main lane (both ends in the core or middle ring), on a common one (the rim), and on a hard
-    /// one (into a system an enemy holds or lies in, a lawless region, or beyond the Reach): three jumps a year, two, and one.</summary>
+    /// <summary>The months a jump takes: on a main lane (both ends in the core or middle ring), on a common one (the rim, beyond the Reach,
+    /// or into a world an enemy holds), and on a hard one (into a system where an enemy fleet lies, or a lawless region): three jumps a year,
+    /// two, and one.</summary>
     public int MonthsMainLane { get; init; } = 4; public int MonthsCommonLane { get; init; } = 6; public int MonthsHardLane { get; init; } = 12;
     /// <summary>A fleet under <see cref="SlowReadiness"/>, or short of supply (under <see cref="SupplyLow"/>), takes this many months in a
     /// hundred of the usual for each jump.</summary>
@@ -1407,7 +1408,7 @@ public sealed partial class FleetSystem
             }
             if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
             {
-                siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md)
+                siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
                 w.Sieges[h.Id] = siege;
                 w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({siege.Required} turns to fall).");
             }

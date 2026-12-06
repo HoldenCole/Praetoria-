@@ -60,6 +60,11 @@ public sealed class Nation
     /// <summary>The name of the thing in its vaults, until the vaults are opened.</summary>
     public string Regalia { get; set; } = "";
     public bool BeganIt { get; set; }
+    /// <summary>An invasion under way (docs/BEYOND.md, "Invasions"; round 1, J-17): the id of its host's fleet, the holding it came to take
+    /// and hold, and its aim ("world", "tribute" or "march"). All "" when there is none.</summary>
+    public string Invasion { get; set; } = "";
+    public string InvasionTarget { get; set; } = "";
+    public string InvasionAim { get; set; } = "";
     /// <summary>What it keeps to buy votes in the Reach's Senate (docs/BEYOND.md, "Foreign gold in the Senate"), in the books' hundreds:
     /// filled each year from its wealth, to a limit. A nation that buys no votes keeps none.</summary>
     public int Purse { get; set; }
