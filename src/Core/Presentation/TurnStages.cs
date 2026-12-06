@@ -73,7 +73,7 @@ public static class TurnStages
         "end:wealth" => "wealth",
         "end:education" => "education",
         "end:courtship" or "end:dynasty" or "end:family" or "end:disown" or "end:houses" => "family",
-        "begin:_fleets.ResolveBattles" or "begin:PirateSystem.AfterBattles" or "begin:_fleets.ResolveConquests" or "begin:_fleets.UpdateIntel" or "begin:_pirates.Tick" or "begin:_nations.BeforeBattles" or "begin:_nations.Tick" => "fleets",
+        "end:battles" or "begin:_fleets.ResolveBattles" or "begin:PirateSystem.AfterBattles" or "begin:_fleets.ResolveConquests" or "begin:_fleets.UpdateIntel" or "begin:_pirates.Tick" or "begin:_nations.BeforeBattles" or "begin:_nations.Tick" => "fleets",
         "begin:_market.Tick" or "begin:_companies.Tick" or "begin:_ventures.Tick" => "market",
         _ => Rest
     };

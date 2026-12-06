@@ -32,6 +32,17 @@ public static class Vacancies
         foreach (var r in house.Court.Where(r => r.KinId == c.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, c.Id, "death"); }
     }
 
+    /// <summary>A world taken in war, freed, or ceded: whoever governed it for the house it was taken from governs it no more (round 1, D-27:
+    /// "Rowena Thalen is now the governor of the world I took from her"). The player's house names its own, the post called to notice as a
+    /// death's is; another house names its ablest at once. A governor already of the new holder's house stays.</summary>
+    public static void Taken(World w, Holding h, string leftById)
+    {
+        if (w.Char(h.GovernorId) is { Alive: true } gov && gov.HouseId == h.OwnerId) return;
+        h.GovernorId = "";
+        if (h.OwnerId == w.Protagonist?.HouseId) { if (h.IsPlanet) Mark(w, Governor, h.Id, leftById, "taken"); }
+        else if (w.House(h.OwnerId) is { } house && !World.Outsider(house.Id) && Ablest(w, house) is { } next) h.GovernorId = next.Id;
+    }
+
     /// <summary>The seat passes: a head holds no seat of the council and no place at court, so what the new head held lapses, and is
     /// empty for whoever the head names.</summary>
     public static void HandedOver(World w, Character heir)

@@ -1361,7 +1361,7 @@ public sealed partial class FleetSystem
                 // the house that pressed it has gone, and another at war with the holder is still in the sky: the walls are no
                 // stronger for the change of flag, so the years already spent stand (docs/PLAYTHROUGH.md: an ally's fleet took a siege over and its years were lost)
                 string was = w.House(left.BesiegerId)?.Name ?? left.BesiegerId, now = w.House(besieger)?.Name ?? besieger;
-                left.BesiegerId = besieger; left.Way = ""; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
+                left.BesiegerId = besieger; left.Way = ""; left.OrderedChance = 0; left.LastStormTurn = 0; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
                 if (besieger == player) w.Tell("good", $"{was} has left the siege of {h.Name}. It is yours now, with {left.Turns} of {left.Required} years already spent.", "galaxy:" + h.SystemId, h.Id);
             }
             if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
@@ -1388,13 +1388,14 @@ public sealed partial class FleetSystem
         string? freedFor = w.Foreign(old) && before.Length > 0 && w.OfTheReach(before) && w.OfTheReach(conqueror) ? before : null;
         if (freedFor != null)
         {
-            h.OwnerId = freedFor; h.FormerOwnerId = ""; h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest / 2, 0, 100);
+            h.OwnerId = freedFor; h.FormerOwnerId = ""; h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest / 2, 0, 100); Vacancies.Taken(w, h, h.GovernorId);   // (round 1, D-27)
             NationSystem.WorldTaken(w, h, conqueror, old, freedFor);
             if (conqueror == player && freedFor != player) NationSystem.Mark(w, "world_freed_by_us", w.NationOfHouse(old)); if (freedFor == player && conqueror != player) NationSystem.Mark(w, "world_freed_for_us", w.NationOfHouse(old));
             w.Log(freedFor == conqueror ? $"{w.House(conqueror)?.Name ?? conqueror} takes {h.Name} back from {w.House(old)?.Name ?? old}." : $"{w.House(conqueror)?.Name ?? conqueror} frees {h.Name} from {w.House(old)?.Name ?? old}; it is {w.House(freedFor)?.Name ?? freedFor}'s again.");
             return;
         }
         h.OwnerId = conqueror; h.FormerOwnerId = old;
+        string oldGovernor = h.GovernorId; Vacancies.Taken(w, h, oldGovernor);   // the house it was taken from governs it no more (round 1, D-27)
         if (h.IsPlanet) { WealthSystem.Plunder(w, old, conqueror, h, Admirals(w, conqueror, h.SystemId)); VentureSystem.Sack(w, h.SystemId, conqueror); }   // some of the enemy's ventures there do not survive the storming (docs/ECONOMY_MARKET.md)
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);
         WarLedger.Changed(w, h, old, conqueror, "taken");   // written into the war's account before the score moves
@@ -1402,7 +1403,7 @@ public sealed partial class FleetSystem
         NationSystem.WorldTaken(w, h, conqueror, old, null);
         // a world taken or lost is news (docs/playthroughs/soldier.md 27: a world fell with no report)
         bool scores = w.Wars.Any(x => x.Between(old, conqueror));
-        if (conqueror == player) w.Tell("good", $"{h.Name} is taken from {w.House(old)?.Name ?? old}: it is yours. Its people take it badly (unrest {h.Unrest}){(scores ? ", and it counts three in the war's score" : "")}.", "galaxy:" + h.SystemId, h.Id);
+        if (conqueror == player) w.Tell("good", $"{h.Name} is taken from {w.House(old)?.Name ?? old}: it is yours. Its people take it badly (unrest {h.Unrest}){(scores ? ", and it counts three in the war's score" : "")}.{(h.IsPlanet && w.Char(oldGovernor) is { } og ? $" {og.Name} governs it no more: name a governor of your house." : h.IsPlanet ? " Name a governor of your house for it." : "")}", "galaxy:" + h.SystemId, h.Id);
         else if (old == player) w.Tell("warn", $"{h.Name} is lost: {w.House(conqueror)?.Name ?? conqueror} has taken it{(scores ? ", and it counts three for them in the war's score" : "")}.", WarLedger.Target, h.Id);
         if (conqueror == player)
         {
