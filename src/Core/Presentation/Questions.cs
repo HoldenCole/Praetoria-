@@ -36,6 +36,9 @@ public sealed class Question
     /// <summary>Where it is answered in full ("dynasty:marriages"), and how a link there is worded.</summary>
     public string Go { get; init; } = "";
     public string GoSays { get; init; } = "";
+    /// <summary>The kind of yearly chore it is, when it may be kept "every year as last year" (a hearing, the accounts, the works, the
+    /// praetor's case): the event window offers the switch (persona playtest round 1, H-03). Empty for anything else.</summary>
+    public string Standing { get; init; } = "";
 
     /// <summary>The deadline, said plainly: "Answer by the end of the year", "Answer by the end of year 34".</summary>
     public static string DueSays(int due, int turn) => due <= turn ? "Answer by the end of the year" : "Answer by the end of year " + due.ToString(CultureInfo.InvariantCulture);
@@ -328,7 +331,9 @@ public static class Questions
     private static void Benches(World w, ContentDatabase content, CommandContext ctx, Character me, List<Question> list)
     {
         var offices = content.Offices; var policy = content.Policies;
-        if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } bench)
+        // a chore kept every year as last year, and routine this year, does not open: it is done at the year's end (persona playtest round 1, H-03)
+        bool Kept(OfficeBusiness b) => LadderSystem.KeptFor(w, offices, me, b) is { choice: not null, refusal: null };
+        if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } bench && !Kept(bench))
         {
             bool appeal = bench.Kind == LadderSystem.Appeal;
             list.Add(new Question
@@ -337,10 +342,11 @@ public static class Questions
                 Body = LadderSystem.DutySays(w, policy, bench),
                 Lapse = "Left unheard by the end of the year, it is noticed.",
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
-                Answers = LadderSystem.DutyChoices(bench.Kind).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Answers = LadderSystem.DutyChoices(bench.Kind).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",
             });
         }
-        if (LadderSystem.BusinessOf(w, me.Id) is { } work)
+        if (LadderSystem.BusinessOf(w, me.Id) is { } work && !Kept(work))
         {
             list.Add(new Question
             {
@@ -349,7 +355,8 @@ public static class Questions
                 Body = LadderSystem.Says(w, offices, work),
                 Lapse = "Left undone by the end of the year, the clerks close it, and it is noticed.",
                 Go = "senate:ladder", GoSays = "See the ladder of offices, in the Senate",
-                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, BusinessLabel(ch), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, BusinessLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Standing = work.Kind,
             });
         }
     }
@@ -360,13 +367,7 @@ public static class Questions
         LadderSystem.Overturn => "Overturn the ruling", LadderSystem.SendBack => "Send it back", LadderSystem.Uphold => "Uphold the praetor", _ => Cap(choice.Replace('_', ' ')),
     };
     /// <summary>The office's choices in the words the ladder of offices gives them (LadderPanel).</summary>
-    private static string BusinessLabel(string choice) => choice switch
-    {
-        LadderSystem.Straight => "Close them as they stand", LadderSystem.Relief => "Find money for the lawless region", LadderSystem.Favour => "Favour your own house",
-        LadderSystem.Lanes => "Repair the lanes", LadderSystem.Grain => "Grain for the squares", LadderSystem.Nothing => "Do nothing",
-        LadderSystem.Law => "Rule on the law", LadderSystem.Friend => "Rule for a friend", LadderSystem.Gift => "Take the gift",
-        LadderSystem.Settle => "Bring them to terms", LadderSystem.Both => "Lanes and grain both", _ => Cap(choice.Replace('_', ' ')),
-    };
+    private static string BusinessLabel(string choice) => LadderSystem.BusinessLabel(choice);
 
     // ---------------- a suitor asks for a hand ----------------
     private static void Suitors(World w, CommandContext ctx, Character me, House house, List<Question> list)

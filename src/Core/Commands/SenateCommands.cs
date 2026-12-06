@@ -97,6 +97,7 @@ public sealed class ProposeMotionCommand : ICommand
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = Cost(w, actor.HouseId, def) });
         var m = _senate.Add(w, actor.HouseId, _kind, def.Target == "none" ? "" : _targetId, def.Office ? _officeId : "", def.Law ? _lawId : "", def.Law ? _optionId : "");
         m.Votes[actor.HouseId] = 1;
+        LadderSystem.UseSeat(w, ActorId);   // a motion moved is the seat used (docs/LADDER.md, "The seat used")
     }
 }
 
@@ -116,7 +117,7 @@ public sealed class VoteCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); m.Votes[actor.HouseId] = _stance;
+        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); m.Votes[actor.HouseId] = _stance; LadderSystem.UseSeat(w, ActorId);
         // a vote the house has given its word on, or sold: the reminder before the count, at the moment it is changed (docs/events/votes.md, "Promises")
         if (actor.HouseId == w.Protagonist?.HouseId && DealingsSystem.PledgeOn(w, actor.HouseId, m.Id) is { } p && p.Side != _stance && w.House(p.ToHouseId) is { } to)
             w.Tell("warn", $"Your vote on this motion is {(p.Paid ? "bought by" : "pledged to")} {to.Name}, {(p.Side > 0 ? "for" : "against")} it. Leave it so at the count, or its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {to.Name} takes no word of yours on a vote for {Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", to.Id);
@@ -161,7 +162,7 @@ public sealed class LobbyCommand : ICommand
             m.Bought[_houseId] = m.Bought.GetValueOrDefault(_houseId) + _side * SenateSystem.BribeWeight; m.BoughtBy[_houseId] = house.Id;
         }
         else { ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 }); m.Lobby[_houseId] = m.Lobby.GetValueOrDefault(_houseId) + _side * SenateSystem.LobbyWeight; }
-        m.Lobbied.Add(house.Id + "→" + _houseId);
+        m.Lobbied.Add(house.Id + "→" + _houseId); LadderSystem.UseSeat(w, ActorId);
         m.Votes.Remove(_houseId);   // a lobbied house reconsiders
         var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) RegardBook.Move(w, head.Id, actor.Id, 2, RegardBook.Whip);
         w.WorldCounters["lobbied"] = w.Counter("lobbied") + 1;
@@ -319,7 +320,7 @@ public sealed class StandForConsulCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = ElectionSystem.StandInfluence });
         w.WorldFlags.Add(ElectionSystem.StandFlag(actor.HouseId));
-        var who = OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), actor.HouseId);
+        var who = OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), actor.HouseId); ElectionWatches.Named(w, actor.HouseId, who?.Id);
         w.Log($"{w.House(actor.HouseId)?.Name} declares for the consulship{(who != null && who.Id != actor.Id ? $", in the person of {who.Name}" : "")}; the election is in {Counted.Years(ElectionSystem.NextIn(w))}.");
     }
 }

@@ -449,7 +449,7 @@ public sealed class TurnController
         using (Perf.Time("end:caesar")) { _caesar.Tick(World); TriumphSystem.Tick(World, _senate, _caesar); }   // and the triumph at the gate, and leave to stand in absence (docs/CAESAR.md) — RNG-free
         using (Perf.Time("end:charges")) { _charges.Tick(World); }   // the accused answer, after the generals and before the courts sit (docs/LADDER.md, "A charge against the powerful") — RNG-free
         using (Perf.Time("end:polities")) { _polities.Tick(World); }   // wars of independence won, lost or still fought; who may break away (docs/BREAKAWAY.md) — RNG-free   // crews and their commanders, recalls answered, the civil war if there is one (docs/CAESAR.md) — RNG-free
-        using (Perf.Time("end:ladder")) { LadderSystem.Tick(World, _content.Offices, _content.Policies); }   // seats lapse, magistrates are paid, the house's people put their names down (docs/LADDER.md) — RNG-free
+        using (Perf.Time("end:ladder")) { LadderSystem.Tick(World, _content.Offices, _content.Policies); LadderSystem.CommandYear(World, _content.Careers); }   // seats lapse, magistrates are paid, the house's people put their names down (docs/LADDER.md) — RNG-free
         using (Perf.Time("end:life")) { LifeSystem.Tick(World, _content); HeadSystem.Tick(World); }   // health, the record of each life, ties that have lasted (docs/LIFE.md) — RNG-free
         using (Perf.Time("end:throne")) { ThroneSystem.Tick(World, _content.Titles, _fleets); }   // the hold on a throne, and a pretender when it fails (docs/THRONE.md) — RNG-free
         using (Perf.Time("end:emergency")) { EmergencySystem.Tick(World, _content.Offices); }   // emergency powers: due, laid down, kept or taken away (docs/EMERGENCY.md) — RNG-free
@@ -459,7 +459,7 @@ public sealed class TurnController
         using (Perf.Time("end:courtship")) { CourtshipSystem.Tick(World); }   // suits advance, rivals press, marriages warm or cool (docs/MARRIAGE.md) — RNG-free
         using (Perf.Time("end:dynasty")) { _dynasty.Tick(World, _rng); }   // age, deaths→succession, births (GDD §14). RNG only where life turns.
         using (Perf.Time("end:family")) { _family.Tick(World); }          // kin with wills of their own (GDD §18) — RNG-free
-        using (Perf.Time("end:disown")) { DisownSystem.Tick(World); }    // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md) — RNG-free
+        using (Perf.Time("end:disown")) { DisownSystem.Tick(World); ElectionWatches.Warn(World, _content.Offices); }   // and, after the year's deaths, the warning before a count: the living who may stand (docs/QOL_PLAYTEST.md, item 14)    // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md) — RNG-free
         using (Perf.Time("end:houses")) { HouseSystem.Tick(World); }      // names that have lost everything pass out of the rolls (GDD §13) — RNG-free
         FallenHouse.Tick(World);   // the player's house: its last world lost, for the aim (docs/GOALS.md) — RNG-free
         Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free

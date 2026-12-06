@@ -39,7 +39,9 @@
     string rank = c.Careers.RankName(p.CareerTrack, p.CareerRank, w.Era) ?? "";
     // what the section's head says of you: the office of the Reach whose charge is here, then your rank in your service ("Senior Consul ·
     // Captain in the Navy"), not the rank alone over a consul's charge (docs/PERSONA_PLAYTEST.md, A9)
-    string HeadWord() => string.Join(" · ", new[] { charge != null ? offices.Def(charge.RungId)?.Name ?? "" : "", rank.Length > 0 ? Cap(rank) + (c.Careers.ById(p.CareerTrack) is { } svc ? " in " + svc.NameIn(w.Era) : "") : "" }.Where(x => x.Length > 0));
+    // the highest office held now, an office of the Reach or a magistracy, before the rank (persona playtest round 1, H-07)
+    string HeadWord() => string.Join(" · ", new[] { LadderSystem.OfficeNow(w, offices, p), rank.Length > 0 ? Cap(rank) + (c.Careers.ById(p.CareerTrack) is { } svc ? " in " + svc.NameIn(w.Era) : "") : "" }.Where(x => x.Length > 0));
+    var seatLine = LadderSystem.SeatLine(w, c.Titles, c.Careers, p);   // what the seat did, or why there is none (H-02)
     string benchTitle = bench == null ? "" : bench.Kind == LadderSystem.Appeal ? "Your bench: an appeal" : "Your bench: a hearing";
     string benchSays = bench == null ? "" : LadderSystem.DutySays(w, policy, bench);
     string seatSays = seat == null ? "" : LadderSystem.DutySays(w, policy, seat); bool inReach = PolitySystem.InReach(w, p.HouseId);
@@ -77,6 +79,7 @@
                     <div class="sn-choice suit-acts">
                         <Plate Label="@Label(ch)" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new DutyCommand(pid, LadderSystem.Charge, ch, offices, policy), "The year’s duty", Label(ch))' />
                         <span class="sn-say">@tip</span>
+                        @Stakes(charge, ch)
                     </div>
                 }
                 </div>
@@ -100,7 +103,7 @@
                 {
                     string ch = choice; dn++; var no = new DutyCommand(pid, LadderSystem.SeatKind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, seat, ch);
                     <button class="sn-duty-ch @(no != null ? "locked" : "") @(Kept(LadderSystem.SeatKind) == ch ? "kept" : "")" disabled="@(no != null)" title="@(Label(ch) + (Kept(LadderSystem.SeatKind) == ch ? " (kept every year)" : "") + "\n" + (no != null ? LawsScreen.Say(no) + ". " : "") + tip)" @onclick='() => Decide(LadderSystem.SeatKind, ch)'>
-                        <span class="n">@dn</span><span class="l">@Label(ch)</span>@if (no != null) { <span class="req"><Icon Name="padlock" Tone="ember" Size="13" />@LawsScreen.Say(no)</span> }
+                        <span class="n">@dn</span><span class="l">@Label(ch)</span>@if (no != null) { <span class="req"><Icon Name="padlock" Tone="ember" Size="13" />@LawsScreen.Say(no)</span> } else { @Stakes(seat, ch) }
                     </button>
                 }
                 </div>
@@ -113,7 +116,7 @@
             </div>
         </div>
     }
-    else if (!holdsCharge) { <div class="sn-done"><Icon Name="@(sat ? "check" : "hourglass")" Tone="@(sat ? "good" : "ivory")" Size="14" /><span>@(sat ? SeatDone : SeatNotYet) @(inReach ? LadderSystem.CommitteeSays(w, w.House(p.HouseId)!) + " " + LadderSystem.AttendanceSays(w, p) : "")</span></div>
+    else if (!holdsCharge) { <div class="sn-done" data-seat-line="@seatLine.State"><Icon Name="@(seatLine.State == "spent" ? "check" : seatLine.State is "outside" or "unseated" ? "columns" : "hourglass")" Tone="@(seatLine.State == "spent" ? "good" : "ivory")" Size="14" /><span>@seatLine.Says @(seatLine.State is "spent" or "waiting" ? LadderSystem.CommitteeSays(w, w.House(p.HouseId)!) : "")</span></div>
         if (sat || house.StandingDuties.ContainsKey(LadderSystem.SeatKind)) { <div class="sn-standing-loose">@Standing(LadderSystem.SeatKind, null)</div> } }
     @if (bench != null)
     {
@@ -127,16 +130,19 @@
                 {
                     string ch = choice; string kind = bench.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, bench, ch);
                     <div class="sn-choice suit-acts">
-                        <Plate Label="@Label(ch)" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new DutyCommand(pid, kind, ch, offices, policy), "The year’s duty", Label(ch))' />
+                        <Plate Label="@Label(ch)" Small="true" Class="@(Kept(kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => Decide(kind, ch)' />
                         <span class="sn-say">@tip</span>
+                        @Stakes(bench, ch)
                     </div>
                 }
                 </div>
+                @if (bench.Kind == LadderSystem.Hearing) { @Standing(LadderSystem.Hearing, bench) }   @* the bench's routine case kept every year as last year (persona playtest round 1, H-03) *@
                 <div class="sn-say ui-mute">Left unheard, it is noticed.</div>
             </div>
         </div>
     }
-    else if (judge) { <div class="sn-done"><Icon Name="@(heard ? "check" : "hourglass")" Tone="@(heard ? "good" : "ivory")" Size="14" /><span>@(heard ? BenchDone : BenchNotYet)</span></div> }
+    else if (judge) { <div class="sn-done"><Icon Name="@(heard ? "check" : "hourglass")" Tone="@(heard ? "good" : "ivory")" Size="14" /><span>@(heard ? BenchDone : BenchNotYet)</span></div>
+        if (heard || house.StandingDuties.ContainsKey(LadderSystem.Hearing)) { <div class="sn-standing-loose">@Standing(LadderSystem.Hearing, null)</div> } }
     @if (post != null)
     {
         <div class="sn-ent rung-row duty-post waits">
@@ -151,6 +157,7 @@
                     <div class="sn-choice suit-acts">
                         <Plate Label="@Label(ch)" Small="true" Class="@(Kept(kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => Decide(kind, ch)' />
                         <span class="sn-say">@tip</span>
+                        @Stakes(post, ch)
                     </div>
                 }
                 </div>
@@ -183,8 +190,6 @@
 @code {
     private const string MoveTip = "You take a place at the bottom of its table: your standing starts again from nothing, and you may not move again for five years.";
     private const string ChargeDone = "The year's charge of your office is carried. It is your year in the Senate too.";
-    private const string SeatDone = "Your year in the Senate is spent.";
-    private const string SeatNotYet = "The Senate has not yet sat. Your year in it begins at the turn of the year.";
     private const string BenchNotYet = "Nothing has come before your bench yet. The first matter comes at the turn of the year.";
     private const string BenchDone = "Nothing more is before your bench this year.";
     private static string PostTitle(string kind) => kind switch
@@ -206,7 +211,14 @@
         var cmd = new DutyCommand(G.World!.ProtagonistId, kind, choice, G.Content!.Offices, G.Content.Policies);
         if (Kept(kind) != null) G.Execute(cmd); else G.ExecuteTold(cmd, "The year’s duty", Label(choice));
     }
-    /// <summary>"Every year as last year" for the seat and the post (docs/QOL_PLAYTEST.md, item 1): on, the choice last made is made again at
+    /// <summary>What a choice of a duty will book, as chips with their before and after, the figures the report then shows (persona
+    /// playtest round 1, H-04: "Work your bench: you gain a little influence". It was +1. Say "+1").</summary>
+    private RenderFragment Stakes(OfficeBusiness duty, string choice) => __builder =>
+    {
+        var items = LadderSystem.StakesOf(G.World!, G.Content, duty, choice);
+        if (items.Count > 0) { <EffectChips Items="items" Tips="true" Max="5" Class="sn-stakes" data-duty-stakes="@choice" /> }
+    };
+    /// <summary>"Every year as last year" for the seat, the bench and the post (docs/QOL_PLAYTEST.md, item 1): on, the choice last made is made again at
     /// the year's end whenever the duty is left, with no box to answer; a new choice becomes the kept one. It stays until it is turned off.</summary>
     private RenderFragment Standing(string kind, OfficeBusiness? duty) => __builder =>
     {
@@ -214,6 +226,7 @@
         string? cannot = duty != null && kept is { Length: > 0 } ? LadderSystem.KeptFor(w, G.Content!.Offices, me, duty).refusal : null;
         string says = kept == null ? "Off: each year waits on you."
             : kept.Length == 0 ? "On: the next choice you make is kept."
+            : cannot != null && cannot.StartsWith("there is something new", StringComparison.Ordinal) ? $"On: \"{Label(kept)}\" is kept, and this year it asks you ({cannot}). Choose, or it is left."
             : cannot != null ? $"On: \"{Label(kept)}\" is kept, and this year it cannot be done ({LawsScreen.Say(cannot)}). Choose another, or it is left."
             : duty != null ? $"On: \"{Label(kept)}\" is done at the year's end unless you choose otherwise."
             : $"On: \"{Label(kept)}\" is kept.";

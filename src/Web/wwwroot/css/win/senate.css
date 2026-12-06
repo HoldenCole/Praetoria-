@@ -461,6 +461,9 @@ p.sn-say { margin: .2667rem 0; }
 /* the choice kept every year as last year (docs/QOL_PLAYTEST.md, item 1): a brass edge, and the switch under the choices */
 .sn-duty-ch.kept, .sn-choice .ui-btn.kept { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass); }
 .sn-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0; }
+/* what a choice will book, under its words (persona playtest round 1, H-04): the chips of the report, before it is made */
+.sn-choice .sn-stakes { grid-column: 2; margin: .1333rem 0 .2667rem; }
+.sn-duty-ch .sn-stakes { grid-column: 2; grid-row: 2; margin-top: .2rem; }
 .sn-standing .sn-say { font-size: .9333rem; }
 /* a kept choice under a duty already done stands in from the edge as the done line does */
 .sn-standing-loose { padding: 0 var(--sn-gr) .5rem calc(var(--sn-gl) + 1.4666rem); border-bottom: 1px solid rgba(255,255,255,.05); }

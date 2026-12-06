@@ -3,7 +3,7 @@
     {
       "id": "what_they_wanted",
       "title": "What {kin.He} Wanted",
-      "body": "{kin.name} has it: the thing {kin.he} has wanted for years and has talked about, when {kin.he} talked about {kin.himself} at all, as if it were only a matter of time. It was a matter of work. {kin.He} has come to tell you {kin.himself}, trying not to look as pleased as {kin.he} is.",
+      "body": "{kin.name} has it: {kin.want}, the thing {kin.he} has wanted for years and has talked about, when {kin.he} talked about {kin.himself} at all, as if it were only a matter of time. It was a matter of work. {kin.He} has come to tell you {kin.himself}, trying not to look as pleased as {kin.he} is.",
       "choices": {
         "be_glad_for_them": "Be glad for {kin.him}.",
         "remind_them_who_helped": "Remind {kin.him} who stood behind {kin.him}.",

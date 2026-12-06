@@ -1075,6 +1075,7 @@ public sealed partial class FleetSystem
         string skill = c.Skill("tactics") <= c.Skill("gunnery") ? "tactics" : "gunnery", other = skill == "tactics" ? "gunnery" : "tactics";
         if (c.Skill(skill) >= EducationSystem.Ceiling(c, skill)) skill = other;
         if (c.Skill(skill) < EducationSystem.Ceiling(c, skill)) { c.Skills[skill] = c.Skill(skill) + 1; w.Log($"{c.Name} learns from the victory ({skill} {c.Skill(skill)})."); }
+        LadderSystem.WonInCommand(w, c);   // a victory counts toward the next step in the Navy (docs/LADDER.md, "The next step in a service")
         LifeSystem.Note(w, c, "victory", w.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault() is { } ship ? $"Won a battle as captain, in command of {ship.Name}."
             : ServiceSystem.Held(w, c) is { } served ? $"Won a battle in command of {served.FleetName}, for {w.House(served.OwnerId)?.Name ?? served.OwnerId}, as {ServiceSystem.KindName(served)}." : "Won a battle in command of a fleet.");
         if (c.Flags.Contains(FrontFlag))

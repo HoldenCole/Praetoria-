@@ -22,7 +22,7 @@ RES={"credits","materials","manpower","influence","exotics","helium3","rare_eart
 SPHERES={"navy","treasury","senate"}; TITLES={"landless","knight","baron","count","duke","archduke","emperor"}
 # the fields a {role.field} token may name (src/Core/Events/TextRenderer.cs, docs/CONTENT_GUIDE.md "Tokens"): the name, the given
 # name, the house, the ranks, the pronouns by the person's sex (a capital opens a sentence), and how the person stands to you
-TOKEN_FIELDS={"name","first","house","rank","rankName","title","rel","Rel","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
+TOKEN_FIELDS={"name","first","house","rank","rankName","title","rel","Rel","want","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
 # the "office" condition (docs/CONTENT_GUIDE.md): the kinds of holder, the offices of the Reach and the rungs of the ladder
 OFFICES={"sovereign","head","consul","magistrate","office","commander","admiral","treasurer","speaker","consul_senior","consul_junior","quaestor","aedile","praetor"}
 # §4b: engine-written projections of the player's house — gate on them, but never adjustCounter them.
@@ -119,6 +119,9 @@ def check_tokens(text,roles,ctx):
     for body in re.findall(r"\{era:([^}]*)\}",text):
         if body.count("|")!=1 or "{" in body: errors.append(f"[{ctx}] malformed era token '{{era:{body}}}' (want {{era:A|B}}, no nesting)")
     if re.search(r"\{era:[^}]*$",text): errors.append(f"[{ctx}] unclosed era token")
+    # {years:counter}: a world counter said as years in words; the counter is one plain key
+    for body in re.findall(r"\{years:([^}]*)\}",text):
+        if not re.fullmatch(r"[a-z0-9_]+",body): errors.append(f"[{ctx}] malformed years token '{{years:{body}}}' (want {{years:counter_key}})")
     for bare in re.findall(r"\{(\w+)\}",text):
         errors.append(f"[{ctx}] malformed token '{{{bare}}}' (missing .field)")
 

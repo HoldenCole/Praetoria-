@@ -20,7 +20,12 @@
     string workTitle = work == null ? "" : "The business of your office: " + (work.Kind == LadderSystem.Case ? "a case" : work.Kind == LadderSystem.Works ? "the works" : "the accounts");
     string workSays = work == null ? "" : LadderSystem.Says(w, offices, work);
     int latest = w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(b => b.Turn);   // drawn up at the year's turning, so it carries last year's number
-    var done = w.OfficeWork.Where(b => b.Turn == latest && b.Choice.Length > 0 && b.Choice != "left").Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null).ToList();
+    // only the business of a magistracy, one line to a magistrate (persona playtest round 1, H-11: a magistrate's seat duty or desk read "in office: sat", twice)
+    var done = w.OfficeWork.Where(b => b.Turn == latest && b.Choice.Length > 0 && b.Choice != "left" && b.Kind is LadderSystem.Accounts or LadderSystem.Works or LadderSystem.Case)
+        .GroupBy(b => b.HolderId).Select(g => g.OrderBy(b => b.Id, StringComparer.Ordinal).First()).Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null).ToList();
+    // the true number of names down: every house's candidate for each rung, the field the count is held among (H-09)
+    int Field(RungDef r) => LadderSystem.Candidates(w, offices, r).Count;
+    int fieldAll = active ? offices.Rungs.Sum(Field) : 0;
     // one who did the year's work and died at its turn is said to be dead, not shown as acting still (persona playtest E4)
     string Of(Character x) => x.HouseId == house.Id ? " (yours" + (x.Alive ? ")" : ", since dead)") : " of " + w.House(x.HouseId)?.Name + (x.Alive ? "" : " (since dead)");
     string Did(OfficeBusiness b) => b.Choice switch
@@ -39,12 +44,20 @@
         _ => "sat"
     };
     string Held(Character x) => x.Cursus.Count == 0 ? "nothing yet" : string.Join(", then ", x.Cursus.Select(id => offices.Rung(id)?.Name.ToLowerInvariant() ?? id));
+    // the office sat in now, with its year, and those held before it (H-10: "You have been quaestor" while sitting as one)
+    string Now()
+    {
+        if (mySeat == null) return p.Cursus.Count == 0 ? "You have held no office yet." : $"You have been {Held(p)}.";
+        string name = offices.Rung(mySeat.OfficeId)?.Name.ToLowerInvariant() ?? mySeat.OfficeId; int yr = Math.Clamp(w.Turn - mySeat.SinceTurn, 1, offices.LadderEvery);
+        var before = p.Cursus.Where(id => id != mySeat.OfficeId).Select(id => offices.Rung(id)?.Name.ToLowerInvariant() ?? id).ToList();
+        return $"You are {name} (year {yr} of {offices.LadderEvery})." + (before.Count > 0 ? $" You have been {string.Join(", then ", before)}." : "");
+    }
 }
 <section class="panel cursus sn-panel">
     @if (active)
     {
         string when = next <= 0 ? "at the end of this year" : next == 1 ? "at the end of next year, year " + (w.Turn + 1) : "in " + next + " years, at the end of year " + (w.Turn + next);
-        <p class="ui-lede sn-lede" data-next-election="@next">@SenateScreen.Bold((p.Cursus.Count == 0 ? "You have held no office yet." : $"You have been {Held(p)}.") + $" The next election is {when}, and {(w.Candidacies.Count == 0 ? "nobody has put a name down yet" : $"{Counted.Names(w.Candidacies.Count)} {Counted.Are(w.Candidacies.Count)} down so far")}.")</p>
+        <p class="ui-lede sn-lede" data-next-election="@next">@SenateScreen.Bold(Now() + $" The next election is {when}, and {(fieldAll == 0 ? "nobody has put a name down yet" : $"{Counted.Names(fieldAll)} {Counted.Are(fieldAll)} down so far")}.")</p>
     }
     <Section Title="The ladder of offices" Info="Each rung is held by a person, for five years, and filled by election: every rung below the consulship at the same count, and names go down before it. The houses vote with their weight in the chamber; a candidate's own speaking, standing and record count besides.">
         <Right><span>@(!active ? "there are no elections under a throne" : w.Emergency != null ? "no election is held while the emergency powers run" : w.Counter(LadderSystem.OwedKey) > 0 ? "the election put off under the emergency powers is held at the end of this year" : $"the next election in {Counted.Years(next)}")</span></Right>
@@ -69,17 +82,20 @@
                     @foreach (var choice in LadderSystem.ChoicesFor(work.Kind))
                     {
                         string ch = choice; var no = new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices).Refusal(G.Ctx); string tip = LadderSystem.ChoiceSays(w, work, ch);
+                        var stakes = LadderSystem.StakesOf(w, c, work, ch);   /* the figures the choice will book, as the report shows them (H-04) */
                         <div class="sn-choice suit-acts">
-                            <Plate Label="@Label(ch)" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices))" />
+                            <Plate Label="@Label(ch)" Small="true" Class="@(Kept(work.Kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices), "The business of your office", Label(ch))' />
                             <span class="sn-say">@tip</span>
+                            @if (stakes.Count > 0) { <EffectChips Items="stakes" Tips="true" Max="5" Class="sn-stakes" data-duty-stakes="@ch" /> }
                         </div>
                     }
                     </div>
+                    @StandingBusiness(work)
                     <div class="sn-say ui-mute">Left undone, the clerks close it at the year's end, and it is noticed.</div>
                 </div>
             </div>
         }
-        else if (mySeat != null) { <p class="sn-say sn-pad ui-dim">@(hadWork ? WorkDone : WorkNotYet)</p> }
+        else if (mySeat != null) { <p class="sn-say sn-pad ui-dim">@(hadWork ? WorkDone : WorkNotYet)</p> @if (w.OfficeWork.FirstOrDefault(b => b.HolderId == pid && b.Kind is LadderSystem.Accounts or LadderSystem.Works or LadderSystem.Case) is { } last) { @StandingBusiness(null, last.Kind) } }
         @if (done.Count > 0)
         {
             <details class="sn-det"><summary><Icon Name="chev" Size="11" Class="flat" />What the magistrates did this year (@done.Count)</summary>
@@ -114,7 +130,7 @@
                         @if (TriumphSystem.AwaySays(w, x) is { } awayNow) { <div class="sn-note warn" data-stand-away="@xid"><Icon Name="eagle-emblem" Tone="brass" Size="15" /><span>@Cap(awayNow). The name is taken down at the year's end unless the fleet is brought to the capital, or the command given up, first.</span></div> }
                         <div class="sn-cand">
                             <Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@house.AccentColor" Size="24" Height="28" />
-                            <span class="sn-say"><b>@(x.Id == pid ? "You are" : x.Name + " is") standing</b> <span class="ui-mute">(the count is @(next <= 0 ? "at this year's end" : "in " + Counted.Years(next) + "") · @Counted.Names(w.Candidacies.Count(o => o.RungId == cd.RungId)) down for this rung)</span>@(cd.Backing > 0 ? $", with {Counted.Of(cd.Backing, "vote")} of your weight behind {(x.Id == pid ? "you" : "them")}" : "")@(LadderSystem.ReportVotes(x) > 0 ? $", and {Counted.Of(LadderSystem.ReportVotes(x), "vote")} of {(x.Id == pid ? "your" : "their")} own canvass and good grace at this count" : "")@(x.Id == pid ? "" : ", of their own accord").</span>
+                            <span class="sn-say"><b>@(x.Id == pid ? "You are" : x.Name + " is") standing</b> <span class="ui-mute">(the count is @(next <= 0 ? "at this year's end" : "in " + Counted.Years(next) + "") · @Counted.Names(offices.Rung(cd.RungId) is { } cr ? Field(cr) : 1) down for this rung)</span>@(cd.Backing > 0 ? $", with {Counted.Of(cd.Backing, "vote")} of your weight behind {(x.Id == pid ? "you" : "them")}" : "")@(LadderSystem.ReportVotes(x) > 0 ? $", and {Counted.Of(LadderSystem.ReportVotes(x), "vote")} of {(x.Id == pid ? "your" : "their")} own canvass and good grace at this count" : "")@(x.Id == pid ? "" : ", of their own accord").</span>
                         </div>
                         <div class="sn-acts suit-acts">
                             <Plate Label="@(x.Id == pid ? "Call in what is owed" : "Speak for them")" Small="true" Icon="public-speaker" Locked="@(back != null)" Disabled="@(back != null)" Tip="@(back ?? $"{LadderSystem.BackVotes} more votes at the count")" CostIcon="public-speaker" CostText="@LadderSystem.BackInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices))" />
@@ -157,7 +173,7 @@
                     @if (sitsHere && rung.Games > 0)
                     {
                         var games = new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices).Refusal(G.Ctx);
-                        <div class="sn-acts suit-acts"><Plate Label="Give games" Small="true" Icon="laurels" Locked="@(games != null)" Disabled="@(games != null)" Tip="@(games ?? $"The house gains standing, and it is written into your life. It costs {Money.Credits(rung.Games)} of your own.")" CostIcon="credits" CostText="@Money.Show(rung.Games)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices))" /><span class="sn-say ui-mute">credits of your own</span></div>
+                        <div class="sn-acts suit-acts"><Plate Label="Give games" Small="true" Icon="laurels" Locked="@(games != null)" Disabled="@(games != null)" Tip="@(games ?? $"Legitimacy +2 ({house.Legitimacy} to {Math.Min(100, house.Legitimacy + 2)}), and it is written into your life. It costs {Money.Credits(rung.Games)} of your own purse ({Money.Show(p.Purse)} to {Money.Show(p.Purse - rung.Games)}).")" CostIcon="credits" CostText="@Money.Show(rung.Games)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Games, pid, string.Empty, offices))" /><span class="sn-say ui-mute">credits of your own</span></div>
                     }
                 </div>
             </div>
@@ -187,12 +203,22 @@
     private const string WorkDone = "The business of your office is done for this year.";
     private const string WorkNotYet = "You have only just taken the office. Its first business comes at the turn of the year.";
     private const string TrustTip = "What the Reach thinks of its magistrates. Straight dealing mends it slowly; money taken in office breaks it quickly. Below 35 it is one of the things wrong with the Republic.";
-    private static string Label(string choice) => choice switch
+    private static string Label(string choice) => LadderSystem.BusinessLabel(choice);
+    /// <summary>The choice kept every year as last year for the office's business of this kind, or null when it is not kept.</summary>
+    private string? Kept(string kind) => G.World!.House(G.World.Protagonist!.HouseId) is { } h && LadderSystem.Standing(h, kind) is { } k ? (k.Length > 0 ? k : LadderSystem.PlainChoice(kind)) : null;
+    /// <summary>"Every year as last year" for the accounts, the works and the case (persona playtest round 1, H-03): on, the business is done at
+    /// the year's end as last year with one line in the brief, and its report does not open, unless there is something new in it.</summary>
+    private RenderFragment StandingBusiness(OfficeBusiness? work, string kind = "") => __builder =>
     {
-        LadderSystem.Straight => "Close them as they stand", LadderSystem.Relief => "Find money for the lawless region", LadderSystem.Favour => "Favour your own house",
-        LadderSystem.Lanes => "Repair the lanes", LadderSystem.Grain => "Grain for the squares", LadderSystem.Nothing => "Do nothing",
-        LadderSystem.Law => "Rule on the law", LadderSystem.Friend => "Rule for a friend", LadderSystem.Gift => "Take the gift",
-        LadderSystem.Settle => "Bring them to terms", LadderSystem.Both => "Lanes and grain both", _ => choice
+        var w = G.World!; var me = w.Protagonist!; string k = work?.Kind ?? kind; var h = w.House(me.HouseId)!; string? kept = LadderSystem.Standing(h, k); string? no = LadderSystem.StandingRefusal(w, me, k);
+        string? cannot = work != null && kept != null ? LadderSystem.KeptFor(w, G.Content!.Offices, me, work).refusal : null;
+        string shown = kept is { Length: > 0 } ? kept : LadderSystem.PlainChoice(k);
+        string says = kept == null ? "Off: each year it waits on you." : cannot != null ? $"On: \"{Label(shown)}\" is kept, and this year it asks you ({cannot}). Choose, or it is left." : $"On: \"{Label(shown)}\" is done at the year's end unless you choose otherwise.";
+        <div class="sn-acts suit-acts sn-standing" data-standing="@k" data-kept="@(kept ?? "")">
+            <Check Value="@(kept != null)" Label="Every year as last year" Tip="@(no != null ? Cap(no) + "." : "Keep the choice you make: each year it is made again at the year's end if you do not choose otherwise, and the report does not open. A case with something new in it (your own house, a kinsman, a rival, a bribe) still asks you. It stays until you turn it off.")"
+                   OnChange="on => { if (no == null) G.Execute(new StandingDutyCommand(me.Id, k, on)); }" />
+            <span class="sn-say ui-mute">@says</span>
+        </div>
     };
     /// <summary>The glyph of a rung: the accounts, the works, the courts.</summary>
     private static string RungIcon(string rung) => rung switch { "quaestor" => "abacus", "aedile" => "build", "praetor" => "scales", _ => "stairs-goal" };

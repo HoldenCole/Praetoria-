@@ -551,6 +551,7 @@ public static partial class LadderSystem
     {
         var b = business ?? BusinessOf(w, who.Id)!;
         TrustOf(w, b, who); try { DecideIt(w, offices, who, choice, b); } finally { TrustDone(); }
+        if (who.Id == w.ProtagonistId && w.House(who.HouseId) is { } house && house.StandingDuties.ContainsKey(b.Kind)) house.StandingDuties[b.Kind] = choice;   // a new choice becomes the one kept
     }
     private static void DecideIt(World w, OfficeCatalog offices, Character who, string choice, OfficeBusiness b)
     {
@@ -649,6 +650,15 @@ public static partial class LadderSystem
         using (Diagnostics.Perf.Time("ladder:close")) CloseDuties(w, offices, policy);
         HearHeld(w, offices);   // the suits naming the player's house that waited a year (docs/PLAYTHROUGH.md 12)
         Answered(w);    // a house the player sued this year answers it: with a counter-suit, if the law leans its way
+        // the year's business of the player's office kept every year as last year, while it is routine: done, and one line in the brief
+        // (persona playtest round 1, H-03)
+        if (p is { Alive: true } && BusinessOf(w, p.Id) is { } kept && KeptFor(w, offices, p, kept) is { choice: { } choice, refusal: null })
+        {
+            string said = StakesSay(StakesOf(w, policy, null, kept, choice));
+            Decide(w, offices, p, choice, kept); Bump(w, KeptCounter);
+            string what = kept.Kind == Case ? "You ruled on the year's case as last year" : kept.Kind == Works ? "You saw to the year's works as last year" : "You kept the year's accounts as last year";
+            w.Log($"{what}: {BusinessLabel(choice).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");
+        }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && !b.Held).ToList())   // a held suit waits for its hearing
         {
             b.Choice = "left"; MoveTrust(w, -1);
@@ -727,6 +737,6 @@ public static partial class LadderSystem
         foreach (var c in w.Characters.Values.Where(c => !c.Flags.Contains(StandingChar))) c.Flags.Remove(VoteMarks.StandingHeardChar);   // counted or withdrawn: the next candidacy is news again
         if (w.Candidacies.Any(cd => cd.CharacterId == p.Id)) w.WorldFlags.Add(StandingFlag);
         if (Seat(w, p.Id) is { } mine) { w.WorldFlags.Add(MagistrateFlag); if ((offices.Rung(mine.OfficeId)?.Games ?? 0) > 0) w.WorldFlags.Add(AedileFlag); }
-        ElectionWatches.Warn(w, offices);   // a year before the year of a count: who of the house may stand, and what bars the rest (docs/QOL_PLAYTEST.md, item 14)
+        // the warning a year before the year of a count is told after the year's deaths (TurnController, ElectionWatches.Warn)
     }
 }
