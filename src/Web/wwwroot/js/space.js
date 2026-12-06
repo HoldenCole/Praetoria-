@@ -95,22 +95,44 @@ void main(){
 // ---- the territory (7.2) ----
 const TERR_VS = `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TERR_FS = `
-uniform sampler2D uCand; uniform sampler2D uField; uniform sampler2D uSites; uniform sampler2D uPal;
-uniform vec4 uBox; uniform vec3 uTier; uniform float uDpr; uniform float uSupply; uniform float uRegions; uniform float uOver;
+uniform sampler2D uField; uniform sampler2D uLab0; uniform sampler2D uLab1; uniform sampler2D uSites; uniform sampler2D uPal;
+uniform vec4 uBox; uniform vec2 uGrid; uniform float uCell; uniform float uDC; uniform vec3 uTier; uniform float uDpr; uniform float uSupply; uniform float uRegions; uniform float uOver;
 varying vec2 vW;
 const vec3 IVORY = vec3(0.890, 0.827, 0.643);   // the Reach's outer edge, #E3D3A4
 const vec3 OWN = vec3(0.914, 0.725, 0.286);     // your land, #E9B949
 const vec3 OWNLINE = vec3(0.941, 0.776, 0.380); // its border, #F0C661
 const vec3 WASH = vec3(0.93, 0.85, 0.66);
 const vec3 SLATE = vec3(0.62, 0.67, 0.78);
+vec2 tf, jx, jy;
 void over(inout vec4 d, vec3 c, float a){ a = clamp(a, 0.0, 1.0); d.rgb = c * a + d.rgb * (1.0 - a); d.a = a + d.a * (1.0 - a); }
 float band(float e, float a, float b){ return clamp(min(e - a, b - e) + 0.5, 0.0, 1.0); }
-float candOf(vec4 c, int k){ return k == 0 ? c.r : k == 1 ? c.g : k == 2 ? c.b : c.a; }
+// the band just inside an edge, w pixels deep and fading inward; nothing outside it, nor where an edge rounds a corner
+float fade(float e, float w){ return exp(-max(e, 0.0) / w) * clamp(e + 0.5, 0.0, 1.0); }
+// One level of the land (the realms, the holders, the systems, the regions) at this point. Each texel keeps its own label (the whole
+// part of x), its signed distance to that label's rounded edge in world units (y, positive inside), and its distance to the level's
+// edges before the rounding (the fraction of x, times uDC). Read against one label, a texel of another label lies outside it by that
+// distance, so the four texels round the point give each label among them one smooth signed distance whose zero is that label's edge,
+// true to a fraction of a texel; the point takes the label it lies deepest in. x the label, y the distance, zw its gradient (world
+// units per world unit).
+vec4 level(vec2 a, vec2 b, vec2 c, vec2 d){
+  vec4 V = vec4(a.x, b.x, c.x, d.x), L = floor(V), E = vec4(a.y, b.y, c.y, d.y);
+  // all four of one label (most of the land): its own distance, read straight
+  if (all(equal(L, L.xxxx))) return vec4(L.x, mix(mix(E.x, E.y, tf.x), mix(E.z, E.w, tf.x), tf.y), vec2(mix(E.y - E.x, E.w - E.z, tf.y), mix(E.z - E.x, E.w - E.y, tf.x)) / uCell);
+  vec4 D = fract(V) * uDC, best = vec4(-1.0, -1e9, 1.0, 0.0);
+  for (int k = 0; k < 4; k++) {
+    vec4 s = mix(-D, E, vec4(equal(L, vec4(L[k]))));
+    float v = mix(mix(s.x, s.y, tf.x), mix(s.z, s.w, tf.x), tf.y);
+    if (v > best.y) best = vec4(L[k], v, vec2(mix(s.y - s.x, s.w - s.z, tf.y), mix(s.z - s.x, s.w - s.y, tf.x)) / uCell);
+  }
+  return best;
+}
+// a distance in world units as CSS pixels on the screen, measured along its own gradient, so a line is 1 to 2px at every zoom
+float px(float e, vec2 g){ return e / max(1e-6, length(vec2(dot(g, jx), dot(g, jy)))); }
 // a realm's edge: the Reach's in ivory with a short glow inward (the only line that glows), a nation's or a state's in its own toned
 // colour, the edge of nobody's space beyond the rim a faint slate
 void realmEdge(inout vec4 d, bool reach, bool outer, vec3 lineCol, float er, bool inside){
   if (!inside) return;
-  if (reach) { over(d, IVORY, exp(-max(er, 0.0) / 5.0) * 0.10); over(d, vec3(0.0), clamp(1.0 - abs(er), 0.0, 1.0) * 0.5); over(d, IVORY, band(er, 0.6, 2.1) * 0.82); }
+  if (reach) { over(d, IVORY, fade(er, 5.0) * 0.10); over(d, vec3(0.0), clamp(1.0 - abs(er), 0.0, 1.0) * 0.5); over(d, IVORY, band(er, 0.6, 2.1) * 0.82); }
   else if (outer) over(d, SLATE, band(er, 0.4, 1.4) * 0.22);
   else { over(d, vec3(0.0), clamp(1.0 - abs(er), 0.0, 1.0) * 0.4); over(d, lineCol, band(er, 0.4, 1.9) * 0.7); }
 }
@@ -123,91 +145,83 @@ void ownEdge(inout vec4 d, bool mine, float pOwn, float er, bool inside, float k
 void main(){
   vec2 uv = (vW - uBox.xy) / uBox.zw;
   // world units per CSS pixel along x and y of the screen
-  vec2 jx = dFdx(vW) * uDpr, jy = dFdy(vW) * uDpr;
-  vec4 cand = texture(uCand, uv), fld = texture(uField, uv);
-  // the nearest system, exactly, among the four the texel keeps
-  float ida = -1.0, best = 1e20; vec4 a0 = vec4(0.0), a1 = vec4(0.0);
-  for (int k = 0; k < 4; k++) {
-    float id = candOf(cand, k); if (id < 0.0) continue;
-    vec4 s0 = texelFetch(uSites, ivec2(int(id + 0.5), 0), 0); vec2 q = vW - s0.xy; float dd = dot(q, q);
-    if (dd < best) { best = dd; ida = id; a0 = s0; a1 = texelFetch(uSites, ivec2(int(id + 0.5), 1), 0); }
-  }
-  // how far to the nearest edge of a cell, of a holder, of a realm and of a region: the bisector with the nearest system across it
-  float eAny = 1e5, eOwn = 1e5, eRl = 1e5, eReg = 1e5; vec2 nAny = vec2(1.0, 0.0), nOwn = nAny, nRl = nAny, nReg = nAny;
-  for (int k = 0; k < 4; k++) {
-    float id = candOf(cand, k); if (id < 0.0 || abs(id - ida) < 0.5) continue;
-    vec4 s0 = texelFetch(uSites, ivec2(int(id + 0.5), 0), 0), s1 = texelFetch(uSites, ivec2(int(id + 0.5), 1), 0);
-    vec2 ab = s0.xy - a0.xy; float L = length(ab); if (L < 1e-3) continue;
-    vec2 q = vW - s0.xy; float bis = (dot(q, q) - best) / (2.0 * L); vec2 n = ab / L;
-    if (bis < eAny) { eAny = bis; nAny = n; }
-    if (abs(s0.z - a0.z) > 0.5 && bis < eOwn) { eOwn = bis; nOwn = n; }
-    if (abs(s0.w - a0.w) > 0.5 && bis < eRl) { eRl = bis; nRl = n; }
-    if (abs(s1.x - a1.x) > 0.5 && bis < eReg) { eReg = bis; nReg = n; }
-  }
-  vec2 nf = dot(fld.gb, fld.gb) > 1e-8 ? normalize(fld.gb) : vec2(1.0, 0.0);
-  #define PX(e, n) ((e) / max(1e-6, length(vec2(dot(n, jx), dot(n, jy)))))
-  float pAny = PX(eAny, nAny), pOwn = PX(eOwn, nOwn), pRl = PX(eRl, nRl), pReg = PX(eReg, nReg), pOut = PX(fld.r, nf);
-  if (ida < 0.0) discard;
-  vec4 hf = texelFetch(uPal, ivec2(int(a0.z + 0.5), 0), 0), hl = texelFetch(uPal, ivec2(int(a0.z + 0.5), 1), 0);
-  vec4 rl = texelFetch(uPal, ivec2(int(a0.w + 0.5), 2), 0), rf = texelFetch(uPal, ivec2(int(a0.w + 0.5), 3), 0);
+  jx = dFdx(vW) * uDpr; jy = dFdy(vW) * uDpr;
+  vec2 tc = uv * uGrid - 0.5; ivec2 q = ivec2(clamp(floor(tc), vec2(0.0), uGrid - 2.0)); tf = clamp(tc - vec2(q), 0.0, 1.0);
+  ivec2 qx = q + ivec2(1, 0), qy = q + ivec2(0, 1), qxy = q + ivec2(1, 1);
+  vec4 a00 = texelFetch(uLab0, q, 0), a10 = texelFetch(uLab0, qx, 0), a01 = texelFetch(uLab0, qy, 0), a11 = texelFetch(uLab0, qxy, 0);
+  vec4 Rl = level(a00.xy, a10.xy, a01.xy, a11.xy);   // the realm
+  if (Rl.x < -0.5) discard;
+  vec4 b00 = texelFetch(uLab1, q, 0), b10 = texelFetch(uLab1, qx, 0), b01 = texelFetch(uLab1, qy, 0), b11 = texelFetch(uLab1, qxy, 0);
+  vec4 Ho = level(a00.zw, a10.zw, a01.zw, a11.zw), Sy = level(b00.xy, b10.xy, b01.xy, b11.xy), Rg = level(b00.zw, b10.zw, b01.zw, b11.zw);   // the holder, the system, the region
+  vec4 fld = texture(uField, uv); vec2 nf = dot(fld.gb, fld.gb) > 1e-8 ? normalize(fld.gb) : vec2(1.0, 0.0);
+  float pOut = px(fld.r, nf), pRl = px(Rl.y, Rl.zw), pOwn = px(Ho.y, Ho.zw), pAny = px(Sy.y, Sy.zw), pReg = px(Rg.y, Rg.zw);
+  bool hasH = Ho.x > -0.5; int si = int(max(Sy.x, 0.0) + 0.5);
+  vec4 hf = hasH ? texelFetch(uPal, ivec2(int(Ho.x + 0.5), 0), 0) : vec4(0.0), hl = hasH ? texelFetch(uPal, ivec2(int(Ho.x + 0.5), 1), 0) : vec4(0.0);
+  vec4 rl = texelFetch(uPal, ivec2(int(Rl.x + 0.5), 2), 0), rf = texelFetch(uPal, ivec2(int(Rl.x + 0.5), 3), 0);
+  bool hasS = Sy.x > -0.5; vec4 a1 = hasS ? texelFetch(uSites, ivec2(si, 1), 0) : vec4(0.0);
   bool none = hf.a < 0.5, mine = abs(hf.a - 2.0) < 0.5, nation = abs(hf.a - 3.0) < 0.5;
   bool reach = rl.a < 0.5, foreign = abs(rl.a - 1.0) < 0.5, outer = rl.a > 2.5;
   float cover = clamp(pOut + 0.5, 0.0, 1.0); bool inside = pOut > -1.0;
+  // how much of a point is inside its realm's, its holder's, its system's and its region's own edge: the ground where three meet
+  // and each rounds its corner is left unfilled, the seam between them
+  float rIn = clamp(pRl + 0.5, 0.0, 1.0) * cover, hIn = clamp(pOwn + 0.5, 0.0, 1.0) * cover, sIn = clamp(pAny + 0.5, 0.0, 1.0) * cover, gIn = clamp(pReg + 0.5, 0.0, 1.0) * cover;
   float hatch = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), floor(10.0 * uDpr + 0.5)) < uDpr ? 1.0 : 0.0;
-  float ein = min(min(pOwn, pRl), pOut), bnd = exp(-max(ein, 0.0) / 16.0), er = min(pRl, pOut);
+  float ein = min(min(pOwn, pRl), pOut), bnd = fade(ein, 18.0), er = min(pRl, pOut);
   bool seam = pOwn < pRl - 0.01 && pOwn < pOut - 0.01;
   vec4 outc = vec4(0.0);
   if (uTier.x > 0.001) {   // far: the realms only
-    vec4 d = vec4(0.0); float bandR = exp(-max(er, 0.0) / 22.0);
-    if (reach) over(d, WASH, (0.05 + 0.06 * bandR) * cover);
-    else if (!outer) over(d, rf.rgb, (0.07 + 0.15 * bandR + (foreign ? 0.09 * hatch : 0.0)) * cover);
-    if (mine) over(d, OWN, 0.16 * cover);
-    if (pRl < pOut - 0.01) over(d, vec3(0.0), clamp(1.0 - pRl, 0.0, 1.0) * 0.45);
+    vec4 d = vec4(0.0); float bandR = fade(er, 24.0);
+    if (reach) over(d, WASH, (0.05 + 0.07 * bandR) * rIn);
+    else if (!outer) over(d, rf.rgb, (0.07 + 0.17 * bandR + (foreign ? 0.09 * hatch : 0.0)) * rIn);
+    if (mine) over(d, OWN, 0.16 * hIn);
+    if (pRl < pOut - 0.01) over(d, vec3(0.0), clamp(1.0 - abs(pRl), 0.0, 1.0) * 0.45);
     realmEdge(d, reach, outer, rl.rgb, er, inside);
     outc += d * uTier.x;
   }
   if (uTier.y > 0.001) {   // the middle distance: the houses
     vec4 d = vec4(0.0);
     if (reach) over(d, WASH, 0.025 * cover);
-    if (!none) over(d, hf.rgb, (nation ? 0.05 + 0.14 * bnd + 0.09 * hatch : mine ? 0.15 + 0.25 * bnd : 0.06 + 0.16 * bnd) * cover);
-    if (reach && inside && pReg < pOwn - 0.01) over(d, vec3(0.95, 0.9, 0.78), clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.13);
-    if (seam) { over(d, vec3(0.0), clamp(1.0 - pOwn, 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 2.6 : 1.9) * (mine ? 0.92 : 0.56)); }
+    if (!none) over(d, hf.rgb, (nation ? 0.05 + 0.15 * bnd + 0.09 * hatch : mine ? 0.15 + 0.27 * bnd : 0.06 + 0.18 * bnd) * hIn);
+    // a region's edge inside the Reach, an ivory hairline, where it does not run beside a holder's edge
+    if (reach && inside) over(d, vec3(0.95, 0.9, 0.78), clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.13 * clamp((min(pOwn, pOut) - pReg - 2.0) / 3.0, 0.0, 1.0));
+    if (seam) { over(d, vec3(0.0), clamp(1.0 - abs(pOwn), 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 2.6 : 1.9) * (mine ? 0.92 : 0.56)); }
     realmEdge(d, reach, outer, rl.rgb, er, inside);
     ownEdge(d, mine, pOwn, er, inside, 1.0);
     // the Regions mode (3.8): each region of the Reach tinted in its own colour, brightest inside its edge, its ivory hairline lit;
     // your own land keeps its gold line so you know where you are
     if (uRegions > 0.001) {
-      vec4 dr = vec4(0.0); vec4 gf = texelFetch(uPal, ivec2(int(a1.x + 0.5), 4), 0);
-      float bndR = exp(-max(min(pReg, pOut), 0.0) / 18.0);
-      if (reach && inside) over(dr, gf.rgb, (0.13 + 0.30 * bndR) * cover); else if (!none) over(dr, hf.rgb, (0.04 + 0.08 * bnd) * cover);
-      if (reach && inside && pReg < pOut - 0.01) { over(dr, vec3(0.0), clamp(1.0 - pReg, 0.0, 1.0) * 0.45); over(dr, vec3(0.96, 0.92, 0.80), band(pReg, 0.5, 1.9) * 0.6); }
+      vec4 dr = vec4(0.0); vec4 gf = texelFetch(uPal, ivec2(int(max(Rg.x, 0.0) + 0.5), 4), 0);
+      float bndR = fade(min(pReg, pOut), 18.0);
+      if (reach && inside) over(dr, gf.rgb, (0.13 + 0.30 * bndR) * gIn); else if (!none) over(dr, hf.rgb, (0.04 + 0.08 * bnd) * hIn);
+      if (reach && inside && pReg < pOut - 0.01) { over(dr, vec3(0.0), clamp(1.0 - abs(pReg), 0.0, 1.0) * 0.45); over(dr, vec3(0.96, 0.92, 0.80), band(pReg, 0.5, 1.9) * 0.6); }
       realmEdge(dr, reach, outer, rl.rgb, er, inside);
       ownEdge(dr, mine, pOwn, er, inside, 0.75);
       d = mix(d, dr, uRegions);
     }
     outc += d * uTier.y;
   }
-  if (uTier.z > 0.001) {   // close to: the systems, a faint tint and a fine line round each cell
+  if (uTier.z > 0.001) {   // close to: the systems, a faint tint and a fine line round each system's own ground
     vec4 d = vec4(0.0);
     if (reach) over(d, WASH, 0.03 * cover);
-    if (!none) over(d, hf.rgb, (mine ? 0.10 + 0.12 * bnd : 0.035 + 0.06 * bnd) * cover);
-    if (inside) { over(d, vec3(0.0), clamp(1.0 - pAny, 0.0, 1.0) * 0.3); over(d, none ? SLATE : hl.rgb, band(pAny, 0.5, 1.5) * (none ? 0.2 : 0.4)); }
+    if (!none) over(d, hf.rgb, (mine ? 0.10 + 0.12 * bnd : 0.035 + 0.06 * bnd) * hIn);
+    if (inside) { over(d, vec3(0.0), clamp(1.0 - abs(pAny), 0.0, 1.0) * 0.3); over(d, none ? SLATE : hl.rgb, band(pAny, 0.5, 1.5) * (none ? 0.2 : 0.4)); }
     if (seam && !none) over(d, hl.rgb, band(pOwn, 0.5, mine ? 2.2 : 1.5) * (mine ? 0.8 : 0.5));
     realmEdge(d, reach, outer, rl.rgb, er, inside);
     ownEdge(d, mine, pOwn, er, inside, 0.9);
     outc += d * uTier.z;
   }
-  // the Supply mode (3.8): where your fleets are fed is lit faintly; beyond your supply the cell is darkened and hatched in ember
+  // the Supply mode (3.8): where your fleets are fed is lit faintly; beyond your supply the land is darkened (the seams beside it too) and
+  // a system's ground hatched in ember
   if (uSupply > 0.001 && inside && !outer) {
-    if (a1.z > 0.5) over(outc, vec3(0.55, 0.77, 0.49), 0.10 * cover * uSupply);
-    else { over(outc, vec3(0.0), 0.38 * cover * uSupply); over(outc, vec3(0.72, 0.27, 0.18), (0.08 + 0.30 * hatch) * cover * uSupply); }
+    if (a1.z > 0.5) over(outc, vec3(0.55, 0.77, 0.49), 0.10 * sIn * uSupply);
+    else { over(outc, vec3(0.0), 0.38 * cover * uSupply); over(outc, vec3(0.72, 0.27, 0.18), (0.08 + 0.30 * hatch) * sIn * uSupply); }
   }
-  // the overlays (docs/GALAXY.md, "Map modes"): who is hostile, the deposits, the unrest. The land is dimmed and each cell takes the colour
-  // its system's row of the sites gives it (row 2), brightest just inside its edge; a cell with nothing to say stays dim
+  // the overlays (docs/GALAXY.md, "Map modes"): who is hostile, the deposits, the unrest. The land is dimmed and each system's ground
+  // takes the colour its row of the sites gives it (row 2), brightest just inside its edge; a system with nothing to say stays dim
   if (uOver > 0.001 && inside && !outer) {
-    vec4 oc = texelFetch(uSites, ivec2(int(ida + 0.5), 2), 0);
+    vec4 oc = hasS ? texelFetch(uSites, ivec2(si, 2), 0) : vec4(0.0);
     over(outc, vec3(0.0), 0.34 * cover * uOver);
-    over(outc, oc.rgb, oc.a * (0.75 + 0.25 * exp(-max(pAny, 0.0) / 14.0)) * cover * uOver);
+    over(outc, oc.rgb, oc.a * (0.75 + 0.25 * fade(pAny, 14.0)) * sIn * uOver);
     if (oc.a > 0.01) over(outc, oc.rgb, band(pAny, 0.5, 1.5) * 0.35 * uOver);
   }
   gl_FragColor = outc;
@@ -357,60 +371,215 @@ export class Galaxy {
   }
   setSelection(sel) { this.selected = sel || { systemId: null, fleetId: null }; }
 
-  /** The territory's data, rasterised when the holdings change and never per frame. */
+  /** The territory's data (7.2), rasterised when the holdings change and never per frame. */
   buildTerritory(model) {
     const S = model.systems, N = S.length; if (!N) return;
     const holderOf = s => (s.realm || '').startsWith('nation:') ? s.realm : (s.ownerId || '');
     const realmOf = s => s.realm || 'none';
-    const key = N + '|' + model.playerHouse + '|' + S.map(s => [s.x | 0, s.y | 0, holderOf(s), realmOf(s), s.regionId, s.accent, s.realmColor, s.supply ? 1 : 0].join(',')).join(';');
-    if (this.terrKey === key && this.terr) { this.objects.add(this.terrMesh); return; }
+    // how far a system's influence reaches (7.2): a peopled world further than an empty one, a capital or a great world further still
+    const reachOf = s => (s.pop > 0 ? 1 : 0.92) + (s.capital || s.greatCity ? 0.12 : 0);
+    const key = N + '|' + model.playerHouse + '|' + (model.lanes || []).length + '|' + S.map(s => [s.x | 0, s.y | 0, holderOf(s), realmOf(s), s.regionId, s.accent, s.realmColor, reachOf(s)].join(',')).join(';');
+    if (this.terrKey === key && this.terr) {
+      // the holdings are as they were: only who is in supply is written again (the sites' second row), with no new raster
+      const d = this.siteData; S.forEach((s, i) => { d[(N + i) * 4 + 2] = s.supply ? 1 : 0; }); this.siteTex.needsUpdate = true;
+      this.objects.add(this.terrMesh); return;
+    }
     this.terrKey = key;
-    // labels: holders (0 is nobody), realms (0 is the Reach), regions
-    const holders = { '': 0 }, hk = ['']; const realms = { reach: 0 }, rk = ['reach']; const regions = {}; let nreg = 0;
-    for (const s of S) { const h = holderOf(s); if (!(h in holders)) { holders[h] = hk.length; hk.push(h); } const r = realmOf(s); if (!(r in realms)) { realms[r] = rk.length; rk.push(r); } if (!(s.regionId in regions)) regions[s.regionId] = nreg++; }
-    const sx = new Float64Array(N), sy = new Float64Array(N), sh = new Int32Array(N), sr = new Int32Array(N), sg = new Int32Array(N), mine = new Uint8Array(N);
-    S.forEach((s, i) => { sx[i] = s.x; sy[i] = -s.y; sh[i] = holders[holderOf(s)]; sr[i] = realms[realmOf(s)]; sg[i] = regions[s.regionId]; mine[i] = s.isPlayer ? 1 : 0; });
+    // labels: realms (0 is the Reach); holders, each within one realm (nobody's ground in a realm is a holder too); regions
+    const realms = { reach: 0 }, rk = ['reach'], holders = {}, hk = [], hkey = [], regions = {}; let nreg = 0;
+    const sx = new Float64Array(N), sy = new Float64Array(N), sh = new Int32Array(N), sr = new Int32Array(N), sg = new Int32Array(N), rho = new Float64Array(N), at = {};
+    S.forEach((s, i) => {
+      at[s.id] = i; sx[i] = s.x; sy[i] = -s.y; rho[i] = reachOf(s);
+      const r = realmOf(s); if (!(r in realms)) { realms[r] = rk.length; rk.push(r); } sr[i] = realms[r];
+      const h = r + '|' + holderOf(s); if (!(h in holders)) { holders[h] = hk.length; hk.push(h); hkey.push(holderOf(s)); } sh[i] = holders[h];
+      if (!(s.regionId in regions)) regions[s.regionId] = nreg++; sg[i] = regions[s.regionId];
+    });
+    const lanes = []; for (const l of model.lanes || []) { const a = at[l.a], b = at[l.b]; if (a != null && b != null && a !== b) lanes.push([a, b]); }
     // the field's reach follows how far apart the systems stand, so the small and the extra-large maps are drawn alike (R 205 at 205)
     let nn = 0; for (let i = 0; i < N; i++) { let b = 1e12; for (let j = 0; j < N; j++) if (j !== i) b = Math.min(b, (sx[i] - sx[j]) ** 2 + (sy[i] - sy[j]) ** 2); nn += Math.sqrt(b); }
     nn = N > 1 ? nn / N : 205; const R = Math.max(140, Math.min(340, nn)), T = 0.33, R2 = R * R;
     const pad = R * 2.2, x0 = this.bounds.minX - pad, y0 = this.bounds.minY - pad, spanX = this.bounds.maxX - this.bounds.minX + 2 * pad, spanY = this.bounds.maxY - this.bounds.minY + 2 * pad;
     const cell = Math.max(6, Math.max(spanX, spanY) / 1400), GW = Math.ceil(spanX / cell), GH = Math.ceil(spanY / cell), NP = GW * GH;
-    const F = new Float32Array(NP), GX = new Float32Array(NP), GY = new Float32Array(NP);
-    const cd = new Float32Array(NP * 4).fill(1e30), ci = new Float32Array(NP * 4).fill(-1);
-    const patch = (i, rad, fn) => {
-      const i0 = Math.max(0, Math.floor((sx[i] - rad - x0) / cell)), i1 = Math.min(GW - 1, Math.ceil((sx[i] + rad - x0) / cell));
-      const j0 = Math.max(0, Math.floor((sy[i] - rad - y0) / cell)), j1 = Math.min(GH - 1, Math.ceil((sy[i] + rad - y0) / cell));
-      for (let j = j0; j <= j1; j++) { const wy = y0 + (j + .5) * cell, dy = wy - sy[i]; for (let x = i0; x <= i1; x++) { const dx = x0 + (x + .5) * cell - sx[i]; fn(j * GW + x, dx, dy, dx * dx + dy * dy); } }
-    };
-    for (let i = 0; i < N; i++) patch(i, R * 3, (p, dx, dy, dd) => { const e = Math.exp(-dd / R2); F[p] += e; GX[p] += e * dx; GY[p] += e * dy; });
-    const RC = Math.max(R * 2.6, nn * 2.6);
-    for (let i = 0; i < N; i++) patch(i, RC, (p, dx, dy, dd) => {
-      const o = p * 4; if (dd >= cd[o + 3]) return; let k = 3; while (k > 0 && cd[o + k - 1] > dd) { cd[o + k] = cd[o + k - 1]; ci[o + k] = ci[o + k - 1]; k--; } cd[o + k] = dd; ci[o + k] = i;
-    });
-    // the field's signed distance to its threshold, in world units, and its inward normal
+    // the scratch arrays the size of the grid are kept from one build to the next, so a build leaves little to collect
+    const scr = this.terrScratch && this.terrScratch.NP === NP ? this.terrScratch : (this.terrScratch = { NP }), tmp = (k, T) => scr[k] || (scr[k] = new T(NP));
+    const patch = (cx, cy, rad) => ({ i0: Math.max(0, Math.floor((cx - rad - x0) / cell)), i1: Math.min(GW - 1, Math.ceil((cx + rad - x0) / cell)), j0: Math.max(0, Math.floor((cy - rad - y0) / cell)), j1: Math.min(GH - 1, Math.ceil((cy + rad - y0) / cell)) });
+    // the land: its outer edge is the threshold of a smooth field (a sum of Gaussians over every system), one curve with no scallops
+    const F = tmp('F', Float32Array).fill(0), GX = tmp('GX', Float32Array).fill(0), GY = tmp('GY', Float32Array).fill(0), fx = new Float64Array(GW), fdx = new Float64Array(GW);
+    for (let i = 0; i < N; i++) {
+      const P = patch(sx[i], sy[i], R * 3);   // a Gaussian is the product of its factors along x and along y
+      for (let x = P.i0; x <= P.i1; x++) { const dx = x0 + (x + .5) * cell - sx[i]; fx[x] = Math.exp(-dx * dx / R2); fdx[x] = dx; }
+      for (let j = P.j0; j <= P.j1; j++) {
+        const dy = y0 + (j + .5) * cell - sy[i], ey = Math.exp(-dy * dy / R2), hw = Math.sqrt(Math.max(0, 9 * R2 - dy * dy)) / cell + 1, ci = (sx[i] - x0) / cell - .5;
+        for (let x = Math.max(P.i0, Math.floor(ci - hw)), x1 = Math.min(P.i1, Math.ceil(ci + hw)), p = j * GW + x; x <= x1; x++, p++) { const e = fx[x] * ey; F[p] += e; GX[p] += e * fdx[x]; GY[p] += e * dy; }
+      }
+    }
     const E = new Float32Array(NP), fieldData = new Uint16Array(NP * 4), h16 = THREE.DataUtils.toHalfFloat;
+    for (let p = 0; p < NP; p++) {
+      const gx = -2 / R2 * GX[p], gy = -2 / R2 * GY[p], gl = Math.sqrt(gx * gx + gy * gy); let e = (F[p] - T) / Math.max(gl, 1e-9); e = Math.max(-400, Math.min(400, e)); E[p] = e;
+      fieldData[p * 4] = h16(e); fieldData[p * 4 + 1] = h16(gl > 1e-12 ? gx / gl : 0); fieldData[p * 4 + 2] = h16(gl > 1e-12 ? gy / gl : 0); fieldData[p * 4 + 3] = h16(1);
+    }
+    // Inside, who holds a point is decided by influence (7.2). Each system gives off a soft field (a Gaussian KW R wide, wider by its
+    // reach), a lane between two systems of one label adds a soft capsule along it, and a star always keeps the ground at its feet. A
+    // label's field is the sum of its own, and a point is the label's whose field is strongest: the edge between two neighbours is where
+    // their fields are equal, one smooth curve. The levels nest (the realms; the holders inside a realm; the systems inside a holder), so
+    // a holder's edge is its realm's wherever the two meet, and a region is the ground of its systems.
+    const KW = 0.7, CUT = 3, SHIFT = Math.exp(-CUT * CUT), RB = 0.2 * R, RB2 = RB * RB, RL = 0.55 * KW * R, RL2 = RL * RL, WL = 0.45, CL = 2.5, SL = Math.exp(-CL * CL);
+    // a system's field is kept as its factors along x and along y, since a Gaussian is the product of the two
+    const kp = new Array(N);
+    for (let i = 0; i < N; i++) {
+      const rk = KW * R * rho[i], rk2 = rk * rk, P = patch(sx[i], sy[i], rk * CUT), w = P.i1 - P.i0 + 1, h = P.j1 - P.j0 + 1, ci = Math.round((sx[i] - x0) / cell - .5) - P.i0;
+      const ax = new Float32Array(w), bx = new Float32Array(w), dx = new Float32Array(w), ay = new Float32Array(h), by = new Float32Array(h), dy = new Float32Array(h), xa = new Int32Array(h), xb = new Int32Array(h);
+      for (let x = 0; x < w; x++) { const d = x0 + (P.i0 + x + .5) * cell - sx[i]; dx[x] = d; ax[x] = Math.exp(-d * d / rk2); bx[x] = Math.abs(d) < 3 * RB ? Math.exp(-d * d / RB2) : 0; }
+      for (let y = 0; y < h; y++) {
+        const d = y0 + (P.j0 + y + .5) * cell - sy[i], r2 = CUT * CUT * rk2 - d * d, hw = r2 > 0 ? Math.ceil(Math.sqrt(r2) / cell) + 1 : -1;
+        dy[y] = d; ay[y] = Math.exp(-d * d / rk2); by[y] = Math.abs(d) < 3 * RB ? Math.exp(-d * d / RB2) : 0; xa[y] = Math.max(0, ci - hw); xb[y] = Math.min(w - 1, ci + hw);
+      }
+      kp[i] = { ...P, w, h, ax, bx, dx, ay, by, dy, xa, xb, k1: -2 / rk2, k2: -2 / RB2 };
+    }
+    const lp = new Array(lanes.length);
+    const lanePatch = n => {
+      if (lp[n]) return lp[n];
+      const [a, b] = lanes[n], ax = sx[a], ay = sy[a], dx = sx[b] - ax, dy = sy[b] - ay, L2 = dx * dx + dy * dy, rad = RL * CL;
+      const P = { i0: Math.max(0, Math.floor((Math.min(ax, sx[b]) - rad - x0) / cell)), i1: Math.min(GW - 1, Math.ceil((Math.max(ax, sx[b]) + rad - x0) / cell)), j0: Math.max(0, Math.floor((Math.min(ay, sy[b]) - rad - y0) / cell)), j1: Math.min(GH - 1, Math.ceil((Math.max(ay, sy[b]) + rad - y0) / cell)) };
+      const w = P.i1 - P.i0 + 1, h = P.j1 - P.j0 + 1, K = new Float32Array(w * h), KX = new Float32Array(w * h), KY = new Float32Array(w * h);
+      for (let j = 0; j < h; j++) { const wy = y0 + (P.j0 + j + .5) * cell; for (let x = 0, k = j * w; x < w; x++, k++) {
+        const wx = x0 + (P.i0 + x + .5) * cell, t = Math.max(0, Math.min(1, ((wx - ax) * dx + (wy - ay) * dy) / L2)), qx = ax + t * dx - wx, qy = ay + t * dy - wy, dd = qx * qx + qy * qy;
+        if (dd >= RL2 * CL * CL) continue; const e = Math.exp(-dd / RL2); K[k] = WL * (e - SL); KX[k] = WL * e * 2 / RL2 * qx; KY[k] = WL * e * 2 / RL2 * qy; } }
+      return (lp[n] = { ...P, w, h, K, KX, KY });
+    };
+    const B1 = tmp('B1', Float32Array), B1X = tmp('B1X', Float32Array), B1Y = tmp('B1Y', Float32Array), B2 = tmp('B2', Float32Array), B2X = tmp('B2X', Float32Array), B2Y = tmp('B2Y', Float32Array);
+    const SF = tmp('SF', Float32Array).fill(0), SX = tmp('SX', Float32Array).fill(0), SY = tmp('SY', Float32Array).fill(0);
+    // one level of the partition: labOf the label of each system, withLanes whether a lane inside one label adds to it, parOf the label
+    // above each label is within and par the label each texel took a level above. Gives each texel its label and the field's estimate
+    // of its distance to that label's edge (the log of the two strongest fields' ratio over its gradient), good near the edge.
+    const level = (k, labOf, nLab, withLanes, parOf, par) => {
+      const lab = tmp('lab' + k, Int32Array).fill(-1), dist = tmp('dist' + k, Float32Array);
+      B1.fill(0); B2.fill(0);
+      const fold = (p, L, f, fx, fy) => {
+        if (parOf && parOf[L] !== par[p]) return;
+        if (f > B1[p]) { B2[p] = B1[p]; B2X[p] = B1X[p]; B2Y[p] = B1Y[p]; B1[p] = f; B1X[p] = fx; B1Y[p] = fy; lab[p] = L; }
+        else if (f > B2[p]) { B2[p] = f; B2X[p] = fx; B2Y[p] = fy; }
+      };
+      const mem = Array.from({ length: nLab }, () => []), lmem = Array.from({ length: nLab }, () => []);
+      for (let i = 0; i < N; i++) mem[labOf[i]].push(i);
+      if (withLanes) lanes.forEach(([a, b], n) => { if (labOf[a] === labOf[b]) lmem[labOf[a]].push(n); });
+      for (let L = 0; L < nLab; L++) {
+        const ms = mem[L], ls = lmem[L]; if (!ms.length) continue;
+        const one = ms.length === 1 && !ls.length;   // one system: folded straight from its field, else added up first
+        let bi0 = GW, bi1 = -1, bj0 = GH, bj1 = -1;
+        for (const i of ms) {
+          const P = kp[i], AX = P.ax, BX = P.bx, DX = P.dx, xa = P.xa, xb = P.xb, k1 = P.k1, k2 = P.k2;
+          bi0 = Math.min(bi0, P.i0); bi1 = Math.max(bi1, P.i1); bj0 = Math.min(bj0, P.j0); bj1 = Math.max(bj1, P.j1);
+          for (let y = 0; y < P.h; y++) {
+            const ay = P.ay[y], by = P.by[y], dy = P.dy[y], x1 = xb[y]; if (ay <= SHIFT) continue;
+            for (let x = xa[y], p = (P.j0 + y) * GW + P.i0 + x; x <= x1; x++, p++) {
+              const e1 = AX[x] * ay; if (e1 <= SHIFT) continue;
+              const e2 = BX[x] * by, f = e1 - SHIFT + e2, c = k1 * e1 + k2 * e2;
+              if (one) fold(p, L, f, c * DX[x], c * dy); else { SF[p] += f; SX[p] += c * DX[x]; SY[p] += c * dy; }
+            }
+          }
+        }
+        if (one) continue;
+        for (const n of ls) {
+          const P = lanePatch(n); bi0 = Math.min(bi0, P.i0); bi1 = Math.max(bi1, P.i1); bj0 = Math.min(bj0, P.j0); bj1 = Math.max(bj1, P.j1);
+          for (let j = 0; j < P.h; j++) for (let x = 0, k = j * P.w, p = (P.j0 + j) * GW + P.i0; x < P.w; x++, k++, p++) { const f = P.K[k]; if (f > 0) { SF[p] += f; SX[p] += P.KX[k]; SY[p] += P.KY[k]; } }
+        }
+        for (let j = bj0; j <= bj1; j++) for (let x = bi0, p = j * GW + x; x <= bi1; x++, p++) { const f = SF[p]; if (f > 0) { fold(p, L, f, SX[p], SY[p]); SF[p] = 0; SX[p] = 0; SY[p] = 0; } }
+      }
+      for (let p = 0; p < NP; p++) {
+        const a = B1[p], b = B2[p]; if (!(a > 0)) { dist[p] = 0; continue; } if (!(b > 0)) { dist[p] = 400; continue; }
+        const gx = B1X[p] / a - B2X[p] / b, gy = B1Y[p] / a - B2Y[p] / b; dist[p] = Math.min(400, Math.log(a / b) / Math.max(Math.sqrt(gx * gx + gy * gy), 1e-9));
+      }
+      return { lab, dist };
+    };
+    const hRealm = new Int32Array(hk.length); for (let i = 0; i < N; i++) hRealm[sh[i]] = sr[i];
+    const self = new Int32Array(N); for (let i = 0; i < N; i++) self[i] = i;
+    const Lr = level(0, sr, rk.length, false, null, null);    // the realms
+    const Lh = level(1, sh, hk.length, true, hRealm, Lr.lab);  // the holders, each inside its realm
+    const Ly = level(2, self, N, false, sh, Lh.lab);           // the systems, each inside its holder
+    const Lg = tmp('Lg', Int32Array); for (let p = 0; p < NP; p++) Lg[p] = Ly.lab[p] < 0 ? -1 : sg[Ly.lab[p]];   // the regions: the ground of their systems
+    // What is drawn (7.2): for each of the realms, the holders, the systems and the regions, the signed distance in world units from each
+    // texel to its own edge, with its corners rounded. Each edge (and the land's outer edge) is found between two texels to a fraction
+    // of a texel from the field's own estimate at the level where the two first differ, and the nearest point of the edges is carried
+    // across the land in two sweeps (Danielsson's). The corners are then rounded by an opening: a label's ground more than r inside its
+    // edge, grown back by r, so every corner has a radius of r, a sliver thinner than twice that is left out, and where three meet a
+    // small rounded gap is left between them. r is RND, or less for a label too small to keep a core that deep. Each texel keeps its
+    // label, its distance to its own rounded edge, and (in the fraction of its label, up to DC) its distance to the level's edges as
+    // they were before the rounding: read against another label, a texel lies outside it by that much, so a label's edge stays true
+    // where its neighbour rounds a corner away from it.
+    const RND = 0.2 * R, DC = 4 * cell, M = tmp('M', Uint8Array).fill(0), lo = new Int32Array(GH).fill(GW), hi = new Int32Array(GH).fill(-1);
+    for (let j = 0; j < GH; j++) for (let i = 0, p = j * GW; i < GW; i++, p++) if (E[p] > -3 * cell) { M[p] = 1; if (i < lo[j]) lo[j] = i; hi[j] = i; }
+    const ND = tmp('ND', Float32Array), NX = tmp('NX', Float32Array), NY = tmp('NY', Float32Array), D1 = tmp('D1', Float32Array), rr = tmp('rr', Float32Array), K = tmp('K', Uint8Array);
+    const L0 = new Float32Array(NP * 4), L1 = new Float32Array(NP * 4);
+    const seed = (p, i, j, cx, cy) => { const u = i - cx, v = j - cy, d = u * u + v * v; if (d < ND[p]) { ND[p] = d; NX[p] = cx; NY[p] = cy; } };
+    // the sweeps, over the texels marked in K; with id, the nearest point is only carried between texels of one label
+    const sweep = (K, id) => {
+      const take = id ? (p, q, i, j) => { if (ND[q] === Infinity || id[q] !== id[p]) return; const u = i - NX[q], v = j - NY[q], d = u * u + v * v; if (d < ND[p]) { ND[p] = d; NX[p] = NX[q]; NY[p] = NY[q]; } }
+        : (p, q, i, j) => { if (ND[q] === Infinity) return; const u = i - NX[q], v = j - NY[q], d = u * u + v * v; if (d < ND[p]) { ND[p] = d; NX[p] = NX[q]; NY[p] = NY[q]; } };
+      for (let j = 0; j < GH; j++) {
+        const a = lo[j], b = hi[j];
+        for (let i = a, p = j * GW + a; i <= b; i++, p++) { if (!K[p]) continue; if (i > 0) take(p, p - 1, i, j); if (j > 0) { take(p, p - GW, i, j); if (i > 0) take(p, p - GW - 1, i, j); if (i < GW - 1) take(p, p - GW + 1, i, j); } }
+        for (let i = b - 1, p = j * GW + i; i >= a; i--, p--) if (K[p]) take(p, p + 1, i, j);
+      }
+      for (let j = GH - 1; j >= 0; j--) {
+        const a = lo[j], b = hi[j];
+        for (let i = b, p = j * GW + b; i >= a; i--, p--) { if (!K[p]) continue; if (i < GW - 1) take(p, p + 1, i, j); if (j < GH - 1) { take(p, p + GW, i, j); if (i < GW - 1) take(p, p + GW + 1, i, j); if (i > 0) take(p, p + GW - 1, i, j); } }
+        for (let i = a + 1, p = j * GW + i; i <= b; i++, p++) if (K[p]) take(p, p - 1, i, j);
+      }
+    };
+    const draw = (id, nLab, out, ch) => {
+      // the edges: where the label changes between two texels of the land, and where the land ends
+      ND.fill(Infinity);
+      const cross = (p, q, i, j, dx, dy) => {
+        const lp = E[p] > 0, lq = E[q] > 0; let t = -1;
+        if (lp !== lq) t = E[p] / (E[p] - E[q]);
+        else if (lp && id[p] !== id[q]) { const L = Lr.lab[p] !== Lr.lab[q] ? Lr : Lh.lab[p] !== Lh.lab[q] ? Lh : Ly; const a = L.dist[p], b = L.dist[q]; t = a + b > 0 ? a / (a + b) : .5; }
+        if (t >= 0) { const cx = i + t * dx, cy = j + t * dy; seed(p, i, j, cx, cy); seed(q, i + dx, j + dy, cx, cy); }
+      };
+      for (let j = 0; j < GH; j++) for (let i = lo[j], p = j * GW + i; i <= hi[j]; i++, p++) { if (i < GW - 1) cross(p, p + 1, i, j, 1, 0); if (j < GH - 1) cross(p, p + GW, i, j, 0, 1); }
+      sweep(M, null);
+      // each label's r: RND, or half its deepest point
+      const deep = new Float32Array(nLab);
+      for (let j = 0; j < GH; j++) for (let i = lo[j], p = j * GW + i; i <= hi[j]; i++, p++) { const d = D1[p] = ND[p] === Infinity ? 400 : Math.min(400, Math.sqrt(ND[p]) * cell), L = id[p]; if (E[p] > 0 && L >= 0 && d > deep[L]) deep[L] = d; }
+      // the opening: the edge of the ground deeper than r, and the distance back out to it, over the ground less deep than r
+      ND.fill(Infinity); K.fill(0);
+      for (let j = 0; j < GH; j++) for (let i = lo[j], p = j * GW + i; i <= hi[j]; i++, p++) {
+        if (!(E[p] > 0) || id[p] < 0) continue; const r = rr[p] = Math.min(RND, deep[id[p]] * .5), a = D1[p] - r; if (a < 0) K[p] = 1;
+        if (i < GW - 1 && E[p + 1] > 0 && id[p + 1] === id[p]) { const b = D1[p + 1] - r; if ((a > 0) !== (b > 0)) { const t = a / (a - b); seed(p, i, j, i + t, j); seed(p + 1, i + 1, j, i + t, j); } }
+        if (j < GH - 1 && E[p + GW] > 0 && id[p + GW] === id[p]) { const b = D1[p + GW] - r; if ((a > 0) !== (b > 0)) { const t = a / (a - b); seed(p, i, j, i, j + t); seed(p + GW, i, j + 1, i, j + t); } }
+      }
+      sweep(K, id);
+      for (let p = 0, o = ch; p < NP; p++, o += 4) { out[o] = -0.5; out[o + 1] = -400; }   // off the land, and far from it
+      for (let j = 0; j < GH; j++) for (let i = lo[j], p = j * GW + i; i <= hi[j]; i++, p++) {
+        const o = p * 4 + ch, land = E[p] > 0 && id[p] >= 0; out[o] = (land ? id[p] : -1) + 0.5 * Math.min(D1[p], DC) / DC;
+        out[o + 1] = !land ? -D1[p] : !K[p] ? D1[p] : ND[p] === Infinity ? -400 : Math.max(-400, rr[p] - Math.sqrt(ND[p]) * cell);
+      }
+    };
+    draw(Lr.lab, rk.length, L0, 0); draw(Lh.lab, hk.length, L0, 2); draw(Ly.lab, N, L1, 0); draw(Lg, nreg, L1, 2);
     const regSum = new Float64Array(nreg * 3), realmSum = new Float64Array(rk.length * 3), landSum = [0, 0, 0];
     for (let p = 0; p < NP; p++) {
-      const gx = -2 / R2 * GX[p], gy = -2 / R2 * GY[p], gl = Math.hypot(gx, gy); let e = (F[p] - T) / Math.max(gl, 1e-9); e = Math.max(-400, Math.min(400, e)); E[p] = e;
-      fieldData[p * 4] = h16(e); fieldData[p * 4 + 1] = h16(gl > 1e-12 ? gx / gl : 0); fieldData[p * 4 + 2] = h16(gl > 1e-12 ? gy / gl : 0); fieldData[p * 4 + 3] = h16(1);
-      if (e > 0 && ci[p * 4] >= 0) { const s = ci[p * 4], wx = x0 + (p % GW + .5) * cell, wy = y0 + (Math.floor(p / GW) + .5) * cell; const g = sg[s] * 3, r = sr[s] * 3; regSum[g] += wx; regSum[g + 1] += wy; regSum[g + 2]++; realmSum[r] += wx; realmSum[r + 1] += wy; realmSum[r + 2]++; landSum[0] += wx; landSum[1] += wy; landSum[2]++; }
+      if (E[p] <= 0 || L0[p * 4] < 0) continue; const wx = x0 + (p % GW + .5) * cell, wy = y0 + (Math.floor(p / GW) + .5) * cell, r = Math.floor(L0[p * 4]) * 3, g = Math.floor(L1[p * 4 + 2]) * 3;
+      realmSum[r] += wx; realmSum[r + 1] += wy; realmSum[r + 2]++; if (g >= 0) { regSum[g] += wx; regSum[g + 1] += wy; regSum[g + 2]++; } landSum[0] += wx; landSum[1] += wy; landSum[2]++;
     }
     const mkTex = (data, type, filter) => { const t = new THREE.DataTexture(data, GW, GH, THREE.RGBAFormat, type); t.minFilter = t.magFilter = filter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t; };
-    const candTex = mkTex(ci, THREE.FloatType, THREE.NearestFilter), fieldTex = mkTex(fieldData, THREE.HalfFloatType, THREE.LinearFilter);
+    const lab0Tex = mkTex(L0, THREE.FloatType, THREE.NearestFilter), lab1Tex = mkTex(L1, THREE.FloatType, THREE.NearestFilter), fieldTex = mkTex(fieldData, THREE.HalfFloatType, THREE.LinearFilter);
     const sites = new Float32Array(N * 3 * 4); S.forEach((s, i) => { sites.set([sx[i], sy[i], sh[i], sr[i]], i * 4); sites.set([sg[i], s.isPlayer ? 1 : 0, s.supply ? 1 : 0, 0], (N + i) * 4); });
     const siteTex = new THREE.DataTexture(sites, N, 3, THREE.RGBAFormat, THREE.FloatType); siteTex.minFilter = siteTex.magFilter = THREE.NearestFilter; siteTex.needsUpdate = true;
     this.siteData = sites; this.siteTex = siteTex;
     // the palette: a holder's fill and line by kind (0 nobody, 1 a house, 2 yours, 3 a nation), a realm's line and fill by kind (0 the Reach, 1 a nation, 2 a state, 3 nobody's)
     const PW = Math.max(hk.length, rk.length, nreg), pal = new Float32Array(PW * 5 * 4); this.holderCol = {};
     const any = k => S.find(s => holderOf(s) === k), anyR = k => S.find(s => realmOf(s) === k);
-    hk.forEach((k, i) => {
-      let kind = 0, fill = [0, 0, 0], line = [0, 0, 0];
-      if (k) { const s = any(k); const col = rgb01(k.startsWith('nation:') ? s.realmColor : s.accent);
-        if (k.startsWith('nation:')) { kind = 3; fill = tone(col, .55, .62); line = tone(col, .6, .85); }
-        else if (k === model.playerHouse) { kind = 2; fill = rgb01('#E9B949'); line = rgb01('#F0C661'); }
-        else { kind = 1; fill = tone(col, .8, .88); line = tone(col, .8, .9); } }
-      this.holderCol[k] = { fill, line, kind };
-      pal.set([...fill, kind], (0 * PW + i) * 4); pal.set([...line, 1], (1 * PW + i) * 4);
+    hkey.forEach((k, i) => {
+      let c = this.holderCol[k];
+      if (!c) {
+        let kind = 0, fill = [0, 0, 0], line = [0, 0, 0];
+        if (k) { const s = any(k); const col = rgb01(k.startsWith('nation:') ? s.realmColor : s.accent);
+          if (k.startsWith('nation:')) { kind = 3; fill = tone(col, .55, .62); line = tone(col, .6, .85); }
+          else if (k === model.playerHouse) { kind = 2; fill = rgb01('#E9B949'); line = rgb01('#F0C661'); }
+          else { kind = 1; fill = tone(col, .8, .88); line = tone(col, .8, .9); } }
+        c = this.holderCol[k] = { fill, line, kind };
+      }
+      pal.set([...c.fill, c.kind], (0 * PW + i) * 4); pal.set([...c.line, 1], (1 * PW + i) * 4);
     });
     rk.forEach((k, i) => {
       let kind = k === 'reach' ? 0 : k.startsWith('nation:') ? 1 : k.startsWith('state:') ? 2 : 3; const s = anyR(k); const col = rgb01(s ? s.realmColor : '#c3cde2');
@@ -420,14 +589,14 @@ export class Galaxy {
     // the regions' own colours (row 4), for the Regions mode
     for (const [rid, i] of Object.entries(regions)) { const rg = (model.regions || []).find(r => r.id === rid); pal.set([...tone(rgb01(rg ? rg.accent : '#8fa8d8'), .85, .95), 1], (4 * PW + i) * 4); }
     const palTex = new THREE.DataTexture(pal, PW, 5, THREE.RGBAFormat, THREE.FloatType); palTex.minFilter = palTex.magFilter = THREE.NearestFilter; palTex.needsUpdate = true;
-    if (this.terrMesh) { this.terrMesh.geometry.dispose(); for (const u of ['uCand', 'uField', 'uSites', 'uPal']) this.terrMesh.material.uniforms[u].value?.dispose?.(); this.terrMesh.material.dispose(); }
+    if (this.terrMesh) { this.terrMesh.geometry.dispose(); for (const u of ['uLab0', 'uLab1', 'uField', 'uSites', 'uPal']) this.terrMesh.material.uniforms[u].value?.dispose?.(); this.terrMesh.material.dispose(); }
     const mat = new THREE.ShaderMaterial({ vertexShader: TERR_VS, fragmentShader: TERR_FS, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false,
-      uniforms: { uCand: { value: candTex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
+      uniforms: { uLab0: { value: lab0Tex }, uLab1: { value: lab1Tex }, uField: { value: fieldTex }, uSites: { value: siteTex }, uPal: { value: palTex }, uBox: { value: new THREE.Vector4(x0, y0, GW * cell, GH * cell) }, uGrid: { value: new THREE.Vector2(GW, GH) }, uCell: { value: cell }, uDC: { value: 2 * DC }, uTier: { value: new THREE.Vector3(0, 1, 0) }, uDpr: { value: this.renderer.getPixelRatio() }, uSupply: { value: this.supply ? 1 : 0 }, uRegions: { value: this.regionsOn ? 1 : 0 }, uOver: { value: this.overlay ? 1 : 0 } } });
     mat.__shared = true;
     this.terrMesh = new THREE.Mesh(new THREE.PlaneGeometry(GW * cell, GH * cell), mat); this.terrMesh.position.set(x0 + GW * cell / 2, y0 + GH * cell / 2, 0); this.terrMesh.renderOrder = 1; this.terrMesh.frustumCulled = false;
     this.objects.add(this.terrMesh);
     const centre = (sum, i) => sum[i * 3 + 2] > 0 ? { x: sum[i * 3] / sum[i * 3 + 2], y: sum[i * 3 + 1] / sum[i * 3 + 2] } : null;
-    this.terr = { x0, y0, cell, GW, GH, E, ci, sx, sy, sh, sr, sg, mine, hk, rk, R, nn, regIdx: regions,
+    this.terr = { x0, y0, cell, GW, GH, E, L0, L1, DC, sx, sy, sh, sr, sg, hk, hkey, rk, R, nn, regIdx: regions, hmine: hkey.map(k => k && k === model.playerHouse ? 1 : 0),
       regionAt: Object.fromEntries(Object.keys(regions).map(id => [id, centre(regSum, regions[id])])), realmAt: Object.fromEntries(rk.map((k, i) => [k, centre(realmSum, i)])),
       land: landSum[2] > 0 ? { x: landSum[0] / landSum[2], y: landSum[1] / landSum[2] } : { x: (this.bounds.minX + this.bounds.maxX) / 2, y: (this.bounds.minY + this.bounds.maxY) / 2 } };
     this.miniBase = null;
@@ -438,11 +607,23 @@ export class Galaxy {
     const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, p = j * t.GW + i;
     return (t.E[p] * (1 - u) + t.E[p + 1] * u) * (1 - v) + (t.E[p + t.GW] * (1 - u) + t.E[p + t.GW + 1] * u) * v;
   }
-  /** The nearest system to a point of the map, from the texel's candidates. */
-  siteAt(x, y) {
-    const t = this.terr; if (!t) return -1; const i = Math.max(0, Math.min(t.GW - 1, Math.floor((x - t.x0) / t.cell))), j = Math.max(0, Math.min(t.GH - 1, Math.floor((y - t.y0) / t.cell))), o = (j * t.GW + i) * 4;
-    let best = -1, bd = Infinity; for (let k = 0; k < 4; k++) { const s = t.ci[o + k]; if (s < 0) continue; const d = (t.sx[s] - x) ** 2 + (t.sy[s] - y) ** 2; if (d < bd) { bd = d; best = s; } } return best;
+  /** What a point of the map belongs to at one level of the land, read from the raster exactly as the shader reads it (level() in TERR_FS):
+      k 0 the realm, 1 the holder, 2 the system, 3 the region. [the label, the signed distance to its edge in world units]; -1 off the land. */
+  levelAt(k, x, y) {
+    const t = this.terr; if (!t) return [-1, -400];
+    const fx = (x - t.x0) / t.cell - .5, fy = (y - t.y0) / t.cell - .5, i = Math.max(0, Math.min(t.GW - 2, Math.floor(fx))), j = Math.max(0, Math.min(t.GH - 2, Math.floor(fy)));
+    const u = Math.max(0, Math.min(1, fx - i)), v = Math.max(0, Math.min(1, fy - j)), A = k < 2 ? t.L0 : t.L1, p = (j * t.GW + i) * 4 + (k & 1) * 2, r = t.GW * 4;
+    const v0 = A[p], v1 = A[p + 4], v2 = A[p + r], v3 = A[p + r + 4], l0 = Math.floor(v0), l1 = Math.floor(v1), l2 = Math.floor(v2), l3 = Math.floor(v3), dc = 2 * t.DC;
+    const d0 = (v0 - l0) * dc, d1 = (v1 - l1) * dc, d2 = (v2 - l2) * dc, d3 = (v3 - l3) * dc, e0 = A[p + 1], e1 = A[p + 5], e2 = A[p + r + 1], e3 = A[p + r + 5];
+    let bl = -1, bv = -Infinity;
+    for (const L of [l0, l1, l2, l3]) {
+      const s0 = l0 === L ? e0 : -d0, s1 = l1 === L ? e1 : -d1, s2 = l2 === L ? e2 : -d2, s3 = l3 === L ? e3 : -d3;
+      const val = (s0 * (1 - u) + s1 * u) * (1 - v) + (s2 * (1 - u) + s3 * u) * v; if (val > bv) { bv = val; bl = L; }
+    }
+    return [bl, bv];
   }
+  /** The system whose ground a point of the map is (as drawn), or -1. */
+  siteAt(x, y) { return this.levelAt(2, x, y)[0]; }
 
   buildLanes(model, byId) {
     const pa = [], pb = [], corner = [], col = [], wpx = [], idx = []; let v = 0;
@@ -700,7 +881,7 @@ export class Galaxy {
       const k = Math.min(W / (x1 - x0), H / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
       const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'), img = ctx.createImageData(W, H), px = img.data, own = new Int16Array(W * H).fill(-1);
       const rc = rgb01(rg ? rg.accent : '#8fa8d8');
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wx = cx + (x + .5 - W / 2) / k, wy = cy - (y + .5 - H / 2) / k; if (this.eoutAt(wx, wy) <= 0) continue; const si = this.siteAt(wx, wy); if (si >= 0) own[y * W + x] = t.sg[si] === ri ? 1 : 0; }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wx = cx + (x + .5 - W / 2) / k, wy = cy - (y + .5 - H / 2) / k; if (this.eoutAt(wx, wy) <= 0) continue; const g = this.levelAt(3, wx, wy)[0]; if (g >= 0) own[y * W + x] = g === ri ? 1 : 0; }
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x, o = i * 4, v = own[i]; if (v < 0) continue;
         const edge = [x > 0 ? own[i - 1] : -1, x < W - 1 ? own[i + 1] : -1, y > 0 ? own[i - W] : -1, y < H - 1 ? own[i + W] : -1].some(n => n !== v);
@@ -902,8 +1083,12 @@ export class Galaxy {
     // the lanes as segments on the screen, which a name may cross at a cost
     const segs = []; for (const l of this.model.lanes) { const a = this.byId[l.a], b = this.byId[l.b]; if (!a || !b) continue; const pa = this.screenOf(a.x, -a.y), pb = this.screenOf(b.x, -b.y); segs.push([pa.x, pa.y, pb.x, pb.y]); }
     const crosses = r => { let n = 0; for (const [x1, y1, x2, y2] of segs) { if (Math.max(x1, x2) < r.x || Math.min(x1, x2) > r.x + r.w || Math.max(y1, y2) < r.y || Math.min(y1, y2) > r.y + r.h) continue; const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1; for (const [p, q] of [[-dx, x1 - r.x], [dx, r.x + r.w - x1], [-dy, y1 - r.y], [dy, r.y + r.h - y1]]) { if (p === 0) { if (q < 0) { t0 = 2; break; } } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } } if (t0 <= t1) n++; } return n; };
-    // where a stretch of a name lies on the map: which system's cell, which holder's land, which region (null off the territory)
-    const t = this.terr, cellAt = (px, py) => { const pt = this.planePoint(px, py); if (!pt || !t) return null; const i = this.siteAt(pt.x, pt.y); return i < 0 ? null : { site: i, holder: t.sh[i], region: t.sg[i], mine: t.mine ? t.mine[i] : 0, land: this.eoutAt(pt.x, pt.y) > 0 }; };
+    // where a stretch of a name lies on the map, as the territory is drawn: which system's ground, which holder's land, which region
+    // (null off the territory)
+    const t = this.terr, cellAt = (px, py) => {
+      const pt = this.planePoint(px, py); if (!pt || !t) return null; const i = this.siteAt(pt.x, pt.y); if (i < 0) return null; const h = this.levelAt(1, pt.x, pt.y)[0];
+      return { site: i, holder: h, region: this.levelAt(3, pt.x, pt.y)[0], mine: h >= 0 ? t.hmine[h] : 0, land: this.eoutAt(pt.x, pt.y) > 0 };
+    };
     // a region's name lies inside its own region, across as few cells as it can, off the seams of a holder's land (the gold border of
     // yours above all) and off the lanes: sampled at five points along its middle
     const lie = (b, rid) => {
@@ -1019,14 +1204,19 @@ export class Galaxy {
     const c = this.mini, t = this.terr; if (!c || !t) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round((c.clientWidth || 278) * dpr), ch = Math.round((c.clientHeight || 146) * dpr); if (cw > 0 && ch > 0 && (c.width !== cw || c.height !== ch)) { c.width = cw; c.height = ch; }
     const m = this.miniMap(), W = c.width, H = c.height, base = document.createElement('canvas'); base.width = W; base.height = H; const ctx = base.getContext('2d'), img = ctx.createImageData(W, H), px = img.data;
-    const own = new Int32Array(W * H).fill(-2), realm = new Int32Array(W * H).fill(-2);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const wx = m.minX + (x + .5 - m.ox) / m.k, wy = m.maxY - (y + .5 - m.oy) / m.k; if (this.eoutAt(wx, wy) <= 0) continue; const s = this.siteAt(wx, wy); if (s < 0) continue; own[y * W + x] = t.sh[s]; realm[y * W + x] = t.sr[s]; }
+    // each pixel's holder and realm read from the territory's raster as the map draws it; where a holder's edge rounds a corner the
+    // ground between is drawn as a seam
+    const own = new Int32Array(W * H).fill(-2), realm = new Int32Array(W * H).fill(-2), gap = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const wx = m.minX + (x + .5 - m.ox) / m.k, wy = m.maxY - (y + .5 - m.oy) / m.k; if (this.eoutAt(wx, wy) <= 0) continue;
+      const r = this.levelAt(0, wx, wy)[0]; if (r < 0) continue; const [h, e] = this.levelAt(1, wx, wy); own[y * W + x] = h; realm[y * W + x] = r; gap[y * W + x] = e < 0 ? 1 : 0;
+    }
     const ivory = rgb01('#E3D3A4');
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, o = i * 4, h = own[i]; if (h === -2) continue;
-      const hc = this.holderCol[t.hk[h]] || { kind: 0 }; let c3 = hc.kind ? hc.fill : [.55, .6, .7], a = hc.kind === 2 ? .62 : hc.kind ? .38 : .12;
+      const hc = (h >= 0 && this.holderCol[t.hkey[h]]) || { kind: 0 }; let c3 = hc.kind ? hc.fill : [.55, .6, .7], a = hc.kind === 2 ? .62 : hc.kind ? .38 : .12;
       const nb = [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1];
-      const edge = nb.some(j => j < 0 || own[j] === -2), seam = nb.some(j => j >= 0 && own[j] !== -2 && own[j] !== h), rseam = nb.some(j => j >= 0 && realm[j] !== -2 && realm[j] !== realm[i]);
+      const edge = nb.some(j => j < 0 || own[j] === -2), seam = gap[i] || nb.some(j => j >= 0 && own[j] !== -2 && own[j] !== h), rseam = nb.some(j => j >= 0 && realm[j] !== -2 && realm[j] !== realm[i]);
       if (edge && t.rk[realm[i]] === 'reach') { c3 = ivory; a = .9; } else if (edge) { c3 = hc.kind ? hc.line : [.6, .65, .75]; a = .6; } else if (rseam) { c3 = [0, 0, 0]; a = .85; } else if (seam) { c3 = c3.map(v => v * .35); a = Math.max(a, .55); }
       px[o] = c3[0] * 255; px[o + 1] = c3[1] * 255; px[o + 2] = c3[2] * 255; px[o + 3] = a * 255;
     }
