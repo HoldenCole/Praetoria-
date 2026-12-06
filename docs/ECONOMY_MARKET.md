@@ -605,3 +605,51 @@ would earn there). Filters: possible now, the trade, the region, and those that 
 venture's cost over its earnings at this year's prices, as for a building (docs/BUILDINGS.md, "What a building yields"). Belt claims list
 those within reach first: the lanes from the nearest world of the house (`ClaimOption.Lanes`), a claim one lane off or nearer being in
 reach.
+
+## 19. One figure for each price, worth and payback (2026-12-06)
+
+From docs/PERSONA_PLAYTEST.md, round 1, area K: the economic player found "numbers that disagree". Each figure below now has one
+definition, and every screen that shows it reads that definition. Tests: `tests/R1ExchangeKTests.cs`.
+
+- **The terms of trade, with their working** (`TradeTerms`, `src/Core/Presentation/TradeTerms.cs`). The Exchange's headline shows the
+  house's spread on both sides ("+4% · −15%": what it pays and gets against the market's price). The tooltip names each law, edict or
+  estate that moves the price to buy. Each quote shows its working ("784, +15% for your spread, −10% free trade (your tariffs law)"). The
+  "narrows it to 10%" line names the Free Market, the Free Port and the Patronage Office, and where each may be built. It also says that a
+  world's free-port decree is a harbour law and does not narrow the spread, and the line goes once the house has a market. The card of
+  each of those buildings says that it opens your own market.
+- **The market's price is the settled price.** There is one price for a good in a year. The table, the venture list and trade between
+  houses all read it. The quote says it is the price the year settled at, and that the house's own orders move the price it pays.
+- **A plate's sum is the sum charged.** The Buy and Sell plates, the confirmation (`BuyGoodCommand.Said`) and the charge are the same
+  quote to the single credit. A share purchase or sale is paid to the single credit (`ShareQuote.Exact`, `Unit` and `LevyExact`): every
+  share of the lot at the tooltip's price, and the levy on the whole.
+- **One worth for a venture** (`Economy.VentureWorth`). The full worth is six years of earnings at this year's prices, never less than half
+  the venture's cost. A venture founded lately is reckoned at what it cost and rises to its full worth over five years. A venture going
+  years without a profit loses a third of its worth above salvage for each such year. The card, the sale, every bid and the house's wealth
+  read this one figure. The open market pays four-fifths of it, or seven-tenths for a house with a bad name, and never less than salvage
+  (`VentureSystem.MarketPrice`). No private bid is below the open market's price. The card says each rule in words and sets beside this
+  year's earnings what the venture earned when it was last judged.
+- **Paybacks at the price the house would get** (`HouseValue`). EARNS and PAYS BACK on Found a venture, on the House build table and on
+  the system panel's build list are figured at the price the house would really get. That is after its spread and its own weight on the
+  market, given what it already makes. A good the house is short of is valued at what it would otherwise pay. The market-price figure is
+  shown beside it. A venture that would add much to a good the house already floods says so. The Expand plate says what the next level
+  earns, how much more that is, and when it pays back. Investing in prosperity says what the rise is worth in credits over the years it
+  lasts (`Economy.ProsperityWorth`).
+- **Dividends, bonds and loans to the single credit.** The ledger books what the Shares tab forecasts (`CompanySystem.DividendDue`). A war
+  bond pays its stated coupon, 6% of 2,000 being 120 (`CompanySystem.Coupon`). At the peace the bond is repaid on a line of its own in
+  the year's accounts, "War bonds repaid", and it stays listed as repaid for that year. A loan between houses at 10 in the hundred owes
+  10 in the hundred: 500 owes 550, with the odd single credits paid with the last instalment (`Lending.OwedExact`, `HouseLoan.OwedCoin`).
+- **The float's record.** Every change to a company's float is written on its board with its year and who made it (`Company.FloatLog`).
+  The confirmation to incorporate a venture says what moves with the venture, and warns about a standing order to sell that good.
+- **Reports that say what they do.** "An Offer for Shares" sells a third of the house's own ventures, the least worth first, at a quarter
+  over their worth (`sellVentures` effect). The choice names the ventures and their worth. "Read the prospectus" gives the prospectus:
+  the company, who floated it, its earnings and dividend, its yield, the price of a share and the shares on the float. "The Skimmer
+  Magnates" promises the six tanks it gives, and names the Skimmer Fleet that keeps them coming.
+- **Claims and buy-outs.** The belt list keeps its order after a stake, and it marks the house's own belts. It says there is one claim a
+  belt for each house. The Stake plate acts on the belt the pane shows. On the system panel, a rival claim's plate reads "Close House
+  Kessler's claim: 2,600", or "Take …" where the claim would pass to the house.
+- **The home system on House › Estate.** Under the home world's buildings, Estate says how many more slots the system has and on how many
+  other bodies, and how many local laws its worlds may decree. A plate opens the system panel.
+- **Steppers and lots.** A stepper moves by one, by five with shift, or takes a typed number: the lots of goods, of house trade, of shares
+  and of favours. Favours sell in lots, like goods.
+- **Standing orders said at their price.** An order the treasury cannot pay for reads "At this year's price it would cost 1,102; the
+  house cannot pay it now." (`StandingOrders.PreviewSays`).
