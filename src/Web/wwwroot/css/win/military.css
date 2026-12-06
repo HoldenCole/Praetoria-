@@ -124,6 +124,7 @@
 .mo-l { font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; }
 .mf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; margin: .6667rem 0 0; }
 .mf-acts .ui-btn.lit { color: var(--brass-hi); box-shadow: var(--sh-plate), inset 0 -2px 0 var(--brass); }
+.mf-guard { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }   /* a company hired at peace: the system, the term and the order (round 1, J-13) */
 .mf-more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1333rem; margin-left: auto; }
 .mf-tg { height: 1.8667rem; padding: 0 .5333rem; border: 0; background: none; font: 600 .8667rem/1 var(--f-ui); color: var(--brass-ink); cursor: pointer; border-radius: 2px; white-space: nowrap; }
 .mf-tg:hover { color: var(--brass-hi); background: rgba(201,162,74,.08); }

@@ -894,7 +894,7 @@ export class Galaxy {
       el.style.backgroundImage = `url(${c.toDataURL()})`; el.style.setProperty('--rc', col); el.classList.add('drawn');
     }
   }
-  /** The overlays of the console (docs/GALAXY.md, "Map modes"): "hostile", "deposits", "unrest", or null for none. */
+  /** The overlays of the console (docs/GALAXY.md, "Map modes"): "hostile", "deposits", "unrest", "military", or null for none. */
   setOverlay(mode) {
     this.overlay = mode || null; this.paintOverlay();
     if (this.terrMesh) this.terrMesh.material.uniforms.uOver.value = this.overlay ? 1 : 0;
@@ -907,10 +907,12 @@ export class Galaxy {
     const d = this.siteData, m = this.model; if (!d || !m || !this.siteTex) return; const N = m.systems.length; if (d.length < N * 12) return;
     const STANCE = { mine: [0.91, 0.73, 0.29, .34], friend: [0.36, 0.78, 0.42, .42], warm: [0.55, 0.76, 0.5, .24], neutral: [0.62, 0.66, 0.74, .1], cool: [0.88, 0.64, 0.3, .26], hostile: [0.93, 0.42, 0.2, .4], war: [0.88, 0.14, 0.12, .58] };
     const DEP = { helium3: [0.45, 0.72, 0.98], rare_earths: [0.9, 0.84, 0.56], isotopes: [0.98, 0.46, 0.24] };
+    const MIL = { siege: [0.95, 0.25, 0.18], foe: [0.93, 0.45, 0.2], front: [0.85, 0.2, 0.18], supply: [0.36, 0.78, 0.42], fuel: [0.45, 0.72, 0.98] };   // the Military mode (round 1, J-04)
     m.systems.forEach((s, i) => {
       let c = [0, 0, 0, 0];
       if (this.overlay === 'hostile') c = STANCE[s.dip] || c;
       else if (this.overlay === 'deposits' && s.rich > 0) { const k = (s.dep || []).slice().sort((a, b) => (s.depRich?.[b] || 0) - (s.depRich?.[a] || 0))[0]; const col = DEP[k] || [0.8, 0.8, 0.8]; c = [...col, Math.min(.62, .16 + .1 * s.rich)]; }
+      else if (this.overlay === 'military' && MIL[s.milK]) { const k = s.mil || 0; c = [...MIL[s.milK], s.milK === 'siege' || s.milK === 'foe' ? .3 + .34 * k : s.milK === 'front' ? .44 : s.milK === 'supply' ? .22 : .06 + .2 * k]; }
       else if (this.overlay === 'unrest' && s.ownerId) { const r = Math.max(0, Math.min(1, s.restless || 0)); const col = r < .5 ? [0.4 + r * 1.0, 0.75 - r * 0.1, 0.38 - r * 0.3] : [0.9, 0.7 - (r - .5) * 1.1, 0.23 - (r - .5) * 0.2]; c = [...col, .16 + .42 * r]; }
       d.set(c, (2 * N + i) * 4);
     });
@@ -1001,6 +1003,7 @@ export class Galaxy {
         const nb = s.bodyCount || (s.bodies || []).length; if (nb) kv += row('ringed-planet', 'ivory', 'Bodies', `${nb}${s.greatCity ? `, with the great city of ${esc(s.greatCity)}` : ''}`);
         else if (s.greatCity) kv += row('crown', 'brass', 'Great city', esc(s.greatCity));
         if (s.target) kv += row('fleet', 'brass', 'From your fleet', `${s.target} ${s.target === 1 ? 'jump' : 'jumps'}`);
+        if (this.overlay === 'military' && s.milSays) kv += row('military', s.milK === 'supply' ? 'good' : s.milK === 'fuel' ? 'steel' : 'ember', 'At war', esc(s.milSays));
         el.innerHTML = `<div class="hd">${globe(s.planetClass, 30)}<div><div class="nm">${esc(s.name)}</div><div class="sb">${esc(kind)}</div></div></div><div class="kv">${kv}</div><div class="foot">Click to open the system · twice to go into it</div><i class="arr"></i>`;
       }
     } else {

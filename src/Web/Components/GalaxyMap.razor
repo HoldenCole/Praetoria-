@@ -69,9 +69,9 @@
                     @if (move != null && no == null) { var sendRoute = route.ToList(); <Plate Label="@(route.Count > 1 ? "Send it by this route" : $"Send it to {lastName}")" Icon="compass" Primary="true" Small="true" CostIcon="treasury_pool" CostText="1" Tip="@($"Order {selectedFleet.Name} to {lastName}{by}. It costs one treasury action. A right-click on a world does the same." + (route.Count > 1 ? " It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : ""))" OnClick="() => Send(selectedFleet.Id, sendRoute, jumps)" data-send="1" />
                         @if (sel != null && last == sel.SystemId) { string stopId = sel.SystemId; <Plate Label="Stop there and go on" Small="true" Tip="@($"Make {sel.Name} a stop on the way: then pick or right-click the world it sails on to from there. The route is drawn on the map.")" OnClick="() => _stops.Add(stopId)" data-stop="1" /> } }
                     @if (stops.Count > 0 && !selectedFleet.Moving) { <Plate Label="Clear the route" Small="true" Tip="Strike out the stops planned for it" OnClick="() => _stops.Clear()" data-clear-route="1" /> }
-                    @if (selectedFleet.Moving && !selectedFleet.IsAway) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); int back = RecallFleetCommand.YearsBack(selectedFleet);
-                        <Plate Label="@(back == 0 ? "Strike out the order" : $"Call it back ({back} yr)")" Icon="anticlockwise-rotation" Small="true" Locked="@(why != null)" Need="@(why ?? "")" ShowNeed="false"
-                               Tip="@(back == 0 ? "The order was given this year: it is struck out and the fleet stays" : $"It has sailed {Counted.Years(back)}: it takes as long to come back")" OnClick="() => G.Execute(rc)" data-recall="1" /> }
+                    @if (selectedFleet.Moving && !selectedFleet.IsAway) { var rc = new RecallFleetCommand(pid, selectedFleet.Id); var why = rc.Refusal(ctx); bool left = RecallFleetCommand.HasLeft(selectedFleet);
+                        <Plate Label="@(left ? "Call it back" : "Strike out the order")" Icon="anticlockwise-rotation" Small="true" Locked="@(why != null)" Need="@(why ?? "")" ShowNeed="false"
+                               Tip="@RecallFleetCommand.Says(w, selectedFleet)" OnClick="() => G.Execute(rc)" data-recall="1" /> }
                     <button class="ui-btn sm ob-more @(_orders ? "on" : "")" data-fleet-orders="@selectedFleet.Id" aria-expanded="@(_orders ? "true" : "false")" title="The fleet's main orders here: its stance, drill, lay up, merge, detach, and a campaign" @onclick="() => _orders = !_orders"><Icon Name="scroll-quill" Tone="ivory" Size="15" />Orders<Icon Name="chev" Tone="brass" Size="12" Class="ob-more-chev" /></button>
                     <Plate Label="Let it be" Small="true" Tip="Put the fleet down: nothing is ordered" OnClick="() => { _fleetId = null; _stops.Clear(); }" data-deselect="1" />
                 </div>
@@ -661,6 +661,7 @@
         // the overlays' facts (docs/GALAXY.md, "Map modes"): each holder's stance toward you, asked once a holder
         var stances = new Dictionary<string, string>(StringComparer.Ordinal); string mine = w.Protagonist!.HouseId;
         string Dip(string? holder) { if (holder == null) return ""; if (!stances.TryGetValue(holder, out var st)) stances[holder] = st = MapModes.Stance(w, mine, holder); return st; }
+        var mil = G.Turn?.Fleets is { } mfs ? MapModes.Military(w, mfs, mine) : new Dictionary<string, MapModes.MilitaryCell>();   // the Military mode (round 1, J-04)
         var systems = nodes.Select(n =>
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
@@ -692,7 +693,8 @@
                 // the holding's own name, written under the system's where they differ (docs/QOL_PLAYTEST.md, item 5), and the overlays
                 holding = Places.Under(w, n.SystemId), dip = Dip(n.OwnerHouseId), dipSays = MapModes.Say(Dip(n.OwnerHouseId)),
                 rich = n.Deposits == null ? 0 : n.Deposits.Values.Sum(), depRich = n.Deposits ?? new Dictionary<string, int>(),
-                restless = n.OwnerHouseId == null ? 0 : MapModes.Restless(n.Unrest, n.Rebellion > 0) };
+                restless = n.OwnerHouseId == null ? 0 : MapModes.Restless(n.Unrest, n.Rebellion > 0),
+                milK = mil.TryGetValue(n.SystemId, out var mc) ? mc.Kind : "", mil = mc?.Strength ?? 0, milSays = mc?.Says ?? "" };
         }).ToList();
         var lanes = GalaxyProjection.Lanes(w).Select(l =>
         {

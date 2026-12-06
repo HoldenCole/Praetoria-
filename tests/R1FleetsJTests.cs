@@ -566,4 +566,45 @@ public class R1FleetsJTests
         Assert.Equal(Math.Max(0, 2 - bill), FleetSystem.DepotStock(w, "vega"));
         Assert.Equal(tanks - Math.Max(0, bill - 2), vega.Treasury.Helium3);
     }
+
+    // ---------------- J-04: a Military map mode ----------------
+
+    [Fact]
+    public void J04_The_Military_map_mode_colours_sieges_hostile_fleets_fronts_supply_and_the_fuels_reach()
+    {
+        var w = Rings(); var fs = Fleets(); w.Turn = 3; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 4;
+        At(w, "line", "vega", "tessaly", 6); w.House("vega")!.Treasury.Helium3 = 1;   // a navy of six at war burns one a year: a year of fuel, two lanes
+        At(w, "raid", PirateSystem.HouseId, "empty", 5);
+        w.Intel["raid"] = new FleetIntel { FleetId = "raid", SystemId = "empty", Strength = 4, Confidence = 70, TurnObserved = w.Turn };
+        var cells = MapModes.Military(w, fs, "vega");
+        Assert.Equal(MapModes.Front, cells["tessaly"].Kind); Assert.Contains("Midway, House Corwin's, lies a lane off", cells["tessaly"].Says);
+        Assert.Equal(MapModes.Front, cells["mid1"].Kind);
+        Assert.Equal(MapModes.Foe, cells["empty"].Kind); Assert.Equal("Raiders: 4 hulls as reported, 70 in a hundred sure", cells["empty"].Says);   // as reported, not the five it has
+        Assert.Equal(MapModes.FuelReach, cells["prime"].Kind); Assert.Equal("Within the fuel's reach, 2 lanes out: the tanks keep the navy at war 1 year", cells["prime"].Says);
+        w.Sieges["corwin_world"] = new Siege { HoldingId = "corwin_world", BesiegerId = "vega", Turns = 1, Required = 3 };
+        cells = MapModes.Military(w, fs, "vega");
+        Assert.Equal(MapModes.Siege, cells["mid1"].Kind); Assert.Equal("House Vega besieges Midway: 1 of 3 years, 2 years more unless the sky is cleared", cells["mid1"].Says);
+        Assert.Equal(1 / 3.0, cells["mid1"].Strength, 3);
+        w.House("vega")!.Treasury.Helium3 = 0;   // dry: a lane of reach, no more
+        Assert.False(MapModes.Military(w, fs, "vega").ContainsKey("prime"));
+        Assert.Equal(MapModes.MilitaryKinds.Count, MapModes.MilitaryKinds.Select(MapModes.SayMilitary).Where(s => s.Length > 0).Distinct().Count());
+    }
+
+    [Fact]
+    public void J02_Calling_a_fleet_back_says_where_it_turns_and_when_it_is_home()
+    {
+        var w = Rings(); var fs = Fleets(); var ctx = new CommandContext(w, TestContent.Rng()); var r = Content.Fleets;
+        var f = At(w, "first", "vega", "tessaly", 4);
+        new MoveFleetCommand("self", f.Id, "prime", r).Execute(ctx);
+        Assert.False(RecallFleetCommand.HasLeft(f));   // the order given this year: struck out
+        Assert.Equal("The order was given this year: it is struck out and the fleet stays.", RecallFleetCommand.Says(w, f));
+        w.Galaxy!.Systems["far"] = new Praetoria.Core.Galaxy.StarSystem { Id = "far", Name = "Far", RegionId = "core" };
+        w.Galaxy.Lanes.Add(new Praetoria.Core.Galaxy.Hyperlane { A = "prime", B = "far" });
+        f.DestinationId = ""; f.Route.Clear(); f.Waypoints.Clear(); f.Eta = 0;
+        new MoveFleetCommand("self", f.Id, "far", r).Execute(ctx);
+        w.Turn++; fs.Tick(w);   // the rim lane and the main lane are ten months: it stands at Prime, a lane short of Far
+        Assert.True(f.Moving); Assert.Equal("prime", f.SystemId);
+        Assert.True(RecallFleetCommand.HasLeft(f));
+        Assert.StartsWith("It turns back at Prime for Tessaly, 2 lanes, there in the ", RecallFleetCommand.Says(w, f));
+    }
 }

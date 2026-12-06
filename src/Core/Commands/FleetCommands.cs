@@ -136,6 +136,17 @@ public sealed class RecallFleetCommand : ICommand
         var legs = FleetSystem.Plan(w, FleetRules.Default, new Fleet { OwnerId = f.OwnerId, SystemId = f.SystemId, Readiness = f.Readiness, Supply = f.Supply }, f.From);
         return FleetSystem.YearsOf(legs);
     }
+    /// <summary>Has it left where its order found it: then it is called back, else the order is struck out.</summary>
+    public static bool HasLeft(Fleet f) => f.Route.Count > 0 ? f.From.Length > 0 && f.From != f.SystemId : YearsBack(f) > 0;
+    /// <summary>What calling it back does, for the order's tooltip: "It turns back at Midway for Tessaly, 1 lane, there in the summer of year 9."</summary>
+    public static string Says(World w, Fleet f)
+    {
+        if (!HasLeft(f)) return "The order was given this year: it is struck out and the fleet stays.";
+        if (f.Route.Count == 0) { int back = YearsBack(f); return $"It has sailed {Counted.Years(back)}: it takes as long to come back."; }
+        string Name(string id) => w.Galaxy?.System(id)?.Name ?? id;
+        var legs = w.Galaxy == null ? new List<FleetSystem.Leg>() : FleetSystem.Plan(w, FleetRules.Default, new Fleet { OwnerId = f.OwnerId, SystemId = f.SystemId, Readiness = f.Readiness, Supply = f.Supply }, f.From);
+        return legs.Count == 0 ? $"It turns back at {Name(f.SystemId)} for {Name(f.From)}." : $"It turns back at {Name(f.SystemId)} for {Name(f.From)}, {Counted.Lanes(legs.Count)}, there in {legs[^1].When}.";
+    }
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId);

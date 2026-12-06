@@ -59,7 +59,7 @@
                     </span>
                 </div>
             }
-            <p class="box-note">Each class's upkeep is paid from the treasury each year, and every @view.FuelHullsPerUnit hulls burn 1 helium-3 a year at sea. A squadron founded here starts at readiness @Shipyard.NewSquadronReadiness and gains @c.Fleets.ReadinessRecovery a year at anchor.</p>
+            <p class="box-note">Each class's upkeep is paid from the treasury each year, and helium-3 is burned a unit a year for every @(2 * view.FuelHullsPerUnit) hulls in port, every @view.FuelHullsPerUnit at rest near home and every @(view.FuelHullsPerUnit / FleetSystem.FuelAtSea) under way. A squadron founded here starts at readiness @Shipyard.NewSquadronReadiness and gains @c.Fleets.ReadinessRecovery a year at anchor.</p>
 
             <div class="box-sec"><h3>On the slips</h3><span class="yd-n">@view.Slips.Count</span></div>
             @if (view.Slips.Count == 0) { <p class="yd-none" data-yard-slips="0">Nothing is on the slips.</p> }

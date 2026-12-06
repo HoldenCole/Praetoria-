@@ -5,8 +5,8 @@ using Praetoria.Core.Galaxy;
 namespace Praetoria.Core.Presentation;
 
 /// <summary>
-/// The map's three overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
-/// and where the worlds are restless. Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
+/// The map's four overlays (docs/QOL_PLAYTEST.md, item 21; docs/GALAXY.md, "Map modes"): who is hostile to you, where the deposits lie,
+/// where the worlds are restless, and the war (round 1, J-04). Each colours a system's cell by what is said here, so the map, its key and its tooltips agree.
 /// </summary>
 public static class MapModes
 {
@@ -42,4 +42,62 @@ public static class MapModes
 
     /// <summary>How restless a world is for the Unrest mode, from 0 to 1: the unrest itself, out of 100, any rebellion at the top.</summary>
     public static double Restless(int unrest, bool rebellion) => rebellion ? 1 : Math.Clamp(unrest / 100.0, 0, 1);
+
+    // ---------------- the Military mode (round 1, J-04) ----------------
+
+    /// <summary>What the Military mode colours a system by, the first that holds: a siege in it, a hostile fleet your captains report there,
+    /// a front (a world of yours and an enemy's a lane apart), your fleets' supply, and the reach of the fuel in your tanks.</summary>
+    public const string Siege = "siege", Foe = "foe", Front = "front", Supplied = "supply", FuelReach = "fuel";
+    /// <summary>The kinds in the order the key lists them.</summary>
+    public static readonly IReadOnlyList<string> MilitaryKinds = new[] { Siege, Foe, Front, Supplied, FuelReach };
+    /// <summary>One system under the Military mode: its kind, how strongly it is coloured (0 to 1), and the line its note says.</summary>
+    public sealed record MilitaryCell(string Kind, double Strength, string Says);
+    /// <summary>The lanes a navy at war makes in a year, for the fuel's reach: two, on the rim's common lanes.</summary>
+    public const int FuelLanesAYear = 2, FuelReachMost = 8;
+
+    /// <summary>A kind in words, for the key.</summary>
+    public static string SayMilitary(string kind) => kind switch
+    {
+        Siege => "a siege, by its clock", Foe => "hostile fleets, by their hulls as reported", Front => "a front: yours and an enemy's a lane apart",
+        Supplied => "your fleets are in supply", FuelReach => "within your fuel's reach at war", _ => ""
+    };
+
+    /// <summary>The Military mode's colour for every system it touches (others are left out): sieges with their clock, hostile fleets by
+    /// what your captains report (fogged by intelligence, as the map's own marks are), fronts, supply from your worlds, depots and campaign,
+    /// and how far the helium-3 in your tanks and depots carries the navy at war (the years it lasts at the war's rate, two lanes a year).</summary>
+    public static Dictionary<string, MilitaryCell> Military(World w, FleetSystem fs, string mine)
+    {
+        var cells = new Dictionary<string, MilitaryCell>(StringComparer.Ordinal); var g = w.Galaxy; if (g == null) return cells;
+        var nodes = GalaxyProjection.Nodes(w); var byId = nodes.ToDictionary(n => n.SystemId, StringComparer.Ordinal);
+        var enemies = w.EnemiesOf(mine).ToHashSet();
+        string Name(string? house) => house == PirateSystem.HouseId ? "Raiders" : w.House(house ?? "")?.Name ?? house ?? "";
+        void Put(string sys, string kind, double strength, string says) { if (!cells.ContainsKey(sys)) cells[sys] = new MilitaryCell(kind, Math.Clamp(strength, 0, 1), says); }
+        foreach (var s in w.Sieges.Values.OrderBy(s => s.HoldingId, StringComparer.Ordinal))
+        {
+            if (w.Holding(s.HoldingId) is not { SystemId.Length: > 0 } h) continue;
+            int left = Math.Max(0, s.Required - s.Turns);
+            Put(h.SystemId, Siege, s.Turns / (double)Math.Max(1, s.Required), $"{Name(s.BesiegerId)} besieges {h.Name}: {s.Turns} of {Counted.Years(s.Required)}, " + (left == 0 ? "it falls this year unless the sky is cleared" : $"{Counted.Years(left)} more unless the sky is cleared"));
+        }
+        foreach (var at in GalaxyProjection.Fleets(w).Where(f => !f.IsPlayer && (f.OwnerHouseId == PirateSystem.HouseId || enemies.Contains(f.OwnerHouseId))).GroupBy(f => f.SystemId).OrderBy(x => x.Key, StringComparer.Ordinal))
+        {
+            int hulls = at.Sum(f => f.Strength); var top = at.OrderByDescending(f => f.Strength).ThenBy(f => f.FleetId, StringComparer.Ordinal).First();
+            Put(at.Key, Foe, 0.25 + hulls / 30.0, $"{Name(top.OwnerHouseId)}: {Counted.Hulls(hulls)} as reported, {top.Confidence} in a hundred sure" + (at.Count() > 1 ? $", in {Counted.Fleets(at.Count())}" : ""));
+        }
+        foreach (var n in nodes.Where(n => n.OwnerHouseId != null && (n.OwnerHouseId == mine || enemies.Contains(n.OwnerHouseId!))).OrderBy(n => n.SystemId, StringComparer.Ordinal))
+        {
+            var across = g.Neighbors(n.SystemId).Select(x => byId.GetValueOrDefault(x)).FirstOrDefault(o => o?.OwnerHouseId != null && (n.OwnerHouseId == mine ? enemies.Contains(o.OwnerHouseId!) : o.OwnerHouseId == mine));
+            if (across != null) Put(n.SystemId, Front, 0.6, n.OwnerHouseId == mine ? $"A front: {across.Name}, {Name(across.OwnerHouseId)}'s, lies a lane off" : $"A front: {Name(n.OwnerHouseId)}'s, a lane from your {across.Name}");
+        }
+        foreach (var n in nodes.Where(n => fs.InSupply(w, mine, n.SystemId)).OrderBy(n => n.SystemId, StringComparer.Ordinal)) Put(n.SystemId, Supplied, 0.5, "In supply: your fleets are fed here");
+        // the fuel's reach: from every world of yours, as many lanes as the tanks and depots keep the navy at war, two lanes a year
+        var plan = FuelPlan.For(w, fs.Rules, mine, 0);
+        int stock = (w.House(mine)?.Treasury.Helium3 ?? 0) + plan.Depot, years = plan.BillAtWar <= 0 ? FuelReachMost : stock / plan.BillAtWar;
+        int range = Math.Clamp(years * FuelLanesAYear, 1, FuelReachMost);
+        var dist = new Dictionary<string, int>(StringComparer.Ordinal); var q = new Queue<string>();
+        foreach (var n in nodes.Where(n => n.OwnerHouseId == mine).OrderBy(n => n.SystemId, StringComparer.Ordinal)) { dist[n.SystemId] = 0; q.Enqueue(n.SystemId); }
+        while (q.Count > 0) { var cur = q.Dequeue(); if (dist[cur] >= range) continue; foreach (var x in g.Neighbors(cur).OrderBy(x => x, StringComparer.Ordinal)) if (!dist.ContainsKey(x)) { dist[x] = dist[cur] + 1; q.Enqueue(x); } }
+        string reach = plan.BillAtWar <= 0 ? "the navy burns nothing at war" : years == 0 ? "the tanks keep the navy at war less than a year" : $"the tanks keep the navy at war {Counted.Years(years)}";
+        foreach (var (sys, d) in dist.OrderBy(x => x.Key, StringComparer.Ordinal)) Put(sys, FuelReach, 0.5 - 0.4 * d / Math.Max(1, range), "Within the fuel's reach, " + (d == 0 ? "at a world of yours" : Counted.Lanes(d) + " out") + $": {reach}");
+        return cells;
+    }
 }

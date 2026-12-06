@@ -178,7 +178,7 @@ pulse, and lists the regions by ring with allegiance (⚜) and lawlessness (☠)
 
 ## Map modes and orders on the map
 
-Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds three overlays; a button puts
+Built 2026-12-05 (docs/QOL_PLAYTEST.md, items 4, 5 and 21). The console's second row holds four overlays; a button puts
 its overlay on and the same button takes it off, and one overlay is on at a time. Each tints every world in the
 territory's own shading (row three of the sites texture, `uOver` in `js/space.js`), brings the map in to its opening
 distance if it is drawn back further, and sets a key of its colours over the console. Core says what each world is (`Presentation/MapModes.cs`).
@@ -190,6 +190,10 @@ distance if it is drawn back further, and sets a key of its colours over the con
   richer (`MapModes.Richness`); a system with none stays dark.
 - **Unrest**: how restless each held world is, quiet green to restless amber to red near revolt or in rebellion
   (`MapModes.Restless`).
+- **Military** (round 1 of the persona loop, J-04): sieges by their clock, hostile fleets by their hulls as your captains report
+  them, the fronts (a world of yours and an enemy's a lane apart), where your fleets are in supply, and how far the helium-3 in your
+  tanks and depots carries the navy at war, two lanes a year (`MapModes.Military`); the first of these that holds colours a
+  system, and its note says it under "At war".
 
 A holding whose name differs from its system's has its own name in smaller letters under the system's
 (`Places.Under`), and is called by both elsewhere, "The Lion's March · Greywater" (`Places.Holding`).

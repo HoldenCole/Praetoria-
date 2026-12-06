@@ -18,6 +18,7 @@ public class TriumphAtTheGateTests
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), scenario), (ulong)seed);
         var tc = new TurnController(w, Content); tc.BeginTurn(); w.Protagonist!.Age = Math.Min(w.Protagonist.Age, 45);
+        w.WorldCounters.Remove(TriumphSystem.LeaveKey(w.Protagonist!.HouseId));   // the Old Lion's standing leave to stand in absence (round 1, J-09) is not what these tests are of
         return (tc, w, w.Protagonist!, w.House(w.Protagonist!.HouseId)!, new CommandContext(w, TestContent.Rng()));
     }
     /// <summary>A fleet of the house under this commander, its crews already theirs, lying at <paramref name="at"/> (else a world of the house that is not the capital).</summary>
