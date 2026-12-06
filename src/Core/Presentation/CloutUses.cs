@@ -14,7 +14,7 @@ namespace Praetoria.Core.Presentation;
 public static class CloutUses
 {
     /// <summary>Each act that takes clout from the store, and how much.</summary>
-    public static List<(string what, int clout)> Of(ContentDatabase content) => new()
+    public static List<(string what, int clout)> Of(ContentDatabase content) => new List<(string what, int clout)>
     {
         ("bring a suit before the courts", LadderSystem.BringClout),
         ("answer a suit with one of your own", LadderSystem.CounterClout),
@@ -22,7 +22,7 @@ public static class CloutUses
         ("demand that the holder of a world make way", content.Holdings.Provinces.DemandInfluenceWorld),
         ("charter one of your ventures as a company on the Exchange", content.Exchange.Rules.IncorporateInfluence),
         ("use a company's golden share", content.Exchange.Rules.GoldenInfluence),
-    };
+    }.Concat(SpendCloutCommand.Kinds.Select(k => ($"buy {SpendCloutCommand.Name(k)}, once a year", SpendCloutCommand.Price(k)))).ToList();   // what clout buys outright (round 1, F)
 
     /// <summary>The list in words, with what a unit fetches sold in private: "It is spent to bring a suit before the courts (2 clout); ...
     /// Sold in private, a unit fetches 400 credits. Decrees and edicts spend this year's influence, not clout."</summary>

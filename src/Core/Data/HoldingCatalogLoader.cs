@@ -171,7 +171,8 @@ public static class HoldingCatalogLoader
         Cost = ParseResources(el, "cost"), Yield = ParseResources(el, "yield"), Upkeep = ParseResources(el, "upkeep"), BuildTurns = ConditionParser.Int(el, "buildTurns", 1),
         MinTitleRank = ConditionParser.Int(el, "minTitleRank", 0), IsMegastructure = ConditionParser.Bool(el, "megastructure", false), On = ConditionParser.OptStr(el, "on", ""), City = ConditionParser.OptStr(el, "city", ""), NotHome = ConditionParser.Bool(el, "notHome", false), Defense = Dbl(el, "defense"), Depot = ConditionParser.Bool(el, "depot", false),
         Prosperity = ConditionParser.Int(el, "prosperity", 0), Unrest = ConditionParser.Int(el, "unrest", 0), Population = ConditionParser.Int(el, "population", 0),
-        Legitimacy = ConditionParser.Int(el, "legitimacy", 0), Glory = ConditionParser.Int(el, "glory", 0)
+        Legitimacy = ConditionParser.Int(el, "legitimacy", 0), Glory = ConditionParser.Int(el, "glory", 0),
+        Seats = ConditionParser.Int(el, "seats", 0), Loyalty = ConditionParser.Int(el, "loyalty", 0), Effect = ConditionParser.OptStr(el, "effect", ""), Amount = ConditionParser.Int(el, "amount", 0)
     };
 
     private static HoldingSpec ParseSpec(JsonElement el) => new()

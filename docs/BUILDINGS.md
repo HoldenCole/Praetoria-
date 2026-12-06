@@ -456,3 +456,43 @@ with what each lacks, and a row locked for want of goods offers "Buy the shortfa
 row's tooltip says it in words: "Yields 400 credits a year and costs 100 credits to keep: +300 credits clear, +300 at this year's prices". The Begin plate warns when the
 yearly shares would take the year ahead below nothing (docs/MONEY.md, "When the money traps itself"). Prices move, so a payback is
 this year's: the same building can pay back in 12 years one year and 15 the next.
+
+## Works worth a great treasury (2026-12-06)
+
+From the round 1 persona reports (brief F): a rich house had nothing that returned better than ten years, and nothing military to spend
+on. Six works in `content/holdings/works.json` carry an `effect` and an `amount` (`WorkDef.Effect`, `WorkDef.Amount`), and the house
+that holds the system's world has what they do (`GreatWorks`, `src/Core/Systems/GreatWorks.cs`):
+
+| Work | Cost (books) | What it does |
+|---|---|---|
+| House bank (one a house, rank 2) | 160 + 30 materials | lends to the Reach at 15 in the hundred of its cost a year: three quarters of that when no house is short of coin, five quarters when all are; in a year the Exchange crashes one bank in three fails: a fifth of its cost is lost and it lends nothing for two years |
+| Listed exchange (one in the Reach, at the capital) | 300 + 60 materials | a fee of 15 in the hundred on what the merchants bought and sold last year (counter `reach_traded`) |
+| Trade hub (a system of three lanes or more) | 110 + 40 materials | narrows the holder's spread by 3 points (never below 2) and brings 5 a lane a year |
+| Muster ground | 12 + 10 materials | the house may muster 10 more men |
+| Fortress | 100 + 60 materials + 6 men | the world's walls count double against a storm, and the odds are on its card |
+| Fleet academy (one a house) | 140 + 30 materials | the house's fleets recover 5 more readiness a year, and its admirals gain a point of tactics a year, up to 8 |
+
+So the first three cost 10,000 to 40,000 credits, and what they bring is counted in the build list's "a year" and PAYS BACK
+(`BuildYields.OfWork` adds `GreatWorks.Expected`). In a probe of the merchant's start a bank paid back in 8 to 11 years and a hub in 10
+to 16 (sooner where more lanes meet); the exchange pays back as fast as the Reach trades, and a merchant who trades much speeds it. All
+four great works take four years to build. Their income is a ledger line of its own (kinds `interest` and `tolls`), so the books reconcile. A
+work's card also says what else it gives: seats in the Senate (a forum 1, a senate precinct 2), a governor's loyalty (the governor's
+palace +20), legitimacy, unrest, and what the effect does (`GreatWorks.Says`). What a house holds is counted again each year as it opens
+and whenever a work is finished (counters `gw_spread:<house>`, `gw_muster:<house>`, `gw_ready:<house>`, `gw_fort:<system>`,
+`gw_failed:<work>`). A bank's failure is a hash of the work and the year: no dice.
+
+## Belt claims (2026-12-06)
+
+From the round 1 persona reports: a belt claim paid back in about two years, and buildings in 16 to 48, so the build list was a trap.
+Now:
+
+- **The stake follows the belt.** Staking a claim costs the venture book's least (`claimCredits` 8, `claimMaterials` 4) or five years
+  of what the claim would bring up at this year's prices, whichever is more (`ClaimSystem.StakeCost`, `StakeYears`). A rare-earth belt
+  costs 4,000 to 14,000 credits to stake; a poor one the least. Every claim worth staking pays back in about five years.
+- **A crowded belt yields less.** Each claim in a belt yields its share: what one claim would bring up, times 3 over the number of claims
+  plus 2 (`Economy.ClaimShare`), never less than 1. The second claim in a belt takes the stake price down with it.
+- **The keep is real.** A claim costs 2 a year to keep, up from 1.
+- **The Exchange says it.** The belt claims table gives what a claim there would bring up a year (`ClaimSystem.Expected`, which the
+  ledger then shows, to the unit: a test holds it), and the order bar its stake and when it pays back.
+- A world holder buying out a claim pays twice what staking it would cost now, not twice the least.
+

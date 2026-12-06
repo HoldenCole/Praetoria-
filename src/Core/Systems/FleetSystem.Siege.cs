@@ -54,7 +54,7 @@ public sealed partial class FleetSystem
     public static (int hulls, int readiness, double attack, int guard, int chance) StormOdds(World w, Holding h, string besieger, int walls)
     {
         var fleets = Stormers(w, h, besieger).ToList(); int hulls = fleets.Sum(f => f.Strength);
-        double attack = fleets.Sum(f => f.Strength * f.Readiness / 100.0); int guard = StormWallWeight * Math.Max(1, walls);
+        double attack = fleets.Sum(f => f.Strength * f.Readiness / 100.0); int guard = (int)Math.Round(StormWallWeight * Math.Max(1, walls) * (1 + GreatWorks.FortressPct(w, h.SystemId) / 100.0));   // a fortress's walls count more (GreatWorks)
         int readiness = hulls == 0 ? 0 : (int)Math.Round(100 * attack / hulls);
         int chance = attack <= 0 ? 0 : Math.Clamp((int)Math.Round(100 * attack / (attack + guard)), StormMin, StormMax);
         return (hulls, readiness, attack, guard, chance);

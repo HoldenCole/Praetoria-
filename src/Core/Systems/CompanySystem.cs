@@ -298,12 +298,20 @@ public sealed partial class CompanySystem
 
     // ---------------------------------------------------------------- the board
 
+    /// <summary>A house other than the director that holds this share of a company (in the hundred) has a say on its board: no new shares
+    /// are floated without it, and it is paid its share of every dividend.</summary>
+    public const int BlockPct = 20;
+    /// <summary>The house, not the director, that holds a fifth or more of a company, the largest first.</summary>
+    public static House? Blocker(World w, Company co) =>
+        co.Holders.Where(kv => kv.Key != co.ControllerId && kv.Key != Company.Public && kv.Value * 100 >= BlockPct * Math.Max(1, co.Shares)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .Select(kv => w.House(kv.Key)).FirstOrDefault(h => h != null);
     public string? FloatRefusal(World w, string houseId, Company? co, int n)
     {
         if (co == null || co.Chartered) return "no such company";
         if (co.ControllerId != houseId) return "you do not direct it";
         if (n <= 0) return "nothing offered";
         if (co.LastFloat == w.Turn) return "it has floated shares this year already";
+        if (Blocker(w, co) is { } fifth) return $"{fifth.Name} holds a fifth of it and will not see its share thinned";   // docs/ECONOMY_MARKET.md, "Buying into another house's company"
         int max = Math.Max(1, co.Shares * Rules.FloatMaxPct / 100); if (n > max) return $"no more than {max} new shares a year";
         return co.Price < 0.1 ? "nobody would buy them" : null;
     }
@@ -312,7 +320,7 @@ public sealed partial class CompanySystem
     /// <summary>New shares are sold to the public at a discount. The coin goes into the company, not its director's purse.</summary>
     public int Float(World w, Company co, int n)
     {
-        int cash = FloatProceeds(co, n); co.Cash += cash; co.Shares += n; co.Holders[Company.Public] = co.HeldBy(Company.Public) + n; co.LastFloat = w.Turn; co.Flow -= n / 2.0;
+        int cash = FloatProceeds(co, n); co.Cash += cash; co.Shares += n; co.Holders[Company.Public] = co.HeldBy(Company.Public) + n; co.LastFloat = w.Turn; co.Flow -= n / 2.0; co.FloatedSince += n;
         var by = w.House(co.ControllerId);
         if (co.ControllerId != w.Protagonist?.HouseId && co.HeldBy(Company.Public) == n) { Mark(w, FloatedFlag); w.WorldCounters[FloatedTurnKey(co.Id)] = w.Turn; }
         NoteFloat(w, co, $"{(by != null ? by.Name : "Its board")} floated {SharesSaid(n)} new and raised {Money.Credits(cash)} for the company.");
@@ -334,7 +342,7 @@ public sealed partial class CompanySystem
     /// <summary>The company buys its own shares off the float with its own cash and cancels them: every holder's share grows.</summary>
     public void Buyback(World w, Company co, int n)
     {
-        int cost = BuybackCost(co, n); co.Cash -= cost; co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Shares -= n; co.Flow += n / 2.0;
+        int cost = BuybackCost(co, n); co.Cash -= cost; co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Shares -= n; co.Flow += n / 2.0; co.BoughtBackSince += n;
         NoteFloat(w, co, $"The company bought back {SharesSaid(n)} off the float for {Money.Credits(cost)} of its cash and cancelled them.");
         w.Log($"{co.Name} buys back {n} of its shares and cancels them.");
         Recontrol(w, co);
@@ -357,7 +365,7 @@ public sealed partial class CompanySystem
     /// <summary>The cash the company is sitting on, above a small reserve, is paid out to every holder by their shares, at once.</summary>
     public void SpecialDividend(World w, Company co)
     {
-        int pot = co.Cash - Reserve; if (pot <= 0) return; co.Cash -= pot;
+        int pot = co.Cash - Reserve; if (pot <= 0) return; co.Cash -= pot; co.SpecialSince += pot;
         foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) PayHolder(w, kv.Key, pot * kv.Value / Math.Max(1, co.Shares));
         w.Log($"{co.Name} pays a special dividend of {Money.Credits(pot)}.");
     }
@@ -597,6 +605,10 @@ public sealed partial class CompanySystem
             capAfter += co.Price * co.Shares;
             double pct = before > 0 ? (co.Price / before - 1) * 100 : 0;
             co.Cause = CauseOf(w, co, pct, flow, outlook, earnings, earnedWas, m.Confidence - confWas);
+            // the year's books, for the company's accounts on the Exchange (docs/ECONOMY_MARKET.md, "Over time")
+            co.Accounts.Add(new CompanyYear { Year = w.Turn, Earnings = co.LastEarnings, Dividend = pay + co.SpecialSince, Cash = co.Cash, Price = (int)Math.Round(co.Price * Money.PerUnit), Shares = co.Shares,
+                Floated = co.FloatedSince, BoughtBack = co.BoughtBackSince, DirectorPct = co.Shares > 0 ? co.HeldBy(co.ControllerId) * 100 / co.Shares : 0, FloatPct = co.Shares > 0 ? co.HeldBy(Company.Public) * 100 / co.Shares : 0 });
+            co.FloatedSince = 0; co.BoughtBackSince = 0; co.SpecialSince = 0;
             if (best.co == null || pct > best.pct) best = (co, pct); if (worst.co == null || pct < worst.pct) worst = (co, pct);
             // a rival with a tenth of a company you direct is public knowledge
             if (mine != null && co.ControllerId == mine && co.Holders.Any(kv => kv.Key != mine && kv.Key != Company.Public && !IsPerson(kv.Key) && kv.Value * 100 >= co.Shares * r.PublicStakePct)) w.WorldFlags.Add(StakeFlag);

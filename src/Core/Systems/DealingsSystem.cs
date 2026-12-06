@@ -38,7 +38,7 @@ public sealed class DealingsSystem
     public const int OthersThreatenAt = -20, OthersThreatenOneIn = 4;
 
     // a loan at interest
-    public static readonly int[] LoanSizes = { 5, 10, 20, 40 };
+    public static readonly int[] LoanSizes = { 5, 10, 20, 40, 80, 150 };   // the two largest for a house that wants a loan for a build, a war or a dowry (Borrowing)
     public static readonly int[] LoanRates = { 10, 20, 30 };
     public const int LoanYears = 5, ShortAt = 10, BearsShort = 10, BearsPinched = 20, BearsInTheRed = 30, PinchedAt = 5, LoanIncomeYears = 2;
     public const int KindRateRegard = 4, FairRateRegard = 1, HardRateRegard = -1, ForgiveRegard = 10, PressRegard = 8, DefaultYears = 3, DefaultLegitimacy = 4, DefaultRegard = 10, RepaidRegard = 2;
@@ -570,7 +570,7 @@ public sealed class DealingsSystem
         if (SenateActs.LendRefusal(w, mine.Id, ratePct) is { } usury) return usury;   // the cap binds a lender of the Reach, whoever it lends to
         if (WealthSystem.WontTake(w, me!, head) is { } wont) return wont;
         if (LoanOwedBy(w, theirs!.Id) is { } has) return has.LenderId == mine.Id ? $"they owe you {OwedCredits(has)} already" : $"they owe {OwedCredits(has)} to {w.House(has.LenderId)?.Name ?? "another house"}: a second lender wants the first paid";
-        if (theirs.Treasury.Credits >= ShortAt) return $"{theirs.Name} is not short of coin: it holds {Money.Held(theirs.Treasury)}, and borrows only under {Money.Show(ShortAt)}";
+        if (theirs.Treasury.Credits >= ShortAt && Borrowing.Want(w, theirs) == null) return $"{theirs.Name} is not short of coin: it holds {Money.Held(theirs.Treasury)}, and borrows only under {Money.Show(ShortAt)}";   // (or for a build, a war or a dowry that outruns its coin: Borrowing)
         if (ratePct > Bears(theirs)) return $"{head.Name} will not pay {ratePct} in the hundred: with {Money.Held(theirs.Treasury)} in hand, {Bears(theirs)} is the most it bears";
         int owed = Lending.Owed(w, amount, ratePct, mine.Id, theirs.Id), income = Income(w, theirs);
         if (owed > LoanIncomeYears * income) return $"{theirs.Name} takes in {Money.Credits(income)} a year and could not repay {Money.Show(owed)}: {(LendMost(w, theirs, ratePct, mine) is > 0 and var most ? $"it would borrow {Money.Show(most)} at the most" : "it can borrow nothing")}";

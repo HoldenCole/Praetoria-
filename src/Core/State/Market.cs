@@ -31,6 +31,12 @@ public sealed class GoodState
     public string Cause { get; set; } = "";
     /// <summary>Recent prices, oldest first.</summary>
     public List<double> History { get; set; } = new();
+    /// <summary>Where the market aimed the price at the last reckoning, and the factor of each cause in it (as logarithms), so the next
+    /// year's move can be split into what changed (docs/ECONOMY_MARKET.md, "Why a price moved").</summary>
+    public double Target { get; set; }
+    public Dictionary<string, double> Factors { get; set; } = new();
+    /// <summary>The year's move by cause, in whole per cent of last year's price, largest first: they add up to the move the note says.</summary>
+    public Dictionary<string, int> Parts { get; set; } = new();
 
     // ---- cornering (docs/ECONOMY_MARKET.md, "Cornering a good"): who held the most of all there is at the last reckoning
     /// <summary>The house that held the largest share of all there is of the good, if that share was a third or more; "" otherwise.</summary>
@@ -51,6 +57,8 @@ public sealed class MarketState
     public Dictionary<string, GoodState> Goods { get; set; } = new();
     /// <summary>The turn the markets were last reckoned.</summary>
     public int LastTick { get; set; } = -1;
+    /// <summary>Everyone on the Reach's worlds when the markets opened: the Reach's own demand grows with its people from here (0 = not yet counted).</summary>
+    public int PopRef { get; set; }
     public GoodState? Good(string id) => Goods.TryGetValue(id, out var g) ? g : null;
 
     // ---- the Exchange (stage C): one number for how the Reach's money feels, and an index of every listed share

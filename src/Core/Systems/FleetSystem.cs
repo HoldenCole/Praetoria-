@@ -226,7 +226,7 @@ public sealed partial class FleetSystem
                 if (f.Eta <= 0) { f.SystemId = f.DestinationId; f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; Arrive(w, f); SailOn(w, f); }
             }
             else if (f.LaidUp) f.Readiness = 0;   // no crews: it gains nothing while it lies there
-            else f.Readiness = Math.Clamp(f.Readiness + _rules.ReadinessRecovery + CaptainDrills(w, f) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId), 0, 100);   // the Reach's law, for the fleets of the Reach: not the raiders', the nations' or a house's that has broken away (docs/SENATE.md, docs/BREAKAWAY.md)
+            else f.Readiness = Math.Clamp(f.Readiness + _rules.ReadinessRecovery + CaptainDrills(w, f) + GreatWorks.Readiness(w, f.OwnerId) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId), 0, 100);   // the Reach's law, for the fleets of the Reach: not the raiders', the nations' or a house's that has broken away (docs/SENATE.md, docs/BREAKAWAY.md)
             ReadinessBook.Note(w, f, why, was);
         }
 
@@ -1196,7 +1196,7 @@ public sealed partial class FleetSystem
     private int Rested(World w, Fleet f, int years)
     {
         if (f.LaidUp) return 0; if (f.Moving || years <= 0) return f.Readiness;
-        int perYear = _rules.ReadinessRecovery + CaptainDrills(w, f) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId);
+        int perYear = _rules.ReadinessRecovery + CaptainDrills(w, f) + GreatWorks.Readiness(w, f.OwnerId) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId);
         int r = f.Readiness; for (int i = 0; i < years; i++) r = Math.Clamp(r + perYear, 0, 100); return r;
     }
 

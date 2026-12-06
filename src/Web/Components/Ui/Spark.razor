@@ -1,8 +1,16 @@
-@* A sparkline for a table column (docs/VISUAL_SYSTEM.md 4.13): twelve years in 64 by 18, a 1.5px line, green when the last is up. *@
-<svg class="ui-spark" viewBox="0 0 64 18" preserveAspectRatio="none" aria-hidden="true"><polyline points="@Points" fill="none" stroke="@(Color.Length > 0 ? Color : Rising ? "#8cc47e" : "#e0553f")" stroke-width="1.5" vector-effect="non-scaling-stroke" /></svg>
+@* A sparkline for a table column (docs/VISUAL_SYSTEM.md 4.13): twelve years in 64 by 18, a 1.5px line, green when the last is up.
+   Given OnClick it is a button that opens the chart it stands for (the Exchange's "Over time", docs/ECONOMY_MARKET.md). *@
+@if (OnClick.HasDelegate)
+{
+    <button type="button" class="ui-spark-btn" title="@Tip" @onclick="OnClick" @onclick:stopPropagation="true">@Line()</button>
+}
+else { @Line() }
 @code {
     [Parameter] public IReadOnlyList<double> Values { get; set; } = Array.Empty<double>();
     [Parameter] public string Color { get; set; } = "";
+    [Parameter] public string Tip { get; set; } = "";
+    [Parameter] public EventCallback OnClick { get; set; }
+    private RenderFragment Line() => @<svg class="ui-spark" viewBox="0 0 64 18" preserveAspectRatio="none" aria-hidden="true"><polyline points="@Points" fill="none" stroke="@(Color.Length > 0 ? Color : Rising ? "#8cc47e" : "#e0553f")" stroke-width="1.5" vector-effect="non-scaling-stroke" /></svg>;
     private bool Rising => Values.Count < 2 || Values[^1] >= Values[0];
     private string Points
     {

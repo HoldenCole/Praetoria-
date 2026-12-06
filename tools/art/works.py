@@ -137,9 +137,18 @@ WORKS = {
     "great_exchange": "the inside of a colossal trading exchange hall under a glass vault, tiers of galleries, glowing boards, crowds far off",
     "lode_pit": "a gigantic terraced open-pit mine seen from its rim, spiral roads descending into the pit, tiny ore trucks, the lights of a city along the far rim, dusk",
     "institute_halls": "a stern military academy of grey stone towers and parade grounds on a cliff, cadets drawn up far off, banners, cold morning light",
+    # the great works of round 1 (docs/BUILDINGS.md, "Works worth a great treasury"): until they are painted, each has a stand-in copied
+    # from the picture named in STAND_IN, so the build list shows something; a painting run replaces them
+    "house_bank": "a grand banking house of dark stone and bronze doors in a colony city, a vaulted counting hall glimpsed through tall windows, lamplight, evening",
+    "listed_exchange": "a vast trading floor under a great glass dome in a capital city, tiers of galleries, glowing price boards, crowds far off, golden light",
+    "trade_hub": "a great orbital trade station where many space lanes meet, freighters docking at long arms, cargo pods, lights, deep space",
+    "muster_ground": "a wide parade ground outside a colony city, ranks of recruits drilling far off, tents, banners, dust in morning light",
+    "fortress": "a massive star fortress of thick stone and steel walls with gun towers on a ridge above a colony city, searchlights, dusk",
+    "fleet_academy": "a naval academy of white towers beside a shipyard dock with a training warship in orbit above, cadets on a terrace far off, morning light",
 }
+STAND_IN = {"house_bank": "mint", "listed_exchange": "great_exchange", "trade_hub": "caravanserai", "muster_ground": "proving_ground", "fortress": "citadel", "fleet_academy": "institute_halls"}
 # things that are in space: the model reaches for a sea and a shore unless it is told not to
-SPACE = {"skimmer_fleet", "orbital_batteries", "fleet_anchorage", "waystation", "customs_cordon", "relay_beacon", "patrol_base", "minefields", "belt_foundry", "prospectors_exchange",
+SPACE = {"trade_hub", "skimmer_fleet", "orbital_batteries", "fleet_anchorage", "waystation", "customs_cordon", "relay_beacon", "patrol_base", "minefields", "belt_foundry", "prospectors_exchange",
          "hidden_dock", "rare_earth_diggings", "orbital_ring", "dyson_lattice", "sun_foundry", "gate_anchor", "grand_arsenal", "lighthouse", "breakers_yard", "lode_works", "flare_harvesters",
          "twin_crown", "orbital_traffic", "outworks", "defence_grid", "orbital_foundry", "ring_habitat", "comet_watch", "retreat", "moon_port", "moon_fort", "listening_post", "the_aegis", "storm_tap"}
 NEG_SPACE = ", sea, ocean, water, waves, lake, shore, boat, sailing ship, battleship, warship at sea, clouds, mountains, horizon"

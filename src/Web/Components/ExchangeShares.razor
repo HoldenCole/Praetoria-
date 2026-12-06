@@ -63,11 +63,13 @@ else
         {
             bool wc = !sel.Chartered && !sel.Directed && (sel.Held + Qty(sel.Id)) * 2 > sel.Shares;
             <p class="ex-cause" data-company-cause="@sel.Id"><b>@sel.Name:</b> @sel.SectorName@(sel.OutlookPct != 0 ? $" ({(sel.OutlookPct > 0 ? "+" : "−")}{Math.Abs(sel.OutlookPct)}% outlook)" : "") · @(sel.Directed ? "you direct it" : $"directed by {sel.ControllerName}")@(sel.MonopolyName.Length > 0 ? $" · monopoly of {sel.MonopolyName}" : ""). @Cap(sel.Cause)@(sel.Stakes.Count > 0 ? " · held by " + string.Join(", ", sel.Stakes.Select(s => $"{s.HouseName} {s.Pct}%")) : "")@(sel.Description.Length > 0 ? " · " + sel.Description : "")@(sel.Ventures.Count > 0 ? " · owns " + string.Join(", ", sel.Ventures) : "")@(wc && sel.GoldenShare ? " · its founder may refuse a takeover once" : "")</p>
+            @if (w.Company(sel.Id) is { } shown) { <CompanyBooks Company="shown" Accounts="@sel.Directed" /> }
         }
     </div>
     </ChildContent>
 </Section>
 
+<WouldBorrow Bonds="true" />
 @if (directed.Count > 0)
 {
     <Section Title="Your boards" Count="@directed.Count.ToString()" Info="A company you direct: more than half of its shares are the house's. You set its dividend, float new shares, buy its own back, pay in coin, pay out its cash, or wind it up. Enlarge its ventures on the Ventures tab: the company pays from its own cash.">
@@ -200,7 +202,8 @@ else
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
     private static string BuyTip(ShareQuote q, CompanyLine c, int n, bool wouldControl) =>
-        $"{Money.Exact(q.Unit)} a share with your order's weight: {n} at {Money.Exact(q.Unit)} is {Money.Exact((long)q.Unit * n)}" + (q.LevyExact > 0 ? $", and {Money.Exact(q.LevyExact)} the levy, {Money.Exact(q.Exact)} in all" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "");
+        $"{Money.Exact(q.Unit)} a share with your order's weight: {n} at {Money.Exact(q.Unit)} is {Money.Exact((long)q.Unit * n)}" + (q.LevyExact > 0 ? $", and {Money.Exact(q.LevyExact)} the levy, {Money.Exact(q.Exact)} in all" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "")
+        + (c.Directed || c.Chartered ? "" : $"\nA fifth ({(c.Shares * CompanySystem.BlockPct + 99) / 100} shares): a say on its board, so its director floats no new shares without you, and a fifth of its dividends. More than half ({c.Shares / 2 + 1}): you direct it. You hold {c.Held}.");
     /// <summary>A war bond's line: its coupon while it stands, or what came back when the war ended (K-13).</summary>
     private static string BondSays(BondLine b)
     {

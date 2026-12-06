@@ -730,7 +730,7 @@ public static partial class LadderSystem
             var c = w.Char(m.CharacterId);
             if (c is not { Alive: true } || c.Flags.Contains(LifeSystem.FrailChar)) { w.Magistrates.Remove(m); continue; }
             m.HouseId = c.HouseId;
-            if (offices.Rung(m.OfficeId) is { Stipend: > 0 } rung && house != null && c.HouseId == house.Id) c.Purse += rung.Stipend;
+            if (offices.Rung(m.OfficeId) is { Stipend: > 0 } rung && house != null && c.HouseId == house.Id) { c.Purse += rung.Stipend; AnnalsSystem.Earned(w, house.Id, AnnalsSystem.OfficesTally, rung.Stipend); }
         }
         using (Diagnostics.Perf.Time("ladder:business")) Business(w, offices, policy); using (Diagnostics.Perf.Time("ladder:duties")) Duties(w, offices, policy); using (Diagnostics.Perf.Time("ladder:courts")) Courts(w, offices); using (Diagnostics.Perf.Time("ladder:patrons")) Patrons(w); OthersCampaign(w, offices);
         if (p is not { Alive: true } || house == null) return;

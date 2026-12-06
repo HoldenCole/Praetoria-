@@ -61,7 +61,7 @@
                 @foreach (var cl in claims)
                 {
                     string clid = cl.Id; var co = w.House(cl.OwnerId); var brings = eco?.Compute(w, cl.OwnerId).Lines.FirstOrDefault(l => l.Kind == "claim" && l.Source == cl.Name)?.Delta;
-                    var buy = new BuyOutClaimCommand(me.Id, cl.Id, G.Content!.Businesses); string? buyNo = buy.Refusal(ctx); int price = ClaimSystem.Price(w, G.Content!.Businesses, cl, house);
+                    var buy = new BuyOutClaimCommand(me.Id, cl.Id, G.Content!.Businesses, G.Content!.Holdings); string? buyNo = buy.Refusal(ctx); int price = ClaimSystem.Price(w, G.Content!.Businesses, cl, house, G.Content!.Holdings);
                     bool closes = w.Holdings.Values.Any(x => x.IsClaim && x.SystemId == sys.Id && x.OwnerId == house.Id);
                     <div class="sw-cost" data-claim="@clid">
                         <span><b>@(co?.Name ?? "A house")</b> <span class="muted small">· brings it @(brings == null || brings.IsEmpty() ? "nothing this year" : Bundle(brings) + " a year") · owes you nothing</span></span>

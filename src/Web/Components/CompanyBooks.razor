@@ -1,0 +1,37 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* A company's price over the years (docs/ECONOMY_MARKET.md, "Over time"), and, for one you direct, its books year by year: what it
+   earned, what it paid out, the cash it kept, its price as the year closed, the shares in issue, those floated and bought back, and how
+   they were held. Under the Shares tab's table, for the company chosen in it. *@
+@{
+    var w = G.World!; var c = G.Content!; var data = OverTime.SharePrice(w, c, Company);
+}
+<div class="ex-books" data-company-books="@Company.Id">
+    <div class="ui-chart-head"><h4>@Company.Name: a share's price</h4><small>@Money.Show(Company.Price) a share now</small></div>
+    <Chart Data="data" Height="7.5" Key="@("share:" + Company.Id)" EmptyLine="The company has no price yet: it is reckoned as the year turns." />
+    @if (Accounts)
+    {
+        <div class="ui-chart-head"><h4>Its books, year by year</h4><small>credits; the shares in issue and how they were held as the year closed</small></div>
+        @if (Company.Accounts.Count == 0) { <p class="hs-note">Its first year's books close as the year turns.</p> }
+        else
+        {
+            <div class="ui-chart-table-wrap ex-books-wrap">
+                <table class="ui-chart-table" data-company-accounts="@Company.Accounts.Count">
+                    <thead><tr><th>Year</th><th title="What its ventures earned it">Earned</th><th title="Dividends and any special payment, to every holder">Paid out</th><th title="Cash in hand as the year closed">Cash</th><th title="A share's price as the year closed">Price</th><th title="Shares in issue">Shares</th><th title="New shares sold to the public in the year">Floated</th><th title="Shares bought back and cancelled in the year">Bought back</th><th title="What the director held, and the public float, in the hundred">Held</th></tr></thead>
+                    <tbody>
+                        @foreach (var a in Enumerable.Reverse(Company.Accounts))
+                        {
+                            <tr><td>@a.Year</td><td>@Signed(a.Earnings)</td><td>@Money.Show(a.Dividend)</td><td>@Money.Show(a.Cash)</td><td>@Money.Show(a.Price / (double)Money.PerUnit)</td><td>@a.Shares</td><td>@(a.Floated > 0 ? a.Floated.ToString() : "–")</td><td>@(a.BoughtBack > 0 ? a.BoughtBack.ToString() : "–")</td><td>you @a.DirectorPct%, float @a.FloatPct%</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public Praetoria.Core.State.Company Company { get; set; } = default!;
+    /// <summary>Show its books: a company the player directs.</summary>
+    [Parameter] public bool Accounts { get; set; }
+    private static string Signed(int v) => v < 0 ? "−" + Money.Show(-v) : Money.Show(v);
+}

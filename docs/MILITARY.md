@@ -973,6 +973,21 @@ Expeditions against the foreign nations (docs/FOREIGN_NATIONS.md) fight with thi
 the fleet, the house's flag factor, the nation's committed strength on the other side. Victories abroad count for
 valour and the Achilles like victories at home; a commander at the front risks the same doubled death.
 
+## Expeditions at peace (2026-12-06)
+
+From the round 1 persona reports (brief F): a rich house at peace had nothing military to spend on. Three things now:
+
+- **An expedition beyond the Reach** (`SendVoyageCommand`, `src/Core/Commands/VoyageCommands.cs`): 60 books and 10 helium-3, sent from
+  the Ledger's "To spend on". Only while the Reach is at peace abroad and the house at war with no one, and one at a time. The ships
+  come home as the next year opens with a find (4 exotics, 6 rare earths and 2 glory) about 40 times in the hundred, a nation's goodwill
+  (+15 to its regard for the Reach, and a glory) about 30, and otherwise charts and a glory. Which, and which nation, is a hash of the
+  house and the year: no dice. Counter `voyage:<house>` (the year it comes home).
+- **A fortress** (docs/BUILDINGS.md, "Works worth a great treasury"): the world's walls count double against a storm
+  (`FleetSystem.StormOdds` times one plus `GreatWorks.FortressPct`), and the work's card gives the storm's odds against the walls with it
+  and without.
+- **A fleet academy**: the house's fleets recover 5 more readiness a year (both places readiness recovers in `FleetSystem`), and each of
+  its admirals gains a point of tactics a year, up to 8.
+
 ## Still to come
 Stage 2: the Military screen's stance, loadout, style, supply and loyalty controls; the battle brief in the outliner;
 supply shading on the map; a dozen situations. Then the Republic's parties, consuls and generals (docs/REPUBLIC.md) and

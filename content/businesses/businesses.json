@@ -88,9 +88,9 @@
     }
   ],
   "finance": {
-    "//": "The standing loan: borrow loanPrincipal, owe loanRepay, pay loanInstalment a turn whether the ledger can bear it or not. A belt claim costs claimCredits + claimMaterials. An investment spends investCredits for +investProsperity on a holding.",
+    "//": "The standing loan: borrow loanPrincipal, owe loanRepay, pay loanInstalment a turn whether the ledger can bear it or not. A belt claim costs at least claimCredits + claimMaterials, and five years of what it brings up where that is more (ClaimSystem.StakeCost). An investment spends investCredits for +investProsperity on a holding.",
     "loanPrincipal": 20, "loanRepay": 26, "loanInstalment": 4,
-    "claimCredits": 6, "claimMaterials": 4,
+    "claimCredits": 8, "claimMaterials": 4,
     "investCredits": 6, "investProsperity": 15
   }
 }

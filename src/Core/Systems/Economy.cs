@@ -78,6 +78,9 @@ public sealed class Economy
         int belt = holding.IsClaim ? world.Galaxy?.System(holding.SystemId)?.Belt ?? 0 : 0;
         var ring = world.Galaxy != null && holding.SystemId.Length > 0 ? world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)) : null;
         int lawless = Lawlessness(world, holding);
+        // each further claim in a belt yields less (docs/BUILDINGS.md, "Belt claims"); a claim not yet staked (a probe) counts itself, so the
+        // card's figure is what the ledger books once it stands (ClaimSystem.Expected)
+        int crowd = holding.IsClaim ? ClaimsIn(world, holding.SystemId) + (world.Holdings.ContainsKey(holding.Id) ? 0 : 1) : 1;
         var depSys = world.Galaxy?.System(holding.SystemId);
         foreach (var r in Resource.All)
         {
@@ -103,6 +106,7 @@ public sealed class Economy
             if (v > 0 && besieged) v /= 2;                                            // a blockade halves what gets through (GDD §6)
             if ((r == Resource.Credits || r == Resource.Materials) && v > 0 && lawless > 0) v = v * (200 - lawless) / 200;   // raiders on the lanes take their cut (GDD §19 the rim)
             if (r == Resource.Manpower && v > 0) v = v * (100 - holding.Unrest) / 100; // unrest taxes people (GDD §17)
+            if (v > 0 && crowd > 1) v = ClaimShare(v, crowd);
             d.Add(r, v);
         }
         return d;
@@ -131,6 +135,8 @@ public sealed class Economy
         if (v > 0) { int was = v; v = v * (50 + claim.Prosperity) / 100; if (v != was) steps.Add($"prosperity {claim.Prosperity} makes it {v} (it is {was} at 50)"); }
         if (v > 0 && world.Sieges.ContainsKey(claim.Id)) { v /= 2; steps.Add($"a blockade halves it to {v}"); }
         if (v > 0 && lawless > 0) { int was = v; v = v * (200 - lawless) / 200; if (v != was) steps.Add($"the raiders on its lanes (lawlessness {lawless}) take it to {v}"); }
+        int crowd = ClaimsIn(world, claim.SystemId);
+        if (v > 0 && crowd > 1) { int was = v; v = ClaimShare(v, crowd); if (v != was) steps.Add($"{crowd} claims share the belt, which takes it to {v}"); }
         return string.Join("; ", steps) + ".";
     }
 
@@ -231,6 +237,7 @@ public sealed class Economy
         }
         // standing trade deals between houses (docs/WEALTH.md, "Trade between houses"): the year's goods one way, the credits the other
         foreach (var (source, delta) in HouseTradeSystem.LedgerLines(world, houseId, _deliveries)) ledger.Add(source, HouseTradeSystem.LedgerKind, delta);
+        foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 
         if (fleets != null)
         {
@@ -238,6 +245,11 @@ public sealed class Economy
             foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); ledger.Add(f.Office ? f.Name + " (office)" : f.Name, "fleet", d); }
             int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) ledger.Add("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel });
         }
+        // the men raised last year past what the worlds can muster were hired out to the free companies and the houses: what they fetch,
+        // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the
+        // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
+        if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && HireFetch(world, men) is > 0 and var fetch)
+            ledger.Add($"{(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year, hired out", HireKind, new Resources { Credits = fetch });
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
         if (world.Boosts.Contains(MoneySettings.DoubleIncome) && world.Protagonist?.HouseId == houseId)
         { int again = ledger.Lines.Where(l => l.Delta.Credits > 0).Sum(l => l.Delta.Credits); if (again > 0) ledger.Add("a second income (begun with)", "boost", new Resources { Credits = again }); }
@@ -440,9 +452,26 @@ public sealed class Economy
     public const int StandDownShare = 4;
     /// <summary>The most manpower a house can hold: one for each of the people of its worlds, and never less than
     /// <see cref="MusterFloor"/>. One world does not keep a hundred million under arms.</summary>
+    public const string HireKind = "hire"; public const int HirePct = 85;
+    /// <summary>The men a house's worlds raised past the muster cap in the last year's reckoning, to be hired out this year.</summary>
+    public static string HiredKey(string houseId) => "hired:" + houseId;
+    /// <summary>What hiring out so many men fetches: the market's price of manpower, less the brokers' cut, a man.</summary>
+    public static int HireFetch(World world, int units) => units <= 0 ? 0 : (int)Math.Round(units * (world.Market?.Good(Resource.Manpower)?.Price ?? 0) * HirePct / 100.0);
+    /// <summary>The men the house's worlds raise this year past what they can muster (none kept above the cap, none lost), and what hiring
+    /// them out fetches: the market's price of manpower, less the brokers' cut, a man.</summary>
+    public static (int units, int credits) HireOut(World world, House house, int net, int cap)
+    {
+        int had = house.Treasury.Manpower, units = Math.Max(0, had + net - Math.Max(cap, had));
+        return (units, HireFetch(world, units));
+    }
+    /// <summary>The claims staked in a system's belt, by every house.</summary>
+    public static int ClaimsIn(World world, string systemId) => world.Holdings.Values.Count(h => h.IsClaim && h.SystemId == systemId);
+    /// <summary>What a claim brings up of a good when <paramref name="crowd"/> claims share its belt: all of it alone, three quarters of it
+    /// with two, three fifths with three, half with four (to the nearest unit, never nothing).</summary>
+    public static int ClaimShare(int units, int crowd) => crowd <= 1 ? units : Math.Max(1, (int)Math.Round(units * 3.0 / (crowd + 2), MidpointRounding.AwayFromZero));
     public static int MusterCap(World world, string houseId) => Math.Max(MusterFloor, world.HoldingsOf(houseId).Where(h => h.IsPlanet).Sum(h => h.Population));
     /// <summary>The same, with what the garrison cities and breadbasket cities of its worlds add (docs/CITIES.md).</summary>
-    public static int MusterCap(World world, string houseId, Data.HoldingCatalog? cat) => MusterCap(world, houseId) + (cat != null ? CitySystem.Muster(world, cat, houseId) : 0);
+    public static int MusterCap(World world, string houseId, Data.HoldingCatalog? cat) => MusterCap(world, houseId) + (cat != null ? CitySystem.Muster(world, cat, houseId) : 0) + GreatWorks.MusterBonus(world, houseId);
     /// <summary>Where a house's manpower stands after a year: what it had and what the year brought, but not past the cap by
     /// the year's gain, and with a share of any excess already held standing down.</summary>
     public static int MusterSettle(int had, int net, int cap)
@@ -565,6 +594,7 @@ public sealed class Economy
             house.Treasury.Add(ledger.Net); if (ledger.Coin != 0) house.Treasury.AddCoin(ledger.Coin);
             // a house keeps under arms no more than its worlds can muster (the owner, 2026-11-21: "there should 100% be a cap")
             int cap = MusterCap(world, house.Id, _catalog), settled = MusterSettle(manpowerBefore, ledger.Net.Manpower, cap);
+            int unmusteredHere = 0;
             if (settled != house.Treasury.Manpower)
             {
                 // said once, and again only when the most the worlds can muster has changed by a tenth (docs/QOL_PLAYTEST.md, item 2: it
@@ -573,14 +603,17 @@ public sealed class Economy
                 {
                     world.WorldCounters[MusterToldKey] = cap;
                     long folk = Presentation.Census.CitizensOf(world, house.Id);   // a house with no worlds has no citizens to speak of (round 1, A-08: "their 0 citizens")
-                    world.Tell("info", folk > 0 ? $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(folk)} citizens can keep under arms. It grows only as they do."
-                        : $"The house holds no world, so it can muster no more: manpower stands at {cap}, all it can keep under arms without citizens of its own.", "house", house.Id);
+                    world.Tell("info", folk > 0 ? $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(folk)} citizens can keep under arms. It grows only as they do. The men raised past it are hired out, and what they fetch comes in next year."
+                        : $"The house holds no world, so it can muster no more: manpower stands at {cap}, all it can keep under arms without citizens of its own. The men raised past it are hired out, and what they fetch comes in next year.", "house", house.Id);
                 }
                 // what the worlds could not muster was never made: the exchanges are told, or they would read it as men used up
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;
-                house.Treasury.Manpower = settled;
+                house.Treasury.Manpower = settled; unmusteredHere = Math.Max(0, unmustered);
             }
             Presentation.TheStart.Booked(world, house.Id, ledger);   // the first turn's ledger, line by line, for the start explained (E-10)
+            // and hired out: what they fetch is next year's ledger line (above)
+            if (unmusteredHere > 0 && !World.Outsider(house.Id)) world.WorldCounters[HiredKey(house.Id)] = unmusteredHere; else world.WorldCounters.Remove(HiredKey(house.Id));
+            if (house.Id == world.Protagonist?.HouseId) { Booked = ledger; BookedTurn = world.Turn; }   // the year's books by source, for the charts (AnnalsSystem)
             if (house.Id == world.Protagonist?.HouseId) foreach (var r in Resource.All) world.WorldCounters[Presentation.YearInBrief.LedgerKey(r)] = ledger.Net.Get(r);   // what the standing ledger really brought this year: last year's accounts read it
             if (house.Debt > 0) house.Debt = Math.Max(0, house.Debt - Lending.InstalmentOf(world, house, _ventures.Finance));
             if (house.Debt == 0) { house.LenderId = ""; house.LoanInstalment = 0; }
@@ -606,6 +639,10 @@ public sealed class Economy
         HouseTradeSystem.Settled(world, _deliveries); _deliveries = null;
         Reckon(world);
     }
+    /// <summary>The ledger the player's house was booked as the year last turned, and the turn it was: what the charts' income by source
+    /// reads (AnnalsSystem). Not saved: the books close it into the annals within the same turn.</summary>
+    public Ledger? Booked { get; private set; }
+    public int BookedTurn { get; private set; } = -1;
     /// <summary>What each house-to-house loan pays in the year being accrued; null outside it, when a ledger is a forecast.</summary>
     private Dictionary<HouseLoan, int>? _dues;
     /// <summary>What each standing trade deal delivers in the year being accrued; null outside it.</summary>

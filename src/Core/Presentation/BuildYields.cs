@@ -61,6 +61,7 @@ public static class BuildYields
             y.Set(r, (d.Deposit == r ? d.Yield.Get(r) * Math.Max(1, sys?.Deposit(r) ?? 0) : d.Yield.Get(r)) * level);
             keep.Set(r, d.Upkeep.Get(r) * level); net.Set(r, y.Get(r) - keep.Get(r));
         }
+        if (sys != null && GreatWorks.Expected(w, d, sys.Id) is > 0 and var more) { y.Credits += more; net.Credits += more; }   // a bank's interest, an exchange's fee, a hub's trade
         return new BuildYield(y, keep, net, Economy.WorthOf(w, net), Economy.WorthOf(w, d.Cost));
     }
 
@@ -86,7 +87,7 @@ public static class BuildYields
     }
 
     /// <summary>What else it does, that the ledger does not count: defence, a depot, room for people, calm, prosperity, legitimacy.</summary>
-    public static string Besides(SystemWorks.Buildable b, TradeRules? t = null)
+    public static string Besides(SystemWorks.Buildable b, TradeRules? t = null, World? w = null, string systemId = "")
     {
         var parts = new List<string>();
         if (b.Work is { } d)
@@ -97,6 +98,9 @@ public static class BuildYields
             if (d.Prosperity != 0) parts.Add($"prosperity {(d.Prosperity > 0 ? "+" : "−")}{Math.Abs(d.Prosperity)}");
             if (d.Unrest != 0) parts.Add(d.Unrest < 0 ? $"unrest −{-d.Unrest} a year" : $"unrest +{d.Unrest} a year");
             if (d.Legitimacy > 0) parts.Add($"legitimacy +{d.Legitimacy} when finished");
+            if (d.Seats > 0) parts.Add($"weight in the Senate +{d.Seats}");
+            if (d.Loyalty > 0) parts.Add($"the world's governor's loyalty +{d.Loyalty}");
+            if (d.Effect.Length > 0 && w != null) parts.Add(GreatWorks.Says(w, d, systemId));
         }
         else if (b.Building is { } bd)
         {

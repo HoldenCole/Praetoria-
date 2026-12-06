@@ -390,6 +390,7 @@ public static class SystemWorks
         }
         else if (FreeSlots(w, cat, sys, body) <= 0) return Slots(w, cat, sys, body) == 0 ? "nothing but a great work can be built here" : "no free slot here: development, rank and cleared ground open more";
         if (def.MinTitleRank > 0 && (titles?.RankOf(house.Title) ?? Progression.Title.RankOf(house.Title)) < def.MinTitleRank) return "needs a greater rank";
+        if (GreatWorks.Refusal(w, def, systemId) is { } gw) return gw;
         var first = ProjectSystem.Split(def.Cost, def.BuildTurns).First;
         return house.Treasury.CanAfford(first) ? null : !explain ? "needs more" : $"{house.Treasury.Short(first)}{(def.BuildTurns > 1 ? " to begin" : "")}";
     }
@@ -405,6 +406,10 @@ public static class SystemWorks
         w.BodyWorks.Add(work);
         if (def.Legitimacy != 0) LegitimacyBook.Move(w, house, def.Legitimacy, LegitimacyBook.Works, "A work finished: " + def.Name);
         if (def.Glory != 0) house.Glory += def.Glory;
+        if (def.Seats != 0) house.SphereInfluence["senate"] = house.SphereInfluence.GetValueOrDefault("senate") + def.Seats;   // weight in the Senate (docs/BUILDINGS.md)
+        if (def.Loyalty != 0 && w.PlanetOf(systemId) is { } seat && w.Char(seat.GovernorId) is { Alive: true } gov && Economy.HeadOf(w, house) is { } head && gov.Id != head.Id)
+        { var rel = w.Relationship(gov.Id, head.Id); rel.Disposition = Math.Clamp(rel.Disposition + def.Loyalty, -100, 100); }
+        GreatWorks.Raised(w, def, house.Id, systemId);
         w.WorldCounters[BuiltCounter] = w.Counter(BuiltCounter) + 1; bool wonder = def.IsMegastructure;
         if (wonder) { w.WorldCounters[WondersCounter] = w.Counter(WondersCounter) + 1; w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1; }   // (the old counter and flag: an event and the epilogue read them)
         if (house.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(BuiltFlag); if (wonder) { w.WorldFlags.Add(WonderFlag); w.WorldFlags.Add("megastructure_raised"); } }

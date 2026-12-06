@@ -77,6 +77,34 @@ public sealed class MarketSystem
         return sums;
     }
 
+    /// <summary>What the nations beyond the Reach buy of it this year (docs/ECONOMY_MARKET.md, "Used by"): a nation at peace and not hostile
+    /// imports what its entry names; one at war or closed buys nothing.</summary>
+    public double Exports(World w, string good)
+    {
+        double sum = 0;
+        foreach (var n in w.Nations)
+        {
+            var d = _nations.Def(n.Id); if (d == null || !d.Imports.TryGetValue(good, out var units)) continue;
+            if (n.AtWar || n.Disposition <= NationsClosedAt) continue;
+            sum += units;
+        }
+        return sum;
+    }
+
+    /// <summary>Everyone on the Reach's worlds: what its own appetite for goods grows with.</summary>
+    public static int ReachPopulation(World w) => w.Holdings.Values.Where(h => h.IsPlanet && !World.Outsider(h.OwnerId)).Sum(h => Math.Max(0, h.Population));
+    /// <summary>The works that stand in the Reach, on every body of every system.</summary>
+    public static int WorksStanding(World w) => w.BodyWorks.Count;
+    /// <summary>How much the Reach's own appetite has grown since the markets opened: half the growth of its people, and a two-hundredth more
+    /// for each work that stands, between four-fifths and half as much again.</summary>
+    public static double Growth(World w)
+    {
+        int pop0 = w.Market?.PopRef ?? 0; double people = pop0 <= 0 ? 0 : 0.5 * (ReachPopulation(w) / (double)pop0 - 1);
+        return Math.Clamp(1 + people + 0.005 * WorksStanding(w), 0.8, 1.5);
+    }
+    /// <summary>The Reach's own demand for a good this year, apart from what the houses' ledgers burn: its least demand, grown.</summary>
+    public static double OwnDemand(World w, GoodDef d) => d.MinDemand * Growth(w);
+
     /// <summary>What the nations beyond the Reach ship in this turn: a nation at peace and not hostile exports; a subdued one, twice as much.</summary>
     public double Imports(World w, string good)
     {
@@ -107,12 +135,14 @@ public sealed class MarketSystem
         foreach (var d in _trade.Market.Goods)
         {
             var g = m.Goods[d.Id]; var (produced, needed) = ledgers[d.Id];
-            double supply = d.MinDemand + produced + Imports(w, d.Id), demand = (d.MinDemand + needed) * (1 + d.WarPct * wars / 100.0);
+            m.PopRef = Math.Max(1, ReachPopulation(w));
+            double supply = d.MinDemand + produced + Imports(w, d.Id), demand = (d.MinDemand + needed + Exports(w, d.Id)) * (1 + d.WarPct * wars / 100.0);
             g.SupplyShort = g.SupplyLong = supply; g.DemandShort = g.DemandLong = demand;
             g.Stock = g.StockRef = TargetStock(d, rules, g); g.LastTotal = Total(w, d.Id); g.LastProduction = produced; g.LastConsumption = needed;
             // a good the Reach is short of from the first day opens at its premium, so the first year is not a false alarm
             g.Deficit = needed <= 0 ? 0 : Math.Clamp((needed - produced - Imports(w, d.Id)) / needed, 0, 1);
             g.Price = d.Base * (1 + rules.DeficitPct / 100.0 * g.Deficit); g.History = new List<double> { g.Price }; g.Cause = "the markets open";
+            g.Target = g.Price; g.Factors = new Dictionary<string, double> { [PartShort] = Math.Log(1 + rules.DeficitPct / 100.0 * g.Deficit) };   // the shortfall's share of where the price opens, so the first year's move is split from here
         }
         m.LastTick = w.Turn;
     }
@@ -127,6 +157,8 @@ public sealed class MarketSystem
         if (w.Market == null || w.Market.Goods.Count == 0) { Seed(w); }
         var m = Of(w, _trade.Market); var rules = _trade.Market.Rules; var ledgers = Ledgers(w); int wars = WarsOf(w); var mine = w.Protagonist?.HouseId;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike") || f.StartsWith("price_slump")).ToList()) w.WorldFlags.Remove(f);
+        // what the Reach traded on its exchanges this year, for a listed exchange's fee (GreatWorks)
+        w.WorldCounters[GreatWorks.TradedKey] = (int)Math.Round(_trade.Market.Goods.Sum(d => (m.Goods[d.Id].Bought + m.Goods[d.Id].Sold) * m.Goods[d.Id].Price));
         foreach (var d in _trade.Market.Goods)
         {
             var g = m.Goods[d.Id]; var (produced, needed) = ledgers[d.Id];
@@ -145,31 +177,53 @@ public sealed class MarketSystem
             // conservation: what the houses hold changed by production less consumption, plus what they bought, less what they sold
             double consumed = Math.Max(needed, produced - unkept - (total - g.LastTotal) + (g.Bought - g.Sold));
             consumed = Math.Min(consumed, needed + Math.Max(8, g.LastTotal));   // an event that empties a treasury is not a year's appetite
-            double supply = d.MinDemand + produced + imports, demand = (d.MinDemand + consumed) * (1 + d.WarPct * wars / 100.0);
+            double warMult = 1 + d.WarPct * wars / 100.0;
+            // the Reach's own appetite grows with its people and its works (docs/ECONOMY_MARKET.md, "Used by"), and the nations at peace buy of it
+            if (m.PopRef <= 0) m.PopRef = Math.Max(1, ReachPopulation(w));
+            double supply = d.MinDemand + produced + imports, demand = (OwnDemand(w, d) + consumed + Exports(w, d.Id)) * warMult;
             double prevSupplyLong = g.SupplyLong, prevDemandLong = g.DemandLong;
             // the first years teach the market what is usual for this world (the opening estimate knows upkeep, not building): the long
             // average learns as fast as the short one until the fifth year, so an opening is not read as a shock
             int longPct = w.Turn <= WarmUpTurns ? rules.ShortPct : rules.LongPct;
+            // what the demand averages would be had this year no war in it: the share of the year's pressure that is the war's (the price
+            // note splits the move into its causes with figures, docs/ECONOMY_MARKET.md, "Why a price moved")
+            double dsCalm = g.DemandShort + (demand / warMult - g.DemandShort) * rules.ShortPct / 100.0, dlCalm = g.DemandLong + (demand / warMult - g.DemandLong) * longPct / 100.0;
             g.SupplyShort += (supply - g.SupplyShort) * rules.ShortPct / 100.0; g.SupplyLong += (supply - g.SupplyLong) * longPct / 100.0;
             g.DemandShort += (demand - g.DemandShort) * rules.ShortPct / 100.0; g.DemandLong += (demand - g.DemandLong) * longPct / 100.0;
-            double pressure = (g.DemandShort / Math.Max(0.01, g.DemandLong)) / Math.Max(0.01, g.SupplyShort / Math.Max(0.01, g.SupplyLong));
+            double supplyRatio = Math.Max(0.01, g.SupplyShort / Math.Max(0.01, g.SupplyLong));
+            double pressure = (g.DemandShort / Math.Max(0.01, g.DemandLong)) / supplyRatio;
+            double pressureCalm = (dsCalm / Math.Max(0.01, dlCalm)) / supplyRatio;
             // a standing deficit: the Reach needs more than it brings up and is shipped
             g.Deficit = needed <= 0 ? 0 : Math.Clamp((needed - produced - imports) / needed, 0, 1);
             // the merchants' stock: the traded share of the year's surplus or shortfall, then a drift back toward what they like to hold
             double target = TargetStock(d, rules, g);
             // only the ABNORMAL part of the year's surplus or shortfall reaches the stock: the Reach's usual surplus is already where it usually goes
-            g.Stock = Math.Max(0, g.Stock + rules.SharePct / 100.0 * ((supply - demand) - (prevSupplyLong - prevDemandLong)));
+            double surplus = rules.SharePct / 100.0 * ((supply - demand) - (prevSupplyLong - prevDemandLong));
+            double stockNoOrders = Math.Max(0, g.Stock + g.Bought - g.Sold + surplus);   // the same, had nobody bought or sold this year
+            g.Stock = Math.Max(0, g.Stock + surplus);
             // a house that holds a third or more of all there is (CornerSystem): the merchants bring back half of what they would, a
             // quarter while it holds half, because what they bring is bought as it lands or priced out of reach
             double refill = CornerSystem.Standing(w, _trade.Market, d.Id) is { Top: { } most } held ? CornerSystem.Refill(most.Units, held.All) : 1;
-            g.Stock += (target - g.Stock) * (g.Stock > target ? rules.ExcessRelaxPct : rules.RelaxPct * refill) / 100.0;   // a shortage refills slowly; a glut is carried beyond the Reach quickly
+            double Relax(double stock) => stock + (target - stock) * (stock > target ? rules.ExcessRelaxPct : rules.RelaxPct * refill) / 100.0;   // a shortage refills slowly; a glut is carried beyond the Reach quickly
+            g.Stock = Relax(g.Stock); stockNoOrders = Relax(stockNoOrders);
             double premiumBefore = g.CornerPremium; string holderBefore = g.CornerHouse;
             CornerSystem.Reckon(w, _trade.Market, d, g);   // who holds the most of it now, and what that adds to the price
-            double depth = Math.Clamp(1 + rules.DepthPct / 100.0 * (1 - g.Stock / Math.Max(1, target)), 0.75, 1.75);
-            double factor = (1 + d.Sensitivity * (pressure - 1)) * (1 + rules.DeficitPct / 100.0 * g.Deficit) * depth * (1 + g.CornerPremium);
-            double targetPrice = d.Base * Math.Clamp(factor, rules.FloorPct / 100.0, rules.CapPct / 100.0);
+            double Depth(double stock) => Math.Clamp(1 + rules.DepthPct / 100.0 * (1 - stock / Math.Max(1, target)), 0.75, 1.75);
+            double depth = Depth(g.Stock), depthNoOrders = Depth(stockNoOrders);
+            double pull = Math.Max(0.05, 1 + d.Sensitivity * (pressure - 1)), pullCalm = Math.Max(0.05, 1 + d.Sensitivity * (pressureCalm - 1));
+            double factor = pull * (1 + rules.DeficitPct / 100.0 * g.Deficit) * depth * (1 + g.CornerPremium);
+            double clamped = Math.Clamp(factor, rules.FloorPct / 100.0, rules.CapPct / 100.0);
+            double targetPrice = d.Base * clamped;
             double before = g.Price;
             g.Price += (targetPrice - g.Price) * rules.EasePct / 100.0;
+            // the year's move, cause by cause: each cause's part of the change in where the market aims, and what is left of last year's
+            var factors = new Dictionary<string, double>
+            {
+                [PartWar] = Math.Log(pull) - Math.Log(pullCalm), [PartFlow] = Math.Log(pullCalm), [PartShort] = Math.Log(1 + rules.DeficitPct / 100.0 * g.Deficit),
+                [PartStock] = Math.Log(depthNoOrders), [PartOrders] = Math.Log(depth) - Math.Log(depthNoOrders), [PartHold] = Math.Log(1 + g.CornerPremium), [PartLimit] = Math.Log(clamped) - Math.Log(factor)
+            };
+            g.Parts = Split(g, factors, before, g.Price, d.Base, rules.EasePct / 100.0, out var shares);
+            g.Factors = shares; g.Target = targetPrice;
             g.Cause = Cause(w, d, g, before, wars, produced + imports, prevSupplyLong - d.MinDemand, demand, prevDemandLong, target, premiumBefore, holderBefore);
             g.History.Add(g.Price); while (g.History.Count > rules.HistoryKept) g.History.RemoveAt(0);
             g.LastProduction = produced; g.LastConsumption = consumed; g.LastTotal = total; g.Bought = 0; g.Sold = 0; g.TopBuyer = ""; g.TopBought = 0; g.StockRef = g.Stock;
@@ -179,49 +233,104 @@ public sealed class MarketSystem
         m.LastTick = w.Turn;
     }
 
-    /// <summary>Why the price moved, in the world's terms: wars, sieges, worlds in revolt, raiders, closed ports, a house buying heavily,
-    /// a standing shortage — or the market settling.</summary>
+    // the causes a year's move is split into (docs/ECONOMY_MARKET.md, "Why a price moved")
+    public const string PartWar = "war", PartFlow = "flow", PartShort = "short", PartStock = "stock", PartOrders = "orders", PartHold = "hold", PartLimit = "limit", PartLag = "lag";
+
+    /// <summary>The year's move split into its causes, in whole per cent of last year's price, largest first, adding up to the move as the
+    /// note says it ("up 12%"). The market aims at the usual price times one factor for each cause (the war's demand, the rest of supply
+    /// against demand, the Reach's shortfall, the merchants' stock, the year's orders, a house's hoard, the market's floor and ceiling),
+    /// and the price closes part of the gap each year. So each cause carries its own share of where the price stands against the usual
+    /// (<see cref="GoodState.Factors"/>, in logarithms), and each year each share closes the same part of the gap to what that cause asks
+    /// now: a war that has lifted the price for three years is still named while the price climbs toward it, and named again, the other
+    /// way, when the peace lets it down. A good with no shares kept (a save from before them) counts where it stood as "lag": earlier
+    /// years, easing off. <paramref name="shares"/> is the shares after the move. RNG-free.</summary>
+    public static Dictionary<string, int> Split(GoodState g, IReadOnlyDictionary<string, double> factors, double before, double after, double basePrice, double ease, out Dictionary<string, double> shares)
+    {
+        var had = new Dictionary<string, double>(g.Factors);
+        if (had.Count == 0 && before > 0 && basePrice > 0) had[PartLag] = Math.Log(before / basePrice);
+        var parts = new Dictionary<string, double>();
+        foreach (var k in factors.Keys.Union(had.Keys).OrderBy(k => k, StringComparer.Ordinal)) parts[k] = ease * (factors.GetValueOrDefault(k) - had.GetValueOrDefault(k));
+        double sum = parts.Values.Sum(), move = before <= 0 ? 0 : (after - before) / before;
+        double toLog = Math.Abs(sum) < 1e-12 ? 1 : Math.Log(1 + move) / sum;   // the price eases in credits, the shares add in logarithms
+        shares = new Dictionary<string, double>();
+        foreach (var (k, part) in parts) { double v = had.GetValueOrDefault(k) + part * toLog; if (Math.Abs(v) >= 1e-6 || factors.GetValueOrDefault(k) != 0) shares[k] = v; }
+        double perPart = Math.Abs(sum) < 1e-12 ? 0 : move / sum;   // what a unit of a part is in per cent of last year's price: the parts add up to the move
+        var pct = parts.ToDictionary(kv => kv.Key, kv => 100 * kv.Value * perPart);
+        int total = (int)Math.Round(100 * move, MidpointRounding.AwayFromZero);
+        var shown = pct.ToDictionary(kv => kv.Key, kv => (int)Math.Round(kv.Value, MidpointRounding.AwayFromZero));
+        int drift = total - shown.Values.Sum();
+        if (drift != 0) { var big = pct.OrderByDescending(kv => Math.Abs(kv.Value)).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key; shown[big] += drift; }   // the parts add up to the move as it is said
+        return shown.Where(kv => kv.Value != 0).OrderByDescending(kv => Math.Abs(kv.Value)).ThenBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value);
+    }
+
+    /// <summary>Why the price moved, in the world's terms, each cause with its figure ("down 19% on the year: −25% heavy selling; +4% your
+    /// house holds 36% of all there is; +2% a war"): wars, sieges, worlds in revolt, raiders, closed ports, a house buying or selling
+    /// heavily, a hoard, a standing shortage, the merchants' stocks, or the market settling. The figures are <see cref="GoodState.Parts"/>.</summary>
     private string Cause(World w, GoodDef d, GoodState g, double before, int wars, double supplyNow, double supplyNorm, double demandNow, double demandNorm, double targetStock, double premiumBefore = 0, string holderBefore = "")
     {
         double move = before <= 0 ? 0 : (g.Price - before) / before * 100;
-        var why = new List<string>();
+        int said = (int)Math.Round(Math.Abs(move), MidpointRounding.AwayFromZero);
         // a house whose holding adds a hundredth or more to the price is named, whichever way the price went
         string holder = g.CornerPremium >= 0.01 && w.House(g.CornerHouse) is { } hoarder
             ? $"{(hoarder.Id == w.Protagonist?.HouseId ? "your house" : hoarder.Name)} {(g.Cornered ? "has cornered it and holds" : "holds")} {g.CornerShare * 100:0}% of all there is" : "";
-        bool up = g.Price > before + 0.005, down = g.Price < before - 0.005;
-        if (up)
+        string adds = holder.Length > 0 ? $"{holder}, which adds {g.CornerPremium * 100:0}% to the price the market settles at" : "";
+        if (said == 0 || g.Parts.Count == 0) return adds.Length > 0 ? "steady: " + adds : "steady";
+        var why = new List<string>(); bool holdSaid = false;
+        foreach (var (key, pct) in g.Parts)
         {
-            if (wars > 0 && d.WarPct > 0) why.Add(w.Wars.Count > 4 ? "war across the Reach" : wars == 1 ? "a war" : $"{Number(wars)} wars");
-            if (supplyNow < supplyNorm * 0.95)
-            {
-                var sieged = w.Sieges.Keys.Select(id => w.Holding(id)).Where(h => h != null && Yields(h!, d.Id)).Select(h => h!.Name).OrderBy(n => n, StringComparer.Ordinal).Take(2).ToList();
-                if (sieged.Count > 0) why.Add(string.Join(" and ", sieged) + " under siege");
-                int risen = w.Holdings.Values.Count(h => h.InRebellion && Yields(h, d.Id));
-                if (risen > 0) why.Add(risen == 1 ? "a world in revolt" : $"{Number(risen)} worlds in revolt");
-                var lawless = w.Galaxy?.Regions.Where(r => RegionSystem.StateOf(w, r.Id).Lawlessness >= 60 && w.Holdings.Values.Any(h => w.Galaxy.System(h.SystemId)?.RegionId == r.Id && Yields(h, d.Id))).Select(r => r.Name).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault();
-                if (lawless != null) why.Add($"raiders on the lanes of {lawless}");
-            }
-            var closed = w.Nations.Where(n => _nations.Def(n.Id) is { } nd && nd.Exports.ContainsKey(d.Id) && n.AtWar).Select(n => _nations.Def(n.Id)!.Name).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault();
-            if (closed != null) why.Add($"no ships from {closed}");
-            if (g.TopBought >= Math.Max(2, g.StockRef / 10) && w.House(g.TopBuyer) is { } buyer)
-                why.Add(buyer.Id == w.Protagonist?.HouseId ? $"your own order of {g.TopBought:0} took {100 * g.TopBought / Math.Max(1, g.StockRef):0}% of what the merchants held" : $"heavy buying by {buyer.Name}");
-            if (holder.Length > 0) why.Add(holder);
-            if (g.Deficit >= 0.15) why.Add("the Reach burns more than it brings up");
-            if (why.Count == 0) why.Add(g.Stock < targetStock * 0.9 ? "the merchants' stocks are thin" : "demand is rising");
+            string says = PartSays(w, d, g, key, pct, wars, supplyNow, supplyNorm, holder, premiumBefore, holderBefore);
+            if (key == PartHold && holder.Length > 0) holdSaid = true;
+            why.Add($"{(pct > 0 ? "+" : "−")}{Math.Abs(pct)}% {says}");
         }
-        else if (down)
-        {
-            if (wars == 0 && before > d.Base * 1.05) why.Add("peace");
-            if (g.Sold > Math.Max(2, g.StockRef / 10)) why.Add("heavy selling");
-            if (supplyNow > supplyNorm * 1.05) why.Add("more is coming up");
-            if (premiumBefore >= 0.01 && g.CornerPremium <= 0 && w.House(holderBefore) is { } gone) why.Add($"{(gone.Id == w.Protagonist?.HouseId ? "your house" : gone.Name)} no longer holds a third of all there is");
-            else if (holder.Length > 0 && g.CornerPremium < premiumBefore - 0.005) why.Add("the hoard is a smaller share of all there is");
-            if (why.Count == 0) why.Add(before > d.Base ? "the market settles" : "the merchants' stocks are full");
-            if (holder.Length > 0) why.Add("though " + holder);
-        }
-        else return holder.Length > 0 ? "steady: " + holder : "steady";
-        return $"{(up ? "up" : "down")} {Math.Abs(move):0}% on the year: {string.Join("; ", why)}";
+        if (!holdSaid && adds.Length > 0) why.Add(adds);
+        return $"{(move > 0 ? "up" : "down")} {said}% on the year: {string.Join("; ", why)}";
     }
+
+    /// <summary>One cause of a year's move in words, by which way it pushed.</summary>
+    private string PartSays(World w, GoodDef d, GoodState g, string key, int pct, int wars, double supplyNow, double supplyNorm, string holder, double premiumBefore, string holderBefore)
+    {
+        bool up = pct > 0; string mine = w.Protagonist?.HouseId ?? "";
+        switch (key)
+        {
+            case PartWar:
+                if (up) return w.Wars.Count > 4 ? "war across the Reach" : wars == 1 ? "a war" : $"{Number(wars)} wars";
+                return wars == 0 ? "peace" : "the yards have bought ahead for the war";
+            case PartFlow:
+            {
+                if (!up) return supplyNow > supplyNorm * 1.02 ? "more is coming up" : "demand is falling";
+                var why = new List<string>();
+                if (supplyNow < supplyNorm * 0.98)
+                {
+                    var sieged = w.Sieges.Keys.Select(id => w.Holding(id)).Where(h => h != null && Yields(h!, d.Id)).Select(h => h!.Name).OrderBy(n => n, StringComparer.Ordinal).Take(2).ToList();
+                    if (sieged.Count > 0) why.Add(string.Join(" and ", sieged) + " under siege");
+                    int risen = w.Holdings.Values.Count(h => h.InRebellion && Yields(h, d.Id));
+                    if (risen > 0) why.Add(risen == 1 ? "a world in revolt" : $"{Number(risen)} worlds in revolt");
+                    var lawless = w.Galaxy?.Regions.Where(r => RegionSystem.StateOf(w, r.Id).Lawlessness >= 60 && w.Holdings.Values.Any(h => w.Galaxy.System(h.SystemId)?.RegionId == r.Id && Yields(h, d.Id))).Select(r => r.Name).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault();
+                    if (lawless != null) why.Add($"raiders on the lanes of {lawless}");
+                }
+                var closed = w.Nations.Where(n => _nations.Def(n.Id) is { } nd && nd.Exports.ContainsKey(d.Id) && n.AtWar).Select(n => _nations.Def(n.Id)!.Name).OrderBy(n => n, StringComparer.Ordinal).FirstOrDefault();
+                if (closed != null) why.Add($"no ships from {closed}");
+                if (why.Count == 0) why.Add(supplyNow < supplyNorm * 0.98 ? "less is coming up" : "demand is rising");
+                return string.Join(", ", why);
+            }
+            case PartShort: return up ? "the Reach burns more than it brings up" : "the Reach's shortfall eases";
+            case PartStock: return up ? "the merchants' stocks are thin" : "the merchants' stocks fill";
+            case PartOrders:
+                if (up)
+                {
+                    if (g.TopBought >= 2 && w.House(g.TopBuyer) is { } buyer)
+                        return buyer.Id == mine ? $"your own order of {g.TopBought:0} took {100 * g.TopBought / Math.Max(1, g.StockRef):0}% of what the merchants held" : $"heavy buying by {buyer.Name}";
+                    return "buying on the exchanges";
+                }
+                { int sold = w.Counter(SellKey(w.Turn, mine, d.Id)); return sold >= 2 && sold * 2 >= g.Sold ? $"your own sales of {sold}" : "heavy selling"; }
+            case PartHold:
+                if (holder.Length > 0) return up || g.CornerPremium >= premiumBefore - 0.005 ? holder : $"{holder}, a smaller share than it was";
+                return w.House(holderBefore) is { } gone ? $"{(gone.Id == mine ? "your house" : gone.Name)} no longer holds a third of all there is" : "no house holds a third of it now";
+            case PartLimit: return up ? "the floor no price falls below" : "the ceiling no price rises above";
+            default: return up ? "the price recovering from earlier years" : "earlier years' rise wearing off";
+        }
+    }
+
     private static string Number(int n) => n switch { 2 => "two", 3 => "three", 4 => "four", 5 => "five", _ => n.ToString() };
     private bool Yields(Holding h, string good) =>
         (_trade.Holdings.Spec(h.Specialization)?.BaseYield.Get(good) ?? 0) > 0 || h.Buildings.Any(b => (_trade.Holdings.Building(b)?.Yield.Get(good) ?? 0) > 0) || (good == Resource.Materials && h.IsClaim);
@@ -232,7 +341,7 @@ public sealed class MarketSystem
     public static bool HasMarket(World w, string houseId, HoldingCatalog holdings) =>
         (holdings.ExchangeBuildings.Count > 0 && w.HoldingsOf(houseId).Any(h => h.Buildings.Any(b => holdings.ExchangeBuildings.Contains(b)))) || RegionSystem.CapitalHolder(w)?.Id == houseId;
 
-    private static double Spread(World w, string houseId, TradeRules t) => (HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct) / 100.0;
+    private static double Spread(World w, string houseId, TradeRules t) => SpreadPct(w, t, houseId) / 100.0;
     private static double Tariff(World w, string houseId, TradeRules t) =>
         t.Policies.IsEmpty ? 1 : Math.Max(0.1, 1 + (PolicySystem.ReachModifierFor(w, t.Policies, "market_price_pct", houseId)   // the law of the Reach, and its edicts, fall only on the houses of the Reach (docs/BREAKAWAY.md, docs/EDICTS.md)
             + PolicySystem.Modifier(w, t.Policies, houseId, "market_price_pct")) / 100.0);
@@ -254,7 +363,9 @@ public sealed class MarketSystem
     /// the Exchange's words.</summary>
     public static int TariffPct(World w, TradeRules t, string houseId) => (int)Math.Round((Tariff(w, houseId, t) - 1) * 100);
     /// <summary>The spread the house trades at, in the hundred: its own market's, or the caravaneers'.</summary>
-    public static int SpreadPct(World w, TradeRules t, string houseId) => HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct;
+    public static int SpreadPct(World w, TradeRules t, string houseId) => Narrowed(w, houseId, HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct);
+    /// <summary>A trade hub of the house's narrows its spread (<see cref="GreatWorks"/>), never below the least.</summary>
+    private static int Narrowed(World w, string houseId, int pct) => GreatWorks.SpreadCut(w, houseId) is > 0 and var cut ? Math.Max(Math.Min(pct, GreatWorks.LeastSpread), pct - cut) : pct;
     public static double SellPrice(World w, TradeRules t, string houseId, string good) =>
         t.Market.Good(good) is { } d ? EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 - Spread(w, houseId, t) / 2) : 0;
 
@@ -316,14 +427,19 @@ public sealed class MarketSystem
         var house = w.House(houseId)!; var g = Of(w, t.Market).Goods[good];
         house.Treasury.AddCoin((int)q.Exact); house.Treasury.Add(good, -units);   // paid to the single credit (docs/MONEY.md)
         g.Stock += units; g.Sold += units;
+        w.WorldCounters[SellKey(w.Turn, houseId, good)] = w.Counter(SellKey(w.Turn, houseId, good)) + units;   // whose sales, for the price note and the year's record
         w.WorldCounters[SoldCounter] = w.Counter(SoldCounter) + units;
         return true;
     }
 
+    /// <summary>What a house bought and sold of a good in a year, by its orders on the exchanges.</summary>
+    public static string BuyKey(int turn, string houseId, string good) => $"market_buy:{turn}:{houseId}:{good}";
+    public static string SellKey(int turn, string houseId, string good) => $"market_sell:{turn}:{houseId}:{good}";
+
     /// <summary>Last year's order tallies are swept so the World does not carry them forever.</summary>
     public static void Sweep(World w)
     {
-        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("market_buy:")).ToList())
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("market_buy:") || k.StartsWith("market_sell:")).ToList())
         {
             var parts = k.Split(':'); if (parts.Length > 1 && int.TryParse(parts[1], out var turn) && turn < w.Turn) w.WorldCounters.Remove(k);
         }
