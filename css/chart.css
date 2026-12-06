@@ -1,0 +1,73 @@
+/* ==== The chart over the years (Components/Ui/Chart.razor; docs/VISUAL_SYSTEM.md 4.20). One axis, its values in the muted ink at the
+   left; the years along the foot; recessive grid; the Reach's wars as a faint ember band; lines 2px that keep their width however the
+   plot is stretched; stacked areas with a 2px rim of the panel's own tone between them; your big orders as brass diamonds on the foot.
+   Every word is HTML laid over the SVG, so it keeps its size at a phone's width. Colours of the lines come from the projection
+   (OverTime.Palette, validated on #0e1117; gold is yours). Text is always in the inks, never in a line's colour. ==== */
+.ui-chart { --ch: 10rem; --c-grid: rgba(155,161,171,.14); --c-zero: rgba(155,161,171,.42); --c-band: rgba(184,69,47,.13); --c-rule: rgba(236,228,208,.55);
+  margin: .4rem 0 .8rem; font-variant-numeric: tabular-nums; }
+.ui-chart-body { display: grid; grid-template-columns: auto 1fr; gap: 0 .5333rem; }
+.ui-chart-y { position: relative; min-width: 2.4rem; height: var(--ch); }
+.ui-chart-y span { position: absolute; right: 0; transform: translateY(-50%); font: 500 .7333rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
+.ui-chart-plot { position: relative; height: var(--ch); background: rgba(4,6,11,.55); box-shadow: var(--sh-inset); border-radius: 2px; }
+.ui-chart-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.ui-chart-band { fill: var(--c-band); }
+.ui-chart-grid { stroke: var(--c-grid); stroke-width: 1; } .ui-chart-grid.zero { stroke: var(--c-zero); }
+.ui-chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ui-chart-line.dash { stroke-dasharray: 5 4; stroke-width: 1.6; }
+.ui-chart-area { fill-opacity: .78; stroke: var(--base); stroke-width: 2; stroke-linejoin: round; }
+.ui-chart-rule { stroke: var(--c-rule); stroke-width: 1; stroke-dasharray: 2 3; }
+.ui-chart-dot { position: absolute; width: .6rem; height: .6rem; margin: -.3rem 0 0 -.3rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--base); pointer-events: none; }
+.ui-chart-dot.last { width: .5333rem; height: .5333rem; margin: -.2667rem 0 0 -.2667rem; }
+.ui-chart-mark { position: absolute; bottom: -.3333rem; width: .6rem; height: .6rem; margin-left: -.3rem; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 2px var(--base); z-index: 2; cursor: help; }
+.ui-chart-hit { position: absolute; top: 0; bottom: 0; z-index: 1; cursor: crosshair; }
+.ui-chart-hit:hover { background: rgba(236,228,208,.035); }
+.ui-chart-x { position: relative; height: 1.2rem; margin: .2667rem 0 0 2.9333rem; }
+.ui-chart-x span { position: absolute; top: 0; transform: translateX(-50%); font: 500 .7333rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
+.ui-chart-x span.first { transform: none; } .ui-chart-x span.last { transform: translateX(-100%); color: var(--ink-dim); }
+.ui-chart-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2667rem .8rem; margin: .2rem 0 0 2.9333rem; font-size: .8rem; }
+.ui-chart-unit { font: 600 .7rem/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
+.ui-chart-legend { display: flex; flex-wrap: wrap; gap: .2rem .9333rem; flex: 1; min-width: 0; }
+.ui-chart-key { display: inline-flex; align-items: center; gap: .3333rem; color: var(--ink-dim); white-space: nowrap; cursor: default; }
+.ui-chart-key b { color: var(--ink); font-weight: 600; }
+.ui-chart-key i { display: inline-block; width: .9333rem; height: 2px; background: var(--c); border-radius: 1px; }
+.ui-chart-key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.ui-chart-key i.area { height: .6rem; border-radius: 1px; opacity: .85; }
+.ui-chart-key i.band { height: .6rem; background: rgba(184,69,47,.35); }
+.ui-chart-key i.mark { width: .5333rem; height: .5333rem; background: var(--brass); transform: rotate(45deg); }
+.ui-chart-tablelink { margin-left: auto; font-size: .8rem; }
+.ui-chart-table-wrap { max-height: 16rem; overflow: auto; margin: .4rem 0 0 2.9333rem; border: 1px solid var(--line); border-radius: 2px; }
+.ui-chart-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.ui-chart-table th { position: sticky; top: 0; background: var(--raised); color: var(--ink-dim); font-weight: 600; text-align: right; padding: .2667rem .4667rem; white-space: nowrap; }
+.ui-chart-table td { text-align: right; padding: .2rem .4667rem; border-top: 1px solid rgba(255,255,255,.05); color: var(--ink); white-space: nowrap; }
+.ui-chart-table th:first-child, .ui-chart-table td:first-child { text-align: left; color: var(--ink-dim); }
+.ui-chart-none { margin: .4rem 0; }
+/* a title over a chart, and two charts side by side where there is room */
+.ui-chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin: .6667rem 0 .1333rem; }
+.ui-chart-head h4 { margin: 0; } .ui-chart-head small { color: var(--ink-mute); font-size: .8rem; }
+.ui-chart-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 0 1.2rem; }
+/* a phone's width: the axis narrower, the legend under the plot */
+@media (max-width: 640px) {
+  .ui-chart-y { min-width: 2rem; }
+  .ui-chart-x, .ui-chart-foot, .ui-chart-table-wrap { margin-left: 2.5333rem; }
+  .ui-chart-pair { grid-template-columns: 1fr; }
+}
+/* a sparkline that opens its chart: no frame until it is rested on */
+.ui-spark-btn { display: inline-flex; padding: .1333rem .2rem; margin: -.1333rem -.2rem; background: transparent; border: 1px solid transparent; border-radius: 2px; cursor: zoom-in; }
+.ui-spark-btn:hover, .ui-spark-btn:focus-visible { border-color: var(--brass-mid); background: rgba(201,162,74,.06); outline: none; }
+/* the Exchange's Over time (ExchangeOverTime.razor): the goods to draw, the year's causes, what a good is used for */
+/* the tab's body keeps the window's side padding, as a section and the lede do (it ran under the frame at both sides) */
+.ex-ot { padding: .4rem 1.4667rem 0 1.8667rem; }
+/* the Ledger's Over time keeps the same side padding: its headings and the foot's "now" ran under the frame (the persona loop, round 2, J-10) */
+.hs-ot { padding: .2667rem 1.4667rem 0 1.8667rem; }
+.ex-ot > .ui-sec { margin-left: -1.8667rem; margin-right: -1.4667rem; }
+.ex-ot-pick { margin-bottom: .2667rem; }
+.ex-ot-parts { display: flex; flex-direction: column; gap: .2rem; font-size: .8667rem; color: var(--ink-dim); }
+.ex-ot-head { font-weight: 600; color: var(--ink); }
+.ex-ot-part b { display: inline-block; min-width: 3.2rem; text-align: right; margin-right: .4rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ex-ot-part.up b { color: var(--warn); } .ex-ot-part.down b { color: var(--good); }
+.ex-ot-uses { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1333rem .8rem; font-size: .8667rem; margin-bottom: .4rem; }
+.ex-ot-use { display: contents; }
+.ex-ot-use > span { color: var(--ink); } .ex-ot-use > span small { color: var(--ink-mute); margin-left: .2667rem; }
+.ex-ot-use > b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ex-ot-use > small { grid-column: 1 / -1; color: var(--ink-mute); font-size: .7667rem; margin: -.1333rem 0 .1333rem; }
+.ex-caption { font-size: .8rem; color: var(--ink-mute); margin: .2667rem 0; }
+.ex-caption b { color: var(--ink-dim); }

@@ -1,0 +1,93 @@
+{
+  "texts": [
+    {
+      "id": "the_emperors_favor",
+      "title": "The Emperor's Eye",
+      "body": "The court moves in orbits, and the sun it circles is {sovereign.name} of {sovereign.house}. Today the orbit has brought you close, a petition heard, a case argued in the Imperial presence, a moment in which the most powerful person alive is looking at you and deciding what you are. Houses have been made in such moments. Houses have also learned exactly how little they are.",
+      "choices": {
+        "serve_well": "Do the work in front of the throne, and do it flawlessly. Let the service speak.",
+        "flatter": "Find the words {sovereign.name} wants and say them better than anyone has.",
+        "keep_distance": "Stand apart from the crowd at the Emperor's elbow. Be noticed by not reaching."
+      }
+    },
+    {
+      "id": "the_court_of_whispers",
+      "title": "The Corridors",
+      "body": "The Imperial court does its real business between the rooms, and {whisperer.name} of {whisperer.house} has caught your sleeve with something heard. A minister's debt. A duke's daughter's travels. The real reason a fleet was recalled. Everything at court is known by someone, and the only question is what it costs to be that someone.",
+      "choices": {
+        "listen": "Listen. Remember everything. Owe a little.",
+        "repeat_it": "Carry it to the ear that will pay best for it.",
+        "ignore_it": "Let it pass. There are a thousand whispers a day."
+      }
+    },
+    {
+      "id": "the_imperial_levy",
+      "title": "The Levy",
+      "body": "{collector.name} of {collector.house} arrives with the Imperial assessment, sealed and itemised, and the particular courtesy of someone who knows you cannot refuse. The levy is lawful. The levy is also a fifth of what your fief will earn this year, and the crown that demands it has never once seen Lesser Marrow's fields.",
+      "choices": {
+        "pay_the_levy": "Pay in full, on the day. A loyal house pays and is seen to pay.",
+        "haggle_it_down": "Argue the assessment down with ledgers and law.",
+        "refuse_the_levy": "Send the collector away with a promise. Keep the coin one more season."
+      }
+    },
+    {
+      "id": "an_audience",
+      "title": "An Audience",
+      "body": "The chamberlain reads your name at the third hour, and the doors of the throne room open on {sovereign.name}, {sovereign.monarch} of the Reach. {fact:court_consort|The dais is quiet}. {fact:court_regard|The throne has heard of you}, and it has made time for you: ten minutes of the most expensive time in the Reach. {sovereign.He} asks what {self.house} would have of the throne.",
+      "choices": {
+        "ask_a_favour": "Ask a favour for the house: a word in the right ministry.",
+        "speak_for_a_client": "Ask nothing for yourself, and speak for a house that depends on yours.",
+        "ask_nothing": "Ask for nothing. The court notices who asks nothing."
+      }
+    },
+    {
+      "id": "the_emperors_commission",
+      "title": "The {sovereign.monarch}'s Commission",
+      "body": "A letter under {sovereign.name}'s own seal: the throne has watched your service, and offers you {fact:court_place|a place at court}. It is the step your aim has climbed toward, and it is given in a room with the whole court there to see it given. {fact:court_next|There is no place above it but the throne}.",
+      "choices": {
+        "take_the_place": "Take the place, and kneel for it.",
+        "decline_with_thanks": "Decline it with thanks: not yet, and not this way."
+      }
+    },
+    {
+      "id": "a_rival_at_court",
+      "title": "A Rival at Court",
+      "body": "{rival.name} of {rival.house} has the ear of {sovereign.name} this season, and is spending it on you: a remark at supper, a doubt raised in council about the accounts of {self.house}. {fact:court_rival|The court has noticed}. Nobody at court is ever accused of anything; they are only spoken of.",
+      "choices": {
+        "outshine_them": "Answer in kind, before the throne, and better.",
+        "make_common_cause": "Take {rival.him} to supper and find what you both want.",
+        "let_it_pass": "Let {rival.him} talk. The throne tires of talkers."
+      }
+    },
+    {
+      "id": "the_consorts_request",
+      "title": "The Consort's Request",
+      "body": "{consort.name}, consort to {sovereign.name}, asks to see you without the chamberlain present. {consort.He} wants something small that cannot be asked of the throne: a loan to a cousin, quietly, with your name on it. {consort.He} does not say what {consort.he} will remember of the answer, and does not need to.",
+      "choices": {
+        "grant_it": "Lend it, quietly, in your own name (400 credits).",
+        "offer_counsel": "Offer your counsel in place of your coin.",
+        "decline_it": "Decline, as kindly as it can be done."
+      }
+    },
+    {
+      "id": "a_petition_heard",
+      "title": "A Petition Heard",
+      "body": "The petitions of the houses are heard at the throne once a season, and today the petition of {self.house} is read aloud before {sovereign.name}. The court listens as a court listens: to who asks, and how, and what it tells them about the house that asks. {fact:court_regard|The throne knows your name}.",
+      "choices": {
+        "ask_remission": "Ask remission of the levy on your worlds.",
+        "ask_for_a_ruling": "Ask the throne to rule in a matter of your house's rights.",
+        "withdraw_it": "Withdraw it at the last, and thank the throne for the hearing."
+      }
+    },
+    {
+      "id": "a_name_on_the_list",
+      "title": "A Name on the List",
+      "body": "The lists against {fugitive.house} are posted in every port of the Reach. {fact:court_list|The list names its people}. Tonight {fugitive.name} is at your gate after dark, in a borrowed coat, asking to be let in. {fact:court_tie|You know the face}. The officers of {sovereign.name} are three streets away and asking at every door.",
+      "choices": {
+        "shelter_them": "Let {fugitive.him} in, and hide {fugitive.him} where the officers will not look.",
+        "hand_them_over": "Send for the officers. The throne will hear who answered the door.",
+        "pay_their_way": "Pay for {fugitive.his} passage out of the Reach, tonight (500 credits)."
+      }
+    }
+  ]
+}
