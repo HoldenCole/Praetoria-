@@ -353,3 +353,106 @@ back inside its waiting time. The fourteen browser scripts of the areas found wh
   the brief, the banner goes to the heaviest moment, hulls take their time on the slips, the bar says "Year ahead", and a click in
   the middle of a goods row lands on its sparkline, which opens Over time; and two scripts now take up the name when the Old Lion
   dies in the year they play.
+
+## The persona loop, round 2 (2026-12-06)
+
+The same five played the build that round 1 made, each a new start and in character, for 17 to 20 years, and wrote what they
+found against what they had asked for in round 1.
+
+| Player | Start | Years | Round 1 | Round 2 | In a line |
+|---|---|---|---|---|---|
+| The Paradox veteran | a house of their own making | 20 | 8 | **8** | "The deepest political game in the browser, and better than round 1, but still shipping developer text and forecasts that lie." |
+| The war gamer | The Fallen House, Hard, invasions Often | 19 | 7 | **7** | "A war game with a real spine now, from the first claim to the march on the capital, but its battles are foregone, its ledgers lie, and the throne at the end is a painted set." |
+| The reader of science fiction | The Imperial Court | 20 | 7 | **8** | "A handsome, beautifully written saga whose big moments now have voices of their own, let down by a start that never shows me the court it is named for and an Emperor who dies in a footnote." |
+| The economic player | The Fallen House | 17 | 7 | **7** | "Charts, honest paybacks and companies make this a real economic game now, but code leaking onto the first screens, a dead house economy and a late game of piling coin hold it at 7." |
+| The political player | The Circling Heir | 20 | 7 | **8** | "The Senate I asked for in round 1 is built, and it is beautiful; now it needs an opposition, a shorter lever and a ledger I can trust." |
+
+Five themes ran through the reports. **Text not for the player**: all five met a developer's note in the outliner on their first
+screen, two met template code in the belt claims and one in the battle record. **Numbers that disagree** in new places: the great
+war on two scales, dowries with three figures, house trade and bonds, "You lost no hull" after storms that cost three, court money
+announced and never booked. **Forecasts that betray the plan**: whips that "worked" on houses that voted the other way, forecasts
+off by a hundred seats, a declared vote lost. **The game knows why and does not say it**: the Emperor's death a year late under
+"besides", the cause behind a hatred left off the card, venture yields that halve. **The top of the game is thin**: nothing to buy
+with fifty thousand credits, the consulship a three-choice card, the Imperium after the march still run by a Senate, the Imperial
+court never shown, and no rival who uses the player's own tools against them.
+
+**250 items** came out of the five reports (and five the lead mended the day they were found: the outliner's note, the belt and
+battle templates, the Undo's id, a bracketed tag). They were sorted into fourteen areas and built side by side, one piece of work
+an area: words (19), the year's story and ambitions (22), the Senate and votes (29), offices, elections and the courts (28),
+rivals (12), the Imperium (14), the battle (11), war records, sieges and peace (22), fleets and fuel (15), the ledger (13), the
+Exchange (15), other houses and the late game (10), people and family (20), the interface and the look (20). Each was merged in
+turn and checked against all that was merged before it.
+
+What the players will find, in short:
+
+- **No developer text, and a guard to keep it so.** A unit test reads every Razor file for text that would print (a comment after
+  markup, text before `@if`, a comment between `}` and `else`), and a browser script (tools/browser/leaks.js) plays three years and
+  reads every window, tab, tooltip and label for template code, ids, notes and NaN. It found two more leaks at the merges, both
+  mended before a player saw them.
+- **Words.** He or she for every named person in refusals, buttons and lines; "its the", "The The", "credits credits" and stray
+  spaces gone; the true minus in every ground and tally; "Bread and games" for the local law; no chaplain and no Parson's Light.
+- **The year's story.** The deaths that change the player's world (the Emperor, the head the aim names, a bench's leader, a
+  sitting consul) are moments in the year they happen; every card about a person says why ("whom you convicted in year 8"); no
+  report twice in a life, and second versions of the old favourites; an enemy dies once; a new ambition when one is won; the
+  bench's leadership has its scene.
+- **The Senate.** A declared vote is kept to the count; forecasts are within reach of the result and one whip moves one house; a
+  whip that will not hold says so before the count; the great war on one scale everywhere; seats that change say why; houses
+  remember who killed their petition or censured them; a bench leader sets the line, names the nominee and can expel a rebel; a
+  vote can be traded for a vote; an embargo is told before the vote and can be lifted or bought off.
+- **Offices and the courts.** A Consul tab with the consul's year of work; a suffect consul when one dies; one person, one rung;
+  praetor's cases that rotate and are never the same twice, and hearing choices that follow which side the law is on; a
+  confirmation before standing, buying a house at the capital, bringing a charge or accepting a marriage.
+- **Rivals.** Agents as a menu (spy, scandal, theft, guard) with the odds of success and of being traced; an opposition that
+  censures, charges and sues the player, one censure at a time; a scheme found against you answered; trials as scenes; a fine
+  proved goes to the house that brought the charge; defensive pacts.
+- **The Imperium.** The Imperial Court start shows the court: scenes at the throne keyed to the Emperor's regard; the Republic's
+  machinery gone where an Emperor rules (no elections, no "Stand for quaestor"); titles fit; a new Emperor who has never heard
+  the player's name; proscriptions; after the march, the Senate advises and the throne decides, and the Emperor has war powers.
+- **The battle.** A battle to look at: a silhouette for each hull, an animated round and a final strip; the ground's bonus capped
+  so near-even fights are near-even; odds given as a range; narration that agrees with the rounds; no ship's name used twice.
+- **War.** One war ledger feeds the brief, the victory card and the chronicle, with storm losses and prizes counted apart; an honest
+  siege clock; the war beyond reported point by point and fought, with hosts that come on and strikes at their worlds; the
+  Senate's side comes to the capital in a civil war.
+- **Fleets.** Lanes at one month a jump (one and a half for a long one, four through a march); redirect a fleet under way and queue
+  orders; companies that fuel and keep themselves are not "dry" or "out of supply"; helium held at twice its price at most; the
+  military map at the scale of the Reach.
+- **Money.** Every "besides" line by its cause, and every credit the player's house moves is named (the blood price and the
+  emergency levy were the last two found); charters, loans owed to the house and a steward's theft in the ledger; the purse in
+  round figures that are true.
+- **The Exchange.** The belt claim's price broken down, its three goods and their units; venture yields with their reasons and a
+  range; the embargo on the Exchange says what stops; manpower priced at what it fetches; projects billed for what is built.
+- **The late game.** The other houses keep a reserve and trade on the player's scale; one price between houses; wealth counted at
+  what it would fetch; things worth buying with a full treasury (a world, an endowment of the Republic, a loan to the Senate, a
+  stake in a company) and clout with uses to the end.
+- **People.** One dowry figure from offer to chronicle; a ward is a ward; household wages on the right scale; the start's grievance
+  stays among the rival's reasons.
+- **The look.** Plates that do not wrap, headers that fit, a confirm whose buttons are in the frame, tooltips that leave when the
+  pointer does, portraits that age through forty years, rooms that look out on space.
+
+**Not to do**, each with the reason: the Optimates and the Populares keep their names (the Republic's furniture is Roman by the
+round 1 direction, and two of the players use the names as the game's own); the heir's coming of age stays a line, quiet by
+default; and "the year took 199 seconds to turn" was played while five browsers shared four cores: on a machine to itself the year turns in 2.3 seconds on average, and the slowest of ten took 4.0.
+
+**Merged and checked together.** The fourteen pieces were merged one at a time, each checked against all merged before it, and
+then the whole was checked as one: 2,777 unit tests pass, both content validators are clean, the soak over every start (two seeds
+each) has no failures, and the twenty-year events audit over every start (three seeds each) has no misfires, no card back within
+its waiting time and none shown with one answer open. The browser scripts were run on the merged build: leaks, battle, courts,
+throne, moments, numbers, windows and tooltips, and all pass. The merges found and mended, before a player saw them:
+
+- a motion row whose comment, between `}` and `else`, printed on the screen;
+- the nation sigils' spoken labels, and the sigil's build;
+- the blood price and the emergency levy moved credits without a line in the ledger;
+- a second censure on a house while the first still ran;
+- an estate's petition for a law on elections under a throne, where none is held;
+- a free company named by its id as it left a house's service ("free_lances leave");
+- the battle's head with a space before its colon and its tally in capitals;
+- the Exchange's tables of ventures to found and of belt claims ran past the window's edge at 1600 by 1000, and the fleet token's
+  "about 3" was cut to "about" on the map;
+- at 1440 by 900 the house picker in "What clout buys" squeezed the names to "A favou…" and "A gover…": the picker and the plate now
+  stand under the name.
+
+Three tests were brought up to the merged rules (a venture's price counts what enlarging it would add; an Imperium's estates
+petition for no law on elections; a post's holder is kept alive through a long test), and two browser scripts to the merged
+screens: numbers.js reads the House window's lede, which now writes its sum out ("comes to 200 − 400 = −200"), by the total after
+the equals sign; and tooltips.js moves the pointer to free ground, since Clout's tooltip, with every use of clout, now reaches the
+middle of the screen and rightly stays open under a pointer resting on it.

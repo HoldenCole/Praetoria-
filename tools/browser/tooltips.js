@@ -23,7 +23,10 @@ const { chromium } = require('playwright'); const path = require('path');
   need(t.length === 2 && t[1].level === 1, 'resting on a word opens what it means beside the first');
   if (await page.locator('.gtip[data-level="1"] .term').count()) { await page.locator('.gtip[data-level="1"] .term').first().hover(); await page.waitForTimeout(700); t = await tips(); need(t.length === 3, 'and a word inside that opens a third'); }
   need(t.every(x => x.in), 'every one of them is wholly on the screen'); await page.screenshot({ path: path.join(out, 'tooltip-nested.png') });
-  await page.mouse.move(800, 700, { steps: 6 }); await page.waitForTimeout(700); need((await tips()).length === 0, 'they close when the pointer leaves them');
+  // away to a point no tooltip covers and nothing there has one of its own: a long one (Clout's, with every use of it) reaches the
+  // middle of the screen, and a pointer resting on it rightly keeps it open
+  const away = await page.evaluate(() => { for (let y = 980; y > 80; y -= 40) for (let x = 120; x < 1560; x += 40) { const h = document.elementFromPoint(x, y); if (h && !h.closest('.gtip, [title], [data-tip], [data-gloss], .gl-labels, button, a')) return [x, y]; } return [800, 700]; });
+  await page.mouse.move(away[0], away[1], { steps: 6 }); await page.waitForTimeout(1500); need((await tips()).length === 0, `they close when the pointer leaves them (to ${away[0]}, ${away[1]})`);
   await page.hover('.endturn-dock button, button.end-turn, .endturn button'); await page.waitForTimeout(600); t = await tips(); need(t.length === 1 && t[0].in, 'one at the foot of the screen is turned upward and stays on it');
   await page.mouse.move(800, 600, { steps: 4 }); await page.waitForTimeout(400);
 

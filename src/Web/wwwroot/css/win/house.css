@@ -496,3 +496,11 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-win .ui-row.held-row > .ui-cols { grid-column: 2; grid-row: 2; justify-self: start; }
 .hs-win .ui-row.held-row > div:nth-child(4) { grid-column: 3; grid-row: 2; }
 .hs-win .ui-row.held-row .ui-row-nm, .hs-win .ui-row.held-row .ui-row-sub { white-space: normal; overflow: visible; }
+
+/* what clout buys, worlds for sale: each row has its name and what it buys on the first line and its picker, plate and why not under
+   them; beside them at 1440 by 900 the picker squeezed the names to "A favou…" and "A gover…" (round 2, after the merge).
+   What each buys wraps in full. */
+.hs-spends .hs-spend .ui-row-sub { white-space: normal; }
+.hs-spends .hs-spend { grid-template-columns: 3.6rem minmax(0, 1fr); row-gap: .4rem; }
+.hs-spends .hs-spend > .ui-cols { display: none; }
+.hs-spends .hs-spend > div:last-child { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; }
