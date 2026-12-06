@@ -8,6 +8,11 @@ public sealed class War
     public string HouseA { get; set; } = "";
     public string HouseB { get; set; } = "";
     public int Since { get; set; }
+    /// <summary>The war was declared as the year turned (<see cref="Since"/> is then the year that opened): its declaration is the year
+    /// that ended's, and its moment is shown as the next year opens, once (the persona playtest, B-04 and B-07).</summary>
+    public bool BegunAtTurn { get; set; }
+    /// <summary>The year the war's declaration is written under.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int SinceYear => BegunAtTurn ? Math.Max(1, Since - 1) : Since;
     public int ScoreA { get; set; }
     public int ScoreB { get; set; }
     /// <summary>Why the house that declared it did, as far as it can be said in a line: kept so the one it was declared on can be told

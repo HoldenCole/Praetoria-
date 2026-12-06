@@ -151,7 +151,7 @@ else
         @* the goal under the top bar (docs/GOALS.md): on the map only, so it never sits under a docked window *@
         @if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" OnGo="Go" OnPutAway="PutAimAway" /> }
         <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OnGo="Go" />
-        <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow)" />
+        <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
         @* the console (3.8): the map tools, the map modes as joined sockets, the legend; the minimap and its caption (the mode, and the
            system nearest the middle of the view); End Year beside its lower-left corner, clear of the minimap (3.9), with the count of unanswered reports *@
         <div class="console" data-console>
@@ -238,7 +238,7 @@ else
         @if (_cards.Count > 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } mw)
         {
             @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief *@
-            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="_briefAfter" OnClose="NextCard" />
+            <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="true" OnClose="NextCard" />
         }
         @if (_stops.Count > 0 && _cards.Count == 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } stopW)
         {
@@ -247,7 +247,9 @@ else
         }
         @if (_brief && _stops.Count == 0 && !_primer && _succession == null && _openReport == null && G.World is { InAcademy: false, IsDynastyDead: false })
         {
-            <YearBrief OnClose="() => _brief = false" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" />
+            <YearBrief OnClose="() => _brief = false" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" OnMoment="mo => _replay = mo" />
+            @* the banner's moment opened again over the brief; closing it comes back to the brief (the persona playtest, B-06) *@
+            @if (_replay != null && G.World is { IsDynastyDead: false } rw) { <MomentCard Moment="_replay" Year="@(rw.Turn - 1)" BriefNext="true" OnClose="() => _replay = null" /> }
         }
         @if (_primer)
         {
@@ -429,6 +431,7 @@ else
         // and so do the year's moments (MomentCard): the card in front takes Enter or Escape to close it, a profile opened from its faces
         // closing first; the seat passing, the first of them, takes Enter as well as Escape
         if (_cards.Count > 0 && _succession == null) { if (G.ProfileId != null) { if (key == "Escape") G.CloseProfile(); } else if (key is "Enter" or "Escape") NextCard(); StateHasChanged(); return; }
+        if (_replay != null && _brief) { if (G.ProfileId != null) { if (key == "Escape") G.CloseProfile(); } else if (key is "Enter" or "Escape") _replay = null; StateHasChanged(); return; }
         if (_succession != null && G.ProfileId == null && key == "Enter") { CloseSuccession(); StateHasChanged(); return; }
         if (_battle != null && G.ProfileId == null) { if (key == "Escape") { _battle = null; StateHasChanged(); } return; }   // the battle window is in front: it takes Escape, and no key reaches the desk behind it
         // the alerts set to stop (AlertStopBox) stand next, and take Enter or Escape to close
@@ -578,6 +581,12 @@ else
     /// <summary>End Turn asks first when the year would end with the treasury below nought (docs/PLAYTHROUGH.md 6).</summary>
     private async Task EndTurn()
     {
+        // a moment of the year that has not been seen is asked about first (the persona playtest, B-14)
+        if (_cards.Count > 0 && _succession == null)
+        {
+            G.Ask("A moment of the year waits", $"{_cards[0].Title}: it has not been seen yet. End the year without it, or go back and see it?", "End the year anyway", () => { _cards.Clear(); NextCard(); _ = InvokeAsync(EndTurn); }, "Show it");
+            ShowMoment(); return;
+        }
         if (G.World is { InAcademy: false } w && G.YearAhead() is { } ahead && w.Protagonist is { } head && w.House(head.HouseId) is { } house)
         {
             // the year ahead, as the top bar has it, to the single credit as the year books it (docs/MONEY.md, "One ledger")
@@ -635,8 +644,13 @@ else
     {
         if (_cards.Count > 0) _cards.RemoveAt(0);
         if (_cards.Count > 0) return;
-        _cardsOf = 0; _brief = _briefAfter; _briefAfter = false; _openReport = _visitorAfter; _visitorAfter = null;
+        // the last card closes onto the year in brief, which tells the rest of the year (the persona playtest, B-06)
+        bool had = _cardsOf > 0; _cardsOf = 0; _brief = (_briefAfter || had) && G.World is { InAcademy: false, IsDynastyDead: false }; _briefAfter = false; _openReport = _visitorAfter; _visitorAfter = null;
     }
+    /// <summary>The banner's moment, opened again over the year in brief.</summary>
+    private Moment? _replay;
+    /// <summary>A moment that waits is brought to the front: whatever was opened over it closes (the outliner's "A moment waits").</summary>
+    private void ShowMoment() { if (G.ProfileId != null) G.CloseProfile(); _primer = false; _menu = false; }
 
     /// <summary>The settings this browser keeps (docs/WEB_CLIENT.md, "Settings"): read at the start and whenever one is changed.</summary>
     private async Task ReadSettings()

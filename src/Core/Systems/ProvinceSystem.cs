@@ -582,6 +582,18 @@ public static class ProvinceSystem
     }
 
     public const string LevyPrefix = "levy_";
+    /// <summary>When the player's levies last stood down, and how many hulls went home: the Military window says so (B-03).</summary>
+    public const string LevyHomeKey = "levies_home_turn", LevyHomeHullsKey = "levies_home_hulls";
+    /// <summary>Why a levy owes nothing now: the Senate's Act on the levy carried this year, when one was; else its dues are done.</summary>
+    private static string LevyDuesWhy(World w)
+    {
+        var act = w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.ResolvedTurn >= w.YearOfRecord - 1 && m.LawId.Contains("levy", StringComparison.Ordinal))
+            .OrderByDescending(m => m.ResolvedTurn).FirstOrDefault();
+        return act != null ? $"by the Senate's Act on {LawWords(act.LawId)}, carried {act.ForWeight} to {act.AgainstWeight}, their province owes no levy now" : "their province owes no levy now";
+    }
+    /// <summary>A law's id as words: "levy_of_the_reach" is "the Levy of the Reach".</summary>
+    private static string LawWords(string id) =>
+        "the " + string.Join(" ", id.Split('_').Select(x => x is "of" or "the" or "and" or "a" ? x : x.Length > 0 ? char.ToUpperInvariant(x[0]) + x[1..] : x)).Replace("the The ", "the ");
     /// <summary>A levy's name: "The Orlov Levy", or, where a fleet already bears that name (the same house sends levies from two
     /// provinces), the province's too, "The Orlov Levy of Merion", so no two fleets are called alike and no arrival is written twice
     /// in the same words (the playtest of 2026-12, C8).</summary>
@@ -596,6 +608,7 @@ public static class ProvinceSystem
     private static void Levies(World w, HoldingCatalog cat, Holding planet)
     {
         var rules = cat.Provinces; var enemies = World.Outsider(planet.OwnerId) ? new List<string>() : w.EnemiesOf(planet.OwnerId).ToList(); bool war = enemies.Count > 0;
+        var raised = new List<string>(); int raisedHulls = 0;   // the levies the player's own world sends, told in one line (the persona playtest, B-03)
         for (int i = 1; i < planet.Provinces.Count; i++)
         {
             var p = planet.Provinces[i]; if (!war) { p.Levied = false; p.LevyLost = false; continue; }
@@ -619,7 +632,10 @@ public static class ProvinceSystem
                 Strength = rules.LevySquadron * Math.Max(1, p.Level), Loyalty = DuesOf(w, p) >= Heavy ? 35 : 60 };
             p.Levied = true; w.WorldCounters["levies_raised"] = w.Counter("levies_raised") + 1;
             w.Log($"{sender.Name} sends the levy of {p.Name} to {over?.Name ?? "the holder of the world"}: {Counted.Hulls(rules.LevySquadron * Math.Max(1, p.Level))}{(officer != null ? " under " + officer.Name : "")}, until the peace.");
+            if (planet.OwnerId == w.Protagonist?.HouseId) { raised.Add($"{p.Name} from {sender.Name}"); raisedHulls += rules.LevySquadron * Math.Max(1, p.Level); }
         }
+        if (raised.Count > 0)
+            w.Tell("info", $"The provinces of {planet.Name} send their levies for your war: {Counted.Hulls(raisedHulls)} in all ({string.Join(", ", raised)}), under your flag until the peace.", "military", planet.OwnerId);
     }
 
     // ---------------- the year ----------------
@@ -704,11 +720,23 @@ public static class ProvinceSystem
                 if (to != null && DemandRefusal(w, cat, over, h, 0, to, false) == null) { Demand(w, cat, over, h, 0, to, $"it stands over you, and would have the stronger house, {w.House(to)?.Name ?? to}, hold the world"); changed = true; }
             }
         }
-        // a levy whose province is gone, or whose war is over, has gone home
+        // a levy whose province is gone, or whose war is over, has gone home; the player is told how many of theirs, and why (B-03)
+        var home = new List<(int hulls, string why)>();
         foreach (var f in w.Fleets.Values.Where(f => f.Id.StartsWith(LevyPrefix, StringComparison.Ordinal)).ToList())
         {
             var (hid, idx) = Parse(f.Id[LevyPrefix.Length..]); var planet = w.Holding(hid);
-            if (planet == null || idx <= 0 || idx >= planet.Provinces.Count || f.OwnerId != planet.OwnerId || !w.EnemiesOf(planet.OwnerId).Any() || Dues(w, cat, planet, idx).IsEmpty()) { w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1; if (planet != null && idx > 0 && idx < planet.Provinces.Count) planet.Provinces[idx].Levied = false; }
+            bool gone = planet == null || idx <= 0 || idx >= planet.Provinces.Count, lost = !gone && f.OwnerId != planet!.OwnerId, peace = !gone && !lost && !w.EnemiesOf(planet!.OwnerId).Any();
+            if (gone || lost || peace || Dues(w, cat, planet!, idx).IsEmpty())
+            {
+                if (f.OwnerId == me) home.Add((f.Strength, gone ? "their province is no more" : lost ? "the world they were raised on is no longer yours" : peace ? "your war is over" : LevyDuesWhy(w)));
+                w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1; if (planet != null && idx > 0 && idx < planet.Provinces.Count) planet.Provinces[idx].Levied = false;
+            }
+        }
+        foreach (var g in home.GroupBy(x => x.why))
+        {
+            int n = g.Count(), hulls = g.Sum(x => x.hulls);
+            w.Tell(g.Key == "your war is over" ? "info" : "warn", $"{(n == 1 ? "Your levy is" : $"Your {n} levies are")} stood down and gone home, {Counted.Hulls(hulls)} {(n == 1 ? "that sailed" : "in all that sailed")} under your flag: {g.Key}.", "military", me ?? "");
+            w.WorldCounters[LevyHomeKey] = w.Turn; w.WorldCounters[LevyHomeHullsKey] = hulls;
         }
         if (changed) w.ProvincesChanged();
         if (w.SeatDemands.Any(x => x.AgainstId == me)) w.WorldFlags.Add(DemandFlag); else w.WorldFlags.Remove(DemandFlag);

@@ -882,7 +882,7 @@ public sealed partial class FleetSystem
     public void DeclareWar(World w, string a, string b, string? byCharacterId = null)
     {
         if (a == b || w.AtWar(a, b)) return;
-        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn });
+        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, BegunAtTurn = w.Turning });
         w.WorldCounters[WarsDeclaredCounter] = w.Counter(WarsDeclaredCounter) + 1;
         if (a == w.Protagonist?.HouseId) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;
         RefreshWarFlags(w);

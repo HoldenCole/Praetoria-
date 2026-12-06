@@ -511,6 +511,11 @@
     else
     {
         <p class="ui-lede mil-lede @storyTone">@Bold(story)</p>
+        @* levies stood down this year or the last: how many hulls went home, and why (the persona playtest, B-03) *@
+        @if (w.Counter(ProvinceSystem.LevyHomeKey) is var levyHome && levyHome > 0 && levyHome >= w.Turn - 1 && w.News.LastOrDefault(x => x.Target == "military" && x.Text.Contains("stood down and gone home")) is { } stoodDown)
+        {
+            <WarnStrip Icon="crossed-sabres" Lead="Levies stood down." Class="mil-strip" data-levies-home="@w.Counter(ProvinceSystem.LevyHomeHullsKey)">@stoodDown.Text</WarnStrip>
+        }
         @if (mil != null)
         {
             @foreach (var b in mil.Brief)

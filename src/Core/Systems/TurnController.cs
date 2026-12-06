@@ -317,8 +317,9 @@ public sealed class TurnController
         NoteMoments();
 
         Presentation.TurnStages.End(World);
-        Presentation.YearInBrief.Mark(World); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
+        Presentation.YearInBrief.Mark(World, _content); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
+        World.NewsYearFrom = World.ActionFrom; World.ActionFrom = World.NewsSeq;   // the news of the year just ended, its months and its turn (the year in brief)
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
         SyncRng();

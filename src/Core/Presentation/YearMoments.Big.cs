@@ -20,7 +20,7 @@ public static partial class YearMoments
     /// <summary>What each big moment weighs, beside the weights of <see cref="YearMoments"/>: from <see cref="CardAt"/> up a card stands in
     /// front after End Year; below it the moment is a line, and may be the banner of the year in brief.</summary>
     public const int KnifeAtYou = 87, KnifeAtKin = 86, YourKnifeKilled = 85, YourKnifeMissed = 83, WarEnded = 83,
-        RankRises = 79, HeadElected = 77, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
+        RankRises = 83, HeadElected = 77, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
         KinAcquitted = 67, KinElected = 65, Ruled = 63, Prosecuted = 61, KnifeAtHouse = 59, ChargeLapsed = 57, WarUnfought = 52, KinOfHouseConvicted = 62;
 
     private static void Big(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
@@ -129,11 +129,27 @@ public static partial class YearMoments
     private static void RankRose(World w, ContentDatabase content, Character head, House house, int was, int now, List<Moment> list)
     {
         string wasName = was > 0 ? content.Titles.NameOf(Progression.Title.OfRank(was), w.Era) : "", nowName = content.Titles.NameOf(Progression.Title.OfRank(now), w.Era);
+        // the petition that carried it, with its count (B-04, 2): a rank the Senate voted is said with the vote
+        var petition = w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.TargetId == house.Id && m.ResolvedTurn >= w.Turn - 1 && content.Motions.Def(m.Kind) is { Rank: true })
+            .OrderByDescending(m => m.ResolvedTurn).FirstOrDefault();
+        string voted = petition != null ? $" The Senate carried the petition {petition.ForWeight} to {petition.AgainstWeight}." : "";
         list.Add(new Moment(RankWon, "rank_won:" + was + ":" + now, RankRises, "Rank won", $"The house rises to {nowName}",
-            (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.", "Mark the day", "laurels",
-            new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), "",
-            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}.", "senate"));
+            (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now)}", "Mark the day", "laurels",
+            new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), house.Id,
+            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}.{voted}" : $"Your house rose to the rank of {nowName}.{voted}", "senate")
+        {
+            Arms = true,
+            Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house as the year opened; the Reach names it {Article(nowName)} {nowName.ToLowerInvariant()}'s now, and will remember who raised it."
+                : $"{house.Name} had no rank as the year opened; the Reach names it among the ranked houses now, and will remember who raised it.",
+        });
     }
+
+    /// <summary>What a rank gives, in a line (B-04, 2): each rung of rank is a voice more in the Senate (SenateSystem.WeightNow adds the
+    /// rank to the house's weight), so the house of this rank speaks with that many from its rank alone.</summary>
+    public static string RankGifts(int rank) =>
+        rank <= 0 ? "" : $"With it comes a voice more in the Senate: the house's rank alone now gives it {Counted.Of(rank, "voice")} there.";
+
+    private static string Article(string word) => word.Length > 0 && "AEIOUaeiou".Contains(word[0]) ? "an" : "a";
 
     // ---------------- the count ----------------
 
@@ -154,9 +170,10 @@ public static partial class YearMoments
                 if (!you) around.Add(new MomentFace(head.Id, "you"));
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, you ? HeadElected : KinElected, "The count",
                     you ? $"You are elected {office}" : $"{(tie.StartsWith("your ", StringComparison.Ordinal) ? Cap(tie) : who.Name)} is elected {office}",
-                    $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{(next != null ? $", ahead of {next.Name} with {next.Votes}" : "")}.", "Take the oath", "vote",
+                    $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{ElectedPlace(w, c, rivals, next)}.", "Take the oath", "vote",
                     new[] { new MomentFace(who.Id, Join(you ? "you" : tie, "elected " + office)) }, around, "",
-                    who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder"));
+                    who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder")
+                { Why = next != null && w.Char(next.CharacterId) is { } lost ? MomentWords.Thread(w, who, lost) : "" });
             }
             else
             {
@@ -170,6 +187,19 @@ public static partial class YearMoments
             }
         }
     }
+
+    /// <summary>Where one chosen stood in the count, said truly (B-02: "ahead of" was said of a rival who had more votes, when several seats
+    /// were filled): the place among the field, and the first left out with how far the last seat stood above them.</summary>
+    private static string ElectedPlace(World w, CountRecord c, List<CountRecord> rivals, CountRecord? next)
+    {
+        var field = rivals.Append(c).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).ToList();
+        int place = field.IndexOf(c) + 1, seats = field.Count(x => x.Won);
+        string at = seats > 1 ? $", {Ordinal(place)} of {field.Count} for {Counted.Of(seats, "seat")}" : "";
+        if (next == null) return at;
+        int last = field.Where(x => x.Won).Min(x => x.Votes);
+        return $"{at}; the first left out was {next.Name}, with {next.Votes}{(seats > 1 ? $", where the last seat went at {last}" : "")}";
+    }
+    private static string Ordinal(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth", _ => n + "th" };
 
     // ---------------- the verdicts ----------------
 
@@ -238,14 +268,34 @@ public static partial class YearMoments
             var whole = WarLedger.Whole(war); bool fought = whole.Battles > 0 || whole.Changed.Count > 0;
             string kind = WarOutcome(war, house.Id), over = WarLedger.Over(w, war, house.Id); int at = over.IndexOf(": ", StringComparison.Ordinal);
             string sum = at > 0 ? Cap(over[(at + 2)..]) : over;
+            // what was won stands before what it cost (the persona playtest, B-09: the card said what it cost and never the tribute)
+            string won = WonAtPeace(w, war, house, foeName, year); if (won.Length > 0) sum = won + " " + sum;
             var foeHead = foe != null ? Economy.HeadOf(w, foe) : null;
             string title = kind == WarWon ? $"The war with {foeName} is won" : kind == WarLost ? $"The war with {foeName} is lost" : $"Peace with {foeName}";
             string line = $"The war with {foeName} is over: {(kind == WarWon ? "won" : kind == WarLost ? "lost" : "neither side won it")}, {war.Score(house.Id)} to {war.Score(foeId)}.";
             list.Add(new Moment(kind, "war_over:" + foeId + ":" + war.Since, fought ? WarEnded : WarUnfought, kind == WarWon ? "Victory" : kind == WarLost ? "Defeat" : "Peace",
                 title, sum, kind == WarWon ? "Raise a glass" : kind == WarLost ? "Bear it" : "Stand down", kind == WarWon ? "trophy" : kind == WarLost ? "crossed-sabres" : "dove",
                 Lead(foeHead, "head of " + foeName), new[] { new MomentFace(head.Id, "you") }, foe?.Id ?? "",
-                foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target));
+                foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target)
+            {
+                Why = (foe != null ? MomentWords.PeaceWhy(w, war, house, foe, foeHead, kind) : "") + (foe != null ? HeadNowSays(w, foe) : ""),
+                // a war won and a war declared by the same house in one year: the peace first (B-07)
+                When = war.Ended * 10 + (war.Since == war.Ended ? 7 : 0),
+            });
         }
+    }
+
+    /// <summary>What the house won at a war's peace, in a sentence: the tribute paid to it (the chronicle's "By the terms of the peace")
+    /// and the worlds that came to it in the war. Empty when it won nothing.</summary>
+    private static string WonAtPeace(World w, War war, House house, string foeName, int year)
+    {
+        var parts = new List<string>();
+        string paysUs = $"By the terms of the peace, {foeName} pays {house.Name} ";
+        var tribute = w.History.LastOrDefault(h => h.Turn >= year && h.Text.StartsWith(paysUs, StringComparison.Ordinal) && h.Text.Contains(" in tribute", StringComparison.Ordinal));
+        if (tribute != null) { int from = paysUs.Length, to = tribute.Text.IndexOf(" in tribute", from, StringComparison.Ordinal); if (to > from) parts.Add($"{tribute.Text[from..to]} in tribute"); }
+        var worlds = WarLedger.Whole(war).Changed.Where(c => c.ToId == house.Id && c.World).Select(c => c.Name).Distinct().ToList();
+        if (worlds.Count > 0) parts.Add(worlds.Count == 1 ? worlds[0] : $"{Counted.Of(worlds.Count, "world")}: {string.Join(", ", worlds)}");
+        return parts.Count == 0 ? "" : $"Won: {string.Join("; and ", parts)}.";
     }
 
     private static string His(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "his" : "their";

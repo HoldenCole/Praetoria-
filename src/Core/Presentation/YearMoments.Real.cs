@@ -1,0 +1,219 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The real moments that stand in front as cards (the persona playtest, B-04; docs/EVENTS.md, "The real moments"): beside a death in the
+/// close family and a war declared, the consulship won by the head or the heir, the house's rank risen, the head's own motion carried,
+/// the head's own wedding, the death of the head's chief enemy, and the head's life ambition won. Nothing else was promoted: quiet by
+/// default, the rest stay lines of the year in brief. Here too the year's moments are dressed: one story's cards stand in the order it
+/// happened (B-07), each kind shows its paintings in turn (B-08) and closes on a line of its own pool (B-09). Read only; no dice.
+/// </summary>
+public static partial class YearMoments
+{
+    public const string Consul = "consul", Act = "act", Enemy = "enemy", Ambition = "ambition";
+
+    /// <summary>What the real moments weigh: from <see cref="CardAt"/> up, so each is a card; above a birth, so the banner goes to them
+    /// before a birth in the same year (B-05). A rank risen and the consulship tie with a war ended; a motion carried, the head's wedding,
+    /// an enemy dead and an ambition won stand at the card's own weight.</summary>
+    public const int ConsulElected = 83, ActCarried = 82, EnemyDies = 82, AmbitionWon = 82;
+
+    /// <summary>The counters the year's moments keep, as each year opens: how many of a kind the game had shown before the year just ended
+    /// (it picks the painting and the closing line, <see cref="Moment.Nth"/>), and how many it has shown in all.</summary>
+    public static string BeforeKey(string kind) => "moments_before:" + kind;
+    public static string SeenKey(string kind) => "moments_seen:" + kind;
+    /// <summary>The key under which the head's chief enemy's death is kept, with the turn it came (LifeSystem.Died).</summary>
+    public const string ChiefFoeDiedPrefix = "chief_foe_died:";
+
+    private static void Real(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        Consulship(w, content, head, house, year, list);
+        MotionsCarried(w, content, head, house, year, list);
+        EnemyDead(w, head, year, list);
+        AmbitionDone(w, head, house, year, list);
+    }
+
+    // ---------------- the consulship ----------------
+
+    /// <summary>The head or the heir elected consul (B-04, 1): the two consuls on the card, the count under it.</summary>
+    private static void Consulship(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        var chairs = ElectionSystem.ConsulOffices(content.Offices).ToList(); if (chairs.Count == 0) return;
+        var heir = DynastySystem.FindHeir(w, head);
+        foreach (var held in w.Offices.Where(o => o.HouseId == house.Id && o.SinceTurn == year && chairs.Any(d => d.Id == o.OfficeId)).OrderBy(o => o.OfficeId, StringComparer.Ordinal))
+        {
+            if (w.Char(held.CharacterId) is not { } who || (who.Id != head.Id && who.Id != heir?.Id)) continue;
+            bool you = who.Id == head.Id; var chair = chairs.First(d => d.Id == held.OfficeId);
+            var other = w.Offices.Where(o => o != held && o.SinceTurn == year && chairs.Any(d => d.Id == o.OfficeId)).Select(o => (o, c: w.Char(o.CharacterId))).FirstOrDefault(x => x.c != null);
+            var mine = w.ConsulCounts.FirstOrDefault(c => c.Turn == year && c.HouseId == house.Id);
+            var theirs = other.c != null ? w.ConsulCounts.FirstOrDefault(c => c.Turn == year && c.HouseId == other.o.HouseId) : null;
+            string votes = mine != null ? $" with {Counted.Of(mine.Votes, "vote")}" : "";
+            string colleague = other.c != null ? $" {other.c.Name} of {w.House(other.c.HouseId)?.Name ?? "another house"} sits beside {(you ? "you" : Pronoun.Him(who))} as {chairs.First(d => d.Id == other.o.OfficeId).Name}{(theirs != null ? $", with {theirs.Votes}" : "")}." : "";
+            var beaten = w.ConsulCounts.Where(c => c.Turn == year && !c.Won).OrderByDescending(c => c.Votes).ThenBy(c => c.HouseId, StringComparer.Ordinal).FirstOrDefault();
+            string field = beaten != null ? $" The first left out was {beaten.Name} of {w.House(beaten.HouseId)?.Name ?? beaten.HouseId}, with {beaten.Votes}." : "";
+            var around = new List<MomentFace>();
+            if (other.c != null) around.Add(new MomentFace(other.c.Id, Join(w.House(other.c.HouseId)?.Name ?? "", chairs.First(d => d.Id == other.o.OfficeId).Name.ToLowerInvariant())));
+            if (!you) around.Add(new MomentFace(head.Id, "you"));
+            string named = you ? "You are" : $"{who.Name}, your heir, is";
+            list.Add(new Moment(Consul, "consul:" + who.Id + ":" + year, ConsulElected, "The consulship", you ? "You are consul" : "Your heir is consul",
+                $"{named} elected {chair.Name}{votes}.{colleague}{field}", "Take the chair", "laurels",
+                new[] { new MomentFace(who.Id, Join(you ? "you" : Tie(w, head, who), chair.Name.ToLowerInvariant())) }, around, "",
+                who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {chair.Name}{votes}.", "senate:offices")
+            {
+                Why = you ? $"Ten years in the Senate come to this: the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
+                    : $"{who.Name} takes the ivory chair your house has worked for, and takes it for {house.Name}.",
+            });
+        }
+    }
+
+    // ---------------- your own motion carried ----------------
+
+    /// <summary>A motion the head's house moved, or one moved in its name, carried in the year (B-04, 3): the count on the card. A petition
+    /// for the house's rank that was carried is the rank's card, which says the count.</summary>
+    private static void MotionsCarried(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        var senate = SenateFor(content);
+        foreach (var m in w.Motions.Where(m => m.Resolved && m.Passed && !m.Vetoed && m.ResolvedTurn == year && (m.ProposerHouseId == house.Id || m.MovedFor == house.Id)).OrderBy(m => m.Id, StringComparer.Ordinal))
+        {
+            var def = content.Motions.Def(m.Kind); if (def == null || (def.Rank && m.TargetId == house.Id)) continue;
+            bool ours = m.ProposerHouseId == house.Id; string mover = senate.ProposerName(w, m);
+            string title = MotionTitle(w, content, senate, m);
+            var against = m.Votes.Where(v => v.Value < 0).Select(v => w.House(v.Key)).Where(h => h != null).OrderByDescending(h => senate.Weight(w, h!.Id)).ThenBy(h => h!.Id, StringComparer.Ordinal).FirstOrDefault();
+            var lead = ours ? Lead(head, "you · moved it") : (w.House(m.ProposerHouseId) is { } ph && Economy.HeadOf(w, ph) is { } phh ? Lead(phh, $"head of {ph.Name} · moved it for you") : Lead(head, "you"));
+            var around = new List<MomentFace>(); if (!ours) around.Add(new MomentFace(head.Id, "you"));
+            if (against != null && Economy.HeadOf(w, against) is { } ah) around.Add(new MomentFace(ah.Id, $"head of {against.Name} · voted against"));
+            list.Add(new Moment(Act, "act:" + m.Id, ActCarried, "The Senate", ours ? "Your motion carries" : "Your motion carries, in another's name",
+                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}{(ours ? "" : $", moved by {mover} in your name")}.{(m.Swing.Length > 0 ? $" It had stood otherwise: {m.Swing}." : "")}", "So be it", "columns",
+                lead, around, against?.Id ?? "",
+                house.Id, YearInBrief.Senate, "good", $"{title}, moved by {(ours ? "your house" : mover + " in your name")}: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
+            {
+                Why = senate.Describe(w, m) + (against != null ? $" {against.Name} spoke against it, and was outvoted." : " Nobody of weight stood against it."),
+            });
+        }
+    }
+
+    /// <summary>A motion's title, as the year in brief and its card say it: an Act by its law and what it is to be ("The Levy of the Reach:
+    /// no common levy"), a motion about a house, a nation or a region by its kind and what it names, and any other by its kind.</summary>
+    public static string MotionTitle(World w, ContentDatabase content, SenateSystem senate, Motion m)
+    {
+        var def = content.Motions.Def(m.Kind); if (def == null) return m.Kind;
+        if (m.LawId.Length > 0 && content.Policies.Law(m.LawId) is { } law)
+            return $"{law.Name}: {(law.Option(m.LawOption) is { } op ? Counted.Lower(op.Name) : m.LawOption)}";
+        string target = def.Target switch
+        {
+            "house" => w.House(m.TargetId)?.Name ?? "",
+            "nation" => content.Nations.Def(m.TargetId)?.Name ?? "",
+            "region" => w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? "",
+            "edict" => EdictSystem.Title(w, m.TargetId),
+            _ => "",
+        };
+        if (def.Rank && content.Titles.ById(m.TitleId) is { } rank) return $"{def.Name}: {target}, to {rank.NameIn(w.Era)}";
+        return target.Length > 0 ? $"{def.Name}: {target}" : def.Name;
+    }
+
+    /// <summary>The Senate as the content has it, for the words of its motions (read only: it votes nothing).</summary>
+    public static SenateSystem SenateFor(ContentDatabase content) =>
+        new(content.Motions, content.Titles, null, content.Offices) { Policies = content.Policies, Nations = content.Nations, Parties = content.Parties };
+
+    // ---------------- your chief enemy dead ----------------
+
+    /// <summary>The head's chief enemy died in the year (B-04, 6): the one living who thought worst of the head, or the head of a house at
+    /// war with the head's (LifeSystem.Died keeps it). A grey portrait, and quieter words than a kinsman's death.</summary>
+    private static void EnemyDead(World w, Character head, int year, List<Moment> list)
+    {
+        foreach (var (key, turn) in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value >= year).OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList())
+        {
+            if (w.Char(key[ChiefFoeDiedPrefix.Length..]) is not { Alive: false } foe) continue;
+            var theirs = w.House(foe.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
+            int regard = w.GetRelationship(foe.Id, head.Id)?.Disposition ?? 0;
+            var next = theirs != null ? Economy.HeadOf(w, theirs) : null;
+            string after = next != null && theirs != null && theirs.HeadId == foe.Id || (next != null && theirs != null && next.Id != foe.Id && w.Wars.Any(x => x.Between(theirs.Id, head.HouseId)))
+                ? $" {next!.Name} leads {theirs!.Name} now." : "";
+            string grudge = MomentWords.Grudge(w, foe, head);
+            list.Add(new Moment(Enemy, "enemy:" + foe.Id, EnemyDies, "Enemy gone", $"{foe.Name} is dead",
+                $"{foe.Name}{of} died at {foe.Age}.{(regard < 0 ? $" {Cap(He(foe))} thought of you at {Counted.Figure(regard)} to the end." : "")}{after}", "Let it pass", "candle-light",
+                new[] { new MomentFace(foe.Id, Join(theirs?.Name ?? "", "your enemy", $"died at {foe.Age}")) }, new[] { new MomentFace(head.Id, "you") }, foe.HouseId,
+                foe.Id, YearInBrief.Other, "info", $"{foe.Name}{of}, your enemy, died at {foe.Age}.", "houses")
+            { Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" counts your slights", " counted your slights").Replace(" resents", " resented").Replace(" thinks ill", " thought ill") : $"{foe.Name} was the worst enemy you had in the Reach." });
+        }
+    }
+
+    /// <summary>Called as anyone dies (LifeSystem.Died): if they were the head's chief enemy, the one living who thought worst of the head
+    /// (and thought ill: below <see cref="ChiefFoeAt"/>), or the head of a house at war with the head's, it is kept for the year's moments.</summary>
+    public static void NoteFoe(World w, Character dead)
+    {
+        var p = w.Protagonist; if (p == null || dead.Id == p.Id || dead.HouseId == p.HouseId) return;
+        bool atWar = w.House(dead.HouseId) is { } h && h.HeadId == dead.Id && w.Wars.Any(x => x.Between(h.Id, p.HouseId));
+        int theirs = w.GetRelationship(dead.Id, p.Id)?.Disposition ?? 0;
+        bool old = p.Life != null && p.Life.Enemies.TryGetValue(dead.Id, out int hated) && w.Turn - hated >= LifeSystem.OldTieYears;
+        bool worst = theirs <= ChiefFoeAt && !w.Relationships.Any(r => r.ToId == p.Id && r.FromId != dead.Id && r.Disposition < theirs && w.Char(r.FromId) is { Alive: true } x && x.HouseId != p.HouseId);
+        if (atWar || worst || old) w.WorldCounters[ChiefFoeDiedPrefix + dead.Id] = w.Turn;
+    }
+    /// <summary>A chief enemy thinks this ill of the head, or worse.</summary>
+    public const int ChiefFoeAt = -20;
+
+    // ---------------- your ambition won ----------------
+
+    /// <summary>The head's life ambition won in the year (B-04, 7): it did not stand as the year opened and stands now, for the same head.</summary>
+    private static void AmbitionDone(World w, Character head, House house, int year, List<Moment> list)
+    {
+        if (w.Counter(YearInBrief.OpenKey(YearInBrief.AimKey)) != 1 || w.Counter(YearInBrief.LastKey("open", YearInBrief.AimKey)) != 0 || !w.WorldCounters.ContainsKey(YearInBrief.LastKey("open", YearInBrief.AimKey))) return;
+        if (w.Successions.Any(s => s.Turn >= year)) return;   // a new head: the ambition is another person's
+        if (OwnAim.For(w, head) is not { Had: true } aim) return;
+        list.Add(new Moment(Ambition, "ambition:" + head.Id + ":" + head.Ambition, AmbitionWon, "Ambition won", "What you wanted",
+            $"{Cap(aim.Wants)}: it is done. {aim.Stands}", "Mark the day", "laurels",
+            new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
+            head.Id, YearInBrief.Family, "good", $"Your ambition is won: {aim.Wants.ToLowerInvariant()}.", "character")
+        { Why = $"You set out to {aim.Wants.ToLowerInvariant().TrimEnd('.')}, and you have." });
+    }
+
+    // ---------------- dressing the year's moments ----------------
+
+    /// <summary>One story's cards in the order it happened (B-07): of a war with one house, the war won before the war that followed it,
+    /// each where the heavier of them would stand. The rest keep the order of their weights.</summary>
+    private static List<Moment> InStoryOrder(List<Moment> ordered)
+    {
+        var story = new[] { War, PeaceBroken, WarWon, WarLost, WarOver };
+        foreach (var group in ordered.Where(m => story.Contains(m.Kind) && m.House.Length > 0 && m.When > 0).GroupBy(m => m.House).Where(g => g.Count() > 1).ToList())
+        {
+            var at = group.Select(m => ordered.IndexOf(m)).OrderBy(i => i).ToList();
+            var told = group.OrderBy(m => m.When).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
+            for (int i = 0; i < at.Count; i++) ordered[at[i]] = told[i];
+        }
+        return ordered;
+    }
+
+    /// <summary>Each moment's place among those of its kind in the game, its painting (the kind's variants in turn, never the same as the
+    /// card before it) and its closing line (B-08, B-09).</summary>
+    private static List<Moment> Dress(World w, List<Moment> ordered)
+    {
+        var dressed = new List<Moment>(ordered.Count); var seen = new Dictionary<string, int>(StringComparer.Ordinal); int salt = MomentWords.Salt(w); string last = "";
+        foreach (var m in ordered)
+        {
+            int nth = w.Counter(BeforeKey(m.Kind)) + seen.GetValueOrDefault(m.Kind); seen[m.Kind] = seen.GetValueOrDefault(m.Kind) + 1;
+            var variants = SceneArt.Variants(m.Kind); string scene = variants[nth % variants.Count];
+            if (scene == last && variants.Count > 1) scene = variants[(nth + 1) % variants.Count];
+            last = scene;
+            dressed.Add(m with { Nth = nth, Scene = scene, Close = MomentWords.Close(m.Kind, nth, salt) });
+        }
+        return dressed;
+    }
+
+    /// <summary>Called as a year opens, after the year in brief has marked where things stand (YearInBrief.Mark): how many of each kind of
+    /// moment the game had shown before the year just ended, and how many with it. Read again in the same year, the moments are dressed
+    /// the same.</summary>
+    public static void Tally(World w, ContentDatabase content)
+    {
+        var kinds = For(w, content).GroupBy(m => m.Kind).ToList();
+        foreach (var g in kinds)
+        {
+            int before = w.Counter(SeenKey(g.Key));
+            w.WorldCounters[BeforeKey(g.Key)] = before; w.WorldCounters[SeenKey(g.Key)] = before + g.Count();
+        }
+        // an enemy's death is kept only for the year it is told in
+        foreach (var key in w.WorldCounters.Where(kv => kv.Key.StartsWith(ChiefFoeDiedPrefix, StringComparison.Ordinal) && kv.Value < w.Turn - 2).Select(kv => kv.Key).ToList())
+            w.WorldCounters.Remove(key);
+    }
+}

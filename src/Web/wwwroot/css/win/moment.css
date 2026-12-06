@@ -52,6 +52,22 @@
 .mo-prose::before, .mo-prose::after { content: ""; position: absolute; left: 8%; right: 8%; height: 1px; background: var(--gilt-rule); opacity: .55; }
 .mo-prose::before { top: 0; } .mo-prose::after { bottom: 0; }
 .mo-stage.bad .mo-prose::after { background: linear-gradient(90deg, rgba(224,85,63,0), rgba(224,85,63,.85) 50%, rgba(224,85,63,0)); opacity: .8; }
+/* the words: why it happened, the figures under it small, and the closing line in italic (docs/EVENTS.md, "The moments' words") */
+.mo-words p { margin: 0; } .mo-words .mo-fig { margin-top: .4rem; font: 400 .9333rem/1.45 var(--f-ui); color: #cfc4a8; font-variant-numeric: tabular-nums lining-nums; }
+.mo-words .mo-close { margin-top: .5rem; font: italic 400 1.0667rem/1.4 var(--f-prose); color: #e6d6a8; }
+/* an enemy gone is told in grey, and quieter */
+.mo-veil[data-moment="enemy"] .mo-art { filter: brightness(.9) contrast(1.04) saturate(.35); }
+.mo-veil[data-moment="enemy"] .mo-title { font-size: 2.1333rem; }
+.mo-who.side.arms .mo-seal.small { display: grid; place-items: center; width: 5.4rem; height: 6.6rem; }
+/* the year in brief's parts: a small heading for the votes and the count, a line set forward in bold, the rows opened on asking */
+.yb .yb-part { margin: .6rem 1.0667rem .2rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-ink); }
+.yb .yb-line.bold .ui-row-nm { font-weight: 650; color: #f3e9cf; }
+.yb .yb-acc-x { display: flex; align-items: center; gap: .5333rem; width: 100%; text-align: left; cursor: pointer; background: none; border: 0; padding: 0; }
+.yb .yb-ahead.yb-acc-x { width: auto; margin: .5333rem 1.0667rem .2667rem; }
+.yb .yb-chev { width: .7333rem; height: .7333rem; flex: none; transition: transform .15s ease-out; } .yb .yb-chev.open { transform: rotate(90deg); }
+.yb .yb-acc-l.sub { padding-left: 1.6rem; font-size: .8667rem; color: var(--ink-dim); } .yb .yb-acc-v.sub { font-size: .8667rem; font-weight: 500; }
+.yb .yb-sub { margin: 0 1.0667rem .4rem 2.1333rem; padding: .4rem .6rem; border-left: 1px solid rgba(165,129,58,.35); }
+.yb .yb-ban-fig { font: 400 .8667rem/1.4 var(--f-ui); color: #cfc4a8; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 3px #000; }
 
 /* one gold plate, kept on the screen when the rest must scroll, and which of the year's cards this is */
 .mo-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; margin-top: clamp(.6rem, 2vh, 1.2rem); padding: .6rem 0 1rem; }

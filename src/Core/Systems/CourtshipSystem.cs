@@ -39,6 +39,21 @@ public static class CourtshipSystem
 
     /// <summary>What telling one of the house who has asked your leave to wait costs with them.</summary>
     public const int WaitRegard = 3;
+    /// <summary>A rival suit at one of the house's weddings: "rival_suit:{the one sued for}:{the rival}" (YearMoments, the wedding's words).</summary>
+    public const string RivalSuitPrefix = "rival_suit:";
+    /// <summary>How the chronicle says a love match was glad, in one of several ways, the same for the same couple (the persona playtest,
+    /// B-21: "and by every account gladly" came at every love match in the same words).</summary>
+    public static string Gladly(string a, string b)
+    {
+        uint h = 2166136261; foreach (char ch in a + "|" + b) h = (h ^ ch) * 16777619;
+        return GladWords[(int)((h >> 16) % (uint)GladWords.Length)];
+    }
+    private static readonly string[] GladWords =
+    {
+        ", and by every account gladly", ", and both of them meant it", ", for love, and the whole hall could see it",
+        ", for love, which neither family had planned", ", and the two of them were seen laughing through the vows", ", for love, and in a hurry to be about it",
+    };
+
     /// <summary>Why the head may not tell one of the house who has asked leave to marry to wait, or null: only one who has asked, and once.</summary>
     public static string? WaitRefusal(World w, Courtship c)
     {
@@ -278,7 +293,8 @@ public static class CourtshipSystem
             case ActFamily:
                 var head = Head(w, s.HouseId) ?? s;
                 c.Consent = Math.Min(100, c.Consent + 6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2);
-                line = $"{head.Name} made the case for the match to {w.House(t.HouseId)?.Name}."; break;
+                // whose match it was, named (the persona playtest, B-22: "made the case for the match to House Ashkar" named nobody)
+                line = head.Id == s.Id ? $"{head.Name} made {Pronoun.His(head)} own case to {w.House(t.HouseId)?.Name} for the match with {t.Name}." : $"{head.Name} made the case to {w.House(t.HouseId)?.Name} for {s.Name}'s match with {t.Name}."; break;
             default:
                 var actor = Head(w, s.HouseId) ?? s; var rival = w.Char(c.RivalId);
                 c.RivalStanding = Math.Max(0, c.RivalStanding - 10 - actor.Skill("intrigue") * 3);
@@ -536,10 +552,13 @@ public static class CourtshipSystem
         var m = new Marriage { A = first ? a.Id : b.Id, B = first ? b.Id : a.Id, Since = w.Turn, Kind = kind, ChildrenTo = childrenTo, Dowry = paid, DowryAgreed = agreed, DowryFrom = paid > 0 ? bride.HouseId : "", Warmth = StartWarmth(w, a, b, kind, favour) };
         w.Marriages.RemoveAll(x => x.Has(a.Id) || x.Has(b.Id)); w.Marriages.Add(m);
         if (log) WealthSystem.WeddingGift(w, bride, groom, paid);   // the other house sometimes sends plate (docs/WEALTH.md)
+        // a rival who sued for the same hand at one of the house's weddings is remembered, for the year's moments (B-18)
+        if (ourWedding) foreach (var c in w.Courtships.Where(c => (c.TargetId == a.Id || c.TargetId == b.Id) && c.SuitorId != a.Id && c.SuitorId != b.Id).OrderBy(c => c.Id, StringComparer.Ordinal).Take(1))
+            w.WorldFlags.Add(RivalSuitPrefix + c.TargetId + ":" + c.SuitorId);
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
-        if (log) w.Log($"{a.Name} of {ha?.Name} weds {b.Name} of {hb?.Name}{(kind == Love ? ", and by every account gladly" : "")}.{(paid > 0 ? $" {Money.Credits(paid)} pass with the bride." : "")}");
+        if (log) w.Log($"{a.Name} of {ha?.Name} weds {b.Name} of {hb?.Name}{(kind == Love ? Gladly(a.Id, b.Id) : "")}.{(paid > 0 ? $" {Money.Credits(paid)} pass with the bride." : "")}");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {

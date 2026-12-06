@@ -173,6 +173,10 @@ public sealed class World
     public List<KnifeRecord> Knives { get; set; } = new();
     /// <summary>The count at the last election of the ladder: every name, its office and its votes.</summary>
     public List<CountRecord> Counts { get; set; } = new();
+    /// <summary>The count at the last election of the consuls (ElectionSystem.Hold): every house that stood, the one of it who would sit,
+    /// its votes, and the chair it won (its office's id in <see cref="CountRecord.RungId"/>, "" for one not chosen). The year in brief
+    /// reads it ("The count").</summary>
+    public List<CountRecord> ConsulCounts { get; set; } = new();
     /// <summary>What the player's house should be told (docs/PLAYTHROUGH.md 14), newest last. <see cref="NewsFrom"/> is where the
     /// year now being played began: everything after it is this year's news.</summary>
     public List<NewsItem> News { get; set; } = new();
@@ -186,6 +190,13 @@ public sealed class World
     }
     /// <summary>The news of the year being played.</summary>
     public IEnumerable<NewsItem> NewsNow() => News.Where(n => n.Seq > NewsFrom);
+    /// <summary>Where the news stood as the year now being played was handed to the player (the end of its turn), and as the year before
+    /// was: the year in brief tells what the house was told in the whole of the year just ended, its own months as well as its turn.</summary>
+    public int ActionFrom { get; set; }
+    public int NewsYearFrom { get; set; }
+    /// <summary>The news of the year just ended, its own months and its turn (the year in brief, docs/EVENTS.md, "The year's story"); a
+    /// save from before this was kept reads the turn's news alone.</summary>
+    public IEnumerable<NewsItem> NewsOfYear() => ActionFrom == 0 ? NewsNow() : News.Where(n => n.Seq > NewsYearFrom && n.Seq <= ActionFrom);
     /// <summary>Ventures offered for sale to a named house, until they lapse.</summary>
     public List<VentureOffer> Offers { get; set; } = new();
     public IEnumerable<Project> ProjectsOf(string houseId) => Projects.Where(p => p.OwnerId == houseId);

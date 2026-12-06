@@ -4,7 +4,8 @@
    the title in Cinzel over a gilt rule; the cast: the one it is about in the large plate (the dead in grey with the mourning ribbon,
    the newborn, the one come of age, the head of the house that declares war), or the couple side by side with the moment's glyph
    between them, and the family around as smaller plates, each named with their tie to you; where the other side has no face, its
-   arms; one line of prose in Alegreya; one gold plate. Enter or Esc closes it too (Index.Key). The scripts know it by
+   arms; the words in Alegreya: why it happened (Moment.Why), the figures under it small (Moment.Text), and the closing line of the
+   kind's pool (Moment.Close; docs/EVENTS.md, "The moments' words"); one gold plate. A rank risen sets the house's arms beside the head. Enter or Esc closes it too (Index.Key). The scripts know it by
    .overlay.mo-veil[data-moment], its plates by [data-face] and its plate's button by [data-moment-go]. *@
 @{
     var w = G.World!; var m = Moment; var mine = w.Protagonist is { } p ? w.House(p.HouseId) : null; string accent = mine?.AccentColor ?? "#888";
@@ -35,9 +36,22 @@
                     @Plate(lead[i].f, lead[i].c, true)
                 }
             </div>
-            <div class="mo-side r">@foreach (var x in right) { @Plate(x.f, x.c, false) }</div>
+            <div class="mo-side r">
+                @if (m.Arms && other != null && lead.Count > 0)
+                {
+                    <div class="mo-who side arms" data-arms="@other.Id"><span class="mo-seal small"><Sigil HouseId="@other.Id" Accent="@other.AccentColor" Size="100" Mode="seal" /></span><b class="mo-name">@other.Name</b></div>
+                }
+                @foreach (var x in right) { @Plate(x.f, x.c, false) }
+            </div>
         </div>
-        <p class="mo-prose">@m.Text</p>
+        @if (m.Why.Length > 0)
+        {
+            <div class="mo-prose mo-words"><p class="mo-why">@m.Why</p><p class="mo-fig">@m.Text</p>@if (m.Close.Length > 0) { <p class="mo-close">@m.Close</p> }</div>
+        }
+        else
+        {
+            <div class="mo-prose mo-words"><p class="mo-why">@m.Text</p>@if (m.Close.Length > 0) { <p class="mo-close">@m.Close</p> }</div>
+        }
         <div class="mo-foot">
             <button class="btn primary ui-btn succ-go mo-go" data-moment-go title="@goTip" @onclick="OnClose"><Icon Name="@m.Icon" Tone="dark" Size="16" />@m.Button</button>
             @if (Of > 1) { <span class="mo-count" aria-label="@($"{At} of {Of} of the year's moments")">@At of @Of</span> }

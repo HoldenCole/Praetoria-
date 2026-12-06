@@ -112,14 +112,16 @@ public class YearMomentsTests
         NextYear(w);
         var births = YearMoments.For(w, Content).Where(x => x.Kind == YearMoments.Birth).ToList();
         var g = Assert.Single(births, x => x.Lead[0].Id == grand.Id);
-        Assert.Equal("A granddaughter is born", g.Title); Assert.Equal(YearMoments.GrandchildBorn, g.Weight); Assert.Equal("family", g.Scene);
+        Assert.Equal("A granddaughter is born", g.Title); Assert.Equal(YearMoments.GrandchildBorn, g.Weight);
+        // the year's second birth is painted on the next of the births' paintings, not the first again (the persona playtest, B-08)
+        Assert.Contains(g.Scene, SceneArt.Variants(YearMoments.Birth));
         Assert.Equal("your granddaughter · newborn", g.Lead[0].Says);
         Assert.Equal(new[] { corvin.Id, ysolde.Id }, g.Around.Select(f => f.Id).ToArray());
         Assert.Equal(new[] { "your son", "your son's wife" }, g.Around.Select(f => f.Says).ToArray());
         Assert.StartsWith("Livia Castellan is born to Corvin Castellan and Ysolde Castellan", g.Text);
         Assert.Equal("Welcome her", g.Button);
         var s = Assert.Single(births, x => x.Lead[0].Id == own.Id);
-        Assert.Equal("A son is born", s.Title); Assert.Equal(YearMoments.ChildBorn, s.Weight);
+        Assert.Equal("A son is born", s.Title); Assert.Equal(YearMoments.ChildBorn, s.Weight); Assert.Equal("family", s.Scene); Assert.NotEqual(s.Scene, g.Scene);
         Assert.Equal("Marcus Castellan is born to you and Helene Castellan, and stands second in the line.", s.Text);   // after his elder brother, before the grandchildren
         Assert.Contains(s.Around, f => f.Id == me.Id && f.Says == "you");
         Plain(g); Plain(s);
@@ -202,7 +204,8 @@ public class YearMomentsTests
         var lost = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Battle);
         Assert.Equal($"Defeat at {at}", lost.Title); Assert.True(lost.Bad); Assert.Equal(YearMoments.BattleLost, lost.Weight);
         Assert.Contains($"Your 5 hulls met 9 of {foe.Name} at {at}, and were beaten. You lost 4, they lost 2.", lost.Text);
-        Assert.Contains("The war stands 0 to 2.", lost.Text); Assert.Equal("battle", lost.Scene); Plain(lost);
+        // a battle after the war's own card in the same year stands on another of the war's paintings (B-08: never the same twice running)
+        Assert.Contains("The war stands 0 to 2.", lost.Text); Assert.Contains(lost.Scene, SceneArt.Variants(YearMoments.Battle)); Plain(lost);
         var brief = YearInBrief.For(w, Content);
         Assert.Single(brief, l => l.Text.StartsWith($"The battle of {at}"));   // the card's line is the brief's own, made grave
         Assert.Contains(brief, l => l.Text.StartsWith($"The battle of {at}") && l.Grave == YearMoments.BattleLost);

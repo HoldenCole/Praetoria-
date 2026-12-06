@@ -167,6 +167,14 @@ public static class ElectionSystem
         TermEnds(w, offices);   // a new term: what the last consuls promised the player lapses with their chairs, and the player is told
         var nominees = Nominees(w, offices, weight); var tally = Tally(w, offices, weight, nominees);
         var winners = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(consuls.Count).ToList();
+        // the count as it stood, every house that stood, for the year in brief ("The count"): read before the chairs change hands
+        w.ConsulCounts.Clear();
+        foreach (var (hid, votes) in tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            int seat = winners.FindIndex(x => x.Key == hid); var office = seat >= 0 ? consuls[Math.Min(seat, consuls.Count - 1)] : consuls[0];
+            var who = OfficeSystem.Candidate(w, office, hid);
+            w.ConsulCounts.Add(new CountRecord { Turn = w.Turn, RungId = seat >= 0 ? office.Id : "", Rung = seat >= 0 ? office.Name : "", CharacterId = who?.Id ?? "", Name = who?.Name ?? w.House(hid)?.Name ?? hid, HouseId = hid, Votes = votes, Won = seat >= 0 });
+        }
         foreach (var d in consuls) if (OfficeSystem.Holding(w, d.Id) is { } old) { if (old.HouseId == mine) w.WorldFlags.Add("consul_lost"); OfficeSystem.Strip(w, d, "the term ends", false); }
         for (int i = 0; i < winners.Count; i++)
         {

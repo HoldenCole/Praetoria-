@@ -6,8 +6,9 @@ namespace Praetoria.Core.Presentation;
 
 /// <summary>One line of the year in brief: what kind of thing it was, how it should be read ("good", "warn", "info"), the line, and
 /// the window that shows it. <see cref="Grave"/> is how bad the news is (0 for anything that is not among the worst of the year):
-/// the gravest lines stand first, in the red band (<see cref="YearInBrief.Worst"/>).</summary>
-public sealed record BriefLine(string Kind, string Tone, string Text, string Target, string PersonId = "", int Grave = 0);
+/// the gravest lines stand first, in the red band (<see cref="YearInBrief.Worst"/>). <see cref="Bold"/> sets a line forward (the house's own motion, a vote about it);
+/// <see cref="Part"/> gathers lines under a small heading of their own within the section ("The votes", "The count").</summary>
+public sealed record BriefLine(string Kind, string Tone, string Text, string Target, string PersonId = "", int Grave = 0, bool Bold = false, string Part = "");
 
 /// <summary>
 /// The year in brief (docs/PLAYTHROUGH.md, Medium: "births, deaths, marriages, wars declared and ended, suits and fines, elections,
@@ -15,7 +16,7 @@ public sealed record BriefLine(string Kind, string Tone, string Text, string Tar
 /// one place, each line opening where it can be looked at. Nothing here is new: it gathers what the world already wrote down
 /// (what the house was told, the battles, the rulings, the count, the weddings, and where the treasury stood). Read only.
 /// </summary>
-public static class YearInBrief
+public static partial class YearInBrief
 {
     public const string Family = "The family", War = "War", Courts = "The courts", Senate = "The Senate", Works = "Works and worlds", Money = "Money", Other = "Besides";
     public static readonly string[] Order = { Family, War, Senate, Courts, Works, Money, Other };
@@ -108,8 +109,10 @@ public static class YearInBrief
     /// <summary>The goods last year's accounts are kept for, credits first.</summary>
     public static IReadOnlyList<string> Kept => Counted;
 
-    /// <summary>Called as a year opens: what each counted good did over the year just ended, and where it stands now.</summary>
-    public static void Mark(World w)
+    /// <summary>Called as a year opens: what each counted good did over the year just ended, and where it stands now; the house's rank
+    /// and the head's ambition as the year opens; and, given the content, how many of each kind of moment the game has shown
+    /// (<see cref="YearMoments.Tally"/>).</summary>
+    public static void Mark(World w, ContentDatabase? content = null)
     {
         var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
         // the odd coin beside the hundreds, so that the year's account of credits is right to the single credit (docs/MONEY.md)
@@ -144,9 +147,15 @@ public static class YearInBrief
         // the house's rank as the year opens, and as the last one opened: a rank lost in the year is one of its moments (YearMoments)
         if (w.WorldCounters.TryGetValue(OpenKey(RankKey), out int rankWas)) w.WorldCounters[LastKey("open", RankKey)] = rankWas; else w.WorldCounters.Remove(LastKey("open", RankKey));
         w.WorldCounters[OpenKey(RankKey)] = Progression.Title.RankOf(house.Title);
+        // the head's life ambition, won or not, as the year opens and as the last one opened: one won in the year is a moment (B-04)
+        if (w.WorldCounters.TryGetValue(OpenKey(AimKey), out int aimWas)) w.WorldCounters[LastKey("open", AimKey)] = aimWas; else w.WorldCounters.Remove(LastKey("open", AimKey));
+        w.WorldCounters[OpenKey(AimKey)] = w.Protagonist is { } head && OwnAim.For(w, head) is { Had: true } ? 1 : 0;
+        if (content != null) YearMoments.Tally(w, content);
     }
     /// <summary>The key the house's rank is kept under as each year opens (<see cref="OpenKey"/>, and <see cref="LastKey"/> with "open").</summary>
     public const string RankKey = "rank";
+    /// <summary>The key the head's ambition is kept under as each year opens: 1 when it is won.</summary>
+    public const string AimKey = "aim";
 
     /// <summary>The lines for the year that has just ended (the world is at the start of the next).</summary>
     public static List<BriefLine> For(World w, ContentDatabase content)
@@ -155,12 +164,16 @@ public static class YearInBrief
         int year = w.Turn - 1; string mine = house.Id; string Nm(string id) => w.House(id)?.Name ?? id;
 
         // what the house was told as the year turned: births, deaths, wars declared on it, attempts, tutors, illness, dues, dowries
+        // the whole of the year: its own months as well as its turn (a company that left, a peace made by the head's own act); what the
+        // Senate told the house in its months is said by the year's votes below (B-01, B-03)
         var dead = w.Deaths.Where(d => d.Turn >= year).ToList();
-        foreach (var n in w.NewsNow())
+        foreach (var n in w.NewsOfYear())
         {
             if (dead.Any(d => n.SubjectId == d.PersonId && n.Text.Contains("has died"))) continue;
             if (Stale(w, n)) continue;
-            lines.Add(new BriefLine(KindOf(n.Target), n.Tone, KindOf(n.Target) == Family ? WithItsCard(w, content, n.Text, n.SubjectId) : n.Text, n.Target, n.SubjectId));
+            if (n.Seq <= w.NewsFrom && n.Target is "senate" or "senate:chamber") continue;
+            string tone = n.Tone == "bad" ? "warn" : n.Tone, text = n.Text;
+            lines.Add(new BriefLine(KindOf(n.Target), tone, KindOf(n.Target) == Family ? WithItsCard(w, content, text, n.SubjectId) : text, n.Target, n.SubjectId));
         }
         // a death is a report of its own: who and how, each post it left empty (the line opens the place it is filled), and what passed
         foreach (var d in dead)
@@ -188,10 +201,12 @@ public static class YearInBrief
         }
         // the war's year as one account: battles, hulls, worlds, the score and the cost (docs/MILITARY.md, "Commanding a navy")
         foreach (var (tone, text) in WarLedger.Brief(w, mine)) lines.Add(new BriefLine(War, tone, text, WarLedger.Target));
-        foreach (var war in w.Wars.Where(x => x.Since == year && x.Involves(mine)))
+        // a war declared in the year, on the house or by it: a war declared as the year turned is the year that ended's (War.SinceYear)
+        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.Involves(mine)).DistinctBy(x => (x.HouseA, x.HouseB, x.Since)))
         {
             string other = war.HouseA == mine ? war.HouseB : war.HouseA;
-            if (!lines.Any(l => l.Kind == War && l.Text.Contains(Nm(other)) && l.Text.Contains("declared war"))) lines.Add(new BriefLine(War, "warn", $"War began with {Nm(other)}.", "military", other));
+            if (lines.Any(l => l.Kind == War && l.Text.Contains(Nm(other)) && l.Text.Contains("declared war"))) continue;
+            lines.Add(new BriefLine(War, "warn", war.HouseA == mine ? $"You declared war on {Nm(other)}{(war.Why.Length > 0 ? ", " + war.Why : "")}." : $"{Nm(other)} declared war on your house{(war.Why.Length > 0 ? ", " + war.Why : "")}.", "military", other));
         }
         foreach (var j in w.Judgments.Where(j => j.Turn == year && (j.WinnerId == mine || j.LoserId == mine)))
         {
@@ -203,8 +218,8 @@ public static class YearInBrief
             string paid = j.Owed <= 0 ? "" : won ? $". {other} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : $". The house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}";
             lines.Add(new BriefLine(Courts, won ? "good" : "warn", $"{who}{(j.Matter.Length > 0 ? ": " + j.Matter : "")}{paid}.", "senate:ladder", Grave: won ? 0 : GraveRuling));
         }
-        foreach (var c in w.Counts.Where(c => c.Turn == year && c.HouseId == mine).OrderBy(c => c.RungId, StringComparer.Ordinal))
-            lines.Add(new BriefLine(Senate, c.Won ? "good" : "info", $"{c.Name} {(c.Won ? "was elected " : "stood for ")}{c.Rung.ToLowerInvariant()}{(c.Won ? "" : " and was not chosen")}, with {Praetoria.Core.Counted.Of(c.Votes, "vote")}.", "senate:ladder", c.CharacterId));
+        // the parts of the year's story beside the house's news: the votes, the count, the wars beyond, the companies (YearInBrief.Story.cs)
+        foreach (var (_, source) in Sources) lines.AddRange(source(w, content, year, mine));
 
         // where the treasury stood and stands, in the three parts of last year's accounts; and the stores
         if (TreasurySays(w) is { } treasury) lines.Add(new BriefLine(Money, house.Treasury.Credits < 0 ? "warn" : "info", treasury, "house:ledger", Grave: house.Treasury.Credits < 0 ? GraveInsolvent : 0));
@@ -213,12 +228,17 @@ public static class YearInBrief
         // the year's moments (YearMoments): a bad one makes the line that says it grave, and one that no line says yet is said here
         foreach (var m in YearMoments.For(w, content))
         {
-            int at = lines.FindIndex(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section);
+            int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || l.Text == m.Line);
             if (at >= 0) { if (m.Bad) lines[at] = lines[at] with { Grave = Math.Max(lines[at].Grave, m.Weight) }; }
             else lines.Add(new BriefLine(m.Section, m.Tone, m.Line, m.Target, m.Subject, m.Bad ? m.Weight : 0));
         }
         return lines.OrderBy(l => Array.IndexOf(Order, l.Kind)).ToList();
     }
+
+    /// <summary>The line of the year in brief that says the banner's moment (B-10): the banner says it, so it is not said again under
+    /// its section or in the red band.</summary>
+    public static BriefLine? LineOf(IEnumerable<BriefLine> lines, Moment? m) =>
+        m == null ? null : lines.FirstOrDefault(l => l.Text == m.Line) ?? lines.FirstOrDefault(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0 && m.Subject.Length > 0);
 
     /// <summary>How grave a line of the year is that is not one of its moments: a death in the house beyond its main line, a battle
     /// lost, the treasury below nought at the year's end, a ruling against the house.</summary>
@@ -229,7 +249,7 @@ public static class YearInBrief
     /// <summary>The year's greatest moment (<see cref="YearMoments"/>, the heaviest of them): the banner at the head of the year in brief
     /// (docs/WEB_CLIENT.md, "After End Year"), with its painting, its faces and its line of prose; none in a year with no moment. Its
     /// line stays in its section as well, so the banner takes nothing out of the brief.</summary>
-    public static Moment? Greatest(World w, ContentDatabase content) => YearMoments.For(w, content).FirstOrDefault();
+    public static Moment? Greatest(World w, ContentDatabase content) => YearMoments.For(w, content).OrderByDescending(m => m.Weight).FirstOrDefault();
 
     /// <summary>The worst news of the year, the gravest first: what the red band at the head of the brief holds. The other lines stay
     /// in their sections.</summary>
@@ -309,6 +329,6 @@ public static class YearInBrief
     private static string KindOf(string target)
     {
         string head = target.Split(':')[0];
-        return head switch { "dynasty" or "character" or "you" => Family, "military" or "galaxy" or "fleet" => target.StartsWith("galaxy") ? Works : War, "senate" or "laws" => Senate, "exchange" => Works, "house" => target.Contains("ledger") || target.Contains("purse") ? Money : Family, _ => Other };
+        return head switch { "dynasty" or "character" or "you" => Family, "military" or "galaxy" or "fleet" => target.StartsWith("galaxy") ? Works : War, "senate" or "laws" => Senate, "exchange" or "planets" or "worlds" => Works, "house" => target.Contains("ledger") || target.Contains("purse") ? Money : Family, _ => Other };
     }
 }

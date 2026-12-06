@@ -111,6 +111,14 @@ public static partial class WealthSystem
         var to = dowryPaid > 0 ? bride : groom; var fromHouse = w.House(dowryPaid > 0 ? groom.HouseId : bride.HouseId); var toHouse = w.House(to.HouseId);
         if (fromHouse == null || toHouse == null || World.Outsider(fromHouse.Id) || World.Outsider(toHouse.Id) || fromHouse.Id == w.Protagonist?.HouseId) return null;
         var giver = Economy.HeadOf(w, fromHouse); if (giver?.Alive != true) return null;
+        // the head who is the bride or the groom sends nothing to their own wedding: the eldest of the house besides them does, if any
+        // (the persona playtest, B-22: "Zara Ashkar of House Ashkar sends plate for the wedding", at Zara Ashkar's own)
+        if (giver.Id == bride.Id || giver.Id == groom.Id)
+        {
+            giver = w.Characters.Values.Where(c => c.Alive && c.HouseId == fromHouse.Id && c.Id != bride.Id && c.Id != groom.Id && c.Age >= DynastySystem.AgeOfMajority)
+                .OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (giver == null) return null;
+        }
         if (Hash($"{bride.Id}:{groom.Id}:plate") / 7 % PlateOneIn != 0) return null;
         string id = $"plate_{bride.Id}_{groom.Id}"; if (w.Heirlooms.Any(h => h.Id == id)) return null;
         var item = new Heirloom { Id = id, Name = $"the {Bare(fromHouse)} wedding plate", Kind = Plate, HolderId = to.Id, OfHouseId = toHouse.Id, FromHouseId = fromHouse.Id, Value = PlateValue };

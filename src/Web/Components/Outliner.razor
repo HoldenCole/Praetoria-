@@ -14,10 +14,19 @@
 }
 <aside class="outliner @(Folded ? "folded" : "")">
     <FirstYears OnGo="OnGo" Folded="Folded" />@* the first years, pinned at the top in a first game (docs/ACADEMY.md) *@
-    @if (m.Briefing.Count > 0)
+    @if (m.Briefing.Count > 0 || Waiting != null)
     {
         <section class="ol-sec @(Open("reports") ? "" : "shut")" data-ol="reports">
             @Head("reports", "report", "Reports", unanswered.ToString(), false, "The year's reports: who waits at your door and what came. Each is answered in its own window; left unanswered at the year's end, it lapses.")
+            @if (Waiting != null)
+            {
+                @* a moment of the year not yet seen stands at the head of Reports, whatever is open over it (the persona playtest, B-14) *@
+                <button class="ol-row ol-report rep waits ol-moment" data-moment-waits="@Waiting.Kind" title="@($"A moment of the year waits: {Waiting.Title}. Open it.")" @onclick="() => OnMoment.InvokeAsync()">
+                    <span class="crop"><img src="img/scenes/@(Waiting.Scene).webp" alt="" loading="eager" decoding="async" /></span>
+                    <span class="nm"><span class="title">A moment waits</span><span class="k"><Icon Name="laurels" Tone="brass" Size="13" />@Waiting.Title</span></span>
+                    <Icon Name="wax-seal" Tone="brass" Size="20" Class="wseal" />
+                </button>
+            }
             @if (Open("reports"))
             {
                 var seen = new Dictionary<string, int>();
@@ -126,6 +135,9 @@
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     [Parameter] public EventCallback<BriefingCard> OnOpenReport { get; set; }
     [Parameter] public EventCallback<string> OnGo { get; set; }
+    /// <summary>The first of the year's moments not yet seen, or null: it stands at the head of Reports.</summary>
+    [Parameter] public Praetoria.Core.Presentation.Moment? Waiting { get; set; }
+    [Parameter] public EventCallback OnMoment { get; set; }
     /// <summary>A window is open, or the screen is under 1500px: every section but Reports shows only its head until it is opened.</summary>
     [Parameter] public bool Folded { get; set; }
 
