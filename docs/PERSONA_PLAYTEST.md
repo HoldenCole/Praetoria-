@@ -252,3 +252,32 @@ The three top-ten lists, less the bugs above, merged and ranked by how many aske
 14. **Plausible scale**: population, the prices of ships against buildings, a word on fuel and travel. (S10; the population is
     bug B13)
 15. **The ancestry in a house's header** ("House Castellan · Mediterranean") reads oddly in a far future. (P frustrations)
+
+## What was built from their wishes (2026-12-05)
+
+The owner asked for all fifteen, with war as "a very simple minigame, maths, skills and chance", and added three rules of their
+own: **no religion** (the holy cities and temples go too), and **borders that are smooth**, not puzzle pieces. Nine pieces of work
+were built side by side and merged; each has its own section in the doc named.
+
+| Wish | What was built | Where it is written |
+|---|---|---|
+| 2, 3 | **A battle in three rounds.** A battle of the player's waits as a question; a card each round (the line, the press, skirmish, boarding, torpedoes, withdraw), the other admiral's likely card read with an honest figure, both cards turned after each round with the edge, the dice, the blows and any commander who falls. Left to the admiral it is fought at the year's end. 6 hulls against 2 now always win and lose 0.38 hulls a battle. | docs/MILITARY.md, "A battle in three rounds" |
+| 8, 13 | **Fleet orders, fuel, readiness and hired fleets.** A Move drawer and stops on the map; fuel by distance from home (helium-3 from 960 to 610 a unit at war, other houses' dry navies 50 house-years to 0); readiness with its causes and the staff's estimate before a move or a war; four free companies to hire while at war. | docs/MILITARY.md, "Fleet orders, fuel, readiness and hired fleets" |
+| 9, 10 | **Sieges with choices** (storm, starve, buy the governor), **the mover's say in the Senate's peace**, and **a Senate less unanimous**: unanimous votes 33% to 9%, a quarter or more against 35% to 58%. | docs/MILITARY.md, "Storm, starve or bribe"; docs/BEYOND.md; docs/SENATE.md |
+| 4, 14 | **One ledger**: what the year books is what the top bar foretold, to the credit, in 150 years of probes. **A plausible scale**: a cruiser costs more than a barracks quarter, a world grows at most 3% of its points a year. | docs/MONEY.md, "One ledger"; docs/ECONOMY.md, "The scale of things" |
+| 5, 7 | **Opinion with its reasons** on every screen that shows one, from one sum; **fewer repeats**: suits a decade 3.3 to 1.3, the chronicle's repeated lines 11.6% to 3.8%. | docs/LIFE.md, "Opinion, and why"; docs/EVENTS.md, "Fewer repeats" |
+| 1, 6, 15 | **The big moments** in a banner at the head of the year in brief; **a past for the setting** (the seven ships, the Crown at Porphyra, the Ledger, the Signed Hand, the Voss fall), and ancestries named by the ships, not by places on Earth. | docs/LORE.md; docs/EVENTS.md, "The big moments" |
+| 11, 12 | **A word beside every figure**, screen by screen; **a real shipyard** reached from the fleet; **alerts by kind at three levels** (Stop, Alert, Quiet). | docs/VISUAL_SYSTEM.md rule 10; docs/WEB_CLIENT.md; docs/MILITARY.md, "The shipyard" |
+| owner | **No religion.** The shrine city, the Great Temple and the Pilgrims' Basilica are gone (a save that held them is refunded); the Hermitage is a retreat, the Ice Choir a singing hall, the thanksgiving a public holiday. A test reads the content and the code for the words. | src/Core/Systems/RetiredContent.cs; tests/NoReligionHTests.cs |
+| owner | **Smooth borders.** Drawn from each system's influence, with lanes binding a house's worlds into one piece of land, and every corner rounded; realms, holders and regions nest, so their lines never disagree. | docs/VISUAL_SYSTEM.md 7.2 |
+
+Wish 6 asked for "a religion with a name"; the owner's rule is that there is none, so the setting's past has none either.
+
+**Merged and checked together:** the full suite (2,217 tests), both content validators, the soak over every start with two seeds,
+the twenty-year audit of events (no misfires, nothing back within its wait), and the browser scripts for each piece (battle,
+fleetorders, wishg, opinion, banner, numbers, answers, firststeps, and the map's mapkeys, systems, khanate and whosewar).
+
+Where pieces met: a hired company in a joined battle may not be let go, and no siege order is given where a battle waits; the fuel
+outlook on Military reads the one ledger. One test moved: with the Senate less unanimous, a Law of the Years that raises the age to
+stand is carried in some games and leaves the quaestorship short until the young catch up; the election says "too few stood", and
+the ladder test now asks for two magistrates under that law and four without it.
