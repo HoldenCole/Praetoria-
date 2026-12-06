@@ -318,7 +318,7 @@ public static class CourtProjection
                 var rc = new RaiseFleetCommand(p.Id, h.Id, content.Fleets, content.ShipClasses, cls.Id, content.Titles);
                 // all in at this year's prices beside the bundle, as a building's cost is given in the build table: a hull's credits are the least of
                 // its price, and a cruiser read as 400 credits against a barracks quarter's 1,600 (docs/ECONOMY.md, "The scale of things")
-                ships.Add(new ShipOption(h.Id, cls.Id, $"Lay down a {cls.Name.ToLowerInvariant()}  ({Bundle(cls.Cost)}: about {Money.Show(Economy.WorthOf(w, cls.Cost))} in all at this year's prices) · atk {cls.Attack} / def {cls.Defense}" + (cls.Upkeep.IsEmpty() ? "" : $" · keep {Bundle(cls.Upkeep)} a year") + $" · {content.Fleets.FuelHullsPerUnit} hulls at rest near home burn 1 helium-3 a year, {content.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way · a new squadron starts at readiness 60", rc.Refusal(ctx)));
+                ships.Add(new ShipOption(h.Id, cls.Id, $"Lay down {Counted.A(cls.Name.ToLowerInvariant())}  ({Bundle(cls.Cost)}: about {Money.Show(Economy.WorthOf(w, cls.Cost))} in all at this year's prices) · atk {cls.Attack} / def {cls.Defense}" + (cls.Upkeep.IsEmpty() ? "" : $" · keep {Bundle(cls.Upkeep)} a year") + $" · {content.Fleets.FuelHullsPerUnit} hulls at rest near home burn 1 helium-3 a year, {content.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way · a new squadron starts at readiness 60", rc.Refusal(ctx)));
             }
             holdings.Add(new HoldingCard(h.Id, h.Name, spec?.Name ?? h.Specialization, w.Galaxy?.System(h.SystemId)?.Name,
                 h.Population, spec is { MaxPopulation: > 0 } ? spec.MaxPopulation + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Population(w, content.Holdings, h.SystemId) : 0) : 0, h.Unrest, SystemWorks.WorldSlotsUsed(w, content.Holdings, h), SystemWorks.WorldSlots(w, content.Holdings, h),   // one count, the system panel's: what stands, what is rising and the works on the world (docs/PLAYTHROUGH.md, buildings)
@@ -465,7 +465,7 @@ public static class CourtProjection
             bool suing = w.LivingCharacters().Any(c => c.HouseId == enemy && c.Flags.Contains(FleetSystem.SuingForPeaceFlag));
             bool offering = w.LivingCharacters().Any(c => c.HouseId == enemy && c.Flags.Contains(FleetSystem.OfferingTermsFlag));
             wars.Add(new WarLine(enemy, w.House(enemy)?.Name ?? enemy, war.Since, FleetSystem.StrengthOf(w, enemy), can,
-                can ? "" : refuses ? "They smell victory: their hulls far outnumber yours." : "No Influence left this turn.", suing)
+                can ? "" : refuses ? "They smell victory: their hulls far outnumber yours." : "No Influence left this year.", suing)
                 { Terms = HousePeace.Terms(w, tc.Fleets, content.Fleets, house.Id, enemy), Lead = war.Lead(house.Id), CanPay = pools.Get(Pool.Influence) >= content.Fleets.PeaceCost,
                   TheyOfferTerms = offering, WearyFrom = war.Since + content.Fleets.WarWearinessTurns });
         }
@@ -863,7 +863,7 @@ public static class CourtProjection
                 // the manner of a nation on the map: what kind of neighbour it is, in a line
                 !n.OnMap || n.Fallen ? "" : GreatLine(n, d) + (NationSystem.Buys(d) ? $"Would rather buy than fight. It sues at {NationSystem.SuesAt(n, d)}, half the usual tally; hires a hull a year while attacked; buys back the worlds it lost when it loses a war, for {Money.Credits(NationSystem.RansomPerWealth * d.Wealth)} each; pays tribute only while watched; and buys off a war nobody presses.{(NationSystem.ComesOut(n, d) ? " Its ruler is warlike: its squadron will come through the march." : " Its squadron stays at home.")} A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}."
                     : d.Strikes ? $"Begins wars itself: when the Reach is divided and it has no love for it, or to take back a world of its own. {(d.Hosts > 1 ? $"{d.Hosts} fleets come through its marches" : "Its fleet comes through its march")}{(d.Campaigns ? " and stay in the field, taking world after world" : "")}. What it takes it keeps until it is beaten; its own worlds do not rise, it comes back for them. A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}."
-                    : d.Sorties == "never" ? $"Fights only when invaded: its fleets never leave home. Hull for hull they fight at {NationSystem.MettleOf(d)} in a hundred of a fleet of the Reach's{(d.Walls > 0 ? $", and its worlds take {d.Walls} years longer to reduce" : "")}. {(d.Yields.Count > 0 ? $"Each of its worlds gives the house that holds it {string.Join(" and ", d.Yields.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{Money.Of(k.Key, k.Value)} {k.Key}"))} a year. " : "")}A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}."
+                    : d.Sorties == "never" ? $"Fights only when invaded: its fleets never leave home. Hull for hull they fight at {NationSystem.MettleOf(d)} in a hundred of a fleet of the Reach's{(d.Walls > 0 ? $", and its worlds take {Counted.Years(d.Walls)} longer to reduce" : "")}. {(d.Yields.Count > 0 ? $"Each of its worlds gives the house that holds it {string.Join(" and ", d.Yields.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{Money.Of(k.Key, k.Value)} {k.Key}"))} a year. " : "")}A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}."
                     : d.Temper == "decaying" ? $"An empire in decay: it strikes a hull from its lists every ten years, replaces none, and does not come back for a world it loses. Its fleets fight at {NationSystem.MettleOf(d)} in a hundred of a fleet of the Reach's. {(n.Treasure > 0 ? $"Its capital holds {Money.Credits(n.Treasure)}{(n.Regalia.Length > 0 ? $" and {n.Regalia}" : "")} for whoever takes it first. " : "Its vaults have been opened. ")}{(NationSystem.ComesOut(n, d) ? "Its ruler is warlike: its fleet will come through the march. " : "")}A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}."
                     : $"{(NationSystem.Great(n) ? "" : NationSystem.ComesOut(n, d) ? "Its host comes through the march in a war, takes one world, and goes home with it. " : "Its host stays at home. ")}A fleet of its beaten pays {Money.Credits(d.Wealth)}, a world taken or sacked {Money.Show(NationSystem.PlunderPerWorld * d.Wealth)}.") + GreatHint(n, d) + TreatyLine(w, n, d),
                 n.OnMap ? string.Join(", ", NationSystem.Worlds(w, d).Where(x => w.Counter(NationSystem.RansomKey(x.Id)) > 0).Select(x => $"{Money.Credits(NationSystem.RansomPerWealth * d.Wealth)} for {x.Name}, until T{w.Counter(NationSystem.RansomKey(x.Id)) + NationSystem.RansomWaits}")) : "",
@@ -909,8 +909,8 @@ public static class CourtProjection
 
     private static string Prose(string key) => key switch
     {
-        "credits_per_world" => "credits a world", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a turn",
-        "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a turn",
+        "credits_per_world" => "credits a world", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a year",
+        "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a year",
         "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a turn",
         "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth turn", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll", _ => key.Replace('_', ' ')
     };
@@ -936,7 +936,7 @@ public static class CourtProjection
         return parts.Count == 0 ? "" : "If it carries: " + string.Join("; ", parts) + ".";
     }
 
-    public static string Effects(IReadOnlyDictionary<string, int> fx) => fx.Count == 0 ? "changes no yield and no cost: what it moves is how the estates think of you" : string.Join(" · ", fx.Select(kv => SenateActs.Words(kv.Key, kv.Value) ?? $"{(InCredits(kv.Key) ? Money.Signed(kv.Value) : (kv.Value > 0 ? "+" : "") + kv.Value)} {Prose(kv.Key)}"));
+    public static string Effects(IReadOnlyDictionary<string, int> fx) => fx.Count == 0 ? "changes no yield and no cost: what it moves is how the estates think of you" : string.Join(" · ", fx.Select(kv => SenateActs.Words(kv.Key, kv.Value) ?? $"{(InCredits(kv.Key) ? Money.Signed(kv.Value) : Counted.Signed(kv.Value))} {Prose(kv.Key)}"));
     /// <summary>What an Act before the chamber would do to the player's own house, in figures, for the docket's card.</summary>
     private static string ActToYou(World w, House house, SenateSystem senate, Motion m, FleetSystem? fleets)
     {
@@ -967,14 +967,14 @@ public static class CourtProjection
             string mood = a >= PolicySystem.Loyal ? "loyal" : a <= PolicySystem.Hostile ? "hostile" : a >= 10 ? "warm" : a <= -10 ? "cool" : "indifferent";
             string fx = a >= PolicySystem.Loyal ? Effects(e.Loyal) : a <= PolicySystem.Hostile ? Effects(e.Hostile) : $"loyal would give {Effects(e.Loyal)}; hostile would cost {Effects(e.Hostile)}";
             var says = cat.Laws.Where(l => !l.Reach && PolicySystem.HoldsScope(w, house.Id, l.Scope)).Select(l => (l, o: PolicySystem.Option(w, cat, house.Id, l.Id))).Where(x => x.o != null && x.o.Opinions.GetValueOrDefault(e.Id) != 0)
-                .Select(x => $"{x.o!.Name.ToLowerInvariant()} {(x.o.Opinions[e.Id] > 0 ? "+" : "")}{x.o.Opinions[e.Id]}").ToList();
+                .Select(x => $"{x.o!.Name.ToLowerInvariant()} {Counted.Signed(x.o.Opinions[e.Id])}").ToList();
             var reachSays = cat.Laws.Where(l => l.Reach).Select(l => (l, o: PolicySystem.ReachOption(w, cat, l))).Where(x => x.o != null && x.o.Opinions.GetValueOrDefault(e.Id) != 0)
-                .Select(x => $"the Reach's {x.o!.Name.ToLowerInvariant()} {(x.o.Opinions[e.Id] > 0 ? "+" : "")}{x.o.Opinions[e.Id]}").ToList();
+                .Select(x => $"the Reach's {x.o!.Name.ToLowerInvariant()} {Counted.Signed(x.o.Opinions[e.Id])}").ToList();
             if (!bound) { if (reachSays.Count > 0) says.Add("the law of the Reach counts for nothing: your house has broken away, and is bound only by its own laws"); }
             else
             {
                 says.AddRange(reachSays);
-                if (PolicySystem.ReachOpinion(w, cat, e.Id) is var said && said != 0) { int counts = PolicySystem.ReachCounts(said); says.Add($"the Reach's law in all {(said > 0 ? "+" : "")}{said}, counted at half and at most {PolicySystem.ReachCap}: {(counts > 0 ? "+" : "")}{counts}"); }
+                if (PolicySystem.ReachOpinion(w, cat, e.Id) is var said && said != 0) { int counts = PolicySystem.ReachCounts(said); says.Add($"the Reach's law in all {Counted.Signed(said)}, counted at half and at most {PolicySystem.ReachCap}: {Counted.Signed(counts)}"); }
             }
             says.AddRange(LocalLawSystem.Says(w, cat, house.Id, e.Id));   // the law of single worlds, by the share of the house's worlds that keep it
             var pet = w.Motions.FirstOrDefault(m => m.Open && SenateSystem.PetitionEstate(m) == e.Id);

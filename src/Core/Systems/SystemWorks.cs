@@ -395,7 +395,7 @@ public static class SystemWorks
     }
     public static string Roman(int n) => n switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", _ => n.ToString() };
     private static string Article(string cls) => cls switch { "gas" => "a gas giant", "belt" => "a belt", "moon" => "a moon", "comet" => "a comet", "ocean" => "an ocean world", "arid" => "an arid world", _ => $"a {cls} world" };
-    private static string Article2(string name) => "aeiouAEIOU".Contains(name[0]) ? "an " + name : "a " + name;
+    private static string Article2(string name) => Counted.A(name);
 
     /// <summary>The work stands: it is on the body, and the house has what finishing it gives.</summary>
     public static BodyWork Raise(World w, House house, string systemId, int body, WorkDef def)

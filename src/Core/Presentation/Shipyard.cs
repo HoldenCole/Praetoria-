@@ -62,7 +62,7 @@ public static class Shipyard
         {
             var needs = new List<string>();
             if (cls.MinTitleRank > 0) needs.Add("the rank of " + Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), w.Era));
-            if (cls.Requires != null) needs.Add("a " + (content.Holdings.Spec(cls.Requires)?.Name ?? cls.Requires.Replace('_', ' ')).ToLowerInvariant());
+            if (cls.Requires != null) needs.Add(Counted.A((content.Holdings.Spec(cls.Requires)?.Name ?? cls.Requires.Replace('_', ' ')).ToLowerInvariant()));
             return new YardClass(cls.Id, cls.Name, cls.Attack, cls.Defense, cls.Cost, cls.Upkeep, string.Join(" and ", needs), cls.MinTitleRank > 0 && rank < cls.MinTitleRank);
         }).ToList();
 

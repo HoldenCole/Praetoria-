@@ -484,7 +484,7 @@
             string? levyNo = new EmergencyCommand(pid, EmergencyCommand.Levy).Refusal(G.Ctx), layNo = new EmergencyCommand(pid, EmergencyCommand.LayDown).Refusal(G.Ctx);
             <div class="panel consulship">
                 <Section Title="The consulship" Count="@consuls.Count.ToString()" Info="@($"Two consuls are elected every {el.TermTurns} years, by the weight of the houses that vote for them. A consul adds weight in the chamber, has one veto a term, may speak from the chair, and decides a tied Senate.")">
-                    <Right><span>every <b>@el.TermTurns</b> years · @(el.NextIn == 0 ? "the next at the end of this year" : el.NextIn == 1 ? "the next at the end of next year" : "the next in " + el.NextIn + " years")</span></Right>
+                    <Right><span>every <b>@el.TermTurns</b> years · @(el.NextIn == 0 ? "the next at the end of this year" : el.NextIn == 1 ? "the next at the end of next year" : "the next in " + Counted.Years(el.NextIn))</span></Right>
                 </Section>
                 @foreach (var o in consuls)
                 {
@@ -561,7 +561,7 @@
                             {
                                 var pl = new PledgeVotesCommand(pid, n.HouseId, c.Offices, G.Turn!.Senate); string? plNo = pl.Refusal(G.Ctx); string nname = n.HouseName; bool on = pledged == n.HouseId;
                                 <button type="button" class="sn-pledge-pick @(on ? "on" : "") @(plNo != null && !on ? "off" : "")" role="radio" aria-checked="@(on ? "true" : "false")" aria-disabled="@(plNo != null && !on ? "true" : "false")" data-pledge-to="@n.HouseId"
-                                        title="@(on ? $"Your seats are pledged to {nname}." : plNo != null ? $"{nname}: {LifePanel.Say(plNo)}" : $"Pledge your seats to {nname} ({n.Tally} votes). {pl.Says(w)}")"
+                                        title="@(on ? $"Your seats are pledged to {nname}." : plNo != null ? $"{nname}: {LifePanel.Say(plNo)}" : $"Pledge your seats to {nname} ({Counted.Of(n.Tally, "vote")}). {pl.Says(w)}")"
                                         @onclick='() => { if (plNo == null && !on) G.Ask("Pledge your seats to " + nname + "?", pl.Says(w), "Pledge them", () => G.Execute(pl)); }'><Sigil HouseId="@n.HouseId" Accent="@n.Accent" Size="16" /><span>@ShortHouse(nname)</span><small>@n.Tally</small></button>
                             }
                         </span></div>
@@ -587,7 +587,7 @@
                                 @if (benchOf.LeaderHouseId == house.Id) { <span>You lead the bench: its nomination is yours when you stand.</span> }
                                 else
                                 {
-                                    <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of." + (bc.won ? "" : $" You may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@(el.Standing ? "You have declared, and the bench" : "If you declared, the bench") @(bc.won ? "puts you forward" : "puts " + rivalName + " forward, not you"): @bc.mine seats to @bc.rival. <Icon Name="info" Tone="ivory" Size="12" /></span>
+                                    <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of." + (bc.won ? "" : $" You may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@(el.Standing ? "You have declared, and the bench" : "If you declared, the bench") @(bc.won ? "puts you forward" : "puts " + rivalName + " forward, not you"): @Counted.Seats(bc.mine) to @bc.rival. <Icon Name="info" Tone="ivory" Size="12" /></span>
                                 }</span>
                             }
                             else if (el.StandRefusal == null && !el.AmConsul) { <span>@(el.Standing ? "Your name is down: the houses are counted at the election." : "Put your name down for the next election.")</span> }

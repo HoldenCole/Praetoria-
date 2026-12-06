@@ -655,6 +655,6 @@ public static class Questions
     private static string He(Character c) => c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : c.Name.Split(' ')[0];
     private static string Him(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : c.Name.Split(' ')[0];
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    private static string Article(string noun) => noun.Length == 0 ? noun : ("aeiouAEIOU".Contains(noun[0]) ? "an " : "a ") + noun.ToLowerInvariant();
+    private static string Article(string noun) => Counted.A(noun.ToLowerInvariant());
     private static string Best(Character c) => c.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key.Replace('_', ' ')).FirstOrDefault() ?? "";
 }

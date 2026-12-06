@@ -50,7 +50,7 @@ public static class Epilogue
         if (w.Counter("breakdowns") > 0) sb.Add($"{Plural(w.Counter("breakdowns"), "time")} the weight of it broke the one who carried it");
         if (sb.Count > 0) lines.Add(Cap(string.Join("; ", sb)) + ".");
 
-        var crises = w.History.Where(h => h.Text.StartsWith("Crisis '")).Count();
+        var crises = w.History.Where(h => h.Text.StartsWith("Crisis: ")).Count();
         if (crises > 0) lines.Add($"The Reach's weather was never still: {Plural(crises, "crisis")} broke over it.");
 
         lines.Add("");

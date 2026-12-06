@@ -9,7 +9,7 @@
    In a sandbox the plate stands only while there is a warning before ruin, and then shows nothing but the warning; it has no close. *@
 @if (Goal is { } g)
 {
-    string kick = g.Kind == "start" ? (Year <= Goals.Years ? $"Your aim · year {Year} of {Goals.Years}" : "Your aim") : g.Kind == "aim" ? (g.AimYear <= 1 ? "Your aim · new this year" : $"Your aim · year {g.AimYear} of it") : g.Kind == "ambition" ? "Your ambition" : "A warning";
+    string kick = g.Kind == "start" ? (Year <= Goals.Years ? $"Your aim · year {Year} of {Goals.Years}" : "Your aim") : g.Kind == "aim" ? (g.AimYear <= 1 ? "Your aim · new this year" : $"Your aim · year {g.AimYear}") : g.Kind == "ambition" ? "Your ambition" : "A warning";
     bool aim = g.Kind != "ruin";
     double ring = 2 * Math.PI * 17, fill = ring * Math.Clamp(g.Percent, 0, 100) / 100.0;
     <section class="aim-plate @(_folded ? "folded" : "") @(g.Ruin != null ? "has-ruin" : "") @(g.Reached ? "reached" : "") @(aim ? "" : "ruin-only")" data-aim="@g.Kind" data-aim-percent="@g.Percent" aria-label="@kick">

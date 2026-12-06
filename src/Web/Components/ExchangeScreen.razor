@@ -98,7 +98,7 @@
                         {
                             string gid = g.Id; bool on = sel?.Id == g.Id;
                             <tr class="@(on ? "on" : "") @(g.Price >= g.Base * 1.5 ? "spike" : g.Price <= g.Base * 0.7 ? "slump" : "")" title="@RowTip(g)" data-good="@g.Id" @onclick="() => _sel = gid">
-                                <td><Icon Name="@IconOf(g.Id)" Tone="@ToneOf(g.Id)" Size="17" />@g.Name@if (g.Deficit >= 15) { <span class="ex-chip warn" title="The Reach needs more than it brings up and is shipped">short @g.Deficit%</span> }@if (g.CornerHouseId.Length > 0) { <span class="ex-chip @(g.Cornered ? "warn" : "")" data-good-corner="@g.Id" title="@g.CornerHeld">@(g.Cornered ? "cornered" : g.CornerSharePct + "%")</span> }</td>
+                                <td><Icon Name="@IconOf(g.Id)" Tone="@ToneOf(g.Id)" Size="17" />@g.Name@if (g.Deficit >= 15) { <span class="ex-chip warn" title="The Reach needs more than it brings up and is shipped"><i class="sr-only"> · </i>short @g.Deficit%</span> }@if (g.CornerHouseId.Length > 0) { <span class="ex-chip @(g.Cornered ? "warn" : "")" data-good-corner="@g.Id" title="@g.CornerHeld">@(g.Cornered ? "cornered" : g.CornerSharePct + "%")</span> }</td>
                                 <td class="ex-price @(g.Price >= g.Base * 1.5 ? "ui-down" : g.Price <= g.Base * 0.7 ? "ui-up" : "")">@Money.Show(g.Price)</td>
                                 <td><Spark Values="g.History" Color="@(g.Price >= g.Base * 1.5 ? "#e0553f" : g.Price <= g.Base * 0.7 ? "#8cc47e" : "#c9a24a")" /></td>
                                 <td class="@(g.ChangePct >= 10 ? "ui-warn-t" : g.ChangePct <= -10 ? "ui-up" : "ui-mute")">@Signed(g.ChangePct)%</td>

@@ -81,7 +81,7 @@ public sealed class StakeClaimCommand : ICommand
         var id = $"claim_{house.Id}_{_systemId}";
         w.Holdings[id] = new Holding { Id = id, OwnerId = house.Id, Name = $"{sys.Name} Claim", Specialization = Spec, SystemId = _systemId, Kind = Holding.Claim, GovernorId = actor.Id, Culture = w.Galaxy.CultureOf(_systemId) };
         w.WorldCounters["claims"] = w.Counter("claims") + 1;
-        w.Log($"{house.Name} stakes a mining claim in the {sys.Name} belt.");
+        w.Log($"{house.Name} stakes a mining claim in {Counted.The(sys.Name)} belt.");
     }
 }
 
@@ -94,6 +94,8 @@ public sealed class FoundBusinessCommand : ICommand
     public FoundBusinessCommand(string actorId, string defId, string systemId, BusinessCatalog ventures, HoldingCatalog catalog, Progression.TitleCatalog? titles = null, string companyId = "") { ActorId = actorId; _defId = defId; _systemId = systemId; _ventures = ventures; _catalog = catalog; _titles = titles; _companyId = companyId ?? ""; }
     public string ActorId { get; }
     public string Describe() => $"found {_defId} in {_systemId}";
+    /// <summary>"found an insurance house at Brandt" (docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
+    public string Said(World w) => $"found {Counted.A((_ventures.Def(_defId)?.Name ?? _defId.Replace('_', ' ')).ToLowerInvariant())} at {w.Galaxy?.System(_systemId)?.Name ?? _systemId}{(_companyId.Length > 0 && w.Company(_companyId) is { } co ? " for " + co.Name : "")}";
     public static string IdFor(string houseId, string defId, string systemId) => $"biz_{houseId}_{defId}_{systemId}";
 
     public string? Refusal(CommandContext ctx)
@@ -127,9 +129,9 @@ public sealed class FoundBusinessCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var house = w.House(w.Char(ActorId)!.HouseId)!; var def = _ventures.Def(_defId)!; var sys = w.Galaxy!.System(_systemId)!;
-        if (_companyId.Length > 0) { ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"a {def.Name.ToLowerInvariant()} at {sys.Name}", def.Cost, Math.Max(1, def.BuildTurns), _companyId); return; }
+        if (_companyId.Length > 0) { ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, Math.Max(1, def.BuildTurns), _companyId); return; }
         if (def.BuildTurns <= 0) { house.Treasury.Spend(def.Cost); house.Treasury.ClampNonCredit(); Open(w, house, def, sys); return; }
-        ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"a {def.Name.ToLowerInvariant()} at {sys.Name}", def.Cost, def.BuildTurns);
+        ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, def.BuildTurns);
     }
 
     /// <summary>The venture opens its doors: it is on the books of the house from this turn.</summary>
@@ -140,7 +142,7 @@ public sealed class FoundBusinessCommand : ICommand
         var b = new Business { Id = id, Name = $"{house.Name.Replace("House ", "")} {def.Name} of {sys.Name}", OwnerId = house.Id, Kind = def.Id, SystemId = sys.Id, Level = 1, Founded = w.Turn };
         w.Businesses[id] = b;
         w.WorldCounters["ventures_founded"] = w.Counter("ventures_founded") + 1;
-        w.Log($"{house.Name} founds a {def.Name.ToLowerInvariant()} at {sys.Name}.");
+        w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}.");
         return b;
     }
 }

@@ -195,7 +195,7 @@
         if (no.StartsWith("needs ")) { int k = no.IndexOf(", and ", StringComparison.Ordinal); if (k < 0) k = no.IndexOf(" and ", StringComparison.Ordinal); return Cap(k > 0 ? no[..k] : no); }
         return Cap(no);
     }
-    private static string Elsewhere(int n) => n > 0 ? Counted.Of(n, "edict") + " of other houses stand on their own worlds." : string.Empty;
+    private static string Elsewhere(int n) => n > 0 ? Counted.Of(n, "edict") + " of other houses " + (n == 1 ? "stands" : "stand") + " on their own worlds." : string.Empty;
     private static string WithdrawSays() => "[anticlockwise-rotation] Take it back\nTake it back now. Nothing paid for it comes back, and it may not be issued again for some years.";
     private static string Cap(string s) => LawsScreen.Cap(s);
     private string AnnulSays(Edict e) => EdictSystem.AnnulRefusal(G.World!, e.Id, G.World!.Protagonist!.HouseId) is { } no ? "The Senate cannot be asked to strike it down: " + no + "." : "The Senate may be asked to strike it down: move its annulment from the Senate.";

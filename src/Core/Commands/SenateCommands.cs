@@ -13,6 +13,17 @@ public sealed class ProposeMotionCommand : ICommand
     { ActorId = actorId; _kind = kind; _targetId = targetId; _senate = senate; _officeId = officeId; _lawId = lawId; _optionId = optionId; }
     public string ActorId { get; }
     public string Describe() => $"move {_kind}{(_targetId.Length > 0 ? " on " + _targetId : "")}{(_officeId.Length > 0 ? " for the " + _officeId : "")}{(_lawId.Length > 0 ? $" that {_lawId} be {_optionId}" : "")} before the Senate";
+    /// <summary>The motion by its title, and what it is about by name: "move the Rescue of the Exchange before the Senate", "move an Act
+    /// that the tolls of the Reach be heavy tolls" (docs/PERSONA_PLAYTEST.md, round 1, A-03: "move rescue before the Senate").</summary>
+    public string Said(World w)
+    {
+        if (_lawId.Length > 0 && _senate.Policies.Law(_lawId) is { } law)
+            return $"move an Act that {Counted.Lower(law.Name)} be {(law.Option(_optionId) is { } op ? Counted.Lower(op.Name) : _optionId.Replace('_', ' '))}";
+        var def = _senate.Motions.Def(_kind); string name = def != null ? Counted.The(def.Name) : "a motion of " + _kind.Replace('_', ' ');
+        string on = _targetId.Length == 0 ? "" : " on " + (w.House(_targetId)?.Name ?? w.Galaxy?.Region(_targetId)?.Name ?? _targetId);
+        string office = _officeId.Length == 0 ? "" : " for the " + (_senate.Offices.Def(_officeId)?.Name ?? _officeId.Replace('_', ' '));
+        return $"move {name}{on}{office} before the Senate";
+    }
 
     /// <summary>What bars the house from moving any motion at all, whatever it is about: rule by decree, a motion of its own already
     /// before the Senate, or a full docket. The chamber locks its Move plates on it before a motion is written (persona playtest E9).</summary>
@@ -119,7 +130,7 @@ public sealed class VoteCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); m.Votes[actor.HouseId] = _stance;
         // a vote the house has given its word on, or sold: the reminder before the count, at the moment it is changed (docs/events/votes.md, "Promises")
         if (actor.HouseId == w.Protagonist?.HouseId && DealingsSystem.PledgeOn(w, actor.HouseId, m.Id) is { } p && p.Side != _stance && w.House(p.ToHouseId) is { } to)
-            w.Tell("warn", $"Your vote on this motion is {(p.Paid ? "bought by" : "pledged to")} {to.Name}, {(p.Side > 0 ? "for" : "against")} it. Leave it so at the count, or its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {to.Name} takes no word of yours on a vote for {Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", to.Id);
+            w.Tell("warn", $"Your vote on this motion is {(p.Paid ? "bought by" : "pledged to")} {to.Name}, {(p.Side > 0 ? "for" : "against")} it. Leave it so at the count, or its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you, it is written down, and {to.Name} takes no word of yours on a vote for {Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", to.Id);
         // the word given to the bench's leader that the house will vote at the next vote: the reminder, as the player sits it out
         if (actor.HouseId == w.Protagonist?.HouseId && _stance == 0 && VoteMarks.StandsOn(w, m) is { } leader) w.Tell("warn", VoteMarks.StandSays(w, leader), "senate:chamber", leader.HouseId);
     }

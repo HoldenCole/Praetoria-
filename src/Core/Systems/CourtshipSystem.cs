@@ -256,7 +256,7 @@ public static class CourtshipSystem
             case ActTime: return $"Their favour +{6 + s.Skill("charisma") * 2 + (Spark(s.Id, t.Id) > 8 ? 3 : 0)} (now {c.Favour}).";
             case ActGift: return $"{(IsChildMatch(w, c) ? "" : "Their favour +5, and the ")}{(IsChildMatch(w, c) ? "The " : "")}family's yes +4 (now {c.Consent}, and they agree at {AcceptAt}).";
             case ActFamily: return $"The family's yes +{6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2} (now {c.Consent}, and they agree at {AcceptAt}): {head.Name} speaks, and it is the better of their oratory and diplomacy that counts.";
-            default: return $"The rival's standing −{10 + head.Skill("intrigue") * 3} (now {c.RivalStanding}; the rival carries the match at {RivalWinsAt}). {Math.Max(5, 35 - head.Skill("intrigue") * 6)} times in 100 it is traced to you, and then the family's yes falls by 10.";
+            default: return $"The rival's standing −{10 + head.Skill("intrigue") * 3} (now {Counted.Figure(c.RivalStanding)}; the rival carries the match at {RivalWinsAt}). {Math.Max(5, 35 - head.Skill("intrigue") * 6)} times in 100 it is traced to you, and then the family's yes falls by 10.";
         }
     }
 
@@ -353,7 +353,7 @@ public static class CourtshipSystem
             score = c.Consent + (child ? 0 : c.Favour >= LoveAt ? 15 : c.Favour < 25 ? -10 : 0) + Terms(w, c, dowry, childrenTo);
         }
         score += OldTie(w, theirs) + WealthSystem.EstateMatchOf(w, ours);   // and land settled on our own counts with their family (docs/WEALTH.md, "Things worth a rich house's money")
-        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {score} with them and needs {AcceptAt}");
+        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {Counted.Figure(score)} with them and needs {AcceptAt}");
     }
 
     /// <summary>A courtship as it would stand on its first day, not yet begun: what a match by treaty is judged on

@@ -616,8 +616,8 @@
         if (d.Defense > 0) parts.Add($"defence +{d.Defense * level:0.##} ({Counted.MoreYears((int)Math.Ceiling(2 * d.Defense * level))} to besiege)");
         if (d.Depot) parts.Add("supplies fleets as a depot");
         if (d.Population > 0) parts.Add($"room for more people (+{d.Population * level} on the world's scale)");
-        if (d.Prosperity != 0) parts.Add($"prosperity {(d.Prosperity > 0 ? "+" : "")}{d.Prosperity}");
-        if (d.Unrest != 0) parts.Add(d.Unrest < 0 ? $"unrest {d.Unrest} a year" : $"unrest +{d.Unrest} a year");
+        if (d.Prosperity != 0) parts.Add($"prosperity {Counted.Signed(d.Prosperity)}");
+        if (d.Unrest != 0) parts.Add($"unrest {Counted.Signed(d.Unrest)} a year");
         if (d.Legitimacy > 0) parts.Add($"legitimacy +{d.Legitimacy} when finished");
         if (d.Glory > 0) parts.Add($"glory +{d.Glory}");
         return string.Join(" · ", parts);

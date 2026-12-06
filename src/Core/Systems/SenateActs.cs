@@ -412,9 +412,9 @@ public static class SenateActs
             var out_ = MercenarySystem.HiredOutBy(w, h.Id).ToList();
             if (next.Effects.GetValueOrDefault(CompanyBan) > 0) parts.Add(out_.Count > 0 ? $"{string.Join(" and ", out_.Select(f => f.Name))}, out on hire, would come home, and your house could hire no fleet out" : "your house could hire no fleet out");
             else if (next.Effects.GetValueOrDefault(CompanyLicence) is var fee && fee > 0)
-                parts.Add(RegionSystem.CapitalHolder(w) is not { } holder ? $"each fleet your house hired out would cost {LicensedLegitimacy} legitimacy where it costs {MercenarySystem.Legitimacy}, and no licence while no house holds the capital"
-                    : holder.Id == h.Id ? $"each fleet your house hired out would cost {LicensedLegitimacy} legitimacy where it costs {MercenarySystem.Legitimacy}; as the chair, your house would pay no licence, and would be paid the licences"
-                    : $"each fleet your house hired out would cost {Money.Credits(fee)} for the licence, and {LicensedLegitimacy} legitimacy where it costs {MercenarySystem.Legitimacy}");
+                parts.Add(RegionSystem.CapitalHolder(w) is not { } holder ? $"each fleet your house hired out would cost {LicensedLegitimacy} legitimacy, where now it costs {MercenarySystem.Legitimacy}, and no licence while no house holds the capital"
+                    : holder.Id == h.Id ? $"each fleet your house hired out would cost {LicensedLegitimacy} legitimacy, where now it costs {MercenarySystem.Legitimacy}; as the chair, your house would pay no licence, and would be paid the licences"
+                    : $"each fleet your house hired out would cost {Money.Credits(fee)} for the licence, and {LicensedLegitimacy} legitimacy, where now it costs {MercenarySystem.Legitimacy}");
             else parts.Add($"your house could hire a fleet out freely, for {MercenarySystem.Legitimacy} legitimacy each time");
         }
         if (next.Effects.GetValueOrDefault(CompanyBan) > 0 && cur.Effects.GetValueOrDefault(CompanyBan) <= 0   // the ban binds the house that hired the fleet out, whoever hired it

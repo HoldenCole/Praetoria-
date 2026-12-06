@@ -43,7 +43,7 @@
     string benchTitle = bench == null ? "" : bench.Kind == LadderSystem.Appeal ? "Your bench: an appeal" : "Your bench: a hearing";
     string benchSays = bench == null ? "" : LadderSystem.DutySays(w, policy, bench);
     string seatSays = seat == null ? "" : LadderSystem.DutySays(w, policy, seat); bool inReach = PolitySystem.InReach(w, p.HouseId);
-    string absentLine = absent <= 0 ? "" : absent == 1 ? "You did nothing with your seat last year." : "You have done nothing with your seat for " + absent + " years. At " + LadderSystem.AbsentYears + " it is remarked on.";
+    string absentLine = absent <= 0 ? "" : absent == 1 ? "You did nothing with your seat last year." : "You have done nothing with your seat for " + Counted.Years(absent) + ". At " + LadderSystem.AbsentYears + " it is remarked on.";
     int latest = w.OfficeWork.Count == 0 ? -1 : w.OfficeWork.Max(b => b.Turn);
     var kin = w.OfficeWork.Where(b => b.Turn == latest && b.HolderId != pid && b.Choice.Length > 0 && b.Choice != "left" && (b.Kind == LadderSystem.Hearing || b.Kind == LadderSystem.Appeal))
         .Select(b => (b, who: w.Char(b.HolderId))).Where(x => x.who != null && (x.who.HouseId == house.Id || x.b.HouseA == house.Id || x.b.HouseB == house.Id)).ToList();

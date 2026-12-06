@@ -7,13 +7,36 @@ public static class Counted
 {
     /// <summary>A figure as it is written for the reader, with a true minus sign when it is below nothing: "−40", "0", "15".</summary>
     public static string Figure(long n) => n < 0 ? "−" + (-n) : n.ToString();
+    /// <summary>A change with its sign, the true minus below nought: "+5", "−5", "0" (docs/PERSONA_PLAYTEST.md, round 1, A-02: a hyphen stood
+    /// for the minus in about forty lines).</summary>
+    public static string Signed(long n) => n > 0 ? "+" + n : Figure(n);
     /// <summary>A name lowered for the middle of a sentence: "The Citizenship of the Reach" reads "the citizenship of the Reach",
     /// "Citizenship for the whole Reach" reads "citizenship for the whole Reach". The setting's proper nouns keep their capital.</summary>
     public static string Lower(string name) => string.Join(' ', name.Split(' ').Select(w => Proper.Contains(w.TrimEnd(',', '.', ':', ';', ')')) ? w : w.ToLowerInvariant()));
     private static readonly HashSet<string> Proper = new(StringComparer.Ordinal) { "Reach", "Reach's", "Senate", "Senate's", "Republic", "Republic's", "Imperium", "Imperium's" };
-    public static string Of(long n, string one) => n == 1 ? $"1 {one}" : $"{n} {one}s";
+    /// <summary>"the" before a name in the middle of a sentence, unless the name carries its own: "the Anvil belt", but "The Kilns belt",
+    /// never "the The Kilns belt" (docs/PERSONA_PLAYTEST.md, round 1, A-06).</summary>
+    public static string The(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? name : "the " + name;
+    /// <summary>A name made possessive: "House Oriel's", "House Graves's", but "The Vashti Khanates'" for a name that is a plural of its own
+    /// (docs/PERSONA_PLAYTEST.md, round 1, A-09: "The Vashti Khanates's 5").</summary>
+    public static string Whose(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) && !name.EndsWith("ss", StringComparison.Ordinal) ? name + "'" : name + "'s";
+    /// <summary>A name with its article, "a" or "an" by how it sounds: "an insurance house", "a shipyard", "an heir", "a union" (docs/PERSONA_PLAYTEST.md,
+    /// round 1, A-05: "founds a insurance house").</summary>
+    public static string A(string noun) => noun.Length == 0 ? noun : (An(noun) ? "an " : "a ") + noun;
+    /// <summary>The same to open a sentence: "An enrichment concern", "A shipyard".</summary>
+    public static string ACap(string noun) => noun.Length == 0 ? noun : (An(noun) ? "An " : "A ") + noun;
+    /// <summary>Whether a word takes "an": a vowel sound, so a silent h ("an heir", "an hour", "an honour") but not a u or o said
+    /// as y or w ("a union", "a usurer", "a one-off").</summary>
+    public static bool An(string noun)
+    {
+        string l = noun.TrimStart().ToLowerInvariant(); if (l.Length == 0) return false;
+        foreach (var h in new[] { "heir", "hour", "honour", "honest" }) if (l.StartsWith(h, StringComparison.Ordinal)) return true;
+        foreach (var y in new[] { "uni", "use", "usu", "usur", "ure", "uti", "one", "once", "eu", "ewe" }) if (l.StartsWith(y, StringComparison.Ordinal)) return false;
+        return "aeiou".IndexOf(l[0]) >= 0;
+    }
+    public static string Of(long n, string one) => n == 1 ? $"1 {one}" : $"{Figure(n)} {one}s";
     /// <summary>With a word before the thing: "3 more years", "1 office hull".</summary>
-    public static string Of(long n, string before, string one) => n == 1 ? $"1 {before} {one}" : $"{n} {before} {one}s";
+    public static string Of(long n, string before, string one) => n == 1 ? $"1 {before} {one}" : $"{Figure(n)} {before} {one}s";
     public static string Agents(long n) => Of(n, "agent");
     public static string Buildings(long n) => Of(n, "building");
     public static string Claims(long n) => Of(n, "claim");

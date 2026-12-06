@@ -60,7 +60,7 @@
                 bool won = rec.WinnerId == mine; bool withdrew = rec.Withdrew.Length > 0 && (rec.Withdrew == "attacker") == att;
                 <div class="bt-result @(won ? "good" : "bad")" data-result="@(won ? "won" : "lost")">
                     <h3>@(won ? "You hold the field" : withdrew ? "You withdrew" : "The day is theirs")</h3>
-                    <p>Hulls lost: yours @rec.LostBy(mine), @foe's @rec.LostBy(them.HouseId).@(won || us.Left == 0 ? "" : rec.Scattered > 0 ? " What was left had no port to run to, and scattered." : $" The {Counted.Hulls(us.Left)} left to you {(us.Left == 1 ? "falls" : "fall")} back.")</p>
+                    <p>Hulls lost: yours @rec.LostBy(mine), @Counted.Whose(foe) @rec.LostBy(them.HouseId).@(won || us.Left == 0 ? "" : rec.Scattered > 0 ? " What was left had no port to run to, and scattered." : $" The {Counted.Hulls(us.Left)} left to you {(us.Left == 1 ? "falls" : "fall")} back.")</p>
                     <ol class="bt-log">
                         @foreach (var r in rec.Rounds)
                         {

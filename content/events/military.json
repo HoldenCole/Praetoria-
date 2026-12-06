@@ -1038,7 +1038,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold two lots of isotopes to a house that hates the same enemy. Twelve hundred credits; a question no one asked aloud."
+              "text": "{self.name} sold two isotopes to a house that hates the same enemy. Twelve hundred credits; a question no one asked aloud."
             }
           ]
         }

@@ -822,7 +822,11 @@ public sealed class SenateSystem
             PolicySystem.Enact(w, Policies, PolicySystem.SenateHolder, law.Id, opt.Id);
             w.WorldFlags.Add("act_passed"); w.WorldFlags.Add("act_passed:" + law.Id); w.WorldCounters["acts_passed"] = w.Counter("acts_passed") + 1;
             VoteMarks.ActCarried(w, m, mine);   // the houses that voted against it (docs/events/votes.md)
-            w.Log($"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)} throughout the Reach.");
+            // a choice that is the want of a thing is said so: "the Reach no longer keeps a common levy", not "the levy of the Reach is now
+            // no common levy" (docs/PERSONA_PLAYTEST.md, round 1, A-09)
+            w.Log(opt.Name.StartsWith("No ", StringComparison.Ordinal) && !opt.Name.StartsWith("No more", StringComparison.Ordinal)
+                ? $"An Act of the Senate: the Reach no longer keeps {Counted.A(Counted.Lower(opt.Name[3..]))}."
+                : $"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)} throughout the Reach.");
         }
         if (def.EmbargoTurns > 0 && target != null)
         {
@@ -1005,10 +1009,10 @@ public sealed class SenateSystem
         // strikes at the player's house, nor between houses at war: WealthSystem.FavoursCalled does not call it in there)
         if (w.Protagonist?.HouseId is { } owing && owing != proposerHouseId && WealthSystem.FavourOwed(w, owing, proposerHouseId) && !WealthSystem.Apart(w, owing, proposerHouseId)
             && !WealthSystem.StrikesAt(m, owing, _motions.Def(kind)) && w.House(proposerHouseId) is { } owed)
-            w.Tell("warn", $"{owed.Name} has moved a motion, and you owe it a favour: it is called in at this motion's count. Vote for it and the account is even; vote otherwise and its head thinks {-WealthSystem.FavourBroken:+0;-0} of you. If the motion is struck before the count, the favour waits for the next one it moves.", "senate:chamber", owed.Id);
+            w.Tell("warn", $"{owed.Name} has moved a motion, and you owe it a favour: it is called in at this motion's count. Vote for it and the account is even; vote otherwise and its head thinks {-WealthSystem.FavourBroken:+0;−0;0} of you. If the motion is struck before the count, the favour waits for the next one it moves.", "senate:chamber", owed.Id);
         // the colleague who divided the consulship's business with the player has moved: striking it breaks the division, and the player is told so before
         if (ElectionSystem.Divided(w, m) is { } colleague)
-            w.Tell("warn", $"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} {-ElectionSystem.DivisionBroken:+0;-0} of you, and {Pronoun.He(colleague)} {Pronoun.Is(colleague)} free to strike yours.", "senate:chamber", colleague.HouseId);
+            w.Tell("warn", $"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} {-ElectionSystem.DivisionBroken:+0;−0;0} of you, and {Pronoun.He(colleague)} {Pronoun.Is(colleague)} free to strike yours.", "senate:chamber", colleague.HouseId);
         // the player's word to the bench's leader that the house will vote at the next vote: the reminder, when a motion it would cover is moved
         if (VoteMarks.StandsOn(w, m) is { } leader) w.Tell("warn", $"{ProposerName(w, m)} has moved a motion. " + VoteMarks.StandSays(w, leader), "senate:chamber", leader.HouseId);
         VoteMarks.RepealMoved(w, m);   // the repeal the player promised a friend, moved by the player's house (kept) or by another (spent)

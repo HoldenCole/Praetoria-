@@ -403,6 +403,19 @@ public sealed class SuitCommand : ICommand
     public SuitCommand(string actorId, string what, string suitId, string advocateId = "") { ActorId = actorId; _what = what; _suitId = suitId; _advocateId = advocateId; }
     public string ActorId { get; }
     public string Describe() => $"{_what} the suit {_suitId}";
+    /// <summary>The suit by the house it is with and what it is over: "plead the suit with House Ferro over a wreck yourself" (docs/PERSONA_PLAYTEST.md,
+    /// round 1, A-03: "plead the suit biz 1 ferro head").</summary>
+    public string Said(World w)
+    {
+        var b = w.OfficeWork.FirstOrDefault(x => x.Id == _suitId); var me = w.Char(ActorId); if (b == null || me == null) return _what + " the suit";
+        string other = w.House(LadderSystem.OtherIn(b, me.HouseId))?.Name ?? "another house", over = LadderSystem.MatterOf(b);
+        return _what switch
+        {
+            Settle => $"come to terms with {other} in the suit over {over}",
+            Counter => $"counter-sue {other} over {over}",
+            _ => _advocateId == ActorId || _advocateId.Length == 0 ? $"plead the suit with {other} over {over} yourself" : $"send {w.Char(_advocateId)?.Name ?? "one of the house"} to plead the suit with {other} over {over}",
+        };
+    }
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var head = w.Char(ActorId); var b = w.OfficeWork.FirstOrDefault(x => x.Id == _suitId);

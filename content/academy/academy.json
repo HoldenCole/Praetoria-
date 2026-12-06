@@ -783,11 +783,11 @@
       "id": "the_turn",
       "term": 4,
       "title": "A year in the chair",
-      "brief": "Each turn is a year: read the briefing, spend from three pools, end the turn.",
+      "brief": "Each round is a year: read the briefing, spend from three pools, end the year.",
       "full": [
-        "When you leave here, time moves a year at a turn. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free. Acting is not. A report you do not answer is set aside when the year ends.",
+        "When you leave here, time moves a year at a time. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free. Acting is not. A report you do not answer is set aside when the year ends.",
         "What acting costs comes from three pools. Influence pays for plots, favours and the Senate. Treasury actions pay for fleet orders and for seizing a rank by force; building and the exchange cost credits alone. Agents pay for schemes and training. Each refills a little every year and holds six at most. The strip at the top of the screen shows what is left.",
-        "Between the briefing and the end of the year you may do anything you can afford on any screen: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you end the turn. The other houses act, the Senate votes, the estates weigh the laws, the year turns.",
+        "Between the briefing and the end of the year you may do anything you can afford on any screen: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you end the year. The other houses act, the Senate votes, the estates weigh the laws, the year turns.",
         "The panel on the right lists what needs you: unanswered reports, wars, sieges, motions against you, a vote you have not declared. The Chronicle keeps everything that has happened, by year.",
         "A great clock runs behind all of it. The houses of the Reach are drifting toward a war for the whole of it, in stages. You will see the stages arrive. Be somewhere worth being when the last one does."
       ]

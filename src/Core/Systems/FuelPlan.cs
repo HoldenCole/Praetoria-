@@ -72,9 +72,9 @@ public static class FuelPlan
         int extra = Math.Max(0, years) * (billSea - billNow);
         string says = !counts ? (f.Company.Length > 0 ? "A free company fuels itself: the voyage costs your tanks nothing." : "The voyage costs your tanks nothing.")
             : billSea == billNow
-              ? (sea == mine ? $"Its {Counted.Hulls(f.Strength)} count {sea} shares under way as they do where it lies: the house burns {billNow} a year, no more."
-                  : $"Under way its {Counted.Hulls(f.Strength)} are {sea} shares, not {mine}, and the house still burns {billNow} a year: the voyage costs no more fuel.")
-            : $"Under way its {Counted.Hulls(f.Strength)} are {sea} shares, not {mine}: the house burns {billSea} a year instead of {billNow}"
+              ? (sea == mine ? $"Its {Counted.Hulls(f.Strength)} {(f.Strength == 1 ? "counts" : "count")} {sea} shares under way as {(f.Strength == 1 ? "it does" : "they do")} where it lies: the house burns {billNow} a year, no more."
+                  : $"Under way its {Counted.Hulls(f.Strength)} {Counted.Are(f.Strength)} {sea} shares, not {mine}, and the house still burns {billNow} a year: the voyage costs no more fuel.")
+            : $"Under way its {Counted.Hulls(f.Strength)} {Counted.Are(f.Strength)} {sea} shares, not {mine}: the house burns {billSea} a year instead of {billNow}"
               + (years > 0 ? $" for {Counted.Years(years)}, {extra} more in all" : "") + "."
               + (billAfter != billNow ? $" Where it comes to rest the house burns {billAfter} a year." : "");
         return new Voyage(years, billNow, billSea, billAfter, extra, says);

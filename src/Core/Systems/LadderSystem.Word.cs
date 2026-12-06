@@ -29,7 +29,7 @@ public static partial class LadderSystem
         var p = w.Protagonist; if (p == null || kin.HouseId != p.HouseId || kin.Id == p.Id || !kin.Alive) return;
         w.WorldCounters[SpeakKey(kin.Id)] = Math.Max(1, w.Turn); w.WorldCounters.Remove(SpeakRemindedKey(kin.Id));
         w.Tell("warn", $"You told {kin.Name} you would speak for {Pronoun.Him(kin)} the next time {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")}. When {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")} for an office of the ladder again, speak for {Pronoun.Him(kin)} among the houses or put coin behind {Pronoun.His(kin)} canvass before the count: "
-            + $"do, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {SpeakKept:+0;-0} of you; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-SpeakBroken:+0;-0} of you, and it is written in {Pronoun.His(kin)} life. Whether {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")} is {Pronoun.His(kin)} own affair: if {Pronoun.He(kin)} {Pronoun.Verb(kin, "have", "has")} not within {Counted.Years(SpeakYears)}, the word lapses, and nothing is owed.", "senate:ladder", kin.Id);
+            + $"do, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {SpeakKept:+0;−0;0} of you; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-SpeakBroken:+0;−0;0} of you, and it is written in {Pronoun.His(kin)} life. Whether {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")} is {Pronoun.His(kin)} own affair: if {Pronoun.He(kin)} {Pronoun.Verb(kin, "have", "has")} not within {Counted.Years(SpeakYears)}, the word lapses, and nothing is owed.", "senate:ladder", kin.Id);
     }
 
     /// <summary>Each year, after the house's people have put their names down: a word that can no longer be kept lapses, with a notice; the
@@ -47,7 +47,7 @@ public static partial class LadderSystem
             if (cd == null || w.Counter(SpeakRemindedKey(id)) == w.Turn + NextIn(w, offices)) continue;
             int count = w.Turn + NextIn(w, offices); w.WorldCounters[SpeakRemindedKey(id)] = count;
             w.Tell("warn", $"{kin!.Name} stands for {offices.Rung(cd.RungId)?.Name.ToLowerInvariant() ?? "office"} at the count in year {count}, and you told {Pronoun.Him(kin)} you would speak for {Pronoun.Him(kin)}. Speak for {Pronoun.Him(kin)} among the houses, or put coin behind {Pronoun.His(kin)} canvass, before then: "
-                + $"{Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {SpeakKept:+0;-0} of you for it; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-SpeakBroken:+0;-0} of you, and it is written in {Pronoun.His(kin)} life.", "senate:ladder", id);
+                + $"{Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {SpeakKept:+0;−0;0} of you for it; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-SpeakBroken:+0;−0;0} of you, and it is written in {Pronoun.His(kin)} life.", "senate:ladder", id);
         }
     }
     private static void SpeakForget(World w, string id) { w.WorldCounters.Remove(SpeakKey(id)); w.WorldCounters.Remove(SpeakRemindedKey(id)); }
@@ -61,12 +61,12 @@ public static partial class LadderSystem
         RegardBook.Move(w, c.Id, p.Id, (kept ? SpeakKept : -SpeakBroken), RegardBook.Word);
         if (kept)
         {
-            w.Tell("good", $"You kept your word to {c.Name}: you spoke for {Pronoun.Him(c)} when {Pronoun.He(c)} stood for {rung}. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "think", "thinks")} {SpeakKept:+0;-0} of you for it.", "senate:ladder", c.Id);
+            w.Tell("good", $"You kept your word to {c.Name}: you spoke for {Pronoun.Him(c)} when {Pronoun.He(c)} stood for {rung}. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "think", "thinks")} {SpeakKept:+0;−0;0} of you for it.", "senate:ladder", c.Id);
             w.Log($"{p.Name} spoke for {c.Name} at the count for {rung}, as promised.");
             return false;
         }
         LifeSystem.Note(w, c, "senate:ladder", $"Stood for {rung}; {p.Name} had promised to speak for {Pronoun.Him(c)}, and did not.");
-        w.Tell("warn", $"You told {c.Name} you would speak for {Pronoun.Him(c)} the next time {Pronoun.He(c)} stood, and {Pronoun.He(c)} stood for {rung} with neither your word among the houses nor your coin behind {Pronoun.His(c)} canvass. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "think", "thinks")} {-SpeakBroken:+0;-0} of you, and it is written in {Pronoun.His(c)} life.", "senate:ladder", c.Id);
+        w.Tell("warn", $"You told {c.Name} you would speak for {Pronoun.Him(c)} the next time {Pronoun.He(c)} stood, and {Pronoun.He(c)} stood for {rung} with neither your word among the houses nor your coin behind {Pronoun.His(c)} canvass. {Pronoun.HeCap(c)} {Pronoun.Verb(c, "think", "thinks")} {-SpeakBroken:+0;−0;0} of you, and it is written in {Pronoun.His(c)} life.", "senate:ladder", c.Id);
         w.Log($"{c.Name} stood for {rung} without a word from {p.Name}, who had promised one.");
         return true;
     }

@@ -545,7 +545,7 @@ public sealed partial class CompanySystem
         else if (move >= r.CrashPct) { w.WorldFlags.Add(BoomFlag); w.Log($"The Exchange rises {move:0}% in a year."); }
         if (best.co != null && best.pct >= 3) m.Movers.Add($"{best.co.Name} up {best.pct:0}%: {best.co.Cause}.");
         if (worst.co != null && worst.co != best.co && worst.pct <= -3) m.Movers.Add($"{worst.co.Name} down {-worst.pct:0}%: {worst.co.Cause}.");
-        foreach (var s in _exchange.Sectors) { double o = Outlook(w, s.Id); if (Math.Abs(o - 1) >= 0.08) m.Movers.Add($"{s.Name} {(o > 1 ? "is favoured" : "is out of favour")} ({(o - 1) * 100:+0;-0}%): {SectorWhy(w, s, o > 1)}."); }
+        foreach (var s in _exchange.Sectors) { double o = Outlook(w, s.Id); if (Math.Abs(o - 1) >= 0.08) m.Movers.Add($"{s.Name} {(o > 1 ? "is favoured" : "is out of favour")} ({(o - 1) * 100:+0;−0;0}%): {SectorWhy(w, s, o > 1)}."); }
     }
 
     private string SectorWhy(World w, SectorDef s, bool up)

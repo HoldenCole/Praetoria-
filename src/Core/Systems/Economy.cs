@@ -439,7 +439,9 @@ public sealed class Economy
                 if (house.Id == world.Protagonist?.HouseId && manpowerBefore < cap && MusterNews(world.Counter(MusterToldKey), cap))
                 {
                     world.WorldCounters[MusterToldKey] = cap;
-                    world.Tell("info", $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(Presentation.Census.CitizensOf(world, house.Id))} citizens can keep under arms. It grows only as they do.", "house", house.Id);
+                    long folk = Presentation.Census.CitizensOf(world, house.Id);   // a house with no worlds has no citizens to speak of (round 1, A-08: "their 0 citizens")
+                    world.Tell("info", folk > 0 ? $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(folk)} citizens can keep under arms. It grows only as they do."
+                        : $"The house holds no world, so it can muster no more: manpower stands at {cap}, all it can keep under arms without citizens of its own.", "house", house.Id);
                 }
                 // what the worlds could not muster was never made: the exchanges are told, or they would read it as men used up
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;

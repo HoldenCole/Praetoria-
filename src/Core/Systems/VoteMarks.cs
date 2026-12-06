@@ -311,8 +311,8 @@ public static partial class VoteMarks
         if (DealingsSystem.PledgeOn(w, mine, m.Id) is { } given && given.ToHouseId == theirs.Id) return true;
         if (Elsewhere(w, mine, theirs, m)) return false;
         DealingsSystem.GiveWord(w, mine, theirs.Id, m, 1, bargain: true);
-        w.Tell("warn", $"You gave {theirs.Name} your word: your vote on its motion is declared for it. Keep it at the count and its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you; "
-            + $"change it and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}. In return {theirs.Name} owes your house a vote, "
+        w.Tell("warn", $"You gave {theirs.Name} your word: your vote on its motion is declared for it. Keep it at the count and its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0;0} of you; "
+            + $"change it and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}. In return {theirs.Name} owes your house a vote, "
             + "and if you break your word it owes you nothing." + AgainstYourOwn(w, m, mine, 1), "senate:chamber", theirs.Id);
         return true;
     }
@@ -336,8 +336,8 @@ public static partial class VoteMarks
         if (DealingsSystem.PledgeOn(w, mine, m.Id) is { } given && given.ToHouseId == theirs.Id) return;
         if (Elsewhere(w, mine, theirs, m)) return;
         DealingsSystem.GiveWord(w, mine, theirs.Id, m, 1, paid: true);
-        w.Tell("warn", (calledIn ? $"{theirs.Name} calls in the vote it bought from you before: your vote on its motion is declared for it, unpaid this time." : $"{theirs.Name} has bought your vote on its motion: it is declared for it.") + $" Vote so at the count and its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you; "
-            + $"change it and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}." + AgainstYourOwn(w, m, mine, 1), "senate:chamber", theirs.Id);
+        w.Tell("warn", (calledIn ? $"{theirs.Name} calls in the vote it bought from you before: your vote on its motion is declared for it, unpaid this time." : $"{theirs.Name} has bought your vote on its motion: it is declared for it.") + $" Vote so at the count and its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0;0} of you; "
+            + $"change it and its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you, it is written down, and {theirs.Name} takes no word of yours on a vote for {Praetoria.Core.Counted.Years(DealingsSystem.PledgeMemoryYears)}." + AgainstYourOwn(w, m, mine, 1), "senate:chamber", theirs.Id);
     }
 
     /// <summary>Who has a motion on the docket, who moves against the player's house, and on the player's own motion who has not

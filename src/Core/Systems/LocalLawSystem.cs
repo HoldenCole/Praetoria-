@@ -93,7 +93,7 @@ public static class LocalLawSystem
         if (cat.Local.IsEmpty) yield break;
         var planets = w.HoldingsOf(houseId).Where(h => h.IsPlanet).ToList(); int with = planets.Count(h => InForce(cat, h).Any(x => x.option.Opinions.GetValueOrDefault(estateId) != 0));
         int by = Opinion(w, cat, houseId, estateId);
-        if (with > 0) yield return $"local law on {with} of {Counted.Worlds(planets.Count)} {(by > 0 ? "+" : "")}{by}";
+        if (with > 0) yield return $"local law on {with} of {Counted.Worlds(planets.Count)} {Counted.Signed(by)}";
     }
 
     /// <summary>How many local laws off their default this world can carry.</summary>

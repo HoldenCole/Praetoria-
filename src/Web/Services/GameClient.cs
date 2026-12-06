@@ -235,22 +235,9 @@ public sealed class GameClient
     private string? _base; private readonly List<(string what, Func<bool> again)> _done = new();
     public bool CanUndo => Turn != null && _done.Count > 0 && _base != null;
     public string UndoWhat => _done.Count > 0 ? Plain(_done[^1].what) : "";
-    /// <summary>A command's own account of itself, with the names of things in place of their ids: for what the player is shown.</summary>
-    public string Plain(string what)
-    {
-        if (World is not { } w) return what;
-        return System.Text.RegularExpressions.Regex.Replace(what, @"[A-Za-z][A-Za-z0-9]*(?:[_#@][A-Za-z0-9]+)+", m =>
-        {
-            string id = m.Value;
-            if (w.House(id) is { } h) return h.Name;
-            if (w.Char(id) is { } c) return c.Name;
-            if (w.Fleets.TryGetValue(id, out var f)) return f.Name;
-            if (w.Holding(id) is { } hold) return hold.Name;
-            if (w.Company(id) is { } co) return co.Name;
-            if (w.Galaxy?.System(id) is { } sys) return sys.Name;
-            return id.Replace('_', ' ');
-        });
-    }
+    /// <summary>A command's own account of itself, with the names of things in place of their ids: for what the player is shown
+    /// (<see cref="CommandWords"/>; docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
+    public string Plain(string what) => World is { } w ? CommandWords.Plain(w, Content, what) : what;
     /// <summary>How many things done this year can still be taken back, the last first.</summary>
     public int UndoSteps => _base != null ? _done.Count : 0;
     /// <summary>Before the first act of a year: the year as it stands, if no save of it has been made yet.</summary>

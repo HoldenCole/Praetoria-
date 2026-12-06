@@ -14,7 +14,7 @@
         + (warYears < GreatCrisisSystem.MinWarYears ? "" : ending == null ? "As things stand it goes on." : "As things stand it would end " + EndingSays(ending) + ".");
     string? noPartition = greatWar && own == null ? new SecessionCommand(pid, SecessionCommand.SeekPartition, "", "", ps).Refusal(G.Ctx) : "not now";
     var pressure = GreatCrisisSystem.Pressure(w); int near = gc.Nearness(w); bool warOver = w.HasFlag(GreatCrisisSystem.ResolvedFlag);
-    var pastWars = GreatCrisisSystem.Past(w); string pastLine = pastWars.Count == 0 ? "" : "Great wars fought: " + string.Join("; ", pastWars.Select((x, i) => (i == 0 ? "the first" : i == 1 ? "the second" : "another") + " from year " + x.began + ", " + x.years + " years, ended " + EndingSays(x.how))) + ".";
+    var pastWars = GreatCrisisSystem.Past(w); string pastLine = pastWars.Count == 0 ? "" : "Great wars fought: " + string.Join("; ", pastWars.Select((x, i) => (i == 0 ? "the first" : i == 1 ? "the second" : "another") + " from year " + x.began + ", " + Counted.Years(x.years) + ", ended " + EndingSays(x.how))) + ".";
     int peaceLeft = GreatCrisisSystem.PeaceLeft(w); int wars = w.Counter(GreatCrisisSystem.WarsCounter);
     string? noStir = new SecessionCommand(pid, SecessionCommand.Stir, "", "", ps).Refusal(G.Ctx); bool stirring = PolitySystem.Stirring(w);
     var great = w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId && PolitySystem.InReach(w, h.Id) && Economy.HeadOf(w, h) != null).OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).Take(4).ToList();

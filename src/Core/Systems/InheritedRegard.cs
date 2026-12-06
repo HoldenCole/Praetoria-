@@ -199,6 +199,7 @@ public static class InheritedRegard
     public static string OfYou(World w, IEnumerable<InheritedTie> made, Character old, Character now)
     {
         var t = made.FirstOrDefault(x => x.FromId == now.Id && x.ToId == w.ProtagonistId); if (t == null) return "";
+        if (t.Kind is Friend or Enemy && t.Amount == 0) return "";   // nothing taken up is no line (docs/PERSONA_PLAYTEST.md, round 1, A-08: "0 the worse")
         return t.Kind switch
         {
             Friend => $" {now.Name} takes up {old.Name}'s good opinion of you: {t.Amount} the better, fading over {Counted.Years(FadeYears)}.",

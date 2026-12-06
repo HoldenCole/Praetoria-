@@ -243,7 +243,7 @@ public sealed class RaiseFleetCommand : ICommand
         if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[_rules.DefaultClass] = fleet.Strength;   // materialise the default composition
         fleet.Ships[cls.Id] = fleet.Ships.GetValueOrDefault(cls.Id) + _count;
         fleet.Recount();
-        w.Log(_count == 1 ? $"{fleet.Name} takes on a {cls.Name.ToLowerInvariant()} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
+        w.Log(_count == 1 ? $"{fleet.Name} takes on {Counted.A(cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
             : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)}).");
         w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + _count;
     }
@@ -395,7 +395,7 @@ public sealed class AskFleetToLeaveCommand : ICommand
         var head = w.House(f.OwnerId) is { } h ? Economy.HeadOf(w, h) : null;
         int regard = head != null ? w.GetRelationship(head.Id, ActorId)?.Disposition ?? 0 : 0, mine = (int)w.Fleets.Values.Where(x => x.OwnerId == actor.HouseId && !x.Moving && x.SystemId == f.SystemId).Sum(x => (double)x.Strength), theirs = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && !x.Moving && x.SystemId == f.SystemId).Sum(x => x.Strength);
         if (regard < FleetSystem.ObligesAt && mine < theirs)
-            return $"{them} would refuse: {head?.Name ?? "its head"} thinks too ill of you to oblige (regard {regard}; {FleetSystem.ObligesAt} or better would do), and you have {Counted.Hulls(mine)} here to its {theirs} (as many as it has would do)";
+            return $"{them} would refuse: {head?.Name ?? "its head"} thinks too ill of you to oblige (regard {Counted.Figure(regard)}; {Counted.Figure(FleetSystem.ObligesAt)} or better would do), and you have {Counted.Hulls(mine)} here to its {theirs} (as many as it has would do)";
         return ctx.PoolsOf(ActorId).Short(CostMap);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;

@@ -17,7 +17,9 @@ public static class Money
 {
     /// <summary>Credits in one unit of a house's books.</summary>
     public const int PerUnit = 100;
-    private static string N(long credits) => credits.ToString("#,0", CultureInfo.InvariantCulture);
+    /// <summary>A figure with its thousands marked, and the true minus below nought ("−1,000"), never a hyphen (docs/PERSONA_PLAYTEST.md,
+    /// round 1, A-02: "brings it -100 credits").</summary>
+    private static string N(long credits) => credits < 0 ? "−" + (-credits).ToString("#,0", CultureInfo.InvariantCulture) : credits.ToString("#,0", CultureInfo.InvariantCulture);
 
     /// <summary>An amount from the books, as the number of credits it is: 28 is "2,800".</summary>
     public static string Show(long units) => N(units * PerUnit);
@@ -28,7 +30,7 @@ public static class Money
     /// <summary>With the word: "2,800 credits".</summary>
     public static string Credits(long units) => Show(units) + " credits";
     /// <summary>For a loop over every resource: credits as credits, anything else as the count it is.</summary>
-    public static string Of(string resource, long n) => resource == Resource.Credits ? Show(n) : n.ToString(CultureInfo.InvariantCulture);
+    public static string Of(string resource, long n) => resource == Resource.Credits ? Show(n) : Counted.Figure(n);
     public static string SignedOf(string resource, long n) => n > 0 ? "+" + Of(resource, n) : n < 0 ? "−" + Of(resource, -n) : "0";
     /// <summary>What a treasury holds, to the single credit: its hundreds and its odd coin, with the true minus below nought ("1,925",
     /// "−575"). The one way any screen, report or answer says what a treasury holds (docs/STEAM_REVIEW.md 8: a wedding's answer said

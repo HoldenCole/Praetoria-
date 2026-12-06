@@ -195,7 +195,7 @@ public sealed class AmbitionSystem
         if (!grant)
         {
             u.Request = ""; u.RequestArg = ""; u.Refused++; Regard(w, who, head, asked == Heir ? -15 : -8); Mark(w, RefusedFlag);
-            w.Log($"{head.Name} tells {who.Name} no."); return;
+            w.Log($"{head.Name} told {who.Name} no."); return;
         }
         switch (asked)
         {
@@ -287,12 +287,12 @@ public sealed class AmbitionSystem
         Answer(w, head, who, false, executor, ctx);
         w.WorldCounters[HushKey(who.Id)] = years > 0 ? w.Turn + years : int.MaxValue;
         if (years <= 0) Regard(w, who, head, -NeverRegard);
-        w.Log(years > 0 ? $"{head.Name} tells {who.Name} not to ask again for {Counted.Years(years)}." : $"{head.Name} tells {who.Name} never to ask again.");
+        w.Log(years > 0 ? $"{head.Name} told {who.Name} not to ask again for {Counted.Years(years)}." : $"{head.Name} told {who.Name} never to ask again.");
     }
     /// <summary>Lift a standing no: they may ask again when they next would.</summary>
     public static string? HearRefusal(World w, Character? head, Character? who) =>
         head?.Alive != true || who?.Alive != true || who.HouseId != head.HouseId ? "not one of the house" : HushedUntil(w, who) == 0 ? $"{Pronoun.He(who)} {Pronoun.Is(who)} free to ask already" : null;
-    public static void Hear(World w, Character head, Character who) { w.WorldCounters.Remove(HushKey(who.Id)); w.Log($"{head.Name} lets {who.Name} ask again."); }
+    public static void Hear(World w, Character head, Character who) { w.WorldCounters.Remove(HushKey(who.Id)); w.Log($"{head.Name} let {who.Name} ask again."); }
 
     public const int DeferRegard = 2;
     public static string? DeferRefusal(World w, Character? head, Character? who)
@@ -304,7 +304,7 @@ public sealed class AmbitionSystem
     public static void Defer(World w, Character head, Character who)
     {
         var u = who.Pursuit!; u.Deferred = true; u.RequestSince = w.Turn; Regard(w, who, head, -DeferRegard);
-        w.Log($"{head.Name} tells {who.Name} not yet. {who.Name} will ask again.");
+        w.Log($"{head.Name} told {who.Name} not yet. {who.Name} will ask again.");
     }
     /// <summary>What the head can do toward what one of the house wants, and where it is done: said for each ambition, whether
     /// or not they have asked for anything.</summary>
@@ -427,9 +427,9 @@ public sealed class AmbitionSystem
         if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx))
         { if (fromPurse) { who.Purse += cost; house.Treasury.Credits -= cost; } return false; }
         if (fromPurse) w.WorldCounters[VentureSystem.OwnMoneyPrefix + FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = 1;
-        w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {def.Name}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {def.Name} for the house.");
+        w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it
-        w.Log($"{who.Name} founds {def.Name} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
+        w.Log($"{who.Name} founds {Counted.A(def.Name.ToLowerInvariant())} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");
         return true;
     }
 

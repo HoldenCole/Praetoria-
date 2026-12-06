@@ -56,7 +56,7 @@ public sealed class HouseTradeSystem
 
     private static void Count(World w, string key, int by = 1) => w.WorldCounters[key] = w.Counter(key) + by;
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
-    private static string Signed(int n) => n.ToString("+0;-0");
+    private static string Signed(int n) => n.ToString("+0;−0;0");
     private static string Unit(double hundreds) => Money.Show(hundreds);
     /// <summary>So many of a good, in a sentence: "5 materials", and "1 unit of materials".</summary>
     public static string Of(int n, string good) => n == 1 ? $"1 unit of {Resource.Label(good)}" : $"{n} {Resource.Label(good)}";
