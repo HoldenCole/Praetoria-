@@ -356,4 +356,25 @@ public class R2PeopleMTests
         Assert.Equal(good, said.Contains("good opinion"));
         Assert.Contains($"{now - heirWas} the better", said);
     }
+
+    // ---------------- M-12: the start's grievance lasts, and leads the reasons it outweighs ----------------
+
+    [Fact]
+    public void The_starts_grievance_lasts_whole_and_stays_named_first_among_the_reasons_it_outweighs()
+    {
+        var (tc, w, me, mine, ctx) = Start("the_imperial_court");
+        var marius = w.Char("marius_valmont")!;
+        var start = RegardBook.Notes(w, marius.Id, me.Id).Single(n => n.Cause == RegardBook.Start); int was = start.Amount; Assert.True(was < 0);
+        for (int y = 0; y < 18 && marius.Alive; y++) { tc.EndTurn(); tc.BeginTurn(); me.Health = 100; me.Age = 40; }
+        Assert.True(marius.Alive);
+        // whole after eighteen years: it fades by less than half in twenty, and here not at all, as nothing has answered it
+        Assert.Equal(was, RegardBook.Notes(w, marius.Id, me.Id).Single(n => n.Cause == RegardBook.Start).Amount);
+        var lines = RegardWhy.Of(w, marius.Id, me.Id, Content);
+        var named = lines.Single(l => l.Cause == RegardBook.Start);
+        Assert.Contains("knight's whelp", named.Text);
+        // it stands by its size among the later causes, not under them
+        int i = lines.IndexOf(named);
+        Assert.All(lines.Take(i), l => Assert.True(Math.Abs(l.Amount) >= Math.Abs(named.Amount)));
+        Assert.Equal(Opinion.Of(w, marius.Id, me.Id), lines.Sum(l => l.Amount));
+    }
 }

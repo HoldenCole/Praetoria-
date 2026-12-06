@@ -52,6 +52,14 @@ public static class RegardWhy
             int sum = rest.Sum(l => l.Amount);
             if (sum != 0) ordered.Add(new RegardLine("other", $"{Cap(Counted.Word(rest.Count))} smaller things", sum, "lasting", "", -1));
         }
+        // a grievance the start wrote in its own words is a cause like any other, and stands by its size among them, never folded away:
+        // the founding grudge leads a later "Resentment of the risen" it outweighs (the persona playtest, round 2, M-12: "his founding
+        // grudge has meanwhile vanished from his reasons")
+        foreach (var named in before.Where(l => l.Cause == RegardBook.Start && l.When.Length > 0).ToList())
+        {
+            int at = ordered.FindIndex(l => Math.Abs(l.Amount) < Math.Abs(named.Amount));
+            ordered.Insert(at < 0 ? ordered.Count : at, named with { Lasts = "lasting" }); before.Remove(named);
+        }
         ordered.AddRange(before);
         return ordered;
     }
