@@ -160,6 +160,13 @@
                 <span class="v">@for (int i = 0; i < EducationSystem.All.Length; i++) { string sk = EducationSystem.All[i]; int lv = p.Skills.GetValueOrDefault(sk); @if (i > 0) { <text>, </text> }<span class="you-sk @(lv == 0 ? "ui-mute" : "")" title="@($"[{SkillIcon(sk)}] {Cap(sk)}\n{lv} of a possible {EducationSystem.Ceiling(p, sk)}. {SkillWords.For(sk)}")">@Cap(sk) @lv</span> }</span>
                 <span><Link Label="Learning" Tip="What feeds each skill this year, and what you study" OnClick='() => Pick("learning")' /></span>
             </div>
+            @* how the start's protagonist came to where it finds them (the persona playtest, B-17), while that person is the player *@
+            @if (w.Came.Length > 0 && w.CameOf == p.Id)
+            {
+                <Section Title="How you came here" Class="you-came" Info="Where your story began: who you served, what you did, and why those who thought something of you on the first day thought it.">
+                    <p class="you-came-p" data-came="@w.Start">@w.Came</p>
+                </Section>
+            }
             <LifePanel />
             <FeudPanel />
         }

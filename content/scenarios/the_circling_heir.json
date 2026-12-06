@@ -2,6 +2,7 @@
   "//": "SCENARIO 2 of 3, THE CIRCLING HEIR (inheritance path). Fantasy: born to power, but the wealth makes you a target, relatives and vassals already maneuvering. Treasury rich (the OPPOSITE economic game from the fallen house: influence-heavy, the intrigue economy). VOCAB FLAGGED (§8 strawman): nature Ambitious/Proud/Cruel/Loyal; aptitudes Schemer/Orator/Paranoid/Diplomat; skills charisma/oratory/intrigue/tactics; ambitions 'seize_the_throne'/'master_the_senate'/'outshine_all_rivals'. era 'fractured_stars'. Confirm/swap at §8 lock.",
   "id": "the_circling_heir",
   "protagonist": "lucia_serval",
+  "came": "Your father died when you were fourteen and left the seat to you, not to Castor, who is five years older and was sure it would be his. Your aunt Vera ran the house until you came of age and runs most of it still. Oren was raised in your household and swore himself to you at fifteen. Now you are twenty-two, Highmarch has a market that never sleeps, and everyone who wanted it when you were a child still wants it: Castor inside the walls, and Rowena Thalen outside them with Castor's ear.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -39,6 +40,7 @@
   "characters": [
     {
       "id": "lucia_serval",
+      "parentage": "daughter of the late Count Aurek Serval",
       "name": "Lucia Serval",
       "house": "serval",
       "age": 22,
@@ -64,6 +66,7 @@
     },
     {
       "id": "serval_castor",
+      "parentage": "Lucia Serval's cousin, son of the late count's brother",
       "name": "Castor Serval",
       "house": "serval",
       "age": 27,
@@ -87,6 +90,7 @@
     },
     {
       "id": "serval_aunt_vera",
+      "parentage": "the late count's sister",
       "name": "Vera Serval",
       "house": "serval",
       "age": 51,
@@ -109,6 +113,7 @@
     },
     {
       "id": "serval_oren",
+      "parentage": "a steward's son, sworn to the house",
       "name": "Oren",
       "house": "serval",
       "age": 20,
@@ -181,6 +186,7 @@
     {
       "from": "lucia_serval",
       "to": "serval_castor",
+      "why": "Your cousin, who thinks the seat should have been his and does not hide it well.",
       "disposition": -20,
       "bond": "blood",
       "strength": 30,
@@ -189,6 +195,7 @@
     {
       "from": "serval_castor",
       "to": "lucia_serval",
+      "why": "He is five years older, and was sure the seat would be his until your father left it to you.",
       "disposition": -45,
       "bond": "blood",
       "strength": 30,
@@ -197,6 +204,7 @@
     {
       "from": "lucia_serval",
       "to": "serval_aunt_vera",
+      "why": "Your aunt, who ran the house until you came of age and runs most of it still.",
       "disposition": 40,
       "bond": "blood",
       "strength": 55
@@ -204,6 +212,7 @@
     {
       "from": "serval_aunt_vera",
       "to": "lucia_serval",
+      "why": "She ran the house for you until you came of age, and thinks you will do.",
       "disposition": 50,
       "bond": "blood",
       "strength": 55
@@ -211,6 +220,7 @@
     {
       "from": "lucia_serval",
       "to": "serval_oren",
+      "why": "Sworn to you since he was fifteen; he has no name but the house's.",
       "disposition": 45,
       "bond": "sworn",
       "strength": 65,
@@ -219,6 +229,7 @@
     {
       "from": "serval_oren",
       "to": "lucia_serval",
+      "why": "He was raised in your household, swore himself to you at fifteen, and would die for you.",
       "disposition": 70,
       "bond": "sworn",
       "strength": 65
@@ -233,6 +244,7 @@
     {
       "from": "edric_thalen",
       "to": "lucia_serval",
+      "why": "Your aunt means to marry you to him, and he has not objected.",
       "disposition": 15,
       "bond": "none",
       "strength": 0
@@ -240,6 +252,7 @@
     {
       "from": "rowena_thalen",
       "to": "lucia_serval",
+      "why": "She wants Highmarch for her house, and has your cousin's ear.",
       "disposition": -25,
       "bond": "none",
       "strength": 0
@@ -261,6 +274,7 @@
     {
       "from": "rowena_thalen",
       "to": "serval_castor",
+      "why": "He is the Serval who listens to her.",
       "disposition": 25,
       "bond": "none",
       "strength": 0

@@ -346,6 +346,7 @@ public static class CharacterWorkshop
             foreach (var t in bg.Nature) p.NatureTraits.Add(t); foreach (var t in bg.Aptitude) p.AptitudeTraits.Add(t);
             foreach (var kv in bg.Skills) p.Skills[kv.Key] = Math.Max(0, p.Skill(kv.Key) + kv.Value);
             foreach (var f in bg.Flags) p.Flags.Add(f); p.Stress = Math.Clamp(p.Stress + bg.Stress, 0, 100); p.Flags.Add("background:" + bg.Id);
+            if (w.Came.Length == 0 && bg.Description.Length > 0) { w.Came = bg.Description; w.CameOf = p.Id; }   // how you came here, from where you come from (B-17)
         }
 
         // ---- what it holds: every world named is the house's from the first day

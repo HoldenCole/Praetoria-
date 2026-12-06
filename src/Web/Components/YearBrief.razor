@@ -8,7 +8,11 @@
    plate. The year's moments open as cards before it (MomentCard); they stay lines here too, and the greatest of them stands over
    everything as the year's banner (YearInBrief.Greatest): its painting, its faces, its title and its line of prose. *@
 @{
-    var w = G.World!; var lines = YearInBrief.For(w, G.Content!); var house = w.House(w.Protagonist!.HouseId)!;
+    var w = G.World!; var all = YearInBrief.For(w, G.Content!); var house = w.House(w.Protagonist!.HouseId)!;
+    // the year's greatest moment, as the banner over everything else (docs/WEB_CLIENT.md, "After End Year"): it says its moment, so its
+    // line is not said again under its section or in the red band (the persona playtest, B-10)
+    var top = YearInBrief.Greatest(w, G.Content!);
+    var told = YearInBrief.LineOf(all, top); var lines = told == null ? all : all.Where(l => !ReferenceEquals(l, told)).ToList();
     var worst = YearInBrief.Worst(lines); var banded = new HashSet<BriefLine>(worst, ReferenceEqualityComparer.Instance);
     // the treasury's line and the stores' are drawn as the block of the year's accounts and the plinth, not as rows
     var groups = YearInBrief.Order.Select(k => (k, list: lines.Where(l => !banded.Contains(l) && l.Kind == k && !Accounted(l)).ToList()))
@@ -17,8 +21,6 @@
     // the year just ended in the three parts of last year's accounts, and the year ahead the top bar shows (docs/STEAM_REVIEW.md 8)
     var acc = YearInBrief.Accounts(w, Resource.Credits); var ya = G.YearAhead();
     int year = w.Turn - 1; bool money = acc != null && (acc.Change != 0 || acc.Lines.Any(l => l.By != 0));
-    // the year's greatest moment, as the banner over everything else (docs/WEB_CLIENT.md, "After End Year"); its line stays in its section
-    var top = YearInBrief.Greatest(w, G.Content!);
     bool any = groups.Count > 0 || worst.Count > 0 || money || top != null;
 }
 <div class="overlay box-veil yb-veil" data-year-brief="1">
@@ -54,9 +56,26 @@
                     <div class="yb-acc" role="list">
                         @for (int i = 0; i < acc.Lines.Count; i++)
                         {
-                            var part = acc.Lines[i];
-                            <span class="yb-acc-l" role="listitem" title="@part.Says"><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@part.What</span>
+                            var part = acc.Lines[i]; var subs = i == 2 ? TurnStages.Besides(w, part.By) : Array.Empty<YearInBrief.AccountLine>();
+                            @* the turn besides opens into its lines, as House, Ledger gives them, and they add up to it (the persona playtest, B-12) *@
+                            @if (subs.Count > 0)
+                            {
+                                bool open = _open.Contains("besides");
+                                <button type="button" class="ui-link yb-acc-l yb-acc-x" role="listitem" aria-expanded="@(open ? "true" : "false")" data-brief-open="besides" title="@($"{part.Says}\n{(open ? "Close it" : "Open it, line by line")}")" @onclick="@(() => Toggle("besides"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@part.What</button>
+                            }
+                            else
+                            {
+                                <span class="yb-acc-l" role="listitem" title="@part.Says"><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@part.What</span>
+                            }
                             <span class="yb-acc-v @(part.By > 0 ? "ui-up" : part.By < 0 ? "ui-down" : "ui-mute")" data-brief-part="@i" data-by="@part.By">@YearInBrief.SaysBy(Resource.Credits, part.By)</span>
+                            @if (subs.Count > 0 && _open.Contains("besides"))
+                            {
+                                foreach (var sub in subs)
+                                {
+                                    <span class="yb-acc-l sub" role="listitem" title="@sub.Says">@sub.What</span>
+                                    <span class="yb-acc-v sub @(sub.By > 0 ? "ui-up" : sub.By < 0 ? "ui-down" : "ui-mute")" data-brief-besides="@sub.By">@YearInBrief.SaysBy(Resource.Credits, sub.By)</span>
+                                }
+                            }
                         }
                         <span class="yb-acc-l sum">In all, over year @Roman(year)</span>
                         <span class="yb-acc-v sum @(acc.Change > 0 ? "ui-up" : acc.Change < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(Resource.Credits, acc.Change)</span>
@@ -78,8 +97,43 @@
                     }
                     @if (PurseBook.Accounts(w) is { } purse)
                     {
-                        @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger") *@
-                        <p class="yb-ahead" data-brief-purse="@purse.Change"><Icon Name="swap-bag" Tone="brass" Size="15" />@PurseBook.Says(purse)</p>
+                        @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger"); it opens into them *@
+                        bool open = _open.Contains("purse");
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" />@PurseBook.Says(purse)</button>
+                        @if (open)
+                        {
+                            <div class="yb-acc yb-sub" role="list" data-brief-purse-parts="1">
+                                @foreach (var (what, by, i) in new[] { ("Your own acts", purse.Acts, 0), ("The year's turn as foretold", purse.AsForetold, 1), ("The year's turn besides", purse.Besides, 2) })
+                                {
+                                    <span class="yb-acc-l" role="listitem"><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@what</span>
+                                    <span class="yb-acc-v @(by > 0 ? "ui-up" : by < 0 ? "ui-down" : "ui-mute")">@Praetoria.Core.Money.Signed(by)</span>
+                                }
+                                <span class="yb-acc-l sum">In all, over year @Roman(year)</span>
+                                <span class="yb-acc-v sum @(purse.Change > 0 ? "ui-up" : purse.Change < 0 ? "ui-down" : "ui-mute")">@Praetoria.Core.Money.Signed(purse.Change)</span>
+                            </div>
+                        }
+                    }
+                    @if (Goods(w) is { Count: > 0 } goods)
+                    {
+                        @* the stores over the same year, each good in the same three parts, opened on asking *@
+                        bool open = _open.Contains("goods");
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-open="goods" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, good by good")" @onclick="@(() => Toggle("goods"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="cargo-crate" Tone="brass" Size="15" />The stores over year @Roman(year): @string.Join(", ", goods.Select(g => $"{g.label} {YearInBrief.SaysBy(g.a.Resource, g.a.Change)}")).</button>
+                        @if (open)
+                        {
+                            <div class="yb-acc yb-sub" role="list" data-brief-goods="@goods.Count">
+                                @foreach (var (label, a) in goods)
+                                {
+                                    <span class="yb-acc-l sum" role="listitem">@label, @YearInBrief.SaysAt(a.Resource, a.Open) to @YearInBrief.SaysAt(a.Resource, a.Close)</span>
+                                    <span class="yb-acc-v sum @(a.Change > 0 ? "ui-up" : a.Change < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(a.Resource, a.Change)</span>
+                                    @for (int i = 0; i < a.Lines.Count; i++)
+                                    {
+                                        var gl = a.Lines[i];
+                                        <span class="yb-acc-l sub" role="listitem" title="@gl.Says"><Icon Name="@PartIcon(i)" Tone="ivory" Size="15" />@gl.What</span>
+                                        <span class="yb-acc-v sub @(gl.By > 0 ? "ui-up" : gl.By < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(a.Resource, gl.By)</span>
+                                    }
+                                }
+                            </div>
+                        }
                     }
                     </ChildContent>
                 </Section>
@@ -87,7 +141,13 @@
             @foreach (var g in groups)
             {
                 <Section Title="@g.k" Count="@g.list.Count.ToString()" Class="yb-sec">
-                    @foreach (var l in g.list) { @Line(l, g.k, false) }
+                    @{ string part = ""; }
+                    @foreach (var l in Arrange(g.list))
+                    {
+                        @* the parts of a section under small headings of their own: the votes of the year, the count (YearInBrief.Story.cs) *@
+                        if (l.Part != part) { part = l.Part; <div class="yb-part" data-brief-part="@part">@part</div> }
+                        @Line(l, g.k, false)
+                    }
                 </Section>
             }
             @if (!any)
@@ -108,13 +168,26 @@
     [Parameter] public EventCallback<string> OnGo { get; set; }
     [Parameter] public bool Every { get; set; } = true;
     [Parameter] public EventCallback<bool> OnEvery { get; set; }
+    /// <summary>The banner opens its moment's card again over the brief, and closing the card comes back here (the persona playtest, B-06).</summary>
+    [Parameter] public EventCallback<Moment> OnMoment { get; set; }
+
+    /// <summary>The rows opened on asking: the turn besides, the purse's parts, the stores.</summary>
+    private readonly HashSet<string> _open = new();
+    private void Toggle(string what) { if (!_open.Remove(what)) _open.Add(what); }
+    /// <summary>A section's lines: those of no part first, then each part in the order it first comes, its bold lines first.</summary>
+    private static IEnumerable<BriefLine> Arrange(List<BriefLine> list) =>
+        list.Where(l => l.Part.Length == 0).Concat(list.Where(l => l.Part.Length > 0).GroupBy(l => l.Part).SelectMany(g => g.OrderByDescending(l => l.Bold)));
+    /// <summary>The goods that moved over the year just ended, each with last year's accounts.</summary>
+    private static List<(string label, YearInBrief.YearAccounts a)> Goods(Praetoria.Core.State.World w) =>
+        new[] { (Resource.Materials, "Materials"), (Resource.Manpower, "Manpower"), (Resource.Helium3, "Helium-3") }
+            .Select(x => (label: x.Item2, a: YearInBrief.Accounts(w, x.Item1))).Where(x => x.a != null && (x.a.Change != 0 || x.a.Lines.Any(l => l.By != 0))).Select(x => (x.label, x.a!)).ToList();
 
     /// <summary>One line of the year: the face of the one it is about, or the painting of its kind, a badge for good or ill, the line,
     /// and a chevron, all of it opening where it can be seen. In the red band the line keeps its kind's painting.</summary>
     private RenderFragment Line(BriefLine l, string kind, bool grave) => __builder =>
     {
         var w = G.World!; string go = l.Target; var c = l.PersonId.Length > 0 ? w.Char(l.PersonId) : null; var ch = c != null ? w.House(c.HouseId) : null;
-        <Row Class="@($"yb-line brief-line {l.Tone}" + (grave ? " grave" : ""))" Wrap="true" Name="@l.Text" Tip="Open the place this can be seen" OnClick="() => OnGo.InvokeAsync(go)" data-grave="@(grave ? l.Grave.ToString() : null)" data-subject="@(l.PersonId.Length > 0 ? l.PersonId : null)">
+        <Row Class="@($"yb-line brief-line {l.Tone}" + (grave ? " grave" : "") + (l.Bold ? " bold" : ""))" Wrap="true" Name="@l.Text" Tip="Open the place this can be seen" OnClick="() => OnGo.InvokeAsync(go)" data-grave="@(grave ? l.Grave.ToString() : null)" data-subject="@(l.PersonId.Length > 0 ? l.PersonId : null)">
             <Picture>
                 <span class="yb-pic">
                 @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(ch?.AccentColor ?? "#888")" Size="46" Height="56" Opens="false" Titled="false" /> }
@@ -137,9 +210,9 @@
         var lead = m.Lead.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
         var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
         var other = m.House.Length > 0 ? w.House(m.House) : null;
-        string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + "\nOpen the place this can be seen";
+        string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + "\nOpen the moment again";
         <button type="button" class="yb-banner @(m.Bad ? "bad" : m.Tone == "good" ? "good" : "info")" data-brief-banner="@m.Kind" data-moment-key="@m.Key" data-weight="@m.Weight"
-                title="@tip" aria-label="@($"The year's greatest moment: {m.Title}. {m.Text}")" @onclick="() => OnGo.InvokeAsync(go)">
+                title="@tip" aria-label="@($"The year's greatest moment: {m.Title}. {(m.Why.Length > 0 ? m.Why + " " : "")}{m.Text}")" @onclick="() => OnMoment.HasDelegate ? OnMoment.InvokeAsync(m) : OnGo.InvokeAsync(go)">
             <span class="yb-ban-art @(m.Kind == YearMoments.Death || m.Kind == YearMoments.Friend ? "grey" : "")" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></span>
             <span class="yb-ban-cast" aria-hidden="true">
                 @if (lead.Count == 0 && other != null) { <span class="yb-ban-who arms" data-arms="@other.Id"><Sigil HouseId="@other.Id" Accent="@other.AccentColor" Size="64" Mode="seal" /></span> }
@@ -157,7 +230,8 @@
             <span class="yb-ban-txt">
                 <span class="yb-ban-kick"><Icon Name="@m.Icon" Tone="brass" Size="14" />@m.Kicker@(year >= 1 ? " · Year " + Roman(year) : "")</span>
                 <b class="yb-ban-title">@m.Title</b>
-                <span class="yb-ban-prose">@m.Text</span>
+                @if (m.Why.Length > 0) { <span class="yb-ban-prose">@m.Why</span><span class="yb-ban-fig">@m.Text</span> }
+                else { <span class="yb-ban-prose">@m.Text</span> }
             </span>
             <Icon Name="chev" Tone="brass" Size="12" Class="yb-open" />
         </button>
@@ -175,15 +249,16 @@
         var list = new List<WindowHeader.Figure>(); int year = w.Turn - 1;
         foreach (var (r, label, tone) in new[] { (Resource.Credits, "Credits", "brass"), (Resource.Materials, "Materials", "steel"), (Resource.Manpower, "Manpower", "ivory"), (Resource.Helium3, "Helium-3", "steel") })
         {
-            var m = moves.FirstOrDefault(x => x.Resource == r);
-            string now = r == Resource.Credits ? Praetoria.Core.Money.Held(house.Treasury) : Praetoria.Core.Money.Of(r, house.Treasury.Get(r));
+            var m = moves.FirstOrDefault(x => x.Resource == r); var closed = YearInBrief.Accounts(w, r);
+            string now = closed != null ? YearInBrief.SaysAt(r, closed.Close) : r == Resource.Credits ? Praetoria.Core.Money.Held(house.Treasury) : Praetoria.Core.Money.Of(r, house.Treasury.Get(r));
+            string delta = closed != null ? (closed.Change != 0 ? YearInBrief.SaysBy(r, closed.Change) : "") : m?.Change ?? "";
             string tip;
-            if (YearInBrief.Accounts(w, r) is { } a && (a.Change != 0 || m != null))
+            if (closed is { } a && (a.Change != 0 || m != null))
                 tip = $"[{ResourceIcon(r)}] {label} over year {Roman(year)}, the year just ended\nOpened the year at: {YearInBrief.SaysAt(r, a.Open)}\n"
                     + string.Join("\n", a.Lines.Select((l, i) => $"[{PartIcon(i)}] {l.What} = {YearInBrief.SaysBy(r, l.By)}"))
                     + $"\nClosed the year at: {YearInBrief.SaysAt(r, a.Close)}\nIn all: {YearInBrief.SaysBy(r, a.Change)}";
             else tip = m != null ? $"{Cap(m.Label)}: {m.Before} when the year opened, {m.After} now ({m.Change})" : $"{label}: {now}, as the year opened";
-            list.Add(new WindowHeader.Figure(r, now, label, tone, Delta: m?.Change ?? "", Tip: tip, Attrs: new Dictionary<string, object> { ["data-brief-stock"] = r }));
+            list.Add(new WindowHeader.Figure(r, now, label, tone, Delta: delta, Tip: tip, Attrs: new Dictionary<string, object> { ["data-brief-stock"] = r, ["data-closed"] = closed != null ? "1" : "0" }));
         }
         return list;
     }

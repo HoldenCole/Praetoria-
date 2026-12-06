@@ -394,7 +394,7 @@
             },
             {
               "type": "log",
-              "text": "{informant.name} came quietly to {self.name} with a warning worth more than flattery: that {self.his} rise is being spoken of, in the rooms {self.he} is not in, with the particular hush reserved for threats. {self.first} listened. Forewarned of fear, one can choose to ease it, or to deserve it before the others are ready."
+              "text": "{informant.name} warned {self.name} that the house's rise was being talked of in lowered voices. {self.first} listened, and began to choose between easing the fear and earning it."
             }
           ]
         },
@@ -408,7 +408,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} thanked {informant.name} and dismissed the warning. Let them whisper; let them fear. A house that trims its ambition to soothe lesser houses is a house that has already begun to kneel. {self.first} would not. The whispers went on, unheeded, and began to find each other in the dark."
+              "text": "{self.name} thanked {informant.name} and let the whispers go on. They went on, and began to find each other."
             }
           ]
         }

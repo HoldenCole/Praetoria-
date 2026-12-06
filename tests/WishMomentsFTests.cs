@@ -172,8 +172,10 @@ public class WishMomentsFTests
         NextYear(w);
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.RankWon);
         string name = Content.Titles.NameOf(was, w.Era), lower = Content.Titles.NameOf(Praetoria.Core.Progression.Title.OfRank(rank - 1), w.Era);
-        Assert.Equal($"The house rises to {name}", m.Title); Assert.Equal(YearMoments.RankRises, m.Weight); Assert.Equal("triumph", m.Scene);
-        Assert.Equal($"Your house held the rank of {lower} as the year opened, and holds the rank of {name} at its end.", m.Text);
+        // the rank's own painting (the triumph is a war won's), and what the rank gives said after it (the persona playtest, B-04)
+        Assert.Equal($"The house rises to {name}", m.Title); Assert.Equal(YearMoments.RankRises, m.Weight); Assert.Equal("honours", m.Scene);
+        Assert.StartsWith($"Your house held the rank of {lower} as the year opened, and holds the rank of {name} at its end.", m.Text);
+        Assert.EndsWith(YearMoments.RankGifts(rank), m.Text); Assert.True(m.Arms); Assert.Equal(house.Id, m.House);
         Assert.False(m.Bad); Assert.Equal("Mark the day", m.Button); Assert.Equal(me.Id, m.Lead[0].Id);
         Plain(m);
         Assert.Single(YearInBrief.For(w, Content), l => l.Text == $"Your house rose from the rank of {lower} to {name}.");
@@ -192,7 +194,8 @@ public class WishMomentsFTests
         NextYear(w);
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Kind == YearMoments.Election);
         Assert.Equal("You are elected praetor", m.Title); Assert.Equal(YearMoments.HeadElected, m.Weight); Assert.Equal("senate", m.Scene);
-        Assert.Equal($"The count is in: you were chosen praetor with 14 votes, ahead of {rival.Name} with 9.", m.Text);
+        // the first left out is said as that, never as one the chosen stood "ahead of" (the persona playtest, B-02)
+        Assert.Equal($"The count is in: you were chosen praetor with 14 votes; the first left out was {rival.Name}, with 9.", m.Text);
         Assert.Contains(m.Around, f => f.Id == rival.Id && f.Says == $"{foe.Name} · not chosen");
         Assert.Equal("you · elected praetor", m.Lead[0].Says);
         Plain(m);
@@ -280,9 +283,12 @@ public class WishMomentsFTests
     public void Only_the_gravest_are_cards_and_the_rest_stay_lines()
     {
         // quiet by default: a card for a knife at the head or the main line, the head's own knife, and a war that was fought ending
-        foreach (int card in new[] { YearMoments.KnifeAtYou, YearMoments.KnifeAtKin, YearMoments.YourKnifeKilled, YearMoments.YourKnifeMissed, YearMoments.WarEnded })
+        // and the real moments of the persona playtest (B-04): a rank risen, the consulship, the head's own motion carried, an enemy dead, an
+        // ambition won
+        foreach (int card in new[] { YearMoments.KnifeAtYou, YearMoments.KnifeAtKin, YearMoments.YourKnifeKilled, YearMoments.YourKnifeMissed, YearMoments.WarEnded,
+                     YearMoments.RankRises, YearMoments.ConsulElected, YearMoments.ActCarried, YearMoments.EnemyDies, YearMoments.AmbitionWon, YearMoments.HeadWeds })
             Assert.True(card >= YearMoments.CardAt);
-        foreach (int line in new[] { YearMoments.RankRises, YearMoments.HeadElected, YearMoments.FriendDies, YearMoments.HeadConvicted, YearMoments.KinConvicted,
+        foreach (int line in new[] { YearMoments.HeadElected, YearMoments.FriendDies, YearMoments.HeadConvicted, YearMoments.KinConvicted,
                      YearMoments.HeadAcquitted, YearMoments.HeadNotElected, YearMoments.KinAcquitted, YearMoments.KinElected, YearMoments.Ruled, YearMoments.Prosecuted,
                      YearMoments.KnifeAtHouse, YearMoments.ChargeLapsed, YearMoments.WarUnfought })
             Assert.True(line < YearMoments.CardAt);

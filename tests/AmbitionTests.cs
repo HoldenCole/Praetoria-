@@ -23,6 +23,13 @@ public class AmbitionTests
         var c = new Character { Id = id, Name = "Test " + id, HouseId = h.Id, Age = age, Sex = "male", Ambition = ambition, CareerTrack = "military", CareerRank = 1, FatherId = head.Sex == "female" ? "" : head.Id, MotherId = head.Sex == "female" ? head.Id : "" };
         w.Characters[id] = c; h.Members.Add(id); w.Relationship(id, head.Id).Disposition = 30; return c;
     }
+    /// <summary>Everyone else of the house told not to ask (the head's own "never ask again"), so that the one under test is the only one
+    /// who asks: a kin request is not made by another of the house within ten years of the same request (the persona playtest, B-21), and
+    /// Corvin Castellan, who wants a command, and Ysolde, who wants a stake, would otherwise ask first.</summary>
+    private static void OnlyAsker(World w, House mine, params Character[] askers)
+    {
+        foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && askers.All(a => a.Id != o.Id))) w.WorldCounters[AmbitionSystem.HushKey(o.Id)] = int.MaxValue;
+    }
     private static void Years(TurnController tc, World w, CommandContext ctx, int n) { for (int i = 0; i < n; i++) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); } }
     private static bool Do(TurnController tc, World w, CommandContext ctx, ICommand cmd) => tc.Executor.TryExecute(cmd, ctx);
 
@@ -34,6 +41,7 @@ public class AmbitionTests
         var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).First(); var sitting = Kin(w, mine, me, "sitting", ""); fleet.AdmiralId = sitting.Id;
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
         Assert.Equal($"{Pronoun.He(c)} {Pronoun.Verb(c, "have", "has")} asked for nothing", new AmbitionCommand(me.Id, AmbitionCommand.Later, c.Id, tc.Ambitions).Refusal(ctx));
+        OnlyAsker(w, mine, c);
         Years(tc, w, ctx, 2); Assert.Equal(AmbitionSystem.Command, c.Pursuit!.Request);
         Assert.Contains("under Military", AmbitionSystem.HelpSays(w, c));                         // what would help is said whether or not they ask
         // not yet: the request stands, the wait begins again, and it costs less than a no
@@ -55,6 +63,7 @@ public class AmbitionTests
         var (tc, w, me, mine, ctx) = Start(); var c = Kin(w, mine, me, "officer", "command_a_fleet"); c.Skills["tactics"] = 9;
         var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).First(); var sitting = Kin(w, mine, me, "sitting", ""); fleet.AdmiralId = sitting.Id;
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
+        OnlyAsker(w, mine, c);
         Years(tc, w, ctx, 2);   // not on the first day: they ask once they have been at it a year
         Assert.Equal(AmbitionSystem.Command, c.Pursuit!.Request); Assert.Equal(fleet.Id, c.Pursuit.RequestArg); Assert.True(w.HasFlag(AmbitionSystem.AskingFlag)); Assert.Contains("asks for the command", AmbitionSystem.RequestSays(w, c));
         int regard = w.Relationship(c.Id, me.Id).Disposition;
@@ -103,7 +112,7 @@ public class AmbitionTests
         Assert.True(w.Founders.Values.Contains(rich.Id) || w.Businesses.Values.Any(b => b.FounderId == rich.Id));
         var again = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Assert.Equal(w.Founders.Count, again.Founders.Count);   // who began it survives a save
 
-        var poor = Kin(w, mine, me, "poor", "amass_a_fortune"); poor.Purse = 0;
+        var poor = Kin(w, mine, me, "poor", "amass_a_fortune"); poor.Purse = 0; OnlyAsker(w, mine, rich, poor);
         Years(tc, w, ctx, 2); Assert.Equal(AmbitionSystem.Stake, poor.Pursuit!.Request); int stake = int.Parse(poor.Pursuit.RequestArg); int treasury = mine.Treasury.Credits;
         Assert.True(Do(tc, w, ctx, new AmbitionCommand(me.Id, AmbitionCommand.Grant, poor.Id, tc.Ambitions)));
         Assert.True(mine.Treasury.Credits < treasury, "the house paid"); Assert.True(mine.Treasury.Credits >= treasury - stake); Assert.Equal(1, poor.Pursuit.Helped);

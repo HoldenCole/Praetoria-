@@ -1677,7 +1677,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent a private word to the family of the convicted magistrate: the charge was against what was done, not against the name. They did not answer. They did not have to."
+              "text": "{self.name} sent a private word to {fact:charge_proved_house|the family of the convicted magistrate}: the charge was against what was done, not against the name. They did not answer. They did not have to."
             }
           ],
           "requires": [

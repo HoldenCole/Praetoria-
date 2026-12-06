@@ -2,6 +2,7 @@
   "//": "SCENARIO 6, THE OLD LION (GDD §5/§14: the dynasty outlives the man). You are Duke Aurel Castellan, sixty-eight, with a married heir, two grandchildren, a brother who thinks the seat should have been his, and a court of rivals waiting for the funeral. Succession, regency, family autonomy and the title ladder all fire in the first generation. era fractured_stars; galaxy the_reach.",
   "id": "the_old_lion",
   "protagonist": "aurel_castellan",
+  "came": "Your father named you heir over Bastien when you were eight and he was four, and you have held the seat for forty-six years. You commanded the house fleet for thirty of them and won the Lion's March from House Oriel in the Senate, which Maren Oriel's father never forgave. Helene has run your court since the year you married. Corvin commands the fleet now, and is tired of waiting; Bastien has never stopped counting. Every house that matters is waiting to see what the seat is worth once you are not in it.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -56,6 +57,7 @@
   "characters": [
     {
       "id": "aurel_castellan",
+      "parentage": "son of the old duke Teodor Castellan",
       "name": "Aurel Castellan",
       "house": "castellan",
       "age": 68,
@@ -194,6 +196,7 @@
     },
     {
       "id": "bastien_castellan",
+      "parentage": "Aurel Castellan's younger brother",
       "name": "Bastien Castellan",
       "house": "castellan",
       "age": 64,
@@ -269,6 +272,7 @@
     {
       "from": "aurel_castellan",
       "to": "helene_castellan",
+      "why": "Your wife of forty years, and the better diplomat of the two of you.",
       "disposition": 70,
       "bond": "marriage",
       "strength": 90
@@ -276,6 +280,7 @@
     {
       "from": "helene_castellan",
       "to": "aurel_castellan",
+      "why": "She married you forty years ago and has run your court ever since.",
       "disposition": 70,
       "bond": "marriage",
       "strength": 90
@@ -283,6 +288,7 @@
     {
       "from": "corvin_castellan",
       "to": "ysolde_castellan",
+      "why": "His wife, married in from House Marrow, and the mother of his children.",
       "disposition": 55,
       "bond": "marriage",
       "strength": 70
@@ -290,6 +296,7 @@
     {
       "from": "ysolde_castellan",
       "to": "corvin_castellan",
+      "why": "Her husband, the heir, and the father of her children.",
       "disposition": 60,
       "bond": "marriage",
       "strength": 70
@@ -297,6 +304,7 @@
     {
       "from": "aurel_castellan",
       "to": "corvin_castellan",
+      "why": "Your son and heir, who already commands the house fleet.",
       "disposition": 40,
       "bond": "blood",
       "strength": 80
@@ -304,6 +312,7 @@
     {
       "from": "corvin_castellan",
       "to": "aurel_castellan",
+      "why": "He respects you, and has been waiting for the seat for twenty years.",
       "disposition": 15,
       "bond": "blood",
       "strength": 80,
@@ -312,6 +321,7 @@
     {
       "from": "aurel_castellan",
       "to": "bastien_castellan",
+      "why": "Your younger brother. You have forgiven him more than he knows.",
       "disposition": 10,
       "bond": "blood",
       "strength": 50
@@ -319,6 +329,7 @@
     {
       "from": "bastien_castellan",
       "to": "aurel_castellan",
+      "why": "He was passed over for the seat when your father named you heir, sixty years ago, and has counted every year since.",
       "disposition": -35,
       "bond": "blood",
       "strength": 50,
@@ -334,6 +345,7 @@
     {
       "from": "maren_oriel",
       "to": "aurel_castellan",
+      "why": "Her father lost the Lion's March to you in the Senate thirty years ago, and her house has waited for yours to stumble ever since.",
       "disposition": -40,
       "bond": "none",
       "strength": 0
@@ -348,6 +360,7 @@
     {
       "from": "dace_marrow",
       "to": "aurel_castellan",
+      "why": "He is sworn to you, as his father was, and his sister married your son.",
       "disposition": 45,
       "bond": "sworn",
       "strength": 70
@@ -362,6 +375,7 @@
     {
       "from": "dace_marrow",
       "to": "ysolde_castellan",
+      "why": "His sister.",
       "disposition": 50,
       "bond": "blood",
       "strength": 70

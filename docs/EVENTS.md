@@ -15,6 +15,70 @@ someone. Each names the people in it by role and asks you to decide something th
 Each design doc says, for every report, when it fires, what each choice does, every number and why, what was cut, and what
 was added to Core. This page is the index.
 
+## The year's story (2026-12-06)
+
+The persona playtest, round 1, area B: all five players called the year in brief the best screen in the game, and its faults were
+what was missing, what repeated, and what the moments said. Tests: `tests/R1StoryBTests.cs`. What the window does with it:
+docs/WEB_CLIENT.md, "The year's story in the window".
+
+### The brief tells the year
+
+Beside the news the house was told, the brief reads its own sources (`YearInBrief.Sources`, in `YearInBrief.Story.cs`): **senate
+votes** (every vote of the year: title, mover, the count, how the house voted, what its whips and purse did; the house's own
+motions and those about it first and bold), **the count** (every office filled, the winners with their votes, where the last seat
+went and who was first left out, with their place in the field; the consuls' count), **wars beyond** (a war of the Reach begun by
+the Senate's vote, won, lost or bought off, and its terms) and **companies hired**. Levies raised or stood down are told with the
+Act that did it, and the muster cap goes under Works and worlds, never of a house with no worlds. Another area that wants its own
+lines adds a source to that list; each line's kind sorts it into its section.
+
+### The real moments
+
+Seven moments stand in front as cards, above a birth so the banner goes to them first (`YearMoments.Real.cs`): the consulship won by
+the head or the heir (83, the two consuls on the card), the house's rank risen (83, with its arms, its gifts and the petition's
+count), the head's own motion carried (82), the head's own wedding (82), the death of the head's chief enemy (82, in grey), and the
+head's life ambition won (82). Nothing else was promoted: quiet by default. A war declared as the year turned is told once, in its
+year. A war from a house within ten years of a peace with it is "The peace did not hold" (`PeaceHeldYears`), not a fresh "War
+declared". One story's cards stand in the order it happened: a war won before the war that followed it.
+
+### The moments' words
+
+Every card has a why line, the figures under it, and a closing line (`MomentWords.cs`). The why comes from the cause the game knows:
+the regard book's biggest reason (in the start's own words where the start wrote one: docs/CONTENT_GUIDE.md, section 7), the war's
+cause, the vote. The closing line is drawn from a pool of six or more per kind, by how many of that kind the game has shown
+(`Moment.Nth`), so it does not come again while the pool lasts. A victory names what was won before what it cost.
+
+### The thread the game knows
+
+A line about two people adds one shared fact where the game has one (`MomentWords.Thread`): a rival who sued for the same hand, an
+election in the same count, the last verdict between their houses, an offer refused (a whip shown the door, a gift sent back, a
+suit turned down) and a marriage that binds their houses. A refused gift or suit is noted in the regard book with the detail
+`RegardBook.Refused`, and its line says "A gift sent back" or "A suit turned down"; a whip refused is read from the reports in which
+a whip asks for the vote or a house sends a gift. Where an offer refused is the worst of what someone holds against you, the
+grudge says it so ("Marcella Severin is the whip you refused in year 9."), and the war card does not say it twice.
+`MomentWords.Praetor` says when a party to a matter in court is a sitting praetor. The thread is said under
+weddings, war declared, the count, suits and verdicts; a moment about a matter in court never tells its own verdict back. Banners and
+cards only: no new report.
+
+### Paintings for the moments
+
+Each kind that comes again has three paintings, chosen in turn so the same one never shows twice running (`SceneArt.Variants`). The
+variants were made from the existing scenes by `tools/art/variants.py` (crops, light and colour, in the same style), as the machine
+had no room for the painting model; the prompts for a true repaint are in `tools/art/scenes.py`.
+
+### Reports that name their subject, and fewer repeats
+
+- A report names what it is about with a fact token (`{fact:key|words}`; docs/CONTENT_GUIDE.md, "Facts"): the charge proved and
+  against whom, the thing a kinsman had made, the motion the whip wants, the good cornered, the gas giant, the good that fell, the
+  seated friend, who fears you. The suit's "What it concerns" says the matter.
+- The Crash, A Word in the Dark, Wolves in the Lanes and The Dole are trimmed to one image each.
+- The Whip and Another Hull from the Lists come in three versions. Suits from one house open in one of three ways and say the suits
+  before ("It is the second suit between your houses; the first, in year 4, your house lost it."). Nobody of the house asks the head
+  for a stake or a command within ten years of another of the house asking the same.
+- A name given walks on through its list to one nobody living has (`NameCatalog.Free`), drawing no more dice; no stranger takes a
+  house's surname, and no captain for hire bears one. The Reach's lists are longer for it.
+- The naming of a child, the wedding at one table, the marriage of two minds and an evening at home end in the voice they were
+  written in.
+
 ## Quiet by default: one report a year unasked (2026-12-05)
 
 The year deals one report by itself (`TurnController.ReportsAYear`), not three; the reports that answer the head's own acts

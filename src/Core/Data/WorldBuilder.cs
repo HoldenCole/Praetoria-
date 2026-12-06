@@ -94,6 +94,10 @@ public static class WorldBuilder
 
         // what the start began with, for the goal under the top bar (docs/GOALS.md): its id, and the rank and worlds of the player's house
         world.Start = scenario.Id;
+        // and how its protagonist came there, whose child its people are, and why its first regards stand where they do (B-17)
+        world.Came = scenario.Came; world.CameOf = scenario.Came.Length > 0 ? scenario.ProtagonistId : "";
+        foreach (var kv in scenario.Parentage) if (world.Characters.ContainsKey(kv.Key)) world.Parentage[kv.Key] = kv.Value;
+        foreach (var kv in scenario.OpeningWhy) world.OpeningWhy[kv.Key] = kv.Value;
         if (world.House(world.Protagonist.HouseId) is { } own)
         {
             world.WorldCounters[Presentation.Goals.StartRankKey] = Progression.Title.RankOf(own.Title);

@@ -63,10 +63,10 @@
     {
       "id": "the_market_crash",
       "title": "The Crash",
-      "body": "A market somewhere distant has convulsed, and the shock is rolling outward through every house with holdings in its path, yours among them. Panic is its own weather. Some are ruined by it; some, colder, are made.",
+      "body": "The price of {fact:crash_good|the house's goods} has broken on the Reach's exchange, and every house with holdings that sell into it is poorer this morning, yours among them. The merchants are selling to anyone with cash. Some of the buyers will be glad of it by spring.",
       "choices": {
-        "weather_it": "Weather it. Be older than the panic, patient enough to outlast it.",
-        "buy_the_dip": "Buy while others sell in fear. The crash that ruins the timid enriches the cold."
+        "weather_it": "Sit it out. The price will come back; the house has seen worse.",
+        "buy_the_dip": "Buy while the others sell."
       }
     },
     {
@@ -132,20 +132,20 @@
     {
       "id": "the_pirate_tribute",
       "title": "Wolves in the Lanes",
-      "body": "Raiders have found your trade-lanes, and with them the oldest proposition in commerce: a price for safe passage, named by men with the ships to enforce it. The convoys carry grain your people need. Paying is practical and quick and a quiet confession that your sheep are reachable. The alternatives cost more, in coin or blood, and settle more.",
+      "body": "Raiders have found your trade lanes and named a price for letting the convoys through. The convoys carry grain your people need. Paying is quick and cheap, and tells every raider in the Reach that your house pays. Refusing costs more, in coin or in crews, and settles more.",
       "choices": {
-        "pay_tribute": "Pay for passage. The grain gets through; the wolf learns your address.",
-        "fund_a_hunt": "Refuse, and fund the hunt. Dearer, bloodier, final. The dead wolf sends no bill.",
-        "hire_them": "Hire them. Point the wolf at your rivals' lanes. Brilliant, filthy, temporary."
+        "pay_tribute": "Pay for passage. The grain gets through, and the raiders will be back.",
+        "fund_a_hunt": "Refuse, and pay for the hunt instead. Dearer, and final.",
+        "hire_them": "Hire them, and point them at your rivals' lanes. It will not last."
       }
     },
     {
       "id": "the_grain_dole",
       "title": "The Dole",
-      "body": "A thin month, and the standing question every steward faces in thin months: the grain-dole that keeps the poorest fed costs a little, every cycle, forever. It buys no glory and earns no thanks. It only prevents things, which is the unglamorous heart of governing well.",
+      "body": "A thin month. The grain dole that keeps the poorest fed costs a little every season, and will go on costing it. It buys no glory and no thanks. It only prevents things.",
       "choices": {
-        "fund_the_dole": "Keep it flowing. A small cost, a small mercy, no riot.",
-        "trim_the_dole": "Trim it to save a little. The breadlines lengthen by a few."
+        "fund_the_dole": "Keep it going. A small cost, and no riot.",
+        "trim_the_dole": "Trim it to save a little. The bread lines lengthen by a few."
       }
     }
   ]

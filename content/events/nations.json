@@ -2096,7 +2096,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "Word came that the Hollow Crown had struck another ship from its lists: not lost, only unpaid for. {self.name} had the house's clerks keep the count. It goes one way."
+              "text": "Word came that the Hollow Crown had struck another ship from its lists, not lost, only unpaid for. {fact:hulls_left|It has fewer than it had}. {self.name} had the house's clerks keep the count."
             }
           ]
         },
@@ -2105,7 +2105,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "Word came that the Hollow Crown had struck another ship from its lists: not lost, only unpaid for. {self.name} thought of a court still performing every ceremony of an empire, and found it hard to hate them."
+              "text": "Word came that the Hollow Crown had struck another ship from its lists. {fact:hulls_left|It has fewer than it had}. {self.name} thought of its court, still keeping every office of an empire, and found it hard to hate them."
             }
           ]
         }

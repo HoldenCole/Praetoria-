@@ -1030,7 +1030,7 @@ public sealed partial class FleetSystem
     public void DeclareWar(World w, string a, string b, string? byCharacterId = null)
     {
         if (a == b || w.AtWar(a, b)) return;
-        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b) });
+        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b), BegunAtTurn = w.Turning });
         TruceBroken(w, w.Wars[^1]);   // a truce the peace bound them to, broken: written on the record, and paid for (round 1, D-23)
         w.WorldCounters[WarsDeclaredCounter] = w.Counter(WarsDeclaredCounter) + 1;
         if (a == w.Protagonist?.HouseId) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;

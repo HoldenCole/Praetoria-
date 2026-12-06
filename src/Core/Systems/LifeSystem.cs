@@ -192,6 +192,7 @@ public static class LifeSystem
             var f = Eulogy(w, c); w.Funerals.Add(f); while (w.Funerals.Count > 12) w.Funerals.RemoveAt(0);
             Mark(w, FuneralFlag); w.Log($"At the funeral of {c.Name}: {string.Join(" ", f.Lines.Skip(1).Take(2))}");
         }
+        Presentation.YearMoments.NoteFoe(w, c);   // the head's chief enemy dead is a moment of the year (the persona playtest, B-04)
         if (c.Id == p.Id || p.Life == null) return;
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)

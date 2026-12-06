@@ -109,7 +109,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked a seated house to raise the matter in its own name, and spent some of the house's influence to have it done. That is what friends with seats are for."
+              "text": "{self.name} asked {fact:seated_friend|a seated house} to raise the matter in its own name, and spent some of the house's influence to have it done. That is what friends with seats are for."
             }
           ],
           "requires": [
@@ -772,7 +772,7 @@
             },
             {
               "type": "log",
-              "text": "A quarter of what the Reach brings up of a strategic good now comes from the house. {self.name} sold to every yard that asked, at the market's price."
+              "text": "A quarter of the {fact:corner_good|strategic good} the Reach brings up now comes from the house. {self.name} sold to every yard that asked, at the market's price."
             }
           ]
         },
@@ -786,7 +786,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept a list of which houses' fleets burn the house's fuel and arm from the house's ore. It is a useful list to have when the chamber divides."
+              "text": "{self.name} kept a list of which houses depend on the house's {fact:corner_good|works}. It is a useful list to have when the chamber divides."
             }
           ]
         }

@@ -196,12 +196,35 @@ Only these resolve. Anything else is left intact **and flagged by the validator*
 | `{role.want}` | what the person set out for, in words, from their aim or ambition: "a command of her own", "a fortune of his own", "to be the first of the house". Use it wherever a report speaks of what someone wanted, so the want is named (persona playtest round 1, H-23: "What She Wanted" never said what) |
 | `{era:A\|B}` | A in the Republic, B under the Imperium (docs/TITLES.md) |
 | `{years:counter}` | a world counter said as a span of years in words: "three years", "one year" (at least one). Use it where a line counts years the rules count, so the text never says a figure the rules do not hold (persona playtest round 1, H-01: the Clerk's Book said "three years" of an absence the Duties tab counted otherwise). The counter is one plain key: `{years:senate_absent_run}` |
+| `{fact:key\|words}` `{fact:key@role\|words}` | what the report is about, by name: the good cornered, the motion, the thing made (below, "Facts"); the words after the bar where the fact is not to be had |
 
 `role` is `self` or any role you declared. Example: `{self.name}`, `{rival.house}`, `{kin.He} seeks`.
 
 A person whose sex was never set (only in hand-built test worlds; the game gives everyone one) takes the sex
 the name lists in `/content/names` give the name, and otherwise is said by name ("Corvin seeks", "Corvin's
 claim"), so the verb after the word still agrees.
+
+### Facts
+
+A report names what it is about (the persona playtest, B-19: "a charge was proved, against whom?"). `{fact:key|words}` stands for
+one fact; `{fact:key@role|words}` for a fact of one of the report's people. The words after the bar are said where the fact is not
+to be had (an old save, a world that has moved on), so write them to read as a sentence on their own. A fact is kept by the system
+that raised the report (`World.Facts`, `Said.Keep`), or read live from the world (`Core/Presentation/Said.cs`).
+
+| key | is | kept or live |
+|---|---|---|
+| `charge_proved`, `charge_proved_who`, `charge_proved_house` | the matter of a charge the house brought and proved; the one convicted; their house | kept by the court |
+| `kin_made` (with `@role`) | the thing one of the house had made | kept by the maker's commission |
+| `wants` (with `@role`) | what that person wanted from life ("a command of his own") | live |
+| `whip_motion` | the motion before the Senate that the whip's house moved, by its title | live |
+| `corner_good`, `corner_use` | the good the house has cornered; what depends on it | live |
+| `skimmer_world` | the house's gas giant, by name, and the world it turns at | live |
+| `crash_good` | the good whose price has fallen furthest from its recent best | live |
+| `seated_friend` | the seated house whose head thinks best of yours | live |
+| `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
+| `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
+
+The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 
 ### How a person is said
 - **Name a person in full once, then by the given name or he and she.** "{self.name} said nothing on the
@@ -785,6 +808,15 @@ its standing on purpose).
 ```
 **Want:** a scenario spanning generations (an aged head with a grown heir), and a cast with a child heir
 so the `regency` flag gets content.
+
+**How the start came here** (the persona playtest, B-17). Three optional fields write a start's past into its opening:
+- `"came"` on the scenario: a short paragraph, "you", on how the player's character came to where the story opens. The You
+  window shows it on the Life tab as "How you came here", while that character is the one played.
+- `"why"` on a relationship: the start's own reason for that opening regard ("He commanded the squadron you were promoted out
+  of, and has thought you an upstart since the day you were."). The regard's tooltip and the moments' why lines say it in place
+  of "where things stood when your story began". Write one for every regard toward the player's house.
+- `"parentage"` on a character whose parents are not in the cast: "a deckhand's son, sworn to the house". The family tree and
+  the "who is this to you" line say it.
 
 ---
 

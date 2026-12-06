@@ -1,0 +1,364 @@
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The written words of the year's moments (the persona playtest, B-09: "the biggest moments have the voice of an accountant"): a "why"
+/// sentence drawn from the cause the game knows (the regard book's biggest reason, the war's cause, the vote), and a closing line from a
+/// pool for each kind of moment, six or more, never the same twice in a game while the pool lasts (<see cref="Moment.Nth"/>). The figures
+/// stay the card's second line (<see cref="Moment.Text"/>). Dry on purpose: one image a line, short sentences, the last clause doing the
+/// work. Read only; no dice.
+/// </summary>
+public static class MomentWords
+{
+    /// <summary>The closing lines of each kind of moment (B-09). A kind with none here takes the pool of the kind it is told like.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> Pools = new Dictionary<string, string[]>
+    {
+        [YearMoments.War] = new[]
+        {
+            "The Senate will be told of it before nightfall, and will do nothing.",
+            "Somewhere a clerk is already writing down what it will cost.",
+            "Wars between houses are begun in a sentence and ended in years.",
+            "The crews will hear of it in the morning, and the creditors by noon.",
+            "There is no court to appeal to now, only the fleets.",
+            "The quarrel was old. Only the declaration is new.",
+        },
+        [YearMoments.PeaceBroken] = new[]
+        {
+            "The ink on the last peace was hardly dry.",
+            "A peace is a promise, and promises are cheap in the Reach.",
+            "The same quarrel, the same house, and a new year to bleed in.",
+            "Nobody in the chamber is surprised. Nobody says so.",
+            "They kept the peace exactly as long as it suited them.",
+            "The treaty is still in the archive, for what it was worth.",
+        },
+        [YearMoments.WarWon] = new[]
+        {
+            "The bells ring along the lanes, and the bill comes after.",
+            "It will be called a great victory. It was a costly one.",
+            "The house is thought the more of tonight. Tomorrow it will be asked for more.",
+            "The fleet comes home lighter than it left.",
+            "Victory has many authors. The Senate is already counting them.",
+            "Enjoy the evening. The Reach remembers victories for about a year.",
+        },
+        [YearMoments.WarLost] = new[]
+        {
+            "The house will be spoken of carefully for a while.",
+            "Defeats are paid for twice: once in hulls, once in standing.",
+            "Nobody blames the dead. The living are another matter.",
+            "The Senate offers its regrets, and then its terms.",
+            "It could have been worse, people say, which is not a comfort.",
+            "The lists of the fallen are posted, and read, and taken down.",
+        },
+        [YearMoments.WarOver] = new[]
+        {
+            "Nobody won it, which is how most wars end.",
+            "The fleets stand down. The grudge does not.",
+            "A peace without a victor is still a peace.",
+            "Both houses will tell it as a win. Neither will believe the other.",
+            "The cost is in the ledger. The reason is already forgotten.",
+            "It ended the way it began: over less than anyone admits.",
+        },
+        [YearMoments.Death] = new[]
+        {
+            "The house is quieter tonight.",
+            "Their chair at the table stays where it is for a while.",
+            "The name goes into the family roll, in a careful hand.",
+            "Those who loved them do the small things that have to be done.",
+            "Grief keeps no hours. The house keeps its own.",
+            "The household talks about them in the present tense, and corrects itself.",
+        },
+        [YearMoments.Succession] = new[]
+        {
+            "The house is yours. So is everything it owes.",
+            "The seal passes to a new hand, and the clerks bow to it.",
+            "The old head's last orders are on the desk, half done.",
+            "Everyone in the Reach is waiting to see what kind of head you are.",
+            "The name is the same. The house is not.",
+            "You sit in the chair, and it does not yet fit.",
+        },
+        [YearMoments.Marriage] = new[]
+        {
+            "Two houses drink to it. Their ledgers will have to be introduced.",
+            "The musicians play until the lamps are low.",
+            "A marriage is a treaty that has to be kept every day.",
+            "The guests will talk about the dowry. The couple will talk about everything else.",
+            "Someone's cousin made a speech. It was too long, and nobody minded.",
+            "The house has one more at its table, and one more name to remember.",
+        },
+        [YearMoments.Birth] = new[]
+        {
+            "The household finds reasons to walk past the nursery.",
+            "Everybody says whose nose it has, and everybody disagrees.",
+            "The house is one larger, and noisier in the night.",
+            "A name is chosen, and the roll is written up again.",
+            "It will be years before anyone asks what this child wants.",
+            "The physicians are pleased. The nurse is in charge.",
+        },
+        [YearMoments.Consul] = new[]
+        {
+            "The ivory chair is cold, and it is yours for the year.",
+            "The lictors wait at the door. They will be waiting every morning now.",
+            "The Reach does not trust its consuls. It votes for them anyway.",
+            "Your colleague smiles at you across the dais. Watch the smile.",
+            "There is no higher chair in the Republic, and no lonelier one.",
+            "Every house that voted for you will want a word by the end of the week.",
+        },
+        [YearMoments.RankWon] = new[]
+        {
+            "The heralds will need new banners, and the house a larger door.",
+            "Higher seats are draughtier. Nobody climbs down for that.",
+            "The houses that were your equals are learning to say so less.",
+            "The rank is earned. Now it has to be held.",
+            "A new line is cut into the house's arms, and gilded.",
+            "Invitations arrive from people who did not know your name last year.",
+        },
+        [YearMoments.Act] = new[]
+        {
+            "The clerks of the chamber write it into the law of the Reach.",
+            "A law is a vote that keeps on working after everyone goes home.",
+            "Those who voted against it will remember who moved it.",
+            "The benches empty, and your motion is the law.",
+            "It was carried by votes, and votes were carried by favours.",
+            "Tomorrow it is merely the law, and someone will want it changed.",
+        },
+        [YearMoments.Enemy] = new[]
+        {
+            "You will not be at the funeral. Nobody expects you to be.",
+            "The quarrel dies with them, or it passes to their heirs.",
+            "Nobody in the Reach will say you are glad. Some will think it.",
+            "An enemy of years, and now a name in someone else's family roll.",
+            "There is a gap in the Reach where the hostility used to stand.",
+            "You find you have nothing to say about it, and say nothing.",
+        },
+        [YearMoments.Ambition] = new[]
+        {
+            "What you wanted for years is yours. It is quieter than you thought.",
+            "The thing is done. The wanting takes longer to go.",
+            "Nobody else marks the day. You do.",
+            "Every ambition achieved makes room for another.",
+            "You wanted it, you worked for it, and now you have it. Few can say as much.",
+            "The house will remember the head who did this.",
+        },
+        [YearMoments.Knife] = new[]
+        {
+            "The guards are doubled, and everyone eats a little more slowly.",
+            "In the Reach a knife is also a message.",
+            "Nobody saw anything. Everybody has a theory.",
+            "The household locks doors it used to leave open.",
+            "Blood is cheap to spill and dear to settle.",
+            "The house will remember the name of whoever sent it.",
+        },
+        [YearMoments.WorldLost] = new[]
+        {
+            "The maps in the house will have to be painted again.",
+            "Its people will learn new names for their rulers, and new taxes.",
+            "A world is lost in a season, and won back, if at all, in years.",
+            "Its revenues will feed someone else's fleets now.",
+            "The house is smaller, and the Reach has noticed.",
+            "Somewhere a governor's portrait is taken down.",
+        },
+        [YearMoments.Election] = new[]
+        {
+            "The count is posted on the doors of the chamber, and read twice.",
+            "Votes are bought, promised and given. A few are even meant.",
+            "Office in the Reach is a year of work and a lifetime of favours owed.",
+            "The losers are gracious in public.",
+            "The chamber has spoken, at length.",
+            "Every seat won is a promise to someone.",
+        },
+        [YearMoments.Verdict] = new[]
+        {
+            "The praetor rises, and the court empties into the street.",
+            "The law has spoken. It does not always speak clearly.",
+            "The clerks file the judgment, and the houses file their grudges.",
+            "Justice in the Reach is slow, and costs more than it should.",
+            "The advocates are paid either way.",
+            "The record of the court will say it so for ever.",
+        },
+    };
+
+    /// <summary>The kinds told like another, for their closing line.</summary>
+    private static string PoolOf(string kind) => kind switch
+    {
+        YearMoments.Friend => YearMoments.Death,
+        YearMoments.SeatLost => YearMoments.WorldLost,
+        YearMoments.RankLost => YearMoments.WarLost,
+        YearMoments.Battle or YearMoments.Siege => YearMoments.War,
+        YearMoments.Suit => YearMoments.Verdict,
+        YearMoments.OfAge => YearMoments.Birth,
+        _ => kind,
+    };
+
+    /// <summary>The closing line of the <paramref name="nth"/> moment of a kind in a game: the pool in a turn that starts at a place of
+    /// the game's own (<paramref name="salt"/>), so two games do not open their pools on the same line, and one game does not say a line
+    /// twice until all the pool has been said.</summary>
+    public static string Close(string kind, int nth, int salt)
+    {
+        if (!Pools.TryGetValue(PoolOf(kind), out var pool) || pool.Length == 0) return "";
+        return pool[(int)(((long)Math.Max(0, nth) + (salt & 0x7fffffff)) % pool.Length)];
+    }
+
+    /// <summary>A number of the game's own, the same for the whole of a game and saved with it: where the pools start.</summary>
+    public static int Salt(World w)
+    {
+        uint h = 2166136261;
+        void Mix(string s) { foreach (char ch in s) h = (h ^ ch) * 16777619; }
+        Mix(w.Start);
+        if (w.Galaxy != null) foreach (var sys in w.Galaxy.Systems.OrderBy(kv => kv.Key, StringComparer.Ordinal).Take(6)) Mix(sys.Key + sys.Value.Name);
+        return (int)(h & 0x7fffffff);
+    }
+
+    // ---------------- why ----------------
+
+    /// <summary>Why a house declares war on yours, as a written sentence: blood between the houses, else the biggest reason in its head's
+    /// regard book of you, else the war's cause as the house was told it.</summary>
+    public static string WarWhy(World w, House foe, Character? foeHead, Character head)
+    {
+        if (FeudSystem.Between(w, foe.Id, head.HouseId)) return $"There is blood between your house and {foe.Name}, and blood is not settled in the Senate. {foe.Name} declares war.";
+        if (foeHead != null && Grudge(w, foeHead, head) is { Length: > 0 } grudge) return $"{grudge} {foe.Name} declares war.";
+        int theirs = FleetSystem.StrengthOf(w, foe.Id), ours = FleetSystem.StrengthOf(w, head.HouseId);
+        return theirs > ours * 2 ? $"{foe.Name} has counted your hulls and its own, and likes the sum. It declares war." : $"{foe.Name} wants what your house holds, and has stopped pretending otherwise.";
+    }
+
+    /// <summary>Why a house broke a peace with yours: the peace named, and the grudge under it.</summary>
+    public static string PeaceBrokenWhy(World w, House foe, Character? foeHead, Character head, War broken)
+    {
+        string grudge = foeHead != null ? Grudge(w, foeHead, head) : "";
+        return $"The peace of year {broken.EndedYear} is torn up. " + (grudge.Length > 0 ? grudge : $"{foe.Name} never meant it to last.");
+    }
+
+    /// <summary>A wedding of the house in written words (B-09): a love match as one, a match of houses as what it binds; and one thread
+    /// the game made between them, said aloud (B-18).</summary>
+    public static string WeddingWhy(World w, Marriage m, Character ours, Character theirs, bool you, House house)
+    {
+        var th = w.House(theirs.HouseId); bool love = m.Kind == CourtshipSystem.Love;
+        string who = you ? "you" : ours.Name, whom = theirs.Name;
+        string said = love ? (you ? $"Nobody arranged it: you chose {whom}, and {Pronoun.He(theirs)} chose you." : $"Nobody arranged it: {ours.Name} chose {whom}, and was chosen back.")
+            : th != null && th.Id != house.Id ? $"The match binds {house.Name} to {th.Name}{(m.Dowry > 0 ? ", and the dowry says how much each house wanted it" : "")}."
+            : $"{Cap(who)} and {whom} are married within the house.";
+        string thread = Thread(w, ours, theirs, theirs.Id); if (thread.Length == 0) thread = Thread(w, theirs, ours, ours.Id);
+        return thread.Length > 0 ? said + " " + thread : said;
+    }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>Why a war ended as it did, in a sentence: who made the peace and on whose terms (the persona playtest, B-09).</summary>
+    public static string PeaceWhy(World w, War war, House house, House foe, Character? foeHead, string kind)
+    {
+        int ours = war.Score(house.Id), theirs = war.Score(foe.Id), years = Math.Max(1, war.EndedYear - war.SinceYear);
+        string span = years == 1 ? "a year" : Counted.Years(years);
+        return kind switch
+        {
+            YearMoments.WarWon => $"{foe.Name} asked for terms after {span} of it, the score {ours} to {theirs}, and the terms were yours to set.",
+            YearMoments.WarLost => $"After {span}, {ours} to {theirs}, the terms were {foe.Name}'s to set, and your house took them.",
+            _ => ours == 0 && theirs == 0 ? $"{span[..1].ToUpperInvariant()}{span[1..]} of war, and neither house would send its fleet to settle it." : $"After {span}, {ours} to {theirs}, neither house could make the other ask for terms.",
+        };
+    }
+
+    /// <summary>The biggest reason someone thinks ill of the head, as a sentence about the two of them ("Marcella Severin has not forgotten
+    /// the whip you showed the door in year 7."); "" when nothing much is held against the head.</summary>
+    /// <summary>A start's words for an opening regard (B-17), said of someone by name: "He commanded..." becomes "Tiberius Calderon
+    /// commanded...", "His house..." becomes "Drusus Harrow's house..."; words that begin otherwise follow "{name} has not forgotten:".</summary>
+    public static string Named(string why, string name)
+    {
+        foreach (var (word, by) in new[] { ("He ", name + " "), ("She ", name + " "), ("His ", name + "'s "), ("Her ", name + "'s ") })
+            if (why.StartsWith(word, StringComparison.Ordinal)) return by + why[word.Length..];
+        return $"{name} has not forgotten: {Lower(why)}";
+    }
+
+    public static string Grudge(World w, Character from, Character head)
+    {
+        var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
+        var worst = notes.FirstOrDefault(); if (worst == null || worst.Amount > -5) return "";
+        if (RefusedSays(w, worst, from, head) is { Length: > 0 } refused) return refused;   // the whip shown the door, said as such (B-09, B-18)
+        string he = Pronoun.He(from), his = Pronoun.His(from), him = Pronoun.Him(from), when = worst.Turn > 0 ? $" in year {worst.Turn}" : "";
+        string times = worst.Times > 1 ? $"{Counted.Word(worst.Times)} times, the last{when}" : when.Trim();
+        string n = from.Name;
+        return worst.Cause switch
+        {
+            RegardBook.Whip => $"{n} has not forgotten being whipped against {his} own vote{when}.",
+            RegardBook.Vote => $"{n} has not forgotten how you voted in the chamber, {times}.",
+            RegardBook.Slight => worst.Times > 1 ? $"{n} counts your slights against {him}: {times}." : $"{n} has not forgotten your slight{when}.",
+            RegardBook.Suit => $"{n} has not forgotten the suit between your houses{when}.",
+            RegardBook.Charge => $"{n} has not forgotten the charge brought against {his} house{when}.",
+            RegardBook.Censure => $"{n} has not forgotten the motion you moved against {his} house{when}.",
+            RegardBook.Purse => $"{n} has not forgotten the purse that went back{when}.",
+            RegardBook.Gift => $"{n} has not forgotten the gift that went back{when}.",
+            RegardBook.Threat => $"{n} has not forgotten your threats{when}.",
+            RegardBook.Courtship => $"{n} has not forgotten the courtship{when}.",
+            RegardBook.Marriage => $"{n} has not forgotten the marriage{when}, and what it cost {him}.",
+            RegardBook.Election => $"{n} has not forgotten the election{when}.",
+            RegardBook.Pledge or RegardBook.Word or RegardBook.Favour => $"{n} has not forgotten a word of yours that was not kept{when}.",
+            RegardBook.War => $"{n} has not forgotten the last war between your houses.",
+            RegardBook.Feud => "There is blood between your houses.",
+            RegardBook.Risen => $"{n} resents your house's rise above {his} own, and has for years.",
+            RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
+            RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
+            RegardBook.Start => worst.Detail.Length > 0 ? Named(worst.Detail, n) : $"{n} has thought ill of you since before your story began.",
+            _ => $"{n} thinks ill of you ({Counted.Figure(RegardBook.Notes(w, from.Id, head.Id).Sum(x => x.Amount))}), {Lower(RegardBook.CauseName(worst.Cause))} above all.",
+        };
+    }
+
+    /// <summary>A sitting praetor among the parties to a matter in court, said aloud (B-18: "nobody remarks that Tiberius Calderon is himself
+    /// a sitting praetor"); "" for none.</summary>
+    public static string Praetor(World w, Character? party) =>
+        party != null && LadderSystem.Seat(w, party.Id)?.OfficeId == LadderSystem.Praetor ? $"{party.Name} is {Pronoun.Himself(party)} a sitting praetor." : "";
+
+    /// <summary>The reports in which someone offers the head something it can refuse: a whip asking for a vote, a gift sent to mend a quarrel
+    /// or to ask a favour. A regard such a report leaves below nothing is the offer refused.</summary>
+    private static readonly Dictionary<string, string> RefusedReports = new(StringComparer.Ordinal)
+    {
+        ["the_whip"] = "whip", ["an_invitation_to_the_benches"] = "whip", ["a_gift_to_mend_a_quarrel"] = "gift", ["a_gift_that_asks_a_favour"] = "gift",
+    };
+
+    /// <summary>An offer <paramref name="b"/> refused <paramref name="a"/>, said: "Marcella Severin is the whip you refused in year 9."
+    /// "" when the note is not one.</summary>
+    private static string RefusedSays(World w, RegardNote n, Character a, Character b)
+    {
+        string what = n.Cause == RegardBook.Report ? RefusedReports.GetValueOrDefault(n.Detail, "")
+            : n.Detail == RegardBook.Refused ? n.Cause switch { RegardBook.Courtship => "suit", RegardBook.Purse => "gift", _ => "" } : "";
+        if (n.Amount >= 0 || what.Length == 0) return "";
+        string when = n.Turn > 0 ? $" in year {n.Turn}" : "", you = b.Id == w.ProtagonistId ? "you" : b.Name;
+        return what switch
+        {
+            "whip" => $"{a.Name} is the whip {you} refused{when}.",
+            "suit" => $"{a.Name} has not forgotten the suit {you} turned down{when}.",
+            _ => $"{a.Name} has not forgotten the gift {you} sent back{when}.",
+        };
+    }
+
+    /// <summary>One shared fact between two people, as a clause for a line about them (the persona playtest, B-18: "the game made that, and
+    /// no report ever says it aloud"): a rival suit for the same hand, an election won together, a verdict between their houses, an offer
+    /// refused, a marriage between their houses. "" when the game knows nothing between them.</summary>
+    /// <param name="courtBefore">Only verdicts given before this year are named: a moment about a matter in court does not tell its own verdict back.</param>
+    public static string Thread(World w, Character a, Character b, string about = "", int courtBefore = int.MaxValue)
+    {
+        // a third who sued for the same hand: the bride or groom of a wedding, and the rival who lost
+        if (about.Length > 0 && w.Char(about) is { } wed)
+        {
+            string kept = CourtshipSystem.RivalSuitPrefix + wed.Id + ":";
+            var rival = w.WorldFlags.Where(f => f.StartsWith(kept, StringComparison.Ordinal)).Select(f => w.Char(f[kept.Length..])).FirstOrDefault(c => c is { Alive: true })
+                ?? w.Courtships.Where(c => c.TargetId == wed.Id && c.SuitorId != a.Id && c.SuitorId != b.Id).Select(c => w.Char(c.SuitorId)).FirstOrDefault(c => c is { Alive: true });
+            if (rival != null) return $"{rival.Name}{(w.House(rival.HouseId) is { } rh ? " of " + rh.Name : "")}, who sued for {Pronoun.Him(wed)} too, sends no gift.";
+        }
+        // elected in the same count
+        var both = w.Counts.Where(c => c.Won && (c.CharacterId == a.Id || c.CharacterId == b.Id)).Select(c => c.CharacterId).Distinct().Count();
+        if (both == 2) return $"{a.Name} and {b.Name} were elected in the same count.";
+        // a verdict between their houses
+        var j = w.Judgments.LastOrDefault(j => j.Turn < courtBefore && ((j.WinnerId == a.HouseId && j.LoserId == b.HouseId) || (j.WinnerId == b.HouseId && j.LoserId == a.HouseId)));
+        if (j != null && a.HouseId != b.HouseId) return $"Their houses last met in court in year {j.Turn}, and {(w.House(j.WinnerId)?.Name ?? "one of them")} won.";
+        // an offer refused: a whip shown the door, a gift sent back, a suit turned down (the persona playtest, B-18)
+        var refused = RegardBook.Notes(w, a.Id, b.Id).Where(n => n.Amount < 0 && (n.Cause == RegardBook.Report && RefusedReports.ContainsKey(n.Detail)
+                || n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship)).OrderBy(n => n.Turn).LastOrDefault();
+        if (refused != null) return RefusedSays(w, refused, a, b);
+        // their houses bound by a marriage
+        static string From(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
+        if (a.HouseId != b.HouseId && w.Marriages.FirstOrDefault(m => !m.Has(a.Id) && !m.Has(b.Id) && w.Char(m.A) is { Alive: true } x && w.Char(m.B) is { Alive: true } y
+                && ((From(x) == a.HouseId && From(y) == b.HouseId) || (From(x) == b.HouseId && From(y) == a.HouseId))) is { } tie)
+            return $"Their houses are bound by the marriage of {w.Char(tie.A)!.Name} and {w.Char(tie.B)!.Name}.";
+        return "";
+    }
+
+    private static string Lower(string s) => s.Length == 0 ? s : char.ToLowerInvariant(s[0]) + s[1..];
+}

@@ -50,7 +50,7 @@ public sealed partial class AcademySystem
         {
             if (picked.Count >= CohortSize) break;
             uint hh = Hash("enrol:" + h.Id); string sex = hh % 2 == 0 ? "female" : "male"; var rng = new Rng.SplitMix64Rng(hh);
-            string given = _names.IsEmpty ? "Cadet" : _names.Pick(h.Culture, sex, rng);
+            string given = _names.IsEmpty ? "Cadet" : _names.PickFree(h.Culture, sex, rng, w);
             var cadet = new Character { Id = "cadet_" + h.Id, Name = $"{given} {h.Name.Replace("House ", "")}", HouseId = h.Id, Age = 16 + (int)(hh / 7 % 3), Sex = sex };
             if (w.Characters.ContainsKey(cadet.Id)) continue;
             cadet.Skills[_cat.Subjects.Count > 0 ? _cat.Subjects[(int)(hh / 3 % (uint)_cat.Subjects.Count)].Skill : "discipline"] = 1;

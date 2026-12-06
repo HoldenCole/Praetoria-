@@ -172,7 +172,8 @@ public static class GalaxyGrowth
         }
         public string? Surname(World w)
         {
-            while (_surnames.Count > 0) { string s = _surnames.Dequeue(); if (!w.Houses.Values.Any(h => h.Name == "House " + s) && !w.Houses.ContainsKey("house_" + Slug(s))) return s; }
+            // a house written without "House" before its name (the New Man's "Crane") is that surname too: no stranger takes the player's name (B-23)
+            while (_surnames.Count > 0) { string s = _surnames.Dequeue(); if (!w.Houses.Values.Any(h => h.Name == "House " + s || h.Name == s) && !w.Houses.ContainsKey("house_" + Slug(s))) return s; }
             return null;
         }
         public static string SlugOf(string name) => Slug(name);
@@ -235,7 +236,7 @@ public static class GalaxyGrowth
         w.Houses[id] = house;
         Character Person(string role, int age, string sex, Character? like, int maxRank)
         {
-            string given = content.Names.IsEmpty ? "Scion" : content.Names.Pick(culture, sex, rng);
+            string given = content.Names.IsEmpty ? "Scion" : content.Names.PickFree(culture, sex, rng, w);
             var c = new Character { Id = $"{id}_{role}", Name = $"{given} {surname}", HouseId = id, Age = age, Sex = sex, CareerTrack = like?.CareerTrack.Length > 0 ? like.CareerTrack : "stewardship", CareerRank = Math.Min(maxRank, like?.CareerRank ?? 0), Ambition = like?.Ambition ?? "" };
             if (like != null) { foreach (var t in like.NatureTraits) c.NatureTraits.Add(t); foreach (var t in like.AptitudeTraits) c.AptitudeTraits.Add(t); foreach (var (k, v) in like.Skills) c.Skills[k] = v; }
             w.Characters[c.Id] = c; w.Pools[c.Id] = ActionPools.ForNpc(); house.Members.Add(c.Id); return c;

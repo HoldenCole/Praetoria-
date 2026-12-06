@@ -1,0 +1,149 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The parts of the year in brief that tell the year's story beside what the house was told (docs/EVENTS.md, "The year's story"): every
+/// vote of the year in the Senate, how the house voted and what its whips and its purse did (the persona playtest, B-01); the count of
+/// every office filled (B-02); the wars beyond the Reach begun and ended, and the free companies hired (B-03). Each part is a source in
+/// <see cref="Sources"/>: an area that wants its own lines in the brief adds a source there, and its lines are sorted into the sections
+/// by their kind. Read only.
+/// </summary>
+public static partial class YearInBrief
+{
+    /// <summary>The parts of a section, under a small heading of their own: the votes of the year and the count, in the Senate's.</summary>
+    public const string Votes = "The votes", TheCount = "The count", Beyond = "Beyond the Reach";
+
+    /// <summary>The sources of the year in brief beyond the house's news: each gives lines for the year just ended (<c>year</c>). Add one
+    /// here to give a system its own lines; keep each line's kind one of <see cref="Order"/>.</summary>
+    public static readonly List<(string Name, Func<World, ContentDatabase, int, string, IEnumerable<BriefLine>> Lines)> Sources = new()
+    {
+        ("senate votes", SenateVotes),
+        ("the count", Count),
+        ("wars beyond", WarsBeyond),
+        ("companies hired", CompaniesHired),
+    };
+
+    // ---------------- the votes of the year ----------------
+
+    /// <summary>One line for every vote of the year (B-01): its title, who moved it, the count ("carried 95 to 79"), how the house voted,
+    /// and what its whips and its purse did. The house's own motions and those moved in its name first, and in bold; a motion about the
+    /// house is never missing. Each opens the chamber's record.</summary>
+    private static IEnumerable<BriefLine> SenateVotes(World w, ContentDatabase content, int year, string mine)
+    {
+        var senate = YearMoments.SenateFor(content); var lines = new List<(int order, BriefLine line)>();
+        foreach (var m in w.Motions.Where(m => m.Resolved && m.ResolvedTurn == year).OrderBy(m => m.Id, StringComparer.Ordinal))
+        {
+            bool ours = m.ProposerHouseId == mine, inOurName = m.MovedFor == mine, about = m.TargetId == mine;
+            string title = YearMoments.MotionTitle(w, content, senate, m), mover = ours ? "your house" : senate.ProposerName(w, m) + (inOurName ? " in your name" : "");
+            string count = m.Vetoed ? $"struck by the veto of {(w.Char(m.VetoedBy) is { } v ? v.Name : w.House(m.VetoedBy)?.Name ?? "the consul")}"
+                : m.Passed ? $"carried {m.ForWeight} to {m.AgainstWeight}" : $"thrown out, {m.ForWeight} to {m.AgainstWeight}";
+            var says = new List<string>();
+            if (!ours && m.Votes.TryGetValue(mine, out int vote)) says.Add(vote > 0 ? "Your house voted for it." : vote < 0 ? "Your house voted against it." : "Your house stood aside.");
+            says.AddRange(Whips(w, m, mine));
+            string tone = ours || inOurName ? (m.Passed && !m.Vetoed ? "good" : "warn") : about ? (m.Passed && !m.Vetoed ? (AgainstTheHouse(content, m) ? "warn" : "good") : "info") : "info";
+            string text = $"{title}, moved by {mover}: {count}.{(says.Count > 0 ? " " + string.Join(" ", says) : "")}";
+            lines.Add((ours || inOurName ? 0 : about ? 1 : 2, new BriefLine(Senate, tone, text, "senate:chamber", Bold: ours || inOurName || about, Part: Votes)));
+        }
+        return lines.OrderBy(x => x.order).Select(x => x.line);
+    }
+
+    /// <summary>A motion that, carried, falls on the house it names: a censure, a breaking up, a recall, an embargo.</summary>
+    private static bool AgainstTheHouse(ContentDatabase content, Motion m) => m.Kind is "censure" or "breakup" or "recall" or "embargo" or "annul";
+
+    /// <summary>What the house's whips and purse did at a vote: "Your whips turned House Quill and House Sato"; "your whips worked on House
+    /// Rourke, which voted the other way"; "your purse bought House Vey's vote".</summary>
+    private static IEnumerable<string> Whips(World w, Motion m, string mine)
+    {
+        string prefix = mine + "→"; var turned = new List<string>(); var not = new List<string>();
+        foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).OrderBy(x => x, StringComparer.Ordinal))
+        {
+            int pushed = Math.Sign(m.Lobby.GetValueOrDefault(t)), voted = Math.Sign(m.Votes.GetValueOrDefault(t));
+            (pushed != 0 && voted == pushed ? turned : not).Add(w.House(t)?.Name ?? t);
+        }
+        if (turned.Count > 0) yield return $"Your whips turned {Join(turned)}.";
+        if (not.Count > 0) yield return $"Your whips worked on {Join(not)}, {(not.Count == 1 ? "which" : "who")} voted the other way.";
+        var bought = m.BoughtBy.Where(kv => kv.Value == mine).Select(kv => w.House(kv.Key)?.Name ?? kv.Key).OrderBy(x => x, StringComparer.Ordinal).ToList();
+        if (bought.Count > 0) yield return $"Your purse bought the {(bought.Count == 1 ? "vote" : "votes")} of {Join(bought)}.";
+    }
+    private static string Join(IReadOnlyList<string> names) => names.Count <= 1 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+
+    // ---------------- the count ----------------
+
+    /// <summary>Each office filled in the year (B-02): who was chosen, with their votes; where the last seat went and who was first left
+    /// out, with their place in the field; the house's own candidates marked. And the consuls' count, as the Senate gave it.</summary>
+    private static IEnumerable<BriefLine> Count(World w, ContentDatabase content, int year, string mine)
+    {
+        var consuls = w.ConsulCounts.Where(c => c.Turn == year).OrderByDescending(c => c.Votes).ThenBy(c => c.HouseId, StringComparer.Ordinal).ToList();
+        if (consuls.Count > 0)
+        {
+            var chosen = consuls.Where(c => c.Won).ToList(); var first = consuls.FirstOrDefault(c => !c.Won);
+            bool stood = consuls.Any(c => c.HouseId == mine), won = chosen.Any(c => c.HouseId == mine);
+            string said = string.Join(" and ", chosen.Select(c => $"{c.Name}{Of(w, c, mine)} as {c.Rung} with {Praetoria.Core.Counted.Figure(c.Votes)}"));
+            int gap = first != null && chosen.Count > 0 ? chosen.Min(c => c.Votes) - first.Votes : 0;
+            string left = first != null ? $"; the first left out was {first.Name}{Of(w, first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, {(gap > 0 ? Praetoria.Core.Counted.Of(gap, "vote") + " short" : "level with the last chosen")}" : "";
+            string ours = stood && !won && consuls.FirstOrDefault(c => c.HouseId == mine) is { } me && me != first ? $" Your house's candidate, {me.Name}, had {Praetoria.Core.Counted.Figure(me.Votes)}, {Place(consuls.IndexOf(me) + 1)} of {Praetoria.Core.Counted.Word(consuls.Count)}." : "";
+            yield return new BriefLine(Senate, won ? "good" : "info", $"The consuls: {said}{left}.{ours}", "senate:offices", consuls.FirstOrDefault(c => c.HouseId == mine)?.CharacterId ?? "", Bold: stood, Part: TheCount);
+        }
+        foreach (var rung in w.Counts.Where(c => c.Turn == year).GroupBy(c => c.RungId).OrderByDescending(g => content.Offices.Rungs.ToList().FindIndex(r => r.Id == g.Key)).ThenBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var field = rung.OrderByDescending(c => c.Votes).ThenBy(c => c.CharacterId, StringComparer.Ordinal).ToList(); var chosen = field.Where(c => c.Won).ToList();
+            if (chosen.Count == 0) continue;
+            var first = field.FirstOrDefault(c => !c.Won); int last = chosen.Min(c => c.Votes);
+            string name = field[0].Rung, seats = chosen.Count == 1 ? "one seat" : $"{Praetoria.Core.Counted.Of(chosen.Count, "seat")}";
+            string who = string.Join(", ", chosen.Take(4).Select(c => $"{c.Name}{Mark(c, mine)} {Praetoria.Core.Counted.Figure(c.Votes)}")) + (chosen.Count > 4 ? $", and {Praetoria.Core.Counted.Of(chosen.Count - 4, "other")}" : "");
+            string outOf = first != null ? $" The last seat went at {Praetoria.Core.Counted.Figure(last)}; {first.Name}{Mark(first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, was {Place(field.IndexOf(first) + 1)} of {Praetoria.Core.Counted.Word(field.Count)}." : $" Nobody else stood.";
+            var mineOut = field.Where(c => !c.Won && c.HouseId == mine && c != first).Select(c => $"{c.Name} of your house had {Praetoria.Core.Counted.Figure(c.Votes)}, {Place(field.IndexOf(c) + 1)}.").ToList();
+            var ours = field.FirstOrDefault(c => c.HouseId == mine);
+            yield return new BriefLine(Senate, ours == null ? "info" : ours.Won ? "good" : "info", $"{name}, {seats}: {who}.{outOf}{(mineOut.Count > 0 ? " " + string.Join(" ", mineOut) : "")}", "senate:ladder", ours?.CharacterId ?? "", Bold: ours != null, Part: TheCount);
+        }
+    }
+    private static string Of(World w, CountRecord c, string mine) => c.HouseId == mine ? " of your house" : c.CharacterId.Length > 0 && w.House(c.HouseId) is { } h ? " of " + h.Name : "";
+    private static string Mark(CountRecord c, string mine) => c.HouseId == mine ? " (your house)" : "";
+    private static string Place(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth", 11 => "eleventh", 12 => "twelfth", _ => n + "th" };
+
+    // ---------------- the wars beyond ----------------
+
+    /// <summary>The wars of the Reach beyond its borders, as the chronicle has them (B-03): begun by the Senate's vote, made on the Reach,
+    /// made by a house on its own account; won, lost, bought off or let lie; the terms of the peace. The first sentence of each.</summary>
+    private static IEnumerable<BriefLine> WarsBeyond(World w, ContentDatabase content, int year, string mine)
+    {
+        var names = content.Nations.Defs.Select(d => d.Name).Where(n => n.Length > 0).ToList(); if (names.Count == 0) yield break;
+        string house = w.House(mine)?.Name ?? "\u0000";
+        foreach (var e in w.History.Where(e => e.Turn == year))
+        {
+            string t = e.Text; if (!names.Any(n => t.Contains(n, StringComparison.Ordinal))) continue;
+            bool begun = t.StartsWith("The Reach is at war with ", StringComparison.Ordinal) || t.Contains(" makes war on the Reach", StringComparison.Ordinal) || t.StartsWith("The Senate makes the war with ", StringComparison.Ordinal)
+                || (t.Contains(" makes war on ", StringComparison.Ordinal) && t.Contains("on its own account", StringComparison.Ordinal));
+            bool won = t.Contains(" is beaten, and is made a client", StringComparison.Ordinal) || t.Contains(" sues for peace", StringComparison.Ordinal) || t.StartsWith("Terms with ", StringComparison.Ordinal) && !t.Contains("is ceded", StringComparison.Ordinal);
+            bool lost = t.StartsWith("The war with ", StringComparison.Ordinal) && t.Contains(" is lost", StringComparison.Ordinal) || t.StartsWith("Terms with ", StringComparison.Ordinal) && t.Contains("is ceded", StringComparison.Ordinal);
+            bool over = t.Contains(" buys its peace", StringComparison.Ordinal) || t.Contains(" gutters out", StringComparison.Ordinal) || t.Contains("the Senate's peace with ", StringComparison.Ordinal)
+                || t.StartsWith("A white peace with ", StringComparison.Ordinal) || t.Contains(" makes its own peace with ", StringComparison.Ordinal) || t.StartsWith("The Senate votes peace with ", StringComparison.Ordinal);
+            if (!begun && !won && !lost && !over) continue;
+            bool ours = t.Contains(house, StringComparison.Ordinal);
+            yield return new BriefLine(War, lost ? "warn" : won ? "good" : begun ? (ours ? "warn" : "info") : "info", FirstSentence(t), "military:beyond", Bold: ours, Part: Beyond);
+        }
+    }
+    /// <summary>A chronicle entry's first sentence, or its first two when the first ends in a colon's terms.</summary>
+    private static string FirstSentence(string t)
+    {
+        int at = t.IndexOf(". ", StringComparison.Ordinal);
+        return at > 0 && at < t.Length - 2 ? t[..(at + 1)] : t;
+    }
+
+    // ---------------- the free companies ----------------
+
+    /// <summary>A free company the house hired in the year (B-03; one that left the house's service, or went over to another, is told
+    /// to the house and comes in with its news).</summary>
+    private static IEnumerable<BriefLine> CompaniesHired(World w, ContentDatabase content, int year, string mine)
+    {
+        foreach (var c in w.FreeCompanies.Values.Where(c => c.HiredBy == mine && c.Since == year).OrderBy(c => c.Id, StringComparer.Ordinal))
+        {
+            var d = content.Companies.Def(c.Id); string name = d?.Name ?? c.Id;
+            int hulls = w.Fleets.TryGetValue(c.FleetId, out var f) ? f.Strength : c.Ships.Values.Sum();
+            yield return new BriefLine(War, "info", $"{name} {(name.StartsWith("The ", StringComparison.Ordinal) ? "are" : "is")} in your pay: {Praetoria.Core.Counted.Hulls(hulls)}, for {Praetoria.Core.Money.Credits(c.Pay)} a year.", "military");
+        }
+    }
+}

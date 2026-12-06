@@ -31,10 +31,10 @@
     {
       "id": "the_whisper_of_fear",
       "title": "A Word in the Dark",
-      "body": "{informant.name} comes to you quietly, with the kind of news that is worth more than any flattery: your name is being spoken in the rooms you are not in, and spoken with the particular hush people reserve for things they have begun to fear. It is the first weather of a gathering storm, the moment when individual unease starts, somewhere out of sight, to look for company.",
+      "body": "{informant.name} comes to you quietly, with news worth more than flattery. {fact:who_fears|Your name is being spoken in rooms you are not in, and in lowered voices}. Nobody is doing anything yet. They are only finding out who else is afraid.",
       "choices": {
-        "heed_it": "Listen. Forewarned of fear, you can ease it, or earn it on your terms.",
-        "dismiss_it": "Let them whisper. A house that trims itself to soothe lessers has begun to kneel."
+        "heed_it": "Listen, and decide whether to ease the fear or earn it.",
+        "dismiss_it": "Let them whisper."
       }
     },
     {

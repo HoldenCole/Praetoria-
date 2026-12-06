@@ -37,7 +37,7 @@ public static class RegardWhy
         foreach (var n in RegardBook.Notes(w, fromId, toId))
         {
             if (n.Cause == RegardBook.Earlier) { earlier += n.Amount; earlierSince = n.Since; continue; }
-            if (n.Cause == RegardBook.Start) { lines.Add(new RegardLine(RegardBook.Start, RegardBook.CauseName(RegardBook.Start), n.Amount, "", "", -1)); start = true; continue; }
+            if (n.Cause == RegardBook.Start) { lines.Add(new RegardLine(RegardBook.Start, n.Detail.Length > 0 ? n.Detail : RegardBook.CauseName(RegardBook.Start), n.Amount, "", n.Detail.Length > 0 ? "before your story began" : "", -1)); start = true; continue; }   // the start's own words for it where it wrote them (B-17)
             var (lasts, left) = Lasting(w, n);
             lines.Add(new RegardLine(n.Cause, Text(w, n, content), n.Amount, lasts, When(n), left, n.Deeds is { Count: > 0 } d ? d.AsEnumerable().Reverse().Select(x => $"Year {x.Turn}: {x.Text}").ToList() : null));
         }
@@ -124,6 +124,7 @@ public static class RegardWhy
         }
         if (n.Cause == RegardBook.Kin && w.Char(n.Detail) is { } spouse) return $"Kin by marriage: {spouse.Name}";
         if (n.Cause == RegardBook.Report && content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{')) return $"A report answered: {title}";
+        if (n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship) return n.Cause == RegardBook.Purse ? "A gift sent back" : "A suit turned down";
         return RegardBook.CauseName(n.Cause);
     }
 

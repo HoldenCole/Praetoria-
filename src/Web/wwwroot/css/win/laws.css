@@ -428,3 +428,7 @@ select.lw-sel option { background: #12161f; color: var(--ink); }
   .local-laws.lw-local .lw-lad .lw-pl .lw-mks, .local-laws.lw-local .lw-lad .lw-pl .lw-mks:empty { margin-left: 0; }
   .local-laws.lw-local .lw-lad .lw-pl .lw-mks + .lw-pc, .local-laws.lw-local .lw-lad .lw-pl .lw-mks + .lw-in { margin-left: auto; }
 }
+/* the standing laws (the persona playtest, B-16): the Signed Hand and the Clause of the Answer, fixed; the rule in ink, what it does after it */
+.lw-row.fixed { grid-template-rows: auto auto; align-items: start; padding-top: .5333rem; padding-bottom: .6667rem; }
+.lw-row.fixed .lw-standing { grid-column: 2; white-space: normal; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; }
+.lw-row.fixed .lw-standing b { color: var(--ink); font-weight: 600; }

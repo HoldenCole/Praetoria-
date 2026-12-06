@@ -64,6 +64,13 @@ public static class TextRenderer
             string key = token.Substring(6); if (key.Length == 0) return original;
             int n = Math.Max(1, ctx.World.Counter(key)); return Counted.Word(n) + (n == 1 ? " year" : " years");
         }
+        // {fact:key|words} or {fact:key@role|words}: what the report is about, by name, or the words where it is not to be had (B-19)
+        if (token.StartsWith("fact:", StringComparison.Ordinal))
+        {
+            var alt = token.Substring(5).Split('|', 2); var keyRole = alt[0].Split('@', 2);
+            string said = Presentation.Said.Of(ctx, keyRole[0], keyRole.Length == 2 ? keyRole[1] : "");
+            return said.Length > 0 ? said : alt.Length == 2 ? alt[1] : original;
+        }
         var parts = token.Split('.', 2);
         if (parts.Length != 2) return original;
 

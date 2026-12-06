@@ -1,11 +1,14 @@
 {
-  // GIVEN NAMES for children born in play (GDD §14). A house's `culture` picks a list (default "reach"); the engine
+  // GIVEN NAMES for children born in play (GDD §14). The Reach's lists are long so that a name picked for someone new can walk
+  // on to one nobody living has (the persona playtest, B-23; NameCatalog.Free). A house's `culture` picks a list (default "reach"); the engine
   // draws deterministically from the seeded RNG and appends the house's name ("House Vega" → "Vega"). Add a culture
   // here and name it on a scenario house to flavour a region, zero engine work.
   "cultures": {
     "reach": {
-      "male":   ["Aldous", "Cassian", "Darius", "Eamon", "Felix", "Gaius", "Hadrian", "Idris", "Julian", "Kael", "Lucan", "Marcus", "Nero", "Orrin", "Pell", "Quintus", "Rowan", "Severin", "Tiberius", "Ulric", "Varro", "Wendel"],
-      "female": ["Adria", "Brisa", "Cassia", "Delia", "Elara", "Fenna", "Galla", "Helia", "Ione", "Junia", "Kessa", "Livia", "Mira", "Nessa", "Octavia", "Petra", "Quilla", "Rhea", "Sela", "Thessaly", "Una", "Vera"]
+      "male":   ["Aldous", "Cassian", "Darius", "Eamon", "Felix", "Gaius", "Hadrian", "Idris", "Julian", "Kael", "Lucan", "Marcus", "Nero", "Orrin", "Pell", "Quintus", "Rowan", "Severin", "Tiberius", "Ulric", "Varro", "Wendel",
+                "Alaric", "Anselm", "Brennus", "Casimir", "Cato", "Corin", "Desmond", "Dorian", "Emrys", "Florian", "Galen", "Hugo", "Ivo", "Jory", "Konrad", "Leander", "Lorcan", "Magnus", "Marten", "Niall", "Oswin", "Piers", "Rafe", "Silvan", "Tavish", "Urban", "Valen", "Willem"],
+      "female": ["Adria", "Brisa", "Cassia", "Delia", "Elara", "Fenna", "Galla", "Helia", "Ione", "Junia", "Kessa", "Livia", "Mira", "Nessa", "Octavia", "Petra", "Quilla", "Rhea", "Sela", "Thessaly", "Una", "Vera",
+                "Alma", "Aveline", "Beatrix", "Bryony", "Celia", "Cora", "Dagny", "Dorrit", "Esme", "Fiora", "Greer", "Honor", "Imogen", "Lenna", "Leonie", "Linnea", "Marisol", "Maud", "Nadia", "Odile", "Ottilie", "Philippa", "Romy", "Rosalind", "Saskia", "Tessa", "Viola", "Willa"]
     },
     "aurelian": {
       "male":   ["Augustin", "Claudian", "Decimus", "Flavian", "Hadrian", "Lucius", "Maximian", "Octavian", "Priscus", "Septimus", "Valerian", "Vespasian"],

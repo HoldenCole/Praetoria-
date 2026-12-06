@@ -2,6 +2,7 @@
   "//": "SCENARIO 1 of 3, THE FALLEN HOUSE (restoration path). Fantasy: one poor holding, debts, contempt from those who rose past you; climb back. Treasury deliberately credit-poor (hooks 'the_lean_season' immediately). VOCAB FLAGGED FOR REVIEW (from §8 strawman): nature traits Proud/Vengeful/Just; aptitudes Strategist/Administrator; skills tactics/discipline/administration/charisma; ambition 'restore_house_fortunes'. era 'fractured_stars'. Confirm or swap when §8 locks.",
   "id": "the_fallen_house",
   "protagonist": "aldric_voss",
+  "came": "You were twenty-one and a lieutenant on the Lanes when the hull from your father's yard broke up with two hundred aboard. You came home to the trial. Harrow brought the charge, the praetors found it proved under the Signed Hand, and the fines took the fleet, the treasury and Anvil's Rest. Your father died the winter after, and you were head of a house that held Greywater, a baron's title it can no longer carry, and a name people lower their voices to say. Drusus Harrow sat in the gallery for the verdict. Mira kept the ledgers through it, and Senna married you anyway.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -39,6 +40,7 @@
   "characters": [
     {
       "id": "aldric_voss",
+      "parentage": "son of the late Edric Voss",
       "name": "Aldric Voss",
       "house": "voss",
       "age": 24,
@@ -67,6 +69,7 @@
     },
     {
       "id": "voss_mira",
+      "parentage": "Aldric Voss's younger sister",
       "name": "Mira Voss",
       "house": "voss",
       "age": 19,
@@ -140,6 +143,7 @@
     {
       "from": "aldric_voss",
       "to": "voss_mira",
+      "why": "Your sister, who stayed with the house when it fell.",
       "disposition": 60,
       "bond": "blood",
       "strength": 70,
@@ -148,6 +152,7 @@
     {
       "from": "voss_mira",
       "to": "aldric_voss",
+      "why": "Your sister, who kept the ledgers through the trial when there was nothing left in them.",
       "disposition": 55,
       "bond": "blood",
       "strength": 70
@@ -163,6 +168,7 @@
     {
       "from": "harrow_drusus",
       "to": "aldric_voss",
+      "why": "His house brought the charge that broke yours and took Anvil's Rest for the debts. He thinks of you, when he does, as what is left.",
       "disposition": -25,
       "bond": "none",
       "strength": 0,
@@ -171,6 +177,7 @@
     {
       "from": "aldric_voss",
       "to": "voss_senna",
+      "why": "Your wife, the one thing Harrow could not take.",
       "disposition": 55,
       "bond": "marriage",
       "strength": 65,
@@ -179,6 +186,7 @@
     {
       "from": "voss_senna",
       "to": "aldric_voss",
+      "why": "She married you after the fall, when there was nothing in it for her but you.",
       "disposition": 60,
       "bond": "marriage",
       "strength": 65
@@ -186,6 +194,7 @@
     {
       "from": "voss_mira",
       "to": "voss_senna",
+      "why": "Her brother's wife, who chose the house after it fell.",
       "disposition": 30,
       "bond": "none",
       "strength": 0
@@ -193,6 +202,7 @@
     {
       "from": "voss_senna",
       "to": "voss_mira",
+      "why": "Her husband's sister, who taught her the ledgers.",
       "disposition": 35,
       "bond": "none",
       "strength": 0

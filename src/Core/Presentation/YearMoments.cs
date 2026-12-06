@@ -17,8 +17,22 @@ public sealed record MomentFace(string Id, string Says);
 public sealed record Moment(string Kind, string Key, int Weight, string Kicker, string Title, string Text, string Button, string Icon,
     IReadOnlyList<MomentFace> Lead, IReadOnlyList<MomentFace> Around, string House, string Subject, string Section, string Tone, string Line, string Target)
 {
-    /// <summary>The painting the card stands on: one of <see cref="SceneArt.Scenes"/>.</summary>
-    public string Scene => SceneArt.ForMoment(Kind);
+    private readonly string? _scene;
+    /// <summary>The painting the card stands on: one of <see cref="SceneArt.Scenes"/>, the kind's first unless the year's moments chose
+    /// another of its variants (<see cref="SceneArt.Variants"/>), so no kind shows the same painting twice running.</summary>
+    public string Scene { get => _scene ?? SceneArt.ForMoment(Kind); init => _scene = value; }
+    /// <summary>Why it happened, in a written sentence or two drawn from what the game knows (the regard book's biggest reason, the
+    /// war's cause, the vote): the card's main words, before the figures of <see cref="Text"/> (docs/EVENTS.md, "The moments' words").</summary>
+    public string Why { get; init; } = "";
+    /// <summary>The closing line, from the kind's pool (<see cref="MomentWords"/>), never the same twice in a game while the pool lasts.</summary>
+    public string Close { get; init; } = "";
+    /// <summary>Which moment of its kind this is in the game, from nought: it picks the painting and the closing line.</summary>
+    public int Nth { get; init; }
+    /// <summary>When it happened, for the order of the cards within one story (a war won before the war that follows it): the turn
+    /// times ten and a step within it; nought where it does not matter.</summary>
+    public int When { get; init; }
+    /// <summary>The arms of <see cref="House"/> stand beside the one it is about (a rank risen: the head and the house's arms).</summary>
+    public bool Arms { get; init; }
     /// <summary>Ill news: the line of it in the year in brief is grave by the moment's weight, and may stand in the red band.</summary>
     public bool Bad => Tone == "warn";
     /// <summary>The seat passing at a head's death is staged by the succession screen, not by a card of its own.</summary>
@@ -37,15 +51,17 @@ public sealed record Moment(string Kind, string Key, int Weight, string Kicker, 
 public static partial class YearMoments
 {
     public const string Succession = "succession", Death = "death", Birth = "birth", Marriage = "marriage", OfAge = "of_age",
-        War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit";
+        War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
+        PeaceBroken = "peace_broken";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Knife, War, WarLost, WarWon, WarOver, Battle, SeatLost, Birth, RankLost, RankWon, WorldLost, Friend, Election, Verdict, Marriage, Siege, Suit, OfAge };
+    public static readonly string[] Kinds = { Succession, Death, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Consul, RankWon, Act, Marriage, Enemy, Ambition,
+        Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
 
     /// <summary>What each moment weighs: a death in the main line first, then the house's own ill fortune and its births and weddings.</summary>
     public const int HeadDies = 100, SpouseDies = 96, HeirDies = 95, ChildDies = 94, ParentDies = 92, SiblingDies = 88,
-        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 80, RankFalls = 78, WorldTaken = 76, HeadWeds = 74,
+        WarDeclared = 84, GreatSeatLost = 82, LastWorldLost = 82, ChildBorn = 80, RankFalls = 78, WorldTaken = 76, HeadWeds = 82,
         GrandchildBorn = 72, BattleLost = 70, ProvinceLost = 68, ChildWeds = 66, Besieged = 64, BattleWon = 62, HeadCharged = 60, Sued = 58,
         HeadOfAge = 56, HeirOfAge = 54, ChildOfAge = 50;
 
@@ -67,7 +83,9 @@ public static partial class YearMoments
         Rank(w, content, head, house, year, list);
         Courts(w, head, house, year, list);
         Big(w, content, head, house, year, list);   // the knives, a friend lost, the count, the verdicts, a war ended (YearMoments.Big.cs)
-        return list.DistinctBy(m => m.Key).OrderByDescending(m => m.Weight).ThenBy(m => Array.IndexOf(Kinds, m.Kind)).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
+        Real(w, content, head, house, year, list);   // the consulship, your own motion carried, your chief enemy dead, your ambition won (YearMoments.Real.cs)
+        var ordered = list.DistinctBy(m => m.Key).OrderByDescending(m => m.Weight).ThenBy(m => Array.IndexOf(Kinds, m.Kind)).ThenBy(m => m.Key, StringComparer.Ordinal).ToList();
+        return Dress(w, InStoryOrder(ordered));   // one story's cards in the order it happened; each its painting and its closing line
     }
 
     /// <summary>The moments the client opens as cards: the heaviest <see cref="MaxCards"/>. The seat passing is among them when it
@@ -166,7 +184,8 @@ public static partial class YearMoments
                 you ? "You are married" : $"Your {(F(ours) ? "daughter" : "son")} is married",
                 you ? $"You wed {theirs.Name}{of}{terms}." : $"{ours.Name} weds {theirs.Name}{of}{terms}.", "Raise a glass", "crowned-heart",
                 new[] { new MomentFace(ours.Id, Tie(w, head, ours)), new MomentFace(theirs.Id, Tie(w, head, theirs) is { Length: > 0 } t ? t : of.Trim()) }, Faces(w, head, parents, ""), theirs.HouseId != house.Id ? theirs.HouseId : "",
-                listed.Id, YearInBrief.Family, "good", $"{ours.Name} married {theirs.Name}{of}{terms}.", "dynasty:marriages"));
+                listed.Id, YearInBrief.Family, "good", $"{ours.Name} married {theirs.Name}{of}{terms}.", "dynasty:marriages")
+            { Why = MomentWords.WeddingWhy(w, m, ours, theirs, you, house) });
         }
     }
 
@@ -194,16 +213,52 @@ public static partial class YearMoments
 
     private static void Wars(World w, Character head, House house, int year, List<Moment> list)
     {
-        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.Since >= year && x.HouseB == house.Id && x.HouseA != house.Id))
+        // the year the declaration is written under: one declared as the year turned is the year that ended's, and is shown once, as
+        // the next year opens (the persona playtest, B-04: a war declared on you is a card every time, in its year)
+        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.HouseB == house.Id && x.HouseA != house.Id))
         {
             if (w.House(war.HouseA) is not { } foe) continue;
             var foeHead = Economy.HeadOf(w, foe);
-            string why = (war.Why.Length > 0 ? " " + Cap(war.Why) + "." : "") + FleetSystem.PeaceBrokenSays(w, war);   // a peace broken within the year is said (C13)
+            // a war from the same house within ten years of a peace with it is not a fresh declaration: the peace did not hold (B-08)
+            var broken = w.PastWars.Where(x => x != war && x.Between(house.Id, foe.Id) && x.Ended > 0 && x.Ended <= war.Since && war.SinceYear - x.EndedYear <= PeaceHeldYears)
+                .OrderByDescending(x => x.Ended).FirstOrDefault();
+            string why = war.Why.Length > 0 ? " " + Cap(war.Why) + "." : "";
+            string figures = $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.";   // each count labelled (round 1, D-11)
+            string stood = HeadNowSays(w, foe);
+            if (broken != null)
+            {
+                int after = Math.Max(0, war.SinceYear - broken.EndedYear);
+                list.Add(new Moment(PeaceBroken, "war:" + foe.Id + ":" + war.Since, WarDeclared, "Peace broken", "The peace did not hold",
+                    $"{figures} It breaks the peace made in year {broken.EndedYear}{(after == 0 ? ", the same year" : after == 1 ? ", a year before" : $", {Counted.Years(after)} before")}.{why}{stood}", "To arms", "crossed-sabres",
+                    Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
+                    foe.Id, YearInBrief.War, "warn", $"{foe.Name} broke the peace of year {broken.EndedYear} and declared war on your house again.", "military")
+                { Why = MomentWords.PeaceBrokenWhy(w, foe, foeHead, head, broken), When = war.Since * 10 + 5 });
+                continue;
+            }
             list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "War declared", $"{foe.Name} declares war",
-                $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.{why}", "To arms", "crossed-sabres",   // each count labelled (round 1, D-11)
+                figures + why + stood, "To arms", "crossed-sabres",
                 Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
-                foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military"));
+                foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military")
+            { Why = WarWhy(w, foe, foeHead, head), When = war.Since * 10 + 5 });
         }
+    }
+    /// <summary>A war from a house within this many years of a peace with it is told as the peace broken, not as a fresh war.</summary>
+    public const int PeaceHeldYears = 10;
+
+    /// <summary>Why a house declared war, and the thread between its head and yours where it is not the reason said already (B-18).</summary>
+    private static string WarWhy(World w, House foe, Character? foeHead, Character head)
+    {
+        string why = MomentWords.WarWhy(w, foe, foeHead, head), thread = foeHead != null ? MomentWords.Thread(w, foeHead, head) : "";
+        return thread.Length > 0 && !why.Contains(thread, StringComparison.Ordinal) ? why + " " + thread : why;
+    }
+
+    /// <summary>A house whose head has died or stood aside since the house's record last named one: the card says who leads it now, so the
+    /// people on it are as they stand and the succession is told before them (B-07: the card showed the new head, and the brief told the
+    /// death a year later).</summary>
+    private static string HeadNowSays(World w, House h)
+    {
+        if (h.HeadId.Length == 0 || Economy.HeadOf(w, h) is not { } now || now.Id == h.HeadId || w.Char(h.HeadId) is not { } old) return "";
+        return old.Alive ? $" {now.Name} leads {h.Name} now, in place of {old.Name}." : $" {old.Name} is dead, and {now.Name} leads {h.Name} now.";
     }
 
     /// <summary>The battles the house fought as the year turned (dated with the year that opens, as the year in brief reads them): one card
@@ -321,7 +376,8 @@ public static partial class YearMoments
             list.Add(new Moment(Suit, "suit:" + b.Id, Sued, "The courts", $"{foeName} sues your house",
                 $"{foeName} has brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, and {(judge != null ? judge.Name + ", praetor, hears it" : "it is heard")} {heard}. {LadderSystem.LawFor(w, b, house.Id)}", "Make ready", "scales",
                 Lead(foeHead, "head of " + foeName), around, foe?.Id ?? "",
-                foe?.Id ?? b.Id, YearInBrief.Courts, "warn", $"{foeName} brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, heard {heard}.", "senate:ladder"));
+                foe?.Id ?? b.Id, YearInBrief.Courts, "warn", $"{foeName} brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, heard {heard}.", "senate:ladder")
+                { Why = string.Join(" ", new[] { Questions.SuitBefore(w, foe?.Id ?? "", house.Id).Trim(), MomentWords.Praetor(w, foeHead), foeHead != null ? MomentWords.Thread(w, foeHead, head, courtBefore: 0) : "" }.Where(x => x.Length > 0)) });   // the thread the game knows (B-18); the suits before are said already
         }
         // a charge brought against one of the house
         foreach (var ch in LadderSystem.ChargesOn(w, house.Id).Where(c => c.Turn >= year && c.AccuserId != house.Id))

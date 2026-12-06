@@ -144,7 +144,14 @@ public static partial class LadderSystem
             LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25, RegardBook.Suit);
             bool election = d.What == BoughtElection;
             who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, election ? "Was convicted of buying an election." : d.What == ReachPeace.Deed ? "Was convicted of breaking the Senate's peace." : $"Was convicted of what {Pronoun.He(who)} did in office."); LifeSystem.Note(w, pleader, "office", $"Prosecuted {who.Name} and won.");
-            if (ours) Mark(w, ProsecutionWonFlag);
+            if (ours)
+            {
+                Mark(w, ProsecutionWonFlag);
+                // the report of it names who, and of which house (the persona playtest, B-19)
+                Presentation.Said.Keep(w, Presentation.Said.ChargeProved, accused != null ? $"{who.Name} of {accused.Name}" : who.Name);
+                Presentation.Said.Keep(w, Presentation.Said.ChargeProvedWho, who.Name);
+                Presentation.Said.Keep(w, Presentation.Said.ChargeProvedHouse, accused?.Name ?? $"{who.Name}'s house");
+            }
             // what is written for one removed from office is about what was done in it: a bought election is told plainly instead
             if (theirs && election) w.Tell("warn", $"{who.Name} is convicted of buying the election: no office for {Counted.Years(BarYears)}, the house pays {pays}, and it is talked of", "senate:ladder");
             else if (theirs) Mark(w, who.Id == mine!.Id ? ExposedFlag : KinExposedFlag);

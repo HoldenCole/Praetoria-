@@ -16,6 +16,23 @@ public sealed class World
     /// world saved before it was kept. The goal under the top bar reads it (docs/GOALS.md); nothing in the rules does.</summary>
     public string Start { get; set; } = "";
 
+    /// <summary>How the start's protagonist came to where it finds them, spoken to the player ("How you came here" on the You window, the
+    /// persona playtest, B-17), and whose it is: shown only while that person is the player. "" for a start that writes none.</summary>
+    public string Came { get; set; } = "";
+    public string CameOf { get; set; } = "";
+
+    /// <summary>Whose child someone of the start is, in words, where the record holds no parent (B-17): character id to words, such as
+    /// "Aurel Castellan's younger brother". The kin word says it in place of "parentage unrecorded".</summary>
+    public Dictionary<string, string> Parentage { get; set; } = new();
+
+    /// <summary>The start's words for each opening regard ("from>to" to words), held only until <see cref="Systems.RegardBook.Open"/> notes
+    /// them, then let go (B-17).</summary>
+    public Dictionary<string, string> OpeningWhy { get; set; } = new();
+
+    /// <summary>What a report raised by the world is about, kept by the system that raised it for the report's own words to name (the
+    /// persona playtest, B-19): key, or key and a person's id, to words (<see cref="Presentation.Said"/>, {fact:key|words} in content).</summary>
+    public Dictionary<string, string> Facts { get; set; } = new();
+
     /// <summary>Serialised RNG position (BuildSpec §1.5). Restored into an IRng on load.</summary>
     public ulong RngState { get; set; }
     /// <summary>Set only inside a save made in the middle of a year: the year's reports as they stood, so that loading it opens the same
@@ -178,6 +195,10 @@ public sealed class World
     public List<KnifeRecord> Knives { get; set; } = new();
     /// <summary>The count at the last election of the ladder: every name, its office and its votes.</summary>
     public List<CountRecord> Counts { get; set; } = new();
+    /// <summary>The count at the last election of the consuls (ElectionSystem.Hold): every house that stood, the one of it who would sit,
+    /// its votes, and the chair it won (its office's id in <see cref="CountRecord.RungId"/>, "" for one not chosen). The year in brief
+    /// reads it ("The count").</summary>
+    public List<CountRecord> ConsulCounts { get; set; } = new();
     /// <summary>What the player's house should be told (docs/PLAYTHROUGH.md 14), newest last. <see cref="NewsFrom"/> is where the
     /// year now being played began: everything after it is this year's news.</summary>
     public List<NewsItem> News { get; set; } = new();
@@ -191,6 +212,13 @@ public sealed class World
     }
     /// <summary>The news of the year being played.</summary>
     public IEnumerable<NewsItem> NewsNow() => News.Where(n => n.Seq > NewsFrom);
+    /// <summary>Where the news stood as the year now being played was handed to the player (the end of its turn), and as the year before
+    /// was: the year in brief tells what the house was told in the whole of the year just ended, its own months as well as its turn.</summary>
+    public int ActionFrom { get; set; }
+    public int NewsYearFrom { get; set; }
+    /// <summary>The news of the year just ended, its own months and its turn (the year in brief, docs/EVENTS.md, "The year's story"); a
+    /// save from before this was kept reads the turn's news alone.</summary>
+    public IEnumerable<NewsItem> NewsOfYear() => ActionFrom == 0 ? NewsNow() : News.Where(n => n.Seq > NewsYearFrom && n.Seq <= ActionFrom);
     /// <summary>Ventures offered for sale to a named house, until they lapse.</summary>
     public List<VentureOffer> Offers { get; set; } = new();
     public IEnumerable<Project> ProjectsOf(string houseId) => Projects.Where(p => p.OwnerId == houseId);

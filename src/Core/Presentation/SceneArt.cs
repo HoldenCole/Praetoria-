@@ -13,6 +13,9 @@ public static class SceneArt
     {
         "audience", "battle", "bridge", "court", "dispatch", "family", "feast", "funeral", "intrigue", "market", "senate",
         "shipyard", "steppe", "triumph", "unrest", "world",
+        // the moments' own (tools/art/variants.py; SceneArt.Variants): no kind of moment shows the same painting twice running
+        "battle-2", "battle-3", "broken-peace", "victory-2", "victory-3", "birth-2", "birth-3", "funeral-2", "funeral-3",
+        "wedding-2", "wedding-3", "election-2", "election-3", "consuls", "honours", "honours-2", "ambition",
     };
 
     // The first rules, in their order: what an event's id or title says outright.
@@ -61,7 +64,7 @@ public static class SceneArt
     /// funeral for a death and the seat passing, the family for a birth and for one come of age, the feast for a wedding, the battle
     /// for a war declared and a siege, the world for one lost, the square in unrest for the seat, the Senate for a rank, the court
     /// for a suit or a charge; and for the big moments (docs/EVENTS.md, "The big moments"): the dark corridor for a knife, the funeral
-    /// for a friend, the triumph for a rank won and a war won, the battle for a war lost, the dispatch for a peace, the Senate for a
+    /// for a friend, the triumph for a war won, the honours for a rank won, the battle for a war lost, the dispatch for a peace, the Senate for a
     /// count and the court for a verdict.</summary>
     public static string ForMoment(string kind) => kind switch
     {
@@ -74,8 +77,36 @@ public static class SceneArt
         YearMoments.RankLost or YearMoments.Election => "senate",
         YearMoments.Suit or YearMoments.Verdict => "court",
         YearMoments.Knife => "intrigue",
-        YearMoments.RankWon or YearMoments.WarWon => "triumph",
+        YearMoments.WarWon => "triumph",
+        YearMoments.RankWon => "honours",
+        YearMoments.PeaceBroken => "broken-peace",
+        YearMoments.Consul => "consuls",
+        YearMoments.Act => "senate",
+        YearMoments.Enemy => "funeral-3",
+        YearMoments.Ambition => "ambition",
         _ => "dispatch",
+    };
+
+    /// <summary>The paintings of a kind of moment, in the order the game shows them (docs/EVENTS.md, "Paintings for the moments"): the
+    /// first is <see cref="ForMoment"/>, and the kinds that come again and again (a war declared, a war won, a birth, a death, a wedding,
+    /// an election, a rank risen) have three or more, so the same one never stands twice running (YearMoments.Dress).</summary>
+    public static IReadOnlyList<string> Variants(string kind) => kind switch
+    {
+        YearMoments.War or YearMoments.Battle or YearMoments.Siege => new[] { "battle", "battle-2", "battle-3" },
+        YearMoments.PeaceBroken => new[] { "broken-peace", "battle-2", "battle-3" },
+        YearMoments.WarWon => new[] { "triumph", "victory-2", "victory-3" },
+        YearMoments.WarLost => new[] { "battle", "battle-3", "funeral-2" },
+        YearMoments.WarOver => new[] { "dispatch", "victory-3", "election-3" },
+        YearMoments.Birth or YearMoments.OfAge => new[] { "family", "birth-2", "birth-3" },
+        YearMoments.Death or YearMoments.Succession or YearMoments.Friend => new[] { "funeral", "funeral-2", "funeral-3" },
+        YearMoments.Marriage => new[] { "feast", "wedding-2", "wedding-3" },
+        YearMoments.Election or YearMoments.RankLost => new[] { "senate", "election-2", "election-3" },
+        YearMoments.RankWon => new[] { "honours", "honours-2", "consuls" },
+        YearMoments.Consul => new[] { "consuls", "election-3", "senate" },
+        YearMoments.Act => new[] { "senate", "election-2", "consuls" },
+        YearMoments.Enemy => new[] { "funeral-3", "intrigue", "funeral-2" },
+        YearMoments.Ambition => new[] { "ambition", "audience", "honours-2" },
+        _ => new[] { ForMoment(kind) },
     };
 
     /// <summary>The painting for an event: the one its author named, else by the words of its id and title.</summary>

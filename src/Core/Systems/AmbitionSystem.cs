@@ -479,8 +479,25 @@ public sealed class AmbitionSystem
             : $"{c.Name} has wanted {Wants(u.Goal, c)} for {Counted.Years(w.Turn - u.Since)} and is no nearer it.");
     }
 
+    /// <summary>The years in which one of the house does not ask what another of it asked (the persona playtest, B-21: "Caden asks for 1,000
+    /// credits and 6 manpower for a Free Company, exactly as Hanne did"): a stake or a command, the asks that take from the house.</summary>
+    public const int KinAskGap = 10;
+    public static string AskedKey(string houseId, string request) => $"kin_asked:{houseId}:{request}";
+    /// <summary>When this one of the house last asked it: the one who asked last is known by it.</summary>
+    public static string AskedByKey(string houseId, string request, string characterId) => $"kin_asked:{houseId}:{request}:{characterId}";
+    /// <summary>Whether another of the house asked the same of the head within <see cref="KinAskGap"/> years: the one who asked last may ask
+    /// again in their own time; nobody else asks it until the years are out.</summary>
+    public static bool AskedLately(World w, Character c, string request)
+    {
+        if (request is not (Stake or Command)) return false;
+        int last = w.Counter(AskedKey(c.HouseId, request));
+        return last > 0 && w.Turn - last < KinAskGap && w.Counter(AskedByKey(c.HouseId, request, c.Id)) != last;
+    }
+
     private void Ask(World w, Character c, string request, string arg)
     {
+        if (AskedLately(w, c, request)) return;
+        if (request is Stake or Command) { w.WorldCounters[AskedKey(c.HouseId, request)] = w.Turn; w.WorldCounters[AskedByKey(c.HouseId, request, c.Id)] = w.Turn; }
         var u = c.Pursuit!; int before = u.Helped + u.Refused;
         u.Request = request; u.RequestArg = arg; u.RequestSince = w.Turn; u.LastAsked = w.Turn; u.Deferred = false; c.Flags.Add(AskingChar);
         // asked before, it is said as asked again, and how many times (docs/PERSONA_PLAYTEST.md, wish 7: the same ask every few years)

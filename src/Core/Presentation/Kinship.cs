@@ -69,11 +69,18 @@ public static class Kinship
     public static string Kin(Character other) =>
         (F(other) ? "Kinswoman" : "Kinsman") + (other.FatherId.Length == 0 && other.MotherId.Length == 0 ? " (parentage unrecorded)" : "");
 
+    /// <summary><see cref="Kin"/>, with the start's words for whose child they are where it wrote them (the persona playtest, B-17):
+    /// "Kinsman (Aurel Castellan's younger brother)" in place of "parentage unrecorded".</summary>
+    public static string Kin(World w, Character other) =>
+        other.FatherId.Length == 0 && other.MotherId.Length == 0 && w.Parentage.TryGetValue(other.Id, out var words) && words.Length > 0
+            ? (F(other) ? "Kinswoman" : "Kinsman") + " (" + words + ")" : Kin(other);
+
     /// <summary><see cref="Of"/>, and for one of <paramref name="me"/>'s own house with no nearer word, <see cref="Kin"/> in lower case
     /// ("kinsman (parentage unrecorded)"), so a row of the house never says only "kin" or "of the house". "" for someone of another house
     /// who is no kin.</summary>
     public static string OfOrKin(World w, Character me, Character other) =>
-        Of(w, me, other) is { Length: > 0 } word ? word : other.HouseId == me.HouseId ? Kin(other).ToLowerInvariant() : "";
+        Of(w, me, other) is { Length: > 0 } word ? word : other.HouseId == me.HouseId ? LowerFirst(Kin(w, other)) : "";
+    private static string LowerFirst(string s) => s.Length == 0 ? s : char.ToLowerInvariant(s[0]) + s[1..];
 
     /// <summary>How <paramref name="other"/> stands to the player, as words a sentence can carry where the name would stand ({role.rel} in
     /// prose): "your son and heir", "your daughter's husband", "your cousin". Someone of the player's house or blood with no nearer word is
@@ -99,6 +106,7 @@ public static class Kinship
     public static string ChildOfSays(World w, Character c)
     {
         var names = new[] { c.FatherId, c.MotherId }.Select(w.Char).Where(p => p != null).Select(p => p!.Name).ToList();
-        return names.Count == 0 ? "" : (F(c) ? "daughter of " : "son of ") + string.Join(" and ", names);
+        if (names.Count == 0) return c.FatherId.Length == 0 && c.MotherId.Length == 0 && w.Parentage.TryGetValue(c.Id, out var words) ? words : "";   // the start's words (B-17)
+        return (F(c) ? "daughter of " : "son of ") + string.Join(" and ", names);
     }
 }

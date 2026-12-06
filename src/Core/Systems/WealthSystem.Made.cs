@@ -111,6 +111,14 @@ public static partial class WealthSystem
         var to = dowryPaid > 0 ? bride : groom; var fromHouse = w.House(dowryPaid > 0 ? groom.HouseId : bride.HouseId); var toHouse = w.House(to.HouseId);
         if (fromHouse == null || toHouse == null || World.Outsider(fromHouse.Id) || World.Outsider(toHouse.Id) || fromHouse.Id == w.Protagonist?.HouseId) return null;
         var giver = Economy.HeadOf(w, fromHouse); if (giver?.Alive != true) return null;
+        // the head who is the bride or the groom sends nothing to their own wedding: the eldest of the house besides them does, if any
+        // (the persona playtest, B-22: "Zara Ashkar of House Ashkar sends plate for the wedding", at Zara Ashkar's own)
+        if (giver.Id == bride.Id || giver.Id == groom.Id)
+        {
+            giver = w.Characters.Values.Where(c => c.Alive && c.HouseId == fromHouse.Id && c.Id != bride.Id && c.Id != groom.Id && c.Age >= DynastySystem.AgeOfMajority)
+                .OrderByDescending(c => c.Age).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (giver == null) return null;
+        }
         if (Hash($"{bride.Id}:{groom.Id}:plate") / 7 % PlateOneIn != 0) return null;
         string id = $"plate_{bride.Id}_{groom.Id}"; if (w.Heirlooms.Any(h => h.Id == id)) return null;
         var item = new Heirloom { Id = id, Name = $"the {Bare(fromHouse)} wedding plate", Kind = Plate, HolderId = to.Id, OfHouseId = toHouse.Id, FromHouseId = fromHouse.Id, Value = PlateValue };
@@ -227,6 +235,8 @@ public static partial class WealthSystem
         string kind = c.Skill("law") + c.Skill("economics") + c.Skill("administration") >= 6 ? Library : Statue;
         if (c.Purse < CommissionCost(kind) + KinKeepsBack || CommissionRefusal(w, c, kind) != null) { kind = Statue; if (c.Purse < StatueCost + KinKeepsBack || CommissionRefusal(w, c, kind) != null) return null; }
         var item = Commission(w, c, kind); Count(w, KinMadeKey); c.Flags.Add(KinMadeChar); Mark(w, KinMadeFlag);
+        Presentation.Said.LetGo(w, Presentation.Said.KinMade, id => w.Char(id)?.Flags.Contains(KinMadeChar) == true);
+        Presentation.Said.Keep(w, Presentation.Said.KinMade, item.Name, c.Id);   // the report names the thing made (B-19)
         c.LastSpend = $"Had {item.Name} made, with {Pronoun.His(c)} own money."; return item;
     }
 
@@ -486,7 +496,7 @@ public static partial class WealthSystem
     private static bool Refuses(World w, Character to, Character giver, int at, string? mine)
     {
         if (to.HouseId == mine || (w.GetRelationship(to.Id, giver.Id)?.Disposition ?? 0) > at) return false;
-        Regard(w, giver, to, -RefusedRegard); Count(w, GiftsRefusedKey); return true;
+        RegardBook.Move(w, giver, to, -RefusedRegard, RegardBook.Purse, RegardBook.Refused); Count(w, GiftsRefusedKey); return true;
     }
     /// <summary>Will the head of another house take a thing from this giver? Not one they think very ill of, nor an enemy at war.
     /// A thing that was theirs to begin with is always taken back.</summary>

@@ -472,6 +472,16 @@ public sealed class Economy
     /// <summary>What a claim brings up of a good when <paramref name="crowd"/> claims share its belt: all of it alone, three quarters of it
     /// with two, three fifths with three, half with four (to the nearest unit, never nothing).</summary>
     public static int ClaimShare(int units, int crowd) => crowd <= 1 ? units : Math.Max(1, (int)Math.Round(units * 3.0 / (crowd + 2), MidpointRounding.AwayFromZero));
+    /// <summary>What the house is told when its manpower stands at the most it can keep under arms (B-11): of its worlds' citizens when it
+    /// holds worlds, and of the household and hired hands when it holds none; a number of nought said in words.</summary>
+    public static string MusterSays(World world, string houseId, int cap)
+    {
+        long citizens = Presentation.Census.CitizensOf(world, houseId);
+        string stands = cap == 0 ? "no manpower at all" : $"manpower at {cap}";
+        if (!world.HoldingsOf(houseId).Any(h => h.IsPlanet) || citizens <= 0)
+            return $"Your house holds no world to muster from: it can keep {stands} under arms, the household and the hands it hires. It grows only as worlds are won.";
+        return $"Your worlds can muster no more: they can keep {stands} under arms, what their {Presentation.Census.Say(citizens)} citizens can spare. It grows only as they do.";
+    }
     public static int MusterCap(World world, string houseId) => Math.Max(MusterFloor, world.HoldingsOf(houseId).Where(h => h.IsPlanet).Sum(h => h.Population));
     /// <summary>The same, with what the garrison cities and breadbasket cities of its worlds add (docs/CITIES.md).</summary>
     public static int MusterCap(World world, string houseId, Data.HoldingCatalog? cat) => MusterCap(world, houseId) + (cat != null ? CitySystem.Muster(world, cat, houseId) : 0) + GreatWorks.MusterBonus(world, houseId);
@@ -605,9 +615,7 @@ public sealed class Economy
                 if (house.Id == world.Protagonist?.HouseId && manpowerBefore < cap && MusterNews(world.Counter(MusterToldKey), cap))
                 {
                     world.WorldCounters[MusterToldKey] = cap;
-                    long folk = Presentation.Census.CitizensOf(world, house.Id);   // a house with no worlds has no citizens to speak of (round 1, A-08: "their 0 citizens")
-                    world.Tell("info", folk > 0 ? $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(folk)} citizens can keep under arms. It grows only as they do. The men raised past it are hired out, and what they fetch comes in next year."
-                        : $"The house holds no world, so it can muster no more: manpower stands at {cap}, all it can keep under arms without citizens of its own. The men raised past it are hired out, and what they fetch comes in next year.", "house", house.Id);
+                    world.Tell("info", MusterSays(world, house.Id, cap) + " The men raised past it are hired out, and what they fetch comes in next year.", "planets", house.Id);   // under Works and worlds in the year in brief (the persona playtest, B-11)
                 }
                 // what the worlds could not muster was never made: the exchanges are told, or they would read it as men used up
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;

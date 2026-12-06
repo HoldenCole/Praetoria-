@@ -656,7 +656,7 @@
             },
             {
               "type": "log",
-              "text": "An evening with {spouse.name} and no one else. The great game went on without {self.name} for a few hours, and the house was, briefly, only a house."
+              "text": "An evening with {spouse.first} and nobody else. The Reach went on without {self.first} for a few hours, and the house was only a house."
             }
           ]
         },

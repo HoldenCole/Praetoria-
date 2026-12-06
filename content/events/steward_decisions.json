@@ -693,7 +693,7 @@
             },
             {
               "type": "log",
-              "text": "A distant market convulsed and the shock rolled outward, as they do, taking a bite of the house's holdings before it passed. {self.name} weathered it the way houses weather everything: by being older than the panic, and patient enough to outlast it."
+              "text": "The price of {fact:crash_good|the house's goods} broke, and took a bite out of the house's holdings before it mended. {self.name} sat it out, as old houses do."
             }
           ]
         },
@@ -712,7 +712,7 @@
             },
             {
               "type": "log",
-              "text": "While others sold in fear, {self.name} bought, holdings, stockpiles, contracts, all of it cheap in the panic and dear again by spring. The crash that ruins the timid enriches the cold. {self.He} ended the season richer than {self.he} began it."
+              "text": "While others sold, {self.name} bought stock, stores and contracts, cheap in the fall and dear again by spring. The house ended the season richer than it began it."
             }
           ]
         }
@@ -1355,7 +1355,7 @@
             },
             {
               "type": "log",
-              "text": "Raiders in the trade-lanes, and a price named for letting the convoys pass. {self.name} paid it, the way the practical have always paid it, and the grain got through and the people ate. Tribute is the tax you pay for the wars you cannot afford to fight. It is also a promise to the wolf that the sheep are reachable."
+              "text": "Raiders named a price for letting the convoys pass, and {self.name} paid it. The grain got through and the people ate, and every raider in the Reach knows now that the house pays."
             }
           ]
         },
@@ -1379,7 +1379,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} refused tribute and funded the hunt instead, dearer, bloodier, and final in a way that paying never is. The lanes ran red, then clear. The merchants who use them now use {self.his} name like a charm. The wolf that is killed sends no second bill."
+              "text": "{self.name} refused the raiders and paid for the hunt instead. It cost more than the tribute would have, and it ended the matter. The merchants who use the lanes know whose ships cleared them."
             }
           ]
         },
@@ -1412,7 +1412,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not pay the raiders, nor hunt them. {self.He} hired them, turned the wolf to the leash, pointed it at rivals' lanes instead of {self.his} own. It is brilliant and it is filthy and it works until the leash frays, which it always, eventually, does."
+              "text": "{self.name} neither paid the raiders nor hunted them, but hired them, and pointed them at rivals' lanes. It works. It will go on working until the day it does not."
             }
           ]
         }
@@ -1448,7 +1448,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept the grain-dole flowing through a thin month, a small standing cost, a small standing mercy. The people do not cheer a dole. They simply do not riot, which is the quiet dividend a wise steward learns to value above applause."
+              "text": "{self.name} kept the grain dole going through a thin month. Nobody cheered, and nobody rioted."
             }
           ]
         },
@@ -1467,7 +1467,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} trimmed the dole to save a little. The ledger thanks {self.him}; the breadlines lengthen by a few, and a few is how every great unrest begins, never as a flood, always as a handful of people deciding they have had enough."
+              "text": "{self.name} trimmed the dole to save a little. The ledger is better for it. The bread lines are longer by a few, and unrest always begins with a few."
             }
           ]
         }

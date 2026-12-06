@@ -32,6 +32,21 @@ public sealed class Scenario
     /// <summary>The galaxy this scenario is played on (GDD §19), resolved from its "galaxy" id at load; null = no map.</summary>
     public Galaxy.Galaxy? Galaxy { get; init; }
 
+    /// <summary>How the protagonist came to where the start finds them, in a paragraph spoken to the player: "How you came here" on
+    /// the You window (the persona playtest, B-17). "" for a start that writes none.</summary>
+    public string Came { get; init; } = "";
+
+    /// <summary>Why each opening regard stands where it does, keyed by <see cref="WhyKey"/>: the opening note's words in place of "where
+    /// things stood when your story began" (B-17).</summary>
+    public IReadOnlyDictionary<string, string> OpeningWhy { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>Whose child someone of the start is, in words, for a person whose parents the record does not hold (B-17): the kin word
+    /// says it in place of "parentage unrecorded".</summary>
+    public IReadOnlyDictionary<string, string> Parentage { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The key of an opening regard in <see cref="OpeningWhy"/>.</summary>
+    public static string WhyKey(string fromId, string toId) => fromId + ">" + toId;
+
     /// <summary>The protagonist as the start writes them, or null.</summary>
     public Character? Protagonist => Characters.FirstOrDefault(c => c.Id == ProtagonistId);
 

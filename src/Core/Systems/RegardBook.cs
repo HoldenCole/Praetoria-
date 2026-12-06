@@ -17,6 +17,8 @@ public static class RegardBook
 {
     // what came before the notes
     public const string Start = "start", Earlier = "earlier";
+    /// <summary>A note's detail when what moved it was an offer refused: a gift sent back, a suit turned down (the thread a moment can name, B-18).</summary>
+    public const string Refused = "refused";
     // the Senate and the courts
     public const string Vote = "vote", Whip = "whip", Pledge = "pledge", Censure = "censure", Suit = "suit", Charge = "charge", Election = "election", Bench = "bench",
         Word = "word", Ladder = "ladder", Patron = "patron", Duty = "duty", Emergency = "emergency", Edict = "edict", Orders = "orders", Chair = "chair", Feast = "feast";
@@ -191,16 +193,19 @@ public static class RegardBook
 
     // ---------------------------------------------------------------- the year
 
-    /// <summary>As a game begins: what everyone thinks of the people of the player's house is noted as where things stood.</summary>
+    /// <summary>As a game begins: what everyone thinks of the people of the player's house is noted as where things stood, each with the
+    /// start's own words for why where it writes them (the persona playtest, B-17: "He commanded the squadron you were promoted out of").
+    /// The words are let go once noted.</summary>
     public static void Open(World w)
     {
-        var home = w.Protagonist?.HouseId; if (home == null || w.RegardNotes.Count > 0) return;
+        var home = w.Protagonist?.HouseId; if (home == null || w.RegardNotes.Count > 0) { w.OpeningWhy.Clear(); return; }
         var index = Index(w);
         foreach (var r in w.Relationships.Where(r => r.Disposition != 0 && r.FromId != r.ToId && w.Char(r.ToId) is { Alive: true } to && to.HouseId == home).ToList())
         {
             if (!index.TryGetValue((r.FromId, r.ToId), out var notes)) { notes = new List<RegardNote>(1); index[(r.FromId, r.ToId)] = notes; }
-            Add(w, notes, r.FromId, r.ToId, Start, "", r.Disposition);
+            Add(w, notes, r.FromId, r.ToId, Start, w.OpeningWhy.GetValueOrDefault(Data.Scenario.WhyKey(r.FromId, r.ToId), ""), r.Disposition);
         }
+        w.OpeningWhy.Clear();
     }
 
     /// <summary>The year's turn: notes of anyone who has died are let go.</summary>

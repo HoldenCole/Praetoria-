@@ -106,7 +106,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} gave a naming feast for {child.name}, and the city heard of it."
+              "text": "{child.name} was named at a feast the city talked of for a week. {spouse.first} was glad of it, and said so to everyone."
             }
           ]
         },
@@ -132,7 +132,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name} was named for {spouse.name}'s family."
+              "text": "{child.name}, for {spouse.first}'s family. {spouse.first} said nothing, and was pleased."
             }
           ]
         },
@@ -157,7 +157,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name} was named for the old line of {self.house}."
+              "text": "{child.name}, for the old line of {self.house}, as the house expected. {spouse.first} had hoped for the other, and let it go."
             }
           ]
         },
@@ -182,7 +182,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} and {spouse.name} named {child.name} with nobody else in the room."
+              "text": "{self.first} and {spouse.first} named {child.name} with nobody else in the room. It was a good hour, and it was theirs."
             }
           ]
         }

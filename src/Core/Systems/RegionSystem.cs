@@ -191,7 +191,7 @@ public sealed class RegionSystem
         else
         {
             var rng = new SplitMix64Rng(hash ^ (ulong)w.Turn); string sex = (hash & 1) == 0 ? "female" : "male";
-            string given = _names.IsEmpty ? "Scion" : _names.Pick(culture, sex, rng);
+            string given = _names.IsEmpty ? "Scion" : _names.PickFree(culture, sex, rng, w);
             leader = new Character { Id = $"{id}_leader", Name = $"{given} {sys.Name.Replace("The ", "")}", HouseId = id, Age = 28 + (int)(hash % 17), Sex = sex, CareerTrack = "military", CareerRank = 2, Ambition = "restore_house_fortunes" };
             leader.NatureTraits.Add("Proud"); leader.Skills["tactics"] = 2; leader.Skills["leadership"] = 2; leader.Skills["administration"] = 1;
             w.Characters[leader.Id] = leader; w.Pools[leader.Id] = ActionPools.ForNpc();
