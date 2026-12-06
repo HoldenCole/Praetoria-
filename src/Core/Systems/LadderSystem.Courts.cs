@@ -81,9 +81,18 @@ public static partial class LadderSystem
         if (Regard(w, bench, accused) >= 30) return (false, "a friend of the accused's house");
         bool grasping = judge.NatureTraits.Contains("Ruthless") || judge.NatureTraits.Contains("Cruel") || judge.Ambition == "amass_a_fortune";
         bool held = grasping && defence >= AdvocateHolds;   // one for sale does not dare sell it in open court against such a pleader
-        if (grasping && !held) return ((accuser?.Treasury.Credits ?? 0) >= (accused?.Treasury.Credits ?? 0), "known to be for sale, and will find for the richer house");
+        if (grasping && !held) return ((accuser?.Treasury.Credits ?? 0) >= (accused?.Treasury.Credits ?? 0), "known to be for sale, and will find for " + RicherHouse(accuser, accused));
         int plead = Craft(Advocate(w, accuserHouseId)), defend = defence ?? Craft(Advocate(w, d.HouseId));
         return (40 + EdictSystem.CourtLean(w) + plead * 6 - defend * 4 > (int)(Hash(d.Id + ":verdict") % 100), held ? "neither free to sell it against such a pleader nor a friend: it will go by who pleads better" : "neither upright nor a friend: it will go by who pleads better");
+    }
+
+    /// <summary>Which house a praetor for sale finds for, named, with both treasuries: "the richer house, House Serval (224,000 against
+    /// House Thalen's 9,000)" (persona playtest round 1, H-17: "it never says which house is the richer"). The first wins a tie.</summary>
+    public static string RicherHouse(House? first, House? second)
+    {
+        if (first == null || second == null) return "the richer house";
+        var (rich, poor) = first.Treasury.Credits >= second.Treasury.Credits ? (first, second) : (second, first);
+        return $"the richer house, {rich.Name} ({Money.Show(rich.Treasury.Credits)} against {poor.Name}'s {Money.Show(poor.Treasury.Credits)})";
     }
 
     /// <summary>The charge is brought and heard. Whichever way it goes, it is not heard twice.</summary>
@@ -117,7 +126,9 @@ public static partial class LadderSystem
         }
         if (guilty)
         {
-            Unseat(w, who.Id); w.WorldCounters[BarredKey(who.Id)] = w.Turn + BarYears; w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
+            // a seat won at this year's count is lost again, and said in the same line: the brief tells it in order (persona playtest round 1, H-13)
+            var lost = Seat(w, who.Id) is { } sat ? offices.Rung(sat.OfficeId)?.Name.ToLowerInvariant() : null; bool fresh = Seat(w, who.Id)?.SinceTurn == w.Turn;
+            Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? "", d.Turn); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
             if (accused != null)
             {
                 LegitimacyBook.Move(w, accused, -ConvictLegitimacy, LegitimacyBook.Courts, "Convicted of what one of the house did in office");
@@ -133,7 +144,8 @@ public static partial class LadderSystem
             if (theirs && election) w.Tell("warn", $"{who.Name} is convicted of buying the election: no office for {Counted.Years(BarYears)}, the house pays {pays}, and it is talked of", "senate:ladder");
             else if (theirs) Mark(w, who.Id == mine!.Id ? ExposedFlag : KinExposedFlag);
             w.WorldCounters["convictions"] = w.Counter("convictions") + 1;
-            w.Log($"{charges} {judge.Name}, praetor, finds it proved. {who.Name} may not stand for {BarYears} years, and {accused?.Name} pays {pays}.");
+            w.Log($"{charges} {judge.Name}, praetor, finds it proved. {who.Name} may not stand for {BarYears} years, and {accused?.Name} pays {pays}."
+                + (lost != null ? $" {who.Name} loses the seat of {lost} {Pronoun.He(who)} {(fresh ? "had just been elected to" : "held")}." : ""));
         }
         else
         {

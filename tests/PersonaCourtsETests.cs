@@ -344,7 +344,8 @@ public class PersonaCourtsETests
         // a house with no worlds has no boundary with anybody; nor is there salvage between houses that never fought
         var landless = Others(w, mine).FirstOrDefault(h => !w.HoldingsOf(h.Id).Any(x => x.IsPlanet));
         Assert.DoesNotContain("boundary", LadderSystem.Fitting(w, mine, new House { Id = "e14_landless", Name = "House Landless" }));
-        Assert.Equal(new[] { "debt", "contract" }, LadderSystem.Fitting(w, mine, new House { Id = "e14_landless", Name = "House Landless" }));
+        // a debt fits only where one house owes the other (persona playtest round 1, H-21, which changed this line: it used to fit any two houses)
+        Assert.Equal(new[] { "contract" }, LadderSystem.Fitting(w, mine, new House { Id = "e14_landless", Name = "House Landless" }));
         if (landless != null) { Assert.DoesNotContain("boundary", LadderSystem.Fitting(w, mine, landless)); Hate(w, landless, mine, -90); Assert.DoesNotContain(LadderSystem.Grounds(w, mine, landless), g => g.Matter == "boundary"); }
         foreach (var g in LadderSystem.Grounds(w, mine, them)) Assert.Contains(g.Matter, LadderSystem.Fitting(w, mine, them));
         // brought once: not again over that matter for ten years, and the refusal says until when

@@ -5,9 +5,13 @@
    same chips (EventWindow's outcome, and the box ConfirmBox shows for an act from another window). With Tips, each chip carries its own
    tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "+N" chip whose tooltip names them.
    A chip whose figure is a number says its word beside it in the labels' muted ink ("+12 legitimacy", "−2 influence": Core's FigureWords;
-   the persona playtest, wish 11); a chip whose figure is a word already ("Step up", "War") needs none. *@
+   the persona playtest, wish 11); a chip whose figure is a word already ("Step up", "War") needs none. Whose a chip is is said on it
+   (persona playtest round 1, H-22): a face chip names the person before its figure ("Vespasian Marrow +4 regard"), a skill says its step
+   ("+1 tactics, 0 to 1"), a step in the service says where it goes ("Step up to Governor"), and many of one house moved alike stand in one
+   chip ("−2 regard each, 4 of House Rourke"; Core's ChipLines). *@
 @{
-    var w = G.World; var shown = Max > 0 && Items.Count > Max ? Items.Take(Max - 1).ToList() : Items.ToList(); var rest = Items.Skip(shown.Count).ToList();
+    var w = G.World; var all = ChipLines.Grouped(w, Items);
+    var shown = Max > 0 && all.Count > Max ? all.Take(Max - 1).ToList() : all; var rest = all.Skip(shown.Count).ToList();
 }
 <span class="fx ev-fx @Class" @attributes="Extra">
     @foreach (var it in shown)
@@ -15,7 +19,7 @@
         string? tip = Tips ? Tip(it) : null;
         @if (it.PersonId.Length > 0 && w?.Char(it.PersonId) is { } pc)
         {
-            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
+            <span class="chip face" title="@tip" data-chip="@it.Kind" style="--ring:@(w.House(pc.HouseId)?.AccentColor ?? "#a5813a")"><Portrait Id="@pc.Id" Name="@pc.Name" Sex="@pc.Sex" Age="@pc.Age" Alive="@pc.Alive" Accent="@(w.House(pc.HouseId)?.AccentColor ?? "#888")" Size="22" Opens="false" Titled="false" /><i class="fn">@pc.Name</i><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
         else
         {
@@ -51,9 +55,9 @@
     };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>The word beside a chip's figure, or nothing where the figure is a word already.</summary>
-    private static RenderFragment Word(StakeItem it) => __builder =>
+    private RenderFragment Word(StakeItem it) => __builder =>
     {
-        string word = FigureWords.Of(it);
+        string word = ChipLines.Beside(G.World, it);
         if (word.Length > 0) { <i class="fw">@word</i> }
     };
 }

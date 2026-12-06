@@ -406,6 +406,7 @@ public static class ProvinceSystem
         }
         if (w.AtWar(by.Id, against)) return "you are at war with them: the war will settle it";
         if (planet.Provinces[index].SettledUntil > w.Turn) return $"the peace holds it theirs until year {planet.Provinces[index].SettledUntil}";
+        if (RuledFor(w, planet, index) is { } ruled) return $"the praetor's court found it {w.House(against)?.Name ?? "theirs"}'s for life in year {planet.Provinces[index].RuledTurn}, and {ruled.Name} lives";   // a ruling for life holds for that life (persona playtest round 1, H-20)
         if (w.SeatDemands.Any(d => d.HoldingId == planet.Id && d.Province == index)) return "it has been asked, and not yet answered";
         if (w.WorldCounters.TryGetValue(AskedKey(by.Id), out var asked) && asked == w.Turn + 1) return "one such demand a year";
         int cost = DemandCost(cat, planet, index);
@@ -439,6 +440,9 @@ public static class ProvinceSystem
         if (d.Province == 0 && planet.InRebellion) return (false, "the world is in revolt under you: the court would find you have given cause");
         return (true, "it is held for life and you have given no cause: the court would find for you");
     }
+    /// <summary>The one for whose life the praetor's court found a province its holder's, while they live and are of the house that holds it.</summary>
+    public static Character? RuledFor(World w, Holding planet, int index) =>
+        index >= 0 && index < planet.Provinces.Count && planet.Provinces[index].RuledForId.Length > 0 && w.Char(planet.Provinces[index].RuledForId) is { Alive: true } c && c.HouseId == HolderOf(planet, index) ? c : null;
     /// <summary>Whether the asker would abide by a court that found against it: not a head who is ruthless or arrogant and has the stronger fleet.</summary>
     public static bool Abides(World w, House asker, House holder)
     {
@@ -481,7 +485,7 @@ public static class ProvinceSystem
                 var (forHolder, why) = CourtFinds(w, planet, d); string cost = $"It costs {CourtInfluence} influence and {Money.Credits(CourtFee)} in fees. ";
                 if (!forHolder) return cost + $"But {why}, and you would have to step down as if you had been asked and agreed.";
                 return cost + Cap(why) + ". " + (Abides(w, asker, mine)
-                    ? $"{asker.Name} would abide by it: {what} is yours and may not be asked for again for {Counted.Years(years)}, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
+                    ? $"{asker.Name} would abide by it: {what} is yours for life, and may not be asked for again while {(Economy.HeadOf(w, mine) is { } hh && hh.Id != w.ProtagonistId ? hh.Name + " lives" : "you live")}, and {asker.Name} loses {CourtLegitimacy} legitimacy for asking what the law would not give."
                     : $"{asker.Name} is not one to abide by a court and has the stronger fleet: it would be war. It loses {CourtLegitimacy} legitimacy for defying the court, and you fight with the law on your side.");
             default:
                 var bench = FactionSystem.Of(w, mine.Id); bool lead = bench?.LeaderHouseId == mine.Id;
@@ -506,6 +510,7 @@ public static class ProvinceSystem
                 LegitimacyBook.Move(w, asker, -CourtLegitimacy, LegitimacyBook.Courts, "Did not abide by the praetor's court");
                 if (!Abides(w, asker, mine)) { w.Log($"The praetor's court finds that {what} is {mine.Name}'s for life. {asker.Name} does not abide by it."); return Resolve(w, cat, d, false); }
                 Closed(w, d); Settled(w, cat, planet, d);
+                if (Economy.HeadOf(w, mine) is { } holderHead && d.Province < planet.Provinces.Count) { planet.Provinces[d.Province].RuledForId = holderHead.Id; planet.Provinces[d.Province].RuledTurn = w.Turn; }   // for life: no demand while the head lives
                 w.Log($"The praetor's court finds that {what} is {mine.Name}'s for life, and {asker.Name} lets it lie."); return "kept";
             default:
                 var bench = FactionSystem.Of(w, mine.Id); Closed(w, d); Settled(w, cat, planet, d); w.WorldCounters[BenchCounter] = w.Counter(BenchCounter) + 1;

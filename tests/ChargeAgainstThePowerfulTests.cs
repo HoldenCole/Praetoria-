@@ -654,13 +654,21 @@ public class ChargeAgainstThePowerfulTests
         var c = Charged(tc, w, o[0], kin, judge); Assert.True(c.Powerful);
         var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Powerful);
         Assert.Equal("powerful:" + c.Id, q.Key); Assert.Equal(o[0].Name + " Charges " + kin.Name, q.Title); Assert.Equal(kin.Id, q.Cast["accused"]);
-        Assert.Equal(new[] { ChargeSystem.Trial, ChargeSystem.ExileAnswer, ChargeSystem.Cross }, q.Answers.Select(a => a.Id));
-        Assert.Equal("Have him stand trial", q.Answers[0].Label); Assert.Equal("Send him abroad", q.Answers[1].Label);
-        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Key == Questions.Charge + ":" + c.Id);                               // one report for one charge: whether to stand trial comes first
-        Assert.True(tc.Executor.TryExecute(q.Answers[0].Command!, ctx)); Assert.Equal(ChargeSystem.Trial, c.Answer);
+        // one report for one charge, with every answer in it (persona playtest round 1, H-18, which changed this test: standing trial used
+        // to be asked first and who pleads it in a second report, "A Charge Against Him", for the same charge): who answers it at the trial,
+        // admitting it, exile and crossing, all in the one report
+        var ids = q.Answers.Select(a => a.Id).ToList();
+        Assert.StartsWith("plead:", ids[0]); Assert.Equal(new[] { "admit", ChargeSystem.ExileAnswer, ChargeSystem.Cross }, ids.SkipWhile(x => x.StartsWith("plead:", StringComparison.Ordinal)));
+        Assert.Equal("Send him abroad", q.Answers.First(a => a.Id == ChargeSystem.ExileAnswer).Label);
+        Assert.DoesNotContain(Questions.Of(tc, Content), x => x.Key == Questions.Charge + ":" + c.Id);
+        Assert.Null(q.Answers[0].Refusal); Assert.True(tc.Executor.TryExecute(q.Answers[0].Command!, ctx)); Assert.NotEqual("", c.PleaderId);
         var now = Questions.Of(tc, Content);
-        Assert.DoesNotContain(now, x => x.Kind == Questions.Powerful);                                                              // answered: it is to be tried
-        Assert.Contains(now, x => x.Key == Questions.Charge + ":" + c.Id);                                                          // and who pleads it is the court's question, as for any charge
+        Assert.DoesNotContain(now, x => x.Kind == Questions.Powerful);                                                              // answered: someone is to answer it at the trial
+        Assert.DoesNotContain(now, x => x.Key == Questions.Charge + ":" + c.Id);                                                    // and no second report for the same charge
+        // standing trial said on the courts' panel, with nobody sent yet: the one report still asks who answers it
+        c.PleaderId = ""; Assert.True(tc.Executor.TryExecute(new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Trial, tc.Charges), ctx));
+        var after = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.Powerful);
+        Assert.DoesNotContain(after.Answers, a => a.Id == ChargeSystem.Trial); Assert.StartsWith("plead:", after.Answers[0].Id);
     }
 
     [Fact]

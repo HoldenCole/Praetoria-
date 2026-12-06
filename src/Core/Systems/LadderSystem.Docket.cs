@@ -66,6 +66,25 @@ public static partial class LadderSystem
         }
         return null;
     }
+    /// <summary>A real debt between two houses, in words, or null: a loan one made the other, or the bank of one holding the other's loan.
+    /// A suit over a debt is brought only where there is one (persona playtest round 1, H-21: "a debt of long standing" that no screen explained).</summary>
+    public static string? DebtBetween(World w, House a, House b)
+    {
+        var loan = w.HouseLoans.Where(l => l.Owed > 0 && ((l.LenderId == a.Id && l.BorrowerId == b.Id) || (l.LenderId == b.Id && l.BorrowerId == a.Id))).OrderBy(l => l.Since).ThenBy(l => l.LenderId, StringComparer.Ordinal).FirstOrDefault();
+        if (loan != null) return $"{w.House(loan.BorrowerId)?.Name} borrowed {Money.Credits(loan.Lent)} of {w.House(loan.LenderId)?.Name} in year {loan.Since}, and owes {Money.Credits(loan.Owed)} still";
+        if (a.Debt > 0 && a.LenderId == b.Id) return $"{a.Name} owes the bank of {b.Name} {Money.Credits(a.Debt)}";
+        if (b.Debt > 0 && b.LenderId == a.Id) return $"{b.Name} owes the bank of {a.Name} {Money.Credits(b.Debt)}";
+        return null;
+    }
+    /// <summary>The fact on the record a matter between two houses rests on, in words, or "" where none is kept.</summary>
+    public static string RecordOf(World w, House a, House b, string matter) => matter switch
+    {
+        "boundary" => SharedRegion(w, a.Id, b.Id) is { } region ? $"both houses hold worlds in {region}" : "",
+        "debt" => DebtBetween(w, a, b) ?? "",
+        "contract" => Tenure(w, a, b) ?? "",
+        "inheritance" => Kinship(w, a, b) ?? "",
+        _ => "",
+    };
     private static string? Kinship(World w, House a, House b)
     {
         bool Of(Character c, string houseId) => c.BornHouseId == houseId || w.Char(c.MotherId)?.HouseId == houseId || w.Char(c.FatherId)?.HouseId == houseId;
@@ -86,8 +105,7 @@ public static partial class LadderSystem
             list.Add(new Ground(matter, Matters.First(m => m.id == matter).says, record, weight, stake, Hash(id + ":right") % 2 == 0 ? plaintiff.Id : defendant.Id));
         }
         if (SharedRegion(w, plaintiff.Id, defendant.Id) is { } region) Add("boundary", $"both houses hold worlds in {region}");
-        if (plaintiff.Debt > 0 && plaintiff.LenderId == defendant.Id) Add("debt", $"{plaintiff.Name} owes the bank of {defendant.Name} {Money.Credits(plaintiff.Debt)}");
-        else if (defendant.Debt > 0 && defendant.LenderId == plaintiff.Id) Add("debt", $"{defendant.Name} owes the bank of {plaintiff.Name} {Money.Credits(defendant.Debt)}");
+        if (DebtBetween(w, plaintiff, defendant) is { } debt) Add("debt", debt);
         if (Tenure(w, plaintiff, defendant) is { } tenure) Add("contract", tenure);
         if (Kinship(w, plaintiff, defendant) is { } kin) Add("inheritance", kin);
         if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
@@ -142,13 +160,14 @@ public static partial class LadderSystem
     /// <summary>Whether the house went to law over a matter, with any house, in the last <see cref="SuitYears"/>.</summary>
     public static bool LatelyOver(World w, string houseId, string matter) => w.Counter(LawMatterKey(houseId, matter)) > w.Turn;
     /// <summary>What two houses could go to law over at all, in the order of <see cref="Matters"/>: a boundary only between houses that
-    /// hold worlds in one region, an inheritance only where one of the one house is of the other's blood, the salvage of a wreck only
-    /// where the two have fought or are at war; a debt or a contract between any two houses.</summary>
+    /// hold worlds in one region, a debt only where one owes the other (<see cref="DebtBetween"/>), an inheritance only where one of the
+    /// one house is of the other's blood, the salvage of a wreck only where the two have fought or are at war; a contract between any two.</summary>
     public static List<string> Fitting(World w, House a, House b)
     {
         var list = new List<string>();
         if (SharedRegion(w, a.Id, b.Id) != null) list.Add("boundary");
-        list.Add("debt"); list.Add("contract");
+        if (DebtBetween(w, a, b) != null) list.Add("debt");
+        list.Add("contract");
         if (Kinship(w, a, b) != null) list.Add("inheritance");
         if (w.AtWar(a.Id, b.Id) || w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id))) list.Add("salvage");
         return list;
@@ -195,7 +214,7 @@ public static partial class LadderSystem
         var b = new OfficeBusiness
         {
             Id = SuitId(w, house.Id, target.Id, matter), RungId = Praetor, HolderId = judge.Id, Kind = Case, Turn = w.Turn, HouseA = house.Id, HouseB = target.Id,
-            RightId = g.RightId, Matter = g.Matter, Weight = g.Weight, Stake = g.Stake, Held = true, PlaintiffId = house.Id
+            RightId = g.RightId, Matter = g.Matter, Weight = g.Weight, Stake = g.Stake, Held = true, PlaintiffId = house.Id, Record = RecordOf(w, house, target, g.Matter)
         };
         w.OfficeWork.Add(b); PayFee(w, house, FeeOf(g.Stake)); house.Treasury.Influence -= BringClout; Sued(w, house.Id, target.Id, matter);
         Shift(w, target, house, -BringRegard, RegardBook.Suit); w.WorldCounters[SuedKey(house.Id)] = w.Turn + 1; w.WorldCounters["suits_brought"] = w.Counter("suits_brought") + 1;
@@ -297,6 +316,30 @@ public static partial class LadderSystem
         return c;
     }
 
+    /// <summary>The charges waiting against one person, while they are of the house that answers for them.</summary>
+    public static List<Indictment> ChargesAgainst(World w, Character who) =>
+        w.Indictments.Where(c => c.Outcome.Length == 0 && c.AccusedId == who.Id && c.HouseId == who.HouseId).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+    /// <summary>One cast out of their house leaves its charges behind: what waits against them lapses that day, and the house is told
+    /// (persona playtest round 1, H-19: the charge window still said "the house pays" after the casting out).</summary>
+    public static void LeftTheHouse(World w, Character who, House was)
+    {
+        foreach (var c in w.Indictments.Where(c => c.Outcome.Length == 0 && c.AccusedId == who.Id && c.HouseId == was.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        {
+            c.Outcome = Lapsed; string why = $"{who.Name} is no longer of {was.Name}";
+            w.Log($"The charge against {who.Name} lapses: {why}.");
+            if (was.Id == w.Protagonist?.HouseId) w.Tell("info", $"The charge against {who.Name} has lapsed and will not be heard: {why}.", "senate:ladder", who.Id);
+        }
+    }
+    /// <summary>What becomes of the charges against one struck out or cast out, for the box that asks first: "" when none waits.</summary>
+    public static string ChargesOnLeaving(World w, Character who, bool leaves)
+    {
+        var list = ChargesAgainst(w, who); if (list.Count == 0) return "";
+        string by = string.Join(" and ", list.Select(c => w.House(c.AccuserId)?.Name ?? "a house").Distinct());
+        bool one = list.Count == 1; string charge = $"The {(one ? "charge" : "charges")} {by} brought against {Pronoun.Him(who)}";
+        return leaves ? $" {charge} {(one ? "lapses" : "lapse")} that day: {Pronoun.He(who)} {Pronoun.Is(who)} no longer of your house, and your house pays nothing for {(one ? "it" : "them")}."
+            : $" {charge} still {(one ? "falls" : "fall")} on the house: {Pronoun.He(who)} {Pronoun.Verb(who, "stay", "stays")} of it.";
+    }
+
     /// <summary>The charges held from last year are heard.</summary>
     private static void HearCharges(World w, OfficeCatalog offices)
     {
@@ -341,7 +384,7 @@ public static partial class LadderSystem
         return $"law and oratory {ours}: " + (why.StartsWith("upright", StringComparison.Ordinal) ? "the praetor is upright and will go by the record, and pleading will not move it"
             : why.StartsWith("bought", StringComparison.Ordinal) ? "the praetor has been bought, and pleading will not move it"
             : why.StartsWith("a friend", StringComparison.Ordinal) ? "the praetor is a friend of your house and will let them go, whoever pleads"
-            : why.StartsWith("known", StringComparison.Ordinal) ? $"the praetor is for sale and will find for the richer house; it would take {AdvocateHolds} to keep the verdict from being sold"
+            : why.StartsWith("known", StringComparison.Ordinal) ? $"the praetor is for sale and will find for {RicherHouse(w.House(c.AccuserId), w.House(c.HouseId))}; it would take {AdvocateHolds} to keep the verdict from being sold"
             : $"against their {Craft(Advocate(w, c.AccuserId))}, about {ProvedChance(w, c.AccuserId, ours)} in a hundred that it is found proved ({ProvedChance(w, c.AccuserId, 0)} with nobody to answer)");
     }
 

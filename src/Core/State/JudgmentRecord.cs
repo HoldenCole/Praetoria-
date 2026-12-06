@@ -20,4 +20,7 @@ public sealed class JudgmentRecord
     public string How { get; set; } = "";
     /// <summary>"suit" between two houses, or "charge" against one who sat in office.</summary>
     public string Kind { get; set; } = "suit";
+    /// <summary>What turned on a suit when it was decided, after any counter-suit had doubled it; 0 for a charge, or a ruling kept before
+    /// this was written down (persona playtest round 1, H-15: "I had doubled it to 1,000, and the verdict speaks of 500").</summary>
+    public int Stake { get; set; }
 }

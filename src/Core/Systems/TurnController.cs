@@ -459,7 +459,7 @@ public sealed class TurnController
         using (Perf.Time("end:courtship")) { CourtshipSystem.Tick(World); }   // suits advance, rivals press, marriages warm or cool (docs/MARRIAGE.md) — RNG-free
         using (Perf.Time("end:dynasty")) { _dynasty.Tick(World, _rng); }   // age, deaths→succession, births (GDD §14). RNG only where life turns.
         using (Perf.Time("end:family")) { _family.Tick(World); }          // kin with wills of their own (GDD §18) — RNG-free
-        using (Perf.Time("end:disown")) { DisownSystem.Tick(World); ElectionWatches.Warn(World, _content.Offices); }   // and, after the year's deaths, the warning before a count: the living who may stand (docs/QOL_PLAYTEST.md, item 14)    // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md) — RNG-free
+        using (Perf.Time("end:disown")) { DisownSystem.Tick(World); ElectionWatches.Warn(World, _content.Offices); }   // struck from the line, cast out, and the undutiful will (docs/HOUSEHOLD.md); then, after the year's deaths, the warning before a count: the living who may stand (docs/QOL_PLAYTEST.md, item 14) — RNG-free
         using (Perf.Time("end:houses")) { HouseSystem.Tick(World); }      // names that have lost everything pass out of the rolls (GDD §13) — RNG-free
         FallenHouse.Tick(World);   // the player's house: its last world lost, for the aim (docs/GOALS.md) — RNG-free
         Vacancies.Sweep(World); Presentation.HouseAims.Tick(World, _content);   // empty posts filled or long empty are let go; a head's aim, chosen or the next given (docs/GOALS.md, "An aim for each head") — RNG-free

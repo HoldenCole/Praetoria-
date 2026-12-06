@@ -34,6 +34,10 @@ public sealed class Province
     /// <summary>Its holder and the house over it are at war over it; and, after their peace, the year until which it may not be asked for.</summary>
     public bool FoughtOver { get; set; }
     public int SettledUntil { get; set; }
+    /// <summary>The head of the holding house for whom the praetor's court found it theirs for life, and the year: no demand is made of it
+    /// while that one lives and is of the house that holds it (persona playtest round 1, H-20). "" when no court has ruled.</summary>
+    public string RuledForId { get; set; } = "";
+    public int RuledTurn { get; set; }
 }
 
 /// <summary>A demand that a holder step down (docs/PROVINCES.md): from a province of a world (<see cref="Province"/> 1 or 2), made by
