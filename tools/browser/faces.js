@@ -75,7 +75,7 @@ const face = src => (src || '').includes('img/portraits/') ? src.replace(/^.*\//
   check(await page.evaluate(c => { const im = document.querySelector('.workshop .portrait img'); return !!im && (im.getAttribute('src') || '').includes('/' + c + '_'); }, chosen), 'the preview wears the chosen face (' + chosen + ')');
   await shot('faces-workshop');
   // the family beside the face being chosen: brothers, sisters and children, none of them wearing it
-  await click('.ws-modes .chip', 'Free'); await click('.workshop .ui-tab', 'The family'); await wait(500);
+  await click('.ws-modes .chip', 'No limit'); await click('.workshop .ui-tab', 'The family'); await wait(500);
   for (let i = 0; i < 6; i++) { await click('.workshop .fr-add button', 'Add a brother or sister'); await wait(150); }
   for (let i = 0; i < 4; i++) { await click('.workshop .fr-add button', 'Add a child'); await wait(150); }
   await wait(500); await page.evaluate(() => window.praetoriaBust && praetoriaBust.paint());

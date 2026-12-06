@@ -18,6 +18,7 @@ public sealed class FrictionTable
         if (c is not { Alive: true }) return 0;
         int delta = 0;
         foreach (var kv in For(act)) if (c.NatureTraits.Contains(kv.Key)) delta += kv.Value;
+        delta = AttributeSystem.Strain(c, delta);   // Resolve (docs/CHARACTER.md, "Mind and body")
         if (delta == 0) return 0;
         c.Stress = Math.Clamp(c.Stress + delta, 0, 100);
         if (delta > 0) w.Log($"{c.Name} bears the weight of it ({act.Replace('_', ' ')}: +{delta} strain).");

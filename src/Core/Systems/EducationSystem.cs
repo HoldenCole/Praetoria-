@@ -71,14 +71,16 @@ public static class EducationSystem
     public static int Bent(Character c, string skill) => (int)(Hash(c.Id + ":" + skill) % 4) - 1;
 
     /// <summary>How far this person can go in a skill: five, their own bent, three more for an aptitude that bears on it, one more
-    /// for the brilliant. Three at the least, ten at the most.</summary>
+    /// for the brilliant, and a step for every two its attribute stands from 5. Three at the least (the attribute may take it to one),
+    /// ten at the most.</summary>
     public static int Ceiling(Character c, string skill)
     {
         int v = 5 + Bent(c, skill);
         foreach (var (trait, s) in Gifts) if (s == skill && c.AptitudeTraits.Contains(trait)) { v += 3; break; }
         if (c.AptitudeTraits.Contains("Brilliant")) v += 1;
+        v += AttributeSystem.CeilingBonus(c, skill);   // the attribute that governs it (docs/CHARACTER.md, "Mind and body"): nothing at 5
         // one who is already further than that was written so, and what they have reached is evidently what was in them
-        return Math.Clamp(Math.Max(v, c.Skill(skill)), 3, Max);
+        return Math.Clamp(Math.Max(v, c.Skill(skill)), Math.Min(3, 3 + Math.Min(0, AttributeSystem.CeilingBonus(c, skill))), Max);
     }
 
     /// <summary>The learning the next step costs from this level.</summary>
@@ -91,7 +93,7 @@ public static class EducationSystem
     /// <summary>Add learning to a skill. Steps are taken as they are earned, never past the ceiling. True if a step was taken.</summary>
     public static bool Gain(World w, Character c, string skill, int points)
     {
-        int level = c.Skill(skill), ceiling = Ceiling(c, skill);
+        int level = c.Skill(skill), ceiling = Ceiling(c, skill); points = AttributeSystem.Learning(c, skill, points);
         if (points <= 0 || level >= ceiling) { if (level >= ceiling) c.Learning.Remove(skill); return false; }
         int have = c.Learning.GetValueOrDefault(skill) + points; bool stepped = false;
         while (level < ceiling && have >= Need(level)) { have -= Need(level); level++; stepped = true; Reached(w, c, skill, level); }

@@ -246,3 +246,14 @@ button.learn-row.full { cursor: default; }
 .you-win .ui-row .ui-row-sub { white-space: normal; overflow: visible; text-overflow: clip; }
 /* how you came here (the persona playtest, B-17): the start's paragraph, read as prose */
 .you-came-p { margin: 0; padding: .5333rem var(--yg-r) .8rem var(--yg-l); font: 400 .9333rem/1.55 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; max-width: 62em; }
+/* gifts of birth beside the traits, a rose band; an ill one in ash; and the six attributes as a line of brass-ringed figures under the
+   traits, a raised one in brass and a low one dimmed (docs/CHARACTER.md, "Mind and body") */
+.you-tile.gift { --tb: #d08ab8; } .you-tile.gift.ill { --tb: #7d7468; filter: saturate(.6); }
+.you-attrs { display: flex; flex-wrap: nowrap; gap: .4rem; margin-top: .5333rem; }
+.you-attr { display: inline-flex; align-items: center; gap: .3333rem; padding: .2rem .5333rem .2rem .3333rem; cursor: help;
+  background: linear-gradient(#141a26, #0a0d14); box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(138,106,42,.55), inset 0 1px 0 rgba(255,255,255,.06); }
+.you-attr .icon { width: 1.0667rem; height: 1.0667rem; }
+.you-attr b { font: 700 1rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 1px 2px #000; }
+.you-attr i { display: none; }
+.you-attr.up b { color: var(--brass-hi); } .you-attr.up { box-shadow: 0 0 0 1px #000, 0 0 0 2px #a5813a, inset 0 1px 0 rgba(255,255,255,.08); }
+.you-attr.down b { color: #c98a78; } .you-attr.down { opacity: .9; }

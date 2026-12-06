@@ -231,13 +231,13 @@ public static class CourtSystem
     public static bool Treats(World w, Character c)
     {
         int s = Skill(w, c.HouseId, Physician); if (s == 0) return false;
-        c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c.Age), c.Health + 2 + s));   // no better than the age allows (docs/LIFE.md)
+        c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c), c.Health + 2 + s));   // no better than the age allows (docs/LIFE.md)
         if (Hash(c.Id + ":physician:" + w.Turn) % 10 >= 4 + s) return false;
         c.Flags.Remove(LifeSystem.IllChar); Mark(w, CuredFlag); foreach (var o in w.Characters.Values) o.Flags.Remove(CuredChar); c.Flags.Add(CuredChar);
         w.Log($"{c.Name} is well again, under the house's own physician."); return true;
     }
     /// <summary>The physician when somebody of the house first falls ill: it goes less hard with them.</summary>
-    public static void Eases(World w, Character c) { int s = Skill(w, c.HouseId, Physician); if (s > 0) c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c.Age), c.Health + 2 * s)); }
+    public static void Eases(World w, Character c) { int s = Skill(w, c.HouseId, Physician); if (s > 0) c.Health = Math.Max(c.Health, Math.Min(LifeSystem.Cap(c), c.Health + 2 * s)); }
     /// <summary>An attempt on one of the house failed, and there was a guard.</summary>
     public static void Held(World w, Character target)
     {

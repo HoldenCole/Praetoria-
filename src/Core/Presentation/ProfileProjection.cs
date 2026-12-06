@@ -33,7 +33,7 @@ public static class ProfileProjection
 
     /// <summary>A trait as the player reads it: its name in /content/traits ("Honourable"), not its locked id ("Honorable").</summary>
     public static string TraitName(ContentDatabase content, string id) =>
-        content.Traits.Nature.Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
+        content.Traits.Nature.Concat(content.Traits.Temperament).Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
 
     /// <summary>A word for a regard, from hatred to devotion.</summary>
     public static string RegardWord(int d) => Regard.Word(d);   // the one scale of words every screen uses (Regard), so a word never contradicts its figure
@@ -89,7 +89,7 @@ public static class ProfileProjection
             yours = new ProfileRegard(us, RegardWord(us), Bond(fromMe), Array.Empty<string>(), RegardWhy.Of(w, me.Id, c.Id, content));
         }
 
-        var nature = HouseholdSystem.NatureSaid(w, c).OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Nature.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
+        var nature = HouseholdSystem.NatureSaid(w, c).OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Nature.Concat(content.Traits.Temperament).FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
         var aptitude = c.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Aptitude.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
         var marks = new List<string>();   // what a life has left on them, and what state they are in
         if (c.Life is { Wounds: > 0 } life) marks.Add(life.Wounds == 1 ? "wounded once" : $"wounded {life.Wounds} times");

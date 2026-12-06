@@ -81,11 +81,11 @@ public static class Finder
 
     /// <summary>A trait's name as the content gives it.</summary>
     public static string TraitName(ContentDatabase content, string id) =>
-        content.Traits.Nature.Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
+        content.Traits.Nature.Concat(content.Traits.Temperament).Concat(content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
 
     /// <summary>Every trait a person can have, for the filter, by name.</summary>
     public static List<(string id, string name)> Traits(ContentDatabase content) =>
-        content.Traits.Nature.Concat(content.Traits.Aptitude).Select(t => (t.Id, t.Name)).DistinctBy(t => t.Id).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
+        content.Traits.Nature.Concat(content.Traits.Temperament).Concat(content.Traits.Aptitude).Select(t => (t.Id, t.Name)).DistinctBy(t => t.Id).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
 
     /// <summary>Who of your house could court this person: you, if you are free, and each of the house who is free to; best first.</summary>
     public static List<Character> Suitors(World w)

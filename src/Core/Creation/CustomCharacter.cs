@@ -49,8 +49,10 @@ public sealed class CustomCharacter
 {
     public const string Standard = "standard", Free = "free";
     public int Version { get; set; } = 1;
-    /// <summary>"standard": a points budget and sensible caps. "free": no budget; the run is marked as custom.</summary>
+    /// <summary>"standard": a points ceiling and sensible caps. "free": no ceiling and far higher caps; the run is marked as custom.</summary>
     public string Mode { get; set; } = Standard;
+    /// <summary>The points ceiling a standard start is held to (docs/CHARACTER.md, "The points ceiling"): one of <see cref="CharacterWorkshop.Ceilings"/>.</summary>
+    public int Budget { get; set; } = CharacterWorkshop.DefaultBudget;
     public bool Imperium { get; set; }
     /// <summary>Begin at sixteen with the Academy year.</summary>
     public bool Academy { get; set; }
@@ -64,6 +66,11 @@ public sealed class CustomCharacter
     public List<string> Nature { get; set; } = new();
     public List<string> Aptitude { get; set; } = new();
     public Dictionary<string, int> Skills { get; set; } = new();
+    /// <summary>The six attributes as chosen (docs/CHARACTER.md, "Mind and body"); one not set stands at 5. Temperament and gifts of
+    /// birth add to them when the saga begins.</summary>
+    public Dictionary<string, int> Attributes { get; set; } = new();
+    /// <summary>Gifts of birth, good or ill (content/traits, "gifts"): one of a group at most.</summary>
+    public List<string> Gifts { get; set; } = new();
     public FaceSpec Face { get; set; } = new();
     /// <summary>Where they come from (content/backgrounds): a delta on the person and the house, as it is on a scenario's start.
     /// Empty is no background at all.</summary>
@@ -117,9 +124,15 @@ public sealed record WorkshopLimits(int Budget, int MaxSkill, int MaxNature, int
 {
     /// <summary>How far up a service a relative may have got on the first day.</summary>
     public int MaxKinRank { get; init; } = 2;
-    public static WorkshopLimits Standard { get; } = new(60, 4, 2, 2, 3, 3, 60, 2, 8, 3, 3, 3, 150, 60, 10, false);
-    public static WorkshopLimits Free { get; } = new(0, 10, 9, 11, 6, 5, 100, 12, 80, 12, 8, 6, 5000, 2000, 200, true) { MaxKinRank = 5 };
+    /// <summary>The six attributes' range as chosen, and how many gifts of birth (docs/CHARACTER.md, "Mind and body").</summary>
+    public int MinAttribute { get; init; } = 2;
+    public int MaxAttribute { get; init; } = 8;
+    public int MaxGifts { get; init; } = 3;
+    public static WorkshopLimits Standard { get; } = new(CharacterWorkshop.DefaultBudget, 4, 3, 2, 3, 3, 60, 2, 8, 3, 3, 3, 150, 60, 10, false);
+    public static WorkshopLimits Free { get; } = new(0, 10, 12, 11, 6, 5, 100, 12, 80, 12, 8, 6, 5000, 2000, 200, true) { MaxKinRank = 5, MinAttribute = 1, MaxAttribute = 15, MaxGifts = 6 };
     public static WorkshopLimits For(string mode) => mode == CustomCharacter.Free ? Free : Standard;
+    /// <summary>The limits a character is held to: Free's, or Standard's under the points ceiling it chose.</summary>
+    public static WorkshopLimits For(CustomCharacter c) => c.Mode == CustomCharacter.Free ? Free : Standard with { Budget = CharacterWorkshop.Ceilings.Contains(c.Budget) ? c.Budget : CharacterWorkshop.DefaultBudget };
 }
 
 /// <summary>
@@ -139,6 +152,13 @@ public static class CharacterWorkshop
     public static readonly string[] Skills = { "administration", "charisma", "diplomacy", "discipline", "economics", "engineering", "gunnery", "intrigue", "law", "leadership", "logistics", "oratory", "tactics" };
     public static readonly string[] Goods = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Influence, Resource.Exotics, Resource.Helium3, Resource.RareEarths, Resource.Isotopes };
     public static readonly string[] Accents = Presentation.Palette.Choices.Take(10).ToArray();   // gold, then the house list (docs/VISUAL_SYSTEM.md 10)
+    /// <summary>The points ceilings a standard start may choose (docs/CHARACTER.md, "The points ceiling"), and the one it opens at.</summary>
+    public const int DefaultBudget = 60;
+    public static readonly int[] Ceilings = { 40, 60, 90, 150 };
+    public static string CeilingName(int budget) => budget switch { 40 => "Hard", 60 => "Standard", 90 => "Generous", 150 => "Grand", _ => "Standard" };
+    /// <summary>What an attribute costs as chosen: nothing at 5; above it each step dearer than the last (6 is two points, 7 five, 8
+    /// nine, 9 fourteen, 10 twenty); below it two points back a step.</summary>
+    public static int AttributeCost(int v) { int n = v - Systems.AttributeSystem.Middle; return n > 0 ? n * (n + 3) / 2 : 2 * n; }
     public const int MinAge = 16, MaxAge = 80, AcademyAge = AcademySystem.EntryAge;   // one age for a cadet, the one AcademySystem.Enter gives
     /// <summary>A spouse from a named house (docs/CHARACTER.md): what it costs in a standard start, and what the head of that house and
     /// the new head think of each other on the first day.</summary>
@@ -167,7 +187,7 @@ public static class CharacterWorkshop
     public static string? WorldRefusal(CustomCharacter c, World baseWorld, string systemId)
     {
         var g = baseWorld.Galaxy; if (g?.System(systemId) is not { } sys) return "there is no such system";
-        if (WorkshopLimits.For(c.Mode).AnyWorld) return null;
+        if (WorkshopLimits.For(c).AnyWorld) return null;
         if (g.RingOf(systemId) == Galaxy.Ring.Beyond) return "it lies in a nation's space, beyond the Reach: a standard start may not take it";
         if (g.Capital == systemId) return "the capital is not given away in a standard start";
         var holder = baseWorld.PlanetHolder(systemId);
@@ -203,6 +223,8 @@ public static class CharacterWorkshop
         var lines = new List<(string, int)>(); void Add(string what, int pts) { if (pts != 0) lines.Add((what, pts)); }
         Add("skills", c.Skills.Values.Sum(v => Math.Max(0, v) * (Math.Max(0, v) + 1) / 2));
         Add("aptitudes", c.Aptitude.Count * 4);
+        Add("attributes", c.Attributes.Sum(kv => AttributeCost(kv.Value)));
+        Add("gifts of birth", c.Gifts.Sum(g => content.Traits.Gifts.FirstOrDefault(x => x.Id == g)?.Cost ?? 0));
         Add("rank in the service", Math.Max(0, c.Rank - 1) * 4);
         Add("the house's rank", content.Titles.RankOf(c.Title) * 6);
         Add("legitimacy", c.Legitimacy / 5);
@@ -231,7 +253,7 @@ public static class CharacterWorkshop
     /// <summary>Everything the mode objects to. Empty means the character may begin.</summary>
     public static List<string> Problems(CustomCharacter c, ContentDatabase content, World? baseWorld = null)
     {
-        var no = new List<string>(); var lim = WorkshopLimits.For(c.Mode); var traits = content.Traits;
+        var no = new List<string>(); var lim = WorkshopLimits.For(c); var traits = content.Traits;
         if (c.Mode != CustomCharacter.Standard && c.Mode != CustomCharacter.Free) no.Add("the mode must be standard or free");
         if (c.Sex != "male" && c.Sex != "female") no.Add("sex must be male or female");
         if (!c.Academy && (c.Age < MinAge || c.Age > MaxAge)) no.Add($"age must be between {MinAge} and {MaxAge}");
@@ -244,6 +266,15 @@ public static class CharacterWorkshop
         if (c.Nature.Distinct().Count() != c.Nature.Count || c.Aptitude.Distinct().Count() != c.Aptitude.Count) no.Add("a trait is listed twice");
         if (c.Nature.Count > lim.MaxNature) no.Add($"at most {lim.MaxNature} natures in this mode");
         if (c.Aptitude.Count > lim.MaxAptitude) no.Add($"at most {lim.MaxAptitude} aptitudes in this mode");
+        if (c.Mode == CustomCharacter.Standard && !Ceilings.Contains(c.Budget)) no.Add($"the points ceiling is one of {string.Join(", ", Ceilings)}");
+        foreach (var (k, v) in c.Attributes) { if (!Systems.AttributeSystem.All.Contains(k)) no.Add($"no such attribute as '{k}'"); else if (v < lim.MinAttribute || v > lim.MaxAttribute) no.Add($"{traits.Attributes.FirstOrDefault(a => a.Id == k)?.Name ?? k} may be {lim.MinAttribute} to {lim.MaxAttribute} in this mode"); }
+        foreach (var g in c.Gifts) if (!traits.IsEmpty && traits.Gifts.Count > 0 && !traits.IsGift(g)) no.Add($"no such gift of birth as '{g}'");
+        if (c.Gifts.Distinct().Count() != c.Gifts.Count) no.Add("a gift of birth is listed twice");
+        if (c.Gifts.Count > lim.MaxGifts) no.Add($"at most {lim.MaxGifts} gifts of birth in this mode");
+        foreach (var grp in c.Gifts.Select(g => traits.Gifts.FirstOrDefault(x => x.Id == g)).Where(d => d is { Group.Length: > 0 }).GroupBy(d => d!.Group).Where(x => x.Count() > 1))
+            no.Add($"{string.Join(" and ", grp.Select(d => d!.Name))} cannot both be so: one gift of birth of a kind");
+        for (int i = 0; i < c.Nature.Count; i++) for (int j = i + 1; j < c.Nature.Count; j++)
+            if (traits.Opposed(c.Nature[i], c.Nature[j])) no.Add($"{traits.Personality(c.Nature[i])?.Name ?? c.Nature[i]} and {traits.Personality(c.Nature[j])?.Name ?? c.Nature[j]} stand against each other");
         foreach (var (k, v) in c.Skills) { if (!Skills.Contains(k)) no.Add($"no such skill as '{k}'"); else if (v < 0 || v > lim.MaxSkill) no.Add($"{k} may be 0 to {lim.MaxSkill} in this mode"); }
         var title = content.Titles.ById(c.Title);
         if (title == null && !content.Titles.IsEmpty) no.Add($"no such rank as '{c.Title}'");
@@ -300,7 +331,7 @@ public static class CharacterWorkshop
             foreach (var id in new[] { c.PatronId, c.FriendId, c.RivalId, c.Spouse?.HouseId ?? "" }.Where(x => x.Length > 0)) if (baseWorld.House(id) == null || id == HouseId || World.Outsider(id)) no.Add($"no such house as '{id}'");
         }
         var (total, _) = Cost(c, content);
-        if (c.Mode == CustomCharacter.Standard && total > lim.Budget) no.Add($"{total} points is over the standard budget of {lim.Budget}");
+        if (c.Mode == CustomCharacter.Standard && total > lim.Budget) no.Add($"{total} points is over the ceiling of {lim.Budget}");
         return no;
     }
 
@@ -348,6 +379,10 @@ public static class CharacterWorkshop
             foreach (var f in bg.Flags) p.Flags.Add(f); p.Stress = Math.Clamp(p.Stress + bg.Stress, 0, 100); p.Flags.Add("background:" + bg.Id);
             if (w.Came.Length == 0 && bg.Description.Length > 0) { w.Came = bg.Description; w.CameOf = p.Id; }   // how you came here, from where you come from (B-17)
         }
+        // ---- mind and body (docs/CHARACTER.md): the attributes as chosen, with what temperament and gifts of birth do to them
+        p.Gifts = new HashSet<string>(c.Gifts); p.Attributes = new Dictionary<string, int>();
+        var finals = Systems.AttributeSystem.All.ToDictionary(a => a, a => Systems.AttributeSystem.Final(content.Traits, c.Attributes, p.NatureTraits, c.Gifts, a));
+        if (finals.Values.Any(v => v != Systems.AttributeSystem.Middle)) p.Attributes = finals;
 
         // ---- what it holds: every world named is the house's from the first day
         HoldWorlds(w, content, house, p, c);
@@ -560,29 +595,30 @@ public static class CharacterWorkshop
         string Amb(string id) => content.Traits.IsAmbition(id) ? id : content.Traits.Ambitions.FirstOrDefault()?.Id ?? "";
         string Nat(string id) => content.Traits.IsNature(id) ? id : content.Traits.Nature.FirstOrDefault()?.Id ?? id;
         string Apt(string id) => content.Traits.IsAptitude(id) ? id : content.Traits.Aptitude.FirstOrDefault()?.Id ?? id;
+        string Gift(string id) => content.Traits.IsGift(id) ? id : content.Traits.Gifts.FirstOrDefault()?.Id ?? id;
         return new()
         {
             ("The Heir", "Born to a name: a rank, a little standing, a sister, and everything still to prove.", new CustomCharacter
             {
-                Name = "Lucan Varro", Sex = "male", Age = 22, Track = "law", Rank = 1, Ambition = Amb("master_the_senate"), Nature = { Nat("Proud"), Nat("Just") }, Aptitude = { Apt("Orator") },
-                Skills = { ["law"] = 2, ["oratory"] = 2, ["charisma"] = 2 }, HouseName = "Varro", Accent = Presentation.Palette.Player, Origin = "old", Title = "knight", Legitimacy = 30, Party = "optimates",
+                Name = "Lucan Varro", Sex = "male", Age = 22, Track = "law", Rank = 1, Ambition = Amb("master_the_senate"), Nature = { Nat("Proud"), Nat("Just"), Nat("Gregarious") }, Aptitude = { Apt("Orator") },
+                Skills = { ["law"] = 2, ["oratory"] = 2, ["charisma"] = 2 }, Attributes = { ["presence"] = 6 }, HouseName = "Varro", Accent = Presentation.Palette.Player, Origin = "old", Title = "knight", Legitimacy = 30, Party = "optimates",
                 Treasury = { ["credits"] = 30, ["materials"] = 8, ["manpower"] = 6, ["influence"] = 3 }, Siblings = { new KinSpec { Sex = "female", Age = 19 } }
             }),
             ("The Officer", "No name and no land: a commission, a head for battle, and four hulls that answer to you.", new CustomCharacter
             {
-                Name = "Kessa Brand", Sex = "female", Age = 26, Track = "military", Rank = 2, Ambition = Amb("earn_a_command"), Nature = { Nat("Ambitious"), Nat("Just") }, Aptitude = { Apt("Tactician") },
-                Skills = { ["tactics"] = 3, ["discipline"] = 2, ["leadership"] = 2, ["gunnery"] = 1 }, HouseName = "Brand", Accent = Presentation.Palette.Player, Origin = "new", Title = "landless", Legitimacy = 8, Party = "sword",
+                Name = "Kessa Brand", Sex = "female", Age = 26, Track = "military", Rank = 2, Ambition = Amb("earn_a_command"), Nature = { Nat("Ambitious"), Nat("Just"), Nat("Brave") }, Aptitude = { Apt("Tactician") },
+                Skills = { ["tactics"] = 3, ["discipline"] = 2, ["leadership"] = 2, ["gunnery"] = 1 }, Attributes = { ["valour"] = 6, ["presence"] = 4 }, Gifts = { Gift("keen_eyed") }, HouseName = "Brand", Accent = Presentation.Palette.Player, Origin = "new", Title = "landless", Legitimacy = 8, Party = "sword",
                 Treasury = { ["credits"] = 12, ["materials"] = 4, ["manpower"] = 6, ["influence"] = 0, ["helium3"] = 6 }
             }),
             ("The New Man", "A ledger, a trading company and a patron. No seat in the Senate, yet.", new CustomCharacter
             {
-                Name = "Marcus Crane", Sex = "male", Age = 24, Track = "stewardship", Rank = 1, Ambition = Amb("amass_a_fortune"), Nature = { Nat("Ambitious"), Nat("Ruthless") }, Aptitude = { Apt("Administrator") },
+                Name = "Marcus Crane", Sex = "male", Age = 24, Track = "stewardship", Rank = 1, Ambition = Amb("amass_a_fortune"), Nature = { Nat("Ambitious"), Nat("Ruthless"), Nat("Frugal") }, Aptitude = { Apt("Administrator") },
                 Skills = { ["administration"] = 3, ["economics"] = 3, ["charisma"] = 1 }, HouseName = "Crane", Accent = "#2EC27E", Origin = "new", Title = "landless", Legitimacy = 5, Party = "factors", PatronId = "lucent",
                 Treasury = { ["credits"] = 45, ["materials"] = 4, ["manpower"] = 0, ["influence"] = 1 }, Ventures = { new VentureSpec { Kind = "trading_company", System = "aurelia_prime" } }
             }),
             ("The Upstart", "Nothing but a name nobody knows: no land, no seat, no patron, two thousand credits, and a mother who kept another house's books. Everything is still to do.", new CustomCharacter
             {
-                Name = "Tam Corvane", Sex = "male", Age = 22, Track = "stewardship", Rank = 0, Ambition = Amb("restore_house_fortunes"), Nature = { Nat("Ambitious") }, Background = content.Backgrounds.ById("clerks_child") != null ? "clerks_child" : "",
+                Name = "Tam Corvane", Sex = "male", Age = 22, Track = "stewardship", Rank = 0, Ambition = Amb("restore_house_fortunes"), Nature = { Nat("Ambitious"), Nat("Diligent") }, Background = content.Backgrounds.ById("clerks_child") != null ? "clerks_child" : "",
                 Skills = { ["administration"] = 2, ["economics"] = 1 }, HouseName = "Corvane", Accent = "#A7E34B", Origin = "new", Title = "landless", Legitimacy = 5,
                 Treasury = { ["credits"] = 20, ["materials"] = 6, ["manpower"] = 4, ["influence"] = 1 },
                 Mother = new KinSpec { Age = 49, Track = "stewardship", Rank = 1, Nature = Nat("Just") }, Siblings = { new KinSpec { Sex = "female", Age = 19 } }
@@ -590,8 +626,9 @@ public static class CharacterWorkshop
             ("The Colossus", "Frankly overpowered: a great house, three worlds, a fleet, a fortune, and every gift. Made without limits.", new CustomCharacter
             {
                 Mode = CustomCharacter.Free, Name = "Aurelia Magna", Sex = "female", Age = 30, Track = "military", Rank = 5, Ambition = Amb("seize_the_throne"),
-                Nature = { Nat("Ambitious"), Nat("Just"), Nat("Honorable") }, Aptitude = { Apt("Strategist"), Apt("Brilliant"), Apt("Orator"), Apt("Administrator") },
-                Skills = Skills.ToDictionary(s => s, _ => 6), HouseName = "Magna", Accent = "#9B5DE5", Origin = "old", Title = "duke", Legitimacy = 90, Party = "optimates",
+                Nature = { Nat("Ambitious"), Nat("Just"), Nat("Honorable"), Nat("Brave"), Nat("Calm") }, Aptitude = { Apt("Strategist"), Apt("Brilliant"), Apt("Orator"), Apt("Administrator") },
+                Skills = Skills.ToDictionary(s => s, _ => 6), Attributes = Systems.AttributeSystem.All.ToDictionary(a => a, _ => 12),
+                Gifts = new[] { "genius", "strong", "hale", "striking", "iron_willed", "keen_eyed" }.Where(content.Traits.IsGift).ToList(), HouseName = "Magna", Accent = "#9B5DE5", Origin = "old", Title = "duke", Legitimacy = 90, Party = "optimates",
                 Treasury = { ["credits"] = 1200, ["materials"] = 300, ["manpower"] = 200, ["influence"] = 40, ["exotics"] = 10, ["helium3"] = 80, ["rare_earths"] = 30, ["isotopes"] = 20 },
                 Worlds = { "sorrow", "the_gallows", "tessaly" }, Hulls = 24, Ventures = { new VentureSpec { Kind = "merchant_bank", System = "sorrow" }, new VentureSpec { Kind = "shipyard_company", System = "tessaly" } },
                 Spouse = new KinSpec { Age = 31 }, Children = { new KinSpec { Sex = "female", Age = 8 }, new KinSpec { Sex = "male", Age = 5 } }, Siblings = { new KinSpec { Sex = "male", Age = 27 } }, FriendId = "aurelian"
@@ -600,17 +637,21 @@ public static class CharacterWorkshop
     }
 
     /// <summary>A character by the dice, within the mode's rules: for a quick start, or to argue with.</summary>
-    public static CustomCharacter Random(ContentDatabase content, ulong seed, string mode, World? baseWorld = null)
+    public static CustomCharacter Random(ContentDatabase content, ulong seed, string mode, World? baseWorld = null, int budget = DefaultBudget)
     {
-        var rng = new Rng.SplitMix64Rng(seed); var lim = WorkshopLimits.For(mode); var t = content.Traits; bool free = mode == CustomCharacter.Free;
+        var rng = new Rng.SplitMix64Rng(seed); var lim = mode == CustomCharacter.Free ? WorkshopLimits.Free : WorkshopLimits.Standard with { Budget = Ceilings.Contains(budget) ? budget : DefaultBudget }; var t = content.Traits; bool free = mode == CustomCharacter.Free;
         T Pick<T>(IReadOnlyList<T> xs) => xs[rng.NextInt(0, xs.Count)];
-        var c = new CustomCharacter { Mode = mode, Sex = rng.NextInt(0, 2) == 0 ? "male" : "female", Age = 18 + rng.NextInt(0, free ? 30 : 16), Accent = Pick(Accents), Origin = rng.NextInt(0, 3) == 0 ? "old" : "new" };
+        var c = new CustomCharacter { Mode = mode, Budget = lim.Budget > 0 ? lim.Budget : DefaultBudget, Sex = rng.NextInt(0, 2) == 0 ? "male" : "female", Age = 18 + rng.NextInt(0, free ? 30 : 16), Accent = Pick(Accents), Origin = rng.NextInt(0, 3) == 0 ? "old" : "new" };
         c.Track = content.Careers.IsEmpty ? "military" : Pick(content.Careers.Defs).Id; c.Rank = rng.NextInt(0, free ? 5 : 3);
         c.Culture = content.Policies.Cultures.Count > 0 ? Pick(content.Policies.Cultures.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList()) : "reach";
         if (t.Ambitions.Count > 0) c.Ambition = Pick(t.Ambitions).Id;
         foreach (var n in t.Nature.OrderBy(_ => rng.NextInt(0, 1000)).Take(Math.Min(2, lim.MaxNature))) c.Nature.Add(n.Id);
         foreach (var a in t.Aptitude.OrderBy(_ => rng.NextInt(0, 1000)).Take(free ? 3 : 1)) c.Aptitude.Add(a.Id);
         foreach (var s in Skills.OrderBy(_ => rng.NextInt(0, 1000)).Take(free ? 8 : 4)) c.Skills[s] = 1 + rng.NextInt(0, free ? 6 : 2);
+        // mind and body: a temperament that sits with the natures, the attributes thrown about the middle, and now and then a gift
+        foreach (var tm in t.Temperament.OrderBy(_ => rng.NextInt(0, 1000)).Where(tm => c.Nature.All(n => !t.Opposed(n, tm.Id))).Take(1)) if (c.Nature.Count < lim.MaxNature) c.Nature.Add(tm.Id);
+        foreach (var a in Systems.AttributeSystem.All) { int v = free ? 4 + rng.NextInt(0, 9) : 3 + rng.NextInt(0, 5); if (v != Systems.AttributeSystem.Middle) c.Attributes[a] = Math.Clamp(v, lim.MinAttribute, lim.MaxAttribute); }
+        foreach (var g in t.Gifts.OrderBy(_ => rng.NextInt(0, 1000)).Take(free ? 3 : rng.NextInt(0, 3) == 0 ? 1 : 0)) if (c.Gifts.All(x => t.Gifts.FirstOrDefault(d => d.Id == x)?.Group != g.Group)) c.Gifts.Add(g.Id);
         int titleRank = rng.NextInt(0, free ? 5 : 2); c.Title = content.Titles.ByRank.FirstOrDefault(x => x.Rank == titleRank)?.Id ?? "landless"; c.Legitimacy = 5 + rng.NextInt(0, free ? 80 : 25);
         if (!content.Parties.IsEmpty) c.Party = Pick(content.Parties.Defs).Id;
         c.Treasury = new() { ["credits"] = 10 + rng.NextInt(0, free ? 800 : 40), ["materials"] = rng.NextInt(0, free ? 200 : 12), ["manpower"] = rng.NextInt(0, free ? 100 : 10), ["influence"] = rng.NextInt(0, free ? 20 : 3) };
@@ -625,7 +666,10 @@ public static class CharacterWorkshop
         // trim to the budget in standard: shed the dearest luxuries first
         if (!free) for (int guard = 0; guard < 40 && Cost(c, content).total > lim.Budget; guard++)
         {
-            if (c.Treasury["credits"] > 10) c.Treasury["credits"] -= 10; else if (c.Rank > 0) c.Rank--; else if (c.Legitimacy > 5) c.Legitimacy -= 5; else if (c.Skills.Count > 0) { var k = c.Skills.OrderByDescending(kv => kv.Value).First().Key; if (--c.Skills[k] <= 0) c.Skills.Remove(k); } else break;
+            var high = c.Attributes.Where(kv => kv.Value > Systems.AttributeSystem.Middle).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault();
+            if (high != null) { if (--c.Attributes[high] == Systems.AttributeSystem.Middle) c.Attributes.Remove(high); }
+            else if (c.Gifts.FirstOrDefault(g => (t.Gifts.FirstOrDefault(d => d.Id == g)?.Cost ?? 0) > 0) is { } dear) c.Gifts.Remove(dear);
+            else if (c.Treasury["credits"] > 10) c.Treasury["credits"] -= 10; else if (c.Rank > 0) c.Rank--; else if (c.Legitimacy > 5) c.Legitimacy -= 5; else if (c.Skills.Count > 0) { var k = c.Skills.OrderByDescending(kv => kv.Value).First().Key; if (--c.Skills[k] <= 0) c.Skills.Remove(k); } else break;
         }
         return c;
     }

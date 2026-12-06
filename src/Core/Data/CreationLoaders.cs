@@ -13,6 +13,7 @@ public static class TraitLoader
         var dir = Path.Combine(contentRoot, "traits");
         if (!Directory.Exists(dir)) return TraitCatalog.Empty;
         var nature = new List<TraitDef>(); var aptitude = new List<TraitDef>(); var ambitions = new List<TraitDef>(); var later = new List<TraitDef>();
+        var temperament = new List<TraitDef>(); var attributes = new List<TraitDef>(); var gifts = new List<TraitDef>();
         foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).OrderBy(static p => p, StringComparer.Ordinal))
         {
             try
@@ -22,10 +23,13 @@ public static class TraitLoader
                 Read(doc.RootElement, "aptitude", aptitude);
                 Read(doc.RootElement, "ambitions", ambitions);
                 Read(doc.RootElement, "later", later);
+                Read(doc.RootElement, "temperament", temperament);
+                Read(doc.RootElement, "attributes", attributes);
+                Read(doc.RootElement, "gifts", gifts);
             }
             catch (JsonException ex) { throw new ContentException($"Invalid JSON in '{file}': {ex.Message}", ex); }
         }
-        return new TraitCatalog(nature, aptitude, ambitions, later);
+        return new TraitCatalog(nature, aptitude, ambitions, later) { Temperament = temperament, Attributes = attributes, Gifts = gifts };
     }
 
     private static void Read(JsonElement root, string section, List<TraitDef> into)
@@ -36,9 +40,16 @@ public static class TraitLoader
             {
                 Id = ConditionParser.Str(el, "id"),
                 Name = ConditionParser.OptStr(el, "name", ConditionParser.Str(el, "id")),
-                Description = ConditionParser.OptStr(el, "description", "")
+                Description = ConditionParser.OptStr(el, "description", ""),
+                Mods = el.TryGetProperty("mods", out var m) && m.ValueKind == JsonValueKind.Object ? m.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>(),
+                Opposite = Strings(el, "opposite"),
+                Skills = Strings(el, "skills"),
+                Cost = el.TryGetProperty("cost", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 0,
+                Group = ConditionParser.OptStr(el, "group", "")
             });
     }
+    private static List<string> Strings(JsonElement el, string key) =>
+        el.TryGetProperty(key, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToList() : new List<string>();
 }
 
 /// <summary>Loads /content/names — given names by culture.</summary>

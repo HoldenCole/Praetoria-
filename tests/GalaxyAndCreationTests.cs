@@ -180,7 +180,7 @@ public class CharacterCreationTests
     }
 
     [Theory]
-    [InlineData("nature", "Brave")]            // not a locked trait
+    [InlineData("nature", "Tall")]             // no such trait
     [InlineData("aptitude", "Honorable")]      // a nature trait offered as aptitude
     [InlineData("background", "princeling")]
     [InlineData("track", "spymaster")]

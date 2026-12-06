@@ -1,3 +1,4 @@
+using Praetoria.Core.Systems;
 using Praetoria.Core.State;
 
 namespace Praetoria.Core.Events;
@@ -118,7 +119,7 @@ public sealed class AdjustStressEffect : IEffect
     {
         var c = ctx.Actor(Role);
         if (c == null) return;
-        c.Stress = Math.Clamp(c.Stress + Delta, 0, 100);
+        c.Stress = Math.Clamp(c.Stress + AttributeSystem.Strain(c, Delta), 0, 100);   // Resolve (docs/CHARACTER.md, "Mind and body")
     }
 }
 

@@ -43,6 +43,8 @@ public static class LifeSystem
 
     /// <summary>As well as someone of this age can be.</summary>
     public static int Cap(int age) => age <= 40 ? 100 : Math.Max(30, 100 - (age - 40) * 3 / 2);
+    /// <summary>The most health this person's age allows, with what their Vigour does to it (docs/CHARACTER.md, "Mind and body").</summary>
+    public static int Cap(Character c) => AttributeSystem.HealthCap(c, Cap(c.Age));
     public static string HealthName(int health) => health >= 80 ? "hale" : health >= Sound ? "sound" : health >= Frail ? "ailing" : "frail";
     /// <summary>How a person is, in a word: one who is ill is "ill", not "hale" or "sound" (docs/PERSONA_PLAYTEST.md, A8); the frail are
     /// frail, ill or not, and the illness is said after it (<see cref="IllBesides"/>).</summary>
@@ -71,30 +73,30 @@ public static class LifeSystem
     {
         if (who?.Alive != true) return "no such person";
         if ((who.Life?.RestedTurn ?? -1) >= w.Turn) return "once a year";
-        return who.Health >= Cap(who.Age) && who.Stress == 0 ? "you are as well as you can be" : null;
+        return who.Health >= Cap(who) && who.Stress == 0 ? "you are as well as you can be" : null;
     }
     /// <summary>A season away from it all.</summary>
     public static void Rest(World w, Character who)
     {
         who.Life ??= new Life(); who.Life.RestedTurn = w.Turn;
-        who.Health = Math.Min(Cap(who.Age), who.Health + 8); who.Stress = Math.Max(0, who.Stress - 10);
+        who.Health = Math.Min(Cap(who), who.Health + 8); who.Stress = Math.Max(0, who.Stress - 10);
         w.Log($"{who.Name} takes a season away from it all.");
     }
     public static string? PhysicianRefusal(World w, Character? who) =>
-        who?.Alive != true ? "no such person" : who.Purse < PhysicianCredits ? $"a physician is paid {Money.Show(PhysicianCredits)} from a purse, and this one holds {Money.Show(who.Purse)}: move coin in House, under Purses and the will" : who.Health >= Cap(who.Age) && !who.Flags.Contains(IllChar) ? "there is nothing for them to treat" : null;
+        who?.Alive != true ? "no such person" : who.Purse < PhysicianCredits ? $"a physician is paid {Money.Show(PhysicianCredits)} from a purse, and this one holds {Money.Show(who.Purse)}: move coin in House, under Purses and the will" : who.Health >= Cap(who) && !who.Flags.Contains(IllChar) ? "there is nothing for them to treat" : null;
     /// <summary>The head sends their own physicians to someone of the house, and pays for it out of their own purse.</summary>
     public static string? SendRefusal(World w, Character? head, Character? who) =>
         head?.Alive != true || who?.Alive != true ? "no such person" : who.Id == head.Id ? "see your own physicians" : who.HouseId != head.HouseId ? "not of your house"
-        : head.Purse < PhysicianCredits ? "your purse does not hold it" : who.Health >= Cap(who.Age) && !who.Flags.Contains(IllChar) ? "there is nothing for them to treat" : null;
+        : head.Purse < PhysicianCredits ? "your purse does not hold it" : who.Health >= Cap(who) && !who.Flags.Contains(IllChar) ? "there is nothing for them to treat" : null;
     public static void Send(World w, Character head, Character who)
     {
-        head.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who.Age), who.Health + 6); bool was = who.Flags.Remove(IllChar);
+        head.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who), who.Health + 6); bool was = who.Flags.Remove(IllChar);
         RegardBook.Move(w, who.Id, head.Id, 8, RegardBook.Life);
         w.Log(was ? $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is well again and does not forget it." : $"{head.Name} sends {Pronoun.His(head)} own physicians to {who.Name}, who is the better for it.");
     }
     public static void Physicians(World w, Character who)
     {
-        who.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who.Age), who.Health + 6);
+        who.Purse -= PhysicianCredits; who.Health = Math.Min(Cap(who), who.Health + 6);
         if (who.Flags.Remove(IllChar) && Followed(w, who)) w.Log($"{who.Name} is well again, under the physicians.");
     }
 
@@ -240,11 +242,11 @@ public static class LifeSystem
 
         foreach (var c in w.LivingCharacters().Where(c => c.Age >= Adult).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
-            bool ours = house != null && c.HouseId == house.Id; int cap = Cap(c.Age); bool wasIll = c.Flags.Contains(IllChar);
+            bool ours = house != null && c.HouseId == house.Id; int cap = Cap(c); bool wasIll = c.Flags.Contains(IllChar);
             if (c.Health > cap) c.Health = cap;
             if (c.Stress >= 70) c.Health -= 3;
             // illness comes more often with age and to those already low
-            int chance = Math.Max(1, (c.Age - 30) / 4) + (c.Health < 50 ? 6 : 0);
+            int chance = Math.Max(1, (c.Age - 30) / 4 + AttributeSystem.IllnessShift(c)) + (c.Health < 50 ? 6 : 0);
             if (!wasIll && Hash(c.Id + ":ill:" + w.Turn) % 100 < chance)
             {
                 c.Flags.Add(IllChar); c.Health -= 12; if (ours) CourtSystem.Eases(w, c); if (ours) { w.Log($"{c.Name} is ill."); w.Tell("warn", $"{c.Name} is ill. A physician can be sent for from your own purse", "dynasty", c.Id); }

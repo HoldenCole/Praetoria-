@@ -652,3 +652,40 @@
 .fr-rule[data-setting="seed"] .ui-step input[type="number"] { width: 5.6rem; min-width: 5.6rem; padding: 0 .3333rem; letter-spacing: .02em; }
 .fr-rule[data-setting="seed"] .fr-rule-v { flex-wrap: nowrap; white-space: nowrap; }
 .fr-fact-hard .fr-fact-start { font-size: .8667rem; font-weight: 500; color: var(--ink-dim); }
+/* the points ceiling: the switch, then the size of the ceiling when it is on (docs/CHARACTER.md, "The points ceiling") */
+.ws-head .ws-ceilings { display: inline-flex; }
+.ws-ceilings .chip { font-variant-numeric: tabular-nums; }
+/* Mind and body: six attribute rows, each a medallion, the name and its word, a stepper, what temperament and gifts add, the final
+   figure in brass, the price, and the skills it governs */
+.ws-attrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.6rem; padding: .6667rem 1.6rem 0 1.8667rem; }
+.ws-attr { display: grid; grid-template-columns: 3rem minmax(7rem, 1fr) auto auto 2.6rem 6.4rem; grid-template-rows: auto auto; align-items: center; column-gap: .6667rem; row-gap: .3333rem; padding: .5333rem 0; border-bottom: 1px solid rgba(255,255,255,.05); cursor: default; }
+.ws-attr-ico { grid-column: 1; grid-row: 1 / span 2; width: 3rem; height: 3rem; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #263045, #0b0e15 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #5b4719, 0 0 0 3px #000, inset 0 1px 0 rgba(255,255,255,.08); }
+.ws-attr-ico .icon { width: 1.7333rem; height: 1.7333rem; }
+.ws-attr.up .ws-attr-ico { background: radial-gradient(circle at 50% 35%, #3a3018, #120e06 80%); box-shadow: 0 0 0 1px #000, 0 0 0 2px #a5813a, 0 0 0 3px #000, 0 0 8px rgba(226,196,119,.25); }
+.ws-attr.down .ws-attr-ico { filter: saturate(.5) brightness(.85); }
+.ws-attr-nm { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: .2rem; font: 600 1.0667rem/1.1 var(--f-ui); color: var(--ink); min-width: 0; }
+.ws-attr-nm small { font: italic 400 .9333rem/1 var(--f-prose); color: var(--ink-dim); text-transform: none; }
+.ws-attr-fin { grid-column: 5; grid-row: 1; font: 700 1.4667rem/1 var(--f-display, var(--f-ui)); font-variant-numeric: tabular-nums; color: var(--ink); text-align: center; text-shadow: 0 1px 3px #000; }
+.ws-attr.up .ws-attr-fin { color: var(--brass-hi); } .ws-attr.down .ws-attr-fin { color: #c98a78; }
+.ws-attr-cost { grid-column: 6; grid-row: 1; font: 500 .8667rem/1.1 var(--f-ui); color: var(--ink-dim); text-align: right; white-space: nowrap; }
+.ws-attr-mod { grid-column: 3; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2667rem; }
+.ws-attr .ws-attr-step { grid-column: 4; grid-row: 1; }
+.ws-attr-mod i { font: 500 .8rem/1 var(--f-ui); font-style: normal; padding: .1333rem .3333rem; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+.ws-attr-mod i.up { color: var(--good); } .ws-attr-mod i.down { color: var(--bad); }
+.ws-attr-gov { grid-column: 2 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: .2667rem; }
+.ws-attr-gov .ui-fx { font-size: .8rem; }
+@container fr (max-width: 1100px) { .ws-attrs { grid-template-columns: minmax(0, 1fr); } }
+/* a gift of birth in rose, an ill one in ash */
+.ui-pick.gift .ui-pick-face { --tb: #d08ab8; } .ui-pick.ill .ui-pick-face { --tb: #7d7468; }
+/* the ceiling a skill can be learnt to: the pip at it ringed in brass, those past it dimmed */
+.ws-pips button.ceil { box-shadow: inset 0 1px 2px #000, 0 0 0 1px #000, 0 0 0 2px var(--brass-hi); }
+.ws-pips button.ceil.on { box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--brass-hi), 0 0 6px rgba(246,226,160,.5); }
+.ws-pips button.past:not(.on) { opacity: .35; }
+.ws-skill-v small { font: 500 .8rem/1 var(--f-ui); color: var(--ink-mute); margin-left: .1333rem; }
+/* every face by ancestry: each group under its name, the house's own first and lit */
+.face-group { margin-top: .8rem; }
+.face-group > .cc-k { padding: 0 1.6rem 0 1.8667rem; }
+.face-group .face-pick { padding-top: .4rem; }
+.face-group.on > .cc-k { color: var(--brass-hi); }
+.cc-block[data-traits="nat"] .ui-picks + .cc-k, .cc-block[data-traits="nat"] + .cc-block[data-traits="apt"] { margin-top: .8rem; }
+.cc-two.cc-one { grid-template-columns: minmax(0, 1fr); }

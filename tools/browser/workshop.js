@@ -31,7 +31,7 @@ require('fs').mkdirSync(shots, { recursive: true });
   }
   await page.screenshot({ path: shots + '/workshop-colossus.png' });
   // standard must object to the Colossus; free must not
-  await click('.workshop .ws-modes .chip', 'Standard'); await page.waitForTimeout(300); const std = await problems(); console.log('the Colossus under Standard: ' + std.length + ' objection(s), e.g. "' + (std[0] || '') + '"');
+  await click('.workshop .ws-modes .chip', 'Points ceiling'); await page.waitForTimeout(300); const std = await problems(); console.log('the Colossus under Standard: ' + std.length + ' objection(s), e.g. "' + (std[0] || '') + '"');
   const blocked = await page.evaluate(() => document.querySelector('button.begin').disabled); console.log('Begin disabled while there are objections: ' + blocked);
   await click('.workshop .ws-row .chip', 'Throw the dice'); await page.waitForTimeout(300); console.log('dice (standard): ' + (await power()).replace(/\n/g, ' ').slice(0, 70) + ' · problems ' + (await problems()).length);
   await click('.workshop .ws-row .chip', preset); await page.waitForTimeout(300);

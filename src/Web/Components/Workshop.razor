@@ -7,8 +7,8 @@
    being made standing in it, the mode and the points on its facts line and five figures on the plinth; six tabs; each tab a page of
    sections and rows; and at the foot what still stands in the way, beside the gold plate the creator gives (Foot). *@
 @{
-    var c = Spec; var content = G.Content!; var blank = G.BlankWorld(c.Imperium); var lim = WorkshopLimits.For(c.Mode); bool free = c.Mode == CustomCharacter.Free;
-    string he = c.Sex == "female" ? "she" : "he", him = c.Sex == "female" ? "her" : "him";
+    var c = Spec; var content = G.Content!; var blank = G.BlankWorld(c.Imperium); var lim = WorkshopLimits.For(c); bool free = c.Mode == CustomCharacter.Free;
+    string he = c.Sex == "female" ? "she" : "he", him = c.Sex == "female" ? "her" : "him", his = c.Sex == "female" ? "her" : "his";
     string era = c.Imperium ? World.EraImperium : World.EraRepublic;
     var (total, lines) = CharacterWorkshop.Cost(c, content); var problems = CharacterWorkshop.Problems(c, content, blank);
     var track = content.Careers.ById(c.Track); int maxRank = Math.Min(lim.MaxRank, track?.MaxRank ?? lim.MaxRank);
@@ -30,8 +30,9 @@
     };
     var tabs = new List<Tabs.Tab>
     {
-        new("person", "The person", "stone-bust", Tip: "Name, sex, age, service, ambition, background, traits and skills"),
-        new("face", "The face", "stone-bust", Tip: "The ancestry of your house, a painted face, and the drawn stand-in"),
+        new("person", "The person", "stone-bust", Tip: "Name, sex, age, service, ambition, background, personality and aptitude"),
+        new("mind", "Mind and body", "brain", Tip: "The six attributes, gifts of birth, and the skills with how far each can go"),
+        new("face", "The face", "stone-bust", Tip: "Every painted face, by the ancestry of your house, and that face across a life"),
         new("house", "The house", "castle", Tip: "Family name, rank, legitimacy, culture, party, colour and treasury"),
         new("holdings", "What it holds", "ringed-planet", c.Worlds.Count > 0 ? c.Worlds.Count.ToString() : "", Tip: "Worlds on the map of the Reach, the fleet and ventures"),
         new("family", "The family", "family-tree", kin > 0 ? kin.ToString() : "", Tip: "Spouse, children, brothers and sisters, father and mother"),
@@ -43,10 +44,18 @@
         <Who><Portrait Id="@CharacterWorkshop.SelfId" Name="@previewName" Sex="@c.Sex" Age="@age" Accent="@c.Accent" Size="150" Height="188" Look="@c.Face.Encode()" Ancestry="@c.Ancestry" Opens="false" /></Who>
         <Lede>@age · @(content.Careers.RankName(c.Track, c.Academy ? 0 : c.Rank, era) ?? c.Track) · @content.Titles.NameOf(c.Title, era)</Lede>
         <Facts>
-            <span class="ws-modes ui-seg" role="radiogroup">
-                <button class="chip @(free ? "" : "on")" role="radio" aria-checked="@(free ? "false" : "true")" @onclick="() => SetMode(CustomCharacter.Standard)" title="a points budget and sensible caps: a fair start">Standard · @WorkshopLimits.Standard.Budget points</button>
-                <button class="chip @(free ? "on" : "")" role="radio" aria-checked="@(free ? "true" : "false")" @onclick="() => SetMode(CustomCharacter.Free)" title="no budget and very high caps; the run is marked as custom">Free · no limits</button>
+            @* the points ceiling as a switch (docs/CHARACTER.md, "The points ceiling"): on, a budget of the size chosen; off, no budget and
+               the caps raised so high that an overpowered person can be made *@
+            <span class="ws-modes ui-seg" role="radiogroup" aria-label="Points ceiling">
+                <button class="chip @(free ? "" : "on")" role="radio" aria-checked="@(free ? "false" : "true")" @onclick="() => SetMode(CustomCharacter.Standard)" title="a ceiling on the points and sensible caps: a fair start">Points ceiling</button>
+                <button class="chip @(free ? "on" : "")" role="radio" aria-checked="@(free ? "true" : "false")" @onclick="() => SetMode(CustomCharacter.Free)" title="no ceiling and very high caps: make someone as strong as you like; the run is marked as custom">No limit</button>
             </span>
+            @if (!free)
+            {
+                <span class="ws-ceilings ui-seg" role="radiogroup" aria-label="How high the ceiling stands">
+                    @foreach (var b in CharacterWorkshop.Ceilings) { int bb = b; bool on = lim.Budget == bb; <button class="chip @(on ? "on" : "")" role="radio" aria-checked="@(on ? "true" : "false")" data-ceiling="@bb" title="@($"{CharacterWorkshop.CeilingName(bb)}: a ceiling of {bb} points")" @onclick="() => SetCeiling(bb)">@CharacterWorkshop.CeilingName(bb) · @bb</button> }
+                </span>
+            }
             <span class="ws-power @rating" title="@($"How strong a start this person is, by the points spent: under 30 modest, to 60 able, to 110 formidable, to 220 overpowered, beyond that absurd.\n{costLines}")">
                 @* the budget said with the points, before the bar, so nothing stands after the bar for its end to run into (the persona
                    loop, G-26: at 65 of 60 the red bar ran into "of 60") *@
@@ -160,28 +169,85 @@
             </div>
             </ChildContent>
         </Section>
-        <Section Title="Nature and aptitude" Info="@($"Nature is how {he} is, and what costs {him} sleep: up to {lim.MaxNature}, and free. Aptitude is what {he} is good at: up to {lim.MaxAptitude}, four points each.")">
+        <Section Title="Personality and aptitude" Info="@($"Personality is how {he} is: up to {lim.MaxNature} traits, and free. Some stand against each other, and a person cannot be both. A temperament also moves the attributes on Mind and body. Aptitude is what {he} is good at: up to {lim.MaxAptitude}, four points each.")">
+            <Right><span>@($"{c.Nature.Count} of {lim.MaxNature} · {c.Aptitude.Count} of {lim.MaxAptitude}")</span></Right>
             <ChildContent>
-            <div class="cc-two cc-traits">
-                @foreach (var (title, kind, defs, set, max) in new[] { ("Nature", "nat", content.Traits.Nature, c.Nature, lim.MaxNature), ("Aptitude", "apt", content.Traits.Aptitude, c.Aptitude, lim.MaxAptitude) })
+            <div class="cc-two cc-one">
+            <div class="cc-block" data-traits="nat">
+                <div class="cc-k">Temperament<span>moves the attributes · @($"{c.Nature.Count} of {lim.MaxNature}")</span></div>
+                <div class="ui-picks cc-trait-tiles">
+                    @foreach (var t in content.Traits.Temperament) { @PersonalityTile(t, c, lim.MaxNature) }
+                </div>
+                <div class="cc-k">Nature<span>what costs @him sleep</span></div>
+                <div class="ui-picks cc-trait-tiles">
+                    @foreach (var t in content.Traits.Nature) { @PersonalityTile(t, c, lim.MaxNature) }
+                </div>
+            </div>
+            <div class="cc-block" data-traits="apt">
+                <div class="cc-k">Aptitude<span>@($"{c.Aptitude.Count} of {lim.MaxAptitude}")</span></div>
+                <div class="ui-picks cc-trait-tiles">
+                    @foreach (var t in content.Traits.Aptitude)
+                    {
+                        var tid = t.Id; bool on = c.Aptitude.Contains(tid); bool full = !on && c.Aptitude.Count >= lim.MaxAptitude; int cap = lim.MaxAptitude;
+                        <PickTile Icon="@TraitIcon(tid)" Label="@t.Name" Kind="apt" On="on" Full="full" Note="@(!free ? "4 points" : "")"
+                                  Tip="@($"[{TraitIcon(tid)}] {t.Name}\n{t.Description}{(full ? $"\nYou have {cap}: put one back first." : "")}")" OnClick="() => Toggle(c.Aptitude, tid, cap)" data-trait="@tid" />
+                    }
+                </div>
+            </div>
+            </div>
+            </ChildContent>
+        </Section>
+    }
+    else if (_tab == "mind")
+    {
+        @* mind and body as a strategy game's creator has it (docs/CHARACTER.md, "Mind and body"): six attributes on steppers, each with
+           what temperament and gifts add to it and the skills it governs; the gifts of birth as tiles, one of a kind; and the skills as
+           rows of pips with the ceiling each can reach marked on its row *@
+        var personality = c.Nature; var probe = CeilingProbe(c, content);
+        <Section Title="Attributes" Count="6" Info="@($"Six attributes, 5 the middle of the Reach. Each governs some skills: every two steps from 5 moves their ceiling a step, and each step makes them a tenth quicker or slower to learn. Vigour moves health and illness; Resolve how hard strain falls. {(free ? $"Here {lim.MinAttribute} to {lim.MaxAttribute}." : $"From {lim.MinAttribute} to {lim.MaxAttribute}: 5 is free, each step above dearer than the last, each below gives two points back.")}")">
+            <Right>@if (free) { <span class="ws-row fr-inline"><Plate Label="@($"Every attribute to {lim.MaxAttribute}")" Small="true" Tip="Every attribute to the top this mode allows" OnClick="() => AllAttributes(lim.MaxAttribute)" /><Plate Label="All to 5" Small="true" Tip="Every attribute back to the middle" OnClick="() => AllAttributes(AttributeSystem.Middle)" /></span> } else { <span>@($"{lim.MinAttribute} to {lim.MaxAttribute} · 5 is free")</span> }</Right>
+            <ChildContent>
+            <div class="ws-attrs">
+                @foreach (var a in content.Traits.Attributes)
                 {
-                    var list = set; int cap = max; bool isApt = kind == "apt";
-                    <div class="cc-block" data-traits="@kind">
-                        <div class="cc-k">@title<span>@($"{list.Count} of {cap}")</span></div>
-                        <div class="ui-picks cc-trait-tiles">
-                            @foreach (var t in defs)
-                            {
-                                var tid = t.Id; bool on = list.Contains(tid); bool full = !on && list.Count >= cap;
-                                <PickTile Icon="@TraitIcon(tid)" Label="@t.Name" Kind="@kind" On="on" Full="full" Note="@(isApt && !free ? "4 points" : "")"
-                                          Tip="@($"[{TraitIcon(tid)}] {t.Name}\n{t.Description}{(full ? $"\nYou have {cap}: put one back first." : "")}")" OnClick="() => Toggle(list, tid, cap)" data-trait="@tid" />
-                            }
-                        </div>
+                    var aid = a.Id; int chosen = c.Attributes.GetValueOrDefault(aid, AttributeSystem.Middle);
+                    var mods = AttributeSystem.Mods(content.Traits, personality, c.Gifts, aid); int fin = AttributeSystem.Final(content.Traits, c.Attributes, personality, c.Gifts, aid);
+                    int cost = CharacterWorkshop.AttributeCost(chosen); var gov = AttributeSystem.Governs(aid);
+                    string modTip = mods.Count == 0 ? "" : "\n" + string.Join("\n", mods.Select(m => $"{m.why} {Signed(m.by)}"));
+                    <div class="ws-attr @(fin > AttributeSystem.Middle ? "up" : fin < AttributeSystem.Middle ? "down" : "")" data-attr="@aid" title="@($"[{CharacterIcons.Attribute(aid)}] {a.Name}: {fin}, {AttributeSystem.Word(fin)}\n{a.Description}{modTip}")">
+                        <span class="ws-attr-ico"><Icon Name="@CharacterIcons.Attribute(aid)" Tone="@(fin > AttributeSystem.Middle ? "brass" : "ivory")" Size="26" /></span>
+                        <span class="ws-attr-nm">@a.Name<small>@AttributeSystem.Word(fin)</small></span>
+                        <Stepper Value="@chosen" Min="@lim.MinAttribute" Max="@lim.MaxAttribute" FewerTip="@($"{a.Name} a step lower")" MoreTip="@($"{a.Name} a step higher")" OnChange="v => SetAttribute(aid, v)" Class="ws-attr-step" />
+                        <span class="ws-attr-mod">@foreach (var m in mods) { <i class="@(m.by > 0 ? "up" : "down")" title="@m.why">@m.why @Signed(m.by)</i> }</span>
+                        <b class="ws-attr-fin">@fin</b>
+                        <span class="ws-attr-cost">@(free ? "" : cost == 0 ? "free" : cost > 0 ? Counted.Of(cost, "point") : Counted.Of(-cost, "point") + " back")</span>
+                        <span class="ws-attr-gov">
+                            @if (gov.Length > 0) { foreach (var sk in gov) { <span class="ui-fx word" title="@($"[{SkillIcon(sk)}] {Cap(sk)}\nCeiling {Signed((fin - AttributeSystem.Middle) / 2)}, learnt at {100 + (fin - AttributeSystem.Middle) * 10} in the hundred")"><Icon Name="@SkillIcon(sk)" Tone="ivory" Size="13" />@Cap(sk)</span> } }
+                            else if (aid == AttributeSystem.Vigour) { <span class="ui-fx word">@(fin == AttributeSystem.Middle ? "Health and illness as usual" : $"Health {Signed((fin - AttributeSystem.Middle) * 3)} at the top · illness {(fin > AttributeSystem.Middle ? "rarer" : "commoner")}")</span> }
+                            else { <span class="ui-fx word">Strain @(fin == AttributeSystem.Middle ? "as usual" : $"{100 - (fin - AttributeSystem.Middle) * 10} in the hundred")</span> }
+                        </span>
                     </div>
                 }
             </div>
             </ChildContent>
         </Section>
-        <Section Title="Skills" Count="@skillSum.ToString()" Info="@($"From 0 to {lim.MaxSkill}. Each step costs its own number: a 3 is six points. Click a pip to set the skill there; click the last lit one to take a step back.")">
+        <Section Title="Gifts of birth" Count="@content.Traits.Gifts.Count.ToString()" Info="@($"What {he} was born with: up to {lim.MaxGifts}, one of each kind. A gift moves the attributes for life. An ill one gives points back.")">
+            <Right><span>@($"{c.Gifts.Count} of {lim.MaxGifts}")</span></Right>
+            <ChildContent>
+            <div class="ui-picks cc-trait-tiles ws-gifts">
+                @foreach (var g in content.Traits.Gifts)
+                {
+                    var gid = g.Id; bool on = c.Gifts.Contains(gid); string? rival = on ? null : c.Gifts.FirstOrDefault(x => x != gid && content.Traits.Gifts.FirstOrDefault(d => d.Id == x)?.Group is { Length: > 0 } gr && gr == g.Group);
+                    bool full = !on && (rival != null || c.Gifts.Count >= lim.MaxGifts);
+                    string fx = string.Join(", ", g.Mods.Select(m => $"{content.Traits.Attributes.FirstOrDefault(x => x.Id == m.Key)?.Name ?? m.Key} {Signed(m.Value)}"));
+                    string why = rival != null ? $"\n{content.Traits.Gifts.First(d => d.Id == rival).Name} is of the same kind: put it back first." : full ? $"\nYou have {lim.MaxGifts}: put one back first." : "";
+                    <PickTile Icon="@TraitIcon(gid)" Label="@g.Name" Kind="@(g.Cost < 0 ? "ill" : "gift")" On="on" Full="full" Note="@(free ? fx : g.Cost > 0 ? Counted.Of(g.Cost, "point") : Counted.Of(-g.Cost, "point") + " back")"
+                              Tip="@($"[{TraitIcon(gid)}] {g.Name}\n{g.Description}\n{fx}{(free ? "" : g.Cost > 0 ? $"\nCosts {Counted.Of(g.Cost, "point")}." : $"\nGives {Counted.Of(-g.Cost, "point")} back.")}{why}")" OnClick="() => ToggleGift(gid, lim.MaxGifts)" data-gift="@gid" />
+                }
+            </div>
+            </ChildContent>
+        </Section>
+        <Section Title="Skills" Count="@skillSum.ToString()" Info="@($"From 0 to {lim.MaxSkill}. Each step costs its own number: a 3 is six points. The gold mark is how far {he} can go by learning: set by aptitude, the attribute that governs it and {his} own bent. Click a pip to set the skill there; click the last lit one to take a step back.")">
             <Right>
                 @if (free) { <span class="ws-row fr-inline"><Plate Label="@($"Every skill to {lim.MaxSkill}")" Small="true" Tip="Every skill to the top this mode allows" OnClick="() => AllSkills(lim.MaxSkill)" /><Plate Label="Clear the skills" Small="true" Tip="Every skill back to nothing" OnClick="() => AllSkills(0)" /></span> }
                 else { <span>0 to @lim.MaxSkill · a 3 is six points</span> }
@@ -190,16 +256,16 @@
             <div class="ws-skills">
                 @foreach (var s in CharacterWorkshop.Skills)
                 {
-                    var sk = s; int v = c.Skills.GetValueOrDefault(sk);
-                    <div class="ws-skill @(v > 0 ? "has" : "")" data-skill="@sk" title="@($"[{SkillIcon(sk)}] {Cap(sk)}: {v}\n{SkillWords.For(sk)}")">
+                    var sk = s; int v = c.Skills.GetValueOrDefault(sk); int ceil = EducationSystem.Ceiling(probe, sk);
+                    <div class="ws-skill @(v > 0 ? "has" : "")" data-skill="@sk" title="@($"[{SkillIcon(sk)}] {Cap(sk)}: {v}\n{SkillWords.For(sk)}\nCan learn to {ceil}{(AttributeSystem.Governing(sk) is { } ga ? $", governed by {content.Traits.Attributes.FirstOrDefault(x => x.Id == ga)?.Name ?? ga}" : "")}.{(v > ceil ? " Set higher than that: what is reached stays." : "")}")" data-ceiling="@ceil">
                         <span class="ws-skill-ico"><Icon Name="@SkillIcon(sk)" Tone="@(v > 0 ? "brass" : "ivory")" Size="20" /></span>
                         <span class="ws-skill-nm">@Cap(sk)</span>
-                        <b class="ws-skill-v @(v > 0 ? "" : "ui-mute")">@v</b>
+                        <b class="ws-skill-v @(v > 0 ? "" : "ui-mute")">@v<small>/@ceil</small></b>
                         <span class="ws-pips" role="radiogroup" aria-label="@Cap(sk)">
                             @for (int k = 1; k <= lim.MaxSkill; k++)
                             {
                                 int kk = k;
-                                <button type="button" class="@(kk <= v ? "on" : "")" role="radio" aria-checked="@(kk == v ? "true" : "false")" aria-label="@($"{Cap(sk)} {kk}")" title="@($"{Cap(sk)} {kk}: {Counted.Of(kk * (kk + 1) / 2, "point")} in all{(kk == v ? ". Click again for " + (kk - 1) : "")}")" @onclick="() => SetSkill(sk, kk == v ? kk - 1 : kk, lim.MaxSkill)"></button>
+                                <button type="button" class="@(kk <= v ? "on" : "") @(kk == ceil ? "ceil" : kk > ceil ? "past" : "")" role="radio" aria-checked="@(kk == v ? "true" : "false")" aria-label="@($"{Cap(sk)} {kk}")" title="@($"{Cap(sk)} {kk}: {Counted.Of(kk * (kk + 1) / 2, "point")} in all{(kk == v ? ". Click again for " + (kk - 1) : "")}")" @onclick="() => SetSkill(sk, kk == v ? kk - 1 : kk, lim.MaxSkill)"></button>
                             }
                         </span>
                     </div>
@@ -219,33 +285,35 @@
                 @foreach (var a in G.Content!.Ancestries.OfTheReach) { var id = a.Id; <button class="chip @(c.Ancestry == id ? "on" : "")" title="@a.Note" @onclick="() => { c.Ancestry = id; c.Face.Portrait = -1; Changed(); }">@a.Name</button> }
             </div>
         </Section>
-        @if (G.Portraits != null && c.Ancestry.Length > 0 && G.Portraits.Faces(c.Sex, c.Ancestry, age) is { Count: > 0 } faces)
+        @* every face painted for the sex chosen, the ancestry chosen first and the rest after it, each group under its name: a face picked
+           from another group sets the house's ancestry with it, so the picture comes first and the ancestry follows it *@
+        @if (G.Portraits != null)
         {
-            <Section Title="Your face" Count="@faces.Count.ToString()" Info="Each face is painted at five ages and grows old with you.">
-                <p class="fr-note hint">@faces.Count faces are painted for @(c.Sex == "female" ? "women" : "men") of the @content.Ancestries.Name(c.Ancestry). Each is painted at five ages and grows old with you.</p>
+            var groups = content.Ancestries.OfTheReach.Select(a => (a, faces: G.Portraits.Faces(c.Sex, a.Id, age))).Where(x => x.faces.Count > 0).OrderBy(x => x.a.Id == c.Ancestry ? 0 : 1).ToList();
+            <Section Title="Your face" Count="@groups.Sum(x => x.faces.Count).ToString()" Info="Every face painted for your sex, by the ancestry of the house. Each is painted at five ages and grows old with you. A face from another ancestry makes it your house's.">
+                <Right><span>@(c.Ancestry.Length == 0 ? "left to the dice" : c.Face.Portrait < 0 ? content.Ancestries.Name(c.Ancestry) + " · a face by the dice" : content.Ancestries.Name(c.Ancestry) + " · face " + (c.Face.Portrait + 1))</span></Right>
+                <ChildContent>
                 <div class="face-pick">
-                    <button class="chip dice @(c.Face.Portrait < 0 ? "on" : "")" title="Let the dice choose among these faces" @onclick="() => { c.Face.Portrait = -1; Changed(); }"><Icon Name="rolling-dices" Tone="@(c.Face.Portrait < 0 ? "brass" : "ivory")" Size="28" /><span class="face-nm">Let the dice choose</span></button>
-                    @for (int i = 0; i < faces.Count; i++) { int k = i; <button class="face @(c.Face.Portrait == k ? "on" : "")" @onclick="() => { c.Face.Portrait = k; Changed(); }" title="face @(k + 1)"><span class="face-img"><img src="@faces[k]" alt="face @(k + 1)" loading="lazy" /></span></button> }
+                    <button class="chip dice @(c.Face.Portrait < 0 ? "on" : "")" title="@(c.Ancestry.Length == 0 ? "Let the dice choose the ancestry and the face" : $"Let the dice choose among the {content.Ancestries.Name(c.Ancestry)}'s faces")" @onclick="() => { c.Face.Portrait = -1; Changed(); }"><Icon Name="rolling-dices" Tone="@(c.Face.Portrait < 0 ? "brass" : "ivory")" Size="28" /><span class="face-nm">Let the dice choose</span></button>
                 </div>
+                @foreach (var (anc, faces) in groups)
+                {
+                    var aid = anc.Id; bool mine = c.Ancestry == aid;
+                    <div class="face-group @(mine ? "on" : "")" data-ancestry="@aid">
+                        <div class="cc-k">@anc.Name<span>@($"{faces.Count} faces")@(mine ? " · your house" : "")</span></div>
+                        <div class="face-pick">
+                            @for (int i = 0; i < faces.Count; i++) { int k = i; bool on = mine && c.Face.Portrait == k; <button class="face @(on ? "on" : "")" @onclick="() => { c.Ancestry = aid; c.Face.Portrait = k; Changed(); }" title="@($"{anc.Name}, face {k + 1}\n{anc.Note}")"><span class="face-img"><img src="@faces[k]" alt="@($"{anc.Name}, face {k + 1}")" loading="lazy" decoding="async" /></span></button> }
+                        </div>
+                    </div>
+                }
+                </ChildContent>
             </Section>
-            @if (G.Portraits.Life(c.Sex, c.Ancestry, c.Face.Portrait) is { Count: > 0 } life)
+            @if (c.Ancestry.Length > 0 && G.Portraits.Life(c.Sex, c.Ancestry, c.Face.Portrait) is { Count: > 0 } life)
             {
                 <Section Title="Across a life" Count="@life.Count.ToString()" Info="The face you chose, as it will be at each age.">
                     <div class="face-life">@foreach (var (when, url) in life) { <figure><img src="@url" alt="@when" loading="lazy" /><figcaption>@when</figcaption></figure> }</div>
                 </Section>
             }
-        }
-        else if (G.Portraits != null)
-        {
-            <Section Title="Your face" Info="Choose an ancestry to choose a face among those painted for it. Left to the dice, your house's ancestry and your face are thrown for you.">
-                <div class="face-pick">
-                    @foreach (var a in G.Content!.Ancestries.OfTheReach)
-                    {
-                        var aid = a.Id; var one = G.Portraits.Faces(c.Sex, aid, age);
-                        @if (one.Count > 0) { <button class="face" data-ancestry="@aid" title="@($"{a.Note}\nChoose a face painted for the {a.Name}'s people.")" @onclick="() => { c.Ancestry = aid; c.Face.Portrait = 0; Changed(); }"><span class="face-img"><img src="@one[0]" alt="@a.Name" loading="eager" decoding="async" /></span><span class="face-nm">@a.Name</span></button> }
-                    }
-                </div>
-            </Section>
         }
     }
     else if (_tab == "house")
@@ -685,7 +753,7 @@
         "Ambitious" => "stairs-goal", "Arrogant" => "podium-winner", "Cruel" => "bleeding-heart", "Honorable" => "medal", "Just" => "scales", "Loyal" => "crowned-heart",
         "Proud" => "crown", "Ruthless" => "plain-dagger", "Vengeful" => "wolf-head",
         "Administrator" => "tied-scroll", "Brilliant" => "smart", "Diplomat" => "dove", "Duelist" => "crossed-sabres", "Greedy" => "coins-pile", "Orator" => "public-speaker",
-        "Paranoid" => "spyglass", "Quartermaster" => "cargo-crate", "Schemer" => "cowled", "Strategist" => "flag-objective", "Tactician" => "compass", _ => "medal"
+        "Paranoid" => "spyglass", "Quartermaster" => "cargo-crate", "Schemer" => "cowled", "Strategist" => "flag-objective", "Tactician" => "compass", _ => Praetoria.Web.Services.CharacterIcons.Extra(trait) ?? "medal"
     };
     public static string AmbitionIcon(string ambition) => ambition switch
     {
@@ -837,6 +905,34 @@
     private static string Text(ChangeEventArgs e) => e.Value?.ToString() ?? "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private void Toggle(List<string> set, string id, int max) { if (!set.Remove(id) && set.Count < max) set.Add(id); }
+    /// <summary>A personality trait: taken back, or taken if there is room and none of the ones held stands against it.</summary>
+    private void TogglePersonality(string id, int max) { var t = G.Content!.Traits; if (!Spec.Nature.Remove(id) && Spec.Nature.Count < max && !Spec.Nature.Any(n => t.Opposed(n, id))) Spec.Nature.Add(id); }
+    private void ToggleGift(string id, int max)
+    {
+        var t = G.Content!.Traits; if (Spec.Gifts.Remove(id)) return; string group = t.Gifts.FirstOrDefault(g => g.Id == id)?.Group ?? "";
+        if (Spec.Gifts.Count < max && !Spec.Gifts.Any(x => group.Length > 0 && t.Gifts.FirstOrDefault(g => g.Id == x)?.Group == group)) Spec.Gifts.Add(id);
+    }
+    private void SetAttribute(string id, int v) { if (v == AttributeSystem.Middle) Spec.Attributes.Remove(id); else Spec.Attributes[id] = v; }
+    private void AllAttributes(int v) { foreach (var a in AttributeSystem.All) SetAttribute(a, v); }
+    private async Task SetCeiling(int budget) { Spec.Budget = budget; Spec.Mode = CustomCharacter.Standard; await SpecChanged.InvokeAsync(Spec); }
+    /// <summary>The person as the game will make them, enough to ask how far each skill can go: the aptitudes and the attributes as they
+    /// will stand, under the id the made person is given, so the bent is the same one the game will use.</summary>
+    private static Character CeilingProbe(CustomCharacter c, ContentDatabase content) => new()
+    {
+        Id = CharacterWorkshop.SelfId, AptitudeTraits = new HashSet<string>(c.Aptitude),
+        Attributes = AttributeSystem.All.ToDictionary(a => a, a => AttributeSystem.Final(content.Traits, c.Attributes, c.Nature, c.Gifts, a))
+    };
+    private static string Signed(int v) => v > 0 ? "+" + v : v < 0 ? "\u2212" + (-v) : "0";
+    /// <summary>A personality tile: a temperament or a nature, shut when it stands against one held or when the room is full.</summary>
+    private RenderFragment PersonalityTile(TraitDef t, CustomCharacter c, int cap) => __builder =>
+    {
+        var traits = G.Content!.Traits; var tid = t.Id; bool on = c.Nature.Contains(tid);
+        string? against = on ? null : c.Nature.FirstOrDefault(n => traits.Opposed(n, tid)); bool full = !on && (against != null || c.Nature.Count >= cap);
+        string fx = t.Mods.Count == 0 ? "" : string.Join(", ", t.Mods.Select(m => $"{traits.Attributes.FirstOrDefault(x => x.Id == m.Key)?.Name ?? m.Key} {Signed(m.Value)}"));
+        string why = against != null ? $"\n{traits.Personality(against)?.Name ?? against} stands against it: put it back first." : full ? $"\nYou have {cap}: put one back first." : "";
+        <PickTile Icon="@TraitIcon(tid)" Label="@t.Name" Kind="nat" On="on" Full="full" Note="@fx"
+                  Tip="@($"[{TraitIcon(tid)}] {t.Name}\n{t.Description}{(fx.Length > 0 ? "\n" + fx : "")}{(t.Opposite.Count > 0 ? "\nStands against " + string.Join(" and ", t.Opposite.Select(o => traits.Personality(o)?.Name ?? o)) + "." : "")}{why}")" OnClick="() => TogglePersonality(tid, cap)" data-trait="@tid" />
+    };
     private void SetSkill(string skill, int to, int max) { int v = Math.Clamp(to, 0, max); if (v == 0) Spec.Skills.Remove(skill); else Spec.Skills[skill] = v; }
     private void AllSkills(int v) { Spec.Skills.Clear(); if (v > 0) foreach (var s in CharacterWorkshop.Skills) Spec.Skills[s] = v; }
     private void ToggleWorld(string sys, int max) { if (!Spec.Worlds.Remove(sys) && Spec.Worlds.Count < max) Spec.Worlds.Add(sys); }
@@ -872,7 +968,7 @@
     private RenderFragment KinCard(KinSpec k, string what, string pid, string label, (string m, string f)? words, string sex, int minAge, int maxAge, Action? remove, string accent, RenderFragment? extra, RenderFragment? head = null) => __builder =>
     {
         var careers = G.Content!.Careers; var traits = G.Content.Traits; bool free = Spec.Mode == CustomCharacter.Free;
-        string service = k.Track.Length > 0 ? k.Track : Spec.Track; int top = Math.Min(WorkshopLimits.For(Spec.Mode).MaxKinRank, careers.MaxRank(service) ?? 0);
+        string service = k.Track.Length > 0 ? k.Track : Spec.Track; int top = Math.Min(WorkshopLimits.For(Spec).MaxKinRank, careers.MaxRank(service) ?? 0);
         bool grown = k.Age >= DynastySystem.AgeOfMajority, stepped = k.Age >= CharacterWorkshop.KinRankAge;
         var nat = traits.Nature.FirstOrDefault(t => t.Id == k.Nature); var gift = traits.Aptitude.FirstOrDefault(t => t.Id == k.Aptitude);
         string openNat = pid + ":nature", openGift = pid + ":gift"; string he = sex == "female" ? "she" : "he", his = sex == "female" ? "her" : "his";
@@ -939,7 +1035,7 @@
     private async Task SetMode(string mode) { Spec.Mode = mode; await SpecChanged.InvokeAsync(Spec); }
     private void SetEra(bool imperium) { Spec.Imperium = imperium; if (imperium) { Spec.Seat = false; Spec.PatronId = ""; } var w = G.BlankWorld(imperium); Spec.Worlds.RemoveAll(s => w.Galaxy!.System(s) == null); }
     private async Task UsePreset(string name) { var spec = CharacterWorkshop.Presets(G.Content!).First(p => p.name == name).spec.Clone(); await SpecChanged.InvokeAsync(spec); }
-    private async Task Randomise() { _dice++; var spec = CharacterWorkshop.Random(G.Content!, (ulong)(_dice * 7919 + Spec.Age), Spec.Mode, G.BlankWorld(Spec.Imperium)); spec.Imperium = Spec.Imperium; if (spec.Imperium) { spec.Seat = false; spec.PatronId = ""; } await SpecChanged.InvokeAsync(spec); }
+    private async Task Randomise() { _dice++; var spec = CharacterWorkshop.Random(G.Content!, (ulong)(_dice * 7919 + Spec.Age), Spec.Mode, G.BlankWorld(Spec.Imperium), Spec.Budget); spec.Imperium = Spec.Imperium; if (spec.Imperium) { spec.Seat = false; spec.PatronId = ""; } await SpecChanged.InvokeAsync(spec); }
     private async Task SaveFile() { try { await JS.InvokeVoidAsync("praetoria.download", "praetoria-character.json", Spec.ToJson()); } catch { } }
     private async Task LoadFile(InputFileChangeEventArgs e)
     {

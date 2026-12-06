@@ -269,7 +269,7 @@ public static class ChoiceStakes
     /// <summary>A trait as said after "one who is": an aptitude is a calling and takes its article ("a Schemer"), a nature does not ("Honorable").</summary>
     private static string TraitWord(EvalContext ctx, string id)
     {
-        var apt = ctx.Content?.Traits.Aptitude.FirstOrDefault(x => x.Id == id); var nat = ctx.Content?.Traits.Nature.FirstOrDefault(x => x.Id == id);
+        var apt = ctx.Content?.Traits.Aptitude.FirstOrDefault(x => x.Id == id); var nat = ctx.Content?.Traits.Personality(id);
         string name = apt?.Name ?? nat?.Name ?? id.Replace('_', ' ');
         return apt != null && !Adjective(name) ? ("AEIOU".Contains(char.ToUpperInvariant(name[0])) ? "an " : "a ") + name : name;
     }

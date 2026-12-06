@@ -104,6 +104,369 @@
       "description": "Battlefield and immediate-engagement cleverness."
     }
   ],
+  "temperament//": "Personality chosen in the creator besides the natures above: each moves the attributes a little, and stands against its opposite (one may not have both). Never dealt to the houses' people by the dice.",
+  "temperament": [
+    {
+      "id": "Brave",
+      "name": "Brave",
+      "description": "Goes first through the breach, and is followed.",
+      "mods": {
+        "valour": 1
+      },
+      "opposite": [
+        "Craven"
+      ]
+    },
+    {
+      "id": "Craven",
+      "name": "Craven",
+      "description": "Lives to fight another day, and knows every way out of a room.",
+      "mods": {
+        "valour": -1,
+        "cunning": 1
+      },
+      "opposite": [
+        "Brave"
+      ]
+    },
+    {
+      "id": "Calm",
+      "name": "Calm",
+      "description": "Slow to anger; the hard years sit lighter.",
+      "mods": {
+        "resolve": 1
+      },
+      "opposite": [
+        "Wrathful"
+      ]
+    },
+    {
+      "id": "Wrathful",
+      "name": "Wrathful",
+      "description": "Quick to anger and quicker to strike.",
+      "mods": {
+        "valour": 1,
+        "resolve": -1
+      },
+      "opposite": [
+        "Calm"
+      ]
+    },
+    {
+      "id": "Diligent",
+      "name": "Diligent",
+      "description": "Reads every page of every report.",
+      "mods": {
+        "intellect": 1
+      },
+      "opposite": [
+        "Lazy"
+      ]
+    },
+    {
+      "id": "Lazy",
+      "name": "Lazy",
+      "description": "Lets others carry the load, and sleeps well for it.",
+      "mods": {
+        "intellect": -1,
+        "resolve": 1
+      },
+      "opposite": [
+        "Diligent"
+      ]
+    },
+    {
+      "id": "Gregarious",
+      "name": "Gregarious",
+      "description": "At home in any crowd, and the life of it.",
+      "mods": {
+        "presence": 1
+      },
+      "opposite": [
+        "Shy"
+      ]
+    },
+    {
+      "id": "Shy",
+      "name": "Shy",
+      "description": "Keeps to the edge of a room, and hears what is said there.",
+      "mods": {
+        "presence": -1,
+        "intellect": 1
+      },
+      "opposite": [
+        "Gregarious"
+      ]
+    },
+    {
+      "id": "Honest",
+      "name": "Honest",
+      "description": "Says what is so, and is believed.",
+      "mods": {
+        "presence": 1,
+        "cunning": -1
+      },
+      "opposite": [
+        "Deceitful"
+      ]
+    },
+    {
+      "id": "Deceitful",
+      "name": "Deceitful",
+      "description": "Says what serves, and is good at it.",
+      "mods": {
+        "cunning": 1,
+        "presence": -1
+      },
+      "opposite": [
+        "Honest"
+      ]
+    },
+    {
+      "id": "Patient",
+      "name": "Patient",
+      "description": "Waits for the moment, however long it takes.",
+      "mods": {
+        "cunning": 1
+      },
+      "opposite": [
+        "Impulsive"
+      ]
+    },
+    {
+      "id": "Impulsive",
+      "name": "Impulsive",
+      "description": "Acts first and thinks on the way.",
+      "mods": {
+        "valour": 1,
+        "cunning": -1
+      },
+      "opposite": [
+        "Patient"
+      ]
+    },
+    {
+      "id": "Generous",
+      "name": "Generous",
+      "description": "Gives freely, and is remembered for it.",
+      "mods": {
+        "presence": 1
+      },
+      "opposite": [
+        "Frugal"
+      ]
+    },
+    {
+      "id": "Frugal",
+      "name": "Frugal",
+      "description": "Counts every credit twice.",
+      "mods": {
+        "intellect": 1
+      },
+      "opposite": [
+        "Generous"
+      ]
+    },
+    {
+      "id": "Forgiving",
+      "name": "Forgiving",
+      "description": "Lets an old wrong lie.",
+      "mods": {
+        "resolve": 1
+      },
+      "opposite": [
+        "Vengeful"
+      ]
+    },
+    {
+      "id": "Kind",
+      "name": "Kind",
+      "description": "Spares those who can be spared.",
+      "mods": {
+        "presence": 1
+      },
+      "opposite": [
+        "Cruel"
+      ]
+    },
+    {
+      "id": "Humble",
+      "name": "Humble",
+      "description": "Wears rank lightly, and is liked for it.",
+      "mods": {
+        "presence": 1
+      },
+      "opposite": [
+        "Arrogant",
+        "Proud"
+      ]
+    }
+  ],
+  "attributes//": "The six attributes (docs/CHARACTER.md, 'Mind and body'): their names and what they are. Which skills each governs is the engine's (AttributeSystem.Governs). Every person stands at 5 in each unless made otherwise; a character of the player's own making sets them. Above 5 an attribute lifts the ceiling of its skills and the pace they are learnt at, below 5 it lowers both. Vigour bears on health, Resolve on strain.",
+  "attributes": [
+    {
+      "id": "intellect",
+      "name": "Intellect",
+      "description": "A mind for figures, machines and the running of things."
+    },
+    {
+      "id": "presence",
+      "name": "Presence",
+      "description": "How a room turns when you come into it."
+    },
+    {
+      "id": "cunning",
+      "name": "Cunning",
+      "description": "Seeing the knife before it is drawn, and the loophole before the law is read."
+    },
+    {
+      "id": "valour",
+      "name": "Valour",
+      "description": "Nerve under fire, and the will of others to follow it."
+    },
+    {
+      "id": "vigour",
+      "name": "Vigour",
+      "description": "A body that keeps going: health holds longer with age, and illness comes less often."
+    },
+    {
+      "id": "resolve",
+      "name": "Resolve",
+      "description": "Strain sits lighter: what weighs on you weighs less."
+    }
+  ],
+  "gifts//": "Gifts of birth (docs/CHARACTER.md, 'Mind and body'): what a person was born with, good or ill. Each moves the attributes; a good one costs points in a standard start and an ill one gives points back. One of a group at most. Chosen only in the creator.",
+  "gifts": [
+    {
+      "id": "genius",
+      "name": "Genius",
+      "description": "A mind that comes once in a generation.",
+      "mods": {
+        "intellect": 3,
+        "cunning": 1
+      },
+      "cost": 12,
+      "group": "mind"
+    },
+    {
+      "id": "quick",
+      "name": "Quick-witted",
+      "description": "Sees the answer while others are reading the question.",
+      "mods": {
+        "intellect": 1,
+        "cunning": 1
+      },
+      "cost": 5,
+      "group": "mind"
+    },
+    {
+      "id": "slow",
+      "name": "Slow",
+      "description": "Gets there in the end.",
+      "mods": {
+        "intellect": -2,
+        "cunning": -1
+      },
+      "cost": -6,
+      "group": "mind"
+    },
+    {
+      "id": "strong",
+      "name": "Strong",
+      "description": "Broad in the shoulder, and hard to put down.",
+      "mods": {
+        "valour": 2,
+        "vigour": 1
+      },
+      "cost": 7,
+      "group": "build"
+    },
+    {
+      "id": "slight",
+      "name": "Slight",
+      "description": "Small and light, and easily overlooked.",
+      "mods": {
+        "valour": -1,
+        "vigour": -1,
+        "cunning": 1
+      },
+      "cost": -2,
+      "group": "build"
+    },
+    {
+      "id": "hale",
+      "name": "Hale",
+      "description": "Never ill a day in their life.",
+      "mods": {
+        "vigour": 3
+      },
+      "cost": 7,
+      "group": "health"
+    },
+    {
+      "id": "sickly",
+      "name": "Sickly",
+      "description": "Ill every winter, and slow to mend.",
+      "mods": {
+        "vigour": -3
+      },
+      "cost": -6,
+      "group": "health"
+    },
+    {
+      "id": "striking",
+      "name": "Striking",
+      "description": "A face people remember, and stop to look at.",
+      "mods": {
+        "presence": 2
+      },
+      "cost": 6,
+      "group": "looks"
+    },
+    {
+      "id": "plain",
+      "name": "Plain",
+      "description": "A face nobody remembers.",
+      "mods": {
+        "presence": -1,
+        "cunning": 1
+      },
+      "cost": -1,
+      "group": "looks"
+    },
+    {
+      "id": "iron_willed",
+      "name": "Iron-willed",
+      "description": "Nothing breaks them.",
+      "mods": {
+        "resolve": 3
+      },
+      "cost": 6,
+      "group": "will"
+    },
+    {
+      "id": "highly_strung",
+      "name": "Highly strung",
+      "description": "Feels every blow twice.",
+      "mods": {
+        "resolve": -2,
+        "intellect": 1
+      },
+      "cost": -3,
+      "group": "will"
+    },
+    {
+      "id": "keen_eyed",
+      "name": "Keen-eyed",
+      "description": "Misses nothing, near or far.",
+      "mods": {
+        "valour": 1,
+        "cunning": 1
+      },
+      "cost": 5,
+      "group": "eyes"
+    }
+  ],
   "ambitions": [
     {
       "id": "amass_a_fortune",

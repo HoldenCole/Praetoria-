@@ -7,8 +7,8 @@ ability to make OP". It is the first card on the title screen.
 
 | Mode | Rule |
 |---|---|
-| Standard | A budget of 60 points and sensible caps. Strengths are paid for, so the start is fair. |
-| Free | No budget and very high caps. The run is marked as custom in the save and in the saga's epilogue. |
+| Standard (**Points ceiling** on) | A ceiling on the points and sensible caps. Strengths are paid for, so the start is fair. The ceiling is chosen: Hard 40, Standard 60, Generous 90 or Grand 150. |
+| Free (**No limit**) | No ceiling and very high caps, so an overpowered person can be made. The run is marked as custom in the save and in the saga's epilogue. |
 
 A **power rating** is shown in both modes: under 30 points *modest*, to 60 *able*, to 110 *formidable*, to 220
 *overpowered*, above that *absurd*. Begin is disabled while the mode objects to anything, and the objections are listed.
@@ -17,8 +17,9 @@ A **power rating** is shown in both modes: under 30 points *modest*, to 60 *able
 
 | Tab | Dials |
 |---|---|
-| The person | Name, sex, age (16 to 80), service and rank in it, ambition, **where they come from** (one of eight backgrounds, or none), natures, aptitudes, and each of thirteen skills. |
-| The face | Skin, hair, cut, beard, a scar. Anything left on "dice" is thrown from the person as before. Age still greys and lines it. |
+| The person | Name, sex, age (16 to 80), service and rank in it, ambition, **where they come from** (one of eight backgrounds, or none), **personality** (temperaments and natures) and aptitudes. |
+| Mind and body | The **six attributes**, the **gifts of birth**, and each of thirteen skills with the ceiling it can be learnt to. |
+| The face | **Every painted face** for the sex chosen, grouped by the ancestry of the house; a face from another ancestry makes it the house's. The chosen face across a life. |
 | The house | Family name, old or new name, rank, legitimacy, culture, party, colour, all eight goods in the treasury. In the Republic: a seat by the census, a patron. |
 | What it holds | Worlds (any system; a world another house holds is taken from it), hulls, ventures and where they stand. |
 | The family | Spouse (and the house they come from), children, brothers and sisters, and **a father and a mother who may be living**: names, sexes, ages. For each of them of sixteen or more: **their own service, a step in it, a nature and a gift**. |
@@ -45,14 +46,19 @@ Shortcuts: five presets (*The Heir*, *The Officer*, *The New Man*, *The Upstart*
 | A background | what it gives, by this list (Old Blood 9, The Upjumped 4, Merchant Scion 6, Soldier's Child 3, Scholar of the Enclave 10, Ward of the Court 17, Clerk's Child 5, Rim-born 1); never less than −4 |
 | A friend / a rival among the great houses | 2 / −2 |
 
-Natures are free: they are character, and each has its own price in stress during play.
+| An attribute | nothing at 5; above it each step dearer than the last (6 is 2, 7 is 5, 8 is 9); below it 2 back a step |
+| A gift of birth | its own price (Genius 12, Hale 7, Keen-eyed 5…); an ill one gives points back (Sickly 6, Slow 6) |
+
+Personality is free: it is character, and each nature has its own price in stress during play.
 
 ## The caps
 
 | | Standard | Free |
 |---|---|---|
 | A skill | 4 | 10 |
-| Natures / aptitudes | 2 / 2 | 9 / 11 (all of them) |
+| Personality / aptitudes | 3 / 2 | 12 / 11 |
+| An attribute | 2 to 8 | 1 to 15 |
+| Gifts of birth | 3, one of a kind | 6, one of a kind |
 | Rank in the service | 3 | 6 |
 | The house's rank | the third (Legate, or Count) | the fifth; the throne is never a starting rank |
 | Legitimacy | 60 | 100 |
@@ -62,6 +68,41 @@ Natures are free: they are character, and each has its own price in stress durin
 | A relative's step in a service | 2, and none before twenty | 5 |
 | A parent's age | sixteen years more than the head's, to 95 | the same |
 | Credits / other goods / influence | 15,000 / 60 / 10 | 500,000 / 2000 / 200 |
+
+## Mind and body
+
+Built 2026-12-06, when the owner asked for a creator like a great strategy game's: "Attributes, skills, personality", and a
+ceiling on the points with a switch to have no limit.
+
+**Six attributes**, 5 the middle of the Reach. At 5 nothing changes, so everyone else in the game is as before. What is stored
+on the person is the attribute as chosen plus what temperament and gifts add, from 0 to 20.
+
+| Attribute | Governs | What it does |
+|---|---|---|
+| Intellect | administration, economics, engineering, logistics | every two steps from 5 move the ceiling of a skill it governs a step; each step makes it a tenth quicker or slower to learn |
+| Presence | charisma, oratory, diplomacy | the same |
+| Cunning | intrigue, law, tactics | the same |
+| Valour | discipline, gunnery, leadership | the same |
+| Vigour | | the most health an age allows, 3 a step; illness rarer above 5 and commoner below |
+| Resolve | | strain falls a tenth lighter a step above 5, a tenth heavier below; relief is never scaled |
+
+**Personality.** Seventeen temperaments join the natures: Brave and Craven, Calm and Wrathful, Diligent and Lazy, Gregarious
+and Shy, Honest and Deceitful, Patient and Impulsive, Generous and Frugal, Forgiving, Kind and Humble. Each moves an attribute
+or two. Pairs that stand against each other cannot both be held (Forgiving against Vengeful, Kind against Cruel, Humble against
+Arrogant and Proud). The houses' own people are still dealt natures as before.
+
+**Gifts of birth.** Twelve, in six kinds, one of each kind: the mind (Genius, Quick-witted, Slow), the build (Strong,
+Slight), health (Hale, Sickly), looks (Striking, Plain), the will (Iron-willed, Highly strung) and the eyes (Keen-eyed). A gift
+moves the attributes for life and shows on the You window beside the traits.
+
+**Skills** now show how far each can be learnt: five, the person's own bent, three for an aptitude that bears on it, one for
+the brilliant, and the attribute's share. The ceiling is marked on the skill's row.
+
+## The points ceiling
+
+The switch on the creator's header: **Points ceiling** or **No limit**. With the ceiling on, its size is one of four: Hard 40,
+Standard 60, Generous 90, Grand 150. Throw the dice keeps within the ceiling chosen. No limit is the old Free mode: no budget,
+attributes to 15, six gifts, twelve personality traits.
 
 ## How it is built
 

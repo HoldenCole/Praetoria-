@@ -29,7 +29,7 @@
     var promises = Obligations.Of(w, c); int promisesAtRisk = promises.Count(o => o.Tone == "warn");
     int valour = w.Counter(FleetSystem.ValourKey(p.Id)); string style = SetCommandStyleCommand.StyleOf(p);
     // The picture (docs/DASHBOARDS.md): what you are, what state you are in, and what you are best at.
-    int cap = LifeSystem.Cap(p.Age), renown = LifeSystem.Renown(p); string healthName = LifeSystem.HealthName(p);
+    int cap = LifeSystem.Cap(p), renown = LifeSystem.Renown(p); string healthName = LifeSystem.HealthName(p);
     bool ill = p.Flags.Contains(LifeSystem.IllChar), wounded = p.Flags.Contains(LifeSystem.WoundedChar);
     var best = skills.FirstOrDefault(); int bestCeil = best.Key != null ? EducationSystem.Ceiling(p, best.Key) : 0;
     string rankName = track?.RankName(p.CareerRank, w.Era) ?? p.CareerRank.ToString(), trackName = track?.NameIn(w.Era) ?? p.CareerTrack;
@@ -108,6 +108,8 @@
                 <div class="you-traits">
                     @foreach (var t in m.Character.Nature) { <div class="you-trait" title="@($"[{TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile nat"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
                     @foreach (var t in m.Character.Aptitude) { <div class="you-trait" title="@($"[{TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile apt"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
+                    @* gifts of birth (docs/CHARACTER.md, "Mind and body"): what this person was born with, good or ill *@
+                    @foreach (var g in p.Gifts.OrderBy(x => x, StringComparer.Ordinal)) { var gd = G.Content!.Traits.Gifts.FirstOrDefault(x => x.Id == g); <div class="you-trait" data-gift="@g" title="@($"[{TraitIcon(g)}] {gd?.Name ?? g}, a gift of birth\n{gd?.Description}")"><span class="you-tile gift @((gd?.Cost ?? 0) < 0 ? "ill" : "")"><Icon Name="@TraitIcon(g)" Tone="ivory" Size="27" /></span><span>@(gd?.Name ?? g)</span></div> }
                     @if (ambition != null)
                     {
                         <i class="you-tsep" aria-hidden="true"></i>
@@ -116,6 +118,16 @@
                         </div>
                     }
                 </div>
+                @if (p.Attributes.Count > 0)
+                {
+                    <div class="you-attrs" data-you-attrs>
+                        @foreach (var a in AttributeSystem.All)
+                        {
+                            var ad = G.Content!.Traits.Attributes.FirstOrDefault(x => x.Id == a); int av = AttributeSystem.Of(p, a); var gov = AttributeSystem.Governs(a);
+                            <span class="you-attr @(av > AttributeSystem.Middle ? "up" : av < AttributeSystem.Middle ? "down" : "")" data-attr="@a" title="@($"[{CharacterIcons.Attribute(a)}] {ad?.Name ?? a}: {av}, {AttributeSystem.Word(av)}\n{ad?.Description}{(gov.Length > 0 ? $"\nGoverns {string.Join(", ", gov)}: their ceiling {Signed((av - AttributeSystem.Middle) / 2)} and learning at {100 + (av - AttributeSystem.Middle) * 10}%." : a == AttributeSystem.Vigour ? $"\nThe most health your age allows {Signed((av - AttributeSystem.Middle) * 3)}." : $"\nStrain lands at {Math.Max(0, 100 - (av - AttributeSystem.Middle) * 10)}%.")}")"><Icon Name="@CharacterIcons.Attribute(a)" Tone="@(av > AttributeSystem.Middle ? "brass" : "ivory")" Size="16" /><b>@av</b><i>@(ad?.Name ?? a)</i></span>
+                        }
+                    </div>
+                }
                 <div class="you-kin">
                     @foreach (var (who, label, heir, kinTip) in kin.Take(4))
                     {
@@ -305,8 +317,9 @@
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
     private static string Pc(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
     public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
-    private string TraitDesc(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Description ?? "";
+    private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Temperament).Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;
+    private string TraitDesc(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Temperament).Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Description ?? "";
+    private static string Signed(int v) => v > 0 ? "+" + v : v < 0 ? "\u2212" + (-v) : "unchanged";
     /// <summary>The glyph of a skill (docs/VISUAL_SYSTEM.md 8.4).</summary>
     public static string SkillIcon(string skill) => skill switch
     {
@@ -320,7 +333,7 @@
         "Ambitious" => "stairs-goal", "Arrogant" => "podium-winner", "Cruel" => "bleeding-heart", "Honorable" => "medal", "Just" => "scales", "Loyal" => "crowned-heart",
         "Proud" => "crown", "Ruthless" => "plain-dagger", "Vengeful" => "wolf-head", "Administrator" => "tied-scroll", "Brilliant" => "smart", "Diplomat" => "dove",
         "Duelist" => "crossed-sabres", "Greedy" => "coins-pile", "Orator" => "public-speaker", "Paranoid" => "spyglass", "Quartermaster" => "cargo-crate",
-        "Schemer" => "cowled", "Strategist" => "flag-objective", "Tactician" => "compass", _ => "medal"
+        "Schemer" => "cowled", "Strategist" => "flag-objective", "Tactician" => "compass", _ => Praetoria.Web.Services.CharacterIcons.Extra(trait) ?? "medal"
     };
     /// <summary>The glyph of an ambition (docs/VISUAL_SYSTEM.md 8.5).</summary>
     public static string AmbitionIcon(string id) => id switch

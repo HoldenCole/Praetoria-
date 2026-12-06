@@ -36,6 +36,12 @@ public sealed class Character
 
     public Dictionary<string, int> Skills { get; set; } = new();
 
+    /// <summary>The six attributes (docs/CHARACTER.md, "Mind and body"), as made in the creator. One not set stands at 5, as every
+    /// person of the houses does; <see cref="Systems.AttributeSystem"/> adds what temperament and gifts of birth do to them.</summary>
+    public Dictionary<string, int> Attributes { get; set; } = new();
+    /// <summary>Gifts of birth, good or ill: Genius, Strong, Sickly and the rest (content/traits, "gifts").</summary>
+    public HashSet<string> Gifts { get; set; } = new();
+
     public int Stress { get; set; }
     public string Ambition { get; set; } = "";
 

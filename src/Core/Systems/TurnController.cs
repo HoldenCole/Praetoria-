@@ -205,7 +205,7 @@ public sealed class TurnController
         _npcAi = new NpcAi { ShipClasses = content.ShipClasses, Titles = content.Titles, Policies = content.Policies, Nations = content.Nations, Trade = content.Trade, VentureTrade = _ventures, Exchange = _companies, Orders = _orders, HoldingCatalogForFounding = content.Holdings, Progression = _progression };
         _dynasty = new DynastySystem { Content = content };
         _ambitions = new AmbitionSystem(content.Businesses, content.Holdings, content.Titles, content.Careers);
-        if (world.Counter("health_opened") == 0) { world.WorldCounters["health_opened"] = 1; foreach (var c in world.Characters.Values) c.Health = Math.Min(c.Health, LifeSystem.Cap(c.Age)); }   // nobody opens a saga haler than their years allow
+        if (world.Counter("health_opened") == 0) { world.WorldCounters["health_opened"] = 1; foreach (var c in world.Characters.Values) c.Health = Math.Min(c.Health, LifeSystem.Cap(c)); }   // nobody opens a saga haler than their years allow
         WealthSystem.Seed(world);   // the old names come with something handed down, once
         _household = new HouseholdSystem(content.Holdings, content.Businesses, content.Titles, content.Trade, content.Fleets.FuelHullsPerUnit) { Policies = content.Policies, Lean = (lw, m, id) => _senate.Lean(lw, m, id) };
         // Every marriage the world opens with gets its record, without fanfare. Once only: a save resumed mid-year must not

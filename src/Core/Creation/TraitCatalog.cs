@@ -6,6 +6,15 @@ public sealed class TraitDef
     public string Id { get; init; } = "";
     public string Name { get; init; } = "";
     public string Description { get; init; } = "";
+    /// <summary>For a temperament or a gift of birth: what it does to the attributes (docs/CHARACTER.md, "Mind and body").</summary>
+    public IReadOnlyDictionary<string, int> Mods { get; init; } = new Dictionary<string, int>();
+    /// <summary>For a temperament: the traits it stands against; one may not have both.</summary>
+    public IReadOnlyList<string> Opposite { get; init; } = Array.Empty<string>();
+    /// <summary>For a gift of birth: its price in points in a standard start (an ill one is negative), and its group (one of a group at most).</summary>
+    public int Cost { get; init; }
+    public string Group { get; init; } = "";
+    /// <summary>For an attribute: the skills it governs.</summary>
+    public IReadOnlyList<string> Skills { get; init; } = Array.Empty<string>();
 }
 
 /// <summary>
@@ -21,6 +30,12 @@ public sealed class TraitCatalog
     public IReadOnlyList<TraitDef> Ambitions { get; }
     /// <summary>The later ambitions: offered to a head whose ambition is won, never chosen at creation nor drawn for a relative (round 2, B-21).</summary>
     public IReadOnlyList<TraitDef> Later { get; private init; } = Array.Empty<TraitDef>();
+    /// <summary>The creator's personality besides the natures: each moves the attributes and has an opposite. Never dealt by the dice,
+    /// so the houses' people keep the natures they always had.</summary>
+    public IReadOnlyList<TraitDef> Temperament { get; init; } = Array.Empty<TraitDef>();
+    /// <summary>The six attributes, and the gifts of birth (docs/CHARACTER.md, "Mind and body").</summary>
+    public IReadOnlyList<TraitDef> Attributes { get; init; } = Array.Empty<TraitDef>();
+    public IReadOnlyList<TraitDef> Gifts { get; init; } = Array.Empty<TraitDef>();
 
     public TraitCatalog(IEnumerable<TraitDef> nature, IEnumerable<TraitDef> aptitude, IEnumerable<TraitDef> ambitions)
     {
@@ -38,7 +53,13 @@ public sealed class TraitCatalog
         new(Array.Empty<TraitDef>(), Array.Empty<TraitDef>(), Array.Empty<TraitDef>());
 
     public bool IsEmpty => Nature.Count == 0 && Aptitude.Count == 0 && Ambitions.Count == 0;
-    public bool IsNature(string id) => Nature.Any(t => t.Id == id);
+    public bool IsNature(string id) => Nature.Any(t => t.Id == id) || Temperament.Any(t => t.Id == id);
+    public bool IsTemperament(string id) => Temperament.Any(t => t.Id == id);
+    public bool IsGift(string id) => Gifts.Any(t => t.Id == id);
+    /// <summary>A nature or a temperament by its id: every trait of personality the creator offers.</summary>
+    public TraitDef? Personality(string id) => Nature.FirstOrDefault(t => t.Id == id) ?? Temperament.FirstOrDefault(t => t.Id == id);
+    /// <summary>Whether two traits of personality stand against each other.</summary>
+    public bool Opposed(string a, string b) => (Personality(a)?.Opposite.Contains(b) ?? false) || (Personality(b)?.Opposite.Contains(a) ?? false);
     public bool IsAptitude(string id) => Aptitude.Any(t => t.Id == id);
     public bool IsAmbition(string id) => Ambitions.Any(t => t.Id == id);
 }

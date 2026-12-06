@@ -59,7 +59,7 @@ public class CustomCharacterTests
     {
         var c = Preset("The Heir"); var w = Blank(c);
         c.Skills["law"] = 5; Assert.Contains(CharacterWorkshop.Problems(c, Content, w), x => x.Contains("law may be 0 to 4"));
-        c.Skills["law"] = 2; c.Treasury["credits"] = 150; c.Hulls = 8; c.Worlds.Add("sorrow"); Assert.Contains(CharacterWorkshop.Problems(c, Content, w), x => x.Contains("over the standard budget"));
+        c.Skills["law"] = 2; c.Treasury["credits"] = 150; c.Hulls = 8; c.Worlds.Add("sorrow"); Assert.Contains(CharacterWorkshop.Problems(c, Content, w), x => x.Contains("over the ceiling of 60"));
         c = Preset("The Heir"); c.Worlds.Add(w.Galaxy!.Capital); Assert.Contains(CharacterWorkshop.Problems(c, Content, w), x => x.Contains("capital"));
         string onlyWorld = w.Houses.Values.Where(h => h.Id != "custom" && w.HoldingsOf(h.Id).Count(x => x.IsPlanet) == 1).Select(h => w.HoldingsOf(h.Id).First(x => x.IsPlanet).SystemId).First(s => s != w.Galaxy.Capital);
         c = Preset("The Heir"); c.Worlds.Add(onlyWorld); Assert.Contains(CharacterWorkshop.Problems(c, Content, w), x => x.Contains("only world"));

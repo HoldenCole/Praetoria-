@@ -66,7 +66,7 @@ public sealed class DynastySystem
             if (!c.Alive) continue;
             c.Age++;
             // a year older, no better than the age allows: the cap the life panel gives falls with the birthday, not a year after it (docs/PERSONA_PLAYTEST.md, D7)
-            if (c.Health > LifeSystem.Cap(c.Age)) c.Health = LifeSystem.Cap(c.Age);
+            if (c.Health > LifeSystem.Cap(c)) c.Health = LifeSystem.Cap(c);
             if (c.Age > AgeOfMajority) c.Flags.Remove(OwnRoadChar);
             if (c.Age == AgeOfMajority) { ComeOfAge(world, c, rng); if (c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, KinOfAgeFlag); }
             if (c.Age == EducationSystem.SchoolAge && c.HouseId == ours && c.Id != world.ProtagonistId) Mark(world, SchoolingFlag);
