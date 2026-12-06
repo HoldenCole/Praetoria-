@@ -191,6 +191,9 @@ public sealed class FreeCompany
     /// system: kept with its state, so the card and the peace can say them without the content at hand.</summary>
     public string Captain { get; set; } = "";
     public string Harbour { get; set; } = "";
+    /// <summary>The company's name ("The Free Lances"), kept with its state like its captain, so a line written as it leaves with no fleet
+    /// of its own to name it never prints its id (round 2: "free_lances leave House Ashgrove's service").</summary>
+    public string Name { get; set; } = "";
     /// <summary>The captain's own name, sex and tactics (round 2, I-02): the company's captain commands it in battle as an admiral would,
     /// and the fleet card, the battle window and the staff's chance name and count them.</summary>
     public string CaptainName { get; set; } = "";

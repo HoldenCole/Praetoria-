@@ -981,6 +981,7 @@ public sealed partial class SenateSystem
         foreach (var law in Policies.Laws.Where(l => l.Scope == "senate").OrderBy(l => l.Id, StringComparer.Ordinal))
         {
             if (PolicySystem.OnCooldown(w, PolicySystem.SenateHolder, law.Id) || w.Motions.Any(m => m.Open && m.LawId == law.Id)) continue;
+            if (SenateActs.Dormant(w, law.Id) != null) continue;   // nor a law on elections under a throne, where none is held (round 2, F-02)
             var cur = PolicySystem.ReachOption(w, Policies, law) ?? law.DefaultOption;
             foreach (var o in law.Options.Where(o => o.Id != cur.Id).OrderBy(o => o.Id, StringComparer.Ordinal))
             {

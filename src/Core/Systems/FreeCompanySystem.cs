@@ -44,7 +44,7 @@ public static class FreeCompanySystem
         {
             if (!w.FreeCompanies.ContainsKey(d.Id) && w.Galaxy.System(d.Harbour) != null)
                 w.FreeCompanies[d.Id] = new FreeCompany { Id = d.Id, Ships = d.Ships.ToDictionary(k => k.Key, k => k.Value), HullsKnown = d.Hulls };
-            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) { c.CaptainFactor = CaptainFactor(d); c.Captain = CaptainSays(d); c.Harbour = d.Harbour; c.CaptainName = d.Captain; c.CaptainSex = d.Sex; c.CaptainTactics = d.Tactics; }
+            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) { c.Name = d.Name; c.CaptainFactor = CaptainFactor(d); c.Captain = CaptainSays(d); c.Harbour = d.Harbour; c.CaptainName = d.Captain; c.CaptainSex = d.Sex; c.CaptainTactics = d.Tactics; }
         }
     }
 
@@ -233,7 +233,7 @@ public static class FreeCompanySystem
     /// <summary>The company leaves its employer at once (what <see cref="Leave"/> does, from what its state keeps).</summary>
     private static void LeaveNow(World w, FreeCompany c, string why)
     {
-        var employer = w.House(c.HiredBy); string name = employer?.Name ?? c.HiredBy, harbour = w.Galaxy?.System(c.Harbour)?.Name ?? (c.Harbour.Length > 0 ? c.Harbour : "its harbour"), company = c.Id;
+        var employer = w.House(c.HiredBy); string name = employer?.Name ?? c.HiredBy, harbour = w.Galaxy?.System(c.Harbour)?.Name ?? (c.Harbour.Length > 0 ? c.Harbour : "its harbour"), company = c.Name.Length > 0 ? c.Name : "A free company";
         if (FleetOf(w, c) is { } f)
         {
             company = f.Name;

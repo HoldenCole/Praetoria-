@@ -104,6 +104,9 @@ public class CouncilTests
         var (tc, w, house, me, ctx) = Start(); house.Treasury.Credits = 300;
         me.Age = 50; me.Health = 100;   // the Old Lion is 68: a head who lives the fourteen years, whichever reports the years bring
         var adv = Give(tc, w, house, me, ctx, HouseholdSystem.Advocate); var chan = Give(tc, w, house, me, ctx, HouseholdSystem.Chancellor);
+        // and the two who hold the posts, for the same reason (round 2, after the late game's merge: the chancellor, Helene Castellan, 62,
+        // died in the first year, and fourteen years passed with nobody in the post)
+        foreach (var holder in new[] { adv.HolderId, chan.HolderId }.Select(w.Char).OfType<Character>()) { holder.Age = Math.Min(holder.Age, 45); holder.Health = 100; }
         int pleaded = 0, declared = 0;
         for (int y = 0; y < 14; y++)
         {

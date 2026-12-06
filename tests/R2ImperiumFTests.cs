@@ -100,7 +100,8 @@ public class R2ImperiumFTests
             Assert.DoesNotContain(w.Offices, o => Content.Offices.Def(o.OfficeId)?.Elected == true);
             Assert.DoesNotContain(YearMoments.For(w, Content), x => x.Kind == YearMoments.Consul);
             // F-02: no Act on a law of elections is moved where none is held
-            Assert.DoesNotContain(w.Motions, x => x.Open && SenateActs.ElectionLaws.Contains(x.LawId));
+            var dormant = w.Motions.Where(x => x.Open && SenateActs.ElectionLaws.Contains(x.LawId)).ToList();
+            Assert.True(dormant.Count == 0, string.Join("; ", dormant.Select(x => $"year {y}: {x.Kind} on {x.LawId} ({x.LawOption}) by {x.ProposerHouseId}, moved in year {x.ProposedTurn}")));
             // F-10: the Senate grants no powers and commissions nobody under a throne
             Assert.DoesNotContain(w.Motions, x => x.Open && x.Kind is "emergency" or "for_life" or "commission");
             foreach (var line in YearInBrief.For(w, Content)) Plain(line.Text);

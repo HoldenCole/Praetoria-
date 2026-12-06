@@ -399,7 +399,10 @@ public class R1EconomyFTests
         {
             var (price, refusal) = vs.Ask(w, b, mine); int earn = vs.EarningsFor(w, b, mine);
             if (refusal != null || earn <= 0 || price <= vs.Salvage(b)) continue;
-            priced++; Assert.InRange(price / (double)earn, VentureSystem.FairLeastYears - 0.01, VentureSystem.FairMostYears + 0.01);
+            // round 2, K-05: what enlarging it would add to what it earns (less what enlarging costs) is part of the price; the rest is
+            // six to ten years of what it earns as it stands
+            int more = vs.Enlarging(w, b, mine);
+            priced++; Assert.InRange((price - more) / (double)earn, VentureSystem.FairLeastYears - 0.01, VentureSystem.FairMostYears + 0.01);
         }
         Assert.True(priced > 0, "no venture of another house had a price");
     }

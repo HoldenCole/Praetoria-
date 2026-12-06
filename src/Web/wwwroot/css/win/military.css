@@ -576,8 +576,11 @@
 .bt-result.even h3 { color: var(--ink); }
 /* round 2, G-01 and G-09: the result in one line under the final strip, where the beaten went, then each round's prose with its sums
    folded under "The sums"; "Show the sums" at the foot opens them all (and is remembered), at the far left of the foot */
-.bt-result h3.bt-head { margin: 0 0 .4rem; }
-.bt-result .bt-tally { font: 400 1rem/1.3 var(--f-ui); color: var(--ink); }
+/* the result's head is one line of words, the tally after it: not the windows' flex heading with its rule, whose gap put a space before the colon
+   ("THE DAY IS THEIRS : 1 OF YOURS SUNK") and set the tally's sentence in capitals */
+.bt-result h3.bt-head { display: block; margin: 0 0 .4rem; }
+.bt-result h3.bt-head::after { display: none; }
+.bt-result .bt-tally { font: 400 1rem/1.3 var(--f-ui); color: var(--ink); text-transform: none; letter-spacing: 0; }
 .bt-result .bt-back, .bt-result .bt-burning { color: var(--ink); }
 .bt-log { list-style: none; padding-left: 0; }
 .bt-log > li { margin-top: .5333rem; padding-top: .5333rem; border-top: 1px solid rgba(255,255,255,.06); }
