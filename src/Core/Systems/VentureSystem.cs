@@ -297,13 +297,29 @@ public sealed class VentureSystem
         RegardBook.Move(w, founder.Id, head.Id, -((b.LosingYears > 0 ? SoldFailingRegard : SoldOverRegard)), RegardBook.Venture);
         w.Log($"{founder.Name} founded the {b.Name}; {Money.Credits(cut)} of its price are {Pronoun.Hers(founder)}, and {Pronoun.He(founder)} {Pronoun.Is(founder)} {(b.LosingYears > 0 ? "sorry" : "not glad")} to see it go.");
     }
-    /// <summary>The year's earnings of every venture that is someone's own are paid over to them, as far as the treasury goes.
-    /// One whose holder is dead or has left the house is the house's again unless a will has said otherwise.</summary>
+    /// <summary>Whether a venture is the head's own, apart from the house (docs/WEALTH.md, W10): its earnings go to the head's purse
+    /// and never through the treasury, so the house's ledger leaves it out and the purse's year ahead has it (the economic player's E-04:
+    /// "paid to my purse and still listed in the house's coin in").</summary>
+    public static bool OwnOfHead(World w, Business b) =>
+        HolderOf(w, b) is { } holder && w.House(b.OwnerId) is { } house && Economy.HeadOf(w, house)?.Id == holder.Id;
+    /// <summary>What a venture of the head's own puts into the purse as the year turns: what it earns, or of a loss as much as the purse
+    /// holds; what the purse cannot bear of a loss falls on the treasury, and is named in the year's book.</summary>
+    public static int OwnEarnings(int earned, int purse) => earned >= 0 ? earned : -Math.Min(-earned, Math.Max(0, purse));
+
+    /// <summary>The year's earnings of every venture that is someone's own are paid over to them, as far as the treasury goes; the
+    /// head's own are paid straight into the purse (<see cref="OwnOfHead"/>). One whose holder is dead or has left the house is the house's
+    /// again unless a will has said otherwise.</summary>
     public void PayHolders(World w)
     {
         foreach (var b in w.Businesses.Values.Where(b => b.HeldById.Length > 0).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             var holder = HolderOf(w, b); var owner = w.House(b.OwnerId); if (holder == null || owner == null) { b.HeldById = ""; continue; }
+            if (OwnOfHead(w, b))
+            {
+                int made = Earnings(w, b), kept = OwnEarnings(made, holder.Purse); holder.Purse += kept; if (kept > 0) Bump(w, HeldIncomeCounter, kept);
+                if (made < kept) { owner.Treasury.Credits -= kept - made; Presentation.TurnStages.Note(w, owner, $"The loss of the {b.Name}, your own, beyond what your purse held", made - kept); }
+                continue;
+            }
             int earned = Math.Max(0, Earnings(w, b)), pay = Math.Min(earned, Math.Max(0, owner.Treasury.Credits));
             if (owner.Id == w.Protagonist?.HouseId) Presentation.TurnStages.Unpaid(w, "holders", (long)(earned - pay) * Money.PerUnit);
             if (pay <= 0) continue;
@@ -337,6 +353,7 @@ public sealed class VentureSystem
             bool ours = x == w.Protagonist?.HouseId || y == w.Protagonist?.HouseId;
             if (war.Lead(x) <= -beatenBy) { Bump(w, ClaimsForfeitCounter, claim); if (ours) w.Log($"{claimant.Name}'s bill of {Money.Credits(claim)} for what was sacked is struck out of the peace: the beaten do not present bills."); continue; }
             int pay = Math.Min(claim, Math.Max(0, payer.Treasury.Credits)); payer.Treasury.Credits -= pay; claimant.Treasury.Credits += pay; Bump(w, ClaimsPaidCounter, pay);
+            Presentation.TurnStages.Note(w, claimant, $"By the peace, from {payer.Name}, for the ventures sacked", pay); Presentation.TurnStages.Note(w, payer, $"By the peace, to {claimant.Name}, for the ventures sacked", -pay);
             if (ours) w.Log($"By the peace, {payer.Name} pays {claimant.Name} {Money.Credits(pay)} for the ventures sacked in the war{(pay < claim ? $", of {Money.Show(claim)} claimed" : "")}.");
         }
     }
@@ -462,6 +479,13 @@ public sealed class VentureSystem
 
     public const int FailsAfter = 3, WoundUpPct = 50, PropFloor = 4;
     public const string FailingFlag = "venture_failing", FailedFlag = "venture_failed", FounderFailedChar = "founded_what_failed";
+    /// <summary>A flag kept beside <see cref="FailedFlag"/> for each venture of the player's wound up this year: its name, a bar, and what came
+    /// back, for the alert that names it. Cleared with the flag.</summary>
+    public const string FailedNamePrefix = "venture_failed_name:";
+    /// <summary>The ventures of the player's wound up this year, each with what came back, in the order of their names.</summary>
+    public static IReadOnlyList<(string Name, string Came)> WoundUpThisYear(World w) =>
+        w.WorldFlags.Where(f => f.StartsWith(FailedNamePrefix, StringComparison.Ordinal)).Select(f => f[FailedNamePrefix.Length..]).OrderBy(f => f, StringComparer.Ordinal)
+            .Select(f => f.IndexOf('|') is int i and >= 0 ? (f[..i], f[(i + 1)..]) : (f, "")).ToList();
     public const int BadNameYears = 5, BadNameBidPct = 10, FailMerchants = 3, FailCommons = 1, CarryReserve = 60, SackPlunder = 4, CompanyCarryReserve = 20, CompanyCloseFlowPct = 5;
     public const string SackedFlag = "venture_sacked";
     public const string CarriedByOthersCounter = "ventures_carried_by_others", SoldFailingCounter = "ventures_sold_failing", CompanyCarriedCounter = "company_ventures_carried", CompanyClosedCounter = "company_ventures_closed", SackedCounter = "ventures_sacked", CreditorsCounter = "venture_creditors_paid";
@@ -546,7 +570,7 @@ public sealed class VentureSystem
         {
             if (Hash($"{b.Id}:{w.Turn}:sack") % 2 != 0) continue;
             var owner = w.House(b.OwnerId); w.Businesses.Remove(b.Id); foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
-            if (taker != null) taker.Treasury.Credits += SackPlunder * Math.Max(1, b.Level);
+            if (taker != null) { taker.Treasury.Credits += SackPlunder * Math.Max(1, b.Level); Presentation.TurnStages.Note(w, taker, $"The sack of the {b.Name} of {owner?.Name ?? "another house"}", SackPlunder * Math.Max(1, b.Level)); }
             Bump(w, SackedCounter); sacked++;
             if (owner != null) Bump(w, ClaimKey(owner.Id, conquerorId), SackClaimALevel * Math.Max(1, b.Level));   // written down, to be laid before whoever makes the peace
             var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null; bool theirs = founder is { Alive: true } && owner != null && founder.HouseId == owner.Id;
@@ -561,9 +585,10 @@ public sealed class VentureSystem
         var owner = w.House(b.OwnerId)!; int left = WoundUp(b); w.Businesses.Remove(b.Id);
         // those the house owes are paid before the house is; the people it employed and the merchants it dealt with remember
         int owed = Math.Clamp(owner.Debt, 0, left); owner.Debt -= owed; if (owner.Debt == 0) owner.LenderId = ""; owner.Treasury.Credits += left - owed; if (owed > 0) Bump(w, CreditorsCounter, owed);
+        var keeper = HolderOf(w, b); if (keeper == null) Presentation.TurnStages.Note(w, owner, $"What came back of the {b.Name}, wound up", left - owed);
         PolicySystem.Sway(w, owner.Id, "merchants", -FailMerchants); PolicySystem.Sway(w, owner.Id, "commons", -FailCommons);
         w.WorldCounters[BadNameKey(owner.Id)] = w.Turn + BadNameYears; left -= owed;
-        if (HolderOf(w, b) is { } its && left > 0) { owner.Treasury.Credits -= left; its.Purse += left; }   // what is left of a person's own venture is theirs
+        if (HolderOf(w, b) is { } its && left > 0) { owner.Treasury.Credits -= left; its.Purse += left; Presentation.TurnStages.NotePurse(w, its, $"What came back of the {b.Name}, your own, wound up", left); }   // what is left of a person's own venture is theirs
         foreach (var o in w.Offers.Where(o => o.BusinessId == b.Id).ToList()) w.Offers.Remove(o);
         w.WorldCounters[FailedCounter] = w.Counter(FailedCounter) + 1;
         var founder = b.FounderId.Length > 0 ? w.Char(b.FounderId) : null;
@@ -572,7 +597,12 @@ public sealed class VentureSystem
         if (owner.Id == mine)
         {
             w.WorldFlags.Add(FailedFlag); if (theirs && founder!.Id != w.ProtagonistId) founder.Flags.Add(FounderFailedChar);
-            w.Log($"The {b.Name} has earned nothing for {FailsAfter} years and is wound up. {Money.Credits(left)} come back to {owner.Name}{(owed > 0 ? $", after {Money.Show(owed)} to those the house owes" : "")}{(theirs ? $"; it was {founder!.Name} who founded it" : "")}.");
+            string came = $"{(left > 0 ? Money.Credits(left) + " come" : "Nothing comes")} back to {(keeper != null ? keeper.Id == w.ProtagonistId ? "your purse" : keeper.Name : owner.Name)}{(owed > 0 ? $", after {Money.Show(owed)} to those the house owes" : "")}";
+            w.Log($"The {b.Name} has earned nothing for {FailsAfter} years and is wound up. {came}{(theirs ? $"; it was {founder!.Name} who founded it" : "")}.");
+            // said where the player looks (the New Man's E-16: "wound up with no alert; I found it only in the Chronicle"): the alert names it and
+            // what came back, and the year in brief has the line
+            w.WorldFlags.Add(FailedNamePrefix + $"{b.Name}|{came}");
+            w.Tell("warn", $"Your {b.Name} has earned nothing for {FailsAfter} years and is wound up. {came}.", "exchange:ventures");
         }
         else if (b.SystemId.Length > 0 && w.PlanetHolder(b.SystemId) == mine) w.Log($"The {b.Name} of {owner.Name}, on a world of yours, is wound up after {FailsAfter} years without a profit.");
     }
@@ -581,6 +611,7 @@ public sealed class VentureSystem
     public void Tick(World w)
     {
         w.WorldFlags.Remove(OfferedFlag); w.WorldFlags.Remove(BoughtFlag); w.WorldFlags.Remove(RefusedFirstFlag); w.WorldFlags.Remove(FailingFlag); w.WorldFlags.Remove(FailedFlag); w.WorldFlags.Remove(SackedFlag); w.WorldFlags.Remove(ForeclosedFlag);
+        w.WorldFlags.RemoveWhere(f => f.StartsWith(FailedNamePrefix, StringComparison.Ordinal));
         Reckon(w);
         foreach (var o in w.Offers.ToList())
             if (o.Expires < w.Turn || w.Business(o.BusinessId) is not { } b || b.OwnerId != o.FromHouseId) w.Offers.Remove(o);

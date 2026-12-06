@@ -3,15 +3,20 @@
    whole bundle in words is the tooltip. With Words each figure says its word beside it ("12 credits 20 materials": the persona playtest,
    wish 11), as the shipyard's costs do; the build list's seven columns keep to the glyphs, each named in its column's head and its
    row's tooltip, where a word to each would not fit. *@
-@{ var parts = Resource.All.Where(r => R.Get(r) != 0).ToList(); }
+@{
+    // credits to the single credit, as the top bar says a treasury (the Paradox player's E-11: the yard said 1,300 where the bar said 1,350)
+    var parts = Resource.All.Where(r => r == Resource.Credits ? R.Total != 0 : R.Get(r) != 0).ToList();
+    string Fig(string r) => r == Resource.Credits ? Money.Exact(Math.Abs(R.Total)) : Money.Of(r, Math.Abs(R.Get(r)));
+    long Sign(string r) => r == Resource.Credits ? R.Total : R.Get(r);
+}
 @if (parts.Count == 0) { <span class="ui-mini ui-mute" title="nothing">–</span> }
 else
 {
-    <span class="ui-mini" title="@string.Join(", ", parts.Select(r => $"{(R.Get(r) < 0 ? "−" : Plus ? "+" : "")}{Money.Of(r, Math.Abs(R.Get(r)))} {Resource.Label(r)}"))">
+    <span class="ui-mini" title="@string.Join(", ", parts.Select(r => $"{(Sign(r) < 0 ? "−" : Plus ? "+" : "")}{Fig(r)} {Resource.Label(r)}"))">
         @foreach (var r in parts)
         {
-            int v = R.Get(r);
-            <span class="ui-mini-p"><Icon Name="@r" Tone="@(r == Resource.Credits ? "brass" : "ivory")" Size="12" />@(v < 0 ? "−" : Plus ? "+" : "")@Money.Of(r, Math.Abs(v))@if (Words) { <i class="fw">@FigureWords.Of(r, Money.Of(r, Math.Abs(v)))</i> }</span>
+            long v = Sign(r);
+            <span class="ui-mini-p"><Icon Name="@r" Tone="@(r == Resource.Credits ? "brass" : "ivory")" Size="12" />@(v < 0 ? "−" : Plus ? "+" : "")@Fig(r)@if (Words) { <i class="fw">@FigureWords.Of(r, Fig(r))</i> }</span>
         }
     </span>
 }

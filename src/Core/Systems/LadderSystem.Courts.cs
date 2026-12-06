@@ -121,8 +121,9 @@ public static partial class LadderSystem
             if (accused != null)
             {
                 LegitimacyBook.Move(w, accused, -ConvictLegitimacy, LegitimacyBook.Courts, "Convicted of what one of the house did in office");
-                accused.Treasury.Credits -= fine;
-                if (w.House(d.AgainstId) is { } wronged) wronged.Treasury.Credits += fine; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != accused.Id) chair.Treasury.Credits += fine;
+                accused.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, accused, $"The fine for what {who.Name} did in office, by order of the court", -fine);
+                var finedTo = w.House(d.AgainstId) is { } wronged ? wronged : RegionSystem.CapitalHolder(w) is { } chair && chair.Id != accused.Id ? chair : null;
+                if (finedTo != null) { finedTo.Treasury.Credits += fine; Presentation.TurnStages.Note(w, finedTo, $"The fine {accused.Name} paid by order of the court", fine); }
                 Judged(w, judge.Name, accuser.Id, accused.Id, fine, null, $"{who.Name} {DeedSays(w, offices, d)}, and it was found proved", "charge", set: FineCredits);
             }
             LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25, RegardBook.Suit);

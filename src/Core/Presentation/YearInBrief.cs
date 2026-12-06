@@ -99,6 +99,54 @@ public static class YearInBrief
             new(TurnBesides, close - acted - ledger, "Everything else the turn of the year took or gave: the fleets' keep, the year's shares of what is building, tutors, allowances, the household's keep and wages, fines and damages, dowries, tribute."),
         }, false);
     }
+    /// <summary>The book's self-check for last year (the Paradox player's wish 1: "add a self-check in the ledger: 'this year's book closes to
+    /// the credit'"): where the account opened, each part and each line of the turn besides as the screens show them, and where it closed.
+    /// It closes when the opening and every line add up to the close, the close is what the account held as this year opened, and nothing
+    /// moved outside every part of the turn without a name; otherwise <see cref="Gap"/> and <see cref="Unplaced"/> say by how much. In
+    /// single credits for the treasury, the books' hundreds for the purse.</summary>
+    public sealed record BookCheck(string Account, int Year, long Open, IReadOnlyList<AccountLine> Terms, long Close, long Opened, long Unplaced)
+    {
+        /// <summary>What the opening and the lines come to, less the close: nought when the sum is right.</summary>
+        public long Gap => Open + Terms.Sum(t => t.By) - Close;
+        /// <summary>What the close is short of what the account held as this year opened (nought when they agree).</summary>
+        public long Drift => Opened - Close;
+        public bool Closes => Gap == 0 && Drift == 0 && Unplaced == 0;
+        private string F(long n) => Account == TurnStages.PurseAccount ? Praetoria.Core.Money.Show(n) : Praetoria.Core.Money.Exact(n);
+        /// <summary>The check as one line: "Year XVI's book closes to the credit: 10,305 + 0 + 1,980 − 200 = 12,085, what the treasury held as
+        /// year XVII opened." Or, when it does not, the gap named.</summary>
+        public string Says(string yearName, string nextName)
+        {
+            string sum = F(Open) + string.Concat(Terms.Select(t => (t.By < 0 ? " − " : " + ") + F(Math.Abs(t.By)))) + " = " + F(Open + Terms.Sum(t => t.By));
+            string whose = Account == TurnStages.PurseAccount ? "your purse" : "the treasury";
+            if (Closes) return $"Year {yearName}'s book {(Account == TurnStages.PurseAccount ? "of your purse " : "")}closes to the credit: {sum}, what {whose} held as year {nextName} opened.";
+            var faults = new List<string>();
+            if (Gap != 0) faults.Add($"the lines come to {F(Open + Terms.Sum(t => t.By))} and {whose} closed at {F(Close)}, {F(Math.Abs(Gap))} apart");
+            if (Drift != 0) faults.Add($"{whose} closed at {F(Close)} and held {F(Opened)} as year {nextName} opened, {F(Math.Abs(Drift))} apart");
+            if (Unplaced != 0) faults.Add($"{(Unplaced < 0 ? "−" : "+")}{F(Math.Abs(Unplaced))} moved outside every part of the turn with no name");
+            return $"Year {yearName}'s book {(Account == TurnStages.PurseAccount ? "of your purse " : "")}does not close: {sum}; {string.Join("; ", faults)}.";
+        }
+    }
+    /// <summary>Last year's self-check of the treasury: the opening, your own acts, the turn as foretold, each line of the turn besides, and the
+    /// close. Null before a whole year has been played, or for a year whose turn was played before the forecast was kept.</summary>
+    public static BookCheck? Closes(World w)
+    {
+        if (Accounts(w, Resource.Credits) is not { Foretold: true } acc) return null;
+        var besides = TurnStages.Besides(w, acc.Besides);
+        var terms = new List<AccountLine> { acc.Lines[0], acc.Lines[1] };
+        if (besides.Count > 0) terms.AddRange(besides); else terms.Add(acc.Lines[2]);
+        long opened = (long)w.Counter(OpenKey(Resource.Credits)) * Praetoria.Core.Money.PerUnit + w.Counter(OpenKey(Resource.Coin));
+        return new BookCheck(TurnStages.TreasuryAccount, w.Turn - 1, acc.Open, terms, acc.Close, opened, besides.Count > 0 ? TurnStages.Unplaced(w, TurnStages.TreasuryAccount, acc.Besides) : 0);
+    }
+    /// <summary>Last year's self-check of the head's purse, in the books' hundreds; null when the purse's year was not kept.</summary>
+    public static BookCheck? PurseCloses(World w)
+    {
+        if (PurseBook.Accounts(w) is not { } y) return null;
+        var besides = PurseBook.Besides(w, y);
+        var terms = new List<AccountLine> { new(OwnActs, y.Acts, OwnActsSays), new("As foretold", y.AsForetold, "What the purse was foretold to take in as the year turned.") };
+        if (besides.Count > 0) terms.AddRange(besides); else terms.Add(new AccountLine(TurnBesides, y.Besides, TurnBesidesSays));
+        return new BookCheck(TurnStages.PurseAccount, w.Turn - 1, y.Open, terms, y.Close, PurseBook.OpenedAt(w), besides.Count > 0 ? TurnStages.Unplaced(w, TurnStages.PurseAccount, y.Besides) : 0);
+    }
+
     /// <summary>A part of the accounts as it is written: credits to the single credit, a good as its count, with its sign and the true minus.</summary>
     public static string SaysBy(string resource, long by) => (by > 0 ? "+" : by < 0 ? "−" : "") + Figure(resource, Math.Abs(by));
     /// <summary>A stock as it is written in the accounts: credits to the single credit, the true minus below nought.</summary>

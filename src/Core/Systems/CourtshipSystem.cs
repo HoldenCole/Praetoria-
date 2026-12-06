@@ -520,6 +520,7 @@ public static class CourtshipSystem
             if (giver is { Alive: true }) { own = Math.Clamp(giver.Purse, 0, due - hers); giver.Purse -= own; }
             paid = hers + own + Math.Min(due - hers - own, Math.Max(0, from.Treasury.Credits));
             from.Treasury.Credits -= paid - own - hers; to.Treasury.Credits += paid;
+            Presentation.TurnStages.Note(w, from, $"The dowry of {bride.Name}, to {to.Name}", -(paid - own - hers)); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
             if (paid < due)
             {
                 /* what was agreed and what could be found are two sums, and both are said (docs/PLAYTHROUGH.md, Easy, F9 and F82) */
@@ -591,7 +592,7 @@ public static class CourtshipSystem
         if (theirs != null && theirs.Id != ours.Id)
         {
             Sour(w, Head(w, theirs.Id), Head(w, ours.Id), m.Estranged ? -10 : -25);
-            if (m.Dowry > 0 && m.DowryFrom == theirs.Id) { int back = Math.Min(m.Dowry, Math.Max(0, ours.Treasury.Credits)); ours.Treasury.Credits -= back; theirs.Treasury.Credits += back; }
+            if (m.Dowry > 0 && m.DowryFrom == theirs.Id) { int back = Math.Min(m.Dowry, Math.Max(0, ours.Treasury.Credits)); ours.Treasury.Credits -= back; theirs.Treasury.Credits += back; Presentation.TurnStages.Note(w, ours, $"A dowry given back to {theirs.Name}, the marriage ended", -back); }
         }
         if (deed) Mark(w, DivorcedFlag);
         w.Log($"{who.Name} of {ours.Name} and {spouse.Name} are divorced.{(m.Dowry > 0 && m.DowryFrom == theirs?.Id ? " The dowry goes back." : "")}");

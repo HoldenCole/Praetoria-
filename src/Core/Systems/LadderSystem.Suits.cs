@@ -80,6 +80,12 @@ public static partial class LadderSystem
     private static void Judged(World w, string judge, string winner, string loser, int sum, OfficeBusiness? b, string how, string kind = "suit", int set = 0)
     {
         var mine = w.Protagonist?.HouseId; if (mine == null || (winner != mine && loser != mine)) return;
+        if (kind == "suit" && sum > 0)   // what moved, named in the year's book: a line of the turn besides of its own, not folded into "offices" (the Paradox player's E-01)
+        {
+            string on = how == PraetorTermsHow ? $"On terms before {judge}, praetor" : judge.Length == 0 ? "On terms out of court" : "By order of the court";
+            Presentation.TurnStages.Note(w, w.House(winner), $"{on}, from {w.House(loser)?.Name ?? "another house"}", sum);
+            Presentation.TurnStages.Note(w, w.House(loser), $"{on}, to {w.House(winner)?.Name ?? "another house"}", -sum);
+        }
         w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind });
         if (w.Judgments.Count > 40) w.Judgments.RemoveRange(0, w.Judgments.Count - 40);
     }
@@ -106,8 +112,12 @@ public static partial class LadderSystem
         paid >= owed ? Money.Credits(paid) : paid <= 0 ? $"nothing of the {Money.Credits(owed)} owed, for {whose} treasury was empty" : $"{Money.Credits(paid)} of the {Money.Credits(owed)} owed, for {whose} treasury held no more";
     /// <summary>The house the law is against in a suit: the one that pays on terms out of court.</summary>
     public static string WrongIn(OfficeBusiness b) => b.RightId == b.HouseA ? b.HouseB : b.HouseA;
-    /// <summary>What terms out of court ask: half of what turns on the suit.</summary>
+    /// <summary>What terms out of court ask: half of what turns on the suit, to the hundred below (the books keep hundreds).</summary>
     public static int TermsAsked(OfficeBusiness b) => StakeOf(b) / 2;
+    /// <summary>Terms in words with their sum, so a half that is not quite one is said so (the Paradox player's E-11: "takes half of what the
+    /// law gives it" on 1,500, and 700 paid): "700 credits of the 1,500" with "about half" where the hundreds do not halve.</summary>
+    public static string HalfSays(OfficeBusiness b) =>
+        $"{Money.Credits(TermsAsked(b))}, {(StakeOf(b) % 2 == 0 ? "half" : "about half")} of the {Money.Show(StakeOf(b))}";
     /// <summary>What coming to terms would move now: half of what turns on the suit, or what the paying side holds if that is less. What
     /// "Take terms" offers is what is paid (persona playtest E1: "Take terms +700" paid 200).</summary>
     public static int TermsOf(World w, OfficeBusiness b) => Payable(w.House(WrongIn(b)), TermsAsked(b));

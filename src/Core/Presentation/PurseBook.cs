@@ -13,8 +13,9 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class PurseBook
 {
-    /// <summary>One thing the purse takes in as the year turns: what it is, and by how much, in the books' hundreds.</summary>
-    public sealed record Line(string What, int By);
+    /// <summary>One thing the purse takes in as the year turns: what it is, by how much, in the books' hundreds, and the part of the turn
+    /// that pays it (<see cref="TurnStages.Parts"/>), so what the year booked of it is laid against it and not called the turn besides.</summary>
+    public sealed record Line(string What, int By, string Part = "");
 
     /// <summary>The purse's year just ended (in the books' hundreds): where it stood as the year opened and as it closed; what you did with
     /// it in the year; what the top bar's tooltip foretold it would take in as the year turned; and what the turn did besides (a gift, a
@@ -31,19 +32,20 @@ public static class PurseBook
     /// venture's earnings the treasury cannot then pay is paid in part, and is said in the accounts as besides.</summary>
     public static List<Line> Ahead(World w, Character head, ContentDatabase content, Economy? economy = null)
     {
-        var lines = new List<Line>(); void Add(string what, int by) { if (by != 0) lines.Add(new Line(what, by)); }
+        var lines = new List<Line>(); void Add(string what, int by, string part) { if (by != 0) lines.Add(new Line(what, by, part)); }
         var house = w.House(head.HouseId); if (!head.Alive || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return lines;
-        Add("the pay of your service", WealthSystem.Pay(head));
-        Add("your estates", WealthSystem.EstateIncome(w, head.Id));
+        Add("the pay of your service", WealthSystem.Pay(head), "wealth");
+        Add("your estates", WealthSystem.EstateIncome(w, head.Id), "wealth");
         if (LadderSystem.Active(w, content.Offices) && !head.Flags.Contains(LifeSystem.FrailChar))
             foreach (var m in w.Magistrates.Where(m => m.CharacterId == head.Id).OrderBy(m => m.OfficeId, StringComparer.Ordinal))
-                if (content.Offices.Rung(m.OfficeId) is { Stipend: > 0 } rung) Add($"your stipend as {rung.Name}", rung.Stipend);
-        foreach (var (b, stake) in AmbitionSystem.StakesOf(w, head)) Add($"your stake in the {b.Name}, which you founded", stake);
+                if (content.Offices.Rung(m.OfficeId) is { Stipend: > 0 } rung) Add($"your stipend as {rung.Name}", rung.Stipend, "offices");
+        foreach (var (b, stake) in AmbitionSystem.StakesOf(w, head)) Add($"your stake in the {b.Name}, which you founded", stake, "stakes");
+        // a venture of your own, apart from the house, is paid into the purse and never through the treasury (docs/WEALTH.md, W10)
         if (economy != null)
-            foreach (var b in w.Businesses.Values.Where(b => b.HeldById == head.Id && b.OwnerId == house.Id).OrderBy(b => b.Id, StringComparer.Ordinal))
-                Add($"the earnings of the {b.Name}, your own", Math.Max(0, economy.VentureEarnings(w, b)));
+            foreach (var b in w.Businesses.Values.Where(b => b.HeldById == head.Id && b.OwnerId == house.Id && b.CompanyId.Length == 0).OrderBy(b => b.Id, StringComparer.Ordinal))
+                Add($"the earnings of the {b.Name}, your own", VentureSystem.OwnEarnings(economy.VentureEarnings(w, b), head.Purse), "holders");
         foreach (var (co, n) in CompanySystem.HeldPersonally(w, head.Id))
-            if (co.LastDividend > 0 && co.Shares > 0) Add($"the dividend on your shares in {co.Name}", co.LastDividend * n / co.Shares);
+            if (co.LastDividend > 0 && co.Shares > 0) Add($"the dividend on your shares in {co.Name}", co.LastDividend * n / co.Shares, "wealth");
         return lines;
     }
 
@@ -72,7 +74,9 @@ public static class PurseBook
     public static void MarkActed(World w, ContentDatabase content, Economy? economy)
     {
         var p = w.Protagonist; if (p is not { Alive: true } || w.House(p.HouseId) == null) return;
-        w.WorldCounters[ActedKey] = p.Purse; w.WorldCounters[ForetoldKey] = Ahead(w, p, content, economy).Sum(l => l.By); w.WorldCounters[ActedAtKey] = w.Turn;
+        var ahead = Ahead(w, p, content, economy);
+        w.WorldCounters[ActedKey] = p.Purse; w.WorldCounters[ForetoldKey] = ahead.Sum(l => l.By); w.WorldCounters[ActedAtKey] = w.Turn;
+        TurnStages.ForetellPurse(w, ahead);   // and part by part, so the turn besides of the purse opens into lines as the treasury's does
     }
 
     /// <summary>Called as the year opens: the year just ended is kept as last year's, if one head held the purse through it and the year
@@ -86,6 +90,9 @@ public static class PurseBook
         w.WorldCounters[LastCloseKey] = kept ? p!.Purse : 0;
         w.WorldCounters[OpenKey] = p?.Purse ?? 0; w.WorldCounters[GenKey] = w.Counter("generation"); w.WorldCounters[InKey] = 0; w.WorldCounters[OutKey] = 0;
     }
+
+    /// <summary>What the purse held as this year opened (the close of last year's accounts, when one head held it through).</summary>
+    public static long OpenedAt(World w) => w.Counter(OpenKey);
 
     /// <summary>The purse's year just ended, or null when it was not kept (the first year, a new head, an older save).</summary>
     public static Year? Accounts(World w)
@@ -102,4 +109,8 @@ public static class PurseBook
             : $" Between the purse and the treasury: {(y.IntoTreasury > 0 ? Money.Show(y.IntoTreasury) + " put into the treasury" : "")}{(y.IntoTreasury > 0 && y.FromTreasury > 0 ? ", " : "")}{(y.FromTreasury > 0 ? Money.Show(y.FromTreasury) + " taken from it" : "")}.";
         return $"Last year your purse went from {Money.Show(y.Open)} to {Money.Show(y.Close)}: your own acts {Money.Signed(y.Acts)}, as foretold {Money.Signed(y.AsForetold)}, the turn besides {Money.Signed(y.Besides)}.{moved}";
     }
+
+    /// <summary>The purse's turn besides last year, line by line, in the books' hundreds: what was named (an inheritance, a debt repaid to
+    /// you, a gift), and each part of the turn's change less what the purse was foretold of it. They add up to <see cref="Year.Besides"/>.</summary>
+    public static IReadOnlyList<YearInBrief.AccountLine> Besides(World w, Year y) => TurnStages.PurseBesides(w, y.Besides);
 }

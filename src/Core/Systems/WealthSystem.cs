@@ -227,8 +227,13 @@ public static partial class WealthSystem
             : $"Put {Money.Show(clear)} of your purse into the treasury: enough to bring it above nought."));
         if (purse > 0) list.Add(new(PutAll, "All of your purse", -purse, $"Put all your purse holds, {Money.Show(purse)}, into the treasury."));
         if (purse >= 2) list.Add(new(PutHalf, "Half of your purse", -(purse / 2), $"Put half your purse, {Money.Show(purse / 2)}, into the treasury."));
-        if (held >= 2) list.Add(new(TakeHalf, "Half the treasury", held / 2, $"Take half the treasury, {Money.Show(held / 2)}, into your own purse."));
-        if (held > 0) list.Add(new(TakeAll, "All the treasury", held, $"Take all the treasury's hundreds, {Money.Show(held)}, into your own purse. The odd credits under a hundred stay."));
+        // a half that is a half, or said as about one; the treasury said as the top bar says it (the Paradox player's E-11: "Half the treasury
+        // 200 credits", "All the treasury 500 credits" while it held 550). The purse is kept in whole hundreds, so a sum moved is one.
+        string holds = Money.Held(house.Treasury); bool whole = house.Treasury.Coin == 0;
+        if (held >= 2) list.Add(new(TakeHalf, whole && held % 2 == 0 ? "Half the treasury" : "About half the treasury", held / 2,
+            $"Take {Money.Show(held / 2)} of the {holds} the treasury holds into your own purse: {(whole && held % 2 == 0 ? "half of it" : "about half, for the books move whole hundreds")}."));
+        if (held > 0) list.Add(new(TakeAll, whole ? "All the treasury" : "The treasury's hundreds", held,
+            whole ? $"Take all the treasury holds, {holds}, into your own purse." : $"Take {Money.Show(held)} of the {holds} the treasury holds into your own purse: its whole hundreds. The odd {Money.Coin(house.Treasury.Coin)} stay."));
         return list;
     }
 
@@ -435,12 +440,14 @@ public static partial class WealthSystem
         Mark(w, WillReadFlag);
     }
 
-    /// <summary>Someone of the house other than its head has died: what they had goes to the head.</summary>
+    /// <summary>Someone of the house other than its head has died: what they had goes to the head, the day they die (DynastySystem.Die;
+    /// the old soldier's E-01: "my mother's purse arrived a year after her death"), and is named in the year's book.</summary>
     public static void Lapse(World w, Character dead)
     {
         var house = w.House(dead.HouseId); var head = house != null ? Economy.HeadOf(w, house) : null; if (head == null || head.Id == dead.Id) return;
-        if (dead.Purse < 0 && house != null) house.Treasury.Credits += dead.Purse; else head.Purse += dead.Purse;
-        if (dead.LentHead > 0) { int pay = Math.Clamp(head.Purse, 0, dead.LentHead); head.Purse -= pay; dead.LentHead = 0; dead.LentSince = -1; }
+        if (dead.Purse < 0 && house != null) { house.Treasury.Credits += dead.Purse; Presentation.TurnStages.Note(w, house, $"The debts of {dead.Name}, paid by the house", dead.Purse); }
+        else { head.Purse += dead.Purse; Presentation.TurnStages.NotePurse(w, head, $"Left to you by {dead.Name}", dead.Purse); }
+        if (dead.LentHead > 0) { int pay = Math.Clamp(head.Purse, 0, dead.LentHead); head.Purse -= pay; dead.LentHead = 0; dead.LentSince = -1; Presentation.TurnStages.NotePurse(w, head, $"What you owed {dead.Name}, paid to the estate", -pay); }
         dead.OwesKin = 0; dead.OwesKinId = ""; CompanySystem.Leave(w, dead, head); VentureSystem.Leave(w, dead, null);   // their own venture is the house's again
         dead.Purse = 0; dead.OwesHead = 0; dead.OwesSince = -1; foreach (var item in HeldBy(w, dead.Id)) item.HolderId = head.Id;   // what the dead owed is written off
     }
@@ -474,7 +481,7 @@ public static partial class WealthSystem
             if (c.Purse < 0) { c.Purse -= Math.Max(1, -c.Purse / 10); c.LastSpend = $"Owes {Money.Credits(-c.Purse)}, and it grows."; }
             else if (house.Treasury.Credits < 0 && regard >= 30 && c.Purse >= 6 && (steady || h < 40))
             {
-                int gift = Math.Min(c.Purse / 2, -house.Treasury.Credits); c.Purse -= gift; house.Treasury.Credits += gift;
+                int gift = Math.Min(c.Purse / 2, -house.Treasury.Credits); c.Purse -= gift; house.Treasury.Credits += gift; Presentation.TurnStages.Note(w, house, $"{c.Name} gave the house {Pronoun.His(c)} own money while it was below nought", gift);
                 c.Flags.Add(GaveChar); Mark(w, KinGaveFlag); Regard(w, p, c, 3);
                 c.LastSpend = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house."; w.Log($"{c.Name} puts {Money.Credits(gift)} of {Pronoun.His(c)} own into the treasury of {house.Name}, unasked.");
             }
@@ -542,7 +549,7 @@ public static partial class WealthSystem
                 if (c.Purse <= ScandalAt && (!w.WorldCounters.TryGetValue("scandal:" + c.Id, out int last) || w.Turn - last > 5))
                 {
                     // the creditors come to the house
-                    int taken = Math.Min(-c.Purse, Math.Max(0, house.Treasury.Credits)); house.Treasury.Credits -= taken; c.Purse += taken; LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "The debts of one of the house fell on the house");
+                    int taken = Math.Min(-c.Purse, Math.Max(0, house.Treasury.Credits)); house.Treasury.Credits -= taken; c.Purse += taken; Presentation.TurnStages.Note(w, house, $"The debts of {c.Name}, which {Pronoun.His(c)} creditors brought to the house", -taken); LegitimacyBook.Move(w, house, -2, LegitimacyBook.Family, "The debts of one of the house fell on the house");
                     w.WorldCounters["scandal:" + c.Id] = w.Turn; Mark(w, DebtScandalFlag);
                     w.Log($"{c.Name}'s creditors come to {house.Name} itself{(taken > 0 ? $" and are paid {Money.Credits(taken)} from its treasury" : "")}. It is talked of.");
                 }

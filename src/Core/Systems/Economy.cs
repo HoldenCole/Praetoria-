@@ -136,6 +136,7 @@ public sealed class Economy
         foreach (var b in world.BusinessesOf(houseId))
         {
             if (b.CompanyId.Length > 0 || _ventures.Def(b.Kind) == null) continue;
+            if (head != null && b.HeldById == head.Id && VentureSystem.HolderOf(world, b) != null) continue;   // the head's own, apart from the house: paid to the purse (VentureSystem.OwnOfHead)
             ledger.Add(b.Name, "venture", VentureLine(world, b));
         }
         // patronage (docs/REPUBLIC.md stage 3): a patron keeps its clients, a credit a year each

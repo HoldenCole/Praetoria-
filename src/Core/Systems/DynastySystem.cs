@@ -454,6 +454,7 @@ public sealed class DynastySystem
         Vacancies.Died(world, c);   // the posts of the dead are empty from today: a dead man governs nothing (docs/HOUSEHOLD.md, "Posts a death empties")
 
         if (id == world.ProtagonistId) Succeed(world, c);
+        else WealthSystem.Lapse(world, c);   // what they had is the head's from the day they die, not a year later (the old soldier's E-01)
         ServiceSystem.Died(world, c);   // a command by service ends that day, and is told to the house that has the seat now (docs/MILITARY.md)
     }
 
