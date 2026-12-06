@@ -17,8 +17,21 @@ public sealed class ShipClassDef
     public string? Requires { get; init; }
 }
 
+/// <summary>The battle in words (docs/MILITARY.md, "The battle as a scene"), from /content/fleets/battle_words.json: the names hulls are
+/// given at launch, a class a list; the field before the first round, by what the system holds; and a pool of lines for each round, by
+/// the cards played and the edge, and for the hulls hit and lost. Picked by a hash of the battle and the round, never by chance.</summary>
+public sealed class BattleWords
+{
+    public Dictionary<string, List<string>> HullNames { get; init; } = new();
+    public Dictionary<string, List<string>> Fields { get; init; } = new();
+    public Dictionary<string, List<string>> Rounds { get; init; } = new();
+    public static BattleWords Empty { get; } = new();
+}
+
 public sealed class ShipClassCatalog
 {
+    /// <summary>The battle in words, loaded beside the classes.</summary>
+    public BattleWords Words { get; init; } = BattleWords.Empty;
     private readonly List<ShipClassDef> _defs;
     private readonly Dictionary<string, ShipClassDef> _byId;
     public ShipClassCatalog(IEnumerable<ShipClassDef> defs) { _defs = defs.ToList(); _byId = _defs.ToDictionary(d => d.Id); }

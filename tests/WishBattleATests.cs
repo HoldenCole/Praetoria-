@@ -225,7 +225,7 @@ public class WishBattleATests
         }
         double admiral = Wins(null), poor = Wins(0.2), fair = Wins(0.5), good = Wins(0.9), perfect = Wins(1.0);
         _out.WriteLine($"an even fight won: left to the admiral {100 * admiral:0}%, answering a read true {100 * 0.2:0}% {100 * poor:0}%, 50% {100 * fair:0}%, 90% {100 * good:0}%, always {100 * perfect:0}%");
-        Assert.InRange(admiral, 0.25, 0.5);   // under half: the player here attacks, and at even hulls a tie in what is left goes to the holder
+        Assert.InRange(admiral, 0.25, 0.55);   // about a coin: the player here attacks; a tie in what is left goes to the holder, and with damage carried on the next hull (round 1, D-02) a tie is rare
         Assert.True(good > admiral + 0.1, $"{good} against {admiral}");
         Assert.True(poor < fair && fair < good && good <= perfect + 0.01);
     }
@@ -242,7 +242,8 @@ public class WishBattleATests
         Assert.Contains(why, s => s.Contains("tactics (6) against theirs (2)"));
         foreach (var id in w.Fleets.Values.Where(f => f.OwnerId == foe.Id).Select(f => f.Id)) w.Intel.Remove(id);
         var read = fs.ReadOf(w, b, mine.Id);
-        Assert.Matches(@"^Their admiral favours (the press|the line|skirmish|boarding|torpedoes|withdrawing) \(about \d+ in 10\)$", read.Says);
+        Assert.Matches(@"^Their (admiral favours|captains favour) (the press|the line|skirmish|boarding|torpedoes|withdrawing) \(about \d+ in 10\)$", read.Says);
+        Assert.Equal(b.Other(mine.Id).Unled, read.Says.StartsWith("Their captains favour"));   // a side with no admiral is read as its captains (round 1, D-08)
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+using Praetoria.Core;
+
 namespace Praetoria.Core.State;
 
 /// <summary>
@@ -37,6 +39,36 @@ public sealed class BattleRecord
     /// fought at, the year that opens), and belong to the year that ended, as everything written at a year's end does and as the
     /// chronicle dates them (the playtest of 2026-12, C17).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public int Year => Math.Max(1, Turn - 1);
-    /// <summary>The hulls a side lost: in the battle, and, for the beaten side, what scattered after it.</summary>
-    public int LostBy(string houseId) => (AttackerId == houseId ? AttackerLost : DefenderId == houseId ? DefenderLost : 0) + (WinnerId != houseId && Involves(houseId) ? Scattered : 0);
+    /// <summary>The hulls a side lost: in the battle, and, for the beaten side, what scattered after it. The one figure every screen shows
+    /// (the war gamer's W-3: "the battle box says Oriel lost 4, the record says 3"), with its parts beside it (<see cref="LostSays"/>).</summary>
+    public int LostBy(string houseId) => SunkBy(houseId) + ScatteredBy(houseId);
+    /// <summary>The hulls a side lost in the rounds, and what of its line scattered after it.</summary>
+    public int SunkBy(string houseId) => AttackerId == houseId ? AttackerLost : DefenderId == houseId ? DefenderLost : 0;
+    public int ScatteredBy(string houseId) => WinnerId != houseId && Involves(houseId) ? Scattered : 0;
+    /// <summary>A side's losses in words, the same everywhere: "no hull", "3 hulls", "5 hulls (3 sunk, 2 scattered)".</summary>
+    public string LostSays(string houseId)
+    {
+        int all = LostBy(houseId), sunk = SunkBy(houseId), gone = ScatteredBy(houseId);
+        return all == 0 ? "no hull" : gone == 0 ? Counted.Hulls(all) : $"{Counted.Hulls(all)} ({sunk} sunk, {gone} scattered)";
+    }
+    /// <summary>Hulls taken by each side's prize crews, and the credits of plunder its winner took from the wreck (a nation's fleet beaten).</summary>
+    public int AttackerPrizes { get; set; }
+    public int DefenderPrizes { get; set; }
+    public int PrizesBy(string houseId) => AttackerId == houseId ? AttackerPrizes : DefenderId == houseId ? DefenderPrizes : 0;
+    public int Plunder { get; set; }
+    /// <summary>Each side's line as it joined the battle: the name and the class of each hull, in the order they are lost. The first
+    /// <see cref="AttackerLost"/> of the attacker's were sunk in the rounds, and so on; the battle window draws the line from them.</summary>
+    public List<string> AttackerNames { get; set; } = new();
+    public List<string> DefenderNames { get; set; } = new();
+    public List<string> AttackerClasses { get; set; } = new();
+    public List<string> DefenderClasses { get; set; } = new();
+    /// <summary>The names of the hulls a side lost in the rounds, in the order they went.</summary>
+    public List<string> SunkNames(string houseId) => (AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new()).Take(SunkBy(houseId)).Where(n => n.Length > 0).ToList();
+    /// <summary>The staff's chance in words, its working: each side's weight and what it is made of, and how they combine. Said in the battle
+    /// window before the first round and repeated in the record (the war gamer's W-5: "the box where I choose never shows it").</summary>
+    public string ChanceWhy { get; set; } = "";
+    /// <summary>A side drew off from the battle with nothing lost: its own result, not a defeat (the war gamer's W-25).</summary>
+    public bool DrewOff(string houseId) => Involves(houseId) && WinnerId != houseId && Withdrew.Length > 0 && (Withdrew == "attacker") == (AttackerId == houseId) && LostBy(houseId) == 0;
+    /// <summary>The battle's result for a side in a word: "won", "withdrew" (drew off with nothing lost) or "lost".</summary>
+    public string ResultFor(string houseId) => WinnerId == houseId ? "won" : DrewOff(houseId) ? "withdrew" : "lost";
 }

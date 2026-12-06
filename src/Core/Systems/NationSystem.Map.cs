@@ -340,11 +340,12 @@ public sealed partial class NationSystem
     }
 
     /// <summary>What a victory over a nation on the map pays the house that won it: the nation's wealth for a fleet beaten, twice that for a world taken.</summary>
-    private static void Plunder(World w, string houseId, Nation n, int credits, string what)
+    private static int Plunder(World w, string houseId, Nation n, int credits, string what)
     {
-        if (credits <= 0 || w.House(houseId) is not { } h) return;
+        if (credits <= 0 || w.House(houseId) is not { } h) return 0;
         h.Treasury.Credits += credits; Bump(w, PlunderCounter, n, credits);
         w.Log($"{h.Name} takes {Money.Credits(credits)} of plunder {what}.");
+        return credits;
     }
 
     /// <summary>The nation's last world is taken: it is no more. What it took from the Reach goes back; its fleets scatter; its people are gone.</summary>
@@ -359,15 +360,17 @@ public sealed partial class NationSystem
     }
 
     /// <summary>A battle on the map between a house of the Reach and a nation's: it counts in the war's tally as a battle in the nation's own
-    /// space did, and toward whose triumph it will be.</summary>
-    public static void BattleOnMap(World w, string winner, string loser)
+    /// space did, and toward whose triumph it will be. The credits of plunder the winner took from the wreck, for the battle's result (the war
+    /// gamer's W-21: "400 credits appeared that year with no line").</summary>
+    public static int BattleOnMap(World w, string winner, string loser, string place = "")
     {
+        int taken = 0;
         var lost = w.NationOfHouse(loser); var won = w.NationOfHouse(winner);
         if (lost is { AtWar: true } && w.OfTheReach(winner))
         {
             lost.ScoreReach += ScorePerBattle; lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(winner, lost.Id)] = w.Counter(WinsKey(winner, lost.Id)) + 1;
             Bump(w, MapBattlesCounter, lost); Bump(w, MapWinsCounter, lost); w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
-            Plunder(w, winner, lost, lost.Wealth, "from the wreck of their fleet");
+            taken = Plunder(w, winner, lost, lost.Wealth, place.Length > 0 ? $"from the wreck of their fleet at {place}" : "from the wreck of their fleet");
             if (lost.Commander != null) lost.Commander.Defeats++;
             if (winner == w.Protagonist?.HouseId) Mark(w, "host_beaten_by_us", lost);
         }
@@ -377,6 +380,7 @@ public sealed partial class NationSystem
             Bump(w, MapBattlesCounter, won); w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
             if (won.Commander != null) { won.Commander.Victories++; won.Commander.Skill = Math.Min(9, won.Commander.Skill + 1); if (w.Char(won.Commander.CharacterId) is { } c) c.Skills["tactics"] = Math.Max(c.Skill("tactics"), won.Commander.Skill); }
         }
+        return taken;
     }
 
     /// <summary>A world changes hands between the Reach and a nation. A world of theirs taken counts three in the tally (their capital
