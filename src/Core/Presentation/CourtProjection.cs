@@ -33,6 +33,16 @@ public sealed record BusinessCard(string Id, string Name, string KindName, strin
     public string SaleSays { get; init; } = "";
     /// <summary>What it earned when it was last judged, beside this year's earnings: "" before it has been judged.</summary>
     public string Record { get; init; } = "";
+    /// <summary>What it earns a year at this year's prices, to the single credit, its charter taken: the one yield the card's headline and
+    /// its lines say (the persona loop, round 2, K-04: "+400 credits a year" over "Pays +450 credits · charter 100").</summary>
+    public long EarnsExact { get; init; }
+    /// <summary>By how much and why it earns otherwise than when it was judged, where that is a tenth or more (K-03); "" otherwise.</summary>
+    public string Moved { get; init; } = "";
+    /// <summary>For a venture that swings with the wars and the spiking goods, or whose goods' prices moved: its year over the last five years'
+    /// prices, with this year's figure (K-04); "" where there is no range to show.</summary>
+    public string RangeSays { get; init; } = "";
+    /// <summary>How it swings, in words ("" for one that does not).</summary>
+    public string Swing { get; init; } = "";
 }
 /// <summary>A house that would buy one of your ventures, and what it would pay.</summary>
 public sealed record VentureBid(string HouseId, string HouseName, string Accent, int Price, bool HoldsTheWorld);
@@ -46,13 +56,26 @@ public sealed record ProjectCard(string Id, string Name, string Kind, int TurnsL
     public bool HastenMissed { get; init; }
     public string HastenYear { get; init; } = "";
     public string HastenExtra { get; init; } = "";
+    /// <summary>The shares of its cost paid so far: a year's share is paid as its work begins, so the paying runs a year ahead of the building
+    /// (the persona loop, round 2, K-10: "three quarters paid, half built").</summary>
+    public int SharesPaid { get; init; }
+    /// <summary>Its fate where its world is lost or besieged, with the choice (<see cref="ProjectSystem.FateSays"/>); "" otherwise.</summary>
+    public string Fate { get; init; } = "";
 }
 /// <summary>Another house's venture you could buy, at its asking price, and what it would earn you.</summary>
-public sealed record ForSaleCard(string BusinessId, string Name, string KindName, string OwnerId, string OwnerName, string OwnerAccent, string? SystemName, int Level, int PerYear, int Ask, string? Refusal, string Payback, bool Distressed, bool OnYourWorld);
+public sealed record ForSaleCard(string BusinessId, string Name, string KindName, string OwnerId, string OwnerName, string OwnerAccent, string? SystemName, int Level, int PerYear, int Ask, string? Refusal, string Payback, bool Distressed, bool OnYourWorld)
+{
+    /// <summary>Why one would buy a venture that loses money ("" for one that pays): only one on the buyer's own world is offered (round 2, K-12).</summary>
+    public string Why { get; init; } = "";
+}
 /// <summary>A venture offered to you, until the year is out.</summary>
 public sealed record OfferCard(string Id, string BusinessName, string KindName, string FromName, string? SystemName, int Price, int PerYear, string Reason, string? Refusal);
 /// <summary>The house's assets beyond land: projects under way, ventures for sale in the Reach, offers on the table.</summary>
-public sealed record AssetsCard(IReadOnlyList<ProjectCard> Projects, IReadOnlyList<ForSaleCard> ForSale, IReadOnlyList<OfferCard> Offers);
+public sealed record AssetsCard(IReadOnlyList<ProjectCard> Projects, IReadOnlyList<ForSaleCard> ForSale, IReadOnlyList<OfferCard> Offers)
+{
+    /// <summary>Ventures of other houses that would lose the house money, not offered to it as an investment (round 2, K-12).</summary>
+    public int Losing { get; init; }
+}
 /// <summary>A venture the house could found: a kind in a system, with the reason it cannot (null = it can).</summary>
 public sealed record VentureOption(string DefId, string Name, string Description, string SystemId, string SystemName, string Cost, string? Refusal, int PerYear = 0, string Payback = "", int BuildTurns = 0, string First = "", string Sector = "")
 {
@@ -63,6 +86,10 @@ public sealed record VentureOption(string DefId, string Name, string Description
     public string Shares { get; init; } = "";
     /// <summary>What its earnings swing on, where they do: a war, the peace, a price that is spiking. Empty for a steady trade.</summary>
     public string Swing { get; init; } = "";
+    /// <summary>For a kind that swings or floods: its payback over the last five years' prices, wars and spiking goods ("4 years to never"),
+    /// and the range in words with this year's figure (the persona loop, round 2, K-04); "" where there is no range to show.</summary>
+    public string PaybackSpan { get; init; } = "";
+    public string RangeSays { get; init; } = "";
     /// <summary>The region its system lies in, for the filter (docs/QOL_PLAYTEST.md 9).</summary>
     public string RegionId { get; init; } = "";
     public string RegionName { get; init; } = "";
@@ -88,6 +115,11 @@ public sealed record ClaimOption(string SystemId, string SystemName, int Belt, i
     public bool InReach => Lanes <= 1;
     /// <summary>What a claim staked here now would book in the ledger each year, every good and its keep (<see cref="Economy.ClaimYield"/>).</summary>
     public Resources Yield { get; init; } = new();
+    /// <summary>What staking a claim here costs in credits now, the parts of it in words, and what it would have cost last year and why it
+    /// moved ("" where it held): the price cell and its tooltip (the persona loop, round 2, K-01).</summary>
+    public int Stake { get; init; }
+    public string StakeSays { get; init; } = "";
+    public string StakeWas { get; init; } = "";
     /// <summary>The year's yield in a line, every good it books and its keep as it is taken: "+4 materials, +2 rare earths and +1 exotics
     /// a year; its keep, 100 credits a year, is taken from the treasury" (the economic player's E-05).</summary>
     public string YieldSays => ClaimYieldSays(Yield);
@@ -423,14 +455,17 @@ public static class CourtProjection
                 string expandCost = def.BuildTurns > 1 ? $"{Bundle(def.ExpandCost)} over {def.BuildTurns} years" : Bundle(def.ExpandCost);
                 int earnsNow = eco.VentureEarnings(w, b), price = vs != null ? vs.MarketPrice(w, b) : value;
                 businessCards.Add(new BusinessCard(b.Id, b.Name, def.Name, w.Galaxy?.System(b.SystemId)?.Name, b.Level, def.MaxLevel, delta.IsEmpty() ? "" : SignedBundleExact(delta),
-                    holder != null && holder != house.Id && def.Charter > 0 ? $"{Money.Credits(def.Charter * b.Level)} a year to {w.House(holder)?.Name}" : null, value,
-                    new Option("expand", b.Level >= def.MaxLevel ? "At its height" : enlarging ? "Being enlarged" : ExpandSays(w, eco, content.Trade, house, b, def, lg.Net, expandCost, earnsNow), new ExpandBusinessCommand(p.Id, b.Id, bc).Refusal(ctx)),
+                    eco.CharterPaid(w, b) is > 0 and var charter ? $"{Money.Credits(charter)} a year to {w.House(holder!)?.Name}" : null, value,
+                    new Option("expand", b.Level >= def.MaxLevel ? "At its height" : enlarging ? "Being enlarged" : ExpandSays(w, eco, vs, content.Trade, house, b, def, lg.Net, expandCost, content.Holdings), new ExpandBusinessCommand(p.Id, b.Id, bc).Refusal(ctx)),
                     new Option("sell", $"Sell on the open market for {Money.Credits(price)}", vs == null ? "no market for ventures" : new SellVentureCommand(p.Id, b.Id, "", vs).Refusal(ctx)),
                     Earnings: earnsNow, MarketPrice: price, Bids: bids, CompanyName: b.CompanyId.Length > 0 ? w.Company(b.CompanyId)?.Name : null, Enlarging: enlarging)
                 {
                     WorthSays = vs?.WorthSays(w, b) ?? "", SaleSays = vs?.SaleSays(w, b) ?? "",
                     Record = b.LastJudged < 0 ? "" : b.LastEarned > 0 ? $"When it was judged as year {b.LastJudged} opened it earned {Money.Signed(b.LastEarned)} at that year's prices, and paid its way."
-                        : $"When it was judged as year {b.LastJudged} opened it earned {Money.Signed(b.LastEarned)} at that year's prices: a year without a profit, {b.LosingYears} of {VentureSystem.FailsAfter}. {(earnsNow > 0 ? $"At this year's prices it earns {Money.Signed(earnsNow)}: if they hold, it pays its way when it is judged next." : "At this year's prices it earns nothing either.")}"
+                        : $"When it was judged as year {b.LastJudged} opened it earned {Money.Signed(b.LastEarned)} at that year's prices: a year without a profit, {b.LosingYears} of {VentureSystem.FailsAfter}. {(earnsNow > 0 ? $"At this year's prices it earns {Money.Signed(earnsNow)}: if they hold{(vs?.MayBreak(w, b) is { Length: > 0 } mb ? $" and {mb}" : "")}, it pays its way when it is judged next." : "At this year's prices it earns nothing either.")}",
+                    EarnsExact = (long)Math.Round(Economy.WorthOf(w, delta) * Money.PerUnit), Moved = vs?.WhyMoved(w, b) ?? "", Swing = SwingOf(def),
+                    RangeSays = vs != null && (VentureSystem.Swings(def) || HouseValue.Of(w, content.Trade, house.Id, lg.Net, delta, content.Holdings).Flood.Length > 0) && vs.Range(w, b) is var vr && VentureSystem.Ranges(vr)
+                        ? VentureSystem.RangeSays(vr, 0, Money.SignedExact((long)Math.Round(Economy.WorthOf(w, delta) * Money.PerUnit)), "") : ""
                 });
             }
             if (w.Galaxy != null)
@@ -444,14 +479,18 @@ public static class CourtProjection
                         var (marketYear, _) = vs != null ? vs.Prospectus(w, house.Id, def, sys.Id) : (0, double.PositiveInfinity);
                         // EARNS and PAYS BACK at the price the house would get, after its spread and its own weight, given what it makes (K-01)
                         var pline = vs != null ? vs.ProspectLine(w, house.Id, def, sys.Id) : new Resources();
-                        var sale = vs != null ? HouseValue.Of(w, content.Trade, house.Id, lg.Net, pline) : new SaleWorth(0, 0, "", "");
+                        var sale = vs != null ? HouseValue.Of(w, content.Trade, house.Id, lg.Net, pline, content.Holdings) : new SaleWorth(0, 0, "", "");
                         int perYear = vs != null ? sale.PerYear : 0; double payback = perYear > 0 ? Economy.WorthOf(w, def.Cost) / sale.Worth : double.PositiveInfinity;
+                        // a kind that swings or floods: a range over the last five years' prices, wars and spiking goods (round 2, K-04)
+                        var vr = vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) ? vs.ProspectRange(w, house.Id, def, sys.Id) : (0, 0, 0);
+                        string span = VentureSystem.RangeSays(vr, Economy.WorthOf(w, def.Cost), Money.SignedExact((long)Math.Round(Economy.WorthOf(w, pline) * Money.PerUnit)), double.IsInfinity(payback) ? "never" : Counted.Years((long)Math.Ceiling(payback)));
                         var region = w.Galaxy.Region(sys.RegionId);
                         ventureOptions.Add(new VentureOption(def.Id, def.Name, def.Description, sys.Id, sys.Name, Bundle(def.Cost), refusal, perYear, double.IsInfinity(payback) ? "never, at these prices" : $"{Counted.Years((long)(Math.Ceiling(payback)))}",
                             def.BuildTurns, Bundle(ProjectSystem.Split(def.Cost, def.BuildTurns).First), def.Sector)
                         { Swing = SwingOf(def), RegionId = sys.RegionId, RegionName = region?.Name ?? "", PaybackYears = double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)),
                           Yields = vs != null ? SignedBundleExact(pline) : "", Shares = SharesSaid(def.Cost, def.BuildTurns), MarketPerYear = marketYear, Flood = sale.Flood, SaleSays = sale.Says,
-                          EarnsExact = (long)Math.Round(sale.Worth * Money.PerUnit), MarketExact = (long)Math.Round(Economy.WorthOf(w, pline) * Money.PerUnit) });
+                          EarnsExact = (long)Math.Round(sale.Worth * Money.PerUnit), MarketExact = (long)Math.Round(Economy.WorthOf(w, pline) * Money.PerUnit),
+                          PaybackSpan = span.Length > 0 && vr.years > 0 ? VentureSystem.PaybackSpan(Economy.WorthOf(w, def.Cost), vr) : "", RangeSays = span });
                     }
                 // lanes from the house's own systems, one search from all of them at once: the belts within reach are listed first (docs/QOL_PLAYTEST.md 9)
                 var lanes = new Dictionary<string, int>(StringComparer.Ordinal); var frontier = new Queue<string>();
@@ -460,7 +499,8 @@ public static class CourtProjection
                 bool holdsNone = lanes.Count == 0;
                 foreach (var sys in w.Galaxy.Systems.Values.Where(s => s.Belt > 0).OrderBy(s => s.Id, StringComparer.Ordinal))
                     claimOptions.Add(new ClaimOption(sys.Id, sys.Name, sys.Belt, w.Holdings.Values.Count(h => h.IsClaim && h.SystemId == sys.Id), new StakeClaimCommand(p.Id, sys.Id, content.Holdings, bc).Refusal(ctx),
-                        holdsNone ? -1 : lanes.TryGetValue(sys.Id, out int ln) ? ln : int.MaxValue, w.Holdings.Values.Any(h => h.IsClaim && h.SystemId == sys.Id && h.OwnerId == house.Id)) { Yield = eco.ClaimYield(w, house.Id, sys.Id) });
+                        holdsNone ? -1 : lanes.TryGetValue(sys.Id, out int ln) ? ln : int.MaxValue, w.Holdings.Values.Any(h => h.IsClaim && h.SystemId == sys.Id && h.OwnerId == house.Id))
+                    { Yield = eco.ClaimYield(w, house.Id, sys.Id), Stake = ClaimSystem.StakeCost(w, content.Holdings, bc, sys.Id).Credits, StakeSays = ClaimSystem.StakeSays(w, content.Holdings, bc, sys.Id), StakeWas = ClaimSystem.StakeWas(w, content.Holdings, bc, sys.Id) });
             }
         }
 
@@ -713,16 +753,22 @@ public static class CourtProjection
     /// <summary>What the Expand plate of a venture says (docs/PERSONA_PLAYTEST.md, round 1, K-02: "I paid 3,700 for a number I could not
     /// see"): what the next level costs, what the venture would then earn a year at this year's prices and how much more that is, the
     /// more at the price the house would get for it, and when that pays back what the enlargement costs.</summary>
-    private static string ExpandSays(World w, Economy eco, TradeRules t, House house, Business b, BusinessDef def, Resources houseNet, string expandCost, int earnsNow)
+    private static string ExpandSays(World w, Economy eco, VentureSystem? vs, TradeRules t, House house, Business b, BusinessDef def, Resources houseNet, string expandCost, HoldingCatalog? holdings)
     {
         var next = new Business { Id = b.Id, Name = b.Name, OwnerId = b.OwnerId, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level + 1, Founded = b.Founded, CompanyId = b.CompanyId };
         var now = eco.VentureLine(w, b); var then = eco.VentureLine(w, next); var more = new Resources { Coin = then.Coin - now.Coin };
         foreach (var r in Resource.All) more.Set(r, then.Get(r) - now.Get(r));
-        int earnsNext = eco.VentureEarnings(w, next); var sale = HouseValue.Of(w, t, house.Id, houseNet, more);
+        // to the single credit, as the card's headline says what it earns now (round 2, K-04: one yield on a card)
+        long nowX = (long)Math.Round(Economy.WorthOf(w, now) * Money.PerUnit), nextX = (long)Math.Round(Economy.WorthOf(w, then) * Money.PerUnit);
+        var sale = HouseValue.Of(w, t, house.Id, houseNet, more, holdings); long saleX = (long)Math.Round(sale.Worth * Money.PerUnit);
         double cost = Economy.WorthOf(w, def.ExpandCost); int years = sale.Worth > 0 ? Math.Max(1, (int)Math.Ceiling(cost / sale.Worth - 1e-9)) : 0;
-        return $"Expand to level {b.Level + 1}: {expandCost}; then {Money.Signed(earnsNext)} a year at this year's prices ({Money.Signed(earnsNext - earnsNow)} more"
-            + (sale.PerYear != earnsNext - earnsNow ? $", {Money.Signed(sale.PerYear)} more at the price your house would get" : "") + ")"
-            + (years > 0 ? $", pays back in {Counted.Years(years)}" : ", and it never pays back at these prices") + (sale.Flood.Length > 0 ? ". " + sale.Flood : "");
+        string s = $"Expand to level {b.Level + 1}: {expandCost}; then {Money.SignedExact(nextX)} a year at this year's prices ({Money.SignedExact(nextX - nowX)} more"
+            + (saleX != nextX - nowX ? $", {Money.SignedExact(saleX)} more at the price your house would get" : "") + ")"
+            + (years > 0 ? $", pays back in {Counted.Years(years)}" : ", and it never pays back at these prices");
+        // a venture that swings or floods: the more over the last five years' prices, wars and spiking goods, and its payback as a range
+        if (vs != null && (VentureSystem.Swings(def) || sale.Flood.Length > 0) && vs.MoreRange(w, b) is var mr && VentureSystem.Ranges(mr))
+            s += $". Over the last {Counted.Years(mr.years)}' prices, wars and spiking goods the more would have been {VentureSystem.RangeSaid(mr)} a year, paying back in {VentureSystem.PaybackSpan(cost, mr)}";
+        return s + (sale.Flood.Length > 0 ? ". " + sale.Flood : "");
     }
 
     /// <summary>The same with its credits to the single credit, its odd coin and all ("+750 credits, +2 helium-3"): what a venture's line
@@ -907,11 +953,12 @@ public static class CourtProjection
         var projects = w.ProjectsOf(house.Id).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x =>
         {
             var rush = new RushProjectCommand(p.Id, x.Id);
-            return new ProjectCard(x.Id, x.Name, x.Kind, x.TurnsLeft, x.TurnsTotal, Bundle(x.Paid), Bundle(ProjectSystem.Remaining(x)), x.TurnsLeft > 1 ? Bundle(ProjectSystem.NextInstalment(x)) : "nothing more", x.Paused, x.Stalled,
+            return new ProjectCard(x.Id, x.Name, x.Kind, x.TurnsLeft, x.TurnsTotal, Bundle(x.Paid), Bundle(ProjectSystem.Remaining(x)), x.Paused ? "nothing while it is paused" : x.TurnsLeft > 1 ? Bundle(ProjectSystem.NextInstalment(x)) : "nothing more", x.Paused, x.Stalled,
                 ProjectSystem.RushPremium(w, x), rush.Refusal(ctx), Bundle(ProjectSystem.Refund(x)), x.CompanyId.Length > 0 ? w.Company(x.CompanyId)?.Name : null)
-            { Great = x.Great, Hastened = x.Hastened, HastenMissed = x.Hastened && x.HastenMissedTurn > 0 && x.HastenMissedTurn >= w.Turn - 1, HastenYear = x.Great ? HastenYear(x, content.Holdings.Rules.HastenPct, false) : "", HastenExtra = x.Great ? HastenYear(x, content.Holdings.Rules.HastenPct, true) : "" };
+            { Great = x.Great, Hastened = x.Hastened, HastenMissed = x.Hastened && x.HastenMissedTurn > 0 && x.HastenMissedTurn >= w.Turn - 1, HastenYear = x.Great ? HastenYear(x, content.Holdings.Rules.HastenPct, false) : "", HastenExtra = x.Great ? HastenYear(x, content.Holdings.Rules.HastenPct, true) : "",
+              SharesPaid = Economy.WorthOf(w, x.Cost) is > 0 and var cw ? Math.Min(x.TurnsTotal, (int)Math.Round(x.TurnsTotal * Economy.WorthOf(w, x.Paid) / cw)) : x.TurnsTotal - x.TurnsLeft, Fate = ProjectSystem.FateSays(w, x) };
         }).ToList();
-        var forSale = new List<ForSaleCard>(); var offers = new List<OfferCard>();
+        var forSale = new List<ForSaleCard>(); var offers = new List<OfferCard>(); int losing = 0;
         if (vs != null)
         {
             foreach (var b in w.Businesses.Values.Where(b => b.OwnerId != house.Id && b.CompanyId.Length == 0 && bc.Def(b.Kind) != null).OrderBy(b => b.Id, StringComparer.Ordinal))
@@ -921,9 +968,15 @@ public static class CourtProjection
                 // what it would earn YOU: charters and the world's holder differ by owner
                 var ghost = new Business { Id = b.Id, OwnerId = house.Id, Kind = b.Kind, SystemId = b.SystemId, Level = b.Level };
                 int perYear = (int)Math.Round(Economy.WorthOf(w, vs.Economy.VentureLine(w, ghost)));
-                bool distressed = owner.Treasury.Credits < 0 || owner.Debt > 0;
+                bool distressed = owner.Treasury.Credits < 0 || owner.Debt > 0, onYours = w.PlanetHolder(b.SystemId) == house.Id;
+                // a venture that would lose the buyer money is no investment: not offered, unless it works the buyer's own world, and then
+                // with why one would buy it (the persona loop, round 2, K-12: "Cask Convoy Guard −300 never")
+                if (perYear <= 0 && !onYours) { losing++; continue; }
+                // one the owner will not sell has no price to pay back: its refusal is said, never "+100 never"
+                string payback = refusal != null || ask <= 0 ? "not for sale" : perYear > 0 ? Counted.Years((long)Math.Ceiling((double)ask / perYear)) : "never";
                 forSale.Add(new ForSaleCard(b.Id, b.Name, bc.Def(b.Kind)!.Name, owner.Id, owner.Name, owner.AccentColor, w.Galaxy?.System(b.SystemId)?.Name, b.Level, perYear, ask,
-                    refusal ?? (house.Treasury.Credits < ask ? $"needs {Money.Credits(ask)}" : null), ask > 0 && perYear > 0 ? $"{Counted.Years((long)(Math.Ceiling((double)ask / perYear)))}" : "never", distressed, w.PlanetHolder(b.SystemId) == house.Id));
+                    refusal ?? (house.Treasury.Credits < ask ? $"needs {Money.Credits(ask)}" : null), payback, distressed, onYours)
+                    { Why = perYear <= 0 ? $"It loses money at this year's prices: it is offered because it works your world, so its holder would sooner sell it to you: bought, it is yours to enlarge, or to sell to the open market for what its yards and plant fetch." : "" });
             }
             forSale = forSale.OrderBy(x => x.Refusal != null && !x.Refusal.StartsWith("needs ") ? 1 : 0).ThenByDescending(x => x.Distressed).ThenBy(x => x.PerYear > 0 ? (double)x.Ask / x.PerYear : 999).ThenBy(x => x.BusinessId, StringComparer.Ordinal).Take(14).ToList();
             foreach (var o in w.Offers.Where(o => o.ToHouseId == house.Id).OrderBy(o => o.Id, StringComparer.Ordinal))
@@ -934,7 +987,7 @@ public static class CourtProjection
                     new AcceptVentureOfferCommand(p.Id, o.Id, vs).Refusal(ctx)));
             }
         }
-        return new AssetsCard(projects, forSale, offers);
+        return new AssetsCard(projects, forSale, offers) { Losing = losing };
     }
 
     private static ExchangeCard? BuildExchange(World w, Character p, House house, ContentDatabase content, TurnController tc)

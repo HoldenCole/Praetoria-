@@ -231,7 +231,27 @@ public sealed class MarketSystem
             if (g.Price <= d.Base * rules.SlumpPct / 100.0) { w.WorldFlags.Add("price_slump"); w.WorldFlags.Add("price_slump:" + d.Id); }
         }
         m.LastTick = w.Turn;
+        // the year as a venture's line reads it, kept as long as the prices are, so a venture that swings can say what it would have
+        // earned in each of the last years (the persona loop, round 2, K-04: "a range, at the lowest and highest prices of the last five years")
+        w.WorldCounters[SwingWarsKey(w.Turn)] = Economy.VentureWars(w); w.WorldCounters[SwingSpikesKey(w.Turn)] = Economy.Spikes(w);
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith("swing_", StringComparison.Ordinal) && int.TryParse(k[(k.LastIndexOf(':') + 1)..], out int t) && t <= w.Turn - rules.HistoryKept).ToList()) w.WorldCounters.Remove(k);
     }
+    /// <summary>A good's price <paramref name="years"/> years ago, as the market kept it (0: this year's); null where it was not kept.</summary>
+    public static double? PriceAgo(World w, string good, int years) =>
+        w.Market?.Good(good) is { } g && years >= 0 && g.History.Count > years ? g.History[g.History.Count - 1 - years] : years == 0 && w.Market?.Good(good) is { } now ? now.Price : null;
+    /// <summary>A bundle at the prices of <paramref name="years"/> years ago (this year's for a good whose price was not kept then).</summary>
+    public static double WorthAgo(World w, Resources bundle, int years)
+    {
+        double sum = bundle.Coin / (double)Money.PerUnit;
+        foreach (var r in Resource.All) { int n = bundle.Get(r); if (n != 0) sum += n * (w.Market?.Good(r) != null ? PriceAgo(w, r, years) ?? Economy.WorthOf(w, r) : Economy.WorthOf(w, r)); }
+        return sum;
+    }
+    public static string SwingWarsKey(int turn) => "swing_wars:" + turn;
+    public static string SwingSpikesKey(int turn) => "swing_spikes:" + turn;
+    /// <summary>The wars and the spiking goods of a year gone by, as the market kept them when it reckoned that year's prices; null for a
+    /// year it did not keep (a save from before it did, or before the markets opened).</summary>
+    public static Economy.Times? SwingOf(World w, int turn) =>
+        w.WorldCounters.TryGetValue(SwingWarsKey(turn), out int wars) && w.WorldCounters.TryGetValue(SwingSpikesKey(turn), out int spikes) ? new Economy.Times(wars, spikes) : null;
 
     // the causes a year's move is split into (docs/ECONOMY_MARKET.md, "Why a price moved")
     public const string PartWar = "war", PartFlow = "flow", PartShort = "short", PartStock = "stock", PartOrders = "orders", PartHold = "hold", PartLimit = "limit", PartLag = "lag";
@@ -397,7 +417,7 @@ public sealed class MarketSystem
         var d = t.Market.Good(good); var house = w.House(houseId);
         if (d == null || house == null) return new TradeQuote(0, 0, "not a thing the exchanges deal in");
         if (units <= 0) return new TradeQuote(0, 0, "nothing offered");
-        if (!d.Sell) return new TradeQuote(0, 0, $"{d.Name.ToLowerInvariant()} {(d.Name.EndsWith("s") ? "are" : "is")} not sold on the exchanges" + (d.Id == Resource.Manpower ? ": they will hire crews out to you, and will not buy yours" : ""));
+        if (!d.Sell) return new TradeQuote(0, 0, $"{d.Name.ToLowerInvariant()} {(d.Name.EndsWith("s") ? "are" : "is")} not sold on the exchanges" + (d.Id == Resource.Manpower ? ": hire men out to the free companies instead, on the Exchange's manpower row" : ""));
         if (SenateSystem.Embargoed(w, houseId)) return new TradeQuote(0, 0, "the Senate's embargo closes the exchanges to you");
         if (house.Treasury.Get(good) < units) return new TradeQuote(0, 0, $"you hold only {house.Treasury.Get(good)}");
         var g = Of(w, t.Market).Goods[d.Id];

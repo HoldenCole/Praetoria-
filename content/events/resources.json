@@ -16,7 +16,7 @@
     },
     {
       "id": "the_skimmer_barons", "scene": "world", "tier": "situation", "weight": 7, "repeatable": false,
-      "when": [ { "type": "worldFlag", "flag": "deposit:helium3" }, { "type": "turn", "op": "gte", "value": 2 } ],
+      "when": [ { "type": "worldFlag", "flag": "unskimmed:helium3" }, { "type": "turn", "op": "gte", "value": 2 } ],
       "choices": [
         { "id": "raise_skimmers", "requires": [ { "type": "resource", "resource": "credits", "op": "gte", "value": 8 }, { "type": "resource", "resource": "materials", "op": "gte", "value": 4 } ],
           "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -8 }, { "type": "adjustResource", "resource": "materials", "delta": -4 }, { "type": "adjustResource", "resource": "helium3", "delta": 6 },

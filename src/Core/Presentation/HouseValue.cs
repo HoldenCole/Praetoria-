@@ -27,9 +27,10 @@ public static class HouseValue
     /// would pay for it (its buy price, spread and tariff and all); one it has over is sold, at the price it would get for its whole
     /// surplus sold at once after the spread and its order's weight, less what the surplus fetches without it. Credits are credits; what
     /// the exchanges do not take (clout, men) is worth what the ledger says it is.</summary>
-    public static SaleWorth Of(World w, TradeRules t, string houseId, Resources houseNet, Resources added)
+    public static SaleWorth Of(World w, TradeRules t, string houseId, Resources houseNet, Resources added, HoldingCatalog? holdings = null)
     {
         double worth = added.Coin / (double)Money.PerUnit, market = Economy.WorthOf(w, added); var says = new List<string>(); string flood = "";
+        bool embargoed = SenateSystem.Embargoed(w, houseId);
         foreach (var r in Resource.All)
         {
             int a = added.Get(r); if (a == 0) continue;
@@ -38,13 +39,17 @@ public static class HouseValue
             if (d == null || g == null || t.Market.Goods.Count == 0) { worth += a * Economy.WorthOf(w, r); continue; }
             int net = houseNet.Get(r);
             double v = 0; int shortBy = Math.Max(0, -net), over = Math.Max(0, net);
+            if (a > 0 && r == Resource.Manpower) { var men = Men(w, t, houseId, net, a, holdings); worth += men.worth; says.Add(men.says); continue; }   // K-09
             if (a > 0)
             {
                 int saves = Math.Min(a, shortBy), sold = a - saves;
-                if (saves > 0) v += saves * (d.Buy && !SenateSystem.Embargoed(w, houseId) ? MarketSystem.BuyPrice(w, t, houseId, r) : Economy.WorthOf(w, r));
-                if (sold > 0) v += d.Sell && !SenateSystem.Embargoed(w, houseId) ? SaleOf(w, t, houseId, r, over + sold) - SaleOf(w, t, houseId, r, over) : sold * Economy.WorthOf(w, r);
+                if (saves > 0) v += saves * (d.Buy && !embargoed ? MarketSystem.BuyPrice(w, t, houseId, r) : Economy.WorthOf(w, r));
+                // while an embargo lies on the house, what it has over is kept in store: the exchanges will not buy it (K-08)
+                if (sold > 0) v += embargoed && d.Sell ? 0 : d.Sell ? SaleOf(w, t, houseId, r, over + sold) - SaleOf(w, t, houseId, r, over) : sold * Economy.WorthOf(w, r);
                 double each = v / a, at = Economy.WorthOf(w, r);
-                says.Add($"{a} {Resource.Label(r)} at {Money.Show(each)} a unit{(Math.Abs(each - at) * Money.PerUnit >= 1 ? $" (the market's price is {Money.Show(at)})" : "")}{(saves > 0 && sold == 0 ? ", what you would otherwise buy" : saves > 0 ? $", {saves} of them in place of what you buy" : over > 0 ? $", sold with the {over} you have over" : ", sold")}");
+                says.Add(embargoed && d.Sell && sold > 0
+                    ? $"{a} {Resource.Label(r)}" + (saves > 0 ? $", {saves} of them in place of what you would buy, at {Money.Show(Economy.WorthOf(w, r))} a unit; the other {sold}" : "") + $" worth nothing to you while the Senate's embargo closes the exchanges to you ({Counted.Years(SenateSystem.EmbargoLeft(w, houseId))} more): kept in store"
+                    : $"{a} {Resource.Label(r)} at {Money.Show(each)} a unit{(Math.Abs(each - at) * Money.PerUnit >= 1 ? $" (the market's price is {Money.Show(at)})" : "")}{(saves > 0 && sold == 0 ? ", what you would otherwise buy" : saves > 0 ? $", {saves} of them in place of what you buy" : over > 0 ? $", sold with the {over} you have over" : ", sold")}");
                 double reach = Math.Max(1, g.LastProduction);
                 int pct = (int)Math.Round((over + sold) * 100.0 / (reach + sold));
                 if (sold > 0 && pct >= FloodPct && flood.Length == 0)
@@ -62,6 +67,22 @@ public static class HouseValue
         return new SaleWorth(worth, market, flood, string.Join("; ", says));
     }
 
+    /// <summary>What <paramref name="a"/> more men a year are worth to the house (the persona loop, round 2, K-09): those its worlds can still
+    /// muster at the market's price (held under any edict's ceiling: what it would otherwise pay for men), and those past its muster cap
+    /// at what the brokers pay to hire them out (<see cref="HireOut"/>), for that is all they fetch. <paramref name="net"/> is the house's
+    /// own year's net of men; the cap is its worlds' (with their cities and works where <paramref name="holdings"/> is given).</summary>
+    public static (double worth, string says) Men(World w, TradeRules t, string houseId, int net, int a, HoldingCatalog? holdings = null)
+    {
+        int held = w.House(houseId)?.Treasury.Manpower ?? 0, cap = holdings != null ? Economy.MusterCap(w, houseId, holdings) : Economy.MusterCap(w, houseId);
+        int room = Math.Max(0, cap - held - Math.Max(0, net)), kept = Math.Min(a, room), hired = a - kept;
+        double market = HireOut.MarketPrice(w, t.Market), each = HireOut.UnitPrice(w, t.Market, Math.Max(1, hired));
+        double worth = kept * market + hired * each;
+        string says = hired == 0 ? $"{a} manpower at {Money.Show(market)} a man, the market's price: your worlds can muster {HireOut.Men(room)} more before their cap of {cap}"
+            : kept == 0 ? $"{a} manpower past your worlds' muster cap of {cap}, hired out at {Money.Show(each)} a man (the market's {Money.Show(market)}, less the brokers' cut and the men on their hands)"
+            : $"{a} manpower: {kept} your worlds can still muster, at the market's {Money.Show(market)} a man; the other {hired} past their cap of {cap}, hired out at {Money.Show(each)} a man";
+        return (worth, says);
+    }
+
 
     /// <summary>What <paramref name="units"/> of a good fetch sold in one lot at the start of a year, after the house's spread and the
     /// order's weight, in the books' hundreds (<see cref="MarketSystem.QuoteSell"/> with nothing sold before it).</summary>
@@ -74,9 +95,9 @@ public static class HouseValue
 
     /// <summary>A thing that could be built or founded, at the price the house would get: its year's worth to the house, and its payback
     /// against what it costs at this year's prices.</summary>
-    public static BuildYield ForHouse(World w, TradeRules t, string houseId, Resources houseNet, BuildYield at)
+    public static BuildYield ForHouse(World w, TradeRules t, string houseId, Resources houseNet, BuildYield at, HoldingCatalog? holdings = null)
     {
-        var sale = Of(w, t, houseId, houseNet, at.Net);
+        var sale = Of(w, t, houseId, houseNet, at.Net, holdings);
         return at with { Worth = sale.Worth, AtMarket = at.Worth, Flood = sale.Flood, SaleSays = sale.Says };
     }
 }

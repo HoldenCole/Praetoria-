@@ -39,6 +39,24 @@ public sealed class SellGoodCommand : ICommand
     public void Execute(CommandContext ctx) { MarketSystem.Sell(ctx.World, _trade, HouseOf(ctx.World)!, _good, _units); }
 }
 
+/// <summary>Hire out men the house holds, now (the persona loop, round 2, K-09: "I would still like to choose to sell before the cap"): the
+/// brokers pay the hire price (<see cref="HireOut"/>), which falls as more men are on their hands across the Reach.</summary>
+public sealed class HireOutMenCommand : ICommand
+{
+    private readonly int _units; private readonly TradeRules _trade;
+    public HireOutMenCommand(string actorId, int units, TradeRules trade) { ActorId = actorId; _units = Math.Max(1, units); _trade = trade; }
+    public string ActorId { get; }
+    public string Describe() => $"hire out {HireOut.Men(_units)}";
+    /// <summary>In the player's words, with what the brokers pay to the single credit.</summary>
+    public string Said(World w) => Refusal(w) == null ? $"hire out {HireOut.Men(_units)} for {Money.Exact(Fetch(w))} credits" : Describe();
+    private House? HouseOf(World w) => w.Char(ActorId) is { Alive: true } c ? w.House(c.HouseId) : null;
+    public long Fetch(World w) => HireOut.FetchExact(w, _trade.Market, _units);
+    public string? Refusal(World w) => HireOut.Refusal(w, HouseOf(w), _units);
+    public string? Refusal(CommandContext ctx) => Refusal(ctx.World);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => HireOut.Hire(ctx.World, HouseOf(ctx.World)!, _trade.Market, _units);
+}
+
 /// <summary>Buy, in one click, the goods a thing needs and the house lacks (docs/QOL_PLAYTEST.md 20: "buy the shortfall on a plate locked
 /// for want of goods"): one order a good on the Exchange, at the price the house pays. Refused when a good cannot be had, or the treasury
 /// could not then pay the credits the thing costs as well.</summary>

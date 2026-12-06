@@ -26,7 +26,7 @@ public sealed record VentureProspect(string Name, string SystemName, long EarnsE
         var ahead = YearAhead.For(w, content.Holdings, eco, tc.Fleets, house, content.Trade, tc.Household);
         var net = (ahead?.Ledger ?? eco.Compute(w, house.Id, tc.Fleets)).Net;
         var line = vs.ProspectLine(w, house.Id, def, systemId);
-        var sale = HouseValue.Of(w, content.Trade, house.Id, net, line);
+        var sale = HouseValue.Of(w, content.Trade, house.Id, net, line, content.Holdings);
         double payback = sale.PerYear > 0 ? Economy.WorthOf(w, def.Cost) / sale.Worth : double.PositiveInfinity;
         return new VentureProspect(def.Name, w.Galaxy?.System(systemId)?.Name ?? systemId, (long)Math.Round(sale.Worth * Money.PerUnit), (long)Math.Round(Economy.WorthOf(w, line) * Money.PerUnit),
             double.IsInfinity(payback) ? int.MaxValue : (int)Math.Min(int.MaxValue - 1, Math.Ceiling(payback)));

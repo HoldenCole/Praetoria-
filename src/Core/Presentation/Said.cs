@@ -48,7 +48,9 @@ public static class Said
         [Skimmer] = (ctx, _) =>
         {
             var w = ctx.World; var mine = w.Protagonist?.HouseId; if (mine == null || w.Galaxy == null) return "";
-            var sys = w.HoldingsOf(mine).Where(h => h.IsPlanet || h.IsClaim).Select(h => w.Galaxy.System(h.SystemId)).Where(s => s != null && s.Deposit(Resource.Helium3) > 0)
+            // the one nobody skims yet, as the report's condition asks (round 2, K-13); any of the house's giants in an older save
+            var sys = Economy.UnskimmedGiant(w, mine, ctx.Content?.Businesses, ctx.Content?.Holdings)
+                ?? w.HoldingsOf(mine).Where(h => h.IsPlanet || h.IsClaim).Select(h => w.Galaxy.System(h.SystemId)).Where(s => s != null && s.Deposit(Resource.Helium3) > 0)
                 .OrderBy(s => s!.Id, StringComparer.Ordinal).FirstOrDefault();
             if (sys == null) return "";
             var giant = sys.Bodies.FirstOrDefault(b => b.Class.Contains("gas", StringComparison.OrdinalIgnoreCase));

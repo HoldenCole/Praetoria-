@@ -18,13 +18,14 @@ public static class HouseAccounts
     public static List<(string what, Resources cost)> Outgoings(World w, HoldingCatalog cat, House house, Economy? economy = null) =>
         Works(w, cat, house).Concat(Keeps(w, house, economy)).ToList();
 
-    /// <summary>What goes out this year only: the next share of what is being built, or of what is hastened. It ends when the work does.</summary>
+    /// <summary>What goes out this year as the next share of what is being built, or of what is hastened: a share goes out each year until the work is done.</summary>
     public static List<(string what, Resources cost)> Works(World w, HoldingCatalog cat, House house)
     {
         var lines = new List<(string, Resources)>();
         foreach (var p in w.ProjectsOf(house.Id).OrderBy(p => p.Id, StringComparer.Ordinal))
         {
             if (p.Paused || p.TurnsLeft <= 1 || p.CompanyId.Length > 0) continue;
+            if (!ProjectSystem.StillPossible(w, p)) continue;   // a site on a world lost is cleared as the year turns, and pays nothing more (round 2, K-10)
             Resources due;
             bool sped = ProjectSystem.Ganged(p) || p.Hastened && SystemWorks.IsGreat(cat, p);
             if (sped) { var (d, extra) = ProjectSystem.SpeedDue(p, cat.Rules); due = d.Clone(); foreach (var r in Resource.All) due.Add(r, extra.Get(r)); }

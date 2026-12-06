@@ -47,4 +47,8 @@ public sealed class Business
     /// are told apart (docs/PERSONA_PLAYTEST.md, round 1, K-05).</summary>
     public int LastEarned { get; set; }
     public int LastJudged { get; set; } = -1;
+    /// <summary>What its line stood on when it was last judged: its level, the wars and the spiking goods of the Reach, its world's
+    /// prosperity, a war over its world, the embargo, its charter and the raiders on its lanes (Economy.VentureFacts): so the card says
+    /// why it earns otherwise now (the persona loop, round 2, K-03). Empty before it has been judged.</summary>
+    public Dictionary<string, int> LastFacts { get; set; } = new();
 }
