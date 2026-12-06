@@ -456,3 +456,7 @@ petition for no law on elections; a post's holder is kept alive through a long t
 screens: numbers.js reads the House window's lede, which now writes its sum out ("comes to 200 − 400 = −200"), by the total after
 the equals sign; and tooltips.js moves the pointer to free ground, since Clout's tooltip, with every use of clout, now reaches the
 middle of the screen and rightly stays open under a pointer resting on it.
+
+**The loop ends here.** At the owner's word (2026-12-06) the persona loop closed after round 2: no round 3, no further
+improvements. Round 2's scores (Paradox 8, war 7, science fiction 8, economy 7, politics 8) are the last, and every fix from the
+round is merged, checked and pushed (5af2141).
