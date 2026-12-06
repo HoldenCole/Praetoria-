@@ -68,7 +68,8 @@ public class DealingsTests
         // the same sum is more to the poorer house, and a larger sum is more to either
         Assert.True(g.D.GiftRegard(g.W, g.H("ashgrove"), 5) > g.D.GiftRegard(g.W, g.H("lucent"), 5));
         Assert.True(g.D.GiftRegard(g.W, g.H("lucent"), 15) > g.D.GiftRegard(g.W, g.H("lucent"), 2));
-        Assert.Equal(Math.Clamp(1 + 5 * 100 / poor / DealingsSystem.GiftPctAPoint, 1, DealingsSystem.GiftRegardMost), g.D.GiftRegard(g.W, g.H("ashgrove"), 5));
+        // the rule of the persona loop, round 2, L-05: the most times the share, against the share and the half-way mark
+        long share = 5L * 100 / poor; Assert.Equal(Math.Clamp((int)Math.Round(DealingsSystem.GiftRegardMost * share / (double)(share + DealingsSystem.GiftHalfAt), MidpointRounding.AwayFromZero), 1, DealingsSystem.GiftRegardMost), g.D.GiftRegard(g.W, g.H("ashgrove"), 5));
         Assert.Contains("a year", g.D.GiftSays(g.W, g.H("ashgrove"), 5));
 
         int had = g.H("ashgrove").Treasury.Credits, gain = g.D.GiftRegard(g.W, g.H("ashgrove"), 5);

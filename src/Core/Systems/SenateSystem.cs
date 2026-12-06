@@ -65,6 +65,7 @@ public sealed partial class SenateSystem
         weight += OfficeSystem.HeldBy(w, houseId).Sum(o => _offices.Def(o.OfficeId)?.Weight ?? 0);   // the Speaker's gavel
         weight += OrderSystem.WeightOf(w, h);                                                         // a great general, a great banker, a house with clients (docs/REPUBLIC.md stage 3)
         weight += PolicySystem.Modifier(w, Policies, houseId, "senate_weight");                       // the franchise, the bench's platform, the old blood's regard
+        weight += LateSinks.Weight(w, houseId);                                                       // an endowment of the Reach, for some years (L-07)
         return Math.Max(1, weight);
     }
 
@@ -1074,8 +1075,10 @@ public sealed partial class SenateSystem
         if (def.Interest == EdictSystem.AnnulKind) EdictSystem.AnnulCarried(w, m.TargetId);   // the edict ends at once (docs/EDICTS.md)
     }
 
-    /// <summary>Is the house shut out of the exchanges by a Senate embargo this turn?</summary>
-    public static bool Embargoed(World w, string houseId) => w.Counter("embargo:" + houseId) > w.Turn;
+    /// <summary>Is the house shut out of the exchanges by a Senate embargo this turn? As the year turns its books are the year that ended's
+    /// (<see cref="World.YearOfRecord"/>), so an embargo that ends with that year still holds while they are booked: the ledger foretold
+    /// them under it (round 2: the_fallen_house, seed 5, year 20, a warehouse "foretold 250 and booked 375" as the embargo lapsed).</summary>
+    public static bool Embargoed(World w, string houseId) => w.Counter("embargo:" + houseId) > w.YearOfRecord;
 
     /// <summary>Rival houses bring their own business before the Senate (GDD §3 abstracted rivals): one new motion a turn at most, roughly one
     /// turn in three, from the most influential house with a reason — a losing war to end, a shaky title to have recognised, an empty chair's

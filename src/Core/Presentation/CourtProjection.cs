@@ -1018,7 +1018,7 @@ public static class CourtProjection
         long due = w.Companies.Sum(co => CompanySystem.DividendDue(co, house.Id));   // the ledger's own lines, to the single credit (K-12)
         var ih = m.IndexHistory; int ib = Math.Min(5, ih.Count - 1); int ichg = ib > 0 && ih[^(ib + 1)] > 0 ? (int)Math.Round((m.Index / ih[^(ib + 1)] - 1) * 100) : 0;
         int levy = content.Policies.IsEmpty ? 0 : Math.Max(0, PolicySystem.ReachModifier(w, content.Policies, "exchange_levy_pct"));
-        var bonds = w.Bonds.Concat(w.BondsRepaid).Where(b => b.HolderId == house.Id).OrderBy(b => b.Repaid >= 0 ? 1 : 0).ThenBy(b => b.Id, StringComparer.Ordinal)
+        var bonds = w.Bonds.Concat(w.BondsRepaid).Where(b => b.HolderId == house.Id && b.NationId.Length > 0).OrderBy(b => b.Repaid >= 0 ? 1 : 0).ThenBy(b => b.Id, StringComparer.Ordinal)
             .Select(b => new BondLine(b.Id, content.Nations.Def(b.NationId)?.Name ?? b.NationId, b.Face, b.YieldPct, b.Bought, b.Repaid, b.RepaidSum, CompanySystem.Coupon(b))).ToList();
         BondOffer? offer = NationSystem.AtWar(w) is { } war ? new BondOffer(war.Id, content.Nations.Def(war.Id)?.Name ?? war.Id, r.BondFace, cs.BondYield(w), w.Bonds.Count(b => b.HolderId == house.Id && b.NationId == war.Id), r.BondCap, cs.BondRefusal(w, house.Id)) : null;
         bool treasurer = OfficeSystem.Holds(w, house.Id, CompanySystem.TreasurerOffice), emperor = w.IsImperium && ThroneSystem.Emperor(w)?.Id == house.Id;

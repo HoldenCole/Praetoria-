@@ -47,6 +47,13 @@ public sealed class NpcAi
     /// <summary>The ladder of titles: a rival house petitions for its next rung by the player's own command (docs/TITLES.md, "Rungs that are earned").</summary>
     public ProgressionSystem? Progression { get; init; }
     private BusinessCatalog _ventures = BusinessCatalog.Empty;
+    /// <summary>What each other house keeps by this year (<see cref="NpcPurse.Reserve"/>), reckoned as the turn's acts begin.</summary>
+    private Dictionary<string, int> _reserve = new();
+    /// <summary>What a house may spend on what it could do without: its treasury above its reserve (<see cref="NpcPurse"/>).</summary>
+    private int Spare(House h) => _reserve.TryGetValue(h.Id, out int r) ? NpcPurse.Spare(h, r) : h.Treasury.Credits;
+    /// <summary>What a house may put into what pays it back: paper, a loan, a venture, a building that pays (<see cref="NpcPurse"/>): its
+    /// treasury above half its reserve. Half the reserve may be held in what earns and can be sold or called; the rest is coin.</summary>
+    private int Paper(House h) => _reserve.TryGetValue(h.Id, out int r) ? h.Treasury.Credits - r / 2 : h.Treasury.Credits;
 
     public void Act(CommandExecutor executor, CommandContext ctx, CrisisEngine? crises = null,
         HoldingCatalog? catalog = null, FleetRules? fleetRules = null, BusinessCatalog? ventures = null)
@@ -54,6 +61,13 @@ public sealed class NpcAi
         _fuelHullsPerUnit = fleetRules?.FuelHullsPerUnit ?? 3; _catalog = catalog;
         _ventures = ventures ?? BusinessCatalog.Empty;
         var world = ctx.World;
+        // what each house keeps by this year before it spends on what it could do without (NpcPurse; the persona loop, round 2, L-01)
+        _reserve = new();
+        if (catalog is { IsEmpty: false })
+        {
+            var purse = new Economy(catalog, _ventures) { Policies = Policies ?? PolicyCatalog.Empty };
+            foreach (var h in world.Houses.Values.Where(h => h.Id != world.Protagonist?.HouseId && !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal)) _reserve[h.Id] = NpcPurse.Reserve(world, h, purse, Staff);
+        }
         var npcs = world.LivingCharacters()
             .Where(c => c.Id != world.ProtagonistId)
             .OrderBy(c => c.Id, StringComparer.Ordinal)
@@ -201,7 +215,7 @@ public sealed class NpcAi
     /// in eight when it may. Never against one that pays the Reach tribute.</summary>
     private void OwnWar(World world, House house, Character head, CommandExecutor executor, CommandContext ctx)
     {
-        if (Nations == null || world.Galaxy == null || house.Id == world.Protagonist?.HouseId || world.Wars.Any(x => x.Involves(house.Id)) || house.Treasury.Credits >= OwnWarPurse) return;
+        if (Nations == null || world.Galaxy == null || house.Id == world.Protagonist?.HouseId || world.Wars.Any(x => x.Involves(house.Id)) || Spare(house) >= OwnWarPurse) return;
         bool hawk = FactionSystem.Of(world, house.Id)?.PartyId == "sword" || (head.CareerTrack == "military" && head.CareerRank >= 2);
         if (!hawk) return;
         uint roll = 2166136261; foreach (var ch in $"ownwar:{house.Id}:{world.Turn}") roll = (roll ^ ch) * 16777619;
@@ -475,9 +489,9 @@ public sealed class NpcAi
                 if (cls.Cost.RareEarths > 0 && house.Treasury.RareEarths < cls.Cost.RareEarths * 2 && Resource.All.Where(r => r != Resource.RareEarths).All(r => house.Treasury.Get(r) >= cls.Cost.Get(r) * 2))
                 {   // the hull wants rare earths the house has not got: buy them if the coin is comfortably there
                     var buy = new BuyGoodCommand(head.Id, Resource.RareEarths, cls.Cost.RareEarths * 2 - house.Treasury.RareEarths, Trade);
-                    if (buy.Refusal(ctx) == null && house.Treasury.Credits >= buy.Cost(world) + cls.Cost.Credits * 2) executor.TryExecute(buy, ctx);
+                    if (buy.Refusal(ctx) == null && Spare(house) >= buy.Cost(world) + cls.Cost.Credits * 2) executor.TryExecute(buy, ctx);
                 }
-                bool comfortable = Resource.All.All(r => house.Treasury.Get(r) >= cls.Cost.Get(r) * 2);
+                bool comfortable = Resource.All.All(r => (r == Resource.Credits ? Spare(house) : house.Treasury.Get(r)) >= cls.Cost.Get(r) * 2);   // the coin out of what is spare (NpcPurse)
                 if (!comfortable) continue;
                 if (executor.TryExecute(new RaiseFleetCommand(head.Id, holding.Id, rules, classes, cid, Titles), ctx)) break;
             }
@@ -561,7 +575,7 @@ public sealed class NpcAi
     {
         var world = ctx.World;
         var playerHouse = world.Protagonist?.HouseId;
-        var inOrder = catalog.Buildings.OrderByDescending(b => b.Megastructure).ThenByDescending(b => b.RequiresDeposit != null).ThenBy(b => b.Id, StringComparer.Ordinal).ToList();
+        var inOrder = catalog.Buildings.OrderByDescending(b => b.Megastructure).ThenByDescending(b => NpcPurse.Return(b) > 0).ThenByDescending(b => b.RequiresDeposit != null).ThenByDescending(NpcPurse.Return).ThenBy(b => b.Id, StringComparer.Ordinal).ToList();
         foreach (var house in world.Houses.Values.OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             if (house.Id == playerHouse) continue;
@@ -581,8 +595,12 @@ public sealed class NpcAi
             else if (house.TaxPolicy == "harsh" && house.Treasury.Credits > 10 && catalog.Tax("normal") != null) executor.TryExecute(new SetTaxPolicyCommand(steward.Id, "normal", catalog), ctx);
             else if (house.TaxPolicy != "lenient" && house.Treasury.Credits > 25 && catalog.Tax("lenient") != null && world.HoldingsOf(house.Id).Any(h => h.Unrest >= 60)) executor.TryExecute(new SetTaxPolicyCommand(steward.Id, "lenient", catalog), ctx);
 
+            // clout past what a steward keeps for suits and the year's goodwill is sold to the brokers, as the player may sell it (NpcPurse)
+            if (house.Treasury.Influence > NpcPurse.CloutKept && catalog.Rates.FirstOrDefault(r => r.Give == Resource.Influence && r.Get == Resource.Credits) is { GiveAmount: > 0 } cloutRate)
+                executor.TryExecute(new ExchangeCommand(steward.Id, cloutRate, catalog, (house.Treasury.Influence - NpcPurse.CloutKept) / cloutRate.GiveAmount), ctx);
+
             // a rich house with a market buys the materials it lacks (GDD §17 conversion chains)
-            if (house.Treasury.Materials < 6 && house.Treasury.Credits > 20)
+            if (house.Treasury.Materials < 6 && Spare(house) > 20)
             {
                 var buy = new BuyGoodCommand(steward.Id, Resource.Materials, 4, Trade);
                 if (buy.Refusal(ctx) == null && buy.Cost(world) <= 12) executor.TryExecute(buy, ctx);   // not at any price: a spike is waited out
@@ -592,9 +610,11 @@ public sealed class NpcAi
             bool built = false;
             using (Diagnostics.Perf.Time("npc:build")) foreach (var holding in world.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal))
             {
-                foreach (var b in inOrder)   // work the deposit before the rest
+                foreach (var b in inOrder)   // what pays before what does not, the best return first (NpcPurse)
                 {
-                    if (b.Megastructure && house.Treasury.Credits < b.Cost.Credits * 2) continue;      // only when it can afford to show off
+                    if (b.Cost.Credits > (NpcPurse.Return(b) > 0 ? Paper(house) : Spare(house))) continue;   // what pays out of the treasury above half the reserve, the rest above the reserve
+                    if (NpcPurse.Return(b) <= 0 && !NpcPurse.Wanted(world, house, holding, b)) continue; // a building that pays nothing, only where it is wanted
+                    if (b.Megastructure && Spare(house) < b.Cost.Credits * 2) continue;      // only when it can afford to show off
                     if (executor.TryExecute(new BuildCommand(steward.Id, holding.Id, b.Id, catalog, Titles), ctx)) { built = true; break; }
                 }
                 if (built) break;
@@ -615,7 +635,8 @@ public sealed class NpcAi
         var world = ctx.World; var g = world.Galaxy; if (g == null || catalog.Works.Count == 0) return;
         uint h = 2166136261; foreach (var ch in house.Id + ":works:" + world.Turn) h = (h ^ ch) * 16777619;
         var seats = world.HoldingsOf(house.Id).Where(x => x.IsPlanet && !x.InRebellion && x.SystemId.Length > 0).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
-        if (h % 3 == 0 && house.Treasury.Credits >= 24 && seats.Count > 0)
+        int spare = Spare(house);   // what is above the reserve (NpcPurse): every work here is paid out of it
+        if (h % 3 == 0 && spare >= 24 && seats.Count > 0)
         {
             _worksInOrder ??= catalog.Works.OrderBy(d => d.IsMegastructure).ThenByDescending(d => d.Deposit.Length > 0).ThenByDescending(d => d.Feature.Length > 0).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();   // buildings before great works; what works a deposit first; of great works, what only this body allows
             foreach (var seat in seats)
@@ -625,40 +646,40 @@ public sealed class NpcAi
                     foreach (var def in _worksInOrder)
                     {
                         if (!SystemWorks.Suits(sys, sys.Bodies[i], def, world.PlanetOf(sys.Id))) continue;
-                        if (def.IsMegastructure ? house.Treasury.Credits < def.Cost.Credits + 30 || house.Treasury.Materials < def.Cost.Materials / 2 : house.Treasury.Credits < def.Cost.Credits + 12) continue;   // a cushion kept; a great work only by a house that could pay for most of it today
+                        if (def.IsMegastructure ? spare < def.Cost.Credits + 30 || house.Treasury.Materials < def.Cost.Materials / 2 : spare < def.Cost.Credits + 12) continue;   // a cushion kept; a great work only by a house that could pay for most of it today
                         if (executor.TryExecute(new BuildWorkCommand(steward.Id, sys.Id, i, def.Id, catalog, Titles), ctx)) return;
                     }
             }
         }
         // about one year in four it lays the next level of some infrastructure at its seat: the cheapest it can, civil works first
-        if (h % 4 == 2 && house.Treasury.Credits >= 30 && seats.Count > 0)
+        if (h % 4 == 2 && spare >= 30 && seats.Count > 0)
             foreach (var t in catalog.Infrastructure.OrderBy(t => SystemWorks.Level(world, seats[0].SystemId, t.Id)).ThenBy(t => t.Id == "civil_works" ? 0 : 1).ThenBy(t => t.Id, StringComparer.Ordinal))
             {
-                int next = SystemWorks.Level(world, seats[0].SystemId, t.Id) + 1; if (next > t.MaxLevel || house.Treasury.Credits < t.CostOf(next).Credits + 20) continue;
+                int next = SystemWorks.Level(world, seats[0].SystemId, t.Id) + 1; if (next > t.MaxLevel || spare < t.CostOf(next).Credits + 20) continue;
                 if (executor.TryExecute(new InvestInfrastructureCommand(steward.Id, seats[0].SystemId, t.Id, catalog), ctx)) return;
             }
         // about one year in four it builds in a province it was given: the cheapest thing that suits, where there is a slot
-        if (h % 4 == 1 && house.Treasury.Credits >= 30)
+        if (h % 4 == 1 && spare >= 30)
             foreach (var (pw, pvi) in world.ProvincesOf(house.Id))
             {
                 if (pvi >= pw.Provinces.Count || g.System(pw.SystemId) is not { } psys || pw.Provinces[pvi].Buildings.Count + ProvinceSystem.Rising(world, pw, pvi) >= ProvinceSystem.Slots(world, catalog, pw, pvi)) continue;
-                foreach (var def in catalog.Works.Where(d => ProvinceSystem.Suits(catalog, psys, pw.Provinces[pvi], d) && house.Treasury.Credits >= d.Cost.Credits + 15).OrderBy(d => d.Cost.Credits + d.Cost.Materials).ThenBy(d => d.Id, StringComparer.Ordinal))
+                foreach (var def in catalog.Works.Where(d => ProvinceSystem.Suits(catalog, psys, pw.Provinces[pvi], d) && spare >= d.Cost.Credits + 15).OrderBy(d => d.Cost.Credits + d.Cost.Materials).ThenBy(d => d.Id, StringComparer.Ordinal))
                     if (executor.TryExecute(new BuildInProvinceCommand(steward.Id, pw.Id, pvi, def.Id, catalog), ctx)) return;
             }
         // about one year in five it takes a building a level higher, where the system's development lets it: its seat's own first
-        if (h % 5 == 3 && house.Treasury.Credits >= 40)
+        if (h % 5 == 3 && spare >= 40)
             foreach (var seat in seats)
             {
                 foreach (var bid in seat.Buildings)
-                    if (catalog.Building(bid) is { Megastructure: false } bd && house.Treasury.Credits >= bd.Cost.Credits * seat.LevelOf(bid) + 25 && executor.TryExecute(new UpgradeBuildingCommand(steward.Id, seat.Id, bid, catalog), ctx)) return;
+                    if (catalog.Building(bid) is { Megastructure: false } bd && spare >= bd.Cost.Credits * seat.LevelOf(bid) + 25 && executor.TryExecute(new UpgradeBuildingCommand(steward.Id, seat.Id, bid, catalog), ctx)) return;
                 foreach (var x in SystemWorks.In(world, seat.SystemId).ToList())
-                    if (catalog.Work(x.DefId) is { IsMegastructure: false } wd && house.Treasury.Credits >= wd.Cost.Credits * Math.Max(1, x.Level) + 25 && executor.TryExecute(new UpgradeBuildingCommand(steward.Id, SystemWorks.Target(x.SystemId, x.Body), x.DefId, catalog), ctx)) return;
+                    if (catalog.Work(x.DefId) is { IsMegastructure: false } wd && spare >= wd.Cost.Credits * Math.Max(1, x.Level) + 25 && executor.TryExecute(new UpgradeBuildingCommand(steward.Id, SystemWorks.Target(x.SystemId, x.Body), x.DefId, catalog), ctx)) return;
             }
         // and one year in seven a rich house with a full home world pays to clear ground on it
         if (h % 7 == 4 && seats.Count > 0 && g.System(seats[0].SystemId) is { } home && home.Bodies.FindIndex(b => b.IsPrimary) is >= 0 and var pi
-            && SystemWorks.FreeSlots(world, catalog, home, pi) <= 0 && house.Treasury.Credits >= catalog.Rules.ClearCostOf(SystemWorks.Cleared(world, home.Id, pi)).Credits + 40
+            && SystemWorks.FreeSlots(world, catalog, home, pi) <= 0 && spare >= catalog.Rules.ClearCostOf(SystemWorks.Cleared(world, home.Id, pi)).Credits + 40
             && executor.TryExecute(new ClearSlotCommand(steward.Id, home.Id, pi, catalog), ctx)) return;
-        if (h % 6 == 1 && house.Treasury.Credits >= catalog.Colony.Cost.Credits + 20 && seats.Count > 0)
+        if (h % 6 == 1 && Paper(house) >= catalog.Colony.Cost.Credits && seats.Count > 0)   // a colony is a world that pays: out of the treasury above half the reserve, the other half its cushion (NpcPurse)
             foreach (var target in seats.SelectMany(x => g.Neighbors(x.SystemId)).Distinct().OrderBy(x => x, StringComparer.Ordinal))
                 if (world.PlanetOf(target) == null && executor.TryExecute(new FoundColonyCommand(steward.Id, target, catalog), ctx)) return;
     }
@@ -755,15 +776,15 @@ public sealed class NpcAi
     {
         var os = Orders; if (os == null) return; var world = ctx.World; if (world.IsImperium) return;
         uint h = 2166136261; foreach (var ch in house.Id + ":patron:" + world.Turn) h = (h ^ ch) * 16777619;
-        if (house.Treasury.Credits >= OrderSystem.CensusFee + 40) executor.TryExecute(new EnrollCommand(steward.Id, os, Titles), ctx);
-        if (house.PatronId.Length == 0 && house.Treasury.Credits >= 80 && h % 6 == 2 && Wealth.TierIndex(Wealth.TierFor(world, house.Id)) >= 3)
+        if (Spare(house) >= OrderSystem.CensusFee + 40) executor.TryExecute(new EnrollCommand(steward.Id, os, Titles), ctx);   // out of what is above the reserve (NpcPurse)
+        if (house.PatronId.Length == 0 && Spare(house) >= 80 && h % 6 == 2 && Wealth.TierIndex(Wealth.TierFor(world, house.Id)) >= 3)
         {
             var party = FactionSystem.Of(world, house.Id); var mine = world.Protagonist?.HouseId;
             var pick = world.Houses.Values.Where(c => c.Id != mine && c.Id != house.Id && os.TakeClientRefusal(world, house, c) == null && (party == null || party.Members.Contains(c.Id)))
                 .OrderBy(c => OrderSystem.ClientCost(c)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
             if (pick != null) executor.TryExecute(new ClientCommand(steward.Id, ClientCommand.Take, pick.Id, os), ctx);
         }
-        if (world.Turn % ElectionSystem.Every == ElectionSystem.Every - 1 && house.Treasury.Credits >= 120 && FactionSystem.Of(world, house.Id) is { PartyId: "factors" } f)
+        if (world.Turn % ElectionSystem.Every == ElectionSystem.Every - 1 && Spare(house) >= 120 && FactionSystem.Of(world, house.Id) is { PartyId: "factors" } f)
         {
             var nominee = f.Members.Contains(house.Id) && house.Order(OrderSystem.Commerce) >= OrderSystem.GreatAt ? house.Id : f.LeaderHouseId;
             if (nominee.Length > 0) executor.TryExecute(new CanvassCommand(steward.Id, nominee, os, _ => true), ctx);
@@ -775,6 +796,8 @@ public sealed class NpcAi
     /// majority when its hold is thin. A house with two ventures lists one, the Factors soonest. A house with coin to spare buys what
     /// is cheap against what it earns: the Factors every third year, the Sword never; a house that hates the player prefers the
     /// player's company.</summary>
+    /// <summary>What a steward floats of a company of its own with none on the float, in the hundred of its shares, and the least it keeps (L-07).</summary>
+    public const int FloatedPct = 15, KeptPct = 70;
     private void Invest(House house, Character steward, CommandExecutor executor, CommandContext ctx)
     {
         var cs = Exchange; if (cs == null || !cs.Open) return; var world = ctx.World; var r = cs.Rules;
@@ -794,7 +817,7 @@ public sealed class NpcAi
         // the Treasurer of the Reach opens the purse under a falling market
         if (cs.SteadyRefusal(world, house.Id) == null && world.WorldFlags.Contains(CompanySystem.CrashFlag)) executor.TryExecute(new SteadyMarketCommand(steward.Id, cs), ctx);
         // a house with coin lends to the Reach for its war abroad: the Factors and the Optimates for the coupon, the Sword for the war
-        if (NationSystem.AtWar(world) != null && house.Treasury.Credits >= 150 && h % (party == "populares" ? 6u : 3u) == 1 && cs.BondRefusal(world, house.Id) == null) executor.TryExecute(new BuyBondCommand(steward.Id, cs), ctx);
+        if (NationSystem.AtWar(world) != null && Paper(house) >= 150 && h % (party == "populares" ? 6u : 3u) == 1 && cs.BondRefusal(world, house.Id) == null) executor.TryExecute(new BuyBondCommand(steward.Id, cs), ctx);
         if (house.Treasury.Credits < 0)
         {
             var held = world.Companies.Where(c => c.HeldBy(house.Id) > 0).OrderByDescending(c => CompanySystem.Value(c, house.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -811,6 +834,9 @@ public sealed class NpcAi
             }
             // short of cash for what it wants to build: sell new shares, while that leaves the house its majority
             if (wants && !grew && h % 3 == 0) { int n = Math.Max(1, co.Shares * 15 / 100); if (co.HeldBy(house.Id) * 100 / (co.Shares + n) >= 55) executor.TryExecute(new BoardCommand(steward.Id, co.Id, BoardCommand.Float, n, cs), ctx); }
+            // a company a year old with none of it on the float: a part is sold to the public, the house keeping seven in ten, so that
+            // other houses, the player's among them, can buy into it (the persona loop, round 2, L-07: "buying into another house's company")
+            else if (co.HeldBy(Company.Public) == 0 && co.Founded < world.Turn && h % 3 == 2) { int n = Math.Max(1, co.Shares * FloatedPct / 100); if (co.HeldBy(house.Id) * 100 / (co.Shares + n) >= KeptPct) executor.TryExecute(new BoardCommand(steward.Id, co.Id, BoardCommand.Float, n, cs), ctx); }
             // nothing left to enlarge and coin in hand: the company founds another venture of its own trade where it can, about one year in three
             if (!wants && co.Cash >= 40 && h % 3 == 1 && world.Galaxy != null && !world.Projects.Any(p => p.CompanyId == co.Id))
             {
@@ -822,7 +848,7 @@ public sealed class NpcAi
             // nothing left to build and coin piling up: it is paid out
             if (!wants && co.Cash > 30 && !world.Projects.Any(p => p.CompanyId == co.Id)) executor.TryExecute(new BoardCommand(steward.Id, co.Id, BoardCommand.Special, 0, cs), ctx);
             // a thin hold is shored up from the float
-            if (co.HeldBy(house.Id) * 100 / Math.Max(1, co.Shares) < 55 && house.Treasury.Credits >= 80 && co.HeldBy(Company.Public) > 0)
+            if (co.HeldBy(house.Id) * 100 / Math.Max(1, co.Shares) < 55 && Paper(house) >= 80 && co.HeldBy(Company.Public) > 0)
                 executor.TryExecute(new BuySharesCommand(steward.Id, co.Id, Math.Min(co.HeldBy(Company.Public), Math.Max(1, co.Shares * 5 / 100)), cs), ctx);
         }
         if (!CompanySystem.ControlledBy(world, house.Id).Any() && h % (party == "factors" ? 4u : 9u) == 1)
@@ -833,7 +859,7 @@ public sealed class NpcAi
         }
         // a stake becomes a siege: a house that already holds a tenth of a company another directs with less than half, and has the
         // coin, buys toward control year after year (the cap is a fifth a year, so the director has time to answer)
-        if (house.Treasury.Credits >= 150 && party != "sword")
+        if (Paper(house) >= 150 && party != "sword")
         {
             var prey = world.Companies.Where(c => !c.Chartered && c.ControllerId != house.Id && c.HeldBy(house.Id) * 10 >= c.Shares && c.HeldBy(c.ControllerId) * 2 < c.Shares && c.HeldBy(Company.Public) > 0
                                                   && !world.AtWar(house.Id, c.ControllerId))
@@ -848,12 +874,12 @@ public sealed class NpcAi
         foreach (var co in world.Companies.Where(c => c.HeldBy(house.Id) >= 3 && c.ControllerId != house.Id).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
             if (co.Price > cs.Fundamental(world, co) * 1.25 && h % 2 == 0) { executor.TryExecute(new SellSharesCommand(steward.Id, co.Id, Math.Max(1, co.HeldBy(house.Id) / 3), cs), ctx); break; }
         uint every = party == "factors" ? 3u : party == "sword" ? 0u : 6u;
-        if (every == 0 || house.Treasury.Credits < 140 || h % every != 0) return;
+        if (every == 0 || Paper(house) < 140 || h % every != 0) return;
         bool hostile = mine != null && Economy.HeadOf(world, house) is { } head && world.Protagonist is { } pc && (world.GetRelationship(head.Id, pc.Id)?.Disposition ?? 0) <= -30;
         var pick = world.Companies.Where(c => c.HeldBy(Company.Public) * 10 >= c.Shares && c.Price > 0.2 && (c.ControllerId.Length == 0 || !world.AtWar(house.Id, c.ControllerId)))
             .OrderByDescending(c => (hostile && c.ControllerId == mine ? 2 : 0) + cs.Fundamental(world, c) / c.Price).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
         if (pick == null || (cs.Fundamental(world, pick) < pick.Price * 0.9 && !(hostile && pick.ControllerId == mine))) return;   // nothing is cheap: the coin stays home
-        int budget = (house.Treasury.Credits - 100) / 2; int n2 = Math.Min(Math.Min(pick.HeldBy(Company.Public), pick.Shares * 8 / 100), (int)(budget / Math.Max(0.2, pick.Price)));
+        int budget = (Paper(house) - 100) / 2; int n2 = Math.Min(Math.Min(pick.HeldBy(Company.Public), pick.Shares * 8 / 100), (int)(budget / Math.Max(0.2, pick.Price)));
         if (n2 >= 1) executor.TryExecute(new BuySharesCommand(steward.Id, pick.Id, n2, cs), ctx);
     }
 
@@ -891,7 +917,7 @@ public sealed class NpcAi
                 // the player is cornering it: a house with coin buys a share of the merchants' stock against the corner
                 // only a corner the player has made (CornerSystem: half of all there is), not a store that has grown past a third; one house a
                 // year a good, and the player hears of it once in a while, not every year (quiet by default)
-                if (player == null || house.Treasury.Credits < RichSaves / 3 || !d.Buy) continue;
+                if (player == null || Spare(house) < RichSaves / 3 || !d.Buy) continue;
                 if (!g.Cornered || g.CornerHouse != player || g.Stock < 4 || world.Counter(ResistedYearKey(d.Id)) == world.Turn) continue;
                 var standing = CornerSystem.Standing(world, market, d.Id);
                 if (standing.Top is not { } top || top.HouseId != player) continue;
@@ -899,7 +925,7 @@ public sealed class NpcAi
                 if (rh % 3 != 0) continue;
                 int lot = Math.Max(2, (int)(g.Stock * ResistBuyPct / 100));
                 var buy = new BuyGoodCommand(steward.Id, d.Id, lot, Trade);
-                if (buy.Refusal(ctx) == null && buy.Cost(world) <= house.Treasury.Credits / 3 && executor.TryExecute(buy, ctx))
+                if (buy.Refusal(ctx) == null && buy.Cost(world) <= Spare(house) / 3 && executor.TryExecute(buy, ctx))
                 {
                     world.WorldCounters[ResistedKey] = world.Counter(ResistedKey) + 1; world.WorldCounters[ResistedYearKey(d.Id)] = world.Turn;
                     if (world.Counter(ResistedToldKey(d.Id)) == 0 || world.Counter(ResistedToldKey(d.Id)) <= world.Turn - ResistToldYears)
@@ -912,10 +938,10 @@ public sealed class NpcAi
         // borrowing for what outruns its coin, of the richest house that will lend and can wait for it
         if (house.Debt == 0 && DealingsSystem.LoanOwedBy(world, house.Id) == null && Borrowing.Want(world, house) is { } want)
         {
-            int rate = DealingsSystem.Bears(house);
-            var lender = TheHouses.Of(world).Where(o => o.Id != house.Id && o.Id != player && o.Treasury.Credits >= want.Amount + Borrowing.LenderKeeps && !world.AtWar(o.Id, house.Id))
-                .OrderByDescending(o => o.Treasury.Credits).ThenBy(o => o.Id, StringComparer.Ordinal).FirstOrDefault();
-            if (lender != null && net > 0 && Lending.Owed(world, want.Amount, rate, lender.Id, house.Id) <= DealingsSystem.LoanIncomeYears * Math.Max(net, 1) * 3)
+            var lender = TheHouses.Of(world).Where(o => o.Id != house.Id && o.Id != player && Paper(o) >= want.Amount + Borrowing.LenderKeeps && !world.AtWar(o.Id, house.Id))   // lent out of the treasury above half its reserve (NpcPurse)
+                .OrderByDescending(o => Paper(o)).ThenBy(o => o.Id, StringComparer.Ordinal).FirstOrDefault();
+            int rate = lender != null ? DealingsSystem.OfferRate(world, lender.Id, house) : 0;   // the rate it bears, as the law allows the lender (L-04)
+            if (lender != null && rate > 0 && net > 0 && DealingsSystem.Terms(world, lender.Id, house.Id, want.Amount, rate).owed <= DealingsSystem.LoanIncomeYears * Math.Max(net, 1) * 3)
                 DealingsSystem.Make(world, lender, house, want.Amount, rate);
         }
     }
@@ -946,10 +972,10 @@ public sealed class NpcAi
         // a rich house buys what pays (docs/ECONOMY_MARKET.md stage B): about one year in ten, by a hash, the venture it most wants
         // at its owner's asking price (what works its own world first, a distressed seller's before a comfortable one's); a house with
         // coin piling up, one year in three (docs/WEALTH.md, "Houses on the player's scale")
-        if (VentureTrade != null && house.Treasury.Credits >= 120)
+        if (VentureTrade != null && Paper(house) >= 120)
         {
             uint bh = 2166136261; foreach (var ch in house.Id + ":buy:" + world.Turn) bh = (bh ^ ch) * 16777619;
-            if (bh % (house.Treasury.Credits >= RichSaves ? 3u : 10u) == 0 && VentureTrade.Target(world, house.Id) is { } wanted) executor.TryExecute(new BuyVentureCommand(steward.Id, wanted.Id, VentureTrade), ctx);
+            if (bh % (Paper(house) >= RichSaves ? 3u : 10u) == 0 && VentureTrade.Target(world, house.Id) is { } wanted) executor.TryExecute(new BuyVentureCommand(steward.Id, wanted.Id, VentureTrade), ctx);
         }
         Rivalry(house, steward, net, executor, ctx);
         // a poor house with two ventures or more sells the one that pays least to whoever will give most for it
@@ -960,7 +986,7 @@ public sealed class NpcAi
         }
         Invest(house, steward, executor, ctx);
         Patronage(house, steward, executor, ctx);
-        if (house.Treasury.Credits >= f.InvestCredits + 14)
+        if (Paper(house) >= f.InvestCredits + 14)
         {
             var slack = world.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Prosperity < 45).OrderBy(h => h.Prosperity).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
             if (slack != null) executor.TryExecute(new InvestCommand(steward.Id, slack.Id, _ventures), ctx);
@@ -970,12 +996,12 @@ public sealed class NpcAi
         {
             var court = PetitionFiefCommand.Grantor(world, house.Id); var crown = court != null ? Economy.HeadOf(world, court) : null;
             if (crown != null && (world.GetRelationship(crown.Id, steward.Id)?.Disposition ?? 0) < 10) executor.TryExecute(new SeekAllyCommand(steward.Id, crown.Id), ctx);
-            executor.TryExecute(new PetitionFiefCommand(steward.Id), ctx);
+            executor.TryExecute(new PetitionFiefCommand(steward.Id, "", catalog), ctx);
         }
         // a house whose land earns nothing must find its coin elsewhere: it stakes and founds on a thinner cushion
         int cushion = net <= 0 ? 2 : 10;
         // and it stakes no more than two belt claims unless the ledger is comfortably in the black: claims pay in ore, not coin
-        if (house.Treasury.Credits >= f.ClaimCredits + cushion && house.Treasury.Materials >= f.ClaimMaterials && (world.HoldingsOf(house.Id).Count(h => h.IsClaim) < 2 || net > 3))
+        if (Spare(house) >= f.ClaimCredits + cushion && house.Treasury.Materials >= f.ClaimMaterials && (world.HoldingsOf(house.Id).Count(h => h.IsClaim) < 2 || net > 3))
             foreach (var sys in galaxy.Systems.Values.Where(s => s.Belt > 0).OrderByDescending(s => s.Deposit(Resource.RareEarths)).ThenBy(s => s.Id, StringComparer.Ordinal))   // the rare-earth belts first
                 if (executor.TryExecute(new StakeClaimCommand(steward.Id, sys.Id, catalog, _ventures), ctx)) break;
         if (_ventures.IsEmpty) return;
@@ -987,7 +1013,7 @@ public sealed class NpcAi
             (string def, string sys, int pay)? best = null;
             foreach (var def in _ventures.Defs)
             {
-                if (!Resource.All.All(r => house.Treasury.Get(r) >= def.Cost.Get(r) + (r == Resource.Credits ? cushion : 0))) continue;
+                if (!Resource.All.All(r => (r == Resource.Credits ? Paper(house) : house.Treasury.Get(r)) >= def.Cost.Get(r) + (r == Resource.Credits ? cushion : 0))) continue;
                 foreach (var sys in galaxy.Systems.Values.OrderBy(s => s.Id, StringComparer.Ordinal))
                 {
                     if (def.Upkeep.Manpower > 0 && mpNet - def.Upkeep.Manpower < 1) continue;   // no men to spare: the yards come first
@@ -1003,7 +1029,7 @@ public sealed class NpcAi
         {
             var def = _ventures.Def(b.Kind); if (def == null || b.Level >= def.MaxLevel || VentureNet(world, house, b) <= 0) continue;
             if (def.Upkeep.Manpower > 0 && mpNet - def.Upkeep.Manpower < 1) continue;
-            if (house.Treasury.Credits >= def.ExpandCost.Credits + 16 && executor.TryExecute(new ExpandBusinessCommand(steward.Id, b.Id, _ventures), ctx)) break;
+            if (Paper(house) >= def.ExpandCost.Credits + 16 && executor.TryExecute(new ExpandBusinessCommand(steward.Id, b.Id, _ventures), ctx)) break;
         }
     }
 

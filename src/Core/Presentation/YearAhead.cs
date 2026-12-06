@@ -60,6 +60,11 @@ public sealed class YearAhead
     /// <summary>What the standing ledger clears a year to the single credit, the loan's instalment and the fleets included.</summary>
     public long StandingExact => Ledger.Exact;
     private readonly Dictionary<string, double> _prices;
+    private readonly Dictionary<string, long> _fetch = new();
+    /// <summary>What a unit of a good in store would fetch the house, in single credits: the figure its worth counts the stores at (docs/WEALTH.md,
+    /// "Wealth at what it would fetch"; the persona loop, round 2, L-06). The year's goods are valued at this year's price (<see cref="PriceOf"/>);
+    /// what is held is counted in the house's worth at this.</summary>
+    public long FetchOf(string resource) => _fetch.GetValueOrDefault(resource);
 
     private YearAhead(House house, HoldingCatalog holdings, World w, Ledger ledger, List<(string what, Resources cost)> works, List<(string what, Resources cost)> keeps, List<(string what, Resources delta)> orders)
     {
@@ -91,7 +96,9 @@ public sealed class YearAhead
             foreach (var (_, delta) in orders) foreach (var r in Resource.All) before.Add(r, delta.Get(r));
             works.AddRange(household.StewardAhead(w, house, before));
         }
-        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), works, HouseAccounts.Keeps(w, house, economy), orders);
+        var ya = new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), works, HouseAccounts.Keeps(w, house, economy), orders);
+        foreach (var r in Resource.All) ya._fetch[r] = Wealth.FetchExact(w, house.Id, r, trade ?? economy.Trade, holdings);   // what the house's worth counts a unit at (L-06)
+        return ya;
     }
     /// <summary>The year ahead of the player's house in a running game.</summary>
     public static YearAhead? For(TurnController tc, ContentDatabase content) =>
@@ -179,7 +186,9 @@ public sealed class YearAhead
     {
         if (resource == Resource.Credits || PriceOf(resource) <= 0) return "";
         long unit = WorthOfStock(resource, 1), stock = WorthOfStock(resource, held), year = WorthOf(resource);
+        long fetch = FetchOf(resource);
         return $"\nAt this year's price a unit is worth {Money.Exact(unit)} credits: the {Money.Of(resource, held)} held come to {Money.Exact(stock)}"
-            + (Net.Get(resource) != 0 ? $", and the year ahead's {Money.SignedOf(resource, Net.Get(resource))} to {Money.SignedExact(year)}." : ".");
+            + (Net.Get(resource) != 0 ? $", and the year ahead's {Money.SignedOf(resource, Net.Get(resource))} to {Money.SignedExact(year)}." : ".")
+            + (held != 0 && fetch != unit ? $" In the house's worth they count at what they would fetch, {Money.Exact(fetch)} a unit: {Money.Exact(held * fetch)}." : "");
     }
 }

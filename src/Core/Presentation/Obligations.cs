@@ -81,6 +81,14 @@ public static class Obligations
             list.Add(new Obligation(YouOwe, h.Id, $"Your house owes {h.Name} a favour, since year {given}", status, tone, forgotten));
         }
 
+        // a world held under the house that gave it (docs/WEALTH.md, "A world asked for is patronage")
+        foreach (var h in w.HoldingsOf(mine).Where(h => Patronage.Under(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal))
+        {
+            var over = Patronage.Under(w, h)!;
+            list.Add(new Obligation(YouOwe, over.Id, $"You hold {h.Name} under {over.Name}, which gave it to you, until year {h.HeldUnderUntil}",
+                $"Its dues are paid to {over.Name} each year, as a province's are; they end in year {h.HeldUnderUntil}, or with a war between your houses.", "", h.HeldUnderUntil));
+        }
+
         // a place promised in a state you would found
         foreach (var h in w.Houses.Values.Where(h => h.Id != mine && w.WorldCounters.ContainsKey(PolitySystem.PromisedKey(h.Id, mine))).OrderBy(h => h.Id, StringComparer.Ordinal))
             list.Add(new Obligation(Place, h.Id, $"A place in the state you would found, promised to {h.Name} in year {w.Counter(PolitySystem.PromisedKey(h.Id, mine))}",

@@ -346,7 +346,7 @@
                     @foreach (var x in SystemWorks.On(w, sys.Id, i).ToList())
                     {
                         var d = cat.Work(x.DefId); if (d == null) continue; int lv = Math.Max(1, x.Level);
-                        <div class="sysp-work stands @(d.IsMegastructure ? "mega" : "")">@Art(d.Id)<div class="sw-text"><div class="sw-head"><b>@d.Name</b> @if (!d.IsMegastructure) { @LevelPips(lv) } <span class="muted small">@(d.IsMegastructure ? "great work · stands" : "stands")</span></div><div class="sw-does">@Does(d, sys, lv)</div>@if (!d.IsMegastructure) { @UpgradeLine(target, d.Id, d.Cost, d.BuildTurns, lv, mine, upgrading, ctx) @PullDownLine(target, d.Id, d.Name, mine) }</div></div>
+                        <div class="sysp-work stands @(d.IsMegastructure ? "mega" : "")">@Art(d.Id)<div class="sw-text"><div class="sw-head"><b>@d.Name</b> @if (!d.IsMegastructure) { @LevelPips(lv) } <span class="muted small">@(d.IsMegastructure ? "great work · stands" : "stands")</span></div><div class="sw-does">@Does(d, sys, lv)</div>@if (d.Effect == GreatWorks.HouseBank) { <div class="sw-does" data-bank-card="@x.Id">@GreatWorks.BankSays(w, d, x)</div> }@if (!d.IsMegastructure) { @UpgradeLine(target, d.Id, d.Cost, d.BuildTurns, lv, mine, upgrading, ctx) @PullDownLine(target, d.Id, d.Name, mine) }</div></div>
                     }
                     @foreach (var p in hbRising.Concat(rising))
                     {

@@ -589,7 +589,7 @@
                     // houses as they stood when the year opened
                     var parts = lg.WealthParts; long worthNow = lg.WealthNow;
                 }
-                <div class="hs-kv" data-wealth-now="@worthNow" data-wealth-parts-sum="@parts.Sum(x => x.credits)" title="@("What the house is worth now, part by part, to the credit:" + WorthLines(lg) + "\nThe table ranks the others as they stood when the year opened, and yours at this figure: what you have done since is in it." + (house.Id == w.Protagonist?.HouseId && w.Protagonist!.Purse != 0 ? $"\nBeside it, your own purse holds {Money.Credits(w.Protagonist.Purse)}: it is yours, not the house's, and is not counted." : ""))">
+                <div class="hs-kv" data-wealth-now="@worthNow" data-wealth-parts-sum="@parts.Sum(x => x.credits)" title="@("What the house is worth now, part by part, to the credit:" + WorthLines(lg) + (Wealth.FetchSays(w, house, c.Trade, c.Holdings) is { Length: > 0 } fetch ? "\n" + fetch : "") + "\nThe table ranks the others as they stood when the year opened, and yours at this figure: what you have done since is in it." + (house.Id == w.Protagonist?.HouseId && w.Protagonist!.Purse != 0 ? $"\nBeside it, your own purse holds {Money.Credits(w.Protagonist.Purse)}: it is yours, not the house's, and is not counted." : ""))">
                     <span class="hs-k"><Icon Name="money-stack" Tone="brass" Size="16" />Your house's worth now</span>
                     <span class="hs-v"><b>@Money.Exact(worthNow)</b> <small class="ui-mute">@string.Join(" · ", parts.Select(x => $"{x.what} {Money.SignedExact(x.credits)}"))</small></span>
                 </div>
@@ -609,17 +609,17 @@
             /* whom to ask for a world, and how far each is from saying yes (docs/PLAYTHROUGH.md, Medium, P80, P23) */
             var grantors = PetitionFiefCommand.Grantors(w, house.Id); var named = PetitionFiefCommand.Grantor(w, house.Id);
             <div data-petition>
-            <Section Title="Ask for a world" Count="@grantors.Count.ToString()" Info="@($"A house with a world to spare may entrust its least peopled one to you. It costs {PetitionFiefCommand.Influence} influence, and its head must think {PetitionFiefCommand.Need:+0;−0;0} of you or better. Visits, gifts and votes move that: a house's page under Houses says what can be done.")"
+            <Section Title="Ask for a world" Count="@grantors.Count.ToString()" Info="@($"A house with a world to spare may entrust its least peopled one to you. It costs {PetitionFiefCommand.Influence} influence, and its head must think {PetitionFiefCommand.Need:+0;−0;0} of you or better. Visits, gifts and votes move that: a house's page under Houses says what can be done. It is patronage, and not free: its head thinks the less of you by the gift's worth, your house owes it a favour, and you hold the world under it for {Counted.Years(Patronage.HeldYears)}, paying it a province's dues.")"
                      IsEmpty="@(grantors.Count == 0)" EmptyLine="No house has a world to spare." EmptyIcon="ringed-planet">
                 @foreach (var gr in grantors.Take(8))
                 {
-                    string gid = gr.Id; int regard = PetitionFiefCommand.RegardOf(w, gr, w.Protagonist!); var would = PetitionFiefCommand.WouldGrant(w, gr); var ask = new PetitionFiefCommand(pid, gid); string? askNo = ask.Refusal(G.Ctx);
+                    string gid = gr.Id; int regard = PetitionFiefCommand.RegardOf(w, gr, w.Protagonist!); var would = PetitionFiefCommand.WouldGrant(w, gr); var ask = new PetitionFiefCommand(pid, gid, c.Holdings); string? askNo = ask.Refusal(G.Ctx); string terms = would != null ? Patronage.Says(w, gr, would, c.Holdings) : "";
                     <Row Class="petition-row" Name="@gr.Name" data-grantor="@gid" data-short="@Math.Max(0, PetitionFiefCommand.Need - regard)">
                         <Picture><span class="hs-arms"><Sigil HouseId="@gr.Id" Accent="@gr.AccentColor" Size="32" /></span></Picture>
                         <NameExtra>@if (gr.Id == named?.Id) { <span class="hs-tag" title="The house the Reach would name">named</span> }</NameExtra>
                         <Sub>would give <b>@(would?.Name ?? "a world")</b> · its head thinks <b class="@(regard >= PetitionFiefCommand.Need ? "ui-up" : "ui-warn-t")" title="@RegardWhy.HouseCard(w, gr, c)" data-regard="@regard">@regard.ToString("+0;−0")</b> of you@(regard >= PetitionFiefCommand.Need ? ": enough" : $": {PetitionFiefCommand.Need - regard} short")</Sub>
                         <Action><span class="hs-acts">
-                            <Plate Label="Petition" Icon="public-speaker" Small="true" CostIcon="public-speaker" CostText="@PetitionFiefCommand.Influence.ToString()" Locked="@(askNo != null)" Disabled="@(askNo != null)" ShowNeed="false" Need="@(askNo ?? "")" Tip="@($"Ask {gr.Name} for {(would?.Name ?? "a world")}")" OnClick="() => G.Execute(ask)" />
+                            <Plate Label="Petition" Icon="public-speaker" Small="true" CostIcon="public-speaker" CostText="@PetitionFiefCommand.Influence.ToString()" Locked="@(askNo != null)" Disabled="@(askNo != null)" ShowNeed="false" Need="@(askNo ?? "")" Tip="@($"Ask {gr.Name} for {(would?.Name ?? "a world")}. {terms}")" data-patronage="@(would != null ? Patronage.RegardFall(gr, Patronage.Worth(would, c.Holdings)) : 0)" OnClick='() => G.AskDo($"Ask {gr.Name} for {(would?.Name ?? "a world")}?", $"{gr.Name} would give you {(would?.Name ?? "a world")} for {PetitionFiefCommand.Influence} influence. {terms}", $"Petition · {PetitionFiefCommand.Influence} influence", ask)' />
                             <Link Label="Its page" Tip="The house's page under Houses" OnClick='() => OnGo.InvokeAsync("houses:" + gid)' />
                         </span></Action>
                     </Row>
