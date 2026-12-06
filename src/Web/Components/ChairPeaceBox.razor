@@ -1,0 +1,44 @@
+@using Praetoria.Core.Systems
+@using Praetoria.Core.Commands
+@inject GameClient G
+@* "The chair would buy peace" (round 2, H-13): before the chair buys the peace of a war beyond that the player's house moved or fought in,
+   the house is asked. The box sets what the Beyond tab promised when it was asked against what is to be paid now (one reckoning,
+   NationSystem.LossTerms), and asks the house's word: accept it, and it is made now; or speak against it in the Senate, and the chair waits
+   a year. The Emperor's war powers use it too (F-14). Styles: .mil-strip, .chair-box in css/win/military.css. *@
+@{
+    var w = G.World!; var me = w.Protagonist!; var n = w.Nation(NationId); var d = G.Content!.Nations.Def(NationId);
+}
+@if (n != null && d != null && n.AtWar && NationSystem.ChairAsked(w, n.Id) > 0 && NationSystem.HasPart(w, n, me.HouseId))
+{
+    var loss = NationSystem.LossTerms(w, n, d); int promised = NationSystem.PromisedKind(w, n.Id);
+    bool changed = promised > 0 && (promised == 1) != loss.Tribute;
+    string when = NationSystem.BuysNextYear(w, n.Id) ? "at the end of next year" : "at this year's end";
+    string part = n.MovedBy == me.HouseId ? "You moved this war" : "Your fleets fought in this war";
+    var ctx = G.Ctx;
+    var accept = new ChairPeaceSayCommand(me.Id, n.Id, "peace", G.Content!.Nations); var against = new ChairPeaceSayCommand(me.Id, n.Id, "year", G.Content!.Nations);
+    string? acceptNo = accept.Refusal(ctx), againstNo = against.Refusal(ctx);
+    <WarnStrip Icon="dove" Bad="true" Lead="The chair would buy peace." Class="mil-strip chair-box" data-chair-peace="@n.Id">
+        <ChildContent>
+            <span class="cb-why">@($"{part}, and the tally stands {n.ScoreNation} to {n.ScoreReach} against the Reach: {d.Threshold} ahead loses it. Unless it turns, the peace is bought {when}.")</span>
+            <span class="cb-terms" data-chair-terms="@(loss.Tribute ? "tribute" : "bought")">
+                <span><small>The Beyond tab promised</small><b>@Cap(promised == 0 || !changed ? loss.Says : promised == 1 ? $"the Reach pays it tribute for {NationSystem.PaidYears} years" : $"the chair buys the peace once, and they keep what they hold")</b></span>
+                <span><small>To be paid</small><b>@Cap(loss.Says)</b>@if (changed) { <em class="cb-changed">@(loss.Tribute ? "They hold no world of the Reach's now: it is tribute." : "They have taken a world of the Reach's since: they keep it, and the chair buys the peace.")</em> }</span>
+            </span>
+            <span class="cb-say">@Says(w, n.Id)</span>
+            <span class="mn-orders">
+                <Plate Label="Accept it" Small="true" Icon="dove" Locked="@(acceptNo != null)" Disabled="@(acceptNo != null)" ShowNeed="false" Need="@Cap(acceptNo ?? "")"
+                       Tip="[dove] Accept the chair's peace\nIt is made now, on the terms above, and the chronicle says your house accepted it." OnClick="() => G.Execute(accept)" />
+                <Plate Label="Speak against it" Small="true" Icon="public-speaker" CostIcon="public-speaker" CostText="@NationSystem.YearMoreCost.ToString()" Locked="@(againstNo != null)" Disabled="@(againstNo != null)" ShowNeed="false" Need="@Cap(againstNo ?? "")"
+                       Tip="@($"[public-speaker] Speak against it in the Senate\n{NationSystem.YearMoreCost} influence. The chair waits a year; if the tally turns by its end, the war goes on, and if not, the peace is bought then.")" OnClick="() => G.Execute(against)" />
+            </span>
+        </ChildContent>
+    </WarnStrip>
+}
+@code {
+    [Parameter] public string NationId { get; set; } = "";
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Says(Praetoria.Core.State.World w, string nationId) => !NationSystem.YearMoreAsked(w, nationId)
+        ? "Say nothing, and it is bought at the year's end."
+        : NationSystem.BuysNextYear(w, nationId) ? "You spoke against it: the chair waits until the end of next year, and if the tally turns by then, the war goes on."
+        : "You spoke against it, and this is the year: if the tally turns by its end, the war goes on.";
+}

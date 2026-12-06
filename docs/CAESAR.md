@@ -465,6 +465,35 @@ The older routes to a throne (Seize and Proclaim) are the player's alone; no oth
   fallen Republic in either, and no other house's general through all three gates in either. 183 such charges were
   brought in those runs; 23 of the accused went into exile, none crossed.
 
+## The Senate's side musters, and the march has its own words (round 2)
+
+Built 2026-12 for round 2 of the persona loop (brief H: H-04, H-16, H-17). The war gamer marched on the capital and won "with a
+13-against-2 battle and two quiet years at anchor": the Senate had 44 hulls in the field and not one came. Its 42 houses were a wall
+of names; the laurels read "4 of 3 victories toward a triumph"; and the victory card said "the terms were yours to set" and "It was a
+costly one" for a war of no terms that cost 600 credits.
+
+- **The Senate's side musters on the capital** (`CaesarSystem.Muster`, each year of the war after the checks for its end). Each house
+  for the Senate, the player's excepted (the player gives their own orders), sends its strongest free fleet to hold the capital's orbit
+  (errand "to hold the capital's orbit for the Senate"), one at a time, and none while one of its own lies there or is on its way. Free
+  means two hulls or more, at anchor, at home, not laid up, not laying a siege and not held to fight where it lies. The line: "The
+  Senate's side gathers on Aurelia Prime: House Pike, House Lyle send 9 hulls to hold its orbit." A fleet sent there is not called away
+  by a lesser errand of the AI (`NpcAi.Pinned`). The general must now fight for the orbit.
+- **The panel says the gathering** (`CaesarSystem.Gathering`; the row "The Senate gathers"): "23 hulls bound for Aurelia Prime, the
+  first there in the spring of year 17, the last in the summer of year 17; 6 hulls hold its orbit already", or why none come ("every
+  fleet of the Senate's houses is under way elsewhere, laying a siege, held to fight, abroad or of fewer than two hulls").
+- **The sides as shields.** "With the general" and "For the Senate" are each a row of the houses' sigils, the eight strongest first,
+  with the count of houses ("42 houses", its hover the names) and the hulls in the field.
+- **The laurels** are never said as more of than a triumph asks: "1 of 3 victories toward a triumph", and once there are enough, "4
+  victories; 3 needed for a triumph".
+- **The march's own words.** The wars of the march are marked civil (`War.Civil`) and end with it. The victory card says what
+  happened: "The capital's orbit is yours. The Republic is ended." for the general crowned; "The general took the capital, and your
+  house stood with the general. The Republic is ended." for a house at the general's side; "The march on the capital was broken, and
+  your house stood with the Senate. The Republic stands." for the Senate's side. Their closing lines are their own pools
+  (`MomentWords.CivilCrowned`, `CivilSaved`). "The terms were yours to set" is said only where terms were set, and "costly" only from
+  the ledger's cost against what the house had (docs/MILITARY.md, "The victory card's words").
+
+Tests: `tests/R2WarHTests.cs` (H04, H16, H17).
+
 ## Not in this piece
 
 - A general does not defect with his crews to another house, and crews do not follow a dead commander's heir.

@@ -36,11 +36,49 @@ public static class MomentWords
         [YearMoments.WarWon] = new[]
         {
             "The bells ring along the lanes, and the bill comes after.",
-            "It will be called a great victory. It was a costly one.",
             "The house is thought the more of tonight. Tomorrow it will be asked for more.",
-            "The fleet comes home lighter than it left.",
+            "The Senate sends its congratulations, and counts the house's hulls.",
             "Victory has many authors. The Senate is already counting them.",
             "Enjoy the evening. The Reach remembers victories for about a year.",
+            "A war won is a war the Reach will measure the house by.",
+        },
+        // the closing line of a war won, by what it cost against what the house had (round 2, H-16; WarLedger.Toll)
+        [WarWonCostly] = new[]
+        {
+            "It will be called a great victory. It was a costly one.",
+            "The fleet comes home lighter than it left.",
+            "The names of the lost are read out before the toasts.",
+            "The house won the war and paid for every year of it.",
+            "The yards will be busy for years making good what it cost.",
+            "The bells ring along the lanes, and the bill comes after.",
+        },
+        [WarWonCheap] = new[]
+        {
+            "It was cheaply bought, as wars go.",
+            "The fleet comes home with nearly every hull it took out.",
+            "Few wars are won so lightly. The other houses have noticed.",
+            "The bill for it is a small one, and the Senate knows it.",
+            "Victory has many authors. The Senate is already counting them.",
+            "Enjoy the evening. The Reach remembers victories for about a year.",
+        },
+        // the march on the capital, by how it ended (round 2, H-16: "the civil war its own words")
+        [CivilCrowned] = new[]
+        {
+            "Five centuries of the Republic end in a single dispatch.",
+            "The Senate house is quiet tonight. Tomorrow it will be told what it is for.",
+            "The fasces are carried to a new door.",
+            "The houses count who stood where, and so does the throne.",
+            "The lanes are open again. They answer to one hand now.",
+            "Nobody in the capital calls it a war. They call it the change.",
+        },
+        [CivilSaved] = new[]
+        {
+            "The Republic stands. Its enemies are counted, and named.",
+            "The Senate votes thanks to its fleets, and fines to the rest.",
+            "The capital's orbit is the Senate's again.",
+            "The consuls sleep tonight. The general's friends do not.",
+            "The march is over, and the Republic is older by one more danger.",
+            "The houses that wavered are remembered as carefully as those that marched.",
         },
         [YearMoments.WarLost] = new[]
         {
@@ -179,6 +217,9 @@ public static class MomentWords
         },
     };
 
+    /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
+    public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved";
+
     /// <summary>The kinds told like another, for their closing line.</summary>
     private static string PoolOf(string kind) => kind switch
     {
@@ -248,10 +289,21 @@ public static class MomentWords
     {
         int ours = war.Score(house.Id), theirs = war.Score(foe.Id), years = Math.Max(1, war.EndedYear - war.SinceYear);
         string span = years == 1 ? "a year" : Counted.Years(years);
+        // the march on the capital in its own words, by how it ended and where the house stood (round 2, H-16)
+        if (war.Civil)
+        {
+            bool crowned = war.Ending.Contains("took the capital", StringComparison.Ordinal);
+            bool throne = ThroneSystem.Emperor(w)?.Id == house.Id;
+            return crowned
+                ? (throne ? "The capital's orbit is yours. The Republic is ended." : kind == YearMoments.WarWon ? "The general took the capital, and your house stood with the general. The Republic is ended." : "The general took the capital. Your house stood for the Senate, and the Senate is no more.")
+                : kind == YearMoments.WarWon ? "The march on the capital was broken, and your house stood with the Senate. The Republic stands." : "The march on the capital was broken. The Republic stands.";
+        }
+        // the terms were set only where a peace was made on terms (round 2, H-16: "the terms were yours to set, though no terms box was shown")
+        bool ours_ = war.Terms.Length > 0 && war.TermsBy == house.Id, theirs_ = war.Terms.Length > 0 && war.TermsBy == foe.Id;
         return kind switch
         {
-            YearMoments.WarWon => $"{foe.Name} asked for terms after {span} of it, the score {ours} to {theirs}, and the terms were yours to set.",
-            YearMoments.WarLost => $"After {span}, {ours} to {theirs}, the terms were {foe.Name}'s to set, and your house took them.",
+            YearMoments.WarWon => ours_ ? $"{foe.Name} asked for terms after {span} of it, the score {ours} to {theirs}, and the terms were yours to set." : $"The war ended after {span}, the score {ours} to {theirs}{(war.Ending.Length > 0 && war.Ending != "peace was made" ? ": " + war.Ending : ", with no terms asked")}.",
+            YearMoments.WarLost => theirs_ ? $"After {span}, {ours} to {theirs}, the terms were {foe.Name}'s to set, and your house took them." : $"After {span}, {ours} to {theirs}, the war ended{(war.Ending.Length > 0 && war.Ending != "peace was made" ? ": " + war.Ending : " with no terms asked")}.",
             _ => ours == 0 && theirs == 0 ? $"{span[..1].ToUpperInvariant()}{span[1..]} of war, and neither house would send its fleet to settle it." : $"After {span}, {ours} to {theirs}, neither house could make the other ask for terms.",
         };
     }

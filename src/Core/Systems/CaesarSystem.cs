@@ -403,9 +403,10 @@ public sealed class CaesarSystem
         if (chair != null && chair.Id != house.Id && !cw.Against.Contains(chair.Id)) { cw.Declared[chair.Id] = Senate; cw.Against.Add(chair.Id); }
         var consul = ElectionSystem.ConsulOffices(_offices).Select(d => OfficeSystem.HolderHouse(w, d.Id)).FirstOrDefault(id => id != null && cw.Against.Contains(id));
         cw.SwordHouseId = consul ?? cw.Against.OrderByDescending(id => FleetSystem.StrengthOf(w, id)).ThenBy(id => id, StringComparer.Ordinal).FirstOrDefault() ?? "";
-        int stateHulls = ArmTheSword(w, cw);
+        int stateHulls = ArmTheSword(w, cw);   // the Senate's side gathers on the capital at the year's turn (Muster)
         foreach (var a in cw.Against) _fleets.DeclareWar(w, house.Id, a);
         for (int i = 0; i < cw.With.Count && cw.Against.Count > 0; i++) _fleets.DeclareWar(w, cw.With[i], cw.Against[i % cw.Against.Count]);
+        MarkCivil(w, cw);
         string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(id => w.House(id)?.Name ?? id).DefaultIfEmpty("nobody"));
         w.Log($"The houses declare. With {g.Name}: {Names(cw.Declared.Where(kv => kv.Value == General).Select(kv => kv.Key))}. For the Senate: {Names(cw.Declared.Where(kv => kv.Value == Senate).Select(kv => kv.Key))}."
             + (cw.SwordHouseId.Length > 0 ? $" The Senate gives its war to {w.House(cw.SwordHouseId)?.Name}{(stateHulls > 0 ? $", and with it the Reach's own {Counted.Hulls(stateHulls)}" : "")}." : " Nobody stands in the gate."));
@@ -434,6 +435,7 @@ public sealed class CaesarSystem
         else
         {
             if (fights) { cw.Against.Add(house.Id); _fleets.DeclareWar(w, house.Id, cw.HouseId); }
+            MarkCivil(w, cw);
             if (cw.SwordHouseId.Length == 0) { cw.SwordHouseId = house.Id; int hulls = ArmTheSword(w, cw); if (hulls > 0) w.Log($"The Senate puts the Reach's own {Counted.Hulls(hulls)} under {house.Name}."); }
             LegitimacyBook.Move(w, house, 2, LegitimacyBook.War, "The Senate put the Reach's own fleet under the house");
         }
@@ -461,16 +463,64 @@ public sealed class CaesarSystem
         return !w.Fleets.Values.Any(f => cw.Against.Contains(f.OwnerId) && !f.Moving && !f.IsAway && f.SystemId == cap && f.Strength >= 2);
     }
 
-    private void Peace(World w, CivilWar cw)
+    /// <summary>The errand a fleet of the Senate's side sails on when it musters on the capital.</summary>
+    public const string MusterErrand = "to hold the capital's orbit for the Senate";
+
+    /// <summary>The Senate's side musters on the capital (round 2, H-17: "44 hulls in the field for the Senate, and not one came to the
+    /// capital in two years"): each house that stands for the Senate, the player's excepted (the player gives their own orders), sends its
+    /// strongest fleet that is free to the capital's orbit, to hold it, so the general must fight for the orbit. A house sends one fleet at
+    /// a time, and none while one of its own lies there or is on its way. Free: two hulls or more, at anchor, not abroad, not laid up, not
+    /// laying a siege and not held to fight where it lies. The hulls sent.</summary>
+    public int Muster(World w, CivilWar cw)
     {
-        foreach (var a in cw.With.Prepend(cw.HouseId).ToList()) foreach (var b in cw.Against.ToList()) _fleets.MakePeace(w, a, b, terms: false);
+        var cap = w.Galaxy?.Capital ?? ""; if (cap.Length == 0) return 0; var mine = w.Protagonist?.HouseId; int sent = 0; var names = new List<string>();
+        foreach (var id in cw.Against.Where(id => id != mine).Distinct().OrderBy(id => id, StringComparer.Ordinal).ToList())
+        {
+            if (w.Fleets.Values.Any(f => f.OwnerId == id && f.Strength >= 2 && (f.Moving ? f.DestinationId == cap : f.SystemId == cap && !f.IsAway))) continue;
+            var fleet = w.Fleets.Values.Where(f => Free(w, f) && f.OwnerId == id && f.SystemId != cap)
+                .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (fleet == null || !FleetSystem.SetCourse(w, fleet, cap, _fleets.Rules, "hold")) continue;
+            fleet.Errand = MusterErrand; sent += fleet.Strength; names.Add(w.House(id)?.Name ?? id);
+        }
+        if (sent > 0) w.Log($"The Senate's side gathers on {w.Galaxy!.System(cap)?.Name ?? "the capital"}: {string.Join(", ", names)} {(names.Count == 1 ? "sends" : "send")} {Counted.Hulls(sent)} to hold its orbit.");
+        return sent;
+    }
+    private static bool Free(World w, Fleet f) => !f.Moving && !f.IsAway && !f.LaidUp && f.Strength >= 2 && !FleetSystem.HoldsToFight(w, f) && !FleetSystem.Besieging(w, f);
+
+    /// <summary>The Senate's gathering on the capital, as the civil war panel says it (round 2, H-17): the hulls of the Senate's side bound
+    /// for the capital, when the first and the last of them come there, the hulls already in its orbit, and, when none is coming or there,
+    /// why not.</summary>
+    public static (int bound, string first, string last, int at, string why) Gathering(World w, CivilWar cw)
+    {
+        var cap = w.Galaxy?.Capital ?? ""; if (cap.Length == 0) return (0, "", "", 0, "");
+        var coming = w.Fleets.Values.Where(f => cw.Against.Contains(f.OwnerId) && f.Moving && f.DestinationId == cap).OrderBy(f => f.Id, StringComparer.Ordinal)
+            .Select(f => FleetSystem.Plan(w, FleetRules.Default, f, cap)).Where(l => l.Count > 0).Select(l => l[^1]).OrderBy(l => l.Month).ToList();
+        int bound = w.Fleets.Values.Where(f => cw.Against.Contains(f.OwnerId) && f.Moving && f.DestinationId == cap).Sum(f => f.Strength);
+        int at = w.Fleets.Values.Where(f => cw.Against.Contains(f.OwnerId) && !f.Moving && !f.IsAway && f.SystemId == cap).Sum(f => f.Strength);
+        string why = bound + at > 0 ? "" : cw.Against.Count == 0 ? "no house with a fleet stands for the Senate"
+            : !w.Fleets.Values.Any(f => cw.Against.Contains(f.OwnerId)) ? "the Senate's houses have no fleet left"
+            : !w.Fleets.Values.Any(f => cw.Against.Contains(f.OwnerId) && Free(w, f)) ? "every fleet of the Senate's houses is under way elsewhere, laying a siege, held to fight, abroad or of fewer than two hulls"
+            : "the Senate's houses keep their fleets at home this year";
+        return (bound, coming.Count > 0 ? coming[0].When : "", coming.Count > 0 ? coming[^1].When : "", at, why);
+    }
+
+    private void Peace(World w, CivilWar cw, string how = "")
+    {
+        foreach (var a in cw.With.Prepend(cw.HouseId).ToList()) foreach (var b in cw.Against.ToList()) _fleets.MakePeace(w, a, b, terms: false, how);
+    }
+
+    /// <summary>The wars of the march are the civil war's: they end with it, and are told in its words (round 2, H-16).</summary>
+    private static void MarkCivil(World w, CivilWar cw)
+    {
+        var sides = cw.With.Prepend(cw.HouseId).ToHashSet();
+        foreach (var war in w.Wars) if ((sides.Contains(war.HouseA) && cw.Against.Contains(war.HouseB)) || (sides.Contains(war.HouseB) && cw.Against.Contains(war.HouseA))) war.Civil = true;
     }
 
     /// <summary>The general has the capital, or has broken those who stood in the way. The Republic ends.</summary>
     public void Win(World w, CivilWar cw)
     {
         var house = w.House(cw.HouseId)!; var g = w.Char(cw.GeneralId); var mine = w.Protagonist?.HouseId; var ghead = Economy.HeadOf(w, house);
-        Peace(w, cw); w.CivilWar = null; w.Recalls.Clear(); foreach (var c in w.Characters.Values) c.Flags.Remove(RecalledChar);
+        Peace(w, cw, "the general took the capital"); w.CivilWar = null; w.Recalls.Clear(); foreach (var c in w.Characters.Values) c.Flags.Remove(RecalledChar);
         w.WorldCounters[PolitySystem.CivilWarEndedKey] = w.Turn;
         foreach (var (id, side) in cw.Declared) if (side == Senate) w.WorldCounters[PolitySystem.OpposedKey(id)] = w.Turn;   // they need not kneel (docs/BREAKAWAY.md)
         ThroneSystem.Enthrone(w, house.Id, seized: true, byCharacterId: g?.Id);
@@ -495,7 +545,7 @@ public sealed class CaesarSystem
     public void Lose(World w, CivilWar cw, string why)
     {
         var house = w.House(cw.HouseId); var g = w.Char(cw.GeneralId); var mine = w.Protagonist?.HouseId; var sword = w.House(cw.SwordHouseId);
-        Peace(w, cw); w.CivilWar = null; w.WorldCounters["caesars_broken"] = w.Counter("caesars_broken") + 1; w.WorldCounters[PolitySystem.CivilWarEndedKey] = w.Turn;
+        Peace(w, cw, "the march on the capital was broken"); w.CivilWar = null; w.WorldCounters["caesars_broken"] = w.Counter("caesars_broken") + 1; w.WorldCounters[PolitySystem.CivilWarEndedKey] = w.Turn;
         w.Log($"The march on the capital is over: {why}. The Republic stands.");
         if (house != null)
         {
@@ -668,6 +718,7 @@ public sealed class CaesarSystem
                 else if (years >= 1 && hulls * 4 <= cw.StartHulls) Lose(w, cw, $"{g.Name}'s fleets are broken");
                 else if (standing <= -DecisiveLead) Lose(w, cw, $"{g.Name} is beaten in the field");
                 else if (years >= WarYears) Lose(w, cw, $"after {Counted.Years(years)} the crews will follow {g.Name} no further");
+                if (w.CivilWar == cw) Muster(w, cw);   // the war goes on: the Senate's side gathers on the capital (round 2, H-17)
             }
         }
 

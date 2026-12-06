@@ -313,7 +313,7 @@ public sealed partial class NationSystem
         int take = RaidCredits * (n.Ruler?.Nature == "grasping" ? 2 : 1);   // a grasping ruler's raiders come for the cargo
         if (w.House(target.OwnerId) is { } owner) { int took = Math.Min(take, Math.Max(0, owner.Treasury.Credits)); owner.Treasury.Credits -= took; Presentation.TurnStages.Note(w, owner, $"Taken by raiders of {d.Name} at {target.Name}", -took); }
         w.WorldCounters[RaidsCounter] = w.Counter(RaidsCounter) + 1;
-        if (n.AtWar) n.ScoreNation += 1;
+        if (n.AtWar) Tally(w, n, 0, 1, "raid", target.Name, target.OwnerId);
         w.WorldCounters[RaidedKey(target.OwnerId)] = w.Turn; w.WorldCounters[RaidedByKey(target.OwnerId)] = w.Nations.IndexOf(n);
         if (target.OwnerId == mine) { w.WorldFlags.Add("raided_by_nation"); w.WorldFlags.Add("raided_by:" + n.Id); }
         if (leader != null) leader.Victories++;
@@ -338,7 +338,7 @@ public sealed partial class NationSystem
             case "fighting":
                 if (!n.AtWar) { GoHome(w, f, d, "is recalled: the war is over"); break; }
                 f.Supply = Math.Max(0, f.Supply - ExpeditionSupplyDrain);
-                if (n.Strength <= 0) { n.ScoreReach += 1; w.Log($"{f.Name} finds nothing left of {Counted.Whose(d.Name)} fleets to fight, and sweeps its lanes unopposed."); }
+                if (n.Strength <= 0) { Tally(w, n, 1, 0, "sweep", $"the space of {d.Name}", f.OwnerId); w.Log($"{f.Name} finds nothing left of {Counted.Whose(d.Name)} fleets to fight, and sweeps its lanes unopposed."); }
                 else Fight(w, n, d, f, house, mine);
                 if (f.AwayPhase != "fighting") break;   // broken in the fight: already turned for home with the full distance to sail
                 f.AwayTurns -= 1;
@@ -389,7 +389,7 @@ public sealed partial class NationSystem
             int lost = Math.Clamp((int)Math.Floor(f.Strength * WinHullLoss * Math.Min(2.0, pn / Math.Max(0.001, pw))), 0, Math.Max(0, f.Strength - 1));
             for (int i = 0; i < lost; i++) FleetSystem.ShedHull(w, f);
             n.Strength = Math.Max(0, n.Strength - Math.Max(1, (int)Math.Ceiling(committed * WinStrengthLoss)));
-            n.ScoreReach += ScorePerBattle; f.Plunder += d.Wealth; f.ExpeditionWins += 1;
+            Tally(w, n, ScorePerBattle, 0, "battle", $"the space of {d.Name}", house.Id); f.Plunder += d.Wealth; f.ExpeditionWins += 1;
             w.WorldCounters[WinsKey(house.Id, n.Id)] = w.Counter(WinsKey(house.Id, n.Id)) + 1;
             { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessWin); ReadinessBook.Note(w, f, ReadinessBook.AbroadAgainst(d.Name), was); } f.Veterancy = Math.Min(_fleets.Rules.VeterancyMax, f.Veterancy + 1); f.Loyalty = Math.Min(100, f.Loyalty + _fleets.Rules.LoyaltyWin);
             if (theirs != null)
@@ -425,7 +425,7 @@ public sealed partial class NationSystem
         {
             int lost = Math.Max(1, (int)Math.Ceiling(f.Strength * LossHullLoss));
             for (int i = 0; i < lost && f.Strength > 1; i++) FleetSystem.ShedHull(w, f);
-            n.ScoreNation += ScorePerBattle;
+            Tally(w, n, 0, ScorePerBattle, "battle", $"the space of {d.Name}", house.Id);
             { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - ReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.AbroadAgainst(d.Name), was); } f.Loyalty = Math.Max(0, f.Loyalty - _fleets.Rules.LoyaltyLoss);
             if (theirs != null) { theirs.Victories++; theirs.Skill = Math.Min(9, theirs.Skill + 1); }
             w.Log($"{f.Name} is beaten in the space of {d.Name}{(theirs != null ? $" by {Styled(d, theirs, false)}" : "")}: {lost} hull{(lost == 1 ? "" : "s")} lost against {committed}. The tally stands {n.ScoreReach} to {n.ScoreNation}.");

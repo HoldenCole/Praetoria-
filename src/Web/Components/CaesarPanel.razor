@@ -29,6 +29,18 @@
         + (forecast.forGeneral.Count > 0 ? " (for: " + string.Join(", ", forecast.forGeneral.Take(4).Select(h => h.Name)) + (forecast.forGeneral.Count > 4 ? ", and others" : "") + ")" : "") + ". The rest would stand aside.";
     string greatNames = string.Join("; ", w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId).Select(h => (h, g: CaesarSystem.GeneralOf(w, h))).Where(x => x.g != null && x.g.Flags.Contains(CaesarSystem.GreatNameChar)).Select(x => x.g!.Name + " of " + x.h.Name));
     string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(id => id == house.Id ? "your house" : w.House(id)?.Name ?? id).DefaultIfEmpty("nobody"));
+    /* a side's houses as a row of shields, the first eight of them, the strongest first; the names are the count's hover */
+    RenderFragment Arms(List<string> ids) => __b =>
+    {
+        int seq = 0;
+        foreach (var id in ids.OrderByDescending(id => FleetSystem.StrengthOf(w, id)).ThenBy(id => id, StringComparer.Ordinal).Take(8))
+        {
+            var h = w.House(id); if (h == null) continue;
+            __b.OpenElement(seq++, "span"); __b.AddAttribute(seq++, "class", "mc-shield"); __b.AddAttribute(seq++, "title", id == house.Id ? "Your house" : h.Name);
+            __b.OpenComponent<Sigil>(seq++); __b.AddAttribute(seq++, "HouseId", h.Id); __b.AddAttribute(seq++, "Accent", h.AccentColor); __b.AddAttribute(seq++, "Size", 20); __b.CloseComponent();
+            __b.CloseElement();
+        }
+    };
 }
 @* The general and the Senate (docs/CAESAR.md), the General tab of the Military window: the general as a row with their face, their sway
    as a meter with the recall line ticked, the triumph as a plate; a recall or a civil war as a strip; what it takes to march as three
@@ -54,14 +66,23 @@
             bool good = mineWar || declared == CaesarSystem.General ? standing > 0 : standing < 0;
             string standTip = "The lead in the battles fought, and each year nobody met counted to the stronger side. At +" + CaesarSystem.DecisiveLead + " the Senate's fleets are broken; at −" + CaesarSystem.DecisiveLead + " the general is.";
             string declaredFor = declared == CaesarSystem.General ? gName : "the Senate";
+            var withIds = cw.Declared.Where(kv => kv.Value == CaesarSystem.General).Select(kv => kv.Key).Prepend(cw.HouseId).Distinct().ToList();
+            var senateIds = cw.Declared.Where(kv => kv.Value == CaesarSystem.Senate).Select(kv => kv.Key).ToList();
+            var gather = CaesarSystem.Gathering(w, cw); string capName = w.Galaxy?.System(w.Galaxy.Capital)?.Name ?? "the capital";
+            string GatherSays = (gather.bound > 0 ? $"{Counted.Hulls(gather.bound)} bound for {capName}, " + (gather.first == gather.last ? $"there in {gather.last}" : $"the first there in {gather.first}, the last in {gather.last}") : "")
+                + (gather.at > 0 ? $"{(gather.bound > 0 ? "; " : "")}{Counted.Hulls(gather.at)} {(gather.at == 1 ? "holds" : "hold")} its orbit already" : "")
+                + (gather.bound + gather.at == 0 ? $"none to {capName}: {gather.why}" : "") + ".";
             <Section Title="The civil war" Info="@($"The general wins by holding the capital's orbit for {CaesarSystem.HoldYears} years running or by breaking the Senate's fleets. The general loses if the fleet is broken, the field is lost, or the war drags past {CaesarSystem.WarYears} years; then the general dies and the house pays.")">
                 <Right><span>year <b>@(w.Turn - cw.Since)</b> of at most @CaesarSystem.WarYears</span></Right>
                 <ChildContent>
                 <div class="caesar-war mc-war">
                     <div class="mc-head"><Icon Name="crossed-sabres" Tone="ember" Size="20" /><b>@headline</b><span class="ui-dim">since year @cw.Since</span></div>
                     <div class="mc-sides">
-                        <span class="k">With the general</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.General).Select(kv => kv.Key))</b> · @Counted.Hulls(hg) in the field</span>
-                        <span class="k">For the Senate</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.Senate).Select(kv => kv.Key))</b> · @Counted.Hulls(hs) in the field@(swordLine)</span>
+                        @* each side as a row of shields with a count, the names on hover (round 2, H-17: "the 42 house names for the Senate are a wall
+                           of comma-separated text") *@
+                        <span class="k">With the general</span><span class="mc-side" data-civil-side="general">@Arms(withIds)<b title="@Names(withIds)">@Counted.Houses(withIds.Count)</b> · @Counted.Hulls(hg) in the field</span>
+                        <span class="k">For the Senate</span><span class="mc-side" data-civil-side="senate">@Arms(senateIds)<b title="@Names(senateIds)">@Counted.Houses(senateIds.Count)</b> · @Counted.Hulls(hs) in the field@(swordLine)</span>
+                        <span class="k">The Senate gathers</span><span data-senate-gathers="@(gather.bound + gather.at)">@GatherSays</span>
                         <span class="k">Held</span><span>the capital's orbit, @cw.Held of @CaesarSystem.HoldYears years running</span>
                     </div>
                     <Meter Kind="diverging" Label="How it stands" Value="@standing" Max="@CaesarSystem.DecisiveLead" Text="@((standing > 0 ? Plus : string.Empty) + standing)" Color="@(good ? "#8cc47e" : "#c4472f")" Tip="@standTip" />
@@ -92,7 +113,7 @@
                         <b>@(mineIsMe ? "You, " + general.Name : general.Name)</b>
                         <span class="mc-sub">@generalLine</span>
                     </div>
-                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>of @CaesarSystem.TriumphLaurels victories toward a triumph</small></span>
+                    <span class="mc-fig" title="@($"[laurels] Victories toward a triumph\nA triumph asks {CaesarSystem.TriumphLaurels} victories since the last. Battles won before the last triumph, or before the house's story began, count for the general's name but not toward the next triumph.")"><b>@laurels</b><small>@(laurels >= CaesarSystem.TriumphLaurels ? $"{(laurels == 1 ? "victory" : "victories")}; {CaesarSystem.TriumphLaurels} needed for a triumph" : $"of {CaesarSystem.TriumphLaurels} victories toward a triumph")</small></span>
                 </div>
                 <div class="mc-meters">
                     <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#c9a24a")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />

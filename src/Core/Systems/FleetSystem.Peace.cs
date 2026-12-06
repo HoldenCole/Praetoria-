@@ -53,6 +53,49 @@ public sealed partial class FleetSystem
         return thenFoe == nowFoe && thenMine == nowMine ? then : $"{then}; {nowFoe} to your {nowMine} now, with what has been built, hired or called out since";
     }
 
+    /// <summary>How far behind in a war's score a house must be to have had enough of it (round 2, H-10).</summary>
+    public const int LosingLead = 4;
+
+    /// <summary>The losing side of a house war sues sooner (round 2, H-10: "a war for one world should end in two to four years when one side
+    /// commits"): from the war's second year, a house <see cref="LosingLead"/> or more behind in its score (two battles lost, or a world
+    /// taken and a battle), with no more hulls than the other, has had enough. Against the player's house its envoy sues (NpcAi); between two
+    /// other houses the war ends on the customary terms (<see cref="EndLostWars"/>). The civil war and a war for the throne end their own way.</summary>
+    public static bool Losing(World w, War war, string houseId) =>
+        w.Turn - war.Since >= 1 && war.Lead(houseId) <= -LosingLead && !war.Civil && StrengthOf(w, houseId) <= StrengthOf(w, war.Other(houseId))
+        && !ThroneSystem.ForTheThrone(w, war.HouseA, war.HouseB);
+
+    /// <summary>Between two houses neither of them the player's: the side that is losing (<see cref="Losing"/>) sues, and the war ends on the
+    /// customary terms (tribute by the score, a world at a rout), with a line. The wars ended.</summary>
+    public int EndLostWars(World w)
+    {
+        string? player = w.Protagonist?.HouseId; int ended = 0;
+        foreach (var war in w.Wars.Where(x => !x.Involves(player ?? "") && (Losing(w, x, x.HouseA) || Losing(w, x, x.HouseB))).OrderBy(x => x.HouseA, StringComparer.Ordinal).ThenBy(x => x.HouseB, StringComparer.Ordinal).ToList())
+        {
+            string loser = Losing(w, war, war.HouseA) ? war.HouseA : war.HouseB, winner = war.Other(loser);
+            string Nm(string id) => w.House(id)?.Name ?? id;
+            w.Log($"{Nm(loser)} sues {Nm(winner)} for peace in the war's {WarLedger.Nth(w.Turn - war.Since + 1)} year, {-war.Lead(loser)} behind in its score: it has had enough.");
+            MakePeace(w, war.HouseA, war.HouseB, terms: true); ended++;
+        }
+        return ended;
+    }
+
+    /// <summary>The least <see cref="Difficulty"/> at which a rich house with no navy draws a war (Hard), the credits it must keep, in all and
+    /// for each hull it has, the years between such wars on it, and the regard that spares it.</summary>
+    public const double CovetDifficulty = 1.5;
+    public const int CovetCredits = 80, CovetPerHull = 40, CovetYears = 6, CovetFriend = 25;
+    public const string CovetedKey = "coveted_at";
+
+    /// <summary>A rich house with no navy is a magnet for wars (round 2, H-20: "in twenty years on Hard with Schemers, nobody attacked after
+    /// year II"): on Hard and harsher, a house of the Reach with twice the hulls (three at least) covets the treasury of one that keeps
+    /// <see cref="CovetCredits"/> or more in it, and <see cref="CovetPerHull"/> for each hull it has, and holds a world to take.</summary>
+    public static bool Coveted(World w, string coveter, string target)
+    {
+        if (w.Difficulty < CovetDifficulty || coveter == target || World.Outsider(coveter) || World.Outsider(target)) return false;
+        var t = w.House(target); if (t == null || w.House(coveter) == null) return false;
+        int theirs = StrengthOf(w, target), ours = StrengthOf(w, coveter);
+        return t.Treasury.Credits >= Math.Max(CovetCredits, CovetPerHull * Math.Max(1, theirs)) && ours >= Math.Max(3, 2 * theirs) && w.Holdings.Values.Any(h => h.OwnerId == target && h.IsPlanet);
+    }
+
     /// <summary>A house with no world and no hull left: beaten, whatever station or province it still has.</summary>
     public static bool Beaten(World w, string houseId) =>
         !w.Holdings.Values.Any(h => h.OwnerId == houseId && h.IsPlanet) && !w.Fleets.Values.Any(f => f.OwnerId == houseId && f.Strength > 0);

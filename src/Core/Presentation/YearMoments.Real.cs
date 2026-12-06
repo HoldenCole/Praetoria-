@@ -205,7 +205,7 @@ public static partial class YearMoments
             var variants = SceneArt.Variants(m.Kind); string scene = variants[nth % variants.Count];
             if (scene == last && variants.Count > 1) scene = variants[(nth + 1) % variants.Count];
             last = scene;
-            dressed.Add(m with { Nth = nth, Scene = scene, Close = MomentWords.Close(m.Kind, nth, salt) });
+            dressed.Add(m with { Nth = nth, Scene = scene, Close = MomentWords.Close(m.CloseFrom.Length > 0 ? m.CloseFrom : m.Kind, nth, salt) });
         }
         return dressed;
     }

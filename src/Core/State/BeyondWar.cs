@@ -33,6 +33,8 @@ public sealed class BeyondWar
     public string Ending { get; set; } = "";
     /// <summary>Its account by year, written as each year turns.</summary>
     public List<BeyondYear> Years { get; set; } = new();
+    /// <summary>Every change of its tally, in order (round 2, H-11).</summary>
+    public List<TallyEvent> Events { get; set; } = new();
 
     public bool Standing => Ended == 0;
     /// <summary>Was this war the house's: its own war, or the Reach's when the house was in it (the nation on the map, the house's fleets
@@ -55,4 +57,24 @@ public sealed class BeyondYear
     public int Held { get; set; }
     public Dictionary<string, int> Fought { get; set; } = new();
     public Dictionary<string, int> Won { get; set; } = new();
+}
+
+/// <summary>One change of a war's tally beyond the Reach, where it happened (round 2, H-11: "give one line per change in the tally: 'Raid on
+/// Cinderfall, 2 to them', 'Battle at The Veil, 3 to them'"): what it was, where, by whom, the points each way, and the tally after it. The
+/// tally's change in a year is the sum of its events.</summary>
+public sealed class TallyEvent
+{
+    /// <summary>The year it is written under, as the chronicle dates it.</summary>
+    public int Year { get; set; }
+    /// <summary>"battle", "raid", "sack", "world", "capital", "sweep", "beaten" (an invasion's host gone or spent).</summary>
+    public string What { get; set; } = "";
+    public string Place { get; set; } = "";
+    /// <summary>The house of the Reach whose fleets did it or suffered it; "" for none named.</summary>
+    public string By { get; set; } = "";
+    public int Reach { get; set; }
+    public int Nation { get; set; }
+    public int ReachAfter { get; set; }
+    public int NationAfter { get; set; }
+    /// <summary>The Reach's side won it (a battle, a world): it scored for the Reach.</summary>
+    public bool ForReach => Reach > 0;
 }

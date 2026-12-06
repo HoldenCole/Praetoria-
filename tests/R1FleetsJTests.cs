@@ -481,7 +481,7 @@ public class R1FleetsJTests
         t = Threat.Largest(w, "vega", Content.Nations)!;
         Assert.Equal("theirs", t.FleetId); Assert.Equal(9, t.Hulls);   // the largest, and as reported (it has 12)
         Assert.Equal(2, t.Jumps); Assert.Equal("Tessaly", t.From);
-        Assert.Equal("House Corwin's fleet of 9, two jumps from Tessaly", t.Short);
+        Assert.Equal("House Corwin's fleet of about 9, two jumps from Tessaly", t.Short);   // "about" on the strip as in the tooltip: the sighting is last year's (round 2, H-05)
         Assert.Equal($"House Corwin's fleet of about 9 hulls (as reported in year {w.Turn - 1}, 60 in a hundred sure), two jumps from Tessaly.", t.Says);
 
         // a host of invasion: named by its people, and bound for the world it came for
@@ -492,8 +492,8 @@ public class R1FleetsJTests
         w.Intel["host"] = new FleetIntel { FleetId = "host", SystemId = "empty", Strength = 14, Confidence = 80, TurnObserved = w.Turn };
         t = Threat.Largest(w, "vega", Content.Nations)!;
         Assert.True(t.Host); Assert.Equal(14, t.Hulls); Assert.Equal(1, t.Jumps); Assert.Equal(w.Holding("barony")!.Name, t.Toward);
-        Assert.StartsWith("A Vashti host of 14, one jump from Tessaly", t.Short);
-        Assert.StartsWith("A Vashti Khanates host of 14", Threat.Largest(w, "vega")!.Short);   // without the catalogue: its name, without the article
+        Assert.StartsWith("A Vashti host of about 14, one jump from Tessaly", t.Short);   // seen this year at 14, but it has 16: "about" (round 2, H-05)
+        Assert.StartsWith("A Vashti Khanates host of about 14", Threat.Largest(w, "vega")!.Short);   // without the catalogue: its name, without the article
     }
 
     // ---------------- J-19: an easier helium-3 bill for a long war ----------------
@@ -583,7 +583,7 @@ public class R1FleetsJTests
         Assert.Equal(MapModes.FuelReach, cells["prime"].Kind); Assert.Equal("Within the fuel's reach, 2 lanes out: the tanks keep the navy at war 1 year", cells["prime"].Says);
         w.Sieges["corwin_world"] = new Siege { HoldingId = "corwin_world", BesiegerId = "vega", Turns = 1, Required = 3 };
         cells = MapModes.Military(w, fs, "vega");
-        Assert.Equal(MapModes.Siege, cells["mid1"].Kind); Assert.Equal("House Vega besieges Midway: 1 of 3 years, 2 years more unless the sky is cleared", cells["mid1"].Says);
+        Assert.Equal(MapModes.Siege, cells["mid1"].Kind); Assert.Equal($"House Vega besieges Midway: 1 of 3 years spent, falls at the end of year {w.Turn + 1}, unless the sky is cleared", cells["mid1"].Says);   // the one clock (round 2, H-06)
         Assert.Equal(1 / 3.0, cells["mid1"].Strength, 3);
         w.House("vega")!.Treasury.Helium3 = 0;   // dry: a lane of reach, no more
         Assert.False(MapModes.Military(w, fs, "vega").ContainsKey("prime"));

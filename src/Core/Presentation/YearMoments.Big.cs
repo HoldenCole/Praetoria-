@@ -267,8 +267,11 @@ public static partial class YearMoments
     /// summary at the end, of battles, hulls, worlds, the score and the cost. One that was fought is a card; one never fought is a line.</summary>
     private static void WarsEnded(World w, Character head, House house, int year, List<Moment> list)
     {
+        bool civilTold = false;
         foreach (var war in w.PastWars.Where(x => x.Involves(house.Id) && x.Ended > 0 && x.EndedYear == year))
         {
+            if (war.Civil && civilTold) continue;   // the march on the capital is one card, however many houses stood in it (its wars are on the Wars tab)
+            civilTold |= war.Civil;
             string foeId = war.Other(house.Id); var foe = w.House(foeId); string foeName = foe?.Name ?? (war.HouseA == foeId ? war.NameA : war.NameB);
             if (foeName.Length == 0) foeName = "the enemy";
             var whole = WarLedger.Whole(war); bool fought = whole.Battles > 0 || whole.Changed.Count > 0;
@@ -285,6 +288,9 @@ public static partial class YearMoments
                 foeId, YearInBrief.War, kind == WarWon ? "good" : kind == WarLost ? "warn" : "info", line, WarLedger.Target)
             {
                 Why = (foe != null ? MomentWords.PeaceWhy(w, war, house, foe, foeHead, kind) : "") + (foe != null ? HeadNowSays(w, foe) : ""),
+                // the closing line by what happened: the march on the capital in its own words, a war won by what it cost (round 2, H-16)
+                CloseFrom = war.Civil ? (war.Ending.Contains("took the capital", StringComparison.Ordinal) ? MomentWords.CivilCrowned : MomentWords.CivilSaved)
+                    : kind == WarWon ? WarLedger.Toll(w, war, house.Id) switch { > 0 => MomentWords.WarWonCostly, < 0 => MomentWords.WarWonCheap, _ => "" } : "",
                 // a war won and a war declared by the same house in one year: the peace first (B-07)
                 When = war.Ended * 10 + (war.Since == war.Ended ? 7 : 0),
             });

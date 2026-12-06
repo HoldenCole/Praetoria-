@@ -294,8 +294,8 @@ public class NavyTests
         Assert.Equal(("corwin_world", "Midway", "corwin", "vega", "taken"), (change.HoldingId, change.Name, change.FromId, change.ToId, change.How)); Assert.True(change.World); Assert.True(change.Seat);
         Assert.Equal((2, 0, 5, 0), (fell.OpenA, fell.OpenB, fell.CloseA, fell.CloseB));
         string fellSays = WarLedger.Say(w, war, fell, "vega");
-        Assert.Contains($"its {WarLedger.Nth(war.Years.IndexOf(fell) + 1)} year: no battle was fought. Midway was taken. It was the last House Corwin held. The score stands 5 to 0; it was 2 to 0. It cost ", fellSays);
-        Assert.Contains("Midway was lost. It was the last you held. The score stands 0 to 5; it was 0 to 2.", WarLedger.Say(w, war, fell, "corwin"));
+        Assert.Contains($"its {WarLedger.Nth(war.Years.IndexOf(fell) + 1)} year: no battle was fought. Midway was taken. It was House Corwin's seat. It was the last world House Corwin held. The score stands 5 to 0; it was 2 to 0. It cost ", fellSays);   // a seat said as one, the last world only when none is left (round 2, H-18)
+        Assert.Contains("Midway was lost. It was your seat. It was the last world you held. The score stands 0 to 5; it was 0 to 2.", WarLedger.Say(w, war, fell, "corwin"));
         Assert.Contains(w.News, n => n.Tone == "good" && n.SubjectId == "corwin_world" && n.Target == "galaxy:mid1" && n.Text.StartsWith("Midway is taken from House Corwin: it is yours."));
         // an earlier year is told in the past
         Assert.Contains("The score stood 2 to 0; it had been 0 to 0.", WarLedger.Say(w, war, y, "vega"));
@@ -328,7 +328,7 @@ public class NavyTests
         for (int i = 0; i < 12 && w.Holding("barony")!.OwnerId == "vega"; i++) { w.Turn++; fs.Tick(w); fs.ResolveBattles(w, rng); fs.ResolveConquests(w); }
         Assert.Equal("corwin", w.Holding("barony")!.OwnerId);
         Assert.Contains(w.News, n => n.Tone == "warn" && n.Target == "military:wars" && n.SubjectId == "barony" && n.Text == "Barony is lost: House Corwin has taken it, and it counts three for them in the war's score.");
-        var fell = WarLedger.ClosedYears(war).Last(); Assert.Contains("Barony was lost. It was the last you held.", WarLedger.Say(w, war, fell, "vega"));
+        var fell = WarLedger.ClosedYears(war).Last(); Assert.Contains("Barony was lost. It was your seat.", WarLedger.Say(w, war, fell, "vega"));
         Assert.Equal("warn", WarLedger.Brief(w, "vega").Single().tone);
 
         // a peace with terms: the house far behind cedes a world, and that is the war's last account, "at its end"

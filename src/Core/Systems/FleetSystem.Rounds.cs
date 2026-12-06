@@ -544,6 +544,8 @@ public sealed partial class FleetSystem
         w.Joined.Remove(b);
         var report = Conclude(w, b);
         PirateSystem.AfterBattles(w, new[] { report }); PirateSystem.WriteFlags(w);
+        SiegesAfterBattle(w, b.SystemId);   // a siege's year that waited on the battle is counted now (round 2, H-09)
+        UpdateIntel(w);                     // what is seen of the enemy is what the battle left (round 2, H-05)
         w.WorldCounters[BattleMarksHeldKey] = b.Turn + 1;   // its reports come as the next year opens, as a battle's always did
         return report;
     }
@@ -621,7 +623,7 @@ public sealed partial class FleetSystem
         w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
         if (!drewOff && w.House(winner) is { } victor && !World.Outsider(victor.Id)) victor.Glory = Math.Min(12, victor.Glory + 1);   // a victory is talked about (docs/REPUBLIC.md stage 3)
         var scored = w.Wars.FirstOrDefault(x => x.Between(attacker, defender));
-        if (scored != null) { WarLedger.Battle(w, scored, winner, winnerLosses, loserLosses + scattered); scored.AddScore(winner, drewOff ? 1 : 2); scored.LastBattleTurn = w.Turn; }   // raiders have no war to score
+        if (scored != null) { WarLedger.Battle(w, scored, winner, winnerLosses, loserLosses + scattered, rec, drewOff ? 1 : 2); scored.LastBattleTurn = w.Turn; }   // raiders have no war to score; the war's page writes it with its names and the score after it (round 2, H-01)
         if (ourBattle)
         {
             w.WorldFlags.Add(BattleFoughtFlag);
@@ -631,6 +633,7 @@ public sealed partial class FleetSystem
                 w.WorldCounters[won ? BattlesWonCounter : BattlesLostCounter] = w.Counter(won ? BattlesWonCounter : BattlesLostCounter) + 1;
                 _friction.Apply(w, w.Protagonist, won ? "battle_won" : "battle_lost");
             }
+            else w.WorldCounters[BattlesDrewOffCounter] = w.Counter(BattlesDrewOffCounter) + 1;   // the house's battles, all told, are won, lost and drawn off from (round 2, H-01)
         }
         return report;
     }

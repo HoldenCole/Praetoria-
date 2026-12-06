@@ -22,8 +22,8 @@ public static class Outline
     /// <summary>Readiness under this is low: a fleet at it fights at well under its weight.</summary>
     public const int ReadinessLow = 50;
 
-    /// <summary>A siege's progress in years: "1 of 4 years".</summary>
-    public static string Siege(Siege s) => $"{s.Turns} of {Counted.Years(s.Required)}";
+    /// <summary>A siege's progress in years, as every screen says it (round 2, H-06): "1 of 4 years spent, falls at the end of year 7".</summary>
+    public static string Siege(World w, Siege s) => FleetSystem.ClockShort(w, s);
 
     /// <summary>Whether a fleet will fight at the year's end where it lies: an enemy's fleet (or raiders) lies in the same system.</summary>
     public static Fleet? Enemy(World w, Fleet f) => f.Moving || f.IsAway || f.SystemId.Length == 0 ? null
@@ -41,7 +41,7 @@ public static class Outline
         int arrives = f.Moving && !f.IsAway ? w.Turn + Math.Max(1, f.Eta) : 0;
         string line = f.IsAway ? (f.AwayPhase == "home" ? "Sailing home from beyond the Reach" : "Beyond the Reach")
             : enemy != null ? $"In battle at {Sys(f.SystemId)}"
-            : siege != null ? $"Besieging {Places.Holding(w, siege.HoldingId)}, {Siege(siege)}"
+            : siege != null ? $"Besieging {Places.Holding(w, siege.HoldingId)}, {Siege(w, siege)}"
             : f.Moving ? $"To {Sys(f.DestinationId)}, there in {(FleetSystem.ThereIn(w, f, fs.Rules) is { Length: > 0 } when ? when : "year " + arrives)}"   // the season it comes, as the fleet bar and the map say it (the row read "year 2" beside the bar's "summer of year 1")
             : f.LaidUp ? $"Laid up at {Sys(f.SystemId)}"
             : $"At {Sys(f.SystemId)}";
@@ -49,7 +49,7 @@ public static class Outline
         bool rLow = !f.LaidUp && f.Readiness < ReadinessLow, sLow = f.Supply < fs.Rules.SupplyLow;
         string tip = $"{f.Name}: {Counted.Hulls(f.Strength)}. {line}."
             + (enemy != null ? $" {w.House(enemy.OwnerId)?.Name ?? "An enemy"} lies there with {Counted.Hulls(enemy.Strength)}: the battle is fought at the year's end." : "")
-            + (siege != null ? $" The world falls when the siege has run {Counted.Years(siege.Required)}." : "")
+            + (siege != null && w.Holding(siege.HoldingId) is { } sh ? " " + FleetSystem.ClockSays(w, sh, siege, f.OwnerId) : "")
             + (f.LaidUp ? " Laid up, it has no readiness and takes no order to sail." : $" Readiness {f.Readiness} of 100{(rLow ? ": it fights at well under its weight" : "")}.")
             + $" Supply {f.Supply} of 100{(f.IsAway ? "" : inSupply ? (f.Moving ? ", and in supply where it is bound" : ", in supply") : (f.Moving ? ", and out of supply where it is bound" : ", out of supply"))}{(sLow ? $": under {fs.Rules.SupplyLow} it fights at four fifths" : "")}.";
         return new FleetNote(line, tip, arrives, enemy != null, siege != null, f.LaidUp, f.Readiness, rLow, f.Supply, sLow, inSupply);

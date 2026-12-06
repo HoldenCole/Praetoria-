@@ -8,13 +8,13 @@ namespace Praetoria.Core.Presentation;
 /// <summary>The largest danger on the march, as the Military header names it (round 1, J-18): who, how many hulls as your captains
 /// report them, how far from the nearest world of yours, and what it comes for. <paramref name="Toward"/> is a host of invasion's
 /// declared aim, or else the world of yours it lies nearest (<paramref name="From"/>).</summary>
-public sealed record ThreatLine(string FleetId, string OwnerId, string Who, int Hulls, int Jumps, string From, string Toward, bool Host, int Confidence, int Seen)
+public sealed record ThreatLine(string FleetId, string OwnerId, string Who, int Hulls, int Jumps, string From, string Toward, bool Host, int Confidence, int Seen, bool Fresh = false)
 {
-    /// <summary>For the header strip: "A Vashti host of 12, two jumps from Greywater".</summary>
-    public string Short => $"{Who} of {Hulls}, {Threat.JumpWord(Jumps)} {From}" + (Toward.Length > 0 && Toward != From ? $", bound for {Toward}" : "");
+    /// <summary>For the header strip: "A Vashti host of 12, two jumps from Greywater"; "about 12" when it was not seen this year.</summary>
+    public string Short => $"{Who} of {(Fresh ? "" : "about ")}{Hulls}, {Threat.JumpWord(Jumps)} {From}" + (Toward.Length > 0 && Toward != From ? $", bound for {Toward}" : "");
 
-    /// <summary>The whole of it, for the tooltip and the lede.</summary>
-    public string Says => $"{Who} of about {Counted.Hulls(Hulls)} (as reported in year {Seen}, {Confidence} in a hundred sure), {Threat.JumpWord(Jumps)} {From}"
+    /// <summary>The whole of it, for the tooltip and the lede: "about" only where the sight of it is not of this year (round 2, H-05).</summary>
+    public string Says => (Fresh ? $"{Who} of {Counted.Hulls(Hulls)} (seen this year), " : $"{Who} of about {Counted.Hulls(Hulls)} (as reported in year {Seen}, {Confidence} in a hundred sure), ") + $"{Threat.JumpWord(Jumps)} {From}"
         + (Toward.Length > 0 && Toward != From ? $", bound for {Toward}." : ".");
 }
 
@@ -51,7 +51,11 @@ public static class Threat
             : nation != null ? Host(Adjective(w, nation, nations?.Def(nation.Id)))
             : $"{w.House(top.owner)?.Name ?? top.owner}'s fleet";
         string toward = nation != null && nation.Invasion == top.id && nation.InvasionTarget.Length > 0 && w.Holdings.TryGetValue(nation.InvasionTarget, out var aim) ? aim.Name : near;
-        return new ThreatLine(top.id, top.owner, who, top.hulls, dist, near, toward, nation != null && nation.Invasion == top.id, top.conf, top.turn);
+        // a report of a fleet larger than its house's whole navy now is old news: the count is never over what the house has in commission,
+        // as the war's row gives it (round 2, H-05: "the header said a fleet of 4; the war row said 3, and the battle had left them 1")
+        int hulls = top.owner != PirateSystem.HouseId && w.House(top.owner) != null ? Math.Min(top.hulls, Math.Max(1, FleetSystem.StrengthOf(w, top.owner))) : top.hulls;
+        bool fresh = top.turn >= w.Turn && w.Fleets.TryGetValue(top.id, out var real) && real.Strength == hulls;
+        return new ThreatLine(top.id, top.owner, who, hulls, dist, near, toward, nation != null && nation.Invasion == top.id, top.conf, top.turn, fresh);
     }
 
     /// <summary>How a nation's people are named before a noun ("a Vashti host"): its own word when the content gives one, else its name

@@ -410,7 +410,7 @@ public class R1BattlesDTests
         NationSystem.DeclareWar(w3, Content.Nations, "vashti", mine3.Id); HomeFleets(w3, Khans, "khal_orda"); n3.ScoreNation = d.Threshold;
         Year(w3, ns3);
         NationSystem.ChairSay(w3, Content.Nations, "vashti", mine3.Id, "peace");
-        Assert.False(n3.AtWar); Assert.Contains(w3.History, h => h.Text.Contains("who moved the war, spoke for the peace"));
+        Assert.False(n3.AtWar); Assert.Contains(w3.History, h => h.Text.Contains("who moved the war, accepted the peace"));   // "Accept it", in the chair's box (round 2, H-13)
 
         // a war moved by another house is lost at once: there is no say of the player's to wait on
         var (w4, ns4, _, _, _, other4) = NationsStart(); var n4 = w4.Nation("vashti")!;
@@ -512,7 +512,7 @@ public class R1BattlesDTests
             Assert.Contains($"at {shown} in 100", one.Text); Assert.DoesNotContain("when the order was given", one.Text);
             if (w.Counter(FleetSystem.StormsFailedCounter) == 1)
             {
-                Assert.Contains(one.Text.Contains("But the blockade held") ? "But the blockade held" : $"The blockade goes on: the siege stands at 2 of 5 years.", one.Text);
+                Assert.Contains(one.Text.Contains("But the blockade held") ? "But the blockade held" : $"The blockade goes on: the siege stands at 2 of 5 years spent, falls {FleetSystem.FallsWhen(w, s)}.", one.Text);
                 if (h.OwnerId == "corwin")
                 {
                     sawThrown = true;

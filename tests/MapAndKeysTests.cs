@@ -70,7 +70,7 @@ public class MapAndKeysTests
         Assert.Contains("House Corwin lies there with 2 hulls", battle.Tip);
         w.Fleets.Remove("e");
         w.Sieges["s"] = new Siege { HoldingId = "corwin_world", BesiegerId = "vega", Turns = 1, Required = 4 };
-        var siege = Outline.Fleet(w, f, fs); Assert.True(siege.Besieging); Assert.Equal("Besieging Midway, 1 of 4 years", siege.Line);
+        var siege = Outline.Fleet(w, f, fs); Assert.True(siege.Besieging); Assert.Equal($"Besieging Midway, 1 of 4 years spent, falls at the end of year {w.Turn + 2}", siege.Line);   // the one clock (round 2, H-06)
         f.LaidUp = true; w.Sieges.Clear(); Assert.Equal("Laid up at Midway", Outline.Fleet(w, f, fs).Line); Assert.False(Outline.Fleet(w, f, fs).ReadinessLow);
     }
 

@@ -75,8 +75,7 @@ public static class MapModes
         foreach (var s in w.Sieges.Values.OrderBy(s => s.HoldingId, StringComparer.Ordinal))
         {
             if (w.Holding(s.HoldingId) is not { SystemId.Length: > 0 } h) continue;
-            int left = Math.Max(0, s.Required - s.Turns);
-            Put(h.SystemId, Siege, s.Turns / (double)Math.Max(1, s.Required), $"{Name(s.BesiegerId)} besieges {h.Name}: {s.Turns} of {Counted.Years(s.Required)}, " + (left == 0 ? "it falls this year unless the sky is cleared" : $"{Counted.Years(left)} more unless the sky is cleared"));
+            Put(h.SystemId, Siege, s.Turns / (double)Math.Max(1, s.Required), $"{Name(s.BesiegerId)} besieges {h.Name}: {FleetSystem.ClockShort(w, s)}, unless the sky is cleared");   // the one clock (round 2, H-06)
         }
         foreach (var at in GalaxyProjection.Fleets(w).Where(f => !f.IsPlayer && (f.OwnerHouseId == PirateSystem.HouseId || enemies.Contains(f.OwnerHouseId))).GroupBy(f => f.SystemId).OrderBy(x => x.Key, StringComparer.Ordinal))
         {

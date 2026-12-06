@@ -224,7 +224,7 @@ public sealed partial class NationSystem
         // the capital: lost while the war lasts, the war is lost; lost and the war over, the ruler sits somewhere else
         if (w.PlanetHolder(n.CapitalSystemId) != house.Id)
         {
-            if (n.AtWar) n.ScoreReach = Math.Max(n.ScoreReach, n.ScoreNation + d.Threshold);
+            if (n.AtWar) TallyTo(w, n, n.ScoreNation + d.Threshold, "capital", w.Galaxy?.System(n.CapitalSystemId)?.Name ?? n.CapitalSystemId, w.PlanetHolder(n.CapitalSystemId) ?? "");
             else
             {
                 var seat = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).First();
@@ -269,6 +269,7 @@ public sealed partial class NationSystem
             string? to = f.Id == n.Invasion ? InvasionOrder(w, n, f)   // an invasion's host goes for its world and holds it (docs/BEYOND.md, "Invasions")
                 : turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound);
             if (!IsGuard(n, f)) bound.Add(to ?? f.SystemId);
+            if (!IsGuard(n, f) && f.Id != n.Invasion) SayHeldOff(w, n, d, f, to);   // a host that will not come on says why (round 2, H-12)
             if (to == null || to == f.SystemId) continue;
             if (!FleetSystem.SetCourse(w, f, to, _fleets.Rules)) continue;   // at the pace, as every fleet sails (docs/MILITARY.md, "Several jumps a year")
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
@@ -369,7 +370,7 @@ public sealed partial class NationSystem
         var lost = w.NationOfHouse(loser); var won = w.NationOfHouse(winner);
         if (lost is { AtWar: true } && w.OfTheReach(winner))
         {
-            lost.ScoreReach += ScorePerBattle; lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(winner, lost.Id)] = w.Counter(WinsKey(winner, lost.Id)) + 1;
+            Tally(w, lost, ScorePerBattle, 0, "battle", place, winner); lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(winner, lost.Id)] = w.Counter(WinsKey(winner, lost.Id)) + 1;
             Bump(w, MapBattlesCounter, lost); Bump(w, MapWinsCounter, lost); w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
             taken = Plunder(w, winner, lost, lost.Wealth, place.Length > 0 ? $"from the wreck of their fleet at {place}" : "from the wreck of their fleet");
             if (lost.Commander != null) lost.Commander.Defeats++;
@@ -377,7 +378,7 @@ public sealed partial class NationSystem
         }
         else if (won is { AtWar: true } && w.OfTheReach(loser))
         {
-            won.ScoreNation += ScoreSkirmish; won.LastBattleTurn = w.Turn;   // a squadron swatted counts for less than a host beaten
+            Tally(w, won, 0, ScoreSkirmish, "battle", place, loser); won.LastBattleTurn = w.Turn;   // a squadron swatted counts for less than a host beaten
             Bump(w, MapBattlesCounter, won); w.WorldCounters[BattlesCounter] = w.Counter(BattlesCounter) + 1;
             if (won.Commander != null) { won.Commander.Victories++; won.Commander.Skill = Math.Min(9, won.Commander.Skill + 1); if (w.Char(won.Commander.CharacterId) is { } c) c.Skills["tactics"] = Math.Max(c.Skill("tactics"), won.Commander.Skill); }
         }
@@ -410,11 +411,11 @@ public sealed partial class NationSystem
                 Plunder(w, conqueror, lost, PlunderPerWorld * lost.Wealth, $"out of {h.Name}"); if (conqueror == w.Protagonist?.HouseId) Mark(w, "world_plundered_by_us", lost);
             }
             if (!lost.AtWar || !h.IsPlanet) return;
-            lost.ScoreReach += ScorePerWorld; lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(conqueror, lost.Id)] = w.Counter(WinsKey(conqueror, lost.Id)) + 2;
+            Tally(w, lost, ScorePerWorld, 0, "world", h.Name, conqueror); lost.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(conqueror, lost.Id)] = w.Counter(WinsKey(conqueror, lost.Id)) + 2;
         }
         else if (h.IsPlanet && w.NationOfHouse(conqueror) is { AtWar: true } took && w.OfTheReach(old))
         {
-            took.ScoreNation += ScorePerWorld; took.LastBattleTurn = w.Turn; Bump(w, WorldsLostCounter, took); Mark(w, old == w.Protagonist?.HouseId ? "our_world_occupied" : "reach_world_occupied", took);
+            Tally(w, took, 0, ScorePerWorld, "world", h.Name, old); took.LastBattleTurn = w.Turn; Bump(w, WorldsLostCounter, took); Mark(w, old == w.Protagonist?.HouseId ? "our_world_occupied" : "reach_world_occupied", took);
             foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == conqueror && !f.Moving && f.SystemId == h.SystemId)) w.WorldCounters[SortieKey(f)] = 1;   // one world a season: the host that took it goes home with it (unless it campaigns)
         }
     }

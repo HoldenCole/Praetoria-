@@ -146,6 +146,7 @@ public sealed class SueForPeaceCommand : ICommand
             w.House(actor.HouseId)!.Treasury.Add(Resource.Credits, -tribute);
             w.House(_targetHouseId)!.Treasury.Add(Resource.Credits, tribute);
             w.Log($"{w.House(actor.HouseId)?.Name} pays {Money.Credits(tribute)} in tribute.");
+            if (w.Wars.FirstOrDefault(x => x.Between(actor.HouseId, _targetHouseId)) is { } paid) { paid.Terms = HousePeace.Tribute; paid.TermsBy = _targetHouseId; }
         }
         fleets.MakePeace(w, actor.HouseId, _targetHouseId);
         foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))

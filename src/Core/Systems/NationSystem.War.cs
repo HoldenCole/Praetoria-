@@ -50,7 +50,7 @@ public sealed partial class NationSystem
         var n = w.NationOfHouse(h.OwnerId); if (n == null) return;
         w.WorldCounters[SackedKey(h.Id)] = Math.Max(1, w.Turn); h.Unrest = Math.Min(100, h.Unrest + SackUnrest);
         Plunder(w, raider, n, PlunderPerWorld * n.Wealth, $"out of {h.Name}");
-        if (n.AtWar) { n.ScoreReach += ScoreSack; n.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(raider, n.Id)] = w.Counter(WinsKey(raider, n.Id)) + 1; }
+        if (n.AtWar) { Tally(w, n, ScoreSack, 0, "sack", h.Name, raider); n.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(raider, n.Id)] = w.Counter(WinsKey(raider, n.Id)) + 1; }
         Bump(w, SackedCounter, n); Mark(w, raider == w.Protagonist?.HouseId ? "world_sacked_by_us" : "world_sacked", n);
         if (raider != w.Protagonist?.HouseId && w.House(raider) is { } rh && Economy.HeadOf(w, rh) is { Alive: true } rhead) rhead.Flags.Add(SackerChar);   // the head whose fleet came home rich, for the report of it (docs/events/war.md)
         w.Log($"{w.House(raider)?.Name ?? raider} sacks {h.Name} and goes home with what it carried. The world is still {Counted.Whose(w.House(h.OwnerId)?.Name ?? h.OwnerId)}.");
@@ -258,6 +258,12 @@ public sealed partial class NationSystem
     }
     /// <summary>A lead in the tally in words: "3 ahead", "2 behind", "level".</summary>
     public static string Ahead(int lead) => lead > 0 ? $"{lead} ahead" : lead < 0 ? $"{-lead} behind" : "level";
+    /// <summary>The lead a term wants, read the way the tally moves (round 2, H-15: "at 3 behind, the row that needs 2 behind read 'not yet'"):
+    /// "2 behind or better", "level or better", "3 ahead or better".</summary>
+    public static string OrBetter(int lead) => $"{Ahead(lead)} or better";
+    /// <summary>A term's row against the tally now: they would take it; not yet (the tally must climb to it); or, for a term the Reach gives,
+    /// the tally has fallen past it, and they ask more.</summary>
+    public static string NowSays(TermRow row, int lead) => row.Now ? "they would take it" : $"not yet: the tally is {Ahead(lead)}, {row.Lead - lead} short";
     /// <summary>A row of the terms table: the term, what it gives, the lead it wants, and whether they would take it now.</summary>
     public sealed record TermRow(string Kind, string Name, int Lead, bool Now);
     /// <summary>The war's terms as a small table, best for the Reach first: each term, what it gives, at what lead, and whether they would

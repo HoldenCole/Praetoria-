@@ -1022,6 +1022,105 @@ about a coin now), `WarEventsTests.WithNoCaptainToTake...` (worn hulls, so the b
 prize crews' take is the record's), and the chair's purchase in `NationTests`, `KhanateTests` and `WhoseWarTests` (the mover is heard
 first, docs/BEYOND.md).
 
+## Wars, sieges and peace: round 2
+
+Built 2026-12 for round 2 of the persona loop (brief H: H-01 to H-10, H-14, H-16, H-18 to H-22). The war gamer's victory cards said
+"You lost no hull" when storms had cost him three; prizes were counted among the sunk; the chronicle and the Wars tab counted battles
+two ways; the siege clock said three things on three screens; a storm order vanished; a house war took eight years; and a house with
+twice the hulls took a white peace at once.
+
+### One ledger for each war
+Every war between houses keeps its events in order (`War.Years`, `WarYear.Events`, `WarEvent`; `WarLedger.cs`): each battle (the
+hulls lost by name, the sunk apart from those taken as prizes and those scattered), each storm (carried or thrown back, at what
+chance, the hulls lost under the walls by name, the manpower), each step of a siege (laid, lifted, a purse refused, an order not
+made and why), each world taken or ceded, and each payment, with the score after it. The totals are read from it and nowhere else:
+`WarLedger.Of` for one war and one side, `WarLedger.Totals` for all of a house's wars (wars won and lost, battles, storms, hulls lost
+with their parts, credits and helium-3). The year in brief's WAR line, the victory card under the arch (`WarLedger.Over`), the Wars
+tab's lede and each war's page read them, so "You lost no hull" is said only when no hull was lost in battle or under the walls ("You
+lost 3 hulls (3 under the walls)"). A war's page (`WarPage.razor`) opens from its row on the Wars tab: the totals at its head, then
+each year with its events in the order they happened and the score after each. The house's battles are counted won, lost and drawn
+off (`BattlesDrewOffCounter`), so the tab's figures add up to the battles fought.
+
+A battle's record keeps prizes apart from the sunk (`BattleRecord.SunkBy`, `TakenFrom`, `ScatteredBy`, `SunkNames`, `TakenNames`,
+`LostSays`: "5 hulls (3 sunk, 1 taken as a prize, 1 scattered)"); the three add up to the loss, and the Wars tab names the prizes
+apart. A seat is said as the seat ("It was House Harrow's seat"), and "the last world it held" only when the house holds none after
+it.
+
+### The victory card's words
+"The terms were yours to set" is said only where a peace was made on terms the house set (`War.Terms`, `TermsBy`). The closing line
+reads the ledger's cost against what the house had (`WarLedger.Toll`): costly when it lost a third of the hulls it had when the war
+was declared (two at least) or spent a quarter of its wealth on its fleets, cheap when it lost a hull at most and spent a tenth or
+less, and neither between. The march on the capital has its own words (docs/CAESAR.md): "The capital's orbit is yours. The Republic
+is ended."
+
+### The siege clock, one sentence
+`FleetSystem.FallsAtEndOf`, `FallsWhen`, `ClockShort` and `ClockSays` give one clock to the year in brief, the outliner, the alerts,
+the Military tab, the map's military mode and the system's card: "1 of 4 years spent, falls at the end of year 7". The house that
+holds the world is told the storm that could cut it short when the besieger could make one ("Sooner if it is stormed: House Vega has
+9 hulls against walls of 2, about 55 in 100 that a storm carries, and at that it will storm"; a house of the Reach storms at 60 in 100
+or better), and the help on its way set against the fall ("Cinder Squadron comes in the summer of year 13: after it falls"). A siege
+broken and laid again within two years says so ("The siege was broken in year 9 and begun again: its clock started over"). The
+starve row gives one count: this year's turn, the years after it, and the year it falls for certain.
+
+### The storm order
+The storm's figure is fixed when the order is given (`Siege.OrderedChance`, `OrderedHulls`), and that figure is rolled while the same
+hulls make the storm; the panel says what it would be reckoned at now and why the order's figure holds, or that the hulls have changed
+and it is reckoned again. An order is always answered. When a battle is joined over the besieged world, the siege's year waits on it
+and the house is told ("The siege of Anvil's Rest waits on the battle joined over it"); the year is counted, and the storm or purse
+tried, when the battle is fought (`SiegeWaitsKey`, `SiegesAfterBattle`). A storm not made says why (no crews over it, or too little
+manpower), on the war's page too. A fleet laying a siege is not called off it by a lesser errand of the AI (`NpcAi.Pinned`).
+
+### The pace of a house war
+- A siege of a world with no works takes three years at most (`SiegeBareCap`), a year less when the besieger has twice the holder's
+  hulls in the Reach (`SiegeOutnumber`), and never under two (`SiegeFloor`): `SiegeRequired(w, h, besieger)`.
+- The losing side sues. From a war's second year, a house four or more behind in the score (`LosingLead`: two battles lost, or a
+  world and a battle) with no more hulls than its foe sues for peace on terms at the year's end, with a line ("House Harrow sues
+  House Voss for peace in the war's 3rd year, 4 behind in its score: it has had enough"; `FleetSystem.EndLostWars`). An NPC in such a
+  war asks for peace sooner too (`NpcAi`, `FleetSystem.Losing`). Never in a civil war or a war for the throne.
+- Measured with `praetoria simulate --scenario all --seeds 2` (40 years a run; new columns `len`, the years a house war that ended
+  lasted, `lmax` the longest, and `onme`, the wars declared on the player's house): before, 67 house wars ended in the 22 runs on Standard, lasting 12.0 years on average, and 101 on Hard,
+  lasting 9.5; after, 79 on Standard lasting 9.2, and 138 on Hard lasting 8.6. The average counts the wars neither side commits to
+  (two houses at war with nothing sent), which still run long (the longest 29 years); a world with no works falls in two or three
+  years to a house that commits to it (tests H10).
+
+### Peace refused by the stronger
+A house with twice the player's hulls or more, or 5 ahead in the score with as many hulls, does not take a white peace: the ratio in `WouldAcceptPeace` is
+strict now, so 4 hulls to 2 is refused and 2 to 2 is heard. The refusal says why, on the button and in the envoy's box
+(`FleetSystem.DeafWhy`: "4 hulls to your 2, twice yours or more, and ahead by 2").
+
+### On Hard, a rich house with no navy draws a war
+On Hard (difficulty 1.5 or more) a house of the Reach that is at peace, under no truce, not friendly to the player (below 25) and in no
+war of its own may declare war on the player's house when its treasury is rich and its navy small (`FleetSystem.Coveted`): 8,000
+credits or more, and 4,000 for each hull it has; the coveter with three hulls at least and twice the player's; and a world of the
+player's to take. One such war in six years in the whole Reach (`CovetYears`, the counter `coveted_at`; the counter
+`wars_of_covetousness` counts them). The declaration says why: "your treasury is rich and your navy small (21,000 credits against 1
+hull): it wants what you hold". Measured with the same runs, wars declared on the player's house in a game of 40 years: on
+Hard 2.6 before and 3.5 after; on Standard 1.6 and 1.9 (the covet war is Hard's alone; Standard moves with the quicker peaces).
+
+### A campaign ends with its war
+A campaign ends with its term, at peace, and now also when the world it was for is held by a house or nation its house is no longer at
+war with, though it fights another. The player is told: "The war with The Vashti Khanates is over, and with it your campaign on The
+Long Grass: its supply ends, and its fleets are recalled to their stations."
+
+### Levies stood down
+The strip on the Military window shows only when the levies came home this year or last and no war stands that they were raised for,
+and names the war that ended ("your war with House Lyle is over"); once a new war stands it is old news
+(`ProvinceSystem.StoodDownNews`).
+
+### The enemy in the header
+The Military header reads the threat from the same sight as the war row, brought up to date after every battle; its count is never
+more than the navy in commission; and it says "about" only where the sighting is not of this year (`ThreatLine.Fresh`).
+
+### Tests
+`tests/R2WarHTests.cs`, one or more per item: the ledger's totals the same in the brief, the card, the Wars tab and the war's page; a
+storm thrown back in the war's losses; sunk, taken and scattered adding up; the laurels; the threat's count; the clock in one sentence;
+the storm's figure held; a storm order waiting on a battle; a bare world's siege and the losing side's suit; the tally's events; a
+strike across the march; the chair's box; a campaign ending with its war; the terms rows; the victory card's words; the Senate's
+muster; the seat; the levies strip; a war coveted on Hard; a white peace refused with its reason; and the terms blocks inside their
+gutters. Moved, each with a comment: `CombatTests` (2 hulls to 1 refused, 2 to 2 heard), `ShipClassAndAdmiralTests`,
+`R1FleetsJTests` J04, `MapAndKeysTests` and `YearMomentsTests` (the clock's one sentence), `R1BattlesDTests` D21 ("accepted the
+peace") and D24, `NavyTests` (the seat), `PlaythroughFixTests` (the years for this besieger).
+
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
 `supply_low`, `fleet_restive`, `fleet_mutinous`, `campaign_declared`, `campaign_open`, `campaign_over`; counters
@@ -1029,7 +1128,10 @@ first, docs/BEYOND.md).
 the battle's flags for its reports). A command by service, for a year after: `service_given`,
 `service_ended`, `service_asked`; counters `service_commands`, `service_commands_others`, `legates_named`, `officers_lent`,
 `commands_sought`, `service_commands_ended`, `service_went_over`, `sought:<character>`,
-`service_refused:<asker>:<character>` (the year the player's head said no, or let the ask lapse).
+`service_refused:<asker>:<character>` (the year the player's head said no, or let the ask lapse). Round 2 (brief H): counters
+`battles_drew_off` (the house's battles drawn off from, beside `battles_won` and `battles_lost`), `wars_of_covetousness` and
+`coveted_at` (the year the last was declared), `strikes_across_the_march`, `siege_waits:<holding>` (a siege's year waiting on a
+battle), `siege_broken:<holding>` (the year its siege was broken) and `host_held_off:<fleet>` (the year a host last said why it waits).
 
 ## Beyond the Reach
 Expeditions against the foreign nations (docs/FOREIGN_NATIONS.md) fight with this same math: `FleetSystem.PowerOf` for

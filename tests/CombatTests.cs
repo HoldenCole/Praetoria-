@@ -35,7 +35,9 @@ public class CombatTests
         Assert.True(w.GetRelationship("corwin_lucan", "vega_marcus")!.Disposition <= -30);
 
         var peace = new SueForPeaceCommand(w.ProtagonistId, "corwin", content.Fleets);
-        Assert.True(peace.CanExecute(ctx));                                      // Corwin's 2 hulls vs our 1: under the refusal ratio
+        Assert.False(peace.CanExecute(ctx));                                     // Corwin's 2 hulls vs our 1: twice ours, at the refusal ratio (round 2, H-21)
+        w.Fleets.Values.First(f => f.OwnerId == "vega").Strength = 2;            // 2 to our 2: under it
+        Assert.True(peace.CanExecute(ctx));
         new CommandExecutor().TryExecute(peace, ctx);
         Assert.False(w.AtWar("vega", "corwin"));
         Assert.False(w.HasFlag(FleetSystem.AtWarFlag("corwin")));
