@@ -501,15 +501,49 @@ public sealed partial class FleetSystem
     /// <summary>How the fuel stands against the years ahead (docs/MILITARY.md, "A forecast of fuel"): what is in the tanks, what the
     /// fleets burn a year, and what the house's accounts leave of helium-3 a year once that is burned (the year's net). <c>Years</c> is
     /// how many whole years the tanks last at that rate; -1 when they do not run down at all.</summary>
-    public sealed record FuelOutlook(int InTanks, int Burned, int BroughtUp, int Years, string Says);
-    public static FuelOutlook Outlook(int inTanks, int burnedAYear, int netAYear)
+    public sealed record FuelOutlook(int InTanks, int Burned, int BroughtUp, int Years, string Says)
     {
-        int brought = Math.Max(0, burnedAYear + netAYear);
-        if (burnedAYear <= 0) return new FuelOutlook(inTanks, 0, brought, -1, brought > 0 ? $"{inTanks} in the tanks · nothing is burning it, and {brought} comes up a year" : $"{inTanks} in the tanks · nothing is burning it");
-        if (netAYear >= 0) return new FuelOutlook(inTanks, burnedAYear, brought, -1, $"{inTanks} in the tanks · {brought} comes up a year and {burnedAYear} is burned: the tanks " + (netAYear > 0 ? $"fill by {netAYear} a year" : "hold level"));
-        int years = inTanks / -netAYear;
-        string end = years == 0 ? "dry within the year" : years == 1 ? "dry in a year" : $"dry in {Counted.Years(years)}";
-        return new FuelOutlook(inTanks, burnedAYear, brought, years, $"{inTanks} in the tanks · {(brought > 0 ? brought + " comes up a year" : "none comes up")} and {burnedAYear} is burned: {-netAYear} short each year, {end}");
+        /// <summary>What the standing orders buy (more than nought) or sell (less) of it in the year.</summary>
+        public int ByOrders { get; init; }
+        /// <summary>What else moves it: a deal's deliveries in or out, a work that takes it.</summary>
+        public int Other { get; init; }
+        /// <summary>The year's change in the tanks: what comes up, the orders and the rest, less what is burned. The top bar's figure.</summary>
+        public int Net => BroughtUp + ByOrders + Other - Burned;
+    }
+    /// <summary>What a house's helium-3 does in a year beside what its fleets burn (the economic player's E-12: "none comes up and 1 is
+    /// burned: 7 short each year" while the skimmers brought up 15 and a standing order sold them): what comes up from its skimmers, claims
+    /// and worlds, what its standing orders buy (more than nought) or sell (less), and what else moves it (a deal, a work).</summary>
+    public readonly record struct FuelFlow(int BroughtUp, int ByOrders, int Other)
+    {
+        /// <summary>The flow of a house known only by its net a year after the fleets have burned: what comes up is that and the burn.</summary>
+        public static FuelFlow FromNet(int burned, int netAYear) { int up = Math.Max(0, burned + netAYear); return new FuelFlow(up, 0, netAYear + burned - up); }
+    }
+    public static FuelOutlook Outlook(int inTanks, int burnedAYear, int netAYear) => Outlook(inTanks, burnedAYear, FuelFlow.FromNet(Math.Max(0, burnedAYear), netAYear));
+    /// <summary>The one fuel outlook (docs/MONEY.md, "Every credit named"): the panel on Military, the alert, the marshal, the staff's
+    /// estimate and the top bar's helium-3 all say this. The tanks run dry only when what the fleets burn is more than comes up and is
+    /// bought; a sale sells what is held, and while what comes up covers the fleets the sale empties nothing they need.</summary>
+    public static FuelOutlook Outlook(int inTanks, int burned, FuelFlow flow)
+    {
+        burned = Math.Max(0, burned);
+        int up = Math.Max(0, flow.BroughtUp), net = up + flow.ByOrders + flow.Other - burned;
+        int forFleets = up + Math.Max(0, flow.ByOrders) + flow.Other - burned;   // what is left for the fleets, a sale left out
+        var parts = new List<string> { up > 0 ? $"{up} comes up a year" : "none comes up" };
+        if (flow.ByOrders < 0) parts.Add($"your standing order sells {-flow.ByOrders}");
+        if (flow.ByOrders > 0) parts.Add($"your standing order buys {flow.ByOrders}");
+        if (flow.Other > 0) parts.Add($"{flow.Other} comes in by your deals");
+        if (flow.Other < 0) parts.Add($"{-flow.Other} goes to your works and deals");
+        parts.Add(burned > 0 ? $"{burned} is burned" : "nothing is burning it");
+        string said = $"{inTanks} in the tanks · {string.Join(", ", parts.Take(parts.Count - 1))} and {parts[^1]}";
+        int years = -1; string end;
+        if (net > 0) end = $"the tanks fill by {net} a year";
+        else if (net == 0) end = "the tanks hold level";
+        else if (forFleets >= 0) end = $"the tanks fall by {-net} this year, all of it sold, and what comes up covers the fleets";
+        else
+        {
+            years = inTanks / -net;
+            end = $"{-net} short each year, " + (years == 0 ? "dry within the year" : years == 1 ? "dry in a year" : $"dry in {Counted.Years(years)}");
+        }
+        return new FuelOutlook(inTanks, burned, up, years, $"{said}: {end}") { ByOrders = flow.ByOrders, Other = flow.Other };
     }
 
     public static int FuelBillFor(World w, string houseId, int hullsPerUnit)

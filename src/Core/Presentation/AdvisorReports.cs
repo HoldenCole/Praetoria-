@@ -73,8 +73,8 @@ public static class AdvisorReports
         var enemies = w.EnemiesOf(house.Id).Select(e => w.House(e)?.Name ?? e).ToList();
         if (enemies.Count > 0) admiralLine += $" We are at war with {string.Join(", ", enemies)}.";
         if (w.HasFlag("fuel_short")) admiralLine += " The tanks are dry: no fleet of ours can sail until we find helium-3: a skimmer, the exchange or the open market.";
-        else if (ours >= 2 && Helium3AYear(w, content, house, ahead) is < 0 and var he3 && house.Treasury.Helium3 <= -he3 * 2)
-            admiralLine += $" The tanks hold {house.Treasury.Helium3} helium-3 and run {-he3} short a year: two years at most. Buy or skim.";
+        else if (ours >= 2 && Helium3Outlook(w, content, house, ahead) is { Years: >= 0 and <= 2 } fuel)
+            admiralLine += $" The tanks hold {fuel.InTanks} helium-3 and run {-fuel.Net} short a year: {(fuel.Years == 0 ? "dry within the year" : fuel.Years == 1 ? "dry in a year" : "two years at most")}. Buy or skim.";
         list.Add(new AdvisorReport("Admiral", admiral?.Name, admiralLine, enemies.Count > 0 || (biggest.name != null && biggest.hulls > ours * 2)) { Role = HouseholdSystem.Marshal, Vacant = house.Duty(HouseholdSystem.Marshal) == null, AdvisorId = admiral?.Id, Urgent = w.HasFlag("fuel_short") || (ours == 0 && enemies.Count > 0) });
 
         // Chancellor — standing and the realm
@@ -129,6 +129,14 @@ public static class AdvisorReports
     /// <summary>What the coming year adds to the house's helium-3 or takes from it, what the skimmers bring up less what the fleets
     /// burn: the top bar's figure (<see cref="YearAhead.Net"/>). The marshal warns of dry tanks only when it is short, so he does not
     /// say "two years at most" of tanks the top bar shows filling (docs/PERSONA_PLAYTEST.md B9).</summary>
+    /// <summary>The year ahead's helium-3 split as the fuel outlook says it: what comes up, what standing orders buy or sell, and the rest,
+    /// the fleets' fuel left out (<see cref="YearAhead.Helium3Flow"/>).</summary>
+    public static FleetSystem.FuelFlow Helium3Flow(World w, ContentDatabase content, House house, YearAhead? ahead = null) =>
+        (ahead ?? YearAhead.For(w, content.Holdings, new Economy(content.Holdings), null, house, content.Trade))?.Helium3Flow() ?? default;
+    /// <summary>The one fuel outlook of a house (the Paradox player's and the economic player's E-12): the tanks, what comes up, what the
+    /// standing orders sell first, and what the fleets burn. The fuel panel, the alert, the marshal and the top bar's helium-3 say this.</summary>
+    public static FleetSystem.FuelOutlook Helium3Outlook(World w, ContentDatabase content, House house, YearAhead? ahead = null) =>
+        FleetSystem.Outlook(house.Treasury.Helium3, FleetSystem.FuelBillFor(w, house.Id, content.Fleets.FuelHullsPerUnit), Helium3Flow(w, content, house, ahead));
     public static int Helium3AYear(World w, ContentDatabase content, House house, YearAhead? ahead = null)
     {
         if (ahead != null) return ahead.Net.Helium3;

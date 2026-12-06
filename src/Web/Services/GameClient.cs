@@ -89,7 +89,7 @@ public sealed class GameClient
             + (levies > 0 ? " The houses with provinces under it may send it as many as " + Praetoria.Core.Counted.Squadrons(levies) + "." : "") + (myLevies > 0 ? " Those under you may send you " + myLevies + "." : "")
             + " Its head will think far worse of you. The war ends when either side sues for peace and the other will have it, or when one cannot fight on. It costs " + Content!.Fleets.DeclareWarCost + " influence of this year's."
             // the staff's estimate (docs/MILITARY.md, "Readiness and its causes"): each fleet's readiness and what moved it, and what a year of war burns
-            + " " + StaffEstimate.War(w, Content.Fleets, me.HouseId, AdvisorReports.Helium3AYear(w, Content, w.House(me.HouseId)!));
+            + " " + StaffEstimate.War(w, Content.Fleets, me.HouseId, AdvisorReports.Helium3Flow(w, Content, w.House(me.HouseId)!, YearAhead()));
         // the war's goal, named in the declaration as a casus belli is (docs/QOL_PLAYTEST.md, item 21): a world of theirs becomes the object of
         // a campaign at once, for the campaign's price besides; or none, and a campaign can be declared later on Military's Wars tab
         var rules = Content!.Fleets; var goals = DeclareWarCommand.Goals(w, me.HouseId, targetId); int both = DeclareWarCommand.Cost(rules, true);

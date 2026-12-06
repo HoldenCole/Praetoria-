@@ -46,12 +46,15 @@ public static class StaffEstimate
     }
 
     /// <summary>The estimate before a war: each fleet's readiness and its two largest causes, and what a year of war burns.</summary>
-    public static string War(World w, FleetRules rules, string houseId, int netHelium3)
+    public static string War(World w, FleetRules rules, string houseId, int netHelium3) => War(w, rules, houseId, FuelPlan.For(w, rules, houseId, netHelium3));
+    /// <summary>The same from the year ahead's helium-3, split as the fuel panel splits it.</summary>
+    public static string War(World w, FleetRules rules, string houseId, FleetSystem.FuelFlow flow) => War(w, rules, houseId, FuelPlan.For(w, rules, houseId, flow));
+    private static string War(World w, FleetRules rules, string houseId, FuelPlan.Plan plan)
     {
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.IsAway && !f.LaidUp).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
         if (fleets.Count == 0) return "Your house has no fleet in commission.";
         string ready = string.Join("; ", fleets.Take(4).Select(f => { string why = ReadinessBook.Short(w, f); return $"{f.Name}, readiness {f.Readiness}" + (why.Length > 0 ? $" ({why})" : ""); }))
             + (fleets.Count > 4 ? $"; and {Counted.Fleets(fleets.Count - 4)} more" : "") + ".";
-        return "Your fleets: " + ready + " " + FuelPlan.For(w, rules, houseId, netHelium3).WarSays;
+        return "Your fleets: " + ready + " " + plan.WarSays;
     }
 }

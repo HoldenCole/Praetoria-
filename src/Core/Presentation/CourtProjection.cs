@@ -66,6 +66,18 @@ public sealed record ClaimOption(string SystemId, string SystemName, int Belt, i
 {
     /// <summary>Within reach: in or next to a system the house holds (or the house holds none).</summary>
     public bool InReach => Lanes <= 1;
+    /// <summary>What a claim staked here now would book in the ledger each year, every good and its keep (<see cref="Economy.ClaimYield"/>).</summary>
+    public Resources Yield { get; init; } = new();
+    /// <summary>The year's yield in a line, every good it books and its keep as it is taken: "+4 materials, +2 rare earths and +1 exotics
+    /// a year; its keep, 100 credits a year, is taken from the treasury" (the economic player's E-05).</summary>
+    public string YieldSays => ClaimYieldSays(Yield);
+    public static string ClaimYieldSays(Resources y)
+    {
+        var goods = Resource.All.Where(r => r != Resource.Credits && y.Get(r) > 0).Select(r => $"+{y.Get(r)} {Resource.Label(r).ToLowerInvariant()}").ToList();
+        string brings = goods.Count == 0 ? "nothing a year" : (goods.Count == 1 ? goods[0] : string.Join(", ", goods.Take(goods.Count - 1)) + " and " + goods[^1]) + " a year";
+        int cr = y.Credits;
+        return brings + (cr < 0 ? $"; its keep, {Money.Credits(-cr)} a year, is taken from the treasury" : cr > 0 ? $"; and {Money.Credits(cr)} a year" : "");
+    }
 }
 /// <summary>A world of the house's that broke away and may be bought back.</summary>
 public sealed record ReclaimOption(string HoldingId, string HoldingName, string FreeHouseName, int Price, string? Refusal);
@@ -258,7 +270,7 @@ public sealed record CourtModel(int Turn, string Era, string Mode, int Generatio
     IReadOnlyList<HouseholdLine> Household, IReadOnlyList<SiegeLine> Sieges, string? EpilogueText,
     IReadOnlyList<AdvisorReport> Advisors, GreatCrisisCard? GreatCrisis,
     LedgerCard? Ledger = null, IReadOnlyList<BusinessCard>? Businesses = null, IReadOnlyList<VentureOption>? Ventures = null, IReadOnlyList<ClaimOption>? Claims = null,
-    IReadOnlyList<ReclaimOption>? Reclaims = null, CapitalCard? Capital = null, Option? Petition = null, IReadOnlyList<Option>? Procure = null, IReadOnlyList<string>? Deposits = null, SenateCard? Senate = null, ChanceryCard? Chancery = null, MilitaryCard? Military = null, MarketCard? Market = null, AssetsCard? Assets = null, ExchangeCard? Exchange = null);
+    IReadOnlyList<ReclaimOption>? Reclaims = null, CapitalCard? Capital = null, Option? Petition = null, IReadOnlyList<Option>? Procure = null, IReadOnlyList<string>? Deposits = null, SenateCard? Senate = null, ChanceryCard? Chancery = null, MilitaryCard? Military = null, MarketCard? Market = null, AssetsCard? Assets = null, ExchangeCard? Exchange = null, YearAhead? Ahead = null);
 
 public static class CourtProjection
 {
@@ -337,7 +349,7 @@ public static class CourtProjection
         // the ledger, the ventures and the belts (GDD §17)
         LedgerCard? ledger = null; var businessCards = new List<BusinessCard>(); var ventureOptions = new List<VentureOption>(); var claimOptions = new List<ClaimOption>();
         // the one reckoning of the year (docs/MONEY.md, "One ledger"): the ledger here and each good's year on the Exchange are the top bar's
-        var yearAhead = YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade);
+        var yearAhead = YearAhead.For(w, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade, tc.Household);
         if (tc.Economy is { } eco)
         {
             var bc = content.Businesses; var f = bc.Finance;
@@ -386,7 +398,7 @@ public static class CourtProjection
                 bool holdsNone = lanes.Count == 0;
                 foreach (var sys in w.Galaxy.Systems.Values.Where(s => s.Belt > 0).OrderBy(s => s.Id, StringComparer.Ordinal))
                     claimOptions.Add(new ClaimOption(sys.Id, sys.Name, sys.Belt, w.Holdings.Values.Count(h => h.IsClaim && h.SystemId == sys.Id), new StakeClaimCommand(p.Id, sys.Id, content.Holdings, bc).Refusal(ctx),
-                        holdsNone ? -1 : lanes.TryGetValue(sys.Id, out int ln) ? ln : int.MaxValue));
+                        holdsNone ? -1 : lanes.TryGetValue(sys.Id, out int ln) ? ln : int.MaxValue) { Yield = eco.ClaimYield(w, house.Id, sys.Id) });
             }
         }
 
@@ -600,7 +612,7 @@ public static class CourtProjection
             Resource.Strategic.Where(r => r != Resource.Isotopes).Select(r => { var bc = new BuyGoodCommand(p.Id, r, 3, content.Trade); var q = bc.Quote(w); return new Option("procure_" + r, $"Buy 3 {Resource.Label(r)} on the market" + (q.Exact > 0 ? $"  ({Money.Exact(q.Exact)} credits)" : ""), q.Refusal); }).ToList(),
             Economy.Deposits(w, house.Id).OrderBy(x => x, StringComparer.Ordinal).ToList(),
             BuildSenate(w, p, house, tc.Senate, ctx, tc.Fleets),
-            BuildChancery(w, p, house, content.Policies, ctx), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc, yearAhead), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc));
+            BuildChancery(w, p, house, content.Policies, ctx), Military: BuildMilitary(w, p, house, tc.Fleets, content.Fleets, ctx, content.Nations, tc.Senate), Market: BuildMarket(w, p, house, content, tc, yearAhead), Assets: BuildAssets(w, p, house, content, tc, ctx), Exchange: BuildExchange(w, p, house, content, tc), Ahead: yearAhead);
     }
 
     private static string BondName(Relationship? rel) => rel?.Bond is { } b && b != BondType.None ? b.ToString().ToLowerInvariant() : "";

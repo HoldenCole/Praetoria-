@@ -420,7 +420,7 @@ public sealed class TurnController
         Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear(); World.Turning = false;   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
         // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
-        var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;
+        var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade, _household) : null;
         Presentation.YearInBrief.MarkActed(World, ahead); Presentation.PurseBook.MarkActed(World, _content, _economy);   // the head's purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
         Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
         using (Perf.Time("end:battles")) { _fleets.FightJoined(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")

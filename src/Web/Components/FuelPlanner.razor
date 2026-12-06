@@ -4,8 +4,7 @@
    FuelPlan's, the same sum the year bills by. *@
 @{
     var w = G.World!; var c = G.Content!; var house = w.House(w.Protagonist!.HouseId)!;
-    int net = AdvisorReports.Helium3AYear(w, c, house);
-    var plan = FuelPlan.For(w, c.Fleets, house.Id, net);
+    var plan = FuelPlan.For(w, c.Fleets, house.Id, AdvisorReports.Helium3Flow(w, c, house, G.YearAhead()));   /* the year ahead's helium-3, as the top bar reads it */
     var good = w.Market?.Good(Resource.Helium3); double price = good?.Price ?? c.Market.Good(Resource.Helium3)?.Base ?? 0, baseP = c.Market.Good(Resource.Helium3)?.Base ?? 0;
     int burning = plan.Rows.Where(r => r.Burns).Sum(r => r.Hulls);
 }

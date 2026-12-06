@@ -601,6 +601,12 @@
                                 <Slots Items="slots" Class="hs-slots" HeadTip="The world's building slots: what stands, what is rising and the works on the world itself. The same count as the system's own panel on the map, where each is built." data-free-slots="@free" data-rising-here="@risingHere.Count" />
                             </div>
                         }
+                        else
+                        {
+                            @* a claim says what the ledger books for it and why, so a year it brings up less is explained (the economic player's E-05) *@
+                            var booked = m.Ledger?.Lines.FirstOrDefault(l => l.Kind == "claim" && l.Source == holding.Name)?.Delta;
+                            <p class="hs-note" data-claim-booked="@h.Id">@(booked != null ? $"Books {ClaimOption.ClaimYieldSays(booked)}. " : "")@(G.Turn?.Economy?.ClaimSays(w, holding) ?? "")</p>
+                        }
                         @if (h.Besieged) { <WarnStrip Icon="siege" Lead="Under siege." Bad="true">Nothing it yields reaches the house until the siege is lifted.</WarnStrip> }
                         else if (h.Unrest >= 50) { <WarnStrip Icon="alert" Lead="Restless." Bad="@(h.Unrest >= 70)">Loyalty is @(100 - h.Unrest): a restless world yields less and may rise.</WarnStrip> }
                         @if (noGov)

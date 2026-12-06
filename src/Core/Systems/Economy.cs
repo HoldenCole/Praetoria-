@@ -68,6 +68,72 @@ public sealed class Economy
     /// Fleet upkeep is subtracted when the fleet system is given.</summary>
     public Resources Forecast(World world, string houseId, FleetSystem? fleets = null) => Compute(world, houseId, fleets).Net;
 
+    /// <summary>What one holding yields of each good a year before the law of the house and its governor: its kind's yield less its keep,
+    /// its buildings, a belt's rock, its people's manpower, the house's tax and its neighbours in credits, then prosperity, a blockade, the
+    /// raiders on the lanes and unrest. The ledger books this (<see cref="Compute"/>), and a belt claim's card reads it
+    /// (<see cref="ClaimYield"/>), so the card and the ledger say one thing.</summary>
+    private Resources HoldingYield(World world, Holding holding, HoldingSpec spec, string houseId, TaxPolicy? tax)
+    {
+        var d = new Resources(); bool besieged = world.Sieges.ContainsKey(holding.Id);
+        int belt = holding.IsClaim ? world.Galaxy?.System(holding.SystemId)?.Belt ?? 0 : 0;
+        var ring = world.Galaxy != null && holding.SystemId.Length > 0 ? world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)) : null;
+        int lawless = Lawlessness(world, holding);
+        var depSys = world.Galaxy?.System(holding.SystemId);
+        foreach (var r in Resource.All)
+        {
+            int v = spec.BaseYield.Get(r) - spec.Upkeep.Get(r);
+            // a building that works a deposit brings up richness-many of what it yields (GDD §17 "not every world has everything")
+            foreach (var bid in holding.Buildings) { var b = _catalog.Building(bid); if (b != null) v += ((b.RequiresDeposit == r ? b.Yield.Get(r) * Math.Max(1, depSys?.Deposit(r) ?? 0) : b.Yield.Get(r)) - b.Upkeep.Get(r)) * (holding.Upgrades.Count == 0 ? 1 : holding.LevelOf(bid)); }
+            if (r == Resource.RareEarths && holding.IsClaim) v += ((depSys?.Deposit(r) ?? 0) + 1) / 2;   // a belt claim brings up some of the rare earths the belt holds (1 at richness 1–2, 2 at 3)
+            if (r == Resource.Manpower && spec.PopManpower > 0) v += holding.Population / spec.PopManpower;
+            // the house's tax and its neighbours are a world's or a station's: a claim is a hole in the rock, and its keep is taken as it is
+            // written (the economic player's E-05: "the 100 upkeep is never charged", the tithe and a neighbour paying it)
+            if (r == Resource.Credits && !holding.IsClaim)
+            {
+                v += tax?.CreditsBonus ?? 0;
+                if (_catalog.ContiguityBonus > 0 && world.Galaxy != null && holding.SystemId != "")
+                    v += _catalog.ContiguityBonus * world.Galaxy.Neighbors(holding.SystemId).Count(n => world.Holdings.Values.Any(o => o.OwnerId == houseId && o.SystemId == n));
+                if (ring != null && holding.IsPlanet && holding.Population > 0) v += ring.TradeBonus;          // the core is where the commerce is (GDD §19)
+            }
+            // a belt claim brings up what the belt holds (GDD §17 asteroids): richer belts, more rock; the richest hide exotics
+            if (r == Resource.Materials) v += belt;
+            if (r == Resource.Exotics && belt >= 3) v += 1;
+            // prosperity scales the economic output (credits, materials) — par at 50
+            if ((r == Resource.Credits || r == Resource.Materials) && v > 0) v = v * (50 + holding.Prosperity) / 100;
+            if (v > 0 && besieged) v /= 2;                                            // a blockade halves what gets through (GDD §6)
+            if ((r == Resource.Credits || r == Resource.Materials) && v > 0 && lawless > 0) v = v * (200 - lawless) / 200;   // raiders on the lanes take their cut (GDD §19 the rim)
+            if (r == Resource.Manpower && v > 0) v = v * (100 - holding.Unrest) / 100; // unrest taxes people (GDD §17)
+            d.Add(r, v);
+        }
+        return d;
+    }
+    private static int Lawlessness(World world, Holding holding) =>
+        world.Galaxy?.System(holding.SystemId) is { } hs && world.Regions.TryGetValue(hs.RegionId, out var rs) ? rs.Lawlessness : 0;
+
+    /// <summary>What a belt claim staked now in a system would bring the house a year, every good, its keep among them: the ledger's own
+    /// reckoning of a claim (<see cref="HoldingYield"/>) for one new-staked, at par prosperity (the economic player's E-05: the card said
+    /// "+5 materials", and the claim booked 4 materials, an exotic and 2 rare earths, with no keep).</summary>
+    public Resources ClaimYield(World world, string houseId, string systemId)
+    {
+        var spec = _catalog.Spec(Commands.StakeClaimCommand.Spec); if (spec == null || world.House(houseId) is not { } house) return new Resources();
+        var probe = new Holding { Id = "claim_probe", OwnerId = houseId, Specialization = spec.Id, SystemId = systemId, Kind = Holding.Claim };
+        return HoldingYield(world, probe, spec, houseId, _catalog.Tax(house.TaxPolicy));
+    }
+    /// <summary>Why a claim brings up the materials it does, step by step, by the reckoning the ledger uses: what a claim and the belt's
+    /// richness give, then what prosperity, a blockade and the raiders on its lanes make of it (the economic player's E-05: "claim yields
+    /// drift, Sorrow +4 to +3 materials, with no note why"). Empty for anything but a claim.</summary>
+    public string ClaimSays(World world, Holding claim)
+    {
+        var spec = _catalog.Spec(claim.Specialization); if (spec == null || !claim.IsClaim) return "";
+        int belt = world.Galaxy?.System(claim.SystemId)?.Belt ?? 0, lawless = Lawlessness(world, claim);
+        int v = spec.BaseYield.Materials - spec.Upkeep.Materials + belt;
+        var steps = new List<string> { $"{spec.BaseYield.Materials - spec.Upkeep.Materials} materials for a claim and {belt} for the belt's richness" };
+        if (v > 0) { int was = v; v = v * (50 + claim.Prosperity) / 100; if (v != was) steps.Add($"prosperity {claim.Prosperity} makes it {v} (it is {was} at 50)"); }
+        if (v > 0 && world.Sieges.ContainsKey(claim.Id)) { v /= 2; steps.Add($"a blockade halves it to {v}"); }
+        if (v > 0 && lawless > 0) { int was = v; v = v * (200 - lawless) / 200; if (v != was) steps.Add($"the raiders on its lanes (lawlessness {lawless}) take it to {v}"); }
+        return string.Join("; ", steps) + ".";
+    }
+
     /// <summary>The full ledger for a house this turn (GDD §17): holdings, ventures, charters paid and received, the loan,
     /// interest earned, fleet upkeep. Read-only.</summary>
     public Ledger Compute(World world, string houseId, FleetSystem? fleets = null)
@@ -82,36 +148,9 @@ public sealed class Economy
         foreach (var holding in world.HoldingsOf(houseId).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             var spec = _catalog.Spec(holding.Specialization); if (spec == null) continue;
-            var d = new Resources(); bool besieged = world.Sieges.ContainsKey(holding.Id);
-            int belt = holding.IsClaim ? world.Galaxy?.System(holding.SystemId)?.Belt ?? 0 : 0;
-            var ring = world.Galaxy != null && holding.SystemId.Length > 0 ? world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)) : null;
-            int lawless = world.Galaxy?.System(holding.SystemId) is { } hs && world.Regions.TryGetValue(hs.RegionId, out var rs) ? rs.Lawlessness : 0;
             if (holding.InRebellion) { ledger.Add(holding.Name, "rebellion", new Resources { Credits = -spec.Upkeep.Credits }); continue; }
-            var depSys = world.Galaxy?.System(holding.SystemId);
-            foreach (var r in Resource.All)
-            {
-                int v = spec.BaseYield.Get(r) - spec.Upkeep.Get(r);
-                // a building that works a deposit brings up richness-many of what it yields (GDD §17 "not every world has everything")
-                foreach (var bid in holding.Buildings) { var b = _catalog.Building(bid); if (b != null) v += ((b.RequiresDeposit == r ? b.Yield.Get(r) * Math.Max(1, depSys?.Deposit(r) ?? 0) : b.Yield.Get(r)) - b.Upkeep.Get(r)) * (holding.Upgrades.Count == 0 ? 1 : holding.LevelOf(bid)); }
-                if (r == Resource.RareEarths && holding.IsClaim) v += ((depSys?.Deposit(r) ?? 0) + 1) / 2;   // a belt claim brings up some of the rare earths the belt holds (1 at richness 1–2, 2 at 3)
-                if (r == Resource.Manpower && spec.PopManpower > 0) v += holding.Population / spec.PopManpower;
-                if (r == Resource.Credits)
-                {
-                    v += tax?.CreditsBonus ?? 0;
-                    if (_catalog.ContiguityBonus > 0 && world.Galaxy != null && holding.SystemId != "")
-                        v += _catalog.ContiguityBonus * world.Galaxy.Neighbors(holding.SystemId).Count(n => world.Holdings.Values.Any(o => o.OwnerId == houseId && o.SystemId == n));
-                    if (ring != null && holding.IsPlanet && holding.Population > 0) v += ring.TradeBonus;          // the core is where the commerce is (GDD §19)
-                }
-                // a belt claim brings up what the belt holds (GDD §17 asteroids): richer belts, more rock; the richest hide exotics
-                if (r == Resource.Materials) v += belt;
-                if (r == Resource.Exotics && belt >= 3) v += 1;
-                // prosperity scales the economic output (credits, materials) — par at 50
-                if ((r == Resource.Credits || r == Resource.Materials) && v > 0) v = v * (50 + holding.Prosperity) / 100;
-                if (v > 0 && besieged) v /= 2;                                            // a blockade halves what gets through (GDD §6)
-                if ((r == Resource.Credits || r == Resource.Materials) && v > 0 && lawless > 0) v = v * (200 - lawless) / 200;   // raiders on the lanes take their cut (GDD §19 the rim)
-                if (r == Resource.Manpower && v > 0) v = v * (100 - holding.Unrest) / 100; // unrest taxes people (GDD §17)
-                d.Add(r, v);
-            }
+            var depSys = world.Galaxy?.System(holding.SystemId); bool besieged = world.Sieges.ContainsKey(holding.Id);
+            var d = HoldingYield(world, holding, spec, houseId, tax);
             if (holding.IsPlanet && !Policies.IsEmpty)   // the law of the house, and the estates' regard (PolicySystem)
             {
                 string? rid = depSys?.RegionId;

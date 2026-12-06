@@ -571,8 +571,10 @@ public sealed class HouseTradeSystem
                 string? word = null;
                 if (theirs.burn > 0 && h.Treasury.Get(g.Id) < theirs.burn && take >= OfferLeast && h.Treasury.Credits - LotFetches(w, h, me, g.Id, take) >= CoinKept)
                     word = $"{head} of {h.Name} is short of {label}: the house burns {theirs.burn} a year and holds {h.Treasury.Get(g.Id)}. It would buy up to {take} out of your store, at {Unit(Pays(w, h, me, g.Id))} a unit. It is done on its page, under Trade.";
-                else if (ours.burn > 0 && me.Treasury.Get(g.Id) < ours.burn && give >= OfferLeast)
-                    word = $"{head} of {h.Name} has {label} to spare, and your house burns {ours.burn} a year and holds {me.Treasury.Get(g.Id)}. It would sell you up to {give} out of its store, at {Unit(Asks(w, h, me, g.Id))} a unit before the lot's weight. It is done on its page, under Trade.";
+                // only where the house burns more than it brings up, and said with both, so the line does not tell of empty tanks the top bar
+                // shows filling (the economic player's E-12: "your house burns 1 a year and holds 0" while the skimmers brought up 6)
+                else if (ours.burn > ours.made && me.Treasury.Get(g.Id) + ours.made < ours.burn && give >= OfferLeast)
+                    word = $"{head} of {h.Name} has {label} to spare, and your house burns {ours.burn} a year, brings up {ours.made} and holds {me.Treasury.Get(g.Id)}. It would sell you up to {give} out of its store, at {Unit(Asks(w, h, me, g.Id))} a unit before the lot's weight. It is done on its page, under Trade.";
                 if (word == null) continue;
                 w.WorldCounters[OfferedKey] = w.Turn; Count(w, OffersKey); w.Tell("info", word, "houses", h.Id);
                 return;

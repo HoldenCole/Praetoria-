@@ -370,8 +370,8 @@ public sealed partial class HouseholdSystem
     /// <summary>Everything the steward might begin, in the order they would try it. Each is tried only if it leaves the reserve and
     /// the materials the sites already rising will want this year (docs/PLAYTHROUGH.md, Easy, F41). <paramref name="purse"/> is what of
     /// the head's purse they may draw on toward it (<see cref="PurseOpen"/>).</summary>
-    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured)> StewardChoices(World w, House house, Character holder, Duty d, int purse = 0) => StewardChoices(w, house, holder, d, (long)d.Reserve, purse);
-    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured)> StewardChoices(World w, House house, Character holder, Duty d, long reserve, int purse)
+    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured, Resources first)> StewardChoices(World w, House house, Character holder, Duty d, int purse = 0) => StewardChoices(w, house, holder, d, (long)d.Reserve, purse);
+    private IEnumerable<(ICommand cmd, string did, Resources cost, bool favoured, Resources first)> StewardChoices(World w, House house, Character holder, Duty d, long reserve, int purse)
     {
         if (d.Favour == FavourHold) yield break;
         var owed = HouseAccounts.Total(HouseAccounts.Outgoings(w, _holdings, house));
@@ -387,10 +387,10 @@ public sealed partial class HouseholdSystem
             .Where(x => house.Treasury.Credits + purse - x.b.Cost.Credits >= reserve && Spare(ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First))
             .OrderByDescending(x => favours && x.b.Yield.Get(d.Favour) > 0)
             .ThenBy(x => x.h.Id, StringComparer.Ordinal).ThenByDescending(x => x.b.RequiresDeposit != null).ThenBy(x => x.b.Cost.Credits).ThenBy(x => x.b.Id, StringComparer.Ordinal)
-            .Select(x => ((ICommand)new BuildCommand(holder.Id, x.h.Id, x.b.Id, _holdings, _titles), $"began {x.b.Name} on {x.h.Name}", x.b.Cost, favours && x.b.Yield.Get(d.Favour) > 0));
+            .Select(x => ((ICommand)new BuildCommand(holder.Id, x.h.Id, x.b.Id, _holdings, _titles), $"began {x.b.Name} on {x.h.Name}", x.b.Cost, favours && x.b.Yield.Get(d.Favour) > 0, ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First));
         var ventures = w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Select(b => (b, def: _ventures.Def(b.Kind)))
             .Where(x => x.def != null && house.Treasury.Credits + purse - x.def.ExpandCost.Credits >= reserve && Spare(ProjectSystem.Split(x.def.ExpandCost, x.def.BuildTurns).First))
-            .Select(x => ((ICommand)new ExpandBusinessCommand(holder.Id, x.b.Id, _ventures), $"enlarged {x.def!.Name}", x.def.ExpandCost, d.Favour == FavourVentures));
+            .Select(x => ((ICommand)new ExpandBusinessCommand(holder.Id, x.b.Id, _ventures), $"enlarged {x.def!.Name}", x.def.ExpandCost, d.Favour == FavourVentures, ProjectSystem.Split(x.def.ExpandCost, Math.Max(1, x.def.BuildTurns)).First));
         foreach (var c in d.Favour == FavourVentures ? ventures.Concat(buildings) : buildings.Concat(ventures)) yield return c;
     }
 
@@ -404,7 +404,7 @@ public sealed partial class HouseholdSystem
         if (d.Favour == FavourHold) return (null, null, acts, "Told to begin nothing new, and will not.", 0);
         if (acts == 0) return (null, null, 0, "Will do nothing this year: one with no skill for the work idles one year in two.", 0);
         int purse = asIfLeave && Economy.HeadOf(w, house) is { Alive: true } head ? Math.Max(0, head.Purse) : PurseOpen(w, house);
-        foreach (var (cmd, did, cost, favoured) in StewardChoices(w, house, holder, d, purse))
+        foreach (var (cmd, did, cost, favoured, _) in StewardChoices(w, house, holder, d, purse))
         {
             int draw = DrawFor(house, d, cost, purse);
             if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
@@ -416,6 +416,46 @@ public sealed partial class HouseholdSystem
         }
         if (StewardHeldBack(w, house, holder, d, ctx) is { } held) return (null, null, acts, held.cost.Credits <= 0 ? $"Will begin nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set." : $"Will begin nothing: the cheapest work, {Work(held.did)}, needs {Money.Credits(held.cost.Credits)}, and that would leave the treasury below the reserve of {Money.Credits(d.Reserve)} you set.", 0);
         return (null, null, acts, $"Finds nothing to begin that leaves {Money.Credits(d.Reserve)} in the treasury and the materials the sites already rising will want{(purse > 0 ? ", even with your purse" : "")}.", 0);
+    }
+
+    /// <summary>How the year ahead names what the steward means to begin: "your steward means to begin the Power Plant on Sorrow".</summary>
+    public const string StewardLead = "your steward means to ";
+    /// <summary>What the steward means to begin when this year turns, as things stand (the economic player's E-13: "an economic player
+    /// needs to know what automation will spend before it spends it, in the year ahead line, not after"): each thing, in the order they
+    /// would begin it, with what it takes from the treasury then, the first year's share of its cost less what they would draw from your
+    /// purse toward it. <paramref name="before"/> is what the turn does to the treasury before the steward acts (the works' shares, the
+    /// standing orders), reckoned as done. The same list the year's turn works down (<see cref="StewardActs"/>), so the two agree while
+    /// nothing changes in the year. Read only: the treasury is put back as it was.</summary>
+    public IReadOnlyList<(string what, Resources cost)> StewardAhead(World w, House house, Resources? before = null)
+    {
+        var list = new List<(string what, Resources cost)>();
+        var d = house.Duty(Steward); var holder = d != null ? w.Char(d.HolderId) : null;
+        if (d == null || holder?.Alive != true || d.Favour == FavourHold || holder.Id == Economy.HeadOf(w, house)?.Id) return list;
+        int acts = StewardActsThisYear(w, holder); if (acts == 0) return list;
+        var ctx = new CommandContext(w, new Praetoria.Core.Rng.SplitMix64Rng(0));
+        var shift = new Resources(); if (before != null) foreach (var r in Resource.All) shift.Set(r, before.Get(r));
+        int purse = PurseOpen(w, house); var done = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < acts; i++)
+        {
+            var applied = shift.Clone(); foreach (var r in Resource.All) house.Treasury.Add(r, applied.Get(r));
+            bool found = false;
+            try
+            {
+                foreach (var (cmd, did, cost, _, first) in StewardChoices(w, house, holder, d, purse))
+                {
+                    if (done.Contains(did)) continue;
+                    int draw = DrawFor(house, d, cost, purse);
+                    if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
+                    var line = first.Clone(); line.Credits -= draw;
+                    list.Add(($"{StewardLead}{NextVerb(did)}", line)); done.Add(did); purse -= draw;
+                    foreach (var r in Resource.All) shift.Add(r, -line.Get(r));
+                    found = true; break;
+                }
+            }
+            finally { foreach (var r in Resource.All) house.Treasury.Add(r, -applied.Get(r)); }
+            if (!found) break;
+        }
+        return list;
     }
 
     /// <summary>The money trap (docs/QOL_PLAYTEST.md 18: "the steward keeps a 2,000 reserve while the treasury is short and the head's
@@ -438,7 +478,7 @@ public sealed partial class HouseholdSystem
     private (string did, Resources cost)? StewardHeldBack(World w, House house, Character holder, Duty d, CommandContext ctx)
     {
         if (d.Favour == FavourHold || d.Reserve <= 0) return null;
-        foreach (var (cmd, did, cost, _) in StewardChoices(w, house, holder, d, 0L, 0).Where(x => house.Treasury.Credits - x.cost.Credits < d.Reserve).OrderBy(x => x.cost.Credits).ToList())
+        foreach (var (cmd, did, cost, _, _) in StewardChoices(w, house, holder, d, 0L, 0).Where(x => house.Treasury.Credits - x.cost.Credits < d.Reserve).OrderBy(x => x.cost.Credits).ToList())
             if (cmd.CanExecute(ctx)) return (did, cost);
         return null;
     }
@@ -446,14 +486,24 @@ public sealed partial class HouseholdSystem
     private void StewardActs(World w, House house, Character holder, Duty d, CommandExecutor executor, CommandContext ctx)
     {
         var done = new List<string>(); int acts = StewardActsThisYear(w, holder), drawn = 0;
+        // what the steward begins is foretold in the year ahead (StewardAhead) and booked as their own part of the turn, each thing named
+        // with what it took (the economic player's E-13: "the steward finished the Public Granary, which I do not remember choosing")
+        using (Praetoria.Core.Diagnostics.Perf.Time("book:steward"))
         for (int i = 0; i < acts; i++)
         {
             bool did = false; int purse = PurseOpen(w, house);
-            foreach (var (cmd, said, cost, _) in StewardChoices(w, house, holder, d, purse).ToList())
+            foreach (var (cmd, said, cost, _, first) in StewardChoices(w, house, holder, d, purse).ToList())
             {
                 // with the head's leave, what the treasury lacks to begin it and keep the reserve comes out of the purse; put back if it is not begun
                 int draw = DrawFor(house, d, cost, purse); Draw(w, house, draw);
-                if (executor.TryExecute(cmd, ctx)) { done.Add(said); drawn += draw; did = true; break; }
+                long was = house.Treasury.Total;
+                if (executor.TryExecute(cmd, ctx))
+                {
+                    long took = was - house.Treasury.Total;
+                    done.Add(said + (took > 0 ? $" ({Money.Exact(took)} credits now{(first.Credits < cost.Credits ? $", of {Money.Show(cost.Credits)} in all" : "")})" : ""));
+                    Presentation.TurnStages.Did(w, house, Presentation.TurnStages.StewardPart, $"{holder.Name} {said}", -took);
+                    drawn += draw; did = true; break;
+                }
                 Draw(w, house, -draw);
             }
             if (!did) break;

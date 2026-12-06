@@ -261,10 +261,9 @@ public static class Alerts
     /// null while they last longer, fill, or burn nothing (the same forecast as Military's "years of fuel").</summary>
     public static string? FuelRunsOut(World w, ContentDatabase content, House house, CourtModel m)
     {
-        int burn = FleetSystem.FuelBillFor(w, house.Id, content.Fleets.FuelHullsPerUnit); if (burn <= 0) return null;
-        var o = FleetSystem.Outlook(house.Treasury.Helium3, burn, m.Ledger?.Net.Helium3 ?? -burn);
+        var o = AdvisorReports.Helium3Outlook(w, content, house, m.Ahead); if (o.Burned <= 0) return null;   // the year ahead's helium-3, as the top bar and the fuel panel read it
         if (o.Years < 0 || o.Years > FuelWarnYears) return null;
-        return $"Fuel runs short: {(o.Years == 0 ? "the tanks are dry within the year" : $"the tanks are dry in {Counted.Years(o.Years)}")}, with {o.InTanks} helium-3 in them and {o.Burned} burned a year. Buy it on the Exchange, or build a skimmer";
+        return $"Fuel runs short: {(o.Years == 0 ? "the tanks are dry within the year" : $"the tanks are dry in {Counted.Years(o.Years)}")}, with {o.InTanks} helium-3 in them, {(o.BroughtUp > 0 ? $"{o.BroughtUp} coming up" : "none coming up")}{(o.ByOrders < 0 ? $", {-o.ByOrders} sold by your standing order" : "")} and {o.Burned} burned a year. Buy it on the Exchange, or build a skimmer";
     }
 
     /// <summary>The motions that want your own vote, one line each: one aimed at your house, one your chancellor brought to you, or a close one

@@ -210,7 +210,7 @@
                     <td>@if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@k.SystemName belt</td>
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
-                    <td class="ui-up">+@(cbase + k.Belt)</td>
+                    <td class="ui-up" title="@($"A claim staked here books {k.YieldSays}, as the ledger reckons it.")" data-claim-materials="@k.Yield.Materials">+@k.Yield.Materials</td>
                     <td class="@(k.InReach ? "" : "ui-mute")" data-claim-lanes="@k.Lanes">@(k.Lanes < 0 ? "–" : k.Lanes == 0 ? "here" : k.Lanes == int.MaxValue ? "none" : k.Lanes == 1 ? "next door" : $"{k.Lanes} lanes")</td>
                 </tr>
             }
@@ -220,7 +220,7 @@
             {
                 string csys = claim.SystemId;
                 <span class="ui-order-nm"><Icon Name="materials" Tone="steel" Size="18" />@claim.SystemName belt</span>
-                @if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote">+@(cbase + claim.Belt) materials a year · @Money.Credits(ckeep) a year to keep</span> }
+                @if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-says="@claim.SystemId" title="What the year's ledger books for a claim staked here now, at par prosperity: prosperity and the raiders on the lanes move it as the years go.">@Cap(claim.YieldSays)</span> }
                 <span class="ui-order-sp"></span>
                 <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(c.Businesses.Finance.ClaimCredits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(c.Businesses.Finance.ClaimCredits)} credits and {c.Businesses.Finance.ClaimMaterials} materials")" OnClick="() => G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses))" />
             }

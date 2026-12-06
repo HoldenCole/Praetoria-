@@ -35,6 +35,7 @@ public static class TurnStages
         ("allowances", "Allowances and your seat", "The allowances to the family and the keep of your seat, against what the top bar said: one come of age, married out or dead, or an allowance the treasury could not pay."),
         ("holders", "A relative's own venture", "A relative's own venture's earnings paid over to them, against what the top bar said."),
         ("stakes", "Founders' stakes", "What the house paid those of its people who founded its ventures, their share of what each earns, against what the top bar said."),
+        ("steward", "Your steward's works", "What the steward began or enlarged at the turn of the year, against what the top bar said they meant to: a treasury that moved before they came to it, a work begun by your own hand first."),
         ("household", "The court, the council and the steward", "The court's wages, and what the steward and the marshal bought or began."),
         ("ambitions", "Your people's own pursuits", "What the people of the house did with what they want."),
         ("houses", "The other houses", "What the other houses did at the turn of the year that touched your treasury: a purchase, a payment, a sale."),
@@ -48,7 +49,9 @@ public static class TurnStages
         ("market", "The market and the Exchange", "The year's prices, ventures' offers, the companies' dividends and their cash."),
     };
     /// <summary>How many of <see cref="Parts"/>, from the first, are things the top bar foretells.</summary>
-    public const int Foretold = 9;
+    public const int Foretold = 10;
+    /// <summary>The part of the turn the steward's works are booked in.</summary>
+    public const string StewardPart = "steward";
     public const string Rest = "rest";
     public const string RestSays = "Everything else at the turn", RestWhat = "What the turn did outside the parts above: the regions, the crisis, the year's own reports and the rest.";
     /// <summary>A named block inside a step that pays one thing the top bar foretells (docs/MONEY.md, "One ledger").</summary>
@@ -66,6 +69,7 @@ public static class TurnStages
         "book:allowances" or "book:seat" => "allowances",
         "book:holders" => "holders",
         "book:stakes" => "stakes",
+        "book:steward" => StewardPart,
         "book:freepay" => "upkeep",
         "end:battles" => "fleets",
         "end:household" => "household",
@@ -109,6 +113,7 @@ public static class TurnStages
         : what.StartsWith("the earnings of the ", StringComparison.Ordinal) ? "holders"
         : what.StartsWith(FounderStakeLead, StringComparison.Ordinal) ? "stakes"
         : what.StartsWith("the pay of ", StringComparison.Ordinal) ? "upkeep"
+        : what.StartsWith(Systems.HouseholdSystem.StewardLead, StringComparison.Ordinal) ? StewardPart
         : Rest;
 
     /// <summary>How a founder's stake is named among the year's outgoings (<see cref="HouseAccounts.Keeps"/>).</summary>
@@ -233,7 +238,15 @@ public static class TurnStages
     // ---------------- every credit named (docs/MONEY.md, "Every credit named") ----------------
 
     public const string TreasuryAccount = "treasury", PurseAccount = "purse";
-    private const string Foretold_ = "foretold";
+    private const string Foretold_ = "foretold", Did_ = "did";
+
+    /// <summary>What was done in a part the top bar foretells, by name, as it was done, in single credits: "Lucia Varro began a Power Plant
+    /// on Sorrow", −1,200. It is said beside the item (<see cref="Item.Did"/>) and moves no sum: the part's booking is the treasury's own.</summary>
+    public static void Did(World w, House? house, string part, string what, long credits)
+    {
+        if (credits == 0 || house == null || _on is not { } on || !ReferenceEquals(on.W, w) || on.HouseId != house.Id) return;
+        Keep(w, Did_, part, what, credits);
+    }
 
     /// <summary>A sum the year's turn moves in a house's treasury that no forecast sees, named by the system that moves it as it moves it,
     /// in the books' hundreds: "By order of the court, from House Thalen", 10. Kept only for the player's house and only while the year's turn
@@ -319,6 +332,8 @@ public static class TurnStages
         /// <summary>What the top bar foretold in it beside the standing ledger, by name: "the earnings of the Varro Trading Company, which
         /// are Vera Serval's own", −200. Empty for the standing ledger and the fleets, whose lines are the ledger's own.</summary>
         public IReadOnlyList<(string What, long By)> Foretold { get; init; } = Array.Empty<(string, long)>();
+        /// <summary>What was done in it, by name, as the year did it (the steward's works): empty where the part says it all.</summary>
+        public IReadOnlyList<(string What, long By)> Did { get; init; } = Array.Empty<(string, long)>();
         /// <summary>What was booked beyond what was foretold (below nought: less came in, or more went out).</summary>
         public long Off => AsBooked - AsForetold;
         /// <summary>What the year changed of it besides what the treasury could not pay: a law, a world, a hull, one of the household.
@@ -330,9 +345,9 @@ public static class TurnStages
     public static IReadOnlyList<Item> Items(World w)
     {
         if (w.Counter(LastKeptKey) != 1) return Array.Empty<Item>();
-        var named = Named(w, Foretold_);
+        var named = Named(w, Foretold_); var did = Named(w, Did_);
         return Parts.Take(Foretold).Select(p => new Item(p.key, p.says, p.what, w.Counter(LastForetoldKey(p.key)), w.Counter(LastKey(p.key)), w.Counter(LastUnpaidKey(p.key)))
-            { Foretold = named.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList() })
+            { Foretold = named.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList(), Did = did.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList() })
             .Where(i => i.AsForetold != 0 || i.AsBooked != 0).ToList();
     }
 }
