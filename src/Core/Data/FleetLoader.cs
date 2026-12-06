@@ -72,11 +72,13 @@ public static class FleetLoader
         var dir = Path.Combine(contentRoot, "fleets");
         if (!Directory.Exists(dir)) return ShipClassCatalog.Empty;
         var defs = new List<ShipClassDef>();
+        var words = new BattleWords();
         foreach (var file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).OrderBy(static p => p, StringComparer.Ordinal))
         {
             try
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(file), DocOptions);
+                Lists(doc.RootElement, "hullNames", words.HullNames); Lists(doc.RootElement, "fields", words.Fields); Lists(doc.RootElement, "rounds", words.Rounds);
                 if (!doc.RootElement.TryGetProperty("classes", out var arr) || arr.ValueKind != JsonValueKind.Array) continue;
                 foreach (var el in arr.EnumerateArray())
                     defs.Add(new ShipClassDef
@@ -93,7 +95,19 @@ public static class FleetLoader
             }
             catch (JsonException ex) { throw new ContentException($"Invalid JSON in '{file}': {ex.Message}", ex); }
         }
-        return new ShipClassCatalog(defs);
+        return new ShipClassCatalog(defs) { Words = words };
+    }
+
+    /// <summary>An object of string arrays ("hullNames", "fields", "rounds" of the battle in words), added to <paramref name="into"/>.</summary>
+    private static void Lists(JsonElement root, string name, Dictionary<string, List<string>> into)
+    {
+        if (!root.TryGetProperty(name, out var obj) || obj.ValueKind != JsonValueKind.Object) return;
+        foreach (var p in obj.EnumerateObject())
+        {
+            if (p.Value.ValueKind != JsonValueKind.Array) continue;
+            if (!into.TryGetValue(p.Name, out var list)) into[p.Name] = list = new List<string>();
+            list.AddRange(p.Value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString() ?? "").Where(v => v.Length > 0));
+        }
     }
 
     private static double Dbl(JsonElement el, string name, double fallback) =>

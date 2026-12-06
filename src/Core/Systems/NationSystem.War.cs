@@ -63,7 +63,7 @@ public sealed partial class NationSystem
         var n = w.Nation(nationId); var d = catalog.Def(nationId); if (n == null || d == null) return "no such nation";
         if (house == null || !w.OfTheReach(house.Id)) return "not a house of the Reach";
         if (n.Fallen) return $"{d.Name} is no more";
-        if (!n.OnMap) return $"{d.Name}'s worlds are not on the map: only a war the Senate votes reaches them";
+        if (!n.OnMap) return $"{Counted.Whose(d.Name)} worlds are not on the map: only a war the Senate votes reaches them";
         if (n.AtWar) return n.WarOf == house.Id ? "it is your war already" : $"the Reach is already at war with {d.Name}";
         if (n.Subdued(w.Turn)) return $"{d.Name} pays the Reach tribute: the treaty is the Senate's to break";
         if (AtWar(w) is { } other) return $"one war beyond the Reach at a time ({catalog.Def(other.Id)?.Name ?? other.Id})";
@@ -248,6 +248,25 @@ public sealed partial class NationSystem
         int score = WarScore(n, d); string best = Terms.Last(t => Needs(n, t) <= score);
         return negotiated ? best : best == "tribute" ? "territory" : best == "paid" ? "ceded" : best;
     }
+    /// <summary>The lead in the tally a term wants: the least lead, battles and worlds counted as the tally counts them, at which the nation
+    /// agrees to it. The one scale every screen shows (round 1, D-16: "'6 ahead wins it' and 'Won at +100' in one paragraph").</summary>
+    public static int LeadFor(Nation n, NationDef d, string terms)
+    {
+        int needs = Needs(n, terms), sues = Math.Max(1, SuesAt(n, d)), th = Math.Max(1, d.Threshold);
+        for (int lead = -th; lead <= sues; lead++) if (Math.Clamp(lead >= 0 ? lead * 100 / sues : lead * 100 / th, -100, 100) >= needs) return lead;
+        return sues;
+    }
+    /// <summary>A lead in the tally in words: "3 ahead", "2 behind", "level".</summary>
+    public static string Ahead(int lead) => lead > 0 ? $"{lead} ahead" : lead < 0 ? $"{-lead} behind" : "level";
+    /// <summary>A row of the terms table: the term, what it gives, the lead it wants, and whether they would take it now.</summary>
+    public sealed record TermRow(string Kind, string Name, int Lead, bool Now);
+    /// <summary>The war's terms as a small table, best for the Reach first: each term, what it gives, at what lead, and whether they would
+    /// take it as the tally stands.</summary>
+    public static List<TermRow> TermsTable(Nation n, NationDef d)
+    {
+        int lead = n.ScoreReach - n.ScoreNation;
+        return Terms.Reverse().Select(t => new TermRow(t, TermsName(t), LeadFor(n, d, t), lead >= LeadFor(n, d, t))).ToList();
+    }
     public static string TermsName(string terms) => terms switch
     {
         "tribute" => $"they pay tribute for {TermsYears} years and the Reach keeps what it holds", "territory" => "the Reach keeps what it holds, and has its own back",
@@ -287,7 +306,7 @@ public sealed partial class NationSystem
         if (n.WarOf != house.Id) return n.WarOf.Length > 0 ? "it is another house's war" : "it is the Reach's war: its peace is the Senate's to vote";
         if (!Terms.Contains(terms)) return "no such terms";
         int score = WarScore(n, d), needs = Needs(n, terms);
-        return score >= needs ? null : $"they will not hear of it: the war score is {score:+0;−0;0}, and that wants {needs:+0;−0;0}";
+        return score >= needs ? null : $"they will not hear of it: the tally is {Ahead(n.ScoreReach - n.ScoreNation)}, and that wants {Ahead(LeadFor(n, d, terms))}";
     }
 
     /// <summary>A house makes its own peace in its own war, on terms the war score allows. No vote: it was never the Senate's war. If
@@ -316,12 +335,13 @@ public sealed partial class NationSystem
     public static string PeaceNow(World w, Nation n, NationDef d, string? mine)
     {
         if (!n.AtWar) return "";
-        int score = WarScore(n, d); string best = Best(n, d); int sues = SuesAt(n, d);
-        string next = Terms.SkipWhile(t => t != best).Skip(1).FirstOrDefault() is { } better ? $" At {Needs(n, better):+0;−0;0}: {TermsName(better)}." : "";
-        string stubborn = Stubborn(n) > 0 ? $" ({(Great(n) ? "One of the great" : "A warlike ruler")} asks {Stubborn(n)} points more.)" : "";
+        // one scale: the tally, as the card and the Beyond tab show it (round 1, D-16)
+        string best = Best(n, d); int sues = SuesAt(n, d), lead = n.ScoreReach - n.ScoreNation;
+        string next = Terms.SkipWhile(t => t != best).Skip(1).FirstOrDefault() is { } better ? $" At {Ahead(LeadFor(n, d, better))}: {TermsName(better)}." : "";
+        string stubborn = Stubborn(n) > 0 ? $" ({(Great(n) ? "One of the great" : "A warlike ruler")} asks more for the same terms: tribute wants {Ahead(LeadFor(n, d, "tribute"))}.)" : "";
         string win = n.OnMap && Decisive(w, n, d) ? "it can be made a client" : $"it sues, and pays tribute for {SubduedTurns} years{(n.OnMap ? ", or is made a client if it is beaten decisively" : "")}";
         string lose = n.OnMap ? (Holds(w, n) ? "the war is lost and what it holds is ceded" : $"the war is lost and the Reach pays it tribute for {PaidYears} years") : "the chair buys peace";
-        return $"War score {score:+0;−0;0} (the tally is {n.ScoreReach} to {n.ScoreNation}; {sues} ahead wins it, {d.Threshold} behind loses it). Negotiated now: {TermsName(best)}.{next}{stubborn} Won at +100: {win}. Lost at −100: {lose}.";
+        return $"War score: the tally is {n.ScoreReach} to {n.ScoreNation}, {Ahead(lead)}; {sues} ahead wins it, {d.Threshold} behind loses it. Negotiated now: {TermsName(best)}.{next}{stubborn} Won at {sues} ahead: {win}. Lost at {d.Threshold} behind: {lose}.";
     }
 
     /// <summary>A client's year: it pays the chair, and half as much again to its patron. It throws the treaty off under one of the

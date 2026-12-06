@@ -236,8 +236,11 @@ public static class YearInBrief
         // a battle is fought as the year turns and is dated with the year that opens: those are the battles this brief is of
         foreach (var b in w.Battles.Where(b => b.Turn == w.Turn && b.Involves(mine)))
         {
-            bool won = b.WinnerId == mine, att = b.AttackerId == mine; string foe = Nm(att ? b.DefenderId : b.AttackerId);
-            lines.Add(new BriefLine(War, won ? "good" : "warn", $"The battle of {b.Place}: {(won ? "won against" : "lost to")} {foe}. You lost {Praetoria.Core.Counted.HullsLost(att ? b.AttackerLost : b.DefenderLost)}, they lost {Praetoria.Core.Counted.NoneOr(att ? b.DefenderLost : b.AttackerLost)}.", "military:battles", Grave: won ? 0 : GraveBattle));
+            bool won = b.WinnerId == mine, att = b.AttackerId == mine; string foeId = att ? b.DefenderId : b.AttackerId, foe = Nm(foeId);
+            // one count of hulls lost, as the battle window and the record say it: sunk and scattered (round 1, D-03); a side that drew off
+            // with nothing lost was not beaten (D-05)
+            if (b.DrewOff(mine)) { lines.Add(new BriefLine(War, "info", $"The battle of {b.Place}: you drew off from {foe} in round {b.Rounds.Count}, and nothing was lost. They lost {b.LostSays(foeId)}.", "military:battles")); continue; }
+            lines.Add(new BriefLine(War, won ? "good" : "warn", $"The battle of {b.Place}: {(won ? "won against" : "lost to")} {foe}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{ReportFacts.Spoils(b, mine)}", "military:battles", Grave: won ? 0 : GraveBattle));
         }
         // the war's year as one account: battles, hulls, worlds, the score and the cost (docs/MILITARY.md, "Commanding a navy")
         foreach (var (tone, text) in WarLedger.Brief(w, mine)) lines.Add(new BriefLine(War, tone, text, WarLedger.Target));

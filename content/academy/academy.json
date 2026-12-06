@@ -489,7 +489,7 @@
           "id": "war_score",
           "group": "War",
           "term": "War score",
-          "means": "From a hundred against you to a hundred for you: how the war stands. It decides what terms the other side will take.",
+          "means": "The war's tally, yours to theirs: points for battles won and worlds taken. So many ahead wins the war and so many behind loses it; between, the lead decides what terms the other side will take.",
           "where": "military"
       },
       {

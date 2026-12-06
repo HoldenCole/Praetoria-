@@ -110,6 +110,75 @@ public static class HousePeace
         return terms;
     }
 
+    /// <summary>One payment a peace makes: who pays whom, in credits and goods, and what for ("tribute", "ventures sacked", "a blockade
+    /// lifted"); a bill struck out of the peace (the beaten do not present bills) pays nothing and says so.</summary>
+    public sealed record Payment(string From, string To, int Credits, List<(string good, int n)> Goods, string For, int Claimed, bool Struck);
+
+    /// <summary>Every payment a peace on <paramref name="kind"/> will make, in the order it makes them (the war gamer's W-7: "the box said 'It
+    /// pays 1,500 credits', and the treasury rose by 500"; the Paradox player: "two different 300s on one day"): the tribute of the terms,
+    /// then the bills for blockades lifted and ventures sacked each way, as <see cref="VentureSystem.SettleClaims"/> will present them,
+    /// from what each treasury will hold by then.</summary>
+    public static List<Payment> Payments(World w, FleetRules rules, string asker, string other, string kind)
+    {
+        var list = new List<Payment>(); var war = w.Wars.FirstOrDefault(x => x.Between(asker, other)); if (war == null) return list;
+        int lead = war.Lead(asker); string ahead = lead >= 0 ? asker : other, behind = lead >= 0 ? other : asker;
+        var cash = new Dictionary<string, int> { [asker] = w.House(asker)?.Treasury.Credits ?? 0, [other] = w.House(other)?.Treasury.Credits ?? 0 };
+        if (kind == Tribute && lead != 0)
+        {
+            int owed = Math.Abs(lead) * rules.TributePerScore; var p = Payable(w, behind, owed);
+            if (p.credits > 0 || p.goods.Count > 0) { list.Add(new Payment(behind, ahead, p.credits, p.goods, "tribute", owed, false)); cash[behind] -= p.credits; cash[ahead] += p.credits; }
+        }
+        var claims = new Dictionary<(string, string), int>
+        {
+            [(war.HouseA, war.HouseB)] = w.Counter(VentureSystem.ClaimKey(war.HouseA, war.HouseB)),
+            [(war.HouseB, war.HouseA)] = w.Counter(VentureSystem.ClaimKey(war.HouseB, war.HouseA)),
+        };
+        var siege = new Dictionary<(string, string), int>
+        {
+            [(war.HouseA, war.HouseB)] = w.Counter(VentureSystem.BlockadeKey(war.HouseA, war.HouseB)),
+            [(war.HouseB, war.HouseA)] = w.Counter(VentureSystem.BlockadeKey(war.HouseB, war.HouseA)),
+        };
+        foreach (var s in w.Sieges.Values.Where(s => war.Involves(s.BesiegerId) && war.Involves(w.Holding(s.HoldingId)?.OwnerId ?? "")))
+        {
+            var world = w.Holding(s.HoldingId); if (world == null || s.Turns <= 0 || world.OwnerId == s.BesiegerId) continue;
+            var key = (world.OwnerId, s.BesiegerId); int bill = VentureSystem.SiegeClaimATurn * s.Turns;
+            claims[key] = claims.GetValueOrDefault(key) + bill; siege[key] = siege.GetValueOrDefault(key) + bill;
+        }
+        foreach (var (x, y) in new[] { (war.HouseA, war.HouseB), (war.HouseB, war.HouseA) })
+        {
+            int claim = claims.GetValueOrDefault((x, y)); if (claim <= 0) continue;
+            string why = VentureSystem.ClaimFor(claim, siege.GetValueOrDefault((x, y)));
+            if (war.Lead(x) <= -FleetSystem.CessionLead) { list.Add(new Payment(y, x, 0, new(), why, claim, true)); continue; }
+            int pay = Math.Min(claim, Math.Max(0, cash[y])); cash[y] -= pay; cash[x] += pay;
+            list.Add(new Payment(y, x, pay, new(), why, claim, false));
+        }
+        return list;
+    }
+
+    /// <summary>The payments of a peace in lines, from the viewer's side, and what they come to for the viewer's treasury: "You pay House
+    /// Thalen 300 credits for the ventures sacked in the war"; "Net: +300 credits and 8 materials".</summary>
+    public static (List<string> Lines, string Net) PaymentsSay(World w, string viewer, List<Payment> pays)
+    {
+        string Nm(string id) => id == viewer ? "you" : w.House(id)?.Name ?? id;
+        string Goods(List<(string good, int n)> g) => string.Join(" and ", g.Select(x => x.n + " " + Resource.Label(x.good)));
+        var lines = new List<string>(); int net = 0; var goods = new Dictionary<string, int>();
+        foreach (var p in pays)
+        {
+            string from = Nm(p.From), to = Nm(p.To); string pays_ = p.From == viewer ? "pay" : "pays";
+            if (p.Struck) { lines.Add($"{Cap(to)}{(p.To == viewer ? "r" : "'s")} bill of {Money.Credits(p.Claimed)} for {p.For} is struck out: the beaten do not present bills"); continue; }
+            string what = string.Join(" and ", new[] { p.Credits > 0 ? Money.Credits(p.Credits) : "", Goods(p.Goods) }.Where(x => x.Length > 0));
+            if (what.Length == 0) what = "nothing";
+            string of = p.For == "tribute" ? (p.Credits + (int)Math.Round(GoodsWorth(w, p.Goods)) < p.Claimed ? $", of {Money.Show(p.Claimed)} owed" : "") : p.Credits < p.Claimed ? $", of {Money.Show(p.Claimed)} claimed" : "";
+            lines.Add($"{Cap(from)} {pays_} {to} {what} {(p.For == "tribute" ? "in tribute" : "for " + p.For)}{of}");
+            int sign = p.To == viewer ? 1 : p.From == viewer ? -1 : 0;
+            net += sign * p.Credits; foreach (var (g, n) in p.Goods) goods[g] = goods.GetValueOrDefault(g) + sign * n;
+        }
+        var parts = new List<string> { (net > 0 ? "+" : net < 0 ? "−" : "") + Money.Credits(Math.Abs(net)) };
+        parts.AddRange(goods.Where(g => g.Value != 0).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => (g.Value > 0 ? "+" : "−") + Math.Abs(g.Value) + " " + Resource.Label(g.Key)));
+        return (lines, lines.Count == 0 ? "" : "Net to your treasury: " + string.Join(", ", parts));
+    }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
     /// <summary>Make the peace on the term named. The caller has checked it would be taken.</summary>
     public static void Conclude(World w, FleetSystem fleets, FleetRules rules, string asker, string other, string kind, string holdingId)
     {
@@ -126,7 +195,13 @@ public static class HousePeace
             w.Log(got.Length > 0 ? $"By the terms of the peace, {bn} pays {an} {got} in tribute{(p.unpaid > 0 ? $" ({Money.Show(p.unpaid)} more was owed and could not be found)" : "")}." : $"By the terms of the peace {bn} owed {an} {Money.Show(owed)} in tribute, and had nothing to pay it with.");
         }
         else if (kind == Cede && w.Holding(holdingId) is { } h && h.OwnerId == behind) fleets.CedeWorld(w, h, behind, ahead);
+        string worldName = kind == Cede ? w.Holding(holdingId)?.Name ?? "a world" : "";
         fleets.MakePeace(w, asker, other, terms: false);
+        // the peace taken, said in a line, with the truce it makes (the economic player's E-log VI: "the house that had just declared war
+        // took it without a word"; round 1, D-23)
+        string taken = $"{w.House(other)?.Name ?? other} takes {(kind == White ? (lead > 0 ? "the peace, and that you asked nothing" : "the white peace") : kind == Tribute ? "the peace for tribute" : "the peace for " + worldName)}. A truce binds both houses until year {w.Turn + FleetSystem.TruceYears}.";
+        w.Log(taken);
+        if (w.Protagonist?.HouseId is { } me && (asker == me || other == me)) w.Tell("info", taken, "military", other);
         if (kind == White && lead > 0)   // mercy is remembered by the house that was spared
             if (w.House(asker) is { } ah && Economy.HeadOf(w, ah) is { } head)
                 foreach (var c in w.LivingCharacters().Where(c => c.HouseId == other))

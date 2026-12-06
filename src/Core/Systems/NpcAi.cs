@@ -95,6 +95,7 @@ public sealed class NpcAi
     /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
+        if (FleetSystem.HoldsToFight(ctx.World, f)) return false;   // it stands with an enemy's fleet, and holds to fight at the year's end (round 1, D-10)
         if (!executor.TryExecute(new MoveFleetCommand(head.Id, f.Id, to, rules), ctx)) return false;
         f.Errand = errand; return true;
     }
@@ -257,9 +258,12 @@ public sealed class NpcAi
                 int warAppetite = (int)Math.Round(-60 / Math.Max(0.25, world.Difficulty));   // harsh difficulty: rivals go to war sooner
                 var ourWar = atWar ? world.Wars.FirstOrDefault(x => x.Between(house.Id, playerHouse)) : null;
                 bool weary = ourWar != null && new FleetSystem(rules).Weary(world, ourWar);
-                if (!atWar && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse) && !FleetSystem.Spent(world, playerHouse))   // nothing to take and no one to fight: no war (C13)
+                // a truce made at the last peace holds it, unless there is blood between the houses or it hates you past bearing: then it
+                // breaks the truce, says why, and pays for it (round 1, D-23)
+                bool truceHolds = FleetSystem.Truce(world, house.Id, playerHouse) != null && !FeudSystem.Between(world, house.Id, playerHouse) && disposition >= warAppetite - 30;
+                if (!atWar && !truceHolds && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse) && !FleetSystem.Spent(world, playerHouse))   // nothing to take and no one to fight: no war (C13)
                 { if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx)) atWar = true; }
-                else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0)))
+                else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0) || FleetSystem.Beaten(world, house.Id)))   // beaten (no world, no hull): it sues at once (D-22)
                 { if (executor.TryExecute(new SueForPeaceCommand(head.Id, playerHouse, rules), ctx)) continue; }
                 else if (weary && ourWar!.Lead(house.Id) > 0)
                 { if (executor.TryExecute(new OfferTermsCommand(head.Id, playerHouse, rules), ctx)) continue; }
@@ -271,7 +275,11 @@ public sealed class NpcAi
             {
                 if (house.Treasury.Credits >= ReclaimFreeholdCommand.Price(world, stolen, house.Id) + 10 && executor.TryExecute(new ReclaimFreeholdCommand(head.Id, stolen.Id), ctx)) continue;
                 if (!world.AtWar(house.Id, stolen.OwnerId) && FleetSystem.StrengthOf(world, house.Id) >= 2 && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, stolen.OwnerId) && house.Treasury.Credits >= 0)
-                    if (executor.TryExecute(new DeclareWarCommand(head.Id, stolen.OwnerId, rules), ctx)) world.Log($"{house.Name} moves to take {stolen.Name} back from {world.House(stolen.OwnerId)?.Name}.");
+                    if (executor.TryExecute(new DeclareWarCommand(head.Id, stolen.OwnerId, rules), ctx))
+                    {
+                        world.Log($"{house.Name} moves to take {stolen.Name} back from {world.House(stolen.OwnerId)?.Name}.");
+                        if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23)
+                    }
                 var enemyAt = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != stolen.SystemId && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (world.AtWar(house.Id, stolen.OwnerId) && enemyAt != null && Sail(executor, ctx, head, enemyAt, stolen.SystemId, rules, $"to take {stolen.Name} back")) continue;
             }
@@ -308,7 +316,7 @@ public sealed class NpcAi
 
             // the capital is coveted (GDD §19 "the capital as a prize"): a strong, legitimate, solvent house makes war on its holder, one such war a decade
             var capital = RegionSystem.CapitalHolder(world);
-            if (capital != null && capital.Id != house.Id && !world.AtWar(house.Id, capital.Id) && world.Turn - world.Counter("capital_coveted_turn") >= 10
+            if (capital != null && capital.Id != house.Id && !world.AtWar(house.Id, capital.Id) && FleetSystem.Truce(world, house.Id, capital.Id) == null && world.Turn - world.Counter("capital_coveted_turn") >= 10
                 && house.Legitimacy >= 40 && house.Treasury.Credits >= 30 && FleetSystem.StrengthOf(world, house.Id) >= Math.Max(3, (int)Math.Ceiling(FleetSystem.StrengthOf(world, capital.Id) * 1.5))
                 && executor.TryExecute(new DeclareWarCommand(head.Id, capital.Id, rules), ctx))
             {

@@ -27,3 +27,26 @@ public sealed class PeaceSayCommand : ICommand
         SenatePeace.Say(w, _nations, m, w.Char(ActorId)!.HouseId, _say);
     }
 }
+
+/// <summary>The house that moved a war beyond answers before the chair buys its peace (docs/BEYOND.md, "The chair's purchase"; round 1,
+/// D-21): "peace", speak for it and it is bought now; "year", ask a year more, for <see cref="NationSystem.YearMoreCost"/> influence.</summary>
+public sealed class ChairPeaceSayCommand : ICommand
+{
+    private readonly string _nationId, _say; private readonly NationCatalog _nations;
+    public ChairPeaceSayCommand(string actorId, string nationId, string say, NationCatalog nations) { ActorId = actorId; _nationId = nationId; _say = say; _nations = nations; }
+    public string ActorId { get; }
+    public string Describe() => _say == "year" ? $"ask a year more before the peace with {_nationId} is bought" : $"speak for the peace with {_nationId}";
+    private Dictionary<string, int> Cost => new() { [Pool.Influence] = _say == "year" ? NationSystem.YearMoreCost : 0 };
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId); if (actor?.Alive != true) return "no one to speak";
+        if (NationSystem.ChairSayRefusal(w, w.Nation(_nationId), w.House(actor.HouseId), _say) is { } why) return why;
+        return _say == "year" && !ctx.PoolsOf(ActorId).CanAfford(Cost) ? $"a year more costs {NationSystem.YearMoreCost} influence" : null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; ctx.PoolsOf(ActorId).Spend(Cost);
+        NationSystem.ChairSay(w, _nations, _nationId, w.Char(ActorId)!.HouseId, _say);
+    }
+}

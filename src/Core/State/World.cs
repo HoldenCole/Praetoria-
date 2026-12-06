@@ -95,6 +95,8 @@ public sealed class World
     /// <summary>The wars that are over, oldest first, each with its account by year (docs/MILITARY.md, "Commanding a navy"): every war
     /// of the player's house that <see cref="Systems.WarLedger.KeptOwn"/> allows, and the last few between other houses.</summary>
     public List<War> PastWars { get; set; } = new();
+    /// <summary>Every war with a nation beyond the Reach, standing and ended, each with its account by year (docs/BEYOND.md, "Wars beyond in the record").</summary>
+    public List<BeyondWar> BeyondWars { get; set; } = new();
 
     /// <summary>Two houses are at war when a war stands between them — or when either is the lawless (raiders fight everyone).</summary>
     public bool AtWar(string a, string b) => a != b && (a == "pirates" || b == "pirates" || Wars.Any(w => w.Between(a, b)) || NationWar(a, b) || NationWar(b, a));

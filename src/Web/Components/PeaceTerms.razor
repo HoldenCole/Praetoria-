@@ -4,13 +4,33 @@
    Fleets tab and on the Houses window. Styles in css/win/military.css. *@
 <div class="peace-terms" data-peace="@War.EnemyHouseId">
     <div class="pt-lead"><Icon Name="dove" Tone="ivory" Size="16" /><span>@Standing()</span></div>
+    @if (G.World is { Protagonist: { } hp } sw && sw.Wars.FirstOrDefault(x => x.Between(hp.HouseId, War.EnemyHouseId)) is { } war)
+    {
+        string me = hp.HouseId;
+        @* the war's standing as a small table: the score, what a world is asked for at, and what a rout cedes (round 1, D-16) *@
+        <div class="pt-table" data-peace-table="1">
+            <span><small>Score</small><b>@war.Score(me) to @war.Score(War.EnemyHouseId)</b></span>
+            <span><small>A world asked for</small><b>from @HousePeace.WorldLead ahead</b></span>
+            <span><small>A world given at a rout</small><b>at @FleetSystem.CessionLead ahead</b></span>
+            <span><small>Each point of lead</small><b>@Money.Show(G.Content!.Fleets.TributePerScore) of tribute</b></span>
+        </div>
+    }
     @foreach (var t in War.Terms)
     {
         bool can = t.Accepted && War.CanPay; var term = t;
+        var (pays, net) = Pays(t);
         <div class="peace-term @(can ? "" : "off")">
             <Plate Label="@t.Label" Small="true" Icon="dove" CostIcon="public-speaker" CostText="1" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" data-term="@t.Kind"
-                   Tip="@("[dove] " + t.Label + "\n" + (t.Accepted ? (War.CanPay ? t.What + " The envoy costs 1 influence." : "No influence left this year: an envoy costs 1") : Cap(t.Why)))" OnClick="() => Put(term)" />
+                   Tip="@("[dove] " + t.Label + "\n" + (t.Accepted ? (War.CanPay ? t.What + " The envoy costs 1 influence." : "No influence left this year: an envoy costs 1") : Cap(t.Why)) + (t.Accepted && pays.Count > 0 ? "\n" + string.Join("\n", pays.Select(p => p + ".")) + "\n" + net + "." : ""))" OnClick="() => Put(term)" />
             <span class="pt-what @(t.Accepted ? "" : "ui-need")">@(t.Accepted ? t.What : Cap(t.Why) + ".")</span>
+            @if (t.Accepted && pays.Count > 0)
+            {
+                @* every payment the peace makes, both ways, and the net (round 1, D-20) *@
+                <ul class="pt-pays" data-pays="@t.Kind">
+                    @foreach (var p in pays) { <li>@(p).</li> }
+                    <li class="pt-net">@(net).</li>
+                </ul>
+            }
         </div>
     }
     @if (War.Terms.Count > 0 && !War.CanPay) { <div class="pt-warn ui-need">An envoy costs 1 influence, and this year's is spent.</div> }
@@ -22,9 +42,17 @@
     private string Standing() => War.Lead > 0 ? $"You are ahead by {War.Lead}. A battle won is 2 and a world taken 3; a world may be asked for from {HousePeace.WorldLead} ahead." + (War.TheyAreSuing ? " They are suing for peace." : "")
         : War.Lead < 0 ? $"You are behind by {-War.Lead}. Peace will cost something unless they tire of it first." + (War.TheyAreSuing ? " They are suing for peace: a white peace is on the table." : War.TheyOfferTerms ? " They have sent their terms: they will take tribute or a world." : G.World is { } w && w.Turn < War.WearyFrom ? $" From year {War.WearyFrom} the war is long enough that they will take their price for a peace." : "")
         : "The war stands level." + (War.TheyAreSuing ? " They are suing for peace." : "");
+    /// <summary>Every payment a peace on this term would make, from the house's side, and the net (HousePeace.Payments).</summary>
+    private (List<string> Lines, string Net) Pays(HousePeace.Term t)
+    {
+        var w = G.World!; string me = w.Protagonist?.HouseId ?? "";
+        return HousePeace.PaymentsSay(w, me, HousePeace.Payments(w, G.Content!.Fleets, me, War.EnemyHouseId, t.Kind));
+    }
     private void Put(HousePeace.Term t)
     {
         var pid = G.World!.ProtagonistId; var enemy = War.EnemyHouseId; var rules = G.Content!.Fleets;
-        G.Ask(t.Label + "?", t.What + " The envoy costs 1 influence, and the peace is made at once.", "Make peace", () => G.Execute(new SueForPeaceCommand(pid, enemy, rules, t.Kind, t.HoldingId)), "Fight on");
+        var (pays, net) = Pays(t);
+        string all = pays.Count == 0 ? "" : " Its payments: " + string.Join("; ", pays) + ". " + net + ".";
+        G.Ask(t.Label + "?", t.What + all + " The envoy costs 1 influence, and the peace is made at once.", "Make peace", () => G.Execute(new SueForPeaceCommand(pid, enemy, rules, t.Kind, t.HoldingId)), "Fight on");
     }
 }

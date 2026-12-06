@@ -347,7 +347,7 @@ public class WarEventsTests
     public void WithNoCaptainToTake_AnAdmiralWhoseFleetWentDownIsTaken_AndOneWhoseFleetSurvivedIsNot()
     {
         var (w, fs) = BattleAtGreywater(); var adm = Add(w, Theirs, "harrow_admiral", rank: 5); var theirs = w.Fleets["fleet_harrow_main"];
-        theirs.AdmiralId = adm.Id; theirs.CaptainId = ""; theirs.Strength = 2; theirs.Stance = "press";   // two hulls pressing home: both are lost
+        theirs.AdmiralId = adm.Id; theirs.CaptainId = ""; theirs.Strength = 2; theirs.Stance = "press"; theirs.Readiness = 10;   // two worn hulls pressing home: both are lost (round 1: the blows sink whole hulls now, so they are worn enough to go)
         FleetSystem.RefreshAdmiralFlags(w);
         fs.ResolveBattles(w, new Fixed(0.99));
         Assert.False(w.Fleets.ContainsKey("fleet_harrow_main")); Assert.True(adm.Alive); Assert.True(FleetSystem.Captive(adm));

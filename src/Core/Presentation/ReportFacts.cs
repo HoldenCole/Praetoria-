@@ -13,6 +13,16 @@ namespace Praetoria.Core.Presentation;
 public static class ReportFacts
 {
     public const string EnvoyReport = "the_envoy_of_peace", VictorReport = "the_victors_terms";
+
+    /// <summary>What a battle brought the house besides the field: hulls its prize crews took, and plunder from a nation's wreck (round 1, D-06).</summary>
+    public static string Spoils(BattleRecord b, string house)
+    {
+        int prizes = b.PrizesBy(house), plunder = b.WinnerId == house ? b.Plunder : 0;
+        var said = new List<string>();
+        if (prizes > 0) said.Add($"Prize crews took {Counted.Hulls(prizes)} of theirs.");
+        if (plunder > 0) said.Add($"Plunder from the wreck: {Money.Credits(plunder)}.");
+        return said.Count == 0 ? "" : " " + string.Join(" ", said);
+    }
     /// <param name="binding">Who the report is about, when the caller has it: a report that names one of the house's dead (a role
     /// bound by <see cref="BuriedCondition"/>) says what was said over them.</param>
     public static string For(World w, EventDef def, ContentDatabase content, Binding? binding = null)
@@ -49,9 +59,12 @@ public static class ReportFacts
             if (b == null) return "";
             won = b.WinnerId == mine;
             bool att = b.AttackerId == mine;
-            // what was left of the beaten line and had no port to run to is lost too, and said (the playtest of 2026-12, C3)
-            string after = b.Scattered <= 0 ? "" : won ? $" The {Counted.Hulls(b.Scattered)} left to them had no port to run to, and scattered." : $" The {Counted.Hulls(b.Scattered)} left to you had no port to run to, and scattered: none came home.";
-            return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(att ? b.DefenderId : b.AttackerId)}. You lost {Counted.NoneOr(att ? b.AttackerLost : b.DefenderLost)}, they lost {Counted.NoneOr(att ? b.DefenderLost : b.AttackerLost)}.{after} The full account is under Military, Battles.";
+            // what was left of the beaten line and had no port to run to is lost too, and counted in the one figure every screen shows
+            // (the playtest of 2026-12, C3; round 1, D-03)
+            string foeId = att ? b.DefenderId : b.AttackerId;
+            string after = b.Scattered <= 0 ? "" : won ? " What was left to them had no port to run to, and scattered." : " What was left to you had no port to run to, and scattered: none came home.";
+            if (b.DrewOff(mine)) return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You drew off in round {b.Rounds.Count}, and nothing was lost; they lost {b.LostSays(foeId)}. The full account is under Military, Battles.";
+            return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{after}{Spoils(b, mine)} The full account is under Military, Battles.";
         }
         if (flags.Contains(LadderSystem.ElectedFlag) || flags.Contains(LadderSystem.KinElectedFlag) || flags.Contains(LadderSystem.LostFlag))
         {
@@ -81,10 +94,18 @@ public static class ReportFacts
         if (flags.Contains(FleetSystem.DeclaredOnMeFlag))
         {
             /* who, with what, why, and what they would take to stop: the terms are the ones the Military window offers */
-            var war = w.Wars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2); if (war == null) return "";
+            var war = w.Wars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2);
+            if (war == null)
+            {
+                // the report promises what follows; a war already ended by the time it is read says so, and how (round 1, D-17: "written
+                // below, and nothing below")
+                var past = w.PastWars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2);
+                return past == null ? "The war has ended already, before this was read: the house that declared it has no war with yours now. Your wars are under Military, Wars."
+                    : $"{Nm(past.HouseA)} declared war on your house in year {past.Since}.{(past.Why.Length > 0 ? $" Why: {past.Why}." : "")} It is over already: {(past.Ending.Length > 0 ? past.Ending : "it ended")} in year {past.EndedYear}.{(FleetSystem.TruceSays(w, mine, past.HouseA) is { Length: > 0 } t ? $" {t}." : "")} Its account is under Military, Wars.";
+            }
             var fleets = new FleetSystem(content.Fleets); string foe = war.HouseA; int theirs = FleetSystem.StrengthOf(w, foe), ours = FleetSystem.StrengthOf(w, mine);
             var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => t.Label.ToLowerInvariant()).ToList();
-            return $"{Nm(foe)} declared war on your house in year {war.Since}: its {Counted.Hulls(theirs)} to your {ours}."
+            return $"{Nm(foe)} declared war on your house in year {war.Since}: {FleetSystem.DeclaredSays(w, war, mine)}."
                 + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war) + ReachPeace.Says(w, war, sayNone: true)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")
                 + " The war and its terms are under Military, on the deck.";

@@ -1,0 +1,67 @@
+{
+  // THE BATTLE IN WORDS (docs/MILITARY.md, "The battle as a scene"; the reader of science fiction's wish 7: "a line of prose per round from
+  // a pool keyed to the cards and the losses, the names of hulls lost, and the field reported in words before the table").
+  //
+  // hullNames: the names hulls are given at launch, a list a class ("hull" for a hull of no class). The k-th hull of a class in a fleet
+  //   takes the k-th name of its list, shuffled by the fleet; past the end the names come round again with a number ("Ardent II").
+  // fields: the line naming the field before the first round, by the system's primary world ("terran", "gas", "belt" ...), "giant" where
+  //   a gas giant turns there, and "any". Tokens: {place} the system, {world} its primary world, {giant} its gas giant.
+  // rounds: a line for each round, told from the player's side. Keys: "<yours>><theirs>" where your card had the edge, "<yours><<theirs>"
+  //   where theirs had it, "<yours>=<theirs>" where neither had it; then "torpedoes=any", "any=torpedoes", "win", "lose", "even";
+  //   "you_withdraw" and "they_withdraw". Then the hulls: "yours_lost" and "theirs_lost" ({hulls}: "the Ardent", "the Ardent and the
+  //   Vigil"), "yours_hit" and "theirs_hit" ({hull}: the next hull, damaged, still in the line), "none_lost". Past tense, so a line reads
+  //   the same for one hull or several. Picked by a hash of the battle and the round: a reloaded game tells the same battle.
+  "hullNames": {
+    "corvette":   ["Swift", "Dart", "Wren", "Kestrel", "Spark", "Lark", "Petrel", "Merlin", "Needle", "Flicker", "Shrike", "Linnet", "Ember", "Quill", "Sparrow", "Tern", "Whisper", "Flint", "Glint", "Hobby", "Skylark", "Pipit", "Snipe", "Firefly"],
+    "frigate":    ["Ardent", "Vigilant", "Constant", "Resolute", "Steadfast", "Diligent", "Audacious", "Tenacious", "Intrepid", "Valiant", "Unyielding", "Watchful", "Relentless", "Fearless", "Undaunted", "Stalwart", "Implacable", "Indomitable", "Dauntless", "Bold", "Loyal", "Patient", "Sentinel", "Keen"],
+    "cruiser":    ["Cato", "Gracchus", "Scipio", "Camillus", "Fabius", "Cincinnatus", "Brutus", "Agrippa", "Marius", "Sulla", "Pompey", "Crassus", "Regulus", "Flaminius", "Aemilius", "Drusus", "Germanicus", "Corbulo", "Vespasian", "Trajan", "Severus", "Aurelian", "Stilicho", "Belisarius"],
+    "carrier":    ["Haven", "Hearth", "Harbour", "Beacon", "Lantern", "Bastion", "Anchorage", "Cradle", "Hive", "Rookery", "Aviary", "Eyrie", "Citadel", "Keep", "Bulwark", "Warden"],
+    "battleship": ["Imperatrix", "Dominion", "Sovereign", "Tribune", "Consul", "Censor", "Senator", "Magistrate", "Praetor", "Lictor", "Republic", "Concord", "Liberty", "Fortitude", "Gravitas", "Majesty"],
+    "hull":       ["Ardent", "Swift", "Constant", "Spark", "Vigil", "Lark", "Resolve", "Steady", "Flint", "Keen", "Tern", "Warden", "Ember", "Bold", "Patience", "Kestrel"]
+  },
+  "fields": {
+    "giant":  ["Off {place}, under the storms of {giant}.", "In the shadow of {giant}, where the clouds of {place}'s giant hid the lines from each other until they were close.", "Across the face of {giant}, off {place}."],
+    "belt":   ["In the rocks of {place}'s belt, where every hull fought the stones as well as the enemy.", "Among the drifting stones off {place}.", "At the edge of the belt of {place}, in poor sight and broken water."],
+    "terran": ["High over the green of {world}, at {place}.", "Off {world}, with its cities lit below the lines."],
+    "ocean":  ["Over the blue of {world}, at {place}.", "Above the seas of {world}, where the lines could see the storms below them."],
+    "arid":   ["Over the dun of {world}, at {place}.", "Off {world}, its deserts bright beneath the lines."],
+    "forge":  ["Off {world}, in the glare of its foundries.", "In the haze above the forges of {world}, at {place}."],
+    "frozen": ["Over the ice of {world}, at {place}.", "In the cold light off {world}."],
+    "barren": ["Over the dead rock of {world}, at {place}.", "Off {world}, where nothing below would see the battle."],
+    "gas":    ["In the bands of {world}, at {place}.", "Off the great storm of {world}."],
+    "any":    ["In the dark off {place}.", "At {place}, far from any light but the star's."]
+  },
+  "rounds": {
+    "line>press":         ["Your line held, and their press broke on it.", "They came on hard, and your line stood and took them in its broadsides."],
+    "line>boarding":      ["Your line held, and their boarders never reached it.", "Their boarding craft came in close, and your line's guns met them before they could grapple."],
+    "press>skirmish":     ["You closed fast, and their skirmishers could not stand off from your press.", "Your press ran down their skirmishers before they could open the range."],
+    "boarding>skirmish":  ["Your boarders ran in under their skirmishers' guns and grappled.", "Their skirmishers tried to stand off, and your boarding craft were among them first."],
+    "skirmish>line":      ["Your skirmishers harried their line from the flanks, and it could not answer.", "You stood off and raked their line, and it stood there and took it."],
+    "skirmish>torpedoes": ["Your skirmishers scattered before their spread, and the torpedoes ran wide.", "Their torpedoes came, and your scattered hulls let most of them pass through."],
+    "press<line":         ["You pressed, and their line stood and broke your charge.", "Your press ran onto their line, and its broadsides met it."],
+    "boarding<line":      ["Your boarders never reached their line: its guns met the boats on the way in.", "Their line held, and your boarding craft were shot to pieces short of it."],
+    "skirmish<press":     ["Their press ran down your skirmishers before they could open the range.", "You tried to stand off, and they closed too fast for it."],
+    "skirmish<boarding":  ["Their boarders came in under your skirmishers' guns and grappled.", "Your skirmishers stood off, and their boarding craft were among them before the range was open."],
+    "line<skirmish":      ["Their skirmishers harried your line from the flanks, and it could not answer.", "They stood off and raked your line, and it could only take it."],
+    "torpedoes<skirmish": ["Your spread went out, and their skirmishers scattered before it.", "Their hulls broke apart before your torpedoes came, and most of the spread ran wide."],
+    "press=press":        ["Both lines closed and fought it out at close range, broadside to broadside.", "Both sides pressed, and the lines crashed together."],
+    "line=line":          ["Two lines of battle traded broadsides at long range, neither giving ground.", "The lines stood and fired, and fired again."],
+    "skirmish=skirmish":  ["Both sides stood off and harried each other at the edge of range.", "A long round of feints and long shots, with neither side closing."],
+    "boarding=boarding":  ["Boarding craft crossed in the dark between the lines, and the fighting went hull to hull.", "Both sides sent their boarders, and the battle was fought in corridors."],
+    "press=boarding":     ["You pressed in as their boarders came across, and the lines met hard.", "They tried to board as you closed, and it was fought at close range."],
+    "boarding=press":     ["Your boarders went in as their press came on, and the lines met hard.", "You tried to board as they closed, and it was fought at close range."],
+    "torpedoes=torpedoes": ["Both spreads went out together, and the dark filled with light.", "Torpedoes crossed torpedoes between the lines."],
+    "torpedoes=any":      ["Your torpedoes went out in a spread, and they struck home.", "You loosed your torpedoes, and the spread found their line."],
+    "any=torpedoes":      ["Their torpedoes came in a spread, and they struck home.", "They loosed their torpedoes, and the spread found your line."],
+    "win":                ["The round went your way.", "You had the better of it."],
+    "lose":               ["The round went their way.", "They had the better of it."],
+    "even":               ["Neither side had the better of the round.", "The lines traded blow for blow."],
+    "you_withdraw":       ["You broke off, and took their parting fire as you went.", "Your fleet turned away, and their guns followed it out."],
+    "they_withdraw":      ["They broke off, and your guns followed them out.", "Their fleet turned away under your parting fire."],
+    "yours_lost":         ["{hulls} went down under their guns.", "From your line {hulls} broke apart and burned.", "{hulls} took too much, and went dark."],
+    "theirs_lost":        ["{hulls} of their line went down.", "From their line {hulls} broke apart and burned.", "{hulls} of theirs took too much, and went dark."],
+    "yours_hit":          ["{hull} took hits, and kept her place in the line.", "{hull} was hit hard, and fought on."],
+    "theirs_hit":         ["{hull} of their line was hit, and fell back burning.", "{hull} of theirs took hits, and kept her place."],
+    "none_lost":          ["No hull was lost on either side.", "Neither line lost a hull."]
+  }
+}

@@ -17,9 +17,9 @@ public static class Counted
     /// <summary>"the" before a name in the middle of a sentence, unless the name carries its own: "the Anvil belt", but "The Kilns belt",
     /// never "the The Kilns belt" (docs/PERSONA_PLAYTEST.md, round 1, A-06).</summary>
     public static string The(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? name : "the " + name;
-    /// <summary>A name made possessive: "House Oriel's", "House Graves's", but "The Vashti Khanates'" for a name that is a plural of its own
-    /// (docs/PERSONA_PLAYTEST.md, round 1, A-09: "The Vashti Khanates's 5").</summary>
-    public static string Whose(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) && !name.EndsWith("ss", StringComparison.Ordinal) ? name + "'" : name + "'s";
+    /// <summary>A name made possessive: "House Oriel's", "House Graves's", but "The Vashti Khanates'" and "The Lawless'" for a name that is a
+    /// plural of its own, a "The" before a name ending in s (docs/PERSONA_PLAYTEST.md, round 1, A-09: "The Vashti Khanates's 5").</summary>
+    public static string Whose(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) ? name + "'" : name + "'s";
     /// <summary>A name with its article, "a" or "an" by how it sounds: "an insurance house", "a shipyard", "an heir", "a union" (docs/PERSONA_PLAYTEST.md,
     /// round 1, A-05: "founds a insurance house").</summary>
     public static string A(string noun) => noun.Length == 0 ? noun : (An(noun) ? "an " : "a ") + noun;

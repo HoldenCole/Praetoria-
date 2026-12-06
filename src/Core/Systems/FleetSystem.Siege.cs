@@ -102,7 +102,9 @@ public sealed partial class FleetSystem
         var (hulls, ready, attack, guard, storm) = StormOdds(w, h, houseId, walls);
         int men = StormManpower(walls), won = StormLoss(walls, true, hulls), lost = StormLoss(walls, false, hulls);
         string? stormNo = falls ? fallsSays : hulls == 0 ? "no fleet of yours over it has crews to land" : house.Treasury.Manpower < men ? $"a storm wants {men} manpower for the landings, and the house has {house.Treasury.Manpower}" : null;
-        string stormSums = $"Your fleets over it: {Counted.Hulls(hulls)} at readiness {ready}, counting {attack:0.#}. Its walls: {Counted.Years(Math.Max(1, walls))} of siege left, at {StormWallWeight} each, {guard}. "
+        // the last storm, and what it left: the sums below are of the fleets as they stand after it (round 1, D-25)
+        string last = s.LastStormTurn > 0 ? $"The last storm, in year {Math.Max(1, s.LastStormTurn - 1)}, was thrown back at {s.LastStormChance} in 100: {Counted.Hulls(s.LastStormHulls)} made it, {s.LastStormLost} {(s.LastStormLost == 1 ? "was" : "were")} lost, and the rest came back {StormReadiness} the less ready. Now: " : "";
+        string stormSums = last + $"Your fleets over it: {Counted.Hulls(hulls)} at readiness {ready}, counting {attack:0.#}. Its walls: {Counted.Years(Math.Max(1, walls))} of siege left, at {StormWallWeight} each, {guard}. "
             + $"{attack:0.#} against {guard}: {storm} in 100 (never under {StormMin} or over {StormMax}). Thrown back, the siege stands, its years are kept, and the blockade's own chance still holds.";
         string stormCost = $"{men} manpower ({StormManpowerPerWall} for each year of walls); {Counted.Hulls(won)} if it carries, {Counted.Hulls(lost)} if it is thrown back; readiness −{StormReadiness}.";
         list.Add(new SiegeChoice(Storm, "Storm it", stormNo == null && !falls ? storm : 0, stormSums, stormCost, stormNo, way == Storm, Manpower: men));
@@ -139,17 +141,25 @@ public sealed partial class FleetSystem
     private bool SiegeYear(World w, Holding h, Siege s, string? player)
     {
         string way = s.BesiegerId == player ? (s.Way.Length == 0 ? Starve : s.Way) : NpcSiegeWay(w, h, s);
-        s.Way = "";
+        int ordered = s.BesiegerId == player ? s.OrderedChance : 0, orderedHulls = s.OrderedHulls;
+        s.Way = ""; s.OrderedChance = 0; s.OrderedHulls = 0;
         int walls = Math.Max(0, s.Required - s.Turns), stood = s.Turns;
         if (walls <= 0) return true;   // the clock ran out: the caller takes it
         var besieger = w.House(s.BesiegerId); string bn = besieger?.Name ?? s.BesiegerId, holder = w.House(h.OwnerId)?.Name ?? h.OwnerId;
         bool mine = s.BesiegerId == player, theirs = h.OwnerId == player;
+        // what the order came to, told once with what the blockade did after it (round 1, D-26: "I ordered Storm it; the world yielded to
+        // your blockade, at 30 in 100")
+        string? told = null; string toldTone = "warn";
         if (way == Storm && besieger != null)
         {
-            var (hulls, _, _, _, chance) = StormOdds(w, h, s.BesiegerId, walls); int men = StormManpower(walls);
+            var (hulls, _, _, _, now) = StormOdds(w, h, s.BesiegerId, walls); int men = StormManpower(walls);
+            // the figure shown when the order was given is the figure rolled, while the same hulls make the storm; if hulls were lost or
+            // came since, the figure is reckoned again and the report says why it changed (round 1, D-24)
+            int chance = ordered > 0 && hulls == orderedHulls ? ordered : now;
+            string changed = ordered > 0 && chance != ordered ? $" (it was {ordered} in 100 when the order was given, with {Counted.Hulls(orderedHulls)} over it; {hulls} made it)" : "";
             if (hulls == 0 || besieger.Treasury.Manpower < men)
             {
-                if (mine) w.Tell("warn", $"The storm of {h.Name} was not made: {(hulls == 0 ? "no fleet of yours over it had crews to land" : $"it wanted {men} manpower and the house had {besieger.Treasury.Manpower}")}. The blockade goes on.", "galaxy:" + h.SystemId, h.Id);
+                if (mine) told = $"The storm of {h.Name} was not made: {(hulls == 0 ? "no fleet of yours over it had crews to land" : $"it wanted {men} manpower and the house had {besieger.Treasury.Manpower}")}.";
             }
             else
             {
@@ -161,13 +171,14 @@ public sealed partial class FleetSystem
                 if (carried)
                 {
                     w.Log($"{bn} storms {h.Name} and carries it, for {men} manpower and {Counted.HullsLost(loss)}.");
-                    if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100: it cost {men} manpower and {Counted.Hulls(loss)}.", "galaxy:" + h.SystemId, h.Id);
+                    if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
                     else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
                     return true;
                 }
                 s.StormsFailed += 1;
+                s.LastStormTurn = w.Turn; s.LastStormChance = chance; s.LastStormHulls = hulls; s.LastStormLost = loss;   // what the sums say after it (D-25)
                 w.Log($"{bn} storms {h.Name} and is thrown back from its walls, with {Counted.Hulls(loss)} lost. The blockade goes on.");
-                if (mine) w.Tell("warn", $"The storm of {h.Name} is thrown back, at {chance} in 100: it cost {men} manpower and {Counted.Hulls(loss)}. The siege stands at {s.Turns} of {s.Required} years.", "galaxy:" + h.SystemId, h.Id);
+                if (mine) told = $"The storm of {h.Name} is thrown back, at {chance} in 100{changed}: it cost {men} manpower and {Counted.Hulls(loss)}, and the rest are {StormReadiness} the less ready.";
                 else if (theirs) w.Tell("good", $"{bn} stormed {h.Name}, and was thrown back from its walls with {Counted.Hulls(loss)} lost. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
             }
         }
@@ -176,12 +187,12 @@ public sealed partial class FleetSystem
             var (gov, loyalty, greedy, never) = Governor(w, h); int price = BribePrice(walls);
             if (never != null || s.BribeRefused || besieger.Treasury.Credits < price)
             {
-                if (mine) w.Tell("warn", $"No purse went to {h.Name}: {(never ?? (s.BribeRefused ? "its governor has refused one already" : $"it was {Money.Credits(price)}, and the treasury could not pay it"))}. The blockade goes on.", "galaxy:" + h.SystemId, h.Id);
+                if (mine) told = $"No purse went to {h.Name}: {(never ?? (s.BribeRefused ? "its governor has refused one already" : $"it was {Money.Credits(price)}, and the treasury could not pay it"))}.";
             }
             else
             {
                 besieger.Treasury.Credits -= price;
-                int chance = BribeChance(loyalty, greedy, stood), roll = SiegeRoll(w, h, s, Bribe); bool taken = roll < chance;
+                int chance = ordered > 0 ? ordered : BribeChance(loyalty, greedy, stood), roll = SiegeRoll(w, h, s, Bribe); bool taken = roll < chance;   // the figure shown is the figure rolled (D-24)
                 string whom = gov != null ? gov.Name : "the commander of its garrison";
                 w.WorldCounters[taken ? BribesTakenCounter : BribesRefusedCounter] = w.Counter(taken ? BribesTakenCounter : BribesRefusedCounter) + 1;
                 if (taken)
@@ -196,7 +207,7 @@ public sealed partial class FleetSystem
                 LegitimacyBook.Move(w, besieger, -BribeTalk, LegitimacyBook.Scandal, $"A purse offered to the governor of {h.Name}, and refused");
                 if (Economy.HeadOf(w, besieger) is { } bh && w.House(h.OwnerId) is { } hh && Economy.HeadOf(w, hh) is { } holderHead) RegardBook.Move(w, holderHead.Id, bh.Id, -BribeRegard, RegardBook.War);
                 w.Log($"{bn} offers {whom} a purse to open {h.Name}, and it is refused. It is talked about.");
-                if (mine) w.Tell("warn", $"{Cap(whom)} refused your purse of {Money.Credits(price)} (it was {chance} in 100), and has let it be known. Legitimacy −{BribeTalk}; the head of {holder} thinks −{BribeRegard} of you. The blockade goes on.", "galaxy:" + h.SystemId, h.Id);
+                if (mine) told = $"{Cap(whom)} refused your purse of {Money.Credits(price)} (it was {chance} in 100), and has let it be known. Legitimacy −{BribeTalk}; the head of {holder} thinks −{BribeRegard} of you.";
                 else if (theirs) w.Tell("good", $"{bn} offered {whom} a purse to open {h.Name}, and was refused. The siege goes on.", "galaxy:" + h.SystemId, h.Id);
             }
         }
@@ -206,9 +217,10 @@ public sealed partial class FleetSystem
         {
             w.WorldCounters[StarvedOutCounter] = w.Counter(StarvedOutCounter) + 1;
             w.Log($"{h.Name}, starved by {bn}'s blockade, yields before its stores are spent.");
-            if (mine) w.Tell("good", $"{h.Name} has yielded to your blockade, at {starve} in 100, with {Counted.Years(walls)} of siege still to run.", "galaxy:" + h.SystemId, h.Id);
+            if (mine) w.Tell("good", (told != null ? told + " But the blockade held: " : "") + $"{h.Name} has yielded to your blockade, at {starve} in 100, with {Counted.Years(walls)} of siege still to run.", "galaxy:" + h.SystemId, h.Id);
             return true;
         }
+        if (told != null) w.Tell(toldTone, told + $" The blockade goes on: the siege stands at {s.Turns} of {s.Required} years.", "galaxy:" + h.SystemId, h.Id);
         return false;
     }
     public const string StormsCarriedCounter = "storms_carried", StormsFailedCounter = "storms_failed", BribesTakenCounter = "siege_bribes_taken", BribesRefusedCounter = "siege_bribes_refused", StarvedOutCounter = "sieges_starved_out";

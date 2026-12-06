@@ -88,6 +88,7 @@ public sealed class GameClient
         string text = t.Name + " has about " + Praetoria.Core.Counted.Hulls(theirs) + " of its own to your " + mine + "."
             + (levies > 0 ? " The houses with provinces under it may send it as many as " + Praetoria.Core.Counted.Squadrons(levies) + "." : "") + (myLevies > 0 ? " Those under you may send you " + myLevies + "." : "")
             + " Its head will think far worse of you. The war ends when either side sues for peace and the other will have it, or when one cannot fight on. It costs " + Content!.Fleets.DeclareWarCost + " influence of this year's."
+            + (FleetSystem.TruceCostSays(w, me.HouseId, targetId) is { Length: > 0 } truce ? " " + truce : "")   // the truce a peace left (round 1, D-23)
             // the staff's estimate (docs/MILITARY.md, "Readiness and its causes"): each fleet's readiness and what moved it, and what a year of war burns
             + " " + StaffEstimate.War(w, Content.Fleets, me.HouseId, AdvisorReports.Helium3Flow(w, Content, w.House(me.HouseId)!, YearAhead()))
             // the Senate's peace still standing between the two houses (persona playtest, round 1, C-15): breaking it is an offence

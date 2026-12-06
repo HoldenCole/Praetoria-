@@ -697,12 +697,12 @@ cards:
 
 | card | strikes | takes | when |
 |---|---|---|---|
-| Press | 0.14 | ×1.2 | any round |
-| Line | 0.11 | ×1.0 | once a battle |
-| Skirmish | 0.08 | ×0.7 | once a battle |
-| Boarding | 0.14 | ×1.2 | once, if the house has the manpower (2); prize crews take one hull in four the enemy loses that round, by chance for the fraction |
-| Torpedoes | 0.21 | ×1.0 | once, if a fleet there is loaded with torpedoes and the house has an isotope; one isotope is spent |
-| Withdraw | 0.04 | ×0.5 | any round: break off after it |
+| Press | 0.17 | ×1.2 | any round |
+| Line | 0.13 | ×1.0 | once a battle |
+| Skirmish | 0.10 | ×0.7 | once a battle |
+| Boarding | 0.17 | ×1.2 | once, if the house has the manpower (2); prize crews take one hull in four the enemy loses that round, by chance for the fraction |
+| Torpedoes | 0.25 | ×1.0 | once, if a fleet there is loaded with torpedoes and the house has an isotope; one isotope is spent |
+| Withdraw | 0.05 | ×0.5 | any round: break off after it |
 
 "Strikes" is the share of the side's power in the blow, "takes" how much of the other side's blow lands on it. The triangle decides
 the edge: **the line beats the press, the press beats skirmish, skirmish beats the line**; boarding counts as the press, and
@@ -714,8 +714,12 @@ Each side's blow is
 
 and the hulls it sinks are counted through the other side's hulls in the order their wrecks are counted (`ApplyLosses`), each
 weighing what it adds to its side's power (its class, readiness, commander, captain, veterancy, the ground, the flag, a campaign):
-whole hulls while the blow covers their weight, and the next one by chance for the fraction left. Since each side strikes with a
-share of what it has left, the losses follow the odds: the stronger side sinks more and loses less, and the gap grows every round.
+whole hulls while the blow covers their weight, and **what is left over is carried as damage on the next hull**, for the next blow
+to finish (round 1, D-02: the war gamer's "ten times the blow and an even trade" came of rolling for that fraction). The damage
+counts against the side's weight until the hull goes. There are no dice in the sinking: a side that lands several times the blows
+sinks several times the hulls, and three rounds of small one-sided blows add up to a hull. Since each side strikes with a share of
+what it has left, the losses follow the odds: the stronger side sinks more and loses less, and the gap grows every round. The strikes
+were raised a fifth with the change (press 0.14 to 0.17 and so on), so a battle still sinks about what it did.
 In a battle on the map the order of battle (the stance) and the torpedoes no longer multiply a fleet's power: they are cards now.
 
 **Withdraw** takes a parting blow in its round (it strikes little and takes half), loses the battle and keeps the hulls left, which
@@ -727,7 +731,10 @@ loyalty, who learns, prisoners, the beaten side falling back, the standard, glor
 round, twice at the front, never from the flag, at most one in two; of those who fall, 3 in 10 are killed and the rest wounded. The
 fleet's captain takes the command (or its admiral, where the captain had it), and the side fights the rest of the battle at what the
 new commander is worth against the fallen, never below ×0.75. Measured over 600 battles each: outnumbered three to one, a commander
-in the line falls 111 times, at the front 198; at even odds, 17. `AdmiralDeathChance` now serves only the expeditions beyond the Reach.
+in the line falls 100 times, at the front 108; at even odds, 1 (with the sinking by the blow, an even fight loses few hulls a round).
+`AdmiralDeathChance` now serves only the expeditions beyond the Reach. With no hull left there is no one to fight on: "X is killed as
+the last of the line is lost" (round 1, D-08). A side with no admiral, or whose admiral fell and none took over, is read as "Their
+captains favour the press".
 
 ### The admirals' choice and the read
 An admiral left to fight picks by weights over what is left in the hand (`Leanings`): 1 each, +2 for the fleet's order of battle
@@ -746,8 +753,9 @@ point of tactics its commander has over theirs (less where they have more), plus
 parley; between 0.05 and 0.9. The "i" beside the read gives these reasons in words.
 
 What a read is worth, measured at eight hulls against eight with the player attacking (`TheRead_IsWorthHaving`): left to the
-admiral the attacker wins 35 in 100 (a tie in what is left goes to the holder); a player who plays the card that beats the read wins
-49 when the read is true one time in five, 58 at one in two, 71 at nine in ten, and 75 when it is always true.
+admiral the attacker wins 50 in 100 (a tie in what is left goes to the holder, and with damage carried a tie is rare); a player who
+plays the card that beats the read wins 72 when the read is true one time in five, 83 at one in two, 97 at nine in ten, and 100 when
+it is always true. With the dice gone from the sinking, the cards decide an even fight: the read is worth much more than it was.
 
 **Why the edge is 0.3.** Smaller, and the read is not worth the reading: at an edge of 0.15 a perfect read took an even fight to
 about 61 in 100. Larger, and the cards outweigh the hulls: at 0.5 it took it to 83, and a weaker fleet played well beat a stronger
@@ -760,27 +768,30 @@ fought out by the admirals, 4000 battles a row (`TheMeasuredTable`; the holder i
 
 | hulls | odds | the weaker side wins | the stronger loses | the weaker loses | the weaker withdrew |
 |---|---|---|---|---|---|
-| 6 v 6 | 1:1 | 50.0% | 33% | 33% | 0% |
-| 6 v 5 | 1.2:1 | 17.4% | 27% | 40% | 0% |
-| 6 v 4 | 1.5:1 | 2.2% | 20% | 51% | 8% |
-| 8 v 4 | 2:1 | 0.0% | 14% | 64% | 34% |
-| 6 v 3 | 2:1 | 0.1% | 13% | 61% | 38% |
-| 12 v 6 | 2:1 | 0.0% | 13% | 65% | 31% |
-| 6 v 2 | 3:1 | 0.0% | 7% | 72% | 50% |
-| 9 v 3 | 3:1 | 0.0% | 7% | 74% | 58% |
-| 12 v 4 | 3:1 | 0.0% | 6% | 75% | 60% |
+| 6 v 6 | 1:1 | 50.2% | 30% | 30% | 0% |
+| 6 v 5 | 1.2:1 | 1.1% | 22% | 38% | 0% |
+| 6 v 4 | 1.5:1 | 0.0% | 16% | 48% | 3% |
+| 8 v 4 | 2:1 | 0.0% | 9% | 62% | 44% |
+| 6 v 3 | 2:1 | 0.0% | 5% | 59% | 44% |
+| 12 v 6 | 2:1 | 0.0% | 11% | 67% | 44% |
+| 6 v 2 | 3:1 | 0.0% | 0% | 67% | 62% |
+| 9 v 3 | 3:1 | 0.0% | 1% | 74% | 61% |
+| 12 v 4 | 3:1 | 0.0% | 3% | 76% | 61% |
 
-The losses are the share of each side's hulls. At two to one the weaker side as good as never holds the field and the stronger
-loses about one hull in seven; at three to one, one in fifteen. **The war gamer's check**: six hulls against two, 2000 battles in
-the line, the six win every one and lose 0.38 hulls a battle (the worst, 3), the two lose 1.31
-(`TheWarGamersComplaint`). The blind order of battle is gone: the stance is only what an admiral leans to, the player sees a read
+The losses are the share of each side's hulls. With the sinking by the blow (round 1, D-02) the battle left to the admirals is
+decided by the hulls: at six to five the weaker side holds the field about one time in a hundred, where it was one in six, and the
+stronger loses about a hull in five; at two to one, one in ten; at three to one, next to none. What the weaker side has left is the
+cards: a player who reads the other admiral right can still turn a fight of six to five. **The war gamer's check**: six hulls against
+two, 2000 battles in the line, the six win every one and lose no hull (the worst, none), the two lose 1.22 (`TheWarGamersComplaint`). The blind order of battle is gone: the stance is only what an admiral leans to, the player sees a read
 before each round and both cards turned over after it.
 
 **The staff's chance** (`ChanceOf`, used by the Military window's brief, the staff's odds of a voyage and the battle's record) is the
 rounds' own reckoning, not the ratio of power: battles of eight hulls a side fought out at each ratio from 1 to 4, 600 a ratio, once,
 by a fixed seed, kept rising, and read the same from either side (one side's chance is a hundred less the other's). It is steep, as
-the table is: 50 at even, 78 at 1.1 to 1, 92 at 1.2, 98 at 1.3, 99 from 1.5. A battle won against these odds says so in its record
-("The weaker side won: at these odds that happens N times in 100").
+the table is: 50 at even, 87 at 1.1 to 1, 99 from 1.2. Since round 1 (D-04) each side's weight is taken by what its admiral's tactics
+over the other's add to every blow (3% a point), so "99 in 100 for 15.9 against 12.2, my tactics 1 against their 7" is now 15.9
+against 14.4, 87 in 100. A battle won against these odds says so in its record ("The weaker side won: at these odds that happens N
+times in 100").
 
 ### The player's battles: joined, then fought
 With "Your battles: fight them yourself" in the Options (the default), a battle of the player's house is not fought as the year
@@ -827,6 +838,126 @@ the chance was at its floor already).
 alert, the question and the Military strip, the window's faces, bars, read and cards, two rounds against the read, a second battle left
 to the admiral, the result, and the rounds in the chronicle and on the Wars tab. Its first runs found the alert of a battle still to
 come standing beside the joined one (it is left out where a battle is joined) and "You lost 0 hulls" (now "no hull").
+
+## Battles, wars and peace: round 1
+
+Built 2026-12 for round 1 of the persona loop (brief D). The war gamer's summary was "too many military numbers disagree from one
+screen to the next"; the reader of science fiction's, that the battle was "a table". The war gamer's first wish was to see it.
+
+### The battle as a scene
+Above the cards the battle window draws **the field**: the two lines facing each other, theirs above and yours below, one mark a hull
+in the order the wrecks are counted (the first to go at the front), sized by its class (a corvette or frigate small, a cruiser
+larger, a ship of the line, carrier or battleship larger still), in each house's colour. When a round is fought, fire crosses
+between the lines (a shot for each hull firing, more for a heavier blow), each hull lost bursts and stays struck out, a hull hit and
+still in the line flashes, and at the end what scattered slides off the edge. It takes under two seconds; a click on the field
+skips it, and with reduced motion asked for it is still. The marks are SVG and CSS (`BattleWindow.razor`, `css/win/military.css`).
+
+Every hull has **a name** (`content/fleets/battle_words.json`, `hullNames` by class): the k-th hull of a class in a fleet takes the
+k-th name of its class's list, shuffled for the fleet by a hash, and past the list's end the names come round with a number
+("Ardent II"). The same every time it is asked (`FleetSystem.HullName`), so a hull lost frees its name for the next laid down. The
+record keeps each side's line, names and classes in the order they were lost (`BattleRecord.AttackerNames`, `AttackerClasses` and the
+defender's), and the result names them: "Lost from your line: the Ardent and the Vigil." Before the first round the window names the
+field ("Off Drydock Nine, under the storm of the gas giant": `fields`, by the kind of system), and each round has a line of prose from
+a pool keyed to the two cards, the edge and who lost (`rounds`; `BattleProse`). A new squadron is named without the house, which
+every screen says beside it: an epithet and "Squadron" ("Halberd Squadron"), each house starting at its own place in a list of
+twenty by a hash of its id, and "Halberd Squadron II" once the list is spent (`FleetNames.Squadron`; it was "House Severin 3rd
+Squadron", shown as "House Severin 3rd Squadron of House Severin").
+
+### One count of hulls lost
+A side's losses are one figure with its parts (`BattleRecord.LostBy`, `LostSays`): the hulls sunk in the rounds and, for the beaten
+side, what was left of its line and scattered for want of a port: "5 hulls (3 sunk, 2 scattered)". The window's result, the record
+under Military, Battles, the chronicle ("Hulls lost: House Thalen 5 hulls (3 sunk, 2 scattered)"), the war's account by year
+(`WarLedger`), the battle's report, the year's battle moment and the year in brief all say it, and the beaten side's bar in the
+window falls to what is left ("0 of 5"). Each round says how the blows became losses ("Your blow 7.2, and their Line card takes all
+of it: 7.2 struck home; 2 hulls sunk, 0.4 carried on the next"), with the rule on hover (`BattleProse.Blow`, `BattleProse.Rule`).
+
+### The staff's chance, with its working
+Before the first card the window says "The staff gives you N in 100 of holding the field", from the weights the rounds strike with and
+the admirals' tactics (`FleetSystem.ChanceWith`). On hover it gives the working (`ChanceWorking`): each fleet with its classes and
+their attack or defence by class, and what multiplies it (readiness, the commander, the captain's gunnery, veterancy, the fleet's
+state); what the house lends every fleet there (its ground and works, a commander at the flag, its campaign, a nation's temper); the
+admirals' tactics and what they add to each blow; the two weights and the figure from the staff's table; and what is not counted (the
+cards and the read). The record keeps the same working and figure (`BattleRecord.ChanceWhy`, `Chance`), and Military, Battles shows it
+on hover.
+
+**The forecast is the battle's own.** The Military window's battle "about to be joined" takes its figure from the same reckoning as
+the battle (`ForecastChance`). A fleet standing in a system with a fleet of a house it is at war with holds there to fight at the
+year's end (`FleetSystem.HoldsToFight`): another house no longer sails it away in the year (`NpcAi.Sail`), so a battle forecast at the
+year's end is fought at it. The lawless are not held.
+
+### A withdrawal, prizes, commanders and the rounds
+**A side that drew off with nothing lost** has its own result (`BattleRecord.DrewOff`, `ResultFor` = "withdrew"): "Withdrawn at
+Greywater: you drew off in round 1, and nothing was lost." It is not counted a defeat: no `battle_lost` (the flag is
+`battle_withdrawn`), no friction, no setback to its commanders, no glory to the other side, one point of the war's score rather than
+two, no moment card (quiet by default), and the year in brief's line is plain news. If what it kept then scatters for want of a port,
+it is a defeat after all.
+
+**Prizes and plunder** are kept on the record (`AttackerPrizes`, `DefenderPrizes`, `Plunder`) and said with the result, in the year in
+brief and in the battle's report ("Prize crews took 2 hulls of theirs. Plunder from the wreck: 400 credits."), and the battles' books
+are the fleets' part of the turn, not "the turn besides" (`TurnStages`).
+
+**The chronicle tells the rounds from the player's side** in a battle of the player's: "1: your skirmish against their line, hulls
+lost: yours 0, theirs 1. You withdrew." Other houses' battles name both.
+
+### The war declared, the Houses table and the refusals
+A war keeps each house's hulls as it was declared (`War.DeclaredHullsA`, `DeclaredHullsB`); the declaration says "as it declares", and
+every later screen says the count it gives and labels the count now (`FleetSystem.DeclaredSays`): "6 hulls to your 0 when it was
+declared; 9 to your 3 now, with what has been built, hired or called out since". The report "War Is Declared on You" gives that count,
+why, a truce it broke and the terms; read after the war has ended, it says how it ended and the truce that follows.
+
+The Houses table and the Command Deck count a house's hulls the same way (`StrengthOf`), and the table's figure says what the count
+holds on hover (`FleetSystem.HullsSays`): "16 hulls in commission: 10 of the house's own, 4 held by office, 2 hired or levied. 3 more
+are laid up and not counted." The table's worlds and the peace's "holds no world" read the same count (`HousePeace.WhyNoWorld`).
+
+The Declare war plate gives the command's own reason (`DeclareWarCommand.Refusal`): it is your own house; it is not a house of the
+Reach (war with a nation is the Senate's to vote, or your own on Military, Beyond); you are at war with it already; a treaty stands;
+the campaign's goal; or "it costs 2 influence, and you have 1 left this year". "Word from beyond" lists only the news of nations.
+
+### Truces, and wars with nothing left in them
+Every peace between houses binds both to **a truce** of five years (`War.TruceUntil`, `FleetSystem.Truce`), shown on the house's page
+("Truce until year 21, by the peace of year 16"), with what breaking it would cost before a declaration. A house that breaks it pays
+3 legitimacy and 10 in the regard of every other house's head; the war carries the truce it broke and why (`BrokeTruce`,
+`BrokeTruceWhy`), and says it aloud: "It breaks the peace made in year 16. That peace bound both houses to a truce until year 21."
+(the Senate reads it: C-15). Other houses keep a truce unless there is blood between the houses or the head's regard is thirty past
+what would make it declare, and none covets the capital of a house it is under truce with. A peace taken is said in a line: "House
+Lucent takes the white peace. A truce binds both houses until year 12."
+
+A house left with **no world and no hull** is beaten (`FleetSystem.Beaten`). After the year's sieges it sues at once
+(`EndBeatenWars`): against the player's house its envoy waits on the answer, and between two other houses the war ends with a line.
+
+### Every payment of a peace
+The peace box lists every payment the peace will make (`HousePeace.Payments`, `PaymentsSay`), in the order it makes them: the tribute
+of the terms, then the bills for blockades lifted and ventures sacked each way (struck out for a side ten behind: the beaten do not
+present bills), from what each treasury will hold by then, and the net to your treasury. The treasury moves by exactly that net
+(tested), and the chronicle says each bill in the same words (`VentureSystem.ClaimFor`).
+
+### Sieges
+**The figure shown is the figure rolled.** An order to storm or to buy the governor keeps the chance it was given at and the hulls it
+was reckoned on (`Siege.OrderedChance`, `OrderedHulls`). While the same hulls make the storm it is rolled at that figure, however the
+readiness moved; if hulls were lost or came since, it is reckoned again and the report says why ("it was 56 in 100 when the order was
+given, with 6 hulls over it; 9 made it"). After a storm thrown back, the storm's sums are of the fleets as they stand, and begin with
+the storm that failed ("The last storm, in year 13, was thrown back at 74 in 100: 10 hulls made it, 3 were lost, and the rest came
+back 20 the less ready. Now: ..."). **One report** a year of a siege says what the order came to and what the blockade did after it:
+"The storm of Chagan Nur is thrown back, at 74 in 100: ... But the blockade held: Chagan Nur has yielded to your blockade, at 30 in
+100", or "... The blockade goes on: the siege stands at 2 of 5 years."
+
+**A world taken** (stormed, starved or freed) is governed no more by whoever governed it for the house it was taken from
+(`Vacancies.Taken`): the player's house names its own, the post called to notice ("since it was taken in year 14 and Rowena Thalen
+governed it no more"), and the taking says so; another house names its ablest at once.
+
+**The intruder has hulls**: "Unfamiliar Sails" needs the house whose colours it names to have a hull (`fleetStrength` on its role).
+
+### Tests
+`tests/R1BattlesDTests.cs`: the blow and the damage carried; one battle's losses the same in the record, the chronicle, the war's
+account, the report and the year in brief; the staff's chance, its working, the record's figure and the forecast; the rounds from the
+player's side; a withdrawal with nothing lost, without a defeat or a card; prizes and plunder said; hull names and the line kept;
+the captains' read and no "fight on" with no hull; fleets held to fight; the war declared counted then and now; the hulls labelled and
+the worlds counted once; the refusals; the truce made, shown, broken, kept by others; beaten wars; the payments against the treasury;
+sieges rolled at the figure shown, the last storm in the sums and one report; the governor of a taken world; squadron names; the
+intruder's hulls. Moved, each with a comment: `WishBattleATests.TheRead_IsWorthHaving` (the admiral's own share in an even fight is
+about a coin now), `WarEventsTests.WithNoCaptainToTake...` (worn hulls, so the blow sinks them), `NavyTests.A_wars_year...` (the
+prize crews' take is the record's), and the chair's purchase in `NationTests`, `KhanateTests` and `WhoseWarTests` (the mover is heard
+first, docs/BEYOND.md).
 
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,

@@ -23,6 +23,10 @@ public sealed class SiegeOrderCommand : ICommand
     {
         var w = ctx.World; var s = w.Sieges[_holdingId]; var h = w.Holding(_holdingId)!;
         s.Way = _way == FleetSystem.Starve ? "" : _way;
+        // the figure shown is the figure rolled (round 1, D-24): kept with the hulls it was reckoned on
+        var shown = _fleets.SiegeChoices(w, h, w.Char(ActorId)!.HouseId).FirstOrDefault(c => c.Way == _way);
+        s.OrderedChance = _way == FleetSystem.Starve ? 0 : shown?.Chance ?? 0;
+        s.OrderedHulls = _way == FleetSystem.Storm ? FleetSystem.StormOdds(w, h, s.BesiegerId, FleetSystem.WallsLeft(s)).hulls : 0;
         w.Log(_way == FleetSystem.Storm ? $"Orders are given to storm {h.Name} when the year turns." : _way == FleetSystem.Bribe ? $"A purse is made up for the governor of {h.Name}, to go when the year turns." : $"The blockade of {h.Name} is to be kept, and the world starved.");
     }
 }

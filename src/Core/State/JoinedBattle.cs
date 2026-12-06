@@ -71,9 +71,23 @@ public sealed class BattleSide
     public bool Killed { get; set; }
     /// <summary>Hulls taken by prize crews.</summary>
     public int Prizes { get; set; }
+    /// <summary>The class of each hull, in the order they are lost (beside <see cref="Worth"/>): the battle window draws one mark a hull, sized by it.</summary>
+    public List<string> Classes { get; set; } = new();
+    /// <summary>The name of each hull, in the order they are lost: a hull hit or lost is named (the reader of science fiction's wish 7).</summary>
+    public List<string> Names { get; set; } = new();
+    /// <summary>Damage carried on the next hull to be lost: a blow that does not cover a hull's weight leaves it damaged, and the next blow
+    /// finishes it (the war gamer's W-4: "ten times the blow and an even trade"). It counts against the side's weight.</summary>
+    public double Damage { get; set; }
+    /// <summary>What the side's weight is made of, a line a fleet and one for the house: the staff's working (FleetSystem.ChanceWorking).</summary>
+    public List<string> Makeup { get; set; } = new();
+    /// <summary>No admiral leads it: it came without one, or the one who led it fell and none took over. Its captains fight it.</summary>
+    public bool Unled { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public int Lost => Hulls - Left;
-    /// <summary>The side's weight now: the hulls it has left, and the guns behind it.</summary>
-    public double Power() { double p = 0; for (int i = Hulls - Left; i < Worth.Count; i++) p += Worth[i]; return p * Command + Support; }
+    /// <summary>The side's weight now: the hulls it has left, less the damage on the next to go, and the guns behind it.</summary>
+    public double Power() { double p = 0; for (int i = Hulls - Left; i < Worth.Count; i++) p += Worth[i]; return Math.Max(0, p - (Left > 0 ? Damage : 0)) * Command + Support; }
+    /// <summary>The class and the name of the hull lost <paramref name="i"/>-th (from nought), or "" where none was kept.</summary>
+    public string ClassAt(int i) => i >= 0 && i < Classes.Count ? Classes[i] : "";
+    public string NameAt(int i) => i >= 0 && i < Names.Count ? Names[i] : "";
     /// <summary>The side's weight before a shot was fired: all its hulls, and the guns behind it.</summary>
     public double Weight() => Worth.Sum() + Support;
 }
@@ -100,4 +114,14 @@ public sealed class BattleRound
     public string Fell { get; set; } = "";
     /// <summary>Hulls taken by prize crews in the round.</summary>
     public int Prizes { get; set; }
+    /// <summary>What struck home on each side: the other side's blow × what this side's own tactic takes of it. Hulls are sunk from it
+    /// whole, in the order they are lost, and what is left of it is carried as damage on the next.</summary>
+    public double AttackerStruck { get; set; }
+    public double DefenderStruck { get; set; }
+    /// <summary>The damage each side carries on its next hull after the round.</summary>
+    public double AttackerDamage { get; set; }
+    public double DefenderDamage { get; set; }
+    /// <summary>What a hull of each side weighed, the first that the round struck at: so the screen can say how the blow became losses.</summary>
+    public double AttackerHullWeight { get; set; }
+    public double DefenderHullWeight { get; set; }
 }

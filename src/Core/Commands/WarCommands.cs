@@ -54,15 +54,23 @@ public sealed class DeclareWarCommand : ICommand
     private static string? SeatSystem(World w, string houseId) =>
         w.Holdings.Values.Where(h => h.OwnerId == houseId && h.IsPlanet).OrderBy(h => h.Id, StringComparer.Ordinal).Select(h => h.SystemId).FirstOrDefault();
 
-    public bool CanExecute(CommandContext ctx)
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+
+    /// <summary>Why the war cannot be declared, in words, or null (round 1, D-15: the plate said "No influence left this year" whatever the
+    /// reason was).</summary>
+    public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World;
         var actor = w.Char(ActorId);
-        if (actor?.Alive != true || actor.HouseId == _targetHouseId || w.House(_targetHouseId) == null || World.Outsider(_targetHouseId)) return false;   // war with a nation is the Senate's to vote
-        if (w.AtWar(actor.HouseId, _targetHouseId)) return false;
-        if (Systems.PolitySystem.TreatyBetween(w, actor.HouseId, _targetHouseId) != null) return false;   // a treaty stands (docs/BREAKAWAY.md)
-        if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) != null) return false;
-        return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = Cost(_rules, _goalSystemId.Length > 0) });
+        if (actor?.Alive != true) return "no one to give the order";
+        if (actor.HouseId == _targetHouseId) return "it is your own house";
+        if (w.House(_targetHouseId) == null || World.Outsider(_targetHouseId)) return "it is not a house of the Reach: war with a nation is the Senate's to vote, or your own on Military, Beyond";   // war with a nation is the Senate's to vote
+        if (w.AtWar(actor.HouseId, _targetHouseId)) return $"you are at war with {w.House(_targetHouseId)?.Name ?? _targetHouseId} already";
+        if (Systems.PolitySystem.TreatyBetween(w, actor.HouseId, _targetHouseId) != null) return "a treaty stands between your houses";   // a treaty stands (docs/BREAKAWAY.md)
+        if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) is { } why) return why;
+        int cost = Cost(_rules, _goalSystemId.Length > 0);
+        if (!ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = cost })) return $"it costs {cost} influence, and you have {ctx.PoolsOf(ActorId).Get(Pool.Influence)} left this year";
+        return null;
     }
 
     public void Execute(CommandContext ctx)

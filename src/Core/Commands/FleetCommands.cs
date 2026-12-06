@@ -87,15 +87,26 @@ public sealed class MoveFleetCommand : ICommand
 
 public static class FleetNames
 {
-    private static string Nth(int n) => n % 100 is 11 or 12 or 13 ? n + "th" : (n % 10) switch { 1 => n + "st", 2 => n + "nd", 3 => n + "rd", _ => n + "th" };
-    /// <summary>A name no other fleet of the house has: "the Severin Squadron", then "the Severin 2nd Squadron", and so on, by the
-    /// house's surname, so that "of House Severin" after it does not say the house twice (docs/PERSONA_PLAYTEST.md, round 1, A-11).</summary>
+    /// <summary>The words a new squadron is named by: a name of its own, without the house's, which every screen says beside it (round 1,
+    /// D-07: "nobody else's squadron is more than 'House Severin 3rd Squadron of House Severin'").</summary>
+    public static readonly string[] Epithets =
+    {
+        "Vanguard", "Ironside", "Ardent", "Steadfast", "Lantern", "Tempest", "Meridian", "Bulwark", "Halberd", "Sable",
+        "Aurora", "Gale", "Cinder", "Granite", "Talon", "Spearhead", "Watchful", "Northern", "Lodestar", "Rampart",
+    };
+    /// <summary>A name no other fleet of the house has: an epithet and "Squadron" ("Halberd Squadron"), each house starting at its own place
+    /// in the list (by a hash of its id, so two houses' first squadrons are not named alike); once the list is spent, "Halberd Squadron II".</summary>
     public static string Squadron(World w, House house)
     {
         bool Taken(string name) => w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.Name == name);
-        string surname = Surname(house);
-        string first = $"The {surname} Squadron"; if (!Taken(first)) return first;
-        for (int n = 2; ; n++) { string name = $"The {surname} {Nth(n)} Squadron"; if (!Taken(name)) return name; }
+        uint x = 2166136261; foreach (var ch in house.Id) x = (x ^ ch) * 16777619;
+        int start = (int)(x % (uint)Epithets.Length);
+        for (int lap = 1; ; lap++)
+            for (int i = 0; i < Epithets.Length; i++)
+            {
+                string name = $"{Epithets[(start + i) % Epithets.Length]} Squadron" + (lap > 1 ? " " + Roman(lap) : "");
+                if (!Taken(name)) return name;
+            }
     }
     /// <summary>A house's name without its "House": "Severin".</summary>
     public static string Surname(House house) => house.Name.StartsWith("House ", StringComparison.Ordinal) ? house.Name[6..] : house.Name.StartsWith("The ", StringComparison.Ordinal) ? house.Name[4..] : house.Name;
@@ -107,6 +118,7 @@ public static class FleetNames
         var house = w.House(ownerId); if (house == null) return fleetName;
         return (" " + fleetName + " ").Contains(" " + Surname(house) + " ", StringComparison.Ordinal) ? fleetName : $"{fleetName} of {house.Name}";
     }
+    private static string Roman(int n) => n switch { 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", _ => n.ToString() };
 }
 
 /// <summary>Give a fleet a name of the house's choosing (docs/PLAYTHROUGH.md: two squadrons with one name, and no way to tell them

@@ -17,4 +17,14 @@ public sealed class Siege
     public int StormsFailed { get; set; }
     /// <summary>The governor has been offered a purse and has not taken it: nobody will carry another offer in this siege.</summary>
     public bool BribeRefused { get; set; }
+    /// <summary>The chance shown when the storm or the purse was ordered, and the hulls over the world then: the figure rolled at the turn
+    /// of the year, so long as the hulls are the same (round 1, D-24: "shown at 56 in 100 and carried at 59"). 0 with no order.</summary>
+    public int OrderedChance { get; set; }
+    public int OrderedHulls { get; set; }
+    /// <summary>The last storm of this siege: the year, the chance it was made at, the hulls that made it and those lost, and whether it
+    /// carried, so the sums after it say what it left (round 1, D-25: "after the failed storm the text still said 10 hulls at readiness 80").</summary>
+    public int LastStormTurn { get; set; }
+    public int LastStormChance { get; set; }
+    public int LastStormHulls { get; set; }
+    public int LastStormLost { get; set; }
 }
