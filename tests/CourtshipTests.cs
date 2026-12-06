@@ -107,7 +107,7 @@ public class CourtshipTests
         Assert.Equal(weReceive ? 8 : -8, none - plain);
         var bride = t.Sex == "female" ? t : me; var groom = bride == t ? me : t;
         var from = w.House(bride.HouseId)!; var to = w.House(groom.HouseId)!; from.Treasury.Credits = 200; to.Treasury.Credits = 200;
-        int due = CourtshipSystem.CustomaryDowry(w, from.Id); Assert.InRange(due, 8, 60);
+        int due = CourtshipSystem.SuitDowry(w, c); Assert.InRange(due, 6, 60);   // the sum set when the match was offered, kept to the wedding (round 2, M-01)
         Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, me.HouseId)));
         Assert.Equal(200 - due, from.Treasury.Credits); Assert.Equal(200 + due, to.Treasury.Credits);
         var m = w.MarriageOf(me.Id)!; Assert.Equal(due, m.Dowry); Assert.Equal(from.Id, m.DowryFrom); Assert.Equal(me.HouseId, m.ChildrenTo);

@@ -536,3 +536,27 @@ filled one window at a time, and a newcomer to the household who could not be ma
 - **The council card** offers every member of the household who may hold a post, not the first eight.
 
 Checked in `tests/R1PeopleITests.cs`.
+
+## The household, round 2 (2026-12-06)
+
+The persona playtest's second round (brief M) found a steward caught stealing who stayed on, a head of a house asking for a place, a
+foundling called "your child", children shown with "No tutor" while the court's tutor taught them, a cousin who left for a rival house
+with no word, a court that cost 17 credits a year, and a steward who found nothing to build beside a refinery worth +2,835 a year.
+
+- **Caught** (M-03): the effect `caught` marks one found keeping two sets of books, and with `leavePost` the answer takes the post
+  from them; the chip says the post stands empty.
+- **A head of a house never asks for a place** (M-05): "the head of a house does not leave it", for a place in yours or at your door.
+- **A ward is "your ward"** (M-04): a part of a report named for a tie of blood is said by what the person truly is to you.
+- **The court tutor** (M-08): a child with no tutor paid shows "Court tutor" while the court's tutor teaches
+  (`EducationSystem.CourtTutor`), and a paid tutor no better than the court's says so.
+- **A kinsman who leaves** (M-07) for another house is of it from that day (born outside its line), lays down what he stood for,
+  and you are told under The family: "Your cousin Tiberius has left House Serval for House Kessler, your enemy's house."
+- **Wages** (M-15): a post of the house's court is paid 100 to 300 credits a year by its worth, as a post of the council is paid
+  200 (docs/COURT.md); the court's scenes cost hundreds.
+- **The steward told to favour credits** (M-16) reckons a building as the build list does: its goods at the price the house would
+  get, less its keep (`HouseholdSystem.StewardReturn`). What pays best is begun first. Where the best is held back by the reserve or
+  by the materials the sites already rising want, the card names it and says why: "The Rare-Earth Refinery on Varga would pay best,
+  +2,835 a year, but its first share wants 7 materials, and the house has 4, so she does as she judges." The surplus the house
+  already sells is not weighed (each good is reckoned as sold), where the build list weighs it against the year ahead.
+
+Checked in `tests/R2PeopleMTests.cs`.

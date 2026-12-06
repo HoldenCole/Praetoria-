@@ -242,3 +242,31 @@ to the person you had courted for three years, and a suit for the head's own han
   refused ("your suit is already before them").
 
 Checked in `tests/R1PeopleITests.cs`.
+
+## People and marriage, round 2 (2026-12-06)
+
+The persona playtest's second round (brief M) found a dowry that was three figures between the offer and the chronicle, a match
+made with no confirm, a rival for a hand already won, a wedding "remembered" in its eleventh year, and answers that said what they
+did not do.
+
+- **One dowry figure** (M-01). A suit's customary dowry is set the day the match is first offered and kept on it
+  (`Courtship.DowrySum`, `CourtshipSystem.SetDowry`, `SuitDowry`); the suit box, the terms, the payment and the chronicle all read
+  it. `CourtshipSystem.DowryPays` is the one reckoning of what would pass: the bride's own share of her purse, her family's purse,
+  then the treasury, never more than is due. An offer the other house cannot meet says so before it is taken ("House Severin can
+  raise 1,400 of it now").
+- **A confirm before a match is made** (M-17), as taking a client has: the dowry, what the other house will think of you while the
+  marriage stands, the children's house and the heir.
+- **No rival for a hand already won** (M-10): a wedding lets go every suit's rival mark on the two who wed, and "A Rival for the
+  Hand" asks that the one courted is unwed. A rival of your own blood is named by the tie, "your sister Rhea" (`{role.who}`).
+- **The wedding remembered** (M-14) in the tenth year of the marriage and every fifth after (`CourtshipSystem.RoundYear`), saying how
+  many (`{years:wedding_years}`). The answer only a cold marriage may give says so when it is locked.
+- **Each answer buys something of its own** (M-13): "Go away together" warms the marriage and wins 10 of the spouse's regard. A chip
+  never promises more than can move: "−7 strain, all you have" (`ChoiceStakes.Capped`).
+- **A wedding's chip names both** (M-09): "Hadrian Orme weds Adria Cask", not "Weds".
+- **Glad or hurt has a chip** (M-19). A marriage's warmth has a chip with the spouse's face in a choice and in its result ("Kael
+  Rourke +6 warmth"), and what one of the house thinks of another has one too ("−6 regard of Tarquin Serval", kind `regard_of:`).
+  A test reads every courtship and kin answer that says someone is glad, hurt or the worse for it, and finds that person's chip.
+- **The You window** (M-18): a wife who is also the heir is one plate, "Wife and heir" ("your wife, and your heir until a child is
+  born"); "Marked as: wed" reads "married to Elara".
+
+Checked in `tests/R2PeopleMTests.cs`.

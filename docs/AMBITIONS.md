@@ -151,3 +151,13 @@ leave it has the prize written on their pursuit (`StoodAside`) and does not quar
 **Wait** for one who asks your leave to marry (`CourtshipSystem.TellToWait`, `SettleSuitCommand.Wait`): once; 3 regard.
 
 **What would help** (`AmbitionSystem.HelpSays`): a line for each ambition saying what the head can do toward it and where.
+
+## A stake's yield in the request (2026-12-06)
+
+The persona playtest's second round (M-02) found requests to found a venture that showed the cost (2,000 and 10 materials) and
+never what the venture would earn. A request for a stake now names the venture it would found, where, what it would earn a year at
+the price the house would get (and at the market's, where they differ) and when it pays back, as the venture table reckons them
+(`VentureProspect`): "a Shipyard Company at Sorrow, which would earn +847 a year at the price your house would get (+800 at the
+market's) and pay back in 5 years". "Not for ten years" holds: a test answers the request from the report, as the player does,
+and runs the whole year's turn nine times with no ask from her (`AmbitionSystem.HushYears`). Checked in
+`tests/R2PeopleMTests.cs`.

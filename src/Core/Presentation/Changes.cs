@@ -224,7 +224,9 @@ public static class Changes
         foreach (var r in w.Relationships)
         {
             if (!Between(w, house.Id, me.Id, r)) continue;
-            int was = b.Between.TryGetValue(r.FromId + "|" + r.ToId, out var v) ? v : 0, d = r.Disposition - was; if (d == 0 || w.Char(r.FromId) is not { } who || w.Char(r.ToId) is not { } whom) continue;
+            // a tie the act made is said only between two who were both of the house before it: one born or taken in has a chip of their own
+            if (!b.Between.TryGetValue(r.FromId + "|" + r.ToId, out var was) && !(b.People.Contains(r.FromId) && b.People.Contains(r.ToId))) continue;
+            int d = r.Disposition - was; if (d == 0 || w.Char(r.FromId) is not { } who || w.Char(r.ToId) is not { } whom) continue;
             between.Add(new StakeItem(ChoiceStakes.RegardOf + whom.Id, "shaking-hands", d, Sign(d), $"{who.Name} thinks {(d > 0 ? "better" : "worse")} of {whom.Name}", d > 0, Counted.Figure(was), Counted.Figure(r.Disposition), who.Id));
         }
         items.AddRange(between.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal).ThenBy(x => x.Kind, StringComparer.Ordinal));

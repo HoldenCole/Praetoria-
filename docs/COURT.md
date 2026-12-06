@@ -85,7 +85,7 @@ master's pupil, a wedding well ordered, and one who left unpaid. Most have an an
 sees: it adds or takes 8 loyalty from every sworn member of the court at the year's end, for each point. What they
 cost is on the wages' scale, in the books' hundreds: a purse of 200 for the physician, a year's wage again for the guard
 (200), 200 for the nurse's room, 500 to double the watch, 1,000 set aside for a pension, 1,000 of arrears made up,
-1,500 to open a dispensary, 300 for the wedding feast.
+1,500 to open a dispensary, 300 for the wedding feast. An answer that costs 500 or more is open only while the treasury holds it.
 
 ## Where it is on the screen
 

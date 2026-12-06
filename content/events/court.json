@@ -74,6 +74,14 @@
         },
         {
           "id": "open_the_dispensary",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 15
+            }
+          ],
           "effects": [
             {
               "type": "setWorldFlag",
@@ -156,6 +164,14 @@
         },
         {
           "id": "double_the_watch",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 5
+            }
+          ],
           "effects": [
             {
               "type": "setWorldFlag",
@@ -292,6 +308,14 @@
       "choices": [
         {
           "id": "promise_a_pension",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ],
           "effects": [
             {
               "type": "setWorldFlag",
@@ -551,6 +575,14 @@
       "choices": [
         {
           "id": "pay_what_is_owed",
+          "requires": [
+            {
+              "type": "resource",
+              "resource": "credits",
+              "op": "gte",
+              "value": 10
+            }
+          ],
           "effects": [
             {
               "type": "setWorldFlag",
