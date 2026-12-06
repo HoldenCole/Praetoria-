@@ -261,10 +261,16 @@ public static class InheritedRegard
         string patronage = PatronageSays(w, made, old, now);   // C-28
         var t = made.FirstOrDefault(x => x.FromId == now.Id && x.ToId == w.ProtagonistId && x.Kind != Patron); if (t == null) return patronage;
         if (t.Kind is Friend or Enemy && t.Amount == 0) return patronage;   // nothing taken up is no line (docs/PERSONA_PLAYTEST.md, round 1, A-08: "0 the worse")
+        // where the heir stood before and stands now, and a cold regard warmed a little is not called a good opinion (the persona playtest,
+        // round 2, M-20: "takes up Cassian Lyle's good opinion ... 20 the better ... You stand at −60")
+        int stands = w.GetRelationship(now.Id, w.ProtagonistId)?.Disposition ?? 0, before = stands - t.Amount;
+        string moved = $"from {Signed(before)} to {Signed(stands)}, fading over {Counted.Years(FadeYears)}";
         return (t.Kind switch
         {
-            Friend => $" {now.Name} takes up {old.Name}'s good opinion of you: {t.Amount} the better, fading over {Counted.Years(FadeYears)}.",
-            Enemy => $" {now.Name} takes up {old.Name}'s quarrel with you: {-t.Amount} the worse, fading over {Counted.Years(FadeYears)}.",
+            Friend => stands >= Regard.Disposed
+                ? $" {now.Name} takes up {old.Name}'s good opinion of you: {t.Amount} the better, {moved}."
+                : $" {now.Name} thinks {t.Amount} the better of you for {old.Name}'s sake, who thought well of you: {moved}.",
+            Enemy => $" {now.Name} takes up {old.Name}'s quarrel with you: {-t.Amount} the worse, {moved}.",
             Vengeful => $" {now.Name} is vengeful by nature, and takes up {old.Name}'s quarrel with you at once: your enemy now.",
             LetGo => $" {now.Name} is {t.Nature.ToLowerInvariant()} by nature, and lets {old.Name}'s quarrel with you go.",
             Unseen => $" {now.Name} is a child, and takes on nothing of {old.Name}'s good opinion of you.",

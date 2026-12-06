@@ -109,11 +109,15 @@ public static class RegardWhy
     public static string Row(RegardLine l) => $"{Regard.Signed(l.Amount)} · {l.Text}" + (l.When.Length > 0 ? $", {l.When}" : "") + (l.Lasts.Length > 0 ? $" · {l.Lasts}" : "");
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    private static string When(RegardNote n) => n.Times > 1 ? $"{Counted.Times(n.Times)}, the last in year {n.Turn}" : $"year {n.Turn}";
+    /// <summary>When a cause came: a regard handed down came once, the year the house passed, however often it has faded since (the persona
+    /// playtest, round 2, M-11: "Handed down from Eamon Thalen 5 times, the last in year 8" of a man dead since year 4).</summary>
+    private static string When(RegardNote n) => n.Cause == RegardBook.Inherited ? $"year {n.Since}" : n.Times > 1 ? $"{Counted.Times(n.Times)}, the last in year {n.Turn}" : $"year {n.Turn}";
 
     private static string Text(World w, RegardNote n, ContentDatabase? content)
     {
-        if (n.Cause == RegardBook.Inherited && w.Char(n.Detail) is { } old) return $"Handed down from {old.Name}";
+        if (n.Cause == RegardBook.Inherited && w.Char(n.Detail) is { } old)
+            return w.Char(n.FromId) is { } holder && Kinship.Of(w, holder, old) is { } kin && kin.StartsWith("your ", StringComparison.Ordinal)
+                ? $"Handed down from {Pronoun.His(holder)} {kin[5..]}, {old.Name}" : $"Handed down from {old.Name}";   // "from her husband, Eamon Thalen"
         // a visit or a slight is named for who did it (the persona playtest, round 1, I-06: "Visits and amends" stood on the page of one
         // the player never visited, because she had visited the player)
         if (n.Cause is RegardBook.Visit or RegardBook.Slight && n.Detail.Length > 0 && w.Char(n.FromId) is { } from && w.Char(n.ToId) is { } to)

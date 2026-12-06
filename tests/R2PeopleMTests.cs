@@ -320,4 +320,40 @@ public class R2PeopleMTests
         Assert.DoesNotContain(CourtshipSystem.CourtedChar, kael.Flags); Assert.False(w.HasFlag(CourtshipSystem.RivalFlag));
         Assert.DoesNotContain(new EventEngine(Content, WorldBuilder.RngFor(w)).GatherEligible(w), e => e.def.Id == "a_rival_for_the_hand");
     }
+
+    // ---------------- M-11 and M-20: a regard handed down once, in its year; and said from where the heir stood ----------------
+
+    [Fact]
+    public void A_regard_handed_down_is_dated_the_year_the_house_passed_however_often_it_fades()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine); var eamon = Economy.HeadOf(w, theirs)!;
+        var widow = Person(w, theirs, "the_widow", "female", 40); widow.NatureTraits.Clear();
+        w.Relationship(eamon.Id, me.Id).Disposition = -50; w.Relationship(widow.Id, me.Id).Disposition = 0;
+        CourtshipSystem.Wed(w, eamon, widow, CourtshipSystem.Arranged, log: false);
+        int year = w.Turn;
+        eamon.Alive = false; InheritedRegard.Pass(w, eamon, widow);
+        for (int i = 0; i < 4; i++) { w.Turn++; InheritedRegard.Tick(w); }
+        var line = RegardWhy.Of(w, widow.Id, me.Id, Content).Single(l => l.Cause == RegardBook.Inherited);
+        Assert.Equal($"year {year}", line.When); Assert.DoesNotContain("times", line.When);
+        Assert.Equal($"Handed down from her husband, {eamon.Name}", line.Text);
+        Assert.Contains("fades", line.Lasts);
+    }
+
+    [Theory]
+    [InlineData(-80, false)]
+    [InlineData(0, true)]
+    public void An_heir_who_takes_up_a_good_opinion_is_said_from_where_she_stood_and_a_cold_regard_is_not_called_good(int heirWas, bool good)
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine); var cassian = Economy.HeadOf(w, theirs)!;
+        var fenna = Person(w, theirs, "fenna", "female", 30);
+        w.Relationship(cassian.Id, me.Id).Disposition = 45; w.Relationship(fenna.Id, me.Id).Disposition = heirWas;
+        var made = InheritedRegard.Pass(w, cassian, fenna);
+        int now = w.GetRelationship(fenna.Id, me.Id)!.Disposition; Assert.True(now > heirWas);   // above where she was
+        string said = InheritedRegard.OfYou(w, made, cassian, fenna);
+        Assert.Contains($"from {Counted.Signed(heirWas)} to {Counted.Signed(now)}", said);
+        Assert.Equal(good, said.Contains("good opinion"));
+        Assert.Contains($"{now - heirWas} the better", said);
+    }
 }
