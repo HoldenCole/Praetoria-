@@ -91,7 +91,8 @@ public class WishLedgerDTests
             // the fleets' keep: the same, unless a hull was raised, lost or laid up as the year turned (a levy called out by a rising)
             if (Fleets(w, house.Id) == fleetsClose)
             {
-                Assert.True(closing.GetValueOrDefault("upkeep") == Booked("upkeep"), $"{scenario}/{seed} year {w.Turn - 1}: the fleets' keep foretold {closing.GetValueOrDefault("upkeep")} and booked {Booked("upkeep")}");
+                Assert.True(closing.GetValueOrDefault("upkeep") == Booked("upkeep"), $"{scenario}/{seed} year {w.Turn - 1}: the fleets' keep foretold {closing.GetValueOrDefault("upkeep")} and booked {Booked("upkeep")}; fleets {fleetsClose}; "
+                    + string.Join("; ", items.TryGetValue("upkeep", out var up) ? up.Changes.Select(c => $"{c.What} {c.By}") : Array.Empty<string>()));
                 upkeepChecked++;
             }
             // the standing orders run first, before anything else in the year can move a price: always as foretold
@@ -201,4 +202,5 @@ public class WishLedgerDTests
         Assert.Contains(Money.Show(y.Open), says); Assert.Contains(Money.Show(y.Close), says); Assert.Contains("put into the treasury", says);
         Assert.DoesNotContain("—", says); Assert.DoesNotContain(" -", says);
     }
+
 }

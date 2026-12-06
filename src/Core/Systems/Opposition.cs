@@ -121,7 +121,9 @@ public static class Opposition
 
     private static bool CanCensure(World w, SenateSystem senate, House h, string targetId) =>
         senate.Motions.Def("censure") != null && senate.MayPropose(w, h.Id) && !SenateSystem.Stale(w, h.Id, "censure", targetId)
-        && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && SenateSystem.Docket(w).Count() <= SenateSystem.DocketSize;
+        && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && SenateSystem.Docket(w).Count() <= SenateSystem.DocketSize
+        // one censure at a time: none while the house is under one or another house's motion to censure it waits on the docket
+        && !SenateSystem.Censured(w, targetId) && !w.Motions.Any(m => m.Open && m.Kind == "censure" && m.TargetId == targetId);
 
     /// <summary>A suit brought against the house on the first open ground between them, and told.</summary>
     private static OfficeBusiness? SuitAgainst(World w, Character head, House h, House target, string why, bool client = false, string lead = "")

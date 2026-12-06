@@ -141,7 +141,11 @@ public class R2RivalsETests
         Assert.True(per.Sum() >= 3, $"acts by year: {string.Join(",", per)}");
         Assert.All(per, n => Assert.InRange(n, 0, Opposition.MostAYear));
         // each told with its cause
-        Assert.Contains(told, t => (t.Contains("moves to censure") || t.Contains(" charges ") || t.Contains("brings a suit against your house") || t.Contains("goes to law against")) && (t.Contains(" of you.") || t.Contains("not forgotten") || t.Contains("convicted")));
+        // round 2, B-08: the cause is said in words, never a figure ("counts your slights against him", "took up X's quarrel with you")
+        Assert.Contains(told, t => (t.Contains("moves to censure") || t.Contains(" charges ") || t.Contains("brings a suit against your house") || t.Contains("goes to law against"))
+            && System.Text.RegularExpressions.Regex.IsMatch(t, @"(moves to censure your house|charges [^.]+|brings a suit against your house[^.]+|goes to law against [^.]+)\. [^.]*\byour?\b"));
+        // one censure at a time: the notice of it is never said twice in a year
+        Assert.All(told.Where(t => t.StartsWith("Your house is under the Senate's censure", StringComparison.Ordinal)).GroupBy(t => t), g => Assert.Single(g));
     }
 
     [Fact]
@@ -457,4 +461,5 @@ public class R2RivalsETests
         Assert.True(FeudSystem.IsRival(w, me, hanne));   // blood between the houses
         Assert.False(FeudSystem.IsRival(w, me, me));
     }
+
 }

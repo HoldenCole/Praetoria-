@@ -823,8 +823,9 @@ public sealed partial class SenateSystem
             Apply(w, m, def, mine);
             if (m.Kind == "censure" && w.House(m.TargetId) is { } censured)   // a censure weighs, for some years (C-18)
             {
-                w.WorldCounters[CensuredKey(censured.Id)] = w.Turn + CensureYears;
-                if (censured.Id == mine) w.Tell("warn", $"Your house is under the Senate's censure until year {w.Turn + CensureYears}: for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, your own bench keeps its distance from what you ask, and your oratory counts {CensureOratory} the less in the chamber.", "senate:chamber");
+                bool again = Censured(w, censured.Id); w.WorldCounters[CensuredKey(censured.Id)] = w.Turn + CensureYears;
+                if (censured.Id == mine && again) w.Tell("warn", $"The Senate censures your house again: the censure now runs until year {w.Turn + CensureYears}.", "senate:chamber");
+                else if (censured.Id == mine) w.Tell("warn", $"Your house is under the Senate's censure until year {w.Turn + CensureYears}: for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, your own bench keeps its distance from what you ask, and your oratory counts {CensureOratory} the less in the chamber.", "senate:chamber");
             }
             if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
             w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}" : $"The Senate carries it, {f} to {a}: {text}");
