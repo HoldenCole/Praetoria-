@@ -22,7 +22,10 @@ public static class InheritedRegard
     public const int Warmth = 20, Coldness = 20;
     /// <summary>The years over which a warmth or a coldness handed down fades to nothing, a tenth of it each year.</summary>
     public const int FadeYears = 10;
-    public const string Friend = "friend", Enemy = "enemy", Vengeful = "vengeful", LetGo = "let_go", Unseen = "unseen";
+    public const string Friend = "friend", Enemy = "enemy", Vengeful = "vengeful", LetGo = "let_go", Unseen = "unseen", Patron = "patron";
+    /// <summary>The share of the old head's regard that passes with a patronage, in hundredths (persona playtest, round 1, C-28).</summary>
+    public const int PatronShare = 50;
+    public const string PatronagesKey = "regard_handed_patronages";
     public const string SuccessionsKey = "regard_handed_successions", FriendsKey = "regard_handed_friends", EnemiesKey = "regard_handed_enemies",
         VengefulKey = "regard_handed_vengeful", LetGoKey = "regard_handed_let_go", UnseenKey = "regard_handed_unseen";
     /// <summary>The part of the old head's regard for the player that another house's new head started with before this rule, kept
@@ -66,15 +69,53 @@ public static class InheritedRegard
             int sign = r.Disposition >= WellAt || ByYears(rec?.Friends, old.Id) ? 1 : r.Disposition <= IllAt || ByYears(rec?.Enemies, old.Id) ? -1 : 0;
             if (sign != 0) made.Add(Hand(w, heir, y, old, heir, sign, r.Disposition, grown));
         }
+        made.AddRange(Patronage(w, old, heir));
         w.WorldCounters[SuccessionsKey] = w.Counter(SuccessionsKey) + 1;
-        foreach (var (kind, key) in new[] { (Friend, FriendsKey), (Enemy, EnemiesKey), (Vengeful, VengefulKey), (LetGo, LetGoKey), (Unseen, UnseenKey) })
+        foreach (var (kind, key) in new[] { (Friend, FriendsKey), (Enemy, EnemiesKey), (Vengeful, VengefulKey), (LetGo, LetGoKey), (Unseen, UnseenKey), (Patron, PatronagesKey) })
         {
             int n = made.Count(t => t.Kind == kind); if (n > 0) w.WorldCounters[key] = w.Counter(key) + n;
         }
-        // a warmth that moved nothing (a regard already at the top) is not kept
-        w.InheritedTies.AddRange(made.Where(t => t.Kind is not (Friend or Enemy) || t.Left != 0));
+        // a warmth that moved nothing (a regard already at the top) is not kept; nor a patronage that moved nothing
+        w.InheritedTies.AddRange(made.Where(t => t.Kind is not (Friend or Enemy or Patron) || t.Left != 0 || (t.Kind == Patron && t.Amount != 0)));
         if (yours) Tell(w, old, heir, made);
         return made;
+    }
+
+    /// <summary>Patronage goes with the house (persona playtest, round 1, C-28: "my patron died; her heir thinks +4 of me, so ten years of
+    /// patronage reset to nothing"). Between a patron house and each of its clients, and between a client house and its patron, the
+    /// heir takes up <see cref="PatronShare"/> in a hundred of the old head's good opinion of the other house's head, and that head of
+    /// the old head's of the heir, where it is more than stands already (the player's own view is the player's own, as ever). The share
+    /// does not fade: it is the tie between the houses, and lasts while the patronage does.</summary>
+    private static List<InheritedTie> Patronage(World w, Character old, Character heir)
+    {
+        var made = new List<InheritedTie>(); var house = w.House(heir.HouseId); if (house == null || World.Outsider(house.Id)) return made;
+        string you = w.ProtagonistId;
+        var partners = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && (h.PatronId == house.Id || house.PatronId == h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+        foreach (var p in partners)
+        {
+            if (Economy.HeadOf(w, p) is not { Alive: true } ph || ph.Id == heir.Id || ph.Id == old.Id) continue;
+            if (heir.Id != you) Share(heir, ph, w.GetRelationship(old.Id, ph.Id)?.Disposition ?? 0);
+            if (ph.Id != you) Share(ph, heir, w.GetRelationship(ph.Id, old.Id)?.Disposition ?? 0);
+        }
+        return made;
+        void Share(Character holder, Character of, int was)
+        {
+            if (was <= 0) return;
+            int want = was * PatronShare / 100, stands = w.GetRelationship(holder.Id, of.Id)?.Disposition ?? 0; if (want <= stands) return;
+            int moved = Move(w, holder, of, want - stands, old.Id);
+            made.Add(new InheritedTie { FromId = holder.Id, ToId = of.Id, HeirId = heir.Id, OldHeadId = old.Id, HouseId = heir.HouseId, Turn = w.Turn, Kind = Patron, Amount = moved, Left = 0, Was = was });
+        }
+    }
+    /// <summary>The patronage in a sentence, for the player: "Lucius Lucent takes up his mother's patronage of your house: he thinks
+    /// +12 of you, half of the +24 she did." Empty where no patronage between the player's house and the heir's passed.</summary>
+    public static string PatronageSays(World w, IEnumerable<InheritedTie> made, Character old, Character now)
+    {
+        var t = made.FirstOrDefault(x => x.Kind == Patron && x.FromId == now.Id && x.ToId == w.ProtagonistId); if (t == null) return "";
+        var mine = w.Protagonist is { } me ? w.House(me.HouseId) : null; var theirs = w.House(now.HouseId); if (mine == null || theirs == null) return "";
+        string whose = WasTo(w, now, old, Poss(now)); whose = whose == old.Name ? old.Name + "'s" : whose + "'s";
+        string tie = mine.PatronId == theirs.Id ? "patronage of your house" : "place as your house's client";
+        int stands = w.GetRelationship(now.Id, w.ProtagonistId)?.Disposition ?? 0, was = t.Was;
+        return $" {now.Name} takes up {whose} {tie}: {Pronoun(now)} {(Pronoun(now) == "they" ? "think" : "thinks")} {Signed(stands)} of you, where {Pronoun(old)} thought {Signed(was)}, as half of it passes with the patronage.";
     }
 
     private static InheritedTie Hand(World w, Character holder, Character of, Character old, Character heir, int sign, int was, bool grown)
@@ -135,6 +176,7 @@ public static class InheritedRegard
                 if (gone != 0) { RegardBook.Move(w, t.FromId, t.ToId, -gone, RegardBook.Inherited, t.OldHeadId); t.Left = now; }
             }
             bool fading = t.Kind is Friend or Enemy && t.Left != 0, shown = t.ToId == you && years < FadeYears;
+            if (t.Kind == Patron && (w.House(t.HouseId) is not { } ph || !w.Houses.Values.Any(h => h.PatronId == ph.Id || ph.PatronId == h.Id))) shown = false;   // gone with the patronage
             if (!fading && !shown && years > 0) w.InheritedTies.Remove(t);
         }
     }
@@ -192,14 +234,18 @@ public static class InheritedRegard
         string? Subject(string kind) => made.Where(t => t.ToId == heir.Id && t.Kind == kind).Select(t => w.Char(t.FromId)?.HouseId).FirstOrDefault(h => h is { Length: > 0 });
         if (f.Length > 0) w.Tell(made.Any(t => t.Kind == Friend) ? "good" : "info", $"{ft}: {f}", "houses", Subject(Friend) ?? Subject(Unseen) ?? "");
         if (e.Length > 0) w.Tell("warn", $"{et}: {e}", "houses", Subject(Vengeful) ?? Subject(Enemy) ?? Subject(LetGo) ?? "");
+        var kept = made.Where(t => t.Kind == Patron && t.ToId == heir.Id).ToList();
+        if (kept.Count > 0)
+            w.Tell("info", $"The patronage goes with the house: {Names(w, kept, t => t.FromId)} {(kept.Count == 1 ? "keeps" : "keep")} to it, and half of what {(kept.Count == 1 ? "was" : "each was")} thought of {WasTo(w, heir, old, "your")} passes to you.", "senate:orders", Subject(Patron) ?? "");
     }
 
     /// <summary>What another house's new head took up of the old head's regard for the player, in a sentence to add to the news that
     /// they lead it now, or "".</summary>
     public static string OfYou(World w, IEnumerable<InheritedTie> made, Character old, Character now)
     {
-        var t = made.FirstOrDefault(x => x.FromId == now.Id && x.ToId == w.ProtagonistId); if (t == null) return "";
-        return t.Kind switch
+        string patronage = PatronageSays(w, made, old, now);   // C-28
+        var t = made.FirstOrDefault(x => x.FromId == now.Id && x.ToId == w.ProtagonistId && x.Kind != Patron); if (t == null) return patronage;
+        return (t.Kind switch
         {
             Friend => $" {now.Name} takes up {old.Name}'s good opinion of you: {t.Amount} the better, fading over {Counted.Years(FadeYears)}.",
             Enemy => $" {now.Name} takes up {old.Name}'s quarrel with you: {-t.Amount} the worse, fading over {Counted.Years(FadeYears)}.",
@@ -207,7 +253,7 @@ public static class InheritedRegard
             LetGo => $" {now.Name} is {t.Nature.ToLowerInvariant()} by nature, and lets {old.Name}'s quarrel with you go.",
             Unseen => $" {now.Name} is a child, and takes on nothing of {old.Name}'s good opinion of you.",
             _ => ""
-        };
+        }) + patronage;
     }
 
     /// <summary>Why <paramref name="holderId"/> thinks as they do of <paramref name="ofId"/>, as far as it was handed down: one line
@@ -230,6 +276,7 @@ public static class InheritedRegard
                     Vengeful => $"Was the enemy of {was}, and is vengeful by nature: your enemy since year {t.Turn}, and it does not fade with the years.",
                     LetGo => $"Was the enemy of {was}, and is {t.Nature.ToLowerInvariant()} by nature: lets it go with {Obj(old)}.",
                     Unseen => $"Thought well of {was}, but you were a child and never seen at {poss} side.",
+                    Patron => $"Thought well of {was}, and the patronage between your houses keeps half of it: {Signed(t.Amount)} since year {t.Turn}.",
                     _ => ""
                 }));
             }
@@ -244,6 +291,7 @@ public static class InheritedRegard
                     Vengeful => $"{was} was your enemy, and {pr} {be} vengeful by nature: your enemy since year {t.Turn}, and it does not fade with the years.",
                     LetGo => $"{was} was your enemy, but {pr} {be} {t.Nature.ToLowerInvariant()} by nature, and {(pr == "they" ? "let" : "lets")} it go.",
                     Unseen => $"{was} thought well of you, but {pr} took the house as a child and took on none of it.",
+                    Patron => $"{was} thought well of you, and {pr} took up half of it with the patronage between your houses: {Signed(t.Amount)} since year {t.Turn}.",
                     _ => ""
                 }));
             }

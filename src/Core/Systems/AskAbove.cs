@@ -67,7 +67,7 @@ public static class AskAbove
     /// <summary>What would be given, said before the asking.</summary>
     public static string Says(World w, Func<string, int> weight, House by, House of, string what) =>
         (what == Coin ? $"{of.Name} gives you {Money.Credits(CoinOf(of))}." : $"{of.Name} pledges its {Counted.Seats(weight(of.Id))} to you for the consulship: they are counted for you, and inside the bench as well.")
-        + $" You owe it a favour: vote for the next motion it moves of its own, that does not strike at your house, and the account is even; vote otherwise and its head remembers. You may not ask it again for {EveryYears} years.";
+        + $" You owe it a favour: vote for the next motion it moves of its own, that does not strike at your house, and the account is even; vote otherwise and its head remembers. If it is short of coin and has no motion of its own before the Senate, it may ask coin of you instead: {WealthSystem.CoinCallSays(what == Coin ? CoinOf(of) : 0)}. You may not ask it again for {EveryYears} years.";
 
     private static void Asked(World w, House by, House of)
     {
@@ -75,9 +75,10 @@ public static class AskAbove
     }
     public static void Grant(World w, Func<string, int> weight, House by, House of, string what)
     {
-        if (what == Coin) { int coin = CoinOf(of); of.Treasury.Credits -= coin; by.Treasury.Credits += coin; w.Log($"{by.Name} asks {of.Name} for coin, and is given {Money.Credits(coin)}. It is a favour owed."); }
+        int given = 0;
+        if (what == Coin) { int coin = CoinOf(of); given = coin; of.Treasury.Credits -= coin; by.Treasury.Credits += coin; w.Log($"{by.Name} asks {of.Name} for coin, and is given {Money.Credits(coin)}. It is a favour owed."); }
         else { w.WorldFlags.Add(ElectionSystem.PledgePrefix + of.Id + ">" + by.Id); w.Log($"{by.Name} asks {of.Name} for its backing, and {of.Name} pledges its seats to it for the consulship. It is a favour owed."); }
-        Asked(w, by, of);
+        Asked(w, by, of); WealthSystem.Lent(w, by.Id, of.Id, given);   // the coin caps what the favour may be called in for (C-27)
     }
 
     /// <summary>The motion as the house asked would move it: its head proposes it, in its own house's name.</summary>
@@ -85,6 +86,7 @@ public static class AskAbove
         Economy.HeadOf(w, of) is { } head ? new ProposeMotionCommand(head.Id, kind, targetId, senate, officeId, lawId, optionId) : null;
     public static string? MoveRefusal(World w, CommandContext ctx, House by, House? of, string kind, string targetId, SenateSystem senate, string officeId, string lawId, string optionId)
     {
+        if (ProposeMotionCommand.Unchosen(senate.Motions.Def(kind), targetId, officeId, lawId, optionId) is { } choose) return choose;   // a form not yet filled in is no fault of the house asked (C-10)
         if (Hears(w, by, of) is { } no) return no;
         var cmd = AsTheirs(w, of!, kind, targetId, senate, officeId, lawId, optionId); if (cmd == null) return $"{of!.Name} has no head to ask";
         if (targetId == of!.Id) return $"{of.Name} will not move a motion against itself";

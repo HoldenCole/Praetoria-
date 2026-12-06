@@ -70,10 +70,17 @@ public static class LegitimacyProjection
         var next = prog.NextTitle(w, house.Id); if (next == null) return "The house stands at the top of the ladder. What is above it is not asked for.";
         var f = prog.FootingFor(w, house.Id, next); string rung = next.NameIn(w.Era);
         if (!f.Asked) return $"The rank of {rung} is granted to a house of the standing for it. Nothing more is asked.";
-        string land = f.ByLand ? $"it has the land ({Counted.Worlds(f.WorldsHeld)})" : $"it lacks the land ({f.WorldsHeld} of {Counted.Worlds(f.WorldsWanted)})";
-        string seats = !f.SeatsCount ? "" : f.BySeats ? $"it has the seats ({f.SeatsHeld})" : $"it lacks the seats ({f.SeatsHeld} of {f.SeatsWanted})";
-        string either = seats.Length == 0 ? land : f.ByLand == f.BySeats ? $"{land} and {seats}" : $"{land} but {seats}";
-        return $"The rank of {rung} must be earned: by land or by seats in the Senate, and either is enough. Of these, {either}."
+        // one road met is enough, and is said so; then what else stands in the way (persona playtest, round 1, C-18: "If either is
+        // enough, nothing is lacking")
+        bool met = f.ByLand || (f.SeatsCount && f.BySeats);
+        string road = f.ByLand ? $"it has the land ({Counted.Worlds(f.WorldsHeld)}), which is enough"
+            : met ? $"it has the seats ({f.SeatsHeld} of {f.SeatsWanted}), which is enough"
+            : $"it has neither: the land ({f.WorldsHeld} of {Counted.Worlds(f.WorldsWanted)})" + (f.SeatsCount ? $" nor the seats ({f.SeatsHeld} of {f.SeatsWanted})" : "");
+        var besides = new List<string>();
+        if (house.Legitimacy < next.LegitimacyRequirement) besides.Add($"it needs legitimacy {next.LegitimacyRequirement} (it has {house.Legitimacy})");
+        if (w.WorldCounters.TryGetValue("rose:" + house.Id, out var rose) && rose == w.Turn + 1) besides.Add("it has risen a rung this year already");
+        string rest = besides.Count > 0 ? (met ? "; but " : ". Besides, ") + SenateSystem.AndList(besides) : met ? "; nothing else stands in the way" + (prog.Voted(next) ? " but the Senate's vote" : "") : "";
+        return $"The rank of {rung} must be earned: by land or by seats in the Senate, and either is enough. Of these, {road}{rest}."
             + (prog.Voted(next) ? " A petition then goes before the Senate, and the house rises only if the chamber carries it." : "");
     }
 }

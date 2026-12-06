@@ -122,6 +122,30 @@ public sealed class AmbitionSystem
     };
     /// <summary>What a person amounts to, for comparing two of the house: what they know and how far they have risen.</summary>
     public static int Standing(Character c) => c.Skills.Values.Sum() + c.CareerRank * 3;
+
+    /// <summary>The ladder "rise in your service and be heard" is scored along (persona playtest, round 1, C-16: "my life's goal ended at
+    /// the first rung"): quaestor, aedile, praetor, consul, Speaker of the Senate or First Citizen, and the leadership of one's bench,
+    /// which is the ambition had. Before the first rung, rank in one's service and oratory bring it to <see cref="SenateUnheard"/> at most.</summary>
+    public static readonly (int at, string rung)[] SenateLadder =
+        { (15, "quaestor"), (30, "aedile"), (50, "praetor"), (75, "consul"), (90, "Speaker of the Senate, or First Citizen"), (100, "leader of your bench") };
+    public const int SenateUnheard = 10;
+    /// <summary>The highest rung of <see cref="SenateLadder"/> a person has reached, its score, and the next rung ("" at the top): a
+    /// rung held once counts for good; the Speaker's chair and the consulship held now or before; First Citizen as the head of a house
+    /// of that rank; the leadership as the head of the house that leads a bench.</summary>
+    public static (int score, string reached, string next) SenateRise(World w, Character c)
+    {
+        var house = w.House(c.HouseId); bool head = house != null && Economy.HeadOf(w, house)?.Id == c.Id;
+        bool Held(string officeId) => c.Flags.Contains("office:" + officeId) || c.Flags.Contains(HeldPrefix + officeId) || w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId == officeId);
+        bool consul = w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal)) || c.Flags.Any(f => f.StartsWith(HeldPrefix + "consul", StringComparison.Ordinal));
+        int rung = head && FactionSystem.Of(w, c.HouseId) is { } f && f.LeaderHouseId == c.HouseId ? 5
+            : Held("speaker") || head && house != null && Progression.Title.RankOf(house.Title) >= FirstCitizenRank ? 4
+            : consul ? 3 : c.Cursus.Contains(LadderSystem.Praetor) ? 2 : c.Cursus.Contains(LadderSystem.Aedile) ? 1 : c.Cursus.Contains(LadderSystem.Quaestor) ? 0 : -1;
+        if (rung < 0) return (Math.Min(SenateUnheard, c.CareerRank * 2 + c.Skill("oratory")), "", SenateLadder[0].rung);
+        return (SenateLadder[rung].at, SenateLadder[rung].rung, rung + 1 < SenateLadder.Length ? SenateLadder[rung + 1].rung : "");
+    }
+    /// <summary>A lasting mark that a person once held an office of the Reach (OfficeSystem.Grant), kept when the office is gone.</summary>
+    public const string HeldPrefix = "held:";
+    public const int FirstCitizenRank = 5;
     public static List<Character> Members(World w, House house) =>
         w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != w.ProtagonistId && c.Age >= Adult && !c.Flags.Contains(DynastySystem.HiddenFlag)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
     public static string RequestSays(World w, Character c)
@@ -546,9 +570,8 @@ public sealed class AmbitionSystem
                 case "master_the_senate":
                 {
                     bool office = w.Offices.Any(o => o.CharacterId == c.Id);
-                    // the ladder counts for most of it: a praetor has been heard (docs/LADDER.md)
-                    int climbed = (c.Cursus.Contains(LadderSystem.Quaestor) ? 25 : 0) + (c.Cursus.Contains(LadderSystem.Aedile) ? 15 : 0) + (c.Cursus.Contains(LadderSystem.Praetor) ? 45 : 0);
-                    u.Progress = office ? 100 : Math.Min(100, c.CareerRank * 8 + c.Skill("oratory") * 4 + climbed);
+                    // scored along the ladder, the leadership of the bench the top of it (persona playtest, round 1, C-16)
+                    u.Progress = SenateRise(w, c).score;
                     var sits = LadderSystem.Seat(w, c.Id); var stands = w.Candidacies.FirstOrDefault(cd => cd.CharacterId == c.Id);
                     u.Note = office ? "Holds an office of state." : sits != null ? $"Sits as {sits.OfficeId}." : stands != null ? $"Is standing for {stands.RungId}." : $"Works at {Pronoun.His(c)} service and {Pronoun.His(c)} speaking.";
                     if (!office && mayAsk && canRise) Ask(w, c, Word, "");

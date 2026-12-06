@@ -262,7 +262,7 @@
                         var noMoney = new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMoney).Refusal(G.Ctx); var noMatch = new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMatch).Refusal(G.Ctx);
                         <Row Name="It owes you a favour" SubText="Call it in for coin, or for its consent to a match" Class="hu-deal" data-dealing="owed">
                             <Picture><span class="ui-medal hu-medal lit"><Icon Name="charm" Tone="brass" Size="22" /></span></Picture>
-                            <Action>@Menu("owed", "Call it in", "charm", "Call in the favour it owes you", new List<Offer> { new("For coin", Money.Show(WealthSystem.FavourCredits), noMoney, CallMoneySays, () => G.Execute(new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMoney)), "data-call-money", did), new("For a match", "", noMatch, CallMatchSays, () => G.Execute(new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMatch)), "data-call-match", did) })</Action>
+                            <Action>@Menu("owed", "Call it in", "charm", "Call in the favour it owes you", new List<Offer> { new("For coin", Money.Show(WealthSystem.CoinCall(w, did, mine.Id)), noMoney, CallMoneySays, () => G.Execute(new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMoney)), "data-call-money", did), new("For a match", "", noMatch, CallMatchSays, () => G.Execute(new WealthCommand(pid, WealthCommand.Favour, did, WealthSystem.ForMatch)), "data-call-match", did) })</Action>
                         </Row>
                     }
                     @if (DealingsSystem.Called(w, mine.Id, did))
@@ -270,7 +270,7 @@
                         var noPay = Deal(DealingsCommand.Honour, did).Refusal(G.Ctx);
                         <Row Name="It has called in a favour" SubText="Pay what it asks, or refuse and be remembered for it" Class="hu-deal warn" data-dealing="called">
                             <Picture><span class="ui-medal hu-medal"><Icon Name="charm" Tone="ember" Size="22" /></span></Picture>
-                            <Action>@Menu("called", "Answer it", "charm", "Pay the favour it called in, or refuse it", new List<Offer> { new("Pay the favour", Money.Show(WealthSystem.FavourCredits), noPay, HonourSays, () => G.Execute(Deal(DealingsCommand.Honour, did)), "data-honour", did), new("Refuse it", "", null, BreakSays, () => G.Execute(Deal(DealingsCommand.Break, did)), "data-break", did) })</Action>
+                            <Action>@Menu("called", "Answer it", "charm", "Pay the favour it called in, or refuse it", new List<Offer> { new("Pay the favour", Money.Show(WealthSystem.CoinCall(w, mine.Id, did)), noPay, HonourSays, () => G.Execute(Deal(DealingsCommand.Honour, did)), "data-honour", did), new("Refuse it", "", null, BreakSays, () => G.Execute(Deal(DealingsCommand.Break, did)), "data-break", did) })</Action>
                         </Row>
                     }
                     <Row Name="A threat" SubText="@($"Tell {headName} what may come of crossing you")" Class="hu-deal" Tip="@(noThreat ?? dl.ThreatSays(w, mine, fh))" data-dealing="threat">
@@ -300,6 +300,13 @@
                         var votes = new List<Offer> { new("Ask its vote", "", noAsk, dl.AskSays(w, fh, DealingsSystem.Vote), () => G.Execute(Deal(DealingsCommand.AskVote, did, mid)), "data-ask-vote", mid) };
                         if (owesMe) votes.Add(new("Call in its vote", "", noCall, CallVoteSays, () => G.Execute(Deal(DealingsCommand.CallVote, did, mid)), "data-call-vote", mid));
                         votes.Add(new("Pledge your vote", "", noPledge, dl.PledgeSays(w, mo, fh), () => G.Execute(Deal(DealingsCommand.Pledge, did, mid)), "data-pledge", mid));
+                        /* a vote for a vote, both named (persona playtest, round 1, C-20): its motion for each of yours before the chamber */
+                        if (mo.ProposerHouseId == did)
+                            foreach (var yours in SenateSystem.Docket(w).Where(x => x.ProposerHouseId == mine.Id && !x.Vetoed))
+                            {
+                                string tv = DealingsSystem.TradeValue(mid, yours.Id); var noTrade = Deal(DealingsCommand.TradeVotes, did, tv).Refusal(G.Ctx);
+                                votes.Add(new("Offer a vote for a vote: " + MotionShort(yours), "", noTrade, dl.TradeSays(w, fh, tv), () => G.AskDo("Trade votes with " + fh.Name + "?", dl.TradeSays(w, fh, tv), "Trade votes", Deal(DealingsCommand.TradeVotes, did, tv)), "data-trade-votes", tv));
+                            }
                         <Row Name="@MotionShort(mo)" Class="hu-deal hu-motion" Tip="@senate.Describe(w, mo)" data-dealing-motion="@mid">
                             <Picture><span class="ui-medal hu-medal"><Icon Name="vote" Tone="brass" Size="22" /></span></Picture>
                             <Sub>@MotionBy(mo) · @StandsOn(mo, fh)</Sub>

@@ -3,7 +3,7 @@
     {
       "id": "war_is_declared_on_you",
       "title": "War Is Declared on You",
-      "body": "A herald has read it at the door, in the old form: a house of the Reach holds itself at war with {self.house}, from this day, until it is satisfied or beaten. There is no law against it. The Senate does not make war between houses and does not stop it. What it is over, and what it would take to end it, is written below.",
+      "body": "A herald has read it at the door, in the old form: a house of the Reach holds itself at war with {self.house}, from this day, until it is satisfied or beaten. There is no law against it. The Senate does not make war between houses, though it may impose its peace on one: the Peace of the Reach, which a house breaks at the peril of a charge in the courts. What it is over, and what it would take to end it, is written below.",
       "choices": {
         "answer_it_in_the_senate": "Answer it in the Senate, where the benches can hear.",
         "go_to_the_fleet": "Say nothing, and go to the fleet.",

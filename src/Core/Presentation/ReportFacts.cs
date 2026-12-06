@@ -84,7 +84,7 @@ public static class ReportFacts
             var fleets = new FleetSystem(content.Fleets); string foe = war.HouseA; int theirs = FleetSystem.StrengthOf(w, foe), ours = FleetSystem.StrengthOf(w, mine);
             var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => t.Label.ToLowerInvariant()).ToList();
             return $"{Nm(foe)} declared war on your house in year {war.Since}: its {Counted.Hulls(theirs)} to your {ours}."
-                + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war)
+                + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war) + ReachPeace.Says(w, war, sayNone: true)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")
                 + " The war and its terms are under Military, on the deck.";
         }

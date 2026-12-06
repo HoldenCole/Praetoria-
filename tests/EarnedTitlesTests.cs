@@ -431,7 +431,7 @@ public class EarnedTitlesTests
         Assert.True(s.Needs[2].Met); Assert.Equal("or 8 seats in the Senate", s.Needs[2].Asks); Assert.Equal($"the house has {footing.SeatsHeld}", s.Needs[2].Has); Assert.True(footing.SeatsHeld >= 20);
         var (yes, no) = tc.Senate.Forecast(w, house.Id, ProgressionSystem.PetitionKind, house.Id, titleId: Title.Count);
         Assert.Equal("A vote of the Senate", s.Needs[3].Asks); Assert.Equal($"as the houses lean today, {yes} for and {no} against", s.Needs[3].Has); Assert.Equal(yes > no, s.Needs[3].Met);
-        Assert.Contains("must be earned: by land or by seats in the Senate, and either is enough", s.Earned); Assert.Contains("it lacks the land (0 of 1 world) but it has the seats", s.Earned); Assert.Contains("only if the chamber carries it", s.Earned);
+        Assert.Contains("must be earned: by land or by seats in the Senate, and either is enough", s.Earned); Assert.Contains("it has the seats (", s.Earned); Assert.Contains("which is enough; nothing else stands in the way but the Senate's vote", s.Earned);   // one road met is said to be enough (persona playtest, round 1, C-18) Assert.Contains("only if the chamber carries it", s.Earned);
         // the petition's button: its name, its cost, what is asked before it is done; and nothing about five of legitimacy
         var path = s.Paths.Single(p => p.Id == "petition"); Assert.True(path.Available); Assert.Equal("Petition the Senate", path.Label); Assert.Equal("2 influence of this year's", path.Cost);
         Assert.Contains("goes before the Senate", path.Confirm); Assert.Contains("rises only if it is carried", path.Confirm); Assert.Contains("ask again in 2 years", path.Confirm);
@@ -444,7 +444,7 @@ public class EarnedTitlesTests
         s = CourtProjection.Build(tc, Content).Standing!; footing = prog.FootingFor(w, house.Id, prog.NextTitle(w, house.Id)!);
         if (!footing.BySeats)
         {
-            Assert.Contains("it lacks the land (0 of 1 world) and it lacks the seats", s.Earned); Assert.False(s.Needs.Single(n => n.Id == "seats").Met);
+            Assert.Contains("it has neither: the land (0 of 1 world) nor the seats", s.Earned);   // reworded in the persona playtest, round 1 (C-18) Assert.False(s.Needs.Single(n => n.Id == "seats").Met);
             Assert.StartsWith("a Legate holds a world or has 8 seats in the Senate", s.Paths.Single(p => p.Id == "petition").Refusal);
         }
         // below Legate nothing more than the standing is asked, and it is said

@@ -49,7 +49,7 @@ public class FactionTests
         // the party line: a Sword member leans for the common levy and against undoing it; a member leans with the party's stance on a kind
         var levy = new Motion { Id = "p", Kind = "act", LawId = "levy_of_the_reach", LawOption = "common_levy" };
         int withParty = senate.ActLean(w, w.House("drake")!, levy); FactionSystem.Of(w, "drake")!.Laws.Remove("levy_of_the_reach"); int without = senate.ActLean(w, w.House("drake")!, levy);
-        Assert.Equal(without + 2, withParty);
+        Assert.Equal(without + SenateSystem.PartyLawLean, withParty);   // the party line weighs three since the persona playtest, round 1 (C-01): above any one interest of a house's own
         var relief = senate.Add(w, "corwin", "levy", ""); Assert.True(senate.Lean(w, relief, "drake") >= senate.RawLean(w, relief, "drake"));   // the Sword stands for the levy
     }
 

@@ -131,7 +131,7 @@ public static class Goals
                 bool seated = OrderSystem.Seated(w, house); string? door = OrderSystem.Door(w, house);
                 int standing = house.Order(OrderSystem.Commerce);
                 steps.Add(new GoalStep("Make the house notable in commerce", seated || OrderSystem.Tier(house, OrderSystem.Commerce) >= 1,
-                    $"Its standing in commerce is {standing} of the {OrderSystem.NotableAt} the census asks. Ventures, companies and paper on the Exchange raise it.", "exchange"));
+                    $"Its standing in commerce is {standing} of the {OrderSystem.NotableAt} the census asks, as counted at the end of each year. Ventures, companies and paper on the Exchange raise it.", "exchange"));
                 steps.Add(new GoalStep($"Put {Money.Credits(OrderSystem.CensusFee)} by for the census", seated || house.Treasury.Credits >= OrderSystem.CensusFee,
                     $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
                 steps.Add(new GoalStep("Enrol at the census and take the seat", seated,

@@ -56,11 +56,20 @@ public static class OwnAim
             }
             case "master_the_senate":
             {
-                var office = w.Offices.FirstOrDefault(o => o.CharacterId == p.Id); bool magistrate = w.Magistrates.Any(m => m.CharacterId == p.Id);
-                if (office != null || magistrate) return new Aim(wants, 100, true, "You hold an office of the Reach.", "", "senate");
-                int near = Math.Min(90, p.CareerRank * 8 + p.Skill("oratory") * 4);
-                return new Aim(wants, near, false, $"You hold no office of the Reach. Rank and skill at oratory bring it to {near} of 100 without one; an office is the rest.",
-                    "Stand for an office when one is open: the ladder, and the consulship, are under Senate.", "senate");
+                // scored along the ladder, not had at the first office (persona playtest, round 1, C-16): the rung reached and the next
+                var (near, reached, next) = AmbitionSystem.SenateRise(w, p);
+                string ladder = "The ladder counts " + string.Join(", ", AmbitionSystem.SenateLadder.Select(x => $"{x.rung} {x.at}")) + ", which is the ambition had.";
+                if (next.Length == 0) return new Aim(wants, 100, true, $"You lead your bench: the top of the ladder. {ladder}", "", "senate");
+                string stands = reached.Length == 0 ? $"You have not yet reached the first rung, {next}: rank in your service and skill at oratory bring it to {near} of 100. {ladder}"
+                    : $"You have reached {reached}: {near} of 100. The next rung is {next}. {ladder}";
+                string how = next switch
+                {
+                    "quaestor" or "aedile" or "praetor" => $"Stand for {next} at the next count: the ladder is under Senate, Offices.",
+                    "consul" => "Stand for consul at the next election: the consulship is under Senate, Offices.",
+                    "leader of your bench" => "Lead your bench: ask it to choose its leader, under Senate, Offices and parties, when it thinks better of you than of the one who leads it.",
+                    _ => "Be commissioned Speaker of the Senate by a motion, or petition for the rank of First Citizen: both are under Senate."
+                };
+                return new Aim(wants, near, false, stands, how, "senate");
             }
             case "outshine_all_rivals":
             {
