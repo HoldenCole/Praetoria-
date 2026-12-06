@@ -30,6 +30,10 @@ public sealed class JoinedBattle
     public List<BattleRound> Rounds { get; set; } = new();
     /// <summary>The side that withdrew ("attacker", "defender"), or "".</summary>
     public string Withdrew { get; set; } = "";
+    /// <summary>A battle of the player's left unfought at the year's end, with "fight them yourself" set: it waited through the turn of the
+    /// year into the next, once (round 2, the war gamer's W-23: "fought for me as the year turned, though I chose Fight them yourself").
+    /// Left a second year, the admiral fights it.</summary>
+    public bool Carried { get; set; }
 
     public BattleSide Side(string houseId) => Attacker.HouseId == houseId ? Attacker : Defender;
     public BattleSide Other(string houseId) => Attacker.HouseId == houseId ? Defender : Attacker;
@@ -82,6 +86,9 @@ public sealed class BattleSide
     public List<string> Makeup { get; set; } = new();
     /// <summary>No admiral leads it: it came without one, or the one who led it fell and none took over. Its captains fight it.</summary>
     public bool Unled { get; set; }
+    /// <summary>The side gave way with a hull burning (damage carried on it) and that hull could not get away: lost after the third round,
+    /// counted with the hulls lost (round 2, the war gamer's W-30: "three rounds and nothing sunk ... a wasted battle window").</summary>
+    public int Abandoned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public int Lost => Hulls - Left;
     /// <summary>The side's weight now: the hulls it has left, less the damage on the next to go, and the guns behind it.</summary>
     public double Power() { double p = 0; for (int i = Hulls - Left; i < Worth.Count; i++) p += Worth[i]; return Math.Max(0, p - (Left > 0 ? Damage : 0)) * Command + Support; }
@@ -100,7 +107,7 @@ public sealed class BattleRound
     public string DefenderTactic { get; set; } = "";
     /// <summary>+1 the attacker's tactic had the edge, -1 the defender's, 0 neither.</summary>
     public int Edge { get; set; }
-    /// <summary>The dice, 0.8 to 1.2, as hundredths.</summary>
+    /// <summary>The dice, 0.5 to 1.5 (0.8 to 1.2 until round 2), as hundredths.</summary>
     public int AttackerDice { get; set; }
     public int DefenderDice { get; set; }
     /// <summary>Each side's blow, in the weight of the hulls it strikes.</summary>
@@ -112,8 +119,11 @@ public sealed class BattleRound
     public int DefenderLeft { get; set; }
     /// <summary>A commander struck down in the round, in words, or "".</summary>
     public string Fell { get; set; } = "";
-    /// <summary>Hulls taken by prize crews in the round.</summary>
+    /// <summary>Hulls taken by prize crews in the round, and by whose: the attacker's crews took <see cref="AttackerPrizes"/> of the
+    /// defender's hulls lost in it, and so on (a round of a save before round 2 has only the total).</summary>
     public int Prizes { get; set; }
+    public int AttackerPrizes { get; set; }
+    public int DefenderPrizes { get; set; }
     /// <summary>What struck home on each side: the other side's blow × what this side's own tactic takes of it. Hulls are sunk from it
     /// whole, in the order they are lost, and what is left of it is carried as damage on the next.</summary>
     public double AttackerStruck { get; set; }

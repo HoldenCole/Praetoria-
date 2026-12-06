@@ -213,7 +213,7 @@ public sealed class TurnController
         if (world.Counter(CourtshipSystem.OpenedCounter) == 0) { CourtshipSystem.Sync(world, announce: false); world.WorldCounters[CourtshipSystem.OpenedCounter] = 1; }
         _honors = new HonorSystem(content.Honors);
         _dealings = new DealingsSystem(_economy, _senate, content.Motions);
-        _houseTrade = new HouseTradeSystem(content.Trade, _economy, _fleets); _npcAi.HouseTrade = _houseTrade;
+        _houseTrade = new HouseTradeSystem(content.Trade, _economy, _fleets); _npcAi.HouseTrade = _houseTrade; _npcAi.Staff = _fleets;   // the staff's odds before a fleet sails on an enemy (round 2, G-02)
         _greatCrisis = new GreatCrisisSystem(content.GreatCrisis, _fleets); _greatCrisis.Polities = _polities;
         _briefingBudget = briefingBudget;
         Executor.Executed += (command, _) => AfterAct(command);

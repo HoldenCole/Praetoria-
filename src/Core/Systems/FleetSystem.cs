@@ -24,6 +24,10 @@ public sealed class FleetRules
 
     // ---- combat (GDD §6) ----
     public double DefenderBonus { get; init; } = 0.25;
+    /// <summary>The most a fleet takes from its own ground in a battle: the ground and its works together, never more (round 2, the war
+    /// gamer's W-W2: "the home-ground bonus of +85% turned an even 4 against 4 into a 98"). The works beyond it hold the walls in a siege,
+    /// not the line (<see cref="FleetSystem.SiegeRequired"/>).</summary>
+    public double GroundCap { get; init; } = 0.25;
     public double LoserLossRatio { get; init; } = 0.5;
     public double WinnerLossRatio { get; init; } = 0.3;
     public int WinnerReadinessCost { get; init; } = 20;
@@ -227,6 +231,7 @@ public sealed partial class FleetSystem
         // (docs/MILITARY.md, "Fuel"), so the bill and the forecast before it agree
         var bills = w.Houses.Values.ToDictionary(h => h.Id, h => FuelBill(w, h.Id), StringComparer.Ordinal);
         Yards(w);   // the hulls on the slips are worked, paid and launched (docs/MILITARY.md, "The shipyard")
+        NameHulls(w);   // each hull launched takes its name, kept for life (round 2, G-05)
         Supply(w);
         Campaigns(w);
         Advance(w);   // the fleets under way at the pace make their jumps, month by month (docs/MILITARY.md, "Several jumps a year")
@@ -1143,7 +1148,7 @@ public sealed partial class FleetSystem
     public void ResolveBattles(World w, IRng rng)
     {
         LastBattles.Clear();
-        if (w.Joined.Count > 0) FightJoined(w);   // (one left over: the year's end fights them, so only a world put together by hand has one here)
+        if (w.Joined.Count > 0) FightJoined(w, leftOver: true);   // (one left over: the year's end fights them, so only a world put together by hand, or a battle of the player's carried over the turn of the year, is here; the carried one waits)
         if ((w.Wars.Count == 0 && !w.Nations.Any(n => n.AtWar && n.OnMap)) || w.Galaxy == null) return;   // a war with a nation on the map is fought on it (docs/BEYOND.md)
         var player = w.Protagonist?.HouseId; var met = new HashSet<string>();
 
@@ -1262,7 +1267,7 @@ public sealed partial class FleetSystem
     public double HouseFactor(World w, string houseId, string systemId, bool defending)
     {
         double p = 1;
-        if (defending) p *= 1 + _rules.DefenderBonus + Defense(w, systemId, houseId);
+        if (defending) p *= 1 + GroundBonus(w, systemId, houseId);
         p *= 1 + FlagFactor(w, houseId);
         if (CampaignTarget(w, houseId) is { } target && w.Galaxy != null && (target == systemId || w.Galaxy.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange)) p *= 1 + _rules.CampaignBonus;
         if (w.NationOfHouse(houseId) is { Mettle: > 0 } nation) p *= nation.Mettle / 100.0;   // a nation's fleets fight by its temper, as they did off the map (docs/BEYOND.md)
@@ -1293,7 +1298,7 @@ public sealed partial class FleetSystem
         foreach (var enemy in there.Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal))
         {
             bool holds = owner == enemy; pt += PowerWith(w, enemy, systemId, there.Where(f => f.OwnerId == enemy), defending: holds, ReadyAt, tactics: false);
-            if (holds) { ground = true; bonus = _rules.DefenderBonus + Defense(w, systemId, enemy); }
+            if (holds) { ground = true; bonus = GroundBonus(w, systemId, enemy); }
         }
         int year = sighted ? w.Turn : there.Max(f => w.Intel.TryGetValue(f.Id, out var i) ? i.TurnObserved : w.Turn);
         return new Odds(ChanceOf(pm, pt), mine.Sum(f => f.Strength), there.Sum(f => f.Strength),
@@ -1363,6 +1368,17 @@ public sealed partial class FleetSystem
         return Math.Clamp(k, 0.6, 2.0);
     }
 
+    /// <summary>What a house's fleets take from their own ground in a battle there: the ground and its works, at most
+    /// <see cref="FleetRules.GroundCap"/> (round 2, G-02). The works count in full for the walls of a siege.</summary>
+    public double GroundBonus(World w, string systemId, string houseId) => Math.Min(_rules.GroundCap, _rules.DefenderBonus + Defense(w, systemId, houseId));
+    /// <summary>The ground in a few words, for the battle's note and the staff's working: "its own ground +25%", and where the works would
+    /// have given more, that they hold the walls and not the line.</summary>
+    public string GroundSays(World w, string systemId, string houseId)
+    {
+        double all = _rules.DefenderBonus + Defense(w, systemId, houseId), got = GroundBonus(w, systemId, houseId);
+        return $"its own ground +{Math.Round(100 * got)}%" + (all > got + 0.005 ? "; its works hold the walls, not the line" : "");
+    }
+
     public double Defense(World w, string systemId, string houseId)
     {
         double d = 0;
@@ -1403,23 +1419,55 @@ public sealed partial class FleetSystem
         }
     }
 
-    /// <summary>The beaten side's fleets fall back to the nearest world or station of their house's own; with none to run to they
-    /// scatter and are lost. Returns the hulls lost so.</summary>
-    private static int Retreat(World w, string houseId, string systemId)
+    /// <summary>Where what was left of a beaten (or withdrawn) side went: the hulls that scattered, or the port it fell back to (its system,
+    /// its name, the jumps and the season it comes there), or the world of its own it sheltered at where it was beaten.</summary>
+    public readonly record struct FallBack(int Scattered, string To, string Place, int Jumps, string When, string Shelter)
+    {
+        public static readonly FallBack None = new(0, "", "", 0, "", "");
+    }
+
+    /// <summary>The houses whose ports a beaten fleet may run to: its own, its patron's and its clients' (any not at war with it).</summary>
+    public static IEnumerable<string> FriendlyHouses(World w, string houseId)
+    {
+        yield return houseId;
+        if (w.House(houseId)?.PatronId is { Length: > 0 } patron && !w.AtWar(patron, houseId)) yield return patron;
+        foreach (var c in OrderSystem.ClientsOf(w, houseId)) if (!w.AtWar(c.Id, houseId)) yield return c.Id;
+    }
+
+    /// <summary>The beaten side's fleets fall back to the nearest port of their own house, its patron or its clients that an open way reaches
+    /// (round 2, G-10 and G-11: "withdrew, and the fleet stayed under a siege with no word of where it stood"); with none, a fleet beaten at
+    /// a world of its own shelters there, under its guns (G-10: "had no port to run to" over its own seat, depot and all); only one with
+    /// neither scatters and is lost. Each fleet goes its own way; the first that sails, or shelters, is the one the report names.</summary>
+    private FallBack Retreat(World w, string houseId, string systemId)
     {
         var survivors = w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId).OrderBy(f => f.Id, StringComparer.Ordinal).ToList();
-        if (survivors.Count == 0) return 0;
-        int scattered = 0;
-        var havens = w.Holdings.Values.Where(h => h.OwnerId == houseId && h.SystemId != "" && h.SystemId != systemId)
-            .Select(h => h.SystemId).Distinct().Select(s => (s, hops: w.Galaxy!.Hops(systemId, s))).Where(x => x.hops > 0)
+        if (survivors.Count == 0 || w.Galaxy == null) return FallBack.None;
+        var friends = FriendlyHouses(w, houseId).ToHashSet(StringComparer.Ordinal);
+        var havens = w.Holdings.Values.Where(h => friends.Contains(h.OwnerId) && h.SystemId != "" && h.SystemId != systemId)
+            .Select(h => h.SystemId).Distinct().Select(s => (s, hops: w.Galaxy.Hops(systemId, s))).Where(x => x.hops > 0)
             .OrderBy(x => x.hops).ThenBy(x => x.s, StringComparer.Ordinal).ToList();
+        var home = w.Holdings.Values.Where(h => h.OwnerId == houseId && h.SystemId == systemId).OrderByDescending(h => h.IsPlanet).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        int scattered = 0; FallBack said = FallBack.None;
         foreach (var f in survivors)
         {
-            if (havens.Count == 0) { scattered += f.Strength; w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost."); continue; }
-            if (!SetCourse(w, f, havens[0].s)) { f.DestinationId = havens[0].s; f.Eta = havens[0].hops; f.Voyage = f.Eta; }
-            w.Log($"{f.Name} falls back toward {w.Galaxy!.System(havens[0].s)?.Name ?? havens[0].s}.");
+            string? to = havens.Select(x => x.s).FirstOrDefault(s => SetCourse(w, f, s, _rules));
+            if (to != null)
+            {
+                string name = w.Galaxy.System(to)?.Name ?? to, when = ThereIn(w, f, _rules);
+                w.Log($"{f.Name} falls back to {name} ({Counted.Jumps(f.Route.Count)}{(when.Length > 0 ? ", there in " + when : "")}).");
+                if (said.To.Length == 0 && said.Shelter.Length == 0) said = said with { To = to, Place = name, Jumps = f.Route.Count, When = when };
+                continue;
+            }
+            if (home != null)
+            {
+                f.Orders = "hold";
+                w.Log($"{f.Name} shelters under the guns of {home.Name}: no other port of its own is within reach.");
+                if (said.To.Length == 0 && said.Shelter.Length == 0) said = said with { Shelter = home.Name };
+                continue;
+            }
+            scattered += f.Strength; HullBook.RetireFleet(w, f, w.Turn); w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost.");
         }
-        return scattered;
+        return said with { Scattered = scattered };
     }
 
     // ---------------- siege & conquest ----------------

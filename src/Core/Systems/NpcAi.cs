@@ -37,6 +37,9 @@ public sealed class NpcAi
     /// <summary>Trade between the houses: what a house keeps and would spare, so a maker selling into a dear market leaves the houses that
     /// need the good something to buy (set by the turn once both exist).</summary>
     public HouseTradeSystem? HouseTrade { get; set; }
+    /// <summary>The fleets, for the staff's odds before a fleet sails on an enemy (set by the turn; round 2, G-02). Without it a house sails as
+    /// it always did, by its largest rested fleet.</summary>
+    public FleetSystem? Staff { get; set; }
     /// <summary>The three orders: stewards buy a seat, take clients and canvass (docs/REPUBLIC.md stage 3).</summary>
     public OrderSystem? Orders { get; init; }
     /// <summary>The holdings catalog, for a company's steward founding a venture (set by the turn controller).</summary>
@@ -95,6 +98,44 @@ public sealed class NpcAi
     /// hold the line; a tactician with manpower to spare boards; torpedoes are loaded at home when the house holds two isotopes or more; a house
     /// at war with no campaign names the nearest enemy world; a head on the military track leads from the front when young and from the flag when
     /// a Commander or better.</summary>
+    /// <summary>The staff's chance a house seeks a battle at (round 2, G-02: "a card duel is tense only between 35 and 65"; the war gamer saw
+    /// 98s and 2s). A house sails on an enemy it knows of with the fleet whose chance falls in <see cref="SeekLow"/> to <see cref="SeekHigh"/>,
+    /// the best of those; with none so close, the smallest that is surer. Below <see cref="SeekLow"/> it gathers its rested fleets where its
+    /// largest lies, and goes when together they are enough; below <see cref="AvoidBelow"/> all told it holds. An admiral who misjudges
+    /// (<see cref="Misjudges"/>) goes with the largest as he is, as before.</summary>
+    public const int SeekLow = 40, SeekHigh = 75, AvoidBelow = 35;
+
+    /// <summary>An admiral who misjudges the odds: tactics 1 or less; or, under a proud or arrogant head of little tactics, whoever leads.</summary>
+    public static bool Misjudges(World w, Character head, Fleet f)
+    {
+        var c = FleetSystem.Commander(w, f);
+        if (c != null && c.Skill("tactics") <= 1) return true;
+        return (head.NatureTraits.Contains("Arrogant") || head.NatureTraits.Contains("Proud")) && head.Skill("tactics") < 4;
+    }
+
+    /// <summary>What a house sends against a system where an enemy fleet is known to lie: the fleets that go (<c>Go</c>), or the fleets that
+    /// sail to gather where its largest lies (<c>Gather</c>, to <c>At</c>), or neither (it holds: too weak all told). <paramref name="ready"/>
+    /// is the house's rested fleets, the largest first.</summary>
+    public (List<Fleet> Go, List<Fleet> Gather, string At) Muster(World world, string houseId, Character head, IReadOnlyList<Fleet> ready, string target)
+    {
+        var none = (new List<Fleet>(), new List<Fleet>(), "");
+        if (ready.Count == 0) return none;
+        var lead = ready[0];
+        if (Staff == null || Staff.OddsAt(world, houseId, new[] { lead }, target) is null || Misjudges(world, head, lead)) return (new List<Fleet> { lead }, new List<Fleet>(), "");
+        var singles = ready.Select(f => (f, c: Staff.OddsAt(world, houseId, new[] { f }, target)?.Chance ?? 100)).ToList();
+        var inBand = singles.Where(x => x.c >= SeekLow && x.c <= SeekHigh).OrderByDescending(x => x.c).ThenBy(x => x.f.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (inBand.f != null) return (new List<Fleet> { inBand.f }, new List<Fleet>(), "");
+        var surer = singles.Where(x => x.c > SeekHigh).OrderBy(x => x.c).ThenBy(x => x.f.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (surer.f != null) return (new List<Fleet> { surer.f }, new List<Fleet>(), "");
+        var together = ready.Where(f => f.SystemId == lead.SystemId).ToList();
+        if (together.Count > 1 && Staff.OddsAt(world, houseId, together, target)?.Chance >= SeekLow) return (together, new List<Fleet>(), "");
+        var all = Staff.OddsAt(world, houseId, ready.ToList(), target)?.Chance ?? 0;
+        if (all < SeekLow) { world.WorldCounters[HeldBackCounter] = world.Counter(HeldBackCounter) + 1; return none; }
+        return (new List<Fleet>(), ready.Where(f => f.SystemId != lead.SystemId).ToList(), lead.SystemId);
+    }
+    /// <summary>The years a house held back from a battle it judged lost (G-02), counted for the soak.</summary>
+    public const string HeldBackCounter = "npc_held_back_from_battle";
+
     /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
@@ -284,7 +325,8 @@ public sealed class NpcAi
                         if (world.Wars.LastOrDefault(x => x.Between(house.Id, stolen.OwnerId)) is { BrokeTruce: > 0 } broke) broke.BrokeTruceWhy = $"to take back {stolen.Name}";   // the reason it broke a truce for (D-23)
                     }
                 var enemyAt = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.SystemId != stolen.SystemId && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (world.AtWar(house.Id, stolen.OwnerId) && enemyAt != null && Sail(executor, ctx, head, enemyAt, stolen.SystemId, rules, $"to take {stolen.Name} back")) continue;
+                bool hopeless = enemyAt != null && Staff?.OddsAt(world, house.Id, new[] { enemyAt }, stolen.SystemId) is { Chance: < AvoidBelow } && !Misjudges(world, head, enemyAt);   // not into a battle it judges lost (G-02)
+                if (world.AtWar(house.Id, stolen.OwnerId) && enemyAt != null && !hopeless && Sail(executor, ctx, head, enemyAt, stolen.SystemId, rules, $"to take {stolen.Name} back")) continue;
             }
 
             // raided from beyond the rim lately: post a fleet at that nation's march, where the next raid can be met before it lands (docs/BEYOND.md)
@@ -341,9 +383,18 @@ public sealed class NpcAi
             // menace: a hostile (or belligerent), rested house fleet moves on the player's seat
             if (seat != null && player != null && (atWar || disposition < -40 && world.Counter(FleetSystem.AskedOffKey(house.Id, playerHouse!)) <= world.Turn))
             {
-                var fleet = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat)
-                                               .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (fleet != null && Sail(executor, ctx, head, fleet, seat, rules, atWar ? "to make war on your seat" : "to stand over your seat as a threat: its head thinks ill of you")) continue;
+                var ready = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat)
+                                               .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).ToList();
+                if (!atWar) { if (ready.Count > 0 && Sail(executor, ctx, head, ready[0], seat, rules, "to stand over your seat as a threat: its head thinks ill of you")) continue; }
+                else
+                {
+                    // at war it seeks a battle it can win and might lose, not one it cannot lose or cannot win (round 2, G-02)
+                    var (go, gather, at) = Muster(world, house.Id, head, ready.Where(f => !f.IsAway).ToList(), seat);
+                    bool sailed = false;
+                    foreach (var f in go) sailed |= Sail(executor, ctx, head, f, seat, rules, "to make war on your seat");
+                    foreach (var f in gather) sailed |= Sail(executor, ctx, head, f, at, rules, $"to gather at {world.Galaxy?.System(at)?.Name ?? at} for a blow at your seat");
+                    if (sailed) continue;
+                }
             }
 
             // against any enemy (GAP §7 "wars are bloodless"): hold the chokepoint between home and the enemy if it is unguarded, else strike the enemy's weakest world

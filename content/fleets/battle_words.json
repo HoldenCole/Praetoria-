@@ -2,22 +2,29 @@
   // THE BATTLE IN WORDS (docs/MILITARY.md, "The battle as a scene"; the reader of science fiction's wish 7: "a line of prose per round from
   // a pool keyed to the cards and the losses, the names of hulls lost, and the field reported in words before the table").
   //
-  // hullNames: the names hulls are given at launch, a list a class ("hull" for a hull of no class). The k-th hull of a class in a fleet
-  //   takes the k-th name of its list, shuffled by the fleet; past the end the names come round again with a number ("Ardent II").
+  // hullNames: the names hulls are given at launch, a list a class ("hull" for a hull of no class). A hull keeps its name for life; no
+  //   two afloat in the Reach share one; a name lost in battle is not given again for twenty years, and never by the house that lost it
+  //   (Systems/HullBook; round 2, G-05). Each house draws a list in an order of its own; past the end the names come round with a number
+  //   ("Kestrel II"). Birds for corvettes, virtues for frigates, stars for cruisers, havens for carriers, the offices and ideals of the
+  //   Republic for battleships. No person's name: a hull is not a man (round 2: "Sulla sails again the year after Sulla was sunk").
   // fields: the line naming the field before the first round, by the system's primary world ("terran", "gas", "belt" ...), "giant" where
   //   a gas giant turns there, and "any". Tokens: {place} the system, {world} its primary world, {giant} its gas giant.
   // rounds: a line for each round, told from the player's side. Keys: "<yours>><theirs>" where your card had the edge, "<yours><<theirs>"
   //   where theirs had it, "<yours>=<theirs>" where neither had it; then "torpedoes=any", "any=torpedoes", "win", "lose", "even";
-  //   "you_withdraw" and "they_withdraw". Then the hulls: "yours_lost" and "theirs_lost" ({hulls}: "the Ardent", "the Ardent and the
-  //   Vigil"), "yours_hit" and "theirs_hit" ({hull}: the next hull, damaged, still in the line), "none_lost". Past tense, so a line reads
-  //   the same for one hull or several. Picked by a hash of the battle and the round: a reloaded game tells the same battle.
+  //   "you_withdraw" and "they_withdraw"; "edge_lost" where your card had the edge and they had the better of the round, "edge_beaten"
+  //   where theirs had it and you had the better ({Yours}/{yours}: "Your press", {Theirs}/{theirs}: "their line"). A cards' line never
+  //   says who had the better of the round unless the round went that way: with neither edge, "win", "lose" or "even" follows it. A
+  //   side's "line" is said only where it played the line (round 2, G-04). Then the hulls: "yours_lost" and "theirs_lost" ({hulls}:
+  //   "the Ardent", "the Ardent and the Vigil"), "yours_hit" and "theirs_hit" ({hull}: the next hull, damaged, keeping her place),
+  //   "yours_hit_again" and "theirs_hit_again" (the same hull hit in a round after one it was hit in), "none_lost". Past tense, so a
+  //   line reads the same for one hull or several. Picked by a hash of the battle and the round: a reloaded game tells the same battle.
   "hullNames": {
-    "corvette":   ["Swift", "Dart", "Wren", "Kestrel", "Spark", "Lark", "Petrel", "Merlin", "Needle", "Flicker", "Shrike", "Linnet", "Ember", "Quill", "Sparrow", "Tern", "Whisper", "Flint", "Glint", "Hobby", "Skylark", "Pipit", "Snipe", "Firefly"],
-    "frigate":    ["Ardent", "Vigilant", "Constant", "Resolute", "Steadfast", "Diligent", "Audacious", "Tenacious", "Intrepid", "Valiant", "Unyielding", "Watchful", "Relentless", "Fearless", "Undaunted", "Stalwart", "Implacable", "Indomitable", "Dauntless", "Bold", "Loyal", "Patient", "Sentinel", "Keen"],
-    "cruiser":    ["Cato", "Gracchus", "Scipio", "Camillus", "Fabius", "Cincinnatus", "Brutus", "Agrippa", "Marius", "Sulla", "Pompey", "Crassus", "Regulus", "Flaminius", "Aemilius", "Drusus", "Germanicus", "Corbulo", "Vespasian", "Trajan", "Severus", "Aurelian", "Stilicho", "Belisarius"],
-    "carrier":    ["Haven", "Hearth", "Harbour", "Beacon", "Lantern", "Bastion", "Anchorage", "Cradle", "Hive", "Rookery", "Aviary", "Eyrie", "Citadel", "Keep", "Bulwark", "Warden"],
-    "battleship": ["Imperatrix", "Dominion", "Sovereign", "Tribune", "Consul", "Censor", "Senator", "Magistrate", "Praetor", "Lictor", "Republic", "Concord", "Liberty", "Fortitude", "Gravitas", "Majesty"],
-    "hull":       ["Ardent", "Swift", "Constant", "Spark", "Vigil", "Lark", "Resolve", "Steady", "Flint", "Keen", "Tern", "Warden", "Ember", "Bold", "Patience", "Kestrel"]
+    "corvette":    ["Swift", "Dart", "Wren", "Kestrel", "Spark", "Lark", "Petrel", "Peregrine", "Needle", "Flicker", "Shrike", "Linnet", "Quill", "Sparrow", "Tern", "Whisper", "Glint", "Hobby", "Skylark", "Pipit", "Snipe", "Firefly", "Martin", "Finch", "Siskin", "Redstart", "Wheatear", "Stonechat", "Dunlin", "Plover", "Curlew", "Sanderling", "Kittiwake", "Dipper", "Nuthatch", "Goldcrest", "Firecrest", "Swallow", "Starling", "Warbler", "Bunting", "Fieldfare", "Redwing", "Waxwing", "Kingfisher", "Lapwing", "Merganser", "Avocet"],
+    "frigate":     ["Ardent", "Vigilant", "Constant", "Resolute", "Steadfast", "Diligent", "Audacious", "Tenacious", "Intrepid", "Valiant", "Unyielding", "Watchful", "Relentless", "Fearless", "Undaunted", "Stalwart", "Implacable", "Indomitable", "Dauntless", "Bold", "Loyal", "Patient", "Sentinel", "Keen", "Prudent", "Temperate", "Honest", "Earnest", "Sober", "Frugal", "Candid", "Gallant", "Spirited", "Hardy", "Sturdy", "Stout", "Plucky", "Daring", "Unbowed", "Unflinching", "Tireless", "Unwearied", "Vigorous", "Ready", "Alert", "Wary", "Shrewd", "Clement", "Just", "Modest", "Forthright", "Unswerving"],
+    "cruiser":     ["Altair", "Vega", "Rigel", "Deneb", "Antares", "Aldebaran", "Arcturus", "Capella", "Procyon", "Sirius", "Canopus", "Achernar", "Spica", "Fomalhaut", "Mira", "Mizar", "Alcor", "Polaris", "Bellatrix", "Alnilam", "Alnitak", "Mintaka", "Saiph", "Shaula", "Hadar", "Mimosa", "Acrux", "Alioth", "Alkaid", "Dubhe", "Merak", "Phecda", "Megrez", "Elnath", "Alhena", "Menkar", "Mirfak", "Hamal", "Diphda", "Ankaa", "Avior", "Atria", "Sabik", "Kochab", "Nunki", "Albireo", "Sadr", "Enif", "Markab", "Scheat", "Alphard", "Denebola"],
+    "carrier":     ["Haven", "Hearth", "Harbour", "Beacon", "Lantern", "Bastion", "Anchorage", "Cradle", "Hive", "Rookery", "Aviary", "Eyrie", "Citadel", "Keep", "Bulwark", "Warden", "Roost", "Nest", "Fold", "Refuge", "Shelter", "Lodge", "Steading", "Quay", "Mooring", "Berth", "Dovecote", "Lighthouse", "Watchtower", "Garrison", "Rampart", "Gatehouse", "Barbican", "Stronghold"],
+    "battleship":  ["Imperatrix", "Dominion", "Sovereign", "Tribune", "Consul", "Censor", "Senator", "Magistrate", "Praetor", "Lictor", "Republic", "Concord", "Liberty", "Fortitude", "Gravitas", "Majesty", "Authority", "Command", "Mandate", "Statute", "Charter", "Assembly", "Forum", "Rostrum", "Fasces", "Curule", "Edict", "Verdict", "Precedent", "Commonwealth", "Ascendant", "Paramount"],
+    "hull":        ["Steady", "Vigil", "Resolve", "Patience", "Anvil", "Hammer", "Lodestar", "Compass", "Sextant", "Bearing", "Heading", "Meridian", "Zenith", "Horizon", "Tide", "Current", "Ballast", "Keel", "Rudder", "Mast", "Pennant", "Ensign", "Signal", "Bugle", "Drum", "Torch", "Brand", "Cinder", "Forge", "Bellows", "Tongs", "Gimbal"]
   },
   "fields": {
     "giant":  ["Off {place}, under the storms of {giant}.", "In the shadow of {giant}, where the clouds of {place}'s giant hid the lines from each other until they were close.", "Across the face of {giant}, off {place}."],
@@ -43,7 +50,7 @@
     "skirmish<press":     ["Their press ran down your skirmishers before they could open the range.", "You tried to stand off, and they closed too fast for it."],
     "skirmish<boarding":  ["Their boarders came in under your skirmishers' guns and grappled.", "Your skirmishers stood off, and their boarding craft were among them before the range was open."],
     "line<skirmish":      ["Their skirmishers harried your line from the flanks, and it could not answer.", "They stood off and raked your line, and it could only take it."],
-    "torpedoes<skirmish": ["Your spread went out, and their skirmishers scattered before it.", "Their hulls broke apart before your torpedoes came, and most of the spread ran wide."],
+    "torpedoes<skirmish":   ["Your spread went out, and their skirmishers scattered before it.", "Their hulls opened out before your torpedoes came, and most of the spread ran wide."],
     "press=press":        ["Both lines closed and fought it out at close range, broadside to broadside.", "Both sides pressed, and the lines crashed together."],
     "line=line":          ["Two lines of battle traded broadsides at long range, neither giving ground.", "The lines stood and fired, and fired again."],
     "skirmish=skirmish":  ["Both sides stood off and harried each other at the edge of range.", "A long round of feints and long shots, with neither side closing."],
@@ -51,17 +58,21 @@
     "press=boarding":     ["You pressed in as their boarders came across, and the lines met hard.", "They tried to board as you closed, and it was fought at close range."],
     "boarding=press":     ["Your boarders went in as their press came on, and the lines met hard.", "You tried to board as they closed, and it was fought at close range."],
     "torpedoes=torpedoes": ["Both spreads went out together, and the dark filled with light.", "Torpedoes crossed torpedoes between the lines."],
-    "torpedoes=any":      ["Your torpedoes went out in a spread, and they struck home.", "You loosed your torpedoes, and the spread found their line."],
-    "any=torpedoes":      ["Their torpedoes came in a spread, and they struck home.", "They loosed their torpedoes, and the spread found your line."],
+    "torpedoes=any":        ["Your torpedoes went out in a spread.", "You loosed your torpedoes, and the spread ran in among them."],
+    "any=torpedoes":        ["Their torpedoes came in a spread.", "They loosed their torpedoes, and the spread ran in among your hulls."],
+    "edge_lost":            ["{Yours} should have had the better of {theirs}, but their guns found the range first.", "The cards were with you, and the guns were not: {theirs} told the more."],
+    "edge_beaten":          ["{Theirs} had the better of {yours}, and still your guns told the more.", "The cards were against you, and your gunners made up for it."],
     "win":                ["The round went your way.", "You had the better of it."],
     "lose":               ["The round went their way.", "They had the better of it."],
     "even":               ["Neither side had the better of the round.", "The lines traded blow for blow."],
     "you_withdraw":       ["You broke off, and took their parting fire as you went.", "Your fleet turned away, and their guns followed it out."],
     "they_withdraw":      ["They broke off, and your guns followed them out.", "Their fleet turned away under your parting fire."],
-    "yours_lost":         ["{hulls} went down under their guns.", "From your line {hulls} broke apart and burned.", "{hulls} took too much, and went dark."],
-    "theirs_lost":        ["{hulls} of their line went down.", "From their line {hulls} broke apart and burned.", "{hulls} of theirs took too much, and went dark."],
-    "yours_hit":          ["{hull} took hits, and kept her place in the line.", "{hull} was hit hard, and fought on."],
-    "theirs_hit":         ["{hull} of their line was hit, and fell back burning.", "{hull} of theirs took hits, and kept her place."],
+    "yours_lost":           ["{hulls} went down under their guns.", "Of your hulls, {hulls} broke apart and burned.", "{hulls} took too much, and went dark."],
+    "theirs_lost":          ["{hulls} of theirs went down.", "Of their hulls, {hulls} broke apart and burned.", "{hulls} of theirs took too much, and went dark."],
+    "yours_hit":            ["{hull} took hits, and kept her place.", "{hull} was hit hard, and fought on."],
+    "theirs_hit":           ["{hull} of theirs was hit, and burned, and kept her place.", "{hull} of theirs took hits, and fought on."],
+    "yours_hit_again":      ["{hull}, already burning, was hit again, and held on.", "{hull} was hit again, and still kept her place."],
+    "theirs_hit_again":     ["{hull} of theirs, already burning, was hit again, and held on.", "{hull} of theirs was hit again, and still would not strike."],
     "none_lost":          ["No hull was lost on either side.", "Neither line lost a hull."]
   }
 }
