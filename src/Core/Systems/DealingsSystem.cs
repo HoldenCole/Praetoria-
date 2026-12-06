@@ -22,7 +22,10 @@ public sealed class DealingsSystem
 
     // a gift of credits
     public static readonly int[] GiftSizes = { 2, 5, 15, 40 };
-    public const int GiftPctAPoint = 5, GiftRegardMost = 20, GiftFavourPct = 10, GiftFavourLeast = WealthSystem.FavourCredits;
+    /// <summary>A gift's regard grows with what it is to the house that takes it, and less and less: half of <see cref="GiftRegardMost"/>
+    /// for a gift of <see cref="GiftHalfAt"/> parts in the hundred of its year's income, never more than the most (the persona loop, round 2,
+    /// L-05: "every gift from 200 to 4,000 gives +20").</summary>
+    public const int GiftHalfAt = 50, GiftRegardMost = 20, GiftFavourPct = 10, GiftFavourLeast = WealthSystem.FavourCredits;
     public static string GiftKey(string fromHouseId, string toHouseId) => $"gift_sent:{fromHouseId}>{toHouseId}";
 
     // a favour asked
@@ -92,10 +95,14 @@ public sealed class DealingsSystem
 
     // ---------------------------------------------------------------- a gift of credits
 
-    /// <summary>How much better their head would think of the giver for this sum: a point, and one more for every
-    /// <see cref="GiftPctAPoint"/> parts in the hundred the sum is of what their house takes in a year.</summary>
-    public int GiftRegard(World w, House theirs, int amount) => Math.Clamp(1 + GiftPct(w, theirs, amount) / GiftPctAPoint, 1, GiftRegardMost);
-    public int GiftPct(World w, House theirs, int amount) => (int)Math.Min(1000, (long)amount * 100 / Income(w, theirs));
+    /// <summary>How much better their head would think of the giver for this sum: the most times the share of their year's income the sum
+    /// is, against that share and <see cref="GiftHalfAt"/> (a tenth of a year's income buys 3, a quarter 7, half 10, a year 13, two years 16),
+    /// a point at the least. More for more, and never past the most.</summary>
+    public int GiftRegard(World w, House theirs, int amount) { long pct = GiftPct(w, theirs, amount); return Math.Clamp((int)Math.Round(GiftRegardMost * pct / (double)(pct + GiftHalfAt), MidpointRounding.AwayFromZero), 1, GiftRegardMost); }
+    /// <summary>The sum as parts in the hundred of what their house takes in a year, uncapped (4,000 to a house that takes in 200 is 2,000).</summary>
+    public int GiftPct(World w, House theirs, int amount) => (int)Math.Min(int.MaxValue, (long)amount * 100 / Income(w, theirs));
+    /// <summary>A share of a year's income in words: "25 parts in the hundred of that", "twice that", "20 times that", "1.5 times that".</summary>
+    public static string ShareSays(int pct) => pct < 100 ? $"{pct} parts in the hundred of that" : pct == 200 ? "twice that" : pct % 100 == 0 ? $"{pct / 100} times that" : $"{(pct / 100.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} times that";
     /// <summary>A gift of a tenth of their year's income or more is a favour owed; but never one smaller than what a favour
     /// can be called in for, or a favour would be bought for less than it fetches.</summary>
     public bool GiftOwes(World w, House theirs, int amount) => GiftPct(w, theirs, amount) >= GiftFavourPct && amount >= GiftFavourLeast;
@@ -112,7 +119,7 @@ public sealed class DealingsSystem
     public string GiftSays(World w, House theirs, int amount)
     {
         int income = Income(w, theirs), r = GiftRegard(w, theirs, amount); bool owes = GiftOwes(w, theirs, amount);
-        return $"{theirs.Name} takes in {Money.Credits(income)} a year, and this is {GiftPct(w, theirs, amount)} parts in the hundred of that: its head would think {Signed(r)} of you for it"
+        return $"{theirs.Name} takes in {Money.Credits(income)} a year, and this is {ShareSays(GiftPct(w, theirs, amount))}: its head would think {Signed(r)} of you for it"
             + (owes ? ", and the house would owe you a favour." : $". A gift of {GiftFavourPct} parts in the hundred or more, and not less than {Money.Credits(GiftFavourLeast)}, leaves a favour owed.");
     }
     public void Gift(World w, Character me, House theirs, int amount)
@@ -560,27 +567,50 @@ public sealed class DealingsSystem
     public static int Bears(House theirs) => theirs.Treasury.Credits < 0 ? BearsInTheRed : theirs.Treasury.Credits < PinchedAt ? BearsPinched : BearsShort;
     /// <summary>The most a house can be lent: what would leave it owing <see cref="LoanIncomeYears"/> years of what it takes in.</summary>
     public int LendMost(World w, House theirs, int ratePct, House? lender = null) =>
-        LoanSizes.Where(a => Lending.Owed(w, a, ratePct, (lender?.Id ?? w.Protagonist?.HouseId) ?? "", theirs.Id) <= LoanIncomeYears * Income(w, theirs)).DefaultIfEmpty(0).Max();
+        LoanSizes.Where(a => Terms(w, (lender?.Id ?? w.Protagonist?.HouseId) ?? "", theirs.Id, a, ratePct).owed <= LoanIncomeYears * Income(w, theirs)).DefaultIfEmpty(0).Max();
     public static int InstalmentOf(int owed) => Math.Max(1, (owed + LoanYears - 1) / LoanYears);
+    /// <summary>A loan's terms, the one reckoning every screen, the plate, the loan made and its record read (the persona loop, round 2, L-03:
+    /// "Panel 'it would owe you 600, 200 a year for 3 years' for 500; the button and the result say 550"): what is owed to the single credit,
+    /// its hundreds, the yearly instalment and the odd single credits that ride on the last payment.</summary>
+    public static (long exact, int owed, int instalment, int coin) Terms(World w, string lenderId, string borrowerId, int amount, int ratePct)
+    {
+        long exact = Lending.OwedExact(w, amount, ratePct, lenderId, borrowerId);
+        return (exact, (int)(exact / Money.PerUnit), InstalmentOf((int)((exact + Money.PerUnit - 1) / Money.PerUnit)), (int)(exact % Money.PerUnit));
+    }
+    /// <summary>The terms in words: "it would owe you 550, 110 a year for 5 years".</summary>
+    public static string TermsSays(World w, string lenderId, string borrowerId, int amount, int ratePct)
+    {
+        var t = Terms(w, lenderId, borrowerId, amount, ratePct);
+        return $"it would owe you {Money.Exact(t.exact)}, {Lending.Schedule(t.owed, t.instalment, t.coin)}";
+    }
+    /// <summary>The rate a lender offers a borrower: the most the borrower bears (<see cref="Bears"/>), cut to what the Usury Law allows this
+    /// lender, at one of the offered rates; 0 when the law allows none of them (the persona loop, round 2, L-04: "at 30 in the hundred: it would
+    /// owe you 2,200", which is 10). The stated rate is the rate the sum is reckoned at.</summary>
+    public static int OfferRate(World w, string lenderId, House borrower)
+    {
+        int most = Bears(borrower); if (SenateActs.LoanCap(w, lenderId, borrower.Id) is > 0 and var cap) most = Math.Min(most, cap);
+        return LoanRates.Where(r => r <= most).DefaultIfEmpty(0).Max();
+    }
     public static int RateRegard(int ratePct) => ratePct <= BearsShort ? KindRateRegard : ratePct <= BearsPinched ? FairRateRegard : HardRateRegard;
 
     public string? LendRefusal(World w, Character? me, House? theirs, int amount, int ratePct)
     {
         if (Parties(w, me, theirs, out var mine, out var head) is { } no) return no;
         if (!LoanSizes.Contains(amount) || !LoanRates.Contains(ratePct)) return "not a sum or a rate that is offered";
+        if (w.AtWar(mine.Id, theirs!.Id)) return "you are at war with them: no house lends its enemy the coin for its war";   // (L-04)
         if (SenateActs.LendRefusal(w, mine.Id, ratePct) is { } usury) return usury;   // the cap binds a lender of the Reach, whoever it lends to
         if (WealthSystem.WontTake(w, me!, head) is { } wont) return wont;
         if (LoanOwedBy(w, theirs!.Id) is { } has) return has.LenderId == mine.Id ? $"they owe you {OwedCredits(has)} already" : $"they owe {OwedCredits(has)} to {w.House(has.LenderId)?.Name ?? "another house"}: a second lender wants the first paid";
         if (theirs.Treasury.Credits >= ShortAt && Borrowing.Want(w, theirs) == null) return $"{theirs.Name} is not short of coin: it holds {Money.Held(theirs.Treasury)}, and borrows only under {Money.Show(ShortAt)}";   // (or for a build, a war or a dowry that outruns its coin: Borrowing)
         if (ratePct > Bears(theirs)) return $"{head.Name} will not pay {ratePct} in the hundred: with {Money.Held(theirs.Treasury)} in hand, {Bears(theirs)} is the most it bears";
-        int owed = Lending.Owed(w, amount, ratePct, mine.Id, theirs.Id), income = Income(w, theirs);
+        int owed = Terms(w, mine.Id, theirs.Id, amount, ratePct).owed, income = Income(w, theirs);   // the one reckoning (L-03)
         if (owed > LoanIncomeYears * income) return $"{theirs.Name} takes in {Money.Credits(income)} a year and could not repay {Money.Show(owed)}: {(LendMost(w, theirs, ratePct, mine) is > 0 and var most ? $"it would borrow {Money.Show(most)} at the most" : "it can borrow nothing")}";
         return mine.Treasury.Credits >= amount ? null : $"needs {Money.Credits(amount)} and the house has {Money.Held(mine.Treasury)}";
     }
     public string LendSays(World w, House theirs, int amount, int ratePct)
     {
-        long exact = Lending.OwedExact(w, amount, ratePct, w.Protagonist?.HouseId ?? "", theirs.Id); int owed = (int)(exact / Money.PerUnit), each = InstalmentOf((int)((exact + Money.PerUnit - 1) / Money.PerUnit));   // the player's house lends
-        return $"{theirs.Name} would owe you {Money.Exact(exact)} credits, {Money.Show(amount)} and {Money.Exact(exact - (long)amount * Money.PerUnit)} of interest at {ratePct} in the hundred, and pay it into your treasury, {Lending.Schedule(owed, each, (int)(exact % Money.PerUnit))}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
+        var (exact, owed, each, coin) = Terms(w, w.Protagonist?.HouseId ?? "", theirs.Id, amount, ratePct);   // the player's house lends
+        return $"{theirs.Name} would owe you {Money.Exact(exact)} credits, {Money.Show(amount)} and {Money.Exact(exact - (long)amount * Money.PerUnit)} of interest at {ratePct} in the hundred, and pay it into your treasury, {Lending.Schedule(owed, each, coin)}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
             + "While it owes you it leans your way in the chamber.";
     }
     /// <summary>What is still owed on a loan between houses, to the single credit (500 at 10 in the hundred owe 550: K-14).</summary>
@@ -593,8 +623,8 @@ public sealed class DealingsSystem
     /// <summary>The loan itself, whoever makes it: the window, a steward, or a report's choice (VoteMarks.Answers, lend_where_it_matters).</summary>
     public static HouseLoan Make(World w, House lender, House borrower, int amount, int ratePct)
     {
-        lender.Treasury.Credits -= amount; borrower.Treasury.Credits += amount; long exact = Lending.OwedExact(w, amount, ratePct, lender.Id, borrower.Id); int owed = (int)(exact / Money.PerUnit);
-        var loan = new HouseLoan { LenderId = lender.Id, BorrowerId = borrower.Id, Lent = amount, RatePct = ratePct, Owed = owed, OwedCoin = (int)(exact % Money.PerUnit), Instalment = InstalmentOf((int)((exact + Money.PerUnit - 1) / Money.PerUnit)), Since = w.Turn };
+        lender.Treasury.Credits -= amount; borrower.Treasury.Credits += amount; var (exact, owed, each, coin) = Terms(w, lender.Id, borrower.Id, amount, ratePct);
+        var loan = new HouseLoan { LenderId = lender.Id, BorrowerId = borrower.Id, Lent = amount, RatePct = ratePct, Owed = owed, OwedCoin = coin, Instalment = each, Since = w.Turn };
         w.HouseLoans.Add(loan); Regard(w, borrower, lender, RateRegard(ratePct), RegardBook.Loan); Count(w, LoansMadeKey); Remember(w, LoanKind, lender.Id, borrower.Id, amount);
         string? mine = w.Protagonist?.HouseId;
         if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} lends {borrower.Name} {Money.Credits(amount)} at {ratePct} in the hundred: {Money.Exact(exact)} is owed, {Lending.Schedule(owed, loan.Instalment, loan.OwedCoin)}.");

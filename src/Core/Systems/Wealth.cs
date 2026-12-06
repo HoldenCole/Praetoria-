@@ -45,13 +45,50 @@ public static class Wealth
         void AddH(string what, int hundreds) => Add(what, (long)hundreds * Money.PerUnit);
         var t = house.Treasury;
         Add(TreasuryPart, t.Total);
-        long goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits) goods += (long)Math.Round(t.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit);
+        long goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits) goods += (long)t.Get(r) * FetchExact(w, house.Id, r, economy?.Trade, holdings);   // at what each would fetch (L-06)
         Add(GoodsPart, goods);
         PartsRest(w, house, holdings, ventures, economy, AddH);
         return parts;
     }
     /// <summary>The treasury's part, and the goods', by name.</summary>
-    public const string TreasuryPart = "credits in the treasury", GoodsPart = "goods and clout in store, at the market's price (a sale fetches the price less its spread)";
+    public const string TreasuryPart = "credits in the treasury", GoodsPart = "goods, men and clout in store, at what they would fetch";
+
+    /// <summary>What one unit of a good in a house's store would fetch the house, in the books' hundreds (docs/WEALTH.md, "Wealth at what it
+    /// would fetch"; the persona loop, round 2, L-06: "Manpower at its hire-out price, goods at the price less the spread, embargoed goods at
+    /// the factors' price, clout at what the market pays. Rank the houses on that"). A good the exchanges take: the price the merchants pay
+    /// this house, its spread taken off and under an edict's ceiling; under the Senate's embargo, half of that, which is what the factors
+    /// get for a house the exchanges are closed to. Men: what they are hired out for, the market's price less the brokers' cut. Clout: what
+    /// the brokers give for a unit, half the rate where the house has no exchange of its own. Without the exchanges' rules, the market's
+    /// price. Every house's worth, its rank and the Ledger's worth read this one figure.</summary>
+    public static double FetchOf(World w, string houseId, string good, TradeRules? trade, HoldingCatalog? holdings)
+    {
+        if (good == Resource.Credits) return 1;
+        if (good == Resource.Influence)
+            return holdings?.Rates.FirstOrDefault(r => r.Give == Resource.Influence && r.Get == Resource.Credits) is { GiveAmount: > 0 } rate
+                ? Commands.ExchangeCommand.Received(w, houseId, rate, holdings, 1) / (double)rate.GiveAmount : Economy.WorthOf(w, good);
+        if (good == Resource.Manpower) return (w.Market?.Good(Resource.Manpower)?.Price ?? Economy.WorthOf(w, good)) * Economy.HirePct / 100.0;
+        if (trade == null || trade.Market.Good(good) is not { } d || w.Market?.Good(good) == null) return Economy.WorthOf(w, good);
+        double p = d.Sell ? MarketSystem.SellPrice(w, trade, houseId, good) : Economy.WorthOf(w, good);
+        return SenateSystem.Embargoed(w, houseId) ? p / 2 : p;
+    }
+    /// <summary>The same to the single credit, rounded down, as a sale is paid: what every unit of the store is counted at.</summary>
+    public static long FetchExact(World w, string houseId, string good, TradeRules? trade, HoldingCatalog? holdings) =>
+        (long)Math.Floor(FetchOf(w, houseId, good, trade, holdings) * Money.PerUnit + 1e-6);
+    /// <summary>The rule in words, for every wealth figure's tooltip.</summary>
+    public const string FetchRule = "Every house's goods, men and clout in store are counted at what they would fetch it: goods at the merchants' price less its spread (half that under the Senate's embargo, through the factors), men at what they are hired out for, clout at what the brokers give. The houses are ranked on that.";
+    /// <summary>What a house's stores are counted at, good by good, in words: for the worth's tooltip.</summary>
+    public static string FetchSays(World w, House house, TradeRules? trade, HoldingCatalog? holdings)
+    {
+        var parts = new List<string>();
+        foreach (var r in Resource.All)
+        {
+            int n = house.Treasury.Get(r); if (r == Resource.Credits || n == 0) continue;
+            long each = FetchExact(w, house.Id, r, trade, holdings);
+            string how = r == Resource.Manpower ? "hired out" : r == Resource.Influence ? "to the brokers" : SenateSystem.Embargoed(w, house.Id) ? "through the factors, under the embargo" : "sold, less the spread";
+            parts.Add($"{n} {Resource.Label(r)} at {Money.Exact(each)} ({how})");
+        }
+        return parts.Count == 0 ? "" : "Stores at what they would fetch: " + string.Join("; ", parts) + ".";
+    }
 
     private static void PartsRest(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy, Action<string, int> Add)
     {

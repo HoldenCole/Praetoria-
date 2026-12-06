@@ -6,18 +6,17 @@
    house wants one. *@
 @{
     var w = G.World!; var dl = G.Turn!.Dealings; var mine = w.House(w.Protagonist!.HouseId)!;
-    var wants = Borrowing.Borrowers(w);
+    var wants = Borrowing.Borrowers(w, mine.Id).Where(x => DealingsSystem.OfferRate(w, mine.Id, w.House(x.HouseId)!) > 0).ToList();   // none at war with you, none the law forbids a rate to (L-04)
 }
 @if (wants.Count > 0)
 {
     <Section Title="@Title" Count="@wants.Count.ToString()" Info="@Info" data-would-borrow="@wants.Count">
         @foreach (var x in wants.Take(Most))
         {
-            var theirs = w.House(x.HouseId)!; int rate = DealingsSystem.Bears(theirs);
+            var theirs = w.House(x.HouseId)!; int rate = DealingsSystem.OfferRate(w, mine.Id, theirs);   // the rate it bears, as the law allows you
             int sum = DealingsSystem.LoanSizes.Where(s => s <= x.Amount && dl.LendRefusal(w, w.Protagonist, theirs, s, rate) == null).DefaultIfEmpty(0).Max();
             var cmd = new DealingsCommand(w.ProtagonistId, DealingsCommand.Lend, x.HouseId, dl, (sum > 0 ? sum : x.Amount).ToString(), rate); var no = cmd.Refusal(G.Ctx);
-            int owed = Lending.Owed(w, sum > 0 ? sum : x.Amount, rate, mine.Id, theirs.Id);
-            <Row Name="@Borrowing.Says(x)" SubText="@($"at {rate} in the hundred: it would owe you {Money.Show(owed)}, {Lending.Schedule(owed, DealingsSystem.InstalmentOf(owed))}")" Class="hu-deal" data-borrower="@x.HouseId">
+            <Row Name="@Borrowing.Says(x)" SubText="@($"at {rate} in the hundred: {DealingsSystem.TermsSays(w, mine.Id, theirs.Id, sum > 0 ? sum : x.Amount, rate)}")" Class="hu-deal" data-borrower="@x.HouseId">
                 <Picture><span class="ui-medal hu-medal"><Icon Name="treasury_pool" Tone="brass" Size="20" /></span></Picture>
                 <Action><Plate Label="@(Bonds ? $"Buy its bond, {Money.Show(sum > 0 ? sum : x.Amount)}" : $"Lend {Money.Show(sum > 0 ? sum : x.Amount)}")" Small="true" CostIcon="credits" CostText="@Money.Show(sum > 0 ? sum : x.Amount)" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")"
                                Tip="@(no == null ? dl.LendSays(w, theirs, sum > 0 ? sum : x.Amount, rate) : no)" OnClick="() => G.Execute(cmd)" /></Action>

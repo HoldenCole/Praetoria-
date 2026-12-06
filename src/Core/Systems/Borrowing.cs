@@ -39,9 +39,10 @@ public static class Borrowing
         return null;
     }
 
-    /// <summary>Every house but the player's that wants a loan now, the largest first.</summary>
-    public static List<LoanWant> Borrowers(World w) =>
-        TheHouses.Of(w).Where(h => h.Id != w.Protagonist?.HouseId).Select(h => Want(w, h)).Where(x => x != null).Select(x => x!)
+    /// <summary>Every house but the player's that wants a loan now, the largest first; and, asked for a lender, none at war with it (the persona
+    /// loop, round 2, L-04: "House Harrow would borrow 2,000 to keep its fleets at sea in its war with House Voss", offered to House Voss).</summary>
+    public static List<LoanWant> Borrowers(World w, string? lenderId = null) =>
+        TheHouses.Of(w).Where(h => h.Id != w.Protagonist?.HouseId && (lenderId == null || (h.Id != lenderId && !w.AtWar(h.Id, lenderId)))).Select(h => Want(w, h)).Where(x => x != null).Select(x => x!)
             .OrderByDescending(x => x.Amount).ThenBy(x => x.HouseId, StringComparer.Ordinal).ToList();
 
     /// <summary>A line for the Lend tab: "House Pike would borrow 3,000 to finish its shipyard".</summary>

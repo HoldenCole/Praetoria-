@@ -14,8 +14,8 @@
     // your own house's worth now, to the credit: the one figure every screen shows for it (E-08, E-09)
     long mineNow = Wealth.Exact(w, mine, c.Holdings, c.Businesses, G.Turn?.Economy);
     string WealthCell(House h) => h.Id == mine.Id ? Money.Exact(mineNow) : Wealth.Known(w, mine, h) is { } k ? (k.exact ? Money.Show(k.value) : "about " + Money.Show(k.value)) : "";
-    string WealthTip(House h) => h.Id == mine.Id ? $"Your house is worth {Money.Exact(mineNow)} now, to the credit: the Ledger tab has what it is made of."
-        : Wealth.Known(w, mine, h) is { } k ? (k.exact ? $"Worth {Money.Show(k.value)} as the year opened, by your spymaster's reckoning." : $"Worth about {Money.Show(k.value)} as the year opened: a spymaster would tell you to the hundred.") : "";
+    string WealthTip(House h) => (h.Id == mine.Id ? $"Your house is worth {Money.Exact(mineNow)} now, to the credit: the Ledger tab has what it is made of."
+        : Wealth.Known(w, mine, h) is { } k ? (k.exact ? $"Worth {Money.Show(k.value)} as the year opened, by your spymaster's reckoning." : $"Worth about {Money.Show(k.value)} as the year opened: a spymaster would tell you to the hundred.") : "") + " " + Wealth.FetchRule;
     var houses = (_sort switch { "wealth" => housesAll.OrderByDescending(h => h.Wealth), "senate" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Senate)), "arms" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Arms)), "commerce" => housesAll.OrderByDescending(h => h.Order(OrderSystem.Commerce)), "disposition" => housesAll.OrderByDescending(Disp), "hulls" => housesAll.OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)), "seats" => housesAll.OrderByDescending(h => senate.Weight(w, h.Id)), "worlds" => housesAll.OrderByDescending(h => w.HoldingsOf(h.Id).Count(x => x.IsPlanet)), _ => housesAll.OrderByDescending(h => c.Titles.RankOf(h.Title)).ThenByDescending(h => h.Legitimacy) }).ThenBy(h => h.Id, StringComparer.Ordinal).ToList();
     _focus ??= houses.FirstOrDefault()?.Id;
     int great = TheHouses.Of(w).Count(h => w.HoldingsOf(h.Id).Any(x => x.IsPlanet)), nameOnly = allHouses - great;
@@ -257,7 +257,7 @@
                     }
                     <Row Name="A gift" SubText="Out of your treasury: its head thinks the better of you" Class="hu-deal" Tip="@dl.GiftSays(w, fh, DealingsSystem.GiftSizes[0])" data-dealing="gift">
                         <Picture><span class="ui-medal hu-medal"><Icon Name="receive-money" Tone="brass" Size="22" /></span></Picture>
-                        <Action>@Menu("gift", "Send a gift", "receive-money", "Send a gift from the treasury: choose how much", DealingsSystem.GiftSizes.Select(sum => { int amt = sum; var no = Deal(DealingsCommand.Gift, did, amt.ToString()).Refusal(G.Ctx); return new Offer(Money.Show(amt) + " credits", "", no, dl.GiftSays(w, fh, amt), () => G.Execute(Deal(DealingsCommand.Gift, did, amt.ToString())), "data-gift", amt.ToString()); }).ToList())</Action>
+                        <Action>@Menu("gift", "Send a gift", "receive-money", "Send a gift from the treasury: choose how much", DealingsSystem.GiftSizes.Select(sum => { int amt = sum; var no = Deal(DealingsCommand.Gift, did, amt.ToString()).Refusal(G.Ctx); return new Offer(Money.Show(amt) + " credits", $"+{dl.GiftRegard(w, fh, amt)} regard", no, dl.GiftSays(w, fh, amt), () => G.Execute(Deal(DealingsCommand.Gift, did, amt.ToString())), "data-gift", amt.ToString()); }).ToList())</Action>
                     </Row>
                     <Row Name="Ask for coin" SubText="@($"Ask {headName} for coin from its treasury")" Class="hu-deal" Tip="@(noCoin ?? dl.AskSays(w, fh, DealingsSystem.Coin))" data-dealing="favour">
                         <Picture><span class="ui-medal hu-medal"><Icon Name="coins-pile" Tone="brass" Size="22" /></span></Picture>

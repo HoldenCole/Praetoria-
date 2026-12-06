@@ -55,6 +55,9 @@ public sealed class Economy
     public Economy(HoldingCatalog catalog, BusinessCatalog? ventures = null, PolicyCatalog? policies = null) { _catalog = catalog; _ventures = ventures ?? BusinessCatalog.Empty; Policies = policies ?? PolicyCatalog.Empty; }
     /// <summary>Laws and estates (PolicySystem); empty when the content has none.</summary>
     public PolicyCatalog Policies { get; set; }
+    /// <summary>The exchanges' goods and rules, for what a house's stores would fetch (<see cref="Wealth.FetchOf"/>); null where none is set,
+    /// and the stores are then counted at the market's price.</summary>
+    public TradeRules? Trade { get; set; }
     // one table of the house's laws for the length of a ledger: a ledger asks for dozens of keys
     private PolicySystem.HouseLaw? _law; private string _lawHouse = "";
     private int Law(World w, string houseId, string key, string? regionId = null) =>

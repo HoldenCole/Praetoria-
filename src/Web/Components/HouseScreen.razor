@@ -589,7 +589,7 @@
                     // houses as they stood when the year opened
                     var parts = lg.WealthParts; long worthNow = lg.WealthNow;
                 }
-                <div class="hs-kv" data-wealth-now="@worthNow" data-wealth-parts-sum="@parts.Sum(x => x.credits)" title="@("What the house is worth now, part by part, to the credit:" + WorthLines(lg) + "\nThe table ranks the others as they stood when the year opened, and yours at this figure: what you have done since is in it." + (house.Id == w.Protagonist?.HouseId && w.Protagonist!.Purse != 0 ? $"\nBeside it, your own purse holds {Money.Credits(w.Protagonist.Purse)}: it is yours, not the house's, and is not counted." : ""))">
+                <div class="hs-kv" data-wealth-now="@worthNow" data-wealth-parts-sum="@parts.Sum(x => x.credits)" title="@("What the house is worth now, part by part, to the credit:" + WorthLines(lg) + (Wealth.FetchSays(w, house, c.Trade, c.Holdings) is { Length: > 0 } fetch ? "\n" + fetch : "") + "\nThe table ranks the others as they stood when the year opened, and yours at this figure: what you have done since is in it." + (house.Id == w.Protagonist?.HouseId && w.Protagonist!.Purse != 0 ? $"\nBeside it, your own purse holds {Money.Credits(w.Protagonist.Purse)}: it is yours, not the house's, and is not counted." : ""))">
                     <span class="hs-k"><Icon Name="money-stack" Tone="brass" Size="16" />Your house's worth now</span>
                     <span class="hs-v"><b>@Money.Exact(worthNow)</b> <small class="ui-mute">@string.Join(" · ", parts.Select(x => $"{x.what} {Money.SignedExact(x.credits)}"))</small></span>
                 </div>
