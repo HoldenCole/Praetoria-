@@ -35,12 +35,12 @@ public static class Wealth
         }
         Add("worlds, stations and claims", land); Add("what is built on them, at what it cost", built);
         // ventures at what they would fetch (six years' earnings, half their book at least); one inside a company counts through its shares
-        Add("ventures, at six years of what they earn", w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Sum(b => economy != null ? economy.VentureValue(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0));
+        Add("ventures, at what they are worth on the Exchange", w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Sum(b => economy != null ? economy.VentureWorth(w, b) : ventures.Def(b.Kind)?.Value(b.Level) ?? 0));   // the one worth the card shows (K-05)
         Add("works half built, at half what is sunk in them", w.ProjectsOf(house.Id).Where(p => p.CompanyId.Length == 0).Sum(p => (int)(Economy.WorthOf(w, p.Paid) / 2)));
         Add("shares and bonds", PaperOf(w, house.Id));
         // what one house has lent another (docs/WEALTH.md, "Dealings between houses"): the lender's to come, the borrower's to pay
-        Add("lent to other houses", w.HouseLoans.Where(l => l.LenderId == house.Id).Sum(l => l.Owed));
-        Add("owed to other houses", -w.HouseLoans.Where(l => l.BorrowerId == house.Id && l.LenderId != house.Id).Sum(l => l.Owed));
+        Add("lent to other houses", w.HouseLoans.Where(l => l.LenderId == house.Id).Sum(l => (int)((DealingsSystem.OwedExact(l) + Money.PerUnit / 2) / Money.PerUnit)));   // to the nearest hundred, odd coin and all
+        Add("owed to other houses", -w.HouseLoans.Where(l => l.BorrowerId == house.Id && l.LenderId != house.Id).Sum(l => (int)((DealingsSystem.OwedExact(l) + Money.PerUnit / 2) / Money.PerUnit)));
         Add("the loan", -house.Debt);
         return parts;
     }

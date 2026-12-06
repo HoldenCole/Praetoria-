@@ -352,16 +352,16 @@ public class DealingsTests
         g.SetRegard("wren", -40); Assert.Contains("will take nothing from you", g.No(DealingsCommand.Lend, "wren", "5", 10)); g.SetRegard("wren", 0);
         g.Mine.Treasury.Credits = 4; Assert.Equal("needs 500 credits and the house has 400", g.No(DealingsCommand.Lend, "wren", "5", 10)); g.Mine.Treasury.Credits = 100;
         int worth = Wealth.Of(g.W, g.Mine, Content.Holdings, Content.Businesses);
-        Assert.Contains("House Wren would owe you 600 credits, and pay it into your treasury, 200 a year for 3 years, when it has it", g.D.LendSays(g.W, wren, 5, 10));
+        Assert.Contains("House Wren would owe you 550 credits, 500 and 50 of interest at 10 in the hundred, and pay it into your treasury, 200 a year for 2 years, then 150 the year after, when it has it", g.D.LendSays(g.W, wren, 5, 10));   // to the single credit: 500 at 10 in the hundred owe 550 (round 1, K-14)
 
         g.Do(DealingsCommand.Lend, "wren", "5", 10);
         var loan = Assert.Single(g.W.HouseLoans);
-        Assert.Equal((g.Mine.Id, "wren", 5, 10, 6, 2, 3, 0, false), (loan.LenderId, loan.BorrowerId, loan.Lent, loan.RatePct, loan.Owed, loan.Instalment, loan.Since, loan.Missed, loan.Pressed));
+        Assert.Equal((g.Mine.Id, "wren", 5, 10, 5, 50, 2, 3, 0, false), (loan.LenderId, loan.BorrowerId, loan.Lent, loan.RatePct, loan.Owed, loan.OwedCoin, loan.Instalment, loan.Since, loan.Missed, loan.Pressed));
         Assert.Equal(95, g.Mine.Treasury.Credits); Assert.Equal(9, wren.Treasury.Credits); Assert.Equal(DealingsSystem.KindRateRegard, g.Regard("wren"));
         Assert.Equal(worth + 1, Wealth.Of(g.W, g.Mine, Content.Holdings, Content.Businesses));   // the sum is out, and what is owed for it is the house's to come
-        Assert.Equal("they owe you 600 credits already", g.No(DealingsCommand.Lend, "wren", "5", 10));
+        Assert.Equal("they owe you 550 credits already", g.No(DealingsCommand.Lend, "wren", "5", 10));
         Assert.Contains("in its debt", OrderSystem.Sway(g.W, wren, g.Mine).why); Assert.True(OrderSystem.Sway(g.W, wren, g.Mine).lean >= 2);
-        Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == "You lent it 500 credits in year 3 at 10 in the hundred: 600 is still owed, 200 a year.");
+        Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == "You lent it 500 credits in year 3 at 10 in the hundred: 550 is still owed, 200 a year.");
         // another house's loan stands in the way of a second lender
         var orlov = g.H("orlov"); orlov.Treasury.Credits = 2; g.SetRegard("orlov", 0); g.W.HouseLoans.Add(new HouseLoan { LenderId = "lucent", BorrowerId = "orlov", Lent = 5, Owed = 6, Instalment = 2, RatePct = 10, Since = 3 });
         Assert.Equal("they owe 600 credits to House Lucent: a second lender wants the first paid", g.No(DealingsCommand.Lend, "orlov", "5", 10));
@@ -381,7 +381,7 @@ public class DealingsTests
             wren.Treasury.Credits = 20; int mine = g.Mine.Treasury.Credits, net = econ.Compute(g.W, g.Mine.Id).Net.Credits, theirNet = econ.Compute(g.W, "wren").Net.Credits;
             g.W.Turn++; econ.Accrue(g.W);
             Assert.Equal(mine + net, g.Mine.Treasury.Credits); Assert.InRange(wren.Treasury.Credits, 20 + theirNet - 1, 20 + theirNet + 1); got += 2;   // (its own worlds' yield moves a little as the year turns)
-            if (y < 3) Assert.Equal(6 - got, g.W.HouseLoans.Single().Owed);
+            if (y < 3) Assert.Equal(5 - got, g.W.HouseLoans.Single().Owed);   // 550 owed: 200, 200, then the last 150 with the odd coin
         }
         Assert.Empty(g.W.HouseLoans); Assert.True(g.Told("House Wren has paid back the last of what you lent it")); Assert.Equal(1, g.Remembered(DealingsSystem.RepaidKind));
         Assert.Equal(DealingsSystem.KindRateRegard + DealingsSystem.RepaidRegard, g.Regard("wren"));
@@ -397,12 +397,12 @@ public class DealingsTests
         wren.Treasury.Credits = 1; Assert.Equal(0, DealingsSystem.Due(g.W, loan));
         Assert.DoesNotContain(g.Tc.Economy!.Compute(g.W, g.Mine.Id).Lines, l => l.Source.StartsWith("instalment"));   // the ledger does not promise what will not come
         g.W.Turn++; g.Tc.Economy!.Accrue(g.W);
-        Assert.Equal((6, 1), (loan.Owed, loan.Missed)); Assert.True(g.Told("House Wren cannot pay this year's 200 credits on what you lent it: 600 is still owed. Forgive the rest, or press for it, on its page."));
+        Assert.Equal((5, 1), (loan.Owed, loan.Missed)); Assert.True(g.Told("House Wren cannot pay this year's 200 credits on what you lent it: 550 is still owed. Forgive the rest, or press for it, on its page."));
         Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text.Contains("It has gone 1 year short.") && l.tone == "warn");
         int regard = g.Regard("wren");
         g.Do(DealingsCommand.Forgive, "wren");
         Assert.Empty(g.W.HouseLoans); Assert.Equal(regard + DealingsSystem.ForgiveRegard, g.Regard("wren")); Assert.True(WealthSystem.FavourOwed(g.W, "wren", g.Mine.Id));
-        Assert.Equal(1, g.Remembered(DealingsSystem.ForgivenKind)); Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == $"You forgave it 600 credits in year {g.W.Turn}.");
+        Assert.Equal(1, g.Remembered(DealingsSystem.ForgivenKind)); Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == $"You forgave it 550 credits in year {g.W.Turn}.");
         Assert.DoesNotContain("in its debt", OrderSystem.Sway(g.W, wren, g.Mine).why);
     }
 
@@ -417,14 +417,14 @@ public class DealingsTests
         // pressed, it pays what it has
         wren.Treasury.Credits = 1; Assert.Equal(1, DealingsSystem.Due(g.W, loan)); int mine = g.Mine.Treasury.Credits, net = econ.Compute(g.W, g.Mine.Id).Net.Credits;
         g.W.Turn++; econ.Accrue(g.W);
-        Assert.Equal(mine + net, g.Mine.Treasury.Credits); Assert.Equal((5, 2), (loan.Owed, loan.Missed)); Assert.True(g.Told("House Wren pays 100 credits of this year's 200 credits on what you lent it: 500 is still owed. You have pressed for it: 1 more year of this and it is a default."));
+        Assert.Equal(mine + net, g.Mine.Treasury.Credits); Assert.Equal((4, 2), (loan.Owed, loan.Missed)); Assert.True(g.Told("House Wren pays 100 credits of this year's 200 credits on what you lent it: 450 is still owed. You have pressed for it: 1 more year of this and it is a default."));
         // a year paid in full and the count begins again
-        wren.Treasury.Credits = 10; g.W.Turn++; econ.Accrue(g.W); Assert.Equal((3, 0), (loan.Owed, loan.Missed));
+        wren.Treasury.Credits = 10; g.W.Turn++; econ.Accrue(g.W); Assert.Equal((2, 0), (loan.Owed, loan.Missed));
         int legitimacy = 0;
         for (int y = 0; y < DealingsSystem.DefaultYears; y++) { Assert.Single(g.W.HouseLoans); wren.Treasury.Credits = 0; legitimacy = wren.Legitimacy; g.W.Turn++; econ.Accrue(g.W); }
         Assert.Empty(g.W.HouseLoans); Assert.Equal(legitimacy - DealingsSystem.DefaultLegitimacy, wren.Legitimacy); Assert.True(VentureSystem.BadName(g.W, "wren"));
-        Assert.True(g.Told("House Wren has defaulted: the 300 credits it still owed you is written off")); Assert.Equal(1, g.Remembered(DealingsSystem.DefaultKind)); Assert.Equal(1, g.W.Counter(DealingsSystem.LoansDefaultedKey));
-        Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == $"It defaulted on 300 credits it owed you in year {g.W.Turn}." && l.tone == "warn");
+        Assert.True(g.Told("House Wren has defaulted: the 250 credits it still owed you is written off")); Assert.Equal(1, g.Remembered(DealingsSystem.DefaultKind)); Assert.Equal(1, g.W.Counter(DealingsSystem.LoansDefaultedKey));
+        Assert.Contains(g.D.Lasting(g.W, g.Mine, wren), l => l.text == $"It defaulted on 250 credits it owed you in year {g.W.Turn}." && l.tone == "warn");
         // nothing passes between houses at war, and a house that is gone owes nothing
         var g2 = Start(); g2.H("wren").Treasury.Credits = 4; g2.SetRegard("wren", 0); g2.Do(DealingsCommand.Lend, "wren", "5", 10); g2.H("wren").Treasury.Credits = 50;
         g2.W.Wars.Add(new War { HouseA = g2.Mine.Id, HouseB = "wren", Since = g2.W.Turn }); Assert.Equal(0, DealingsSystem.Due(g2.W, g2.W.HouseLoans.Single()));
@@ -441,13 +441,13 @@ public class DealingsTests
             var rel = g.W.Relationship(g.HeadOf("lucent").Id, g.HeadOf("wren").Id); rel.Disposition = friend ? DealingsSystem.OthersForgiveAt : DealingsSystem.OthersLendRegard;
             g.D.Tick(g.W);
             var loan = DealingsSystem.LoanBetween(g.W, "lucent", "wren"); Assert.NotNull(loan);
-            Assert.Equal((5, DealingsSystem.OthersRate, 6, 2), (loan!.Lent, loan.RatePct, loan.Owed, loan.Instalment)); Assert.Equal(6, wren.Treasury.Credits); Assert.Equal(295, lucent.Treasury.Credits);
+            Assert.Equal((5, DealingsSystem.OthersRate, 5, 50, 2), (loan!.Lent, loan.RatePct, loan.Owed, loan.OwedCoin, loan.Instalment)); Assert.Equal(6, wren.Treasury.Credits); Assert.Equal(295, lucent.Treasury.Credits);
             Assert.Contains("in its debt", OrderSystem.Sway(g.W, wren, lucent).why);
             // they do not lend to the player's house
             Assert.DoesNotContain(g.W.HouseLoans, l => l.BorrowerId == g.Mine.Id || l.LenderId == g.Mine.Id);
             // it is paid like any other
             wren.Treasury.Credits = 10; int had = lucent.Treasury.Credits, net = g.Tc.Economy!.Compute(g.W, "lucent").Net.Credits; g.W.Turn++; g.Tc.Economy!.Accrue(g.W);
-            Assert.Equal(4, loan.Owed); Assert.Equal(had + net, lucent.Treasury.Credits);
+            Assert.Equal(3, loan.Owed); Assert.Equal(had + net, lucent.Treasury.Credits);
             // and when it is not: a friend forgives, anyone else presses
             wren.Treasury.Credits = 0; g.W.Turn++; g.Tc.Economy!.Accrue(g.W); Assert.Equal(1, loan.Missed);
             rel.Disposition = friend ? DealingsSystem.OthersForgiveAt : DealingsSystem.OthersLendRegard; wren.Treasury.Credits = 20; g.D.Tick(g.W);

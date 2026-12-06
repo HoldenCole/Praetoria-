@@ -45,6 +45,7 @@ public static class TurnStages
         ("family", "Marriages, births and deaths", "Dowries, weddings, funerals, inheritances and the family's own doings."),
         ("fleets", "Battles and raids", "Battles, conquests, raiders and the nations beyond the Reach."),
         ("market", "The market and the Exchange", "The year's prices, ventures' offers, the companies' dividends and their cash."),
+        ("bonds", "War bonds repaid", "The war bonds the Reach repaid when its war abroad ended: the face of each, and a tenth over for a nation subdued."),
     };
     /// <summary>How many of <see cref="Parts"/>, from the first, are things the top bar foretells.</summary>
     public const int Foretold = 8;
@@ -64,6 +65,7 @@ public static class TurnStages
         "book:tutors" => "tutors",
         "book:allowances" or "book:seat" => "allowances",
         "book:holders" => "holders",
+        "book:bonds" => "bonds",
         "end:household" => "household",
         "end:ambitions" => "ambitions",
         "end:npc" => "houses",

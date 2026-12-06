@@ -65,6 +65,20 @@ public static class StandingOrders
         return (0, 0, why);
     }
 
+    /// <summary>What an order would do at this year's price, in a sentence (docs/PERSONA_PLAYTEST.md, round 1, K-22: "'it would cost
+    /// nothing (0 of 1: needs 1,102 credits)'. It would cost 1,102"): a purchase the treasury alone stops is said at its whole price, with
+    /// what the house can pay for now; one the merchants or the law stop says how many of them could be had, and why.</summary>
+    public static string PreviewSays(World w, TradeRules t, StandingOrder o)
+    {
+        var (units, exact, why) = Preview(w, t, o); string verb = o.Sell ? "fetch" : "cost";
+        if (units >= o.Units) return $"At this year's price it would {verb} {Money.Exact(exact)}.";
+        if (!o.Sell && MarketSystem.QuoteBuy(w, t, o.HouseId, o.Good, o.Units) is { Exact: > 0 } full)   // a price there is: only the treasury stands in the way
+            return units > 0 ? $"At this year's price all {o.Units} would cost {Money.Exact(full.Exact)}; the house can pay for {units} of them now, {Money.Exact(exact)}."
+                             : $"At this year's price it would cost {Money.Exact(full.Exact)}; the house cannot pay it now.";
+        return units > 0 ? $"At this year's price {units} of {o.Units} would {verb} {Money.Exact(exact)}: {why}."
+                         : $"At this year's price it would {(o.Sell ? "sell" : "buy")} nothing: {why}.";
+    }
+
     /// <summary>What a house's standing orders will add and take in the year ahead, one line each: the good in, the credits out (a
     /// purchase), or the other way (a sale): the credits as the lot is paid, in the books' hundreds with the single credits beside them
     /// in <see cref="Resources.Coin"/> (negative for a purchase), so the forecast is the lot to the credit.</summary>

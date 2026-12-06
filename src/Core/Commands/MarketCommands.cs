@@ -12,6 +12,9 @@ public sealed class BuyGoodCommand : ICommand
     public BuyGoodCommand(string actorId, string good, int units, TradeRules trade) { ActorId = actorId; _good = good; _units = Math.Max(1, units); _trade = trade; }
     public string ActorId { get; }
     public string Describe() => $"buy {_units} {Resource.Label(_good)}";
+    /// <summary>In the player's words, with the price the plate showed and the treasury is charged, to the single credit (round 1, K-09:
+    /// "one price, the price charged"): said before it is done, so it is this order's own price.</summary>
+    public string Said(World w) => Quote(w) is { Refusal: null } q ? $"buy {_units} {Resource.Label(_good)} for {Money.Exact(q.Exact)} credits" : Describe();
     private string? HouseOf(World w) => w.Char(ActorId) is { Alive: true } c ? c.HouseId : null;
     public TradeQuote Quote(World w) => HouseOf(w) is { } h ? MarketSystem.QuoteBuy(w, _trade, h, _good, _units) : new TradeQuote(0, 0, "no house");
     public int Cost(World w) => Quote(w).Credits;
@@ -27,6 +30,8 @@ public sealed class SellGoodCommand : ICommand
     public SellGoodCommand(string actorId, string good, int units, TradeRules trade) { ActorId = actorId; _good = good; _units = Math.Max(1, units); _trade = trade; }
     public string ActorId { get; }
     public string Describe() => $"sell {_units} {Resource.Label(_good)}";
+    /// <summary>In the player's words, with what the sale fetches to the single credit (K-09).</summary>
+    public string Said(World w) => Quote(w) is { Refusal: null } q ? $"sell {_units} {Resource.Label(_good)} for {Money.Exact(q.Exact)} credits" : Describe();
     private string? HouseOf(World w) => w.Char(ActorId) is { Alive: true } c ? c.HouseId : null;
     public TradeQuote Quote(World w) => HouseOf(w) is { } h ? MarketSystem.QuoteSell(w, _trade, h, _good, _units) : new TradeQuote(0, 0, "no house");
     public string? Refusal(CommandContext ctx) => Quote(ctx.World).Refusal;

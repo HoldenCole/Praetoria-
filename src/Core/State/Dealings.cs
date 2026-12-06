@@ -10,8 +10,11 @@ public sealed class HouseLoan
     /// <summary>What was handed over.</summary>
     public int Lent { get; set; }
     public int RatePct { get; set; }
-    /// <summary>What is still owed.</summary>
+    /// <summary>What is still owed, in the books' hundreds.</summary>
     public int Owed { get; set; }
+    /// <summary>The single credits owed beside <see cref="Owed"/>: interest at the stated rate to the single credit (500 at 10 in the
+    /// hundred owe 550, that is 5 and 50). They are paid with the instalment that clears the debt.</summary>
+    public int OwedCoin { get; set; }
     /// <summary>What falls due each year.</summary>
     public int Instalment { get; set; }
     public int Since { get; set; }
@@ -52,6 +55,8 @@ public sealed class DealingRecord
     public string ToHouseId { get; set; } = "";
     /// <summary>The sum, where there was one (in the books' hundreds).</summary>
     public int Amount { get; set; }
+    /// <summary>The single credits beside the hundreds of <see cref="Amount"/>: a loan's odd interest (550 is 5 and 50).</summary>
+    public int Coin { get; set; }
     /// <summary>The good, where goods changed hands (docs/WEALTH.md, "Trade between houses"); "" otherwise.</summary>
     public string Good { get; set; } = "";
     /// <summary>How many units of it.</summary>

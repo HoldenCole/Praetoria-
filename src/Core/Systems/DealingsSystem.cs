@@ -68,8 +68,8 @@ public sealed class DealingsSystem
     private static string Signed(int n) => n.ToString("+0;-0");
 
     /// <summary>Write down a thing that passed between two houses.</summary>
-    public static void Remember(World w, string kind, string fromHouseId, string toHouseId, int amount = 0) =>
-        w.Dealings.Add(new DealingRecord { Turn = w.Turn, Kind = kind, FromHouseId = fromHouseId, ToHouseId = toHouseId, Amount = amount });
+    public static void Remember(World w, string kind, string fromHouseId, string toHouseId, int amount = 0, int coin = 0) =>
+        w.Dealings.Add(new DealingRecord { Turn = w.Turn, Kind = kind, FromHouseId = fromHouseId, ToHouseId = toHouseId, Amount = amount, Coin = coin });
     public static IEnumerable<DealingRecord> Remembered(World w, string kind, string fromHouseId, string toHouseId) =>
         w.Dealings.Where(d => d.Kind == kind && d.FromHouseId == fromHouseId && d.ToHouseId == toHouseId);
 
@@ -502,7 +502,7 @@ public sealed class DealingsSystem
         if (!LoanSizes.Contains(amount) || !LoanRates.Contains(ratePct)) return "not a sum or a rate that is offered";
         if (SenateActs.LendRefusal(w, mine.Id, ratePct) is { } usury) return usury;   // the cap binds a lender of the Reach, whoever it lends to
         if (WealthSystem.WontTake(w, me!, head) is { } wont) return wont;
-        if (LoanOwedBy(w, theirs!.Id) is { } has) return has.LenderId == mine.Id ? $"they owe you {Money.Credits(has.Owed)} already" : $"they owe {Money.Credits(has.Owed)} to {w.House(has.LenderId)?.Name ?? "another house"}: a second lender wants the first paid";
+        if (LoanOwedBy(w, theirs!.Id) is { } has) return has.LenderId == mine.Id ? $"they owe you {OwedCredits(has)} already" : $"they owe {OwedCredits(has)} to {w.House(has.LenderId)?.Name ?? "another house"}: a second lender wants the first paid";
         if (theirs.Treasury.Credits >= ShortAt) return $"{theirs.Name} is not short of coin: it holds {Money.Held(theirs.Treasury)}, and borrows only under {Money.Show(ShortAt)}";
         if (ratePct > Bears(theirs)) return $"{head.Name} will not pay {ratePct} in the hundred: with {Money.Held(theirs.Treasury)} in hand, {Bears(theirs)} is the most it bears";
         int owed = Lending.Owed(w, amount, ratePct, mine.Id, theirs.Id), income = Income(w, theirs);
@@ -511,20 +511,25 @@ public sealed class DealingsSystem
     }
     public string LendSays(World w, House theirs, int amount, int ratePct)
     {
-        int owed = Lending.Owed(w, amount, ratePct, w.Protagonist?.HouseId ?? "", theirs.Id), each = InstalmentOf(owed);   // the player's house lends
-        return $"{theirs.Name} would owe you {Money.Credits(owed)}, and pay it into your treasury, {Lending.Schedule(owed, each)}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
+        long exact = Lending.OwedExact(w, amount, ratePct, w.Protagonist?.HouseId ?? "", theirs.Id); int owed = (int)(exact / Money.PerUnit), each = InstalmentOf((int)((exact + Money.PerUnit - 1) / Money.PerUnit));   // the player's house lends
+        return $"{theirs.Name} would owe you {Money.Exact(exact)} credits, {Money.Show(amount)} and {Money.Exact(exact - (long)amount * Money.PerUnit)} of interest at {ratePct} in the hundred, and pay it into your treasury, {Lending.Schedule(owed, each, (int)(exact % Money.PerUnit))}, when it has it. Its head would think {Signed(RateRegard(ratePct))} of you for the terms. "
             + "While it owes you it leans your way in the chamber.";
     }
+    /// <summary>What is still owed on a loan between houses, to the single credit (500 at 10 in the hundred owe 550: K-14).</summary>
+    public static long OwedExact(HouseLoan l) => (long)l.Owed * Money.PerUnit + (l.Owed > 0 ? l.OwedCoin : 0);
+    public static string OwedCredits(HouseLoan l) => Money.Exact(OwedExact(l)) + " credits";
+    /// <summary>The single credits paid with this year's instalment: the odd coin of the interest rides on the payment that clears the debt.</summary>
+    public static int CoinWith(HouseLoan l, int due) => due > 0 && due >= l.Owed ? l.OwedCoin : 0;
     /// <summary>The loan is made: by the player's head, or by another house's steward.</summary>
     public HouseLoan Lend(World w, House lender, House borrower, int amount, int ratePct) => Make(w, lender, borrower, amount, ratePct);
     /// <summary>The loan itself, whoever makes it: the window, a steward, or a report's choice (VoteMarks.Answers, lend_where_it_matters).</summary>
     public static HouseLoan Make(World w, House lender, House borrower, int amount, int ratePct)
     {
-        lender.Treasury.Credits -= amount; borrower.Treasury.Credits += amount; int owed = Lending.Owed(w, amount, ratePct, lender.Id, borrower.Id);
-        var loan = new HouseLoan { LenderId = lender.Id, BorrowerId = borrower.Id, Lent = amount, RatePct = ratePct, Owed = owed, Instalment = InstalmentOf(owed), Since = w.Turn };
+        lender.Treasury.Credits -= amount; borrower.Treasury.Credits += amount; long exact = Lending.OwedExact(w, amount, ratePct, lender.Id, borrower.Id); int owed = (int)(exact / Money.PerUnit);
+        var loan = new HouseLoan { LenderId = lender.Id, BorrowerId = borrower.Id, Lent = amount, RatePct = ratePct, Owed = owed, OwedCoin = (int)(exact % Money.PerUnit), Instalment = InstalmentOf((int)((exact + Money.PerUnit - 1) / Money.PerUnit)), Since = w.Turn };
         w.HouseLoans.Add(loan); Regard(w, borrower, lender, RateRegard(ratePct), RegardBook.Loan); Count(w, LoansMadeKey); Remember(w, LoanKind, lender.Id, borrower.Id, amount);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} lends {borrower.Name} {Money.Credits(amount)} at {ratePct} in the hundred: {Money.Show(owed)} is owed, {Money.Show(loan.Instalment)} a year.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} lends {borrower.Name} {Money.Credits(amount)} at {ratePct} in the hundred: {Money.Exact(exact)} is owed, {Lending.Schedule(owed, loan.Instalment, loan.OwedCoin)}.");
         return loan;
     }
 
@@ -547,7 +552,7 @@ public sealed class DealingsSystem
             if (lender == null || borrower == null)
             {
                 w.HouseLoans.Remove(l);
-                if (l.LenderId == mine && lender != null) w.Tell("warn", $"The house that owed you {Money.Credits(l.Owed)} is no more, and the debt with it.", "house:ledger");
+                if (l.LenderId == mine && lender != null) w.Tell("warn", $"The house that owed you {OwedCredits(l)} is no more, and the debt with it.", "house:ledger");
                 continue;
             }
             if (!dues.TryGetValue(l, out int paid)) continue;   // made since the year's books were opened: nothing falls due yet
@@ -563,7 +568,7 @@ public sealed class DealingsSystem
             l.Missed += 1;
             if (l.Pressed && l.Missed >= DefaultYears) { Default(w, l, lender, borrower); continue; }
             if (lender.Id == mine)
-                w.Tell("warn", $"{borrower.Name} {(paid > 0 ? $"pays {Money.Credits(paid)} of" : "cannot pay")} this year's {Money.Credits(due)} on what you lent it: {Money.Show(l.Owed)} is still owed. "
+                w.Tell("warn", $"{borrower.Name} {(paid > 0 ? $"pays {Money.Credits(paid)} of" : "cannot pay")} this year's {Money.Credits(due)} on what you lent it: {Money.Exact(OwedExact(l))} is still owed. "
                     + (l.Pressed ? $"You have pressed for it: {Counted.MoreYears(DefaultYears - l.Missed)} of this and it is a default." : "Forgive the rest, or press for it, on its page."), "houses", borrower.Id);
         }
     }
@@ -573,10 +578,10 @@ public sealed class DealingsSystem
     {
         w.HouseLoans.Remove(l); LegitimacyBook.Move(w, borrower, -DefaultLegitimacy, LegitimacyBook.Scandal, $"Defaulted on a loan from {lender.Name}"); Regard(w, lender, borrower, -DefaultRegard, RegardBook.Loan);
         w.WorldCounters[VentureSystem.BadNameKey(borrower.Id)] = Math.Max(w.Counter(VentureSystem.BadNameKey(borrower.Id)), w.Turn + VentureSystem.BadNameYears);
-        Count(w, LoansDefaultedKey); Remember(w, DefaultKind, borrower.Id, lender.Id, l.Owed);
-        w.Log($"{borrower.Name} has defaulted on what it owed {lender.Name}: {Money.Credits(l.Owed)} is written off, and every counting-house in the Reach has heard of it.");
+        Count(w, LoansDefaultedKey); Remember(w, DefaultKind, borrower.Id, lender.Id, l.Owed, l.OwedCoin);
+        w.Log($"{borrower.Name} has defaulted on what it owed {lender.Name}: {OwedCredits(l)} is written off, and every counting-house in the Reach has heard of it.");
         if (lender.Id == w.Protagonist?.HouseId)
-            w.Tell("warn", $"{borrower.Name} has defaulted: the {Money.Credits(l.Owed)} it still owed you is written off. Its standing falls by {DefaultLegitimacy}, and for {Counted.Years(VentureSystem.BadNameYears)} every lender charges it more.", "houses", borrower.Id);
+            w.Tell("warn", $"{borrower.Name} has defaulted: the {OwedCredits(l)} it still owed you is written off. Its standing falls by {DefaultLegitimacy}, and for {Counted.Years(VentureSystem.BadNameYears)} every lender charges it more.", "houses", borrower.Id);
     }
 
     public string? ForgiveRefusal(World w, Character? me, House? theirs)
@@ -589,9 +594,9 @@ public sealed class DealingsSystem
     public static void Forgive(World w, House lender, House borrower)
     {
         var l = LoanBetween(w, lender.Id, borrower.Id); if (l == null) return;
-        w.HouseLoans.Remove(l); Regard(w, borrower, lender, ForgiveRegard, RegardBook.Loan); WealthSystem.OweFor(w, borrower.Id, lender.Id); Count(w, LoansForgivenKey); Remember(w, ForgivenKind, lender.Id, borrower.Id, l.Owed);
+        w.HouseLoans.Remove(l); Regard(w, borrower, lender, ForgiveRegard, RegardBook.Loan); WealthSystem.OweFor(w, borrower.Id, lender.Id); Count(w, LoansForgivenKey); Remember(w, ForgivenKind, lender.Id, borrower.Id, l.Owed, l.OwedCoin);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} forgives {borrower.Name} the {Money.Credits(l.Owed)} it still owed. It is a favour owed.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} forgives {borrower.Name} the {OwedCredits(l)} it still owed. It is a favour owed.");
     }
     public string? PressRefusal(World w, Character? me, House? theirs)
     {
@@ -605,9 +610,9 @@ public sealed class DealingsSystem
     public static void Press(World w, House lender, House borrower)
     {
         var l = LoanBetween(w, lender.Id, borrower.Id); if (l == null) return;
-        l.Pressed = true; Regard(w, borrower, lender, -PressRegard, RegardBook.Loan); Remember(w, PressedKind, lender.Id, borrower.Id, l.Owed);
+        l.Pressed = true; Regard(w, borrower, lender, -PressRegard, RegardBook.Loan); Remember(w, PressedKind, lender.Id, borrower.Id, l.Owed, l.OwedCoin);
         string? mine = w.Protagonist?.HouseId;
-        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} presses {borrower.Name} for the {Money.Credits(l.Owed)} it owes.");
+        if (lender.Id == mine || borrower.Id == mine) w.Log($"{lender.Name} presses {borrower.Name} for the {OwedCredits(l)} it owes.");
     }
 
     // ---------------------------------------------------------------- what lasts
@@ -627,9 +632,9 @@ public sealed class DealingsSystem
                 : $"You owe it a favour, from year {since}. It calls it in on the next motion it moves that does not strike at your house, where it expects your vote; or, short of coin, it asks {Money.Credits(WealthSystem.FavourCredits)}. Uncalled, it is forgotten in year {since + WealthSystem.FavourYears}. While your houses are at war or there is blood between them it is not called, and it is forgotten at the year's end.", "warn");
         }
         if (LoanBetween(w, mine.Id, theirs.Id) is { } lent)
-            Say($"You lent it {Money.Credits(lent.Lent)} in year {lent.Since} at {lent.RatePct} in the hundred: {Money.Show(lent.Owed)} is still owed, {Money.Show(Math.Min(lent.Instalment, lent.Owed))} a year."
+            Say($"You lent it {Money.Credits(lent.Lent)} in year {lent.Since} at {lent.RatePct} in the hundred: {Money.Exact(OwedExact(lent))} is still owed, {Money.Show(Math.Min(lent.Instalment, lent.Owed))} a year."
                 + (lent.Missed > 0 ? $" It has gone {Counted.Years(lent.Missed)} short." : "") + (lent.Pressed ? $" You have pressed for it: {Counted.Years(DefaultYears)} short and it is a default." : ""), lent.Missed > 0 ? "warn" : "");
-        if (LoanBetween(w, theirs.Id, mine.Id) is { } owe) Say($"It lent you {Money.Credits(owe.Lent)} in year {owe.Since}: {Money.Show(owe.Owed)} is still owed.", "warn");
+        if (LoanBetween(w, theirs.Id, mine.Id) is { } owe) Say($"It lent you {Money.Credits(owe.Lent)} in year {owe.Since}: {Money.Exact(OwedExact(owe))} is still owed.", "warn");
         if (theirs.Debt > 0 && theirs.LenderId == mine.Id) Say($"It owes your bank {Money.Credits(theirs.Debt)}.");
         if (mine.Debt > 0 && mine.LenderId == theirs.Id) Say($"You owe its bank {Money.Credits(mine.Debt)}.", "warn");
         if (w.WorldCounters.TryGetValue(PolitySystem.CowedKey(theirs.Id, mine.Id), out int told) && w.Turn - told <= CowedYears)
@@ -650,7 +655,7 @@ public sealed class DealingsSystem
         if (honoured + refused > 0) Say($"Favours it called in: honoured {Counted.Times(honoured)}, refused {Counted.Times(refused)}.", refused > 0 ? "warn" : "good");
         if (Times(FavourKeptKind, theirs.Id, mine.Id) is > 0 and var paid) Say($"Favours it owed you and paid with its vote: {Counted.Times(paid)}.", "good");
         foreach (var d in w.Dealings.Where(d => d.Kind == ForgivenKind && d.FromHouseId == mine.Id && d.ToHouseId == theirs.Id || d.Kind is DefaultKind or RepaidKind && d.FromHouseId == theirs.Id && d.ToHouseId == mine.Id).OrderByDescending(d => d.Turn).Take(3))
-            Say(d.Kind == ForgivenKind ? $"You forgave it {Money.Credits(d.Amount)} in year {d.Turn}." : d.Kind == DefaultKind ? $"It defaulted on {Money.Credits(d.Amount)} it owed you in year {d.Turn}." : $"It paid back in year {d.Turn} the {Money.Credits(d.Amount)} you lent it.", d.Kind == DefaultKind ? "warn" : "");
+            Say(d.Kind == ForgivenKind ? $"You forgave it {Money.Exact((long)d.Amount * Money.PerUnit + d.Coin)} credits in year {d.Turn}." : d.Kind == DefaultKind ? $"It defaulted on {Money.Exact((long)d.Amount * Money.PerUnit + d.Coin)} credits it owed you in year {d.Turn}." : $"It paid back in year {d.Turn} the {Money.Credits(d.Amount)} you lent it.", d.Kind == DefaultKind ? "warn" : "");
         // the names the player wrote down (censured/remember_who_voted, the_motion_thrown_out/note_who_voted)
         foreach (var d in w.Dealings.Where(d => d.Kind is VotedCensureKind or VotedDownKind or VotedAgainstYoursKind && d.FromHouseId == theirs.Id && d.ToHouseId == mine.Id).OrderByDescending(d => d.Turn).Take(3))
             Say(d.Kind == VotedCensureKind ? $"It voted for the censure of your house in year {d.Turn}, and you wrote the name down." : d.Kind == VotedDownKind ? $"It voted your motion down in year {d.Turn}, and you wrote the name down."

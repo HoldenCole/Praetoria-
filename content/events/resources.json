@@ -20,7 +20,7 @@
       "choices": [
         { "id": "raise_skimmers", "requires": [ { "type": "resource", "resource": "credits", "op": "gte", "value": 8 }, { "type": "resource", "resource": "materials", "op": "gte", "value": 4 } ],
           "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -8 }, { "type": "adjustResource", "resource": "materials", "delta": -4 }, { "type": "adjustResource", "resource": "helium3", "delta": 6 },
-            { "type": "log", "text": "{self.name} put the house's own scoops into the giant's clouds. The first six tanks came up before the season turned." } ] },
+            { "type": "log", "text": "{self.name} tried the giant's clouds with the engineers' scoops. Six tanks came up before the season turned; a skimmer fleet of the house's own would bring up more every year." } ] },
         { "id": "sell_the_concession", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 14 }, { "type": "adjustResource", "resource": "influence", "delta": -1 },
             { "type": "log", "text": "{self.name} sold the skimming concession to a consortium for fourteen hundred credits down. Their ramscoops, their fuel, the house's clouds." } ] },
         { "id": "leave_it", "effects": [ { "type": "log", "text": "{self.name} left the giant alone. The clouds will keep." } ] }

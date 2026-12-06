@@ -244,6 +244,8 @@ public sealed class World
     public Marriage? MarriageOf(string characterId) => Marriages.FirstOrDefault(m => m.Has(characterId));
     public List<Company> Companies { get; set; } = new();
     public List<Bond> Bonds { get; set; } = new();
+    /// <summary>The war bonds repaid as this year opened, kept for the year so the Exchange can say so ("repaid 2,200 in year 13").</summary>
+    public List<Bond> BondsRepaid { get; set; } = new();
     public Company? Company(string id) => Companies.FirstOrDefault(c => c.Id == id);
 
     /// <summary>The Reach's markets: commodity prices and the merchants' stocks (docs/ECONOMY_MARKET.md). Null until first reckoned.</summary>

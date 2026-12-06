@@ -145,15 +145,15 @@ public sealed class Economy
         // dividends: what each company declared last year, by the shares held now; and the yearly coupon on the Reach's war bonds
         foreach (var co in world.Companies.OrderBy(c => c.Id, StringComparer.Ordinal))
         {
-            int held = co.HeldBy(houseId); if (held <= 0 || co.LastDividend <= 0 || co.Shares <= 0) continue;
-            int due = co.LastDividend * held / co.Shares; if (due > 0) ledger.Add($"dividend · {co.Name}", "dividend", new Resources { Credits = due });
+            long due = CompanySystem.DividendDue(co, houseId);   // to the single credit, as the Exchange foretells it (K-12)
+            if (due > 0) ledger.Add($"dividend · {co.Name}", "dividend", new Resources { Credits = (int)(due / Praetoria.Core.Money.PerUnit), Coin = (int)(due % Praetoria.Core.Money.PerUnit) });
         }
-        int coupons = world.Bonds.Where(b => b.HolderId == houseId).Sum(b => b.Face * b.YieldPct / 100);
-        if (coupons > 0) ledger.Add("interest on war bonds", "interest", new Resources { Credits = coupons });
+        long coupons = world.Bonds.Where(b => b.HolderId == houseId).Sum(CompanySystem.Coupon);   // 6% of 2,000 is 120, not 100 (K-13)
+        if (coupons > 0) ledger.Add("interest on war bonds", "interest", new Resources { Credits = (int)(coupons / Praetoria.Core.Money.PerUnit), Coin = (int)(coupons % Praetoria.Core.Money.PerUnit) });
         if (world.Bonds.Count > 0 && RegionSystem.CapitalHolder(world)?.Id == houseId)
         {
-            int owed = world.Bonds.Where(b => b.HolderId != houseId).Sum(b => b.Face * b.YieldPct / 100);
-            if (owed > 0) ledger.Add("coupons on the Reach's war bonds", "loan", new Resources { Credits = -owed });
+            long owed = world.Bonds.Where(b => b.HolderId != houseId).Sum(CompanySystem.Coupon);
+            if (owed > 0) ledger.Add("coupons on the Reach's war bonds", "loan", new Resources { Credits = -(int)(owed / Praetoria.Core.Money.PerUnit), Coin = -(int)(owed % Praetoria.Core.Money.PerUnit) });
         }
         // charters received from others' ventures on our worlds
         foreach (var b in world.Businesses.Values.Where(x => x.OwnerId != houseId).OrderBy(x => x.Id, StringComparer.Ordinal))
@@ -185,8 +185,9 @@ public sealed class Economy
         foreach (var l in world.HouseLoans.Where(l => l.Owed > 0 && (l.LenderId == houseId || l.BorrowerId == houseId)).OrderBy(l => l.LenderId, StringComparer.Ordinal).ThenBy(l => l.BorrowerId, StringComparer.Ordinal))
         {
             int due = _dues != null ? _dues.GetValueOrDefault(l) : DealingsSystem.Due(world, l); if (due <= 0) continue;
-            if (l.BorrowerId == houseId) ledger.Add($"instalment to {world.House(l.LenderId)?.Name}", "loan", new Resources { Credits = -due });
-            else ledger.Add($"instalment from {world.House(l.BorrowerId)?.Name}", "interest", new Resources { Credits = due });
+            int coin = DealingsSystem.CoinWith(l, due);   // the odd single credits of the interest, with the payment that clears it (K-14)
+            if (l.BorrowerId == houseId) ledger.Add($"instalment to {world.House(l.LenderId)?.Name}", "loan", new Resources { Credits = -due, Coin = -coin });
+            else ledger.Add($"instalment from {world.House(l.BorrowerId)?.Name}", "interest", new Resources { Credits = due, Coin = coin });
         }
         // standing trade deals between houses (docs/WEALTH.md, "Trade between houses"): the year's goods one way, the credits the other
         foreach (var (source, delta) in HouseTradeSystem.LedgerLines(world, houseId, _deliveries)) ledger.Add(source, HouseTradeSystem.LedgerKind, delta);
@@ -290,12 +291,30 @@ public sealed class Economy
     /// <summary>A venture's earnings this year at this year's prices, in credits: every resource it nets, valued on the market.</summary>
     public int VentureEarnings(World world, Business b) => (int)Math.Round(WorthOf(world, VentureLine(world, b)));
 
-    /// <summary>What a venture is worth (docs/ECONOMY_MARKET.md stage B): six years of its earnings at this year's prices, never less than
-    /// half its book value. A helium skimmer is worth more in a fuel shortage.</summary>
+    /// <summary>What a venture would be worth once it has a record (docs/ECONOMY_MARKET.md stage B): six years of its earnings at this
+    /// year's prices, never less than half its book value. A helium skimmer is worth more in a fuel shortage. Its full worth: what it is
+    /// worth now is <see cref="VentureWorth"/>.</summary>
     public int VentureValue(World world, Business b)
     {
         var def = _ventures.Def(b.Kind); if (def == null) return 0;
         return Math.Max(def.Value(b.Level) * SalvagePct / 100, VentureEarnings(world, b) * EarningsMultiple);
+    }
+
+    /// <summary>Years before a venture is worth what it earns and not what it cost.</summary>
+    public const int Seasoning = 5;
+    /// <summary>What a venture is worth now: the one figure the Exchange's card, its sale, a buyer's bid and the house's wealth all read
+    /// (docs/PERSONA_PLAYTEST.md, round 1, K-05: "three rules for one number"). Its full worth (<see cref="VentureValue"/>), but a venture
+    /// founded lately has no record and is reckoned at what it cost, rising to its full worth over its first <see cref="Seasoning"/>
+    /// years; and one that has gone years without a profit loses a share of what it is worth above its salvage for each of them, as a
+    /// buyer sees it may be wound up. Never less than its salvage, half what it cost.</summary>
+    public int VentureWorth(World world, Business b)
+    {
+        var def = _ventures.Def(b.Kind); if (def == null) return 0;
+        int full = VentureValue(world, b), book = def.Value(b.Level), salvage = book * SalvagePct / 100;
+        int held = world.Turn - b.Founded;
+        int worth = b.Founded <= 0 || held >= Seasoning || full <= book ? full : book + (full - book) * Math.Max(0, held) / Seasoning;
+        if (b.LosingYears > 0 && worth > salvage) worth = salvage + (worth - salvage) * Math.Max(0, VentureSystem.FailsAfter - b.LosingYears) / VentureSystem.FailsAfter;
+        return Math.Max(salvage, worth);
     }
 
     /// <summary>The house head: the protagonist for the player's house, else the head it is recorded as having, or its eldest.</summary>
@@ -334,6 +353,23 @@ public sealed class Economy
     }
 
     public int ProsperityTarget(World world, Holding holding) => Math.Clamp(ProsperityWhy(world, holding).Sum(x => x.by), 0, 100);
+
+    /// <summary>What raising a world's prosperity by <paramref name="points"/> would bring its house in credits over the years it lasts, at
+    /// this year's prices, and how many years that is (docs/PERSONA_PLAYTEST.md, round 1, K-04: "it never says what +15 prosperity is
+    /// worth in credits"). Prosperity scales the credits and materials of the world's own line and of the house's ventures in its system
+    /// (par at 50), so a point is worth a share of what those bring now; the rise is read each year as the year turns and then drifts
+    /// back toward the world's settling point by <see cref="ProsperityStep"/> a year, as it would have without it.</summary>
+    public (double worth, int years) ProsperityWorth(World world, Ledger? ledger, Holding h, int points)
+    {
+        if (points <= 0 || !h.IsPlanet || ledger == null) return (0, 0);
+        double Scaled(Resources r) => Math.Max(0, r.Credits) + Math.Max(0, r.Materials) * WorthOf(world, Resource.Materials);
+        double now = ledger.Lines.Where(l => l.Source == h.Name).Sum(l => Scaled(l.Delta))
+            + world.Businesses.Values.Where(b => b.OwnerId == h.OwnerId && b.SystemId == h.SystemId && b.CompanyId.Length == 0).Sum(b => Scaled(VentureLine(world, b)));
+        int target = ProsperityTarget(world, h), was = h.Prosperity, with = Math.Min(100, h.Prosperity + points), years = 0; double sum = 0;
+        int Drift(int p) => Math.Clamp(p + Math.Clamp(target - p, -ProsperityStep, ProsperityStep), 0, 100);
+        while (with > was && years < 40) { sum += now * (with - was) / Math.Max(1.0, 50 + h.Prosperity); years++; was = Drift(was); with = Drift(with); }
+        return (sum, years);
+    }
 
     /// <summary>What a world's prosperity settles at, cause by cause (docs/PLAYTHROUGH.md, Medium: "why loyalty and prosperity are what
     /// they are"). The target is the sum of these, held between 0 and 100: there is one reckoning, and the screen shows it.</summary>

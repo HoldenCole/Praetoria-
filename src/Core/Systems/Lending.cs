@@ -44,15 +44,22 @@ public static class Lending
     /// <summary>How what is owed is paid off, year by year, in words whose sums add up to it: "400 a year for 6 years, then 200 the
     /// year after" for 2,600 at 400 (not "400 a year for 7 years", which is 2,800: docs/PERSONA_PLAYTEST.md B4); "400 a year for 6
     /// years" when it divides; "200 this year clears it" when one payment does. Every screen that says how a loan is paid says this.</summary>
-    public static string Schedule(int owed, int instalment)
+    public static string Schedule(int owed, int instalment, int coin = 0)
     {
-        if (owed <= 0) return "nothing is owed";
+        if (owed <= 0) return coin > 0 ? $"{Money.Exact(coin)} this year clears it" : "nothing is owed";
         if (instalment <= 0) return "nothing falls due";
-        if (owed <= instalment) return $"{Money.Show(owed)} this year clears it";
+        long Last(int hundreds) => (long)hundreds * Money.PerUnit + coin;   // the odd single credits of the interest ride on the last payment (K-14)
+        if (owed <= instalment) return $"{Money.Exact(Last(owed))} this year clears it";
         int full = owed / instalment, rest = owed % instalment;
+        if (rest == 0 && coin > 0) return full - 1 <= 0 ? $"{Money.Exact(Last(instalment))} this year clears it" : $"{Money.Show(instalment)} a year for {Counted.Years(full - 1)}, then {Money.Exact(Last(instalment))} the year after";
         string each = $"{Money.Show(instalment)} a year for {Counted.Years(full)}";
-        return rest == 0 ? each : $"{each}, then {Money.Show(rest)} the year after";
+        return rest == 0 ? each : $"{each}, then {Money.Exact(Last(rest))} the year after";
     }
+    /// <summary>What is owed on an amount lent between houses, to the single credit: the amount and its interest at the rate, exactly
+    /// (500 at 10 in the hundred owe 550, not 600: docs/PERSONA_PLAYTEST.md, round 1, K-14). Under the Usury Law no more than the cap.</summary>
+    public static long OwedExact(int amount, int ratePct) => (long)amount * Money.PerUnit + (long)amount * ratePct;
+    public static long OwedExact(World w, int amount, int ratePct, string lenderId, string borrowerId) =>
+        SenateActs.LoanCap(w, lenderId, borrowerId) is > 0 and var cap ? (long)amount * Money.PerUnit + Math.Min((long)amount * ratePct, (long)amount * cap) : OwedExact(amount, ratePct);
     /// <summary>What a house pays this year on what it owes.</summary>
     public static int InstalmentOf(House h, FinanceRules f) => h.Debt <= 0 ? 0 : Math.Min(h.Debt, h.LoanInstalment > 0 ? h.LoanInstalment : f.LoanInstalment);
     /// <summary>What a house pays this year on what it owes, in the world as it stands: nothing while a moratorium on debts is in force (docs/EDICTS.md).</summary>
