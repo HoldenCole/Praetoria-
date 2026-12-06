@@ -1306,7 +1306,10 @@ under way.
 ### The pace (I-07)
 A month on a main lane, six weeks on a common one, four months on a hard one (content/fleets/rules.json), sailed half a month at
 a time. Four jumps take a season or two, and about ten cross the Reach in a year. Before: four, six and twelve months a jump, so
-four jumps took sixteen to twenty-four months.
+four jumps took sixteen to twenty-four months. A house war's length is still set by the siege clock and the suing for peace ("The
+pace of a house war", above): a besieger now comes to the world inside the year it sails, and the clock of two or three years runs
+from there. Measured with `praetoria simulate --scenario all --seeds 2` (which ran `the_fallen_house`, 40 years a run): 106 house wars
+ended, lasting 8.8 years on average, the longest 25.
 
 ### The card, the admiral and the yard
 - **Keep and fuel on the card** (I-10). Each fleet card reads its keep from the ledger's own line for it, to the single credit
