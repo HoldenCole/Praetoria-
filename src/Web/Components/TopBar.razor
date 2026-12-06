@@ -18,9 +18,10 @@
    three, the year's pools) split by brass studs, each stock an icon, a figure and the year's change with its name under them in small
    muted letters (the persona playtest, wish 11: "Credits", "Clout", "Actions"; Core's FigureWords), its breakdown in the tooltip;
    at the right Undo, the date plate (the year in Roman numerals, the era and the generation; it opens the year in brief) and the
-   menu roundel (Save, Saves, Export, Options, Help, Quit; Esc opens it). Under 1500 of the interface's pixels (ui-w1500), the strategic
-   well and the pools fold into one "pools" plate that opens them below it, the yearly changes and the names under the figures go to
-   the tooltips (the opened plate keeps its names), and the date plate loses its second line. *@
+   menu roundel (Save, Saves, Export, Options, Help, Quit; Esc opens it). As the figures grow and the room shrinks (js/shell.js, the
+   persona loop G-04) the bar first tightens, then goes to two rows, every name and yearly change and the pools kept on it; only a
+   screen too narrow for two rows folds the strategic well and the pools into one "pools" plate that opens them below it, the yearly
+   changes and the names under the figures going to the tooltips (the opened plate keeps its names). *@
 <header class="topbar @(MenuOpen ? "menu-open" : "") @(_more ? "more-open" : "")" style="--accent:@house.AccentColor">
     <div class="tb-ruler">
         <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Alive="@p.Alive" Accent="@house.AccentColor" Size="70" Height="88" />
@@ -40,7 +41,7 @@
         @Res("exotics", "steel", t.Exotics, fc?.Exotics, "[exotics] Exotics\nRare finds; sell dear or study them." + Ahead(ya, Resource.Exotics, t))
         @* which year the small figures belong to, in words on the bar and not only in the tooltips (docs/STEAM_REVIEW.md 8): the year
            ahead, before anything you do in it. The year just ended is the year in brief's. *@
-        <span class="tb-ahead" data-year-ahead="@w.Turn" title="@($"[sundial] The year ahead\nThe small figure beside each store is the year ahead: what the turn at the end of year {Roman(w.Turn)} will add to it or take from it, before anything you do in it. Hover a store for every line of it.{(w.Turn > 1 ? $"\nThe year just ended, year {Roman(w.Turn - 1)}, with what you did in it, is in the year in brief: the date plate opens it." : "")}")"><b>The year</b><i>ahead</i></span>
+        <span class="tb-ahead" data-year-ahead="@w.Turn" title="@($"[sundial] The year ahead\nThe small figure beside each store is the year ahead: what the turn at the end of year {Roman(w.Turn)} will add to it or take from it, before anything you do in it, green for a gain and red for a loss. Hover a store for every line of it. Beside influence, actions and agents it is what comes back to them when the next year begins.{(w.Turn > 1 ? $"\nThe year just ended, year {Roman(w.Turn - 1)}, with what you did in it, is in the year in brief: the date plate opens it." : "")}")"><span class="tb-key" aria-hidden="true"><b class="up">+</b><b class="sl">/</b><b class="down">−</b></span><i class="tb-l">Year ahead</i></span>
     </div>
     <div class="tb-pools-wrap">
     <button class="tb-more-btn" data-pools title="The strategic three and the year's pools: what you can do this year" aria-expanded="@_more" @onclick="TogglePools"><Icon Name="helium3" Tone="steel" Size="18" /><Icon Name="public-speaker" Tone="ivory" Size="18" /><span>Pools</span><Icon Name="chev" Tone="brass" Size="10" Class="tb-chev" /></button>
@@ -53,9 +54,10 @@
         </div>
         <i class="stud"></i>
         <div class="well tb-pools @(fullLines.Count > 0 ? "full" : "")" title="@("What you can do this year: treasury actions, influence and agents. Reading is free; acting spends them, and they come back each year, to no more than " + pools.Cap + " each." + string.Concat(fullLines.Select(l => "\n" + l)))">
-            <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Influence</span></span><i class="tb-l">Influence</i></span></span>
-            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a fleet order, or seizing a rank by force). Building and the market do not spend them. They come back each year." + (G.Turn!.TreasuryActionsOfUse ? Full(pools, Pool.Treasury) : "\nThe house has no fleet, so nothing spends them yet."))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Treasury</span></span><i class="tb-l">@(pools.Treasury == 1 ? "Action" : "Actions")</i></span></span>
-            <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Agents</span></span><i class="tb-l">@(pools.Agents == 1 ? "Agent" : "Agents")</i></span></span>
+            @* each pool with what comes back to it next year beside it (G-05), "+2", and in its tooltip in words, "+2 next year, to 6" *@
+            <span class="res pool inf" title="@("Influence this year: what you can do in politics before the year ends. Every button that says 'N influence' spends this. It comes back each year, and is not the clout the house keeps in store (at the left)." + Refill(pools, Pool.Influence) + Full(pools, Pool.Influence))"><Icon Name="public-speaker" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Influence</span>@RefillFig(pools, Pool.Influence)</span><i class="tb-l">Influence</i></span></span>
+            <span class="res pool tre" title="@("Treasury actions this year: orders that take the house's officers (a fleet order, or seizing a rank by force). Building and the market do not spend them. They come back each year." + Refill(pools, Pool.Treasury) + (G.Turn!.TreasuryActionsOfUse ? Full(pools, Pool.Treasury) : "\nThe house has no fleet, so nothing spends them yet."))"><Icon Name="scroll-quill" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Treasury</span>@RefillFig(pools, Pool.Treasury)</span><i class="tb-l">@(pools.Treasury == 1 ? "Action" : "Actions")</i></span></span>
+            <span class="res pool agt" title="@("Agents this year: people you can send on quiet business. They come back each year." + Refill(pools, Pool.Agents) + Full(pools, Pool.Agents))"><Icon Name="cowled" Tone="ivory" Size="21" /><span class="tb-vl"><span class="tb-vd"><span class="v">@pools.Agents</span>@RefillFig(pools, Pool.Agents)</span><i class="tb-l">@(pools.Agents == 1 ? "Agent" : "Agents")</i></span></span>
         </div>
     </div>
     </div>
@@ -103,6 +105,14 @@
 
     /// <summary>A pool that is full, on its tooltip's own line: next year's refill would be lost (docs/QOL_PLAYTEST.md, item 6).</summary>
     private static string Full(ActionPools pools, string pool) => pools.FullLine(pool) is { } l ? "\n" + l : "";
+    /// <summary>A pool's refill on its tooltip's own line (G-05): "+2 next year, to 6", with the rule it comes from.</summary>
+    private static string Refill(ActionPools pools, string pool) => $"\n{Cap(pools.RefillSays(pool))}. It comes back by {pools.RegenOf(pool)} a year, to no more than {pools.Cap}.";
+    /// <summary>A pool's refill as the small figure beside it, "+2", as a store's year ahead is; nothing when nothing comes back.</summary>
+    private static RenderFragment RefillFig(ActionPools pools, string pool) => __builder =>
+    {
+        int by = pools.NextYear(pool) - pools.Get(pool);
+        if (by != 0) { <small class="d @(by > 0 ? "up" : "down")" data-refill="@by">@(by > 0 ? "+" + by : "−" + -by)</small> }
+    };
     private static string Nth(int n) => n % 100 is 11 or 12 or 13 ? n + "th" : (n % 10) switch { 1 => n + "st", 2 => n + "nd", 3 => n + "rd", _ => n + "th" };
     /// <summary>The generation as a word on the date plate: "second head", up to the twelfth; past it, the figure.</summary>
     private static string Ordinal(int n) => n >= 1 && n <= 12 ? new[] { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth" }[n - 1] : Nth(n);

@@ -279,3 +279,19 @@
 :root.alerts-under .gs-shell.game:has(.aim-plate) .alerts-row { left: var(--free-l); top: calc(var(--aim-b, 0px) + .5333rem); justify-content: flex-start; padding-left: .8rem; }
 /* the staff's estimate under the way to the picked world: readiness on arrival and what the voyage burns (docs/MILITARY.md) */
 .order-bar .ob-est { margin-top: .2rem; max-width: 44rem; font-size: .8667rem; color: var(--ink-mute); }
+
+/* ==== round 1 of the persona loop, the look (G) ==== */
+/* a system's name placed round its star by js/space.js (G-01): under it, over it, or beside it; beside the star the name's first line
+   is level with the star and the holding's line keeps to the star's side */
+.sys-label[data-side="right"] { justify-content: flex-start; } .sys-label[data-side="right"] .hn { text-align: left; }
+.sys-label[data-side="left"] { justify-content: flex-end; } .sys-label[data-side="left"] .hn { text-align: right; }
+.sys-label .hn { display: block; }
+/* the breadcrumb of the close map stands under the aim and the alerts, measured (js/shell.js layout), never under them (G-02) */
+.gs-shell.game .galaxy .crumbs { top: max(calc(var(--top) + 3.9rem), var(--crumbs-top, 0px)); }
+/* the hint to send a fleet (G-08): a plate of its own at the foot of the free map with a close, shown until a fleet has been sent once
+   (or it is closed), and never while a window lies over the map; the legend, opened, still carries it */
+.galaxy .legend .hint { display: inline-flex; align-items: center; gap: .6rem; }
+.galaxy .legend .hint .hint-x { flex: none; display: grid; place-items: center; width: 1.4667rem; height: 1.4667rem; margin-left: auto; padding: 0; border: 1px solid rgba(201,162,74,.35); border-radius: 2px;
+  background: rgba(10,12,17,.6); cursor: pointer; } .galaxy .legend .hint .hint-x:hover { border-color: var(--brass); }
+.gs-shell.game.in-window:not(.legend-on) .galaxy .legend:has(.hint) { display: none; }
+.gs-shell.game:not(.legend-on) .galaxy .legend:has(.hint) { min-width: min(24rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--edge) - var(--ey-out, 0px) - 1.6rem)); }

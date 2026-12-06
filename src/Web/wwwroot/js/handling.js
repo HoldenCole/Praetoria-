@@ -39,6 +39,15 @@
   on('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
   for (const g of ['gesturestart', 'gesturechange']) on(g, e => e.preventDefault(), { passive: false });   // Safari's pinch
 
+  // a thing that acts as a button without being one (a clickable row of a list: Components/Ui/Row.razor gives it role="button" and a
+  // place in the Tab order) is pressed by Enter and Space as a button is, and Space does not scroll the list under it (the persona
+  // loop, G-21: the shipyard's yards could not be reached by Tab)
+  on('keydown', e => {
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const t = e.target; if (!t || !t.matches || !t.matches('[role="button"][tabindex]') || /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    e.preventDefault(); t.click();
+  });
+
   const zoom = new Set(['+', '=', '-', '_']), browserKeys = new Set(['f', 'g', 'o', 'p', 's']), fKeys = new Set(['F1', 'F3', 'F7']);
   on('keydown', e => {
     if (fKeys.has(e.key)) { e.preventDefault(); return; }   // the browser's help, find next, caret browsing
