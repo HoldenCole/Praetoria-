@@ -25,6 +25,8 @@ public static class ChipLines
         bool moved = it.Before.Length > 0 && it.After.Length > 0 && it.Before != it.After;
         if (it.Kind.StartsWith("skill:", StringComparison.Ordinal) && moved) return $"{word}, {it.Before} to {it.After}";
         if (it.Kind == "career" && moved) return "to " + it.After;
+        // what one person thinks of another: "−6 regard of Tarquin Serval" (the persona playtest, round 2, M-19)
+        if (it.Kind.StartsWith(ChoiceStakes.RegardOf, StringComparison.Ordinal) && word.Length > 0) return $"{word} of {w?.Char(it.Kind[ChoiceStakes.RegardOf.Length..])?.Name ?? "another"}";
         // a figure held at its floor or its top says so beside it: "−7 strain, all you have" (the persona playtest, round 2, M-13)
         foreach (var note in CapNotes) if (it.Words.EndsWith(note, StringComparison.Ordinal)) return word + note;
         return word;

@@ -490,4 +490,59 @@ public class R2PeopleMTests
         Assert.Contains("materials, and the house has 0", held.says);
         Assert.DoesNotContain("yields credits", held.says);
     }
+
+    // ---------------- M-19: everyone a courtship or kin answer says is glad or hurt has a chip ----------------
+
+    private static readonly System.Text.RegularExpressions.Regex Feeling = new(@"\b(glad|pleased|content|angry|hurt|forgive|slight|the worse|the better|disappointed|grateful|delighted|furious|resent|will not forget|offended|insulted|flattered|happy|unhappy|bitter|proud)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    [Fact]
+    public void Everyone_a_courtship_or_kin_answer_says_is_glad_or_hurt_has_a_chip_and_the_result_says_it_too()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var spouse = DynastySystem.Spouse(w, me);
+        if (spouse == null) { spouse = Person(w, Other(w, mine), "the_spouse", me.Sex == "female" ? "male" : "female", 35); CourtshipSystem.Wed(w, me, spouse, CourtshipSystem.Love, log: false); }
+        w.MarriageOf(me.Id)!.Warmth = 50;
+        string root = ContentLocator.FindContentDir(); int named = 0;
+        foreach (var area in new[] { "courtship", "kin" })
+        {
+            var ids = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(root, "text", area + ".json")), "\"id\": \"(\\w+)\"").Select(m => m.Groups[1].Value);
+            foreach (var ev in ids.Select(id => Content.Event(id)).Where(e => e != null).Select(e => e!))
+            {
+                // every role a person of the house (a child a child), the spouse your own
+                var binding = new Binding(me.Id); int n = 0;
+                foreach (var role in ev.Roles.Where(r => r.Name != "self"))
+                    binding = binding.With(role.Name, role.Name == "spouse" ? spouse!.Id : Person(w, mine, $"m19_{ev.Id}_{role.Name}", n++ % 2 == 0 ? "female" : "male", role.Name == "child" ? 6 : 30).Id);
+                var ectx = new EvalContext(w, binding, TestContent.Rng(), Content);
+                var text = Content.Text(ev.Id);
+                foreach (var choice in ev.Choices)
+                {
+                    if (text == null || !text.Choices.TryGetValue(choice.Id, out var words)) continue;
+                    var chips = ChoiceStakes.Items(choice, ectx, me);
+                    foreach (var sentence in System.Text.RegularExpressions.Regex.Split(words, @"(?<=[.!?])\s+").Where(s => Feeling.IsMatch(s)))
+                        foreach (var role in System.Text.RegularExpressions.Regex.Matches(sentence, @"\{(\w+)\.\w+\}").Select(m => m.Groups[1].Value).Distinct().Where(r => r != "self" && binding.TryGet(r, out _)))
+                        {
+                            binding.TryGet(role, out var pid); named++;
+                            Assert.True(chips.Any(c => c.PersonId == pid || c.Kind == ChoiceStakes.RegardOf + pid), $"{ev.Id}/{choice.Id}: \"{sentence}\" names {role} with no chip of {role}'s");
+                        }
+                }
+            }
+        }
+        Assert.True(named >= 8, $"only {named} named");
+
+        // the result says it too: the spouse's warmth, and what one of the house thinks of another
+        var fostering = Content.Event("the_other_family_asks_for_the_child")!;
+        var child = Person(w, mine, "m19_child", "female", 6); var inLaw = Person(w, Other(w, mine), "m19_in_law", "male", 55);
+        var fctx = new EvalContext(w, new Binding(me.Id).With("spouse", spouse!.Id).With("child", child.Id).With("in_law", inLaw.Id), TestContent.Rng(), Content);
+        var before = Changes.Take(w, Content);
+        foreach (var e in fostering.Choice("keep_them_home")!.Effects) e.Apply(fctx);
+        var warmth = Changes.Since(w, Content, before).Single(i => i.Kind == "warmth");
+        Assert.Equal(spouse.Id, warmth.PersonId); Assert.Equal(-3, warmth.Amount); Assert.Equal("warmth", ChipLines.Beside(w, warmth));
+        var lucia = Person(w, mine, "m19_lucia", "female", 30); var tarquin = Person(w, mine, "m19_tarquin", "male", 30);
+        var lctx = new EvalContext(w, new Binding(me.Id).With("other", lucia.Id).With("winner", tarquin.Id), TestContent.Rng(), Content);
+        before = Changes.Take(w, Content);
+        foreach (var e in Content.Event("kin_left_behind")!.Choice("leave_them_to_it")!.Effects) e.Apply(lctx);
+        var between = Changes.Since(w, Content, before).Single(i => i.Kind == ChoiceStakes.RegardOf + tarquin.Id);
+        Assert.Equal(lucia.Id, between.PersonId); Assert.Equal(-6, between.Amount); Assert.Equal($"regard of {tarquin.Name}", ChipLines.Beside(w, between));
+    }
 }

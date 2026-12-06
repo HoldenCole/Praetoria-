@@ -30,6 +30,9 @@ public static class Changes
         internal readonly HashSet<string> Claims = new(StringComparer.Ordinal), Enemies = new(StringComparer.Ordinal), Worlds = new(StringComparer.Ordinal),
             Provinces = new(StringComparer.Ordinal), People = new(StringComparer.Ordinal), Weddings = new(StringComparer.Ordinal);
         internal readonly Dictionary<string, int> Estates = new(StringComparer.Ordinal), Regard = new(StringComparer.Ordinal);
+        /// <summary>What one of the house thinks of another of it, neither the head ("from|to"), and the warmth
+        /// of each marriage of the house ("a|b"): what a scene says moves when it says "Kael is glad" (the persona playtest, round 2, M-19).</summary>
+        internal readonly Dictionary<string, int> Between = new(StringComparer.Ordinal), Warmth = new(StringComparer.Ordinal);
         /// <summary>The loyalty of each fleet of the house, and the lawlessness of each region kept: what a duty's drill or patrol moves
         /// (persona playtest E7: "Nothing that can be counted changed by it" under a tooltip that promised both).</summary>
         internal readonly Dictionary<string, int> Loyalty = new(StringComparer.Ordinal), Lawless = new(StringComparer.Ordinal);
@@ -67,6 +70,8 @@ public static class Changes
         if (content != null) foreach (var e in content.Policies.Estates) p.Estates[e.Id] = PolicySystem.Approval(w, house.Id, e.Id);
         p.Trust = LadderSystem.Trust(w);
         foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
+        foreach (var r in w.Relationships) if (Between(w, house.Id, me.Id, r)) p.Between[r.FromId + "|" + r.ToId] = r.Disposition;
+        foreach (var m in w.Marriages) if (w.Char(m.A)?.HouseId == house.Id || w.Char(m.B)?.HouseId == house.Id) p.Warmth[m.A + "|" + m.B] = m.Warmth;
         foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
         foreach (var (id, rs) in w.Regions) { p.Lawless[id] = rs.Lawlessness; p.Allegiance[id] = rs.Allegiance; }
         return p;
@@ -206,8 +211,29 @@ public static class Changes
             regard.Add(new StakeItem("regard", "shaking-hands", d, Sign(d), who.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(was), Counted.Figure(r.Disposition), who.Id));
         }
         items.AddRange(regard.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal));
+        // the warmth of a marriage of the house, and what one of the house thinks of another: "Kael Rourke +6 warmth", "Lucia Serval −6 regard
+        // of Tarquin Serval" (the persona playtest, round 2, M-19: "Kael glad/not glad in text, no chip for Kael")
+        foreach (var m in w.Marriages)
+        {
+            if (!b.Warmth.TryGetValue(m.A + "|" + m.B, out var was) || m.Warmth == was || w.Char(m.A) is not { } a || w.Char(m.B) is not { } c) continue;
+            int d = m.Warmth - was; var ours = a.Id == me.Id || c.Id == me.Id ? me : a.HouseId == house.Id ? a : c; var mate = ours.Id == a.Id ? c : a;
+            items.Add(new StakeItem("warmth", "marriage", d, Sign(d), (ours.Id == me.Id ? "Your marriage to " : ours.Name + "'s marriage to ") + mate.Name + " the " + (d > 0 ? "warmer" : "colder") + ": warmth " + Sign(d), d > 0,
+                Num(was), Num(m.Warmth), ours.Id == me.Id ? mate.Id : ours.Id));
+        }
+        var between = new List<StakeItem>();
+        foreach (var r in w.Relationships)
+        {
+            if (!Between(w, house.Id, me.Id, r)) continue;
+            int was = b.Between.TryGetValue(r.FromId + "|" + r.ToId, out var v) ? v : 0, d = r.Disposition - was; if (d == 0 || w.Char(r.FromId) is not { } who || w.Char(r.ToId) is not { } whom) continue;
+            between.Add(new StakeItem(ChoiceStakes.RegardOf + whom.Id, "shaking-hands", d, Sign(d), $"{who.Name} thinks {(d > 0 ? "better" : "worse")} of {whom.Name}", d > 0, Counted.Figure(was), Counted.Figure(r.Disposition), who.Id));
+        }
+        items.AddRange(between.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal).ThenBy(x => x.Kind, StringComparer.Ordinal));
         return items;
     }
+    /// <summary>Whether a regard is one a result names between two others: both of the house, neither of them the head, both living. Only the
+    /// house's own, so that a wedding's new kin do not crowd the box.</summary>
+    private static bool Between(World w, string houseId, string headId, Relationship r) =>
+        r.FromId != headId && r.ToId != headId && r.FromId != r.ToId && w.Char(r.FromId) is { Alive: true } f && w.Char(r.ToId) is { Alive: true } t && f.HouseId == houseId && t.HouseId == houseId;
 
     /// <summary>What a region's lawlessness was before anything kept it: where RegionSystem.StateOf starts it, read without keeping it.</summary>
     internal static int LawlessAtStart(World w, string id) =>

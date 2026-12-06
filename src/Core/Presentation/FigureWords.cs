@@ -64,7 +64,7 @@ public static class FigureWords
             case "estate": return EstateWord(it);
             case "loyalty": return "loyalty";
             case "lawlessness": return "lawlessness";
-            case "regard": return "regard";
+            case "regard": case "regard_of": return "regard";
             case "warmth": return "warmth";
             case "venture": return "a year";
             case "front": return tail == "power" ? "power in battle" : "";

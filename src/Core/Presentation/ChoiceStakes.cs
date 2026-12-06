@@ -14,6 +14,9 @@ public static class ChoiceStakes
     private static string Signed(int n) => (n > 0 ? "+" : "−") + Math.Abs(n);
     /// <summary>What a change to a figure held between <paramref name="lo"/> and <paramref name="hi"/> will really move it by, and the chip's
     /// figure: "−12", or "−7, all you have" where there is only 7 to take, or "+3, to the most" where it would pass the top.</summary>
+    /// <summary>The kind of a chip for what one person thinks of another, neither of them the player: "regard_of:{whom}".</summary>
+    public const string RegardOf = "regard_of:";
+
     public static (int by, string figure) Capped(int delta, int now, int lo, int hi)
     {
         int by = Math.Clamp(now + delta, lo, hi) - now;
@@ -122,6 +125,16 @@ public static class ChoiceStakes
                         Counted.Figure(now), Counted.Figure(after), who.Id));
                     break;
                 }
+                // what one person thinks of another, neither of them you, when an answer says it moves ("Lucia will think the worse of
+                // Tarquin"): a chip with the face of the one who thinks it (the persona playtest, round 2, M-19)
+                case AdjustRelationshipEffect a when a.Delta != 0 && ctx.Binding.TryGet(a.From, out var from2) && ctx.Binding.TryGet(a.To, out var to2) && from2 != player.Id && to2 != player.Id && from2 != to2
+                                                     && ctx.World.Char(from2) is { } thinker && ctx.World.Char(to2) is { } of:
+                {
+                    int now = ctx.World.GetRelationship(thinker.Id, of.Id)?.Disposition ?? 0, after = Math.Clamp(now + a.Delta, -100, 100), moved = after - now;
+                    if (moved != 0) regard.Add(new StakeItem(RegardOf + of.Id, "shaking-hands", moved, Signed(moved), $"{thinker.Name} thinks {(moved > 0 ? "better" : "worse")} of {of.Name}", moved > 0,
+                        Counted.Figure(now), Counted.Figure(after), thinker.Id));
+                    break;
+                }
                 case AdvanceCareerEffect c when Me(c.Role):
                 {
                     string era = ctx.World.Era; int rank = player.CareerRank; int? max = ctx.Content?.Careers.MaxRank(player.CareerTrack);
@@ -164,7 +177,7 @@ public static class ChoiceStakes
                 case MarriageEffect me when me.Warmth != 0 && Me(me.Role) && ctx.World.MarriageOf(player.Id) is { } wed && ctx.World.Char(wed.Other(player.Id)) is { } spouse:
                 {
                     int now = wed.Warmth, after = Math.Clamp(now + me.Warmth, 0, 100), by = after - now;
-                    if (by != 0) other.Add(new StakeItem("warmth", "marriage", by, Signed(by), $"Your marriage to {spouse.Name} the {(by > 0 ? "warmer" : "colder")}", by > 0, now.ToString(), after.ToString(), spouse.Id));
+                    if (by != 0) other.Add(new StakeItem("warmth", "marriage", by, Signed(by), $"Your marriage to {spouse.Name} the {(by > 0 ? "warmer" : "colder")}: warmth {Signed(by)}", by > 0, now.ToString(), after.ToString(), spouse.Id));
                     break;
                 }
                 // one caught stealing who leaves the house's service: the post stands empty (the persona playtest, round 2, M-03)
