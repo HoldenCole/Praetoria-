@@ -400,6 +400,7 @@
 .mil-table.fuel td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 @container mil (max-width: 46rem) {
   .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin-left: var(--g-l); }
+}
 /* ---- the battle window (BattleWindow.razor; docs/MILITARY.md, "A battle in three rounds") ---- */
 .battle-box .box-body { display: flex; flex-direction: column; gap: .8rem; }
 .bt-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .8rem; align-items: center; }
@@ -433,6 +434,7 @@
   .bt-sides { grid-template-columns: 1fr; } .bt-vs { display: none; }
   .bt-side.theirs { flex-direction: row; text-align: left; }
   .bt-turned { grid-template-columns: 1fr; } .bt-face.theirs { flex-direction: row; text-align: left; }
+}
 /* the shipyard (ShipyardBox.razor; the persona playtest, wish 11): a box over the game. The yards as rows, then each class of hull on one
    line: its glyph, its name over what it brings and keeps, its price with a word to each figure, the quantity and the plate; why it
    cannot be laid down here, under it. The fleets to refit the same, and the year's lines at the yards. */
