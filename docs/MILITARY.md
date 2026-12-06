@@ -826,28 +826,34 @@ fought out by the admirals, 4000 battles a row (`TheMeasuredTable`; the holder i
 | hulls | odds | the weaker side wins | the stronger loses | the weaker loses | the weaker withdrew |
 |---|---|---|---|---|---|
 | 6 v 6 | 1:1 | 50.2% | 30% | 30% | 0% |
-| 6 v 5 | 1.2:1 | 1.1% | 22% | 38% | 0% |
-| 6 v 4 | 1.5:1 | 0.0% | 16% | 48% | 3% |
-| 8 v 4 | 2:1 | 0.0% | 9% | 62% | 44% |
-| 6 v 3 | 2:1 | 0.0% | 5% | 59% | 44% |
-| 12 v 6 | 2:1 | 0.0% | 11% | 67% | 44% |
+| 6 v 5 | 1.2:1 | 23.2% | 22% | 38% | 0% |
+| 6 v 4 | 1.5:1 | 6.4% | 16% | 48% | 3% |
+| 8 v 4 | 2:1 | 0.2% | 9% | 62% | 44% |
+| 6 v 3 | 2:1 | 0.2% | 5% | 59% | 44% |
+| 12 v 6 | 2:1 | 0.1% | 11% | 67% | 44% |
 | 6 v 2 | 3:1 | 0.0% | 0% | 67% | 62% |
 | 9 v 3 | 3:1 | 0.0% | 1% | 74% | 61% |
 | 12 v 4 | 3:1 | 0.0% | 3% | 76% | 61% |
 
-The losses are the share of each side's hulls. With the sinking by the blow (round 1, D-02) the battle left to the admirals is
-decided by the hulls: at six to five the weaker side holds the field about one time in a hundred, where it was one in six, and the
-stronger loses about a hull in five; at two to one, one in ten; at three to one, next to none. What the weaker side has left is the
+The losses are the share of each side's hulls. **Who holds the field**: the side that did not withdraw; the side with hulls left
+where the other has none; else, where both lines stand after the third round, the side that had the better of the exchange: the one
+that took the less harm in weight (hulls lost, the damage carried on the next, a fallen commander), the holder on a tie. The line
+that bleeds the more gives way, whichever was the larger. With the sinking by the blow (round 1, D-02) and the field given to the
+side with more power left, six hulls against five held the field ninety-nine times in a hundred; the owner's war is "math + skills
++ rng", so since round 1 the field goes by the exchange: at six to five the weaker side holds it about one time in four, at six to
+four one in sixteen, at two to one next to never, at three to one never, and the stronger still loses about a hull in five at six to
+five, one in ten at two to one, next to none at three to one. The battle's record says the exchange in figures where both lines
+stood ("The exchange was House Aurelian's, and House Harrow gives way: House Harrow took 3.2 in weight, House Aurelian 2.4"). What the weaker side has left is the
 cards: a player who reads the other admiral right can still turn a fight of six to five. **The war gamer's check**: six hulls against
 two, 2000 battles in the line, the six win every one and lose no hull (the worst, none), the two lose 1.22 (`TheWarGamersComplaint`). The blind order of battle is gone: the stance is only what an admiral leans to, the player sees a read
 before each round and both cards turned over after it.
 
 **The staff's chance** (`ChanceOf`, used by the Military window's brief, the staff's odds of a voyage and the battle's record) is the
 rounds' own reckoning, not the ratio of power: battles of eight hulls a side fought out at each ratio from 1 to 4, 600 a ratio, once,
-by a fixed seed, kept rising, and read the same from either side (one side's chance is a hundred less the other's). It is steep, as
-the table is: 50 at even, 87 at 1.1 to 1, 99 from 1.2. Since round 1 (D-04) each side's weight is taken by what its admiral's tactics
-over the other's add to every blow (3% a point), so "99 in 100 for 15.9 against 12.2, my tactics 1 against their 7" is now 15.9
-against 14.4, 87 in 100. A battle won against these odds says so in its record ("The weaker side won: at these odds that happens N
+by a fixed seed, kept rising, and read the same from either side (one side's chance is a hundred less the other's). It follows the
+table: 50 at even, 68 at 1.1 to 1, 79 at 1.2, 89 at 1.4, 95 at 1.5, 99 from 2. Since round 1 (D-04) each side's weight is taken by
+what its admiral's tactics over the other's add to every blow (3% a point), so "15.9 against 12.2, my tactics 1 against their 7" is
+15.9 against 14.4, 69 in 100. A battle won against these odds says so in its record ("The weaker side won: at these odds that happens N
 times in 100").
 
 ### The player's battles: joined, then fought

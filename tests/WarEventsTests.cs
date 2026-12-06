@@ -334,8 +334,10 @@ public class WarEventsTests
     {
         var (w, fs) = BattleAtGreywater(); w.Fleets["fleet_harrow_main"].Strength = 14;
         // Moved from 0.3 to 0.31: the battle is fought in rounds from a seed drawn from this value, and at 0.3 the beaten admiral falls
-        // and is killed in a round (docs/MILITARY.md, "A battle in three rounds"); at 0.31 the attacker still carries the day and the admiral lives
-        fs.ResolveBattles(w, new Fixed(0.31));
+        // and is killed in a round (docs/MILITARY.md, "A battle in three rounds"); at 0.31 the attacker still carries the day and the admiral lives.
+        // Then to 0.35 when the line that bleeds the more gave way (round 1): at 0.31 the holder had the better of the exchange; at 0.35 the
+        // attacker carries it at every strength from 14 to 20, and nobody is taken
+        fs.ResolveBattles(w, new Fixed(0.35));
         Assert.Equal(Theirs, Assert.Single(fs.LastBattles).Winner);
         Assert.Contains(FleetSystem.InTheBattleChar, w.Char("voss_officer")!.Flags);
         Assert.Contains(FleetSystem.InALostBattleChar, w.Char("voss_officer")!.Flags); Assert.DoesNotContain(FleetSystem.InAWonBattleChar, w.Char("voss_officer")!.Flags);
@@ -608,4 +610,5 @@ public class WarEventsTests
         w = Base(); w.Char("harrow_drusus")!.Flags.Add(NationSystem.SackerChar); w.WorldFlags.Add("world_sacked"); Take(w, "plunder_on_the_exchange", "put_money_into_the_next_raid");
         Assert.False(IsEligible(w, "a_scandal_in_the_accounts")); w.WorldFlags.Add(NationSystem.WarOverFlag); Assert.True(IsEligible(w, "a_scandal_in_the_accounts"));
     }
+
 }

@@ -14,7 +14,8 @@ public static class BattleProse
     /// <summary>The rule a round's losses follow, for the hover beside them.</summary>
     public const string Rule = "A blow is the side's weight now × its card's strike × the edge (30% either way) × its admiral's tactics over the other's (3% a point) × the dice. "
         + "What strikes home is the blow × what the other side's card takes of it (the press and boarding take 1.2 of it, the line and torpedoes all of it, skirmish 0.7, withdrawing half). "
-        + "Hulls go whole, in the order they are lost, while what struck home and the damage already carried cover their weight; what is left over is carried on the next hull, for the next blow to finish.";
+        + "Hulls go whole, in the order they are lost, while what struck home and the damage already carried cover their weight; what is left over is carried on the next hull, for the next blow to finish. "
+        + "Where both lines stand after the third round, the side that took the more harm in weight gives way, whichever was the larger.";
 
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }
     private static string Pick(BattleWords words, string key, string seed) =>

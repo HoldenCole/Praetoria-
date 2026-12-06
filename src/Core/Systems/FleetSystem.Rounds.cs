@@ -473,16 +473,21 @@ public sealed partial class FleetSystem
             : $"{c.Name} is {(s.Killed ? "killed" : "wounded")}{(next != null ? $", and {next.Name} has the command" : ", and the captains fight on without a commander")}.");
     }
 
-    /// <summary>Who holds the field: the side that did not withdraw; the side with hulls left where the other has none; else the side with
-    /// more power left, the holder on a tie.</summary>
+    /// <summary>Who holds the field: the side that did not withdraw; the side with hulls left where the other has none; else the side that
+    /// had the better of the exchange, doing more harm than it took (in weight: hulls lost, the damage carried, a fallen commander), the
+    /// holder on a tie. The line that bled the more gives way, whichever was the larger: at six hulls against five the weaker side holds the
+    /// field about one time in four, at two to one next to never (round 1: by "more power left" it was one in a hundred at six to five, and
+    /// the owner's war is "math + skills + rng").</summary>
     public static string WinnerOf(JoinedBattle b)
     {
         if (b.Withdrew == "attacker") return b.Defender.HouseId;
         if (b.Withdrew == "defender") return b.Attacker.HouseId;
         if (b.Defender.Left <= 0 && b.Attacker.Left > 0) return b.Attacker.HouseId;
         if (b.Attacker.Left <= 0) return b.Defender.HouseId;
-        return b.Attacker.Power() > b.Defender.Power() ? b.Attacker.HouseId : b.Defender.HouseId;
+        return HarmTaken(b.Defender) > HarmTaken(b.Attacker) ? b.Attacker.HouseId : b.Defender.HouseId;
     }
+    /// <summary>The harm a side took in a battle, in weight: what it weighed before a shot was fired less what it weighs now.</summary>
+    public static double HarmTaken(BattleSide s) => Math.Max(0, s.Weight() - s.Power());
 
     /// <summary>A round fought by the admirals on both sides.</summary>
     private BattleRound AutoRound(World w, JoinedBattle b)
@@ -554,6 +559,9 @@ public sealed partial class FleetSystem
         string Nm(string h) => w.House(h)?.Name ?? h;
         var notes = new List<string>(b.Notes);
         if (attackerWins ? b.Chance < 40 : b.Chance > 60) notes.Add($"The weaker side won: at these odds that happens {(attackerWins ? b.Chance : 100 - b.Chance)} times in 100");
+        // where both lines stood to the end, the field went by the exchange: said in figures, so a day lost with as many hulls left is not a puzzle
+        if (b.Withdrew.Length == 0 && W.Left > 0 && L.Left > 0)
+            notes.Add($"The exchange was {Counted.Whose(Nm(winner))}, and {Nm(loser)} gives way: {Nm(loser)} took {HarmTaken(L):0.0} in weight, {Nm(winner)} {HarmTaken(W):0.0}. The line that bleeds the more gives way, whichever was the larger");
         if (b.Withdrew.Length > 0) notes.Add(L.Left > 0 ? $"{Nm(loser)} withdrew after round {b.Rounds.Count}, and kept the {Counted.Hulls(L.Left)} left to it"
             : $"{Nm(loser)} tried to break off in round {b.Rounds.Count}, and every hull was lost");
         int winnerLosses = W.Lost, loserLosses = L.Lost;
@@ -751,7 +759,7 @@ public sealed partial class FleetSystem
                 {
                     var b = fs.Sample(ChanceHulls, ChanceRatios[i], ChanceHulls, 1.0, docs[rng.NextInt(0, 3)], docs[rng.NextInt(0, 3)], (ulong)(rng.NextDouble() * 9007199254740992.0));
                     fs.FightOutAlone(b);
-                    bool tie = b.Withdrew.Length == 0 && (b.Attacker.Left <= 0) == (b.Defender.Left <= 0) && Math.Abs(b.Attacker.Power() - b.Defender.Power()) < 1e-9;
+                    bool tie = b.Withdrew.Length == 0 && (b.Attacker.Left <= 0) == (b.Defender.Left <= 0) && Math.Abs(HarmTaken(b.Attacker) - HarmTaken(b.Defender)) < 1e-9;
                     wins += tie ? 0.5 : WinnerOf(b) == b.Attacker.HouseId ? 1 : 0;
                 }
                 t[i] = Math.Max(t[i - 1], wins / ChanceTrials);

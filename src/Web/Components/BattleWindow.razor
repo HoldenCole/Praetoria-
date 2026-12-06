@@ -104,7 +104,7 @@
                             ub += lu; tb += lt;
                         }
                     </ol>
-                    @foreach (var n in rec.Notes.Where(n => n.Contains("withdrew") || n.Contains("break off") || n.Contains("weaker side") || n.Contains("scattered"))) { <p class="bt-note">@(n).</p> }
+                    @foreach (var n in rec.Notes.Where(n => n.Contains("withdrew") || n.Contains("break off") || n.Contains("weaker side") || n.Contains("scattered") || n.StartsWith("The exchange was", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
                 </div>
             }
         </ChildContent>

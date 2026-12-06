@@ -57,6 +57,10 @@ public class WishBattleATests
         // even: a coin, and a third of each line or so
         Assert.InRange(measured[(6, 6)].weakWins, 0.42, 0.58);
         Assert.InRange(measured[(6, 6)].strongLost, 0.2, 0.5);
+        // six to five: the line that bleeds the more gives way, so the weaker side holds the field about one time in four, not one in a hundred
+        // (round 1: by "more power left" it was 1.1%; the owner's war is "math + skills + rng"); six to four, now and then
+        Assert.InRange(measured[(6, 5)].weakWins, 0.15, 0.35);
+        Assert.InRange(measured[(6, 4)].weakWins, 0.02, 0.15);
         // 2:1 and 3:1: the weaker side seldom holds the field, and the stronger pays little for it, less the greater its odds
         foreach (var k in new[] { (8, 4), (6, 3), (12, 6) }) { Assert.True(measured[k].weakWins < 0.05, $"{k}: {measured[k].weakWins}"); Assert.True(measured[k].strongLost < 0.2, $"{k}: {measured[k].strongLost}"); Assert.True(measured[k].weakLost > 2 * measured[k].strongLost); }
         foreach (var k in new[] { (6, 2), (9, 3), (12, 4) }) { Assert.True(measured[k].weakWins < 0.02, $"{k}: {measured[k].weakWins}"); Assert.True(measured[k].strongLost < measured[(6, 3)].strongLost + 0.02); }
