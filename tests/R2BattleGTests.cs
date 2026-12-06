@@ -380,7 +380,7 @@ public class R2BattleGTests
         var won = new BattleRecord { AttackerId = "a", DefenderId = "d", WinnerId = "a", AttackerHulls = 6, DefenderHulls = 6, DefenderLost = 4, AttackerPrizes = 1 };
         Assert.Equal("You hold the field: 3 of theirs sunk, 1 taken; none of yours lost", BattleProse.Summary(won, "a"));
         Assert.Equal("The day is theirs: 3 of yours sunk, 1 taken; none of theirs lost", BattleProse.Summary(won, "d"));   // the viewer's own losses first when beaten
-        Assert.Equal("4 hulls", won.LostSays("d"));   // 3 sunk and 1 taken are the 4 every other screen gives
+        Assert.Equal("4 hulls (3 sunk, 1 taken as a prize)", won.LostSays("d"));   // 3 sunk and 1 taken are the 4 every other screen gives, the parts named (H-03)
         // beaten, with what was left scattered: the figures add up to LostSays's
         var lost = new BattleRecord { AttackerId = "a", DefenderId = "d", WinnerId = "d", AttackerHulls = 6, DefenderHulls = 4, AttackerLost = 3, DefenderLost = 1, Scattered = 3 };
         Assert.Equal("The day is theirs: 3 of yours sunk, 3 scattered; 1 of theirs sunk", BattleProse.Summary(lost, "a"));

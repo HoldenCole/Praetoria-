@@ -276,11 +276,14 @@ public class NavyTests
         Assert.Equal(keep, y.CreditsA); Assert.Equal(tanks - vega.Treasury.Helium3, y.FuelA); Assert.True(y.FuelA > 0); Assert.False(y.SharedA);
         Assert.Equal(0, y.FuelB);                                                              // Corwin had no helium-3 to burn
         string said = WarLedger.Say(w, war, y, "vega");
-        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. You lost {(y.LostA == 0 ? "no hull" : Counted.Hulls(y.LostA))} and sank {y.LostB}.{(y.TakenA > 0 ? $" Your prize crews took {Counted.Hulls(y.TakenA)}." : "")} The score stands 2 to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
+        // the sunk and the taken said apart, as the war's ledger keeps them (round 2, H-03), now the wider dice can leave a prize (G-02)
+        string ours = $"You lost {(y.LostA == 0 ? "no hull" : Counted.Hulls(y.LostA))}";
+        string losses = y.TakenA == 0 ? $"{ours} and sank {y.SunkB}." : $"{ours}.{(y.SunkB > 0 ? $" Of theirs you sank {y.SunkB} and took" : " Of theirs you took")} {Counted.Hulls(y.TakenA)} as {(y.TakenA == 1 ? "a prize" : "prizes")}.";
+        Assert.Equal($"The war with House Corwin, its first year: one battle, and it was won. {losses} The score stands 2 to 0; it was 0 to 0. It cost {Money.Credits(keep)} and {y.FuelA} helium-3.", said);
         Assert.Equal(("good", said), Assert.Single(WarLedger.Brief(w, "vega")));
         // the other side reads the same year its own way, and a house in neither reads both by name
-        Assert.StartsWith($"The war with House Vega, its first year: one battle, and it was lost. You lost {Counted.Hulls(y.LostB)} and sank ", WarLedger.Say(w, war, y, "corwin"));
-        Assert.Contains((y.TakenA > 0 ? $"Theirs took {Counted.Hulls(y.TakenA)} of yours. " : "") + "The score stands 0 to 2; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));   // (the prize line itself: tests/R1BattlesDTests.cs)
+        Assert.StartsWith($"The war with House Vega, its first year: one battle, and it was lost. You lost {Counted.Hulls(y.LostB)}{(y.TakenA > 0 ? $" ({y.TakenA} taken by their prize crews)" : "")}", WarLedger.Say(w, war, y, "corwin"));
+        Assert.Contains("The score stands 0 to 2; it was 0 to 0.", WarLedger.Say(w, war, y, "corwin"));   // the prizes are said in the losses' parts above (H-03; the prize line itself: tests/R1BattlesDTests.cs)
         Assert.StartsWith("The war between House Vega and House Corwin, its first year: one battle, which House Vega won.", WarLedger.Say(w, war, y, "aurelian"));
         Assert.StartsWith("Year 3, its first year: one battle, and it was won.", WarLedger.Say(w, war, y, "vega", named: false));   // closed as year 3 turned into 4, and written under year 3, as the chronicle dates it (C17)
         // closing twice in a year changes nothing, and what happens now is written into the next year's account
