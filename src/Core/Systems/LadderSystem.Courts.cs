@@ -86,13 +86,14 @@ public static partial class LadderSystem
         return (40 + EdictSystem.CourtLean(w) + plead * 6 - defend * 4 > (int)(Hash(d.Id + ":verdict") % 100), held ? "neither free to sell it against such a pleader nor a friend: it will go by who pleads better" : "neither upright nor a friend: it will go by who pleads better");
     }
 
-    /// <summary>Which house a praetor for sale finds for, named, with both treasuries: "the richer house, House Serval (224,000 against
-    /// House Thalen's 9,000)" (persona playtest round 1, H-17: "it never says which house is the richer"). The first wins a tie.</summary>
+    /// <summary>Which house a praetor for sale finds for, named, with both treasuries to the single credit: "the richer house, House Serval
+    /// (224,000 against House Thalen's 9,000)" (persona playtest round 1, H-17: "it never says which house is the richer"). The first wins a
+    /// tie, as the verdict reckons it.</summary>
     public static string RicherHouse(House? first, House? second)
     {
         if (first == null || second == null) return "the richer house";
         var (rich, poor) = first.Treasury.Credits >= second.Treasury.Credits ? (first, second) : (second, first);
-        return $"the richer house, {rich.Name} ({Money.Show(rich.Treasury.Credits)} against {poor.Name}'s {Money.Show(poor.Treasury.Credits)})";
+        return $"the richer house, {rich.Name} ({Money.Held(rich.Treasury)} against {poor.Name}'s {Money.Held(poor.Treasury)})";
     }
 
     /// <summary>The charge is brought and heard. Whichever way it goes, it is not heard twice.</summary>

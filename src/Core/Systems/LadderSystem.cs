@@ -442,12 +442,13 @@ public static partial class LadderSystem
             else if (houses.Count >= 2) { int i = (int)(Hash(b.Id) % (uint)houses.Count); b.HouseA = houses[i].Id; b.HouseB = houses[(i + 1) % houses.Count].Id; }
             var ha = w.House(b.HouseA); var hb = w.House(b.HouseB);
             var open = ha != null && hb != null ? OpenMatters(w, ha, hb) : new List<string>();
+            // against the player's house, only a matter it has not gone to law over lately with anybody: a debt fits only where there
+            // is one now (persona playtest round 1, H-21), so the house that has gone to law over all its matters lately is let be
+            if (mine != null && (b.HouseA == mine || b.HouseB == mine)) open = open.Where(m => !LatelyOver(w, mine, m)).ToList();
             if (open.Count == 0) { b.HouseA = ""; b.HouseB = ""; }   // nothing they could go to law over: the bench sits, and rises
             if (b.HouseA.Length > 0)
             {
-                // against the player's house, a matter it has not gone to law over lately with anybody, where there is one
-                var fresh = mine != null && (b.HouseA == mine || b.HouseB == mine) ? open.Where(m => !LatelyOver(w, mine, m)).ToList() : open;
-                if (fresh.Count == 0) fresh = open;
+                var fresh = open;
                 b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)]; b.Record = RecordOf(w, ha!, hb!, b.Matter);   // the debt, the boundary or the blood it is over, named (H-21)
                 b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB; taken.Add(b.HouseA); taken.Add(b.HouseB);
                 // who brought it (docs/LADDER.md, "The docket"): the house whose head thinks worse of the other. The player's house

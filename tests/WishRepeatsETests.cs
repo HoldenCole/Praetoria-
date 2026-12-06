@@ -62,7 +62,8 @@ public class WishRepeatsETests
         // still sued, by the houses that hate it; but in twenty-one years five at the most, one every five years
         Assert.InRange(suits.Count, 2, 5);
         for (int i = 1; i < suits.Count; i++) Assert.True(suits[i].Turn - suits[i - 1].Turn >= LadderSystem.SuitRestYears, $"suits in year {suits[i - 1].Turn} and {suits[i].Turn}");
-        // and a debt and a contract fit any two houses, so the house is never sued over one matter twice in ten years, whoever brings it
+        // and a contract fits any two houses (a debt only two where one owes the other: persona playtest round 1, H-21), so the house is
+        // never sued over one matter twice in ten years, whoever brings it
         for (int i = 0; i < suits.Count; i++) for (int j = i + 1; j < suits.Count; j++)
             if (suits[i].Matter == suits[j].Matter) Assert.True(suits[j].Turn - suits[i].Turn >= LadderSystem.SuitYears, $"{suits[i].Matter} in year {suits[i].Turn} and {suits[j].Turn}");
         // the marks of it are let go when they run out

@@ -138,7 +138,7 @@ public class DocketTests
         // once a year, and not twice against the same house while the first waits
         var second = Others(w, mine)[1]; Hate(w, second, mine);
         Assert.Equal("your house has brought a suit this year", Cmd(me.Id, second.Id, LadderSystem.Grounds(w, mine, second)[0].Matter).Refusal(ctx));
-        w.Turn++; Assert.Contains("already waiting to be heard", Cmd(me.Id, them.Id, LadderSystem.Grounds(w, mine, them)[0].Matter).Refusal(ctx));
+        w.Turn++; Assert.Contains("already waiting to be heard", Cmd(me.Id, them.Id, g.Matter).Refusal(ctx));   // the matter it waits on: a debt fits only where one owes the other (persona playtest round 1, H-21), so no other ground may be left
         Assert.Null(Cmd(me.Id, second.Id, LadderSystem.Grounds(w, mine, second)[0].Matter).Refusal(ctx));
         // there are no courts under a throne
         w.Era = World.EraImperium; Assert.Equal("there are no courts of the Republic", Cmd(me.Id, second.Id, "debt").Refusal(ctx));
