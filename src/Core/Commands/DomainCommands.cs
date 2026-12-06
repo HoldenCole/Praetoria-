@@ -179,16 +179,19 @@ public sealed class AppointGovernorCommand : ICommand
 /// <summary>A landless house petitions for a fief (GAP §4 "a landless house has no way back"): the <b>grantor</b> — the capital's holder
 /// if it has two worlds or more, else the greatest landed house at peace with the petitioner — if well disposed, grants its least
 /// peopled world. Three influence; the grantor gains legitimacy for the generosity and the petitioner a barony, a governor's chair
-/// and a debt of gratitude. In a Reach whose court holds only the capital, the fief comes from a patron, as it did in every feudal age.</summary>
+/// and a debt of gratitude. In a Reach whose court holds only the capital, the fief comes from a patron, as it did in every feudal age.
+/// It is priced as patronage (<see cref="Systems.Patronage"/>; the persona loop, round 2, L-10): the grantor's head thinks the less of the
+/// petitioner by the gift's worth, the petitioner's house owes it a favour, and the world is held under it on a province's terms for
+/// some years.</summary>
 public sealed class PetitionFiefCommand : ICommand
 {
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Influence] = 3 };
-    private readonly string _grantorId;
+    private readonly string _grantorId; private readonly HoldingCatalog? _cat;
     /// <summary>The regard a house's head must have for the petitioner before it will grant a world.</summary>
     public const int Need = 10;
     public const int Influence = 3;
     /// <summary>Petition the house the Reach would name (<see cref="Grantor"/>), or (docs/PLAYTHROUGH.md, Medium, P80) one of your choosing.</summary>
-    public PetitionFiefCommand(string actorId, string grantorId = "") { ActorId = actorId; _grantorId = grantorId; }
+    public PetitionFiefCommand(string actorId, string grantorId = "", HoldingCatalog? cat = null) { ActorId = actorId; _grantorId = grantorId; _cat = cat; }
     private House? Chosen(World w, string houseId) => _grantorId.Length == 0 ? Grantor(w, houseId) : Grantors(w, houseId).FirstOrDefault(h => h.Id == _grantorId);
     /// <summary>What the head of a house thinks of a petitioner.</summary>
     public static int RegardOf(World w, House grantor, Character petitioner) => Systems.Opinion.Voice(w, grantor) is { } crown ? Systems.Opinion.Of(w, crown, petitioner) : Need;
@@ -237,12 +240,13 @@ public sealed class PetitionFiefCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var court = Chosen(w, house.Id)!;
         ctx.PoolsOf(ActorId).Spend(CostMap);
-        var fief = WouldGrant(w, court)!;
+        var fief = WouldGrant(w, court)!; int worth = Systems.Patronage.Worth(fief, _cat);
         fief.FormerOwnerId = court.Id; fief.OwnerId = house.Id; fief.GovernorId = actor.Id;
         if (Progression.Title.RankOf(house.Title) < Progression.Title.RankOf(Progression.Title.Baron)) house.Title = Progression.Title.Baron;
         Systems.LegitimacyBook.Move(w, house, 3, Systems.LegitimacyBook.Land, "A world granted to the house"); Systems.LegitimacyBook.Move(w, court, 5, Systems.LegitimacyBook.Land, "A world granted to a house that asked for one");
         var crown = Systems.Economy.HeadOf(w, court);
-        if (crown != null) { Systems.RegardBook.Move(w, actor.Id, crown.Id, 20, Systems.RegardBook.Throne); Systems.RegardBook.Move(w, crown.Id, actor.Id, 10, Systems.RegardBook.Throne); }
+        if (crown != null) Systems.RegardBook.Move(w, actor.Id, crown.Id, 20, Systems.RegardBook.Throne);
+        Systems.Patronage.Granted(w, court, house, actor.Id, fief, worth);   // patronage is not free (L-10): regard by the gift's worth, a favour owed, the world held under it
         w.WorldCounters["fiefs_granted"] = w.Counter("fiefs_granted") + 1; if (house.Id == w.Protagonist?.HouseId) w.WorldFlags.Add("fief_granted");
         string style = Progression.Title.StyleOf(house.Title, w.Era); bool patron = court.Id != Systems.RegionSystem.CapitalHolder(w)?.Id;
         w.Log(w.IsImperium

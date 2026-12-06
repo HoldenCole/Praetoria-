@@ -1,32 +1,111 @@
 @inject GameClient G
 @using Praetoria.Core.Presentation
-@* What a full treasury and a store of clout can buy (docs/WEALTH.md, "What clout buys"; docs/MILITARY.md, "Expeditions"): goodwill
-   bought with clout (a house's favour, the estates' backing, a governor's loyalty, the praetors' ear), each once a year with its price
-   and what it does; and an expedition beyond the Reach at peace. The great works (a house bank, a listed exchange, a trade hub, a fortress,
-   a fleet academy, a muster ground) are in the build lists, with what each pays back. Under the House window's Ledger. *@
+@* What a full treasury and a store of clout can buy (docs/WEALTH.md, "What clout buys" and "To spend on, late"; docs/MILITARY.md,
+   "Expeditions"): goodwill bought with clout (a house's favour or its vote, the estates' backing, a governor's loyalty, a world calmed,
+   the praetors' ear), each once a year with its price and what it does, and the store's best use once it passes twenty; then what a rich
+   house's coin buys late (round 2, L-07): a world or a station of a house that would sell, an endowment of the Republic (a gift to the
+   throne under an Imperium), a loan to the Senate in a crisis, a world renewed for good, a share in another house's company; and an
+   expedition beyond the Reach at peace. Each with its price, what it gives and a confirm. Under the House window's Ledger. *@
 @{
-    var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!;
+    var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var eco = G.Turn?.Economy;
     var others = TheHouses.Of(w).Where(h => h.Id != house.Id).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
     var worlds = w.HoldingsOf(house.Id).Where(h => h.GovernorId.Length > 0 && h.GovernorId != pid).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
+    var restless = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Unrest > 0).OrderByDescending(h => h.Unrest).ThenBy(h => h.Name, StringComparer.Ordinal).ToList();
+    var mineWorlds = w.HoldingsOf(house.Id).Where(h => h.IsPlanet).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
     if (_house.Length == 0 || others.All(h => h.Id != _house)) _house = others.FirstOrDefault()?.Id ?? "";
     if (_world.Length == 0 || worlds.All(h => h.Id != _world)) _world = worlds.FirstOrDefault()?.Id ?? "";
+    if (_calm.Length == 0 || restless.All(h => h.Id != _calm)) _calm = restless.FirstOrDefault()?.Id ?? "";
+    if (_renew.Length == 0 || mineWorlds.All(h => h.Id != _renew)) _renew = mineWorlds.FirstOrDefault()?.Id ?? "";
+    var best = house.Treasury.Influence > CloutUses.BestAt ? CloutUses.Best(w, c, house) : null; long fetch = CloutUses.Fetches(w, c, house.Id);
 }
 <div class="hs-spends" data-spends>
-    <Section Title="What clout buys" Count="@house.Treasury.Influence.ToString()" Info="Clout is the house's political capital in store. Each of these may be bought once a year.">
+    <Section Title="What clout buys" Count="@house.Treasury.Influence.ToString()" Info="@($"Clout is the house's political capital in store. Each of these may be bought once a year. Sold to the brokers instead, a unit fetches {Money.Exact(fetch)} credits, which is what your house's worth counts it at.")">
+        @if (best is { } b)
+        {
+            <p class="hs-note" data-clout-best="@b.kind">With @house.Treasury.Influence clout in store, the best use now: @b.says.</p>
+        }
         @foreach (var kind in SpendCloutCommand.Kinds)
         {
-            string k = kind; string target = k == SpendCloutCommand.Favour ? _house : k == SpendCloutCommand.Governor ? _world : "";
+            string k = kind; string target = SpendCloutCommand.TakesHouse(k) ? _house : k == SpendCloutCommand.Governor ? _world : k == SpendCloutCommand.Calm ? _calm : "";
             var cmd = new SpendCloutCommand(pid, k, target, c.Policies); var no = cmd.Refusal(G.Ctx);
             <Row Name="@Cap(SpendCloutCommand.Name(k))" SubText="@SpendCloutCommand.Effect(k)" Class="hs-spend" data-clout-spend="@k">
                 <Picture><span class="ui-medal hs-medal"><Icon Name="laurels" Tone="brass" Size="20" /></span></Picture>
                 <Action>
-                    @if (k == SpendCloutCommand.Favour && others.Count > 0) { <Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_house" Pick="favour-house" Tip="The house whose head is to owe you" OnChange="v => _house = v" /> }
+                    @if (SpendCloutCommand.TakesHouse(k) && others.Count > 0) { <Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_house" Pick="@(k + "-house")" Tip="@(k == SpendCloutCommand.Vote ? "The house that is to owe you its vote" : "The house whose head is to owe you")" OnChange="v => _house = v" /> }
                     @if (k == SpendCloutCommand.Governor && worlds.Count > 0) { <Select Options="@worlds.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_world" Pick="governor-world" Tip="The world whose governor is to be won" OnChange="v => _world = v" /> }
+                    @if (k == SpendCloutCommand.Calm && restless.Count > 0) { <Select Options="@restless.Select(h => new Select.Option(h.Id, h.Name, $"unrest {h.Unrest}")).ToList()" Value="@_calm" Pick="calm-world" Tip="The world to be calmed" OnChange="v => _calm = v" /> }
                     <Plate Label="Spend" Small="true" CostIcon="influence" CostText="@SpendCloutCommand.Price(k).ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@($"[laurels] {Cap(SpendCloutCommand.Name(k))}\n{SpendCloutCommand.Price(k)} clout: {SpendCloutCommand.Effect(k)}.")" OnClick="() => G.Execute(cmd)" />
                 </Action>
             </Row>
         }
     </Section>
+
+    @* a world or a station of a house that would sell it, at about ten years of what it brings in *@
+    @{ var sale = LateSinks.ForSale(w, house, eco); }
+    <Section Title="Worlds for sale" Count="@sale.Count.ToString()" Info="@($"A house that holds two worlds or more sells its least peopled one, and its stations, when it is short of coin or its head thinks well of you ({LateSinks.FriendlyAt:+0} or better). The price is about {LateSinks.YieldYears} years of what it brings in, and never less than what it is worth. Its head thinks {LateSinks.SoldRegard} the better of you for a fair price.")"
+             IsEmpty="@(sale.Count == 0)" EmptyIcon="ringed-planet" EmptyLine="No house would sell you a world now: none that holds two is short of coin or thinks well enough of you.">
+        @foreach (var (seller, h, why) in sale.Take(6))
+        {
+            string hid = h.Id; int price = LateSinks.Price(w, h, eco, c.Holdings), back = LateSinks.Payback(w, h, eco, c.Holdings); var buy = new BuyWorldCommand(pid, hid, eco, c.Holdings); var no = buy.Refusal(G.Ctx); string says = LateSinks.BuySays(w, seller, h, eco, c.Holdings);
+            <Row Name="@h.Name" SubText="@($"{(h.IsPlanet ? "a world" : "a station")} of {seller.Name}, which sells as {why} · pays back in {(back > 0 ? Counted.Years(back) : "never")}")" Class="hs-spend" data-for-sale="@hid" data-price="@price" data-payback="@back">
+                <Picture><span class="hs-arms"><Sigil HouseId="@seller.Id" Accent="@seller.AccentColor" Size="28" /></span></Picture>
+                <Action><Plate Label="Buy it" Small="true" CostIcon="credits" CostText="@Money.Show(price)" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@says"
+                               OnClick='() => G.AskDo($"Buy {h.Name}?", says, $"Buy it · {Money.Show(price)}", buy)' /></Action>
+            </Row>
+        }
+    </Section>
+
+    @* an endowment of the Republic at three sizes; under an Imperium, a gift to the throne *@
+    <Section Title="@(w.IsImperium ? "A gift to the throne" : "Endow the Republic")" Info="@(w.IsImperium ? "A gift to the throne at one of three sizes: legitimacy, weight in the Senate for some years, and the emperor's regard. Once a year." : "A gift to the Reach at one of three sizes: legitimacy, weight in the Senate for some years, and the estates' regard for your laws. Once a year.")">
+        @foreach (var size in LateSinks.Sizes)
+        {
+            string sz = size; var (price, _, _, _) = LateSinks.Endowment(sz); var endow = new EndowReachCommand(pid, sz, c.Policies); var no = endow.Refusal(G.Ctx); string says = LateSinks.EndowSays(w, sz);
+            <Row Name="@Cap(LateSinks.EndowName(w, sz))" SubText="@says" Class="hs-spend" data-endow="@sz">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="laurels" Tone="brass" Size="20" /></span></Picture>
+                <Action><Plate Label="Give it" Small="true" CostIcon="credits" CostText="@Money.Show(price)" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@says"
+                               OnClick='() => G.AskDo($"Pay for {LateSinks.EndowName(w, sz)}?", says, $"Give it · {Money.Show(price)}", endow)' /></Action>
+            </Row>
+        }
+    </Section>
+
+    @* a loan to the Senate in a crisis at home *@
+    @{ var lend = new LendToSenateCommand(pid); var noLend = lend.Refusal(G.Ctx); string lendSays = LateSinks.LendSays(w); int lent = LateSinks.SenateLoans(w, house.Id); }
+    <Section Title="@(w.IsImperium ? "Lend to the throne" : "Lend to the Senate")" Count="@(lent > 0 ? lent.ToString() : "")" Info="@($"In a crisis at home (a crash, the chair at war with a house, the Reach's purse nearly empty) the chair sells bonds of the Reach: {LateSinks.LoanPct} in the hundred a year from its treasury, the sum repaid in {Counted.Years(LateSinks.LoanYears)}. In a war abroad the war bonds on the Exchange are the same paper. What the Reach owes you is under the Ledger, Owed to you.")">
+        <Row Name="@($"A bond of the Reach, {Money.Credits(LateSinks.LoanFace)}")" SubText="@(LateSinks.Crisis(w) is { } why ? $"The chair borrows: {why}." : "No crisis: the Reach is not borrowing.")" Class="hs-spend" data-senate-loan="@lent">
+            <Picture><span class="ui-medal hs-medal"><Icon Name="treasury_pool" Tone="brass" Size="20" /></span></Picture>
+            <Action><Plate Label="Lend it" Small="true" CostIcon="credits" CostText="@Money.Show(LateSinks.LoanFace)" Locked="@(noLend != null)" Disabled="@(noLend != null)" ShowNeed="true" Need="@(noLend ?? "")" Tip="@lendSays"
+                           OnClick='() => G.AskDo(w.IsImperium ? "Lend to the throne?" : "Lend to the Senate?", lendSays, $"Lend it · {Money.Show(LateSinks.LoanFace)}", lend)' /></Action>
+        </Row>
+    </Section>
+
+    @* a great work of renewal that raises a world for good *@
+    @if (mineWorlds.Count > 0)
+    {
+        var rw = w.Holding(_renew); var renew = new RenewWorldCommand(pid, _renew); var noRenew = renew.Refusal(G.Ctx); string renewSays = rw != null ? LateSinks.RenewSays(w, rw) : "";
+        <Section Title="Renew a world" Info="@($"A great work of renewal: a world's roads, harbours and water raised anew. Its prosperity rises by {LateSinks.RenewBy} at once and never falls below that again, whoever holds it. A world may be renewed {Counted.Times(LateSinks.RenewMost)}, each dearer than the last.")">
+            <Row Name="@(rw != null ? $"Renew {rw.Name}" : "Renew a world")" SubText="@(rw != null ? $"prosperity {rw.Prosperity} · renewed {Counted.Times(LateSinks.Renewed(w, rw.Id))}" : "")" Class="hs-spend" data-renew="@_renew">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="gears" Tone="brass" Size="20" /></span></Picture>
+                <Action>
+                    <Select Options="@mineWorlds.Select(h => new Select.Option(h.Id, h.Name, $"prosperity {h.Prosperity}")).ToList()" Value="@_renew" Pick="renew-world" Tip="The world to renew" OnChange="v => _renew = v" />
+                    <Plate Label="Renew it" Small="true" CostIcon="credits" CostText="@(rw != null ? Money.Show(LateSinks.RenewCost(w, rw)) : "")" Locked="@(noRenew != null)" Disabled="@(noRenew != null)" ShowNeed="true" Need="@(noRenew ?? "")" Tip="@renewSays"
+                           OnClick='() => G.AskDo($"Renew {rw?.Name}?", renewSays, $"Renew it · {(rw != null ? Money.Show(LateSinks.RenewCost(w, rw)) : "")}", renew)' />
+                </Action>
+            </Row>
+        </Section>
+    }
+
+    @* a share in another house's company: bought on the Exchange's Shares tab *@
+    @{ var floats = w.Companies.Where(co => co.ControllerId != house.Id && co.HeldBy(Company.Public) > 0 && co.Price > 0).OrderByDescending(co => co.Price * co.HeldBy(Company.Public)).ThenBy(co => co.Id, StringComparer.Ordinal).ToList(); }
+    <Section Title="A share in another house's company" Count="@floats.Count.ToString()" Info="Shares of the other houses' companies on the float are bought on the Exchange, under Shares: each with its price, what it earned last year and its dividend. A quarter or more gives you a say; half, the company."
+             IsEmpty="@(floats.Count == 0)" EmptyIcon="trade" EmptyLine="No other house's company has shares on the float.">
+        @foreach (var co in floats.Take(5))
+        {
+            <Row Name="@co.Name" SubText="@($"{(w.House(co.ControllerId)?.Name is { } ctl ? "controlled by " + ctl : "held widely")} · {co.HeldBy(Company.Public)} of {co.Shares} shares on the float at {Money.Show(co.Price)} · earned {Money.Credits(co.LastEarnings)} last year · bought on the Exchange, under Shares")" Class="hs-spend" data-float="@co.Id">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="trade" Tone="brass" Size="20" /></span></Picture>
+            </Row>
+        }
+    </Section>
+
     @{ var voyage = new SendVoyageCommand(pid); var noVoyage = voyage.Refusal(G.Ctx); int away = SendVoyageCommand.Away(w, house.Id); }
     <Section Title="An expedition beyond the Reach" Info="@($"Ships fitted out and sent past the marches for a year, at peace. They come home with a find ({SendVoyageCommand.FindExotics} exotics and {SendVoyageCommand.FindRareEarths} rare earths) about {SendVoyageCommand.FindPct} times in the hundred, a nation's goodwill about {SendVoyageCommand.ClientPct}, and otherwise charts and a little glory.")">
         <Row Name="Send an expedition" SubText="@(away > w.Turn ? $"One is away: it comes home in year {away}." : $"{Money.Credits(SendVoyageCommand.Credits)} and {SendVoyageCommand.Fuel} helium-3; home as the next year opens")" Class="hs-spend" data-voyage="@(away > w.Turn ? "away" : "home")">
@@ -37,6 +116,6 @@
     <p class="hs-note">The great works for a full treasury (a house bank, a listed exchange at the capital, a trade hub, a fortress, a fleet academy, a muster ground) are in each world's build list and its system's panel, with what each pays back.</p>
 </div>
 @code {
-    private string _house = "", _world = "";
+    private string _house = "", _world = "", _calm = "", _renew = "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

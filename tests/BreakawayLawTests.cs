@@ -202,13 +202,13 @@ public class BreakawayLawTests
         // a house that has broken away sells to a house of the Reach: no levy
         gone.Treasury.Set(good, 40); stays.Treasury.Credits = 1000;
         long chairBefore = chair.Treasury.Total, goneBefore = gone.Treasury.Total;
-        int paid = tc.HouseTrade.Buy(w, stays, gone, good, 10); Assert.True(paid > 0);
-        Assert.Equal(0, SenateActs.LevyOn(w, gone, paid)); Assert.Equal(chairBefore, chair.Treasury.Total); Assert.Equal(goneBefore + (long)paid * Money.PerUnit, gone.Treasury.Total);
+        long paid = tc.HouseTrade.Buy(w, stays, gone, good, 10); Assert.True(paid > 0);   // in single credits (round 2, L-02)
+        Assert.Equal(0, HouseTradeSystem.Levy(w, gone, paid)); Assert.Equal(chairBefore, chair.Treasury.Total); Assert.Equal(goneBefore + paid, gone.Treasury.Total);
         Assert.Contains("has broken away from the Reach, and pays no levy on what it sells", tc.HouseTrade.PriceSays(w, gone, stays, good, selling: true));
         // a house of the Reach sells to one that has broken away: the chair takes its tenth
         stays.Treasury.Set(good, 40); gone.Treasury.Credits = 1000; chairBefore = chair.Treasury.Total; long staysBefore = stays.Treasury.Total;
-        paid = tc.HouseTrade.Buy(w, gone, stays, good, 10); long levy = (long)paid * Money.PerUnit / 10; Assert.True(levy > 0);
-        Assert.Equal(chairBefore + levy, chair.Treasury.Total); Assert.Equal(staysBefore + (long)paid * Money.PerUnit - levy, stays.Treasury.Total);
+        paid = tc.HouseTrade.Buy(w, gone, stays, good, 10); long levy = paid / 10; Assert.True(levy > 0);
+        Assert.Equal(chairBefore + levy, chair.Treasury.Total); Assert.Equal(staysBefore + paid - levy, stays.Treasury.Total);
     }
 
     [Fact]

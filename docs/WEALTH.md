@@ -1133,9 +1133,18 @@ Clout (the treasury's influence) buys goodwill, each kind once a year (`SpendClo
 | Spend | Clout | What it does |
 |---|---|---|
 | a favour from a house | 6 | its head thinks 20 better of you |
+| a house's vote for your next motion | 12 | it owes your house a favour, called in as its vote for the next motion your house moves (You, Promises) |
 | the estates' backing for your laws | 10 | every estate's regard +15, wearing off a little a year |
 | a governor's loyalty | 4 | the governor of one of your worlds thinks 25 better of you, and neither skims nor sells it |
+| a world's unrest calmed | 5 | one of your worlds' unrest −15: largesse, a feast day and a governor seen in the streets |
 | the ear of the praetors | 8 | every praetor not of your house thinks 20 better of you |
+
+The vote and the calm were added in round 2 (L-08: "Clout piled up to 62 with nothing I needed to spend it on"). With more than 20
+in store (`CloutUses.BestAt`) the "To spend on" tab and the clout tooltip say the store's best use now (`CloutUses.Best`): a world
+whose unrest is 40 or more calmed; a governor who thinks ill of you won; a vote for a motion your house has before the Senate; the
+estates' backing where one stands against your laws; else a vote owed by the richest house that owes you nothing; else what the store
+past the 12 a house keeps for suits would fetch at the brokers. The broker's price is the one the house's worth counts clout at
+(`CloutUses.Fetches`, "Wealth at what it would fetch" below).
 
 They are under the Ledger's "To spend on" (`Spends.razor`), with the expedition beyond the Reach (docs/MILITARY.md) and a pointer to the
 great works (docs/BUILDINGS.md). The top bar's clout tooltip lists what clout buys and its prices. Counters: `clout_<kind>:<house>`
@@ -1160,3 +1169,112 @@ instead. A favour bought with coin (asked of a patron, a bench's leader or any h
 quarter again, rounded up (`WealthSystem.CoinCallOf`, the coin kept as `favour_lent:<ower>><to>`); a favour asked as a vote, a
 pledge or a motion for 1,500 credits (`FavourCredits`). The asking says so before it is asked, the house's page and the call say
 the same figure, and the same cap holds when the player calls in a favour owed to them. Tested in `tests/R1PoliticsCTests.cs`.
+
+## Other houses' money, and the late game (2026-12-06)
+
+Built for the persona playtest, round 2, area L ("The other houses are still paupers ... the house market is dead for the second
+round running"; "By the end I held 21,456 credits and had nothing I wanted to buy"). Tested in `tests/R2HousesLTests.cs`.
+
+### Houses that keep a reserve
+
+The other houses took in what the player's house would from the same worlds and ventures; what kept them poor was a steward that spent
+every hundred the turn it had it. Now a steward keeps a reserve and spends on what the house could do without only out of what is above
+it (`NpcPurse`, `src/Core/Systems/NpcPurse.cs`). The reserve is the most of two years of what the house pays out, a fifth of what it is
+worth, and 2,000 credits. Fuel, a debt's instalment, a judgment and the year's dues are paid from the whole treasury. What pays the
+house back (a building that pays, a colony, a venture, a share, a bond, a loan to another house) is paid from the treasury above half
+the reserve, for half the reserve may be held in what earns and can be sold or called; a building that pays nothing, a work, a hull or
+a client only from what is spare. Of what it builds, what pays comes first, the best return first. Clout past 12 is sold to the brokers. A house's page says what it keeps by and why.
+
+The purses probe (`dotnet run --project src/Tools -c Release --no-build -- purses --scenario all --seeds 3`) plays the three starts
+for twenty years with a passive player. The middle other house, before and after:
+
+| Year | Treasury | Takes in | Clears | Coin of its worth | Could pay 1,000 | The player's treasury |
+|---|---|---|---|---|---|---|
+| 5 | 1,192 → 2,050 | 700 → 700 | 500 → 400 | 5% → 10% | 158 of 279 → 206 of 266 | 3,800 → 4,100 |
+| 10 | 2,330 → 5,833 | 1,200 → 1,500 | 940 → 1,314 | 5% → 15% | 240 of 280 → 263 of 264 | 19,450 → 15,150 |
+| 15 | 2,813 → 8,390 | 2,000 → 2,800 | 1,440 → 2,666 | 5% → 19% | 263 of 279 → 263 of 263 | 25,850 → 32,450 |
+| 20 | 4,038 → 12,140 | 3,400 → 4,500 | 2,490 → 4,157 | 5% → 20% | 259 of 279 → 261 of 264 | 41,600 → 47,200 |
+
+A test plays ten years of the Fallen House and holds that three houses in four or more could pay a judgment of 1,000 credits and that
+coin is a tenth or more of the middle house's worth.
+
+A house that keeps a reserve builds less of what it could do without. Over forty years of the Old Lion on nine seeds (11 to 19, a
+medium map), the other houses raised about 110 works a game where they had raised about 155, and laid about 50 levels of
+infrastructure where they had laid about 65. A colony is paid from above half the reserve, as what pays is: with it they settled 31
+empty systems in the nine games where they had settled 17 (from above the whole reserve they settled 9, and
+`SystemWorksTests.TheOtherHouses_BuildAndSettleToo_AndASaveKeepsIt` found nobody settling in seed 17). On Hard with invasions often, a
+nation's host comes only for a world of a house that holds more than one, so how many invasions come in eighteen years moved with who
+settled where: 14 in seeds 1 to 8 where there had been 16, seed 4 down from two to one. `R1FleetsJTests` J-17 plays seeds 2 and 8.
+
+### Wealth at what it would fetch
+
+Every house's goods, men and clout in store are counted at what they would fetch it (`Wealth.FetchOf`): a good at the merchants'
+price less its spread, under an edict's ceiling; half that under the Senate's embargo, which is what the factors give; men at what they
+are hired out for (the market's price less the brokers' cut); clout at what the brokers give for it. The Houses table, the house's
+worth, its rank and the Ledger's worth read this one figure, and the worth's tooltip says the rule (`Wealth.FetchRule`).
+
+### One price a unit, between houses
+
+A trade between houses is priced to the single credit, one price a unit (`HouseTradeSystem.UnitAsks`, `UnitPays`): the trade table's
+"It asks" and "It pays", the plate, the sale and a standing deal read the same figure. A lot that is a large part of what the seller
+can spare adds its weight on top, and the plate says by how much. The table's head says this house's rule ("It asks 105 and pays 85
+in the hundred of the market's price"), and its tooltip the rule for every house (asks 95 to 140, pays 50 to 95, by what its head
+thinks of you).
+
+### One loan reckoning
+
+A loan between houses is reckoned in one place (`DealingsSystem.Terms`): what is owed to the single credit, the instalment, and the odd
+credits that ride on the last payment. "Who would borrow", the plate, the loan made and its record under Owed to you say the same: 500 at
+10 in the hundred is 550. The rate offered is the most the borrower bears, cut to what the Usury Law allows the lender
+(`DealingsSystem.OfferRate`), and the sum is reckoned at that rate. No house is offered a loan by a house it is at war with, and no house
+lends its enemy the coin for its war (`Borrowing.Borrowers(w, lenderId)`).
+
+### Gifts by means
+
+A gift's regard grows with what it is to the house that takes it: the most (20) times its share of the house's year's income, against
+that share and half a year's income (a tenth buys 3, a quarter 7, half 10, a year 13, two years 16), a point at the least. The share is
+said as it is, "20 times that", not capped at a hundred.
+
+### Who would borrow of a House Bank
+
+A standing House Bank's card in the system's panel says what it earns now, what it earned when the books were last done (kept as
+`gw_earned:<work>` and `gw_earned_turn:<work>`), and who would borrow now: the two largest wants, each with the rate it would be lent at,
+and how many more (`GreatWorks.BankSays`). The bank's demand counts the houses short of coin and those that want a loan for a build, a war
+or a dowry.
+
+### A world asked for is patronage
+
+"Ask for a world" still costs three influence and the regard the petition needs. What is given costs more (`Patronage`,
+`src/Core/Systems/Patronage.cs`): the granting head thinks the less of you by the gift's worth (a point for every part in the hundred of
+what the granting house is worth, 5 at the least and 30 at the most); your house owes the granting house a favour, called in as a vote
+at its next motion (You, Promises); and you hold the world under the granting house for ten years, on a province's terms: its customary
+dues each year, a line in both houses' books ("dues to House Corwin for Corwin's Lesser"). A war between the two ends that. The confirm
+says all of it before you ask. Kept on the world as `HeldUnderId` and `HeldUnderUntil`.
+
+### To spend on, late
+
+The House window's "To spend on" tab (`Spends.razor`) now holds what a rich house's coin buys late, each with its price, what it gives
+and a confirm (`LateSinks`, `src/Core/Systems/LateSinks.cs`; the commands in `src/Core/Commands/SinkCommands.cs`):
+
+| What | Price | What it gives |
+|---|---|---|
+| a world or a station of another house | about ten years of what it brings in, never less than its worth | the world, with what is built on it; the seller's head +5 |
+| games for the people of the capital | 3,000 | legitimacy +2; every estate's regard +5 |
+| a library for the Reach | 8,000 | legitimacy +4; weight in the Senate +1 for five years; every estate +10 |
+| a public work at the capital | 20,000 | legitimacy +8; weight in the Senate +2 for five years; every estate +15 |
+| a loan to the Senate, in a crisis | 5,000 | 5 in the hundred a year from the Reach's treasury, repaid in six years |
+| a world renewed | 5,000, then 8,000, then 11,000 | its prosperity +10 at once, and never below that again |
+
+A house sells when it holds two worlds or more, is at peace with you and not in a feud, and is short of coin (under its reserve) or its
+head thinks +20 of you or better: its least peopled world that is neither the capital nor its seat, and its stations. The payback is
+shown. Under an Imperium the endowment is a gift to the throne, and the emperor's regard takes the estates' place. A house gives once a
+year. The Senate borrows in a crisis at home: a crash, the chair at war with a house, or the Reach's purse under 2,000; a house may lend
+it four times over; the loan is listed under Owed to you and repaid as the sixth year opens, whatever the war abroad. The war bonds stay
+on the Exchange. A world may be renewed three times.
+
+The tab also lists the other houses' companies with shares on the float, each with its price and what it earned; they are bought on
+the Exchange's Shares tab. A steward whose company is a year old and has none of it on the float sells a part (15 in the hundred), keeping seven in ten
+(`NpcAi.FloatedPct`, `KeptPct`), so there is something to buy into: in the probe, a game has about ten such companies by year 15.
+
+Priced so that a rich house at year XV can afford two or three a decade: in the probe the player's house holds about 32,000 at year
+15 and clears about 3,500 a year.

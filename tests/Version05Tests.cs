@@ -205,16 +205,16 @@ public class Version05Tests
     {
         var catalog = TestContent.EconomyCatalog();
         var w = TestContent.EconomyWorld(credits: 0, materials: 0);         // the PLAYER'S house is broke
-        w.Houses["drake"] = new House { Id = "drake", Name = "House Drake", Treasury = new Resources { Credits = 10, Materials = 10 } };
+        w.Houses["drake"] = new House { Id = "drake", Name = "House Drake", Treasury = new Resources { Credits = 10 + 2 * NpcPurse.Least, Materials = 10 } };   // above what it keeps by (round 2, L-01: NpcPurse)
         w.Characters["drake_lord"] = new Character { Id = "drake_lord", Name = "lord", HouseId = "drake", Age = 40 };
         w.Houses["drake"].Members.Add("drake_lord");
         w.Pools["drake_lord"] = ActionPools.ForNpc();
-        w.Holdings["drake_port"] = new Holding { Id = "drake_port", OwnerId = "drake", Specialization = "forge", Population = 0 };  // 1 slot
+        w.Holdings["drake_port"] = new Holding { Id = "drake_port", OwnerId = "drake", Specialization = "agri", Population = 0 };  // 2 slots, and a farm that pays (round 2, L-01: what pays is built first)
 
         var executor = new CommandExecutor();
         new NpcAi().Act(executor, new CommandContext(w, TestContent.Rng()), null, catalog);
 
-        Assert.Single(w.Holding("drake_port")!.Buildings);                   // one build, the first affordable in id order
+        Assert.Equal("farm", Assert.Single(w.Holding("drake_port")!.Buildings));                 // one build, the best-paying it can afford
         Assert.Contains(executor.Log, l => l.Contains("drake_lord: build"));
         Assert.Empty(w.Holding("barony")!.Buildings);                        // never touches the player's domain
     }

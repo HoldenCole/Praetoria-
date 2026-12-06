@@ -66,6 +66,10 @@ public sealed class Holding
 
     /// <summary>The house that held this world before it was taken or broke away — who has the grievance, and the right to buy or fight it back.</summary>
     public string FormerOwnerId { get; set; } = "";
+    /// <summary>A world given as patronage is held under the house that gave it, on a province's terms, until <see cref="HeldUnderUntil"/>
+    /// (docs/WEALTH.md, "A world asked for is patronage"; <see cref="Systems.Patronage"/>). "" for a world held under nobody.</summary>
+    public string HeldUnderId { get; set; } = "";
+    public int HeldUnderUntil { get; set; }
     /// <summary>The local laws of this world (docs/POLITICS.md, "Local law"): law id → the option in force. A law not named is at its
     /// default. They belong to the world, not to its holder: a world that changes hands keeps them until the new holder changes them.</summary>
     public Dictionary<string, string> LocalLaws { get; set; } = new();

@@ -9,8 +9,9 @@ namespace Praetoria.Core.Systems;
 /// <see cref="WorkDef.Amount"/>; the house that holds the system's world has what it does:
 /// <list type="bullet">
 /// <item><b>house_bank</b>: lends to the houses of the Reach at <c>amount</c> in the hundred of what it cost, more the more houses are short
-/// of coin; in a year the Exchange crashes, one bank in three fails (its borrowers default): a fifth of its capital is lost and it lends
-/// nothing for <see cref="BankFailYears"/> years.</item>
+/// of coin or want a loan (<see cref="Borrowing"/>: a build, a war or a dowry that outruns their coin); in a year the Exchange crashes, one
+/// bank in three fails (its borrowers default): a fifth of its capital is lost and it lends nothing for <see cref="BankFailYears"/> years.
+/// Its card names who would borrow now and at what rate, and what it earned last year (the persona loop, round 2, L-09).</item>
 /// <item><b>listed_exchange</b> (only at the capital, one in the Reach): a fee of <c>amount</c> in the hundred on all the Reach traded on
 /// its goods exchange last year (what the merchants bought and sold, at the year's prices).</item>
 /// <item><b>trade_hub</b> (a system of three lanes or more): narrows the holder's spread by <c>amount</c> points, and the lanes' trade
@@ -35,6 +36,9 @@ public static class GreatWorks
     public static string ReadyKey(string houseId) => "gw_ready:" + houseId;
     public static string FortKey(string systemId) => "gw_fort:" + systemId;
     public static string FailedKey(string workId) => "gw_failed:" + workId;
+    /// <summary>What a bank brought its house when the year's books were last done, and the year (for its card: L-09).</summary>
+    public static string EarnedKey(string workId) => "gw_earned:" + workId;
+    public static string EarnedTurnKey(string workId) => "gw_earned_turn:" + workId;
 
     /// <summary>The works with an effect that stand in systems whose world this house holds.</summary>
     public static IEnumerable<(BodyWork work, WorkDef def)> Of(World w, HoldingCatalog cat, string houseId) =>
@@ -43,11 +47,42 @@ public static class GreatWorks
 
     // ---------------------------------------------------------------- what they bring a year
 
-    /// <summary>The share of the Reach's houses short of coin, which sets how much a bank can lend.</summary>
+    /// <summary>The share of the Reach's houses short of coin or wanting a loan (<see cref="Borrowing.Borrowers"/>), which sets how much a
+    /// bank can lend. With the other houses keeping a reserve (<see cref="NpcPurse"/>) few are short of coin; those that borrow are building,
+    /// at war or paying a dowry.</summary>
     public static double Demand(World w)
     {
         var houses = TheHouses.Of(w).ToList(); if (houses.Count == 0) return 0.75;
-        return 0.75 + 0.5 * houses.Count(h => h.Treasury.Credits < ShortOfCoin) / (double)houses.Count;
+        var want = Borrowing.Borrowers(w).Select(x => x.HouseId).ToHashSet();
+        return 0.75 + 0.5 * houses.Count(h => h.Treasury.Credits < ShortOfCoin || want.Contains(h.Id)) / (double)houses.Count;
+    }
+    /// <summary>Who would borrow of a bank now, the largest first: the houses that want a loan, none at war with the bank's holder, each at
+    /// the rate it bears as the law allows the lender (<see cref="DealingsSystem.OfferRate"/>).</summary>
+    public static List<(LoanWant want, int rate)> Borrowers(World w, string holderId) =>
+        Borrowing.Borrowers(w, holderId).Select(x => (x, w.House(x.HouseId) is { } h ? DealingsSystem.OfferRate(w, holderId, h) : 0)).Where(x => x.Item2 > 0).ToList();
+    /// <summary>Who would borrow now, in words: "House Pike would borrow 3,000 to finish its shipyard, at 20 in the hundred; and 2 more".</summary>
+    public static string BorrowersSay(World w, string holderId, int most = 2)
+    {
+        var list = Borrowers(w, holderId); if (list.Count == 0) return "no house wants a loan now: none is building past its coin, at war or owing a dowry";
+        string named = string.Join("; ", list.Take(most).Select(x => $"{Borrowing.Says(x.want)}, at {x.rate} in the hundred"));
+        return list.Count > most ? $"{named}; and {Counted.Of(list.Count - most, "house")} more" : named;
+    }
+    /// <summary>A bank's books are done: what it brought the house this year is kept for its card (called by the economy).</summary>
+    public static void Booked(World w, HoldingCatalog cat, string houseId)
+    {
+        foreach (var (b, d) in Of(w, cat, houseId).Where(x => x.def.Effect == HouseBank).ToList())
+        { w.WorldCounters[EarnedKey(b.Id)] = Expected(w, d, b.SystemId, b.Id); w.WorldCounters[EarnedTurnKey(b.Id)] = w.Turn; }
+    }
+    /// <summary>What a bank earned when the books were last done, and the year; (0, 0) before its first year.</summary>
+    public static (int credits, int year) Earned(World w, string workId) => (w.Counter(EarnedKey(workId)), w.Counter(EarnedTurnKey(workId)));
+    /// <summary>A standing bank's card: what it earns now, what it earned last year, and who would borrow of it now and at what rate.</summary>
+    public static string BankSays(World w, WorkDef d, BodyWork b)
+    {
+        string holder = w.PlanetHolder(b.SystemId) ?? ""; var (earned, year) = Earned(w, b.Id);
+        string now = w.Counter(FailedKey(b.Id)) >= w.Turn ? $"its borrowers defaulted in the crash, and it lends nothing until year {w.Counter(FailedKey(b.Id)) + 1}" : $"about {Money.Credits(Expected(w, d, b.SystemId, b.Id))} a year now";
+        return $"Lends to houses at {d.Amount} in the hundred of its cost: {now}"
+            + (year > 0 ? $"; it earned {Money.Credits(earned)} in year {year}" : "; it has not yet done a year's lending")
+            + $". Would borrow now: {BorrowersSay(w, holder)}.";
     }
     /// <summary>The value of all the Reach traded on its exchanges last year, in the books' hundreds (kept as the market is reckoned).</summary>
     public static int Traded(World w) => w.Counter(TradedKey);
@@ -118,6 +153,7 @@ public static class GreatWorks
     public static void Year(World w, HoldingCatalog cat)
     {
         Refresh(w, cat);
+        LateSinks.Year(w);   // a renewed world is held at what its renewal raised it to (L-07)
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId.Length > 0 && Readiness(w, f.OwnerId) > 0).OrderBy(f => f.Id, StringComparer.Ordinal))
             if (w.Char(f.AdmiralId) is { Alive: true } adm && adm.Skill("tactics") < AcademyTacticsCap) adm.Skills["tactics"] = adm.Skill("tactics") + 1;
         if (!w.WorldFlags.Contains(CompanySystem.CrashFlag)) return;
@@ -139,7 +175,7 @@ public static class GreatWorks
     {
         switch (d.Effect)
         {
-            case HouseBank: return $"lends to houses at {d.Amount}% of its cost: about {Money.Credits(Expected(w, d, systemId))} a year now; one in {BankFailOneIn} fails in a crash, losing {BankLossPct}% and {BankFailYears} years";
+            case HouseBank: return $"lends to houses at {d.Amount}% of its cost: about {Money.Credits(Expected(w, d, systemId))} a year now; would borrow now: {BorrowersSay(w, w.Protagonist?.HouseId ?? "", 1)}; one in {BankFailOneIn} fails in a crash, losing {BankLossPct}% and {BankFailYears} years";
             case ListedExchange: return $"a {d.Amount}% fee on all the Reach trades: {Money.Credits(Expected(w, d, systemId))} a year on last year's trade";
             case TradeHub: return $"your spread {d.Amount} points narrower; the lanes' trade {Money.Credits(Expected(w, d, systemId))} a year";
             case Muster: return $"the manpower your worlds may muster +{d.Amount}";

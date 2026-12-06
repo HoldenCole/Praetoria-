@@ -480,6 +480,7 @@ public sealed partial class CompanySystem
         foreach (var gone in w.Bonds.Where(b => w.House(b.HolderId) == null).ToList()) w.Bonds.Remove(gone);
         foreach (var b in w.Bonds.OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
+            if (LateSinks.Running(w, b)) continue;   // a loan to the Senate in a crisis runs its term (L-07)
             var n = w.Nations.FirstOrDefault(x => x.Id == b.NationId); if (n is { AtWar: true }) continue;
             int due = RepaidOf(b, n != null && n.SubduedUntil > w.Turn);
             int paid = chair == null ? 0 : Math.Min(due, Math.Max(0, chair.Treasury.Credits));
@@ -491,7 +492,7 @@ public sealed partial class CompanySystem
             if (b.HolderId == mine)
             {
                 w.WorldFlags.Add(BondsRepaidFlag);
-                w.Log($"The Reach repays {holder.Name}'s war bond of {Money.Credits(b.Face)}: {Money.Credits(paid)}{(paid < due ? $" of the {Money.Show(due)} it owed" : due > b.Face ? ", a tenth over for a nation subdued" : ", in full")}.");
+                w.Log($"The Reach repays {holder.Name}'s {(b.NationId.Length == 0 ? "loan to the Senate" : "war bond")} of {Money.Credits(b.Face)}: {Money.Credits(paid)}{(paid < due ? $" of the {Money.Show(due)} it owed" : due > b.Face ? ", a tenth over for a nation subdued" : ", in full")}.");
             }
         }
         if (defaulted) { w.WorldFlags.Add(BondDefaultFlag); var m = Market(w); m.Confidence = Math.Max(Rules.ConfidenceFloorPct / 100.0, m.Confidence - 0.06); w.Log("The Reach cannot repay its war bonds in full. The Exchange takes note."); }

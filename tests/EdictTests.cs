@@ -232,7 +232,7 @@ public class EdictTests
         Assert.Equal(ceiling, tc.HouseTrade.Mid(w, "helium3"), 6); Assert.Equal(ceiling, tc.HouseTrade.Asks(w, seller, mine, "helium3"), 6);
         Assert.True(tc.HouseTrade.Pays(w, mine, seller, "helium3") <= ceiling);
         // a large lot, which would cost more a unit, is held at the ceiling too; and the price a house names says so
-        Assert.True(tc.HouseTrade.LotCost(w, seller, mine, "helium3", 20) <= (int)Math.Ceiling(ceiling * 20 - 1e-9));
+        Assert.True(tc.HouseTrade.LotCost(w, seller, mine, "helium3", 20) <= (long)Math.Floor(ceiling * Money.PerUnit + 1e-9) * 20);   // in single credits (round 2, L-02)
         Assert.Contains("no house may sell helium-3 above", tc.HouseTrade.PriceSays(w, seller, mine, "helium3", selling: true).ToLowerInvariant());
         Assert.DoesNotContain("dearer to you", tc.HouseTrade.PriceSays(w, seller, mine, "helium3", selling: true));
         Assert.Equal(w.Market!.Goods["materials"].Price, tc.HouseTrade.Mid(w, "materials"), 9);

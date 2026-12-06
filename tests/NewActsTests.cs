@@ -343,10 +343,10 @@ public class NewActsTests
             Assert.DoesNotContain("Navigation", HouseTradeSystem.WontTrade(w, buyer, seller) ?? "");
             string good = Resource.Materials; seller.Treasury.Set(good, 40); buyer.Treasury.Credits = 1000;
             long sellerBefore = seller.Treasury.Total, chairBefore = chair.Treasury.Total, buyerBefore = buyer.Treasury.Total;
-            int paid = tc.HouseTrade.Buy(w, buyer, seller, good, 10);
+            long paid = tc.HouseTrade.Buy(w, buyer, seller, good, 10);   // in single credits (round 2, L-02)
             // a tenth of the sale, to the single credit: 1,500 credits pay 150, 200 pay 20
-            Assert.True(paid > 0); long sale = (long)paid * Money.PerUnit, levy = sale / 10;
-            Assert.Equal(levy, SenateActs.LevyOn(w, seller, paid)); Assert.Equal(20, SenateActs.LevyOn(w, seller, 2)); Assert.Equal(0, SenateActs.LevyOn(w, chair, paid));
+            Assert.True(paid > 0); long sale = paid, levy = sale / 10;
+            Assert.Equal(levy, HouseTradeSystem.Levy(w, seller, paid)); Assert.Equal(20, SenateActs.LevyOn(w, seller, 2)); Assert.Equal(0, HouseTradeSystem.Levy(w, chair, paid));
             Assert.Equal(sellerBefore + sale - levy, seller.Treasury.Total); Assert.Equal(chairBefore + levy + (chair.Id == buyer.Id ? -sale : 0), chair.Treasury.Total);
             Assert.Equal(buyerBefore - sale + (chair.Id == buyer.Id ? levy : 0), buyer.Treasury.Total);
             Act(w, "navigation_act", "free");

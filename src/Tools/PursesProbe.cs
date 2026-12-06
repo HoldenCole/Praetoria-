@@ -37,6 +37,9 @@ internal static class PursesProbe
                 var mine = w.Protagonist?.HouseId ?? "";
                 var others = TheHouses.Of(w).Where(h => h.Id != mine && Economy.HeadOf(w, h) != null).Select(Of).ToList();
                 rows.Add((w.Turn, others, w.House(mine) is { } me ? Of(me) : new Row(w.Turn, 0, 0, 0, 0, 0, false)));
+                // the other houses' companies a house can buy into: listed, directed by a house not the player's, with shares on the float (L-07)
+                if (!Floats.ContainsKey(w.Turn)) Floats[w.Turn] = new();
+                Floats[w.Turn].Add(w.Companies.Count(co => !co.Chartered && co.ControllerId.Length > 0 && co.ControllerId != mine && co.HeldBy(Company.Public) > 0));
                 if (Verbose && w.Turn == 10)
                 {
                     var mid = TheHouses.Of(w).Where(h => h.Id != mine && Economy.HeadOf(w, h) != null).OrderBy(h => h.Treasury.Total).ToList();
@@ -57,6 +60,8 @@ internal static class PursesProbe
     public static long Mid(IEnumerable<long> xs) { var v = xs.OrderBy(x => x).ToList(); return v.Count == 0 ? 0 : v[v.Count / 2]; }
 
     public static bool Verbose;
+    /// <summary>By year, in each game: how many of the other houses' companies have shares on the float.</summary>
+    public static readonly Dictionary<int, List<int>> Floats = new();
     public static int Run(Options o)
     {
         Verbose = o.Act;
@@ -78,7 +83,7 @@ internal static class PursesProbe
         foreach (var (year, games) in all.OrderBy(kv => kv.Key))
         {
             var others = games.SelectMany(g => g.others).ToList();
-            Console.WriteLine($"year {year,2}: the middle other house holds {Mid(others.Select(r => r.Treasury)):N0}, takes in {Mid(others.Select(r => r.Income)):N0} and clears {Mid(others.Select(r => r.Net)):N0} a year; coin is {Mid(others.Select(r => (long)r.CoinPct))}% of its wealth; {others.Count(r => r.PaysJudgment)} of {others.Count} could pay 1,000 · the player's house holds {Mid(games.Select(g => g.player.Treasury)):N0}, takes in {Mid(games.Select(g => g.player.Income)):N0} and clears {Mid(games.Select(g => g.player.Net)):N0}");
+            Console.WriteLine($"year {year,2}: the middle other house holds {Mid(others.Select(r => r.Treasury)):N0}, takes in {Mid(others.Select(r => r.Income)):N0} and clears {Mid(others.Select(r => r.Net)):N0} a year; coin is {Mid(others.Select(r => (long)r.CoinPct))}% of its wealth; {others.Count(r => r.PaysJudgment)} of {others.Count} could pay 1,000 · the player's house holds {Mid(games.Select(g => g.player.Treasury)):N0}, takes in {Mid(games.Select(g => g.player.Income)):N0} and clears {Mid(games.Select(g => g.player.Net)):N0} · the other houses' companies on the float: {Mid(Floats.GetValueOrDefault(year, new()).Select(x => (long)x))}");
         }
         return 0;
     }

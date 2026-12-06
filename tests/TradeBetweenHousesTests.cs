@@ -45,6 +45,10 @@ public class TradeBetweenHousesTests
     }
     private static void Year(TurnController tc) { foreach (var i in tc.BeginTurn()) { var ch = tc.Offer(i).FirstOrDefault(x => x.Available); if (ch != null) tc.Resolve(i, ch.Choice.Id); } tc.EndTurn(); }
     private static int Ceil(double x) => Math.Max(1, (int)Math.Ceiling(x - 1e-9));
+    /// <summary>A price a unit in single credits, from the books' hundreds (round 2, L-02: every price is to the single credit).</summary>
+    private static int U(double hundreds) => (int)Math.Round(hundreds * Money.PerUnit, MidpointRounding.AwayFromZero);
+    /// <summary>A lot out of a store: so many at the price a unit, and its weight, the lot's share of what the seller spares.</summary>
+    private static long Lot(int unit, int units, double share) => (long)units * unit + (long)Math.Ceiling(unit * share - 1e-9);
 
     [Fact]
     public void Only_the_head_trades_and_only_in_goods_with_a_house_of_the_Reach()
@@ -95,28 +99,29 @@ public class TradeBetweenHousesTests
         Assert.Null(g.No(HouseTradeCommand.Buy, burner, He, 1));
         // the treasury must cover it
         g.Mine.Treasury.Credits = 0;
-        Assert.Equal($"needs {Money.Credits(g.T.LotCost(g.W, burner, g.Mine, He, 1))} and the house has 0", g.No(HouseTradeCommand.Buy, burner, He, 1));
+        Assert.Equal($"needs {Money.Exact(g.T.LotCost(g.W, burner, g.Mine, He, 1))} credits and the house has 0", g.No(HouseTradeCommand.Buy, burner, He, 1));
     }
 
     [Fact]
     public void A_lot_bought_changes_hands_at_once_and_is_remembered()
     {
-        var g = Start(credits: 200); var theirs = g.Idle(Mat); g.SetRegard(theirs, 0); theirs.Treasury.Materials = 48; g.Mine.Treasury.Materials = 3; int theirCoin = theirs.Treasury.Credits;
+        var g = Start(credits: 200); var theirs = g.Idle(Mat); g.SetRegard(theirs, 0); theirs.Treasury.Materials = 48; g.Mine.Treasury.Materials = 3; long theirCoin = theirs.Treasury.Total;
         var cmd = g.Cmd(HouseTradeCommand.Buy, theirs, Mat, 10); var q = cmd.Quote(g.W); double mid = g.T.Mid(g.W, Mat);
-        Assert.Null(q.Refusal); Assert.Equal(Ceil(mid * (10 + 0.6 * 50 / 40)), q.Credits); Assert.Equal(q.Credits / 10.0, q.UnitPrice, 6);
-        Assert.Contains($"10 materials out of the store of {theirs.Name} for {Money.Credits(q.Credits)}", g.T.BuySays(g.W, g.Mine, theirs, Mat, 10));
+        // ten at the table's price a unit, and the lot's weight said as its own sum (round 2, L-02)
+        Assert.Null(q.Refusal); Assert.Equal(U(mid), q.Unit); Assert.Equal(Lot(U(mid), 10, 0.6 * 50 / 40), q.Exact); Assert.Equal(q.Exact - 10L * q.Unit, q.Weight);
+        Assert.Contains($"10 materials out of the store of {theirs.Name} for {Money.Exact(q.Exact)} credits: 10 at {Money.Exact(q.Unit)} a unit, the price it asks, and {Money.Exact(q.Weight)} for so large a lot", g.T.BuySays(g.W, g.Mine, theirs, Mat, 10));
         Assert.Contains("no caravaneer stands between you", g.T.BuySays(g.W, g.Mine, theirs, Mat, 10)); Assert.Contains("It would spare 40", g.T.BuySays(g.W, g.Mine, theirs, Mat, 10));
         int all = CornerSystem.Standing(g.W, Content.Market, Mat).All;
         g.Do(HouseTradeCommand.Buy, theirs, Mat, 10);
-        Assert.Equal(13, g.Mine.Treasury.Materials); Assert.Equal(38, theirs.Treasury.Materials); Assert.Equal(200 - q.Credits, g.Mine.Treasury.Credits); Assert.Equal(theirCoin + q.Credits, theirs.Treasury.Credits);
+        Assert.Equal(13, g.Mine.Treasury.Materials); Assert.Equal(38, theirs.Treasury.Materials); Assert.Equal(200L * Money.PerUnit - q.Exact, g.Mine.Treasury.Total); Assert.Equal(theirCoin + q.Exact, theirs.Treasury.Total);
         Assert.Equal(all, CornerSystem.Standing(g.W, Content.Market, Mat).All);   // goods moved from one store to another: none made, none used up
         Assert.Equal(1, g.Regard(theirs));   // a fair bargain
-        var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BoughtKind); Assert.Equal((g.Mine.Id, theirs.Id, Mat, 10, q.Credits, 3), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units, rec.Amount, rec.Turn));
-        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} buys 10 materials out of the store of {theirs.Name} for {Money.Credits(q.Credits)}.");
-        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"You bought 10 materials out of its store in year 3, for {Money.Credits(q.Credits)}.");
+        var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BoughtKind); Assert.Equal((g.Mine.Id, theirs.Id, Mat, 10, q.Exact, 3), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units, HouseTradeSystem.Exact(rec), rec.Turn));
+        Assert.Contains(g.W.History, e => e.Text == $"{g.Mine.Name} buys 10 materials out of the store of {theirs.Name} for {Money.Exact(q.Exact)} credits.");
+        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"You bought 10 materials out of its store in year 3, for {Money.Exact(q.Exact)} credits.");
         // a second lot the same year is added to the first in the record, and moves regard no further
-        int second = g.T.LotCost(g.W, theirs, g.Mine, Mat, 5); g.Do(HouseTradeCommand.Buy, theirs, Mat, 5);
-        Assert.Equal(1, g.Regard(theirs)); Assert.Equal(1, g.Remembered(HouseTradeSystem.BoughtKind)); Assert.Equal((15, q.Credits + second), (rec.Units, rec.Amount));
+        long second = g.T.LotCost(g.W, theirs, g.Mine, Mat, 5); g.Do(HouseTradeCommand.Buy, theirs, Mat, 5);
+        Assert.Equal(1, g.Regard(theirs)); Assert.Equal(1, g.Remembered(HouseTradeSystem.BoughtKind)); Assert.Equal((15, q.Exact + second), (rec.Units, HouseTradeSystem.Exact(rec)));
         g.W.Turn++; g.Do(HouseTradeCommand.Buy, theirs, Mat, 1); Assert.Equal(2, g.Regard(theirs)); Assert.Equal(2, g.Remembered(HouseTradeSystem.BoughtKind));
         Assert.Equal(3, g.W.Counter(HouseTradeSystem.TradesKey));
     }
@@ -139,10 +144,10 @@ public class TradeBetweenHousesTests
         Assert.True(g.T.Pays(g.W, theirs, g.Mine, Mat) <= g.T.Asks(g.W, theirs, g.Mine, Mat));
         // the lot: the whole of what it would spare costs three-tenths more a unit than the first of it
         g.SetRegard(theirs, 0); Assert.Equal(40, g.T.Spare(g.W, theirs, Mat));
-        Assert.Equal(Ceil(mid * 40 * 1.3), g.T.LotCost(g.W, theirs, g.Mine, Mat, 40)); Assert.Equal(Ceil(mid * (4 + 0.6 * 8 / 40)), g.T.LotCost(g.W, theirs, g.Mine, Mat, 4));
+        Assert.Equal(Lot(U(mid), 40, 12), g.T.LotCost(g.W, theirs, g.Mine, Mat, 40)); Assert.Equal(Lot(U(mid), 4, 0.6 * 8 / 40), g.T.LotCost(g.W, theirs, g.Mine, Mat, 4));
         Assert.True(g.T.LotCost(g.W, theirs, g.Mine, Mat, 40) / 40.0 > g.T.LotCost(g.W, theirs, g.Mine, Mat, 4) / 4.0);
         // and splitting it does not help: four lots of ten cost what forty cost, but for the rounding of each
-        int whole = g.T.LotCost(g.W, theirs, g.Mine, Mat, 40), parts = 0;
+        long whole = g.T.LotCost(g.W, theirs, g.Mine, Mat, 40), parts = 0;
         for (int i = 0; i < 4; i++) { parts += g.T.LotCost(g.W, theirs, g.Mine, Mat, 10); g.Do(HouseTradeCommand.Buy, theirs, Mat, 10); }
         Assert.InRange(parts, whole, whole + 3); Assert.Equal(40, g.W.Counter(HouseTradeSystem.SoldKey(g.W.Turn, theirs.Id, Mat)));
         Assert.StartsWith($"{theirs.Name} has no materials to spare", g.No(HouseTradeCommand.Buy, theirs, Mat, 1));
@@ -196,16 +201,16 @@ public class TradeBetweenHousesTests
         Assert.Equal("you hold only 4", g.No(HouseTradeCommand.Sell, theirs, Mat, 5));
         g.Mine.Treasury.Materials = 30;
         Assert.Equal($"{theirs.Name} would take only 6: it holds 2, and buys up to 8: it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 7));
-        int fetch = (int)Math.Floor(g.T.Mid(g.W, Mat) * 0.9 * 5 + 1e-9); var q = g.Cmd(HouseTradeCommand.Sell, theirs, Mat, 5).Quote(g.W);
-        Assert.Null(q.Refusal); Assert.Equal(fetch, q.Credits); Assert.True(fetch >= 1);
-        Assert.Contains($"5 materials out of your store to {theirs.Name} for {Money.Credits(fetch)}", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5)); Assert.Contains("It pays 10 in the hundred under the market", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5));
-        theirs.Treasury.Credits = HouseTradeSystem.CoinKept + fetch - 1;
-        Assert.Equal($"{theirs.Name} has not the coin: it holds {Money.Show(theirs.Treasury.Credits)}, this is {Money.Show(fetch)}, and it keeps 1,000 by", g.No(HouseTradeCommand.Sell, theirs, Mat, 5));
-        theirs.Treasury.Credits = 60;
+        long fetch = 5L * U(g.T.Mid(g.W, Mat) * 0.9); var q = g.Cmd(HouseTradeCommand.Sell, theirs, Mat, 5).Quote(g.W);   // five at the table's price a unit (round 2, L-02)
+        Assert.Null(q.Refusal); Assert.Equal(fetch, q.Exact); Assert.Equal(fetch / 5, q.Unit); Assert.True(fetch >= 1);
+        Assert.Contains($"5 materials out of your store to {theirs.Name} for {Money.Exact(fetch)} credits: 5 at {Money.Exact(q.Unit)} a unit, the price it pays", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5)); Assert.Contains("It pays 10 in the hundred under the market", g.T.SellSays(g.W, g.Mine, theirs, Mat, 5));
+        theirs.Treasury.Credits = 0; theirs.Treasury.Coin = 0; theirs.Treasury.AddCoin((int)(HouseTradeSystem.CoinKept * 100L + fetch - 1));
+        Assert.Equal($"{theirs.Name} has not the coin: it holds {Money.Held(theirs.Treasury)}, this is {Money.Exact(fetch)}, and it keeps 1,000 by", g.No(HouseTradeCommand.Sell, theirs, Mat, 5));
+        theirs.Treasury.Credits = 60; theirs.Treasury.Coin = 0; long mineBefore = g.Mine.Treasury.Total;
         g.Do(HouseTradeCommand.Sell, theirs, Mat, 5);
-        Assert.Equal(25, g.Mine.Treasury.Materials); Assert.Equal(7, theirs.Treasury.Materials); Assert.Equal(100 + fetch, g.Mine.Treasury.Credits); Assert.Equal(60 - fetch, theirs.Treasury.Credits); Assert.Equal(1, g.Regard(theirs));
-        var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BoughtKind); Assert.Equal((theirs.Id, g.Mine.Id, Mat, 5, fetch), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units, rec.Amount));
-        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"It bought 5 materials out of your store in year 3, for {Money.Credits(fetch)}.");
+        Assert.Equal(25, g.Mine.Treasury.Materials); Assert.Equal(7, theirs.Treasury.Materials); Assert.Equal(mineBefore + fetch, g.Mine.Treasury.Total); Assert.Equal(6000 - fetch, theirs.Treasury.Total); Assert.Equal(1, g.Regard(theirs));
+        var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BoughtKind); Assert.Equal((theirs.Id, g.Mine.Id, Mat, 5, fetch), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units, HouseTradeSystem.Exact(rec)));
+        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == $"It bought 5 materials out of your store in year 3, for {Money.Exact(fetch)} credits.");
         // filled, it has no use for more
         g.Do(HouseTradeCommand.Sell, theirs, Mat, 1);
         Assert.Equal($"{theirs.Name} has no use for more materials: it holds 8, and buys up to 8: it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 1));
@@ -222,10 +227,10 @@ public class TradeBetweenHousesTests
         var idle = g.Idle(Mat); g.SetRegard(idle, 0);
         Assert.Equal($"{idle.Name} can promise no materials every year: it brings up 0 a year and burns 0. What it will spare of its store is bought by the lot", g.No(HouseTradeCommand.DealBuy, idle, Mat, 1));
         Assert.Null(g.No(HouseTradeCommand.DealBuy, maker, Mat, 5, 5)); Assert.Null(g.No(HouseTradeCommand.DealBuy, maker, Mat, 5, 10));
-        int unit = g.T.DealUnitCredits(g.W, g.Mine, maker, Mat, selling: false), yearly = HouseTradeSystem.YearCost(unit, 5);
-        Assert.Equal((int)Math.Round(g.T.Mid(g.W, Mat) * 100), unit);
+        int unit = g.T.DealUnitCredits(g.W, g.Mine, maker, Mat, selling: false); long yearly = HouseTradeSystem.YearCost(unit, 5);
+        Assert.Equal(U(g.T.Mid(g.W, Mat)), unit); Assert.Equal(g.T.UnitAsks(g.W, maker, g.Mine, Mat), unit); Assert.Equal(5L * unit, yearly);   // the table's price, to the single credit (L-02)
         string says = g.T.DealSays(g.W, g.Mine, maker, Mat, 5, 5, selling: false);
-        Assert.StartsWith($"{maker.Name} sends you 5 materials every year for 5 years, from next year, at {Money.Show(unit / 100.0)} a unit: {Money.Credits(yearly)} a year out of your treasury", says);
+        Assert.StartsWith($"{maker.Name} sends you 5 materials every year for 5 years, from next year, at {Money.Exact(unit)} a unit: {Money.Exact(yearly)} credits a year out of your treasury", says);
         Assert.Contains("The price is fixed for the term", says); Assert.Contains("2 years of that running end the deal", says); Assert.Contains("thinks −15 of the one that did", says);
 
         g.Do(HouseTradeCommand.DealBuy, maker, Mat, 5, 5);
@@ -233,23 +238,23 @@ public class TradeBetweenHousesTests
         Assert.Equal(1, g.Regard(maker)); Assert.Equal(1, g.Remembered(HouseTradeSystem.StruckKind)); Assert.Equal(1, g.W.Counter(HouseTradeSystem.StruckKey));
         Assert.Equal($"a deal in materials stands between your houses already", g.No(HouseTradeCommand.DealBuy, maker, Mat, 1)); Assert.Equal($"a deal in materials stands between your houses already", g.No(HouseTradeCommand.DealSell, maker, Mat, 1));
         Assert.Equal(can - 5, g.T.Surplus(g.W, maker, Mat)); Assert.Equal(5, HouseTradeSystem.Coming(g.W, g.Mine.Id, Mat));
-        Assert.Equal($"{maker.Name} sends you 5 materials a year at {Money.Show(unit / 100.0)} a unit: {Money.Credits(yearly)} a year from you, until year 8.", HouseTradeSystem.Describe(g.W, deal, g.Mine.Id));
-        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, maker), l => l.text == $"A standing deal in materials was struck in year 3: 5 a year to you, {Money.Credits(yearly)} a year.");
+        Assert.Equal($"{maker.Name} sends you 5 materials a year at {Money.Exact(unit)} a unit: {Money.Exact(yearly)} credits a year from you, until year 8.", HouseTradeSystem.Describe(g.W, deal, g.Mine.Id));
+        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, maker), l => l.text == $"A standing deal in materials was struck in year 3: 5 a year to you, {Money.Exact(yearly)} credits a year.");
 
         // it is in both ledgers, and the forecast: the goods one way, the credits the other
         var mineLine = g.Tc.Economy!.Compute(g.W, g.Mine.Id).Lines.Single(l => l.Kind == HouseTradeSystem.LedgerKind);
-        Assert.Equal(($"materials bought of {maker.Name}", 5, -yearly), (mineLine.Source, mineLine.Delta.Materials, mineLine.Delta.Credits));
+        Assert.Equal(($"materials bought of {maker.Name}", 5, -yearly), (mineLine.Source, mineLine.Delta.Materials, (long)mineLine.Delta.Credits * Money.PerUnit + mineLine.Delta.Coin));
         var theirLine = g.Tc.Economy.Compute(g.W, maker.Id).Lines.Single(l => l.Kind == HouseTradeSystem.LedgerKind);
-        Assert.Equal(($"materials sold to {g.Mine.Name}", -5, yearly), (theirLine.Source, theirLine.Delta.Materials, theirLine.Delta.Credits));
+        Assert.Equal(($"materials sold to {g.Mine.Name}", -5, yearly), (theirLine.Source, theirLine.Delta.Materials, (long)theirLine.Delta.Credits * Money.PerUnit + theirLine.Delta.Coin));
         // what a deal moves is not what a house makes or burns
         Assert.Equal(f, g.T.Flow(g.W, maker, Mat));
 
         // each year, when the books are done
         for (int year = 1; year <= 5; year++)
         {
-            var net = g.Tc.Economy.Forecast(g.W, g.Mine.Id); int had = g.Mine.Treasury.Materials, coin = g.Mine.Treasury.Credits;
+            var led = g.Tc.Economy.Compute(g.W, g.Mine.Id); int had = g.Mine.Treasury.Materials; long coin = g.Mine.Treasury.Total;
             g.Books();
-            Assert.Equal(had + net.Materials, g.Mine.Treasury.Materials); Assert.Equal(coin + net.Credits, g.Mine.Treasury.Credits); Assert.Equal(5 * year, deal.Delivered); Assert.Equal(0, deal.Failed);
+            Assert.Equal(had + led.Net.Materials, g.Mine.Treasury.Materials); Assert.Equal(coin + led.Exact, g.Mine.Treasury.Total); Assert.Equal(5 * year, deal.Delivered); Assert.Equal(0, deal.Failed);
             Assert.Equal(year < 5, g.W.TradeDeals.Contains(deal));
         }
         // the term has run: a word kept
@@ -287,17 +292,17 @@ public class TradeBetweenHousesTests
         Assert.Equal($"{idle.Name} has no use for helium-3 every year: it burns 0 a year and brings up 0", g.No(HouseTradeCommand.DealSell, idle, He, 1));
         Assert.Null(g.No(HouseTradeCommand.DealSell, burner, He, need, 10));
         // it pays under the market, and will not promise more than half of what it takes in
-        int unit = g.T.DealUnitCredits(g.W, g.Mine, burner, He, selling: true), yearly = HouseTradeSystem.YearCost(unit, need); Assert.Equal(180, unit); Assert.Equal((need * 180 + 50) / 100, yearly);
+        int unit = g.T.DealUnitCredits(g.W, g.Mine, burner, He, selling: true); long yearly = HouseTradeSystem.YearCost(unit, need); Assert.Equal(180, unit); Assert.Equal(need * 180L, yearly);
         g.Good(He).Price = 400; int income = g.T.Income(g.W, burner);
-        Assert.Equal($"{burner.Name} takes in {Money.Credits(income)} a year and will not promise more than half of it: this is {Money.Show(HouseTradeSystem.YearCost(36000, need))} a year", g.No(HouseTradeCommand.DealSell, burner, He, need));
+        Assert.Equal($"{burner.Name} takes in {Money.Credits(income)} a year and will not promise more than half of it: this is {Money.Exact(HouseTradeSystem.YearCost(36000, need))} a year", g.No(HouseTradeCommand.DealSell, burner, He, need));
         g.Good(He).Price = 2.0;
-        Assert.StartsWith($"You send {burner.Name} {HouseTradeSystem.Of(need, He)} every year for 10 years, from next year, at 180 a unit: {Money.Credits(yearly)} a year into your treasury", g.T.DealSays(g.W, g.Mine, burner, He, need, 10, selling: true));
+        Assert.StartsWith($"You send {burner.Name} {HouseTradeSystem.Of(need, He)} every year for 10 years, from next year, at 180 a unit: {Money.Exact(yearly)} credits a year into your treasury", g.T.DealSays(g.W, g.Mine, burner, He, need, 10, selling: true));
         g.Do(HouseTradeCommand.DealSell, burner, He, need, 10);
         var deal = g.W.TradeDeals.Single(); Assert.Equal((g.Mine.Id, burner.Id, need, 180, 13), (deal.SellerId, deal.BuyerId, deal.Units, deal.UnitCredits, deal.Until));
         Assert.Equal(0, g.T.Need(g.W, burner, He)); Assert.Equal(need, HouseTradeSystem.Promised(g.W, g.Mine.Id, He));
         var line = g.Tc.Economy!.Compute(g.W, g.Mine.Id).Lines.Single(l => l.Kind == HouseTradeSystem.LedgerKind);
-        Assert.Equal(($"helium-3 sold to {burner.Name}", -need, yearly), (line.Source, line.Delta.Helium3, line.Delta.Credits));
-        Assert.Equal($"You send {burner.Name} {HouseTradeSystem.Of(need, He)} a year at 180 a unit: {Money.Credits(yearly)} a year to you, until year 13.", HouseTradeSystem.Describe(g.W, deal, g.Mine.Id));
+        Assert.Equal(($"helium-3 sold to {burner.Name}", -need, yearly), (line.Source, line.Delta.Helium3, (long)line.Delta.Credits * Money.PerUnit + line.Delta.Coin));
+        Assert.Equal($"You send {burner.Name} {HouseTradeSystem.Of(need, He)} a year at 180 a unit: {Money.Exact(yearly)} credits a year to you, until year 13.", HouseTradeSystem.Describe(g.W, deal, g.Mine.Id));
         burner.Treasury.Credits = 50; g.Books(); Assert.Equal(need, deal.Delivered); Assert.Equal(0, deal.Failed);
     }
 
@@ -305,10 +310,10 @@ public class TradeBetweenHousesTests
     public void A_seller_without_the_goods_sends_what_it_has_and_two_short_years_running_end_the_deal()
     {
         var g = Start(credits: 1000); var seller = g.Idle(Mat); g.SetRegard(seller, 0);
-        var deal = HouseTradeSystem.Strike(g.W, seller, g.Mine, Mat, 5, 10, 160); int yearly = HouseTradeSystem.YearCost(160, 5); Assert.Equal(8, yearly);
+        var deal = HouseTradeSystem.Strike(g.W, seller, g.Mine, Mat, 5, 10, 160); long yearly = HouseTradeSystem.YearCost(160, 5); Assert.Equal(800, yearly);
         // a short year: it sends what it holds, and that is paid for
         seller.Treasury.Materials = 2;
-        var line = g.Tc.Economy!.Compute(g.W, g.Mine.Id).Lines.Single(l => l.Kind == HouseTradeSystem.LedgerKind); Assert.Equal((2, -3), (line.Delta.Materials, line.Delta.Credits));
+        var line = g.Tc.Economy!.Compute(g.W, g.Mine.Id).Lines.Single(l => l.Kind == HouseTradeSystem.LedgerKind); Assert.Equal((2, -320L), (line.Delta.Materials, (long)line.Delta.Credits * Money.PerUnit + line.Delta.Coin));   // two at 160, to the single credit (L-02)
         g.Books();
         Assert.Equal((2, 3, 1, seller.Id), (deal.Delivered, deal.Short, deal.Failed, deal.FailedById)); Assert.Equal(0, seller.Treasury.Materials);
         Assert.True(g.Told($"{seller.Name} sent 2 of the 5 materials it owes you this year: it had no more. You paid for what came. One more such year ends the deal"));
@@ -433,7 +438,7 @@ public class TradeBetweenHousesTests
         for (int i = 0; i < 40 && buyer.Treasury.Helium3 == 0; i++) { g.W.Turn++; g.T.Tick(g.W); }
         var rec = g.W.Dealings.First(d => d.Kind == HouseTradeSystem.BoughtKind && d.FromHouseId == buyer.Id);
         Assert.Equal(friend.Id, rec.ToHouseId); Assert.Equal(He, rec.Good); Assert.InRange(rec.Units, 1, HouseTradeSystem.OthersLotMost); Assert.Equal(Math.Min(4 + 2 * burn, HouseTradeSystem.OthersLotMost), rec.Units);
-        Assert.Equal(rec.Units, buyer.Treasury.Helium3); Assert.Equal(300 - rec.Amount, buyer.Treasury.Credits);
+        Assert.Equal(rec.Units, buyer.Treasury.Helium3); Assert.Equal(300L * Money.PerUnit - HouseTradeSystem.Exact(rec), buyer.Treasury.Total);
         // nobody helps themselves to the player's store
         Assert.Equal(200, g.Mine.Treasury.Helium3); Assert.DoesNotContain(g.W.Dealings, d => d.ToHouseId == g.Mine.Id || d.FromHouseId == g.Mine.Id);
         // it keeps coin by: a house with none buys nothing
@@ -507,7 +512,7 @@ public class TradeBetweenHousesTests
         var w = Play(18);
         Assert.True(w.Counter(HouseTradeSystem.TradesKey) > 0, "no house bought of another in eighteen years");
         var bought = w.Dealings.Where(d => d.Kind == HouseTradeSystem.BoughtKind).ToList(); Assert.NotEmpty(bought);
-        Assert.All(bought, d => { Assert.NotEqual(w.Protagonist!.HouseId, d.FromHouseId); Assert.NotEqual(w.Protagonist!.HouseId, d.ToHouseId); Assert.True(d.Units >= 1 && d.Units <= HouseTradeSystem.OthersLotMost * 4 && d.Amount >= 1); });
+        Assert.All(bought, d => { Assert.NotEqual(w.Protagonist!.HouseId, d.FromHouseId); Assert.NotEqual(w.Protagonist!.HouseId, d.ToHouseId); Assert.True(d.Units >= 1 && d.Units <= HouseTradeSystem.OthersLotMost * 4 && HouseTradeSystem.Exact(d) >= 1); });
         // sparingly: a handful of lots a year in the whole Reach at the most, and no store driven below nothing
         Assert.True(w.Counter(HouseTradeSystem.TradesKey) <= 18 * 3, $"{w.Counter(HouseTradeSystem.TradesKey)} lots in eighteen years");
         Assert.All(w.Houses.Values, h => Assert.All(Content.Market.Goods, good => Assert.True(h.Treasury.Get(good.Id) >= 0)));
@@ -543,6 +548,6 @@ public class TradeBetweenHousesTests
         Assert.True(g.Told("Your house holds 36 of the 64 exotics in the Reach: half or more of all there is. It is cornered."));
         // what it cost: more a unit than the market's price, for taking all a house would spare
         var paid = g.W.Dealings.Where(d => d.Kind == HouseTradeSystem.BoughtKind).ToList(); Assert.Equal(2, paid.Count);
-        Assert.All(paid, d => Assert.Equal(Ceil(g.T.Mid(g.W, Exo) * 18 * 1.3), d.Amount));
+        Assert.All(paid, d => Assert.Equal(Lot(U(g.T.Mid(g.W, Exo)), 18, 0.6 * 18 * 18 / 2.0 / 18), HouseTradeSystem.Exact(d)));
     }
 }

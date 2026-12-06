@@ -122,6 +122,15 @@ public sealed class Economy
     /// <summary>What a belt claim staked now in a system would bring the house a year, every good, its keep among them: the ledger's own
     /// reckoning of a claim (<see cref="HoldingYield"/>) for one new-staked, at par prosperity (the economic player's E-05: the card said
     /// "+5 materials", and the claim booked 4 materials, an exotic and 2 rare earths, with no keep).</summary>
+    /// <summary>What one world, station or claim brings its holder a year, in the books' hundreds at the year's prices: its own line and the
+    /// works of its system, as the ledger books them (a world's price when it is sold: <see cref="LateSinks.Price"/>).</summary>
+    public double HoldingNet(World world, Holding holding)
+    {
+        var spec = _catalog.Spec(holding.Specialization); var house = world.House(holding.OwnerId); if (spec == null || house == null || holding.InRebellion) return 0;
+        var d = HoldingYield(world, holding, spec, house.Id, _catalog.Tax(house.TaxPolicy));
+        if (holding.IsPlanet && SystemWorks.Any(world) && world.PlanetOf(holding.SystemId) == holding) foreach (var (_, net) in SystemWorks.Lines(world, _catalog, holding.SystemId)) d.Add(net);
+        return WorthOf(world, d);
+    }
     public Resources ClaimYield(World world, string houseId, string systemId)
     {
         var spec = _catalog.Spec(Commands.StakeClaimCommand.Spec); if (spec == null || world.House(houseId) is not { } house) return new Resources();
@@ -209,7 +218,7 @@ public sealed class Economy
             if (due > 0) ledger.Add($"dividend · {co.Name}", "dividend", new Resources { Credits = (int)(due / Praetoria.Core.Money.PerUnit), Coin = (int)(due % Praetoria.Core.Money.PerUnit) });
         }
         long coupons = world.Bonds.Where(b => b.HolderId == houseId).Sum(CompanySystem.Coupon);   // 6% of 2,000 is 120, not 100 (K-13)
-        if (coupons > 0) ledger.Add("interest on war bonds", "interest", new Resources { Credits = (int)(coupons / Praetoria.Core.Money.PerUnit), Coin = (int)(coupons % Praetoria.Core.Money.PerUnit) });
+        if (coupons > 0) ledger.Add(world.Bonds.Any(b => b.HolderId == houseId && b.NationId.Length > 0) ? "interest on war bonds" : "interest on loans to the Senate", "interest", new Resources { Credits = (int)(coupons / Praetoria.Core.Money.PerUnit), Coin = (int)(coupons % Praetoria.Core.Money.PerUnit) });
         if (world.Bonds.Count > 0 && RegionSystem.CapitalHolder(world)?.Id == houseId)
         {
             long owed = world.Bonds.Where(b => b.HolderId != houseId).Sum(CompanySystem.Coupon);
@@ -251,6 +260,7 @@ public sealed class Economy
         }
         // standing trade deals between houses (docs/WEALTH.md, "Trade between houses"): the year's goods one way, the credits the other
         foreach (var (source, delta) in HouseTradeSystem.LedgerLines(world, houseId, _deliveries)) ledger.Add(source, HouseTradeSystem.LedgerKind, delta);
+        foreach (var (source, delta) in Patronage.Lines(world, _catalog, houseId)) ledger.Add(source, "province", delta);   // a world held under the house that gave it, on a province's terms (L-10)
         foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 
         if (fleets != null) foreach (var l in FleetLines(world, houseId, fleets)) ledger.Add(l.Source, l.Kind, l.Delta);
@@ -631,6 +641,7 @@ public sealed class Economy
             Presentation.BookCauses.Booked(world, house, "income", ledger.Lines.Select(l => (l.Source, l.Kind, (long)l.Delta.Credits * Praetoria.Core.Money.PerUnit + l.Delta.Coin)), this, null);
             int manpowerBefore = house.Treasury.Manpower;
             house.Treasury.Add(ledger.Net); if (ledger.Coin != 0) house.Treasury.AddCoin(ledger.Coin);
+            GreatWorks.Booked(world, _catalog, house.Id);   // what a bank brought the house this year, for its card (the persona loop, round 2, L-09)
             // a house keeps under arms no more than its worlds can muster (the owner, 2026-11-21: "there should 100% be a cap")
             int cap = MusterCap(world, house.Id, _catalog), settled = MusterSettle(manpowerBefore, ledger.Net.Manpower, cap);
             int unmusteredHere = 0;

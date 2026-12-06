@@ -36,7 +36,8 @@ public static class OwedToYou
                 (long)Math.Min(b.Debt, b.LoanInstalment) * Money.PerUnit, EdictSystem.DebtsAreStayed(w) ? "stayed by the Senate's edict" : "", BankKind));
         // the war bonds of the Reach the house holds: the chair owes their face, repaid when the war abroad ends
         foreach (var bd in w.Bonds.Where(b => b.HolderId == house.Id && b.Repaid < 0).OrderBy(b => b.Id, StringComparer.Ordinal))
-            list.Add(new Line("The Reach", "", $"a war bond bought in year {bd.Bought}", (long)bd.Face * Money.PerUnit, $"{bd.YieldPct} in the hundred a year ({Money.Exact(CompanySystem.Coupon(bd))} a year), the face repaid when the war abroad ends",
+            list.Add(new Line("The Reach", "", bd.NationId.Length == 0 ? $"lent to the Senate in year {bd.Bought}" : $"a war bond bought in year {bd.Bought}", (long)bd.Face * Money.PerUnit,
+                $"{bd.YieldPct} in the hundred a year ({Money.Exact(CompanySystem.Coupon(bd))} a year), the face repaid {(bd.NationId.Length == 0 ? $"in year {bd.Bought + LateSinks.LoanYears}" : "when the war abroad ends")}",
                 0, CompanySystem.Coupon(bd), "", BondKind));
         // what the head's own kin owe the head's purse
         if (Economy.HeadOf(w, house) is { } head)

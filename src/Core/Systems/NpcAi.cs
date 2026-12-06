@@ -678,7 +678,7 @@ public sealed class NpcAi
         if (h % 7 == 4 && seats.Count > 0 && g.System(seats[0].SystemId) is { } home && home.Bodies.FindIndex(b => b.IsPrimary) is >= 0 and var pi
             && SystemWorks.FreeSlots(world, catalog, home, pi) <= 0 && spare >= catalog.Rules.ClearCostOf(SystemWorks.Cleared(world, home.Id, pi)).Credits + 40
             && executor.TryExecute(new ClearSlotCommand(steward.Id, home.Id, pi, catalog), ctx)) return;
-        if (h % 6 == 1 && spare >= catalog.Colony.Cost.Credits + 20 && seats.Count > 0)
+        if (h % 6 == 1 && Paper(house) >= catalog.Colony.Cost.Credits && seats.Count > 0)   // a colony is a world that pays: out of the treasury above half the reserve, the other half its cushion (NpcPurse)
             foreach (var target in seats.SelectMany(x => g.Neighbors(x.SystemId)).Distinct().OrderBy(x => x, StringComparer.Ordinal))
                 if (world.PlanetOf(target) == null && executor.TryExecute(new FoundColonyCommand(steward.Id, target, catalog), ctx)) return;
     }
@@ -795,6 +795,8 @@ public sealed class NpcAi
     /// majority when its hold is thin. A house with two ventures lists one, the Factors soonest. A house with coin to spare buys what
     /// is cheap against what it earns: the Factors every third year, the Sword never; a house that hates the player prefers the
     /// player's company.</summary>
+    /// <summary>What a steward floats of a company of its own with none on the float, in the hundred of its shares, and the least it keeps (L-07).</summary>
+    public const int FloatedPct = 15, KeptPct = 70;
     private void Invest(House house, Character steward, CommandExecutor executor, CommandContext ctx)
     {
         var cs = Exchange; if (cs == null || !cs.Open) return; var world = ctx.World; var r = cs.Rules;
@@ -831,6 +833,9 @@ public sealed class NpcAi
             }
             // short of cash for what it wants to build: sell new shares, while that leaves the house its majority
             if (wants && !grew && h % 3 == 0) { int n = Math.Max(1, co.Shares * 15 / 100); if (co.HeldBy(house.Id) * 100 / (co.Shares + n) >= 55) executor.TryExecute(new BoardCommand(steward.Id, co.Id, BoardCommand.Float, n, cs), ctx); }
+            // a company a year old with none of it on the float: a part is sold to the public, the house keeping seven in ten, so that
+            // other houses, the player's among them, can buy into it (the persona loop, round 2, L-07: "buying into another house's company")
+            else if (co.HeldBy(Company.Public) == 0 && co.Founded < world.Turn && h % 3 == 2) { int n = Math.Max(1, co.Shares * FloatedPct / 100); if (co.HeldBy(house.Id) * 100 / (co.Shares + n) >= KeptPct) executor.TryExecute(new BoardCommand(steward.Id, co.Id, BoardCommand.Float, n, cs), ctx); }
             // nothing left to enlarge and coin in hand: the company founds another venture of its own trade where it can, about one year in three
             if (!wants && co.Cash >= 40 && h % 3 == 1 && world.Galaxy != null && !world.Projects.Any(p => p.CompanyId == co.Id))
             {
@@ -990,7 +995,7 @@ public sealed class NpcAi
         {
             var court = PetitionFiefCommand.Grantor(world, house.Id); var crown = court != null ? Economy.HeadOf(world, court) : null;
             if (crown != null && (world.GetRelationship(crown.Id, steward.Id)?.Disposition ?? 0) < 10) executor.TryExecute(new SeekAllyCommand(steward.Id, crown.Id), ctx);
-            executor.TryExecute(new PetitionFiefCommand(steward.Id), ctx);
+            executor.TryExecute(new PetitionFiefCommand(steward.Id, "", catalog), ctx);
         }
         // a house whose land earns nothing must find its coin elsewhere: it stakes and founds on a thinner cushion
         int cushion = net <= 0 ? 2 : 10;

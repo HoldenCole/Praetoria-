@@ -137,14 +137,17 @@ public class WishLedgerDTests
         {
             Assert.Equal(Economy.WorthOf(w, r), ya.PriceOf(r));
             Assert.Equal((long)Math.Round(house.Treasury.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit), ya.WorthOfStock(r, house.Treasury.Get(r)));
-            if (r != Resource.Credits) goods += house.Treasury.Get(r) * Economy.WorthOf(w, r);
+            // the stores in the house's worth: at what they would fetch (round 2, L-06), the figure the bar's tooltip says beside the year's price
+            long fetch = Wealth.FetchExact(w, house.Id, r, Content.Trade, Content.Holdings); Assert.Equal(fetch, ya.FetchOf(r));
+            if (r != Resource.Credits) goods += house.Treasury.Get(r) * fetch / (double)Money.PerUnit;
             if (r != Resource.Credits && ya.Net.Get(r) != 0) Assert.Contains(Money.Exact(ya.WorthOfStock(r, 1)), ya.WorthSays(r, house.Treasury.Get(r)));
+            if (r != Resource.Credits && house.Treasury.Get(r) != 0 && fetch != ya.WorthOfStock(r, 1) && ya.PriceOf(r) > 0) Assert.Contains($"count at what they would fetch, {Money.Exact(fetch)} a unit: {Money.Exact(house.Treasury.Get(r) * fetch)}", ya.WorthSays(r, house.Treasury.Get(r)));
         }
         // the house's worth counts the stores at the same price, and its parts add up to it
         var parts = Wealth.Parts(w, house, Content.Holdings, Content.Businesses, tc.Economy);
         Assert.Equal(Wealth.Of(w, house, Content.Holdings, Content.Businesses, tc.Economy), parts.Sum(p => p.worth));
         // one rounding rule (persona loop round 1, E-08: "goods worth 2,593 shown as 2,500"): each good to the credit at the one price, the part to the nearest hundred
-        long goodsExact = Resource.All.Where(r => r != Resource.Credits).Sum(r => (long)Math.Round(house.Treasury.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit));
+        long goodsExact = Resource.All.Where(r => r != Resource.Credits).Sum(r => house.Treasury.Get(r) * Wealth.FetchExact(w, house.Id, r, Content.Trade, Content.Holdings));
         int goodsPart = parts.Single(p => p.what.StartsWith("goods")).worth;
         Assert.Equal((int)Math.Round(goodsExact / (double)Money.PerUnit, MidpointRounding.AwayFromZero), goodsPart);
         Assert.True(Math.Abs(goods - goodsPart) < 1, $"{goods} against {goodsPart}");

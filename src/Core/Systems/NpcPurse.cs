@@ -12,8 +12,10 @@ namespace Praetoria.Core.Systems;
 /// <list type="bullet">
 /// <item>the reserve is the most of: <see cref="CostYears"/> years of what the house pays out (its worlds' and ventures' keep, its fleets,
 /// its loans); a fifth of what it is worth (<see cref="WorthPart"/>), so that coin is a fair share of its wealth; and <see cref="Least"/>;</item>
-/// <item>fuel, a debt's instalment, a judgment, a loan to keep a war going and the year's dues are paid from the whole treasury; a building,
-/// a work, a hull, a venture, a claim, a colony, a share, a bond, a seat or a client only from what is spare;</item>
+/// <item>fuel, a debt's instalment, a judgment, a loan to keep a war going and the year's dues are paid from the whole treasury; what pays
+/// the house back (a building that pays, a colony, a venture, a share, a bond, a loan to another house) from the treasury above half the
+/// reserve, for half the reserve may be held in what earns and can be sold or called; a building that pays nothing, a work, a hull, a
+/// claim, a seat or a client only from what is spare;</item>
 /// <item>of what it builds, what pays comes first, the best return first; a building that pays nothing only where it is wanted (a granary
 /// for a restless world, a depot for a navy, guns and an arsenal at war);</item>
 /// <item>clout past <see cref="CloutKept"/> is sold to the brokers, as the player may sell it.</item>

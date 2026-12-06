@@ -17,9 +17,9 @@ public static class Wealth
         Parts(w, house, holdings, ventures, economy).Sum(p => p.worth);
 
     /// <summary>What a house is worth, part by part, in the books' hundreds; the parts add up to <see cref="Of"/> (docs/MONEY.md, "One
-    /// ledger"). Goods in store count at this year's prices (<see cref="Economy.WorthOf(World, string)"/>), the price the ledger's goods,
-    /// a venture's earnings and the top bar's tooltips count them at (influence at four, as nothing trades it): before 2026-12-05 a hoard
-    /// counted at two-thirds of it, and the stores and the house's worth gave two prices for one unit. A part that is nought is left out.</summary>
+    /// ledger"). Goods, men and clout in store count at what they would fetch the house (<see cref="FetchOf"/>; round 2, L-06), and the top
+    /// bar's tooltip for a good says that figure beside the year's price the ledger values the year's goods at (<see cref="Presentation.YearAhead.FetchOf"/>).
+    /// A part that is nought is left out.</summary>
     /// <remarks>Since the round of the persona loop's E-08 each part is the exact part (<see cref="PartsExact"/>) to the nearest hundred, one
     /// rounding rule for every part ("goods worth 2,593 shown as 2,500" was a part cut down where the stores line kept it whole).</remarks>
     public static List<(string what, int worth)> Parts(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null) =>

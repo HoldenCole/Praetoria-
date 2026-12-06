@@ -424,9 +424,11 @@ public class R1FleetsJTests
     [Fact]
     public void J17_On_Hard_with_invasions_Often_great_hosts_come_with_an_aim_take_a_world_and_hold_it_and_the_Republic_stands()
     {
-        // two games of eighteen years, so that one quiet game does not hide the rule (seed 7 alone until the fuel rules of J-19 moved its world)
+        // two games of eighteen years, so that one quiet game does not hide the rule (seed 7 alone until the fuel rules of J-19 moved its world;
+        // seeds 2 and 4 until the other houses kept a reserve in the persona loop's round 2, L-01, and seed 4's houses by the Concord settled
+        // no second world for its host to come for: one invasion in eighteen years, the Vashti's, and that a long one)
         int taken = 0, held = 0, levies = 0;
-        foreach (ulong seed in new ulong[] { 2, 4 })
+        foreach (ulong seed in new ulong[] { 2, 8 })
         {
             var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed);
             w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
