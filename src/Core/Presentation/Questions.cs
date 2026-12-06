@@ -122,7 +122,7 @@ public static class Questions
         var forSItems = new List<StakeItem>(); if (gHead != null) forSItems.Add(Regard(w, gHead, me, -20)); if (mine > 0) forSItems.Add(War(gHouse)); if (sword == null) forSItems.Add(Legitimacy(house, 2));
         list.Add(new Question
         {
-            Key = CivilWar + ":" + cw.Since.ToString(CultureInfo.InvariantCulture), Kind = CivilWar, Title = gName + " Crosses the Line", Scene = "unrest", Due = w.Turn,
+            Key = CivilWar + ":" + cw.Since.ToString(CultureInfo.InvariantCulture), Kind = CivilWar, Title = gName + " Marches on the Capital", Scene = "unrest", Due = w.Turn,
             Body = $"{gName} of {gh} has marched on the capital, and the Republic is at war with itself. Every house declares for {(g != null ? Pronoun.Him(g) : "the general")}, declares for the Senate, or stands aside, and is remembered for it when it ends.\n"
                  + (mine > 0 ? $"Declare, and your {Counted.Hulls(mine)} fight on that side." : "Your house has no fleet to send: a declaration is a name on one side, and the other side remembers it.")
                  + (sword != null ? $" The Senate has given its war to {sword.Name}." : " Nobody has taken up the Senate's war yet: the first house to declare for it is given the Reach's own fleet."),
@@ -155,15 +155,15 @@ public static class Questions
                 Key = Recall + ":" + g.Id, Kind = Recall, Title = self ? "The Senate Orders You Home" : "The Senate Recalls " + g.Name, Scene = "senate", Due = r.Deadline,
                 Body = $"The Senate has ordered {who} to lay down the command and come home.{(hulls > 0 ? $" {(self ? "Your" : Pronoun.HisCap(g))} {Counted.Hulls(hulls)} would be left without an admiral." : "")}\n"
                      + (self ? "Come home, and the house is seen to keep the law, though you may hold no command for " + Counted.Years(CaesarSystem.BarredYears) + "."
-                             : CourtshipSystem.Wilful(g) ? g.Name + " has not come home, and is waiting to hear what you will do. Order " + Pronoun.Him(g) + " home, and the house is seen to keep the law." : g.Name + " keeps the law, and will come home unless the house crosses the line first.")
-                     + " Or the house crosses the line, and marches on the capital.",
+                             : CourtshipSystem.Wilful(g) ? g.Name + " has not come home, and is waiting to hear what you will do. Order " + Pronoun.Him(g) + " home, and the house is seen to keep the law." : g.Name + " keeps the law, and will come home unless the house takes up arms against the Senate first.")
+                     + " Or the house takes up arms against the Senate and marches on the capital.",
                 Facts = CaesarSystem.Sway(w, g) is var sway && sway > 0 ? $"{(self ? "Your" : Pronoun.HisCap(g))} sway with the crews and the city is {sway}." : "",
                 Lapse = $"Left unanswered by the end of {YearSays(r.Deadline, w.Turn)}, the Senate's officers take the command, and the house loses 6 legitimacy for it.",
                 Cast = Roles(("recalled", self ? null : g.Id)), Go = "military:general", GoSays = "See the general, in Military",
                 Answers = new[]
                 {
                     new QuestionAnswer("obey", self ? "Come home" : "Order " + Pronoun.Him(g) + " home", obey, obey.Refusal(ctx), obeyItems, "The command is laid down and the general comes home, as the Senate ordered."),
-                    new QuestionAnswer("cross", "Cross the line", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
+                    new QuestionAnswer("cross", "March on the capital", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
                         "A civil war. The houses declare for you, for the Senate, or stand aside. Hold the capital's orbit for two years or break the Senate's fleets and the Republic ends with your house on the throne. Lose, and the general dies and the house is ruined for a generation.",
                         Warn: "This cannot be taken back: it is war with the Senate"),
                 },
@@ -192,14 +192,14 @@ public static class Questions
             {
                 answers.Add(A(ChargeSystem.LayDown, "Lay the command down", new[] { new StakeItem("barred", "padlock", -CaesarSystem.BarredYears, Counted.Years(CaesarSystem.BarredYears), "No command for " + Counted.Years(CaesarSystem.BarredYears), false) },
                     "The fleets are left without an admiral, and no command may be held for " + Counted.Years(CaesarSystem.BarredYears) + "."));
-                answers.Add(A(ChargeSystem.Cross, "Cross the line", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
+                answers.Add(A(ChargeSystem.Cross, "March on the capital", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
             }
             else
             {
                 answers.Add(A(ChargeSystem.Trial, self ? "Stand trial" : "Have " + Pronoun.Him(who) + " stand trial", Array.Empty<StakeItem>(), "It is heard at the end of the year by the praetor named, as any charge is."));
                 answers.Add(A(ChargeSystem.ExileAnswer, self ? "Go into exile" : "Send " + Pronoun.Him(who) + " abroad", new[] { Legitimacy(house, -(ChargeSystem.ExileLegitimacy * (who.Id == Economy.HeadOf(w, house)?.Id ? 2 : 1))) },
                     "The charge is not heard. " + (self ? "Your" : Pronoun.HisCap(who)) + " offices and commands lapse at once, and " + (self ? "you live" : Pronoun.He(who) + " " + Pronoun.Verb(who, "live", "lives")) + " at a nation's court beyond the Reach until the Senate votes " + (self ? "you" : Pronoun.Him(who)) + " home."));
-                answers.Add(A(ChargeSystem.Cross, "Cross the line", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
+                answers.Add(A(ChargeSystem.Cross, "March on the capital", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
             }
             if (answers.All(x => x.Refusal != null)) continue;   // nothing the head can say to it (one who answers it as they think fit): it stays on the courts' panel
             list.Add(new Question
@@ -207,9 +207,9 @@ public static class Questions
                 Key = Powerful + ":" + c.Id, Kind = Powerful, Scene = "court", Due = sentenced ? c.AnswerBy : w.Turn,
                 Title = sentenced ? (self ? "Convicted in Command" : who.Name + " Is Convicted in Command") : self ? "Charged as One of the Powerful" : by + " Charges " + who.Name,
                 Body = sentenced
-                    ? $"The court has found against {name}, and ordered the command laid down by the end of year {c.AnswerBy}. Lay it down, or the house crosses the line."
+                    ? $"The court has found against {name}, and ordered the command laid down by the end of year {c.AnswerBy}. Lay it down, or the house takes up arms against the Senate."
                     : $"{by} charges {name}. {(self ? "You are" : who.Name + " is")} {ChargeSystem.PowerfulWhy(w, who)}, and a charge against one of the powerful waits a year.\n"
-                      + "Stand trial, go into exile beyond the Reach, or cross the line: it is a cause for it, as a recall is.",
+                      + "Stand trial, go into exile beyond the Reach, or take up arms against the Senate: it is a cause for it, as a recall is.",
                 Lapse = sentenced ? $"Left alone by the end of year {c.AnswerBy}, the court's officers take the command and the house loses {ChargeSystem.TakenLegitimacy} legitimacy."
                                   : "Left unanswered, the charge is heard at the end of the year by the praetor named.",
                 Cast = Roles(("accused", self ? null : who.Id), ("accuser", accuser != null ? Economy.HeadOf(w, accuser)?.Id : null)),

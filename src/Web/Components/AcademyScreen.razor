@@ -41,7 +41,7 @@
         <Header>
             <WindowHeader Scene="@(imperium ? "senate" : "audience")" Kicker="@($"Term {a.Term} of {a.Terms} · {a.TermName}")" Title="@a.SchoolName" Glyph="@(imperium ? "eagle-emblem" : "open-book")" Figures="figures" Class="ac-head">
                 <Facts>
-                    <span><Icon Name="roman-toga" Tone="ivory" Size="16" />Cadet <b>@p.Name</b> of @house.Name, @p.Age</span>
+                    <span><Icon Name="stone-bust" Tone="ivory" Size="16" />Cadet <b>@p.Name</b> of @house.Name, @p.Age</span>
                     <span title="@(reading?.Description ?? "Nothing is read this term: choose a subject on This term")"><Icon Name="@(reading != null ? Workshop.SkillIcon(reading.Skill) : "open-book")" Tone="ivory" Size="16" />Reading <b>@(reading?.Name ?? "nothing")</b></span>
                     @if (mineStd != null) { <span title="@mineStd.Motto"><i class="ac-std" style="background:@mineStd.Accent"></i>Your Standard <b style="color:@mineStd.Accent">@Cap(mineStd.Name)@(mineStd.Captain ? " · captain" : "")</b></span> }
                     <span class="ui-dim"><Icon Name="ringed-planet" Tone="steel" Size="16" />Outside the gates the world waits</span>

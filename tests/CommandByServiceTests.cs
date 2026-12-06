@@ -82,7 +82,7 @@ public class CommandByServiceTests
         Assert.Equal("your house is at war with nobody: an officer is lent to a house at war", No());
         War(w, "vega", "aurelian");
         Assert.Equal("self is of your house: give the command on the fleet's card", No("self"));
-        Assert.Equal("Mara is the head of House Corwin: a head is not lent, though a head may offer their own service", No("corwin_head"));
+        Assert.Equal("Mara is the head of House Corwin: a head is not lent, though they may offer their own service", No("corwin_head"));
         Assert.Equal("Mara thinks 0 of you, and lends an officer at 10 (at 0 to a house in the same war)", No());
         Regard(w, "corwin_head", "self", 15);
         War(w, "corwin", "prime_rebels"); Assert.Equal("House Corwin is at war itself, and keeps its officers", No()); w.Wars.RemoveAll(x => x.Involves("prime_rebels"));
@@ -586,7 +586,7 @@ public class CommandByServiceTests
         Assert.Same(lt, CaesarSystem.GeneralOf(w, corwin));
         int hulls = ServiceSystem.GoOver(w, lt, corwin);
         Assert.Equal(6, hulls); Assert.Equal("corwin", squadron.OwnerId); Assert.False(squadron.Office); Assert.Equal("lt", squadron.AdmiralId);
-        Assert.Empty(w.Service); Assert.Equal($"Officer lt crossed the line, and the crews went with {Pronoun.Him(w.Char("lt")!)}", w.PastService.Single().How);
+        Assert.Empty(w.Service); Assert.Equal($"Officer lt took up arms against the Senate, and the crews went with {Pronoun.Him(w.Char("lt")!)}", w.PastService.Single().How);
         Assert.Equal(1, w.Counter(ServiceSystem.WentOverKey));
     }
 

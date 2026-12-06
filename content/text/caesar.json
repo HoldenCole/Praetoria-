@@ -63,7 +63,7 @@
     {
       "id": "a_general_marches",
       "title": "A General Marches on the Capital",
-      "body": "A general has crossed the line with the fleets that follow, and is on the lanes to the capital. The Senate has named a house to carry its war. Every house in the Reach is being asked the same question this week, and silence is also an answer: for the general, for the Senate, or aside. It will be remembered either way.",
+      "body": "A general has taken up arms against the Senate with the fleets that follow, and is on the lanes to the capital. The Senate has named a house to carry its war. Every house in the Reach is being asked the same question this week, and silence is also an answer: for the general, for the Senate, or aside. It will be remembered either way.",
       "choices": {
         "call_the_house_together": "Call the house together.",
         "put_the_fleets_in_order": "Put the fleets in order.",
@@ -73,7 +73,7 @@
     {
       "id": "the_republic_saved",
       "title": "The Republic Stands",
-      "body": "The march is over. The general who crossed the line is dead and the fleets that followed are scattered or have come back to their oaths. {self.house} stood with the Senate when it was not certain the Senate would stand at all. The chamber is in session again, and remembers who did what.",
+      "body": "The march is over. The general who took up arms against the Senate is dead and the fleets that followed are scattered or have come back to their oaths. {self.house} stood with the Senate when it was not certain the Senate would stand at all. The chamber is in session again, and remembers who did what.",
       "choices": {
         "take_the_thanks": "Take the Senate's thanks.",
         "ask_what_it_is_worth": "Ask what it is worth.",

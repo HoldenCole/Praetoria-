@@ -7,7 +7,7 @@ public sealed class LocalLawOptionDef
 {
     public string Id { get; init; } = "";
     public string Name { get; init; } = "";
-    /// <summary>How it is named in a list of a world's laws: "a garrison", "the tithe remitted".</summary>
+    /// <summary>How it is named in a list of a world's laws: "a garrison", "the dues remitted".</summary>
     public string Short { get; init; } = "";
     public bool Default { get; init; }
     public IReadOnlyDictionary<string, int> Effects { get; init; } = new Dictionary<string, int>();

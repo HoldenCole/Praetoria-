@@ -539,7 +539,10 @@ public static class CourtshipSystem
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
-        if (log) w.Log($"{a.Name} of {ha?.Name} weds {b.Name} of {hb?.Name}{(kind == Love ? ", and by every account gladly" : "")}.{(paid > 0 ? $" {Money.Credits(paid)} pass with the bride." : "")}");
+        // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
+        // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
+        static string HouseSaid(House? h) => h == null ? "no house" : h.Name.StartsWith("House ", StringComparison.Ordinal) || h.Name.StartsWith("The ", StringComparison.Ordinal) ? h.Name : "House " + h.Name;
+        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? ", and by every account gladly" : "")}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {

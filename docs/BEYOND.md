@@ -477,8 +477,8 @@ Reach (the Crown's march).
 | World | System | What it is |
 |---|---|---|
 | The Bronze Gate | Chalke | the frontier fortress, where the Tagmata stands |
-| The Estates of Melitene | Melitene | estates and mortgages |
-| The Mint of Chrysopolis | Chrysopolis | the treasury city |
+| The Estates of Meliandra | Meliandra | estates and mortgages |
+| The Mint of Chrysarion | Chrysarion | the treasury city |
 | The Purple Palace | Porphyra | the capital: the Autokrator sits here |
 
 **What it has.** Ten hulls at the start: the Palace Guard of Porphyra and the Tagmata, five each. Unpaid, they fight

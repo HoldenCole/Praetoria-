@@ -48,7 +48,7 @@
                 var sco = _scenarios[id]; var pro = sco.Characters.FirstOrDefault(c => c.Id == sco.ProtagonistId); var hard = Hardness(id); string? face = FaceOf(id);
                 <button class="scenario fr-plate @(!_custom && id == _scenario ? "selected" : "")" data-scenario="@id" title="@PlateTip(id, sco)" @onclick="() => Open(id)">
                     <span class="fr-plate-pic"><i class="fr-plate-bg"></i>
-                        @if (face != null) { <img src="@face" alt="" loading="eager" decoding="async" /> } else { <Icon Name="roman-toga" Tone="ivory" Size="44" /> }
+                        @if (face != null) { <img src="@face" alt="" loading="eager" decoding="async" /> } else { <Icon Name="stone-bust" Tone="ivory" Size="44" /> }
                         <i class="fr-plate-band"></i>
                         @if (pro != null) { <span class="fr-age" data-start-age="@sco.AgeAtStart"><small>Age</small>@sco.AgeAtStart</span> }
                     </span>
@@ -380,7 +380,7 @@
         int legit = house?.Legitimacy ?? 0, legitNow = Math.Clamp(legit + (bg?.Legitimacy ?? 0), 0, 100);
         return new List<WindowHeader.Figure>
         {
-            new("roman-toga", sc.AgeAtStart.ToString(), "Age", "ivory", Tip: $"[roman-toga] The protagonist's age\n{p?.Name} is {sc.AgeAtStart} when the saga opens{(sc.Academy ? ", the age every cadet enters at" : "")}."),
+            new("hourglass", sc.AgeAtStart.ToString(), "Age", "ivory", Tip: $"[hourglass] The protagonist's age\n{p?.Name} is {sc.AgeAtStart} when the saga opens{(sc.Academy ? ", the age every cadet enters at" : "")}."),
             new("legitimacy", legitNow.ToString(), "Legitimacy", "ivory", Delta: legitNow != legit ? Signed(legitNow - legit) : "",
                 Tip: $"[legitimacy] Legitimacy\nHow far the Reach accepts your house's right to what it holds, as the start writes it: {legit}.{(bg != null && bg.Legitimacy != 0 ? $"\n{bg.Name}: {Signed(bg.Legitimacy)}." : "")}"),
             new("ringed-planet", worlds.ToString(), "Holdings", "ivory", Tip: $"[ringed-planet] Holdings\nThe worlds and stations your house holds at the start, of {sc.Holdings.Count} in play."),

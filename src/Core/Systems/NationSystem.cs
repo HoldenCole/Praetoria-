@@ -410,9 +410,9 @@ public sealed partial class NationSystem
                     int v = w.Counter(FleetSystem.ValourKey(commander.Id)) + 1; w.WorldCounters[FleetSystem.ValourKey(commander.Id)] = v;
                     if (v >= _fleets.Rules.AchillesValour && !commander.Flags.Contains(FleetSystem.AchillesFlag))
                     {
-                        commander.Flags.Add(FleetSystem.AchillesFlag); w.Log($"{commander.Name} has led from the front through {v} victories, the last beyond the Reach; the name is spoken the way Achilles' is.");
+                        commander.Flags.Add(FleetSystem.AchillesFlag); w.Log($"{commander.Name} has led from the front through {v} victories, the last beyond the Reach; the Reach speaks the name as it speaks of the Outrider's captain.");
                         if (commander.Id == w.ProtagonistId) w.WorldFlags.Add("became_achilles");
-                        LegitimacyBook.Move(w, house, 2, LegitimacyBook.Beyond, "A commander of the house spoken of as Achilles is");
+                        LegitimacyBook.Move(w, house, 2, LegitimacyBook.Beyond, "A commander of the house whose name the Reach speaks");
                     }
                 }
             }

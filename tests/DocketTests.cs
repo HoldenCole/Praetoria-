@@ -289,7 +289,7 @@ public class DocketTests
 
         Assert.True(tc.Executor.TryExecute(Cmd(me.Id, charge.Id, pleader.Id), ctx), Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx));
         Assert.Equal(pleader.Id, charge.PleaderId); Assert.Equal(5 - LadderSystem.PleadInfluence, w.PoolsFor(me.Id).Influence);
-        Assert.Equal("they are already to plead it", Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx)); Assert.Equal(pleader.Name, Docket.Of(w, Offices, mine.Id).Single().Pleader);
+        Assert.Equal($"{Pronoun.He(pleader)} {Pronoun.Is(pleader)} already sent to plead it", Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx)); Assert.Equal(pleader.Name, Docket.Of(w, Offices, mine.Id).Single().Pleader);
         int legit = mine.Legitimacy; LadderSystem.Tick(w, Offices, Content.Policies);
         Assert.Equal(LadderSystem.LetGo, charge.Outcome); Assert.True(deed.Answered); Assert.False(w.WorldCounters.ContainsKey(LadderSystem.BarredKey(kin.Id))); Assert.Equal(legit, mine.Legitimacy);
         Assert.True(w.HasFlag(LadderSystem.KinAcquittedFlag)); Assert.Contains(w.News, n => n.Tone == "good" && n.Text.Contains("lets " + kin.Name + " go"));

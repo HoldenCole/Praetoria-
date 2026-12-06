@@ -228,7 +228,7 @@ public partial class VotePromisesTests
         var (g, theirs, senator, theirMotion) = Bargained();
         Assert.Equal(1, theirMotion.Votes[g.Mine.Id]);   // your vote on theirs is declared for it
         var pledge = DealingsSystem.PledgeOn(g.W, g.Mine.Id, theirMotion.Id); Assert.NotNull(pledge); Assert.Equal(theirs.Id, pledge!.ToHouseId);
-        Assert.True(g.Told($"You gave {theirs.Name} your word: your vote on its motion is declared for it")); Assert.True(g.Told("-15"));   // the reminder, with what breaking it costs
+        Assert.True(g.Told($"You gave {theirs.Name} your word: your vote on its motion is declared for it")); Assert.True(g.Told("−15"));   // the reminder, with what breaking it costs
         int before = g.Regard(theirs); g = Reload(g); theirs = g.W.House(theirs.Id)!; theirMotion = g.W.Motions.First(m => m.Id == theirMotion.Id);   // a save and a load between the word and the count
         Session(g);
         Assert.True(theirMotion.Resolved); Assert.Equal(1, theirMotion.Votes[g.Mine.Id]);
@@ -397,7 +397,7 @@ public partial class VotePromisesTests
         Answer(g0, f, "pay_with_favor"); Assert.True(WealthSystem.FavourOwed(g0.W, g0.Mine.Id, theirs0.Id)); Assert.DoesNotContain("indebted", g0.Me.Flags);
         var g = Reload(g0); var theirs = g.W.House(theirs0.Id)!;
         var m = g.Senate.Add(g.W, theirs.Id, "levy", "");
-        Assert.True(g.Told($"{theirs.Name} has moved a motion, and you owe it a favour: it is called in at this motion's count")); Assert.True(g.Told("-15"));
+        Assert.True(g.Told($"{theirs.Name} has moved a motion, and you owe it a favour: it is called in at this motion's count")); Assert.True(g.Told("−15"));
         IVote(g, m, -1); int before = g.Regard(theirs); Session(g);
         Assert.Equal(before - WealthSystem.FavourBroken, g.Regard(theirs)); Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));
     }
@@ -508,7 +508,7 @@ public partial class VotePromisesTests
         var (g, theirs, senator, theirMotion) = Sold();
         Assert.Equal(1, theirMotion.Votes[g.Mine.Id]);   // the senator can count on it: declared for their motion, whatever your house leans
         var bought = DealingsSystem.PledgeOn(g.W, g.Mine.Id, theirMotion.Id); Assert.NotNull(bought); Assert.True(bought!.Paid); Assert.Equal(theirs.Id, bought.ToHouseId);
-        Assert.True(g.Told($"{theirs.Name} has bought your vote on its motion: it is declared for it")); Assert.True(g.Told("-15"));   // the reminder, with what breaking it costs
+        Assert.True(g.Told($"{theirs.Name} has bought your vote on its motion: it is declared for it")); Assert.True(g.Told("−15"));   // the reminder, with what breaking it costs
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), x => x.text.StartsWith("Your vote is bought by it, for this motion"));
         int before = g.Regard(theirs); g = Reload(g); theirs = g.W.House(theirs.Id)!; theirMotion = g.W.Motions.First(m => m.Id == theirMotion.Id);   // a save and a load between the sale and the count
         Assert.True(g.Senate.Lean(g.W, theirMotion, g.Mine.Id) < 0);
@@ -589,7 +589,7 @@ public partial class VotePromisesTests
         var (g, theirs, buyer, next, f) = CalledIn(); News(g);
         Answer(g, f, "vote_as_they_ask");
         Assert.Equal(1, next.Votes[g.Mine.Id]); var bought = DealingsSystem.PledgeOn(g.W, g.Mine.Id, next.Id); Assert.True(bought is { Paid: true } && bought.ToHouseId == theirs.Id);
-        Assert.True(g.Told($"{theirs.Name} calls in the vote it bought from you before: your vote on its motion is declared for it, unpaid this time.")); Assert.False(g.Told($"{theirs.Name} has bought your vote on its motion"));   // told as a vote called in, not a new sale Assert.True(g.Told("-15"));   // reminded before the count, this year
+        Assert.True(g.Told($"{theirs.Name} calls in the vote it bought from you before: your vote on its motion is declared for it, unpaid this time.")); Assert.False(g.Told($"{theirs.Name} has bought your vote on its motion"));   // told as a vote called in, not a new sale Assert.True(g.Told("−15"));   // reminded before the count, this year
         Assert.False(WealthSystem.FavourOwed(g.W, g.Mine.Id, theirs.Id));   // a vote on this motion, not a favour carried to whatever it moves next
         int before = g.Regard(theirs); g = Reload(g); theirs = g.W.House(theirs.Id)!; next = g.W.Motions.First(m => m.Id == next.Id);
         Session(g);
@@ -936,7 +936,7 @@ public partial class VotePromisesTests
         var m = g.Senate.Add(g.W, theirs.Id, "levy", ""); Assert.True(g.Told($"{theirs.Name} has moved a motion, and you owe it a favour: it is called in at this motion's count"));   // the reminder
         IVote(g, m, -1); int before = g.Regard(theirs); Session(g);
         Assert.True(m.Resolved); Assert.Equal(before - WealthSystem.FavourBroken, g.Regard(theirs));   // the new head remembers, -15
-        Assert.True(g.Told($"{theirs.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks -15 of you."));
+        Assert.True(g.Told($"{theirs.Name} called in the favour you owed it on its motion, and you did not vote for it. Its head thinks −15 of you."));
         var line = Assert.Single(g.W.History, h => h.Text.Contains($"{theirs.Name} called in the favour your house owed it"));
         Assert.DoesNotContain("gift", line.Text); Assert.Contains($"{heir.Name} will remember it", line.Text);
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), x => x.text == "Favours it called in: honoured 0 times, refused 1 time.");   // what it remembers
@@ -970,7 +970,7 @@ public partial class VotePromisesTests
     {
         var (g0, theirs0, m0) = Pledged();
         Assert.Equal(1, m0.Votes[g0.Mine.Id]);   // your vote declared for it, however your house leans
-        Assert.True(g0.Told($"You gave {theirs0.Name} your word: your vote on its motion is declared for it. Keep it at the count and {theirs0.Name} owes you a favour, and its head thinks +3 of you; change it and its head thinks -15 of you, and the house takes no pledge of yours for 8 years."));
+        Assert.True(g0.Told($"You gave {theirs0.Name} your word: your vote on its motion is declared for it. Keep it at the count and {theirs0.Name} owes you a favour, and its head thinks +3 of you; change it and its head thinks −15 of you, and the house takes no pledge of yours for 8 years."));
         var g = Reload(g0); var theirs = g.W.House(theirs0.Id)!; var m = g.W.Motions.First(x => x.Id == m0.Id);
         int before = g.Regard(theirs); Session(g);
         Assert.Equal(1, m.Votes[g.Mine.Id]); Assert.Equal(ForWeight(g, m), m.ForWeight);   // cast and counted
@@ -984,11 +984,11 @@ public partial class VotePromisesTests
     public void YourWordOnTheHouseWindow_Broken_IsMinusFifteen_YouAreRemindedAsYouChangeIt_AndNoPledgeIsTakenForEightYears_EvenInACrowdedRecord()
     {
         var (g, theirs, m) = Pledged(); var head = g.HeadOf(theirs);
-        IVote(g, m, -1); Assert.True(g.Told($"Your vote on this motion is pledged to {theirs.Name}, for it. Leave it so at the count, or its head thinks -15 of you"));
+        IVote(g, m, -1); Assert.True(g.Told($"Your vote on this motion is pledged to {theirs.Name}, for it. Leave it so at the count, or its head thinks −15 of you"));
         DynastySystem.Die(g.W, head.Id); var heir = Economy.HeadOf(g.W, theirs)!; int before = g.W.GetRelationship(heir.Id, g.Me.Id)?.Disposition ?? 0;   // a new head judges it
         Session(g); int year = g.W.Turn;
         Assert.Equal(-1, m.Votes[g.Mine.Id]); Assert.Equal(before - DealingsSystem.PledgeBrokenRegard, g.W.GetRelationship(heir.Id, g.Me.Id)!.Disposition);
-        Assert.True(g.Told($"You gave {theirs.Name} your word on a vote and did not keep it. Its head thinks -15 of you, and it takes no pledge of yours for 8 years."));
+        Assert.True(g.Told($"You gave {theirs.Name} your word on a vote and did not keep it. Its head thinks −15 of you, and it takes no pledge of yours for 8 years."));
         Assert.False(WealthSystem.FavourOwed(g.W, theirs.Id, g.Mine.Id));
         // a crowded record: three hundred dealings between other houses after it, and the broken word is still read
         var two = Others(g).Where(h => h.Id != theirs.Id).Take(2).ToList();
@@ -1321,12 +1321,12 @@ public partial class VotePromisesTests
     {
         var (g, colleague, f) = Colleagues(); Answer(g, f, "divide_the_year"); var house = g.W.House(colleague.HouseId)!;
         var theirs = Moves(g, house);
-        Assert.True(g.Told($"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} -15 of you"));
+        Assert.True(g.Told($"{colleague.Name}, your colleague in the consulship, has moved a motion. You divided the consulship's business between you: strike it with the veto, or speak against it from the chair, and the division is broken, {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} −15 of you"));
         int regard = g.W.GetRelationship(colleague.Id, g.Me.Id)?.Disposition ?? 0;
         var veto = new VetoCommand(g.Me.Id, theirs.Id, g.Senate.Offices, g.Senate); Assert.True(g.Do(veto), veto.Refusal(g.Ctx));
         Assert.Equal(regard - ElectionSystem.DivisionBroken, g.W.GetRelationship(colleague.Id, g.Me.Id)!.Disposition);
         Assert.DoesNotContain(ElectionSystem.DividedChar, colleague.Flags);
-        Assert.True(g.Told($"You struck the business of {colleague.Name}, and the division of the consulship you made with {Pronoun.Him(colleague)} is broken: {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} -15 of you, and {Pronoun.Is(colleague)} free to strike yours."));
+        Assert.True(g.Told($"You struck the business of {colleague.Name}, and the division of the consulship you made with {Pronoun.Him(colleague)} is broken: {Pronoun.He(colleague)} {Pronoun.Verb(colleague, "think", "thinks")} −15 of you, and {Pronoun.Is(colleague)} free to strike yours."));
         var censure = IMove(g, "censure", house.Id); Only(g, censure); Session(g); Assert.True(censure.Vetoed);   // and they do
         // from the chair, the same
         var (h, c2, f2) = Colleagues(); Answer(h, f2, "divide_the_year"); var m2 = Moves(h, h.W.House(c2.HouseId)!); h.W.Turn++;   // due this year
@@ -2118,7 +2118,7 @@ public partial class VotePromisesTests
         var (g, theirs, _, law, act, from) = RepealPromised(); int by = from + VoteMarks.RepealYears - 1;
         YearOf(g, by - 1); Assert.True(g.Told("Next year is the last in which to move the repeal of"));
         int regard = g.Regard(theirs); YearOf(g, by);
-        Assert.Equal(regard - DealingsSystem.PledgeBrokenRegard, g.Regard(theirs)); Assert.True(g.Told($"and year {by} has passed without it. Its head thinks -15 of you"));
+        Assert.Equal(regard - DealingsSystem.PledgeBrokenRegard, g.Regard(theirs)); Assert.True(g.Told($"and year {by} has passed without it. Its head thinks −15 of you"));
         Assert.Single(DealingsSystem.Remembered(g.W, DealingsSystem.PledgeBrokenKind, g.Mine.Id, theirs.Id));
         Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, theirs), l => l.text == "Your word to it on a vote: kept 0 times, broken 1 time.");
         Assert.Contains(VoteMarks.BargainBarredChar, g.HeadOf(theirs).Flags);   // and no bargain is struck with it for eight years
@@ -2375,7 +2375,7 @@ public partial class VotePromisesTests
         g.Tc.Dealings.Threat(g.W, them, g.Mine); Assert.True(g.Told("Vote against what it moves and it will be remembered"));
         g.W.Fleets.Values.First(f => f.OwnerId == g.Mine.Id).Strength += FleetSystem.StrengthOf(g.W, them.Id);   // your fleets grow: you are not afraid of it now
         Assert.False(PolitySystem.Cowed(g.W, g.Mine, them));
-        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, them), l => l.text == $"It threatened you in year {g.W.Turn}. Until year {g.W.Turn + DealingsSystem.CowedYears}, vote against what it moves and its head thinks -10 of you.");
+        Assert.Contains(g.Tc.Dealings.Lasting(g.W, g.Mine, them), l => l.text == $"It threatened you in year {g.W.Turn}. Until year {g.W.Turn + DealingsSystem.CowedYears}, vote against what it moves and its head thinks −10 of you.");
         var m = Moves(g, them); IVote(g, m, -1); int regard = g.Regard(them);
         Session(g);
         Assert.Equal(regard - DealingsSystem.DefiedRegard, g.Regard(them)); Assert.True(g.Told($"You voted against the motion of {them.Name}, which had told you what its fleets could do"));

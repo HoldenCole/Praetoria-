@@ -159,7 +159,7 @@ public partial class VotePromisesTests
         // a factor who came before the sale: taking it would turn the sold vote, and is refused with its reason
         var head = g.Me; var o = new GoldOffer { Id = "gold_test", NationId = "thessar", WarOnId = "thessar", NationName = "the Free Cities of Thessar", WarOnName = "the Free Cities of Thessar", MotionId = war.Id, HouseId = g.Mine.Id, CharacterId = head.Id, Ask = ForeignGoldSystem.Against, Sum = 20, Turn = g.W.Turn, Before = 1, Seats = g.Senate.Weight(g.W, g.Mine.Id) };
         g.W.GoldOffers.Add(o);
-        Assert.Equal($"your vote on it is bought by {mover.Name}, for it: take this and you break that word (its head would think -15 of you)", ForeignGoldSystem.AnswerRefusal(g.W, g.Me, o, ForeignGoldSystem.Take));
+        Assert.Equal($"your vote on it is bought by {mover.Name}, for it: take this and you break that word (its head would think −15 of you)", ForeignGoldSystem.AnswerRefusal(g.W, g.Me, o, ForeignGoldSystem.Take));
         Assert.Equal(1, war.Votes[g.Mine.Id]);
         // the other way about: the gold taken first, then a buyer: the report's sale is closed with its reason
         var h2 = Start(); var mover2 = Others(h2)[0]; h2.W.Relationship(h2.HeadOf(mover2).Id, h2.Me.Id).Disposition = 0; mover2.Treasury.Credits = Math.Max(50, mover2.Treasury.Credits);

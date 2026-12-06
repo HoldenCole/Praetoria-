@@ -58,7 +58,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the fact speak. The tithe stopped going to the capital, and the capital's writ stopped at the border. Nothing else was announced."
+              "text": "{self.name} let the fact speak. The dues stopped going to the capital, and the capital's writ stopped at the border. Nothing else was announced."
             }
           ]
         }
@@ -566,7 +566,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it be known that the conversation had been about tithes and nothing else. The capital chose to accept that, and kept the report."
+              "text": "{self.name} let it be known that the conversation had been about dues and nothing else. The capital chose to accept that, and kept the report."
             }
           ]
         },

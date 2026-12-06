@@ -402,6 +402,8 @@ public static partial class LadderSystem
             case Appeal:
             {
                 var wronged = w.House(b.HouseA); var winner = w.House(b.HouseB); var praetor = w.Char(b.SubjectId); var bench = praetor != null ? w.House(praetor.HouseId) : null;
+                // one who holds a magistracy is named by it as well as by the bench, so the chronicle never calls her praetor and justice by turns (round 1, A-11)
+                string asJustice = Seat(w, who.Id) is { } held && offices.Rung(held.OfficeId) is { } heldRung ? heldRung.Name.ToLowerInvariant() + ", sitting as a justice" : "justice";
                 if (choice == Overturn)
                 {
                     if (wronged != null && winner != null) { int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back; }
@@ -409,8 +411,8 @@ public static partial class LadderSystem
                     if (b.HouseA == mine && !ours) Mark(w, OverturnedForUsFlag);
                     if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
                     {
-                        w.Log($"{who.Name}, justice, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {winner?.Name} pays {wronged?.Name} back, and the ruling is struck from the rolls.");
-                        if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, justice, has overturned the ruling against you: {winner?.Name} pays you back" : $"{who.Name}, justice, has overturned the ruling you won: you pay {wronged?.Name} back", "senate:ladder");
+                        w.Log($"{who.Name}, {asJustice}, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {winner?.Name} pays {wronged?.Name} back, and the ruling is struck from the rolls.");
+                        if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, {asJustice}, has overturned the ruling against you: {winner?.Name} pays you back" : $"{who.Name}, {asJustice}, has overturned the ruling you won: you pay {wronged?.Name} back", "senate:ladder");
                     }
                     if (who.Life?.Marks.Add("bench:overturn") != false) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
                 }

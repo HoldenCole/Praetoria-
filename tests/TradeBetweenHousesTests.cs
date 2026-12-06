@@ -132,7 +132,7 @@ public class TradeBetweenHousesTests
         // dearer to one it dislikes, a point in the hundred for a point, forty at the most; a little cheaper to a friend
         Assert.Equal(new[] { 0, 0, -1, -5, -5, 1, 20, 40, 40 }, new[] { 0, 9, 10, 50, 100, -1, -20, -40, -90 }.Select(HouseTradeSystem.RegardPct).ToArray());
         g.SetRegard(theirs, -20); Assert.Equal(mid * 1.20, g.T.Asks(g.W, theirs, g.Mine, Mat), 9); Assert.Equal(mid * 0.70, g.T.Pays(g.W, theirs, g.Mine, Mat), 9);
-        Assert.Contains("Its head thinks -20 of you, and 20 in the hundred dearer to you.", g.T.PriceSays(g.W, theirs, g.Mine, Mat, selling: true));
+        Assert.Contains("Its head thinks −20 of you, and 20 in the hundred dearer to you.", g.T.PriceSays(g.W, theirs, g.Mine, Mat, selling: true));
         g.SetRegard(theirs, 50); Assert.Equal(mid * 0.95, g.T.Asks(g.W, theirs, g.Mine, Mat), 9); Assert.Equal(mid * 0.95, g.T.Pays(g.W, theirs, g.Mine, Mat), 9);
         Assert.Contains("Its head thinks +50 of you, and 5 in the hundred cheaper to you.", g.T.PriceSays(g.W, theirs, g.Mine, Mat, selling: true));
         // a friend's best price to buy at is no better than its best price to sell at: nothing is made by passing goods round
@@ -167,7 +167,7 @@ public class TradeBetweenHousesTests
         var g = Ready(out var theirs); string head = g.HeadOf(theirs).Name;
         Assert.Null(g.No(HouseTradeCommand.Buy, theirs)); Assert.Null(HouseTradeSystem.WontTrade(g.W, g.Mine, theirs));
         g.SetRegard(theirs, HouseTradeSystem.RefuseAt);
-        foreach (var what in acts) Assert.Equal($"{head} thinks -40 of you, and does not trade with a house it thinks -40 or worse of", g.No(what, theirs));
+        foreach (var what in acts) Assert.Equal($"{head} thinks −40 of you, and does not trade with a house it thinks −40 or worse of", g.No(what, theirs));
         g.SetRegard(theirs, HouseTradeSystem.RefuseAt + 1); Assert.Null(g.No(HouseTradeCommand.Buy, theirs));
         Assert.False(HouseTradeSystem.Trades(g.W, g.Mine, theirs) && g.Regard(theirs) <= HouseTradeSystem.RefuseAt);
 
@@ -226,7 +226,7 @@ public class TradeBetweenHousesTests
         Assert.Equal((int)Math.Round(g.T.Mid(g.W, Mat) * 100), unit);
         string says = g.T.DealSays(g.W, g.Mine, maker, Mat, 5, 5, selling: false);
         Assert.StartsWith($"{maker.Name} sends you 5 materials every year for 5 years, from next year, at {Money.Show(unit / 100.0)} a unit: {Money.Credits(yearly)} a year out of your treasury", says);
-        Assert.Contains("The price is fixed for the term", says); Assert.Contains("2 years of that running end the deal", says); Assert.Contains("thinks -15 of the one that did", says);
+        Assert.Contains("The price is fixed for the term", says); Assert.Contains("2 years of that running end the deal", says); Assert.Contains("thinks −15 of the one that did", says);
 
         g.Do(HouseTradeCommand.DealBuy, maker, Mat, 5, 5);
         var deal = g.W.TradeDeals.Single(); Assert.Equal((maker.Id, g.Mine.Id, Mat, 5, unit, 3, 8), (deal.SellerId, deal.BuyerId, deal.Good, deal.Units, deal.UnitCredits, deal.Since, deal.Until));
@@ -342,7 +342,7 @@ public class TradeBetweenHousesTests
         Assert.True(g.Told($"You had not the 800 credits for this year's 5 materials from {seller.Name}, and nothing was sent. One more such year ends the deal"));
         g.Mine.Treasury.Credits = 0; g.Books();
         Assert.Empty(g.W.TradeDeals); Assert.Equal(regard - HouseTradeSystem.DefaultRegard, g.Regard(seller)); Assert.Equal(10, HouseTradeSystem.DefaultRegard);
-        Assert.True(g.Told($"You have not paid for the materials of your standing deal with {seller.Name} 2 years running. The deal is at an end: its head thinks -10 of you, and the house strikes no deal with yours for 8 years."));
+        Assert.True(g.Told($"You have not paid for the materials of your standing deal with {seller.Name} 2 years running. The deal is at an end: its head thinks −10 of you, and the house strikes no deal with yours for 8 years."));
         var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.DefaultKind); Assert.Equal((g.Mine.Id, seller.Id), (rec.FromHouseId, rec.ToHouseId));
         // it is held against the house for eight years: for a standing deal, not for a lot
         var maker = seller; int year = g.W.Turn; g.Mine.Treasury.Credits = 500;
@@ -358,7 +358,7 @@ public class TradeBetweenHousesTests
         var g = Start(credits: 1000); var maker = g.Maker(Mat, 5); g.SetRegard(maker, 0); maker.Treasury.Materials = 100;
         g.Do(HouseTradeCommand.DealBuy, maker, Mat, 5, 10); var deal = g.W.TradeDeals.Single(); int regard = g.Regard(maker);
         Assert.Null(g.No(HouseTradeCommand.End, maker, dealId: deal.Id));
-        Assert.Equal($"End it now, with 10 years still to run. The head of {maker.Name} thinks -15 of you for a word not kept, and the house strikes no deal with yours for 8 years.", HouseTradeSystem.EndSays(g.W, deal, g.Mine.Id));
+        Assert.Equal($"End it now, with 10 years still to run. The head of {maker.Name} thinks −15 of you for a word not kept, and the house strikes no deal with yours for 8 years.", HouseTradeSystem.EndSays(g.W, deal, g.Mine.Id));
         g.Do(HouseTradeCommand.End, maker, dealId: deal.Id);
         Assert.Empty(g.W.TradeDeals); Assert.Equal(regard - HouseTradeSystem.BrokenRegard, g.Regard(maker)); Assert.Equal(DealingsSystem.PledgeBrokenRegard, HouseTradeSystem.BrokenRegard);
         var rec = g.W.Dealings.Single(d => d.Kind == HouseTradeSystem.BrokenKind); Assert.Equal((g.Mine.Id, maker.Id, Mat, 5), (rec.FromHouseId, rec.ToHouseId, rec.Good, rec.Units)); Assert.Equal(1, g.W.Counter(HouseTradeSystem.BrokenKey));

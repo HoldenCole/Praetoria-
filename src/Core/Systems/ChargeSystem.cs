@@ -255,9 +255,9 @@ public sealed class ChargeSystem
         var who = w.Char(d.CharacterId)!; var mine = w.Protagonist?.HouseId;
         w.Log($"{who.Name} is {PowerfulWhy(w, who)}. The charge {Nm(w, accuserId)} brings is talked of across the Reach, and nobody expects {who.Name} only to wait for it.");
         if (accuserId == mine && d.HouseId != mine)
-            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of next year. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, cross the line. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
+            w.Tell("info", $"Your charge against {who.Name} of {Nm(w, d.HouseId)} is heard at the end of next year. {who.Name} is {PowerfulWhy(w, who)}: {Pronoun.He(who)} may stand trial, go into exile, or, if {Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} the fleet and the name for it, take up arms against the Senate. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house loses {1 + AcquittalLegitimacy} legitimacy.", "senate:ladder", who.Id);
         else if (d.HouseId == mine)
-            w.Tell("warn", (who.Id == w.ProtagonistId ? "You are " : who.Name + " is ") + $"{PowerfulWhy(w, who)}. Before the charge is heard " + (who.Id == w.ProtagonistId ? "you" : who.Name) + " may stand trial, go into exile beyond the Reach, or cross the line if the house has the fleet and the name. It is a cause, as a recall is.", "senate:ladder", who.Id);
+            w.Tell("warn", (who.Id == w.ProtagonistId ? "You are " : who.Name + " is ") + $"{PowerfulWhy(w, who)}. Before the charge is heard " + (who.Id == w.ProtagonistId ? "you" : who.Name) + " may stand trial, go into exile beyond the Reach, or take up arms against the Senate if the house has the fleet and the name. It is a cause, as a recall is.", "senate:ladder", who.Id);
     }
 
     /// <summary>A charge against the powerful has been heard. Let go, the house that brought it pays for it and the accused is the
@@ -280,7 +280,7 @@ public sealed class ChargeSystem
         if (!HoldsCommand(w, who)) return;   // home for a triumph, or to stand, the fleet that waits for them is theirs to lay down
         held.Sentence = LayDown; held.AnswerBy = w.Turn + LayDownYears;
         w.Log($"{who.Name} is convicted, and holds a command: the court orders it laid down by the end of year {held.AnswerBy}.");
-        if (who.HouseId == mine) w.Tell("warn", $"{(who.Id == w.ProtagonistId ? "You are" : who.Name + " is")} convicted while in command. The command must be laid down by the end of year {held.AnswerBy}, or your house crosses the line.", "senate:ladder", who.Id);
+        if (who.HouseId == mine) w.Tell("warn", $"{(who.Id == w.ProtagonistId ? "You are" : who.Name + " is")} convicted while in command. The command must be laid down by the end of year {held.AnswerBy}, or your house takes up arms against the Senate.", "senate:ladder", who.Id);
         else if (accuser.Id == mine) w.Tell("info", ConvictedSays(w, held, who), "senate:ladder", who.Id);
     }
 
@@ -292,7 +292,7 @@ public sealed class ChargeSystem
     public static string LayDownSays(World w, Indictment held, Character who)
     {
         string theirs = w.House(who.HouseId)?.Name ?? "Their house";
-        return $"{theirs} must lay the command down by the end of year {held.AnswerBy}, or cross the line. Left alone, the court's officers take it and {theirs} loses {TakenLegitimacy} legitimacy.";
+        return $"{theirs} must lay the command down by the end of year {held.AnswerBy}, or take up arms against the Senate. Left alone, the court's officers take it and {theirs} loses {TakenLegitimacy} legitimacy.";
     }
 
     // ---------------- answers ----------------
@@ -310,7 +310,7 @@ public sealed class ChargeSystem
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house answers a charge for it";
         if (c == null || !c.Powerful || c.HouseId != house.Id) return "no such charge is waiting";
         var who = w.Char(c.AccusedId); if (who is not { Alive: true } || who.HouseId != house.Id) return "there is nobody of the house to answer it";
-        if (w.CivilWar?.HouseId == house.Id) return "the house has crossed the line: the Republic's courts will not hear it";   // it is settled at the turn of the year
+        if (w.CivilWar?.HouseId == house.Id) return "the house has taken up arms against the Senate: the Republic's courts will not hear it";   // it is settled at the turn of the year
         bool self = who.Id == head.Id; bool wilful = !self && CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0;
         if (answer == LayDown)
         {
@@ -321,8 +321,8 @@ public sealed class ChargeSystem
         {
             if (c.Outcome.Length > 0 && c.Sentence != LayDown) return "it has been answered";
             if (CaesarSystem.GeneralOf(w, house) is var general && general?.Id != who.Id)
-                return general != null && Commands(w, who) ? $"{(general.Id == w.ProtagonistId ? "you are" : general.Name + " is")} the house's general, not {(self ? "you" : who.Name)}: only its general can cross the line"
-                    : $"{(self ? "you command" : who.Name + " commands")} none of the house's fleets: only its general can cross the line";
+                return general != null && Commands(w, who) ? $"{(general.Id == w.ProtagonistId ? "you are" : general.Name + " is")} the house's general, not {(self ? "you" : who.Name)}: only its general can lead it against the Senate"
+                    : $"{(self ? "you command" : who.Name + " commands")} none of the house's fleets: only its general can lead it against the Senate";
             return who.Id == w.ProtagonistId ? CaesarSystem.ToYou(_caesar.CrossRefusal(w, house), who) : _caesar.CrossRefusal(w, house);
         }
         if (c.Outcome.Length > 0) return "it has been answered";
@@ -365,7 +365,7 @@ public sealed class ChargeSystem
         if (c.Sentence == LayDown) c.Sentence = Crossed;
         if (c.Outcome.Length == 0) { c.Outcome = Crossed; c.HeardTurn = w.Turn; }
         Bump(w, CrossedKey);
-        w.Log($"The charge against {w.Char(c.AccusedId)?.Name ?? "the general"} will not be heard: {house.Name} has crossed the line.");
+        w.Log($"The charge against {w.Char(c.AccusedId)?.Name ?? "the general"} will not be heard: {house.Name} has taken up arms against the Senate.");
     }
 
     /// <summary>Would one of another house, or a wilful relative, go into exile rather than wait for the verdict? The upright and the
@@ -401,8 +401,8 @@ public sealed class ChargeSystem
             return t.LaidDownTurn > 0 ? $"{gName} has laid the command down. Bring the charge by the end of year {due}, from the record below, or your house loses {ThreatEmptyLegitimacy} legitimacy."
                 : $"You have let it be known that {gName} will be charged the day the command is laid down. If the charge is never brought, your house loses {ThreatEmptyLegitimacy} legitimacy.";
         string said = $"{Nm(w, t.AccuserId)} has let it be known that {(t.AccusedId == w.ProtagonistId ? "you" : gName)} will be charged the day the command is laid down.";
-        return t.LaidDownTurn > 0 ? $"{said} The command was laid down in year {t.LaidDownTurn}, so the charge is due by the end of year {due}, and it is no longer a cause to cross the line."
-            : $"{said} While it stands it is a cause to cross the line.";
+        return t.LaidDownTurn > 0 ? $"{said} The command was laid down in year {t.LaidDownTurn}, so the charge is due by the end of year {due}, and it is no longer a cause to take up arms against the Senate."
+            : $"{said} While it stands it is a cause to take up arms against the Senate.";
     }
 
     /// <summary>What the house could charge this general with: an act of theirs on the record a court would hear.</summary>

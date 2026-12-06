@@ -35,7 +35,7 @@
     else if (p.Stress >= 70) alarm = $"The strain is telling: {p.Stress} of 100. A season away eases it; left alone it breaks you.";
     // the one-line lede of the header: the station and the state, then the ambition
     string station = $"{rankName} in {trackName} at {p.Age}{(m.Character.TitleName.Length > 0 ? ", " + m.Character.TitleName : "")}, and {healthName}{(LifeSystem.IllBesides(p) ? " but ill" : wounded ? " but wounded" : "")}.";
-    string ledeTip = $"[roman-toga] {p.Name}\n{rankName} in {trackName} · {m.Character.TitleName} · {p.Age} years{(m.Character.Background != null ? " · " + m.Character.Background : "")}\n"
+    string ledeTip = $"[stone-bust] {p.Name}\n{rankName} in {trackName} · {m.Character.TitleName} · {p.Age} years{(m.Character.Background != null ? " · " + m.Character.Background : "")}\n"
         + $"{Cap(LifeSystem.RenownName(renown, "your"))}. " + (best.Key != null ? $"Your best is {best.Key}, at {best.Value} of a possible {bestCeil}." : "You are untrained: skills grow from what you do, what you study and who teaches you.");
     string scene = p.Age < DynastySystem.AgeOfMajority ? "family" : p.CareerTrack switch { "military" => "bridge", "law" => "court", "stewardship" => "senate", _ => "audience" };
     // the kin beside the portrait: the spouse, the heir, then the children, four at most (the rest are on Family)
@@ -251,5 +251,5 @@
         "restore_house_fortunes" => "family-house", "seize_the_throne" => "throne-king", "win_a_great_love" => "charm", _ => "ambition"
     };
     /// <summary>The glyph of a service, on the lit rung of the career ladder.</summary>
-    public static string CareerIcon(string track) => track switch { "military" => "eagle-emblem", "law" => "scales", "stewardship" => "tied-scroll", _ => "roman-toga" };
+    public static string CareerIcon(string track) => track switch { "military" => "eagle-emblem", "law" => "scales", "stewardship" => "tied-scroll", _ => "stone-bust" };
 }

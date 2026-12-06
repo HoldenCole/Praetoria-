@@ -49,7 +49,7 @@
       "name": "Political Economy",
       "skill": "economics",
       "track": "stewardship",
-      "description": "Tithes, tariffs, ventures and the exchange: where a house's credits come from and where they go."
+      "description": "Dues, tariffs, ventures and the exchange: where a house's credits come from and where they go."
     },
     {
       "id": "administration",
@@ -461,7 +461,7 @@
           "id": "valour",
           "group": "War",
           "term": "Valour",
-          "means": "Earned by a commander at the front, a point a victory. At three the commander is an Achilles: a name the Reach speaks.",
+          "means": "Earned by a commander at the front, a point a victory. At three the Reach speaks the commander's name as it speaks of the Outrider's captain.",
           "where": "military"
       },
       {
@@ -733,7 +733,7 @@
       "brief": "Six estates judge the laws you set; a loyal estate pays, a hostile one costs, and one hostile everywhere petitions the Senate.",
       "full": [
         "A house does not rule alone. Six estates watch it: the Commons, the Old Blood, the Magistrates, the Officers, the Merchants and the Frontier. Each has an opinion of your house from zero to a hundred, and each wants different things.",
-        "What they judge is the law. Every law has a handful of options, one of which is in force. Some laws are your house's own: the tithe, justice, the franchise, how open your hall is. Others belong to a position: a law for a region you dominate, for the chair, for an office you hold. Changing a law costs influence and cannot be changed again for some years.",
+        "What they judge is the law. Every law has a handful of options, one of which is in force. Some laws are your house's own: the dues, justice, the franchise, how open your hall is. Others belong to a position: a law for a region you dominate, for the chair, for an office you hold. Changing a law costs influence and cannot be changed again for some years.",
         "Each option pleases some estates and galls others, and has effects of its own: more credits and more unrest, more order and less prosperity. An estate that becomes loyal pays you a bonus; one that becomes hostile costs you, and its people make trouble on your worlds.",
         "When an estate is hostile in an eighth of the houses of the Reach it stops asking houses and petitions the Senate for an Act. If the Senate carries it, the estate warms to every house; if the Senate turns it away, it sours in every house that already distrusted it, and their worlds stir.",
         "The Laws screen shows the estates, what each wants, and every law in your gift."
@@ -760,7 +760,7 @@
       "full": [
         "A fleet is a number of hulls of one or more classes, under an admiral or without one. Its power in a battle is its hulls, weighed by their class, by readiness, by the admiral's skill, by veterancy, and by the choices below. The battle itself is a roll in proportion to the two sides' power.",
         "Stance is the first choice. The line beats the press, the press beats the skirmish, the skirmish beats the line. The press hits harder and loses more; the skirmish hits softer and loses far less; boarding is a press that takes prizes if you have the manpower. Torpedoes add a quarter to a fleet's power and burn an isotope a battle.",
-        "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of Achilles. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
+        "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of the Outrider's captain. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
         "Supply is the third. A fleet is supplied within a lane of a world you hold, two with a depot. Beyond that its supply drains; low, it fights at four-fifths; at nothing, hulls desert. A campaign names an enemy world as the war's object for eight years: fleets near it are supplied and fight harder.",
         "Loyalty is the last. Crews are paid in credits and fuel and victories. Under thirty they will not sail; under fifteen they desert a hull a year. A commander can lead only so many hulls without strain, and that number grows with rank.",
         "Fleets move on the Galaxy map, a lane a year. Everything else is on the Military screen."

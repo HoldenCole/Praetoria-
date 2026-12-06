@@ -134,7 +134,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.Equal("no such answer", No(ctx, new AnswerChargeCommand(me.Id, c.Id, "flee", a)));
         Assert.Equal("no court has ordered a command laid down", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.LayDown, a)));
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == me.Id)) f.AdmiralId = "";
-        Assert.Contains("only its general can cross", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, a)));
+        Assert.Contains("only its general can lead it", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, a)));
         Assert.True(Do(tc, ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Trial, a))); Assert.Equal(ChargeSystem.Trial, c.Answer);
         Assert.Equal("you have said you will stand trial", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Trial, a)));
         // a wilful relative answers for themselves
@@ -321,7 +321,7 @@ public class ChargeAgainstThePowerfulTests
         Assert.True(Do(tc, ctx, new CaesarCommand(me.Id, CaesarCommand.Cross, "", tc.Caesar)));                                       // crossed from the Caesar panel, not the courts
         Assert.Equal(mine.Id, w.CivilWar?.HouseId); Assert.Equal("", c.Outcome);
         foreach (var ans in new[] { ChargeSystem.Trial, ChargeSystem.ExileAnswer, ChargeSystem.Cross, ChargeSystem.LayDown })
-            Assert.Equal("the house has crossed the line: the Republic's courts will not hear it", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ans, tc.Charges)));
+            Assert.Equal("the house has taken up arms against the Senate: the Republic's courts will not hear it", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ans, tc.Charges)));
         Assert.False(ChargeSystem.Abroad(w, me)); Assert.Equal(me.Id, f.AdmiralId); Assert.Equal(me.Id, w.CivilWar!.GeneralId);          // the general marches with the fleet
         w.Turn++; tc.Charges.Tick(w); Assert.Equal(ChargeSystem.Crossed, c.Outcome);                                                   // and the charge is settled at the turn of the year
     }
@@ -334,9 +334,9 @@ public class ChargeAgainstThePowerfulTests
         foreach (var x in w.Fleets.Values.Where(x => x.OwnerId == mine.Id && x.Id != small.Id && x.AdmiralId == me.Id)) x.AdmiralId = "";
         Assert.Equal(kin.Id, CaesarSystem.GeneralOf(w, mine)?.Id); Assert.True(ChargeSystem.Commands(w, me));
         var c = Charged(tc, w, o[0], me, judge);
-        Assert.Equal($"{kin.Name} is the house's general, not you: only its general can cross the line", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, tc.Charges)));
+        Assert.Equal($"{kin.Name} is the house's general, not you: only its general can lead it against the Senate", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, tc.Charges)));
         small.AdmiralId = "";
-        Assert.Equal("you command none of the house's fleets: only its general can cross the line", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, tc.Charges)));
+        Assert.Equal("you command none of the house's fleets: only its general can lead it against the Senate", No(ctx, new AnswerChargeCommand(me.Id, c.Id, ChargeSystem.Cross, tc.Charges)));
     }
 
     [Fact]
@@ -524,13 +524,13 @@ public class ChargeAgainstThePowerfulTests
         foreach (var x in w.Fleets.Values.Where(x => x.OwnerId == mine.Id)) x.AdmiralId = "";
         var f = Legion(w, mine, me); var d = Deed(w, me); var other = Deed(w, Person(w, mine, "clerk"));
         var t = ChargeSystem.Threaten(w, Offices, Economy.HeadOf(w, them)!, me);
-        Assert.Equal($"{them.Name} has let it be known that you will be charged the day the command is laid down. While it stands it is a cause to cross the line.", ChargeSystem.ThreatSays(w, t, mine.Id));
+        Assert.Equal($"{them.Name} has let it be known that you will be charged the day the command is laid down. While it stands it is a cause to take up arms against the Senate.", ChargeSystem.ThreatSays(w, t, mine.Id));
         Assert.Equal($"kept on the record while {them.Name}'s word stands", ChargeSystem.ForgottenSays(w, d));
         Assert.Equal($"forgotten in year {other.Turn + LadderSystem.RecordYears + 1}", ChargeSystem.ForgottenSays(w, other));
         TriumphSystem.Voted(w, mine, me, null); Assert.True(Do(tc, ctx, new TriumphCommand(me.Id, TriumphSystem.Home, tc.Caesar))); tc.Charges.Tick(w);
         Assert.Equal(w.Turn, t.LaidDownTurn); Assert.Null(ChargeSystem.Cause(w, mine));
         string line = ChargeSystem.ThreatSays(w, t, mine.Id);
-        Assert.Contains($"so the charge is due by the end of year {w.Turn + ChargeSystem.ThreatGraceYears}, and it is no longer a cause to cross the line", line); Assert.DoesNotContain("While it stands", line);
+        Assert.Contains($"so the charge is due by the end of year {w.Turn + ChargeSystem.ThreatGraceYears}, and it is no longer a cause to take up arms against the Senate", line); Assert.DoesNotContain("While it stands", line);
         Assert.Equal($"{me.Name} has laid the command down. Bring the charge by the end of year {w.Turn + ChargeSystem.ThreatGraceYears}, from the record below, or your house loses {ChargeSystem.ThreatEmptyLegitimacy} legitimacy.", ChargeSystem.ThreatSays(w, t, them.Id));
         // the screens read them
         string Razor(string name) => File.ReadAllText(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web", "Components", name));
@@ -576,7 +576,7 @@ public class ChargeAgainstThePowerfulTests
         Year(tc, w);
         Assert.Equal(LadderSystem.Proved, c.Outcome); Assert.Equal(ChargeSystem.LayDown, c.Sentence);
         string says = ChargeSystem.ConvictedSays(w, c, head);
-        Assert.Equal($"{head.Name} of {them.Name} is convicted while in command. {them.Name} must lay the command down by the end of year {c.AnswerBy}, or cross the line. "
+        Assert.Equal($"{head.Name} of {them.Name} is convicted while in command. {them.Name} must lay the command down by the end of year {c.AnswerBy}, or take up arms against the Senate. "
             + $"Left alone, the court's officers take it and {them.Name} loses {ChargeSystem.TakenLegitimacy} legitimacy.", says);
         Assert.Contains(w.News, n => n.Text == says);                                                                                  // the house that brought it is told whose command it is
         Assert.DoesNotContain(w.News, n => n.Text.Contains("the house crosses") || n.Text.Contains("the house loses"));
@@ -599,7 +599,7 @@ public class ChargeAgainstThePowerfulTests
         Name(w2, me2); Legion(w2, mine2, me2, hulls: 14); var kin = Person(w2, mine2, "kin"); Name(w2, kin); w2.Fleets["small"] = new Fleet { Id = "small", Name = "The Small", OwnerId = mine2.Id, SystemId = w2.Fleets["legion_" + me2.Id].SystemId, Strength = 2, AdmiralId = kin.Id };
         Assert.Equal(me2.Id, CaesarSystem.GeneralOf(w2, mine2)?.Id);
         var c2 = Charged(tc2, w2, o2[0], kin, j2);
-        Assert.Equal($"you are the house's general, not {kin.Name}: only its general can cross the line", No(ctx2, new AnswerChargeCommand(me2.Id, c2.Id, ChargeSystem.Cross, tc2.Charges)));
+        Assert.Equal($"you are the house's general, not {kin.Name}: only its general can lead it against the Senate", No(ctx2, new AnswerChargeCommand(me2.Id, c2.Id, ChargeSystem.Cross, tc2.Charges)));
     }
 
     [Fact]
@@ -670,7 +670,7 @@ public class ChargeAgainstThePowerfulTests
         var g = Economy.HeadOf(w, marcher)!; Name(w, g); Legion(w, marcher, g);
         w.CivilWar = new CivilWar { GeneralId = g.Id, HouseId = marcher.Id, Since = w.Turn };
         var q = Assert.Single(Questions.Of(tc, Content), x => x.Kind == Questions.CivilWar);
-        Assert.Equal(g.Name + " Crosses the Line", q.Title); Assert.Equal(g.Id, q.Cast["crosses_the_line"]); Assert.Contains("Yours:", q.Facts);
+        Assert.Equal(g.Name + " Marches on the Capital", q.Title); Assert.Equal(g.Id, q.Cast["crosses_the_line"]); Assert.Contains("Yours:", q.Facts);
         Assert.Equal(new[] { "for_the_general", "for_the_senate", Questions.LetItLie }, q.Answers.Select(a => a.Id));
         Assert.Contains(q.Answers[1].Items, i => i.Kind == "legitimacy");                                                           // the first for the Senate is given its war
         Assert.True(tc.Executor.TryExecute(q.Answers[1].Command!, ctx)); Assert.Equal(CaesarSystem.Senate, w.CivilWar.Declared[mine.Id]);

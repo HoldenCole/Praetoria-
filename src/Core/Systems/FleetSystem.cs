@@ -630,8 +630,8 @@ public sealed partial class FleetSystem
         {
             w.WorldCounters[IncursionsCounter] = w.Counter(IncursionsCounter) + 1;
             w.WorldFlags.Add(IncursionFlag(owner));
-            w.Log($"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId} arrives at {sys?.Name ?? f.SystemId}, in {w.House(owner)?.Name ?? owner}'s space.");
-            if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
+            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}, in {w.House(owner)?.Name ?? owner}'s space.");
+            if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{Commands.FleetNames.Whose(w, f)} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
         }
         else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}.");
     }
@@ -1082,9 +1082,9 @@ public sealed partial class FleetSystem
             int v = w.Counter(ValourKey(c.Id)) + 1; w.WorldCounters[ValourKey(c.Id)] = v;
             if (v >= _rules.AchillesValour && !c.Flags.Contains(AchillesFlag))
             {
-                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} has led from the front through {v} victories; the Reach begins to speak the name the way it speaks of Achilles.");
+                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} has led from the front through {v} victories; the Reach begins to speak the name the way it speaks of the Outrider's captain.");
                 if (c.Id == w.ProtagonistId) w.WorldFlags.Add("became_achilles");
-                if (w.House(c.HouseId) is { } ah) LegitimacyBook.Move(w, ah, 2, LegitimacyBook.War, "An admiral of the house spoken of as Achilles is");
+                if (w.House(c.HouseId) is { } ah) LegitimacyBook.Move(w, ah, 2, LegitimacyBook.War, "An admiral of the house whose name the Reach speaks");
             }
         }
     }
@@ -1400,7 +1400,7 @@ public sealed partial class FleetSystem
         if (conqueror == player)
         {
             w.WorldCounters[ConquestsCounter] = w.Counter(ConquestsCounter) + 1;
-            w.WorldFlags.Add(ConquestMadeFlag); w.WorldCounters["mark:" + ConquestMadeFlag] = w.Turn; w.WorldCounters[ConqueredKey(h.Id)] = w.Turn;   // news the year it falls, and the report can say which world
+            w.WorldFlags.Add(ConquestMadeFlag); w.WorldCounters["mark:" + ConquestMadeFlag] = w.Turn; w.WorldCounters[ConqueredKey(h.Id)] = w.YearOfRecord;   // news the year it falls, and the report can say which world, dated as the chronicle dates it (round 1, A-10)
             w.WorldCounters["seizures"] = w.Counter("seizures") + 1;
             _friction.Apply(w, w.Protagonist, "conquest");
         }

@@ -66,8 +66,10 @@ public static class LegitimacyBook
         if (year == null) { year = new LegitimacyYear { Turn = w.Turn }; rec.Years.Add(year); }
         year.ByCause[cause] = year.ByCause.GetValueOrDefault(cause) + moved;
         // the same thing twice in a year is one line, not two
-        if (rec.Changes.Count > 0 && rec.Changes[^1] is { } last && last.Turn == w.Turn && last.Cause == cause && last.Line == line) last.By += moved;
-        else rec.Changes.Add(new LegitimacyChange { Turn = w.Turn, Cause = cause, By = moved, Line = line });
+        // a line is dated as the chronicle dates it: a building finished as the year turns is the year that ended's (docs/PERSONA_PLAYTEST.md, round 1, A-10)
+        int dated = w.YearOfRecord;
+        if (rec.Changes.Count > 0 && rec.Changes[^1] is { } last && last.Turn == dated && last.Cause == cause && last.Line == line) last.By += moved;
+        else rec.Changes.Add(new LegitimacyChange { Turn = dated, Cause = cause, By = moved, Line = line });
         if (rec.Changes.Count > ChangesKept) rec.Changes.RemoveRange(0, rec.Changes.Count - ChangesKept);
     }
 

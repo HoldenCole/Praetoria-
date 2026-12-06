@@ -230,7 +230,7 @@
                                         @if (commuteCtl)
                                         {
                                             string? cno = new CommuteDuesCommand(me.Id, planet.Id, pidx, cat).Refusal(ctx); var ccost = ProvinceSystem.CommuteCost(cat, pv);
-                                            <Plate Label="@(pmine ? "Commute" : "Offer")" Small="true" Locked="@(cno != null)" Disabled="@(cno != null)" Need="@(cno != null ? Cap(cno) : "")" ShowNeed="false" Tip="@($"[receive-money] Commute the dues\n{Bundle(ccost)} {(pmine ? "from you" : "to you")} now, nothing owed for {cat.Provinces.CommuteTerm} years. " + (pmine ? "No tithe, no levy and no squadron for the term. Their side has agreed." : "They pay now and owe nothing for the term: no tithe, no levy, no squadron."))" OnClick="() => G.Execute(new CommuteDuesCommand(me.Id, dkey, pidx, cat))"><Cost>@CostIcons(ccost)</Cost></Plate>
+                                            <Plate Label="@(pmine ? "Commute" : "Offer")" Small="true" Locked="@(cno != null)" Disabled="@(cno != null)" Need="@(cno != null ? Cap(cno) : "")" ShowNeed="false" Tip="@($"[receive-money] Commute the dues\n{Bundle(ccost)} {(pmine ? "from you" : "to you")} now, nothing owed for {cat.Provinces.CommuteTerm} years. " + (pmine ? "No dues, no levy and no squadron for the term. Their side has agreed." : "They pay now and owe nothing for the term: no dues, no levy, no squadron."))" OnClick="() => G.Execute(new CommuteDuesCommand(me.Id, dkey, pidx, cat))"><Cost>@CostIcons(ccost)</Cost></Plate>
                                         }
                                         @if (withholdCtl)
                                         {
@@ -256,8 +256,8 @@
                                                 .OrderByDescending(x => RegardFor(x)).ThenBy(x => x.Name, StringComparer.Ordinal).ToList();
                                             string toG = _grantTo.TryGetValue(gkey, out var gto) && takers.Any(x => x.Id == gto) ? gto : "";
                                             var grant = new GrantProvinceCommand(me.Id, planet.Id, pidx, toG); string? gno = toG.Length == 0 ? "choose a house to give it to" : grant.Refusal(ctx);
-                                            var after = ProvinceSystem.Customary * 1; var tithe = new Resources(); foreach (var rr in Resource.All) tithe.Set(rr, cat.Provinces.Tithe.Get(rr) * Math.Max(1, pv.Level) * after);
-                                            string grantRule = $"It is theirs for life, with what is built in it. You lose what it yields ({(pyield.IsEmpty() ? "nothing now" : "+" + Bundle(pyield) + " a year")}) and are owed the customary dues instead ({(tithe.IsEmpty() ? "nothing" : Bundle(tithe) + " a year")}, a levy in your wars, and its voice in the Senate). Its head thinks {ProvinceSystem.GrantRegard} the better of you, and the house gains {ProvinceSystem.GrantLegitimacy} legitimacy for the giving. To have it back you must ask for it, and they may refuse.";
+                                            var after = ProvinceSystem.Customary * 1; var customaryDues = new Resources(); foreach (var rr in Resource.All) customaryDues.Set(rr, cat.Provinces.Tithe.Get(rr) * Math.Max(1, pv.Level) * after);
+                                            string grantRule = $"It is theirs for life, with what is built in it. You lose what it yields ({(pyield.IsEmpty() ? "nothing now" : "+" + Bundle(pyield) + " a year")}) and are owed the customary dues instead ({(customaryDues.IsEmpty() ? "nothing" : Bundle(customaryDues) + " a year")}, a levy in your wars, and its voice in the Senate). Its head thinks {ProvinceSystem.GrantRegard} the better of you, and the house gains {ProvinceSystem.GrantLegitimacy} legitimacy for the giving. To have it back you must ask for it, and they may refuse.";
                                             <details class="inline sysp-grant" data-grant="@gkey">
                                                 <summary title="@("[castle] Give this province to another house\n" + grantRule)">Give it to another house<Icon Name="chev" Size="11" Class="flat" /></summary>
                                                 @if (takers.Count == 0) { <div class="prov-none">No house can take it now.</div> }
@@ -497,7 +497,7 @@
     private static string YieldMain(Resources r) { var k = r.Get(Resource.Credits) != 0 ? Resource.Credits : Resource.All.FirstOrDefault(x => r.Get(x) != 0) ?? Resource.Credits; return Money.Of(k, r.Get(k)); }
     /// <summary>The three dues a province may owe, as the joined plates (docs/VISUAL_SYSTEM.md 4.11), in sentence case with what each means.</summary>
     private IReadOnlyList<(string key, string text, string tip)> DuesOptions(string holderId) => new[] { ProvinceSystem.Forgiven, ProvinceSystem.Customary, ProvinceSystem.Heavy }
-        .Select(dv => (dv.ToString(), Cap(ProvinceSystem.DuesName(dv)), dv == ProvinceSystem.Forgiven ? "Nothing is paid; it leans your way the more." : dv == ProvinceSystem.Heavy ? "Twice the dues; it leans nowhere, and a house that is your match stops paying. " + HeavySays(holderId) : "The tithe, the levy in war, and its voice.")).ToList();
+        .Select(dv => (dv.ToString(), Cap(ProvinceSystem.DuesName(dv)), dv == ProvinceSystem.Forgiven ? "Nothing is paid; it leans your way the more." : dv == ProvinceSystem.Heavy ? "Twice the dues; it leans nowhere, and a house that is your match stops paying. " + HeavySays(holderId) : "Its dues, the levy in war, and its voice.")).ToList();
     private static string Bundle(Resources r) => r.IsEmpty() ? "nothing" : CourtProjection.Bundle(r);
     private static string Kind(Body b) => b.Class switch
     {

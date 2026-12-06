@@ -29,7 +29,7 @@
             Tip: $"[family-tree] The line of succession\nHow many stand in it, in order, by {law}.{(heirs.Count > 1 ? $" Then {First(heirs[1].Name)}." : "")}" + (heir != null ? $"\nYour heir, {heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, thinks {(heirRegard >= 0 ? "+" : "")}{Counted.Figure(heirRegard)} of you." : "\nNo heir: wed, or the name dies with you.")),
         new("three-friends", living.ToString(), "Of the blood", "ivory",
             Tip: $"[three-friends] Of the blood\nThose born to the house: {grown.Count} grown, {children} children{(dead > 0 ? $", {dead} remembered" : "")}. Those taken in are on the House window."),
-        new("roman-toga", children.ToString(), "Children", "ivory", Tip: $"[roman-toga] Children of the house\nUnder 16. How they are raised is under Upbringing."),
+        new("family-house", children.ToString(), "Children", "ivory", Tip: $"[family-house] Children of the house\nUnder 16. How they are raised is under Upbringing."),
         new("marriage", unwed.Count.ToString(), "Unwed of age", unwed.Count > 0 ? "brass" : "ivory",
             Tip: $"[marriage] Unwed and of age\n{(unwed.Count == 0 ? "Every grown one of the blood is wed." : string.Join(", ", unwed.Take(3).Select(k => First(k.Name))) + (unwed.Count > 3 ? " and others" : "") + ".")} A match is an alliance, a dowry and the next generation. They court for themselves, and ask your leave."),
         new("heart-beats", ailing.Count.ToString(), "Ailing", ailing.Count > 0 ? "ember" : "good",

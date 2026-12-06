@@ -79,9 +79,21 @@ public sealed class StakeClaimCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var sys = w.Galaxy!.System(_systemId)!; var f = _ventures.Finance;
         house.Treasury.Credits -= f.ClaimCredits; house.Treasury.Materials -= f.ClaimMaterials;
         var id = $"claim_{house.Id}_{_systemId}";
-        w.Holdings[id] = new Holding { Id = id, OwnerId = house.Id, Name = $"{sys.Name} Claim", Specialization = Spec, SystemId = _systemId, Kind = Holding.Claim, GovernorId = actor.Id, Culture = w.Galaxy.CultureOf(_systemId) };
+        w.Holdings[id] = new Holding { Id = id, OwnerId = house.Id, Name = ClaimName(w, house, sys), Specialization = Spec, SystemId = _systemId, Kind = Holding.Claim, GovernorId = actor.Id, Culture = w.Galaxy.CultureOf(_systemId) };
         w.WorldCounters["claims"] = w.Counter("claims") + 1;
         w.Log($"{house.Name} stakes a mining claim in {Counted.The(sys.Name)} belt.");
+    }
+
+    /// <summary>A claim's name: "Cinder Gate Claim" for the first in a system, and the house's after it for another, so two claims never
+    /// share one label ("Cinder Gate Claim, Cinder Gate Claim": docs/PERSONA_PLAYTEST.md, round 1, A-11).</summary>
+    public static string ClaimName(World w, House house, Galaxy.StarSystem sys)
+    {
+        string first = $"{sys.Name} Claim";
+        if (!w.Holdings.Values.Any(h => h.Name == first)) return first;
+        string surname = house.Name.StartsWith("House ", StringComparison.Ordinal) ? house.Name[6..] : house.Name;
+        string named = $"The {surname} Claim, {sys.Name}";
+        for (int n = 2; w.Holdings.Values.Any(h => h.Name == named); n++) named = $"The {surname} Claim {n}, {sys.Name}";
+        return named;
     }
 }
 

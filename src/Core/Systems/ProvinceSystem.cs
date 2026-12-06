@@ -98,7 +98,7 @@ public static class ProvinceSystem
         return d;
     }
     /// <summary>What the house that holds a province under another owes the holder of the world this year (the owner, 2026-11-20: yes to
-    /// "a share of yield, troops, a vote"): the tithe, by the province's level, and the levy too in a year the holder of the world is
+    /// "a share of yield, troops, a vote"): the dues, by the province's level, and the levy too in a year the holder of the world is
     /// at war. Nothing for a province that is the world's holder's own, on a world in revolt, or held by a house at war with that holder.</summary>
     public static Resources Dues(World w, HoldingCatalog cat, Holding planet, int index)
     {
@@ -161,7 +161,7 @@ public static class ProvinceSystem
         if (planet.OwnerId == w.Protagonist?.HouseId && HolderOf(planet, index) != planet.OwnerId)
             w.Tell(withhold ? "warn" : "good", withhold ? $"{holder} has stopped paying the dues of {p.Name}: you may ask it to give the province up" : $"{holder} pays the dues of {p.Name} again", "galaxy:" + planet.SystemId, HolderOf(planet, index));
     }
-    /// <summary>What commuting a province's dues costs its holder, paid at once to the house over it: so many years of its tithe.</summary>
+    /// <summary>What commuting a province's dues costs its holder, paid at once to the house over it: so many years of its dues.</summary>
     public static Resources CommuteCost(HoldingCatalog cat, Province p) { var c = new Resources(); foreach (var r in Resource.All) c.Set(r, cat.Provinces.Tithe.Get(r) * Math.Max(1, p.Level) * cat.Provinces.CommuteYears); return c; }
     /// <summary>Why the dues of a province may not be commuted at the word of this house (its holder, or the house over it), or null.
     /// The other side must agree: a house over it that is at war wants its levy and will not; a holder that cannot find the coin cannot.</summary>

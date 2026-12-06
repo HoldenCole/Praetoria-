@@ -14,6 +14,6 @@
       "choices": { "keep_them_honest": "Keep them honest and open.", "a_quiet_margin": "Keep the margin. Seven hundred credits. Economics." } },
     { "id": "the_vacant_admiralty", "title": "The Vacant Admiralty",
       "body": "No one holds the Admiralty of the Reach, and the Reach Squadron sits at the capital under the chair's colours, commanded by no one in particular. You are an officer of rank. Officers of rank are being talked about.",
-      "choices": { "put_your_name_forward": "Let the right colonnades hear whose hand wants it.", "let_it_lie": "Let it lie. A fleet nobody commands threatens nobody." } }
+      "choices": { "put_your_name_forward": "Let the right corridors of the capital station hear whose hand wants it.", "let_it_lie": "Let it lie. A fleet nobody commands threatens nobody." } }
   ]
 }

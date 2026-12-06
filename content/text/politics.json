@@ -3,7 +3,7 @@
     {
       "id": "the_commons_march",
       "title": "The Commons March",
-      "body": "The square below your windows is full and it is not a feast day. The commons of {self.house}'s worlds have a petition and a grievance, the tithe, the levies, the courts, the labour laws, and they have brought both to the gate.",
+      "body": "The square below your windows is full and it is not a feast day. The commons of {self.house}'s worlds have a petition and a grievance, the dues, the levies, the courts, the labour laws, and they have brought both to the gate.",
       "choices": {
         "hear_the_petition": "Go down and hear the petition read to the end.",
         "bread_and_a_holiday": "Declare a holiday and pay for the bread. Eight hundred credits.",
@@ -60,7 +60,7 @@
     {
       "id": "the_exiles",
       "title": "The Exiles",
-      "body": "A ship of exiles has come in from a rival's worlds, commons who have had enough of a harsher tithe, a harder labour law, a court with no mercy, asking {self.house} for a berth. The port is full of them, and of opinions about them.",
+      "body": "A ship of exiles has come in from a rival's worlds, commons who have had enough of harsher dues, a harder labour law, a court with no mercy, asking {self.house} for a berth. The port is full of them, and of opinions about them.",
       "choices": {
         "take_them_in": "Take them in. Hands for the yards, grumbling for a season.",
         "turn_them_back": "Turn them back at the port.",

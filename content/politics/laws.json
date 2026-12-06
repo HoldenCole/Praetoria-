@@ -1,12 +1,12 @@
 {
-  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's tithe (the exchange.json tax policies). `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
+  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's dues (the exchange.json tax policies). `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
   "laws": [
-    { "id": "tithe", "name": "The Tithe", "category": "Taxation", "scope": "house", "cost": 1, "cooldown": 6, "taxPolicy": true,
-      "description": "What the house takes from its worlds. The customary tithe is what everyone expects; a harsh one pays and is hated; a lenient one calms and costs.",
+    { "id": "tithe", "name": "The Dues", "category": "Taxation", "scope": "house", "cost": 1, "cooldown": 6, "taxPolicy": true,
+      "description": "What the house takes from its worlds. Customary dues are what everyone expects; harsh ones pay and are hated; a lenient one calms and costs.",
       "options": [
-        { "id": "lenient", "name": "Lenient tithe", "opinions": { "commons": 15, "magistrates": -5 } },
-        { "id": "normal", "name": "Customary tithe", "default": true },
-        { "id": "harsh", "name": "Harsh tithe", "opinions": { "commons": -25, "merchants": -10, "magistrates": 5 } }
+        { "id": "lenient", "name": "Lenient dues", "opinions": { "commons": 15, "magistrates": -5 } },
+        { "id": "normal", "name": "Customary dues", "default": true },
+        { "id": "harsh", "name": "Harsh dues", "opinions": { "commons": -25, "merchants": -10, "magistrates": 5 } }
       ] },
     { "id": "levies", "name": "The Levies", "category": "Military", "scope": "house", "cost": 1, "cooldown": 6,
       "description": "How the house raises crews. Volunteers come willingly and slowly; conscription fills the yards and empties the villages.",

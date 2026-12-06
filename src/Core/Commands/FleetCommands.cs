@@ -88,12 +88,24 @@ public sealed class MoveFleetCommand : ICommand
 public static class FleetNames
 {
     private static string Nth(int n) => n % 100 is 11 or 12 or 13 ? n + "th" : (n % 10) switch { 1 => n + "st", 2 => n + "nd", 3 => n + "rd", _ => n + "th" };
-    /// <summary>A name no other fleet of the house has: "House X Squadron", then "House X 2nd Squadron", and so on.</summary>
+    /// <summary>A name no other fleet of the house has: "the Severin Squadron", then "the Severin 2nd Squadron", and so on, by the
+    /// house's surname, so that "of House Severin" after it does not say the house twice (docs/PERSONA_PLAYTEST.md, round 1, A-11).</summary>
     public static string Squadron(World w, House house)
     {
         bool Taken(string name) => w.Fleets.Values.Any(f => f.OwnerId == house.Id && f.Name == name);
-        string first = $"{house.Name} Squadron"; if (!Taken(first)) return first;
-        for (int n = 2; ; n++) { string name = $"{house.Name} {Nth(n)} Squadron"; if (!Taken(name)) return name; }
+        string surname = Surname(house);
+        string first = $"The {surname} Squadron"; if (!Taken(first)) return first;
+        for (int n = 2; ; n++) { string name = $"The {surname} {Nth(n)} Squadron"; if (!Taken(name)) return name; }
+    }
+    /// <summary>A house's name without its "House": "Severin".</summary>
+    public static string Surname(House house) => house.Name.StartsWith("House ", StringComparison.Ordinal) ? house.Name[6..] : house.Name.StartsWith("The ", StringComparison.Ordinal) ? house.Name[4..] : house.Name;
+    /// <summary>A fleet with its house: "the Lion's Pride of House Vega", or the fleet's name alone where it says the house already
+    /// ("the Severin Squadron", not "the Severin Squadron of House Severin").</summary>
+    public static string Whose(World w, Fleet f) => Whose(w, f.Name, f.OwnerId);
+    public static string Whose(World w, string fleetName, string ownerId)
+    {
+        var house = w.House(ownerId); if (house == null) return fleetName;
+        return (" " + fleetName + " ").Contains(" " + Surname(house) + " ", StringComparison.Ordinal) ? fleetName : $"{fleetName} of {house.Name}";
     }
 }
 
@@ -395,7 +407,7 @@ public sealed class AskFleetToLeaveCommand : ICommand
         var head = w.House(f.OwnerId) is { } h ? Economy.HeadOf(w, h) : null;
         int regard = head != null ? w.GetRelationship(head.Id, ActorId)?.Disposition ?? 0 : 0, mine = (int)w.Fleets.Values.Where(x => x.OwnerId == actor.HouseId && !x.Moving && x.SystemId == f.SystemId).Sum(x => (double)x.Strength), theirs = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && !x.Moving && x.SystemId == f.SystemId).Sum(x => x.Strength);
         if (regard < FleetSystem.ObligesAt && mine < theirs)
-            return $"{them} would refuse: {head?.Name ?? "its head"} thinks too ill of you to oblige (regard {Counted.Figure(regard)}; {Counted.Figure(FleetSystem.ObligesAt)} or better would do), and you have {Counted.Hulls(mine)} here to its {theirs} (as many as it has would do)";
+            return $"{them} would refuse: {head?.Name ?? "its head"} thinks too ill of you to oblige (regard {Counted.Figure(regard)}; {Counted.Figure(FleetSystem.ObligesAt)} or better would do), and you have {(mine == 0 ? "no hull" : Counted.Hulls(mine))} here to its {theirs} (as many as it has would do)";
         return ctx.PoolsOf(ActorId).Short(CostMap);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;

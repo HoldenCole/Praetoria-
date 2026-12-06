@@ -41,8 +41,11 @@ public class R1WordsATests
             foreach (var n in w.News.Where(n => n.Seq > news)) said.Add((n.Turn, "news", n.Text));
             news = w.NewsSeq;
         }
+        lock (Worlds) Worlds.Add(w);
         return said;
     }
+    /// <summary>The worlds the sweep played, kept for the tests that read their records.</summary>
+    private static readonly List<World> Worlds = new();
 
     private static readonly Lazy<List<(int year, string where, string text)>> Saga = new(() =>
         Played("the_old_lion", 3, 30).Concat(Played("the_new_man", 5, 30)).Concat(Played("the_circling_heir", 2, 24)).ToList());
@@ -185,5 +188,57 @@ public class R1WordsATests
             .SelectMany(f => said.Matches(File.ReadAllText(f)).Select(m => (f, m.Groups[1].Value)))
             .Where(x => bad.IsMatch(x.Value)).Select(x => $"{Path.GetFileName(x.f)}: {x.Value[..Math.Min(90, x.Value.Length)]}").Take(12).ToList();
         Assert.True(hits.Count == 0, string.Join("\n", hits));
+    }
+
+    /// <summary>A-04: no screen writes an HTML entity inside a C# string, where it is shown as it is written ("The market&amp;#39;s price").</summary>
+    [Fact]
+    public void A04_No_screen_writes_an_entity_inside_a_string()
+    {
+        var web = Path.GetFullPath(Path.Combine(ContentLocator.FindContentDir(), "..", "src", "Web"));
+        var hits = Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories).Where(f => !f.Contains("/bin/") && !f.Contains("/obj/"))
+            .SelectMany(f => File.ReadLines(f).Select((l, i) => (f, i, l))).Where(x => x.l.Contains("&#39;") || x.l.Contains("&apos;"))
+            .Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}").ToList();
+        Assert.True(hits.Count == 0, string.Join(", ", hits));
+    }
+
+    // ---------------- A-10: one year on every stamp ----------------
+
+    /// <summary>A-10: a battle fought as the year turned is the year that ended's, in the suit over it as in the chronicle and the war's record.</summary>
+    [Fact]
+    public void A10_A_battle_is_dated_alike_in_the_suit_and_the_chronicle()
+    {
+        var w = NewWorld(); var me = w.Protagonist!; var mine = w.House(me.HouseId)!;
+        var foe = w.Houses.Values.First(h => h.Id != mine.Id && !w.AtWar(mine.Id, h.Id) && Economy.HeadOf(w, h) != null);
+        var them = Economy.HeadOf(w, foe)!;
+        void Hate(string a, string b) { var r = w.GetRelationship(a, b); if (r == null) { r = new Relationship { FromId = a, ToId = b }; w.Relationships.Add(r); } r.Disposition = -100; }
+        Hate(me.Id, them.Id); Hate(them.Id, me.Id);
+        var fight = new BattleRecord { Turn = 9, Place = "Ember Shoal", AttackerId = mine.Id, DefenderId = foe.Id, WinnerId = mine.Id };   // fought as year 8 turned into 9
+        w.Battles.Add(fight);
+        var g = LadderSystem.Grounds(w, mine, foe).FirstOrDefault(x => x.Matter == "salvage");
+        Assert.NotNull(g); Assert.Equal("the battle of Ember Shoal in year 8", g!.Record); Assert.Equal(8, fight.Year);
+    }
+
+    /// <summary>A-10: in a long game every battle's record is dated with the year the chronicle gives it, and so is a world taken.</summary>
+    [Fact]
+    public void A10_Every_battle_and_conquest_of_a_long_game_is_the_chronicle_s_year()
+    {
+        _ = Saga.Value; var bad = new List<string>();
+        foreach (var w in Worlds)
+        {
+            foreach (var b in w.Battles.Where(b => b.Place.Length > 0))
+                if (!w.History.Any(h => h.Turn == b.Year && h.Text.StartsWith($"Battle of {b.Place}:")) && w.History.Any(h => h.Text.StartsWith($"Battle of {b.Place}:")))
+                    bad.Add($"battle of {b.Place}: record year {b.Year}, chronicle {string.Join("/", w.History.Where(h => h.Text.StartsWith($"Battle of {b.Place}:")).Select(h => h.Turn))}");
+        }
+        Assert.True(bad.Count == 0, string.Join("\n", bad.Take(10)));
+    }
+
+    /// <summary>A-10: a change of legitimacy made as the year turns is dated with the year that ended, as the chronicle is.</summary>
+    [Fact]
+    public void A10_Legitimacy_moved_as_the_year_turns_is_the_year_that_ended_s()
+    {
+        var w = NewWorld(); var house = w.House(w.Protagonist!.HouseId)!; w.Turn = 7; w.Turning = true;
+        LegitimacyBook.Settle(w, house); LegitimacyBook.Move(w, house, -2, LegitimacyBook.Scandal, "A test line");
+        w.Turning = false;
+        Assert.Equal(6, house.LegitimacyRecord.Changes[^1].Turn);
     }
 }

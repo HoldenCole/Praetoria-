@@ -20,9 +20,11 @@
     int withDeposits = nodes.Values.Count(n => n.Deposits is { Count: > 0 }), oursDeposits = nodes.Values.Count(n => n.IsPlayerTerritory && n.Deposits is { Count: > 0 });
     int stationsAll = w.Holdings.Values.Count(h => !h.IsPlanet);
     string story, storyTone;
-    if (worst is { Unrest: >= 50 }) { story = $"{worst.Name}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}."; storyTone = "bad"; }
+    // a world is named as every screen names it: the holding's own name with its system's ("Thalen's Reach · Cinder Gate"), not the system's alone (round 1, A-11)
+    string worstName = worst?.PlanetHoldingId is { } wpId && w.Holding(wpId) is { } wph ? Places.Holding(w, wph) : worst?.Name ?? "";
+    if (worst is { Unrest: >= 50 }) { story = $"{worstName}, a world of yours, is restless: loyalty {100 - worst.Unrest}. You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}."; storyTone = "bad"; }
     else if (ours.Count == 0) { story = $"You hold no world. {Counted.Systems(unclaimed)} lie unclaimed, and {restless} of the Reach's {peopled.Count} peopled worlds are restless."; storyTone = ""; }
-    else { story = $"You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worst.Name}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
+    else { story = $"You hold {oursHere} of the Reach's {Counted.Worlds(worlds.Count)}{beyondToo}, and none of them is restless{(worst == null ? "" : worst.Unrest == 0 ? ": every one is wholly loyal" : $": the least loyal is {worstName}, at {100 - worst.Unrest}")}. Across the Reach {restless} of {peopled.Count} peopled worlds are restless{(unruly != null && restless > 0 ? $", most of all in {unruly.Name}" : "")}."; storyTone = "good"; }
     var great = CitySystem.Great(w, c.Holdings).ToList();
     var sites = SystemWorks.ColonySites(w, c.Holdings, house); var me = w.Protagonist!;
 
@@ -31,7 +33,7 @@
         new("ringed-planet", oursHere.ToString(), oursBeyond > 0 ? $"Your worlds, {oursBeyond} beyond" : "Your worlds", "brass", Of: worlds.Count.ToString(),
             Tip: "[ringed-planet] Your worlds\n" + (ours.Count == 0 ? "A fief is won, granted, or married into." : Counted.Worlds(oursHere) + " of the Reach" + Apos + "s " + worlds.Count + (oursBeyond > 0 ? ", and " + oursBeyond + " beyond the rim" : "") + ", in " + Counted.Regions(ours.Select(n => n.RegionId).Distinct().Count()) + ".")),
         new("shaking-hands", worst == null ? "0" : (100 - worst.Unrest).ToString(), worst == null ? "No world held" : "Least loyal", worst == null ? "ivory" : worst.Unrest >= 50 ? "ember" : worst.Unrest >= 35 ? "brass" : "good",
-            Tip: $"[shaking-hands] Your least loyal world\n{(worst == null ? "You hold no world." : $"{worst.Name}, at {100 - worst.Unrest}.")} Loyalty is a hundred less the unrest. Below 50 a world is restless: it yields less and may rise."),
+            Tip: $"[shaking-hands] Your least loyal world\n{(worst == null ? "You hold no world." : $"{worstName}, at {100 - worst.Unrest}.")} Loyalty is a hundred less the unrest. Below 50 a world is restless: it yields less and may rise."),
         new(restless > 0 ? "threat" : "dove", restless.ToString(), "Restless", restless > 3 ? "ember" : restless > 0 ? "ivory" : "good", Of: peopled.Count.ToString(),
             Tip: $"[threat] Restless in the Reach\n{restless} of {peopled.Count} peopled worlds{(unruly != null && unruly.Unrest > 0 ? $". The worst region is {unruly.Name}" : "")}."),
         new("flag-objective", unclaimed.ToString(), "Unclaimed", "ivory",
@@ -169,10 +171,10 @@
                     var n = nodes[id]; var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null; string sid = id; bool open = id == _focus;
                     var planet = n.PlanetHoldingId != null ? w.Holding(n.PlanetHoldingId) : null;
                     <div class="wl-world @(n.IsPlayerTerritory ? "mine" : "") @(open ? "on" : "") @(n.Population > 0 && n.Unrest >= 50 ? "restless" : "")" data-system="@id">
-                        <div class="ww-row" title="@($"[ringed-planet] {n.Name}\nClick for what is there; again to fold it")" @onclick="() => _focus = open ? null : sid">
+                        <div class="ww-row" title="@($"[ringed-planet] {(planet != null ? Places.Holding(w, planet) : n.Name)}\nClick for what is there; again to fold it")" @onclick="() => _focus = open ? null : sid">
                             <span class="wl-pic"><Globe Class="@n.PlanetClass" Size="40" Ringed="@n.IsPlayerTerritory" />@if (n.Capital) { <i class="wl-crown" title="The capital"><Icon Name="crown" Tone="brass" Size="15" /></i> }</span>
                             <div class="ww-id">
-                                <div class="ww-nm"><b>@n.Name</b>@if (n.Chokepoint) { <span class="ww-choke" title="@("[position-marker] A chokepoint\nIts holder takes tolls, and an enemy fleet cannot pass while one of the holder's sits here")"><Icon Name="position-marker" Tone="brass" Size="15" /><span class="visually-hidden">chokepoint</span></span> }@if (n.Rebellion > 0) { <span class="wl-st bad">in revolt</span> }</div>
+                                <div class="ww-nm"><b>@(planet != null ? Places.Holding(w, planet) : n.Name)</b>@if (n.Chokepoint) { <span class="ww-choke" title="@("[position-marker] A chokepoint\nIts holder takes tolls, and an enemy fleet cannot pass while one of the holder's sits here")"><Icon Name="position-marker" Tone="brass" Size="15" /><span class="visually-hidden">chokepoint</span></span> }@if (n.Rebellion > 0) { <span class="wl-st bad">in revolt</span> }</div>
                                 <div class="ww-sub">@Cap(n.PlanetClass) world · @if (owner != null) { <Sigil HouseId="@owner.Id" Accent="@owner.AccentColor" Size="14" /><span class="@(n.IsPlayerTerritory ? "wl-own" : "")">@(n.IsPlayerTerritory ? "yours" : owner.Name)</span> } else { <span class="ui-mute">nobody's</span> }</div>
                             </div>
                             <div class="ww-cells">
@@ -200,7 +202,7 @@
                                     @if (planet != null) { <span class="k">Industry</span><span>@Labels.Sentence(c.Holdings.Spec(planet.Specialization)?.Name ?? planet.Specialization)</span> }
                                     @if (n.Population > 0) { <span class="k">Citizens</span><span>@(planet != null ? Census.Say(Census.Citizens(w, planet)) : n.Population.ToString()) · loyalty @(100 - n.Unrest)@(n.Rebellion > 0 ? $" · rebellion {n.Rebellion}" : "")</span> }
                                     @if (planet != null) { <span class="k">Built</span><span>@(planet.Buildings.Count == 0 ? "nothing" : string.Join(", ", planet.Buildings.Select(b => c.Holdings.Building(b)?.Name ?? b)))</span> }
-                                    @if (stations.Count > 0) { <span class="k">Stations</span><span>@string.Join(", ", stations.Select(s => s.Name))</span> }
+                                    @if (stations.Count > 0) { <span class="k">Stations</span><span>@string.Join(", ", stations.Select(s => stations.Count(o => o.Name == s.Name) > 1 ? $"{s.Name} ({w.House(s.OwnerId)?.Name ?? "unheld"})" : s.Name))</span> }
                                     @if (n.Deposits is { Count: > 0 }) { <span class="k">Deposits</span><span>@string.Join(", ", n.Deposits.Select(d => $"{Resource.Label(d.Key)} ({d.Value})"))</span> }
                                     @if (fleets.Count > 0) { <span class="k">In the sky</span><span>@string.Join(", ", fleets.Select(f => $"{f.Name} ({f.OwnerHouseName}, {f.Strength})"))</span> }
                                 </div>

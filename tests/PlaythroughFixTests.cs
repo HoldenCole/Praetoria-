@@ -1042,7 +1042,7 @@ public class PlaythroughFixTests
         Assert.Contains("Not at war with you", doing); Assert.Contains("to stand over your seat", doing); Assert.Contains("2 years", doing);
         // a head who thinks ill of you, with more hulls there than you, says no, and the refusal gives both figures
         w.Relationship(head.Id, me.Id).Disposition = -60; var ask = new AskFleetToLeaveCommand(me.Id, theirs.Id);
-        string? no = ask.Refusal(ctx); Assert.NotNull(no); Assert.Contains("-60", no); Assert.Contains("0 hulls here to its 6", no);
+        string? no = ask.Refusal(ctx); Assert.NotNull(no); Assert.Contains("−60", no); Assert.Contains("no hull here to its 6", no);
         // as many hulls there as it has, and it goes; or a head who thinks no worse of you than the mark
         w.Fleets["mine"] = new Fleet { Id = "mine", Name = "Mine", OwnerId = house.Id, SystemId = home.SystemId, Strength = 6 }; Assert.Null(ask.Refusal(ctx));
         w.Fleets.Remove("mine"); w.Relationship(head.Id, me.Id).Disposition = FleetSystem.ObligesAt; Assert.Null(ask.Refusal(ctx));

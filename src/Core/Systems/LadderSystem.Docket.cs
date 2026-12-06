@@ -92,7 +92,7 @@ public static partial class LadderSystem
         if (Kinship(w, plaintiff, defendant) is { } kin) Add("inheritance", kin);
         if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
         else if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
-            Add("salvage", $"the battle of {fight.Place} in year {fight.Turn}");
+            Add("salvage", $"the battle of {fight.Place} in year {fight.Year}");   // the year it was fought, as the chronicle dates it (docs/PERSONA_PLAYTEST.md, round 1, A-10)
         // the standing quarrel is over something the two could quarrel over, and not what they went to law over lately (persona playtest E14)
         var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m)).ToList();
         if (open.Count > 0) Add(open[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)open.Count)], "the standing quarrel between the two heads");

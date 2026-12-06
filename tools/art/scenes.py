@@ -28,7 +28,7 @@ SCENES = {
     "intrigue": "a shadowed colonnade at night, two cloaked figures whispering, a single lamp, long shadows, a city below",
     "world":    "a colony city on an alien world seen from a hill at dawn, towers and domes, fields, a huge moon and ships in the sky",
     "shipyard": "a space station drydock in orbit, the skeleton of a huge starship under construction inside scaffolding, sparks, a planet below, stars",
-    "triumph":  "a Roman triumph, a general in a chariot under a great marble triumphal arch, legionaries, cheering crowd, laurel, red banners, golden light",
+    "triumph":  "a victorious fleet of great starships in orbit over a lit capital world, lights strung through the dark between the hulls, a cheering crowd small on a glass-domed concourse below, red banners, golden light, no arch",   # round 1, A-18: the Roman arch contradicted its subject; not yet repainted
     "title":    "a vast marble capital city of domes and colonnades at dusk under a huge ringed planet, a fleet of great starships crossing the sky, red banners, epic key art",
 }
 RETHROWN = {"bridge": 1, "battle": 2, "unrest": 1, "dispatch": 1, "shipyard": 1, "triumph": 1}   # painted again with a better description

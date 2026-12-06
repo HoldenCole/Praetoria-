@@ -160,7 +160,7 @@ public sealed class WithholdDuesCommand : ICommand
     public void Execute(CommandContext ctx) => ProvinceSystem.Withhold(ctx.World, ctx.World.Holding(_holdingId)!, _index, _withhold);
 }
 
-/// <summary>Commute the dues of a province (docs/PROVINCES.md): its holder pays so many years of the tithe at once to the house over
+/// <summary>Commute the dues of a province (docs/PROVINCES.md): its holder pays so many years of its dues at once to the house over
 /// it and owes nothing for a term. Either of the two may ask; the other must be willing, which a house at war or a house without
 /// the coin is not.</summary>
 public sealed class CommuteDuesCommand : ICommand

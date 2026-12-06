@@ -319,12 +319,14 @@ public static class DisownSystem
         return d;
     }
 
-    /// <summary>One cast out with nowhere to go founds a name of their own: a house without land, named for them, whose treasury is their purse.</summary>
+    /// <summary>One cast out with nowhere to go founds a name of their own: a house without land, a cadet branch of the name they bear
+    /// ("House Serval Minor"), never named for their first name ("Castor Serval of House Castor": docs/PERSONA_PLAYTEST.md, round 1,
+    /// A-11), whose treasury is their purse.</summary>
     private static House Found(World w, House from, Character who)
     {
-        string given = who.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? who.Name;
+        string surname = who.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? who.Name;
         string id = "house_of_" + who.Id; if (w.Houses.ContainsKey(id)) id += "_" + w.Turn;
-        string name = "House " + given; if (w.Houses.Values.Any(h => h.Name == name)) name = $"The House of {who.Name}";
+        string name = $"House {surname} Minor"; if (w.Houses.Values.Any(h => h.Name == name)) name = $"The House of {who.Name}";
         var h = new House
         {
             Id = id, Name = name, AccentColor = Presentation.Palette.NextHouseColor(w, id), Title = "landless", Legitimacy = NewNameLegitimacy, Culture = from.Culture, Ancestry = from.Ancestry, Origin = "new",

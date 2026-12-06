@@ -23,14 +23,14 @@
     {
         new("laurels", total.ToString(), "Points", over ? "ember" : "brass", Of: free ? "" : lim.Budget.ToString(),
             Tip: $"[laurels] Points: {rating}\nHow strong a start this person is, by the points spent: under 30 modest, to 60 able, to 110 formidable, to 220 overpowered, beyond that absurd.{(free ? "" : $"\nStandard allows {lim.Budget}.")}\n{costLines}"),
-        new("roman-toga", age.ToString(), "Age", "ivory", Tip: c.Academy ? $"[roman-toga] Age\nA cadet enters at {CharacterWorkshop.AcademyAge}." : $"[roman-toga] Age\nFrom {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}."),
+        new("hourglass", age.ToString(), "Age", "ivory", Tip: c.Academy ? $"[hourglass] Age\nA cadet enters at {CharacterWorkshop.AcademyAge}." : $"[hourglass] Age\nFrom {CharacterWorkshop.MinAge} to {CharacterWorkshop.MaxAge}."),
         new("open-book", skillSum.ToString(), "Skill points", "ivory", Tip: $"[open-book] Skill points\nThe steps of all thirteen skills together. Each step costs its own number: a 3 is six points."),
         new("ringed-planet", c.Worlds.Count.ToString(), "Worlds", "ivory", Of: lim.MaxWorlds.ToString(), Tip: $"[ringed-planet] Worlds\nThe worlds the house begins with, of {lim.MaxWorlds} this mode allows."),
         new("family-tree", kin.ToString(), "Kin", "ivory", Tip: "[family-tree] Kin\nSpouse, children, brothers and sisters, and parents living: everyone set on The family.")
     };
     var tabs = new List<Tabs.Tab>
     {
-        new("person", "The person", "roman-toga", Tip: "Name, sex, age, service, ambition, background, traits and skills"),
+        new("person", "The person", "stone-bust", Tip: "Name, sex, age, service, ambition, background, traits and skills"),
         new("face", "The face", "stone-bust", Tip: "The ancestry of your house, a painted face, and the drawn stand-in"),
         new("house", "The house", "castle", Tip: "Family name, rank, legitimacy, culture, party, colour and treasury"),
         new("holdings", "What it holds", "ringed-planet", c.Worlds.Count > 0 ? c.Worlds.Count.ToString() : "", Tip: "Worlds on the map of the Reach, the fleet and ventures"),
@@ -62,7 +62,7 @@
             <button class="ui-btn sm ws-start-btn" aria-haspopup="menu" aria-expanded="@(_start ? "true" : "false")" title="Start from a ready-made character, throw the dice, or save or load a character file" @onclick="() => _start = !_start"><Icon Name="rolling-dices" Tone="ivory" Size="16" />Start from<Icon Name="chev" Tone="brass" Size="11" /></button>
             <div class="ui-menu ws-start-menu" role="menu">
                 <span class="ws-start-l">A ready-made character</span>
-                @foreach (var (name, blurb, _) in CharacterWorkshop.Presets(content)) { var n = name; <button class="chip" role="menuitem" title="@blurb" @onclick="async () => { _start = false; await UsePreset(n); }"><Icon Name="roman-toga" Tone="ivory" Size="15" />@name</button> }
+                @foreach (var (name, blurb, _) in CharacterWorkshop.Presets(content)) { var n = name; <button class="chip" role="menuitem" title="@blurb" @onclick="async () => { _start = false; await UsePreset(n); }"><Icon Name="stone-bust" Tone="ivory" Size="15" />@name</button> }
                 <i class="ws-start-div"></i>
                 <button class="chip" role="menuitem" title="a character by the dice, within this mode's rules" @onclick="async () => { _start = false; await Randomise(); }"><Icon Name="rolling-dices" Tone="ivory" Size="15" />Throw the dice</button>
                 <button class="chip" role="menuitem" title="save this character as a small file" @onclick="async () => { _start = false; await SaveFile(); }"><Icon Name="save" Tone="ivory" Size="15" />Save to a file</button>
@@ -678,7 +678,7 @@
         "old_blood" => "laurels", "upjumped" => "upgrade", "merchant_scion" => "money-stack", "soldiers_child" => "rally-the-troops", "scholar" => "open-book",
         "court_ward" => "throne-king", "clerks_child" => "scroll-quill", "rim_born" => "ringed-planet", _ => "scroll-unfurled"
     };
-    public static string TrackIcon(string track) => track switch { "military" => "eagle-emblem", "stewardship" => "tied-scroll", "law" => "scales", _ => "roman-toga" };
+    public static string TrackIcon(string track) => track switch { "military" => "eagle-emblem", "stewardship" => "tied-scroll", "law" => "scales", _ => "stone-bust" };
     /// <summary>A service in a few words, for its card: how one rises in it and which of the house's weights it adds to.</summary>
     public static string TrackLine(string track) => track switch
     {

@@ -3,7 +3,7 @@
     {
       "id": "the_hustings",
       "title": "The Hustings",
-      "body": "The consuls are elected at the turn's end and the Reach's houses are speaking in the colonnade: promises to the squares, promises to the salons, wine for the undecided. You are asked what {self.house} stands for.",
+      "body": "The consuls are elected at the year's end and the Reach's houses are talking on the concourse: promises to the squares, promises to the salons, wine for the undecided. You are asked what {self.house} stands for.",
       "choices": {
         "promise_the_commons": "Speak for the squares.",
         "promise_the_old_blood": "Speak for order and the old families.",

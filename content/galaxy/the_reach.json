@@ -999,7 +999,7 @@
       "y": 1416,
       "region": "pale_reaches",
       "planet": "ocean",
-      "description": "Fishing fleets, fog, and a grudge against every tithe ever levied.",
+      "description": "Fishing fleets, fog, and a grudge against every due ever levied.",
       "bodies": [
         {
           "name": "Brackwater I",
@@ -1426,7 +1426,7 @@
     },
     {
       "id": "melitene",
-      "name": "Melitene",
+      "name": "Meliandra",
       "x": 640,
       "y": 1830,
       "region": "hollow_crown",
@@ -1434,13 +1434,13 @@
       "description": "Estates as large as provinces, each with a title older than the Reach and a mortgage nearly as old.",
       "bodies": [
         {
-          "name": "Melitene",
+          "name": "Meliandra",
           "class": "arid",
           "size": 3,
           "primary": true
         },
         {
-          "name": "Little Melitene",
+          "name": "Little Meliandra",
           "class": "barren",
           "size": 1
         }
@@ -1448,7 +1448,7 @@
     },
     {
       "id": "chrysopolis",
-      "name": "Chrysopolis",
+      "name": "Chrysarion",
       "x": 1020,
       "y": 1870,
       "region": "hollow_crown",
@@ -1456,7 +1456,7 @@
       "description": "The golden city: the mint, the treasury and the counting-houses of an empire, still open, still counting.",
       "bodies": [
         {
-          "name": "Chrysopolis",
+          "name": "Chrysarion",
           "class": "terran",
           "size": 3,
           "primary": true

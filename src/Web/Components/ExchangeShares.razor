@@ -23,7 +23,7 @@ else
     <ChildContent>
     <div class="ex-shares">
         <DataTable Class="ex-table" data-shares-table="1">
-            <Head><th @attributes='_sort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sort.Th(this, "price", "A share&#39;s price.")'>Price</th><th title="The last twelve years">12 years</th><th @attributes='_sort.Th(this, "pays", "What it earned last year, and the dividend it declared as a share of its price.")'>Pays</th><th @attributes='_sort.Th(this, "float", "Shares on the float, of all its shares.")'>Float</th><th @attributes='_sort.Th(this, "held", "Shares the house holds.")'>You hold</th></Head>
+            <Head><th @attributes='_sort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sort.Th(this, "price", "A share\u0027s price.")'>Price</th><th title="The last twelve years">12 years</th><th @attributes='_sort.Th(this, "pays", "What it earned last year, and the dividend it declared as a share of its price.")'>Pays</th><th @attributes='_sort.Th(this, "float", "Shares on the float, of all its shares.")'>Float</th><th @attributes='_sort.Th(this, "held", "Shares the house holds.")'>You hold</th></Head>
             <ChildContent>
             @foreach (var c in _sort.Order(ex.Companies, (c, k) => k switch { "name" => c.Name, "price" => c.Price, "pays" => c.YieldPct, "float" => c.Float, "held" => c.Held, _ => null }))
             {

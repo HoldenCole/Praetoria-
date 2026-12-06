@@ -142,7 +142,7 @@
             <Head>
                 <th @attributes='_foundSort.Th(this, "name", "The kind of venture.", "", firstDesc: false)'>Venture</th>
                 <th @attributes='_foundSort.Th(this, "places", "Where it would do best, and how many other places it could be founded now.")'>Where</th>
-                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today&#39;s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
+                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today\u0027s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
                 <th @attributes='_foundSort.Th(this, "pays", "Years until it has paid for itself, where it would do best.", "", firstDesc: false)'>Pays back</th>
                 <th @attributes='_foundSort.Th(this, "years", "Years to build.", "", firstDesc: false)'>Built in</th>
             </Head>
@@ -241,7 +241,7 @@
     @* one row a venture and one order bar under them (4.13): Buy at the asking price, then an offer on the stepper and its Offer plate *@
     <div class="ex-found ex-sale">
     <DataTable Class="ex-table">
-        <Head><th @attributes='_saleSort.Th(this, "name", "The venture.", "", firstDesc: false)'>Venture</th><th @attributes='_saleSort.Th(this, "holder", "Whose it is.", "", firstDesc: false)'>Holder</th><th @attributes='_saleSort.Th(this, "year", "Credits&#39; worth a year to you, in goods at today&#39;s prices.")'>A year</th><th @attributes='_saleSort.Th(this, "pays", "How long until it has paid for itself at the asking price.", "", firstDesc: false)'>Pays back</th></Head>
+        <Head><th @attributes='_saleSort.Th(this, "name", "The venture.", "", firstDesc: false)'>Venture</th><th @attributes='_saleSort.Th(this, "holder", "Whose it is.", "", firstDesc: false)'>Holder</th><th @attributes='_saleSort.Th(this, "year", "Credits\u0027 worth a year to you, in goods at today\u0027s prices.")'>A year</th><th @attributes='_saleSort.Th(this, "pays", "How long until it has paid for itself at the asking price.", "", firstDesc: false)'>Pays back</th></Head>
         <ChildContent>
         @foreach (var f in _saleSort.Order(assets.ForSale, (f, key) => key switch { "name" => f.Name, "holder" => f.OwnerName, "year" => f.PerYear, "pays" => f.Payback == "never" ? null : f.PerYear > 0 ? f.Ask / (double)f.PerYear : null, _ => null }))
         {

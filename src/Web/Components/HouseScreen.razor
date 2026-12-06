@@ -102,7 +102,7 @@
             <span title="@($"[legitimacy] {titleName}\nThe house's rank. A higher one is petitioned for in the Senate.")"><Icon Name="legitimacy" Tone="ivory" Size="16" /><b>@titleName</b></span>
             <span class="hs-culture"><Icon Name="rolled-cloth" Tone="ivory" Size="16" />@Cap(house.Culture) culture</span>
             <span data-house-citizens="@citizens" title="@($"The citizens of every world and station of the house. On the scale the rules reckon by, they come to {pop}.")"><Icon Name="population" Tone="ivory" Size="16" /><b>@Census.Say(citizens)</b> citizens</span>
-            <span title="The house's tithe, set in the Chancery (Laws) with the rest of the house's law"><Icon Name="scales" Tone="ivory" Size="16" />Tithe <b>@(m.Standing?.TaxPolicy ?? "customary")</b></span>
+            <span title="The house's dues, set in the Chancery (Laws) with the rest of the house's law"><Icon Name="scales" Tone="ivory" Size="16" />Dues <b>@(m.Standing?.TaxPolicy ?? "customary")</b></span>
         </Facts>
     </WindowHeader>
     <Tabs Items="tabs" Active="@_view" OnPick="Pick" />
@@ -170,8 +170,8 @@
         <HouseholdPanel />
         @if (m.Standing is { } s)
         {
-            <Section Title="Standing" Info="The house's standing: its law of succession, how dangerous the other houses take it to be, the honours and claims it holds, and what its legitimacy is made of. The tithe is set in the Chancery (Laws), with the rest of the house's law. Titles, the throne and the spheres are pursued in the Senate.">
-                <Right><span title="Set in the Chancery (Laws), with the rest of the house's law">Tithe <b>@s.TaxPolicy</b></span></Right>
+            <Section Title="Standing" Info="The house's standing: its law of succession, how dangerous the other houses take it to be, the honours and claims it holds, and what its legitimacy is made of. The dues are set in the Chancery (Laws), with the rest of the house's law. Titles, the throne and the spheres are pursued in the Senate.">
+                <Right><span title="Set in the Chancery (Laws), with the rest of the house's law">Dues <b>@s.TaxPolicy</b></span></Right>
                 <ChildContent>
                 <div class="hs-kv hs-succ" data-succession="@s.SuccessionLaw">
                     <span class="hs-k"><Icon Name="family-tree" Tone="ivory" Size="16" />Succession</span>
@@ -659,11 +659,11 @@
                                         <DataTable Class="hs-build-table" data-build-table="@hid">
                                             <Head>
                                                 <th @attributes='_buildSort.Th(this, "name", "What it is.", "", firstDesc: false)'>What</th>
-                                                <th @attributes='_buildSort.Th(this, "cost", "What it costs in all, at this year&#39;s prices.", "", firstDesc: false)'>Cost</th>
+                                                <th @attributes='_buildSort.Th(this, "cost", "What it costs in all, at this year\u0027s prices.", "", firstDesc: false)'>Cost</th>
                                                 <th @attributes='_buildSort.Th(this, "yield", "What it brings a year once it stands, before its keep.")'>Yields</th>
                                                 <th @attributes='_buildSort.Th(this, "keep", "What it costs a year to keep.", "", firstDesc: false)'>Keep</th>
-                                                <th @attributes='_buildSort.Th(this, "net", "What it clears a year once it stands, at this year&#39;s prices: its yield less its keep, scaled by the world&#39;s prosperity, raiders and unrest as the ledger scales it.")'>A year</th>
-                                                <th @attributes='_buildSort.Th(this, "pays", "Years until what it clears has paid back what it cost, at this year&#39;s prices.", "", firstDesc: false)'>Pays back</th>
+                                                <th @attributes='_buildSort.Th(this, "net", "What it clears a year once it stands, at this year\u0027s prices: its yield less its keep, scaled by the world\u0027s prosperity, raiders and unrest as the ledger scales it.")'>A year</th>
+                                                <th @attributes='_buildSort.Th(this, "pays", "Years until what it clears has paid back what it cost, at this year\u0027s prices.", "", firstDesc: false)'>Pays back</th>
                                                 <th></th>
                                             </Head>
                                             <ChildContent>

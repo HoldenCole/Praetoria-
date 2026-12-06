@@ -38,7 +38,7 @@
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
       { "id": "ledger", "title": "Read the House ledger", "text": "House Voss has little coin. The ledger says where the treasury will stand when the year ends, and which lines cost the most.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "laws", "title": "Open the Laws", "text": "The tithe and the other laws of your house. Six estates judge them, and an estate that is loyal to you pays.",
+      { "id": "laws", "title": "Open the Laws", "text": "The dues and the other laws of your house. Six estates judge them, and an estate that is loyal to you pays.",
         "done": "seen:laws", "show": "", "ring": ["rail:laws"] },
       { "id": "fleet", "title": "Order your fleet", "text": "Pick the Greywater Remnant in the list on the right, click a world on the map, then press Send. Nothing is ordered until you do.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"] },

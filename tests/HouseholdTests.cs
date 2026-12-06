@@ -91,7 +91,7 @@ public class HouseholdTests
     {
         var (tc, w, me, mine) = Start("the_new_man"); var theirs = Other(w, mine, 3);
         var senior = Person(w, theirs, "senior", me.Age + 20, of: me); senior.Name = "Old Senior"; senior.CareerTrack = me.CareerTrack; senior.CareerRank = me.CareerRank + 2; senior.Skills["oratory"] = 5;
-        w.Relationship(senior.Id, me.Id).Disposition = 5; Assert.Contains("do not think enough", new MentorCommand(me.Id, senior.Id).Refusal(new CommandContext(w, TestContent.Rng())));
+        w.Relationship(senior.Id, me.Id).Disposition = 5; Assert.Contains("not think enough", new MentorCommand(me.Id, senior.Id).Refusal(new CommandContext(w, TestContent.Rng())));
         w.Relationship(senior.Id, me.Id).Disposition = 30; int before = me.Skill("oratory");
         Assert.True(Do(w, new MentorCommand(me.Id, senior.Id))); Assert.Equal(senior.Id, me.MentorId);
         for (int i = 0; i <= HouseholdSystem.MentorEvery; i++) { w.Relationship(senior.Id, me.Id).Disposition = 30; Year(tc); }

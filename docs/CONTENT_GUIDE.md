@@ -225,6 +225,27 @@ claim"), so the verb after the word still agrees.
 - A title may carry tokens ("A Life of {kid.His} Own"); a title that says "Kinsman" or "Man" for a role
   that may be a woman says something else.
 
+### Figures, articles and names the engine writes (persona round 1, area A)
+- **A figure below nought takes the true minus, "−50"** (U+2212), never a hyphen. A signed figure is
+  `Counted.Signed` ("+3", "−2", "0"); a format string is `"+0;−0;0"`; credits are `Money.N`/`Money.Show`,
+  which write the minus themselves. `tests/R1WordsATests.cs` sweeps a long game for a hyphen before a
+  figure and the source for a `;-0` format.
+- **A count agrees with its noun, and nought is said in words**: `Counted.Of(n, "vote")`, `Counted.Hulls`,
+  `Counted.Years`, `Counted.Are`/`Come`; "no hull here", never "0 hulls", "0 years" or "0 the worse".
+- **An article agrees with the name after it**: `Counted.A("insurance house")` is "an insurance house"
+  (silent h and "uni-", "one" handled); `Counted.The("The Kilns")` does not double "the";
+  `Counted.Whose("The Vashti Clans")` is "The Vashti Clans'".
+- **The Undo and its notices say a command in names**: a command gives `Said(World)` with names ("declare
+  war on House Oriel, for Oriel's Rest at Cinder Gate"); whatever is left of an id is put back into the
+  name the screens give it by `CommandWords.Plain` (houses, people, fleets, worlds, motions by title,
+  suits by the house they are with). No player text names a doc path or counts in "turns": it is a year.
+- **Renown is said of its person**: `LifeSystem.RenownName(renown, person)` ("known in her own circle").
+- **A house is named as a house** in a chronicle line ("of House Vane"), a squadron by the house's surname
+  ("The Severin 3rd Squadron", `FleetNames.Whose` drops a second "of House Severin"), and a house founded by
+  one cast out is a cadet branch of the name they bear ("House Serval Minor"), never their first name.
+- **One clock for a stamp**: a record made as the year turns is dated `World.YearOfRecord` (a battle's
+  `BattleRecord.Year`), the year the chronicle and the year in brief give it.
+
 ### What the check refuses
 `validate` (`ContentValidator`, run by CI) fails on each of these in every title, body, choice and `log`
 text, and, outside the events, in every string of prose in `/content` (`ContentValidator.ValidateFiles`:
