@@ -56,6 +56,8 @@
 /* the Exchange's Over time (ExchangeOverTime.razor): the goods to draw, the year's causes, what a good is used for */
 /* the tab's body keeps the window's side padding, as a section and the lede do (it ran under the frame at both sides) */
 .ex-ot { padding: .4rem 1.4667rem 0 1.8667rem; }
+/* the Ledger's Over time keeps the same side padding: its headings and the foot's "now" ran under the frame (the persona loop, round 2, J-10) */
+.hs-ot { padding: .2667rem 1.4667rem 0 1.8667rem; }
 .ex-ot > .ui-sec { margin-left: -1.8667rem; margin-right: -1.4667rem; }
 .ex-ot-pick { margin-bottom: .2667rem; }
 .ex-ot-parts { display: flex; flex-direction: column; gap: .2rem; font-size: .8667rem; color: var(--ink-dim); }

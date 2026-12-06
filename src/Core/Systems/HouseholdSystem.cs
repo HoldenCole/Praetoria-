@@ -73,8 +73,20 @@ public sealed partial class HouseholdSystem
     /// <summary>What one who was taken in costs a year: a credit, and two for a grown person of standing, who is kept as one.</summary>
     public static int KeepOf(Character c) => c.Age >= Adult && c.CareerRank >= StandingRank ? KeepOfStanding : KeepEach;
     private static string UnpaidKey(string id) => "unpaid_years:" + id;
+    /// <summary>What a greedy steward keeps of the accounts a year, in the books' hundreds; and how the year's book says it, before anyone
+    /// has found out (J-12).</summary>
+    public const int SkimEach = 3; public const string NotAccountedFor = "Not accounted for";
+    /// <summary>What one of the household has kept of the accounts over the years, in the books' hundreds: the sum "return the coin" gives back.</summary>
+    public static int SkimmedBy(House house, string holderId) => house.Duties.Where(d => d.HolderId == holderId).Sum(d => d.Skimmed);
     /// <summary>What the household costs the treasury a year: the keep of those taken in, and the stipends of those who do the head's work.</summary>
-    public static int Keep(World w, House house) => Found(w, house.Id).Sum(KeepOf) + house.Duties.Count(d => w.Char(d.HolderId) is { Alive: true }) * Stipend;
+    public static int Keep(World w, House house) => TakenInKeep(w, house) + PostsHeld(w, house) * PostPay(house);
+    /// <summary>What a post on the council is paid a year, from the treasury into its holder's purse: the one figure the council card, the
+    /// year ahead and the book all read (the persona loop, round 2, J-03: "the same wage on both").</summary>
+    public static int PostPay(House house) => Stipend;
+    /// <summary>The keep of those taken in, a year.</summary>
+    public static int TakenInKeep(World w, House house) => Found(w, house.Id).Sum(KeepOf);
+    /// <summary>The posts on the council held by someone living, each paid <see cref="PostPay"/> a year.</summary>
+    public static int PostsHeld(World w, House house) => house.Duties.Count(d => w.Char(d.HolderId) is { Alive: true });
     /// <summary>How many the house can keep who are not of its blood: two, one more for each step of rank, and one more for each
     /// grade of its seat (docs/WEALTH.md, "Things worth a rich house's money").</summary>
     public static int Room(House h) => 2 + Title.RankOf(h.Title) + h.SeatGrade;
@@ -516,8 +528,10 @@ public sealed partial class HouseholdSystem
         // a steward who is greedy and owes the head nothing helps themselves
         if (holder.AptitudeTraits.Contains("Greedy") && !holder.NatureTraits.Contains("Honorable") && !holder.NatureTraits.Contains("Loyal") && (w.GetRelationship(holder.Id, w.ProtagonistId)?.Disposition ?? 0) < 10 && house.Treasury.Credits >= 6)
         {
-            house.Treasury.Credits -= 3; d.Skimmed += 3;
-            if (d.Skimmed >= SkimAt && d.Skimmed - 3 < SkimAt) { Mark(w, SkimsFlag); holder.Flags.Add(SkimmingChar); w.Log($"The accounts of {house.Name} do not add up. {holder.Name} keeps them."); }
+            // taken from the treasury, and said in the year's book as it is taken, without a name: a careful head sees it before anyone
+            // reports it (the persona loop, round 2, J-12)
+            house.Treasury.Credits -= SkimEach; d.Skimmed += SkimEach; Presentation.TurnStages.Note(w, house, NotAccountedFor, -SkimEach);
+            if (d.Skimmed >= SkimAt && d.Skimmed - SkimEach < SkimAt) { Mark(w, SkimsFlag); holder.Flags.Add(SkimmingChar); w.Log($"The accounts of {house.Name} do not add up. {holder.Name} keeps them."); }
         }
         d.LastReport = done.Count > 0 ? Cap(string.Join("; ", done)) + "." : d.Favour == FavourHold ? "Began nothing new, as told." : acts == 0 ? "Did little this year."
             : StewardHeldBack(w, house, holder, d, ctx) is { } held ? (held.cost.Credits <= 0 ? $"Began nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set, and that stopped me."
@@ -679,7 +693,7 @@ public sealed partial class HouseholdSystem
         {
             int keep = KeepOf(c);
             if (house.Treasury.Credits >= keep) { house.Treasury.Credits -= keep; w.WorldCounters.Remove(UnpaidKey(c.Id)); continue; }
-            unpaid++; Presentation.TurnStages.Unpaid(w, "keep", (long)keep * Money.PerUnit); if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, c, p, -2);
+            unpaid++; Presentation.TurnStages.Unpaid(w, "keep", (long)keep * Money.PerUnit); Presentation.TurnStages.Otherwise(w, house, "keep", $"The keep of {c.Name}, unpaid: the treasury was short", (long)keep * Money.PerUnit); if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, c, p, -2);
             int years = w.Counter(UnpaidKey(c.Id)) + 1; w.WorldCounters[UnpaidKey(c.Id)] = years;
             if (years >= LeavesAfter && c.Age >= Adult && (w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard && HomeOf(w, c) != null)
             {
@@ -689,7 +703,10 @@ public sealed partial class HouseholdSystem
         foreach (var d in house.Duties.OrderBy(d => d.Role, StringComparer.Ordinal).ToList())
         {
             if (w.Char(d.HolderId) is not { Alive: true } holder) continue;
-            if (house.Treasury.Credits >= Stipend) { house.Treasury.Credits -= Stipend; holder.Purse += Stipend; w.WorldCounters.Remove(UnpaidKey(holder.Id)); continue; }
+            int stipend = PostPay(house);
+            if (house.Treasury.Credits >= stipend) { house.Treasury.Credits -= stipend; holder.Purse += stipend; w.WorldCounters.Remove(UnpaidKey(holder.Id)); continue; }
+            Presentation.TurnStages.Unpaid(w, "keep", (long)stipend * Money.PerUnit);
+            Presentation.TurnStages.Otherwise(w, house, "keep", $"The stipend of {holder.Name}, the {RoleName(d.Role).ToLowerInvariant()}, unpaid: the treasury was short", (long)stipend * Money.PerUnit);
             unpaid++; if ((w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, holder, p, -2);
             int years = w.Counter(UnpaidKey(holder.Id)) + 1; w.WorldCounters[UnpaidKey(holder.Id)] = years;
             if (years >= LeavesAfter && (w.GetRelationship(holder.Id, p.Id)?.Disposition ?? 0) < StaysAtRegard)

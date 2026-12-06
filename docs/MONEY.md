@@ -206,6 +206,53 @@ year I, the ledger's lines for it by name and the rest of that turn. They add up
 800 the economic player could not place was the first year's income from Sorrow, the Trading Company and the rest, booked as every
 year's turn books it.
 
+## Every besides line by its cause (2026-12-06)
+
+From round 2 of the persona loop (brief J, the ledger and the accounts): the besides were labelled but not explained ("Nearly a thousand
+credits with no cause named is the one thing an economic player cannot forgive"), and a dozen small sums did not agree. What each is now:
+
+- **Every line of the standing ledger against its forecast** (`BookCauses`). As the head ends the year, each line of the standing ledger is
+  kept by name with what it was foretold at and what it stood on: its world's prosperity, a blockade, the lawlessness of its lanes, a
+  rebellion, a governor, a venture's level, a war over its world, a fleet's hulls and whether it is laid up, a province's dues, and the laws,
+  the embargo, the wars and the price spikes that bear on all of a kind. As the year books it (the income as the economy accrues, the fleets
+  as they are billed), each line that came out otherwise is an item of its part with how much and why: "Crane Trading Company of Aurelia
+  Prime brought 220 less than foretold: a war over its world halves it; the wars in the Reach went from 1 to 2". A line new since the head
+  ended the year says "not foretold", one gone "booked nothing". The besides row of a foretold part says which way it went ("The fleets cost
+  less than foretold +50", never "The fleets' keep +200") and opens into these items; the Ledger's table of what the top bar foretold shows
+  the same items (`TurnStages.Item.Changes`).
+- **Every move outside the parts named** (`TurnStages.Note`, `TurnStages.Otherwise`). An office's pay, a command's prize, a court's fee, a
+  committee's purse, the Caesar's gifts, the household's keep or a stipend the treasury could not pay, a share a building site could not
+  pay, a speed not paid: each is written by the system that moves it. The purse too: a step in the service or an estate as the year turns
+  ("The pay of your service, 700 not 600: you rose a step in the service as the year turned"), and a kinsman's repayment.
+  `tests/R2LedgerJTests.cs` sweeps six starts for twenty years each: no besides line is a catch-all of more than 50 credits without its
+  parts (`TurnStages.Loose`, `TurnStages.Unnamed`), and each part's items add up to its row.
+- **One figure for a post's pay** (`HouseholdSystem.PostPay`). The council card, the year ahead's "the stipends of the council, 2 posts at 200",
+  the household's keep and the court's wages (`CourtSystem.WagesDue`) are three lines of the year ahead, each read by the system that pays it.
+- **A charter paid is its own line** (`Economy.CharterPaid`, kind `charter_paid`). A venture on another house's world shows what it earns,
+  and beside it "the charter of the Varga warehouse, to House Varga −200", in the ledger, the year ahead and the brief. The two together are
+  what the venture nets, as before.
+- **Owed to you** (`OwedToYou`). Under Debt and lenders, the other half: each loan the house made another house (the in-laws' loan "on
+  proper terms" is one: the `lend` effect records it as every loan between houses is), what the houses that borrowed of its bank owe, the
+  Reach's war bonds it holds, and what kin owe the head's purse; each with the sum, the terms, what has been paid, what falls due next year
+  and whether it is late.
+- **Half of the purse.** The purse keeps whole hundreds, so half of an odd purse is "About half of your purse", and says why. The sum to move
+  is what the purse holds until another is typed, then the last one typed.
+- **The year-end check** (`YearEndCheck`). Besides the treasury below nought, it names each building site whose share the stores will not
+  meet when the year comes to it ("The Rare-Earth Refinery stalls: 3 materials short"), taking the stores as the turn takes them: what is
+  held, the standing orders, the year's income, the household's keep, then the sites in the order the year pays them. A site that stalls
+  is told in the year it happens, and the sites' row of the besides says why its share came back (`ProjectSystem.StalledShort`).
+- **The Estate's sum.** The House window's sentence and table of the year ahead include the standing orders, and the sum is written out.
+- **The year ahead as the year opened** (`YearInBrief.KeepAhead`, `YearInBrief.AheadAtOpening`). Kept as the turn opens the year, so the
+  brief opened again later in the year says what it said then; the live figure beside it is labelled "now".
+- **Over time.** What it costs to keep has the fleets and their fuel, now and in the years booked (`Economy.FleetLines`); the house's worth
+  on the worth chart and against the richest houses is the Ledger's, to the credit, with the rank its table gives (`OverTime.WorthNow`).
+- **Early repayment** (`Lending.EarlyRepaySays`). What is owed is the sum and its interest together, fixed when the loan is taken; the repay
+  button and the paying down say so: "Repaying now saves nothing ... It ends the instalments sooner."
+- **The steward's theft** (`HouseholdSystem.SkimEach`). A greedy steward takes 300 credits a year from the treasury, booked as it is taken
+  as "Not accounted for −300", so a careful head sees it before anyone reports it. The report names the sum over the years (the fact
+  `skimmed`), and returning the coin (`returnTheft`) gives it back as a line of the book.
+- **The purse on the top bar** carries its year-ahead figure as the other stores do.
+
 ## Settings: how easy money is, and boosts
 
 What the owner said (2026-11-23): *"I think having settings for how easy it is to make money and even some cheats to

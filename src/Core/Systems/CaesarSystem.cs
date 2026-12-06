@@ -485,6 +485,7 @@ public sealed class CaesarSystem
         if (w.House(cw.SwordHouseId) is { } sword && sword.Treasury.Credits > 0)
         {
             int fine = sword.Treasury.Credits * 3 / 10; sword.Treasury.Credits -= fine; house.Treasury.Credits += fine;
+            Presentation.TurnStages.Note(w, sword, "Proscribed, for carrying the Senate's war: to the new throne", -fine); Presentation.TurnStages.Note(w, house, $"The estate of {sword.Name}, proscribed", fine);
             w.Log($"{sword.Name}, which carried the Senate's war, is proscribed: {Money.Credits(fine)} of its estate go to the new throne.");
         }
         if (house.Id == mine) Mark(w, CrownedFlag);
@@ -500,7 +501,7 @@ public sealed class CaesarSystem
         if (house != null)
         {
             LegitimacyBook.Move(w, house, -25, LegitimacyBook.War, "Declared an enemy of the Reach"); w.WorldCounters[EnemyKey(house.Id)] = w.Turn + 10;
-            if (house.Treasury.Credits > 0) { int fine = house.Treasury.Credits * 4 / 10; house.Treasury.Credits -= fine; if (sword != null) sword.Treasury.Credits += fine; w.Log($"{house.Name} is declared an enemy of the Reach and fined {Money.Credits(fine)}."); }
+            if (house.Treasury.Credits > 0) { int fine = house.Treasury.Credits * 4 / 10; house.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, house, "The fine of an enemy of the Reach", -fine); if (sword != null) { sword.Treasury.Credits += fine; Presentation.TurnStages.Note(w, sword, $"The fine of {house.Name}, an enemy of the Reach", fine); } w.Log($"{house.Name} is declared an enemy of the Reach and fined {Money.Credits(fine)}."); }
             foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id)) { f.DevotedTo = ""; f.Devotion = 0; f.Loyalty = Math.Max(0, f.Loyalty - 10); }
             OfficeSystem.Vacate(w, _offices, house.Id);
             if (house.Id == mine) Mark(w, BrokenFlag);

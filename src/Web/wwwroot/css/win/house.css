@@ -447,6 +447,8 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-fall-subs { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .8rem; row-gap: .2rem; margin: .4rem var(--hs-gut-r) .2667rem calc(var(--hs-gut-l) + 1.6rem); font: 500 .8667rem/1.2 var(--f-ui); }
 .hs-fall-subs-hd { grid-column: 1 / -1; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: .1333rem; cursor: help; }
 .hs-fall-sub-l { color: var(--ink-dim); cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hs-fall-sub-n { text-align: right; font-variant-numeric: tabular-nums; }
+/* what is in a line of the turn besides, or an item of the forecast, each with why (the persona loop, round 2, J-01): indented, wrapped, smaller */
+.hs-fall-sub-l.why { padding-left: 1.2rem; font-size: .8rem; white-space: normal; cursor: default; } .hs-fall-sub-n.why { font-size: .8rem; opacity: .9; }
 .hs-idle .icon { vertical-align: -2px; }
 
 /* ---- the persona loop, G-16. A ledger line's name uses its column and runs onto a second line before it is cut ("Serval Commodity
@@ -477,3 +479,5 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .sch .sch-ic { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; }
 .sch .sch-opt.no { opacity: .78; }
 .sch .sch-knife { border-top: 1px dashed rgba(224, 85, 63, .35); padding-top: .2667rem; }
+/* Debt and lenders: what is owed to you, under what you owe (the persona loop, round 2, J-05) */
+.hs-owed-hd { margin: .8rem 0 .2667rem; }

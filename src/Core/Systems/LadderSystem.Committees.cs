@@ -76,7 +76,7 @@ public static partial class LadderSystem
         if (committee == Purse)
         {
             EducationSystem.Gain(w, who, "economics", 2); PolicySystem.Sway(w, house.Id, "merchants", 1);
-            if (RegionSystem.CapitalHolder(w) is { } chairHouse) chairHouse.Treasury.Credits += 2;   // the levy is watched, and a little less of it goes astray
+            if (RegionSystem.CapitalHolder(w) is { } chairHouse) { chairHouse.Treasury.Credits += 2; Presentation.TurnStages.Note(w, chairHouse, "The Committee of the Purse watched the levy, and less of it went astray", 2); }   // the levy is watched, and a little less of it goes astray
         }
         else if (committee == FleetCommittee)
         {

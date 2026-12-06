@@ -438,7 +438,12 @@ public static partial class LadderSystem
                 string asJustice = Seat(w, who.Id) is { } held && offices.Rung(held.OfficeId) is { } heldRung ? heldRung.Name.ToLowerInvariant() + ", sitting as a justice" : "justice";
                 if (choice == Overturn)
                 {
-                    if (wronged != null && winner != null) { int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back; }
+                    if (wronged != null && winner != null)
+                    {
+                        int back = Math.Min(StakeOf(b) * 2, Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
+                        Presentation.TurnStages.Note(w, winner, $"Paid back to {wronged.Name}, the ruling you won overturned on appeal", -back);
+                        Presentation.TurnStages.Note(w, wronged, $"Paid back by {winner.Name}, the ruling against you overturned on appeal", back);
+                    }
                     Shift(w, wronged, house, 10, RegardBook.Duty); Shift(w, winner, house, -8, RegardBook.Duty); Shift(w, bench, house, -8, RegardBook.Duty); MoveTrust(w, 3); Legit(1);
                     if (b.HouseA == mine && !ours) Mark(w, OverturnedForUsFlag);
                     if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
@@ -458,7 +463,8 @@ public static partial class LadderSystem
                 if (choice == Assess) { Estate_("merchants", 2); MoveTrust(w, 1); if (b.RegionId.Length > 0) { var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance + 1, 0, 100); } }
                 else if (choice == Press)
                 {
-                    if (house != null) house.Treasury.Credits += PressCredits; Estate_("commons", -4);
+                    if (house != null) { house.Treasury.Credits += PressCredits; Presentation.TurnStages.Note(w, house, $"The year's collection, pressed by {who.Name} at the desk", PressCredits); }
+                    Estate_("commons", -4);
                     if (b.RegionId.Length > 0) { var rs = RegionSystem.StateOf(w, b.RegionId); rs.Allegiance = Math.Clamp(rs.Allegiance - 1, 0, 100); }
                 }
                 else
@@ -499,7 +505,7 @@ public static partial class LadderSystem
             }
             case Ledgers:
             {
-                if (choice == Diligent) { EducationSystem.Gain(w, who, "administration", 2); if (house != null) house.Treasury.Credits += 1; Noticed(w, b, who, 2); }
+                if (choice == Diligent) { EducationSystem.Gain(w, who, "administration", 2); if (house != null) { house.Treasury.Credits += 1; Presentation.TurnStages.Note(w, house, $"What {who.Name} saved by keeping the ledgers exactly", 1); } Noticed(w, b, who, 2); }
                 else if (choice == Useful) { Noticed(w, b, who, 4); EducationSystem.Gain(w, who, "economics", 1); if (who.Id == p?.Id) w.PoolsFor(who.Id).Influence += 1; else if (p != null) { RegardBook.Move(w, p.Id, who.Id, 2, RegardBook.Duty); } }
                 else
                 {
@@ -543,7 +549,11 @@ public static partial class LadderSystem
             case Charge:
             {
                 var chair = RegionSystem.CapitalHolder(w); var def = offices.Def(b.RungId); var bench = FactionSystem.Of(w, who.HouseId); string title = def?.Name ?? "the office";
-                void Purse(int by) { if (chair != null) chair.Treasury.Credits = Math.Max(0, chair.Treasury.Credits + by); }
+                void Purse(int by)
+                {
+                    if (chair == null) return; long was = chair.Treasury.Total; chair.Treasury.Credits = Math.Max(0, chair.Treasury.Credits + by);
+                    Presentation.TurnStages.NoteSince(w, chair, $"The Reach's purse, as {who.Name}, {title.ToLowerInvariant()}, decided: {DutyLabel(choice).ToLowerInvariant()}", was);
+                }
                 void Leaders(int own, int rest) { foreach (var f in w.Factions.Where(f => f.LeaderHouseId != who.HouseId)) Shift(w, w.House(f.LeaderHouseId), house, f.Id == bench?.Id ? own : rest, RegardBook.Duty); }
                 switch (choice)
                 {
@@ -582,7 +592,8 @@ public static partial class LadderSystem
                         break;
                     }
                     case Contracts:
-                        if (house != null) house.Treasury.Credits += ContractSum(b); MoveTrust(w, -3);
+                        if (house != null) { house.Treasury.Credits += ContractSum(b); Presentation.TurnStages.Note(w, house, $"The Reach's contracts, let to your own house by {who.Name}", ContractSum(b)); }
+                        MoveTrust(w, -3);
                         if (Hash(b.Id + ":exposed") % 4 == 0 && def != null)
                         {
                             OfficeSystem.Strip(w, def, "the Reach's contracts were let to their own house", false);

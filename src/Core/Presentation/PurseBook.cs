@@ -34,8 +34,8 @@ public static class PurseBook
     {
         var lines = new List<Line>(); void Add(string what, int by, string part) { if (by != 0) lines.Add(new Line(what, by, part)); }
         var house = w.House(head.HouseId); if (!head.Alive || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return lines;
-        Add("the pay of your service", WealthSystem.Pay(head), "wealth");
-        Add("your estates", WealthSystem.EstateIncome(w, head.Id), "wealth");
+        Add(PayLine, WealthSystem.Pay(head), "wealth");
+        Add(EstatesLine, WealthSystem.EstateIncome(w, head.Id), "wealth");
         if (LadderSystem.Active(w, content.Offices) && !head.Flags.Contains(LifeSystem.FrailChar))
             foreach (var m in w.Magistrates.Where(m => m.CharacterId == head.Id).OrderBy(m => m.OfficeId, StringComparer.Ordinal))
                 if (content.Offices.Rung(m.OfficeId) is { Stipend: > 0 } rung) Add($"your stipend as {rung.Name}", rung.Stipend, "offices");
@@ -49,6 +49,8 @@ public static class PurseBook
         return lines;
     }
 
+    /// <summary>How the head's pay and estates are named on the purse's year ahead.</summary>
+    public const string PayLine = "the pay of your service", EstatesLine = "your estates";
     /// <summary>For a tooltip: the purse's year ahead, line by line, ending with its sum.</summary>
     public static string AheadSays(IReadOnlyList<Line> lines) => lines.Count == 0 ? "\nThe year ahead: it takes in nothing of its own."
         : "\nThe year ahead, as the year turns:" + string.Concat(lines.Select(l => $"\n{Cap(l.What)} = {Money.Signed(l.By)}")) + $"\nThe year ahead: {Money.Signed(lines.Sum(l => l.By))}";

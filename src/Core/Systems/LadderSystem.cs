@@ -587,12 +587,14 @@ public static partial class LadderSystem
             case Straight: MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); break;
             case Relief:
                 if (b.RegionId.Length == 0) { MoveTrust(w, 1); break; }
-                Region(-ReliefFor(b)); MoveTrust(w, 1); if (chair != null) chair.Treasury.Credits -= Math.Min(ReliefSum(b), Math.Max(0, chair.Treasury.Credits));
+                Region(-ReliefFor(b)); MoveTrust(w, 1);
+                if (chair != null) { int relief = Math.Min(ReliefSum(b), Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= relief; Presentation.TurnStages.Note(w, chair, $"The Reach's purse: the relief of {w.Galaxy?.Region(b.RegionId)?.Name ?? "a region"}, found by {who.Name}, {office}", -relief); }
                 foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) Shift(w, h, house, 6, RegardBook.Duty);
                 if (ours) w.Log($"{who.Name}, {office}, finds the money for {w.Galaxy?.Region(b.RegionId)?.Name}. Its lanes are the safer for it.");
                 break;
             case Favour:
-                if (house != null) house.Treasury.Credits += FavourSum(b); if (b.Stake > 0 && chair != null && chair.Id != who.HouseId) chair.Treasury.Credits -= Math.Min(b.Stake, Math.Max(0, chair.Treasury.Credits));
+                if (house != null) { house.Treasury.Credits += FavourSum(b); Presentation.TurnStages.Note(w, house, $"What {who.Name}, {office}, did your house a favour with", FavourSum(b)); }
+                if (b.Stake > 0 && chair != null && chair.Id != who.HouseId) { int lost = Math.Min(b.Stake, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= lost; Presentation.TurnStages.Note(w, chair, $"The Reach's purse: a favour {who.Name}, {office}, did {house?.Name}", -lost); }
                 MoveTrust(w, -3); exposed = Hash(b.Id + ":exposed") % (FavourSum(b) >= BigSum ? 3 : 4) == 0;
                 break;
             case Both: Pay(w, who, -WorksCredits * 2); Region(-ReliefBy); Legit(3); MoveTrust(w, 1); break;   // good work, as either alone is: it mends a poor name, and does not gild a good one
@@ -623,7 +625,11 @@ public static partial class LadderSystem
                 else
                 {
                     string? buyer = BoughtWinner(w, b, who);   // one already paid is not paid again
-                    if (buyer == null) { Pay(w, who, GiftCredits); if (win != null) win.Treasury.Credits -= Math.Min(GiftCredits, Math.Max(0, win.Treasury.Credits)); }
+                    if (buyer == null)
+                    {
+                        Pay(w, who, GiftCredits); if (who.HouseId != mine) Presentation.TurnStages.Note(w, house, $"The gift {who.Name}, praetor, took for finding for {win?.Name}", GiftCredits);
+                        if (win != null) { int gave = Math.Min(GiftCredits, Math.Max(0, win.Treasury.Credits)); win.Treasury.Credits -= gave; Presentation.TurnStages.Note(w, win, $"The gift {who.Name}, praetor, took of you for finding for you", -gave); }
+                    }
                     MoveTrust(w, -4); exposed = Hash(b.Id + ":exposed") % 3 == 0;
                     if (buyer != null && exposed) BribeOut(w, buyer, who);
                 }

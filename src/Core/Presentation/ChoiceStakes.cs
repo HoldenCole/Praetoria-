@@ -33,6 +33,8 @@ public static class ChoiceStakes
             switch (e)
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
+                case ReturnTheftEffect rt when Mine(rt.Role): sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + rt.Sum(ctx); break;   // the sum kept, to the credit (J-12)
+                case LendEffect le when le.Borrower(ctx) is { } to: sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) - le.Amount; parts.Add($"a loan to {to.Name}, repaid with interest at {le.RatePct} in the hundred"); break;   // J-05
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); parts.Add(sv.Says(ctx)); break; }   // the ventures that pass and their worth, against the sum (round 1, K-15)
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
@@ -93,6 +95,8 @@ public static class ChoiceStakes
             switch (e)
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
+                case ReturnTheftEffect rt when Mine(rt.Role): sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + rt.Sum(ctx); break;   // the sum kept, to the credit (J-12)
+                case LendEffect le when le.Borrower(ctx) is { } to: sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) - le.Amount; other.Add(new StakeItem("loan", "treasury_pool", le.Amount, Money.Exact(Systems.Lending.OwedExact(ctx.World, le.Amount, le.RatePct, player.HouseId, to.Id)), $"Owed to you by {to.Name}, the sum and interest at {le.RatePct} in the hundred, repaid year by year: under Ledger, Owed to you", true)); break;   // J-05
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
                 case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); int lost = sv.Plan(ctx).Count; if (lost > 0) other.Add(new StakeItem("ventures", "factory", -lost, "−" + lost, Cap(sv.Says(ctx)), false, Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0)), Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0) - lost))); break; }
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;

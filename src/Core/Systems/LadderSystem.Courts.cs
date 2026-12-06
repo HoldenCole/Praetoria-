@@ -210,7 +210,7 @@ public static partial class LadderSystem
             w.Log($"{praetor.Name}, praetor, says in open court what {head.Name} of {house.Name} offered. Nothing was taken. Everything was heard."); return false;
         }
         if (ours) head.Purse -= BribeCredits; else house.Treasury.Credits -= BribeCredits;
-        if (w.House(praetor.HouseId) is { } theirs) theirs.Treasury.Credits += BribeCredits;
+        if (w.House(praetor.HouseId) is { } theirs) { theirs.Treasury.Credits += BribeCredits; Presentation.TurnStages.Note(w, theirs, $"What {house.Name} paid {praetor.Name}, praetor, to come to an understanding", BribeCredits); }
         w.WorldFlags.Add(BoughtFlag(praetor.Id, house.Id)); w.WorldCounters["praetors_bought"] = w.Counter("praetors_bought") + 1;
         w.OfficeRecord.Add(new OfficeDeed { Id = $"deed_bribe_{w.Turn}_{praetor.Id}", CharacterId = head.Id, HouseId = house.Id, RungId = Praetor, Turn = w.Turn, What = Bribed, AgainstId = "", Answered = false });
         w.Log($"{head.Name} and {praetor.Name}, praetor, come to an understanding. Nothing is written down."); return true;

@@ -551,7 +551,7 @@ public sealed class PolitySystem
             if (led)
             {
                 w.WorldCounters[CaesarSystem.EnemyKey(id)] = w.Turn + 10;
-                if (h.Treasury.Credits > 0) { int fine = h.Treasury.Credits * 3 / 10; h.Treasury.Credits -= fine; if (chair != null) chair.Treasury.Credits += fine; }
+                if (h.Treasury.Credits > 0) { int fine = h.Treasury.Credits * 3 / 10; h.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, h, "The fine for leading a state out of the Reach", -fine); if (chair != null) { chair.Treasury.Credits += fine; Presentation.TurnStages.Note(w, chair, $"The fine of {h.Name}, for leading a state out of the Reach", fine); } }
             }
         }
         string ended = IsFreeHold(p) ? "free_states_ended" : "polities_dissolved"; w.WorldCounters[ended] = w.Counter(ended) + 1;
@@ -700,7 +700,12 @@ public sealed class PolitySystem
             foreach (var id in p.Promised.OrderBy(id => id, StringComparer.Ordinal).ToList())
             {
                 var owed = w.House(id); if (owed == null) continue;
-                if (ruler.Treasury.Credits >= PromiseCredits) { ruler.Treasury.Credits -= PromiseCredits; owed.Treasury.Credits += PromiseCredits; continue; }
+                if (ruler.Treasury.Credits >= PromiseCredits)
+                {
+                    ruler.Treasury.Credits -= PromiseCredits; owed.Treasury.Credits += PromiseCredits;
+                    Presentation.TurnStages.Note(w, ruler, $"What you promised {owed.Name} for joining your state", -PromiseCredits); Presentation.TurnStages.Note(w, owed, $"What {ruler.Name} promised you for joining its state", PromiseCredits);
+                    continue;
+                }
                 if (Systems.Economy.HeadOf(w, owed) is { } oh && Systems.Economy.HeadOf(w, ruler) is { } rh && oh.Id != rh.Id) { RegardBook.Move(w, oh.Id, rh.Id, -8, RegardBook.Breakaway); }
                 if (ruler.Id == mine && !w.HasFlag(UnpaidFlag)) { Mark(w, UnpaidFlag); w.Log($"{ruler.Name} cannot pay {owed.Name} what it was promised this year. {owed.Name} had been counting on it."); }
             }

@@ -107,8 +107,8 @@
       "title": "The In-Laws Ask a Favour",
       "body": "The family of {spouse.rel}, {spouse.first}, is short this season and has asked, through {spouse.him}, whether your house could see its way to a loan. Fifteen hundred credits. They are family now, as {spouse.first} does not quite say.",
       "choices": {
-        "lend_it": "Lend it, and say nothing of when.",
-        "lend_it_on_terms": "Lend it, on proper terms.",
+        "lend_it": "Lend it, and say nothing of when. It will not come back: a gift in all but name.",
+        "lend_it_on_terms": "Lend it, on proper terms: their house repays it with interest, year by year.",
         "refuse": "Refuse."
       }
     },

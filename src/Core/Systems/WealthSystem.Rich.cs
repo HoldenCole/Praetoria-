@@ -168,7 +168,7 @@ public static partial class WealthSystem
     public static int YearlyIncome(World w, Character c)
     {
         var house = w.House(c.HouseId); bool head = house != null && Economy.HeadOf(w, house)?.Id == c.Id;
-        return Pay(c) + EstateIncome(w, c.Id) + (head || house == null ? 0 : AllowanceOf(house.Allowance)) + (house?.Duties.Any(d => d.HolderId == c.Id) == true ? HouseholdSystem.Stipend : 0);
+        return Pay(c) + EstateIncome(w, c.Id) + (head || house == null ? 0 : AllowanceOf(house.Allowance)) + (house?.Duties.Any(d => d.HolderId == c.Id) == true ? HouseholdSystem.PostPay(house) : 0);
     }
     /// <summary>A house at the capital costs five years of what the one who is to live in it takes in (the owner's yardstick: a home
     /// is four to six years of the income of whoever lives in it), and never less than the least such a house sells for.</summary>

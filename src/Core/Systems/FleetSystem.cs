@@ -256,7 +256,9 @@ public sealed partial class FleetSystem
         {
             var bill = new Resources();
             int keptAtWar = 0, odd = 0;   // what the fleets in commission cost: a war's account says what the year cost (docs/MILITARY.md, "Commanding a navy")
-            foreach (var f in w.Fleets.Values.Where(f => BilledTo(f, chairId) == house.Id)) { var keep = Upkeep(f); bill.Add(keep); odd += keep.Coin; if (!f.LaidUp) keptAtWar += keep.Credits; }
+            var kept = new List<(string, string, long)>();
+            foreach (var f in w.Fleets.Values.Where(f => BilledTo(f, chairId) == house.Id)) { var keep = Upkeep(f); bill.Add(keep); odd += keep.Coin; if (!f.LaidUp) keptAtWar += keep.Credits; kept.Add((Presentation.BookCauses.FleetName(f), "fleet", -((long)keep.Credits * Money.PerUnit + keep.Coin))); }
+            Presentation.BookCauses.Booked(w, house, "upkeep", kept, null, this);   // each fleet against what the top bar foretold of it, with why (J-02)
             if (odd != 0) house.Treasury.AddCoin(-odd);
             if (bill.IsEmpty()) continue;
             int tanks = house.Treasury.Helium3;
@@ -632,7 +634,9 @@ public sealed partial class FleetSystem
         if (Trade.Market.Good(Resource.Helium3) is not { } he3 || MarketSystem.PriceOf(w, Trade.Market, Resource.Helium3) > he3.Base * DepotCheapPct / 100.0) return;
         var q = MarketSystem.QuoteBuy(w, Trade, house.Id, Resource.Helium3, units);
         if (q.Refusal != null || house.Treasury.Credits - q.Credits < DepotFloor) return;
+        long was = house.Treasury.Total;
         if (!MarketSystem.Buy(w, Trade, house.Id, Resource.Helium3, units)) return;
+        Presentation.TurnStages.NoteSince(w, house, $"{Counted.Of(units, "unit")} of helium-3 laid in at your {(depots == 1 ? "depot" : "depots")}, bought on the Exchange", was);
         house.Treasury.Helium3 -= units;
         w.WorldCounters[DepotKey(house.Id)] = DepotStock(w, house.Id) + units;
         w.WorldCounters[DepotLaidInCounter] = w.Counter(DepotLaidInCounter) + units;

@@ -82,7 +82,7 @@ public static class GoodUses
     {
         "fleet" or "fuel" => "fleets",
         "claim" => "claims",
-        "venture" or "charter" => "ventures",
+        "venture" or "charter" or Systems.Economy.CharterPaidKind => "ventures",
         "world" or "province" or "station" or "work" or "rebellion" or "court" => "worlds",
         _ => "other"
     };

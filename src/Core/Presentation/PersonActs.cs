@@ -51,7 +51,7 @@ public static class PersonActs
                 foreach (var (role, _) in posts.Where(x => x.no == null).OrderByDescending(x => HouseholdSystem.Fit(them, x.r)).ThenBy(x => x.r, StringComparer.Ordinal).Take(2))
                 {
                     var holder = mine.Duty(role) is { } d ? w.Char(d.HolderId) : null;
-                    list.Add(new PersonAct("post:" + role, $"Make {him} {HouseholdSystem.RoleName(role).ToLowerInvariant()}", "kind", $"The {HouseholdSystem.RoleName(role).ToLowerInvariant()}'s work, paid {Money.Credits(HouseholdSystem.Stipend)} a year{(holder != null ? $"; {holder.Name} gives it up" : "")}. The posts and their reserves are under House, the council.", null, new DelegateCommand(pid, role, them.Id)));
+                    list.Add(new PersonAct("post:" + role, $"Make {him} {HouseholdSystem.RoleName(role).ToLowerInvariant()}", "kind", $"The {HouseholdSystem.RoleName(role).ToLowerInvariant()}'s work, paid {Money.Credits(HouseholdSystem.PostPay(mine))} a year{(holder != null ? $"; {holder.Name} gives it up" : "")}. The posts and their reserves are under House, the council.", null, new DelegateCommand(pid, role, them.Id)));
                 }
                 if (posts.Count > 0 && posts.All(x => x.no != null)) list.Add(new PersonAct("post", "A post of the household", "kind", "The posts are under House, the council.", posts[0].no, null));
             }

@@ -20,23 +20,23 @@ namespace Praetoria.Core.Presentation;
 /// changed to do it. Credits only, in single credits. The counters are written over, never removed (see
 /// <see cref="YearInBrief.ForetoldAtKey"/>).</para>
 /// </summary>
-public static class TurnStages
+public static partial class TurnStages
 {
     /// <summary>The parts of the turn, in the order they are said, with the words for each. The first <see cref="Foretold"/> are what the
     /// top bar foretells; the rest are what no forecast sees.</summary>
     public static readonly (string key, string says, string what)[] Parts =
     {
-        ("income", "The standing ledger as the year turned", "What the worlds, ventures, charters and the loan brought or took when the year turned, against what the standing ledger said: a law, a war, a governor or a world won or lost since you ended the year."),
-        ("upkeep", "The fleets' keep", "What the fleets cost as the year turned, against what the standing ledger said: a hull lost, laid down or laid up since you ended the year, or a law on their keep."),
+        ("income", "The standing ledger", "What the worlds, ventures, charters and the loan brought or took when the year turned, against what the standing ledger said as you ended the year. Each line that came out otherwise is named with why: a law, a war, an embargo, a world won or lost, a venture enlarged."),
+        ("upkeep", "The fleets' keep", "What the fleets cost as the year turned, against what the standing ledger said as you ended the year. Each fleet that cost otherwise is named with why: a hull lost or launched, a fleet laid up or recommissioned, a law on their keep."),
         ("orders", "Your standing orders on the Exchange", "What your standing orders bought and sold at the turn of the year, against what the top bar said they would: prices that moved, a treasury that could not pay for all of it."),
         ("sites", "Building sites", "The year's shares of what is being built, against what the top bar said: a site that stalled or started again, one finished or abandoned."),
-        ("keep", "The household's keep and stipends", "The keep of those taken in and the stipends of the council, against what the top bar said: one taken in or gone, a post filled or left, a keep the treasury could not pay."),
+        ("keep", "The household's keep, stipends and wages", "The keep of those taken in, the stipends of the council and the wages of the court, against what the top bar said: one taken in or gone, a post filled or left, a keep the treasury could not pay."),
         ("tutors", "Tutors", "What the tutors were paid, against what the top bar said: a tutor engaged or let go."),
         ("allowances", "Allowances and your seat", "The allowances to the family and the keep of your seat, against what the top bar said: one come of age, married out or dead, or an allowance the treasury could not pay."),
         ("holders", "A relative's own venture", "A relative's own venture's earnings paid over to them, against what the top bar said."),
         ("stakes", "Founders' stakes", "What the house paid those of its people who founded its ventures, their share of what each earns, against what the top bar said."),
         ("steward", "Your steward's works", "What the steward began or enlarged at the turn of the year, against what the top bar said they meant to: a treasury that moved before they came to it, a work begun by your own hand first."),
-        ("household", "The court, the council and the steward", "The court's wages, and what the steward and the marshal bought or began."),
+        ("household", "What your council did besides", "What the marshal bought for the fleets and what the council did that the top bar does not foretell, each named."),
         ("ambitions", "Your people's own pursuits", "What the people of the house did with what they want."),
         ("houses", "The other houses", "What the other houses did at the turn of the year that touched your treasury: a purchase, a payment, a sale."),
         ("senate", "The Senate, edicts and the law", "What the Senate's motions, the edicts and the law of single worlds took or gave."),
@@ -65,7 +65,7 @@ public static class TurnStages
         "begin:_fleets.Tick" => "upkeep",
         "end:orders" => "orders",
         "begin:ProjectSystem.Tick" or "end:sites" => "sites",
-        "book:keep" => "keep",
+        "book:keep" or "book:wages" => "keep",
         "book:tutors" => "tutors",
         "book:allowances" or "book:seat" => "allowances",
         "book:holders" => "holders",
@@ -110,7 +110,7 @@ public static class TurnStages
     public static string ForetoldPartOf(string what) =>
         what.StartsWith("building ", StringComparison.Ordinal) || what.StartsWith("hastening ", StringComparison.Ordinal) || what.StartsWith("a gang hastening ", StringComparison.Ordinal) ? "sites"
         : what == "tutors" ? "tutors"
-        : what == "the household's keep and stipends" ? "keep"
+        : what == "the household's keep and stipends" || what == HouseholdKeepLead || what.StartsWith(StipendsLead, StringComparison.Ordinal) || what.StartsWith(CourtWagesLead, StringComparison.Ordinal) ? "keep"
         : what == "allowances to the family" || what.StartsWith("the keep of the ", StringComparison.Ordinal) ? "allowances"
         : what.StartsWith("the earnings of the ", StringComparison.Ordinal) ? "holders"
         : what.StartsWith(FounderStakeLead, StringComparison.Ordinal) ? "stakes"
@@ -118,6 +118,9 @@ public static class TurnStages
         : what.StartsWith(Systems.HouseholdSystem.StewardLead, StringComparison.Ordinal) ? StewardPart
         : Rest;
 
+    /// <summary>How the household's keep, the council's stipends and the court's wages are named among the year's outgoings
+    /// (<see cref="HouseAccounts.Keeps"/>): three lines, so the stipend of a post on the council card is the line the book shows (J-03).</summary>
+    public const string HouseholdKeepLead = "the keep of those taken in", StipendsLead = "the stipends of the council", CourtWagesLead = "the wages of the court";
     /// <summary>How a founder's stake is named among the year's outgoings (<see cref="HouseAccounts.Keeps"/>).</summary>
     public const string FounderStakeLead = "the founder's stake in the ";
 
@@ -138,7 +141,7 @@ public static class TurnStages
 
     /// <summary>Called as the head ends the year, after what the top bar foretold is kept: the year's parts begin at nought, what was
     /// foretold is laid against them, and the watch is set.</summary>
-    public static void Begin(World w, YearAhead? ahead)
+    public static void Begin(World w, YearAhead? ahead, Systems.Economy? economy = null, Systems.FleetSystem? fleets = null)
     {
         if (w.Protagonist == null || w.House(w.Protagonist.HouseId) == null) return;
         foreach (var (key, _, _) in Parts) { w.WorldCounters[Key(key)] = 0; w.WorldCounters[ForetoldKey(key)] = 0; w.WorldCounters[UnpaidKey(key)] = 0; }
@@ -147,12 +150,15 @@ public static class TurnStages
         if (ahead != null) foreach (var (part, credits) in ForetoldOf(ahead)) w.WorldCounters[ForetoldKey(part)] = (int)Math.Clamp(credits, int.MinValue, int.MaxValue);
         // the book keeps last year's named sums while this year's are made; what the top bar foretold beside the standing ledger is
         // kept by name, so each item it foretold can say what was in it (docs/MONEY.md, "Every credit named")
-        w.Book.RemoveAll(b => b.Turn < w.Turn - 1 || b.Turn == w.Turn);
+        w.Book.RemoveAll(b => b.Turn < w.Turn - 1 || (b.Turn == w.Turn && b.Account != PurseForetold_ && b.Account != YearInBrief.AheadOpenAccount));
         w.WorldCounters[AtKey] = w.Turn;
         if (ahead != null)
         {
             foreach (var (what, cost) in ahead.Outgoings) Keep(w, Foretold_, ForetoldPartOf(what), what, -((long)cost.Credits * Money.PerUnit + cost.Coin));
             foreach (var (what, delta) in ahead.Orders) Keep(w, Foretold_, "orders", what, (long)delta.Credits * Money.PerUnit + delta.Coin);
+            // the standing ledger's own lines, each by name, and what each stood on, so the year can say which came out otherwise and why
+            // (the persona loop, round 2, J-01: "split 'The standing ledger as the year turned' into what fell short, with amounts")
+            BookCauses.Foretell(w, ahead.Ledger, economy, fleets);
         }
         Resume(w);
     }
@@ -285,13 +291,19 @@ public static class TurnStages
     private static List<YearInBrief.AccountLine> Lines(World w, string account, long besides, Func<string, long> partBy)
     {
         var named = Named(w, account); var lines = new List<YearInBrief.AccountLine>();
-        foreach (var (key, says, what) in Parts.Append((Rest, RestSays, RestWhat)))
+        var items = account == TreasuryAccount ? Named(w, Item_) : Array.Empty<BookEntry>();
+        for (int i = 0; i < Parts.Length + 1; i++)
         {
+            var (key, says, what) = i < Parts.Length ? Parts[i] : (Rest, RestSays, RestWhat);
             var here = named.Where(b => b.Part == key).ToList();
             foreach (var n in here) lines.Add(new YearInBrief.AccountLine(n.What, n.By, $"{says}. {what}"));
             if (key == Rest) continue;
             long by = partBy(key) - here.Sum(n => n.By);
-            if (by != 0) lines.Add(new YearInBrief.AccountLine(here.Count > 0 ? says + ", besides the lines named" : says, by, what));
+            if (by == 0) continue;
+            // a part the top bar foretold is a difference, and says so: "The fleets cost less than foretold", never "The fleets' keep +200",
+            // which reads as income (J-02); its parts are the things in it that came out otherwise, each with why (J-01)
+            string label = i < Foretold ? DiffSays(key, by) : here.Count > 0 ? says + ", besides the lines named" : says;
+            lines.Add(new YearInBrief.AccountLine(label, by, what) { Parts = PartsOf(items, key, by) });
         }
         lines = lines.OrderByDescending(l => Math.Abs(l.By)).ThenBy(l => l.What, StringComparer.Ordinal).ToList();
         long rest = besides - lines.Sum(l => l.By);
@@ -304,7 +316,24 @@ public static class TurnStages
     public static void ForetellPurse(World w, IEnumerable<PurseBook.Line> lines)
     {
         foreach (var key in Keys) w.WorldCounters[PurseForetoldKey(key)] = 0;
-        foreach (var l in lines) { string part = l.Part.Length > 0 ? l.Part : Rest; w.WorldCounters[PurseForetoldKey(part)] = w.Counter(PurseForetoldKey(part)) + l.By; }
+        int year = w.Turn; w.Book.RemoveAll(b => b.Turn == year && b.Account == PurseForetold_);
+        foreach (var l in lines)
+        {
+            string part = l.Part.Length > 0 ? l.Part : Rest; w.WorldCounters[PurseForetoldKey(part)] = w.Counter(PurseForetoldKey(part)) + l.By;
+            // by name, so the line that came out otherwise can be said (J-01); kept apart from the year's turn's own book, which is begun after
+            if (w.Book.FirstOrDefault(b => b.Turn == year && b.Account == PurseForetold_ && b.What == l.What) is { } e) e.By += l.By;
+            else w.Book.Add(new BookEntry { Turn = year, Account = PurseForetold_, Part = part, What = l.What, By = l.By });
+        }
+    }
+    private const string PurseForetold_ = "purse_foretold";
+    /// <summary>A line of the head's purse the year turned otherwise than foretold, named with why, in the books' hundreds: "The pay of your
+    /// service, 600 not 500: you rose a step in the service as the year turned". Nothing where it came out as foretold, or was not foretold.</summary>
+    public static void PurseAgainst(World w, Character head, string what, long now, Func<long, long, string> why)
+    {
+        if (_on is not { } on || !ReferenceEquals(on.W, w) || on.HeadId != head.Id) return;
+        var e = w.Book.FirstOrDefault(b => b.Turn == w.Counter(AtKey) && b.Account == PurseForetold_ && b.What == what); long was = e?.By ?? 0;
+        if (e == null || now == was) return;
+        NotePurse(w, head, $"{Cap(what)}, {Money.Show((int)now)} not {Money.Show((int)was)}: {why(was, now)}", now - was);
     }
     /// <summary>Last year's turn besides of the head's purse, line by line, in the books' hundreds: what is named, and each part's change less
     /// what the purse was foretold of it; they add up to <paramref name="besides"/>. Empty when the year's parts were not kept.</summary>
@@ -336,6 +365,10 @@ public static class TurnStages
         public IReadOnlyList<(string What, long By)> Foretold { get; init; } = Array.Empty<(string, long)>();
         /// <summary>What was done in it, by name, as the year did it (the steward's works): empty where the part says it all.</summary>
         public IReadOnlyList<(string What, long By)> Did { get; init; } = Array.Empty<(string, long)>();
+        /// <summary>What in it came out otherwise than foretold, one line each with why, adding up to <see cref="Off"/> (the persona loop,
+        /// round 2, J-01: "Put the same lines in the Ledger's 'What the top bar foretold' table"): "The Skimmer Fleet brought 420 less than
+        /// foretold: the Senate's embargo began", −420. Empty when it was booked as foretold.</summary>
+        public IReadOnlyList<YearInBrief.AccountLine> Changes { get; init; } = Array.Empty<YearInBrief.AccountLine>();
         /// <summary>What was booked beyond what was foretold (below nought: less came in, or more went out).</summary>
         public long Off => AsBooked - AsForetold;
         /// <summary>What the year changed of it besides what the treasury could not pay: a law, a world, a hull, one of the household.
@@ -347,9 +380,16 @@ public static class TurnStages
     public static IReadOnlyList<Item> Items(World w)
     {
         if (w.Counter(LastKeptKey) != 1) return Array.Empty<Item>();
-        var named = Named(w, Foretold_); var did = Named(w, Did_);
-        return Parts.Take(Foretold).Select(p => new Item(p.key, p.says, p.what, w.Counter(LastForetoldKey(p.key)), w.Counter(LastKey(p.key)), w.Counter(LastUnpaidKey(p.key)))
-            { Foretold = named.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList(), Did = did.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList() })
+        var named = Named(w, Foretold_); var did = Named(w, Did_); var items = Named(w, Item_); var notes = Named(w, TreasuryAccount);
+        return Parts.Take(Foretold).Select(p =>
+            {
+                var it = new Item(p.key, p.says, p.what, w.Counter(LastForetoldKey(p.key)), w.Counter(LastKey(p.key)), w.Counter(LastUnpaidKey(p.key)));
+                // what was named in the part besides (a yard's share among the fleets' keep) is part of what it booked, and said as a change of its own
+                var noted = notes.Where(n => n.Part == p.key).Select(n => new YearInBrief.AccountLine(Cap(n.What), n.By, "")).ToList();
+                long off = it.AsBooked - it.AsForetold - noted.Sum(n => n.By);
+                return it with { Foretold = named.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList(), Did = did.Where(n => n.Part == p.key).Select(n => (n.What, n.By)).ToList(),
+                    Changes = (off != 0 ? PartsOf(items, p.key, off) : Array.Empty<YearInBrief.AccountLine>()).Concat(noted).ToList() };
+            })
             .Where(i => i.AsForetold != 0 || i.AsBooked != 0).ToList();
     }
 }

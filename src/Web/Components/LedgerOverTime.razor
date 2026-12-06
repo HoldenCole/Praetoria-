@@ -7,18 +7,19 @@
 @{
     var w = G.World!; var c = G.Content!; var eco = G.Turn?.Economy; var house = w.House(w.Protagonist!.HouseId)!;
     int seats = G.Turn?.Senate.Weight(w, house.Id) ?? 0;
+    var (_, rankNow) = OverTime.WorthNow(w, c, eco);   // the rank the Ledger's table gives, with the house's worth to the credit (J-10)
 }
 <div class="hs-ot" data-ledger-over-time>
     <div class="ui-chart-head"><h4>The treasury and your purse</h4><small>credits, as each year ended; now as the top bar shows it</small></div>
     <Chart Data="@OverTime.Treasury(w, c)" Height="9" Key="treasury" />
     <div class="ui-chart-head"><h4>What the house takes in, by source</h4><small>credits' worth a year, goods at that year's prices</small></div>
-    <Chart Data="@OverTime.Income(w, c, eco)" Height="11" Key="income" />
+    <Chart Data="@OverTime.Income(w, c, eco, G.Turn?.Fleets)" Height="11" Key="income" />
     <div class="ui-chart-head"><h4>What the house brings up</h4><small>units a year, by good</small></div>
     <Chart Data="@OverTime.Output(w, c, eco)" Height="8" Key="output" EmptyLine="The house brings up no goods yet." />
     <div class="ui-chart-head"><h4>What the house is worth, part by part</h4><small>credits; the dashed line is its worth less what it owes</small></div>
     <Chart Data="@OverTime.Worth(w, c, eco)" Height="11" Key="worth" />
-    <div class="ui-chart-head"><h4>Against the richest houses</h4><small>worth in credits; you are @OverTime.Ordinal(Wealth.RankOf(w, house.Id)) of @TheHouses.Count(w)</small></div>
-    <Chart Data="@OverTime.Ranking(w, c)" Height="9" Key="ranking" />
+    <div class="ui-chart-head"><h4>Against the richest houses</h4><small>worth in credits; you are @OverTime.Ordinal(rankNow) of @TheHouses.Count(w)</small></div>
+    <Chart Data="@OverTime.Ranking(w, c, economy: eco)" Height="9" Key="ranking" />
     <div class="ui-chart-pair">
         <div><div class="ui-chart-head"><h4>Seats in the Senate</h4><small>@seats now</small></div><Chart Data="@OverTime.Standing(w, c, AnnalsSystem.Seats, seats)" Height="6" Key="seats" /></div>
         <div><div class="ui-chart-head"><h4>Legitimacy</h4><small>@house.Legitimacy now</small></div><Chart Data="@OverTime.Standing(w, c, AnnalsSystem.Legitimacy, house.Legitimacy)" Height="6" Key="legitimacy" /></div>

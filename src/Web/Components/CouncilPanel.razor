@@ -24,8 +24,8 @@
             <Action><Plate Label="Fill the empty posts" Small="true" Icon="round-table" Tip="@("[round-table] Fill the empty posts\nOne box: the best of the house proposed for each post, any of them changed, all named at once")" OnClick="() => OnGo.InvokeAsync(EmptyPosts.All)" data-fill-open-go="1" /></Action>
         </WarnStrip>
     }
-    <Section Title="The council" Count="@($"{house.Duties.Count} of {HouseholdSystem.Roles.Length}")" Info="@($"Nothing has to be given away: an empty post is work you do yourself, or work nobody does. Whoever holds one does it once a year by their own skill, spends only what is above the reserve, and can be anyone grown of the house, born to it or taken in. Each says what it sees. A post is paid {Money.Show(HouseholdSystem.Stipend)} credits a year from the treasury; unpaid for {HouseholdSystem.LeavesAfter} years, its holder gives it up.")">
-        <Right><span>Paid <b>@Money.Show(HouseholdSystem.Stipend)</b> a post a year</span></Right>
+    <Section Title="The council" Count="@($"{house.Duties.Count} of {HouseholdSystem.Roles.Length}")" Info="@($"Nothing has to be given away: an empty post is work you do yourself, or work nobody does. Whoever holds one does it once a year by their own skill, spends only what is above the reserve, and can be anyone grown of the house, born to it or taken in. Each says what it sees. A post is paid {Money.Credits(HouseholdSystem.PostPay(house))} a year from the treasury; unpaid for {HouseholdSystem.LeavesAfter} years, its holder gives it up.")">
+        <Right><span>Paid <b>@Money.Show(HouseholdSystem.PostPay(house))</b> a post a year</span></Right>
         <ChildContent>
     @foreach (var role in HouseholdSystem.Roles)
     {

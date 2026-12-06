@@ -267,7 +267,7 @@ public sealed class TurnController
         AnnalsSystem.Close(World, _content, _economy, h => _senate.Weight(World, h));   // the year that ended, into the books for the charts, before anything of this one is reckoned (docs/ECONOMY_MARKET.md, "Over time"), RNG-free
         GreatWorks.Year(World, _content.Holdings); Commands.SendVoyageCommand.Return(World, _content.Nations);   // what the houses' works do this year: a hub's spread, an academy's admirals, a bank failing in a crash (docs/BUILDINGS.md), RNG-free
         using (Perf.Time("begin:_economy.Accrue")) { _economy?.Accrue(World); }     // RNG-free, so determinism is preserved (GDD §17)
-        AnnalsSystem.Booked(World, _economy);   // and what the turn booked to the player's house, by source
+        AnnalsSystem.Booked(World, _economy, _fleets);   // and what the turn booked to the player's house, by source, with the fleets' bill that follows
         SystemWorks.Tick(World, _content.Holdings);
         ProvinceSystem.Tick(World, _content.Holdings);   // provinces: demands left unanswered, houses that are gone, and what rivals ask (docs/PROVINCES.md)   // last year's marks are cleared before this year's works are finished (docs/SYSTEMS.md)
         using (Perf.Time("begin:ProjectSystem.Tick")) { ProjectSystem.Tick(World, _content.Holdings, _content.Businesses); }   // a year passes on every building site (docs/ECONOMY_MARKET.md stage B)
@@ -322,6 +322,7 @@ public sealed class TurnController
 
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World, _content); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
+        Presentation.YearInBrief.KeepAhead(World, World.Protagonist is { } h && World.House(h.HouseId) is { } m ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, m, _content.Trade, _household) : null);   // the year ahead the brief prints, kept as it was (J-09)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
         Presentation.TheStart.Opened(World);   // and what the turn that opened year I brought, all told (E-10)
         World.NewsYearFrom = World.ActionFrom; World.ActionFrom = World.NewsSeq;   // the news of the year just ended, its months and its turn (the year in brief)
@@ -428,7 +429,7 @@ public sealed class TurnController
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
         var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade, _household) : null;
         Presentation.YearInBrief.MarkActed(World, ahead); Presentation.PurseBook.MarkActed(World, _content, _economy);   // the head's purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
-        Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
+        Presentation.TurnStages.Begin(World, ahead, _economy, _fleets);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
         using (Perf.Time("end:battles")) { _fleets.FightJoined(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")
         using (Perf.Time("end:orders")) { StandingOrders.Run(World, _content.Trade); }   // the standing orders on the Exchange, before the marshal buys fuel: he buys only what they left short (docs/ECONOMY_MARKET.md, "Standing orders") — RNG-free
         using (Perf.Time("end:sites")) { ProjectSystem.Restart(World); }   // a stalled site whose house now has the money starts again (docs/MONEY.md) — RNG-free

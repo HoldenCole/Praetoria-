@@ -48,7 +48,10 @@
         @{
             // any sum in two clicks or three (docs/STEAM_REVIEW.md 8: "moving 20,000 between them took 39 clicks"): a sum typed in credits, or
             // one of the sums chosen in one click (all, half, enough to clear the debt); the books move whole hundreds
-            long typedCredits = long.TryParse(_typed, System.Globalization.NumberStyles.AllowThousands, System.Globalization.CultureInfo.InvariantCulture, out var tc) ? Math.Max(0, tc) : 0;
+            // the sum offered is what the purse holds until another is typed, and then the last one typed (the persona loop, round 2, J-06:
+            // "'Put 500 in the treasury' stays at 500 when the purse holds 600")
+            string typedNow = _typed ?? (p.Purse > 0 ? ((long)p.Purse * Money.PerUnit).ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+            long typedCredits = long.TryParse(typedNow, System.Globalization.NumberStyles.AllowThousands, System.Globalization.CultureInfo.InvariantCulture, out var tc) ? Math.Max(0, tc) : 0;
             int moveSum = Money.ToBooks(typedCredits); bool rounded = typedCredits > 0 && typedCredits % Money.PerUnit != 0;
             var noTake = moveSum <= 0 ? "type a sum in credits" : new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()).Refusal(G.Ctx);
             var noPut = moveSum <= 0 ? "type a sum in credits" : new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()).Refusal(G.Ctx);
@@ -68,7 +71,7 @@
         }
         <div class="hs-order hs-move" data-purse-any="1">
             <span class="ui-step-wrap hs-move-sum" title="Any sum, in credits. The books move whole hundreds, so it is taken to the nearest hundred."><span class="ui-seg-l">Sum</span>
-                <span class="ui-step input"><input type="number" min="0" step="100" inputmode="numeric" placeholder="credits" value="@_typed" aria-label="The sum to move, in credits" data-purse-sum="@moveSum" onfocus="this.select()" @oninput="e => _typed = e.Value?.ToString() ?? string.Empty" /></span></span>
+                <span class="ui-step input"><input type="number" min="0" step="100" inputmode="numeric" placeholder="credits" value="@typedNow" aria-label="The sum to move, in credits" data-purse-sum="@moveSum" onfocus="this.select()" @oninput="e => _typed = e.Value?.ToString() ?? string.Empty" /></span></span>
             <Plate Label="@(moveSum > 0 ? $"Put {Money.Show(moveSum)} in the treasury" : "Put in the treasury")" Icon="credits" Locked="@(noPut != null)" Disabled="@(noPut != null)" ShowNeed="false" Need="@(noPut ?? "")" Tip="@($"Put {Money.Show(moveSum)} from your purse into the treasury")" data-purse-put="@moveSum" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, (-moveSum).ToString()))" />
             <Plate Label="@(moveSum > 0 ? $"Take {Money.Show(moveSum)} into your purse" : "Take into your purse")" Icon="receive-money" Locked="@(noTake != null)" Disabled="@(noTake != null)" ShowNeed="false" Need="@(noTake ?? "")" Tip="@(house.Allowance == WealthSystem.Mean ? $"Take {Money.Show(moveSum)} from the treasury into your purse. The family, kept on a mean allowance, will notice." : $"Take {Money.Show(moveSum)} from the treasury into your purse")" data-purse-take="@moveSum" OnClick="() => G.Execute(new WealthCommand(pid, WealthCommand.Move, string.Empty, moveSum.ToString()))" />
             @if (rounded) { <span class="hs-note hs-move-note" data-purse-rounded>@($"{Money.Exact(typedCredits)} is moved as {Money.Show(moveSum)}: the books keep whole hundreds.")</span> }
@@ -381,7 +384,7 @@
     };
     private bool _willOpen; private string? _shareSel;
     private bool _all; private string? _legatee, _confirm, _break, _money, _item;
-    private string _typed = "500";   // the sum to move between the treasury and your purse, as typed, in credits: the books are given the nearest hundred (docs/MONEY.md)
+    private string? _typed;   // the sum to move between the treasury and your purse, as typed, in credits (none typed: what the purse holds): the books are given the nearest hundred (docs/MONEY.md)
     private readonly Dictionary<string, int> _sums = new(), _lots = new();
     /// <summary>What a person may have of the purse by the will: a legacy (a tenth, a quarter) or the purse as the chief legatee (a
     /// quarter, half, all); a legacy the will cannot hold beside the rest is shown with why.</summary>
