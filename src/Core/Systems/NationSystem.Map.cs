@@ -216,6 +216,7 @@ public sealed partial class NationSystem
             if (largest != null && w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength) > DecayFloor)
             {
                 FleetSystem.ShedHull(w, largest); Bump(w, DecayedCounter, n); Mark(w, "nation_decays", n);
+                Presentation.Said.Keep(w, Presentation.Said.HullsLeft, $"It has {Counted.Hulls(w.Fleets.Values.Where(f => f.OwnerId == house.Id).Sum(f => f.Strength))} left");   // so the report of it is not word for word the last (B-21)
                 w.Log($"{d.Name} strikes another hull from its lists. It was not lost in battle: there was nobody to pay for it.");
             }
         }

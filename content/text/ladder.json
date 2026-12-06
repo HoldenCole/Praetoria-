@@ -222,11 +222,11 @@
     {
       "id": "the_charge_is_proved",
       "title": "The Charge Is Proved",
-      "body": "The praetor read the record back to the court, which took some time, and found it proved. One who sat in an office of the Reach and took money in it may not stand for anything for five years, and that house has paid. It was your house that brought the charge, and the Reach knows it.",
+      "body": "The praetor read the record back to the court, which took some time, and found the charge against {fact:charge_proved|the accused} proved. {fact:charge_proved_who|The accused} may not stand for anything for five years, and {fact:charge_proved_house|that house} has paid. It was your house that brought the charge, and the Reach knows it.",
       "choices": {
         "say_it_was_the_law": "Say it was the law, and nothing more.",
         "press_the_advantage": "Let it be known there are other names on the record.",
-        "offer_the_family_a_way_back": "Send a private word to the family."
+        "offer_the_family_a_way_back": "Send a private word to {fact:charge_proved_house|the family}."
       }
     },
     {

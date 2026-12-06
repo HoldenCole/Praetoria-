@@ -258,6 +258,15 @@ public static class MomentWords
 
     /// <summary>The biggest reason someone thinks ill of the head, as a sentence about the two of them ("Marcella Severin has not forgotten
     /// the whip you showed the door in year 7."); "" when nothing much is held against the head.</summary>
+    /// <summary>A start's words for an opening regard (B-17), said of someone by name: "He commanded..." becomes "Tiberius Calderon
+    /// commanded...", "His house..." becomes "Drusus Harrow's house..."; words that begin otherwise follow "{name} has not forgotten:".</summary>
+    public static string Named(string why, string name)
+    {
+        foreach (var (word, by) in new[] { ("He ", name + " "), ("She ", name + " "), ("His ", name + "'s "), ("Her ", name + "'s ") })
+            if (why.StartsWith(word, StringComparison.Ordinal)) return by + why[word.Length..];
+        return $"{name} has not forgotten: {Lower(why)}";
+    }
+
     public static string Grudge(World w, Character from, Character head)
     {
         var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
@@ -285,7 +294,7 @@ public static class MomentWords
             RegardBook.Risen => $"{n} resents your house's rise above {his} own, and has for years.",
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
             RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
-            RegardBook.Start => worst.Detail.Length > 0 ? $"{n} has not forgotten: {Lower(worst.Detail)}" : $"{n} has thought ill of you since before your story began.",
+            RegardBook.Start => worst.Detail.Length > 0 ? Named(worst.Detail, n) : $"{n} has thought ill of you since before your story began.",
             _ => $"{n} thinks ill of you ({Counted.Figure(RegardBook.Notes(w, from.Id, head.Id).Sum(x => x.Amount))}), {Lower(RegardBook.CauseName(worst.Cause))} above all.",
         };
     }

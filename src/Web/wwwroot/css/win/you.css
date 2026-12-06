@@ -236,3 +236,5 @@ button.learn-row.full { cursor: default; }
 @keyframes you-head-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 /* a study's line says what the choice does: it wraps whole, never cut inside a word */
 .you-win .ui-row .ui-row-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+/* how you came here (the persona playtest, B-17): the start's paragraph, read as prose */
+.you-came-p { margin: 0; padding: .5333rem var(--yg-r) .8rem var(--yg-l); font: 400 .9333rem/1.55 var(--f-ui); color: var(--ink-dim); text-wrap: pretty; max-width: 62em; }

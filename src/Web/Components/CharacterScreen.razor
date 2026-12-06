@@ -141,6 +141,13 @@
                     </div>
                 </ChildContent>
             </Section>
+            @* how the start's protagonist came to where it finds them (the persona playtest, B-17), while that person is the player *@
+            @if (w.Came.Length > 0 && w.CameOf == p.Id)
+            {
+                <Section Title="How you came here" Class="you-came" Info="Where your story began: who you served, what you did, and why those who thought something of you on the first day thought it.">
+                    <p class="you-came-p" data-came="@w.Start">@w.Came</p>
+                </Section>
+            }
             <LifePanel />
             <FeudPanel />
         }

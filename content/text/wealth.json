@@ -153,7 +153,7 @@
     {
       "id": "one_of_yours_has_a_thing_made",
       "title": "Made in {kin.His} Own Name",
-      "body": "{kin.name} has had something made for the house with {kin.his} own money: saved, ordered and paid for without a word to you until it was done. It bears the house's name. It is {kin.hers}.",
+      "body": "{kin.name} has had {fact:kin_made@kin|something} made for the house with {kin.his} own money: saved, ordered and paid for without a word to you until it was done. It bears the house's name. It is {kin.hers}.",
       "choices": {
         "it_does_the_house_credit": "It does the house credit.",
         "add_to_it": "Put the house's money beside {kin.hers}.",

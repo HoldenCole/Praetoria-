@@ -215,8 +215,17 @@ public static class ContentValidator
         }
     }
 
+    private static readonly Regex FactRx = new(@"\{fact:([a-z_]+)(?:@([a-zA-Z0-9_]+))?(\|[^{}]*)?\}", RegexOptions.Compiled);
+
     private static void CheckTokens(List<ContentIssue> issues, string where, string text, HashSet<string> roles, bool imperiumOnly)
     {
+        // {fact:key@role|words}: a key the game keeps or reads, a role the report binds, and words for where the fact is not to be had (B-19)
+        foreach (Match m in FactRx.Matches(text))
+        {
+            if (!Presentation.Said.Keys.Contains(m.Groups[1].Value)) issues.Add(new("error", where, $"token {m.Value} names no fact the game keeps."));
+            if (m.Groups[2].Success && !roles.Contains(m.Groups[2].Value)) issues.Add(new("error", where, $"token {m.Value} references undeclared role '{m.Groups[2].Value}'."));
+            if (!m.Groups[3].Success || m.Groups[3].Value.Length < 2) issues.Add(new("error", where, $"token {m.Value} has no words for where the fact is not to be had ({{fact:key|words}})."));
+        }
         foreach (Match m in TokenRx.Matches(text))
         {
             string role = m.Groups[1].Value;

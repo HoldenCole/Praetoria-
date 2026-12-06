@@ -32,7 +32,8 @@ public static class ScenarioLoader
                 Relationships = ParseRelationships(root),
                 Holdings = ParseHoldings(root), Businesses = ParseBusinesses(root),
                 Fleets = ParseFleets(root),
-                Galaxy = galaxy
+                Galaxy = galaxy,
+                Came = ConditionParser.OptStr(root, "came", ""), OpeningWhy = ParseWhy(root), Parentage = ParseParentage(root)
             };
             // The galaxy's minor houses (GDD §19 "smaller houses that control smaller things, or nothing"): merged in unless
             // the scenario names its own baseline, or "" to play on an empty map.
@@ -98,7 +99,8 @@ public static class ScenarioLoader
         return new Scenario
         {
             Id = sc.Id, ProtagonistId = sc.ProtagonistId, Era = sc.Era, Galaxy = sc.Galaxy, Academy = sc.Academy, Hidden = sc.Hidden,
-            Houses = houses, Characters = chars, Relationships = rels, Holdings = holdings, Fleets = fleets, Businesses = businesses
+            Houses = houses, Characters = chars, Relationships = rels, Holdings = holdings, Fleets = fleets, Businesses = businesses,
+            Came = sc.Came, OpeningWhy = sc.OpeningWhy, Parentage = sc.Parentage
         };
     }
 
@@ -247,6 +249,26 @@ public static class ScenarioLoader
                     BondStrength = ConditionParser.Int(r, "strength", 0)
                 });
         return list;
+    }
+
+    /// <summary>A relationship's "why": the words its opening regard is noted with (B-17).</summary>
+    private static Dictionary<string, string> ParseWhy(JsonElement root)
+    {
+        var map = new Dictionary<string, string>();
+        if (root.TryGetProperty("relationships", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var r in arr.EnumerateArray())
+                if (ConditionParser.OptStr(r, "why", "") is { Length: > 0 } why) map[Scenario.WhyKey(ConditionParser.Str(r, "from"), ConditionParser.Str(r, "to"))] = why;
+        return map;
+    }
+
+    /// <summary>A character's "parentage": whose child they are, in words, where the record holds no parent (B-17).</summary>
+    private static Dictionary<string, string> ParseParentage(JsonElement root)
+    {
+        var map = new Dictionary<string, string>();
+        if (root.TryGetProperty("characters", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var c in arr.EnumerateArray())
+                if (ConditionParser.OptStr(c, "parentage", "") is { Length: > 0 } words) map[ConditionParser.Str(c, "id")] = words;
+        return map;
     }
 
     private static BondType ParseBond(string s) => s.ToLowerInvariant() switch

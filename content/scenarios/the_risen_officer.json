@@ -2,6 +2,7 @@
   "//": "SCENARIO 3 of 3, THE RISEN OFFICER (merit path). Fantasy: no name, no land, only talent, the low-born who out-fights the aristocracy that despises them (the core Red Rising register from the brief §3). Treasury minimal (almost no house wealth, you ARE the asset, not your holdings). The title/office GAP (§4) is the whole drama: high skill, near-zero rank/birth. VOCAB FLAGGED (§8 strawman): nature Ambitious/Just/Loyal/Cruel; aptitudes Strategist/Tactician/Brilliant; skills tactics/discipline/leadership/gunnery; ambitions 'earn_a_command'/'become_legend'/'outshine_all_rivals'. era 'fractured_stars'.",
   "id": "the_risen_officer",
   "protagonist": "kessa_vane",
+  "came": "You signed on as a rating at fifteen and came up through the lower decks. Five years ago you were a junior lieutenant in Tiberius Calderon's squadron when raiders hit the yards at Drydock Nine; he held his line, you took two hulls in without orders, and the Navy's board gave you the credit and a step in rank over his own flag captain. Drydock Nine was given to you to hold, and a holding needs a house, so you founded one with your own name. Dorn came up from the decks with you and took it too. Calderon has not forgiven the board, or you.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -39,6 +40,7 @@
   "characters": [
     {
       "id": "kessa_vane",
+      "parentage": "born on the lower decks of a Navy yard, of nobody the record knows",
       "name": "Kessa Vane",
       "house": "vane",
       "age": 26,
@@ -112,6 +114,7 @@
     },
     {
       "id": "vane_dorn",
+      "parentage": "a deckhand's son, sworn to the house",
       "name": "Dorn",
       "house": "vane",
       "age": 35,
@@ -145,6 +148,7 @@
     {
       "from": "calderon_duke",
       "to": "kessa_vane",
+      "why": "He commanded the squadron you were promoted out of, and has thought you an upstart since the day you were.",
       "disposition": -35,
       "bond": "none",
       "strength": 0,
@@ -161,6 +165,7 @@
     {
       "from": "calderon_juno",
       "to": "kessa_vane",
+      "why": "She saw what you did at Drydock Nine and has said so, though not where her uncle can hear.",
       "disposition": 10,
       "bond": "none",
       "strength": 0,
@@ -169,6 +174,7 @@
     {
       "from": "kessa_vane",
       "to": "vane_dorn",
+      "why": "He came up from the lower decks beside you, and took your name when you founded the house.",
       "disposition": 65,
       "bond": "sworn",
       "strength": 75,
@@ -177,6 +183,7 @@
     {
       "from": "vane_dorn",
       "to": "kessa_vane",
+      "why": "He has followed you since you were both ratings, and took your name when you founded the house.",
       "disposition": 80,
       "bond": "sworn",
       "strength": 75

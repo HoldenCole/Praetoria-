@@ -291,7 +291,8 @@ public static class Questions
                     Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
                     Body = $"{otherName} has brought a suit against your house over {e.Over}: {Money.Credits(stake)} turn on it. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
                          + LadderSystem.RuledSays(w, b, house.Id),
-                    Facts = $"Nobody of your house is to plead it yet. Pleading costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
+                    // what it concerns is the matter and its stake; who pleads goes on a line of its own (the persona playtest, B-19)
+                    Facts = $"The matter: {e.Over}, with {Money.Credits(stake)} on it, brought by {otherName}.\nWho pleads: nobody of your house yet. Pleading costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
                     Lapse = "Left unanswered, it is heard as it stands, with nobody to plead for you.",
                     Cast = Roles(("brings_the_suit", plaintiff?.Id), ("praetor", LadderSystem.JudgeOf(w, b)?.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
                 });
@@ -316,7 +317,7 @@ public static class Questions
                 {
                     Key = Charge + ":" + c.Id, Kind = Charge, Title = you ? "A Charge Against You" : "A Charge Against " + First(who), Scene = "court", Due = c.Turn + 1,
                     Body = $"{accuser?.Name ?? "A house"} has brought a charge against {(you ? "you" : Kinship.Said(w, who))}: {over}. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{Said(e.Law, who, you)}",
-                    Facts = $"Nobody is to answer it yet. Answering it costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
+                    Facts = $"The matter: {over}, brought by {accuser?.Name ?? "a house"}.\nWho answers: nobody yet. Answering it costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
                     Lapse = "Left unanswered, it is heard as it stands, with nobody to answer for " + (you ? "you" : Him(who)) + ".",
                     Cast = Roles(("brings_the_charge", accuser != null ? Economy.HeadOf(w, accuser)?.Id : null), ("accused", you ? null : who.Id)), Answers = answers, Go = "senate:ladder", GoSays = "See it on the Senate's courts",
                 });

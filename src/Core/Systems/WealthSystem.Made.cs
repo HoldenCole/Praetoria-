@@ -235,6 +235,8 @@ public static partial class WealthSystem
         string kind = c.Skill("law") + c.Skill("economics") + c.Skill("administration") >= 6 ? Library : Statue;
         if (c.Purse < CommissionCost(kind) + KinKeepsBack || CommissionRefusal(w, c, kind) != null) { kind = Statue; if (c.Purse < StatueCost + KinKeepsBack || CommissionRefusal(w, c, kind) != null) return null; }
         var item = Commission(w, c, kind); Count(w, KinMadeKey); c.Flags.Add(KinMadeChar); Mark(w, KinMadeFlag);
+        Presentation.Said.LetGo(w, Presentation.Said.KinMade, id => w.Char(id)?.Flags.Contains(KinMadeChar) == true);
+        Presentation.Said.Keep(w, Presentation.Said.KinMade, item.Name, c.Id);   // the report names the thing made (B-19)
         c.LastSpend = $"Had {item.Name} made, with {Pronoun.His(c)} own money."; return item;
     }
 

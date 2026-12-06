@@ -339,4 +339,180 @@ public class R1StoryBTests
         Assert.True(said.Count >= 4);
         Assert.Equal(CourtshipSystem.Gladly("x", "y"), CourtshipSystem.Gladly("x", "y"));
     }
+
+    // ---------------- B-15: the Reach's past in the reports, paced through a life ----------------
+
+    private static readonly string[] LoreReports = { "the_unsigned_ledger", "a_letter_from_the_spire", "under_the_terraces", "the_keels_captain", "the_engine_in_the_wall",
+        "a_deed_from_porphyra", "word_of_the_outrider", "landing_day", "a_hand_that_was_not_there", "a_crown_hull_in_the_belts" };
+
+    private static bool Eligible(World w, string eventId) =>
+        new Praetoria.Core.Events.EventEngine(Content, WorldBuilder.RngFor(w)).GatherEligible(w, d => d.Id == eventId).Any(e => e.def.Id == eventId);
+
+    [Fact]
+    public void The_lore_reports_come_one_every_few_years_and_each_counts_itself()
+    {
+        var (w, _, _, _) = Start();
+        w.Turn = 6;
+        Assert.True(Eligible(w, "under_the_terraces"));
+        w.WorldCounters["lore_seen"] = 2; Assert.False(Eligible(w, "under_the_terraces"));   // two by year 8 is enough: the next waits
+        w.Turn = 13; w.WorldCounters["lore_seen"] = 3; Assert.True(Eligible(w, "under_the_terraces"));   // a fourth by year 16
+        w.WorldCounters["lore_seen"] = 4; Assert.False(Eligible(w, "under_the_terraces"));
+        foreach (var id in LoreReports)
+        {
+            var def = Content.Events.Single(e => e.Id == id);
+            Assert.False(def.Repeatable);
+            foreach (var ch in def.Choices) Assert.Contains(ch.Effects, ef => ef is Praetoria.Core.Events.AdjustCounterEffect { Key: "lore_seen", Delta: 1 });   // however it is answered
+            var text = Content.Texts[id]; Plain(text.Body); Assert.False(string.IsNullOrEmpty(text.Title));
+            foreach (var word in new[] { "god", "temple", "priest", "prayer", "holy", "sacred", "faith", "worship", "divine" })
+                Assert.DoesNotMatch(@"(?i)\b" + word + @"s?\b", text.Body);   // the engine is a machine, the ruins are archaeology
+        }
+    }
+
+    // ---------------- B-16: the two standing laws ----------------
+
+    [Fact]
+    public void The_signed_hand_and_the_clause_of_the_answer_stand_with_a_history_and_what_they_do()
+    {
+        Assert.Equal(new[] { "signed_hand", "clause_of_the_answer" }, Lore.Standing.Select(l => l.Id));
+        foreach (var l in Lore.Standing)
+        {
+            Plain(l.Rule); Plain(l.History); Plain(l.InPlay);
+            Assert.True(l.History.Length > 200); Assert.NotEmpty(l.InPlay); Assert.NotEmpty(l.Icon);
+        }
+        Assert.Contains("The Unsigned Ledger", Lore.Standing[0].InPlay);
+        Assert.Contains("engine may not sign", Lore.Standing[0].InPlay);
+    }
+
+    // ---------------- B-17: each start's past written into the opening ----------------
+
+    private static readonly string[] Starts = { "the_fallen_house", "the_old_lion", "the_circling_heir", "the_new_man", "the_risen_officer", "the_academy", "the_imperial_court", "the_institute", "academy_crucible" };
+
+    [Fact]
+    public void Every_start_says_how_you_came_here_and_why_each_opening_regard_stands()
+    {
+        foreach (var id in Starts)
+        {
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, id), 7);
+            Assert.True(w.Came.Length > 200, id); Plain(w.Came); Assert.Equal(w.ProtagonistId, w.CameOf);
+            Assert.Contains("you", w.Came, StringComparison.OrdinalIgnoreCase);
+            _ = new TurnController(w, Content);   // the regards are noted as the saga opens
+            Assert.Empty(w.OpeningWhy);   // and the start's words let go once noted
+            var home = w.Protagonist!.HouseId;
+            var starts = w.RegardNotes.Where(n => n.Cause == RegardBook.Start && w.Char(n.ToId)!.HouseId == home).ToList();
+            Assert.NotEmpty(starts);
+            foreach (var n in starts)
+            {
+                Assert.True(n.Detail.Length > 0, $"{id}: {n.FromId} of {n.ToId} has no reason");   // never only "where things stood"
+                Plain(n.Detail); Assert.EndsWith(".", n.Detail);
+                var line = RegardWhy.Of(w, n.FromId, n.ToId, Content).Single(l => l.Cause == RegardBook.Start);
+                Assert.Equal(n.Detail, line.Text); Assert.Equal(n.Amount, line.Amount);
+            }
+        }
+    }
+
+    [Fact]
+    public void The_risen_officer_knows_why_the_admiral_hates_her_and_whose_son_her_heir_is()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_risen_officer"), 7);
+        _ = new TurnController(w, Content);
+        var line = RegardWhy.Of(w, "calderon_duke", "kessa_vane", Content).Single(l => l.Cause == RegardBook.Start);
+        Assert.StartsWith("He commanded the squadron you were promoted out of", line.Text); Assert.Equal(-35, line.Amount);
+        Assert.Contains("Drydock Nine", w.Came); Assert.Contains("Tiberius Calderon", w.Came);
+        var me = w.Protagonist!; var dorn = w.Characters["vane_dorn"];
+        Assert.Equal("kinsman (a deckhand's son, sworn to the house)", Kinship.OfOrKin(w, me, dorn));
+        Assert.DoesNotContain("unrecorded", Kinship.OfOrKin(w, me, dorn));
+        Assert.Equal("a deckhand's son, sworn to the house", Kinship.ChildOfSays(w, dorn));
+        // a war's grudge says it by name
+        Assert.StartsWith("Tiberius Calderon commanded the squadron", MomentWords.Grudge(w, w.Characters["calderon_duke"], me));
+    }
+
+    [Fact]
+    public void How_you_came_here_is_shown_only_while_its_person_is_the_player()
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_old_lion"), 7);
+        Assert.Equal("aurel_castellan", w.CameOf);
+        Assert.Equal("Kinsman (Aurel Castellan's younger brother)", Kinship.Kin(w, w.Characters["bastien_castellan"]));
+        Assert.Equal("Kinsman (parentage unrecorded)", Kinship.Kin(new Character { Id = "x", Name = "X", Sex = "male" }));   // a stray of no start stays unrecorded
+    }
+
+    // ---------------- B-19: every subject named in the prose ----------------
+
+    private static string Render(World w, string template, Dictionary<string, string>? roles = null) =>
+        Praetoria.Core.Events.TextRenderer.Substitute(template, new Praetoria.Core.Events.EvalContext(w,
+            Praetoria.Core.Events.Binding.From(roles ?? new Dictionary<string, string> { ["self"] = w.ProtagonistId }), WorldBuilder.RngFor(w), Content));
+
+    [Fact]
+    public void A_charge_proved_names_who_and_the_house_and_says_its_words_where_nothing_is_kept()
+    {
+        var (w, _, _, _) = Start();
+        string body = Content.Texts["the_charge_is_proved"].Body;
+        string bare = Render(w, body);
+        Assert.Contains("found the charge against the accused proved", bare); Assert.DoesNotContain("{fact", bare);   // an old save: the words after the bar
+        Said.Keep(w, Said.ChargeProved, "Rook Dreyer of House Dreyer"); Said.Keep(w, Said.ChargeProvedWho, "Rook Dreyer"); Said.Keep(w, Said.ChargeProvedHouse, "House Dreyer");
+        string told = Render(w, body);
+        Assert.Contains("the charge against Rook Dreyer of House Dreyer proved", told); Assert.Contains("Rook Dreyer may not stand", told); Assert.Contains("House Dreyer has paid", told);
+        Plain(told);
+    }
+
+    [Fact]
+    public void The_thing_made_and_the_want_had_are_named_for_the_kinsman_of_the_report()
+    {
+        var (w, _, _, me) = Start();
+        var kin = w.Characters["corvin_castellan"]; var roles = new Dictionary<string, string> { ["self"] = me.Id, ["kin"] = kin.Id };
+        Said.Keep(w, Said.KinMade, "the Castellan library", kin.Id);
+        Assert.StartsWith("Corvin Castellan has had the Castellan library made for the house", Render(w, Content.Texts["one_of_yours_has_a_thing_made"].Body, roles));
+        Assert.Contains("something made", Render(w, Content.Texts["one_of_yours_has_a_thing_made"].Body, new() { ["self"] = me.Id, ["kin"] = "helene_castellan" }));   // only the maker's own
+        kin.Pursuit = new Pursuit { Goal = "command_a_fleet" };
+        Assert.StartsWith("Corvin Castellan has what he has wanted for years: a command of his own.", Render(w, Content.Texts["what_they_wanted"].Body, roles));
+    }
+
+    [Fact]
+    public void The_corner_names_its_good_and_says_nothing_of_rare_earths_for_helium()
+    {
+        var (w, _, house, _) = Start();
+        house.Corners.Add(Resource.Helium3);
+        string said = Render(w, Content.Texts["the_corner"].Body);
+        Assert.StartsWith("A quarter or more of the helium-3 the Reach brings up", said); Assert.Contains("burns it", said); Assert.DoesNotContain("Rare earths", said);
+        house.Corners.Add(Resource.RareEarths);
+        Assert.Contains("the rare earths the Reach brings up", Render(w, Content.Texts["the_corner"].Body));
+    }
+
+    [Fact]
+    public void The_crash_names_the_good_that_fell_and_the_gas_giant_its_world()
+    {
+        var (w, _, house, _) = Start();
+        var good = w.Market!.Goods.Values.OrderBy(g => g.Id, StringComparer.Ordinal).First();
+        foreach (var g in w.Market.Goods.Values) { g.History = new List<double> { g.Price, g.Price }; }
+        good.History = new List<double> { good.Price * 4, good.Price * 4 };   // fallen to a quarter of its best
+        string name = Counted.Lower(Content.Market.Good(good.Id)!.Name);
+        Assert.StartsWith($"The price of {name} has broken", Render(w, Content.Texts["the_market_crash"].Body));
+        var holding = w.HoldingsOf(house.Id).First(h => h.IsPlanet); holding.SystemId = "drake_crossing";   // a world with helium-3 in its clouds
+        string giant = Render(w, Content.Texts["the_skimmer_barons"].Body);
+        Assert.Contains("the gas giant at Drake Crossing", giant, StringComparison.OrdinalIgnoreCase); Assert.DoesNotContain("a system of", giant);
+    }
+
+    [Fact]
+    public void The_doorkeeper_names_a_seated_friend_and_the_word_in_the_dark_who_fears_you()
+    {
+        var (w, _, house, me) = Start();
+        var friend = w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && OrderSystem.Seated(w, h) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        foreach (var h in w.Houses.Values.Where(h => h.Id != house.Id && Economy.HeadOf(w, h) != null)) w.Relationship(Economy.HeadOf(w, h)!.Id, me.Id).Disposition = 0;
+        w.Relationship(Economy.HeadOf(w, friend)!.Id, me.Id).Disposition = 60;
+        Assert.Equal($"Ask {friend.Name} to speak for you.", Render(w, Content.Texts["the_doorkeeper"].Choices["ask_a_seated_friend"]));
+        var fears = Economy.HeadOf(w, Foe(w, house, 1))!; w.Relationship(fears.Id, me.Id).Disposition = -60;
+        string word = Render(w, Content.Texts["the_whisper_of_fear"].Body, new() { ["self"] = me.Id, ["informant"] = "helene_castellan" });
+        Assert.Contains($"{fears.Name} of {w.House(fears.HouseId)!.Name} has begun to say your name in rooms you are not in", word); Plain(word);
+        Assert.DoesNotContain("storm", word); Assert.DoesNotContain("weather", word);   // B-20: one image, not three
+    }
+
+    [Fact]
+    public void A_fact_named_in_content_must_be_one_the_game_keeps_and_carry_its_own_words()
+    {
+        var card = new Praetoria.Core.Events.EventDef { Id = "factful", Choices = new[] { new Praetoria.Core.Events.Choice { Id = "a" }, new Praetoria.Core.Events.Choice { Id = "b" } } };
+        var text = new Praetoria.Core.Events.EventText { Id = "factful", Title = "t", Body = "Of {fact:no_such_thing|something} and {fact:charge_proved}.", Choices = new Dictionary<string, string> { ["a"] = "A", ["b"] = "B" } };
+        var issues = ContentValidator.Validate(TestContent.Db(new[] { card }, new[] { text }));
+        Assert.Contains(issues, i => i.Severity == "error" && i.Message.Contains("no_such_thing"));
+        Assert.Contains(issues, i => i.Severity == "error" && i.Message.Contains("{fact:charge_proved}") && i.Message.Contains("no words"));
+        Assert.DoesNotContain(ContentValidator.Validate(Content), i => i.Severity == "error" && i.Message.Contains("fact"));
+    }
 }

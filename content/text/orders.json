@@ -16,7 +16,7 @@
       "choices": {
         "wait_outside": "Wait outside.",
         "ask_the_price": "Ask the census clerk the price.",
-        "ask_a_seated_friend": "Ask a seated house to speak for you."
+        "ask_a_seated_friend": "Ask {fact:seated_friend|a seated house} to speak for you."
       }
     },
     {
@@ -132,7 +132,7 @@
     {
       "id": "the_corner",
       "title": "A Quarter of the Reach's Supply",
-      "body": "A quarter or more of what the Reach brings up of a strategic good now comes from the house's own works. Every fleet that burns it or loads its torpedoes from it depends on the house a little, and their owners know it when the chamber divides. Rare earths go into a hull once, as it is built, and leave no fleet depending on the house after.",
+      "body": "A quarter or more of the {fact:corner_good|strategic good} the Reach brings up now comes from the house's own works. {fact:corner_use|Every fleet that needs it depends on the house a little}, and their owners know it when the chamber divides.",
       "choices": {
         "sell_to_all_comers": "Sell to all comers at the market's price.",
         "remember_who_asks": "Keep a list of who depends on it."

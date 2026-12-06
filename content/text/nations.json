@@ -351,6 +351,10 @@
       "id": "another_hull_from_the_lists",
       "title": "Another Hull from the Lists",
       "body": "The Hollow Crown has struck a ship from its lists. It does this every ten years or so. Nothing replaces what it strikes, and what it loses in a war it does not get back.",
+      "versions": [
+        { "body": "Word from the Ashen Verge: the Hollow Crown has struck another hull from its lists. Its yards were built for an empire of forty worlds, and four are paying for them." },
+        { "body": "The Hollow Crown's court has announced, with every ceremony it still keeps, that another of its ships will not sail again. The crew go home. The hull stays in orbit, a monument to money that is not there." }
+      ],
       "choices": {
         "mark_it": "Keep the count.",
         "pity_them": "It is hard to hate them."

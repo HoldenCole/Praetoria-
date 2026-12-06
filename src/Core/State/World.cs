@@ -16,6 +16,23 @@ public sealed class World
     /// world saved before it was kept. The goal under the top bar reads it (docs/GOALS.md); nothing in the rules does.</summary>
     public string Start { get; set; } = "";
 
+    /// <summary>How the start's protagonist came to where it finds them, spoken to the player ("How you came here" on the You window, the
+    /// persona playtest, B-17), and whose it is: shown only while that person is the player. "" for a start that writes none.</summary>
+    public string Came { get; set; } = "";
+    public string CameOf { get; set; } = "";
+
+    /// <summary>Whose child someone of the start is, in words, where the record holds no parent (B-17): character id to words, such as
+    /// "Aurel Castellan's younger brother". The kin word says it in place of "parentage unrecorded".</summary>
+    public Dictionary<string, string> Parentage { get; set; } = new();
+
+    /// <summary>The start's words for each opening regard ("from>to" to words), held only until <see cref="Systems.RegardBook.Open"/> notes
+    /// them, then let go (B-17).</summary>
+    public Dictionary<string, string> OpeningWhy { get; set; } = new();
+
+    /// <summary>What a report raised by the world is about, kept by the system that raised it for the report's own words to name (the
+    /// persona playtest, B-19): key, or key and a person's id, to words (<see cref="Presentation.Said"/>, {fact:key|words} in content).</summary>
+    public Dictionary<string, string> Facts { get; set; } = new();
+
     /// <summary>Serialised RNG position (BuildSpec §1.5). Restored into an IRng on load.</summary>
     public ulong RngState { get; set; }
     /// <summary>Set only inside a save made in the middle of a year: the year's reports as they stood, so that loading it opens the same

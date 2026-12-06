@@ -169,16 +169,19 @@ public static class RegardBook
 
     // ---------------------------------------------------------------- the year
 
-    /// <summary>As a game begins: what everyone thinks of the people of the player's house is noted as where things stood.</summary>
+    /// <summary>As a game begins: what everyone thinks of the people of the player's house is noted as where things stood, each with the
+    /// start's own words for why where it writes them (the persona playtest, B-17: "He commanded the squadron you were promoted out of").
+    /// The words are let go once noted.</summary>
     public static void Open(World w)
     {
-        var home = w.Protagonist?.HouseId; if (home == null || w.RegardNotes.Count > 0) return;
+        var home = w.Protagonist?.HouseId; if (home == null || w.RegardNotes.Count > 0) { w.OpeningWhy.Clear(); return; }
         var index = Index(w);
         foreach (var r in w.Relationships.Where(r => r.Disposition != 0 && r.FromId != r.ToId && w.Char(r.ToId) is { Alive: true } to && to.HouseId == home).ToList())
         {
             if (!index.TryGetValue((r.FromId, r.ToId), out var notes)) { notes = new List<RegardNote>(1); index[(r.FromId, r.ToId)] = notes; }
-            Add(w, notes, r.FromId, r.ToId, Start, "", r.Disposition);
+            Add(w, notes, r.FromId, r.ToId, Start, w.OpeningWhy.GetValueOrDefault(Data.Scenario.WhyKey(r.FromId, r.ToId), ""), r.Disposition);
         }
+        w.OpeningWhy.Clear();
     }
 
     /// <summary>The year's turn: notes of anyone who has died are let go.</summary>
