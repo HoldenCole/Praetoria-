@@ -7,6 +7,7 @@
     var grown = w.LivingCharacters().Where(c => c.HouseId == house.Id && c.Id != pid && c.Age >= EducationSystem.Adult).OrderByDescending(c => c.Skills.Values.DefaultIfEmpty(0).Max()).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
     int bill = w.LivingCharacters().Where(c => c.HouseId == house.Id).Sum(c => EducationSystem.TutorCost(c.Tutor));
     int atLessons = young.Count(c => c.Age >= EducationSystem.SchoolAge);
+    var courtTutor = EducationSystem.CourtTutor(w, house);   // the court tutor who teaches every child with no tutor paid (persona playtest round 2, M-08)
     string Best(Character x) => x.Skills.Count(kv => kv.Value > 0) == 0 ? "nothing yet" : string.Join(", ", x.Skills.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(4).Select(kv => $"{kv.Key} {kv.Value}"));
 }
 @* Upbringing and learning (docs/EDUCATION.md) on the Dynasty window, as rows (docs/VISUAL_SYSTEM.md 4.7) on the one row grid in both
@@ -71,7 +72,7 @@
                 </span>
                 <span class="ui-seg dy-seg dy-tutors" role="radiogroup" title="@($"{Pronoun.HisCap(c)} tutor, paid from the house treasury")">
                     <i class="dy-seg-l" aria-hidden="true"><Icon Name="public-speaker" Tone="brass" Size="14" /></i>
-                    @foreach (int t in Tutors) { int lv = t; var no = new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()).Refusal(G.Ctx); <button class="@(c.Tutor == t ? "on" : "")" data-tutor="@t" disabled="@(no != null)" title="@(no != null ? LifePanel.Say(no) : TutorTip(t))" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()))">@if (t == 0) { <span class="lg">No tutor</span><span class="sm">None</span> } else { @TutorWord(t) }</button> }
+                    @foreach (int t in Tutors) { int lv = t; var no = new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()).Refusal(G.Ctx); <button class="@(c.Tutor == t ? "on" : "")" data-tutor="@t" disabled="@(no != null)" title="@(no != null ? LifePanel.Say(no) : t == 0 ? EducationSystem.UnpaidTutorSays(w, house) : TutorTip(t) + (courtTutor is { } ct && EducationSystem.TutorPoints(t) <= ct.Points ? $" No better than the court tutor, {ct.Name}, who teaches as well already." : ""))" @onclick="() => G.Execute(new EducationCommand(pid, EducationCommand.Tutor, cid, lv.ToString()))">@if (t == 0) { <span class="lg">@EducationSystem.UnpaidTutorWord(w, house)</span><span class="sm">@(courtTutor != null ? "Court" : "None")</span> } else { @TutorWord(t) }</button> }
                 </span>
             </span></Action>
         </Row>

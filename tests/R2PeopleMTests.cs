@@ -251,4 +251,43 @@ public class R2PeopleMTests
         DisownSystem.Tick(w);
         Assert.DoesNotContain(w.Disownings, d => d.PersonId == castor.Id);
     }
+
+    // ---------------- M-08: the court tutor shown where a child has no tutor paid ----------------
+
+    [Fact]
+    public void A_child_with_no_tutor_paid_is_shown_taught_by_the_court_tutor_while_one_teaches()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        mine.Court.RemoveAll(r => r.Role == CourtSystem.Tutor);
+        Assert.Null(EducationSystem.CourtTutor(w, mine)); Assert.Equal("No tutor", EducationSystem.UnpaidTutorWord(w, mine));
+        mine.Court.Add(new Retainer { Id = "rt_tutor", Role = CourtSystem.Tutor, Name = "Odo Venn", Skill = 4, Wage = 2 });
+        var ct = EducationSystem.CourtTutor(w, mine); Assert.NotNull(ct);
+        Assert.Equal(CourtSystem.TutorPoints(w, mine.Id), ct!.Value.Points); Assert.Equal("Odo Venn", ct.Value.Name);
+        Assert.Equal("Court tutor", EducationSystem.UnpaidTutorWord(w, mine));
+        Assert.Contains("Odo Venn teaches every child of the house as the best paid tutor would", EducationSystem.UnpaidTutorSays(w, mine));
+        // and the lesson a child with no tutor paid learns is the court tutor's
+        var child = Person(w, mine, "pupil", "male", EducationSystem.SchoolAge + 1); child.Tutor = 0;
+        var l = EducationSystem.Lesson(w, child); Assert.Equal((l.against ? EducationSystem.AgainstBentPoints : EducationSystem.BentPoints) + ct.Value.Points, l.points);
+    }
+
+    // ---------------- M-09: a wedding chip that names both; a death leaves empty only the house's own posts ----------------
+
+    [Fact]
+    public void A_wedding_chip_names_both_and_a_death_leaves_empty_only_the_posts_of_your_own_house()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine);
+        var adria = Person(w, mine, "adria", "female", 26); var hadrian = Person(w, theirs, "hadrian", "male", 28);
+        var before = Changes.Take(w, Content);
+        CourtshipSystem.Wed(w, adria, hadrian, CourtshipSystem.Arranged);
+        var chip = Changes.Since(w, Content, before).Single(i => i.Kind == "marriage");
+        Assert.Equal(hadrian.Id, chip.PersonId); Assert.Equal("weds " + adria.Name, chip.Figure);   // "Test hadrian weds Test adria" on the chip
+        // a world of another house that she governed is not left empty for you to fill
+        var foreign = w.Holdings.Values.First(h => h.OwnerId == theirs.Id); foreign.GovernorId = adria.Id;
+        var own = w.Holdings.Values.First(h => h.OwnerId == mine.Id && h.IsPlanet); own.GovernorId = adria.Id;
+        DynastySystem.Die(w, adria.Id, "of a fever");
+        var rec = w.Deaths.Single(d => d.PersonId == adria.Id);
+        Assert.Contains(rec.Posts, p => p.What == "the governing of " + own.Name);
+        Assert.DoesNotContain(rec.Posts, p => p.What.Contains(foreign.Name));
+    }
 }

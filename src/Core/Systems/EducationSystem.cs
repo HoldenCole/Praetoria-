@@ -304,6 +304,20 @@ public static class EducationSystem
             ? GroupOf(best) : BentGroup(c);
     /// <summary>The tutor the foster house keeps for the child, at its own charge: its court tutor if it has a good one, a good tutor at least.</summary>
     public static int FosterTutor(World w, Character c) => FosteredIn(w, c) is { } h ? Math.Max(1, CourtSystem.TutorPoints(w, h.Id)) : 0;
+    /// <summary>Who teaches a child of the house for whom no tutor is paid: the court tutor, named, and the points a year they give (as a
+    /// paid tutor of that grade would), or null when the court keeps none who teaches (the persona playtest, round 2, M-08: each child
+    /// showed "No tutor" while the court tutor taught them).</summary>
+    public static (string Name, int Points)? CourtTutor(World w, House house)
+    {
+        int pts = CourtSystem.TutorPoints(w, house.Id); if (pts <= 0 || house.Position(CourtSystem.Tutor) is not { } r) return null;
+        return (r.KinId.Length > 0 ? w.Char(r.KinId)?.Name ?? r.Name : r.Name, pts);
+    }
+    /// <summary>The words for a child's tutor plate with no tutor paid: "Court tutor" while the court tutor teaches, else "No tutor".</summary>
+    public static string UnpaidTutorWord(World w, House house) => CourtTutor(w, house) != null ? "Court tutor" : "No tutor";
+    /// <summary>What the unpaid plate does, in its tooltip: who teaches and how well, or that the child learns what the year teaches.</summary>
+    public static string UnpaidTutorSays(World w, House house) => CourtTutor(w, house) is { } ct
+        ? $"Court tutor: {ct.Name} teaches every child of the house as {(ct.Points >= 2 ? "the best" : "a good")} paid tutor would, +{ct.Points} a year toward the next step, at no fee beyond the court's wage."
+        : "No tutor: they learn what the year teaches them.";
     /// <summary>"Raised in House Marrow until 16: Vespasian Marrow sets the course (the forum) and keeps a good tutor."</summary>
     public static string FosterSays(World w, Character c)
     {

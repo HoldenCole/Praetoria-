@@ -394,7 +394,7 @@ public static class Questions
             var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
             bool wePay = kin.Sex == "female"; var pay = CourtshipSystem.DowryPays(w, s, CourtshipSystem.Customary); int dowry = pay.Due;
             var accept = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
-            var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, "Weds", (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
+            var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, you ? "weds you" : "weds " + kin.Name, (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
             if (dowry > 0 && DowryChip(house, pay, wePay) is { } chip) acceptItems.Add(chip);
             string? acceptNo = accept.Refusal(ctx) ?? (ok ? null : Cap(why));
             string? unwilling = !you && s.Favour < 25 ? $"{First(kin)} does not want this match, and will hold it against you" : null;
@@ -433,7 +433,7 @@ public static class Questions
             var (ok, _, why) = CourtshipSystem.Answer(w, s, level, ""); var pay = CourtshipSystem.DowryPays(w, s, level); int lean = CourtshipSystem.Terms(w, s, level, "") - plain;
             var give = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, level, "");
             var items = new List<StakeItem>();
-            if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "Weds", kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (pay.Due > 0 && DowryChip(house, pay, wePay) is { } chip) items.Add(chip); }
+            if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "weds " + kin.Name, kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (pay.Due > 0 && DowryChip(house, pay, wePay) is { } chip) items.Add(chip); }
             string label = level == CourtshipSystem.Customary ? "Give your leave, with the customary dowry" : level == CourtshipSystem.None ? (wePay ? "Give your leave, with no dowry" : "Give your leave, asking no dowry") : (wePay ? "Give your leave, with a rich dowry" : "Give your leave, asking a rich dowry");
             string terms = lean == 0 ? "" : $" Their yes {(lean > 0 ? "+" : "−")}{Math.Abs(lean)} against the customary sum.";
             yield return new QuestionAnswer(level == CourtshipSystem.Customary ? "give" : "give_" + level, label, give, give.Refusal(ctx), items,

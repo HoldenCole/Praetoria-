@@ -170,7 +170,7 @@ public static class Changes
         {
             var a = w.Char(m.A); var c = w.Char(m.B); if (a == null || c == null) continue;
             var ours = a.HouseId == house.Id ? a : c.HouseId == house.Id ? c : null; if (ours == null) continue; var other = ours == a ? c : a;
-            items.Add(new StakeItem("marriage", "marriage", 1, "Weds", (ours.Id == me.Id ? "You wed " : ours.Name + " weds ") + other.Name, true, PersonId: other.Id));
+            items.Add(new StakeItem("marriage", "marriage", 1, ours.Id == me.Id ? "weds you" : "weds " + ours.Name, (ours.Id == me.Id ? "You wed " : ours.Name + " weds ") + other.Name, true, PersonId: other.Id));   // the chip names both: "Hadrian Orme weds Adria Cask" (the persona playtest, round 2, M-09)
         }
         // what each estate thinks of the house, and the Reach's trust in its magistrates
         if (content != null)
