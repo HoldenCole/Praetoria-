@@ -1,0 +1,112 @@
+using Praetoria.Core.Data;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The biggest recorded reason between someone and the head, as a short clause that follows their name (the persona loop, round 2,
+/// B-08: "where a moment or report concerns someone with a recorded reason, print the biggest reason in words: 'Quintus Harker, whom you
+/// convicted in year 8'; 'Vibia Severin, who called you a clerk's child, commands their line'"). Read from what the Relations tab reads:
+/// the regard book's notes both ways and the deeds kept under them, a verdict the head gave, and the friends and enemies of the head's
+/// life. <see cref="Station"/> says who someone is to a person the player cares about ("the Emperor's husband"). Beside RegardWhy, which
+/// gives every reason as a line of a breakdown; this gives the one that matters as words in a sentence. Read only; no dice.
+/// </summary>
+public static class Reasons
+{
+    /// <summary>The clause, without its comma: "whom you convicted in year 8", "who called you a clerk's child in the hearing of the
+    /// Senate's ushers, in year 4", "who took up Valerian Severin's quarrel with you". "" when nothing between them is recorded.</summary>
+    public static string Clause(World w, Character who, Character head, ContentDatabase? content = null)
+    {
+        if (who.Id == head.Id) return "";
+        // a verdict the head gave against them, or one they gave against the head: the record of the court outweighs a regard
+        var judged = w.Indictments.LastOrDefault(c => c.AccusedId == who.Id && c.JudgeId == head.Id && c.Outcome == LadderSystem.Proved);
+        if (judged != null) return $"whom you convicted in year {Year(judged)}";
+        var judgedYou = w.Indictments.LastOrDefault(c => c.AccusedId == head.Id && c.JudgeId == who.Id && c.Outcome == LadderSystem.Proved);
+        if (judgedYou != null) return $"who convicted you in year {Year(judgedYou)}";
+        // the weightiest note, theirs of you first, then yours of them (a slight you suffered is kept on both sides)
+        var notes = RegardBook.Notes(w, who.Id, head.Id).Where(n => n.Cause != RegardBook.Earlier).Select(n => (n, theirs: true))
+            .Concat(RegardBook.Notes(w, head.Id, who.Id).Where(n => n.Cause != RegardBook.Earlier && n.Cause is RegardBook.Slight or RegardBook.Report or RegardBook.Start).Select(n => (n, theirs: false)))
+            .Where(x => Math.Abs(x.n.Amount) >= 5 || x.n.Deeds is { Count: > 0 })
+            .OrderByDescending(x => Math.Abs(x.n.Amount) + (x.n.Deeds is { Count: > 0 } ? 5 : 0)).ThenBy(x => x.theirs ? 0 : 1).ThenByDescending(x => x.n.Turn).ToList();
+        foreach (var (n, theirs) in notes)
+            if (Of(w, n, who, head, theirs, content) is { Length: > 0 } said) return said;
+        // the friends and enemies of the head's own life (docs/LIFE.md)
+        if (head.Life != null && head.Life.Enemies.TryGetValue(who.Id, out int hated)) return $"your enemy since year {hated}";
+        if (head.Life != null && head.Life.Friends.TryGetValue(who.Id, out int since)) return $"your friend since year {since}";
+        return "";
+    }
+
+    /// <summary>Someone named with the clause, for a sentence: "Quintus Harker, whom you convicted in year 8," (with the closing comma
+    /// when <paramref name="more"/> follows), or the name alone where nothing is recorded.</summary>
+    public static string Named(World w, Character who, Character head, bool more = true, ContentDatabase? content = null) =>
+        Clause(w, who, head, content) is { Length: > 0 } c ? $"{who.Name}, {c}{(more ? "," : "")}" : who.Name;
+
+    /// <summary>Who someone is to a person the player cares about, in a few words: "the Emperor's husband", "the Emperor's heir", "a
+    /// sitting consul", "head of House Vey"; "" for nobody in particular.</summary>
+    public static string Station(World w, Character c)
+    {
+        if (ThroneSystem.Emperor(w) is { } throne && throne.HeadId is { Length: > 0 } eid && w.Char(eid) is { Alive: true } emperor && emperor.Id != c.Id)
+        {
+            string title = emperor.Sex == "female" ? "the Empress" : "the Emperor";
+            if (w.MarriageOf(emperor.Id)?.Has(c.Id) == true) return $"{title}'s {(c.Sex == "female" ? "wife" : c.Sex == "male" ? "husband" : "spouse")}";
+            if (DynastySystem.FindHeir(w, emperor)?.Id == c.Id) return $"{title}'s heir";
+        }
+        if (ThroneSystem.Emperor(w) is { } t2 && t2.HeadId == c.Id && c.Alive) return c.Sex == "female" ? "the Empress" : "the Emperor";
+        if (w.Offices.Any(o => o.CharacterId == c.Id && o.OfficeId.StartsWith("consul", StringComparison.Ordinal))) return "a sitting consul";
+        return "";
+    }
+
+    private static int Year(Indictment c) => c.HeardTurn > 0 ? c.HeardTurn : c.Turn;
+
+    /// <summary>One note as a clause about <paramref name="who"/>; <paramref name="theirs"/> is a note of what they think of the head.</summary>
+    private static string Of(World w, RegardNote n, Character who, Character head, bool theirs, ContentDatabase? content)
+    {
+        string when = n.Turn > 0 ? $" in year {n.Turn}" : "", his = Pronoun.His(who);
+        // a deed told one by one: the latest, in its own words, turned to follow the name
+        if (n.Deeds is { Count: > 0 } deeds)
+        {
+            var d = deeds[^1];
+            if (d.Text.StartsWith(who.Name + " ", StringComparison.Ordinal)) return $"who {d.Text[(who.Name.Length + 1)..].TrimEnd('.')}, in year {d.Turn}";
+            if (d.Text.StartsWith("You ", StringComparison.Ordinal) && n.Cause == RegardBook.Slight) return $"whom you slighted in year {d.Turn}";
+            if (d.Text.StartsWith("You ", StringComparison.Ordinal) && n.Cause == RegardBook.Visit) return $"whom you visited in year {d.Turn}";
+        }
+        if (!theirs && n.Cause != RegardBook.Start) return "";
+        bool ill = n.Amount < 0;
+        switch (n.Cause)
+        {
+            case RegardBook.Start:
+                if (n.Detail.Length == 0) return "";
+                foreach (var (word, by) in new[] { ("He ", "who "), ("She ", "who "), ("They ", "who "), ("His ", "whose "), ("Her ", "whose "), ("Their ", "whose ") })
+                    if (n.Detail.StartsWith(word, StringComparison.Ordinal)) return by + n.Detail[word.Length..].TrimEnd('.');
+                return ill ? "who has thought ill of you since before your story began" : "who has thought well of you since before your story began";
+            case RegardBook.Inherited:
+                return w.Char(n.Detail) is { } old ? (ill ? $"who took up {old.Name}'s quarrel with you" : $"who took up {old.Name}'s good opinion of you") : "";
+            case RegardBook.Report:
+                // a report the head answered about them, by what it was (the persona playtest, round 2, S-log XXI: "neither card says I
+                // convicted him twelve years ago")
+                if (n.Detail == "the_great_trial") return ill ? $"whom you prosecuted{when}" : $"whose trial you heard{when}";
+                if (n.Detail == "first_case") return $"whose case you heard{when}";
+                if (n.Detail is "the_whip" or "an_invitation_to_the_benches") return ill ? $"whose whip you showed the door{when}" : $"whose whip you took{when}";
+                if (n.Detail is "a_gift_to_mend_a_quarrel" or "a_gift_that_asks_a_favour") return ill ? $"whose gift you sent back{when}" : $"whose gift you took{when}";
+                return content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{') ? $"who has not forgotten “{title}”{when}" : "";
+            case RegardBook.Charge: return ill ? $"whose house yours brought to court{when}" : "";
+            case RegardBook.Suit: return $"whose house met yours in court{when}";
+            case RegardBook.Censure: return ill ? $"whose house you moved against in the Senate{when}" : "";
+            case RegardBook.Whip: return ill ? $"whom you whipped against {his} own vote{when}" : "";
+            case RegardBook.Vote: return ill ? $"who has not forgotten how you voted{when}" : $"who liked how you voted{when}";
+            case RegardBook.Election: return ill ? $"who stood against you at the count{when}" : "";
+            case RegardBook.War: return ill ? "whose house fought yours" : "";
+            case RegardBook.Feud: return "of a house with blood between it and yours";
+            case RegardBook.Risen: return "who resents your house's rise";
+            case RegardBook.Threat: return $"whom you threatened{when}";
+            case RegardBook.Favour: return ill ? $"who is owed a favour you did not keep{when}" : $"who owes your house a favour{when}";
+            case RegardBook.Pledge or RegardBook.Word: return ill ? $"who has not forgotten a word of yours that was not kept{when}" : $"to whom you kept your word{when}";
+            case RegardBook.Marriage: return "whose house is bound to yours by a marriage";
+            case RegardBook.Courtship: return ill ? $"whose suit was turned down{when}" : "";
+            case RegardBook.Bench: return ill ? $"whom you crossed on the bench{when}" : $"who sits with you on the bench";
+            case RegardBook.Gift or RegardBook.Purse: return ill ? $"whose gift went back{when}" : $"who took your gift{when}";
+            default: return "";
+        }
+    }
+}

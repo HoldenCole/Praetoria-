@@ -20,7 +20,7 @@ public static partial class YearMoments
     /// <summary>What each big moment weighs, beside the weights of <see cref="YearMoments"/>: from <see cref="CardAt"/> up a card stands in
     /// front after End Year; below it the moment is a line, and may be the banner of the year in brief.</summary>
     public const int KnifeAtYou = 87, KnifeAtKin = 86, YourKnifeKilled = 85, YourKnifeMissed = 83, WarEnded = 83,
-        RankRises = 83, HeadElected = 77, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
+        RankRises = 83, HeadElected = 81, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
         KinAcquitted = 67, KinElected = 65, Ruled = 63, Prosecuted = 61, KnifeAtHouse = 59, ChargeLapsed = 57, WarUnfought = 52, KinOfHouseConvicted = 62;
 
     private static void Big(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
@@ -84,7 +84,8 @@ public static partial class YearMoments
                 list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.Year, YourKnifeKilled, k.Traced ? "Blood" : "A knife", $"{t.Name} is dead", text, "So be it", "knife",
                     new[] { new MomentFace(t.Id, Join(k.TargetWasHead && theirs != null ? "head of " + theirs.Name : of.Trim(), $"died at {t.Age}")) }, around, k.TargetHouseId,
                     t.Id, YearInBrief.War, k.Traced ? "warn" : "good",
-                    k.Traced ? $"{t.Name}{of} is dead by your order, and {theirName} knows whose hand it was." : $"{t.Name}{of} is dead by your order. Nothing is proven.", "houses"));
+                    k.Traced ? $"{t.Name}{of} is dead by your order, and {theirName} knows whose hand it was." : $"{t.Name}{of} is dead by your order. Nothing is proven.", "houses")
+                { Seq = DiedSeq(w, t) });   // the deed before what answers it (round 2, B-03)
             }
             else
                 list.Add(new Moment(Knife, "knife:" + t.Id + ":" + k.Year, YourKnifeMissed, "A knife", "The knife missed",
@@ -111,7 +112,7 @@ public static partial class YearMoments
     private static void FriendsLost(World w, Character head, int year, List<Moment> list)
     {
         if (head.Life == null) return;
-        foreach (var d in head.Life.Deeds.Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Turn >= year))   // as the deaths of the house are read (a death as the year turns is dated with the year that opens)
+        foreach (var d in head.Life.Deeds.Where(d => d.Kind == "friend" && d.About.Length > 0 && d.Turn == year))   // dated with the year it is written under: told once (round 2, B-02)
         {
             if (w.Char(d.About) is not { Alive: false } f) continue;
             var theirs = w.House(f.HouseId); string of = theirs != null ? " of " + theirs.Name : "";
@@ -120,7 +121,7 @@ public static partial class YearMoments
             list.Add(new Moment(Friend, "friend:" + f.Id, FriendDies, "A friend", $"{f.Name} is dead",
                 $"{f.Name}{of} died at {f.Age}.{(span.Length > 0 ? $" {Cap(He(f))} had been your friend for {span}." : $" {Cap(He(f))} was your friend.")}", "Mourn " + Him(f), "candle-light",
                 new[] { new MomentFace(f.Id, Join("your friend", theirs?.Name ?? "", $"died at {f.Age}")) }, new[] { new MomentFace(head.Id, "you") }, f.HouseId,
-                f.Id, YearInBrief.Family, "warn", $"{f.Name}{of}, your friend{(span.Length > 0 ? " of " + span : "")}, died at {f.Age}.", "houses"));
+                f.Id, YearInBrief.People, "warn", $"{f.Name}{of}, your friend{(span.Length > 0 ? " of " + span : "")}, died at {f.Age}.", "person:" + f.Id) { Seq = DiedSeq(w, f) });
         }
     }
 
@@ -173,7 +174,8 @@ public static partial class YearMoments
                     $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{ElectedPlace(w, c, rivals, next)}.", "Take the oath", "vote",
                     new[] { new MomentFace(who.Id, Join(you ? "you" : tie, "elected " + office)) }, around, "",
                     who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder")
-                { Why = next != null && w.Char(next.CharacterId) is { } lost ? MomentWords.Thread(w, who, lost) : "" });
+                { Why = next != null && w.Char(next.CharacterId) is { } lost ? MomentWords.Thread(w, who, lost) : "",
+                  Figures = Figs(("votes", c.Votes.ToString()), ("next best", next != null ? next.Votes.ToString() : ""), ("stood", (rivals.Count + 1).ToString())) });
             }
             else
             {

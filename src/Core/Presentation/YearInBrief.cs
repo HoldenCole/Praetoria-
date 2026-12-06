@@ -18,8 +18,11 @@ public sealed record BriefLine(string Kind, string Tone, string Text, string Tar
 /// </summary>
 public static partial class YearInBrief
 {
-    public const string Family = "The family", War = "War", Courts = "The courts", Senate = "The Senate", Works = "Works and worlds", Money = "Money", Other = "Besides";
-    public static readonly string[] Order = { Family, War, Senate, Courts, Works, Money, Other };
+    public const string Family = "The family", War = "War", Courts = "The courts", Senate = "The Senate", Works = "Works and worlds", Money = "Money", Other = "Besides",
+        People = "The people";
+    /// <summary>The sections in order. The people beyond the house (a death that touches you, a slight, who leads a house now) stand after the
+    /// Senate, not under Besides (the persona loop, round 2, B-01 and B-16).</summary>
+    public static readonly string[] Order = { Family, War, Senate, People, Courts, Works, Money, Other };
     /// <summary>Where the treasury stood when the year opened, and how it moved over the year: kept by the turn so the brief can say so.</summary>
     public static string OpenKey(string resource) => "year_open:" + resource;
     public static string DeltaKey(string resource) => "year_delta:" + resource;
@@ -243,7 +246,7 @@ public static partial class YearInBrief
         // what the house was told as the year turned: births, deaths, wars declared on it, attempts, tutors, illness, dues, dowries
         // the whole of the year: its own months as well as its turn (a company that left, a peace made by the head's own act); what the
         // Senate told the house in its months is said by the year's votes below (B-01, B-03)
-        var dead = w.Deaths.Where(d => d.Turn >= year).ToList();
+        var dead = w.Deaths.Where(d => d.Turn == year).ToList();   // dated with the year it is written under: told once, in its year (round 2, B-02)
         foreach (var n in w.NewsOfYear())
         {
             if (dead.Any(d => n.SubjectId == d.PersonId && n.Text.Contains("has died"))) continue;
@@ -262,7 +265,7 @@ public static partial class YearInBrief
         }
 
         // the seat passed: said first of all, since everything else in the year is read in its light
-        foreach (var s in w.Successions.Where(s => s.Turn >= year && s.HeirId == p.Id))
+        foreach (var s in w.Successions.Where(s => s.Turn == year && s.HeirId == p.Id))
             lines.Insert(0, new BriefLine(Family, "warn", $"{s.DeceasedName}, head of the house, {(s.Cause == "death" ? $"died at {s.DeceasedAge}" : "stepped down")}. You are head now, and what {(w.Char(s.DeceasedId)?.Sex switch { "female" => "she", "male" => "he", _ => "the old head" })} had begun in the year is yours to finish.", "dynasty:tree", s.DeceasedId, s.Cause == "death" ? YearMoments.HeadDies : 0));
 
         foreach (var m in w.Marriages.Where(m => m.Since == year).OrderBy(m => m.A, StringComparer.Ordinal))
@@ -319,6 +322,13 @@ public static partial class YearInBrief
         // the year's moments (YearMoments): a bad one makes the line that says it grave, and one that no line says yet is said here
         foreach (var m in YearMoments.For(w, content))
         {
+            // a death that changes your world: the line that says who leads the house now opens with who the dead were (round 2, B-01)
+            if (m.Kind == YearMoments.Fallen && w.Char(m.Subject) is { } fell && lines.FindIndex(l => l.Kind == People && l.Text.StartsWith(fell.Name + " is dead, and ", StringComparison.Ordinal)) is int led and >= 0)
+            {
+                string rest = lines[led].Text; int stop = rest.IndexOf(". ", StringComparison.Ordinal);
+                lines[led] = lines[led] with { Text = m.Line + (stop >= 0 ? rest[(stop + 1)..] : ""), PersonId = m.Subject, Grave = Math.Max(lines[led].Grave, m.Weight) };
+                continue;
+            }
             int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || l.Text == m.Line);
             if (at >= 0) { if (m.Bad) lines[at] = lines[at] with { Grave = Math.Max(lines[at].Grave, m.Weight) }; }
             else lines.Add(new BriefLine(m.Section, m.Tone, m.Line, m.Target, m.Subject, m.Bad ? m.Weight : 0));
@@ -436,6 +446,6 @@ public static partial class YearInBrief
     private static string KindOf(string target)
     {
         string head = target.Split(':')[0];
-        return head switch { "dynasty" or "character" or "you" => Family, "military" or "galaxy" or "fleet" => target.StartsWith("galaxy") ? Works : War, "senate" or "laws" => Senate, "exchange" or "planets" or "worlds" => Works, "house" => target.Contains("ledger") || target.Contains("purse") ? Money : Family, _ => Other };
+        return head switch { "person" => People, "dynasty" or "character" or "you" => Family, "military" or "galaxy" or "fleet" => target.StartsWith("galaxy") ? Works : War, "senate" or "laws" => Senate, "exchange" or "planets" or "worlds" => Works, "house" => target.Contains("ledger") || target.Contains("purse") ? Money : Family, _ => Other };
     }
 }

@@ -453,7 +453,7 @@ public sealed class DynastySystem
         if (world.Protagonist is { } mine && c.HouseId == mine.HouseId && c.Id != mine.Id)
         {
             /* the death as a report: what it left empty, each with the place it is filled, and what they had and whose it is now */
-            var rec = new DeathRecord { Turn = world.Turn, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
+            var rec = new DeathRecord { Turn = world.YearOfRecord, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
             // only the house's own posts are left empty for you to fill: a world or a fleet of another house that they served names its own (the persona playtest, round 2, M-09)
             foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id && h.OwnerId == mine.HouseId).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
             foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
@@ -548,7 +548,7 @@ public sealed class DynastySystem
         world.WorldCounters["generation"] = world.Counter("generation") + 1;
         world.Successions.Add(new SuccessionRecord
         {
-            Turn = world.Turn, Generation = world.Counter("generation"),
+            Turn = world.YearOfRecord, Generation = world.Counter("generation"),
             DeceasedId = previous?.Id ?? "", DeceasedName = previous?.Name ?? "", DeceasedAge = previous?.Age ?? 0,
             Cause = previous == null ? "death" : previous.Alive ? "abdication" : previous.HouseId != heir.HouseId ? "adoption" : "death",
             HeirId = heir.Id, HeirName = heir.Name, HeirAge = heir.Age,

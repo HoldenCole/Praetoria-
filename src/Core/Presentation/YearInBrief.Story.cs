@@ -25,6 +25,7 @@ public static partial class YearInBrief
         ("the seats", Seats),
         ("wars beyond", WarsBeyond),
         ("companies hired", CompaniesHired),
+        ("the people", PeopleLines),   // deaths of those with a tie to you, and the year's slights (round 2, B-01, B-16; YearInBrief.People.cs)
     };
 
     // ---------------- the seats ----------------

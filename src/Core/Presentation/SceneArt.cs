@@ -83,6 +83,8 @@ public static class SceneArt
         YearMoments.Consul => "consuls",
         YearMoments.Act => "senate",
         YearMoments.Enemy => "funeral-3",
+        YearMoments.Fallen => "funeral-2",   // a death that changes your world (round 2, B-01)
+        YearMoments.BenchLed => "senate",   // the lead of a bench won (round 2, B-17)
         YearMoments.Ambition => "ambition",
         _ => "dispatch",
     };
@@ -105,6 +107,8 @@ public static class SceneArt
         YearMoments.Consul => new[] { "consuls", "election-3", "senate" },
         YearMoments.Act => new[] { "senate", "election-2", "consuls" },
         YearMoments.Enemy => new[] { "funeral-3", "intrigue", "funeral-2" },
+        YearMoments.Fallen => new[] { "funeral-2", "audience", "funeral-3" },
+        YearMoments.BenchLed => new[] { "senate", "election-2", "consuls" },
         YearMoments.Ambition => new[] { "ambition", "audience", "honours-2" },
         _ => new[] { ForMoment(kind) },
     };
