@@ -17,10 +17,15 @@ public static class Said
     public const string ChargeProved = "charge_proved", ChargeProvedWho = "charge_proved_who", ChargeProvedHouse = "charge_proved_house", KinMade = "kin_made",
         Wants = "wants", WhipMotion = "whip_motion", Corner = "corner_good", CornerUse = "corner_use", Skimmer = "skimmer_world", Crash = "crash_good",
         SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed", DamagesPaid = "damages_paid";
+    /// <summary>The Imperial court's reports (ImperialCourt, round 2, F-01 and F-05): the consort at the monarch's shoulder, the monarch's
+    /// regard of you, the place at court offered and the one after it, the rival's whisper, the proscription's list and your tie to the name on it.</summary>
+    public const string CourtConsort = "court_consort", CourtRegard = "court_regard", CourtPlace = "court_place", CourtNext = "court_next",
+        CourtRival = "court_rival", CourtList = "court_list", CourtTie = "court_tie";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
-        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid };
+        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
+          CourtConsort, CourtRegard, CourtPlace, CourtNext, CourtRival, CourtList, CourtTie };
 
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {

@@ -60,6 +60,11 @@ public sealed class War
     public string TermsBy { get; set; } = "";
     /// <summary>A war of the march on the capital (docs/CAESAR.md): it ends with the civil war, and is told in its words.</summary>
     public bool Civil { get; set; }
+    /// <summary><see cref="HouseA"/> did not declare it of its own will: the Reach, or the throne, sent its fleets against a region that
+    /// left (docs/BREAKAWAY.md). No truce is broken by it, and the player is not told "you declared war" (round 2, F-08).</summary>
+    public bool Sent { get; set; }
+    /// <summary><see cref="HouseA"/> is in arms against the throne, which <see cref="HouseB"/> holds: it will not bend the knee (round 2, F-08).</summary>
+    public bool Rebel { get; set; }
 }
 
 /// <summary>One year of a war, as it is written down when the year turns: the battles and who won them, the hulls each side lost

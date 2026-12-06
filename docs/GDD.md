@@ -66,7 +66,7 @@ The individual's personal climb through an institution. Each heir starts a fresh
 
 **Career tracks** (each a ladder of ranks unlocking authority, contacts, and a flavor of decisions):
 - **Military:** cadet → officer → ship command → fleet command → Grand Admiral. Decisions: battles, deployments, loyalty-vs-orders.
-- **Stewardship / Economy:** administrator → governor → minister → Imperial Treasurer. Decisions: resource policy, corruption, megaprojects.
+- **Stewardship / Economy:** administrator → governor → minister → High Treasurer (Grand Intendant under the throne). Decisions: resource policy, corruption, megaprojects.
 - **Law / Politics:** clerk → magistrate → senator → consul. Decisions: legislation, trials, voting blocs, intrigue.
 - *[Later tracks]:* Intelligence/Espionage, Science/Exploration. (No church: the game has no religion, the owner, 2026-12-05.)
 

@@ -75,7 +75,7 @@
                     {
                         <div class="ui-kick">@pick.Group</div>
                         <h3 class="hb-def-t">@pick.Term</h3>
-                        <p class="hb-def-p">@pick.Means</p>
+                        <p class="hb-def-p">@Praetoria.Core.Systems.ImperialCourt.Means(G.World, pick.Id, pick.Means)</p>
                         @if (pick.Where.Length > 0 && OnGo.HasDelegate) { <button class="ui-btn sm hb-go" title="Close this and open the window where it is seen" @onclick="() => Open(pick.Where)">Seen in @Place(pick.Where)<Icon Name="chev" Tone="brass" Size="11" /></button> }
                     }
                 </div>
@@ -87,7 +87,7 @@
             <div class="hb-scroll" data-hb-lectures>
                 @foreach (var l in c.Academy.Lessons.OrderBy(l => l.Term))
                 {
-                    var (title, paras) = Praetoria.Core.Data.AcademyCatalog.Read(l, imperium);
+                    var (title, readParas) = Praetoria.Core.Data.AcademyCatalog.Read(l, imperium); var paras = Praetoria.Core.Systems.ImperialCourt.Lecture(G.World, l.Id, readParas);   // the throne's own record where it was taken in play (round 2, F-04)
                     <details class="ac-lesson" data-lecture="@l.Id"><summary><b>@title</b> <span class="muted small">term @l.Term</span></summary>
                         @foreach (var para in paras) { <p>@para</p> }
                     </details>

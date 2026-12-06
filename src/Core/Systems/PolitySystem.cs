@@ -77,6 +77,7 @@ public sealed class PolitySystem
     public static bool Joins(World w, House h, House leader)
     {
         if (h.Id == leader.Id || !Real(h) || !InReach(w, h.Id) || RegionSystem.CapitalHolder(w)?.Id == h.Id) return false;
+        if (w.IsImperium && ThroneSystem.Emperor(w)?.Id == h.Id) return false;   // nor the house on the throne, which does not leave its own Reach (round 2, F-08)
         if (h.PatronId == leader.Id) return true;
         if (Cowed(w, h, leader) && h.Id != w.Protagonist?.HouseId) return true;   // it is afraid to do otherwise (the player's house goes where its head says)
         int regard = Regard(w, h, leader);
@@ -347,13 +348,30 @@ public sealed class PolitySystem
     /// <summary>The Reach goes to war to bring a state, or a region that has gone over to one, back.</summary>
     private void SendTheFleets(World w, Polity p, House leader, IReadOnlyList<House> others, string regionName)
     {
-        var chair = RegionSystem.CapitalHolder(w); p.WarSince = w.Turn; p.Recognised = 0;
-        p.Foes = w.Houses.Values.Where(h => Real(h) && InReach(w, h.Id) && h.Id != chair?.Id && FleetSystem.StrengthOf(w, h.Id) > 0)
+        p.WarSince = w.Turn; p.Recognised = 0; p.Foes = SentFoes(w);
+        foreach (var foe in p.Foes) Send(w, foe, leader.Id);
+        for (int i = 0; i < others.Count && p.Foes.Count > 0; i++) if (others[i].Id != leader.Id) Send(w, p.Foes[i % p.Foes.Count], others[i].Id);
+        w.Log($"{(w.IsImperium ? "The throne" : "The Reach")} will not have it. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} are sent to bring {regionName} back.");
+    }
+
+    /// <summary>The houses the Reach sends against a region that has left it: the chair first (under a throne, the throne's own house),
+    /// then the three strongest of the rest (docs/BREAKAWAY.md).</summary>
+    private static List<string> SentFoes(World w)
+    {
+        var chair = w.IsImperium && ThroneSystem.Emperor(w) is { } throne ? throne : RegionSystem.CapitalHolder(w);
+        var foes = w.Houses.Values.Where(h => Real(h) && InReach(w, h.Id) && h.Id != chair?.Id && FleetSystem.StrengthOf(w, h.Id) > 0)
             .OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).Take(3).Select(h => h.Id).ToList();
-        if (chair != null && InReach(w, chair.Id)) p.Foes.Insert(0, chair.Id);
-        foreach (var foe in p.Foes) _fleets.DeclareWar(w, foe, leader.Id);
-        for (int i = 0; i < others.Count && p.Foes.Count > 0; i++) if (others[i].Id != leader.Id) _fleets.DeclareWar(w, p.Foes[i % p.Foes.Count], others[i].Id);
-        w.Log($"The Reach will not have it. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} are sent to bring {regionName} back.");
+        if (chair != null && InReach(w, chair.Id)) foes.Insert(0, chair.Id);
+        return foes;
+    }
+
+    /// <summary>One house sent against one of a state's: the Reach sends it, so it breaks no truce of its own and is not told it declared
+    /// anything; and under a throne the throne's war is with a rebel, in arms against it (round 2, F-08: "'You declared war on House
+    /// Brannock', '...House Strand', '...House Pell'. I declared none of them").</summary>
+    private void Send(World w, string foe, string houseId)
+    {
+        if (w.IsImperium && ThroneSystem.Emperor(w)?.Id == foe) _fleets.DeclareWar(w, houseId, foe, rebel: true);
+        else _fleets.DeclareWar(w, foe, houseId, sent: true);
     }
 
     private static uint Hash(string s) { uint h = 2166136261; foreach (char ch in s) h = (h ^ ch) * 16777619; return h; }
@@ -406,8 +424,8 @@ public sealed class PolitySystem
         {
             if (p.Recognised > 0) { w.Log($"{house.Name} goes over to {p.Name}. It has no seat in the Senate from today."); return false; }
             // a state still fighting: the house joins its war
-            foreach (var foe in p.Foes) _fleets.DeclareWar(w, foe, house.Id);
-            w.Log($"{house.Name} goes over to {p.Name} in the middle of its war, and is at war with the Reach from today."); return true;
+            foreach (var foe in p.Foes) Send(w, foe, house.Id);
+            w.Log($"{house.Name} goes over to {p.Name} in the middle of its war, and is at war with {(w.IsImperium ? "the throne" : "the Reach")} from today."); return true;
         }
         p.Regions.Add(regionId);
         w.Log($"{house.Name} takes {region.Name} out of the Reach and into {p.Name}." + (backers.Count > 0 ? $" {string.Join(", ", backers.Select(b => b.Name))} {(backers.Count == 1 ? "goes" : "go")} with it." : ""));
@@ -596,14 +614,12 @@ public sealed class PolitySystem
     /// <summary>The Reach goes back for a state it once recognised. It is a war of independence again, on the same terms.</summary>
     public void Reconquer(World w, Polity p)
     {
-        var mine = w.Protagonist?.HouseId; var chair = RegionSystem.CapitalHolder(w); var ruler = w.House(p.HeadHouseId);
+        var mine = w.Protagonist?.HouseId; var ruler = w.House(p.HeadHouseId);
         p.Recognised = 0; p.TreatyUntil = 0; p.WarSince = w.Turn; p.Reconquests++; p.Temper = Math.Max(1, ruler != null && p.Regions.Count > 0 ? Temper(w, ruler, p.Regions[0]).temper : 1);
-        p.Foes = w.Houses.Values.Where(h => Real(h) && InReach(w, h.Id) && h.Id != chair?.Id && FleetSystem.StrengthOf(w, h.Id) > 0)
-            .OrderByDescending(h => FleetSystem.StrengthOf(w, h.Id)).ThenBy(h => h.Id, StringComparer.Ordinal).Take(3).Select(h => h.Id).ToList();
-        if (chair != null && InReach(w, chair.Id)) p.Foes.Insert(0, chair.Id);
+        p.Foes = SentFoes(w);
         var members = p.Members.OrderByDescending(id => id == p.HeadHouseId).ThenBy(id => id, StringComparer.Ordinal).ToList();
-        foreach (var foe in p.Foes) _fleets.DeclareWar(w, foe, p.HeadHouseId);
-        for (int i = 1; i < members.Count && p.Foes.Count > 0; i++) _fleets.DeclareWar(w, p.Foes[i % p.Foes.Count], members[i]);
+        foreach (var foe in p.Foes) Send(w, foe, p.HeadHouseId);
+        for (int i = 1; i < members.Count && p.Foes.Count > 0; i++) Send(w, p.Foes[i % p.Foes.Count], members[i]);
         w.WorldCounters["reconquests"] = w.Counter("reconquests") + 1;
         if (p.Members.Contains(mine ?? "")) Mark(w, ReconquestFlag);
         w.Log($"The Reach comes back for {p.Name}. {string.Join(", ", p.Foes.Select(id => w.House(id)?.Name ?? id))} are sent. The treaty is so much paper.");

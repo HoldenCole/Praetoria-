@@ -663,3 +663,14 @@
 /* G-18: a folded fleet card says its readiness and supply on its one line; opened, its meters say them */
 .mil-fleet .mf-rs b { font-weight: 600; color: var(--ink); } .mil-fleet .mf-rs b.ui-down { color: var(--bad); }
 .mil-fleet.open .mf-rs { display: none; }
+/* the throne's war powers (round 2, F-14): ThroneWarPanel.razor, the Throne tab */
+.thr-powers .thr-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: .8rem; align-items: center; padding: .5333rem var(--g-r) .5333rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.045); }
+.thr-powers .thr-row.solo { grid-template-columns: minmax(0, 1fr); border-bottom: 0; }
+.thr-powers .thr-main { display: flex; flex-direction: column; gap: .1333rem; min-width: 0; }
+.thr-powers .thr-main b { color: var(--ink); font-weight: 600; }
+.thr-powers .thr-main small { font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-mute); }
+.thr-powers .thr-act { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.thr-powers .thr-pick { min-width: 12rem; }
+.thr-powers .thr-say { margin: .5333rem var(--g-r) .2667rem var(--g-l); font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
+.thr-link { margin: 0 var(--g-r) .4rem var(--g-l); }
+@media (max-width: 640px) { .thr-powers .thr-row { grid-template-columns: 2rem minmax(0, 1fr); } .thr-powers .thr-act { grid-column: 2; justify-content: flex-start; } .thr-powers .thr-pick { min-width: 0; flex: 1 1 100%; } }

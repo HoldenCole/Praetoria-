@@ -188,6 +188,7 @@ Only these resolve. Anything else is left intact **and flagged by the validator*
 | `{role.house}` | the character's house name |
 | `{role.rank}` | the character's career rank (number) |
 | `{role.rankName}` | the rung's name from `/content/careers` ("Lieutenant"); falls back to the number |
+| `{role.monarch}` | "Emperor" or "Empress", by the person's sex: for the one on the throne ("the {sovereign.monarch}'s Commission") |
 | `{role.title}` | the house's rung by the era's name ("Prefect" in the Republic, "Baron" under the Imperium) |
 | `{role.he}` `{role.him}` `{role.his}` `{role.hers}` `{role.himself}` | he, him, his, his, himself for a man; she, her, her, hers, herself for a woman. `his` stands before a noun ("{kin.his} claim"); `hers` stands alone ("it is {kin.hers}") |
 | `{role.He}` `{role.Him}` `{role.His}` `{role.Hers}` `{role.Himself}` | the same with a capital, to open a sentence |
@@ -226,6 +227,10 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
 | `skimmed` (with `@role`) | what that person has kept of the house's accounts and over how long ("1,200 credits in four years") | live |
 | `damages_paid` | what a suit the house won or lost paid: all ("Damages of 1,500 credits have been paid over"), part, or nothing, for an empty treasury | live, from the last ruling |
+| `court_consort`, `court_regard` | the monarch's consort, or the empty dais; the monarch's regard of you | kept by the court (`ImperialCourt`) |
+| `court_place`, `court_next` | the place at court a commission offers; the place after it and the regard it is given at | kept by the court |
+| `court_rival` | what the rival at court is saying of your house | kept by the court |
+| `court_list`, `court_tie` | the proscription's list, with its names; how you know the name at your gate | kept by the court |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 
@@ -862,7 +867,7 @@ amass_a_fortune, become_legend`.
 Now **data**: `/content/careers/careers.json` (§4e) names each rung and caps `advanceCareer` at the top.
 `careerTrack` ∈ `military, stewardship, law`; the locked ladders:
 - **Military:** 0 Cadet → 1 Ensign → 2 Lieutenant → 3 Commander → 4 Captain → 5 Admiral → 6 Grand Admiral
-- **Stewardship:** 0 Clerk → 1 Administrator → 2 Governor → 3 Minister → 4 Imperial Treasurer
+- **Stewardship:** 0 Clerk → 1 Administrator → 2 Governor → 3 Minister → 4 High Treasurer (under the throne, Grand Intendant)
 - **Law/Intrigue:** 0 Aspirant → 1 Advocate → 2 Judge → 3 Justice → 4 High Justice
 → *Give me: final track list + the rung name for each rank index (so the UI/log can name them).*
 
@@ -949,7 +954,7 @@ TITLES     landless knight baron count duke archduke emperor   (§13 ladder ids)
 OPS        eq neq lt lte gt gte   (== != < <= > >=)
 BONDS      none | blood | sworn | marriage
 TRAIT KIND nature | aptitude | any
-TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.title} {role.rel|Rel} {role.want}
+TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.monarch} {role.title} {role.rel|Rel} {role.want}
            {role.he|him|his|hers|himself} {role.He|Him|His|Hers|Himself} {era:A|B} {years:counter}   (role = self or a declared role)
 WORDS      a name in full once, then first or he/she · a named person is never they · reports say you, logs say {self.name}
 REFUSED    a {role.name} twice in a string · stress (say strain) · county outside {era:..|county} · of age as a death · American spelling

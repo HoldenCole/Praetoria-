@@ -112,6 +112,19 @@ public sealed partial class NationSystem
         LoseWar(w, n, d, $"{house.Name}, {part}, accepted the peace");
     }
 
+    /// <summary>The throne makes peace for the Reach (round 2, F-14): no vote, and no year for the fleets to answer. A war lost is lost on
+    /// the terms the Beyond tab and the chair's box show (<see cref="LossTerms"/>); any other is made on the best terms the tally allows.
+    /// Not a house's own war.</summary>
+    public static void ThronePeace(World w, NationCatalog catalog, string nationId, string how)
+    {
+        var n = w.Nation(nationId); var d = catalog.Def(nationId); if (n == null || d == null || !n.AtWar || n.WarOf.Length > 0) return;
+        if (ThroneWar.Lost(n, d)) { LoseWar(w, n, d, how); return; }
+        w.WorldFlags.Add("foreign_peace"); Bump(w, PeaceMadeCounter, n); Mark(w, "peace_made", n); n.Disposition = Math.Min(100, n.Disposition + PeaceRegard);
+        w.Log($"{how}: the peace with {d.Name} is made.");
+        Unforced(w, n, d);
+        EndWar(w, n, d);
+    }
+
     /// <summary>The war lost: the chair pays (or the Reach pays tribute, or what the nation holds is ceded), and the line says who paid,
     /// how much, and why the war counted as lost.</summary>
     private static void LoseWar(World w, Nation n, NationDef d, string said = "")

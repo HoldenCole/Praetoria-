@@ -69,6 +69,7 @@ public static class ProfileProjection
         string station = nd != null && nation!.Ruler?.CharacterId == c.Id ? NationSystem.Styled(nd, nation.Ruler, true).Replace(" " + c.Name, "") + " of " + nd.Name
             : nd != null && nation!.Commander?.CharacterId == c.Id ? nd.CommanderTitle + " of " + nd.Name
             : c.Age < DynastySystem.AgeOfMajority ? "A child of " + (house?.Name ?? "no house")
+            : ImperialCourt.IsMonarch(w, c) ? ImperialCourt.Station(w, c, rank) + " of the Reach"   // the throne first, the service second (round 2, F-03)
             : rank != null && track.Length > 0 ? $"{rank} in {track}" : "Of " + (house?.Name ?? "no house") + ", with no service";
         var offices = w.Offices.Where(o => o.CharacterId == c.Id).Select(o => content.Offices.Def(o.OfficeId)?.Name ?? o.OfficeId).OrderBy(x => x, StringComparer.Ordinal).ToList();
         if (head && !foreign) offices.Insert(0, "Head of " + house!.Name);

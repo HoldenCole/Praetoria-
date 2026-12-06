@@ -146,6 +146,7 @@
         new("wars", "Wars", "crossed-sabres", m.Wars.Count > 0 ? m.Wars.Count.ToString() : freshBattles > 0 ? freshBattles.ToString() : "", m.Wars.Count > 0 || freshBattles > 0, Hidden: warsEmpty && !atWar && _view != "wars", Tip: "The wars you are in, their terms of peace and the campaign; every year of every war, standing and ended, and every battle fought"),
         new("general", "General", "laurels", Tip: "The general and the Senate: the general's sway, whose the crews are, a triumph, and the line"),
         new("service", "Service", "rally-the-troops", asks > 0 ? asks.ToString() : "", asks > 0, Hidden: serviceEmpty && _view != "service", Tip: "A command by service: a fleet your house does not own, or one of yours under another's commander"),
+        new("throne", "Throne", "crown", Hidden: ThroneWar.Throne(w, p) == null, Tip: "The throne's war powers: war and peace for the Reach, the levies, and the admirals of the Reach's squadrons"),   // round 2, F-14
         new("abroad", "Beyond", "world", warAbroad != null ? "1" : nations.Count.ToString(), warAbroad != null, Hidden: nations.Count == 0, Tip: "Beyond the Reach: " + (warAbroad != null ? "war with " + warAbroad.Name : Counted.Of(nations.Count, "nation")) + ", each come through its march on the rim")
     };
 }
@@ -161,6 +162,7 @@
     <div class="ui-wbody fades mil-body">
     @if (_view == "general") { <CaesarPanel /> }
     else if (_view == "service") { <ServicePanel /> }
+    else if (_view == "throne") { <ThroneWarPanel /> }
     else if (_view == "wars" && _warPage.Length > 0 && WarLedger.History(w, house.Id) is var ph && ph.own.Concat(ph.others).FirstOrDefault(x => WarKey(x) == _warPage) is { } paged)
     {
         /* a war's page, opened from its row (round 2, H-01) */
@@ -349,6 +351,7 @@
         string abroadStory = nations.Count == 0 ? "No nation lies beyond the rim." : warBeyond != null ? $"{(warOfOther != null ? $"{G.World!.House(warOfOther)?.Name ?? warOfOther}, not your house, is at war with {warBeyond.Name} on its own account" : ownWar ? $"Your house is at war with {warBeyond.Name} on its own account" : $"The Reach is at war with {warBeyond.Name}")}: the tally stands {warBeyond.ScoreReach} to {warBeyond.ScoreNation}; {warBeyond.Threshold} ahead wins it, and {(warBeyond.LosesAt > 0 ? warBeyond.LosesAt : warBeyond.Threshold)} behind loses it."
             : $"{Counted.Of(nations.Count, "nation")} lie beyond the rim, and the Reach is at war with none. Each comes through its march; the Senate makes war, and houses send fleets.";
         <p class="ui-lede mil-lede @(warBeyond != null ? "bad" : "")">@Bold(abroadStory)</p>
+        @if (ThroneWar.Throne(w, p) != null) { <div class="mf-row thr-link"><button class="ui-link" data-throne-link="1" @onclick='() => _view = "throne"'>From the throne you declare war and make peace for the Reach, without the Senate: see Throne<Icon Name="chev" Size="11" Class="flat" /></button></div> }
         <div class="panel abroad mil-abroad">
             @if (warBeyond != null)
             {
@@ -990,7 +993,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "military:service", "military:abroad", and the old names still land
     protected override void OnParametersSet()
     {
-        if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "battles" => "wars", "navies" => "near", "deck" or "near" or "wars" or "general" or "service" or "abroad" => Tab, _ => "deck" };
+        if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) _view = Tab switch { "battles" => "wars", "navies" => "near", "deck" or "near" or "wars" or "general" or "service" or "abroad" or "throne" => Tab, _ => "deck" };
             // "military:admiral" (the ambition's Go there, C18): the fleets, with the list of who may be given the first of them open
             if (Tab == "admiral" && G.Court().Fleets.FirstOrDefault(x => G.World?.Fleets.GetValueOrDefault(x.Id) is { LevyOf.Length: 0, HiredFrom.Length: 0 }) is { } first) { _drawer.Clear(); _drawer[first.Id] = "admiral"; } }
     }

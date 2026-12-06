@@ -57,7 +57,7 @@ public static partial class YearMoments
         War = "war", Battle = "battle", Siege = "siege", WorldLost = "world_lost", SeatLost = "seat_lost", RankLost = "rank_lost", Suit = "suit",
         PeaceBroken = "peace_broken";
     /// <summary>Every kind, in the order a tie in weight is broken (the big moments of YearMoments.Big.cs among them).</summary>
-    public static readonly string[] Kinds = { Succession, Death, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Consul, RankWon, Act, Marriage, Enemy, Ambition,
+    public static readonly string[] Kinds = { Succession, Death, Reign, Knife, War, PeaceBroken, WarLost, WarWon, WarOver, Battle, SeatLost, Consul, RankWon, Act, Marriage, Enemy, Ambition,
         Birth, RankLost, WorldLost, Friend, Election, Verdict, Siege, Suit, OfAge };
     /// <summary>At most this many moments of a year are opened as cards; the rest stay lines in the year in brief.</summary>
     public const int MaxCards = 3;
@@ -76,6 +76,7 @@ public static partial class YearMoments
         if (head == null || house == null || w.InAcademy || w.IsDynastyDead || w.Turn <= 1) return list;
         int year = w.Turn - 1;
         Deaths(w, head, house, year, list);
+        Court(w, head, house, year, list);   // the new reign, after the death that made it (YearMoments.Court.cs; round 2, F-06)
         Births(w, head, house, list);
         Weddings(w, head, house, year, list);
         OfAgeNow(w, content, head, house, list);
@@ -218,10 +219,20 @@ public static partial class YearMoments
     {
         // the year the declaration is written under: one declared as the year turned is the year that ended's, and is shown once, as
         // the next year opens (the persona playtest, B-04: a war declared on you is a card every time, in its year)
-        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.HouseB == house.Id && x.HouseA != house.Id))
+        // not a war of the march on the capital, which is one card however many houses stood in it (round 2, F-08)
+        foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.HouseB == house.Id && x.HouseA != house.Id && !x.Civil))
         {
             if (w.House(war.HouseA) is not { } foe) continue;
             var foeHead = Economy.HeadOf(w, foe);
+            if (war.Rebel)   // a house in arms against the player's throne is a rebel: it declared nothing at the door
+            {
+                list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "In arms against the throne", $"{foe.Name} will not bend the knee",
+                    $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} will not bend the knee: the house is in arms against the throne, with {FleetSystem.DeclaredSays(w, war, house.Id)}.{HeadNowSays(w, foe)}",
+                    "To arms", "crossed-sabres", Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
+                    foe.Id, YearInBrief.War, "warn", $"{foe.Name} will not bend the knee: it is in arms against the throne.", "military")
+                { When = war.Since * 10 + 5 });
+                continue;
+            }
             // a war from the same house within ten years of a peace with it is not a fresh declaration: the peace did not hold (B-08)
             var broken = w.PastWars.Where(x => x != war && x.Between(house.Id, foe.Id) && x.Ended > 0 && x.Ended <= war.Since && war.SinceYear - x.EndedYear <= PeaceHeldYears)
                 .OrderByDescending(x => x.Ended).FirstOrDefault();
@@ -357,7 +368,7 @@ public static partial class YearMoments
     {
         if (!w.WorldCounters.TryGetValue(YearInBrief.LastKey("open", YearInBrief.RankKey), out int was) || !w.WorldCounters.TryGetValue(YearInBrief.OpenKey(YearInBrief.RankKey), out int now) || now == was) return;
         if (w.Successions.Any(s => s.Turn >= year && s.Cause == "adoption")) return;   // another house took up the banner: its rank was never this one's
-        if (now > was) { RankRose(w, content, head, house, was, now, list); return; }   // a rank won (YearMoments.Big.cs)
+        if (now > was) { RankRose(w, content, head, house, year, was, now, list); return; }   // a rank won (YearMoments.Big.cs)
         string wasName = content.Titles.NameOf(Progression.Title.OfRank(was), w.Era), nowName = now > 0 ? content.Titles.NameOf(Progression.Title.OfRank(now), w.Era) : "";
         bool last = w.Wars.Concat(w.PastWars).SelectMany(x => x.Years.Where(y => y.Turn == w.Turn)).SelectMany(y => y.Changed).Any(c => c.FromId == house.Id && c.Seat);
         string fell = now > 0 ? $"holds the rank of {nowName} at its end" : "holds no rank at its end";

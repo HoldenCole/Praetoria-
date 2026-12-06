@@ -84,6 +84,7 @@ public static class SceneArt
         YearMoments.Act => "senate",
         YearMoments.Enemy => "funeral-3",
         YearMoments.Ambition => "ambition",
+        YearMoments.Reign => "audience",
         _ => "dispatch",
     };
 

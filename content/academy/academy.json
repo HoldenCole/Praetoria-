@@ -668,6 +668,20 @@
           "where": "senate"
       },
       {
+          "id": "the_imperium",
+          "group": "The Reach's past",
+          "term": "The Imperium",
+          "means": "The Reach under a throne. Twenty years before the Imperial Court opens, Gaius Aurelian came home from the rim with a fleet that would not disband and held the capital's orbit, and the Senate, rather than fight, named him Emperor and voted him every office of the Reach. House Sabran and House Ilvane, which had stood against him, were proscribed: their heads fled the Reach and their worlds went to the throne's friends. The Senate kept its seats, its vote by weight and its Acts: it advises, and the throne confirms or strikes what it carries.",
+          "where": "senate"
+      },
+      {
+          "id": "the_emperor",
+          "group": "The Reach's past",
+          "term": "The Emperor",
+          "means": "The head of the house that holds the throne: the Emperor, or the Empress. The throne holds every office of the Reach, commands its squadrons, declares its wars and makes its peace, calls the great houses' levies, and gives rank and places at court; the Senate advises. Under the Signed Hand the Emperor signs like anyone else. The throne passes with the headship of its house, and a new reign starts its favour afresh.",
+          "where": "senate"
+      },
+      {
           "id": "signed_hand",
           "group": "The Reach's past",
           "term": "The Signed Hand",
@@ -698,8 +712,9 @@
         "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, the consulship and its nominees."
       ],
       "imperiumFull": [
-        "The Reach is an Imperium. One house holds the throne and with it every office of the Reach, the two consulships among them: the fleet, the purse and the order of business are the Emperor's. No consul is elected, and no election is held.",
-        "The Senate still sits and still votes by weight: a house's influence in the chamber, its title, the Emperor's favour. Motions still come before it: censure, recognition, a levy, relief for a lawless region, peace imposed on a war, an embargo, an Act that changes the law everywhere, war beyond the Reach. A motion sits on the docket for a year and is voted at the end of the next.",
+        "The Reach is an Imperium. Twenty years ago Gaius Aurelian came home from the rim with a fleet that would not disband and held the capital's orbit; the Senate, with his guns over the chamber, named him Emperor and voted him every office of the Reach. House Sabran and House Ilvane, which had stood against him, were proscribed: their heads fled the Reach, their worlds went to the throne's friends, and neither name sits in the Senate now. His son Octavian holds the throne today.",
+        "One house holds the throne and with it every office of the Reach: the fleet, the purse and the order of business are the throne's. There are no consuls: the consulships ended with the Republic, no consul is elected, and no election is held.",
+        "The Senate kept its seats, its vote by weight and its Acts, and it advises: what it carries goes to the throne, which confirms it or strikes it. It grants no powers, commissions nobody and votes no triumphs: honours and commands are the throne's. Motions still come before it: censure, recognition, a levy, relief for a lawless region, peace imposed on a war, an embargo, an Act that changes the law everywhere, war beyond the Reach. A motion sits on the docket for a year and is voted at the end of the next.",
         "The parties remain as habits of voting: the Optimates for the throne and the old order, the Populares for the squares and the frontier, the Sword for the fleets, the Factors for trade. The Emperor's own law, the Imperial Edict, sets the throne's temper toward the houses: clemency or proscription.",
         "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, and who holds the throne."
       ]
@@ -722,7 +737,7 @@
         "Two ladders matter, and they are different things. A house has a title, which outlives everyone in it. A person has a career, which starts again with every generation.",
         "Under the Imperium a house's title is noble: Knight, Baron, Count, Duke, Archduke, and the throne itself. A title can be taken three ways: by force, by merit (petitioning the throne), or by blood and marriage (pressing a claim).",
         "Legitimacy is the measure of how much title a house can carry. Each rung has a requirement. You may hold a title above your legitimacy, but the gap breeds instability every year until your standing catches up. Merit raises legitimacy cleanly; force does not raise it at all.",
-        "A career is one of three services. The Imperial Navy runs from Cadet to Grand Admiral, the Imperial Administration from Clerk to Imperial Treasurer, the Imperial Courts from Aspirant to Lord Justice. Rank in a service opens doors: a Commander may lead from the flag, and the hulls a commander can lead without strain grow with every rung.",
+        "A career is one of three services. The Imperial Navy runs from Cadet to Grand Admiral, the Imperial Administration from Clerk to Grand Intendant, the Imperial Courts from Aspirant to Lord Justice. Rank in a service opens doors: a Commander may lead from the flag, and the hulls a commander can lead without strain grow with every rung.",
         "A house that grows too strong is noticed. The other houses read your threat and, past a point, form a coalition against you; past that, the throne itself asks whose strength yours is."
       ]
     },

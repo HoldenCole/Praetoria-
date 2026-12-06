@@ -80,6 +80,58 @@ public sealed partial class SenateSystem
     public static string VoiceBench(World w, Careers.CareerCatalog careers) => careers.RankName("law", ProposerLawRank, w.Era) ?? "Judge";
     /// <summary>Who the Senate hears under a throne, for a refusal where no catalog is to hand: the title by its plain style, and the
     /// bench's rank as content/careers names it at <see cref="ProposerLawRank"/>.</summary>
+    /// <summary>Why the Senate under a throne does not move this kind of motion, or null (the persona playtest, round 2, F-10: "Petition for a
+    /// rank ... Emergency powers ... thrown out; consuls proclaim edicts"): it still sits and votes by weight, and its Acts, censures and
+    /// petitions go to the throne as advice, which the monarch confirms or strikes (<see cref="ThroneWord"/>); but it grants no powers, it
+    /// commissions nobody, it has no consuls to recall, and honours and commands are the throne's.</summary>
+    public static string? ThroneBars(World w, string kind) => !w.IsImperium ? null : kind switch
+    {
+        "emergency" or "for_life" => "a throne stands: the Senate grants no powers over it",
+        "commission" => "the throne holds the offices of the Reach: the Senate commissions nobody",
+        RecallConsulKind => "a throne stands, and the Reach has no consuls",
+        "triumph" or "recall" or "absence" => "under a throne honours and commands are the throne's to give",
+        _ => null,
+    };
+
+    /// <summary>The throne's word on a motion the Senate has carried under it (round 2, F-10): "" in the Republic, else confirmed, struck,
+    /// or waiting on the player, when the player holds the throne.</summary>
+    public const string Confirmed = "confirmed", StruckDown = "struck", Awaits = "awaits";
+    /// <summary>The monarch's regard of the house a motion would raise (its mover, or the house a petition is for) below which an advice is
+    /// struck: the throne confirms what it has no reason to refuse.</summary>
+    public const int StrikeBelow = -20;
+    /// <summary>What the throne says to a motion the Senate carried: confirmed, struck, or (the player on the throne) waiting on the player.
+    /// A motion that strikes at the throne's own house is struck; one the throne's house moved is confirmed; else by the monarch's regard
+    /// of the mover's head, or of the head of the house a petition for a rank is for.</summary>
+    public string ThroneWord(World w, Motion m, MotionDef def)
+    {
+        if (!w.IsImperium || ThroneSystem.Emperor(w) is not { } throne || Economy.HeadOf(w, throne) is not { } monarch) return Confirmed;
+        if (throne.Id == w.Protagonist?.HouseId) return Awaits;
+        if (m.ProposerHouseId == throne.Id) return Confirmed;
+        if (m.TargetId == throne.Id && def.Interest is "censure" or "embargo" or "breakup") return StruckDown;
+        var about = def.Rank && w.House(m.TargetId) is { } asks ? asks : w.House(m.ProposerHouseId);
+        return about != null && Economy.HeadOf(w, about) is { } head && Opinion.Of(w, monarch, head) < StrikeBelow ? StruckDown : Confirmed;
+    }
+
+    /// <summary>The player on the throne confirms or strikes the Senate's advice (ThroneAdviceCommand), or leaves it, and at the next count
+    /// the throne's silence confirms it. Done once.</summary>
+    public void ThroneAnswers(World w, Motion m, bool confirm, bool lapsed = false)
+    {
+        if (m.Throne != Awaits || _motions.Def(m.Kind) is not { } def) return;
+        string? mine = w.Protagonist?.HouseId; string text = m.Said.Length > 0 ? m.Said : Describe(w, m);
+        if (confirm)
+        {
+            m.Throne = Confirmed; Apply(w, m, def, mine);
+            w.Log(lapsed ? $"The throne said nothing to the Senate's advice, and silence confirms it: {text}" : $"The throne confirms the Senate's advice: {text}");
+        }
+        else
+        {
+            m.Throne = StruckDown; m.Passed = false;
+            if (def.Rank) TitleLadder?.Refused(w, m);
+            if (w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } mh && w.Protagonist is { } me && mh.Id != me.Id) RegardBook.Move(w, mh.Id, me.Id, -5, RegardBook.Vote, deed: $"Struck our {Counted.Lower(def.Name)} from the throne, year {w.Turn}.");
+            w.Log($"The throne strikes the Senate's advice: {text}");
+        }
+    }
+
     public static string ThroneHears(World w) => $"the Senate hears a house of the rank of {Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era)} or higher, or one with a Justice or higher at its head";
     /// <summary>How a house without a voice comes by one, each door named with the rank it asks: under a throne, by land or the bench;
     /// in the Republic, by any of the four doors.</summary>
@@ -710,6 +762,7 @@ public sealed partial class SenateSystem
         LadderSystem.ChairActs(w, this);   // the Speaker orders the docket and the presiding consul speaks from the chair (docs/LADDER.md, "The chair")
         // a motion the player gave their word on in a vote for a vote is counted first: their side of the bargain is judged before the vote
         // their house owes for it is given on the player's own motion at the same count (docs/events/votes.md, "Promises", round 2)
+        foreach (var waiting in w.Motions.Where(x => x.Throne == Awaits).ToList()) ThroneAnswers(w, waiting, confirm: true, lapsed: true);   // the throne's silence confirms last year's advice (round 2, F-10)
         WithdrawGone(w);   // a motion whose subject is gone is withdrawn, not counted (C-13)
         // the consul's own motion is heard first (D-01), then one a bargain was struck on, then one a committee's chair brought on first (C-26)
         var counted = Docket(w).Where(m => m.ProposedTurn < w.Turn).OrderBy(m => m.Consular ? 0 : 1).ThenBy(m => mine != null && w.VotePledges.Any(p => p.MotionId == m.Id && p.ByHouseId == mine && p.Bargain) ? 0 : 1).ThenBy(m => m.First ? 0 : 1).ToList();
@@ -727,7 +780,7 @@ public sealed partial class SenateSystem
         SenateActs.Legislate(w, this, mine);   // the chamber's own law: a repeal by the house a law hurts, or an Act of a bench's platform (docs/SENATE.md, "The Senate's law, enlarged")
         HouseholdSystem.BringUpstairs(w, this, mine);   // the chancellor asked to bring the next doubtful vote to the head first (the_chancellors_voice/ask_to_be_asked)
         // prune history
-        var resolved = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Skip(HistoryKept).ToList();
+        var resolved = w.Motions.Where(m => m.Resolved && m.Throne != Awaits).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Skip(HistoryKept).ToList();
         foreach (var m in resolved) w.Motions.Remove(m);
         WriteFlags(w, mine);
     }
@@ -815,18 +868,25 @@ public sealed partial class SenateSystem
         if (!IsPetition(m)) { string standingKey = "senate_standing:" + m.ProposerHouseId; w.WorldCounters[standingKey] = Math.Max(0, w.Counter(standingKey) + (m.Passed ? 1 : -1)); }
         if (PetitionEstate(m) is { } estate) Answer(w, m, estate, mine);
         string text = Describe(w, m); m.Said = text;   // in words as it stood at the count: an annulment keeps the edict's name (C-07)
+        ImperialCourt.Voted(w, m, mine, cast: !undeclared, close: Math.Abs(f - a) <= Math.Max(5, (f + a) / 10));   // the throne's thanks or anger at the player's vote on its own motion (round 2, F-01)
+        // under a throne the Senate advises: the monarch confirms or strikes what it carried, and the player on the throne is asked (F-10)
+        if (m.Passed && w.IsImperium) { m.Throne = ThroneWord(w, m, def); if (m.Throne == StruckDown) m.Passed = false; }
         if (m.Passed)
         {
             w.WorldCounters["motions_passed"] = w.Counter("motions_passed") + 1;
             w.WorldCounters["motions_passed:" + m.ProposerHouseId] = w.Counter("motions_passed:" + m.ProposerHouseId) + 1;
-            Apply(w, m, def, mine);
+            if (m.Throne != Awaits) Apply(w, m, def, mine);
             if (m.Kind == "censure" && w.House(m.TargetId) is { } censured)   // a censure weighs, for some years (C-18)
             {
                 w.WorldCounters[CensuredKey(censured.Id)] = w.Turn + CensureYears;
                 if (censured.Id == mine) w.Tell("warn", $"Your house is under the Senate's censure until year {w.Turn + CensureYears}: for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, your own bench keeps its distance from what you ask, and your oratory counts {CensureOratory} the less in the chamber.", "senate:chamber");
             }
             if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
-            w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}" : $"The Senate carries it, {f} to {a}: {text}");
+            w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}"
+                : m.Throne == Awaits ? $"The Senate advises it, {f} to {a}, and it waits on the throne's word: {text}"
+                : m.Throne == Confirmed && ImperialCourt.Monarch(w) is { } confirms ? $"The Senate advises it, {f} to {a}, and {ImperialCourt.Styled(w, confirms)} confirms it: {text}"
+                : $"The Senate carries it, {f} to {a}: {text}");
+            if (m.Throne == Awaits && mine != null) w.Tell("info", $"The Senate advises {Counted.Lower(Counted.The(def.Name))}, {f} to {a}: it waits on your word, to confirm it or strike it. Left alone, silence confirms it at the next count.", "senate:chamber");
         }
         else
         {
@@ -841,7 +901,8 @@ public sealed partial class SenateSystem
                 if (def.Interest == "emergency") EmergencySystem.GrantVoted(w, spared, w.House(m.ProposerHouseId), _offices, passed: false);
                 if (def.Interest == "for_life") EmergencySystem.ForLifeVoted(w, spared, passed: false);
             }
-            w.Log($"The Senate throws it out, {a} to {f}: {text}");
+            w.Log(m.Throne == StruckDown && ImperialCourt.Monarch(w) is { } strikes ? $"The Senate advises it, {f} to {a}, but {ImperialCourt.Styled(w, strikes)} strikes it: {text}" : $"The Senate throws it out, {a} to {f}: {text}");
+            if (m.Throne == StruckDown && mine != null && m.ProposerHouseId == mine && ImperialCourt.Monarch(w) is { } struck) w.Tell("warn", $"The Senate advised your {Counted.Lower(def.Name)}, {f} to {a}, but {ImperialCourt.Styled(w, struck)} struck it from the throne.", "senate:chamber", struck.Id);
         }
         if (def.Interest == "foreign_peace") SenatePeace.Counted(w, m);   // the mover who spoke against it pays, or is heard
     }
@@ -1041,7 +1102,7 @@ public sealed partial class SenateSystem
             }
             if (_motions.Def("foreign_peace") != null && WantedPeace(w, h) is { } quiet && !Stale(w, h.Id, "foreign_peace", quiet)) { Add(w, h.Id, "foreign_peace", quiet); w.WorldCounters["foreign_peace_moved"] = w.Counter("foreign_peace_moved") + 1; return; }
             if (_motions.Def("foreign_war") != null && WantedWar(w, h) is { } nation && !Stale(w, h.Id, "foreign_war", nation)) { Add(w, h.Id, "foreign_war", nation); w.WorldCounters["foreign_war_moved:" + nation] = w.Counter("foreign_war_moved:" + nation) + 1; return; }
-            if (_motions.Def("commission") != null)
+            if (_motions.Def("commission") != null && ThroneBars(w, "commission") == null)
                 foreach (var office in _offices.Defs.Where(o => !o.Elected).OrderBy(o => o.Id, StringComparer.Ordinal))
                 {
                     var holder = OfficeSystem.HolderHouse(w, office.Id); if (holder == h.Id || OfficeSystem.Candidate(w, office, h.Id) == null) continue;
@@ -1158,7 +1219,7 @@ public sealed partial class SenateSystem
         (LawDef law, LawOptionDef option)? best = null; int bestLean = 1;   // it must want it more than a shrug
         foreach (var law in Policies.Laws.Where(l => l.Scope == "senate").OrderBy(l => l.Id, StringComparer.Ordinal))
         {
-            if (PolicySystem.OnCooldown(w, PolicySystem.SenateHolder, law.Id) || w.Motions.Any(m => m.Open && m.LawId == law.Id)) continue;
+            if (PolicySystem.OnCooldown(w, PolicySystem.SenateHolder, law.Id) || w.Motions.Any(m => m.Open && m.LawId == law.Id) || SenateActs.Dormant(w, law.Id) != null) continue;   // a law on elections lies dormant under a throne (round 2, F-02)
             var cur = PolicySystem.ReachOption(w, Policies, law) ?? law.DefaultOption;
             foreach (var o in law.Options.Where(o => o.Id != cur.Id).OrderBy(o => o.Id, StringComparer.Ordinal))
             {

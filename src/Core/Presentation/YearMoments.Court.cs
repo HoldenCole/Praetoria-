@@ -1,0 +1,45 @@
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+
+namespace Praetoria.Core.Presentation;
+
+/// <summary>
+/// The court's moments of the year (the persona playtest, round 2, F-06): the New Reign, when the throne has passed to another as the year
+/// turned. It follows the old monarch's death in the same year's cards, names the new one, the consort, what each monarch thought of the
+/// player's head, and what it means for the player's aim and place at court. Read only; no dice.
+/// </summary>
+public static partial class YearMoments
+{
+    public const string Reign = "reign";
+    /// <summary>A new reign weighs as a war declared: it is a card, after the deaths of the year.</summary>
+    public const int NewReign = 85;
+
+    private static void Court(World w, Character head, House house, int year, List<Moment> list)
+    {
+        if (ImperialCourt.NewReign(w) is not { } r || r.now.HouseId == house.Id || r.now.Id == head.Id) return;
+        var (old, now, before) = r;
+        string style = Pronoun.Monarch(now), oldStyle = Pronoun.Monarch(old);
+        int regard = ImperialCourt.Regard(w, head);
+        var consort = DynastySystem.Spouse(w, now);
+        string how = old.Alive ? $"{old.Name} is cast down" : $"{old.Name}, {oldStyle}, is dead";
+        string favour = old.Alive || before == 0 ? "" : $" {old.Name} thought {Counted.Signed(before)} of you, and that went with {Pronoun.Him(old)}.";
+        int place = ImperialCourt.PlaceOf(w, head);
+        string aim = head.Ambition == "master_the_senate" || place > 0
+            ? $" Win the {style}'s favour: the favour you had was {First(old.Name)}'s.{(place > 0 ? $" Your place at court, {ImperialCourt.PlaceName(w, head, place)}, is kept: it is the court's, not the one who sat on the throne." : "")}"
+            : "";
+        var around = new List<MomentFace> { new(head.Id, "you") };
+        if (consort != null) around.Insert(0, new MomentFace(consort.Id, Join("consort", w.House(consort.HouseId)?.Name ?? "")));
+        if (!old.Alive) around.Add(new MomentFace(old.Id, Join("the late " + oldStyle.ToLowerInvariant(), $"died at {old.Age}")));
+        list.Add(new Moment(Reign, "reign:" + now.Id + ":" + year, NewReign, "The new reign", $"{now.Name} is {style}",
+            $"{how}, and {now.Name} holds the throne as {style}{(consort != null ? $", with {consort.Name} as {Pronoun.His(now)} consort" : "")}. {Pronoun.HeCap(now)} thinks {Counted.Signed(regard)} of you.{favour}{aim}",
+            "Kneel to the new reign", "crown",
+            new[] { new MomentFace(now.Id, Join(style, now.Age > 0 ? $"{now.Age}" : "", w.House(now.HouseId)?.Name ?? "")) }, around, now.HouseId,
+            now.Id, YearInBrief.Senate, "info", $"{how}: {now.Name} holds the throne as {style}, and thinks {Counted.Signed(regard)} of you.{favour}", "houses")
+        {
+            Why = old.Alive ? $"The throne has a new master. The court that knew your name answers to someone who has never heard it."
+                : $"The one who sat on the throne when you came to court is dead. {now.Name} has heard your name, or has not; the court will learn which by the first audience.",
+        });
+    }
+
+    private static string First(string name) { int space = name.IndexOf(' '); return space > 0 ? name[..space] : name; }
+}

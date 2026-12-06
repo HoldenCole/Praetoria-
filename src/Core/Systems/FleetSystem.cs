@@ -1046,17 +1046,25 @@ public sealed partial class FleetSystem
 
     // ---------------- war & peace ----------------
 
-    public void DeclareWar(World w, string a, string b, string? byCharacterId = null)
+    /// <param name="sent">The Reach or the throne sends <paramref name="a"/>'s fleets: no truce of its own is broken, and it is not told as its declaration.</param>
+    /// <param name="rebel"><paramref name="a"/> is in arms against the throne <paramref name="b"/> holds (round 2, F-08).</param>
+    public void DeclareWar(World w, string a, string b, string? byCharacterId = null, bool sent = false, bool rebel = false)
     {
         if (a == b || w.AtWar(a, b)) return;
-        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b), BegunAtTurn = w.Turning });
-        TruceBroken(w, w.Wars[^1]);   // a truce the peace bound them to, broken: written on the record, and paid for (round 1, D-23)
+        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b), BegunAtTurn = w.Turning, Sent = sent, Rebel = rebel });
+        if (!sent) TruceBroken(w, w.Wars[^1]);   // a truce the peace bound them to, broken: written on the record, and paid for (round 1, D-23)
         w.WorldCounters[WarsDeclaredCounter] = w.Counter(WarsDeclaredCounter) + 1;
-        if (a == w.Protagonist?.HouseId) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;
+        if (a == w.Protagonist?.HouseId && !sent) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;
         RefreshWarFlags(w);
         var who = byCharacterId != null ? w.Char(byCharacterId) : null;
-        w.Log($"{(who?.Name ?? w.House(a)?.Name ?? a)} declares war on {w.House(b)?.Name ?? b}.");
-        if (b == w.Protagonist?.HouseId)
+        w.Log(rebel ? $"{w.House(a)?.Name ?? a} will not bend the knee: it is in arms against the throne of {w.House(b)?.Name ?? b}."
+            : sent ? $"{w.House(a)?.Name ?? a} is sent against {w.House(b)?.Name ?? b}." : $"{(who?.Name ?? w.House(a)?.Name ?? a)} declares war on {w.House(b)?.Name ?? b}.");
+        if (b == w.Protagonist?.HouseId && rebel)
+        {
+            w.Tell("warn", $"{w.House(a)?.Name ?? a} will not bend the knee: it is in arms against the throne, with {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)} as it rises.", "military", a);
+            w.Wars[^1].Why = RebelWhy;   // no herald's report: a rebel reads no declaration at the door, and the year's card says it
+        }
+        else if (b == w.Protagonist?.HouseId)
         {
             var theirHead = w.House(a) is { } ah ? Economy.HeadOf(w, ah) : null; int regard = theirHead != null ? w.GetRelationship(theirHead.Id, w.ProtagonistId)?.Disposition ?? 0 : 0;
             string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})"
@@ -1069,6 +1077,8 @@ public sealed partial class FleetSystem
         if (who != null) _friction.Apply(w, who, "declare_war");
     }
 
+    /// <summary>Why a rebel is at war with the player's throne, as the war keeps it.</summary>
+    public const string RebelWhy = "it will not bend the knee";
     public const int CessionLead = 10;   // the side this far behind cedes a world at the peace
 
     public void MakePeace(World w, string a, string b) => MakePeace(w, a, b, terms: true);

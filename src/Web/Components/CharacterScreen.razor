@@ -9,12 +9,16 @@
     var heirNow = DynastySystem.FindHeir(w, w.Protagonist!);
     var children = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id).OrderByDescending(k => k.Age).ToList();
     var ambition = c.Traits.Ambitions.FirstOrDefault(a => a.Id == p.Ambition);
+    string ambName = ambition != null ? AmbitionSystem.NameIn(w, ambition.Id, ambition.Name) : "";   // "Rise at Court" under a throne (round 2, F-02)
+    // where one commands from in battle is said only of one who commands: the Navy's service, or a fleet held (round 2, F-02)
+    bool commands = p.CareerTrack == "military" || w.Fleets.Values.Any(f => f.AdmiralId == p.Id);
     var aim = ambition != null ? Praetoria.Core.Presentation.OwnAim.For(w, p) : null; bool won = aim?.Had == true;
     var honors = m.Standing?.Honors ?? new List<string>();
     var flags = Marks.Of(p.Flags.Where(f => !f.StartsWith("honor:")));
     // those who think well of you apart from those who think ill, and nobody who thinks nothing (docs/QOL_PLAYTEST.md, item 25)
-    var friends = m.Connections.Where(x => x.Disposition > 0).OrderByDescending(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
-    var rivals = m.Connections.Where(x => x.Disposition < 0).OrderBy(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
+    string monarchId = Praetoria.Core.Systems.ImperialCourt.Monarch(w)?.Id ?? "";   // the one on the throne stands first (round 2, F-03)
+    var friends = m.Connections.Where(x => x.Disposition > 0).OrderByDescending(x => x.Id == monarchId).ThenByDescending(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
+    var rivals = m.Connections.Where(x => x.Disposition < 0).OrderByDescending(x => x.Id == monarchId).ThenBy(x => x.Disposition).ThenBy(x => x.Id, StringComparer.Ordinal).Take(8).ToList();
     int tieCount = friends.Count + rivals.Count;
     // what your house has promised and is owed, each with where it stands (docs/QOL_PLAYTEST.md, item 22)
     var promises = Obligations.Of(w, c); int promisesAtRisk = promises.Count(o => o.Tone == "warn");
@@ -94,7 +98,7 @@
                     <span class="you-seal"><Sigil HouseId="@house.Id" Accent="@house.AccentColor" Size="40" Mode="seal" /></span>
                 </div>
             </Who>
-            <Lede><span title="@ledeTip">@station@if (ambition != null) { @(" Your ambition is to " + ambition.Name.ToLowerInvariant()) }@if (won) { <text>, </text><b>and you do</b> }@if (ambition != null) { <text>.</text> }</span></Lede>
+            <Lede><span title="@ledeTip">@station@if (ambition != null) { @(" Your ambition is to " + ambName.ToLowerInvariant()) }@if (won) { <text>, </text><b>and you do</b> }@if (ambition != null) { <text>.</text> }</span></Lede>
             <ChildContent>
                 <div class="you-traits">
                     @foreach (var t in m.Character.Nature) { <div class="you-trait" title="@($"[{TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile nat"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
@@ -102,8 +106,8 @@
                     @if (ambition != null)
                     {
                         <i class="you-tsep" aria-hidden="true"></i>
-                        <div class="you-trait amb" title="@($"[{AmbitionIcon(ambition.Id)}] Ambition: {Cap(ambition.Name.ToLowerInvariant())}\n{ambition.Description}" + (aim != null ? $"\n{(aim.Had ? "You have it. " : "")}{aim.Stands}" : ""))">
-                            <span class="you-tile amb"><Icon Name="@AmbitionIcon(ambition.Id)" Tone="brass" Size="27" />@if (aim?.Had == true) { <i class="you-tick"><Icon Name="check" Size="11" Class="flat" /></i> }</span><span>@Cap(ambition.Name.ToLowerInvariant())</span>
+                        <div class="you-trait amb" title="@($"[{AmbitionIcon(ambition.Id)}] Ambition: {Cap(ambName.ToLowerInvariant())}\n{ambition.Description}" + (aim != null ? $"\n{(aim.Had ? "You have it. " : "")}{aim.Stands}" : ""))">
+                            <span class="you-tile amb"><Icon Name="@AmbitionIcon(ambition.Id)" Tone="brass" Size="27" />@if (aim?.Had == true) { <i class="you-tick"><Icon Name="check" Size="11" Class="flat" /></i> }</span><span>@Cap(ambName.ToLowerInvariant())</span>
                         </div>
                     }
                 </div>
@@ -123,7 +127,7 @@
             @if (alarm != null) { <WarnStrip Icon="@(m.Character.Broken || p.Stress >= 70 ? "brain" : ill ? "pill" : "heart-beats")" Bad="alarmBad" Class="you-alarm">@alarm</WarnStrip> }
             <Section Title="@("Career, " + trackName)" Class="you-first"
                      Info="@($"How far you have risen in your own service: the {Ordinal(p.CareerRank + 1)} of {maxRank + 1} ranks in {trackName}{(nextRank != null ? $". Next: {nextRank}" : ", the top of it")}.")">
-                <Right><span title="Where you command from in battle: the front, the flag or the staff (the Military window, a fleet's orders)">Commands from <b>@(style == "front" ? "the front" : style == "flag" ? "the flag" : "the staff")</b>@(valour > 0 ? $" · valour {valour}" : "")@(p.Flags.Contains(FleetSystem.AchillesFlag) ? " · the fleet will not fight without you" : "")</span></Right>
+                <Right>@if (commands) { <span title="Where you command from in battle: the front, the flag or the staff (the Military window, a fleet's orders)">Commands from <b>@(style == "front" ? "the front" : style == "flag" ? "the flag" : "the staff")</b>@(valour > 0 ? $" · valour {valour}" : "")@(p.Flags.Contains(FleetSystem.AchillesFlag) ? " · the fleet will not fight without you" : "")</span> }</Right>
                 <ChildContent>
                     <div class="you-ladder" style="--n:@(maxRank + 1);--past:@Pc(maxRank > 0 ? (double)p.CareerRank / maxRank : 0)">
                         @for (int r = 0; r <= maxRank; r++)
@@ -145,7 +149,7 @@
                         /* what the ambition asks, how near it is and what would bring it nearer (docs/PLAYTHROUGH.md, Medium, A first game) */
                         <div class="you-kv" data-aim="@(aim?.Progress ?? 0)">
                             <span class="k">Ambition</span>
-                            <span class="v">@Cap(ambition.Name.ToLowerInvariant()).
+                            <span class="v">@Cap(ambName.ToLowerInvariant()).
                                 @if (won) { <b class="ui-up">Won:</b>@(" ") }
                                 @if (aim != null) { @Mine(aim.Stands) }
                                 @if (aim is { Next.Length: > 0 }) { string aimTarget = aim.Target; <span class="you-next"><b>A next step:</b> @aim.Next <Link Label="Go there" Tip="Open the window where it is done" OnClick="() => OnGo.InvokeAsync(aimTarget)" /></span> }
@@ -171,7 +175,7 @@
             @if (w.Came.Length > 0 && w.CameOf == p.Id)
             {
                 <Section Title="How you came here" Class="you-came" Info="Where your story began: who you served, what you did, and why those who thought something of you on the first day thought it.">
-                    <p class="you-came-p" data-came="@w.Start">@w.Came</p>
+                    @foreach (var para in w.Came.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)) { <p class="you-came-p" data-came="@w.Start">@para</p> }
                 </Section>
             }
             <LifePanel />

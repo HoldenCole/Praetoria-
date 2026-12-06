@@ -171,15 +171,17 @@ public sealed partial class NationSystem
     private static double Roll(string key) => (Hash(key) % 10000) / 10000.0;
 
     /// <summary>The Senate has voted war (SenateSystem.Apply) — or a test has. One war abroad at a time.</summary>
-    public static void DeclareWar(World w, NationCatalog catalog, string nationId, string proposerHouseId)
+    public static void DeclareWar(World w, NationCatalog catalog, string nationId, string proposerHouseId, string? by = null)
     {
+        // by: how it was declared when it was not the Senate's motion: the throne's word (round 2, F-14)
         var n = w.Nation(nationId); var d = catalog.Def(nationId); if (n == null || d == null || n.Fallen || n.Subdued(w.Turn)) return;
         if (n.AtWar)
         {   // a war one house was fighting on its own account becomes the Reach's: every house is at war with the nation now
             if (n.WarOf.Length == 0) return;
             string was = n.WarOf; n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; n.MovedBy = proposerHouseId;
             w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
-            w.Log($"The Senate makes the war with {d.Name} its own, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It was {w.House(was)?.Name ?? was}'s war; it is the Reach's now.");
+            w.Log(by != null ? $"The war with {d.Name} is the Reach's now, {by}. It was {w.House(was)?.Name ?? was}'s war."
+                : $"The Senate makes the war with {d.Name} its own, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. It was {w.House(was)?.Name ?? was}'s war; it is the Reach's now.");
             FleetSystem.RefreshWarFlags(w);
             return;
         }
@@ -189,7 +191,7 @@ public sealed partial class NationSystem
         n.MovedBy = proposerHouseId; n.KeepFor = ""; n.TributeFor = "";   // the house asked before the Senate votes this war's peace (docs/BEYOND.md, "The mover's say in the peace")
         w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
         w.WorldFlags.Add("foreign_war"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("foreign_war:" + nationId);
-        w.Log($"The Reach is at war with {d.Name}, on the motion of {w.House(proposerHouseId)?.Name ?? proposerHouseId}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdues it.");
+        w.Log($"The Reach is at war with {d.Name}, {by ?? "on the motion of " + (w.House(proposerHouseId)?.Name ?? proposerHouseId)}. The fleets that sail against it must beat {Counted.Hulls(n.Strength)}; a score of {SuesAt(n, d)} subdues it.");
         FleetSystem.RefreshWarFlags(w);   // a nation on the map is every house's enemy now (World.EnemiesOf): at_war_any follows
     }
 

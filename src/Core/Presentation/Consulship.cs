@@ -7,7 +7,7 @@ namespace Praetoria.Core.Presentation;
 /// <summary>
 /// The consulship as the Senate says it, from what the engine does (docs/STEAM_REVIEW.md, item 8). Under the Imperium no consul is
 /// elected: <see cref="ElectionSystem.Due"/> is never true, standing is refused ("the Emperor holds every office"), and the throne takes
-/// up every office of the Reach each year (<see cref="OfficeSystem.TakeAll"/>), the two consulships among them. The Senate used to count
+/// up every office of the Reach each year but the two consulships, whose terms end at the throne (<see cref="OfficeSystem.TakeAll"/>). The Senate used to count
 /// down to an election all the same ("Consuls elected in 8 years") while the Imperium's lecture said there were none. While emergency
 /// powers run no election is held either, and one that fell due is held the year after they are laid down.
 /// </summary>
@@ -38,6 +38,6 @@ public static class Consulship
         string now = held.All(x => x.h == null) ? "Both chairs stand empty."
             : string.Join(" ", held.Select(x => x.h is { } h ? $"{x.d.Name}: {w.Char(h.CharacterId)?.Name ?? "no one"} of {w.House(h.HouseId)?.Name ?? h.HouseId}." : $"{x.d.Name}: empty."));
         return "Under the Imperium no consul is elected and no election is held: "
-            + (ThroneSystem.Emperor(w) is { } throne ? $"the throne holds every office of the Reach, the consulships among them, and {throne.Name} holds the throne. " : "the throne that would hold every office of the Reach stands empty. ") + now;
+            + (ThroneSystem.Emperor(w) is { } throne ? $"the consuls' terms ended at the throne, which holds every other office of the Reach, and {throne.Name} holds the throne. " : "the throne that would hold every office of the Reach stands empty. ") + now;
     }
 }

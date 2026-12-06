@@ -76,14 +76,14 @@ public static class EdictSystem
         {
             case Head: return Economy.HeadOf(w, house)?.Id == c.Id ? "head of " + house.Name : null;
             case State:
-                if (EmperorHead(w)?.Id == c.Id) return "the Emperor";
+                if (EmperorHead(w)?.Id == c.Id) return "the " + Pronoun.Monarch(c);
                 if (w.IsImperium || !PolitySystem.InReach(w, house.Id)) return null;
                 if (IsConsul(w, c)) return "consul";
                 return !AnyConsul(w) && RegionSystem.CapitalHolder(w)?.Id == house.Id && Economy.HeadOf(w, house)?.Id == c.Id ? CapitalSeat : null;
             case Praetor: case Aedile:
                 return !w.IsImperium && LadderSystem.Seat(w, c.Id)?.OfficeId == issuer ? issuer : null;
             case Powers:
-                if (EmperorHead(w)?.Id == c.Id) return "the Emperor";
+                if (EmperorHead(w)?.Id == c.Id) return "the " + Pronoun.Monarch(c);
                 return EmergencySystem.Holder(w)?.Id == c.Id ? "holder of the emergency powers" : null;
         }
         return null;
@@ -322,9 +322,11 @@ public static class EdictSystem
                     if (w.House(e.TargetId) is { } t)
                     {
                         int take = Math.Min(v, Math.Max(0, t.Treasury.Credits / 2)); t.Treasury.Credits -= take; house.Treasury.Credits += take;
+                        Presentation.TurnStages.Note(w, t, $"Goods forfeit to the proscriptions of {house.Name}", -take); Presentation.TurnStages.Note(w, house, $"The goods of {t.Name}, forfeit to the proscriptions", take);   // the year's books name it (round 2, F-05)
                         LegitimacyBook.Move(w, t, -ProscribedStanding, LegitimacyBook.Scandal, $"Named an enemy of the state by {actor.Name}");
                         Regard(w, t, actor, ProscribedRegard);
                         w.Log($"The goods of {t.Name} are forfeit: {Money.Credits(take)} passes to {house.Name}.");
+                        ImperialCourt.Proscribed(w, t, house, actor);   // its people named, the year kept for its page, and under a throne its office and a world named where they go (round 2, F-05)
                     }
                     break;
             }

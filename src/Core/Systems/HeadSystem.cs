@@ -107,7 +107,7 @@ public static class HeadSystem
         if (was == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
         string where = $" You stand at {Counted.Figure(stands)} with {now.Name}, where {old.Name} stood at {Counted.Figure(was)} toward you.";
         bool stepLost = throne && Presentation.Goals.FavourStep(w) != null && was >= Presentation.Goals.FavourAt && stands < Presentation.Goals.FavourAt;
-        string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w)}, is undone: {now.Name} is to be won over afresh." : "";
+        string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w, old)}, is undone: {now.Name} is to be won over afresh." : "";
         w.Tell(stepLost || stands < was - 10 ? "warn" : "info", line + InheritedRegard.OfYou(w, made, old, now) + where + lost, "houses", h.Id);
     }
 }

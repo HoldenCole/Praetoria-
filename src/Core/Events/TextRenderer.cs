@@ -19,7 +19,7 @@ public static class TextRenderer
     /// <summary>The fields a token may name (docs/CONTENT_GUIDE.md, "Tokens"). The content validator reads this list.</summary>
     public static readonly IReadOnlySet<string> Fields = new HashSet<string>(StringComparer.Ordinal)
     {
-        "name", "first", "house", "rank", "rankName", "title", "rel", "Rel", "who", "Who", "want",
+        "name", "first", "house", "rank", "rankName", "monarch", "title", "rel", "Rel", "who", "Who", "want",
         "he", "him", "his", "hers", "himself", "He", "Him", "His", "Hers", "Himself"
     };
 
@@ -93,6 +93,7 @@ public static class TextRenderer
                 return ctx.Content?.Careers.RankName(c.CareerTrack, c.CareerRank, ctx.World.Era) ?? c.CareerRank.ToString();
             case "title":      // the house's rung by the era's name: "Prefect" in the Republic, "Baron" under the Imperium
                 return ctx.World.Houses.TryGetValue(c.HouseId, out var th) ? ctx.Content?.Titles.NameOf(th.Title, ctx.World.Era) ?? th.Title : original;
+            case "monarch": return Praetoria.Core.Pronoun.Monarch(c);   // "Emperor" or "Empress", by sex (round 2, F-03)
             case "rel": return Kinship.Said(ctx.World, c);
             case "want": return Systems.AmbitionSystem.Wants(c.Pursuit?.Goal is { Length: > 0 } goal ? goal : c.Ambition, c);   // what the person set out for, in words ("a command of her own")
             case "Rel": return Capital(Kinship.Said(ctx.World, c));

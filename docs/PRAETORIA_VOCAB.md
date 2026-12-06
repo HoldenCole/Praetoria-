@@ -84,7 +84,7 @@ the rung in prose. Rename a rung there, not here (then update this table).
 increments. **These ladders are now locked; the career events' `rank` thresholds are written against them.**
 
 **Military:** 0 Cadet → 1 Ensign → 2 Lieutenant → 3 Commander → 4 Captain → 5 Admiral → 6 Grand Admiral
-**Stewardship:** 0 Clerk → 1 Administrator → 2 Governor → 3 Minister → 4 Imperial Treasurer
+**Stewardship:** 0 Clerk → 1 Administrator → 2 Governor → 3 Minister → 4 High Treasurer (under the throne, Grand Intendant)
 **Law/Intrigue:** 0 Aspirant → 1 Advocate → 2 Judge → 3 Justice → 4 High Justice
 
 > **Rank-threshold note for engineers:** career events gate on literal integers (e.g. `the_admirals_shadow`

@@ -18,6 +18,8 @@ public static class ServiceSystem
 {
     public const string Legate = "legate", Lent = "lent";
     public const string ByConsul = "consul", ByAdmiral = "admiral", ByPowers = "emergency", ByWar = "war";
+    /// <summary>The head of the house on the throne names the admirals of the Reach's office squadrons (round 2, F-14).</summary>
+    public const string ByThrone = "throne";
     /// <summary>What may be put to the player's head: leave to lend one of the house; an offer of service; to be named legate.</summary>
     public const string AskLend = "lend", AskOffer = "offer", AskLegate = "legate";
 
@@ -78,13 +80,14 @@ public static class ServiceSystem
     public static string KindName(ServiceCommand s) => s.Kind == Legate ? "legate" : "an officer lent";
     public static string AuthorityName(string authority) => authority switch
     {
-        ByConsul => "consul", ByAdmiral => "Admiral of the Reach", ByPowers => "holder of the emergency powers", _ => "head of a house at war"
+        ByConsul => "consul", ByAdmiral => "Admiral of the Reach", ByPowers => "holder of the emergency powers", ByThrone => "sovereign of the Reach", _ => "head of a house at war"
     };
 
     /// <summary>What each authority a person holds now gives them, widest first: emergency powers, the Admiralty, the consulship.</summary>
     public static List<string> Authorities(World w, OfficeCatalog offices, Character? c)
     {
         var list = new List<string>(); if (c is not { Alive: true }) return list;
+        if (w.IsImperium && ThroneSystem.Emperor(w) is { } throne && throne.Id == c.HouseId && Economy.HeadOf(w, throne)?.Id == c.Id) list.Add(ByThrone);
         if (EmergencySystem.Holder(w)?.Id == c.Id) list.Add(ByPowers);
         if (offices.Defs.Any(d => d.CommandsFleets && OfficeSystem.Holding(w, d.Id)?.CharacterId == c.Id)) list.Add(ByAdmiral);
         if (ElectionSystem.ConsulOffices(offices).Any(d => OfficeSystem.Holding(w, d.Id)?.CharacterId == c.Id)) list.Add(ByConsul);
@@ -103,7 +106,7 @@ public static class ServiceSystem
         {
             ByAdmiral => own || f.Office && f.OwnerId == holder.HouseId,
             ByConsul => own || f.Office && !AdmiralHeld(w, offices),
-            ByPowers => own || f.Office,
+            ByPowers or ByThrone => own || f.Office,
             _ => false
         };
     }
@@ -392,6 +395,7 @@ public static class ServiceSystem
         string house = namer?.HouseId ?? "";
         var defs = s.Authority switch { ByConsul => ElectionSystem.ConsulOffices(offices).ToList(), ByAdmiral => offices.Defs.Where(d => d.CommandsFleets).ToList(), _ => new List<OfficeDef>() };
         var next = s.Authority == ByPowers ? EmergencySystem.Holder(w)
+            : s.Authority == ByThrone ? (w.IsImperium && ThroneSystem.Emperor(w) is { } throne ? Economy.HeadOf(w, throne) : null)
             : defs.Select(d => OfficeSystem.Holding(w, d.Id)).Where(h => h != null && h.HouseId == house).Select(h => w.Char(h!.CharacterId)).FirstOrDefault(c => c is { Alive: true });
         if (next == null || next.HouseId != house || next.Id == s.CommanderId || !Under(w, offices, next, s.Authority, f)) return false;
         s.NamedById = next.Id;

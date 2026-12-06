@@ -30,7 +30,7 @@ public class TitleTests
     {
         var c = Content.Careers; string rep = World.EraRepublic, imp = World.EraImperium;
         Assert.Equal("Fleet Admiral", c.RankName("military", 6, rep)); Assert.Equal("Grand Admiral", c.RankName("military", 6, imp));
-        Assert.Equal("High Treasurer", c.RankName("stewardship", 4, rep)); Assert.Equal("Imperial Treasurer", c.RankName("stewardship", 4, imp));
+        Assert.Equal("High Treasurer", c.RankName("stewardship", 4, rep)); Assert.Equal("Grand Intendant", c.RankName("stewardship", 4, imp));
         Assert.Equal("Governor", c.RankName("stewardship", 2, rep)); Assert.Equal("Viceroy", c.RankName("stewardship", 2, imp));
         Assert.Equal("High Justice", c.RankName("law", 4, rep)); Assert.Equal("Lord Justice", c.RankName("law", 4, imp));
         Assert.Equal("Lieutenant", c.RankName("military", 2, rep)); Assert.Equal("Lieutenant", c.RankName("military", 2, imp));
@@ -52,7 +52,7 @@ public class TitleTests
         w.Era = World.EraRepublic;
         Assert.Equal($"{self.Name}, Prefect and High Treasurer, held open audience; the chair watched.", TextRenderer.Substitute(line, ctx));
         w.Era = World.EraImperium;
-        Assert.Equal($"{self.Name}, Baron and Imperial Treasurer, held court; the crown watched.", TextRenderer.Substitute(line, ctx));
+        Assert.Equal($"{self.Name}, Baron and Grand Intendant, held court; the crown watched.", TextRenderer.Substitute(line, ctx));
         Assert.Equal("{era:no bar}", TextRenderer.Substitute("{era:no bar}", ctx));   // malformed tokens are left for the validator to report
     }
 
