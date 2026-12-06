@@ -769,6 +769,8 @@ Each side's blow is
 
     power left × the card's strike × (1 ± 0.3 for the edge) × (1 + 0.03 a point of tactics its commander has over the other's) × dice 0.8 to 1.2
 
+(Since round 2 the edge is 0.5 and the dice run 0.5 to 1.5, and a side's power is called its strength: "The battle, round 2".)
+
 and the hulls it sinks are counted through the other side's hulls in the order their wrecks are counted (`ApplyLosses`), each
 weighing what it adds to its side's power (its class, readiness, commander, captain, veterancy, the ground, the flag, a campaign):
 whole hulls while the blow covers their weight, and **what is left over is carried as damage on the next hull**, for the next blow
@@ -821,7 +823,8 @@ turns a battle at two to one.
 
 ### Measured
 Plain hulls of one weight, the orders of battle drawn, a side boarding three times in ten and loaded with torpedoes two in ten,
-fought out by the admirals, 4000 battles a row (`TheMeasuredTable`; the holder is the stronger side in half of them):
+fought out by the admirals, 4000 battles a row (`TheMeasuredTable`; the holder is the stronger side in half of them). These are round
+1's figures; round 2 widened the dice and the edge, and its table is under "Close battles":
 
 | hulls | odds | the weaker side wins | the stronger loses | the weaker loses | the weaker withdrew |
 |---|---|---|---|---|---|
@@ -851,7 +854,8 @@ before each round and both cards turned over after it.
 **The staff's chance** (`ChanceOf`, used by the Military window's brief, the staff's odds of a voyage and the battle's record) is the
 rounds' own reckoning, not the ratio of power: battles of eight hulls a side fought out at each ratio from 1 to 4, 600 a ratio, once,
 by a fixed seed, kept rising, and read the same from either side (one side's chance is a hundred less the other's). It follows the
-table: 50 at even, 68 at 1.1 to 1, 79 at 1.2, 89 at 1.4, 95 at 1.5, 99 from 2. Since round 1 (D-04) each side's weight is taken by
+table: 50 at even, 68 at 1.1 to 1, 79 at 1.2, 89 at 1.4, 95 at 1.5, 99 from 2 (round 1; since round 2: 58 at 1.1, 69 at 1.2, 75 at 1.4,
+80 at 1.5, 92 at 2, 99 at 3). Since round 1 (D-04) each side's weight is taken by
 what its admiral's tactics over the other's add to every blow (3% a point), so "15.9 against 12.2, my tactics 1 against their 7" is
 15.9 against 14.4, 69 in 100. A battle won against these odds says so in its record ("The weaker side won: at these odds that happens N
 times in 100").
@@ -914,8 +918,9 @@ larger, a ship of the line, carrier or battleship larger still), in each house's
 between the lines (a shot for each hull firing, more for a heavier blow), each hull lost bursts and stays struck out, a hull hit and
 still in the line flashes, and at the end what scattered slides off the edge. It takes under two seconds; a click on the field
 skips it, and with reduced motion asked for it is still. The marks are SVG and CSS (`BattleWindow.razor`, `css/win/military.css`).
+Round 2 drew the hulls as ships and kept the rows' height: "The battle to look at".
 
-Every hull has **a name** (`content/fleets/battle_words.json`, `hullNames` by class): the k-th hull of a class in a fleet takes the
+Every hull has **a name** (since round 2 kept for life: "Names kept for life") (`content/fleets/battle_words.json`, `hullNames` by class): the k-th hull of a class in a fleet takes the
 k-th name of its class's list, shuffled for the fleet by a hash, and past the list's end the names come round with a number
 ("Ardent II"). The same every time it is asked (`FleetSystem.HullName`), so a hull lost frees its name for the next laid down. The
 record keeps each side's line, names and classes in the order they were lost (`BattleRecord.AttackerNames`, `AttackerClasses` and the
@@ -1021,6 +1026,148 @@ intruder's hulls. Moved, each with a comment: `WishBattleATests.TheRead_IsWorthH
 about a coin now), `WarEventsTests.WithNoCaptainToTake...` (worn hulls, so the blow sinks them), `NavyTests.A_wars_year...` (the
 prize crews' take is the record's), and the chair's purchase in `NationTests`, `KhanateTests` and `WhoseWarTests` (the mover is heard
 first, docs/BEYOND.md).
+
+## The battle, round 2
+
+Built 2026-12 for round 2 of the persona loop (brief G). The war gamer (7/10) played a war on Hard with "Fight them yourself" and
+found the battle readable but never tense: "A card duel is tense only when the odds sit between 35 and 65, and I never once saw that."
+The field "shrinks and my row is cut off" after a round, and the result was "a thin band of red diagonal slashes". The reader of
+science fiction met "a spreadsheet line under every paragraph", two hulls of one name, and a fleet over its own seat that "had no port
+to run to".
+
+### Close battles
+**The ground is a quarter at most.** A fleet's ground in a battle was `defenderBonus` plus every work's `defense` (`Defense`): +85% at
+a fortress world, which turned an even four against four into 98 in 100. Now the ground a side has in the line is capped at
+`groundCap` (0.25, `content/fleets/rules.json`; `FleetSystem.GroundBonus`); the works beyond it hold the walls in a siege, where they
+count in full (`SiegeRequired`), not the line. The battle's ground note says both ("its own ground +25%; its works hold the walls, not
+the line": `GroundSays`). Equal fleets, one at home with works: the staff gives the holder 69 in 100, and 4000 battles fought out give
+it 66 (`R2BattleGTests.G02_TheGroundIsAQuarterAtMost...`; the brief asked 55 to 70).
+
+**Wider dice and a larger edge.** The dice on a blow run 0.5 to 1.5 (they were 0.8 to 1.2) and the card that beats the other's
+strikes half again harder and the card beaten half less (the edge was 0.3: `RoundEdge`). Each round can swing now, and the read of the
+other admiral is worth more. The measured table (`WishBattleATests.TheMeasuredTable`, 4000 battles a row, the admirals' choice on both
+sides):
+
+| hulls | odds | the weaker side wins (round 1) | now | the stronger loses | the weaker loses | the weaker withdrew |
+|---|---|---|---|---|---|---|
+| 6 v 6 | 1:1 | 50.2% | 50.0% | 30% | 30% | 0% |
+| 6 v 5 | 1.2:1 | 23.2% | 33.2% | 23% | 38% | 1% |
+| 6 v 4 | 1.5:1 | 6.4% | 18.6% | 15% | 47% | 9% |
+| 8 v 4 | 2:1 | 0.2% | 7.0% | 9% | 61% | 39% |
+| 6 v 3 | 2:1 | 0.2% | 6.3% | 6% | 56% | 40% |
+| 12 v 6 | 2:1 | 0.1% | 6.8% | 11% | 65% | 39% |
+| 6 v 2 | 3:1 | 0.0% | 0.2% | 0% | 63% | 59% |
+| 9 v 3 | 3:1 | 0.0% | 0.2% | 2% | 70% | 59% |
+| 12 v 4 | 3:1 | 0.0% | 0.3% | 3% | 73% | 58% |
+
+The weaker side has a real chance at six to five (one in three) and six to four (one in five), a long one at two to one (one in
+fifteen), and next to none at three to one; the losses still follow the odds. The staff's table (`ChanceOf`) follows: 50 at even, 58
+at 1.1 to 1, 69 at 1.2, 75 at 1.4, 80 at 1.5, 92 at 2, 99 at 3.
+
+**The chance as a read.** Before each round the window says "The staff gives you about 55 in 100 of holding the field: 45 if he keeps
+the line, 65 if he presses" (`FleetSystem.SpanOf`, `BattleProse.SpanSays`, `SpanBy`). The span is the battle fought out from where it
+stands, 160 times for each card the other admiral may play this round (each card he leans to at a tenth of his leanings or more), the
+rest by both admirals' leanings, by draws hashed from the battle: the same each time it is asked and after a reload. "About" is the
+staff's figure before the first shot, and the battle as it stands after. Where what he plays moves it less than three points, the
+figure alone. He, she or "their captains", by the other side's admiral (`Pronoun`).
+
+**Houses that seek a close fight.** An AI house at war with the player's sends its fleets at the player's seat by the staff's odds
+(`NpcAi.Muster`, with the turn's `FleetSystem` as its staff): a single fleet whose chance there is between 40 and 75, the best of them;
+else the least overwhelming of those surer than 75; else the fleets lying with its largest, together, where they make 40; else, where
+all its rested fleets would make 40, they gather where its largest lies ("to gather at X for a blow at your seat"); else none, and it
+holds back (`npc_held_back_from_battle`). A house taking back a stolen
+world does not sail into a fight it reckons under 35. **Foolish admirals** misjudge (`Misjudges`): a commander of tactics 1 or less,
+or an Arrogant or Proud head whose admiral is under 4, sails the lead fleet anyway, so not every fight is even. The invasion hosts that
+come on to a waiting fleet are brief H's (H-12).
+
+**A soak's spread** (five scenarios, two seeds each, forty years, `Difficulty` 1.5; every battle's staff chance): before, 151 battles,
+6 between 35 and 65, 129 at 10 or less or 90 or more, 9 won by the weaker side; after, 169 battles, 14 between 35 and 65, 119 at the
+ends, 16 won by the weaker side. Of the 119 lopsided, 66 are battles between other houses where the attacker came with two to one or
+more in hulls (43 of them at the other's own world: a siege brings what it needs, as it should); 20 a weak side that came on to one
+twice its size or more; 20 under two to one in hulls but far apart in readiness, admirals or ground; and 13 the player's. Only the
+houses at war with the player choose their fight by the staff's odds; their sieges of each other are brief H's.
+
+### A battle left unfought waits a year
+With "Fight them yourself", a battle of the player's own left unfought at the year's end is no longer fought by the admiral at once:
+it waits through the turn of the year, the fleets holding where they lie (`JoinedBattle.Carried`; the chronicle says so), and the
+player may fight it in the new year. Left a second year, the admiral fights it as that year ends (`FightJoined`, `ResolveBattles`
+with `leftOver`). The question and "Fight on later" say which ("Left unfought, it waits through the turn of the year...; left a second
+year, the admiral fights it"), and the battle's record says "The battle waited through the turn of the year".
+
+### Prose that follows the round
+A round's first sentence is drawn by the two cards and the edge only where the round went as the edge would have it; where the side
+with the edge had the worse of it, from `edge_lost` (and `edge_beaten` the other way), so the line is never said to hold while it
+loses two hulls to none (`BattleProse.CardKey`, `Outcome`). With neither edge the cards' sentence is followed by the round's result. A
+side's "line" is said only where it played the line; a hull hit "kept her place", and one hit again is said to be hit again
+(`yours_hit_again`, `theirs_hit_again`). Tested over every pair of cards and every result (`G04_EveryCardPair...`).
+
+### Names kept for life
+A hull takes a name when it is first counted and keeps it for life (`HullBook`, `World.HullRolls`, a roll a fleet, names a class in the
+order the hulls were counted): no two hulls afloat share a name; a name lost in battle is not given again for twenty years
+(`World.HullsLost`), and never again by the house that lost it. A house's new hulls take the next free names of the class's list in an
+order of its own; hulls that leave a fleet without a battle (merged, split off, laid down) hand their names on or free them. The
+lists are 250 names (`battle_words.json`, `hullNames`: birds for corvettes, virtues for frigates, stars for cruisers, and so on), with
+no man's name among them.
+
+### The read, the words and the sums
+**"Favours" only of a settled habit**: the read says "Their admiral favours the press (about 6 in 10)" only where the press is his
+likeliest card at 4 in 10 or more; otherwise "Their admiral has no settled habit: boarding at most, about 2 in 10"
+(`BattleRead.Settled`). **The words**: a side brings *strength*, and what it takes is *damage*, on every screen; a card's multiplier
+is said as what it does ("their Press adds a fifth: ×1.2", "their Skirmish lets 0.7 of it through": `BattleProse.Through`), and the
+working says "Your side brings strength 15.9". **The sums are folded**: each round's prose is shown, and its sums (the dice, each
+side's fire and the damage it did, the rule on hover) sit under a small "The sums" that opens with a click; "Show the sums" at the
+window's foot opens them all, and the browser remembers it (`localStorage`, `praetoria.battle.sums`).
+
+### One against one, and the burning hull
+Two single hulls trading light blows for three rounds sank nothing, and the side that took the more damage gave way with nothing
+lost. Now the side that gives way after the third round loses the hull it carries damage on where that damage is a twentieth of the
+hull's strength or more (`BurningAt`): "The Peregrine, burning, could not get away as your line gave way, and was lost"
+(`BattleSide.Abandoned`, `BattleRecord.LeftBehind`, `BattleProse.Burning`). It counts among the side's hulls lost.
+
+### Where the beaten go
+A beaten fleet, or one that withdrew, falls back to the nearest port of its own house, its patron's or its clients' (not at war with
+it) in another system (`FleetSystem.Retreat`, `FriendlyHouses`), and the map and its card show it moving. The result names the port,
+how far and when it comes there: "Withdrew to Anvil's Rest, one jump; there in the spring" (`BattleRecord.FellBackTo`, `FellBackPlace`,
+`FellBackJumps`, `FellBackWhen`; `BattleProse.FallBack`). Where no such port is within reach but the house holds a world where it
+fought, the fleet shelters under its guns and says why ("no other port of yours or your friends' was within reach": `Sheltered`);
+only a fleet with neither scatters. "No port to run to" over its own seat is gone.
+
+### The battle to look at
+The window's field is drawn (`BattleWindow.razor`, `HullShapes.cs`, `css/win/military.css`): **one side-on silhouette a hull** (a
+corvette small and sleek, a frigate with its turret, a cruiser with its tower, a carrier with its flat deck and hangar, a battleship
+stepped with two turrets, twice a corvette's length; a plain hull for any other class), in the house's colour with a light rim and a
+drive glowing at the stern. The two lines of battle pass each other: theirs above facing left, yours below facing right, the first
+hull to be lost at the front of each. `FieldLayout` sets one scale for both lines, the largest at which each fits in as few lines as
+reads well and the field stays under a third of its width tall: one against one is two large ships, centred; twenty-seven wrap to two
+or three lines of the same scale. **The rows keep the height of round 0 to the end**: a hull lost stays where it lay as a dark wreck,
+smaller and greyed, and room for a prize is kept at the rear of a side that can board.
+
+**A round plays out in about two seconds**: the fire from the side whose card won comes first and heavier (more lines, broader), the
+other's lighter; the hull hit flashes; a hull sunk bursts and fades to a wreck; a hull taken by prize crews turns to its captor's colour
+and crosses to the captor's row, where it stands with a broken rim; at the end a hull left burning goes and what scattered sails off
+the field. A click on the field skips it; with reduced motion asked for, the end stands at once. **Why the war gamer never saw it
+play**: the window's body is a column that scrolls, and the field (which hides its overflow) was squeezed to a sliver as the round's
+account grew under it (`.battle-box .box-body > * { flex: none }` now); and the field sat above the fold while the cards were clicked
+(the hand now stands under the field, the round's account under the hand, and a card played brings the field into view:
+`praetoriaShell.show`).
+
+**The result**: the final strip (survivors bright, wrecks dark, prizes in their captor's row), and under it one line: "You hold the
+field: 3 of theirs sunk, 1 taken; none of yours lost" (`BattleProse.Summary`, `Head`, `Tally`: sunk, taken and scattered add up to the
+hulls lost every other screen gives). Then where the beaten went, the hull left burning, the hulls by name (sunk and taken apart:
+`BattleProse.TakenFrom`), and each round's prose with its sums folded; the staff's figure and its working, the exchange and the rule
+are folded at the end ("The sums of the battle").
+
+### Tests
+`tests/R2BattleGTests.cs`: the ground capped and an even fight at home between 55 and 70; the chance as a read, the same each time;
+a house that seeks a close fight, gathers for one and holds back, unless its admiral misjudges; a battle unfought carried a year and
+then fought, and fought by hand in the year it was carried into; every pair of cards and every result told of the right side; names
+kept for life, none afloat twice, none given again soon or by the house that lost it, 250 and no man's; the read's "favours"; the
+words; the burning hull; the beaten falling back to a port named with the season, sheltering, or scattering; the result in one line,
+adding up to the record's counts; and a house that lost its last world still paid for the men it hired out, as its year ahead foretold (`Economy.Accrue` passed over a house with nothing else to book: the war of `the_fallen_house`, seed 5, now loses Greywater in year 10, and `WishLedgerDTests` found it). Moved, each with a comment: `WishBattleATests` (the measured table's ranges, the read's two forms,
+the question's lapse, the carried battle, the burning hull in the sums, `ChanceOf`), `R1BattlesDTests` (names from the book; "brings
+strength"; the captains' read), `CombatTests` (a beaten fleet over its seat shelters; the fortress's ground and its siege) and
+`NavyTests` (the war's count is the record's). `tools/browser/battle.js` also checks the field (a silhouette a hull, the height of
+round 0 kept), the read's two forms, the result in one line and the final strip, and pictures `battle-fire.png` mid-round.
 
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,
