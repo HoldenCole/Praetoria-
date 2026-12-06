@@ -241,6 +241,7 @@ public sealed class DynastySystem
             c.Flags.Add(BrokenFlag);
             c.Stress = StressAfterBreak;
             world.WorldCounters["breakdowns"] = world.Counter("breakdowns") + 1;
+            if (c.HouseId == world.Protagonist?.HouseId) world.WorldCounters[Presentation.Epilogue.BrokenKey] = world.Counter(Presentation.Epilogue.BrokenKey) + 1;   // the house's own (round 2, B-22)
             world.Log($"{c.Name} breaks under the strain.");
         }
         else

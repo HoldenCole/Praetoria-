@@ -346,7 +346,7 @@ public static class CourtProjection
             p.Age, p.Alive,
             p.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(),
             p.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).ToList(),
-            content.Traits.Ambitions.FirstOrDefault(a => a.Id == p.Ambition)?.Name ?? p.Ambition,
+            content.Traits.AmbitionOf(p.Ambition)?.Name ?? p.Ambition,
             p.Stress, p.Flags.Contains(DynastySystem.BrokenFlag), w.HasFlag(DynastySystem.RegencyFlag),
             p.Flags.FirstOrDefault(f => f.StartsWith("background:")) is { } bg ? content.Backgrounds.ById(bg["background:".Length..])?.Name : null);
 

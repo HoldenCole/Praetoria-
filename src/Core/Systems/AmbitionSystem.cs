@@ -118,6 +118,15 @@ public sealed class AmbitionSystem
         "outshine_all_rivals" => "to be the first of the house",
         "seize_the_throne" => "the seat of the house",
         "win_a_great_love" => "a great love",
+        // the later ambitions, a head's once the first is won (round 2, B-21; Presentation.OwnAim.Offered)
+        "hold_the_consulship" => "the consulship",
+        "make_the_house_first" => "the house raised to the first rank below the throne",
+        "an_act_that_stands" => $"an Act of {his} own that stands ten years",
+        "win_a_battle_in_command" => "a battle won in command",
+        "command_the_reach" => "the command of the Reach's fleet",
+        "hold_three_worlds" => "three worlds for the house",
+        "double_the_fortune" => $"a fortune of {his} own twice over",
+        "raise_an_heir" => $"an heir of {his} blood grown",
         _ => "nothing in particular"
     };
     /// <summary>What a person amounts to, for comparing two of the house: what they know and how far they have risen.</summary>

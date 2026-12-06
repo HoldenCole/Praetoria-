@@ -167,6 +167,7 @@ public sealed class AssassinateCommand : ICommand
             bool traced = FeudSystem.Traced(w, t, actor);
             w.Log($"{t.Name} of {w.House(t.HouseId)?.Name} dies suddenly. {(traced ? $"Nobody in {w.House(t.HouseId)?.Name} doubts whose hand it was." : "Nothing is proven.")}");
             if (traced) FeudSystem.Blood(w, t, actor.HouseId, actor.Id, "knife");
+            if (actor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[Presentation.Epilogue.KnivesFoundKey] = w.Counter(Presentation.Epilogue.KnivesFoundKey) + 1;
             // the head's own deed, written into the life as one, and not an enemy merely outlived (docs/PERSONA_PLAYTEST.md, D10)
             if (actor.Life != null) { actor.Life.Enemies.Remove(t.Id); actor.Life.Friends.Remove(t.Id); }
             string theirs = w.House(t.HouseId)?.Name is { } tn ? " of " + tn : "";
@@ -196,6 +197,7 @@ public sealed class AssassinateCommand : ICommand
             if (t.Id == w.ProtagonistId || t.HouseId == w.Protagonist?.HouseId) { w.WorldFlags.Add("knife_turned"); CourtSystem.Held(w, t); }
         }
         w.WorldCounters["assassinations_attempted"] = w.Counter("assassinations_attempted") + 1;
+        if (actor.HouseId == w.Protagonist?.HouseId) w.WorldCounters[Presentation.Epilogue.KnivesKey] = w.Counter(Presentation.Epilogue.KnivesKey) + 1;   // the house's own, for the Saga's Turning (round 2, B-22)
         _friction.Apply(w, actor, "assassination");
     }
 }

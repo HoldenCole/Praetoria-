@@ -54,7 +54,7 @@ public class GoalTests
         house.Enrolled = true;   // the purse: a seat by the census
         var after = Goals.For(tc, content)!;
         Assert.Equal("ambition", after.Kind);   // every step reads done once the house is seated, and the ambition is the aim now
-        Assert.Equal("Win a seat in the Senate: done.", after.Was);
+        Assert.Equal("The house's aim is met: Win a seat in the Senate.", after.Was);   // named as the house's, under the head's own ambition (round 2, B-19)
     }
 
     [Fact]

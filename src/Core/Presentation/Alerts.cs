@@ -119,6 +119,7 @@ public static class Alerts
         foreach (var sg in m.Sieges.Where(s => s.Ours)) { var sh = w.Holding(sg.HoldingId) ?? w.Holdings.Values.FirstOrDefault(x => x.Name == sg.HoldingName); var ss = sh != null && w.Sieges.TryGetValue(sh.Id, out var s0) ? s0 : null; Add(War, Danger, $"{(sh != null ? Places.Holding(w, sh) : sg.HoldingName)} besieged by {sg.BesiegerName}: {(ss != null ? FleetSystem.ClockShort(w, ss) : $"{Counted.Years(sg.Turns)} of the {sg.Required} it takes")}", "galaxy:" + (sh?.SystemId ?? "")); }
         foreach (var h in m.Household.Where(h => h.Actions.Any(a => a.Id == "defiant"))) Add(Household, Danger, $"{h.Name} is defiant", "house:household");
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
+        if (OwnAim.Choosing(w)) Add(Family, Decision, "Choose what you want next: your ambition is won", "you:life");   // no pop-up; the You window offers three (round 2, B-21)
         if (w.HasFlag("pirates_near")) Add(Fleet, Danger, "Raiders within a lane of your worlds", "military:near");
         if (w.HasFlag("raided")) Add(Fleet, Danger, "Your shipping was plundered", "military:near");
         if (w.HasFlag("fuel_short")) Add(Fleet, Danger, "The tanks are dry: the fleet cannot sail until helium-3 is bought or skimmed" + (me.Purse > 0 && house.Treasury.Credits < 6 ? $" (your own purse holds {Praetoria.Core.Money.Show(me.Purse)})" : ""), Fuel);

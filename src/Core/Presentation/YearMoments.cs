@@ -121,6 +121,15 @@ public static partial class YearMoments
 
     // ---------------- the deaths ----------------
 
+    /// <summary>The people whose deaths in the year still running will stand on a card when it is told (Notices.Carded: one notice for one
+    /// event). A death is dated with the year it is written under and told once, then (round 2, B-02).</summary>
+    public static IEnumerable<string> CardedToCome(World w)
+    {
+        if (w.Protagonist is not { } head || w.House(head.HouseId) is not { } house) return Array.Empty<string>();
+        var list = new List<Moment>(); Deaths(w, head, house, w.YearOfRecord, list);
+        return list.Where(m => m.Weight >= CardAt && m.Subject.Length > 0).Select(m => m.Subject).ToList();
+    }
+
     private static void Deaths(World w, Character head, House house, int year, List<Moment> list)
     {
         // the head who died in the year: the succession screen is this moment's card

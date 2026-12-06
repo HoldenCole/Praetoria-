@@ -73,6 +73,7 @@ public sealed class BuildCommand : ICommand
         if (building.Megastructure)
         {
             w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1;
+            if (house.Id == w.Protagonist?.HouseId) w.WorldCounters[Presentation.Epilogue.GreatWorksKey] = w.Counter(Presentation.Epilogue.GreatWorksKey) + 1;   // the house's own (round 2, B-22)
             if (byPlayer) w.WorldFlags.Add("megastructure_raised");
             w.Log($"{house.Name} raises the {building.Name} over {holding.Name}, a thing the whole Reach can see.");
         }

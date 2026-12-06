@@ -228,6 +228,7 @@ public static partial class YearInBrief
         if (w.WorldCounters.TryGetValue(OpenKey(RankKey), out int rankWas)) w.WorldCounters[LastKey("open", RankKey)] = rankWas; else w.WorldCounters.Remove(LastKey("open", RankKey));
         w.WorldCounters[OpenKey(RankKey)] = Progression.Title.RankOf(house.Title);
         // the head's life ambition, won or not, as the year opens and as the last one opened: one won in the year is a moment (B-04)
+        OwnAim.Record(w);   // the year the ambition was first had, kept so it is told once and stays won (round 2, B-19)
         if (w.WorldCounters.TryGetValue(OpenKey(AimKey), out int aimWas)) w.WorldCounters[LastKey("open", AimKey)] = aimWas; else w.WorldCounters.Remove(LastKey("open", AimKey));
         w.WorldCounters[OpenKey(AimKey)] = w.Protagonist is { } head && OwnAim.For(w, head) is { Had: true } ? 1 : 0;
         if (content != null) YearMoments.Tally(w, content);

@@ -62,10 +62,18 @@ public static partial class YearMoments
                 new[] { new MomentFace(who.Id, Join(you ? "you" : Tie(w, head, who), chair.Name.ToLowerInvariant())) }, around, "",
                 who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {chair.Name}{votes}.", "senate:offices")
             {
-                Why = you ? $"Ten years in the Senate come to this: the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
+                Why = you ? $"{SatSays(w, head)}the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
                     : $"{who.Name} takes the ivory chair your house has worked for, and takes it for {house.Name}.",
             });
         }
+    }
+
+    /// <summary>The years the head has sat in the Senate, as the consul's card says them (round 2, B-18: "Ten years in the Senate come to
+    /// this" after twenty, "You have sat 16 of 16 years"): "Sixteen years in the Senate come to this: ", or nothing before the first.</summary>
+    public static string SatSays(World w, Character head)
+    {
+        int sat = LadderSystem.Attendance(w, head).sat;
+        return sat <= 0 ? "" : sat == 1 ? "One year in the Senate comes to this: " : $"{Cap(Counted.Word(sat))} years in the Senate come to this: ";
     }
 
     // ---------------- your own motion carried ----------------
@@ -168,26 +176,19 @@ public static partial class YearMoments
 
     // ---------------- your ambition won ----------------
 
-    /// <summary>The head's life ambition won in the year (B-04, 7): it did not stand as the year opened and stands now, for the same head.</summary>
+    /// <summary>The head's life ambition won in the year (B-04, 7): first had in the year that ended, for the same head, and told that year
+    /// only (round 2, B-19: "Your ambition is won: to see the house rich again", six years after it was won). It is the head's own, and
+    /// says so; the house's aim is another thing, and the aim's plate names it.</summary>
     private static void AmbitionDone(World w, Character head, House house, int year, List<Moment> list)
     {
-        if (w.Counter(YearInBrief.OpenKey(YearInBrief.AimKey)) != 1 || w.Counter(YearInBrief.LastKey("open", YearInBrief.AimKey)) != 0 || !w.WorldCounters.ContainsKey(YearInBrief.LastKey("open", YearInBrief.AimKey))) return;
+        if (year < 1 || OwnAim.WonIn(w, head, head.Ambition) != year) return;
         if (w.Successions.Any(s => s.Turn == year)) return;   // a new head: the ambition is another person's
         if (OwnAim.For(w, head) is not { Had: true } aim) return;
         list.Add(new Moment(Ambition, "ambition:" + head.Id + ":" + head.Ambition, AmbitionWon, "Ambition won", "What you wanted",
             $"{Cap(aim.Wants)}: it is done. {aim.Stands}", "Mark the day", "laurels",
             new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
-            head.Id, YearInBrief.Family, "good", $"Your ambition is won: {aim.Wants.ToLowerInvariant()}.", "character")
-        { Why = $"You set out to {Bare(aim.Wants)}, and you have." });
-    }
-
-    /// <summary>An ambition's want as it follows "you set out to": "To see the house rich again" is "see the house rich again" (it read
-    /// "You set out to to see the house rich again").</summary>
-    private static string Bare(string wants)
-    {
-        var s = wants.Trim().TrimEnd('.');
-        if (s.StartsWith("to ", StringComparison.OrdinalIgnoreCase)) s = s[3..];
-        return s.Length > 0 ? char.ToLowerInvariant(s[0]) + s[1..] : s;
+            head.Id, YearInBrief.Family, "good", $"Your own ambition is won: {aim.Wants}.", "character")
+        { Why = $"You set out {aim.Wants}, and you have. What you want next is yours to choose, in the You window." });
     }
 
     // ---------------- dressing the year's moments ----------------

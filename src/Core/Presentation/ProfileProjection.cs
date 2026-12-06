@@ -77,7 +77,7 @@ public static class ProfileProjection
         string renownName = LifeSystem.RenownName(renown, c, you);   // "known in his own circle"; "your own" of the player
         string story = !c.Alive ? $"Dead at {c.Age}. {Cap(renownName)}."
             : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {renownName}."
-              + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" {(you ? "You want" : "Wants")} to {amb.Name.ToLowerInvariant()}." : "");
+              + (c.Ambition.Length > 0 && content.Traits.AmbitionOf(c.Ambition) is { } amb ? $" {(you ? "You want" : "Wants")} to {amb.Name.ToLowerInvariant()}." : "");
 
         ProfileRegard? theirs = null, yours = null;
         if (me != null && !you)
@@ -112,7 +112,7 @@ public static class ProfileProjection
 
         return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c, w), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
             you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, renownName, c.Stress,
-            content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
+            content.Traits.AmbitionOf(c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
     }
 
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

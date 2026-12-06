@@ -11,8 +11,10 @@
     var spouse = DynastySystem.Spouse(w, p);
     var heirNow = DynastySystem.FindHeir(w, w.Protagonist!);
     var children = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id).OrderByDescending(k => k.Age).ToList();
-    var ambition = c.Traits.Ambitions.FirstOrDefault(a => a.Id == p.Ambition);
+    var ambition = c.Traits.AmbitionOf(p.Ambition);
     var aim = ambition != null ? Praetoria.Core.Presentation.OwnAim.For(w, p) : null; bool won = aim?.Had == true;
+    // once the ambition is won, three to choose from, suited to what you hold (round 2, B-21)
+    var offered = won ? Praetoria.Core.Presentation.OwnAim.Offered(w, p) : new List<string>();
     var honors = m.Standing?.Honors ?? new List<string>();
     var flags = Marks.Of(p.Flags.Where(f => !f.StartsWith("honor:")));
     // those who think well of you apart from those who think ill, and nobody who thinks nothing (docs/QOL_PLAYTEST.md, item 25)
@@ -97,7 +99,7 @@
                     <span class="you-seal"><Sigil HouseId="@house.Id" Accent="@house.AccentColor" Size="40" Mode="seal" /></span>
                 </div>
             </Who>
-            <Lede><span title="@ledeTip">@station@if (ambition != null) { @(" Your ambition is to " + ambition.Name.ToLowerInvariant()) }@if (won) { <text>, </text><b>and you do</b> }@if (ambition != null) { <text>.</text> }</span></Lede>
+            <Lede><span title="@ledeTip">@station@if (aim != null) { @(" You set out " + aim.Wants) }@if (won) { <text>, </text><b>and you have</b> }@if (aim != null) { <text>.</text> }</span></Lede>
             <ChildContent>
                 <div class="you-traits">
                     @foreach (var t in m.Character.Nature) { <div class="you-trait" title="@($"[{TraitIcon(t)}] {TraitName(t)}\n{TraitDesc(t)}")"><span class="you-tile nat"><Icon Name="@TraitIcon(t)" Tone="ivory" Size="27" /></span><span>@TraitName(t)</span></div> }
@@ -154,6 +156,21 @@
                                 @if (aim is { Next.Length: > 0 }) { string aimTarget = aim.Target; <span class="you-next"><b>A next step:</b> @aim.Next <Link Label="Go there" Tip="Open the window where it is done" OnClick="() => OnGo.InvokeAsync(aimTarget)" /></span> }
                             </span>
                             @if (aim != null) { <span class="ui-cell @(aim.Progress >= 70 ? "ui-up" : aim.Progress < 25 ? "ui-warn-t" : "")" title="How near you are to what you want, from 0 to 100, reckoned as the ambitions of the house's other people are. Nothing in the game waits on it: it is yours to follow or not."><Icon Name="trophy" Tone="brass" Size="17" />@aim.Progress<small class="ui-mute">/100</small></span> } else { <span></span> }
+                        </div>
+                    }
+                    @if (offered.Count > 0)
+                    {
+                        /* what you want next, once the ambition is won: three suited to what you hold, each from where you stand; no pop-up (round 2, B-21) */
+                        <div class="you-kv you-next-aims" data-next-aims="@offered.Count">
+                            <span class="k">Choose what you want next</span>
+                            <span class="v you-aim-picks">
+                                @foreach (var id in offered)
+                                {
+                                    var def = c.Traits.AmbitionOf(id); var na = Praetoria.Core.Presentation.OwnAim.For(w, p, id); string pick = id;
+                                    <button class="ui-btn sm" data-next-aim="@id" title="@($"{def?.Description}\n{na?.Stands}")" @onclick="() => G.Execute(new NextAmbitionCommand(p.Id, pick))"><Icon Name="@AmbitionIcon(id)" Tone="brass" Size="14" />@(def?.Name ?? Goals.AimOf(id))<small class="ui-mute">@(na?.Progress ?? 0)/100</small></button>
+                                }
+                            </span>
+                            <span></span>
                         </div>
                     }
                     @if (honors.Count > 0) { <div class="you-kv"><span class="k">Honours</span><span class="v">@string.Join(", ", honors)</span><span></span></div> }
@@ -305,7 +322,9 @@
     public static string AmbitionIcon(string id) => id switch
     {
         "amass_a_fortune" => "money-stack", "command_a_fleet" => "fleet", "earn_a_command" => "upgrade", "master_the_senate" => "podium", "outshine_all_rivals" => "trophy",
-        "restore_house_fortunes" => "family-house", "seize_the_throne" => "throne-king", "win_a_great_love" => "charm", _ => "ambition"
+        "restore_house_fortunes" => "family-house", "seize_the_throne" => "throne-king", "win_a_great_love" => "charm",
+        "hold_the_consulship" => "laurels", "make_the_house_first" => "castle", "an_act_that_stands" => "scroll-unfurled", "win_a_battle_in_command" => "fleet",
+        "command_the_reach" => "eagle-emblem", "hold_three_worlds" => "ringed-planet", "double_the_fortune" => "money-stack", "raise_an_heir" => "three-friends", _ => "ambition"
     };
     /// <summary>The glyph of a service, on the lit rung of the career ladder.</summary>
     public static string CareerIcon(string track) => track switch { "military" => "eagle-emblem", "law" => "scales", "stewardship" => "tied-scroll", _ => "stone-bust" };

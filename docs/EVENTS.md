@@ -79,6 +79,35 @@ had no room for the painting model; the prompts for a true repaint are in `tools
 - The naming of a child, the wedding at one table, the marriage of two minds and an evening at home end in the voice they were
   written in.
 
+## The year's story, round 2: moments and ambitions (2026-12-06)
+
+The persona playtest, round 2, area B. Tests: `tests/R2StoryBTests.cs`.
+
+- **Deaths that change your world.** The Emperor, a sitting consul or the leader of your bench dying is a card that year
+  (`YearMoments.People.cs`, Fallen): the dead in grey, who leads their house now, and one line from what each thought of you. Every
+  death beyond the house, and every slight given or taken in the year, is a line under a new section, **The people**
+  (`YearInBrief.People.cs`). The reason between you is kept as they die, since the regard book lets the notes of the dead go.
+- **Told once, in its year.** Deaths, successions and the deeds of a life are dated with the year they are written under
+  (`World.YearOfRecord`), so a death as the year turns is told once. A new head of a house is chosen before the next year opens
+  (`HeadSystem.Succeed`). The year's cards keep the order their deeds happened (`YearMoments.InDeedOrder`).
+- **Reasons in words.** The reason someone acts against you is a deed in words, never a figure (`Reasons.Sentence`, `IllOfYou`,
+  the battle window's line about the enemy commander). Reports name their subject with new facts (`tie`, `charge_small`,
+  `charge_grave`, `besieged`, `steward`, `fallen_house`, `act_fell`, `enemy_dead`, `venture_how`, `crash_ours`; the whip's motion
+  by `@whip`).
+- **No report twice in a life.** A report that comes again takes a version this head has not read; the chronicle never writes the
+  same paragraph twice (`EventEngine.Again`); a second host is told as a second host.
+- **The Reach's past on its clock.** One report of the past every five to seven years in every start, the Clause of the Answer
+  owed after the first (`Lore.Tick`, `Lore.Bias` in `Director.WeightOf`). A standing law says when the courts last read it.
+- **Your story so far** keeps the whole life, newest first, and opens on the turning points when it is long (`YourStory`). The
+  chronicle's Notable filter matches whole words and leaves out a fleet's stance (`ChronicleNotable`).
+- **Ambitions.** Each has a "you" form (`OwnAim.Wants`). The Senate's ladder is said once, in plain words. "Command a Fleet" asks
+  for a squadron of four hulls, a command in the Reach's service, or a battle won in command. A start keeps its own ambition unless
+  the player chooses another; a background only leans. An ambition is won once (`OwnAim.WonIn`): it is told that year and stays
+  won. From then the You window offers three more, suited to what is held (`OwnAim.Offered`, the "later" list in
+  `content/traits/traits.json`), with the alert "Choose what you want next". The consul's card counts the years sat.
+- **A Saga's Turning** counts the house's own wars and battles from the war ledger, as the Wars tab does (`Epilogue.Wars`). It
+  counts only the house's own deeds (knives only if bought), and runs one life from its first rank to the highest seat held.
+
 ## Quiet by default: one report a year unasked (2026-12-05)
 
 The year deals one report by itself (`TurnController.ReportsAYear`), not three; the reports that answer the head's own acts

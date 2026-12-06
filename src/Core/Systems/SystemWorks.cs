@@ -412,7 +412,7 @@ public static class SystemWorks
         GreatWorks.Raised(w, def, house.Id, systemId);
         w.WorldCounters[BuiltCounter] = w.Counter(BuiltCounter) + 1; bool wonder = def.IsMegastructure;
         if (wonder) { w.WorldCounters[WondersCounter] = w.Counter(WondersCounter) + 1; w.WorldCounters["megastructures"] = w.Counter("megastructures") + 1; }   // (the old counter and flag: an event and the epilogue read them)
-        if (house.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(BuiltFlag); if (wonder) { w.WorldFlags.Add(WonderFlag); w.WorldFlags.Add("megastructure_raised"); } }
+        if (house.Id == w.Protagonist?.HouseId) { w.WorldFlags.Add(BuiltFlag); if (wonder) { w.WorldFlags.Add(WonderFlag); w.WorldFlags.Add("megastructure_raised"); w.WorldCounters[Presentation.Epilogue.GreatWorksKey] = w.Counter(Presentation.Epilogue.GreatWorksKey) + 1; } }
         if (wonder) w.Log($"{def.Name} stands {Where(b)} in the {sys.Name.Replace("The ", "")} system: the work of {house.Name}.{(def.Limit == WorkDef.PerGalaxy ? " There will not be another." : "")}");
         return work;
     }

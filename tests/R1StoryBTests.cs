@@ -525,7 +525,7 @@ public class R1StoryBTests
     public void The_whip_and_the_hull_from_the_lists_come_in_three_versions_and_the_whip_always_names_the_motion()
     {
         var whip = Content.Texts["the_whip"]; Assert.Equal(3, whip.VersionCount);
-        for (int v = 0; v < whip.VersionCount; v++) { Assert.Contains("{fact:whip_motion|", whip.BodyOf(v)); Plain(whip.BodyOf(v)); }
+        for (int v = 0; v < whip.VersionCount; v++) { Assert.Contains("{fact:whip_motion@whip|", whip.BodyOf(v));   /* the whip's own motion (round 2, B-10) */ Plain(whip.BodyOf(v)); }
         Assert.Equal(3, Enumerable.Range(0, 3).Select(whip.BodyOf).Distinct().Count());
         var hull = Content.Texts["another_hull_from_the_lists"]; Assert.Equal(3, hull.VersionCount);
         Assert.Equal(3, Enumerable.Range(0, 3).Select(hull.BodyOf).Distinct().Count());

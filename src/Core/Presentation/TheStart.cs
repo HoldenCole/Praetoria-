@@ -31,6 +31,7 @@ public static class TheStart
     {
         if (w.Turn != 0 || w.WorldCounters.ContainsKey(OpenKey) || House(w) is not { } house) return;
         w.WorldCounters[OpenKey] = Clamp(house.Treasury.Total);
+        if (w.Protagonist is { } first) w.WorldCounters.TryAdd(Epilogue.FirstRankKey, first.CareerRank);   // the rank the saga opened on (round 2, B-22)
     }
 
     /// <summary>The first turn's ledger as the economy books it for the player's house, line by line in single credits.</summary>

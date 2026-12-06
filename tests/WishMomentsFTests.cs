@@ -151,7 +151,7 @@ public class WishMomentsFTests
         Assert.DoesNotContain(YearMoments.Cards(w, Content), c => c.Key == m.Key);   // quiet by default: a line, not a card
         Plain(m);
         var line = Assert.Single(YearInBrief.For(w, Content), l => l.PersonId == friend.Id);
-        Assert.Equal(YearInBrief.Family, line.Kind); Assert.Equal(YearMoments.FriendDies, line.Grave);
+        Assert.Equal(YearInBrief.People, line.Kind); Assert.Equal(YearMoments.FriendDies, line.Grave);   // a death beyond the house is told under The people (round 2, B-01)
         // a friend of a year or two is not one of the year's moments
         var (w2, _, house2, me2) = Start();
         var brief = w2.LivingCharacters().Where(c => c.HouseId == Foe(w2, house2).Id && c.Age >= 30).OrderBy(c => c.Id, StringComparer.Ordinal).First();
