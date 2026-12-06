@@ -63,11 +63,11 @@ public static class MomentWords
         [YearMoments.Death] = new[]
         {
             "The house is quieter tonight.",
-            "Their chair at the table stays where it is for a while.",
+            "An empty chair stays at the table for a while.",
             "The name goes into the family roll, in a careful hand.",
-            "Those who loved them do the small things that have to be done.",
+            "Those left behind do the small things that have to be done.",
             "Grief keeps no hours. The house keeps its own.",
-            "The household talks about them in the present tense, and corrects itself.",
+            "The household speaks of the dead in the present tense, and corrects itself.",
         },
         [YearMoments.Succession] = new[]
         {
@@ -126,7 +126,7 @@ public static class MomentWords
         [YearMoments.Enemy] = new[]
         {
             "You will not be at the funeral. Nobody expects you to be.",
-            "The quarrel dies with them, or it passes to their heirs.",
+            "The quarrel ends at the graveside, or it passes to the heirs.",
             "Nobody in the Reach will say you are glad. Some will think it.",
             "An enemy of years, and now a name in someone else's family roll.",
             "There is a gap in the Reach where the hostility used to stand.",

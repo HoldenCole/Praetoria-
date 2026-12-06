@@ -2,7 +2,7 @@
 // opens The Fallen House on the start screen and checks that its plate tells the house's past; begins it and checks that the first
 // year brings the report of how the house fell, and that the You window's header names the house with no Earth region in it; then
 // plays year by year and checks that the year in brief stands under a banner for the year's greatest moment, with its faces, and
-// that a click on the banner opens where that moment is met. Photographs the start plate, the opening report and the banner at
+// that a click on the banner opens that moment again over the brief, and that the moment's button closes only the moment. Photographs the start plate, the opening report and the banner at
 // 1600 by 1000.
 //
 //   node banner.js ["Start id"] [years]          the published game served (PRAETORIA_URL, see README.md); seed 1 by address.js
@@ -74,7 +74,7 @@ require('fs').mkdirSync(shots, { recursive: true });
     if ((await turn()) === before) { console.log('the year did not end'); break; }
     if (await page.evaluate(() => !!document.querySelector('.epilogue.succession'))) { await page.keyboard.press('Enter'); await wait(900); }
     const cards = [];
-    for (let i = 0; i < 6; i++) { const c = await page.evaluate(() => { const v = document.querySelector('.mo-veil[data-moment]'); return v ? { key: v.dataset.momentKey, kind: v.dataset.moment } : null; }); if (!c) break; cards.push(c); await page.keyboard.press('Enter'); await wait(800); }
+    for (let i = 0; i < 6; i++) { const c = await page.evaluate(() => { const v = document.querySelector('.mo-veil[data-moment]'); return v ? { key: v.dataset.momentKey, kind: v.dataset.moment, weight: +(v.dataset.weight || 0) } : null; }); if (!c) break; cards.push(c); await page.keyboard.press('Enter'); await wait(800); }
     const b = await page.evaluate(() => { const e = document.querySelector('[data-year-brief] [data-brief-banner]'); if (!e) return null;
       const first = e.parentElement && [...e.parentElement.children].find(c => c.matches('[data-brief-banner], .ui-sec'));
       return { key: e.dataset.momentKey, weight: +e.dataset.weight, text: e.innerText.replace(/\s+/g, ' ').trim(), first: first === e,
@@ -88,11 +88,15 @@ require('fs').mkdirSync(shots, { recursive: true });
       check(b.first, `year ${before}: the banner stands first in the year in brief`);
       check(b.art && (b.faces > 0 || b.seal), `year ${before}: the banner has its painting and its faces or the house's seal`);
       check(plain(b.text), `year ${before}: the banner's words are plain`);
-      if (cards.length) check(cards[0].key === b.key, `year ${before}: the banner is the year's first card (${cards[0].kind})`);
+      // the banner goes to the heaviest of the year's moments (a rank risen outweighs a birth), whatever came first
+      if (cards.length) check(cards.some(c => c.key === b.key) && cards.every(c => c.weight <= b.weight), `year ${before}: the banner is the year's heaviest card (${cards.map(c => c.kind + ' ' + c.weight).join(', ')})`);
       if (!shotTaken) { shotTaken = true; await shot('banner-brief'); }
-      // a click goes where the moment is met: the year in brief closes and a window opens
+      // a click opens the moment again over the year in brief; its own button closes the moment and leaves the brief
       await page.click('[data-brief-banner]'); await wait(1200);
-      check(await page.evaluate(() => !document.querySelector('[data-year-brief]')), `year ${before}: a click on the banner closes the year in brief`);
+      const again = await page.evaluate(() => (document.querySelector('.mo-veil[data-moment]') || {}).dataset?.momentKey || '');
+      check(again === b.key, `year ${before}: a click on the banner opens its moment again (${again || 'none'})`);
+      await page.evaluate(() => document.querySelector('.mo-veil [data-moment-go]')?.click()); await wait(900);
+      check(await page.evaluate(() => !document.querySelector('.mo-veil[data-moment]') && !!document.querySelector('[data-year-brief]')), `year ${before}: the moment's button closes the moment and leaves the year in brief`);
       if (banners >= 3) break;
       continue;
     }

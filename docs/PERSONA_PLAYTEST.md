@@ -337,3 +337,18 @@ labelled; a governor's growth rule was right and is now shown applied.
 **Left for want of a tool here**: the triumph painting (its prompt is rewritten without the arch, in tools/art/scenes.py), the six
 new works' pictures and the helium depot's (tools/art/works.py), and the new variants of the year's paintings; there is no image
 model in this environment, and the game shows the old picture or the work's stand-in until one is painted.
+
+**Merged and checked together.** The eleven areas' work, merged on one branch: 2,487 tests pass; the soak (11 starts × 2 seeds ×
+60 years, a random player) finds no failure; the twenty-year events audit (every start, three seeds) finds no misfire and no card
+back inside its waiting time. The fourteen browser scripts of the areas found what no area had seen alone, and each was mended:
+- the top bar folded into its plate on every screen, wide or narrow, so no store had its word under it: the portrait that hangs
+  below the bar was counted as the bar's overflow (tools/browser/wishg.js);
+- the Exchange's Over time tab ran under the window's frame at both sides, and the figures over a docked window cut the last label
+  short ("Cheapest: materi"); the tab now keeps the window's padding and the labels take two lines;
+- the year's moment for an ambition won read "You set out to to see the house rich again";
+- the death card said of a named woman "Those who loved them": the lines of a death speak of the dead without he, she or they;
+- the outliner said a fleet comes "in year 2" where its bar and the map said "in the summer of year 1": the row says the season too;
+- the scripts themselves were brought up to what round 1 changed on purpose: the banner opens its moment again rather than closing
+  the brief, the banner goes to the heaviest moment, hulls take their time on the slips, the bar says "Year ahead", and a click in
+  the middle of a goods row lands on its sparkline, which opens Over time; and two scripts now take up the name when the Old Lion
+  dies in the year they play.

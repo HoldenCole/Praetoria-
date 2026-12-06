@@ -114,10 +114,10 @@ const SIZES = [[1920, 1080], [1600, 1000], [1366, 768], [1280, 720]];
     await page.mouse.click(p.x, p.y, { button: 'right' }); await page.waitForTimeout(1500);
     const ask = await page.$('[data-confirm="yes"]'); if (ask) { await ask.click(); await page.waitForTimeout(1200); }
     const bar = await page.$eval('.order-bar', e => e.innerText).catch(() => '');
-    check(/bound for/i.test(bar) && /there in year \d+/.test(bar), `a right-click on ${tgt.name} sends the picked fleet; the bar says where and when: "${bar.split('\n').slice(1, 2).join(' ').slice(0, 140)}"`);
+    check(/bound for/i.test(bar) && /there in (the \w+ of )?year \d+/.test(bar), `a right-click on ${tgt.name} sends the picked fleet; the bar says where and when: "${bar.split('\n').slice(1, 2).join(' ').slice(0, 140)}"`);
     check(/supply/i.test(bar), 'the bar keeps the supply forecast for where it is bound');
     const r2 = await page.evaluate(id => document.querySelector(`[data-ol-fleet="${id}"] [data-fleet-line]`)?.textContent || null, fid);
-    if (r2 != null) check(/^To .+, there in year \d+$/.test(r2), `its row says the year it arrives: "${r2}"`);
+    if (r2 != null) check(/^To .+, there in (the \w+ of )?year \d+$/.test(r2), `its row says when it arrives, as the bar does: "${r2}"`);
     // Ctrl+Z takes the order back
     await page.keyboard.press('Control+z'); await page.waitForTimeout(1500);
     const bar2 = await page.$eval('.order-bar', e => e.innerText).catch(() => '');

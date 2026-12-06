@@ -166,7 +166,16 @@ public static partial class YearMoments
             $"{Cap(aim.Wants)}: it is done. {aim.Stands}", "Mark the day", "laurels",
             new[] { new MomentFace(head.Id, "you · " + house.Name) }, Array.Empty<MomentFace>(), "",
             head.Id, YearInBrief.Family, "good", $"Your ambition is won: {aim.Wants.ToLowerInvariant()}.", "character")
-        { Why = $"You set out to {aim.Wants.ToLowerInvariant().TrimEnd('.')}, and you have." });
+        { Why = $"You set out to {Bare(aim.Wants)}, and you have." });
+    }
+
+    /// <summary>An ambition's want as it follows "you set out to": "To see the house rich again" is "see the house rich again" (it read
+    /// "You set out to to see the house rich again").</summary>
+    private static string Bare(string wants)
+    {
+        var s = wants.Trim().TrimEnd('.');
+        if (s.StartsWith("to ", StringComparison.OrdinalIgnoreCase)) s = s[3..];
+        return s.Length > 0 ? char.ToLowerInvariant(s[0]) + s[1..] : s;
     }
 
     // ---------------- dressing the year's moments ----------------

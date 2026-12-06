@@ -16,7 +16,7 @@
     string kicker = m.Kicker + (Year >= 1 ? " · Year " + TopBar.Roman(Year) : "");
     string goTip = $"[{m.Icon}] {m.Button}\n" + (Of > At ? $"The next of the year's moments ({At + 1} of {Of})." : BriefNext ? "On to the year in brief, and the year." : "On to the year.") + "\nkey: [Enter] or [Esc]";
 }
-<div class="overlay mo-veil" data-moment="@m.Kind" data-moment-key="@m.Key" data-moment-subject="@m.Subject" data-moment-at="@At" data-moment-of="@Of">
+<div class="overlay mo-veil" data-moment="@m.Kind" data-moment-key="@m.Key" data-weight="@m.Weight" data-moment-subject="@m.Subject" data-moment-at="@At" data-moment-of="@Of">
     <div class="mo-art" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></div>
     <div class="mo-stage @(m.Bad ? "bad" : "good") @(lead.Count == 2 ? "pair" : "")" style="--accent:@accent" role="dialog" aria-modal="true" aria-label="@m.Title">
         <div class="succ-kick mo-kick"><i class="ln"></i>@Laurel(false)<span>@kicker</span>@Laurel(true)<i class="ln r"></i></div>

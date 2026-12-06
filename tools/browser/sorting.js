@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
   await page.click('[data-goods-table] th[data-sort=price]'); await wait(500);
   const prices = await page.evaluate(() => [...document.querySelectorAll('[data-goods-table] tr[data-good] .ex-price')].map(e => +e.innerText.replace(/[^\d]/g, '')));
   check(prices.length > 3 && sorted(prices, true), `the goods sort by the market price, the dearest first (${prices.join(' ')})`);
-  await page.click('[data-good=helium3]'); await wait(500);
+  await page.click('[data-good=helium3] td:first-child'); await wait(500);
   const barBefore = await page.evaluate(() => (document.querySelector('[data-stock=helium3] .d, .ui-fig[data-stock=helium3] .d') || {}).innerText || '');
   if (check(await page.locator('[data-standing-for=helium3]').count() === 1, 'helium-3 offers a standing order under the table')) {
     await page.click('[data-standing-give]'); await wait(900);
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
     check(/^buy:\d+$/.test(on || ''), `the order bar knows the order (${on})`);
     await open('house', 'ledger');
     check(await page.locator('[data-led-orders]').count() === 1, 'the ledger lists the standing orders, each year');
-    await open('exchange', 'goods'); await page.click('[data-good=helium3]'); await wait(500);
+    await open('exchange', 'goods'); await page.click('[data-good=helium3] td:first-child'); await wait(500);
     await page.click('[data-standing-stop]'); await wait(700);
     check(await page.locator('[data-standing-order]').count() === 0, 'stopped, it is gone');
   }

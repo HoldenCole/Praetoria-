@@ -54,6 +54,9 @@
 .ui-spark-btn { display: inline-flex; padding: .1333rem .2rem; margin: -.1333rem -.2rem; background: transparent; border: 1px solid transparent; border-radius: 2px; cursor: zoom-in; }
 .ui-spark-btn:hover, .ui-spark-btn:focus-visible { border-color: var(--brass-mid); background: rgba(201,162,74,.06); outline: none; }
 /* the Exchange's Over time (ExchangeOverTime.razor): the goods to draw, the year's causes, what a good is used for */
+/* the tab's body keeps the window's side padding, as a section and the lede do (it ran under the frame at both sides) */
+.ex-ot { padding: .4rem 1.4667rem 0 1.8667rem; }
+.ex-ot > .ui-sec { margin-left: -1.8667rem; margin-right: -1.4667rem; }
 .ex-ot-pick { margin-bottom: .2667rem; }
 .ex-ot-parts { display: flex; flex-direction: column; gap: .2rem; font-size: .8667rem; color: var(--ink-dim); }
 .ex-ot-head { font-weight: 600; color: var(--ink); }

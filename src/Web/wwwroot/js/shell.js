@@ -69,7 +69,13 @@
     const root = document.documentElement, bar = q('.gs-shell.game .topbar');
     const set = i => { for (let k = 1; k < BAR.length; k++) root.classList.toggle(BAR[k], k === i || (k === 1 && i >= 1)); };   // tight holds in every later stage
     if (!bar) { set(0); barKey = ''; return; }
-    const over = () => bar.scrollWidth > bar.clientWidth + 1 || bar.scrollHeight > bar.clientHeight + 1;
+    // what overflows is measured on the bar's own rows: the portrait hangs below the bar on purpose (absolutely placed, taller than
+    // the bar), and counting it in the bar's scroll height folded the bar on every screen
+    const over = () => {
+      if (bar.scrollWidth > bar.clientWidth + 1) return true;
+      const bottom = bar.getBoundingClientRect().bottom + 1;
+      return [...bar.children].some(k => getComputedStyle(k).position !== 'absolute' && k.getBoundingClientRect().bottom > bottom);
+    };
     const key = bar.textContent + '|' + window.innerWidth + '|' + root.classList.contains('ui-w1500') + '|' + root.style.fontSize;
     if (key === barKey && !over()) return;
     barKey = key;

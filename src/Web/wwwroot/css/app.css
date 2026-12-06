@@ -1561,8 +1561,9 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
    close, then the value shrinks and the label may take two lines, so the last figure keeps the window's right padding */
 .ui-head { container: head / inline-size; }
 .ui-plinth { overflow: hidden; }
-@container head (max-width: 46rem) {
+@container head (max-width: 52rem) {
   .ui-plinth .ui-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
+  .ui-plinth .ui-fig-l { white-space: normal; max-width: 8.5rem; line-height: 1.1; }   /* a docked window (49rem): "Cheapest: materials, in five years" on two lines, not cut at the frame */
   .ui-plinth .ui-fig { gap: .4rem; }
   .ui-plinth .ui-fig + .ui-fig, .ui-plinth button.ui-fig + .ui-fig, .ui-plinth .ui-fig + button.ui-fig { margin-left: .7333rem; padding-left: .7333rem; }
 }

@@ -211,7 +211,7 @@
         var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
         var other = m.House.Length > 0 ? w.House(m.House) : null;
         string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + "\nOpen the moment again";
-        <button type="button" class="yb-banner @(m.Bad ? "bad" : m.Tone == "good" ? "good" : "info")" data-brief-banner="@m.Kind" data-moment-key="@m.Key" data-weight="@m.Weight"
+        <button type="button" class="yb-banner @(m.Bad ? "bad" : m.Tone == "good" ? "good" : "info")" data-brief-banner="@m.Kind" data-moment-key="@m.Key" data-subject="@m.Subject" data-weight="@m.Weight"
                 title="@tip" aria-label="@($"The year's greatest moment: {m.Title}. {(m.Why.Length > 0 ? m.Why + " " : "")}{m.Text}")" @onclick="() => OnMoment.HasDelegate ? OnMoment.InvokeAsync(m) : OnGo.InvokeAsync(go)">
             <span class="yb-ban-art @(m.Kind == YearMoments.Death || m.Kind == YearMoments.Friend ? "grey" : "")" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></span>
             <span class="yb-ban-cast" aria-hidden="true">

@@ -60,7 +60,9 @@ public class MapAndKeysTests
         var f = At(w, "f", "vega", "tessaly", 3);
         var at = Outline.Fleet(w, f, fs); Assert.Equal("At Tessaly", at.Line); Assert.Equal(0, at.ArrivesYear); Assert.True(at.InSupply); Assert.False(at.SupplyLow); Assert.False(at.ReadinessLow);
         f.DestinationId = "mid1"; f.Eta = 2;
-        var moving = Outline.Fleet(w, f, fs); Assert.Equal("To Midway, there in year 12", moving.Line); Assert.Equal(12, moving.ArrivesYear);
+        // the row says when it comes as the fleet bar and the map do (FleetSystem.ThereIn: it comes as year 11 turns, and is there
+        // when year 12 opens); with no route laid it says the year alone
+        var moving = Outline.Fleet(w, f, fs); Assert.Equal("To Midway, there in " + FleetSystem.ThereIn(w, f, fs.Rules), moving.Line); Assert.Equal("To Midway, there in year 11", moving.Line); Assert.Equal(12, moving.ArrivesYear);
         f.DestinationId = ""; f.SystemId = "mid1"; f.Readiness = 30; f.Supply = 10;
         w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = 9 });
         var enemy = At(w, "e", "corwin", "mid1", 2);

@@ -2,7 +2,7 @@
 // fleet, and alerts by kind at three levels. Plays The Old Lion and checks on the screen:
 //   - the top bar: each store and pool says its word under its figure at 1600 wide (Materials, Influence, Actions...);
 //   - the shipyard: "Lay down hulls" on the Military window opens it; it names the yards, the classes with a word beside each figure of
-//     their price, where the new hulls go and that there is no queue; a corvette laid down from it shows in "This year at the yards";
+//     their price, where the new hulls go and how long each class takes on the slips; a corvette laid down from it shows in "This year at the yards";
 //     Escape closes it; a fleet's own "Shipyard" opens it on the yard where that fleet lies;
 //   - the alerts: in Options a kind standing in the alerts row is set to Stop and another to Quiet; after End Year the box of the alerts
 //     set to stop stands (after the year's moments) and closes on Escape; the quiet kind is gone from the alerts row and is listed on
@@ -43,6 +43,8 @@ require('fs').mkdirSync(shots, { recursive: true });
   };
   // put away what stands in front of the map after a year (the box of the alerts set to stop, the year in brief, the menu)
   const clearFront = async () => {
+    // the head may die as a year turns (the Old Lion is old): the seat passes before anything else can be pressed
+    if (await has('.succ-veil .succ-go')) { await page.click('.succ-veil .succ-go'); await wait(1200); }
     for (let i = 0; i < 4; i++) {
       const open = await page.evaluate(() => !!(document.querySelector('[data-alert-stop]') || document.querySelector('[data-year-brief]') || document.querySelector('.ev-win')));
       if (!open) break; await page.keyboard.press('Escape'); await wait(500);
@@ -87,7 +89,7 @@ require('fs').mkdirSync(shots, { recursive: true });
     check(yard.classes.length >= 3, 'the shipyard lists each class of hull');
     check(yard.costWords.length >= yard.classes.length && yard.costWords.includes('materials'), `each figure of a class's price has its word (${[...new Set(yard.costWords)].join(', ')})`);
     check(/join|new squadron/.test(yard.joins), 'it says where the new hulls go');
-    check(/no queue/.test(yard.lede), 'it says how long: at once, with no queue');
+    check(/takes its time on the slips/.test(yard.lede) && /season/.test(yard.lede), 'it says how long each class takes on the slips');
     check(plain(yard.text), 'its words are plain');
   }
   await shot('shipyard');

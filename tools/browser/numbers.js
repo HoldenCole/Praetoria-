@@ -46,7 +46,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
     const bar = async y => {
       const stores = await page.evaluate(() => [...document.querySelectorAll('.topbar .res[data-res]')].map(e => ({ res: e.dataset.res, d: (e.querySelector('small.d') || {}).innerText || '0', tip: e.getAttribute('title') || e.dataset.tip || '' })));
       const words = await page.evaluate(() => (document.querySelector('.topbar [data-year-ahead]') || {}).innerText || '');
-      check(/the year\s*ahead/i.test(words), `year ${y}: the bar says in words that its small figures are the year ahead ("${words.replace(/\s+/g, ' ')}")`);
+      check(/year\s*ahead/i.test(words), `year ${y}: the bar says in words that its small figures are the year ahead ("${words.replace(/\s+/g, ' ')}")`);
       let credits = null;
       for (const s of stores) {
         const lines = s.tip.split('\n'); const total = lines.find(l => /^The year ahead: /.test(l)); const fx = lines.filter(l => /^\[[\w-]+\] .+ = [−+\-]?[\d,]+$/.test(l)).map(l => num(l.split(' = ').pop()));
@@ -124,7 +124,7 @@ const num = s => { const m = String(s ?? '').replace(/−/g, '-').replace(/,/g, 
     // ---- the Exchange: helium-3's figures, each saying whose price it is, agreeing; a lot bought, its price the unit's times the count
     const exchange = async y => {
       await open('exchange'); if (!await has('[data-good=helium3]')) { check(false, `year ${y}: helium-3 is on the Exchange`); return 0; }
-      await page.click('[data-good=helium3]'); await wait(600);
+      await page.click('[data-good=helium3] td:first-child'); await wait(600);
       const ex = await page.evaluate(() => {
         const row = document.querySelector('[data-good=helium3]'); const q = document.querySelector('.ex-quote'); const buy = document.querySelector('[data-lot-buy]'); const sell = document.querySelector('[data-lot-sell]');
         return { price: row.querySelector('.ex-price').innerText, tip: row.getAttribute('title') || row.dataset.tip || '', head: (document.querySelector('.ex-table th:nth-child(2)') || {}).innerText || '',

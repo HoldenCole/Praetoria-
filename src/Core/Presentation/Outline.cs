@@ -3,7 +3,7 @@ using Praetoria.Core.Systems;
 
 namespace Praetoria.Core.Presentation;
 
-/// <summary>A fleet as a row of the outliner says it: what it is doing in a line ("To Greywater, there in year 13", "In battle at
+/// <summary>A fleet as a row of the outliner says it: what it is doing in a line ("To Greywater, there in the summer of year 13", "In battle at
 /// Castrum", "Besieging Oriel's Rest · Cinder Gate, 1 of 4 years"), its readiness and supply with whether each is low, and the year it
 /// arrives (0 when it lies where it is).</summary>
 public sealed record FleetNote(string Line, string Tip, int ArrivesYear, bool InBattle, bool Besieging, bool LaidUp, int Readiness, bool ReadinessLow, int Supply, bool SupplyLow, bool InSupply);
@@ -42,7 +42,7 @@ public static class Outline
         string line = f.IsAway ? (f.AwayPhase == "home" ? "Sailing home from beyond the Reach" : "Beyond the Reach")
             : enemy != null ? $"In battle at {Sys(f.SystemId)}"
             : siege != null ? $"Besieging {Places.Holding(w, siege.HoldingId)}, {Siege(siege)}"
-            : f.Moving ? $"To {Sys(f.DestinationId)}, there in year {arrives}"
+            : f.Moving ? $"To {Sys(f.DestinationId)}, there in {(FleetSystem.ThereIn(w, f, fs.Rules) is { Length: > 0 } when ? when : "year " + arrives)}"   // the season it comes, as the fleet bar and the map say it (the row read "year 2" beside the bar's "summer of year 1")
             : f.LaidUp ? $"Laid up at {Sys(f.SystemId)}"
             : $"At {Sys(f.SystemId)}";
         bool inSupply = f.IsAway || w.Galaxy == null || fs.Fed(w, f, f.Moving ? f.DestinationId : f.SystemId);
