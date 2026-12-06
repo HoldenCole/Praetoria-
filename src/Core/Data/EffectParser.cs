@@ -56,6 +56,10 @@ public static class EffectParser
                 return new SellAtMarketEffect(ConditionParser.OptStr(el, "role", "self"), S(el, "resource"), I(el, "units", 1));
             case "sellVentures":
                 return new SellVenturesEffect(ConditionParser.OptStr(el, "role", "self"), I(el, "of", 3), I(el, "pct", 100));
+            case "lend":
+                return new LendEffect(S(el, "role"), I(el, "amount", 0), I(el, "rate", 10));
+            case "returnTheft":
+                return new ReturnTheftEffect(S(el, "role"));
             case "adjustResource":
                 return new AdjustResourceEffect(
                     ConditionParser.OptStr(el, "role", "self"), S(el, "resource"), I(el, "delta", 0));

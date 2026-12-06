@@ -17,6 +17,9 @@ public sealed record LoanTerms(string LenderId, string Lender, int Limit, int Ra
 public static class Lending
 {
     public const string CountingHouses = "";
+    /// <summary>What paying a loan sooner does, said plainly where it is paid (the persona loop, round 2, J-11): what is owed is the sum and
+    /// its interest together, fixed when the loan was taken, so paying it sooner saves no interest.</summary>
+    public const string EarlyRepaySays = "Repaying now saves nothing: the interest was fixed when the loan was taken and is part of what is owed. It ends the instalments sooner.";
     /// <summary>Amounts are offered in steps of this many credits.</summary>
     public const int Step = 5;
     /// <summary>What a lender adds to its limit for each world the borrower holds, and how many worlds it counts.</summary>

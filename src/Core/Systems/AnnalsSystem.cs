@@ -39,7 +39,7 @@ public static class AnnalsSystem
     {
         "world" or "station" or "province" or "work" or "court" or "rebellion" => Worlds,
         "claim" => Claims,
-        "venture" or "dividend" or "charter" => Ventures,
+        "venture" or "dividend" or "charter" or Economy.CharterPaidKind => Ventures,
         "tolls" or "escort" or "interest" or "clients" or "hire" or HouseTradeSystem.LedgerKind => Trade,
         _ => Other
     };
@@ -119,11 +119,14 @@ public static class AnnalsSystem
     /// <summary>Once the year is booked: what the player's house took in by source (each line at that year's prices, in the books' hundreds),
     /// what it cost to keep, and what it brought up of each good. The money that reached it outside the ledger (an office's stipend, a
     /// nation's tribute) is tallied as it is paid and closed here.</summary>
-    public static void Booked(World w, Economy? economy)
+    /// <remarks>The fleets and their fuel are billed as the year turns, just after this (FleetSystem.Tick): their lines are taken here as
+    /// the bill will be, so what it cost to keep has them as the Ledger does (the persona loop, round 2, J-10).</remarks>
+    public static void Booked(World w, Economy? economy, FleetSystem? fleets = null)
     {
         int year = w.Turn - 1; if (year < 1 || w.InAcademy || w.Annals == null) return;
         string mine = w.Protagonist?.HouseId ?? ""; if (w.House(mine) == null) return;
         var a = w.Annals; var lines = economy?.Booked is { } lg && economy.BookedTurn == w.Turn ? lg.Lines : (IReadOnlyList<LedgerLine>)Array.Empty<LedgerLine>();
+        if (fleets != null) lines = lines.Concat(Economy.FleetLines(w, mine, fleets)).ToList();
         var (income, costs, output) = Sums(w, lines);
         income[Offices] += w.Counter(OfficesTally); income[Tribute] += w.Counter(TributeTally);
         w.WorldCounters.Remove(OfficesTally); w.WorldCounters.Remove(TributeTally);

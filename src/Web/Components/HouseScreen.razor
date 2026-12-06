@@ -52,10 +52,15 @@
     // what goes out this year only makes the year ahead another figure: said, so the plinth's figure is not a third income
     // the household's costs come back each year and are said so; only the shares of the works are "this year only" (docs/PERSONA_PLAYTEST.md B3)
     string Names(IEnumerable<(string what, Resources cost)>? outs) => string.Join(", ", (outs ?? Array.Empty<(string what, Resources cost)>()).Where(o => o.cost.Credits > 0).Select(o => o.what));
-    string aheadSays = lg == null || once + yearly == 0 ? "" : " " + string.Join(" ", new[] {
-            yearly > 0 ? $"Each year the household takes {Money.Show(yearly)} more ({Names(ya!.Keeps)})." : "",
-            once > 0 ? $"This year only, {Money.Show(once)} more goes out ({Names(ya!.Works)})." : "" }.Where(x => x.Length > 0))
-        + $" So the year ahead comes to {SgX(yearX)}, as the top bar has it.";
+    // the standing orders are a part of the year ahead as the household is, said and added in (the persona loop, round 2, J-08: "7,905 − 700
+    // is 7,205; the helium order is missing from the sentence"); the sum is written out, as the year's book writes its own
+    long keepX = ya?.Keeps.Sum(o => X(o.cost)) ?? 0, onceX = ya?.Works.Sum(o => X(o.cost)) ?? 0, ordersX = ya?.ByOrdersExact ?? 0;
+    string ordersNames = string.Join(", ", (ya?.Orders ?? Array.Empty<(string what, Resources delta)>()).Where(o => X(o.delta) != 0).Select(o => o.what));
+    string aheadSays = lg == null || ya == null || keepX + onceX == 0 && ordersX == 0 ? "" : " " + string.Join(" ", new[] {
+            keepX > 0 ? $"Each year the household takes {Money.Exact(keepX)} more ({Names(ya.Keeps)})." : "",
+            onceX > 0 ? $"This year only, {Money.Exact(onceX)} more goes out ({Names(ya.Works)})." : "",
+            ordersX != 0 ? $"Your standing orders on the Exchange {(ordersX > 0 ? "bring in" : "take")} {Money.Exact(Math.Abs(ordersX))} ({ordersNames})." : "" }.Where(x => x.Length > 0))
+        + $" So the year ahead comes to {Money.Exact(ya.StandingExact)}{(keepX != 0 ? " − " + Money.Exact(keepX) : "")}{(onceX != 0 ? " − " + Money.Exact(onceX) : "")}{(ordersX != 0 ? (ordersX > 0 ? " + " : " − ") + Money.Exact(Math.Abs(ordersX)) : "")} = {SgX(yearX)}, as the top bar has it.";
 
     // the plinth: five numbers; the old tiles' notes are their tooltips. The treasury's tooltip adds up: what it takes in, what it
     // spends, what it clears a year, what goes out this year only, and the year ahead, which is the figure beside it
@@ -298,7 +303,7 @@
                                 <span class="hs-led-amt @(v > 0 ? "ui-up" : v < 0 ? "ui-down" : "ui-mute")">@SgX(X(o.delta))</span>
                             }
                         }
-                        <span class="hs-led-src net" data-led-ahead="@yearX" title="What the house clears a year, less what the household takes each year and what goes out this year only: the top bar's small figure, before anything you do in the year">The year ahead</span>
+                        <span class="hs-led-src net" data-led-ahead="@yearX" title="What the house clears a year, less what the household takes each year and what goes out this year only, with what your standing orders bring or take: the top bar's small figure, before anything you do in the year">The year ahead</span>
                         <span class="hs-led-neg netbar">@if (yearX < 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * -yearX / ledMax))"></i> }</span>
                         <span class="hs-led-pos netbar">@if (yearX > 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * yearX / ledMax))"></i> }</span>
                         <span class="hs-led-amt net @(yearX > 0 ? "ui-up" : yearX < 0 ? "ui-down" : "ui-mute")">@SgX(yearX)</span>
@@ -363,6 +368,12 @@
                                 string named = string.Concat(it.Foretold.Select(f => $"\n{Cap(f.What)}: {Money.SignedExact(f.By)} foretold")) + string.Concat(it.Did.Select(d => $"\n{Cap(d.What)}: {Money.SignedExact(d.By)}"));
                                 <span class="hs-fall-sub-l" title="@(it.What + named)" data-item="@it.Key" data-item-off="@it.Off" data-item-named="@(it.Foretold.Count + it.Did.Count)">@it.Says</span>
                                 <span class="hs-fall-sub-n @(it.Off == 0 ? "ui-mute" : it.Off > 0 ? "ui-up" : "ui-down")" title="@($"Foretold {Money.SignedExact(it.AsForetold)}, booked {Money.SignedExact(it.AsBooked)}: {off}")">@Money.SignedExact(it.AsBooked)@if (it.Off != 0) { <small>@(it.AsForetold == 0 ? " not foretold" : $" of {Money.SignedExact(it.AsForetold)} foretold")</small> }</span>
+                                @* the same lines the year in brief opens the turn besides into: each thing in it that came out otherwise, with why (J-01) *@
+                                foreach (var ch in it.Changes)
+                                {
+                                    <span class="hs-fall-sub-l why" data-item-change="@ch.By">@ch.What</span>
+                                    <span class="hs-fall-sub-n why @(ch.By > 0 ? "ui-up" : ch.By < 0 ? "ui-down" : "ui-mute")">@Money.SignedExact(ch.By)</span>
+                                }
                             }
                         </div>
                     }
@@ -374,6 +385,11 @@
                             {
                                 <span class="hs-fall-sub-l" title="@bl.Says">@bl.What</span>
                                 <span class="hs-fall-sub-n @(bl.By > 0 ? "ui-up" : bl.By < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(Resource.Credits, bl.By)</span>
+                                foreach (var why in bl.Parts)
+                                {
+                                    <span class="hs-fall-sub-l why" data-besides-part="@why.By">@why.What</span>
+                                    <span class="hs-fall-sub-n why @(why.By > 0 ? "ui-up" : why.By < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(Resource.Credits, why.By)</span>
+                                }
                             }
                         </div>
                     }
@@ -420,24 +436,51 @@
             }
 
             var fin = c.Businesses.Finance; int instal = Lending.InstalmentOf(w, house, fin); var lenders = Lending.Lenders(w, house.Id, c.Businesses); string? stayed = EdictSystem.Stay(w) is { } stay ? $"nothing falls due while {EdictSystem.Lower(stay.Name)} stands, until year {stay.Until}" : null;
-            <Section Title="Debt and lenders" Count="@(lg.Debt > 0 ? "1" : "")" Info="One lender at a time. What is owed is the sum and its interest together, paid off by the year; a year the treasury cannot find the instalment it goes below nought, and a house two years below nought is sold up for its creditors. Paying sooner saves no interest: it shortens the years and ends the instalments. Click a lender to put it in the order bar, with the sum and what it would cost.">
-                <Right>@if (lg.Debt > 0) { <span>Owes <b class="ui-down">@Money.Show(lg.Debt)</b></span> } else { <span>Nothing owed</span> }</Right>
+            var owedUs = OwedToYou.Of(w, house);
+            <Section Title="Debt and lenders" Count="@(lg.Debt > 0 || owedUs.Count > 0 ? (lg.Debt > 0 ? 1 : 0) + owedUs.Count + "" : "")" Info="One lender at a time. What is owed is the sum and its interest together, paid off by the year; a year the treasury cannot find the instalment it goes below nought, and a house two years below nought is sold up for its creditors. Paying sooner saves no interest: it shortens the years and ends the instalments. Click a lender to put it in the order bar, with the sum and what it would cost. Under them, what is owed to you: loans your house made other houses, what they owe your bank, the Reach's war bonds you hold, and what your kin owe your purse.">
+                <Right>@if (lg.Debt > 0) { <span>Owes <b class="ui-down">@Money.Show(lg.Debt)</b></span> } else { <span>You owe nothing</span> }@if (owedUs.Count > 0) { <span data-owed-us-sum="@owedUs.Sum(o => o.Owed)"> · owed you <b class="ui-up">@Money.Exact(owedUs.Sum(o => o.Owed))</b></span> }</Right>
                 <ChildContent>
                 @if (lg.Debt > 0)
                 {
-                    <Row Class="hs-debt" Name="@($"{Money.Show(lg.Debt)} credits to {Lending.LenderName(w, house.LenderId)}")" SubText="@(stayed ?? Lending.Schedule(lg.Debt, instal))" data-debt="@lg.Debt">
+                    @* paying sooner saves no interest, said where it is paid, not only in the section's note (the persona loop, round 2, J-11) *@
+                    <Row Class="hs-debt" Name="@($"{Money.Show(lg.Debt)} credits to {Lending.LenderName(w, house.LenderId)}")" SubText="@($"{stayed ?? Lending.Schedule(lg.Debt, instal)}. {Lending.EarlyRepaySays}")" data-debt="@lg.Debt">
                         <Picture><span class="ui-medal hs-medal"><Icon Name="treasury_pool" Tone="ember" Size="22" /></span></Picture>
-                        <Action><Plate Label="Repay all" Icon="credits" IconTone="brass" Small="true" Locked="@(lg.Repay.Refusal != null)" Disabled="@(lg.Repay.Refusal != null)" ShowNeed="false" Need="@(lg.Repay.Refusal ?? "")" Tip="@lg.Repay.Label" OnClick="() => G.Execute(new RepayLoanCommand(pid))" /></Action>
+                        <Action><Plate Label="Repay all" Icon="credits" IconTone="brass" Small="true" Locked="@(lg.Repay.Refusal != null)" Disabled="@(lg.Repay.Refusal != null)" ShowNeed="false" Need="@(lg.Repay.Refusal ?? "")" Tip="@($"{lg.Repay.Label}\n{Lending.EarlyRepaySays}")" OnClick="() => G.Execute(new RepayLoanCommand(pid))" /></Action>
                     </Row>
                     <div class="hs-line" data-repay>
-                        <span class="hs-lbl" title="What is owed is the whole of it, interest and all, from the day it is borrowed: paying sooner saves no interest. It shortens the years, ends the instalments, and a house that owes nothing is not sold up by its creditors.">Pay down</span>
+                        <span class="hs-lbl" title="@Lending.EarlyRepaySays">Pay down, saving no interest</span>
                         @foreach (int part in new[] { 5, 10, 20, 50 }.Where(x => x < lg.Debt))
                         {
                             int pt = part; var payPart = new RepayLoanCommand(pid, pt); var partNo = payPart.Refusal(G.Ctx);
                             <Plate Label="@Money.Show(pt)" Small="true" Locked="@(partNo != null)" Disabled="@(partNo != null)" ShowNeed="false" Need="@(partNo ?? "")" data-repay-part="@pt"
-                                   Tip="@(stayed != null ? $"{Money.Show(lg.Debt - pt)} would be owed, and {stayed}." : $"{Money.Show(lg.Debt - pt)} would be owed: {Lending.Schedule(lg.Debt - pt, instal)}.")" OnClick="() => G.Execute(payPart)" />
+                                   Tip="@(stayed != null ? $"{Money.Show(lg.Debt - pt)} would be owed, and {stayed}." : $"{Money.Show(lg.Debt - pt)} would be owed: {Lending.Schedule(lg.Debt - pt, instal)}.\n{Lending.EarlyRepaySays}")" OnClick="() => G.Execute(payPart)" />
                         }
                     </div>
+                }
+                @if (owedUs.Count > 0)
+                {
+                    @* the other half: what is owed to the house and its head, from one list, each with its terms, what has been paid, what falls
+                       due next year and whether it is late (the persona loop, round 2, J-05) *@
+                    <div class="hs-fall-subs-hd hs-owed-hd" title="What other houses owe the house on loans it made them or its bank, the Reach's war bonds it holds, and what your own kin owe your purse">Owed to you</div>
+                    @foreach (var o in owedUs)
+                    {
+                        string who = o.WhoId; bool house_ = o.Kind is OwedToYou.LoanKind or OwedToYou.BankKind;
+                        string sub = $"{Cap(o.What)}. {Cap(o.Terms)}.{(o.Paid > 0 ? $" Paid so far: {Money.Exact(o.Paid)}." : "")}{(o.DueNext > 0 ? $" Due next year: {Money.Exact(o.DueNext)}." : "")}";
+                        @if (house_ && who.Length > 0)
+                        {
+                            <Row Class="hs-debt hs-owed" Name="@($"{Money.Exact(o.Owed)} credits from {o.Who}")" Tip="key: Click to open its page under Houses" OnClick='() => OnGo.InvokeAsync("houses:" + who)' data-owed-us="@o.Owed" data-owed-kind="@o.Kind">
+                                <Picture><span class="ui-medal hs-medal"><Icon Name="treasury_pool" Tone="brass" Size="22" /></span></Picture>
+                                <Sub>@sub@if (o.Late.Length > 0) { <span class="ui-warn-t"> Late: @o.Late.</span> }</Sub>
+                            </Row>
+                        }
+                        else
+                        {
+                            <Row Class="hs-debt hs-owed" Name="@($"{Money.Exact(o.Owed)} credits from {o.Who}")" data-owed-us="@o.Owed" data-owed-kind="@o.Kind">
+                                <Picture><span class="ui-medal hs-medal"><Icon Name="@(o.Kind == OwedToYou.KinKind ? "swap-bag" : "treasury_pool")" Tone="brass" Size="22" /></span></Picture>
+                                <Sub>@sub@if (o.Late.Length > 0) { <span class="ui-warn-t"> Late: @o.Late.</span> }</Sub>
+                            </Row>
+                        }
+                    }
                 }
                 @* each lender one row: its name, its terms as the line under it, or why it will not lend; the row picked docks the sum, All and
                    Borrow in one order bar under them (4.13), with what the loan would cost *@
@@ -1002,7 +1045,7 @@
     public static string LineIcon(string kind) => kind switch
     {
         "world" => "planet", "station" or "claim" or "work" => "station", "fleet" or "escort" => "fleet", "loan" or "interest" => "treasury_pool", "province" => "rolled-cloth",
-        "venture" or "charter" => "factory", "dividend" => "coins-pile", "court" => "throne-king", "clients" => "three-friends", "fuel" => "helium3", "tolls" => "trade",
+        "venture" or "charter" or Economy.CharterPaidKind => "factory", "dividend" => "coins-pile", "court" => "throne-king", "clients" => "three-friends", "fuel" => "helium3", "tolls" => "trade",
         YearAhead.OnceKind => "hourglass", YearAhead.KeepKind => "three-friends", YearAhead.MusterKind => "manpower", _ => "trade_hub"
     };
     /// <summary>Citizens short enough for a meter's value: "3.8 bn", "742 m", the rest whole.</summary>

@@ -34,6 +34,26 @@ public static partial class YearInBrief
     public const string ForetoldAtKey = "year_foretold_at";
     public static string LastKey(string part, string resource) => $"year_last:{part}:{resource}";
 
+    /// <summary>The year ahead as the year opened, as the brief printed it: kept, so the brief opened again later in the year says what it
+    /// said then, not the live figure (the persona loop, round 2, J-09). The year it was kept in, its sum to the single credit, and its lines.</summary>
+    public const string AheadOpenAtKey = "year_ahead_open_at", AheadOpenKey = "year_ahead_open", AheadOpenAccount = "ahead_open";
+    /// <summary>Called as the year opens, once the turn is done: the year ahead the top bar shows now, kept for the brief.</summary>
+    public static void KeepAhead(World w, YearAhead? ahead)
+    {
+        w.Book.RemoveAll(b => b.Account == AheadOpenAccount);
+        w.WorldCounters[AheadOpenAtKey] = ahead != null ? w.Turn : -1;
+        w.WorldCounters[AheadOpenKey] = ahead != null ? (int)Math.Clamp(ahead.Exact, int.MinValue, int.MaxValue) : 0;
+        if (ahead != null) foreach (var l in ahead.Lines(Resource.Credits)) w.Book.Add(new BookEntry { Turn = w.Turn, Account = AheadOpenAccount, Part = l.Kind, What = l.What, By = l.Exact });
+    }
+    /// <summary>The year ahead as this year opened (credits to the single credit), and its lines, the largest first; null where it was not
+    /// kept (an older save, or the year was not opened by the turn).</summary>
+    public static (long Exact, IReadOnlyList<(string What, long By)> Lines)? AheadAtOpening(World w)
+    {
+        if (!w.WorldCounters.TryGetValue(AheadOpenAtKey, out int at) || at != w.Turn) return null;
+        var lines = w.Book.Where(b => b.Account == AheadOpenAccount && b.Turn == w.Turn).OrderByDescending(b => Math.Abs(b.By)).ThenBy(b => b.What, StringComparer.Ordinal).Select(b => (b.What, b.By)).ToList();
+        return (w.Counter(AheadOpenKey), lines);
+    }
+
     /// <summary>Called as the head ends the year: where each counted good stands now their own acts are done (the odd coin beside the
     /// hundreds), and what the top bar says the turn of the year will add or take (<paramref name="ahead"/>: what it foretold).</summary>
     public static void MarkActed(World w, YearAhead? ahead = null)
@@ -52,7 +72,12 @@ public static partial class YearInBrief
 
     /// <summary>One part of last year's accounts for a good: what it was, by how much (credits to the single credit, a good in units),
     /// and what is in it.</summary>
-    public sealed record AccountLine(string What, long By, string Says);
+    public sealed record AccountLine(string What, long By, string Says)
+    {
+        /// <summary>What is in it, each with why, adding up to it (the persona loop, round 2, J-01): the lines of the standing ledger that came
+        /// out otherwise than foretold, the fleets that cost otherwise, a site that stalled. Empty where the line says it all.</summary>
+        public IReadOnlyList<AccountLine> Parts { get; init; } = Array.Empty<AccountLine>();
+    }
     /// <summary>Last year's accounts for a good: where it opened and closed the year (credits to the single credit, as the treasury is
     /// shown), and the three parts that add up to the change. <see cref="Foretold"/> is false for a year whose turn was played before the
     /// top bar's forecast was kept: its second part is then what the standing ledger brought.</summary>

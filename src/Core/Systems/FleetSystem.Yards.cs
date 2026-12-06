@@ -86,7 +86,9 @@ public sealed partial class FleetSystem
     /// <summary>Pay one share of an order, less what the house's own shipwright saves of its materials (docs/COURT.md).</summary>
     public static void PayShare(World w, House house, YardOrder o)
     {
+        long was = house.Treasury.Total;
         house.Treasury.Spend(o.Instalment);
+        Presentation.TurnStages.NoteSince(w, house, $"The yard's share of {Counted.Of(o.Count, o.ClassName.ToLowerInvariant())} on the slips", was);   // named in the year's book (J-02)
         house.Treasury.Materials += o.Instalment.Materials * CourtSystem.ShipwrightPct(w, house.Id) / 100;
         house.Treasury.ClampNonCredit();
     }

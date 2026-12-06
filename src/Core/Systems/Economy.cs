@@ -63,6 +63,8 @@ public sealed class Economy
     /// that has broken away (docs/BREAKAWAY.md, docs/EDICTS.md).</summary>
     private int ReachLaw(World w, string key, string houseId) => PolicySystem.ReachModifierFor(w, Policies, key, houseId);
     public BusinessCatalog Ventures => _ventures;
+    /// <summary>The holdings' catalog the ledger reckons with.</summary>
+    public HoldingCatalog Catalog => _catalog;
 
     /// <summary>What a house's domain will net next turn — the same arithmetic accrual applies, as the resource strip's deltas.
     /// Fleet upkeep is subtracted when the fleet system is given.</summary>
@@ -182,7 +184,16 @@ public sealed class Economy
         {
             if (b.CompanyId.Length > 0 || _ventures.Def(b.Kind) == null) continue;
             if (head != null && b.HeldById == head.Id && VentureSystem.HolderOf(world, b) != null) continue;   // the head's own, apart from the house: paid to the purse (VentureSystem.OwnOfHead)
-            ledger.Add(b.Name, "venture", VentureLine(world, b));
+            // the charter owed to the house whose world it stands on is a line of its own (the persona loop, round 2, J-04: "a charter paid to
+            // another house is its own line in the ledger, the year ahead and the brief"); the venture's line is what it earns before it
+            var line = VentureLine(world, b); int paid = CharterPaid(world, b);
+            if (paid > 0 && world.House(VenturePlanet(world, b)?.OwnerId ?? "") is { } holder)
+            {
+                line.Add(Resource.Credits, paid);
+                ledger.Add(b.Name, "venture", line);
+                ledger.Add($"{Presentation.BookCauses.PaidCharterLead}{b.Name}, to {holder.Name}", CharterPaidKind, new Resources { Credits = -paid });
+            }
+            else ledger.Add(b.Name, "venture", line);
         }
         // patronage (docs/REPUBLIC.md stage 3): a patron keeps its clients, a credit a year each
         int kept = world.Houses.Values.Count(o => o.PatronId == houseId);
@@ -239,12 +250,7 @@ public sealed class Economy
         foreach (var (source, delta) in HouseTradeSystem.LedgerLines(world, houseId, _deliveries)) ledger.Add(source, HouseTradeSystem.LedgerKind, delta);
         foreach (var (source, kind, delta) in GreatWorks.Lines(world, _catalog, houseId)) ledger.Add(source, kind, delta);   // a bank's interest, an exchange's fee, a hub's trade (docs/BUILDINGS.md)
 
-        if (fleets != null)
-        {
-            var chairId = RegionSystem.CapitalHolder(world)?.Id;
-            foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); ledger.Add(f.Office ? f.Name + " (office)" : f.Name, "fleet", d); }
-            int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) ledger.Add("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel });
-        }
+        if (fleets != null) foreach (var l in FleetLines(world, houseId, fleets)) ledger.Add(l.Source, l.Kind, l.Delta);
         // the men raised last year past what the worlds can muster were hired out to the free companies and the houses: what they fetch,
         // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
@@ -288,8 +294,19 @@ public sealed class Economy
         int vyp = Law(world, houseId, "venture_yield_pct") + ReachLaw(world, "venture_yield_pct", houseId); if (vyp != 0 && d.Credits > 0) { int raw = d.Credits * Math.Max(0, 100 + vyp); d.Credits = raw / 100; d.Coin = raw % 100; }   // tariffs and the merchants' regard; what is under a hundred is kept as single credits
         int vl = world.Galaxy?.System(b.SystemId) is { } vs && world.Regions.TryGetValue(vs.RegionId, out var vr) ? vr.Lawlessness : 0;
         if (vl > 0) { foreach (var r in new[] { Resource.Credits, Resource.Materials }) if (d.Get(r) > 0) d.Set(r, d.Get(r) * (200 - vl) / 200); d.Coin = d.Coin * (200 - vl) / 200; }
-        if (planet != null && planet.OwnerId != houseId && def.Charter > 0) d.Add(Resource.Credits, -(def.Charter + (world.Galaxy?.RulesFor(world.Galaxy.RingOf(b.SystemId)).CharterBonus ?? 0)) * b.Level);
+        d.Add(Resource.Credits, -CharterPaid(world, b));
         return d;
+    }
+    private static Holding? VenturePlanet(World world, Business b) => world.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == b.SystemId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+    /// <summary>How a charter paid to another house is kinded on the standing ledger.</summary>
+    public const string CharterPaidKind = "charter_paid";
+    /// <summary>What a venture pays the house whose world it stands on a year, in the books' hundreds: its charter by the level, and the
+    /// ring's bonus. Nothing on the house's own world.</summary>
+    public int CharterPaid(World world, Business b)
+    {
+        var def = _ventures.Def(b.Kind); if (def == null || def.Charter <= 0) return 0;
+        var planet = VenturePlanet(world, b);
+        return planet != null && planet.OwnerId != b.OwnerId ? (def.Charter + (world.Galaxy?.RulesFor(world.Galaxy.RingOf(b.SystemId)).CharterBonus ?? 0)) * b.Level : 0;
     }
 
     /// <summary>What a point of a world's growth is worth a year, in hundredths of a point of its people: <see cref="GrowthPctOfPeople"/>
@@ -575,7 +592,7 @@ public sealed class Economy
             var holdings = world.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
             if (holdings.Count == 0 && !world.BusinessesOf(house.Id).Any() && house.Debt == 0 && !world.Businesses.Values.Any(b => world.PlanetHolder(b.SystemId) == house.Id) && !world.Houses.Values.Any(h => h.LenderId == house.Id && paying.Contains(h.Id))
                 && !_dues.Keys.Any(l => l.LenderId == house.Id || l.BorrowerId == house.Id) && !_deliveries.Keys.Any(d => d.SellerId == house.Id || d.BuyerId == house.Id)
-                && !world.ProvincesOf(house.Id).Any()) continue;   // a house that holds only a province given it on another's world books it too, as its year ahead foretells (docs/MONEY.md, "One ledger")
+                && !world.ProvincesOf(house.Id).Any() && Compute(world, house.Id).Lines.Count == 0) continue;   // a house that holds only a province given it on another's world books it too, as its year ahead foretells (docs/MONEY.md, "One ledger"); and one with no land at all books what its ledger has (a patron's bounty, a dividend, a coupon): the year ahead foretold it (the persona loop, round 2, J-01)
 
             // Snapshot solvency once, before this turn's income, so all of a house's holdings react
             // to the position the player left them in (deterministic regardless of holding order).
@@ -603,6 +620,8 @@ public sealed class Economy
             }
 
             var ledger = Compute(world, house.Id);
+            // each line laid against what the top bar foretold of it, and each that came out otherwise named with why (J-01)
+            Presentation.BookCauses.Booked(world, house, "income", ledger.Lines.Select(l => (l.Source, l.Kind, (long)l.Delta.Credits * Praetoria.Core.Money.PerUnit + l.Delta.Coin)), this, null);
             int manpowerBefore = house.Treasury.Manpower;
             house.Treasury.Add(ledger.Net); if (ledger.Coin != 0) house.Treasury.AddCoin(ledger.Coin);
             // a house keeps under arms no more than its worlds can muster (the owner, 2026-11-21: "there should 100% be a cap")
@@ -655,6 +674,16 @@ public sealed class Economy
     /// reads (AnnalsSystem). Not saved: the books close it into the annals within the same turn.</summary>
     public Ledger? Booked { get; private set; }
     public int BookedTurn { get; private set; } = -1;
+
+    /// <summary>The fleets a house is billed for, one line each, and their fuel: the ledger's lines of kind "fleet" and "fuel", as
+    /// FleetSystem.Tick bills them as the year turns.</summary>
+    public static List<LedgerLine> FleetLines(World world, string houseId, FleetSystem fleets)
+    {
+        var lines = new List<LedgerLine>(); var chairId = RegionSystem.CapitalHolder(world)?.Id;
+        foreach (var f in world.Fleets.Values.Where(f => FleetSystem.BilledTo(f, chairId) == houseId).OrderBy(f => f.Id, StringComparer.Ordinal)) { var up = fleets.Upkeep(f); var d = new Resources { Coin = -up.Coin }; foreach (var r in Resource.All) d.Add(r, -up.Get(r)); lines.Add(new LedgerLine(f.Office ? f.Name + " (office)" : f.Name, "fleet", d)); }
+        int fuel = fleets.FuelBill(world, houseId); if (fuel > 0) lines.Add(new LedgerLine("fuel for the fleet", "fuel", new Resources { Helium3 = -fuel }));
+        return lines;
+    }
     /// <summary>What each house-to-house loan pays in the year being accrued; null outside it, when a ledger is a forecast.</summary>
     private Dictionary<HouseLoan, int>? _dues;
     /// <summary>What each standing trade deal delivers in the year being accrued; null outside it.</summary>

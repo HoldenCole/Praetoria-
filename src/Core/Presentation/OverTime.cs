@@ -129,13 +129,14 @@ public static class OverTime
 
     /// <summary>What the house took in each year by source (worlds, claims, ventures, trade, offices, tribute, the rest), each line of its
     /// ledger at that year's prices, stacked; and what it cost to keep, as a line. This year is the ledger as it stands: what the turn at
-    /// the year's end will book.</summary>
-    public static ChartData Income(World w, ContentDatabase c, Economy? economy)
+    /// the year's end will book. What it costs to keep is the ledger's lines that lose with the fleets and their fuel among them, as the
+    /// Ledger's own lines have them (the persona loop, round 2, J-10: "'What it costs to keep 0' while the fleet cost 75").</summary>
+    public static ChartData Income(World w, ContentDatabase c, Economy? economy, FleetSystem? fleets = null)
     {
         var a = w.Annals; var house = w.House(w.Protagonist?.HouseId ?? ""); string id = house?.Id ?? "";
         var keyed = AnnalsSystem.Groups.ToDictionary(g => g, g => a.Line(AnnalsSystem.House(id, AnnalsSystem.In(g)))); var costs = a.Line(AnnalsSystem.House(id, AnnalsSystem.Costs));
         var years = YearsOf(w, keyed.Values.Append(costs));
-        var (income, cost, _) = house != null && economy != null ? AnnalsSystem.Sums(w, economy.Compute(w, house.Id).Lines) : (AnnalsSystem.Groups.ToDictionary(g => g, _ => 0), 0, new Dictionary<string, int>());
+        var (income, cost, _) = house != null && economy != null ? AnnalsSystem.Sums(w, economy.Compute(w, house.Id, fleets).Lines) : (AnnalsSystem.Groups.ToDictionary(g => g, _ => 0), 0, new Dictionary<string, int>());
         income[AnnalsSystem.Offices] += w.Counter(AnnalsSystem.OfficesTally); income[AnnalsSystem.Tribute] += w.Counter(AnnalsSystem.TributeTally);
         var lines = new List<ChartLine>();
         for (int i = 0; i < AnnalsSystem.Groups.Length; i++)
@@ -163,11 +164,13 @@ public static class OverTime
     }
 
     /// <summary>What the house was worth each year, part by part (credits, goods, land, what is built, ventures, paper, what it has lent),
-    /// stacked, with its worth less its debts as a line; the last point is its worth now, as the Ledger gives it.</summary>
+    /// stacked, with its worth less its debts as a line; the last point is its worth now, as the Ledger gives it: to the single credit, the
+    /// parts as <see cref="Wealth.PartsExact"/> has them (the persona loop, round 2, J-10: "9,087 header, 9,100 chart, 9,200 against the
+    /// richest houses").</summary>
     public static ChartData Worth(World w, ContentDatabase c, Economy? economy)
     {
         var a = w.Annals; var house = w.House(w.Protagonist?.HouseId ?? ""); string id = house?.Id ?? "";
-        var parts = house == null ? new Dictionary<string, int>() : Wealth.Parts(w, house, c.Holdings, c.Businesses, economy).GroupBy(x => AnnalsSystem.PartKey(x.what)).ToDictionary(x => x.Key, x => x.Sum(y => y.worth));
+        var parts = house == null ? new Dictionary<string, double>() : Wealth.PartsExact(w, house, c.Holdings, c.Businesses, economy).GroupBy(x => AnnalsSystem.PartKey(x.what)).ToDictionary(x => x.Key, x => x.Sum(y => y.credits) / (double)Money.PerUnit);
         var keyed = AnnalsSystem.PartKeys.ToDictionary(k => k, k => a.Line(AnnalsSystem.House(id, AnnalsSystem.Part(k))));
         var years = YearsOf(w, keyed.Values);
         string[] stacked = { "credits", "goods", "land", "built", "ventures", "paper", "lent" };
@@ -180,23 +183,33 @@ public static class OverTime
         }
         // the rest (works half built, anything else) folds into one band; debts make the line of what it is worth in all fall below the stack
         var restKeys = new[] { "works", "other" };
-        var rest = years.Select(y => (double?)restKeys.Sum(k => y == w.Turn ? Math.Max(0, parts.GetValueOrDefault(k)) : Math.Max(0, keyed[k]?.At(y) ?? 0))).ToList();
+        var rest = years.Select(y => (double?)restKeys.Sum(k => y == w.Turn ? Math.Max(0, parts.GetValueOrDefault(k)) : Math.Max(0, (double)(keyed[k]?.At(y) ?? 0)))).ToList();
         if (rest.Any(v => v > 0)) lines.Add(new ChartLine("rest", "Works half built, and the rest", Palette[stacked.Length % Palette.Length], rest, Area: true));
-        var all = years.Select(y => (double?)AnnalsSystem.PartKeys.Sum(k => y == w.Turn ? parts.GetValueOrDefault(k) : keyed[k]?.At(y) ?? 0)).ToList();
+        var all = years.Select(y => (double?)AnnalsSystem.PartKeys.Sum(k => y == w.Turn ? parts.GetValueOrDefault(k) : (double)(keyed[k]?.At(y) ?? 0))).ToList();
         lines.Add(new ChartLine("worth", "Worth in all, less debts", Ink, all, Dashed: true));
         return new ChartData(years, lines, Wars(w, years, c.Nations), Array.Empty<ChartMark>(), years.Select(y => y == w.Turn ? "Now: the house's worth as the Ledger gives it." : $"As year {y} ended.").ToList(), "credits", true, Stacked: true);
     }
 
-    /// <summary>Your house's wealth against the richest other houses', each year; this year as the Ledger's table ranks them (as it opened).</summary>
-    public static ChartData Ranking(World w, ContentDatabase c, int others = 3)
+    /// <summary>Your house's own worth now, to the single credit, and its rank with the others' as the year opened: the one figure the
+    /// Ledger's header, its table, the worth chart and this chart all give (J-10).</summary>
+    public static (long Exact, int Rank) WorthNow(World w, ContentDatabase c, Economy? economy)
     {
-        var a = w.Annals; string mine = w.Protagonist?.HouseId ?? "";
+        var house = w.House(w.Protagonist?.HouseId ?? ""); if (house == null) return (0, 0);
+        long exact = Wealth.Exact(w, house, c.Holdings, c.Businesses, economy);
+        return (exact, Wealth.RankNow(w, house.Id, exact));
+    }
+
+    /// <summary>Your house's wealth against the richest other houses', each year; this year as the Ledger's table ranks them: your own
+    /// worth as it stands now, to the single credit, and the others' as the year opened (<see cref="WorthNow"/>).</summary>
+    public static ChartData Ranking(World w, ContentDatabase c, int others = 3, Economy? economy = null)
+    {
+        var a = w.Annals; string mine = w.Protagonist?.HouseId ?? ""; var (exact, rankNow) = WorthNow(w, c, economy);
         var rivals = TheHouses.Of(w).Where(h => h.Id != mine).OrderByDescending(h => h.Wealth).ThenBy(h => h.Id, StringComparer.Ordinal).Take(others).ToList();
         var houses = new[] { w.House(mine) }.Where(h => h != null).Select(h => h!).Concat(rivals).ToList();
         var years = YearsOf(w, houses.Select(h => a.Line(AnnalsSystem.House(h.Id, AnnalsSystem.WealthKey))));
-        var lines = houses.Select(h => new ChartLine(h.Id, h.Id == mine ? "Your house" : h.Name, h.Id == mine ? Yours : h.AccentColor, Values(years, a.Line(AnnalsSystem.House(h.Id, AnnalsSystem.WealthKey)), h.Wealth, 1, w))).ToList();
+        var lines = houses.Select(h => new ChartLine(h.Id, h.Id == mine ? "Your house" : h.Name, h.Id == mine ? Yours : h.AccentColor, Values(years, a.Line(AnnalsSystem.House(h.Id, AnnalsSystem.WealthKey)), h.Id == mine ? exact / (double)Money.PerUnit : h.Wealth, 1, w))).ToList();
         var rank = a.Line(AnnalsSystem.House(mine, AnnalsSystem.Rank));
-        var notes = years.Select(y => y == w.Turn ? $"As the table ranks them: your house is {Ordinal(Wealth.RankOf(w, mine))} of {TheHouses.Count(w)}." : rank?.At(y) is int r ? $"Your house was {Ordinal(r)} richest as year {y} ended." : "").ToList();
+        var notes = years.Select(y => y == w.Turn ? $"As the table ranks them: your house is {Ordinal(rankNow)} of {TheHouses.Count(w)}." : rank?.At(y) is int r ? $"Your house was {Ordinal(r)} richest as year {y} ended." : "").ToList();
         return new ChartData(years, lines, Wars(w, years, c.Nations), Array.Empty<ChartMark>(), notes, "credits", true);
     }
 

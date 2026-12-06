@@ -251,15 +251,8 @@
           "id": "make_them_repay_it",
           "effects": [
             {
-              "type": "setCharFlag",
-              "role": "steward",
-              "flag": "skimming",
-              "value": false
-            },
-            {
-              "type": "adjustResource",
-              "resource": "credits",
-              "delta": 9
+              "type": "returnTheft",
+              "role": "steward"
             },
             {
               "type": "adjustRelationship",

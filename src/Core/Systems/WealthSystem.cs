@@ -226,7 +226,9 @@ public static partial class WealthSystem
             ? $"Put {Money.Show(clear)} of your purse into the treasury and repay the {Money.Show(house.Debt)} owed with it: the house owes nothing after."
             : $"Put {Money.Show(clear)} of your purse into the treasury: enough to bring it above nought."));
         if (purse > 0) list.Add(new(PutAll, "All of your purse", -purse, $"Put all your purse holds, {Money.Show(purse)}, into the treasury."));
-        if (purse >= 2) list.Add(new(PutHalf, "Half of your purse", -(purse / 2), $"Put half your purse, {Money.Show(purse / 2)}, into the treasury."));
+        // half of an odd purse is said as about half, with why (the persona loop, round 2, J-06: "'Half of your purse 400' when the purse held 900")
+        if (purse >= 2) list.Add(new(PutHalf, purse % 2 == 0 ? "Half of your purse" : "About half of your purse", -(purse / 2), purse % 2 == 0 ? $"Put half your purse, {Money.Show(purse / 2)}, into the treasury."
+            : $"Put {Money.Show(purse / 2)} of the {Money.Show(purse)} in your purse into the treasury: about half, for the books move whole hundreds."));
         // a half that is a half, or said as about one; the treasury said as the top bar says it (the Paradox player's E-11: "Half the treasury
         // 200 credits", "All the treasury 500 credits" while it held 550). The purse is kept in whole hundreds, so a sum moved is one.
         string holds = Money.Held(house.Treasury); bool whole = house.Treasury.Coin == 0;
@@ -468,6 +470,12 @@ public static partial class WealthSystem
         foreach (var c in Members(w, house))
         {
             int income = Pay(c) + EstateIncome(w, c.Id);
+            if (c.Id == p.Id)
+            {
+                // a step in the service or an estate won or lost in the year's turn, said beside what the purse was foretold (J-01)
+                Presentation.TurnStages.PurseAgainst(w, c, Presentation.PurseBook.PayLine, Pay(c), (was, now) => now > was ? "you rose a step in the service as the year turned" : "you went down a step in the service as the year turned");
+                Presentation.TurnStages.PurseAgainst(w, c, Presentation.PurseBook.EstatesLine, EstateIncome(w, c.Id), (was, now) => now > was ? "an estate came to you as the year turned" : "an estate was lost as the year turned");
+            }
             if (c.Id == p.Id) { c.Purse += income; c.OwesHead = 0; c.OwesSince = -1; c.LentHead = 0; c.LentSince = -1; c.Flags.Remove(HeadOwesChar); continue; }   // one who has the house now owes its head nothing
             // the allowance, as far as the treasury goes
             if (give > 0) using (Praetoria.Core.Diagnostics.Perf.Time("book:allowances")) { if (house.Treasury.Credits >= give) { house.Treasury.Credits -= give; income += give; } else { Regard(w, c, p, -1, floor: -40); Presentation.TurnStages.Unpaid(w, "allowances", (long)give * Money.PerUnit); } }   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
@@ -501,7 +509,7 @@ public static partial class WealthSystem
             {
                 if (c.Purse >= 4 && (steady || h < 60))
                 {
-                    int pay = Math.Min(c.OwesHead, Math.Max(1, c.Purse / 3)); c.Purse -= pay; p.Purse += pay; c.OwesHead -= pay;
+                    int pay = Math.Min(c.OwesHead, Math.Max(1, c.Purse / 3)); c.Purse -= pay; p.Purse += pay; c.OwesHead -= pay; Presentation.TurnStages.NotePurse(w, p, $"{c.Name} paid back what you lent {Pronoun.Him(c)}", pay);
                     if (c.OwesHead == 0) { c.OwesSince = -1; Regard(w, c, p, 2); Mark(w, LoanRepaidFlag); w.Log($"{c.Name} has paid back the last of what {p.Name} lent {Pronoun.Him(c)}."); }
                 }
                 else if (w.Turn - c.OwesSince >= LoanSoursAfter)

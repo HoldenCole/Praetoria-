@@ -34,7 +34,7 @@
     {
       "id": "the_skimming_steward",
       "title": "Two Sets of Books",
-      "body": "The discrepancy is small, then consistent, then unmistakable: {steward.name} of {steward.house}, who has kept your accounts faithfully for years, has been keeping a little of them too. The sums are not ruinous. The principle is. How a {era:senator|lord} answers theft from within the house tells the whole house what kind of master they serve, and the answer, once given, is very hard to revise.",
+      "body": "The discrepancy is small, then consistent, then unmistakable: {steward.name} of {steward.house}, who has kept your accounts faithfully for years, has been keeping a little of them too: {fact:skimmed@steward|a little every year}, by the books' own count. The sums are not ruinous. The principle is. How a {era:senator|lord} answers theft from within the house tells the whole house what kind of master they serve, and the answer, once given, is very hard to revise.",
       "choices": {
         "make_example": "Make it public and final. Honesty enforced by fear is still honesty.",
         "quiet_dismissal": "Let {steward.him} return the coin and resign with {steward.his} name. Mercy, unadvertised.",

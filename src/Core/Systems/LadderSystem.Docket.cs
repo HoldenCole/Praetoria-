@@ -44,8 +44,8 @@ public static partial class LadderSystem
     /// <summary>A fee goes to the purse of the Reach, which the house that holds the capital keeps.</summary>
     private static void PayFee(World w, House payer, int fee)
     {
-        payer.Treasury.Credits -= fee;
-        if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != payer.Id) chair.Treasury.Credits += fee;
+        payer.Treasury.Credits -= fee; Presentation.TurnStages.Note(w, payer, "A court's fee, to the purse of the Reach", -fee);
+        if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != payer.Id) { chair.Treasury.Credits += fee; Presentation.TurnStages.Note(w, chair, $"A court's fee {payer.Name} paid, to the purse of the Reach", fee); }
     }
 
     // ---------------- the grounds of a suit ----------------
@@ -405,8 +405,9 @@ public static partial class LadderSystem
         try
         {
             var house = w.House(head.HouseId)!; var who = w.Char(c.AccusedId)!; var accuser = w.House(c.AccuserId);
-            house.Treasury.Credits -= FineCredits;
-            if (w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id) wronged.Treasury.Credits += FineCredits; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id) chair.Treasury.Credits += FineCredits;
+            house.Treasury.Credits -= FineCredits; Presentation.TurnStages.Note(w, house, $"The fine for what {who.Name} did in office, the charge admitted", -FineCredits);
+            var finedTo = w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id ? wronged : RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id ? chair : null;
+            if (finedTo != null) { finedTo.Treasury.Credits += FineCredits; Presentation.TurnStages.Note(w, finedTo, $"The fine {house.Name} paid, the charge admitted", FineCredits); }
             LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
             LifeSystem.Note(w, who, LifeSystem.Disgrace, $"Admitted what {Pronoun.He(who)} did in office before it was heard, and the house paid for it.");

@@ -46,8 +46,13 @@ public static class HouseAccounts
         var head = Economy.HeadOf(w, house); int give = WealthSystem.AllowanceOf(house.Allowance);
         int allowances = mine && head != null && give > 0 ? WealthSystem.Members(w, house).Count(c => c.Id != head.Id) * give : 0;
         if (allowances > 0) lines.Add(("allowances to the family", new Resources { Credits = allowances }));
-        int keep = mine ? HouseholdSystem.Keep(w, house) : 0;
-        if (keep > 0) lines.Add(("the household's keep and stipends", new Resources { Credits = keep }));
+        // the household, each thing by its own name, at the figure the council card and the book read (J-03)
+        int taken = mine ? HouseholdSystem.TakenInKeep(w, house) : 0;
+        if (taken > 0) lines.Add((Presentation.TurnStages.HouseholdKeepLead, new Resources { Credits = taken }));
+        int posts = mine ? HouseholdSystem.PostsHeld(w, house) : 0;
+        if (posts > 0) lines.Add(($"{Presentation.TurnStages.StipendsLead}, {Counted.Of(posts, "post")} at {Money.Show(HouseholdSystem.PostPay(house))}", new Resources { Credits = posts * HouseholdSystem.PostPay(house) }));
+        long wages = mine && house.Court.Count > 0 && Economy.HeadOf(w, house) is { Alive: true } ? CourtSystem.WagesDue(w, house, economy?.Policies) : 0;
+        if (wages > 0) lines.Add((Presentation.TurnStages.CourtWagesLead, new Resources { Credits = (int)(wages / Money.PerUnit), Coin = (int)(wages % Money.PerUnit) }));
         if (WealthSystem.SeatKeep(house.SeatGrade) is > 0 and var seat) lines.Add(($"the keep of the {WealthSystem.SeatName(house.SeatGrade)}", new Resources { Credits = seat }));
         // a free company's pay, found each year while it serves (docs/MILITARY.md, "Free companies")
         foreach (var (_, fc) in w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && x.Value.Pay > 0).OrderBy(x => x.Key, StringComparer.Ordinal))

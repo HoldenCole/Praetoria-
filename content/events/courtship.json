@@ -1120,9 +1120,10 @@
           ],
           "effects": [
             {
-              "type": "adjustResource",
-              "resource": "credits",
-              "delta": -15
+              "type": "lend",
+              "role": "spouse",
+              "amount": 15,
+              "rate": 10
             },
             {
               "type": "adjustResource",

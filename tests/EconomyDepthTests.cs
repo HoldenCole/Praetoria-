@@ -127,7 +127,10 @@ public class EconomyDepthTests
         var biz = w.Business(FoundBusinessCommand.IdFor("vega", "trading_company", "ember"))!;
         Assert.Equal(1, biz.Level); Assert.Equal(18, w.House("vega")!.Treasury.Credits);
         var mine = eco.Compute(w, "vega"); var theirs = eco.Compute(w, "corwin");
-        Assert.Equal(3, mine.Lines.Single(l => l.Kind == "venture").Delta.Credits);     // 4 − charter 1
+        // what it earns, and the charter paid as a line of its own (the persona loop, round 2, J-04): 4 − charter 1
+        Assert.Equal(4, mine.Lines.Single(l => l.Kind == "venture").Delta.Credits);
+        Assert.Equal(-1, mine.Lines.Single(l => l.Kind == Economy.CharterPaidKind).Delta.Credits);
+        Assert.Equal(3, eco.VentureLine(w, biz).Credits);
         Assert.Equal(1, theirs.Lines.Single(l => l.Kind == "charter").Delta.Credits);
         Assert.Equal("you already have one here", new FoundBusinessCommand("self", "trading_company", "ember", v, cat).Refusal(Ctx(w)));
         Assert.Equal("needs a peopled world", new FoundBusinessCommand("self", "trading_company", "far", v, cat).Refusal(Ctx(w)));
@@ -159,8 +162,9 @@ public class EconomyDepthTests
         var w = Reach(); var cat = Catalog(); var v = Ventures();
         new CommandExecutor().TryExecute(new FoundBusinessCommand("self", "trading_company", "ember", v, cat), Ctx(w));
         w.Wars.Add(new War { HouseA = "vega", HouseB = "corwin", Since = 1 });
-        var line = new Economy(cat, v).Compute(w, "vega").Lines.Single(l => l.Kind == "venture");
-        Assert.Equal(2 - 1, line.Delta.Credits);                                         // 4 halved, less the charter
+        var lines = new Economy(cat, v).Compute(w, "vega").Lines;
+        Assert.Equal(2 - 1, lines.Single(l => l.Kind == "venture").Delta.Credits + lines.Single(l => l.Kind == Economy.CharterPaidKind).Delta.Credits);   // 4 halved, less the charter (its own line, J-04)
+        Assert.Equal(-1, lines.Single(l => l.Kind == Economy.CharterPaidKind).Delta.Credits);
         Assert.Equal("the world's holder is at war with you", new FoundBusinessCommand("self", "mining_concern", "ember", v, cat).Refusal(Ctx(w)));
     }
 

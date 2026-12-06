@@ -1425,6 +1425,8 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .yb .yb-acc-v { font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; text-align: right; padding-left: 1.2rem; }
 .yb .yb-acc-l.sum, .yb .yb-acc-v.sum { padding-top: .4rem; border-top: 1px solid rgba(165,129,58,.35); font-weight: 600; color: var(--brass-ink); cursor: default; }
 .yb .yb-acc-v.sum.ui-up { color: var(--good); } .yb .yb-acc-v.sum.ui-down { color: var(--bad); }
+.yb .yb-acc-l.sub { padding-left: 1.5333rem; font-size: .8667rem; } .yb .yb-acc-v.sub { font-size: .8667rem; }
+.yb .yb-acc-l.sub2 { padding-left: 2.6rem; font: 400 .8rem/1.3 var(--f-ui); color: var(--ink-dim); cursor: default; } .yb .yb-acc-v.sub2 { font-size: .8rem; font-weight: 500; }
 .yb .yb-ahead { display: block; margin: .5333rem 1.0667rem .2667rem; font: italic 500 .9333rem/1.35 var(--f-prose); color: var(--ink-dim); }
 .yb .yb-ahead .icon { width: 1rem; height: 1rem; vertical-align: -.1333rem; margin-right: .5333rem; } .yb .yb-ahead b { font: 600 .9333rem/1 var(--f-ui); font-style: normal; }
 /* the handbook */

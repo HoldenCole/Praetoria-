@@ -72,6 +72,11 @@ public static class CourtSystem
     /// <summary>A year's wage, in single credits (docs/MONEY.md): not in the hundreds a house's books are kept in.</summary>
     public static int WageOf(int skill) => 1 + skill / 2;
     public static int Wages(World w, House house) => house.Court.Where(r => r.KinId.Length == 0).Sum(r => r.Wage);
+    /// <summary>What one of the court is paid as the year turns, in single credits: their wage, and the house's law on wages.</summary>
+    public static int WageOf(World w, PolicyCatalog? policies, House house, Retainer r) => Math.Max(0, r.Wage + (policies != null ? PolicySystem.Modifier(w, policies, house.Id, "court_wage") : 0));
+    /// <summary>What the court will be paid as the year turns, in single credits: the figure the top bar foretells and the book pays
+    /// (the persona loop, round 2, J-03). Those of the family who serve are not paid.</summary>
+    public static long WagesDue(World w, House house, PolicyCatalog? policies) => house.Court.Where(r => r.KinId.Length == 0).Sum(r => (long)WageOf(w, policies, house, r));
 
     // ---------------- who offers (docs/COURT.md, "Those who offer") ----------------
 
@@ -176,8 +181,12 @@ public static class CourtSystem
                 else { r.Name = k.Name; r.Age = k.Age; }
                 continue;
             }
-            r.Age++; int wage = Math.Max(0, r.Wage + Law("court_wage"));
-            if (house.Treasury.Total >= wage) { house.Treasury.AddCoin(-wage); r.UnpaidYears = 0; r.Loyalty = Math.Clamp(r.Loyalty + PaidLoyalty + Law("court_loyalty") + goodwill * GoodwillLoyalty, 0, 100); }
+            r.Age++; int wage = WageOf(w, policies, house, r);
+            bool paid = house.Treasury.Total >= wage;
+            // the wages the top bar foretells (HouseAccounts.Keeps), booked apart from the rest of the household's step (docs/MONEY.md, "One ledger")
+            if (paid) using (Diagnostics.Perf.Time("book:wages")) house.Treasury.AddCoin(-wage);
+            else { Presentation.TurnStages.Unpaid(w, "keep", wage); Presentation.TurnStages.Otherwise(w, house, "keep", $"The wage of {r.Name}, your {Name(r.Role).ToLowerInvariant()}, unpaid: the treasury was short", wage); }
+            if (paid) { r.UnpaidYears = 0; r.Loyalty = Math.Clamp(r.Loyalty + PaidLoyalty + Law("court_loyalty") + goodwill * GoodwillLoyalty, 0, 100); }
             else { r.UnpaidYears++; r.Loyalty = Math.Clamp(r.Loyalty + UnpaidLoyalty, 0, 100); }
             if (r.UnpaidYears >= LeavesUnpaidAfter && r.Loyalty < StaysAtLoyalty)
             { house.Court.Remove(r); Mark(w, LeftFlag); w.Log($"{r.Name}, unpaid for {Counted.Years(r.UnpaidYears)}, leaves the service of {house.Name}."); w.Tell("warn", $"{r.Name}, your {Name(r.Role).ToLowerInvariant()}, has gone: unpaid for {Counted.Years(r.UnpaidYears)}", "house:court", ""); continue; }

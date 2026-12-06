@@ -185,6 +185,61 @@ public sealed class AdjustResourceEffect : IEffect
     }
 }
 
+/// <summary>What one of the household kept of the accounts, given back to the treasury in full (the persona loop, round 2, J-12: "'return
+/// the coin' returns that sum as a line"): the sum their posts have taken over the years (<see cref="Duty.Skimmed"/>), to the credit, and
+/// their accounts add up again. Nothing where nothing was taken. JSON: { "type": "returnTheft", "role": "steward" }.</summary>
+public sealed class ReturnTheftEffect : IEffect
+{
+    public string Role { get; }
+    public ReturnTheftEffect(string role) { Role = role; }
+    /// <summary>What would come back, in the books' hundreds.</summary>
+    public int Sum(EvalContext ctx) => ctx.Actor(Role) is { } c && ctx.World.House(c.HouseId) is { } h ? Systems.HouseholdSystem.SkimmedBy(h, c.Id) : 0;
+    public void Apply(EvalContext ctx)
+    {
+        var c = ctx.Actor(Role); if (c == null || ctx.World.House(c.HouseId) is not { } house) return;
+        int sum = Systems.HouseholdSystem.SkimmedBy(house, c.Id);
+        foreach (var d in house.Duties.Where(d => d.HolderId == c.Id)) d.Skimmed = 0;
+        c.Flags.Remove(Systems.HouseholdSystem.SkimmingChar);
+        if (sum <= 0) return;
+        house.Treasury.Credits += sum;
+        Presentation.TurnStages.Note(ctx.World, house, $"What {c.Name} kept of the accounts, returned", sum);
+        ctx.World.Log($"{c.Name} returns the {Money.Credits(sum)} {Pronoun.He(c)} kept of the accounts of {house.Name}.");
+    }
+}
+
+/// <summary>A loan, on terms, from the player's house to the house of <c>role</c>: the in-laws' family where the role married into the
+/// player's house (the house they were born to), else the role's own house. Recorded as every loan between houses is (DealingsSystem.Make),
+/// so it is repaid on its terms, year by year, and is listed under Ledger, Debt and lenders, Owed to you (the persona loop, round 2, J-05:
+/// "'Lend it, on proper terms' (−1,500) and the ledger says 'Nothing owed'"). JSON: { "type": "lend", "role": "spouse", "amount": 15, "rate": 10 }.</summary>
+public sealed class LendEffect : IEffect
+{
+    public string Role { get; }
+    public int Amount { get; }
+    public int RatePct { get; }
+    public LendEffect(string role, int amount, int ratePct) { Role = role; Amount = amount; RatePct = ratePct; }
+    /// <summary>The house that borrows: the family of one who married in, else the role's own.</summary>
+    public House? Borrower(EvalContext ctx)
+    {
+        var c = ctx.Actor(Role); var mine = ctx.World.Protagonist?.HouseId; if (c == null) return null;
+        string id = c.HouseId == mine && c.BornHouseId.Length > 0 && c.BornHouseId != mine ? c.BornHouseId : c.HouseId;
+        return id == mine ? null : ctx.World.House(id);
+    }
+    public void Apply(EvalContext ctx)
+    {
+        var lender = ctx.World.Protagonist != null ? ctx.World.House(ctx.World.Protagonist.HouseId) : null; var borrower = Borrower(ctx);
+        if (lender == null || borrower == null || Amount <= 0) return;
+        if (Systems.DealingsSystem.LoanBetween(ctx.World, lender.Id, borrower.Id) is { } open)
+        {
+            // one loan between two houses at a time: what is lent now is added to what is owed, on the same terms
+            lender.Treasury.Credits -= Amount; borrower.Treasury.Credits += Amount;
+            long more = Systems.Lending.OwedExact(ctx.World, Amount, RatePct, lender.Id, borrower.Id); long now = Systems.DealingsSystem.OwedExact(open) + more;
+            open.Lent += Amount; open.Owed = (int)(now / Money.PerUnit); open.OwedCoin = (int)(now % Money.PerUnit);
+            return;
+        }
+        Systems.DealingsSystem.Make(ctx.World, lender, borrower, Amount, RatePct);
+    }
+}
+
 /// <summary>Grant a house a claim to a title (GDD §13 Intrigue path — marriage/inheritance forges
 /// the key the claim path needs). Targets the house of <c>role</c> (default "self"). JSON:
 /// { "type": "grantClaim", "role": "self", "title": "count" }.</summary>

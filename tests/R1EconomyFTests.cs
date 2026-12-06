@@ -65,9 +65,11 @@ public class R1EconomyFTests
         Assert.Equal(house.Treasury.Total, (long)Math.Round(t.Lines.Single(l => l.Key == "treasury").Values[^1]!.Value * Money.PerUnit));
         Assert.Equal(w.Protagonist!.Purse, t.Lines.Single(l => l.Key == "purse").Values[^1]!.Value);
         var worth = OverTime.Worth(w, Content, tc.Economy);
-        Assert.Equal(Wealth.Of(w, house, Content.Holdings, Content.Businesses, tc.Economy), (int)worth.Lines.Single(l => l.Key == "worth").Values[^1]!.Value);
-        var rank = OverTime.Ranking(w, Content);
-        Assert.Equal(house.Wealth, (int)rank.Lines.First(l => l.Key == house.Id).Values[^1]!.Value);
+        // the worth now is the Ledger's, to the single credit, on both charts (the persona loop, round 2, J-10)
+        long exact = Wealth.Exact(w, house, Content.Holdings, Content.Businesses, tc.Economy);
+        Assert.Equal(exact, (long)Math.Round(worth.Lines.Single(l => l.Key == "worth").Values[^1]!.Value * Money.PerUnit));
+        var rank = OverTime.Ranking(w, Content, economy: tc.Economy);
+        Assert.Equal(exact, (long)Math.Round(rank.Lines.First(l => l.Key == house.Id).Values[^1]!.Value * Money.PerUnit));
         Assert.Equal(house.Legitimacy, (int)OverTime.Standing(w, Content, AnnalsSystem.Legitimacy, house.Legitimacy).Lines[0].Values[^1]!.Value);
         // the income chart's last point is the ledger as it stands, at this year's prices
         var (income, _, _) = AnnalsSystem.Sums(w, tc.Economy!.Compute(w, house.Id).Lines);

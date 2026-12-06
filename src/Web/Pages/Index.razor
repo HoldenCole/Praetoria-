@@ -597,11 +597,11 @@ else
         }
         if (G.World is { InAcademy: false } w && G.YearAhead() is { } ahead && w.Protagonist is { } head && w.House(head.HouseId) is { } house)
         {
-            // the year ahead, as the top bar has it, to the single credit as the year books it (docs/MONEY.md, "One ledger")
-            long end = house.Treasury.Total + ahead.Exact;
-            if (end < 0 && house.Treasury.Total >= 0)
+            // the year ahead, as the top bar has it, to the single credit as the year books it (docs/MONEY.md, "One ledger"), and every
+            // building site the stores will not meet, named (the persona loop, round 2, J-07)
+            if (YearEndCheck.Warning(w, G.Content!.Holdings, house, head, ahead) is { } warn)
             {
-                G.Ask("The year will end " + Money.Coin(-end) + " short", "With what the house takes in and what it has promised to pay this year (the year ahead, " + Money.SignedExact(ahead.Exact) + "), the treasury will stand at " + Money.Exact(end) + ". A house below nought is insolvent: unrest climbs on its worlds, unpaid crews desert, and building stops." + (head.Purse > 0 ? " Your own purse holds " + Money.Credits(head.Purse) + (head.Purse * (long)Money.PerUnit >= -end ? ", enough to clear it" : "") + ": it can be put into the treasury in House, under Purses and the will." : ""), "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back");
+                G.Ask(warn.Title, warn.Body, "End the year anyway", () => _ = InvokeAsync(EndTurnNow), "Go back");
                 return;
             }
         }

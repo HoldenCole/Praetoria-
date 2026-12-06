@@ -74,6 +74,12 @@
                                 {
                                     <span class="yb-acc-l sub" role="listitem" title="@sub.Says">@sub.What</span>
                                     <span class="yb-acc-v sub @(sub.By > 0 ? "ui-up" : sub.By < 0 ? "ui-down" : "ui-mute")" data-brief-besides="@sub.By">@YearInBrief.SaysBy(Resource.Credits, sub.By)</span>
+                                    @* what is in it, each with why, adding up to it (the persona loop, round 2, J-01) *@
+                                    foreach (var why in sub.Parts)
+                                    {
+                                        <span class="yb-acc-l sub2" role="listitem">@why.What</span>
+                                        <span class="yb-acc-v sub2 @(why.By > 0 ? "ui-up" : why.By < 0 ? "ui-down" : "ui-mute")" data-brief-besides-part="@why.By">@YearInBrief.SaysBy(Resource.Credits, why.By)</span>
+                                    }
                                 }
                             }
                         }
@@ -91,9 +97,28 @@
                         if (bk == null) continue;
                         <p class="yb-ahead @(bk.Closes ? "" : "ui-warn-t")" data-brief-closes="@(bk.Closes ? 1 : 0)" data-book-account="@bk.Account"><Icon Name="@(bk.Closes ? "checked-shield" : "alert")" Tone="@(bk.Closes ? "brass" : "ember")" Size="15" />@bk.Says(Roman(bk.Year), Roman(bk.Year + 1))</p>
                     }
-                    @if (ya != null)
+                    @if (YearInBrief.AheadAtOpening(w) is { } kept)
                     {
-                        <p class="yb-ahead" data-brief-ahead="@ya.Exact"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it: credits <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>.</p>
+                        @* the year ahead as the year opened, kept: the brief opened again later says what it said then, and the live figure only
+                           beside it, called "now" (the persona loop, round 2, J-09); it opens into its lines, a charter paid among them (J-04) *@
+                        bool open = _open.Contains("ahead");
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-ahead="@kept.Exact" data-brief-open="ahead" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, line by line")" @onclick="@(() => Toggle("ahead"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures as year @Roman(w.Turn) opened, the year ahead before anything you did in it: credits <b class="@(kept.Exact > 0 ? "ui-up" : kept.Exact < 0 ? "ui-down" : "")">@Praetoria.Core.Money.SignedExact(kept.Exact)</b>@if (ya != null && ya.Exact != kept.Exact) {<span data-brief-ahead-now="@ya.Exact">; now <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>, after what you have done since</span>}.</button>
+                        @if (open && kept.Lines.Count > 0)
+                        {
+                            <div class="yb-acc yb-sub" role="list" data-brief-ahead-lines="@kept.Lines.Count">
+                                @foreach (var (what, by) in kept.Lines)
+                                {
+                                    <span class="yb-acc-l" role="listitem">@PurseBook.Cap(what)</span>
+                                    <span class="yb-acc-v @(by > 0 ? "ui-up" : by < 0 ? "ui-down" : "ui-mute")">@Praetoria.Core.Money.SignedExact(by)</span>
+                                }
+                                <span class="yb-acc-l sum">The year ahead</span>
+                                <span class="yb-acc-v sum @(kept.Exact > 0 ? "ui-up" : kept.Exact < 0 ? "ui-down" : "ui-mute")">@Praetoria.Core.Money.SignedExact(kept.Exact)</span>
+                            </div>
+                        }
+                    }
+                    else if (ya != null)
+                    {
+                        <p class="yb-ahead" data-brief-ahead="@ya.Exact"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it, now: credits <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>.</p>
                     }
                     @if (PurseBook.Accounts(w) is { } purse)
                     {

@@ -16,14 +16,17 @@ public static class Said
 {
     public const string ChargeProved = "charge_proved", ChargeProvedWho = "charge_proved_who", ChargeProvedHouse = "charge_proved_house", KinMade = "kin_made",
         Wants = "wants", WhipMotion = "whip_motion", Corner = "corner_good", CornerUse = "corner_use", Skimmer = "skimmer_world", Crash = "crash_good",
-        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left";
+        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
-        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft };
+        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed };
 
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
+        // what one of the household has kept of the accounts, and over how long: "1,200 credits in four years" (J-12)
+        [Skimmed] = (ctx, c) => c != null && ctx.World.House(c.HouseId) is { } h && HouseholdSystem.SkimmedBy(h, c.Id) is > 0 and var sum
+            ? $"{Money.Credits(sum)} in {Counted.Years(Math.Max(1, sum / HouseholdSystem.SkimEach))}" : "",
         // what a person of the house wanted from life, now had ("a command of his own")
         [Wants] = (_, c) => c?.Pursuit is { } u ? AmbitionSystem.Wants(u.Goal, c) : "",
         // the motion the whip's house has before the Senate, by its title

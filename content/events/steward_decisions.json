@@ -413,6 +413,12 @@
               "role": "steward",
               "op": "lt",
               "vsRole": "self"
+            },
+            {
+              "type": "charFlag",
+              "role": "steward",
+              "flag": "skimming",
+              "value": true
             }
           ]
         }
@@ -429,9 +435,8 @@
           "id": "make_example",
           "effects": [
             {
-              "type": "adjustResource",
-              "resource": "credits",
-              "delta": 3
+              "type": "returnTheft",
+              "role": "steward"
             },
             {
               "type": "adjustCounter",
@@ -459,9 +464,8 @@
           "id": "quiet_dismissal",
           "effects": [
             {
-              "type": "adjustResource",
-              "resource": "credits",
-              "delta": 2
+              "type": "returnTheft",
+              "role": "steward"
             },
             {
               "type": "adjustCounter",

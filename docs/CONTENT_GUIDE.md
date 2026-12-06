@@ -223,6 +223,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `seated_friend` | the seated house whose head thinks best of yours | live |
 | `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
 | `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
+| `skimmed` (with `@role`) | what that person has kept of the house's accounts and over how long ("1,200 credits in four years") | live |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 
@@ -391,6 +392,8 @@ Used in a choice's `effects` array. Applied in order when the choice is taken.
 | `setTitle` | `role`(default `self`), `title` | set the house's title outright — grant / usurp / abdicate (GDD §13) |
 | `kill` | `role` | kill a character — assassination / duel / Bloody Event; if it's the protagonist, succession fires (GDD §14). The choice's chips say "{name} is killed" |
 | `log` | `text` | write a chronicle line (supports `{role.field}` tokens) |
+| `returnTheft` | `role` | the role gives back what they kept of the house's accounts as its steward: the whole sum comes back to the treasury as a line of the year's book, the count is cleared and the `skimming` mark taken off. The choice's chips show the sum (docs/MONEY.md, "Every besides line by its cause") |
+| `lend` | `role`, `amount`(hundreds), `rate`(in the hundred, default 10) | a loan on terms from the player's house to the role's house (the house they were born to, where they married into yours), recorded as every loan between houses is: repaid with its interest year by year and listed under Ledger, Debt and lenders, Owed to you. For money given with no terms, use `adjustResource` and say in the text that it is a gift |
 
 **The flag/counter levers are how unscripted storylines chain.** A choice in event A arms a flag/raises
 a counter; a *different* event B has that flag/counter in its `when`. That's the whole emergent-story

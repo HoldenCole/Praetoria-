@@ -23,7 +23,7 @@
     {
       "id": "the_accounts_do_not_add_up",
       "title": "The Accounts Do Not Add Up",
-      "body": "It is not much. A few hundred credits a year, for some years, in a column that {steward.name} keeps and nobody else reads. You have read it now. {steward.first} was given the house's purse on trust, and has been treating a little of it as {steward.his} own.",
+      "body": "It is not much: {fact:skimmed@steward|a few hundred credits a year, for some years}, in a column that {steward.name} keeps and nobody else reads. You have read it now. {steward.first} was given the house's purse on trust, and has been treating a little of it as {steward.his} own.",
       "choices": {
         "dismiss_them": "Dismiss {steward.him} from the work.",
         "make_them_repay_it": "Make {steward.him} repay it, and keep {steward.him}.",

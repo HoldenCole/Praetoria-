@@ -138,7 +138,12 @@ public static class ProjectSystem
             {
                 /* said the year it happens: the work was to go two years in one and the treasury could not stand it (docs/PLAYTHROUGH.md, Easy, B49) */
                 p.HastenMissedTurn = w.Turn;
-                if (p.OwnerId == mine) { var (sd, sx) = SpeedDue(p, holdings.Rules); Presentation.TurnStages.Unpaid(w, "sites", (long)(sd.Credits + sx.Credits - NextInstalment(p).Credits) * Money.PerUnit); }   // the speed was foretold, and not paid (docs/MONEY.md, "One ledger")
+                if (p.OwnerId == mine)
+                {
+                    var (sd, sx) = SpeedDue(p, holdings.Rules); long notSped = (long)(sd.Credits + sx.Credits - NextInstalment(p).Credits) * Money.PerUnit;
+                    Presentation.TurnStages.Unpaid(w, "sites", notSped);   // the speed was foretold, and not paid (docs/MONEY.md, "One ledger")
+                    Presentation.TurnStages.Otherwise(w, w.House(p.OwnerId), "sites", $"{p.Name} was not {(Ganged(p) ? "worked by its gang" : "hastened")} ({hastenShort}): it went at its own pace", notSped);
+                }
                 if (p.OwnerId == mine) w.Tell("warn", $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} was not {(Ganged(p) ? "worked by its gang" : "hastened")} this year ({hastenShort}): it goes at its own pace.", "exchange:projects");
             }
             if (toHasten && Hasten(w, p, holdings.Rules))
@@ -150,11 +155,36 @@ public static class ProjectSystem
             if (p.TurnsLeft > 1)
             {
                 var due = NextInstalment(p);
-                if (!due.IsEmpty() && !Pay(w, p, due)) { p.Stalled = true; if (p.OwnerId == mine) { w.WorldFlags.Add(StalledFlag); Presentation.TurnStages.Unpaid(w, "sites", due); } continue; }
+                if (!due.IsEmpty() && !Pay(w, p, due))
+                {
+                    p.Stalled = true;
+                    if (p.OwnerId == mine && w.House(p.OwnerId) is { } own)
+                    {
+                        // said in the year it happens, with what it lacked, and in the year's book as why the share came back (the persona loop,
+                        // round 2, J-07: "the brief booked 'Building sites +1,600' with no word of the stall")
+                        w.WorldFlags.Add(StalledFlag); Presentation.TurnStages.Unpaid(w, "sites", due);
+                        string lacked = StalledShort(own, due);
+                        w.Tell("warn", $"{char.ToUpperInvariant(p.Name[0])}{p.Name[1..]} stalled: {lacked}. Its share was not paid, and it is a year later finishing.", "exchange:projects");
+                        Presentation.TurnStages.Otherwise(w, own, "sites", $"{p.Name} stalled, {lacked}: its share was not paid", (long)due.Credits * Money.PerUnit + due.Coin);
+                    }
+                    continue;
+                }
             }
             p.Stalled = false; p.TurnsLeft -= 1;
             if (p.TurnsLeft <= 0) { Complete(w, p, holdings, ventures); w.Projects.Remove(p); if (p.OwnerId == mine) { w.WorldFlags.Add(DoneFlag); w.WorldFlags.Add(DoneFlag + ":" + p.Kind); Finished(w, p); } }
         }
+    }
+
+    /// <summary>What a share a site could not pay lacked, in words: "3 materials short", "200 credits and 2 manpower short".</summary>
+    public static string StalledShort(House house, Resources due)
+    {
+        var parts = new List<string>();
+        foreach (var r in Resource.All)
+        {
+            long need = r == Resource.Credits ? (long)due.Credits * Money.PerUnit + due.Coin : due.Get(r), held = r == Resource.Credits ? house.Treasury.Total : house.Treasury.Get(r);
+            if (need > held) parts.Add(r == Resource.Credits ? $"{Money.Exact(need - held)} credits" : $"{Money.Of(r, (int)(need - held))} {Resource.Label(r).ToLowerInvariant()}");
+        }
+        return parts.Count == 0 ? "short" : string.Join(" and ", parts) + " short";
     }
 
     /// <summary>What a hastened great work pays this year (docs/BUILDINGS.md): the instalments of the two years it does in one, and
