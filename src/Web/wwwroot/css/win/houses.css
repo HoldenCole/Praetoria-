@@ -128,7 +128,12 @@ div.hu-good { padding: .5333rem var(--yg-r) .4rem var(--yg-l); border-bottom: 1p
 .hu-win .ui-seg button:disabled { opacity: .5; cursor: not-allowed; }
 .hu-win .ui-link.back { margin-left: .4rem; }
 
-@container hw (max-width: 60rem) { .hu-win .hu-bench { display: none; } }
+@container hw (max-width: 60rem) {
+  .hu-win .hu-bench { display: none; }
+  /* the column's head says "House", so a name is its own word and keeps to one line beside its marks (the persona loop, round 2, N-18:
+     "House Serval" wrapped beside the YOU chip when no other name did); the word stays in the text for the scripts and a reader */
+  .hu-win .ui-table.standings .hu-hw { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }
+}
 @container hw (max-width: 46rem) { .hu-win .ui-table.standings .hu-c-seats { display: none; } }
 @container hw (max-width: 42rem) {
   .hu-win .ui-table.standings .hu-c-worlds { display: none; }

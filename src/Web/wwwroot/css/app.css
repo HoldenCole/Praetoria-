@@ -784,6 +784,11 @@ details.inline[data-hulls] .qty { width: 4rem; }
 .ui-fig-v { font: 600 1.3333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 .ui-fig-v .d { font-size: .8667rem; margin-left: .2667rem; font-weight: 600; } .ui-fig-v small { font-size: .8667rem; color: var(--ink-mute); font-weight: 500; }
 .ui-fig-l { font: 500 .8333rem/1 var(--f-ui); color: var(--ink-dim); white-space: nowrap; }
+/* a second fact on its own line under the label, by design (the persona loop, round 2, N-04: "Wealth, no / debt"): the label and it each
+   keep to one line at every width, so the plinth never wraps a label inside itself */
+.ui-fig.has-sub .ui-fig-vv { gap: .1333rem; }
+.ui-fig-s { font: 500 .7667rem/1 var(--f-ui); color: var(--ink-mute); white-space: nowrap; }
+.ui-fig-s .d { margin-right: .2667rem; font-weight: 600; }
 /* a figure that opens something: a button with no plate of its own, a brass label on hover */
 button.ui-fig { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .ui-plinth button.ui-fig + .ui-fig, .ui-plinth .ui-fig + button.ui-fig { margin-left: 1.2rem; padding-left: 1.2rem; }
@@ -1326,6 +1331,7 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .outliner .ol-row .crop { width: 3.6rem; height: 2.2667rem; flex: none; position: relative; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(165,129,58,.5); }
 .outliner .ol-row .crop img { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.2) contrast(1.06); }
 .outliner .ol-row.rep .nm { white-space: normal; display: flex; flex-direction: column; }
+.outliner .ol-row.two .k { font-style: normal; }   /* a holding's state under its name, at the row's full width */
 .outliner .ol-row.rep .title { font: 600 .9333rem/1.2 var(--f-ui); color: var(--ink); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }   /* a long title takes a second line and the row grows, never an ellipsis */
 .outliner .ol-row.rep .k { display: flex; align-items: flex-start; gap: .2667rem; font: italic 400 .8667rem/1.2 var(--f-ui); color: var(--ink-dim); margin-top: .2rem; white-space: normal; }
 .outliner .ol-row.rep .k .icon { flex: none; width: .8667rem; height: .8667rem; }
@@ -1362,6 +1368,8 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .endturn .cnt { position: absolute; right: -2px; top: 0; width: 1.8667rem; height: 1.8667rem; border-radius: 50%; display: grid; place-items: center; font: 700 .9333rem/1 var(--f-ui); color: var(--ink-dark);
   background: radial-gradient(circle at 40% 35%, #fbe7a7, #b68c35); box-shadow: 0 0 0 2px #000, 0 0 0 3px rgba(201,162,74,.8), 0 2px 4px #000; }
 .endturn .cnt::after { content: attr(data-n); }
+/* a moment waits: End Year reads "See moment" and its ring glows until it is seen (the persona loop, round 2, N-11) */
+.endturn.waits .ring { box-shadow: 0 0 0 1px #000, inset 0 0 0 1px rgba(240,214,140,.6), 0 0 0 2px var(--brass-hi), 0 0 1.2rem rgba(240,200,110,.55); }
 .endturn:hover .med { filter: brightness(1.08); } .endturn:active .med { transform: translateY(1px); }
 .endturn:focus-visible { outline: 0; } .endturn:focus-visible .ring { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--brass-hi); }
 
@@ -1458,7 +1466,27 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 /* the question before what cannot be undone, and what came of an answer */
 .confirm-veil { background: radial-gradient(ellipse at 50% 50%, rgba(3,4,8,.52), rgba(3,4,8,.84)); }
 .confirm-box.ui-win { width: min(32rem, 92vw); max-height: 86vh; padding: 0; border: 0; background: none; box-shadow: none; filter: drop-shadow(0 10px 28px rgba(0,0,0,.6)); animation: rise .18s ease-out both; }
-.confirm-box .cb-body { padding: 1.6rem 1.6rem 1.3rem 1.8667rem; overflow-y: auto; }
+/* the box's middle scrolls and its answers stay in a footer that never does (the persona loop, round 2, N-08: "the buttons sit below the
+   frame ... a box that does not look scrollable"): a thin brass scrollbar and a fade at the foot of the words show there is more */
+.confirm-box .cb-body { padding: 1.6rem 1.6rem 1.3rem 1.8667rem; overflow: hidden; display: flex; flex-direction: column; }
+.confirm-box .cb-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-right: -.6rem; padding-right: .6rem; scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.6) rgba(255,255,255,.04);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 1.2rem), rgba(0,0,0,.35)); }
+.confirm-box .confirm-row { flex: none; }
+.confirm-box.ui-win.wide { width: min(44rem, 94vw); }
+.confirm-box .cb-stale { display: flex; gap: .4667rem; align-items: flex-start; padding: .4667rem .6667rem; border-left: 3px solid var(--ember); background: linear-gradient(90deg, rgba(150,38,22,.32), rgba(150,38,22,.06)); color: #f1d8cb; }
+.confirm-box .cb-stale .icon { flex: none; margin-top: .1333rem; }
+.confirm-box.stale h3 { color: var(--ink-dim); }
+.confirm-box .btn:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); }
+/* a confirm's table: the bench's houses, each with its seats, its side and why */
+.confirm-box .cb-table { margin: 0 0 .9rem; }
+.confirm-box .cb-tbl td, .confirm-box .cb-tbl th { height: auto; padding: .3rem .4rem; }
+.confirm-box .cb-tbl td { white-space: normal; text-align: left; vertical-align: top; font-weight: 500; line-height: 1.3; }
+.confirm-box .cb-tbl td:nth-child(2), .confirm-box .cb-tbl th:nth-child(2) { text-align: right; white-space: nowrap; }
+.confirm-box .cb-tbl td:first-child, .confirm-box .cb-tbl td:nth-child(3) { white-space: nowrap; }
+.confirm-box .cb-tbl td:nth-child(4) { color: var(--ink-dim); font-weight: 400; font-size: .8667rem; }
+.confirm-box .cb-tbl th { text-align: left; }
+.confirm-box .cb-tbl tbody tr { cursor: default; }
+.confirm-box .cb-tbl .cb-side.up { color: var(--good); } .confirm-box .cb-tbl .cb-side.down { color: #ef8a74; }
 .confirm-box .ui-kick .icon { width: .9333rem; height: .9333rem; }
 .confirm-box h3 { display: block; margin: .5rem 0 .6rem; font: 600 1.3333rem/1.2 var(--f-display); letter-spacing: .03em; text-transform: none; color: #f5e9c9; }
 .confirm-box h3::after { display: none; }
@@ -1568,12 +1596,14 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 @container head (max-width: 52rem) {
   .ui-plinth .ui-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
   .ui-plinth .ui-fig-l { white-space: normal; max-width: 9rem; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }   /* a docked window (49rem): "Fallen most: materials" on two lines at most, not cut at the frame */
+  .ui-plinth .ui-fig.has-sub .ui-fig-l { white-space: nowrap; display: block; max-width: none; }
   .ui-plinth .ui-fig { gap: .4rem; }
   .ui-plinth .ui-fig + .ui-fig, .ui-plinth button.ui-fig + .ui-fig, .ui-plinth .ui-fig + button.ui-fig { margin-left: .7333rem; padding-left: .7333rem; }
 }
 @container head (max-width: 40rem) {
   .ui-plinth .ui-fig-v { font-size: 1.2rem; }
   .ui-plinth .ui-fig-l { white-space: normal; max-width: 6.4rem; line-height: 1.1; }
+  .ui-plinth .ui-fig.has-sub .ui-fig-l { white-space: nowrap; max-width: none; }
   .ui-plinth .ui-fig + .ui-fig, .ui-plinth button.ui-fig + .ui-fig, .ui-plinth .ui-fig + button.ui-fig { margin-left: .5333rem; padding-left: .5333rem; }
 }
 

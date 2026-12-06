@@ -38,7 +38,8 @@ async function endTurn(page) {
   await closeWindows(page); return (Date.now() - started) / 1000;
 }
 async function play(page, n) { await rail(page, 'House'); await page.waitForTimeout(400); const t = []; for (let i = 0; i < n; i++) t.push(await endTurn(page)); return t; }
-const suspicious = text => /NaN|undefined|Exception|Infinity|at Praetoria|@\(/.test(text);
+// what no screen may show: a sum gone wrong, a crash, and the developer text leaks.js looks for (the persona loop, round 2, N-01)
+const suspicious = text => /NaN|undefined|Exception|Infinity|at Praetoria|@\(|@if\b|@foreach\b|(^|[^:])\/\/|\bE-0\d|\bret[_ ][0-9a-f]{8}\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{8,}\b|\b[a-z][a-z0-9]*_[a-z0-9_]*[a-z0-9]\b|(^|\n)\[[A-Z][^\]\n]*\]|[{}]/.test(text);
 
 (async () => {
   if (mode === 'turns') {

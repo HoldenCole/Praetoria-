@@ -99,7 +99,9 @@
 .ev-fx .chip .icon { width: 1.2rem; height: 1.2rem; stroke-width: 26px; }
 .ev-fx .chip .up { color: var(--good); } .ev-fx .chip .down { color: var(--bad); }
 .fx.ev-fx .chip.face { padding-left: .4rem; }
-.ev-fx .chip.more b { color: var(--ink-dim); }
+/* the overflow chip says how many more in words ("3 more"), dashed and without the well, so it never reads as a figure of something */
+.fx.ev-fx .chip.more { background: none; box-shadow: none; border: 1px dashed rgba(201,162,74,.45); padding: 0 .5333rem; cursor: help; }
+.ev-fx .chip.more .fm { font: italic 500 .8667rem/1 var(--f-ui); color: var(--ink-dim); }
 .fx.ev-fx .chip.words { height: auto; min-height: 2rem; padding: .3333rem .6667rem; white-space: normal; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink); max-width: 20rem; }
 .ev-ch.choice:hover, .ev-ch.choice.hov, .ev-ch.choice:focus-visible { outline: 0; background: linear-gradient(#2f3850, #1b2131); box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 18px rgba(232,196,110,.16); }
 .ev-ch.choice:hover::before, .ev-ch.choice.hov::before, .ev-ch.choice:focus-visible::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: .2rem; background: linear-gradient(#f6e2a0, #a5813a); }

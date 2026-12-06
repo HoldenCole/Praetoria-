@@ -39,6 +39,7 @@
 .mo-who.lead .mo-name { font-size: 1.4667rem; color: #f8eccd; white-space: nowrap; }
 .mo-who .mo-says { display: block; margin-top: .3rem; font: 500 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 3px #000; }
 .mo-who.lead .mo-says { color: var(--brass-hi); }
+.mo-who .mo-says .mo-part { display: inline-block; max-width: 100%; }   /* a part goes whole to the next line, and breaks inside itself only when wider than the plate */
 .mo-who.lead.dead .mo-says { color: #ddd6c8; }
 .mo-join { align-self: center; margin: 0 -.4rem 4.4rem; filter: drop-shadow(0 1px 3px #000); }
 .mo-join .icon { width: 2rem; height: 2rem; }
@@ -64,6 +65,10 @@
 .yb .yb-line.bold .ui-row-nm { font-weight: 650; color: #f3e9cf; }
 .yb .yb-acc-x { display: flex; align-items: center; gap: .5333rem; width: 100%; text-align: left; cursor: pointer; background: none; border: 0; padding: 0; }
 .yb .yb-ahead.yb-acc-x { width: auto; margin: .5333rem 1.0667rem .2667rem; }
+/* the purse's line and the stores' wrap inside the brief's column (the persona loop, round 2, N-07: "Between the purs" ran off the edge) */
+.yb .yb-ahead.yb-acc-x { white-space: normal; align-items: flex-start; }
+.yb .yb-ahead.yb-acc-x > .icon { margin-top: .2rem; }
+.yb .yb-acc-x > .yb-acc-t { flex: 1 1 auto; min-width: 0; }
 .yb .yb-chev { width: .7333rem; height: .7333rem; flex: none; transition: transform .15s ease-out; } .yb .yb-chev.open { transform: rotate(90deg); }
 .yb .yb-acc-l.sub { padding-left: 1.6rem; font-size: .8667rem; color: var(--ink-dim); } .yb .yb-acc-v.sub { font-size: .8667rem; font-weight: 500; }
 .yb .yb-sub { margin: 0 1.0667rem .4rem 2.1333rem; padding: .4rem .6rem; border-left: 1px solid rgba(165,129,58,.35); }

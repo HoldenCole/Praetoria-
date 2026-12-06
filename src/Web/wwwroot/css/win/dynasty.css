@@ -23,6 +23,9 @@
 .dyn-head .ui-plinth { justify-content: space-between; }
 .dyn-head .ui-plinth .ui-fig + .ui-fig { margin-left: .6rem; padding-left: 1rem; }
 .dyn-head .ui-fig[title] { cursor: help; }
+/* the finder at the header's top right: the kicker and the title keep clear of it, the facts under them have the whole width */
+.dyn-head:has(.ui-head-act:not(:empty)) .ui-head-text { right: 4.6667rem; }
+.dyn-head:has(.ui-head-act:not(:empty)) :is(.ui-kick, .ui-title) { padding-right: 9.6rem; }
 
 /* ---- the tree: plates on brass lines, a row a generation ---- */
 .dy-tree-wrap { overflow-x: auto; padding: .8rem var(--yg-r) .4rem var(--yg-l); scrollbar-width: thin; scrollbar-color: #c9a24a #05070a; }

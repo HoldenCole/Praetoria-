@@ -66,17 +66,66 @@ public sealed class GameClient
         public IReadOnlyList<AskChoice>? Choices { get; init; }
         public string ChoiceLabel { get; init; } = "";
         public Action<string>? OnChoose { get; init; }
+        /// <summary>The command a yes carries out, when it is one: the box asks it whether it can still be done when it is shown and when it
+        /// is pressed, and greys with why when the deed was done another way meanwhile (the persona loop, round 2, N-09: "'Name Mira Voss?'
+        /// stayed open after I appointed her from the House window. It then failed").</summary>
+        public ICommand? Command { get; init; }
+        /// <summary>A table under the text, where a list of many would be a wall of words (the persona loop, round 2, N-08: the bench's
+        /// houses, each with its seats, its side and why).</summary>
+        public ConfirmTable? Table { get; init; }
     }
+    /// <summary>A confirm's table: the column heads, the rows, and a line over it.</summary>
+    public sealed record ConfirmTable(IReadOnlyList<string> Heads, IReadOnlyList<ConfirmRow> Rows, string Caption = "");
+    /// <summary>A row of a confirm's table: its cells in the order of the heads, and its tone ("up" for, "down" against, "" neither).</summary>
+    public sealed record ConfirmRow(IReadOnlyList<string> Cells, string Tone = "");
     /// <summary>A row of a choice in the box: its id, its line, a line under it, and why it cannot be picked (null when it can).</summary>
     public sealed record AskChoice(string Id, string Label, string Sub, string? Refusal = null);
     /// <summary>The row picked in the box's choice.</summary>
     public string AskPicked { get; private set; } = "";
     public void AskPick(string id) { AskPicked = id; Notify(); }
     public ConfirmAsk? Asking { get; private set; }
-    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it") { Asking = new ConfirmAsk(title, text, yes, onYes, no); Notify(); }
+    /// <summary>Ask before something is done. With the command a yes carries out, the box checks it can still be done (<see cref="AskStale"/>).</summary>
+    public void Ask(string title, string text, string yes, Action onYes, string no = "Leave it", ICommand? command = null) { Asking = new ConfirmAsk(title, text, yes, onYes, no) { Command = command }; Notify(); }
     /// <summary>Ask, and on yes carry out one command: for the things that cannot be taken back (docs/PLAYTHROUGH.md, "Confirm before what cannot be undone").</summary>
-    public void AskDo(string title, string text, string yes, ICommand command) => Ask(title, text, yes, () => Execute(command));
-    public void Answer(bool yes) { var a = Asking; Asking = null; if (yes) { if (a?.OnChoose != null) a.OnChoose(AskPicked); else a?.OnYes(); } Notify(); }
+    public void AskDo(string title, string text, string yes, ICommand command) => Ask(title, text, yes, () => Execute(command), command: command);
+    public void Answer(bool yes)
+    {
+        var a = Asking; Asking = null;
+        // pressed when it can no longer be done: nothing is tried, and the notice says why in plain words, not "Could not: ..."
+        if (yes && a != null && StaleOf(a) is { } no) { LastNotice = "Not done: " + no; Notify(); return; }
+        if (yes) { if (a?.OnChoose != null) a.OnChoose(AskPicked); else a?.OnYes(); }
+        Notify();
+    }
+    /// <summary>Why the open confirm's command can no longer be done, in a sentence ("It is done already, or can no longer be done: she
+    /// governs Greywater already."), or null when it can, or when the confirm carries no command.</summary>
+    public string? AskStale() => Asking is { } a ? StaleOf(a) : null;
+    private string? StaleOf(ConfirmAsk a)
+    {
+        if (a.Command is not { } c || World == null || Turn == null) return null;
+        var ctx = Ctx; bool can; try { can = c.CanExecute(ctx); } catch { return null; }
+        if (can) return null;
+        string? why = RefusalOf(c, ctx);
+        return why is { Length: > 0 } ? $"It is done already, or can no longer be done: {Plain(why).TrimEnd('.')}." : "It is done already, or can no longer be done.";
+    }
+    /// <summary>A command's own reason for refusing, where it gives one (most commands have a Refusal(ctx)); null otherwise.</summary>
+    public static string? RefusalOf(ICommand c, CommandContext ctx)
+    {
+        try { return c.GetType().GetMethod("Refusal", new[] { typeof(CommandContext) })?.Invoke(c, new object[] { ctx }) as string; }
+        catch { return null; }
+    }
+    /// <summary>Ask the bench to choose its leader (FactionSystem.Challenge): what it would come to in a few lines, and the bench's houses as a
+    /// table, each with its seats, its side and why, in place of the paragraph of thirty houses (the persona loop, round 2, N-08).</summary>
+    public void AskBench(ChallengeLeaderCommand cmd, string benchName)
+    {
+        if (World is not { } w || Turn is not { } tc || w.Protagonist is not { } me) return;
+        var (text, rows) = BenchAsk.Of(w, id => tc.Senate.Weight(w, id), me.HouseId, cmd.Says(w));
+        var table = rows.Count == 0 ? null : new ConfirmTable(new[] { "House", "Seats", "For", "Why" },
+            rows.Select(r => new ConfirmRow(new[] { r.House, r.Seats.ToString(System.Globalization.CultureInfo.InvariantCulture), r.ForYou ? "you" : r.Leader, Cap(r.Why) }, r.ForYou ? "up" : "down")).ToList(),
+            "House by house");
+        Asking = new ConfirmAsk("Ask " + benchName + " to choose its leader?", text, "Ask the bench", () => Execute(cmd), "Leave it") { Command = cmd, Table = table };
+        Notify();
+    }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     // ---- the questions asked before what starts a war or binds the house (docs/PLAYTHROUGH.md 7) ----
 
     /// <summary>War on a house: what it costs, what it has, who will send it ships.</summary>

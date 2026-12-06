@@ -26,6 +26,7 @@ Chronicle opens on the last five years, so a script that reads it sees what was 
 | `node play.js turns "The Old Lion" 6 perf` | Seconds each End Turn takes, and with `perf` where they went. |
 | `node play.js exchange "The Circling Heir" 8` | The four Exchange tabs render and an order goes through on each. |
 | `node play.js phone "The Fallen House" 2` | Nine screens (every rebuilt dashboard) at 390 pixels wide, and what runs past the edge. |
+| `node leaks.js "The Old Lion" 3` | The release guard on the screen: each year, the map and the outliner, the year in brief and every window and tab, their text and every tooltip and label in view, with no developer text (`@if`, `//`, `E-05`, `ret ec72ef4e`, a hex id, `the_old_lion`, `[Tag]`, a brace, `NaN`). Also: the belt table's "yours" chip only on belts the house has staked, and the minimap's tooltip never opening under a pointer that did not move, and going on a click elsewhere or when something is drawn over it. Prints each hit with twenty characters each side; exits 1 on any. |
 | `node courtship.js "The New Man" 8` | Courtship on the Dynasty screen: begins a suit, presses it each year, proposes when the family would agree. |
 | `node courtship.js "The New Man" 10 watch` | Does nothing about the family for ten years and reports what the kin do about their own matches. |
 | `node household.js "The Old Lion" 4` | The household panel on the House screen: hands out both duties, takes someone in, and reports what the steward and marshal do each year. |

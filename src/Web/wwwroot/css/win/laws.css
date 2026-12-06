@@ -252,9 +252,11 @@ button.lw-pl:disabled, .lw-tipwrap > button:disabled { pointer-events: none; }
 .lw-ed.no .lw-edic { filter: saturate(.4) brightness(.85); }
 /* the chips wrap to a second line before any is lost; with the "+N more" chip in narrow windows they keep to one */
 .lw-fxline { display: flex; flex-wrap: wrap; align-items: center; gap: .3333rem; margin-top: .2rem; min-width: 0; }
-.lw-chip { flex: none; display: inline-flex; align-items: center; gap: .2667rem; height: 1.6rem; padding: 0 .4667rem 0 .3333rem; border-radius: 2px; background: #07090e;
+.lw-chip { flex: none; display: inline-flex; align-items: center; gap: .3333rem; height: 1.7333rem; padding: 0 .4667rem 0 .3333rem; border-radius: 2px; background: #07090e;
   box-shadow: inset 0 1px 3px rgba(0,0,0,.85), inset 0 0 0 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.05); font: 600 .9667rem/1 var(--f-ui); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-.lw-chip .icon { width: 1.2rem; height: 1.2rem; }
+.lw-chip .icon { width: 1.3333rem; height: 1.3333rem; }
+/* each chip names its effect beside the glyph and says "a year" after the figure where it falls each year (the persona loop, round 2, N-17) */
+.lw-chip .lw-fw { font: 500 .8667rem/1 var(--f-ui); font-style: normal; color: var(--ink-dim); }
 .lw-chip b { font-weight: 600; color: var(--ink); }
 .lw-chip.good b { color: var(--good); } .lw-chip.bad b { color: #ef8a74; }
 .lw-chip.more { display: none; padding: 0 .4667rem; font: 600 .9333rem/1 var(--f-ui); color: var(--ink-dim); cursor: help; background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); border-radius: .8rem; }

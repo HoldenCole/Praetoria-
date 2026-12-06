@@ -26,7 +26,7 @@
 <div class="overlay box-veil yb-veil" data-year-brief="1">
     <WindowFrame Class="@("box brief yb" + (any ? "" : " quiet"))" Scrolls="@any" role="dialog" aria-modal="true" aria-label="The year in brief">
         <Header>
-            <WindowHeader Scene="dispatch" Glyph="sundial" Kicker="@(year >= 1 ? $"Year {Roman(year)} in brief" : "The year before in brief")" Title="@house.Name" Figures="Figures(w, house, moves)">
+            <WindowHeader Scene="dock-office" Glyph="sundial" Kicker="@(year >= 1 ? $"Year {Roman(year)} in brief" : "The year before in brief")" Title="@house.Name" Figures="Figures(w, house, moves)">
                 <Lede>@(any ? "What the year did to the house. Each line opens where it can be seen." : "The year before, and what it left in the stores.")</Lede>
                 <Facts>
                     @* every good the house holds or the year moved, beyond the plinth's four (E-07): rare earths, exotics, isotopes, clout *@
@@ -124,7 +124,7 @@
                     {
                         @* the head's own purse over the same year, in the same three parts (docs/MONEY.md, "One ledger"); it opens into them *@
                         bool open = _open.Contains("purse");
-                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" />@PurseBook.Says(purse)</button>
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-purse="@purse.Change" data-brief-open="purse" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, part by part")" @onclick="@(() => Toggle("purse"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="swap-bag" Tone="brass" Size="15" /><span class="yb-acc-t">@PurseBook.Says(purse)</span></button>
                         @if (open)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-purse-parts="1">
@@ -142,7 +142,7 @@
                     {
                         @* the stores over the same year, each good in the same three parts, opened on asking *@
                         bool open = _open.Contains("goods");
-                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-open="goods" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, good by good")" @onclick="@(() => Toggle("goods"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="cargo-crate" Tone="brass" Size="15" />The stores over year @Roman(year): @string.Join(", ", goods.Select(g => $"{g.label} {YearInBrief.SaysBy(g.a.Resource, g.a.Change)}")).</button>
+                        <button type="button" class="ui-link yb-ahead yb-acc-x" data-brief-open="goods" aria-expanded="@(open ? "true" : "false")" title="@(open ? "Close it" : "Open it, good by good")" @onclick="@(() => Toggle("goods"))"><Icon Name="chev" Tone="brass" Size="12" Class="@("yb-chev" + (open ? " open" : ""))" /><Icon Name="cargo-crate" Tone="brass" Size="15" /><span class="yb-acc-t">The stores over year @Roman(year): @string.Join(", ", goods.Select(g => $"{g.label} {YearInBrief.SaysBy(g.a.Resource, g.a.Change)}")).</span></button>
                         @if (open)
                         {
                             <div class="yb-acc yb-sub" role="list" data-brief-goods="@goods.Count">
@@ -293,6 +293,6 @@
     private static string SceneOf(string kind, BriefLine l) => kind switch
     {
         YearInBrief.Family => "family", YearInBrief.War => "battle", YearInBrief.Senate => "senate", YearInBrief.Courts => "court",
-        YearInBrief.Works => "world", YearInBrief.Money => "market", _ => SceneArt.For(l.Target, l.Text) is var s && s != "audience" ? s : "dispatch",
+        YearInBrief.Works => "world", YearInBrief.Money => "market", _ => SceneArt.For(l.Target, l.Text) is var s && s != SceneArt.Fallback && s != "audience" ? s : "dispatch",
     };
 }

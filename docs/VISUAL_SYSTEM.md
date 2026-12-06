@@ -440,6 +440,11 @@ mark or another house's figure says the second number in its label instead: "Leg
 "Your hulls; Harker 14" (2026-11-29, docs/STEAM_REVIEW.md 8: "Legitimacy 26/10" read like a broken fraction). The same holds for a
 meter's value and a figure's small print ("Worlds, 3 stations", not "2/3").
 
+A label keeps to one line. Where a figure has a second fact, it goes on a line of its own under the label by design (`Sub` in
+`WindowHeader.Figure`, 11.5px, muted), never after a comma that wraps: the House window's plinth reads "Treasury" over "+700 year
+ahead" (`SubDelta` leads that line with the yearly change), "Wealth" over "no debt", "Worlds" over "15M citizens", "Legitimacy" over
+"25 needed" (the persona loop, round 2, N-04: "Wealth, no / debt", "Worlds, / 33M").
+
 ### 4.4 Tabs
 One row under the painting, at most six; empty tabs are hidden. 34px raised plates (`#1f2635` to `#131823`, chamfered
 top corners) in Plex 600 14px sentence case with a 16px icon. A count is a small round badge, gold when it needs

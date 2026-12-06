@@ -218,8 +218,8 @@ The persona playtest, round 1 (B-01 to B-14, B-17; docs/EVENTS.md, "The year's s
   set to open each year, so a gold plate ("Raise a glass", "Mourn her") closes the card and never the year. The banner opens its
   moment's card again over the brief, and closing that card comes back to the brief (`Index.razor`, `_replay`).
 - **A moment that waits is seen.** While a card stands unseen, the outliner's Reports open with "A moment waits" and its title
-  (`[data-moment-waits]`), which brings it to the front and closes what was opened over it; End Year asks first ("A moment of
-  the year waits").
+  (`[data-moment-waits]`), which brings it to the front and closes what was opened over it. End Year reads "See moment" and does
+  the same; the year ends once the moment has been seen.
 - **The brief's parts.** The Senate section holds its votes and "The count" under small headings of their own (`[data-brief-part]`),
   the house's own motions first and bold, each vote opening the chamber's record. A banner's sentence is not said again under its
   section. In "The treasury over year N" the turn besides, the purse and the stores open with a chevron into their lines, which sum
@@ -531,7 +531,7 @@ given hundreds (the purse's box takes any sum and moves the nearest hundred, `Mo
 - **The year in brief** draws the treasury over the year just ended as its own section (`[data-brief-treasury]`): the three parts of last
   year's accounts (`[data-brief-part]`, with `data-by` to the single credit), the change (`[data-brief-change]`), and a line that the top
   bar's figures are the next year's, the year ahead (`[data-brief-ahead]`). The plinth's stores give the same three parts in their tooltips.
-- **The House window** names its three yearly figures: the plinth is "Treasury · year ahead" (`[data-house-ahead]`, `data-house-clears`)
+- **The House window** names its three yearly figures: the plinth is "Treasury" over "+700 year ahead" (`[data-house-ahead]`, `data-house-clears`)
   with a tooltip that adds up (takes in, spends, clears a year, this year only, the year ahead); the Ledger's "Clears a year"
   (`[data-led-clears]`), "The year ahead" (`[data-led-ahead]`) and "At the year's end" to the single credit (`data-yearend`); the
   Estate's land section ends on the land, everything else, what the house clears and the year ahead (`[data-land]`,
@@ -790,6 +790,57 @@ What the five playtesters found wrong with the layout, and what stands now.
   difficulty chosen, and a second click on a chosen ambition or background does nothing. The seed is shown in full.
 - **Ageing.** A face worn past the age it was painted at greys at the sides of the brow from 38 and from 54 (`Portrait.AgeMark`), until the next
   band's picture takes over.
+
+### The persona loop, round 2: the interface and the look
+
+- **The release guard** (N-01). No developer text reaches a screen, checked three ways. `tests/R2InterfaceNTests.cs` reads every `.razor`
+  file the way Razor does (`tests/RazorText.cs`: markup, code blocks, control statements, expressions). It fails on three things: a letter
+  or digit run straight into `@name` (Razor reads `belt@if` as an e-mail address and prints it); a `//` in the markup's text; and a brace
+  in the text. It prints the file and the line. An expression in parentheses after a letter (`entr@(n == 1 ? "y" : "ies")`) is read
+  rightly, so the guard allows it. The test is proved on the leaks the players found, from git where the history is there.
+  `tests/R2LeaksTests.cs` plays ten years of each of the ten starts and reads every string the Core gives the screens: the court's
+  projection walked by its properties (ids, icons and tones left out), the alerts, the aim, the year in brief, the moments, the
+  chronicle and the news. It also says every kind of command the way the Undo does (`CommandWords.Of`). It fails on Razor syntax, `//`,
+  `E-0n`, `ret ec72ef4e`, a bare hex id, `an_id`, a `[Tag]` heading a line, a brace, NaN and undefined. In the browser,
+  `tools/browser/leaks.js` reads the page's text and every tooltip and label in view, on every window and tab, each year. `play.js`
+  flags the same.
+- **Tooltips leave** (N-02, `js/tips.js`). A tooltip opens only for a pointer that moved onto its owner. It does not open for one that
+  sat still while the page was drawn under it; the minimap's opened under a pointer left where the creator's Begin button had been, and
+  stayed for the whole game. A tooltip also closes on any click, a script's or Enter's included. Every 700 ms it is checked: it goes when
+  its owner is drawn away or covered, or when neither the owner nor the tooltip has had the pointer for two checks in a row. One opened
+  by the keyboard stays with the focus. `praetoriaTips.owner()` names what the open one belongs to.
+- **Headers on one line** (N-03, N-04, N-13, N-18). The aim plate's kicker is in parts that never break inside ("YOUR AIM", "· YEAR 1 OF
+  10", "2 of 5"); they wrap between parts. A plinth figure may carry a second line by design (`WindowHeader.Figure.Sub`): the House
+  header reads "Treasury / +700 year ahead", "Wealth / no debt", "Worlds / 33M citizens", "Legitimacy / 40 needed". Dynasty's "Find a
+  person" is the header's own action plate. The Houses window says "The capital, Aurelia Prime, is held by House Aurelian", its second tab
+  is "A house: House Aurelian", and in a narrow window the standings' names drop the word "House" the column's head already says.
+- **Tables that fit** (N-05, N-06, N-07, N-12). The House's build table wraps the name and its effects in a first column of 8 to 11
+  rems, with the year and the market under the cost, and scrolls inside itself before any heading is cut. The system window's build
+  rows hold their facts in two lines ("bundle · takes", "about X in all · pays back"), with the buttons kept to the right. The brief's
+  purse and stores lines wrap in their column, and the creator's "Full stores" line wraps.
+- **The confirm box** (N-08, N-09, `ConfirmBox.razor`). A long box scrolls in its middle under a thin brass scrollbar and a fade; its
+  answers stay in a footer that never scrolls. A list of many is a table (`ConfirmAsk.Table`). Asking the bench to choose its leader
+  (`GameClient.AskBench`, Core's `BenchAsk`) keeps the two counts, the outcome and the cost in words, then lists each house in a row: its
+  seats, which side it takes, and why. The rows add up to the counts. A confirm that carries its command (`Ask(..., command:)`,
+  `AskDo`) asks it whether it can still be done, when shown and when pressed. If it was done another way meanwhile, the kicker reads "No
+  longer to be done", the reason stands in an ember line, the yes greys and the no reads "Close". A press then says "Not done: ..." and
+  tries nothing.
+- **One layer at a time** (N-10, `Index.razor`). What came of an act (the outcome box) is read and closed before a moment of the year
+  stands, never stacked over it; a moment raised over the year in brief waits for it too.
+- **A moment waits** (N-11). While a moment of the year is unseen, End Year reads "See moment", with laurels for the hourglass and a
+  glowing ring. Its tooltip says "A moment waits: see it", and pressing it brings the moment to the front, closing the profile, the
+  primer, the menu, the saves, the settings, a box, a report and an outcome over it. The year ends once the moment has been seen. The
+  question "A moment of the year waits" is gone.
+- **Captions and chips** (N-16, N-17, N-19, N-20). A moment card's caption breaks only between its parts ("House Brannock · your enemy ·
+  died at 62"). A result chip of nought is not drawn, and the overflow chip reads "3 more" in a dashed style of its own
+  (`ChipLines.Shown`, `More`). An edict's effect has its word beside its glyph and "a year" after its figure where it recurs ("unrest
+  −10", "unrest −1 a year"). The outliner's held world has its name on one line and its siege or claim on the next, full width.
+- **Rooms that look out on space** (N-15). A report nothing chooses a painting for opens on the hall with a window on a ringed world;
+  the Senate window, its notices, the Houses window, the year in brief and the chronicle open on the new rooms, and half the
+  Senate's, the dispatches' and the intrigues' reports on the twin of their painting (docs/ART_DIRECTION.md, "Rooms that look out on
+  space").
+- **Faces that age** (N-14). The picture of a face follows the age by one function on every card; a woman's middle age is painted
+  again from her own old age, so she is grey-streaked at 46 to 61 and no longer thirty (docs/ART_DIRECTION.md, "Ageing").
 
 ## Art and how it is made
 

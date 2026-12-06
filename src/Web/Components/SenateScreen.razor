@@ -118,7 +118,7 @@
     };
 }
 <div class="sn-win" data-senate="@_view">
-    <WindowHeader Scene="senate" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="columns" Figures="figures" Class="sn-head">
+    <WindowHeader Scene="senate-dome" Kicker="@("Senate · " + (w.Era == "imperium" ? "the Imperium" : "the Republic"))" Title="@(w.Era == "imperium" ? "The Imperial Senate" : "The Senate of the Reach")" Glyph="columns" Figures="figures" Class="sn-head">
         <Facts>
             @for (int i = 0; i < facts.Count; i++) { var (icon, text, tip) = facts[i]; <span class="@(i >= 2 ? "sn-fx2" : "")" title="@tip"><Icon Name="@icon" Tone="ivory" Size="16" />@text</span> }
             @if (facts.Count > 2) { <span class="sn-fmore" title="@string.Join("\n", facts.Skip(2).Select(x => x.text + ": " + x.tip))">@string.Join(" · ", facts.Skip(2).Select(x => x.text))</span> }
@@ -811,7 +811,7 @@
                                 var askLead = new ChallengeLeaderCommand(pid, senate); string? leadNo = askLead.Refusal(G.Ctx); var count = FactionSystem.LeadCount(w, id => senate.Weight(w, id), house.Id);
                                 <div class="sn-acts" data-lead-count="@(count is { } lc ? lc.mine + ":" + lc.leaders : "")">
                                     @if (count is { } cnt) { <span class="sn-say" title="@($"Two questions, two counts. To lead the bench, each member weighs you against its leader, {fa.LeaderName}. For the bench's nominee for consul (the Offices tab), it weighs you against the strongest of the others who stand.")">To lead the bench, if it were asked: @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
-                                    <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.Ask("Ask " + faName + " to choose its leader?", askLead.Says(w), "Ask the bench", () => G.Execute(askLead))' data-challenge="1" />
+                                    <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.AskBench(askLead, faName)' data-challenge="1" />
                                 </div>
                             }
                             @if (!fa.Mine && seated != null && fa.JoinRefusal != null) { <div class="sn-no">@Cap(fa.JoinRefusal)</div> }

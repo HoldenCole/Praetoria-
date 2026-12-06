@@ -9,8 +9,14 @@
 // screen is in the way, and never taller than the room there is.
 (() => {
   const FUI = window.FloatingUIDOM, SHOW = 180, TERM = 220, GRACE = 320, DEPTH = 4, LINKS = 5;
-  const stack = [];                       // the open tooltips, outermost first: { el, owner, sticky }
-  let showT = 0, closeT = 0, pending = null, watch = 0;
+  const stack = [];                       // the open tooltips, outermost first: { el, owner, sticky, byKey }
+  let showT = 0, closeT = 0, pending = null, watch = 0, misses = 0;
+  // where the pointer last moved to, and when: a tooltip opens only for a pointer that came to rest on its owner, never for one that sat
+  // still while the page was drawn under it. The minimap's ("The whole Reach: click to travel there") opened under a pointer left where
+  // the creator's Begin button had been, and stayed for the whole game (the persona loop, round 2, N-02)
+  let mx = NaN, my = NaN, movedAt = -1e9; const STILL = 400;
+  document.addEventListener('mousemove', e => { if (e.clientX !== mx || e.clientY !== my) { mx = e.clientX; my = e.clientY; movedAt = performance.now(); } }, true);
+  const cameTo = e => e.clientX !== mx || e.clientY !== my || performance.now() - movedAt < STILL;
 
   // ---- the game's own words ----
   let terms = [], byId = {}, rx = null; const byWord = {};
@@ -111,7 +117,7 @@
   };
 
   // ---- opening and closing ----
-  const prune = n => { clearTimeout(closeT); while (stack.length > n) stack.pop().el.remove(); if (!stack.length) { clearInterval(watch); watch = 0; } };
+  const prune = n => { clearTimeout(closeT); while (stack.length > n) stack.pop().el.remove(); if (!stack.length) { clearInterval(watch); watch = 0; misses = 0; } };
   const hideAll = () => { clearTimeout(showT); pending = null; prune(0); };
   /** Keep the outermost n. One that holds a word to rest on, or has a tooltip of its own open, is given a moment: the pointer may be on its way in. */
   const keep = n => {
@@ -123,7 +129,7 @@
     const el = document.createElement('div'); el.className = 'gtip'; el.style.zIndex = 200 + level; el.dataset.level = level;
     const gloss = build(el, owner, level); if (gloss === null) return; const arr = document.createElement('i'); arr.className = 'arr'; el.appendChild(arr);
     const sticky = level + 1 < DEPTH && !!el.querySelector('.term'); if (sticky) el.classList.add('sticky');
-    document.body.appendChild(el); stack.push({ el, owner, sticky, gloss });
+    document.body.appendChild(el); stack.push({ el, owner, sticky, gloss, byKey: !!byKey });
     const r = owner.getBoundingClientRect(), wide = r.width > 260 || r.height > 90;
     // one inside another opens beside its parent, level with the word, so the parent can still be read
     const beside = () => { const pr = stack[level - 1].el.getBoundingClientRect(), tr = owner.getBoundingClientRect(); return { getBoundingClientRect: () => ({ x: pr.left, y: tr.top, left: pr.left, right: pr.right, top: tr.top, bottom: tr.bottom, width: pr.width, height: tr.height }) }; };
@@ -132,7 +138,25 @@
     const pin = owner.dataset ? owner.dataset.tipAt : '', anchor = pin && owner.dataset.tipAnchor ? owner.closest(owner.dataset.tipAnchor) || owner : owner;
     const done = level > 0 ? place(el, beside(), 'right-start', 6) : pin ? place(el, anchor, pin, 6) : byKey || !wide && !isFinite(x) ? place(el, owner, 'bottom-start', 8) : place(el, at(x, y), 'bottom-start', 16);
     done.then(() => el.classList.add('on'));
-    if (!watch) watch = setInterval(() => { if (stack.length && !document.contains(stack[0].owner)) hideAll(); }, 700);   // the window was drawn again under it
+    if (!watch) watch = setInterval(check, 700);
+  };
+  /** Whether a thing can still be seen where it stands: the topmost thing at the middle of what shows of it is it, or inside it, or a tooltip. */
+  const inSight = owner => {
+    const r = owner.getBoundingClientRect(), l = Math.max(r.left, 0), t = Math.max(r.top, 0), rr = Math.min(r.right, innerWidth), b = Math.min(r.bottom, innerHeight);
+    if (rr <= l || b <= t) return false;
+    const hit = document.elementFromPoint((l + rr) / 2, (t + b) / 2);
+    return !hit || owner.contains(hit) || hit.contains(owner) || !!(hit.closest && hit.closest('.gtip'));   // hit.contains(owner): an owner that lets the pointer through to what holds it
+  };
+  /** Every 700ms: a tooltip goes when its owner was drawn away, when a window now covers it, or when neither its owner nor a tooltip of its
+   *  stack has the pointer for two looks running (the pointer left without a mouseover to say so). One opened by the keyboard stays with the
+   *  focus instead. */
+  const check = () => {
+    if (!stack.length) return;
+    const top = stack[0];
+    if (!document.contains(top.owner) || !inSight(top.owner)) { hideAll(); return; }
+    if (top.byKey) { misses = 0; return; }
+    const held = top.owner.matches(':hover') || stack.some(t => t.el.matches(':hover'));
+    misses = held ? 0 : misses + 1; if (misses >= 2) hideAll();
   };
   const levelOf = tipEl => stack.findIndex(t => t.el === tipEl);
 
@@ -150,6 +174,7 @@
     keep(held);
     if (owner && stack[level] && stack[level].owner === owner) { clearTimeout(showT); pending = null; return; }
     if (pending === owner) return; clearTimeout(showT); pending = owner; if (!owner) return;
+    if (level === 0 && !cameTo(e)) { pending = null; return; }   // drawn under a pointer that has not moved: not a hover
     const x = e.clientX, y = e.clientY;
     showT = setTimeout(() => { if (pending !== owner) return; pending = null; open(level, owner, x, y, false); }, level > 0 ? TERM : SHOW);
   });
@@ -157,9 +182,11 @@
   document.addEventListener('focusin', e => { const el = e.target; if (!el || !el.matches || !el.matches(':focus-visible') || !el.matches('[title], [data-tip], [data-gloss]')) return; hideAll(); open(0, el, NaN, NaN, true); });
   document.addEventListener('focusout', () => { if (stack.length && !stack[0].el.matches(':hover')) hideAll(); });
   document.addEventListener('mousedown', e => { if (!(e.target.closest && e.target.closest('.gtip'))) hideAll(); }, true);
+  // a click that came with no mousedown (a script's, or the keyboard's Enter on a button) closes them too
+  document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('.gtip'))) hideAll(); }, true);
   document.addEventListener('scroll', e => { if (!(e.target.closest && e.target.closest('.gtip'))) hideAll(); }, true);
   document.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) hideAll(); }, true);
   document.documentElement.addEventListener('mouseleave', hideAll);
   window.addEventListener('blur', hideAll);
-  window.praetoriaTips = { hide: hideAll, depth: () => stack.length, terms: () => terms.length, placed: () => !!FUI };
+  window.praetoriaTips = { hide: hideAll, depth: () => stack.length, terms: () => terms.length, placed: () => !!FUI, owner: () => stack.length ? stack[0].owner : null };
 })();

@@ -16,9 +16,9 @@ public class SceneArtTests
     [Fact]
     public void FewEventsFallBackToTheAudienceHall()
     {
-        var hall = Content.Events.Where(e => SceneArt.For(e, Title(e.Id)) == "audience").Select(e => e.Id).ToList();
+        var hall = Content.Events.Where(e => SceneArt.For(e, Title(e.Id)) is "audience" or SceneArt.Fallback).Select(e => e.Id).ToList();   // the audience hall and the hall on a ringed world (R2 N-15)
         double share = (double)hall.Count / Content.Events.Count;
-        Assert.True(share <= 0.15, $"{hall.Count} of {Content.Events.Count} events open on the audience hall: {string.Join(", ", hall.Take(40))}");
+        Assert.True(share <= 0.15, $"{hall.Count} of {Content.Events.Count} events open on the two halls: {string.Join(", ", hall.Take(40))}");
     }
 
     [Fact]

@@ -3,14 +3,15 @@
    signed figure, green or red by whether it is good for you; a person's effect is their face, ringed in their house's colour. The event
    window's choices draw what an answer would do with them, and what came of an answer draws what it did, with the real figures, in the
    same chips (EventWindow's outcome, and the box ConfirmBox shows for an act from another window). With Tips, each chip carries its own
-   tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "+N" chip whose tooltip names them.
+   tooltip: the effect in words and what it stood at before and after. Past Max, the rest stand in one "3 more" chip, in its own dashed
+   style with no plus sign, whose tooltip names them; a chip that changes nothing ("0 regard") is not drawn (the persona loop, round 2, N-16).
    A chip whose figure is a number says its word beside it in the labels' muted ink ("+12 legitimacy", "−2 influence": Core's FigureWords;
    the persona playtest, wish 11); a chip whose figure is a word already ("Step up", "War") needs none. Whose a chip is is said on it
    (persona playtest round 1, H-22): a face chip names the person before its figure ("Vespasian Marrow +4 regard"), a skill says its step
    ("+1 tactics, 0 to 1"), a step in the service says where it goes ("Step up to Governor"), and many of one house moved alike stand in one
    chip ("−2 regard each, 4 of House Rourke"; Core's ChipLines). *@
 @{
-    var w = G.World; var all = ChipLines.Grouped(w, Items);
+    var w = G.World; var all = ChipLines.Shown(w, Items);
     var shown = Max > 0 && all.Count > Max ? all.Take(Max - 1).ToList() : all; var rest = all.Skip(shown.Count).ToList();
 }
 <span class="fx ev-fx @Class" @attributes="Extra">
@@ -26,7 +27,7 @@
             <span class="chip" title="@tip" data-chip="@it.Kind"><Icon Name="@it.Icon" Tone="@ToneOf(it)" Size="18" /><b class="@(it.Good ? "up" : "down")">@it.Figure</b>@Word(it)</span>
         }
     }
-    @if (rest.Count > 0) { <span class="chip more" title="@(Tips ? "[plus] " + rest.Count + " more\n" + string.Join("\n", rest.Select(Line)) : null)" data-chip="more"><b>+@rest.Count</b></span> }
+    @if (rest.Count > 0) { <span class="chip more" title="@("[plus] " + ChipLines.More(rest.Count) + "\n" + string.Join("\n", rest.Select(Line)))" data-chip="more" data-more="@rest.Count"><i class="fm">@ChipLines.More(rest.Count)</i></span> }
 </span>
 
 @code {

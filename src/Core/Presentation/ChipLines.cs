@@ -32,6 +32,21 @@ public static class ChipLines
         return word;
     }
 
+    /// <summary>A chip that would change nothing: its figure is a number and the number is nought ("Rowena Thalen 0 regard", someone already
+    /// at +100). It is not drawn as a chip (the persona loop, round 2, N-16); the choice's words still say "so nothing more". A chip whose
+    /// figure is a word ("Step up", "War") is never nothing.</summary>
+    public static bool Nothing(StakeItem it)
+    {
+        string f = it.Figure.Trim().TrimStart('+', '−', '-');
+        return f.Length > 0 && f.All(ch => ch == '0' || ch == ',' || ch == '.');
+    }
+
+    /// <summary>The chips as they are drawn: those that change nothing left out, then many of one house folded (<see cref="Grouped"/>).</summary>
+    public static List<StakeItem> Shown(World? w, IReadOnlyList<StakeItem> items) => Grouped(w, items.Where(i => !Nothing(i)).ToList());
+
+    /// <summary>The overflow chip's words for the chips it stands for: "3 more", never "+3", which reads as three of something.</summary>
+    public static string More(int count) => count + " more";
+
     /// <summary>The house and the number a group chip stands for, or null for any other chip.</summary>
     public static (string houseId, int count)? Kin(StakeItem it)
     {

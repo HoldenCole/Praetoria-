@@ -208,7 +208,17 @@ else
                 @foreach (var (sw, says) in OverlayKey(_mode)) { <span><i class="sw" style="--sw:@sw"></i>@says</span> }
             </div>
         }
-        @if (!m.DynastyDead)
+        @if (!m.DynastyDead && MomentWaits is { } waitsMo)
+        {
+            @* a moment of the year not yet seen: End Year says so and opens it, and the year turns once it is seen (the persona loop, round 2,
+               N-11: "the year will not turn until I found a hidden 'A moment of the year waits' box") *@
+            <div class="endturn-dock">
+                <button class="endturn waits" data-endturn-moment="@waitsMo.Kind" title="@($"[laurels] A moment waits: see it\n{waitsMo.Title}: it has not been seen yet. The year ends once it is.")" @onclick="EndTurn">
+                    <i class="ring" aria-hidden="true"></i><span class="med"><Icon Name="laurels" Tone="dark" Size="44" /></span><span class="rib">See moment</span>
+                </button>
+            </div>
+        }
+        else if (!m.DynastyDead)
         {
             <div class="endturn-dock">
                 <button class="endturn" title="@((unanswered > 0 ? $"[hourglass] End the year\n{Counted.Reports(unanswered)} still unanswered: ending the year sets them aside." + string.Concat(dueNow.Select(d => "\n* " + d.Title + ": " + d.Lapse)) : "[hourglass] End the year\nThe year ends and the next begins.") + string.Concat(G.Turn!.PlayerFullLines().Select(l => "\n* " + l)) + (!_set.EnterEnds ? "" : unanswered > 0 ? "\nkey: [Enter] opens each of them in turn, then ends the year" : "\nkey: Press [Enter] to end the year"))" @onclick="EndTurn">
@@ -236,9 +246,11 @@ else
         {
             <SuccessionInterstitial Record="_succession" OnClose="CloseSuccession" OnGo="Go" />
         }
-        @if (_cards.Count > 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } mw)
+        @if (_cards.Count > 0 && _succession == null && G.Told == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } mw)
         {
-            @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief *@
+            @* the year's moments (docs/WEB_CLIENT.md, "After End Year"): one card at a time, after the seat passing and a saga's turning, before the year in brief.
+               One layer at a time: what came of an act (the outcome box, GameClient.Told) is read and closed first, and the card stands after it, never
+               under it (the persona loop, round 2, N-10: "a duty's result box sat stacked on top of the victory moment") *@
             <MomentCard Moment="_cards[0]" Year="@(mw.Turn - 1)" At="@(_cardsOf - _cards.Count + 1)" Of="_cardsOf" BriefNext="true" OnClose="NextCard" />
         }
         @if (_stops.Count > 0 && _cards.Count == 0 && _succession == null && (m.EpilogueText == null || _epilogueDismissed) && G.World is { IsDynastyDead: false } stopW)
@@ -250,7 +262,7 @@ else
         {
             <YearBrief OnClose="() => _brief = false" OnGo="BriefGo" Every="_briefEvery" OnEvery="SetBriefEvery" OnMoment="mo => _replay = mo" />
             @* the banner's moment opened again over the brief; closing it comes back to the brief (the persona playtest, B-06) *@
-            @if (_replay != null && G.World is { IsDynastyDead: false } rw) { <MomentCard Moment="_replay" Year="@(rw.Turn - 1)" BriefNext="true" OnClose="() => _replay = null" /> }
+            @if (_replay != null && G.Told == null && G.World is { IsDynastyDead: false } rw) { <MomentCard Moment="_replay" Year="@(rw.Turn - 1)" BriefNext="true" OnClose="() => _replay = null" /> }
         }
         @if (_primer)
         {
@@ -546,7 +558,7 @@ else
     {
         if (post.Best is not { } best || post.Fill is not { } fill) return;
         G.Ask("Name " + best.Name + "?", post.What + " is empty " + post.Was + ". " + best.Name + " is the best of the house to take it: " + post.BestSays + ". To choose another, leave this and choose in the window behind.",
-            "Name " + Praetoria.Core.Events.TextRenderer.First(best.Name), () => G.Execute(fill));
+            "Name " + Praetoria.Core.Events.TextRenderer.First(best.Name), () => G.Execute(fill), command: fill);
     }
     private void Teach(string mode) => G.Execute(new SetTutorialCommand(G.World!.ProtagonistId, mode));
     /// <summary>The seat has passed: the heir lands on their register's home screen, so the change of life is seen at once.</summary>
@@ -586,14 +598,17 @@ else
     /// <summary>A question's link to its own window, where it is answered in full: the report closes and the window opens there.</summary>
     private void QuestionGo(string target) { _openReport = null; Go(target); }
 
+    /// <summary>The moment of the year that waits unseen, which End Year opens before the year can end; null when none waits.</summary>
+    private Moment? MomentWaits => _cards.Count > 0 && _succession == null ? _cards[0] : null;
+
     /// <summary>End Turn asks first when the year would end with the treasury below nought (docs/PLAYTHROUGH.md 6).</summary>
     private async Task EndTurn()
     {
-        // a moment of the year that has not been seen is asked about first (the persona playtest, B-14)
-        if (_cards.Count > 0 && _succession == null)
+        // a moment of the year that has not been seen is opened, in front of everything, and the year waits for it (the persona playtest,
+        // B-14; the persona loop, round 2, N-11): End Year says so ("See moment") rather than asking in a box that could be missed
+        if (MomentWaits != null)
         {
-            G.Ask("A moment of the year waits", $"{_cards[0].Title}: it has not been seen yet. End the year without it, or go back and see it?", "End the year anyway", () => { _cards.Clear(); NextCard(); _ = InvokeAsync(EndTurn); }, "Show it");
-            ShowMoment(); return;
+            G.Dismiss(); ShowMoment(); return;
         }
         if (G.World is { InAcademy: false } w && G.YearAhead() is { } ahead && w.Protagonist is { } head && w.House(head.HouseId) is { } house)
         {
@@ -657,8 +672,16 @@ else
     }
     /// <summary>The banner's moment, opened again over the year in brief.</summary>
     private Moment? _replay;
-    /// <summary>A moment that waits is brought to the front: whatever was opened over it closes (the outliner's "A moment waits").</summary>
-    private void ShowMoment() { if (G.ProfileId != null) G.CloseProfile(); _primer = false; _menu = false; }
+    /// <summary>A moment that waits is brought to the front: whatever was opened over it closes (the outliner's "A moment waits", and End Year
+    /// while one waits): a profile, the primer, the menu, the saves, the settings, a report, and an outcome box.</summary>
+    private void ShowMoment()
+    {
+        if (G.ProfileId != null) G.CloseProfile();
+        if (G.Told != null) G.Dismiss();
+        _primer = false; _menu = false; _saves = false; _settings = false; _box = null;
+        if (_openReport != null) { _visitorAfter ??= _openReport; _openReport = null; }
+        StateHasChanged();
+    }
 
     /// <summary>The settings this browser keeps (docs/WEB_CLIENT.md, "Settings"): read at the start and whenever one is changed.</summary>
     private async Task ReadSettings()
