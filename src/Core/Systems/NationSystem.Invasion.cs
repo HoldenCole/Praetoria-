@@ -21,6 +21,8 @@ public sealed partial class NationSystem
     public const string InvasionMotionFlag = "invasion_levy_wanted", InvasionFlag = "nation_invades";
     /// <summary>The first invasion comes this many years in and up to <see cref="InvasionSpread"/> − 1 more; the next this many after the last.</summary>
     public const int InvasionFirst = 3, InvasionGap = 3, InvasionSpread = 3;
+    /// <summary>At most this many invasions at once: a second may come while the first holds what it took.</summary>
+    public const int InvasionsAtOnce = 2;
     /// <summary>The most hulls a host of invasion has, and how far from the world it comes for the Reach's fleets are counted against it.</summary>
     public const int InvasionMost = 40, InvasionLeast = 8, InvasionNear = 2;
     /// <summary>An invasion that has not taken the world it came for in this many years has spent itself, and is beaten.</summary>
@@ -72,7 +74,8 @@ public sealed partial class NationSystem
         int next = w.Counter(InvasionNextKey);
         if (next == 0) { w.WorldCounters[InvasionNextKey] = w.Turn + InvasionFirst + (int)(Hash($"invasion_first:{Salts(w)}") % InvasionSpread); return; }
         if (w.Turn < next) return;
-        if (AtWar(w) != null) { w.WorldCounters[InvasionNextKey] = w.Turn + 1; return; }   // one war beyond the Reach at a time: it comes when that one is over
+        var wars = w.Nations.Where(n => n.AtWar && !n.Fallen).ToList();
+        if (wars.Count >= InvasionsAtOnce || wars.Any(n => w.Turn - n.WarSince < InvasionGap)) { w.WorldCounters[InvasionNextKey] = w.Turn + 1; return; }   // not on the heels of another war beyond: two at most, the second when the first is three years old
         var invader = w.Nations.Select(n => (n, d: _catalog.Def(n.Id))).Where(x => x.d != null && MayInvade(w, x.n, x.d))
             .OrderBy(x => Hash($"invader:{x.n.Salt}:{x.n.Id}:{w.Turn}")).ThenBy(x => x.n.Id, StringComparer.Ordinal).FirstOrDefault();
         if (invader.n == null || !Invade(w, invader.n, invader.d!)) { w.WorldCounters[InvasionNextKey] = w.Turn + 1; return; }

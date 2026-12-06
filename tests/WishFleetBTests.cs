@@ -93,10 +93,15 @@ public class WishFleetBTests
     {
         var (w, _, house, _, _, _) = Start();
         string seat = Seat(w, house.Id), far = Far(w, house.Id);
-        var a = Hulls(w, house.Id, 6, seat);
+        string near = w.Galaxy!.Neighbors(seat).Where(n => !w.HoldingsOf(house.Id).Any(h => h.SystemId == n)).OrderBy(n => n, StringComparer.Ordinal).First();
+        var a = Hulls(w, house.Id, 6, near);   // at rest near home, a lane from its world: a share a hull
         Assert.Equal((6 + Per - 1) / Per, FleetSystem.FuelBillFor(w, house.Id, Per));
-        var b = Hulls(w, house.Id, 9, seat, "b");
+        var b = Hulls(w, house.Id, 9, near, "b");
         Assert.Equal((15 + Per - 1) / Per, FleetSystem.FuelBillFor(w, house.Id, Per));
+        a.SystemId = seat; b.SystemId = seat;   // in port at its world, two hulls a share, rounded up (round 1, J-19)
+        Assert.Equal((8 + Per - 1) / Per, FleetSystem.FuelBillFor(w, house.Id, Per));
+        Assert.Equal(3, FleetSystem.Shares(w, a)); Assert.Equal(5, FleetSystem.Shares(w, b));
+        a.SystemId = near; b.SystemId = near;
         b.DestinationId = far; b.Eta = 2;   // under way: two shares a hull
         Assert.Equal((6 + 18 + Per - 1) / Per, FleetSystem.FuelBillFor(w, house.Id, Per));
         b.DestinationId = ""; b.Eta = 0; b.SystemId = far;   // lying far off: two shares a hull
@@ -117,17 +122,17 @@ public class WishFleetBTests
         var a = Hulls(w, house.Id, 8, seat); var b = Hulls(w, house.Id, 10, seat, "b"); b.DestinationId = far; b.Eta = 2;
         house.Treasury.Helium3 = 9;
         var plan = FuelPlan.For(w, Content.Fleets, house.Id, -2);
-        Assert.Equal(8 + 20, plan.Shares); Assert.Equal(FleetSystem.FuelBillFor(w, house.Id, Per), plan.BillNow);
+        Assert.Equal(4 + 20, plan.Shares); Assert.Equal(FleetSystem.FuelBillFor(w, house.Id, Per), plan.BillNow);   // in port two hulls are a share (round 1, J-19)
         Assert.Equal(plan.Rows.Sum(r => r.Shares), plan.Shares);
-        Assert.Equal(FuelPlan.BillOf(18, 18, Per), plan.BillAtRest); Assert.Equal(FuelPlan.BillOf(36, 18, Per), plan.BillAtWar);
+        Assert.Equal(FuelPlan.BillOf(4 + 5, 18, Per), plan.BillAtRest); Assert.Equal(FuelPlan.BillOf(36, 18, Per), plan.BillAtWar);
         Assert.Equal(plan.BillNow - 2, plan.BroughtUp);   // what comes up: the year's net plus what is burned
         Assert.Contains($"{plan.Shares} shares, {Per} to the unit, rounded up: {plan.BillNow} unit", plan.BillSays);
         Assert.Contains($"{plan.SharesAtWar} shares", plan.WarSays);
         // a voyage of three years for the fleet at rest: its hulls count two shares under way
         var v = FuelPlan.VoyageOf(w, Content.Fleets, a, far, 3);
-        Assert.Equal(FuelPlan.BillOf(28 + 8, 18, Per), v.BillUnderWay);
+        Assert.Equal(FuelPlan.BillOf(24 - 4 + 16, 18, Per), v.BillUnderWay);
         Assert.Equal(3 * (v.BillUnderWay - v.BillNow), v.Extra);
-        Assert.Contains("16 shares, not 8", v.Says);
+        Assert.Contains("16 shares, not 4", v.Says);
         foreach (var s in new[] { plan.BillSays, plan.WarSays, v.Says }) { Assert.DoesNotContain("—", s); Assert.DoesNotContain("(s)", s); }
     }
 

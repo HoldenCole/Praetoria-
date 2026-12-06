@@ -190,6 +190,8 @@ public sealed partial class FleetSystem
     /// <summary>Per-turn upkeep of a fleet from its classes.</summary>
     /// <summary>Laws and estates (PolicySystem): the household guard, the Admiral's doctrine, the officers' regard.</summary>
     public PolicyCatalog Policies { get; set; } = PolicyCatalog.Empty;
+    /// <summary>The Exchange, where a helium depot lays in its helium-3 at peace (round 1, J-19). Null: no depot lays anything in.</summary>
+    public TradeRules? Trade { get; set; }
     private World? _world;
     /// <summary>The game this is the navy of. Set when the game is taken up, so that what the laws do to a fleet's keep shows in the
     /// first year's forecast and not only after a year has turned (docs/LAWS_REVIEW.md).</summary>
@@ -264,6 +266,7 @@ public sealed partial class FleetSystem
             Refuel(w, house, bills.GetValueOrDefault(house.Id));
             WarLedger.Cost(w, house.Id, keptAtWar, tanks - house.Treasury.Helium3);
         }
+        foreach (var house in w.Houses.Values.Where(h => w.OfTheReach(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal)) LayIn(w, house);
         Loyalty(w);
 
         RefreshAdmiralFlags(w);
@@ -542,12 +545,67 @@ public sealed partial class FleetSystem
     public static int FuelBillFor(World w, string houseId, int hullsPerUnit)
     {
         if (World.Outsider(houseId)) return 0;
-        var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f)).ToList();   // the state's bunkers fuel the office fleets, a hull laid up burns nothing, and a free company fuels itself
+        var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f)).ToList();   // the state's bunkers fuel the office fleets and the Senate's war beyond, a hull laid up burns nothing, and a free company fuels itself
         int hulls = fleets.Sum(f => f.Strength);
-        return hulls < 2 ? 0 : (fleets.Sum(f => f.Strength * FuelWeight(w, f)) + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
+        return hulls < 2 ? 0 : (fleets.Sum(f => Shares(w, f)) + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
     }
 
-    /// <summary>Does this fleet burn its house's helium-3? Not an office fleet, a laid-up one, or a free company.</summary>
+    /// <summary>A fleet's shares of the year's fuel bill (docs/MILITARY.md, "Fuel"): its hulls times <see cref="FuelWeight"/>; but in port,
+    /// at rest at a world of its house, two hulls make a share, rounded up (round 1, J-19: a lower burn at rest).</summary>
+    public static int Shares(World w, Fleet f) => InPort(w, f) ? (f.Strength + 1) / 2 : f.Strength * FuelWeight(w, f);
+    /// <summary>The shares <paramref name="hulls"/> would be at rest in <paramref name="systemId"/>: in port half a share a hull, near home
+    /// one, further off two.</summary>
+    public static int SharesAt(World w, string houseId, string systemId, int hulls) => Port(w, houseId, systemId) ? (hulls + 1) / 2 : hulls * FuelWeightAt(w, houseId, systemId, false);
+    /// <summary>At rest at a world of its house, where its own tanks and crews are: the lower burn at rest.</summary>
+    public static bool InPort(World w, Fleet f) => !f.IsAway && !f.Moving && Port(w, f.OwnerId, f.SystemId);
+    private static bool Port(World w, string houseId, string systemId) => systemId.Length > 0 && w.Holdings.Values.Any(h => h.OwnerId == houseId && h.SystemId == systemId);
+
+    /// <summary>The Senate's ration (round 1, J-19): a fleet of a house of the Reach sent on the Reach's own war beyond (one the Senate voted
+    /// or the nation began, not one house's own): on an expedition against that nation, or lying in or bound for a system beyond the
+    /// Reach while such a war stands. The state's bunkers fuel it, as they do the office fleets.</summary>
+    public static bool OnTheRation(World w, Fleet f)
+    {
+        if (!w.OfTheReach(f.OwnerId) || !Burns(f)) return false;
+        if (f.IsAway) return w.Nation(f.Away) is { AtWar: true, WarOf.Length: 0 };
+        return RationAt(w, f.OwnerId, f.SystemId) || (f.Moving && RationAt(w, f.OwnerId, f.DestinationId));
+    }
+    /// <summary>A fleet of the house lying in <paramref name="systemId"/> would be on the Senate's ration: a system beyond the Reach, while
+    /// the Reach's own war with a nation on the map stands.</summary>
+    public static bool RationAt(World w, string houseId, string systemId) =>
+        w.Galaxy is { } g && systemId.Length > 0 && w.OfTheReach(houseId) && g.RingOf(systemId) == Galaxy.Ring.Beyond && w.Nations.Any(n => n.AtWar && n.WarOf.Length == 0 && n.OnMap);
+
+    // ---------------- the helium depot (round 1, J-19) ----------------
+
+    public const string DepotId = "helium_depot", DepotKeyPrefix = "helium_depot:", DepotLaidInCounter = "helium_laid_in", DepotDrawnCounter = "helium_drawn";
+    /// <summary>What a depot holds, what it lays in a year, the dearest it buys at (in the hundred of the good's base price), and the
+    /// credits it leaves in the treasury.</summary>
+    public const int DepotHolds = 6, DepotLaysIn = 1, DepotCheapPct = 120, DepotFloor = 20;
+    public static string DepotKey(string houseId) => DepotKeyPrefix + houseId;
+    /// <summary>The helium-3 a house has laid in at its depots: kept apart from the tanks, and burned first in war.</summary>
+    public static int DepotStock(World w, string houseId) => w.Counter(DepotKey(houseId));
+    public static int Depots(World w, string houseId) => w.Holdings.Values.Count(h => h.OwnerId == houseId && h.Buildings.Contains(DepotId));
+    /// <summary>A house at war with a house of the Reach or a nation: its depots lay nothing in, and its fleets burn from them first.</summary>
+    public static bool AtWarAny(World w, string houseId) => w.EnemiesOf(houseId).Any();
+
+    /// <summary>At peace, while helium-3 is cheap (at most <see cref="DepotCheapPct"/> in the hundred of its base price), each depot buys
+    /// <see cref="DepotLaysIn"/> unit a year on the Exchange at the year's price, up to <see cref="DepotHolds"/> a depot, and keeps it apart
+    /// from the tanks for a war.</summary>
+    private void LayIn(World w, House house)
+    {
+        if (Trade == null || AtWarAny(w, house.Id)) return;
+        int depots = Depots(w, house.Id); if (depots == 0) return;
+        int units = Math.Min(depots * DepotLaysIn, depots * DepotHolds - DepotStock(w, house.Id)); if (units <= 0) return;
+        if (Trade.Market.Good(Resource.Helium3) is not { } he3 || MarketSystem.PriceOf(w, Trade.Market, Resource.Helium3) > he3.Base * DepotCheapPct / 100.0) return;
+        var q = MarketSystem.QuoteBuy(w, Trade, house.Id, Resource.Helium3, units);
+        if (q.Refusal != null || house.Treasury.Credits - q.Credits < DepotFloor) return;
+        if (!MarketSystem.Buy(w, Trade, house.Id, Resource.Helium3, units)) return;
+        house.Treasury.Helium3 -= units;
+        w.WorldCounters[DepotKey(house.Id)] = DepotStock(w, house.Id) + units;
+        w.WorldCounters[DepotLaidInCounter] = w.Counter(DepotLaidInCounter) + units;
+    }
+
+    /// <summary>Does this fleet burn its house's helium-3? Not an office fleet, a laid-up one, or a free company (nor one on the Senate's
+    /// ration, <see cref="OnTheRation"/>, which needs the world to tell).</summary>
     public static bool Burns(Fleet f) => !f.Office && !f.LaidUp && f.Company.Length == 0;
     /// <summary>What a hull of this fleet counts toward the fuel bill (docs/MILITARY.md, "Fuel"): one at rest within two lanes of a world
     /// of its house, two abroad or lying further off; under way, one and one more for each jump it makes in the year (two for a year of one
@@ -567,6 +625,13 @@ public sealed partial class FleetSystem
     private void Refuel(World w, House house, int need)
     {
         string key = FuelShortKey(house.Id); bool mine = house.Id == w.Protagonist?.HouseId;
+        int stock = DepotStock(w, house.Id);
+        if (stock > 0 && need > 0 && (AtWarAny(w, house.Id) || house.Treasury.Helium3 < need))
+        {   // in war, or with the tanks short, the fleets burn what the depots laid in at peace first (round 1, J-19)
+            int take = Math.Min(stock, need); need -= take;
+            if (stock - take > 0) w.WorldCounters[DepotKey(house.Id)] = stock - take; else w.WorldCounters.Remove(DepotKey(house.Id));
+            w.WorldCounters[DepotDrawnCounter] = w.Counter(DepotDrawnCounter) + take;
+        }
         if (need == 0 || house.Treasury.Helium3 >= need)
         {
             house.Treasury.Helium3 -= need;

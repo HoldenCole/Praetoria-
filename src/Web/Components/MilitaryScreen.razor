@@ -60,6 +60,7 @@
     var near = mapFleets.Where(f => !f.IsPlayer && jumps.TryGetValue(f.SystemId, out var j) && j.d <= 3)
         .Select(f => (f, j: jumps[f.SystemId], hostile: Hostile(f))).OrderByDescending(x => x.hostile).ThenBy(x => x.j.d).ThenByDescending(x => x.f.Strength).ThenBy(x => x.f.FleetId, StringComparer.Ordinal).ToList();
     var danger = near.FirstOrDefault(x => x.hostile); bool anyDanger = danger.f != null;
+    var threat = Threat.Largest(w, house.Id, c.Nations);   /* the largest danger on the march, for the header (round 1, J-18) */
     var fleetsOf = w.Houses.Values.Where(h => h.Id != PirateSystem.HouseId).Select(h => (id: h.Id, name: h.Name, accent: h.AccentColor, hulls: FleetSystem.StrengthOf(w, h.Id), mine: h.Id == house.Id)).Where(x => x.hulls > 0 || x.mine)
         .OrderByDescending(x => x.hulls).ThenByDescending(x => x.mine).ThenBy(x => x.id, StringComparer.Ordinal).ToList();
     int navyRank = 1 + fleetsOf.Count(r => r.hulls > ours), navies = fleetsOf.Count; int strongest = fleetsOf.Count == 0 ? ours : Math.Max(ours, fleetsOf[0].hulls);
@@ -99,7 +100,7 @@
         story = $"At war beyond the Reach with {warAbroad.Name} since year {warAbroad.WarSince}. The war score stands {warAbroad.ScoreReach} to {warAbroad.ScoreNation}; your {Counted.Hulls(ours)} are in commission{laidSays}." + (abroad > 1 ? $" And {Counted.OtherWars(abroad - 1)} beyond the Reach." : "");
         storyTone = warAbroad.ScoreReach >= warAbroad.ScoreNation ? "warn" : "bad";
     }
-    else if (anyDanger && danger.j.d <= 2) { story = $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}. You have {ours}."; storyTone = "warn"; }
+    else if (threat != null && threat.Jumps <= 2) { story = $"{threat.Says} You have {ours}."; storyTone = "warn"; }
     else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} make the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest hostile sail is {danger.j.d} jumps off." : "; nothing hostile sails within three jumps of your worlds."); storyTone = "good"; }
     if (!dry && m.Fleets.Count > 0 && firstBattle == null && ours > 0 && (avgLoyal < 40 || avgSupply < 50 || avgReady < 50)) { story += avgLoyal < 40 ? " The crews are wavering." : avgSupply < 50 ? " The fleets are short of supply." : " The fleets are not ready to fight."; }
     string condition = m.Fleets.Count == 0 ? "No fleet" : avgLoyal < 30 ? "Will not sail" : avgSupply < 40 ? "Short of supply" : avgReady < 50 ? "Not ready" : avgLoyal < 50 ? "Wavering" : "Ready";
@@ -124,7 +125,7 @@
             Tip: $"[heart-beats] Condition: {condition}\n" + (m.Fleets.Count == 0 ? "You have no fleet." : $"On average across {Counted.Fleets(m.Fleets.Count)}: readiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply}.") + "\nReadiness under 50 fights badly. Loyalty under 30 will not sail, under 15 deserts. Supply under 40 fights at four-fifths."),
         new("helium3", dry ? "0" : fuelBurn == 0 || fuel.Years < 0 ? he3.ToString() : fuelYears.ToString(), dry ? "Fuel, dry" : fuelBurn == 0 ? "Helium-3" : fuel.Years < 0 ? "Helium-3, holds" : fuelYears == 1 ? "Year of fuel" : "Years of fuel",
             dry || (fuelBurn > 0 && fuelYears < 3) ? "ember" : "steel",
-            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {c.Fleets.FuelHullsPerUnit} hulls at rest near home, every {c.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way or far off (the planner below sums it). The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
+            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {2 * c.Fleets.FuelHullsPerUnit} hulls in port, every {c.Fleets.FuelHullsPerUnit} at rest near home, every {c.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way or far off (the planner below sums it). The state fuels a fleet on the Reach's own war beyond. The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
         new("credits", Money.Show(upkeep), "Upkeep", net < 0 ? "ember" : "brass",
             Tip: $"[credits] Upkeep: {Money.Show(upkeep)} a year\nWhat the fleets cost in credits each year: " + (upkeep > gross ? $"more than the {Money.Show(gross)} the house takes in before it" : $"{upkeepPct}% of the {Money.Show(gross)} the house takes in before it") + (net < 0 ? ". The house is losing money." : "."))
     };
@@ -149,7 +150,7 @@
         <Facts>
             <span class="@conditionTone" title="@($"[heart-beats] {condition}\nReadiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply} on average.")"><Icon Name="checked-shield" Tone="ivory" Size="16" />@condition</span>
             <span class="@(m.Wars.Count > 0 || warAbroad != null ? "bad" : "")" title="The wars your house is in and how each stands. At peace, the house whose head thinks worst of yours.@(abroadTip + (coldest != null && m.Wars.Count == 0 ? $"\n{coldest.Name} thinks worst of you ({Signed(RegardOf(coldest.Id))})" : ""))"><Icon Name="@(m.Wars.Count > 0 ? "crossed-sabres" : "dove")" Tone="ivory" Size="16" />@(m.Wars.Count == 0 ? (warAbroad != null ? "War beyond the Reach" : "At peace") : m.Wars.Count == 1 ? "At war with " + m.Wars[0].EnemyName : Counted.Wars(m.Wars.Count))</span>
-            <span class="@(!anyDanger ? "" : danger.j.d <= 1 ? "bad" : "warn")" title="The nearest fleet of raiders or of a house you are at war with, counted in jumps from the nearest world of yours."><Icon Name="@(anyDanger ? "threat" : "checked-shield")" Tone="@(anyDanger ? "ember" : "good")" Size="16" />@(anyDanger ? $"{Who(danger.f!)}, {JumpWord(danger.j.d)} {danger.j.from}" : "Nothing hostile near")</span>
+            <span class="@(threat == null ? "" : threat.Jumps <= 1 ? "bad" : "warn")" title="@(threat == null ? "Nothing hostile sails within three jumps of your worlds, as your captains report." : threat.Says + "\nThe largest hostile force within three jumps of your worlds: raiders, a house you are at war with, or a host from beyond, its hulls as your captains report them.")"><Icon Name="@(threat != null ? "threat" : "checked-shield")" Tone="@(threat != null ? "ember" : "good")" Size="16" />@(threat?.Short ?? "Nothing hostile near")</span>
         </Facts>
     </WindowHeader>
     <Tabs Items="tabs" Active="@_view" OnPick="Pick" Class="mil-tabs" />

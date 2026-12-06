@@ -29,6 +29,8 @@ public sealed class NationDef
     public string RulerTitle { get; init; } = "ruler";
     public string CommanderTitle { get; init; } = "commander";
     public IReadOnlyList<string> Names { get; init; } = Array.Empty<string>();
+    /// <summary>How its people are named before a noun ("a Vashti host"); empty for its name without the article.</summary>
+    public string Adjective { get; init; } = "";
     /// <summary>On the map (docs/BEYOND.md): the house that stands for the nation, and the worlds it holds. Empty for a nation still off it.</summary>
     public NationHouse? House { get; init; }
     public IReadOnlyList<NationWorld> Worlds { get; init; } = Array.Empty<NationWorld>();
@@ -99,7 +101,7 @@ public sealed class NationCatalog
                         Sorties = ConditionParser.OptStr(el, "sorties", ""), Walls = Math.Max(0, ConditionParser.Int(el, "walls", 0)), Treasure = Math.Max(0, ConditionParser.Int(el, "treasure", 0)), Titles = Math.Max(0, ConditionParser.Int(el, "titles", 0)), Regalia = ConditionParser.OptStr(el, "regalia", ""), GreatTitle = ConditionParser.OptStr(el, "greatTitle", ""), GreatOneIn = Math.Max(0, ConditionParser.Int(el, "greatOneIn", 0)), Mettle = Math.Max(0, ConditionParser.Int(el, "mettle", 0)),
                         Yields = el.TryGetProperty("yields", out var yl) && yl.ValueKind == JsonValueKind.Object ? yl.EnumerateObject().Where(x => x.Value.ValueKind == JsonValueKind.Number).ToDictionary(x => x.Name, x => x.Value.GetInt32()) : new Dictionary<string, int>(), HostName = ConditionParser.OptStr(el, "hostName", ""), GuardName = ConditionParser.OptStr(el, "guardName", ""),
                         SenateGold = Math.Max(0, ConditionParser.Int(el, "senateGold", 0)), Favours = Strings(el, "favours"),
-                        RulerTitle = ConditionParser.OptStr(el, "rulerTitle", "ruler"), CommanderTitle = ConditionParser.OptStr(el, "commanderTitle", "commander"), Names = Strings(el, "names"),
+                        RulerTitle = ConditionParser.OptStr(el, "rulerTitle", "ruler"), CommanderTitle = ConditionParser.OptStr(el, "commanderTitle", "commander"), Names = Strings(el, "names"), Adjective = ConditionParser.OptStr(el, "adjective", ""),
                         Exports = el.TryGetProperty("exports", out var ex) && ex.ValueKind == JsonValueKind.Object ? ex.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Number).ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>()
                     });
         return new NationCatalog(defs);

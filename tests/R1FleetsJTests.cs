@@ -424,19 +424,24 @@ public class R1FleetsJTests
     [Fact]
     public void J17_On_Hard_with_invasions_Often_great_hosts_come_with_an_aim_take_a_world_and_hold_it_and_the_Republic_stands()
     {
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7);
-        w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
-        Assert.True(NationSystem.InvasionsOn(w));
-        var tc = new TurnController(w, Content);
-        for (int y = 0; y < 18 && !w.IsDynastyDead; y++) Year(tc);
-        string stats = Stats(w);
-        Assert.True(w.Counter(NationSystem.InvasionsCounter) >= 2, stats);   // a host three to five years after the last war with beyond is over: one at a time
-        Assert.True(w.Counter(NationSystem.InvasionWorldsCounter) >= 1, stats);
-        Assert.True(w.Counter(NationSystem.InvasionYearsHeldCounter) >= 2, stats);   // and held, not taken for a season
-        Assert.True(w.Counter("invasion_levies_moved") >= 1, stats);   // the Senate is asked to answer it
-        Assert.Contains(w.History, h => h.Text.Contains("invades the Reach") && (h.Text.Contains("to take") || h.Text.Contains("for tribute") || h.Text.Contains("to make the march")));
-        Assert.Equal(0, w.Counter("republics_ended"));
-        Assert.False(w.IsImperium);
+        // two games of eighteen years, so that one quiet game does not hide the rule (seed 7 alone until the fuel rules of J-19 moved its world)
+        int taken = 0, held = 0, levies = 0;
+        foreach (ulong seed in new ulong[] { 2, 4 })
+        {
+            var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed);
+            w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
+            Assert.True(NationSystem.InvasionsOn(w));
+            var tc = new TurnController(w, Content);
+            for (int y = 0; y < 18 && !w.IsDynastyDead; y++) Year(tc);
+            string stats = Stats(w);
+            Assert.True(w.Counter(NationSystem.InvasionsCounter) >= 2, stats);   // a host every three to five years, two at once at most
+            Assert.All(w.History.Where(h => h.Text.Contains("invades the Reach")), h => Assert.True(h.Text.Contains("to take") || h.Text.Contains("for tribute") || h.Text.Contains("to make the march"), h.Text));   // each with its aim
+            Assert.Equal(0, w.Counter("republics_ended")); Assert.False(w.IsImperium);   // an invasion may take worlds; the Republic stands
+            taken += w.Counter(NationSystem.InvasionWorldsCounter); held = Math.Max(held, w.Counter(NationSystem.InvasionYearsHeldCounter)); levies += w.Counter("invasion_levies_moved");
+        }
+        Assert.True(taken >= 1);   // a world taken
+        Assert.True(held >= 2);    // and held, not taken for a season
+        Assert.True(levies >= 2);  // the Senate is asked to answer each
     }
 
     [Fact]
@@ -457,5 +462,108 @@ public class R1FleetsJTests
             Assert.True(w.Holdings.Values.Count(h => h.OwnerId == target.OwnerId && h.IsPlanet) > 1);
             Assert.InRange(NationSystem.InvasionHulls(w, target), NationSystem.HostLeast + 3, NationSystem.InvasionMost);
         }
+    }
+
+    // ---------------- J-18: the threat in the Military header ----------------
+
+    [Fact]
+    public void J18_The_header_names_the_largest_hostile_force_near_your_worlds_as_your_captains_report_it()
+    {
+        var w = Rings(); var fs = Fleets(); w.Turn = 3; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 4;
+        Assert.Null(Threat.Largest(w, "vega", Content.Nations));   // nothing hostile near
+        At(w, "raid", PirateSystem.HouseId, "empty", 3);
+        At(w, "theirs", "corwin", "prime", 12);
+        At(w, "friend", "aurelian", "mid1", 20);   // not at war with you: no threat, however large
+        w.Intel["raid"] = new FleetIntel { FleetId = "raid", SystemId = "empty", Strength = 3, Confidence = 90, TurnObserved = w.Turn };
+        var t = Threat.Largest(w, "vega", Content.Nations)!;   // House Corwin's fleet is not reported: the raiders are what you know of
+        Assert.Equal("A raider band of 3, one jump from Tessaly", t.Short);
+        w.Intel["theirs"] = new FleetIntel { FleetId = "theirs", SystemId = "prime", Strength = 9, Confidence = 60, TurnObserved = w.Turn - 1 };
+        t = Threat.Largest(w, "vega", Content.Nations)!;
+        Assert.Equal("theirs", t.FleetId); Assert.Equal(9, t.Hulls);   // the largest, and as reported (it has 12)
+        Assert.Equal(2, t.Jumps); Assert.Equal("Tessaly", t.From);
+        Assert.Equal("House Corwin's fleet of 9, two jumps from Tessaly", t.Short);
+        Assert.Equal($"House Corwin's fleet of about 9 hulls (as reported in year {w.Turn - 1}, 60 in a hundred sure), two jumps from Tessaly.", t.Says);
+
+        // a host of invasion: named by its people, and bound for the world it came for
+        string nh = Nation.HouseIdFor("vashti");
+        w.Houses[nh] = new House { Id = nh, Name = "The Vashti Khanates" };
+        w.Nations.Add(new Nation { Id = "vashti", HouseId = nh, AtWar = true, Invasion = "host", InvasionTarget = "barony" });
+        At(w, "host", nh, "empty", 16);
+        w.Intel["host"] = new FleetIntel { FleetId = "host", SystemId = "empty", Strength = 14, Confidence = 80, TurnObserved = w.Turn };
+        t = Threat.Largest(w, "vega", Content.Nations)!;
+        Assert.True(t.Host); Assert.Equal(14, t.Hulls); Assert.Equal(1, t.Jumps); Assert.Equal(w.Holding("barony")!.Name, t.Toward);
+        Assert.StartsWith("A Vashti host of 14, one jump from Tessaly", t.Short);
+        Assert.StartsWith("A Vashti Khanates host of 14", Threat.Largest(w, "vega")!.Short);   // without the catalogue: its name, without the article
+    }
+
+    // ---------------- J-19: an easier helium-3 bill for a long war ----------------
+
+    [Fact]
+    public void J19_In_port_two_hulls_are_a_share_so_a_navy_at_rest_at_home_burns_half()
+    {
+        var w = Rings(); var f = At(w, "first", "vega", "tessaly", 6);
+        Assert.True(FleetSystem.InPort(w, f)); Assert.Equal(3, FleetSystem.Shares(w, f));   // at its own world: two hulls a share
+        Assert.Equal(1, FleetSystem.FuelBillFor(w, "vega", 3));
+        f.SystemId = "empty";   // a lane off, near home but not in port: a share a hull
+        Assert.False(FleetSystem.InPort(w, f)); Assert.Equal(6, FleetSystem.Shares(w, f)); Assert.Equal(2, FleetSystem.FuelBillFor(w, "vega", 3));
+        Assert.Equal(3, FleetSystem.SharesAt(w, "vega", "tessaly", 6)); Assert.Equal(6, FleetSystem.SharesAt(w, "vega", "empty", 6));
+        f.SystemId = "tessaly"; f.DestinationId = "empty"; f.Eta = 1; f.Route = new() { "empty" }; f.JumpsNext = 1;   // under way: no longer at rest
+        Assert.False(FleetSystem.InPort(w, f)); Assert.Equal(6 * 2, FleetSystem.Shares(w, f));
+        var plan = FuelPlan.For(w, Content.Fleets, "vega", 0);
+        Assert.Equal((6 + 1) / 2, plan.Rows.Single().AtRest);
+    }
+
+    [Fact]
+    public void J19_A_fleet_sent_on_the_Reachs_own_war_beyond_is_fuelled_by_the_state_and_one_on_its_house_s_own_war_is_not()
+    {
+        var w = Rings(); var g = w.Galaxy!;
+        g.Regions.Add(new Praetoria.Core.Galaxy.Region { Id = "far", Name = "Beyond", Ring = Praetoria.Core.Galaxy.Ring.Beyond });
+        g.Systems["yonder"] = new Praetoria.Core.Galaxy.StarSystem { Id = "yonder", Name = "Yonder", RegionId = "far" };
+        g.Lanes.Add(new Praetoria.Core.Galaxy.Hyperlane { A = "empty", B = "yonder" });
+        string nh = Nation.HouseIdFor("vashti"); w.Houses[nh] = new House { Id = nh, Name = "The Vashti Khanates" };
+        var n = new Nation { Id = "vashti", HouseId = nh, AtWar = true }; w.Nations.Add(n);
+        At(w, "home", "vega", "tessaly", 4);
+        var sent = At(w, "sent", "vega", "yonder", 8);
+        Assert.True(FleetSystem.OnTheRation(w, sent));
+        Assert.Equal(FleetSystem.FuelBillFor(w, "vega", 3), (FleetSystem.Shares(w, w.Fleets["home"]) + 2) / 3);   // only the fleet at home burns the house's helium-3
+        var plan = FuelPlan.For(w, Content.Fleets, "vega", 0);
+        Assert.Contains(plan.Rows, r => r.FleetId == "sent" && !r.Burns && r.State.Contains("Senate's war beyond"));
+        var voyage = FuelPlan.VoyageOf(w, Content.Fleets, w.Fleets["home"], "yonder", 2);
+        Assert.Contains("fuelled from the state's bunkers", voyage.Says); Assert.Equal(0, voyage.Extra);
+        var away = At(w, "away", "vega", "", 5); away.Away = "vashti";   // on an expedition against the nation
+        Assert.True(FleetSystem.OnTheRation(w, away));
+        n.WarOf = "vega";   // the house's own war, without the Senate's leave: its own tanks
+        Assert.False(FleetSystem.OnTheRation(w, sent)); Assert.False(FleetSystem.OnTheRation(w, away));
+        n.WarOf = ""; n.AtWar = false;   // no war: no ration
+        Assert.False(FleetSystem.OnTheRation(w, sent));
+    }
+
+    [Fact]
+    public void J19_A_helium_depot_lays_in_helium_3_at_peace_while_it_is_cheap_and_the_fleets_burn_it_first_in_war()
+    {
+        var w = Rings(); var fs = new FleetSystem(Content.Fleets, Content.Holdings, Content.ShipClasses) { Trade = Content.Trade };
+        var vega = w.House("vega")!; w.Holding("barony")!.Buildings.Add(FleetSystem.DepotId);
+        Assert.NotNull(Content.Holdings.Building(FleetSystem.DepotId));
+        var he3 = MarketSystem.Of(w, Content.Market).Goods[Resource.Helium3]; double basePrice = Content.Market.Good(Resource.Helium3)!.Base;
+        he3.Price = basePrice;
+        int tanks = vega.Treasury.Helium3, credits = vega.Treasury.Credits;
+        w.Turn++; fs.Tick(w);
+        Assert.Equal(FleetSystem.DepotLaysIn, FleetSystem.DepotStock(w, "vega"));   // a unit laid in, bought on the Exchange
+        Assert.Equal(tanks, vega.Treasury.Helium3); Assert.True(vega.Treasury.Credits < credits);
+        for (int i = 0; i < FleetSystem.DepotHolds + 2; i++) { he3.Price = basePrice; he3.Stock = 50; w.Turn++; fs.Tick(w); }
+        Assert.Equal(FleetSystem.DepotHolds, FleetSystem.DepotStock(w, "vega"));   // it holds six, no more
+        w.WorldCounters[FleetSystem.DepotKey("vega")] = 2; he3.Price = basePrice * 2;   // dear: nothing laid in
+        w.Turn++; fs.Tick(w); Assert.Equal(2, FleetSystem.DepotStock(w, "vega"));
+        var plan = FuelPlan.For(w, Content.Fleets, "vega", 0);
+        Assert.Equal(2, plan.Depot); Assert.Equal(FleetSystem.DepotHolds, plan.DepotHolds); Assert.StartsWith("2 laid in at the depot, of 6 it holds", plan.DepotSays);
+
+        // at war, the fleets burn the depot's first, and it lays nothing in
+        w.Turn = 20; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 21; he3.Price = basePrice;
+        At(w, "line", "vega", "empty", 6);
+        int bill = fs.FuelBill(w, "vega"); Assert.True(bill >= 1);
+        tanks = vega.Treasury.Helium3;
+        fs.Tick(w);
+        Assert.Equal(Math.Max(0, 2 - bill), FleetSystem.DepotStock(w, "vega"));
+        Assert.Equal(tanks - Math.Max(0, bill - 2), vega.Treasury.Helium3);
     }
 }

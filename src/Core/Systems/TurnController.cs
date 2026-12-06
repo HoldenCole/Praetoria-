@@ -187,7 +187,7 @@ public sealed class TurnController
         VoteMarks.Use(world, _senate);   // and a word given in a report says what it costs with the bench and the patron (docs/events/votes.md, "Promises", round 2)
         LocalLawSystem.Use(world, content.Policies);   // and the laws of single worlds (docs/POLITICS.md, "Local law")
         if (world.Turn == 0 && world.Factions.Count == 0) FactionSystem.Seed(world, content.Parties, id => _senate.Weight(world, id));   // the four parties of the Republic (docs/REPUBLIC.md)
-        _fleets.Policies = content.Policies; _regions.Policies = content.Policies; if (_economy != null) _economy.Policies = content.Policies;
+        _fleets.Policies = content.Policies; _fleets.Trade = content.Trade; _regions.Policies = content.Policies; if (_economy != null) _economy.Policies = content.Policies;
         _academy = new AcademySystem(content.Academy, content.Names);
         _ventures = _economy != null ? new VentureSystem(_economy, content.Businesses) : null;   // ventures as assets: value, bids, asks, sales (stage B)
         _market = new MarketSystem(content.Trade, _economy, _fleets, content.Nations); _market.Seed(world);   // the Reach's exchanges open at base prices (docs/ECONOMY_MARKET.md)

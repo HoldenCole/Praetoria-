@@ -4,9 +4,10 @@ namespace Praetoria.Core.Systems;
 
 /// <summary>
 /// The fuel planner (docs/MILITARY.md, "Fuel"): what each fleet of a house burns a year, how long the tanks last, and what a move or a
-/// war would burn. It reads the same rule the year bills by (<see cref="FleetSystem.FuelBillFor"/>): a hull at rest within two lanes of
-/// a world of its house is one share, a hull under way or further off two, and the house burns a unit of helium-3 for every
-/// <see cref="FleetRules.FuelHullsPerUnit"/> shares, rounded up, once it has two hulls or more. Every figure here is that sum.
+/// war would burn. It reads the same rule the year bills by (<see cref="FleetSystem.FuelBillFor"/>): two hulls in port at a world of
+/// its house are one share, a hull at rest within two lanes of one is one share, a hull under way or further off two, and the house burns
+/// a unit of helium-3 for every <see cref="FleetRules.FuelHullsPerUnit"/> shares, rounded up, once it has two hulls or more. A fleet on the
+/// Senate's war beyond is fuelled by the state; the helium-3 the depots laid in at peace is burned first in war (round 1, J-19).
 /// </summary>
 public static class FuelPlan
 {
@@ -17,12 +18,17 @@ public static class FuelPlan
     public sealed record Plan(int InTanks, int PerUnit, int Shares, int BillNow, int SharesAtRest, int BillAtRest, int SharesAtWar, int BillAtWar,
         int BroughtUp, FleetSystem.FuelOutlook Now, FleetSystem.FuelOutlook AtWar, IReadOnlyList<Row> Rows)
     {
+        /// <summary>The helium-3 laid in at the house's depots, and what they hold at most (round 1, J-19).</summary>
+        public int Depot { get; init; }
+        public int DepotHolds { get; init; }
+        /// <summary>"4 laid in at 2 depots, of 12 they hold: burned first in war." Empty without a depot.</summary>
+        public string DepotSays => DepotHolds == 0 ? "" : $"{Depot} laid in at {(DepotHolds / FleetSystem.DepotHolds == 1 ? "the depot" : Counted.Of(DepotHolds / FleetSystem.DepotHolds, "depot"))}, of {DepotHolds} {(DepotHolds / FleetSystem.DepotHolds == 1 ? "it holds" : "they hold")}: bought at peace while helium-3 is cheap, and burned first in war.";
         /// <summary>"16 shares a year, 12 to the unit, rounded up: 2 units."</summary>
         public string BillSays => Bill(Shares, BillNow, PerUnit, Rows.Where(r => r.Burns).Sum(r => r.Hulls));
         /// <summary>The war estimate in a line: every fleet under way or on campaign beyond two lanes of home.</summary>
         public string WarSays => BillAtWar == 0 ? "A war would burn nothing: a navy under two hulls runs on scraps."
             : $"At war, with every fleet under way or beyond two lanes of home: {SharesAtWar} shares, {BillAtWar} {(BillAtWar == 1 ? "unit" : "units")} a year. "
-              + (AtWar.Years < 0 ? (BroughtUp >= BillAtWar ? $"What comes up a year ({BroughtUp}) covers it." : "") : $"The {InTanks} in the tanks" + (BroughtUp > 0 ? $", with {BroughtUp} coming up a year," : "") + $" last {Lasts(AtWar.Years)} of it.");
+              + (AtWar.Years < 0 ? (BroughtUp >= BillAtWar ? $"What comes up a year ({BroughtUp}) covers it." : "") : $"The {InTanks} in the tanks" + (Depot > 0 ? $" and {Depot} in the depots" : "") + (BroughtUp > 0 ? $", with {BroughtUp} coming up a year," : "") + $" last {Lasts(AtWar.Years)} of it.");
     }
 
     public static string Lasts(int years) => years <= 0 ? "less than a year" : years == 1 ? "a year" : Counted.Years(years);
@@ -43,17 +49,18 @@ public static class FuelPlan
         var rows = new List<Row>();
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == houseId).OrderBy(f => f.Id, StringComparer.Ordinal))
         {
-            bool burns = FleetSystem.Burns(f) && !World.Outsider(houseId);
+            bool ration = FleetSystem.OnTheRation(w, f), burns = FleetSystem.Burns(f) && !World.Outsider(houseId) && !ration;
             int weight = FleetSystem.FuelWeight(w, f);
             string state = f.Company.Length > 0 ? "a free company: it fuels itself" : f.Office ? "an office fleet: the state's bunkers fuel it" : f.LaidUp ? "laid up: it burns nothing"
-                : f.IsAway ? "abroad" : f.Moving ? "under way" : weight == FleetSystem.FuelAtRest ? "at rest near home" : "lying beyond two lanes of home";
-            rows.Add(new Row(f.Id, f.Name, f.Strength, state, burns ? f.Strength * weight : 0, burns ? f.Strength * FleetSystem.FuelAtRest : 0, burns ? f.Strength * FleetSystem.FuelAtSea : 0, burns));
+                : ration ? "on the Senate's war beyond: the state's bunkers fuel it" : f.IsAway ? "abroad" : f.Moving ? "under way" : FleetSystem.InPort(w, f) ? "in port: two hulls a share" : weight == FleetSystem.FuelAtRest ? "at rest near home" : "lying beyond two lanes of home";
+            rows.Add(new Row(f.Id, f.Name, f.Strength, state, burns ? FleetSystem.Shares(w, f) : 0, burns ? (f.Strength + 1) / 2 : 0, burns ? f.Strength * FleetSystem.FuelAtSea : 0, burns));
         }
         int hulls = rows.Where(r => r.Burns).Sum(r => r.Hulls);
         int shares = rows.Sum(r => r.Shares), atRest = rows.Sum(r => r.AtRest), atSea = rows.Sum(r => r.AtSea);
         int now = BillOf(shares, hulls, per), rest = BillOf(atRest, hulls, per), war = BillOf(atSea, hulls, per);
-        int brought = Math.Max(0, netAYear + now);
-        return new Plan(tanks, per, shares, now, atRest, rest, atSea, war, brought, FleetSystem.Outlook(tanks, now, netAYear), FleetSystem.Outlook(tanks, war, brought - war), rows);
+        int brought = Math.Max(0, netAYear + now), depot = FleetSystem.DepotStock(w, houseId);
+        return new Plan(tanks, per, shares, now, atRest, rest, atSea, war, brought, FleetSystem.Outlook(tanks, now, netAYear), FleetSystem.Outlook(tanks + depot, war, brought - war), rows)
+            { Depot = depot, DepotHolds = FleetSystem.Depots(w, houseId) * FleetSystem.DepotHolds };
     }
 
     /// <summary>What sending a fleet on a voyage of <paramref name="years"/> would burn, against the house lying as it does now: its hulls
@@ -68,14 +75,14 @@ public static class FuelPlan
     {
         if (jumpsByYear is { Count: > 0 }) return Paced(w, rules, f, destinationId, jumpsByYear);
         int per = Math.Max(1, rules.FuelHullsPerUnit);
-        var burning = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && FleetSystem.Burns(x)).ToList();
-        int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => x.Strength * FleetSystem.FuelWeight(w, x));
-        bool counts = FleetSystem.Burns(f) && !World.Outsider(f.OwnerId);
-        int mine = counts ? f.Strength * FleetSystem.FuelWeight(w, f) : 0;
-        int sea = counts ? f.Strength * FleetSystem.FuelAtSea : 0, after = counts ? f.Strength * FleetSystem.FuelWeightAt(w, f.OwnerId, destinationId, false) : 0;
+        var burning = Burning(w, f.OwnerId);
+        int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => FleetSystem.Shares(w, x));
+        bool ration = Ration(w, f, destinationId), counts = FleetSystem.Burns(f) && !World.Outsider(f.OwnerId) && !ration;
+        int mine = counts ? FleetSystem.Shares(w, f) : 0;
+        int sea = counts ? f.Strength * FleetSystem.FuelAtSea : 0, after = counts ? FleetSystem.SharesAt(w, f.OwnerId, destinationId, f.Strength) : 0;
         int billNow = BillOf(shares, hulls, per), billSea = BillOf(shares - mine + sea, hulls, per), billAfter = BillOf(shares - mine + after, hulls, per);
         int extra = Math.Max(0, years) * (billSea - billNow);
-        string says = !counts ? (f.Company.Length > 0 ? "A free company fuels itself: the voyage costs your tanks nothing." : "The voyage costs your tanks nothing.")
+        string says = !counts ? Free(f, ration)
             : billSea == billNow
               ? (sea == mine ? $"Its {Counted.Hulls(f.Strength)} count {sea} shares under way as they do where it lies: the house burns {billNow} a year, no more."
                   : $"Under way its {Counted.Hulls(f.Strength)} are {sea} shares, not {mine}, and the house still burns {billNow} a year: the voyage costs no more fuel.")
@@ -88,19 +95,26 @@ public static class FuelPlan
     private static Voyage Paced(World w, FleetRules rules, Fleet f, string destinationId, IReadOnlyList<int> jumpsByYear)
     {
         int per = Math.Max(1, rules.FuelHullsPerUnit), years = jumpsByYear.Count;
-        var burning = w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && FleetSystem.Burns(x)).ToList();
-        int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => x.Strength * FleetSystem.FuelWeight(w, x));
-        bool counts = FleetSystem.Burns(f) && !World.Outsider(f.OwnerId);
-        int mine = counts ? f.Strength * FleetSystem.FuelWeight(w, f) : 0, after = counts ? f.Strength * FleetSystem.FuelWeightAt(w, f.OwnerId, destinationId, false) : 0;
+        var burning = Burning(w, f.OwnerId);
+        int hulls = burning.Sum(x => x.Strength), shares = burning.Sum(x => FleetSystem.Shares(w, x));
+        bool ration = Ration(w, f, destinationId), counts = FleetSystem.Burns(f) && !World.Outsider(f.OwnerId) && !ration;
+        int mine = counts ? FleetSystem.Shares(w, f) : 0, after = counts ? FleetSystem.SharesAt(w, f.OwnerId, destinationId, f.Strength) : 0;
         int billNow = BillOf(shares, hulls, per), billAfter = BillOf(shares - mine + after, hulls, per);
         int Sea(int jumps) => counts ? f.Strength * (FleetSystem.FuelAtRest + Math.Max(1, jumps)) : 0;
         var bills = jumpsByYear.Select(j => BillOf(shares - mine + Sea(j), hulls, per)).ToList();
         int extra = bills.Sum(b => b - billNow), most = bills.Max(), jumpsAll = jumpsByYear.Sum();
-        string says = !counts ? (f.Company.Length > 0 ? "A free company fuels itself: the voyage costs your tanks nothing." : "The voyage costs your tanks nothing.")
+        string says = !counts ? Free(f, ration)
             : extra <= 0 ? $"Under way its {Counted.Hulls(f.Strength)} count a share each and one more for each jump of the year, and the house still burns {billNow} a year: the voyage costs no more fuel."
             : $"Under way its {Counted.Hulls(f.Strength)} count a share each and one more for each jump of the year ({Counted.Jumps(jumpsAll)} in {Counted.Years(years)}): the house burns "
               + (bills.Distinct().Count() == 1 ? $"{most} a year instead of {billNow}" : $"up to {most} a year instead of {billNow}") + $", {extra} more in all."
               + (billAfter != billNow ? $" Where it comes to rest the house burns {billAfter} a year." : "");
         return new Voyage(years, billNow, most, billAfter, extra, says);
     }
+
+    /// <summary>The fleets of a house that burn its helium-3 this year, by the rule the year bills by.</summary>
+    private static List<Fleet> Burning(World w, string houseId) => w.Fleets.Values.Where(x => x.OwnerId == houseId && FleetSystem.Burns(x) && !FleetSystem.OnTheRation(w, x)).ToList();
+    /// <summary>A voyage on the Senate's ration: the fleet is on it now, or sails for a system beyond the Reach while the Reach's war stands.</summary>
+    private static bool Ration(World w, Fleet f, string destinationId) => FleetSystem.OnTheRation(w, f) || (FleetSystem.Burns(f) && FleetSystem.RationAt(w, f.OwnerId, destinationId));
+    private static string Free(Fleet f, bool ration) => f.Company.Length > 0 ? "A free company fuels itself: the voyage costs your tanks nothing."
+        : ration ? "Sent on the Reach's own war beyond, the fleet is fuelled from the state's bunkers: the voyage costs your tanks nothing." : "The voyage costs your tanks nothing.";
 }
