@@ -93,7 +93,7 @@ public static class MoneySettings
     {
         if (w.Boosts.Count == 0 || w.WorldFlags.Contains(BegunFlag) || w.WorldFlags.Contains("cheats_begun") || w.Protagonist is not { } p || w.House(p.HouseId) is not { } house) return;
         w.WorldFlags.Add(BegunFlag);
-        if (w.Boosts.Contains(FullTreasury)) house.Treasury.Credits += TreasuryGift;
+        if (w.Boosts.Contains(FullTreasury)) { house.Treasury.Credits += TreasuryGift; Presentation.TheStart.Gave(w, "a full treasury, chosen as the game was begun", (long)TreasuryGift * Money.PerUnit); }
         if (w.Boosts.Contains(FullStores)) { house.Treasury.Materials += StoresMaterials; house.Treasury.Manpower += StoresManpower; foreach (var r in new[] { Resource.Helium3, Resource.RareEarths, Resource.Isotopes, Resource.Exotics }) house.Treasury.Add(r, StoresDear); }
         if (w.Boosts.Contains(DeepPurse)) p.Purse += PurseGift;
         w.Log($"{house.Name} begins with more than it had. {Says(w)}.");

@@ -307,7 +307,7 @@ public sealed partial class NationSystem
         n.LastRaidTurn = w.Turn;
         target.Unrest = Math.Min(100, target.Unrest + RaidUnrest);
         int take = RaidCredits * (n.Ruler?.Nature == "grasping" ? 2 : 1);   // a grasping ruler's raiders come for the cargo
-        if (w.House(target.OwnerId) is { } owner) owner.Treasury.Credits -= Math.Min(take, Math.Max(0, owner.Treasury.Credits));
+        if (w.House(target.OwnerId) is { } owner) { int took = Math.Min(take, Math.Max(0, owner.Treasury.Credits)); owner.Treasury.Credits -= took; Presentation.TurnStages.Note(w, owner, $"Taken by raiders of {d.Name} at {target.Name}", -took); }
         w.WorldCounters[RaidsCounter] = w.Counter(RaidsCounter) + 1;
         if (n.AtWar) n.ScoreNation += 1;
         w.WorldCounters[RaidedKey(target.OwnerId)] = w.Turn; w.WorldCounters[RaidedByKey(target.OwnerId)] = w.Nations.IndexOf(n);
@@ -345,7 +345,7 @@ public sealed partial class NationSystem
                 if (f.AwayTurns <= 0)
                 {
                     f.SystemId = f.HomeSystemId.Length > 0 ? f.HomeSystemId : w.HoldingsOf(f.OwnerId).FirstOrDefault(h => h.IsPlanet && h.SystemId.Length > 0)?.SystemId ?? "";
-                    house.Treasury.Credits += f.Plunder;
+                    house.Treasury.Credits += f.Plunder; Presentation.TurnStages.Note(w, house, $"Plunder {f.Name} brought home from {d.Name}", f.Plunder);
                     w.Log($"{f.Name} comes home from {d.Name}{(f.Plunder > 0 ? $" with {Money.Credits(f.Plunder)} of plunder" : "")}{(f.ExpeditionWins > 0 ? $" and {f.ExpeditionWins} victor{(f.ExpeditionWins == 1 ? "y" : "ies")}" : "")}.");
                     if (f.OwnerId == mine) w.WorldFlags.Add("expedition_returned");
                     f.Away = ""; f.AwayPhase = ""; f.AwayTurns = 0; f.HomeSystemId = ""; f.Plunder = 0; f.ExpeditionWins = 0;
@@ -479,7 +479,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
             w.WorldCounters[LostCounter] = w.Counter(LostCounter) + 1; w.WorldFlags.Add("war_lost_abroad");
             // a nation that holds worlds of the Reach's keeps them, and is bought off once; one that holds none is paid tribute for ten years
             bool pays = n.OnMap && !Holds(w, n);
-            if (chair != null) { if (!pays) chair.Treasury.Credits -= d.Tribute * 3; LegitimacyBook.Move(w, chair, -LegitimacyDefeat, LegitimacyBook.Beyond, "A war beyond the Reach lost, and the chair blamed"); }
+            if (chair != null) { if (!pays) { chair.Treasury.Credits -= d.Tribute * 3; Presentation.TurnStages.Note(w, chair, $"Peace bought from {d.Name}, the war lost", -d.Tribute * 3); } LegitimacyBook.Move(w, chair, -LegitimacyDefeat, LegitimacyBook.Beyond, "A war beyond the Reach lost, and the chair blamed"); }
             if (pays) { n.PaidUntil = w.Turn + PaidYears; n.TreatyWith = n.WarOf; Mark(w, "reach_pays_tribute", n); }
             n.LastPeace = pays ? "paid" : n.OnMap ? "ceded" : "bought"; Bump(w, PeaceKindCounter + ":" + n.LastPeace, n);
             w.Log(pays ? $"The war with {d.Name} is lost. They hold nothing of the Reach's to keep, so the Reach pays: {Money.Credits(d.Tribute)} a year for {PaidYears} years, from the chair{(chair != null ? $" of {chair.Name}" : "")}, and the Reach is shamed."
@@ -495,7 +495,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
             // a nation that would rather buy than fight does not let a war lie: four years with nobody pressing it, or twelve with no
             // battle, and it buys its peace. The house that holds the capital is paid; what each side took goes home (their cities for a
             // ransom); no tribute follows
-            int sum = d.Tribute * BoughtPeaceTributes; if (chair != null) chair.Treasury.Credits += sum;
+            int sum = d.Tribute * BoughtPeaceTributes; if (chair != null) { chair.Treasury.Credits += sum; Presentation.TurnStages.Note(w, chair, $"{d.Name} bought its peace", sum); }
             n.Disposition = Math.Min(100, n.Disposition + 5); Bump(w, BoughtPeaceCounter, n); Mark(w, "nation_bought_peace", n); n.LastPeace = "bought";
             w.Log($"{d.Name} buys its peace: {Money.Credits(sum)} to {(chair != null ? chair.Name : "the Reach")}, and a war that nobody was fighting is over.");
             PeaceOnMap(w, n, d, reachWon: true);
@@ -559,12 +559,12 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         if (n.PaidUntil > 0 && !n.AtWar)
         {   // the Reach pays this nation: what a lost war cost when there was nothing to cede
             if (n.PaidUntil <= w.Turn) { n.PaidUntil = 0; w.Log($"The Reach pays {d.Name} its last tribute. The treaty is done."); }
-            else if (payer != null) { payer.Treasury.Credits -= d.Tribute; Bump(w, PaidCounter, n, d.Tribute); }
+            else if (payer != null) { payer.Treasury.Credits -= d.Tribute; Bump(w, PaidCounter, n, d.Tribute); Presentation.TurnStages.Note(w, payer, $"Tribute paid to {d.Name}", -d.Tribute); }
         }
         if (n.Vassal) { Clientage(w, n, d); return; }
         if (n.SubduedUntil == w.Turn) { n.Disposition = d.Disposition; w.WorldFlags.Add("nation_freed"); w.Log($"{d.Name} pays its last tribute; the treaty is done and its envoys go home."); return; }
         if (!n.Subdued(w.Turn)) return;
         var chair = with ?? RegionSystem.CapitalHolder(w); if (chair == null) return;
-        chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute;
+        chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute; Presentation.TurnStages.Note(w, chair, $"Tribute from {d.Name}", d.Tribute);
     }
 }

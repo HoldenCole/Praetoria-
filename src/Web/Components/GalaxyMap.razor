@@ -160,7 +160,7 @@
         var figs = new List<WindowHeader.Figure>();
         if (planet != null)
         {
-            if (citizens > 0) figs.Add(new("population", People(citizens), "Citizens", Tip: $"[population] {Census.Say(citizens)} citizens\n" + CitizensTip(w, planet, spec?.MaxPopulation ?? 0)));
+            if (citizens > 0) figs.Add(new("population", People(citizens), "Citizens", Tip: $"[population] {Census.Say(citizens)} citizens\n" + CitizensTip(w, planet, spec?.MaxPopulation ?? 0, G.Turn?.Economy)));
             figs.Add(new("loyalty", (100 - planet.Unrest).ToString(), "Loyalty", planet.Unrest >= 50 ? "ember" : "good", Of: "100", Tip: $"[loyalty] Loyalty\nHow far {planet.Name} holds to its holder: 100 less its unrest ({planet.Unrest}). Below 50 it is restless, and a world in revolt breaks away after {RegionSystem.SecessionTurns} years."));
             figs.Add(new("sprout", planet.Prosperity.ToString(), "Prosperity", "good", Tip: "[sprout] Prosperity\nThe world's yields are scaled by it; it drifts back toward what its buildings and governor support."));
         }
@@ -181,7 +181,7 @@
                         @if (region != null) { <span title="@($"{region.Name}: a region of the {(sel.Ring == "beyond" ? "space beyond the rim" : sel.Ring + " ring")}")"><Icon Name="region" Tone="ivory" Size="16" /> @region.Name</span> }
                         <span><Icon Name="three-friends" Tone="ivory" Size="16" /> @Sentence(sel.Culture) culture</span>
                         @if (sel.Capital) { <span><Icon Name="crown" Tone="brass" Size="16" /> The capital</span> }
-                        @if (citizens > 0) { <span data-head-citizens="@citizens" title="@CitizensTip(w, planet!, spec?.MaxPopulation ?? 0)"><Icon Name="population" Tone="ivory" Size="16" /> <b>@Census.Say(citizens)</b> citizens</span> }
+                        @if (citizens > 0) { <span data-head-citizens="@citizens" title="@CitizensTip(w, planet!, spec?.MaxPopulation ?? 0, G.Turn?.Economy)"><Icon Name="population" Tone="ivory" Size="16" /> <b>@Census.Say(citizens)</b> citizens</span> }
                         @if (planet != null) { foreach (var gp in planet.Provinces) { if (CitySystem.KindOf(c.Holdings, gp) is { Great: true } gk) { <span class="great-city" data-great="@gk.Id" title="@($"{gk.What} {CitySystem.Says(gk)}.")"><Icon Name="crown" Tone="brass" Size="16" /> @gp.City, @gk.Name</span> } } }
                     </Facts>
                     <Action>@if (_inSystem != sys.Id) { <span class="sys-go"><Plate Label="Go into the system" Icon="expand" Small="true" Tip="The close map of this system: its sun, its worlds where they are this year, its belt, and the gates where its lanes leave" OnClick="() => Enter(sys.Id)" data-enter-system="@sys.Id" /></span> }</Action>
@@ -241,7 +241,7 @@
                             <div class="mw-figs">
                                 <span class="mw-fig hold" title="@($"[flying-flag] Held by\n{owner?.Name ?? "no one"}")">@if (owner != null) { <Sigil HouseId="@owner.Id" Accent="@owner.AccentColor" Size="22" /> } else { <Icon Name="flying-flag" Tone="ivory" Size="20" /> }<span class="mw-fv"><b>@(owner?.Name ?? "no one")</b><small>Held by</small></span></span>
                                 <span class="mw-fig" title="@($"[gears] Industry\n{Labels.Sentence(spec?.Name ?? planet.Specialization)}")"><Icon Name="gears" Tone="ivory" Size="20" /><span class="mw-fv"><b>@Labels.Sentence(spec?.Name ?? planet.Specialization)</b><small>Industry</small></span></span>
-                                @if (planet.Population > 0) { <span class="mw-fig" data-citizens="@Census.Citizens(w, planet)" title="@($"[population] {Census.Say(Census.Citizens(w, planet))} citizens\nScale {planet.Population}{(spec?.MaxPopulation > 0 ? $" of {spec.MaxPopulation}" : "")}. " + CitizensTip(w, planet, spec?.MaxPopulation ?? 0))"><Icon Name="population" Tone="ivory" Size="20" /><span class="mw-fv"><b>@People(Census.Citizens(w, planet))</b><small>Citizens</small></span></span> }
+                                @if (planet.Population > 0) { <span class="mw-fig" data-citizens="@Census.Citizens(w, planet)" title="@($"[population] {Census.Say(Census.Citizens(w, planet))} citizens\nScale {planet.Population}{(spec?.MaxPopulation > 0 ? $" of {spec.MaxPopulation}" : "")}. " + CitizensTip(w, planet, spec?.MaxPopulation ?? 0, G.Turn?.Economy))"><Icon Name="population" Tone="ivory" Size="20" /><span class="mw-fv"><b>@People(Census.Citizens(w, planet))</b><small>Citizens</small></span></span> }
                                 <span class="mw-fig" title="@($"[flying-flag] Allegiance\nWhat the region thinks of the capital: allegiance {rstate.Allegiance}, lawlessness {rstate.Lawlessness}.")"><Icon Name="flying-flag" Tone="ivory" Size="20" /><span class="mw-fv"><b>@rstate.Allegiance</b><small>Allegiance</small></span></span>
                                 <span class="mw-fig @(rstate.Lawlessness >= 60 ? "warn" : "")" title="@($"[threat] Lawlessness\nHow lawless the region is: {rstate.Lawlessness}. From 60 it is a danger.")"><Icon Name="threat" Tone="@(rstate.Lawlessness >= 60 ? "ember" : "ivory")" Size="20" /><span class="mw-fv"><b>@rstate.Lawlessness</b><small>Lawlessness</small></span></span>
                                 <span class="mw-fig" title="@($"[build] Built\n{builtNames}")"><Icon Name="build" Tone="brass" Size="20" /><span class="mw-fv"><b>@planet.Buildings.Count</b><small>Built</small></span></span>
@@ -424,9 +424,9 @@
         </Section>
     };
     /* what the citizens figure is, and how it stands to the scale the rules reckon by */
-    internal static string CitizensTip(Praetoria.Core.State.World w, Praetoria.Core.State.Holding h, int max) =>
+    internal static string CitizensTip(Praetoria.Core.State.World w, Praetoria.Core.State.Holding h, int max, Praetoria.Core.Systems.Economy? eco = null) =>
         $"The citizens of {h.Name}. The rules reckon a world's people on a scale ({h.Population} here{(max > 0 ? $", of the {max} this kind of world can hold" : "")}): manpower, development and what a siege costs go by it. "
-        + $"A world twice as high on the scale holds four times the people; a terran world holds far more than a frozen or barren one, and the core more than the rim.{(max > h.Population && max > 0 ? $" Full, it would hold {Census.Say(Census.At(w, h, max))}." : "")}";
+        + $"A world twice as high on the scale holds four times the people; a terran world holds far more than a frozen or barren one, and the core more than the rim.{(max > h.Population && max > 0 ? $" Full, it would hold {Census.Say(Census.At(w, h, max))}." : "")}" + (eco?.GrowthSays(w, h) is { Length: > 0 } grows ? " " + grows : "");
     /// <summary>Raised when a world or a fleet is picked on the map, so the shell can bring the map's own window forward.</summary>
     [Parameter] public EventCallback OnPicked { get; set; }
     /// <summary>Open another window from the map ("screen:tab"), as an alert does: the shell's own Go.</summary>

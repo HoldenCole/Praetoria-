@@ -106,7 +106,7 @@ public static class HouseAims
                 int want = Math.Max(ShortAt * 2, Base("treasury") * 2), worth = Math.Max(Base("wealth") * 5 / 4, Base("wealth") + 20);
                 steps.Add(new GoalStep("Clear the house's debts", house.Debt <= 0, house.Debt > 0 ? $"The house owes {Money.Credits(house.Debt)}." : "The house owes nothing.", "house:purse"));
                 steps.Add(new GoalStep($"Raise the treasury to {Money.Credits(want)}", house.Treasury.Credits >= want, $"The treasury holds {Money.HeldCredits(house.Treasury)}.", "house:ledger"));
-                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(worth)}", house.Wealth >= worth, $"The house is worth {Money.Credits(house.Wealth)}.", "house:ledger"));
+                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(worth)}", house.Wealth >= worth, $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on.", "house:ledger"));
                 break;
             }
             case Land:
@@ -158,7 +158,7 @@ public static class HouseAims
                 title = "Leave the house greater than you found it";
                 why = "The house has what it needs. What a head is remembered for is what the next one is given.";
                 int worth = Math.Max(Base("wealth") * 3 / 2, Base("wealth") + 30), legit = Math.Min(100, Base("legitimacy") + 10);
-                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(worth)}", house.Wealth >= worth, $"The house is worth {Money.Credits(house.Wealth)}.", "house:ledger"));
+                steps.Add(new GoalStep($"Raise the house's worth to {Money.Credits(worth)}", house.Wealth >= worth, $"The house was worth {Money.Credits(house.Wealth)} as the year opened, the figure the aim is judged on.", "house:ledger"));
                 steps.Add(new GoalStep("Hold one world more than you were left", worlds > Base("worlds"), $"The house holds {Counted.Worlds(worlds)}; it was left {Counted.Worlds(Base("worlds"))}.", "planets"));
                 steps.Add(new GoalStep($"Raise the house's legitimacy to {legit}", house.Legitimacy >= legit, $"It stands at {house.Legitimacy}.", "house"));
                 break;

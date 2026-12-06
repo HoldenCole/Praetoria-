@@ -557,6 +557,7 @@ public sealed class AmbitionSystem
                         // one who means to see the house rich again keeps little back while it is poor, and a third while it is only thin
                         int spare = c.Purse - RestoreKeeps; int gift = house.Treasury.Credits < PoorAt ? spare : Math.Max(1, spare / 3);
                         c.Purse -= gift; house.Treasury.Credits += gift; u.Given += gift; u.Note = $"Put {Money.Credits(gift)} of {Pronoun.His(c)} own into the house.";
+                        Presentation.TurnStages.Note(w, house, $"{c.Name} put {Pronoun.His(c)} own money into the house, to see it rich again", gift);
                     }
                     // what they founded goes on bringing in money, and they count that as theirs to have given
                     if (restore) u.Given += w.BusinessesOf(house.Id).Where(b => b.FounderId == c.Id).Sum(b => Math.Max(1, b.Level) * VentureCounts);
@@ -655,11 +656,13 @@ public sealed class AmbitionSystem
         }
         foreach (var m in members.Where(m => m.Pursuit is { Fulfilled: false, Setbacks: > 0 })) m.Pursuit!.Note = (m.Pursuit.Note + $" Has failed at it {(m.Pursuit.Setbacks == 1 ? "once" : m.Pursuit.Setbacks + " times")}.").Trim();
         // whoever founded a venture has a stake in it: a share of what it earns is theirs, whatever they wanted it for (docs/WEALTH.md)
-        foreach (var b in w.BusinessesOf(house.Id).Where(b => b.FounderId.Length > 0))
-        {
-            var f = w.Char(b.FounderId); if (f is not { Alive: true } || f.HouseId != house.Id || b.HeldById.Length > 0) continue;   // one that is someone's own pays its holder everything instead
-            int share = FounderStake(b); if (house.Treasury.Credits >= share) { house.Treasury.Credits -= share; f.Purse += share; w.WorldCounters[FounderStakesKey] = w.Counter(FounderStakesKey) + share; }
-        }
+        using (Praetoria.Core.Diagnostics.Perf.Time("book:stakes"))   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
+            foreach (var (b, f) in Founders(w, house))
+            {
+                int share = FounderStake(b);
+                if (house.Treasury.Credits >= share) { house.Treasury.Credits -= share; f.Purse += share; w.WorldCounters[FounderStakesKey] = w.Counter(FounderStakesKey) + share; }
+                else Presentation.TurnStages.Unpaid(w, "stakes", (long)share * Money.PerUnit);
+            }
     }
 
     public const int SecondStartYears = 6, SecondStartRegard = 10; public const string SecondStartsKey = "second_starts";
@@ -692,6 +695,11 @@ public sealed class AmbitionSystem
     public const string FounderStakesKey = "founder_stakes";
     /// <summary>What a venture pays the one who founded it each year, out of what it brings the house.</summary>
     public static int FounderStake(Business b) => Math.Max(1, b.Level);
+    /// <summary>The ventures of a house whose founder, living and of the house, is paid a stake each year: not one that is someone's own,
+    /// which pays its holder everything instead.</summary>
+    public static List<(Business Venture, Character Founder)> Founders(World w, House house) =>
+        w.BusinessesOf(house.Id).Where(b => b.FounderId.Length > 0 && b.HeldById.Length == 0).OrderBy(b => b.Id, StringComparer.Ordinal)
+            .Select(b => (b, f: w.Char(b.FounderId))).Where(x => x.f is { Alive: true } && x.f.HouseId == house.Id).Select(x => (x.b, x.f!)).ToList();
     /// <summary>The ventures someone founded that their house still has, and what each pays them.</summary>
     public static List<(Business Venture, int Stake)> StakesOf(World w, Character c) =>
         w.BusinessesOf(c.HouseId).Where(b => b.FounderId == c.Id && b.HeldById.Length == 0).OrderBy(b => b.Id, StringComparer.Ordinal).Select(b => (b, FounderStake(b))).ToList();

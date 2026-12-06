@@ -128,7 +128,7 @@ public static class OfficeSystem
             if (!def.Elected && w.Char(h.CharacterId) is { } barred && w.Counter(LadderSystem.BarredKey(barred.Id)) > w.Turn)
             { Strip(w, def, $"a court has barred {Pronoun.Him(barred)} from office until year {w.Counter(LadderSystem.BarredKey(barred.Id))}, and the office falls vacant", false); continue; }
             if (def.CommandsFleets && chair != null && chair.Id != house.Id && w.AtWar(house.Id, chair.Id)) { Strip(w, def, "treason", true); continue; }
-            if (def.Stipend > 0 && chair != null && chair.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= paid; house.Treasury.Credits += paid; }
+            if (def.Stipend > 0 && chair != null && chair.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= paid; house.Treasury.Credits += paid; Presentation.TurnStages.Note(w, house, $"The stipend of the {def.Name}, from {chair.Name}", paid); Presentation.TurnStages.Note(w, chair, $"The stipend of the {def.Name}, to {house.Name}", -paid); }
             if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 }) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull
         }
         if (w.CivilWar is { SwordHouseId.Length: > 0 } cw) CaesarSystem.ArmTheSword(w, cw);   // the Senate's sword commands them while the war lasts

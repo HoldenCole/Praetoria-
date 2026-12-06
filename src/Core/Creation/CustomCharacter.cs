@@ -342,31 +342,14 @@ public static class CharacterWorkshop
         {
             // where they come from: the same delta a scenario's start takes (CharacterCreation), on the person and house as made
             house.Legitimacy = Math.Max(0, house.Legitimacy + bg.Legitimacy); house.Treasury.Add(bg.Treasury); house.Treasury.ClampNonCredit();
+            Presentation.TheStart.Gave(w, $"{bg.Name}, your background", bg.Treasury.Total);   // the start explained (E-10): the house page names it in year I
             foreach (var t in bg.Nature) p.NatureTraits.Add(t); foreach (var t in bg.Aptitude) p.AptitudeTraits.Add(t);
             foreach (var kv in bg.Skills) p.Skills[kv.Key] = Math.Max(0, p.Skill(kv.Key) + kv.Value);
             foreach (var f in bg.Flags) p.Flags.Add(f); p.Stress = Math.Clamp(p.Stress + bg.Stress, 0, 100); p.Flags.Add("background:" + bg.Id);
         }
 
         // ---- what it holds: every world named is the house's from the first day
-        foreach (var old in w.Holdings.Values.Where(h => h.OwnerId == house.Id).ToList()) w.Holdings.Remove(old.Id); w.HoldingsChanged();
-        foreach (var old in w.Fleets.Values.Where(f => f.OwnerId == house.Id).ToList()) w.Fleets.Remove(old.Id);
-        foreach (var sysId in c.Worlds)
-        {
-            var sys = g!.System(sysId)!; var held = w.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == sysId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-            if (held != null)
-            {
-                string was = held.OwnerId; held.OwnerId = house.Id; held.GovernorId = p.Id; held.FormerOwnerId = ""; held.Rebellion = 0;
-                // its old holder's ships go home, or are paid off if there is no home left
-                var home = w.Holdings.Values.Where(h => h.OwnerId == was && h.SystemId.Length > 0).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-                foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == was && f.SystemId == sysId && !f.Office).ToList()) { if (home != null) { f.SystemId = home.SystemId; f.HomeSystemId = home.SystemId; } else w.Fleets.Remove(f.Id); }
-                foreach (var st in w.Holdings.Values.Where(h => !h.IsPlanet && h.SystemId == sysId && h.OwnerId == was)) { st.OwnerId = house.Id; st.GovernorId = p.Id; }
-            }
-            else
-            {
-                string spec = SpecFor(content, sys.PlanetClass);
-                w.Holdings["custom_" + sysId] = new Holding { Id = "custom_" + sysId, OwnerId = house.Id, Name = sys.Name, Specialization = spec, SystemId = sysId, Population = 10, GovernorId = p.Id, Culture = g.CultureOf(sysId) }; w.HoldingsChanged();
-            }
-        }
+        HoldWorlds(w, content, house, p, c);
         string? berth = c.Worlds.FirstOrDefault() ?? c.Ventures.Select(v => v.System).FirstOrDefault();
         if (c.Hulls > 0 && berth != null)
         {
@@ -377,8 +360,7 @@ public static class CharacterWorkshop
             var fleet = new Fleet { Id = "fleet_custom", Name = $"The {surname} Squadron", OwnerId = house.Id, SystemId = berth, HomeSystemId = berth, Ships = ships, AdmiralId = c.Track == "military" ? p.Id : "" };
             fleet.Recount(); w.Fleets[fleet.Id] = fleet;
         }
-        foreach (var b in w.Businesses.Values.Where(b => b.OwnerId == house.Id).ToList()) w.Businesses.Remove(b.Id);
-        foreach (var v in c.Ventures) FoundBusinessCommand.Open(w, house, content.Businesses.Def(v.Kind)!, g!.System(v.System)!);
+        OpenVentures(w, content, house, c);
 
         // ---- the family
         Character Kin(string id, KinSpec spec, string sex, string salt)
@@ -460,6 +442,101 @@ public static class CharacterWorkshop
         string line = $"{p.Name} of {house.Name} takes the stage: a character of the player's own making, {Rating(total)} at {total} points{(c.Mode == CustomCharacter.Free ? ", made without limits" : "")}.";
         w.Log(line);
         return line;
+    }
+
+    /// <summary>Every world named is the house's from the first day: what it held is given up, a world another house holds is taken
+    /// from it (its ships go home), an unclaimed one is settled. <see cref="Apply"/> and <see cref="StartWorld"/> share it.</summary>
+    private static void HoldWorlds(World w, ContentDatabase content, House house, Character p, CustomCharacter c)
+    {
+        var g = w.Galaxy;
+        foreach (var old in w.Holdings.Values.Where(h => h.OwnerId == house.Id).ToList()) w.Holdings.Remove(old.Id); w.HoldingsChanged();
+        foreach (var old in w.Fleets.Values.Where(f => f.OwnerId == house.Id).ToList()) w.Fleets.Remove(old.Id);
+        foreach (var sysId in c.Worlds)
+        {
+            if (g?.System(sysId) is not { } sys) continue; var held = w.Holdings.Values.Where(h => h.IsPlanet && h.SystemId == sysId).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (held != null)
+            {
+                string was = held.OwnerId; held.OwnerId = house.Id; held.GovernorId = p.Id; held.FormerOwnerId = ""; held.Rebellion = 0;
+                // its old holder's ships go home, or are paid off if there is no home left
+                var home = w.Holdings.Values.Where(h => h.OwnerId == was && h.SystemId.Length > 0).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+                foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == was && f.SystemId == sysId && !f.Office).ToList()) { if (home != null) { f.SystemId = home.SystemId; f.HomeSystemId = home.SystemId; } else w.Fleets.Remove(f.Id); }
+                foreach (var st in w.Holdings.Values.Where(h => !h.IsPlanet && h.SystemId == sysId && h.OwnerId == was)) { st.OwnerId = house.Id; st.GovernorId = p.Id; }
+            }
+            else
+            {
+                string spec = SpecFor(content, sys.PlanetClass);
+                w.Holdings["custom_" + sysId] = new Holding { Id = "custom_" + sysId, OwnerId = house.Id, Name = sys.Name, Specialization = spec, SystemId = sysId, Population = 10, GovernorId = p.Id, Culture = g.CultureOf(sysId) }; w.HoldingsChanged();
+            }
+        }
+    }
+
+    /// <summary>The ventures named, open on the first day, and none besides.</summary>
+    private static void OpenVentures(World w, ContentDatabase content, House house, CustomCharacter c)
+    {
+        foreach (var b in w.Businesses.Values.Where(b => b.OwnerId == house.Id).ToList()) w.Businesses.Remove(b.Id);
+        foreach (var v in c.Ventures) if (content.Businesses.Def(v.Kind) is { } def && w.Galaxy?.System(v.System) is { } sys) FoundBusinessCommand.Open(w, house, def, sys);
+    }
+
+    // ---------------------------------------------------------------- the first day, foreseen
+
+    /// <summary>The start as the first day will find it, for the creator to read from (the persona loop's E-10: "Trading Company 300
+    /// credits a year" in the picker and "+200 credits a year" in play; "two provinces under other houses that I never chose"): a base
+    /// world of its own (it is changed) with the worlds taken, the ventures opened, the house's culture and its laws, and the
+    /// provinces dealt, as <see cref="Apply"/> and the turn controller's first reckoning do them, on the small map.</summary>
+    public static World StartWorld(CustomCharacter c, ContentDatabase content, World fresh)
+    {
+        var p = fresh.Protagonist; var house = p != null ? fresh.House(p.HouseId) : null; if (p == null || house == null) return fresh;
+        if (c.Culture.Length > 0) house.Culture = c.Culture;
+        HoldWorlds(fresh, content, house, p, c); OpenVentures(fresh, content, house, c);
+        if (fresh.Turn == 0) NationSystem.Seed(fresh, content.Nations);
+        SystemWorks.SeedDevelopment(fresh, content.Holdings); ProvinceSystem.Seed(fresh, content.Holdings);
+        if (fresh.Turn == 0 && fresh.Laws.Count == 0) PolicySystem.ApplyCultures(fresh, content.Policies);
+        return fresh;
+    }
+
+    /// <summary>What a venture of this kind at this system earns in its first year in play, from a <see cref="StartWorld"/>: the
+    /// economy's own line for it (<see cref="Economy.VentureLine"/>), with the world's prosperity, the region's lawlessness, the charter
+    /// to another house's world and the laws taken in, where the picker's "a year" was its first level's yield before any of them.
+    /// <paramref name="instead"/> is the character's venture it would take the place of, so that one is not counted beside it.</summary>
+    public static Resources VentureInPlay(World start, ContentDatabase content, string kind, string systemId, VentureSpec? instead = null)
+    {
+        string owner = start.Protagonist?.HouseId ?? HouseId;
+        string id = instead != null ? FoundBusinessCommand.IdFor(owner, instead.Kind, instead.System) : "probe_" + kind + "_" + systemId;
+        var probe = new Business { Id = id, Kind = kind, OwnerId = owner, SystemId = systemId, Level = 1 };
+        return new Economy(content.Holdings, content.Businesses, content.Policies).VentureLine(start, probe);
+    }
+
+    /// <summary>Why a venture earns here what <see cref="VentureInPlay"/> says, in words: its first level's yield, and what at this place
+    /// takes its part: "Its first level yields 300 credits a year. Here the first year books 200 credits: the region's lawlessness is 40."</summary>
+    public static string VentureInPlaySays(World start, ContentDatabase content, VentureSpec v)
+    {
+        var def = content.Businesses.Def(v.Kind); if (def == null) return "";
+        var here = VentureInPlay(start, content, v.Kind, v.System, v); string owner = start.Protagonist?.HouseId ?? HouseId;
+        var planet = start.PlanetOf(v.System); var why = new List<string>();
+        if (planet != null && planet.Prosperity != 50) why.Add($"the world's prosperity is {planet.Prosperity}");
+        if (start.Galaxy?.System(v.System) is { } sys && start.Regions.TryGetValue(sys.RegionId, out var region) && region.Lawlessness > 0) why.Add($"the region's lawlessness is {region.Lawlessness}");
+        if (planet != null && planet.OwnerId != owner && def.Charter > 0) why.Add($"a charter is paid to {start.House(planet.OwnerId)?.Name ?? "the world's house"}");
+        string first = Presentation.CourtProjection.Bundle(def.Yield), now = here.IsEmpty() ? "nothing" : Presentation.CourtProjection.Bundle(here);
+        return first == now ? $"Its first level yields {first} a year, and the first year here books the same."
+            : $"Its first level yields {first} a year. Here the first year books {now}{(why.Count > 0 ? ": " + string.Join("; ", why) : "")}.";
+    }
+
+    /// <summary>A province on another house's world that the start is given on the first day (docs/PROVINCES.md): the turn controller
+    /// deals every world's two provinces among the houses of its part of the galaxy, the fewest first, and a new house is one of them.</summary>
+    public sealed record ProvinceBrought(string Name, string World, string HolderName, string Focus, Resources Net);
+
+    /// <summary>The provinces a <see cref="StartWorld"/> deals the house on other houses' worlds, with what each pays it a year after its dues.</summary>
+    public static List<ProvinceBrought> ProvincesBrought(World start, ContentDatabase content)
+    {
+        var list = new List<ProvinceBrought>(); if (start.Protagonist is not { } p) return list;
+        var net = new Dictionary<string, Resources>(); foreach (var (name, n) in ProvinceSystem.GivenLines(start, content.Holdings, p.HouseId)) net[name] = n;
+        foreach (var (h, i) in start.ProvincesOf(p.HouseId))
+        {
+            if (h.OwnerId == p.HouseId || i >= h.Provinces.Count) continue;
+            var pr = h.Provinces[i];
+            list.Add(new ProvinceBrought(pr.Name, h.Name, start.House(h.OwnerId)?.Name ?? "", content.Holdings.Provinces.Focus(pr.Focus)?.Name ?? pr.Focus, net.TryGetValue(pr.Name, out var n) ? n : new Resources()));
+        }
+        return list;
     }
 
     /// <summary>What must wait for the turn controller: the party's bench, and the first reckoning of the orders with the house as made.</summary>

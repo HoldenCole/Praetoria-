@@ -145,6 +145,67 @@ offers it. Why leave and not a draw by right: a draw by right would make the pur
 it from creditors would mean nothing; a warning alone would leave the player to move money by hand each year, which is the chore the
 playtest named.
 
+## Every credit named, and every sum closing (2026-12-06)
+
+From round 1 of the persona loop (brief E, accounts and the ledger): a court's award of 1,000 was paid and no line of the year's book
+had it; a purse left by one who died came a year late and in no line; the ledger's "of 0" meant nothing; a venture of the head's own
+was counted in the house's coin in; a claim was sold as "+5 materials a year" when it booked three goods and its keep; the house's
+worth was 18,100 in the header and 17,100 in its breakdown; the fuel panel said "none comes up" of tanks that filled; the steward spent
+what the year ahead never foretold; and the start gave 4,800 credits where the creator said 4,000. What each is now:
+
+- **Every credit named** (`TurnStages.Note`, `BookEntry`). What the year's turn moves outside the standing ledger is written into the
+  year's book by the system that moves it, with who and what: "By order of the court, from House Thalen +1,000" (its own line, not
+  folded into "offices"), "Left to you by Vera Serval +9" in the purse, tribute, plunder, a dowry, a fine, what came back of a venture
+  wound up. A purse of one who dies is the head's that day (`WealthSystem.Lapse`, from `DynastySystem.Die`). The year's turn besides
+  opens into these lines in the House window's ledger, in the year in brief and on the Purse tab, and they add up to it.
+- **The self-check** (`YearInBrief.Closes`, `YearInBrief.PurseCloses`). At the foot of last year's accounts in the ledger, in the year in
+  brief and on the Purse tab, one line: "Year XVI's book closes to the credit: 10,305 + 0 + 1,980 − 200 + 1,000 = 13,085, what the
+  treasury held as year XVII opened." If it ever does not, the line says by how much, in red. `tests/R1AccountsETests.cs` keeps it
+  green: twenty years of six starts, every year closing for the treasury and the purse, and a year each with a court's award, a death
+  in the family, a claim staked, a venture of the head's own, a venture wound up and the steward at work.
+- **Items that say what was in them.** Each thing the top bar foretold opens into what was foretold of it by name and what was done in
+  it; one booked with nothing foretold says "not foretold" where it said "of 0".
+- **The head's own venture** (`VentureSystem.OwnOfHead`) is paid into the purse and is in the purse's year ahead, not the house's ledger.
+- **The steward foretold** (`HouseholdSystem.StewardAhead`). What the steward means to begin is a "this year only" line of the year
+  ahead ("your steward means to begin the Power Plant on Sorrow"), worked out by the same list the turn works down, and booked in its
+  own part of the turn ("Your steward's works") with each thing named; the two agree while nothing changes in the year.
+- **One fuel outlook** (`AdvisorReports.Helium3Outlook`). The tanks, what comes up, what a standing order sells and what the fleets burn,
+  read from the year ahead (`YearAhead.Helium3Flow`): the fuel panel, the marshal, the alert and the top bar say the one sentence. A sale
+  that empties the tanks is said as a sale, not as the fleets running dry.
+- **Claims that say what they book** (`Economy.ClaimYield`). The card, the Exchange and the ledger read the economy's own reckoning of a
+  claim: every good and its keep. A claim takes no tithe or neighbour's bonus in credits, so its keep is charged as it says.
+  `Economy.ClaimSays` gives why a claim's yield drifts (prosperity, a blockade, the raiders on its lanes).
+- **The house's worth, one figure** (`Wealth.Exact`, `Wealth.PartsExact`). The player's own house is shown to the credit, as it stands
+  now, on the plinth, the wealth table, the breakdown and the Houses window, and its parts (each to the credit, goods good by good at the
+  market's price) add up to it; its rank is taken at that figure (`Wealth.RankNow`). Other houses are shown as the year opened: to the
+  hundred with a spymaster at work, else about it (`Wealth.Known`).
+- **One rounding rule in the ledger** (`Economy.LineWorthExact`). Every figure of the ledger is to the single credit, goods and all, and
+  each bar measures its line's whole worth: the credits solid, the goods hatched beside them, so a claim that earns in goods is no
+  longer an empty bar at 0. The build list's yield is the figure its payback is reckoned from (`BuildYield.PerYearExact`), and a
+  building paid over years says its shares as they fall (`CourtProjection.SharesSaid`).
+- **Every good in the brief** (`YearInBrief.Stores`): rare earths, exotics, isotopes and clout beside the plinth's four.
+- **Growth as applied** (`Economy.GrowthPoints`, `Economy.GrowthSays`). The accrual and the world's panel read one reckoning: "Its people
+  grow by about 4 in the hundred a year: 0.8 of a point of its scale of 40, from 2 points of growth; the citizens go by the square of
+  the scale." The rule is unchanged: a point of growth is one in the hundred of the scale, which is about two of the citizens.
+- **What spends clout** (`CloutUses`): the top bar's tooltip lists each act that takes clout and its price, read from the act itself, and
+  what a unit fetches sold in private. Decrees, edicts and motions spend this year's influence, not clout.
+
+### The start explained
+
+The creator's venture picker said a Trading Company brings 300 credits a year; in play it booked 200, as the region's lawlessness of 40
+takes its part. `CharacterWorkshop.StartWorld` builds the start as the first day will find it, on a base world of its own: the worlds
+taken, the ventures opened, the culture's laws and the provinces dealt, by the same code `Apply` and the turn controller use. The picker
+then says what each kind earns there in its first year (`VentureInPlay`, the economy's own `VentureLine`) and why it differs from the
+first level's yield (`VentureInPlaySays`), and "What it holds" lists the provinces on other houses' worlds the start is given
+(`ProvincesBrought`): every world's two provinces besides its seat are dealt among the houses of its part of the Reach, the fewest
+first, and a new house is one of them. The treasury section says what the house begins with, the background's part in it.
+
+In the game, the House window's ledger shows "The start" in year I where it later shows last year's accounts (`TheStart`): what the
+house was made with, what the start gave it (the background, a full treasury chosen as the game was begun), and the turn that opened
+year I, the ledger's lines for it by name and the rest of that turn. They add up to the treasury as year I opened, to the credit: the
+800 the economic player could not place was the first year's income from Sorrow, the Trading Company and the rest, booked as every
+year's turn books it.
+
 ## Settings: how easy money is, and boosts
 
 What the owner said (2026-11-23): *"I think having settings for how easy it is to make money and even some cheats to

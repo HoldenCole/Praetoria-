@@ -141,7 +141,12 @@ public static class Alerts
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike:")).Take(2)) { var gd = content.Market.Good(f["price_spike:".Length..]); var gs = w.Market?.Good(gd?.Id ?? ""); if (gd != null && gs != null) Add(Exchange, Info, $"{gd.Name} dear on the Exchange: {gs.Cause}", "exchange:goods:" + gd.Id); }
         if (w.HasFlag("market_crash")) Add(Exchange, Danger, "The Exchange has fallen a tenth in a year", "exchange:shares");
         if (w.HasFlag(VentureSystem.FailingFlag)) Add(Exchange, Danger, "A venture of yours has gone two years without a profit: one more and it is wound up", "exchange:ventures");
-        if (w.HasFlag(VentureSystem.FailedFlag)) Add(Exchange, Danger, "A venture of yours has failed and been wound up", "exchange:ventures");
+        if (w.HasFlag(VentureSystem.FailedFlag))
+        {
+            var gone = VentureSystem.WoundUpThisYear(w);
+            if (gone.Count == 0) Add(Exchange, Danger, "A venture of yours has failed and been wound up", "exchange:ventures");
+            foreach (var (name, came) in gone) Add(Exchange, Danger, $"Your {name} has failed and been wound up: {(came.Length > 0 ? char.ToLowerInvariant(came[0]) + came[1..] : "nothing came back")}", "exchange:ventures");
+        }
         if (w.HasFlag("takeover_of_mine")) Add(Exchange, Danger, "Another house has taken control of a company you directed", "exchange:shares");
         if (w.HasFlag("stake_in_mine")) Add(Exchange, Info, "A rival holds a tenth or more of a company you direct", "exchange:shares");
         if (w.HasFlag("dividend_cut")) Add(Exchange, Info, "A company you hold has passed its dividend", "exchange:shares");
@@ -261,10 +266,9 @@ public static class Alerts
     /// null while they last longer, fill, or burn nothing (the same forecast as Military's "years of fuel").</summary>
     public static string? FuelRunsOut(World w, ContentDatabase content, House house, CourtModel m)
     {
-        int burn = FleetSystem.FuelBillFor(w, house.Id, content.Fleets.FuelHullsPerUnit); if (burn <= 0) return null;
-        var o = FleetSystem.Outlook(house.Treasury.Helium3, burn, m.Ledger?.Net.Helium3 ?? -burn);
+        var o = AdvisorReports.Helium3Outlook(w, content, house, m.Ahead); if (o.Burned <= 0) return null;   // the year ahead's helium-3, as the top bar and the fuel panel read it
         if (o.Years < 0 || o.Years > FuelWarnYears) return null;
-        return $"Fuel runs short: {(o.Years == 0 ? "the tanks are dry within the year" : $"the tanks are dry in {Counted.Years(o.Years)}")}, with {o.InTanks} helium-3 in them and {o.Burned} burned a year. Buy it on the Exchange, or build a skimmer";
+        return $"Fuel runs short: {(o.Years == 0 ? "the tanks are dry within the year" : $"the tanks are dry in {Counted.Years(o.Years)}")}, with {o.InTanks} helium-3 in them, {(o.BroughtUp > 0 ? $"{o.BroughtUp} coming up" : "none coming up")}{(o.ByOrders < 0 ? $", {-o.ByOrders} sold by your standing order" : "")} and {o.Burned} burned a year. Buy it on the Exchange, or build a skimmer";
     }
 
     /// <summary>The motions that want your own vote, one line each: one aimed at your house, one your chancellor brought to you, or a close one

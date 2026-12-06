@@ -76,15 +76,26 @@ public sealed class YearAhead
     }
 
     /// <summary>The year ahead of a house, or null in a game with no economy (the Academy, a hand-built test world).</summary>
-    public static YearAhead? For(World w, HoldingCatalog holdings, Economy? economy, FleetSystem? fleets, House house, TradeRules? trade = null)
+    /// <remarks>With <paramref name="household"/>, what the steward means to begin is among what goes out this year only
+    /// (<see cref="HouseholdSystem.StewardAhead"/>, the economic player's E-13), reckoned against the treasury as the works' shares and the
+    /// standing orders leave it, as the turn does.</remarks>
+    public static YearAhead? For(World w, HoldingCatalog holdings, Economy? economy, FleetSystem? fleets, House house, TradeRules? trade = null, HouseholdSystem? household = null)
     {
         if (economy == null) return null;
-        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), HouseAccounts.Works(w, holdings, house), HouseAccounts.Keeps(w, house, economy),
-            trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>());
+        var works = HouseAccounts.Works(w, holdings, house);
+        var orders = trade != null ? StandingOrders.Ahead(w, trade, house.Id) : new List<(string, Resources)>();
+        if (household != null && house.Id == w.Protagonist?.HouseId)
+        {
+            var before = new Resources();
+            foreach (var (_, cost) in works) foreach (var r in Resource.All) before.Add(r, -cost.Get(r));
+            foreach (var (_, delta) in orders) foreach (var r in Resource.All) before.Add(r, delta.Get(r));
+            works.AddRange(household.StewardAhead(w, house, before));
+        }
+        return new YearAhead(house, holdings, w, economy.Compute(w, house.Id, fleets), works, HouseAccounts.Keeps(w, house, economy), orders);
     }
     /// <summary>The year ahead of the player's house in a running game.</summary>
     public static YearAhead? For(TurnController tc, ContentDatabase content) =>
-        tc.World.Protagonist is { } p && tc.World.House(p.HouseId) is { } house ? For(tc.World, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade) : null;
+        tc.World.Protagonist is { } p && tc.World.House(p.HouseId) is { } house ? For(tc.World, content.Holdings, tc.Economy, tc.Fleets, house, content.Trade, tc.Household) : null;
 
     /// <summary>What the standing ledger clears a year of a good, the loan's instalment and the fleets included, before what goes out
     /// this year only.</summary>
@@ -139,6 +150,24 @@ public sealed class YearAhead
         kept.Add(new Line(Praetoria.Core.Counted.Of(rest.Count, "smaller", "line"), "rest", resource == Resource.Credits ? by : rest.Sum(l => l.By), resource == Resource.Credits ? (int)(sum - (long)by * Money.PerUnit) : 0));
         return kept;
     }
+
+    /// <summary>The year ahead's helium-3 beside what the fleets burn, split as the one fuel outlook says it (<see cref="FleetSystem.Outlook(int, int, FleetSystem.FuelFlow)"/>):
+    /// what comes up (every line that adds it but a deal's and an order's), what the standing orders buy or sell, and the rest (a deal, a
+    /// work). The fleets' fuel is left out; the outlook takes it from the bill.</summary>
+    public FleetSystem.FuelFlow Helium3Flow()
+    {
+        int up = 0, orders = 0, other = 0;
+        foreach (var l in Lines(Resource.Helium3))
+        {
+            if (l.Kind == OrderKind) orders += l.By;
+            else if (l.Kind == FuelKind) continue;
+            else if (l.By > 0 && l.Kind != HouseTradeSystem.LedgerKind) up += l.By;
+            else other += l.By;
+        }
+        return new FleetSystem.FuelFlow(up, orders, other);
+    }
+    /// <summary>The kind of the standing ledger's line for the fleets' fuel.</summary>
+    public const string FuelKind = "fuel";
 
     /// <summary>A line's figure as the screens write it: credits to the single credit, a good as its count, signed with the true minus.</summary>
     public static string Says(string resource, Line l) => resource == Resource.Credits ? Money.SignedExact(l.Exact) : Money.SignedOf(resource, l.By);

@@ -168,6 +168,9 @@ public sealed class World
     public List<ChargeThreat> ChargeThreats { get; set; } = new();
     /// <summary>The deaths in the player's house, each with what it left empty and what passed to whom.</summary>
     public List<DeathRecord> Deaths { get; set; } = new();
+    /// <summary>The sums the last two years' turns moved in the player's treasury and the head's purse, each named by the system that moved
+    /// it (docs/MONEY.md, "Every credit named"): the lines of the turn besides.</summary>
+    public List<BookEntry> Book { get; set; } = new();
     /// <summary>The knives sent that touched the player's house, by it or at it, newest last: the last twenty are kept (the year's moments,
     /// docs/EVENTS.md, "The big moments").</summary>
     public List<KnifeRecord> Knives { get; set; } = new();

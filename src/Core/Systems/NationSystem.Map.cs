@@ -333,7 +333,7 @@ public sealed partial class NationSystem
     private static void Ransom(World w, Nation n, NationDef d, Holding hw)
     {
         int sum = RansomPerWealth * d.Wealth; string was = hw.OwnerId;
-        if (w.House(was) is { } holder) holder.Treasury.Credits += sum;
+        if (w.House(was) is { } holder) { holder.Treasury.Credits += sum; Presentation.TurnStages.Note(w, holder, $"{d.Name} bought {hw.Name} back", sum); }
         hw.OwnerId = n.HouseId; hw.FormerOwnerId = ""; hw.GovernorId = n.Ruler?.CharacterId ?? ""; w.Sieges.Remove(hw.Id); w.WorldCounters.Remove(UnheldKey(hw.Id));
         Bump(w, RansomedCounter, n); Mark(w, "city_ransomed", n);
         w.Log($"{d.Name} buys {hw.Name} back from {w.House(was)?.Name ?? was} for {Money.Credits(sum)}.");
@@ -343,7 +343,7 @@ public sealed partial class NationSystem
     private static void Plunder(World w, string houseId, Nation n, int credits, string what)
     {
         if (credits <= 0 || w.House(houseId) is not { } h) return;
-        h.Treasury.Credits += credits; Bump(w, PlunderCounter, n, credits);
+        h.Treasury.Credits += credits; Bump(w, PlunderCounter, n, credits); Presentation.TurnStages.Note(w, h, $"Plunder {what}", credits);
         w.Log($"{h.Name} takes {Money.Credits(credits)} of plunder {what}.");
     }
 
@@ -395,7 +395,7 @@ public sealed partial class NationSystem
                     Bump(w, CapitalsCounter, lost); Mark(w, CapitalTakenFlag, lost);
                     if ((lost.Treasure > 0 || lost.Titles > 0) && w.House(conqueror) is { } taker)
                     {   // what was in its vaults, and the name of having taken them: once, for whoever is first
-                        taker.Treasury.Credits += lost.Treasure; LegitimacyBook.Move(w, taker, lost.Titles, LegitimacyBook.Beyond, "A nation's capital taken, and what it held"); Bump(w, TreasureCounter, lost, Math.Max(1, lost.Treasure));
+                        taker.Treasury.Credits += lost.Treasure; Presentation.TurnStages.Note(w, taker, "The vaults of a nation's capital, taken", lost.Treasure); LegitimacyBook.Move(w, taker, lost.Titles, LegitimacyBook.Beyond, "A nation's capital taken, and what it held"); Bump(w, TreasureCounter, lost, Math.Max(1, lost.Treasure));
                         Mark(w, conqueror == w.Protagonist?.HouseId ? "treasure_taken_by_us" : "treasure_taken", lost);
                         var crowned = WealthSystem.TakeRegalia(w, taker, lost.Regalia, lost.Id);
                         w.Log($"{taker.Name} opens the vaults under {h.Name}: {Money.Credits(lost.Treasure)}{(crowned != null ? $", and {crowned.Name} carried home through the Reach" : "")}.");

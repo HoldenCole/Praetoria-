@@ -257,6 +257,7 @@ public sealed class TurnController
     {
         World.MidYear = null;   // a year that begins is no longer the middle of one: whoever loaded a save made mid-year and did not Resume it starts the next
         if (World.InAcademy) return BeginTerm();
+        Presentation.TheStart.Open(World);   // the treasury as the start left it, before the turn that opens year I (E-10)
         World.Turn++;
         World.Turning = true;   // what happens as the year turns is the year that ended's, and the chronicle dates it so (World.YearOfRecord)
         Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
@@ -319,6 +320,7 @@ public sealed class TurnController
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
+        Presentation.TheStart.Opened(World);   // and what the turn that opened year I brought, all told (E-10)
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
         SyncRng();
@@ -420,7 +422,7 @@ public sealed class TurnController
         Phase = TurnPhase.Resolve; World.NewsFrom = World.NewsSeq; _questions.Clear(); World.Turning = false;   // what is told from here on is the coming year's news (docs/PLAYTHROUGH.md 14)
         // where the treasury stood when the head had done with the year, and what the top bar foretold the turn would bring: last year's
         // accounts split the head's own acts, the year's turn as foretold, and the turn besides (docs/MONEY.md, "Which year a figure belongs to")
-        var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade) : null;
+        var ahead = World.Protagonist is { } head && World.House(head.HouseId) is { } mine ? Presentation.YearAhead.For(World, _content.Holdings, _economy, _fleets, mine, _content.Trade, _household) : null;
         Presentation.YearInBrief.MarkActed(World, ahead); Presentation.PurseBook.MarkActed(World, _content, _economy);   // the head's purse is reckoned with the treasury (docs/MONEY.md, "One ledger")
         Presentation.TurnStages.Begin(World, ahead);   // and the turn's parts are watched, for the lines of the turn besides (docs/MONEY.md)
         using (Perf.Time("end:battles")) { _fleets.FightJoined(World); }   // a battle the head did not fight is fought by the admiral, before the year's other business (docs/MILITARY.md, "A battle in three rounds")

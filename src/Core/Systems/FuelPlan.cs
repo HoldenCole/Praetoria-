@@ -37,7 +37,11 @@ public static class FuelPlan
 
     /// <summary>What the house's fleets would burn: <paramref name="netAYear"/> is the house's helium-3 a year after the fleets have burned
     /// theirs (the top bar's figure), so what comes up is that plus the bill.</summary>
-    public static Plan For(World w, FleetRules rules, string houseId, int netAYear)
+    public static Plan For(World w, FleetRules rules, string houseId, int netAYear) => For(w, rules, houseId, netAYear, null);
+    /// <summary>The plan from the year ahead's helium-3 as <see cref="Presentation.AdvisorReports.Helium3Flow"/> splits it: what comes up,
+    /// what the standing orders buy or sell, and the rest; the fleets' burn is the plan's own. The panel and the top bar then say one thing.</summary>
+    public static Plan For(World w, FleetRules rules, string houseId, FleetSystem.FuelFlow flow) => For(w, rules, houseId, 0, flow);
+    private static Plan For(World w, FleetRules rules, string houseId, int netAYear, FleetSystem.FuelFlow? given)
     {
         var house = w.House(houseId); int tanks = house?.Treasury.Helium3 ?? 0, per = Math.Max(1, rules.FuelHullsPerUnit);
         var rows = new List<Row>();
@@ -52,8 +56,8 @@ public static class FuelPlan
         int hulls = rows.Where(r => r.Burns).Sum(r => r.Hulls);
         int shares = rows.Sum(r => r.Shares), atRest = rows.Sum(r => r.AtRest), atSea = rows.Sum(r => r.AtSea);
         int now = BillOf(shares, hulls, per), rest = BillOf(atRest, hulls, per), war = BillOf(atSea, hulls, per);
-        int brought = Math.Max(0, netAYear + now);
-        return new Plan(tanks, per, shares, now, atRest, rest, atSea, war, brought, FleetSystem.Outlook(tanks, now, netAYear), FleetSystem.Outlook(tanks, war, brought - war), rows);
+        var flow = given ?? FleetSystem.FuelFlow.FromNet(now, netAYear);
+        return new Plan(tanks, per, shares, now, atRest, rest, atSea, war, flow.BroughtUp, FleetSystem.Outlook(tanks, now, flow), FleetSystem.Outlook(tanks, war, flow), rows);
     }
 
     /// <summary>What sending a fleet on a voyage of <paramref name="years"/> would burn, against the house lying as it does now: its hulls

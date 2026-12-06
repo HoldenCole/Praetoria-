@@ -99,12 +99,64 @@ public static class YearInBrief
             new(TurnBesides, close - acted - ledger, "Everything else the turn of the year took or gave: the fleets' keep, the year's shares of what is building, tutors, allowances, the household's keep and wages, fines and damages, dowries, tribute."),
         }, false);
     }
+    /// <summary>The book's self-check for last year (the Paradox player's wish 1: "add a self-check in the ledger: 'this year's book closes to
+    /// the credit'"): where the account opened, each part and each line of the turn besides as the screens show them, and where it closed.
+    /// It closes when the opening and every line add up to the close, the close is what the account held as this year opened, and nothing
+    /// moved outside every part of the turn without a name; otherwise <see cref="Gap"/> and <see cref="Unplaced"/> say by how much. In
+    /// single credits for the treasury, the books' hundreds for the purse.</summary>
+    public sealed record BookCheck(string Account, int Year, long Open, IReadOnlyList<AccountLine> Terms, long Close, long Opened, long Unplaced)
+    {
+        /// <summary>What the opening and the lines come to, less the close: nought when the sum is right.</summary>
+        public long Gap => Open + Terms.Sum(t => t.By) - Close;
+        /// <summary>What the close is short of what the account held as this year opened (nought when they agree).</summary>
+        public long Drift => Opened - Close;
+        public bool Closes => Gap == 0 && Drift == 0 && Unplaced == 0;
+        private string F(long n) => Account == TurnStages.PurseAccount ? Praetoria.Core.Money.Show(n) : Praetoria.Core.Money.Exact(n);
+        /// <summary>The check as one line: "Year XVI's book closes to the credit: 10,305 + 0 + 1,980 − 200 = 12,085, what the treasury held as
+        /// year XVII opened." Or, when it does not, the gap named.</summary>
+        public string Says(string yearName, string nextName)
+        {
+            string sum = F(Open) + string.Concat(Terms.Select(t => (t.By < 0 ? " − " : " + ") + F(Math.Abs(t.By)))) + " = " + F(Open + Terms.Sum(t => t.By));
+            string whose = Account == TurnStages.PurseAccount ? "your purse" : "the treasury";
+            if (Closes) return $"Year {yearName}'s book {(Account == TurnStages.PurseAccount ? "of your purse " : "")}closes to the credit: {sum}, what {whose} held as year {nextName} opened.";
+            var faults = new List<string>();
+            if (Gap != 0) faults.Add($"the lines come to {F(Open + Terms.Sum(t => t.By))} and {whose} closed at {F(Close)}, {F(Math.Abs(Gap))} apart");
+            if (Drift != 0) faults.Add($"{whose} closed at {F(Close)} and held {F(Opened)} as year {nextName} opened, {F(Math.Abs(Drift))} apart");
+            if (Unplaced != 0) faults.Add($"{(Unplaced < 0 ? "−" : "+")}{F(Math.Abs(Unplaced))} moved outside every part of the turn with no name");
+            return $"Year {yearName}'s book {(Account == TurnStages.PurseAccount ? "of your purse " : "")}does not close: {sum}; {string.Join("; ", faults)}.";
+        }
+    }
+    /// <summary>Last year's self-check of the treasury: the opening, your own acts, the turn as foretold, each line of the turn besides, and the
+    /// close. Null before a whole year has been played, or for a year whose turn was played before the forecast was kept.</summary>
+    public static BookCheck? Closes(World w)
+    {
+        if (Accounts(w, Resource.Credits) is not { Foretold: true } acc) return null;
+        var besides = TurnStages.Besides(w, acc.Besides);
+        var terms = new List<AccountLine> { acc.Lines[0], acc.Lines[1] };
+        if (besides.Count > 0) terms.AddRange(besides); else terms.Add(acc.Lines[2]);
+        long opened = (long)w.Counter(OpenKey(Resource.Credits)) * Praetoria.Core.Money.PerUnit + w.Counter(OpenKey(Resource.Coin));
+        return new BookCheck(TurnStages.TreasuryAccount, w.Turn - 1, acc.Open, terms, acc.Close, opened, besides.Count > 0 ? TurnStages.Unplaced(w, TurnStages.TreasuryAccount, acc.Besides) : 0);
+    }
+    /// <summary>Last year's self-check of the head's purse, in the books' hundreds; null when the purse's year was not kept.</summary>
+    public static BookCheck? PurseCloses(World w)
+    {
+        if (PurseBook.Accounts(w) is not { } y) return null;
+        var besides = PurseBook.Besides(w, y);
+        var terms = new List<AccountLine> { new(OwnActs, y.Acts, OwnActsSays), new("As foretold", y.AsForetold, "What the purse was foretold to take in as the year turned.") };
+        if (besides.Count > 0) terms.AddRange(besides); else terms.Add(new AccountLine(TurnBesides, y.Besides, TurnBesidesSays));
+        return new BookCheck(TurnStages.PurseAccount, w.Turn - 1, y.Open, terms, y.Close, PurseBook.OpenedAt(w), besides.Count > 0 ? TurnStages.Unplaced(w, TurnStages.PurseAccount, y.Besides) : 0);
+    }
+
     /// <summary>A part of the accounts as it is written: credits to the single credit, a good as its count, with its sign and the true minus.</summary>
     public static string SaysBy(string resource, long by) => (by > 0 ? "+" : by < 0 ? "−" : "") + Figure(resource, Math.Abs(by));
     /// <summary>A stock as it is written in the accounts: credits to the single credit, the true minus below nought.</summary>
     public static string SaysAt(string resource, long at) => (at < 0 ? "−" : "") + Figure(resource, Math.Abs(at));
     private static string Figure(string resource, long n) => resource == Resource.Credits ? Praetoria.Core.Money.Exact(n) : n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
-    private static readonly string[] Counted = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Helium3 };
+    /// <summary>Every good the house keeps, credits first (the Paradox and economic players' E-07: the goods line "leaves out rare earths and
+    /// exotics, which changed that year"; the strip shows "never rare earths, exotics, isotopes or clout").</summary>
+    private static readonly string[] Counted = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Helium3, Resource.RareEarths, Resource.Exotics, Resource.Isotopes, Resource.Influence };
+    /// <summary>The goods on the brief's plinth beside the credits; the rest stand in the row under it (<see cref="Stores"/>).</summary>
+    public static readonly string[] OnPlinth = { Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Helium3 };
     /// <summary>The goods last year's accounts are kept for, credits first.</summary>
     public static IReadOnlyList<string> Kept => Counted;
 
@@ -258,11 +310,27 @@ public static class YearInBrief
         return head + ": " + Cap(acc.Lines[0].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[0].By) + ", " + Cap(acc.Lines[1].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[1].By)
             + ", and " + Cap(acc.Lines[2].What, false) + " " + SaysBy(Resource.Credits, acc.Lines[2].By) + ".";
     }
-    /// <summary>The stores over the year just ended: "The stores over year 4: materials 25 to 30 (+5), helium-3 16 to 14 (−2)." Null when none moved.</summary>
+    /// <summary>The stores over the year just ended, every good the house holds or that moved: "The stores over year 4: materials 25 to 30
+    /// (+5), helium-3 16 to 14 (−2), isotopes 3, unchanged." Null when none moved.</summary>
     public static string? StoresSay(World w)
     {
-        var goods = Moves(w).Where(m => m.Resource != Resource.Credits).Select(m => $"{m.Label} {m.Before} to {m.After} ({m.Change})").ToList();
-        return goods.Count == 0 ? null : $"{StoresLead}{w.Turn - 1}: {string.Join(", ", goods)}.";
+        var stores = Stores(w); if (!stores.Any(s => s.Move != null)) return null;
+        var goods = stores.Select(s => s.Move is { } m ? $"{m.Label} {m.Before} to {m.After} ({m.Change})" : $"{s.Label} {s.Now}, unchanged").ToList();
+        return $"{StoresLead}{w.Turn - 1}: {string.Join(", ", goods)}.";
+    }
+    /// <summary>One good of the house's stores as the year left it: what it holds now, and how the year moved it (null when it did not).</summary>
+    public sealed record Store(string Resource, string Label, string Now, StockMove? Move);
+    /// <summary>Every good besides credits that the house holds or that the year moved, in the order the top bar gives them.</summary>
+    public static List<Store> Stores(World w)
+    {
+        var house = w.Protagonist is { } p ? w.House(p.HouseId) : null; var list = new List<Store>(); if (house == null) return list;
+        var moves = Moves(w);
+        foreach (var r in Counted.Where(r => r != Resource.Credits))
+        {
+            var m = moves.FirstOrDefault(x => x.Resource == r);
+            if (m != null || house.Treasury.Get(r) != 0) list.Add(new Store(r, Resource.Label(r).ToLowerInvariant(), Praetoria.Core.Money.Of(r, house.Treasury.Get(r)), m));
+        }
+        return list;
     }
     private static string Cap(string s, bool upper) => s.Length == 0 ? s : (upper ? char.ToUpperInvariant(s[0]) : char.ToLowerInvariant(s[0])) + s[1..];
 

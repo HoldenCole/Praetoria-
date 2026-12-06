@@ -208,7 +208,7 @@ public static class FreeCompanySystem
                 if (w.Turn <= c.Since) continue;   // the first year was paid when it was hired
                 if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
-                employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps)
+                using (Praetoria.Core.Diagnostics.Perf.Time("book:freepay")) employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps), booked with the fleets' keep
             }
             else
             {

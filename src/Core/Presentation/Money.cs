@@ -38,6 +38,10 @@ public static class Money
     public static string Held(Resources t) => Exact(t.Total);
     /// <summary>The same with the word: "1,925 credits".</summary>
     public static string HeldCredits(Resources t) => Held(t) + " credits";
+    /// <summary>What a treasury holds of one good: credits to the single credit as <see cref="Held"/> says them, a good as its count. A
+    /// refusal that says what the house "has" says it this way, so it reads as the top bar does (the economic player's E-11: "needs 600
+    /// credits (the house has 300)" with 391 in the treasury).</summary>
+    public static string HeldOf(Resources t, string resource) => resource == Resource.Credits ? Held(t) : Of(resource, t.Get(resource));
     /// <summary>What a treasury would hold after a change of <paramref name="units"/> in the books (a cost is negative), to the single
     /// credit and with the true minus: what a treasury of 1,925 would hold after −2,500 is "−575".</summary>
     public static string HeldAfter(Resources t, long units) => Exact(t.Total + units * PerUnit);

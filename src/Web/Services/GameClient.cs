@@ -89,7 +89,7 @@ public sealed class GameClient
             + (levies > 0 ? " The houses with provinces under it may send it as many as " + Praetoria.Core.Counted.Squadrons(levies) + "." : "") + (myLevies > 0 ? " Those under you may send you " + myLevies + "." : "")
             + " Its head will think far worse of you. The war ends when either side sues for peace and the other will have it, or when one cannot fight on. It costs " + Content!.Fleets.DeclareWarCost + " influence of this year's."
             // the staff's estimate (docs/MILITARY.md, "Readiness and its causes"): each fleet's readiness and what moved it, and what a year of war burns
-            + " " + StaffEstimate.War(w, Content.Fleets, me.HouseId, AdvisorReports.Helium3AYear(w, Content, w.House(me.HouseId)!))
+            + " " + StaffEstimate.War(w, Content.Fleets, me.HouseId, AdvisorReports.Helium3Flow(w, Content, w.House(me.HouseId)!, YearAhead()))
             // the Senate's peace still standing between the two houses (persona playtest, round 1, C-15): breaking it is an offence
             + (ReachPeace.Stands(w, me.HouseId, targetId, w.Turn) is var laid and > 0 ? $" The Senate laid its peace on your two houses in year {laid}, and it stands to year {laid + ReachPeace.Years}: this war would break it, it would go on the courts' record, and any house could charge you with it before a praetor." : "");
         // the war's goal, named in the declaration as a casus belli is (docs/QOL_PLAYTEST.md, item 21): a world of theirs becomes the object of
@@ -206,6 +206,8 @@ public sealed class GameClient
         if (!_blank.TryGetValue(imperium, out var w)) _blank[imperium] = w = WorldBuilder.FromScenario(Scenario(imperium ? CharacterWorkshop.ImperiumBase : CharacterWorkshop.RepublicBase), 1);
         return w;
     }
+    /// <summary>A blank world of its own, to be changed: the start as the first day will find it (CharacterWorkshop.StartWorld).</summary>
+    public World FreshBlank(bool imperium) => WorldBuilder.FromScenario(Scenario(imperium ? CharacterWorkshop.ImperiumBase : CharacterWorkshop.RepublicBase), 1);
 
     /// <summary>Start a run with a character of the player's own making.</summary>
     public void StartCustom(CustomCharacter spec, ulong seed, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string ease = "standard", IEnumerable<string>? boosts = null)

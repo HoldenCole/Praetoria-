@@ -66,7 +66,7 @@
     int avgReady = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Readiness), avgLoyal = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Loyalty), avgSupply = m.Fleets.Count == 0 ? 0 : (int)m.Fleets.Average(f => f.Supply);
     bool dry = w.HasFlag("fuel_short") && house.Treasury.Helium3 == 0; /* helium bought this year lets the fleet sail at once, and the screen says so */ int he3 = house.Treasury.Helium3;
     /* the forecast counts what the house brings up, not only what it burns (docs/PLAYTHROUGH.md, Medium, War and peace: S72, S42, S68) */
-    var fuel = FleetSystem.Outlook(he3, fuelBurn, G.YearAhead()?.Net.Helium3 ?? G.Turn!.Economy?.Forecast(w, house.Id, G.Turn.Fleets)?.Helium3 ?? -fuelBurn); int fuelYears = fuel.Years < 0 ? 99 : fuel.Years;
+    var fuel = AdvisorReports.Helium3Outlook(w, c, house, G.YearAhead()); int fuelYears = fuel.Years < 0 ? 99 : fuel.Years;   /* the one outlook: what comes up, what standing orders sell, what the fleets burn (E-12) */
     int net = m.Ledger?.Net.Credits ?? 0; int gross = Math.Max(1, net + upkeep); int upkeepPct = Math.Clamp(100 * upkeep / gross, 0, 100);
     var firstBattle = mil?.Brief.FirstOrDefault(); int odds = firstBattle?.Chance ?? 0;
     /* a battle the house's fleets have joined this year waits to be fought (docs/MILITARY.md, "A battle in three rounds") */

@@ -328,6 +328,8 @@
                     </div>
                 }
             </div>
+            @{ var bgd = content.Backgrounds.ById(c.Background); long made = (long)c.Treasury.GetValueOrDefault(Resource.Credits) * Money.PerUnit, fromBg = bgd?.Treasury.Total ?? 0; }
+            <p class="ws-hint" data-start-coin="@(made + fromBg)">@(fromBg != 0 ? $"With {bgd!.Name}'s {Money.SignedExact(fromBg)}, the house begins with {Money.Exact(made + fromBg)} credits." : $"The house begins with {Money.Exact(made)} credits.") The turn that opens year I then adds what its worlds, ventures and provinces bring in their first year; the house page names each part in year I.</p>
             </ChildContent>
         </Section>
         @if (!c.Imperium)
@@ -465,6 +467,19 @@
         </details>
             </ChildContent>
         </Section>
+        var given = CharacterWorkshop.ProvincesBrought(StartOf(c), content);
+        <Section Title="Provinces on other worlds" Count="@given.Count.ToString()" Info="As the game opens, every world's two provinces besides its seat are dealt among the houses of its part of the Reach, the fewest first; a new house is given its share. They are the house's for life and pay it what they yield less the dues their world's house asks. Dealt on the small map; a larger map deals them afresh.">
+            <Right><span>given on the first day, not chosen</span></Right>
+            <ChildContent>
+            @if (given.Count == 0) { <p class="ws-hint">This start is given no province on another house's world.</p> }
+            @foreach (var pv in given)
+            {
+                <Row Name="@pv.Name" SubText="@($"{pv.Focus}, on {pv.World} under {pv.HolderName}: {(pv.Net.IsEmpty() ? "nothing a year after its dues" : CourtProjection.Bundle(pv.Net) + " a year after its dues")}")" Tip="@($"{pv.Name}: a province of {pv.World}, which {pv.HolderName} holds. It is given to your house on the first day, for life; it pays you what it yields less the dues {pv.HolderName} asks.")">
+                    <Picture><Icon Name="castle" Tone="brass" Size="20" /></Picture>
+                </Row>
+            }
+            </ChildContent>
+        </Section>
         <Section Title="The fleet" Info="Hulls in the house's own fleet on the first day: two points each in a standard start. A fleet needs a world or a venture to berth at.">
             <ChildContent>
             <div class="ws-stocks ws-fleet">
@@ -484,20 +499,22 @@
             <ChildContent>
         @for (int i = 0; i < c.Ventures.Count; i++)
         {
-            int k = i; var v = c.Ventures[k]; var vd = content.Businesses.Def(v.Kind);
+            int k = i; var v = c.Ventures[k]; var vd = content.Businesses.Def(v.Kind); var start = StartOf(c);
+            // what it earns here in its first year, as the ledger will book it (E-10): the world's prosperity, the region's lawlessness and a charter taken in
+            var inPlay = CharacterWorkshop.VentureInPlay(start, content, v.Kind, v.System, v);
             <div class="ws-venture" data-venture="@k">
                 <span class="ui-card-ico"><Icon Name="factory" Tone="brass" Size="20" /></span>
                 <div class="ws-venture-main">
                     <div class="ws-venture-head">
-                        <Select Value="@v.Kind" Class="ws-venture-kind" Tip="@(vd?.Description ?? "The kind of venture")" Options="@content.Businesses.Defs.Select(d => new Select.Option(d.Id, d.Name, CourtProjection.Bundle(d.Yield) + " a year")).ToList()" OnChange="x => { v.Kind = x; Changed(); }" />
+                        <Select Value="@v.Kind" Class="ws-venture-kind" Tip="@(vd?.Description ?? "The kind of venture")" Options="@content.Businesses.Defs.Select(d => new Select.Option(d.Id, d.Name, InPlaySays(CharacterWorkshop.VentureInPlay(start, content, d.Id, v.System, v)))).ToList()" OnChange="x => { v.Kind = x; Changed(); }" />
                         <span class="ws-venture-at">at</span>
                         <Select Value="@v.System" Class="ws-patron-sel ws-venture-sys" Tip="The system it stands in" Options="@systems.Select(s => new Select.Option(s.Id, s.Name, c.Worlds.Contains(s.Id) ? "your world" : "")).ToList()" OnChange="x => { v.System = x; Changed(); }" />
                         <span class="ws-kin-x"><Plate Label="Remove" Small="true" Icon="close" Tip="Remove this venture" OnClick="() => { c.Ventures.RemoveAt(k); Changed(); }" /></span>
                     </div>
                     @if (vd != null)
                     {
-                        <div class="ws-venture-fx" data-venture-says title="@vd.Description">
-                            @foreach (var r in Resource.All.Where(r => vd.Yield.Get(r) != 0)) { int n = vd.Yield.Get(r); var (gi, gt) = GoodIcon(r); <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} a year at its first level")"><Icon Name="@gi" Tone="@gt" Size="14" />@((n > 0 ? "+" : "−") + Money.Of(r, Math.Abs(n)))<i class="fw">@FigureWords.Of(r, Money.Of(r, Math.Abs(n))) a year</i></span> }
+                        <div class="ws-venture-fx" data-venture-says data-venture-inplay="@((long)inPlay.Credits * Money.PerUnit + inPlay.Coin)" title="@($"{vd.Description}\n{CharacterWorkshop.VentureInPlaySays(start, content, v)}")">
+                            @foreach (var r in Resource.All.Where(r => inPlay.Get(r) != 0)) { int n = inPlay.Get(r); var (gi, gt) = GoodIcon(r); <span class="ui-fx @(n > 0 ? "up" : "down")" title="@($"{Cap(Resource.Label(r))} a year here, as its first year will book it: {Money.Of(r, vd.Yield.Get(r))} at its first level before the world and the region take their part")"><Icon Name="@gi" Tone="@gt" Size="14" />@((n > 0 ? "+" : "−") + Money.Of(r, Math.Abs(n)))<i class="fw">@FigureWords.Of(r, Money.Of(r, Math.Abs(n))) a year</i></span> }
                             @if (vd.RequiresBelt) { <span class="ui-fx word" title="It must stand in a system with a belt"><Icon Name="padlock" Tone="steel" Size="14" />Needs a belt</span> }
                             @if (vd.RequiresDeposit != null) { <span class="ui-fx word" title="@($"It must stand where there is {Resource.A(vd.RequiresDeposit)} deposit")"><Icon Name="padlock" Tone="steel" Size="14" />Needs @Resource.Label(vd.RequiresDeposit)</span> }
                             @if (vd.RequiresOwnWorld) { <span class="ui-fx word" title="It must stand at a world of your own"><Icon Name="padlock" Tone="steel" Size="14" />Needs your world</span> }
@@ -800,6 +817,15 @@
     private bool _houseNamed; private string _sig = "";
     private static string Surname(string name) { var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries); return parts.Length > 1 ? parts[^1] : ""; }
     private void Changed() => StateHasChanged();
+    // the start as the first day will find it (E-10): built afresh only when the worlds, the ventures or the culture change
+    private World? _startWorld; private string _startSig = "";
+    private World StartOf(CustomCharacter c)
+    {
+        string sig = $"{c.Imperium}|{c.Culture}|{string.Join(",", c.Worlds)}|{string.Join(",", c.Ventures.Select(v => v.Kind + "@" + v.System))}";
+        if (_startWorld == null || sig != _startSig) { _startWorld = CharacterWorkshop.StartWorld(c, G.Content!, G.FreshBlank(c.Imperium)); _startSig = sig; }
+        return _startWorld;
+    }
+    private static string InPlaySays(Resources r) => r.IsEmpty() && r.Coin == 0 ? "nothing a year here" : CourtProjection.Bundle(r) + " a year here";
     /* the button that begins the saga is the parent's, and a parent is not drawn again because a child was: when the points or the
        problems change, say so upward, so "Begin" and the red line follow the character as it stands (docs/PLAYTHROUGH.md, Easy, N8) */
     protected override async Task OnAfterRenderAsync(bool firstRender)
