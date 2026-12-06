@@ -96,7 +96,7 @@ public class HeadOfHouseTests
         HeadSystem.Tick(w); w.Relationship(elder.Id, me.Id).Disposition = 40; int news = w.News.Count;
         UntilChallenged(w, other, elder);
         Assert.Equal(able.Id, other.HeadId); Assert.Equal(InheritedRegard.Warmth, w.GetRelationship(able.Id, me.Id)!.Disposition);
-        Assert.Contains(w.News.Skip(news), n => n.Target == "houses" && n.SubjectId == other.Id && n.Text.Contains("stands aside") && n.Text.Contains("good opinion of you"));
+        Assert.Contains(w.News.Skip(news), n => n.Target == "person:" + able.Id && n.SubjectId == able.Id && n.Text.Contains("stands aside") && n.Text.Contains("good opinion of you"));
     }
 
     [Fact]
