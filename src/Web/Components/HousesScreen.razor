@@ -208,6 +208,7 @@
                     <span class="hu-fact" title="What the house is known for, and how old its name is"><Icon Name="@OrderIcon(fh.Calling)" Tone="brass" Size="16" />@CharacterScreen.Cap(OrderSystem.CallingName(fh.Calling))@(fh.Origin == "new" ? ", a new name" : ", an old name")</span>
                     @foreach (var o in OrderSystem.All) { int tier = OrderSystem.Tier(fh, o); <span class="hu-fact ord t@(tier)" title="@($"Its standing in {OrderSystem.Name(o).ToLowerInvariant()}, one of the three orders: {fh.Order(o)}, {OrderSystem.TierName(tier)}")"><Icon Name="@OrderIcon(o)" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="16" />@CharacterScreen.Cap(OrderSystem.Name(o)) <b>@fh.Order(o)</b> <small>@OrderSystem.TierName(tier)</small></span> }
                     }
+                    @if (HousePacts.Of(w, fh.Id) is { } factPact) { <span class="hu-fact" title="A defensive pact: when either house is attacked, or stands against a demand for a province, the other is asked to join the war" data-pact-of="@fh.Id"><Icon Name="checked-shield" Tone="ivory" Size="16" />In pact with @HousePacts.Says(w, factPact, fh.Id)</span> }
                     @if (fh.PatronId.Length > 0) { <span class="hu-fact" title="The house it is a client of"><Icon Name="shaking-hands" Tone="ivory" Size="16" />Client of @w.House(fh.PatronId)?.Name</span> }
                     @if (OrderSystem.ClientsOf(w, fh.Id).Any()) { <span class="hu-fact" title="The houses that are its clients"><Icon Name="three-friends" Tone="ivory" Size="16" />Patron of @string.Join(", ", OrderSystem.ClientsOf(w, fh.Id).Select(x => x.Name))</span> }
                     @if (fh.Corners.Count > 0) { <span class="hu-fact" title="It makes a quarter or more of what the Reach makes of these"><Icon Name="cargo-crate" Tone="ivory" Size="16" />Makes a quarter of the Reach's @string.Join(", ", fh.Corners.Select(g => Resource.Label(g)))</span> }
@@ -282,6 +283,17 @@
                     <Row Name="A threat" SubText="@($"Tell {headName} what may come of crossing you")" Class="hu-deal" Tip="@(noThreat ?? dl.ThreatSays(w, mine, fh))" data-dealing="threat">
                         <Picture><span class="ui-medal hu-medal"><Icon Name="threat" Tone="ember" Size="22" /></span></Picture>
                         <Action><Plate Label="Make a threat" Small="true" data-threat="@did" Locked="@(noThreat != null)" Disabled="@(noThreat != null)" ShowNeed="false" Need="@(noThreat ?? "")" Tip="@(noThreat == null ? dl.ThreatSays(w, mine, fh) : "")" OnClick="() => G.Execute(Deal(DealingsCommand.Threat, did))" /></Action>
+                    </Row>
+                    @{
+                        /* a defensive pact, and the marriage that keeps the house from war on yours (round 2, E-11; docs/MILITARY.md, "Pacts between houses") */
+                        var ourPact = HousePacts.Between(w, mine.Id, did); var theirPact = HousePacts.Of(w, did); var bar = HousePacts.MarriageBar(w, did);
+                        var pactCmd = new PactCommand(pid, PactCommand.Offer, did); string? noPact = pactCmd.Refusal(G.Ctx);
+                        string pactSays = $"For {Counted.Years(HousePacts.Years)}, when either house is attacked, or stands against a demand for a province, the other is asked to join the war. A refusal breaks the pact, and the house refused thinks {-HousePacts.RefusedRegard} worse of the other. {HousePacts.Influence} influence.";
+                        string pactSub = ourPact != null ? $"In pact with your house to year {ourPact.Until}: if either is attacked, the other joins the war" : theirPact != null ? "In pact with " + HousePacts.Says(w, theirPact, did) : "If either house is attacked, the other joins the war";
+                    }
+                    <Row Name="A pact" SubText="@(pactSub + (bar != null ? ". " + CharacterScreen.Cap(HousePacts.BarSays(w, bar)) : ""))" Class="hu-deal" Tip="@pactSays" data-dealing="pact">
+                        <Picture><span class="ui-medal hu-medal @(ourPact != null ? "lit" : "")"><Icon Name="checked-shield" Tone="brass" Size="22" /></span></Picture>
+                        <Action>@if (ourPact == null) { <Plate Label="Make a pact" Small="true" CostIcon="public-speaker" CostText="@HousePacts.Influence.ToString()" data-pact="@did" Locked="@(noPact != null)" Disabled="@(noPact != null)" ShowNeed="false" Need="@(noPact != null ? CharacterScreen.Cap(noPact) : "")" Tip="@(noPact == null ? pactSays : "")" OnClick="@(() => G.AskDo($"Make a pact with {fh.Name}?", pactSays, "Make the pact", pactCmd))" /> }</Action>
                     </Row>
                     @if (myLoan == null)
                     {
@@ -421,6 +433,16 @@
                 </div>
                 </Section>
             }
+            @if (!foreignPage && fh.Id != w.Protagonist!.HouseId && w.House(w.Protagonist.HouseId) is { } spyHouse && SchemeSystem.SpiedUntil(w, spyHouse.Id, fh.Id) is > 0 and var spiedTo)
+            {
+                /* what a spy in the house has learned (round 2, E-01, "Spy on the house"): its head's plans, read from the world as it stands */
+                <Section Title="What your agents learned" Info="@($"Your agents in {fh.Name} report what its head means to do, until the end of year {spiedTo}.")" data-spied="@fh.Id">
+                    @foreach (var line in SchemeSystem.Learned(w, spyHouse, fh, k => G.Content!.Motions.Def(k)?.Name ?? k))
+                    {
+                        <div class="mil-line"><Icon Name="spyglass" Tone="brass" Size="16" /><span>@line</span></div>
+                    }
+                </Section>
+            }
             <Section Title="The people" Count="@members.Count.ToString()" Info="Its people, the highest in rank first, with what each thinks of you and what you may do: a match by treaty with one of yours whom the family would take today (or the first, with why not), and what else is open. The first thing that may be done is the plate at the right; the rest are under the chevron beside it."
                      IsEmpty="@(members.Count == 0)" EmptyIcon="three-friends" EmptyLine="@(foreignPage ? "Nobody of the nation is known by name in the Reach." : "No one of the name still lives.")">
             @foreach (var ch in members.Take(6))
@@ -444,6 +466,11 @@
                             {
                                 string cnid2 = cn!.Id;
                                 @Menu("more:" + ch.Id, "", "", "Also: " + string.Join("; ", more.Select(o => Said(o))), more.Select(o => { var oo = o; var (verb, ci, ct, say) = ActOf(o); return new Offer(verb, ct.Length > 0 ? ct + (ci == "cowled" ? " agents" : " influence") : "", o.Refusal is { Length: > 0 } r ? LawsScreen.Say(r) : o.Refusal, say, () => AskConn(oo.Id, oo.Label, cnid2), "data-act", o.Id, o.Id.StartsWith("marry:") ? o.Id : ""); }).ToList(), null, "right more")
+                            }
+                            @if (!foreignPage && fh.Id != w.Protagonist!.HouseId && ch.Id != pid && ch.Alive && w.Protagonist is { Alive: true } meA)
+                            {
+                                /* the agents' menu (round 2, E-01): every scheme on this person, its cost, years and odds, and the guard kept home */
+                                @Menu("agents:" + ch.Id, "Agents", "cowled", $"Set your agents on {ch.Name}: each with its cost, the years it takes, and its odds of working and of being traced", AgentOffers(meA, ch), null, "right")
                             }
                         </span></Action>
                     </Row>
@@ -615,6 +642,20 @@
     private static string The(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? name : "the " + name;
     private static int WealthMarks(string tier) => tier switch { "opulent" => 4, "rich" => 3, "comfortable" => 2, "poor" => 1, _ => 0 };
     private static string Ordinal(int n) => n % 100 is 11 or 12 or 13 ? $"{n}th" : (n % 10) switch { 1 => $"{n}st", 2 => $"{n}nd", 3 => $"{n}rd", _ => $"{n}th" };
+    /// <summary>The Agents menu on a person of another house (round 2, E-01): each scheme with its agents, years and odds in the same words as
+    /// the person's card ("35 in 100"), then the guard kept home.</summary>
+    private List<Offer> AgentOffers(Character me, Character t)
+    {
+        var w = G.World!; var list = new List<Offer>();
+        foreach (var kind in SchemeSystem.Kinds)
+        {
+            string k = kind; var start = new SchemeCommand(me.Id, SchemeCommand.Start, t.Id, k); string? no = start.Refusal(G.Ctx); string note = SchemeSystem.NoteOf(w, k, me, t);
+            list.Add(new Offer(SchemeSystem.Name(k), note, no is { Length: > 0 } r ? LawsScreen.Say(r) : no, $"{SchemeSystem.Does(k, t)}\n{note}", () => G.ExecuteTold(start, SchemeSystem.Name(k) + ": " + t.Name, "Begin"), "data-scheme-start", k + "|" + t.Id));
+        }
+        var guard = new SchemeCommand(me.Id, SchemeCommand.Guard, me.HouseId); string? noGuard = guard.Refusal(G.Ctx);
+        list.Add(new Offer("Guard your house", Counted.Agents(1) + " · this year", noGuard is { Length: > 0 } g ? LawsScreen.Say(g) : noGuard, SchemeSystem.GuardSays(w, me.HouseId), () => G.Execute(guard), "data-scheme-guard", me.HouseId));
+        return list;
+    }
     private void AskConn(string optionId, string label, string targetId) { if (optionId.StartsWith("marry:")) G.AskTreatyMarriage(label, Conn(optionId, targetId)); else G.AskAccident(label, Conn(optionId, targetId)); }
     private ICommand Conn(string optionId, string targetId) { var pid = G.World!.ProtagonistId; var c = G.Content!; return optionId.StartsWith("marry:") ? new ProposeMarriageCommand(pid, optionId["marry:".Length..], targetId, c.Titles) : new AssassinateCommand(pid, targetId, c.Friction); }
 }

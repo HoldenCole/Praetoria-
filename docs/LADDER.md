@@ -729,6 +729,38 @@ Every number here is mine, and a first guess:
   against the house stood beside the house's own against House Ashgrove, and was counter-sued for 200 credits and
   1 clout. No charge was brought against the house in those nine years, so the charge's line was not seen there.
 
+## A trial at the year's end (round 2 of the persona loop, E-03, E-05, E-06, E-08, E-10)
+
+A charge is no longer decided on the click. **Bring the charge** asks first (`LadderSystem.BringSays`): "Bring the charge against
+Castor Serval? 2 influence. House Thalen will think −25 of you if it is proved, −15 if not. The trial is before Cassia Sato, praetor,
+who is upright, at the end of this year." The result box says what was done ("The trial is set for the year's end, before ..."), and
+the box of an earlier act is cleared when a new one runs. A charge the player brings is heard at the end of the same year; one another
+house brings, or one against the powerful, at the end of the next (`Indictment.HearTurn`, `LadderSystem.Due`).
+
+Until then the courts show **Trials at the year's end** (`TrialsPanel`): the praetor and how they lean, the prosecution's law and
+oratory against the defence's, what the other side has done, and the odds ("55 in 100 that it is found proved", `LadderSystem.TrialOdds`,
+the verdict's own reckoning). Either side may **Lean on the judge** (the bench's offer), **Hire an advocate** (500 credits: +2 to its
+side) or **Gather witnesses** (1 agent: +2; one time in four it is seen whose agents they were, and the other head thinks 10 worse of
+you). A house of the Reach does the same by its means the day the charge is brought, and it is said. One of the player's house may **Go
+into exile** before the verdict; one of another house flees by a chance from their standing (10 in 100, 15 more if proud, 15 less for a
+head and 10 less for one who sits, more the surer the verdict, 45 at most, never the honourable). Either way the charge is proved in
+their absence. The fine of a proved charge, or one admitted or proved in the absence, goes to the house that brought it, and each house's
+book has its line ("By order of the court, from House Thalen +1,000"). The verdict on a head of a house or a magistrate the player
+charged is a card after End Year, with the accused and the praetor (`YearMoments.Prosecutions`); any other is a line of the year.
+
+**The opposition** (`Opposition`): each year, from the third, a house whose head thinks −30 of the player or worse, or whose house the
+player censured, charged or sued in the last 3 years, acts with a chance (12 in 100, 3 more for each 10 below −30, 20 more when
+provoked, 10 more for a hard temper, 5 more with 6,000 credits; 60 at most): it moves a censure of the player's house (first when the
+player censured it), charges one of the house who is on the record, sues the house over a ground between them, or strikes at a client
+by a censure or a suit. Two such acts a year at most; each is told with its cause ("House Thalen moves to censure your house. Rowena
+Thalen has not forgotten ..."). Soak: a player every head hates meets at least three in twenty years; at the default settings the
+opposition acts in twenty years, and not every year (`tests/R2RivalsETests.cs`).
+
+**The long reply**: one the player's house had convicted carries it (`LadderSystem.LongReplyChar`). Within ten years, one year in four
+and surely in the last, they answer once: a charge or a suit by their house, or else their own agents, told with the callback ("Quintus
+Harker has written his long reply: ..."). If they die first, a grown child of their house, or its head, takes it up ("... has taken up
+the long reply Quintus Harker never lived to write").
+
 ## A charge against the powerful
 
 Built 2026-11-26, from docs/IDEAS_FROM_IMPERATOR.md, entry 2: "A charge brought against a person of great sway (first

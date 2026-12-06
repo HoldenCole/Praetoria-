@@ -67,6 +67,8 @@ public sealed class DeclareWarCommand : ICommand
         if (w.House(_targetHouseId) == null || World.Outsider(_targetHouseId)) return "it is not a house of the Reach: war with a nation is the Senate's to vote, or your own on Military, Beyond";   // war with a nation is the Senate's to vote
         if (w.AtWar(actor.HouseId, _targetHouseId)) return $"you are at war with {w.House(_targetHouseId)?.Name ?? _targetHouseId} already";
         if (Systems.PolitySystem.TreatyBetween(w, actor.HouseId, _targetHouseId) != null) return "a treaty stands between your houses";   // a treaty stands (docs/BREAKAWAY.md)
+        if (Systems.HousePacts.Between(w, actor.HouseId, _targetHouseId) is { } pact) return $"a pact stands between your houses, to year {pact.Until}";   // pacts between houses (round 2, E-11)
+        if (actor.Id != w.ProtagonistId && _targetHouseId == w.Protagonist?.HouseId && Systems.HousePacts.MarriageBar(w, actor.HouseId) is { } bound) return Systems.HousePacts.BarSays(w, bound);   // a marriage that binds (E-11)
         if (_goalSystemId.Length > 0 && GoalRefusal(w, actor.HouseId, _targetHouseId, _goalSystemId) is { } why) return why;
         int cost = Cost(_rules, _goalSystemId.Length > 0);
         if (!ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = cost })) return $"it costs {cost} influence, and you have {ctx.PoolsOf(ActorId).Get(Pool.Influence)} left this year";
@@ -81,6 +83,7 @@ public sealed class DeclareWarCommand : ICommand
         new FleetSystem(_rules).DeclareWar(w, actor.HouseId, _targetHouseId, ActorId);
         foreach (var head in w.LivingCharacters().Where(c => c.HouseId == _targetHouseId))
             Systems.RegardBook.Move(w, head.Id, ActorId, -30, Systems.RegardBook.War);
+        Systems.HousePacts.Attacked(w, actor.HouseId, _targetHouseId);   // the house in pact with the one attacked is asked to join (E-11)
         if (_goalSystemId.Length > 0)
         {
             ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = _rules.CampaignCost });

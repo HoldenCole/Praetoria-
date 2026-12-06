@@ -290,6 +290,7 @@ public class DocketTests
         Assert.True(tc.Executor.TryExecute(Cmd(me.Id, charge.Id, pleader.Id), ctx), Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx));
         Assert.Equal(pleader.Id, charge.PleaderId); Assert.Equal(5 - LadderSystem.PleadInfluence, w.PoolsFor(me.Id).Influence);
         Assert.Equal($"{Pronoun.He(pleader)} {Pronoun.Is(pleader)} already sent to plead it", Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx)); Assert.Equal(pleader.Name, Docket.Of(w, Offices, mine.Id).Single().Pleader);
+        accuser.Treasury.Credits = LadderSystem.BribeCredits * LadderSystem.AiLeanTimes - 1;   // a house that cannot spare it does not lean on the praetor (round 2, E-05): the pleading decides
         int legit = mine.Legitimacy; LadderSystem.Tick(w, Offices, Content.Policies);
         Assert.Equal(LadderSystem.LetGo, charge.Outcome); Assert.True(deed.Answered); Assert.False(w.WorldCounters.ContainsKey(LadderSystem.BarredKey(kin.Id))); Assert.Equal(legit, mine.Legitimacy);
         Assert.True(w.HasFlag(LadderSystem.KinAcquittedFlag)); Assert.Contains(w.News, n => n.Tone == "good" && n.Text.Contains("lets " + kin.Name + " go"));
@@ -311,9 +312,9 @@ public class DocketTests
         ChargeCommand Cmd(string actor, string id) => new(actor, ChargeCommand.Admit, id, Offices);
         Assert.Contains("only the head", Cmd(kin.Id, charge.Id).Refusal(ctx)); Assert.Equal("no such charge is waiting", Cmd(me.Id, "no_such_charge").Refusal(ctx));
         mine.Treasury.Credits = 4; Assert.Equal($"the fine is {Money.Credits(LadderSystem.FineCredits)} and the house has {Money.Held(mine.Treasury)}", Cmd(me.Id, charge.Id).Refusal(ctx)); mine.Treasury.Credits = 50;
-        int legit = mine.Legitimacy, theirs = wronged.Treasury.Credits, accuserLegit = accuser.Legitimacy;
+        int legit = mine.Legitimacy, theirs = accuser.Treasury.Credits, accuserLegit = accuser.Legitimacy;
         Assert.True(tc.Executor.TryExecute(Cmd(me.Id, charge.Id), ctx), Cmd(me.Id, charge.Id).Refusal(ctx));
-        Assert.Equal(50 - LadderSystem.FineCredits, mine.Treasury.Credits); Assert.Equal(theirs + LadderSystem.FineCredits, wronged.Treasury.Credits);
+        Assert.Equal(50 - LadderSystem.FineCredits, mine.Treasury.Credits); Assert.Equal(theirs + LadderSystem.FineCredits, accuser.Treasury.Credits);   // the fine goes to the house that brought it (round 2, E-06)
         Assert.Equal(legit - LadderSystem.AdmitLegitimacy, mine.Legitimacy); Assert.True(LadderSystem.AdmitLegitimacy < LadderSystem.ConvictLegitimacy); Assert.Equal(accuserLegit, accuser.Legitimacy);
         Assert.True(deed.Answered); Assert.Equal(LadderSystem.Admitted, charge.Outcome); Assert.Empty(Docket.Of(w, Offices, mine.Id));
         // no trial: no bar from office, no scandal on the house's candidates

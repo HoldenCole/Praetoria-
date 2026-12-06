@@ -257,6 +257,7 @@ public sealed partial class SenateSystem
         Add(RivalBench(w, def, m, houseId, out var rivals), rivals);   // the benches oppose each other's business (docs/SENATE.md, "A Senate less unanimous")
         Add(OldTie(w, def, m, head, houseId), "old ties with your house"); Add(LadderSystem.CommitteeLean(w, def.Interest, m.ProposerHouseId, houseId), "your standing on its committee");
         Add(LadderSystem.ChairLeanOf(w, m, houseId), "the chair's word"); Add(WealthSystem.StrikesAt(m, houseId, def) ? 0 : WealthSystem.FavourLean(w, houseId, m.ProposerHouseId), "it owes " + pn + " a favour"); Add(FeudSystem.Lean(w, houseId, m.ProposerHouseId), "there is blood between it and " + pn);
+        Add(SchemeSystem.ExposedLean(w, houseId, m.ProposerHouseId), pn + "'s agents were exposed in the Senate");   // a scheme named before the chamber (E-04)
         Add(houseId != m.ProposerHouseId ? EmergencySystem.HolderLean(w, m.ProposerHouseId) : 0, pn + " holds emergency powers");
         // sway (docs/REPUBLIC.md stage 3): a house leans with whoever it depends on — its patron, its creditor, the house whose fuel
         // its fleets burn — for what that house wants, and against what is aimed at it

@@ -22,6 +22,8 @@ public static partial class YearMoments
     public const int KnifeAtYou = 87, KnifeAtKin = 86, YourKnifeKilled = 85, YourKnifeMissed = 83, WarEnded = 83,
         RankRises = 83, HeadElected = 81, FriendDies = 76, HeadConvicted = 75, KinConvicted = 73, HeadAcquitted = 71, HeadNotElected = 69,
         KinAcquitted = 67, KinElected = 65, Ruled = 63, Prosecuted = 61, KnifeAtHouse = 59, ChargeLapsed = 57, WarUnfought = 52, KinOfHouseConvicted = 62;
+    /// <summary>A charge the house brought against the head of a house or a magistrate, heard: a card (round 2, E-05: "a verdict moment").</summary>
+    public const int TheGreatTried = CardAt;
 
     private static void Big(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
@@ -252,11 +254,36 @@ public static partial class YearMoments
                     "", YearInBrief.Courts, won ? "good" : "warn", LadderSystem.RulingSays(w, j.j, house.Id) + ".", "senate:ladder")
                 { Why = Threaded(w, otherHead, head, year) });
             }
-            else if (j.j.Kind == "charge" && won && j.j.Judge.Length > 0)
-                list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Prosecuted, "The verdict", "Your charge is proved",
-                    $"{j.j.Judge}, praetor, found proved the charge your house brought: {j.j.How}.", "Raise a glass", "scales",
-                    Lead(otherHead, "head of " + otherName), new[] { new MomentFace(head.Id, "you") }, other?.Id ?? "",
-                    "", YearInBrief.Courts, "good", $"{j.j.Judge}, praetor, found proved the charge your house brought against {otherName}.", "senate:ladder"));
+        }
+        Prosecutions(w, head, house, year, list);
+    }
+
+    /// <summary>A charge the house brought, heard at the end of the year (or proved in the absence of one who fled): the verdict with the faces
+    /// of the accused and of the praetor who heard it. A card when the accused is the head of a house or sits as a magistrate; otherwise a line
+    /// of the year in brief (round 2, E-05).</summary>
+    private static void Prosecutions(World w, Character head, House house, int year, List<Moment> list)
+    {
+        foreach (var c in w.Indictments.Where(c => c.AccuserId == house.Id && c.HouseId != house.Id && c.HeardTurn == year
+            && c.Outcome is LadderSystem.Proved or LadderSystem.LetGo or ChargeSystem.Exiled).OrderBy(c => c.Id, StringComparer.Ordinal))
+        {
+            if (w.Char(c.AccusedId) is not { } who) continue;
+            var theirs = w.House(c.HouseId); string of = theirs?.Name ?? "another house"; var judge = w.Char(c.JudgeId);
+            bool proved = c.Outcome != LadderSystem.LetGo, fled = c.Outcome == ChargeSystem.Exiled;
+            bool great = theirs != null && Economy.HeadOf(w, theirs)?.Id == who.Id || LadderSystem.Seat(w, who.Id) != null || w.Offices.Any(o => o.CharacterId == who.Id);
+            var paid = w.Judgments.LastOrDefault(j => j.Turn == year && j.Kind == "charge" && j.WinnerId == house.Id && j.LoserId == c.HouseId);
+            string judged = judge != null ? judge.Name + ", praetor," : "The praetor";
+            string title = fled ? $"{who.Name} flees the Reach" : proved ? $"{who.Name} is convicted" : "Your charge fails";
+            string fine = paid != null ? $" {of} paid your house {LadderSystem.PaidOf(paid.Sum, paid.Owed)}." : "";
+            string text = fled ? $"{who.Name} of {of} fled the Reach rather than face the court, and {judged.TrimEnd(',')} found the charge your house brought proved in {Pronoun.His(who)} absence.{fine}"
+                : proved ? $"{judged} found proved the charge your house brought against {who.Name} of {of}. {Pronoun.HeCap(who)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}.{fine}"
+                : $"{judged} let {who.Name} of {of} go: the charge your house brought was not proved.";
+            var around = new List<MomentFace>();
+            if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor"));
+            around.Add(new MomentFace(head.Id, "you brought the charge"));
+            list.Add(new Moment(Verdict, "prosecuted:" + c.Id, great ? TheGreatTried : Prosecuted, "The verdict", title, text, proved ? "Raise a glass" : "Bear it", "scales",
+                new[] { new MomentFace(who.Id, Join("of " + of, fled ? "fled" : proved ? "convicted" : "let go")) }, around, c.HouseId, who.Id, YearInBrief.Courts, proved ? "good" : "warn",
+                fled ? $"{who.Name} fled the Reach: the charge your house brought is proved in {Pronoun.His(who)} absence." : proved ? $"{judged} found proved the charge your house brought against {who.Name}." : $"{who.Name} was let go: the charge your house brought was not proved.", "senate:ladder")
+                { Why = Threaded(w, who, head, year) });
         }
     }
 

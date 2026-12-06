@@ -41,7 +41,7 @@
                 var oh = w.House(o.HouseId);
                 <div class="ev-cast l @(o.Alive ? "" : "dead")">
                     <Portrait Id="@o.Id" Name="@o.Name" Sex="@o.Sex" Age="@o.Age" Alive="@o.Alive" Accent="@(oh?.AccentColor ?? "#888")" Size="132" Height="164" />
-                    <div class="ev-plate"><b>@o.Name</b><span>@(oh != null ? oh.Name + " · " : "")@RoleWord(lead.role, oh, o)@(o.Alive ? "" : $" · died at {o.Age}")</span></div>
+                    <div class="ev-plate"><b>@o.Name</b><span>@Plate(lead.role, oh, o)@(o.Alive ? "" : $" · died at {o.Age}")</span></div>
                 </div>
             }
             @if (me != null)
@@ -89,7 +89,7 @@
                         {
                             var xh = w.House(x.ch!.HouseId);
                             <span class="who"><Portrait Id="@x.ch.Id" Name="@x.ch.Name" Sex="@x.ch.Sex" Age="@x.ch.Age" Alive="@x.ch.Alive" Accent="@(xh?.AccentColor ?? "#888")" Size="22" />
-                                <b>@x.ch.Name</b><small>@(xh != null ? xh.Name + " · " : "")@RoleWord(x.role, xh, x.ch)</small></span>
+                                <b>@x.ch.Name</b><small>@Plate(x.role, xh, x.ch)</small></span>
                         }
                     </div>
                 }
@@ -277,9 +277,14 @@
         // not "your child" (the persona playtest, round 2, M-04); with no tie to you at all it is the part's own word
         if (Blood.Contains(role) && who != null && w.Protagonist is { } head2 && who.Id != head2.Id) return Kinship.Of(w, head2, who) is { Length: > 0 } tieWord ? tieWord : role.Replace('_', ' ');
         if (role == "sovereign" && !w.IsImperium) return h != null && RegionSystem.CapitalHolder(w)?.Id == h.Id ? "holds the chair" : h != null ? Praetoria.Core.Progression.Title.StyleOf(h.Title, w.Era) : "of higher rank";
+        // "your rival" only of a rival the game has made (the house chosen at the start, an enemy, blood between the houses, a rival suitor);
+        // anyone else cast as one is only of their house (round 2, E-12)
+        if (role == "rival" && who != null && !FeudSystem.IsRival(w, w.Protagonist, who)) return "";
         string r = role.Replace('_', ' ');
         return Yours.Contains(role) ? "your " + r : r;
     }
+    /// <summary>The line under a name on its plate: the house, then the part played, either left out when there is none.</summary>
+    private string Plate(string role, House? h, Character? who) => string.Join(" · ", new[] { h?.Name ?? "", RoleWord(role, h, who) }.Where(s => s.Length > 0));
     private static readonly HashSet<string> Ties = new() { "child", "heir", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };
     /// <summary>The ties of blood, marriage and wardship: said by what the person truly is to you (Kinship.Of). "heir" is a place, not a tie.</summary>
     private static readonly HashSet<string> Blood = new() { "child", "ward", "spouse", "wife", "husband", "father", "mother", "son", "daughter", "brother", "sister" };

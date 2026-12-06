@@ -24,9 +24,9 @@
                 <Picture><span class="ui-thumb sch-ic"><Icon Name="@Glyph(run.Kind)" Tone="brass" Size="18" /></span></Picture>
                 <Sub><span>Begun in year @run.Since · @run.Progress of 100 · about @Counted.Years(left) to go</span></Sub>
                 <Cells>
-                    <Cell Icon="checked-shield" Value="@($"{SchemeSystem.Works(w, run.Kind, me, t)}%")" Word="works" Tip="@($"[checked-shield] The chance it works at its end\n{SchemeSystem.Does(run.Kind, t)}")" />
-                    <Cell Icon="target-arrows" Value="@($"{SchemeSystem.Traced(w, me, t)}%")" Word="traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.Traced(w, me, t, failed: true)}% if it fails\nTraced, {t.Name} and the head of {Pronoun.His(t)} house think {SchemeSystem.TracedRegard} worse of you, and your house loses {SchemeSystem.TracedLegitimacy} legitimacy.")" />
-                    <Cell Icon="spyglass" Value="@($"{SchemeSystem.Found(w, me, t)}%")" Word="a year" Tip="[spyglass] The chance it is found out in a year before its end, with what being traced costs" />
+                    <Cell Icon="checked-shield" Value="@SchemeSystem.Works(w, run.Kind, me, t).ToString()" Word="in 100 works" Tip="@($"[checked-shield] The chance it works at its end\n{SchemeSystem.Does(run.Kind, t)}")" />
+                    <Cell Icon="target-arrows" Value="@SchemeSystem.Traced(w, me, t).ToString()" Word="in 100 traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.In100(SchemeSystem.Traced(w, me, t, failed: true))} if it fails\nTraced, {t.Name} and the head of {Pronoun.His(t)} house think {SchemeSystem.TracedRegard} worse of you, and your house loses {SchemeSystem.TracedLegitimacy} legitimacy.")" />
+                    <Cell Icon="spyglass" Value="@SchemeSystem.Found(w, me, t).ToString()" Word="in 100 a year" Tip="[spyglass] The chance it is found out in a year before its end, with what being traced costs" />
                 </Cells>
                 <Action><Plate Label="Call it off" Small="true" Tip="@("[close] Call the agents off\nNothing comes of it, and nothing is found. The agent spent is not given back.")" OnClick="() => G.Execute(new SchemeCommand(pid, SchemeCommand.Abandon, sid))" data-scheme-off="@sid" /></Action>
             </Row>
@@ -49,26 +49,27 @@
                 <Picture><span class="ui-thumb sch-ic"><Icon Name="@Glyph(k)" Tone="@(no != null ? "steel" : "ivory")" Size="18" /></span></Picture>
                 <Sub><span>@SchemeSystem.Does(k, t)</span></Sub>
                 <Cells>
-                    <Cell Icon="checked-shield" Value="@($"{works}%")" Word="works" Tip="[checked-shield] The chance it works at its end" />
-                    <Cell Icon="target-arrows" Value="@($"{traced}%")" Word="traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.Traced(w, me, t, failed: true)}% if it fails")" />
-                    <Cell Icon="hourglass" Value="@years.ToString()" Word="@(years == 1 ? "year" : "years")" Tip="@($"[hourglass] About {Counted.Years(years)} to its end. Found out in any year before it at {found}%.")" />
+                    <Cell Icon="checked-shield" Value="@works.ToString()" Word="in 100 works" Tip="[checked-shield] The chance it works at its end" />
+                    <Cell Icon="target-arrows" Value="@traced.ToString()" Word="in 100 traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.In100(SchemeSystem.Traced(w, me, t, failed: true))} if it fails")" />
+                    <Cell Icon="hourglass" Value="@years.ToString()" Word="@(years == 1 ? "year" : "years")" Tip="@($"[hourglass] About {Counted.Years(years)} to its end. Found out in any year before it: {SchemeSystem.In100(found)}.")" />
                 </Cells>
                 <Action><Plate Label="Begin" Small="true" Icon="cowled" CostIcon="agents_pool" CostText="@SchemeSystem.AgentCost.ToString()" Locked="@(no != null)" Disabled="@(no != null)" Need="@Cap(no ?? "")" ShowNeed="false"
                                Tip="@($"[cowled] {SchemeSystem.Name(k)}: {t.Name}\n{(no != null ? Cap(no) + "." : $"{SchemeSystem.AgentCost} agent now. {SchemeSystem.Does(k, t)}")}")" OnClick="() => G.Execute(start)" data-scheme-start="@k" /></Action>
             </Row>
         }
-        @{ var knife = new AssassinateCommand(pid, tid, c.Friction); bool canKnife = knife.CanExecute(G.Ctx); int odds = (int)Math.Round(AssassinateCommand.Odds(w, me, t) * 100); }
+        @{ var knife = new AssassinateCommand(pid, tid, c.Friction); bool canKnife = knife.CanExecute(G.Ctx); int odds = AssassinateCommand.DoneIn100(w, me, t), oddsTraced = AssassinateCommand.TracedIn100(w, me, t); }
         <Row Name="The knife" Class="@("sch-opt sch-knife" + (canKnife ? "" : " no"))" Tip="An accident arranged, at once: it does not grow with the years" data-scheme-knife="@tid">
             <Picture><span class="ui-thumb sch-ic"><Icon Name="plain-dagger" Tone="@(canKnife ? "ember" : "steel")" Size="18" /></span></Picture>
             <Sub><span>An accident arranged, at once. Failed, it is always traced: @(t.Name)'s house thinks 40 worse of you and yours loses 5 legitimacy. Done, it is traced one time in three, or at once by a house with cause.</span></Sub>
-            <Cells><Cell Icon="plain-dagger" Value="@($"{odds}%")" Word="works" Tip="[plain-dagger] The chance the knife finds its mark, by your intrigue against the guard their house keeps" /></Cells>
+            <Cells><Cell Icon="plain-dagger" Value="@odds.ToString()" Word="in 100 done" Tip="[plain-dagger] The chance the knife finds its mark, by your intrigue against the guard their house keeps" />
+                <Cell Icon="target-arrows" Value="@oddsTraced.ToString()" Word="in 100 traced" Tip="[target-arrows] The chance it is traced to you, all told: always if it fails; if it is done, one time in three, or always by a house with cause" /></Cells>
             <Action><Plate Label="Arrange it" Small="true" Icon="plain-dagger" CostIcon="agents_pool" CostText="2" Locked="@(!canKnife)" Disabled="@(!canKnife)" Need="@(t.Age < DynastySystem.AgeOfMajority ? "Not a child" : "Not now")" ShowNeed="false"
-                           Tip="@($"[plain-dagger] Arrange an accident for {t.Name}\n2 agents. {odds}% that it works.")" OnClick='() => G.AskAccident("Arrange an accident for " + t.Name, knife)' /></Action>
+                           Tip="@($"[plain-dagger] Arrange an accident for {t.Name}\n2 agents. {AssassinateCommand.OddsSays(w, me, t)}.")" OnClick='() => G.AskAccident("Arrange an accident for " + t.Name, knife)' /></Action>
         </Row>
     </div>
 }
 @code {
     [Parameter] public string PersonId { get; set; } = "";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    private static string Glyph(string kind) => kind switch { SchemeSystem.Discredit => "scroll-quill", SchemeSystem.Befriend => "shaking-hands", _ => "padlock" };
+    private static string Glyph(string kind) => kind switch { SchemeSystem.Discredit => "scroll-quill", SchemeSystem.Befriend => "shaking-hands", SchemeSystem.Spy => "spyglass", SchemeSystem.Steal => "cargo-crate", _ => "padlock" };
 }

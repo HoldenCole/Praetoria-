@@ -1,0 +1,71 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@implements IDisposable
+@* The trials waiting at the year's end that touch the house (docs/LADDER.md, "A trial at the year's end"; the persona playtest, round 2,
+   E-05), on the courts: each with the praetor who hears it and how they lean, the prosecution's law and oratory against the defence's, what
+   the other side has done, and the odds as they stand ("55 in 100 that it is found proved"); then what the house may do for its side: lean on
+   the judge (the bench's offer), hire an advocate, gather witnesses, and, for one of the house accused, go into exile before the verdict.
+   data-trial, data-trial-hire, data-trial-witnesses, data-trial-lean and data-trial-exile are what tools/browser reads. Rows as the docket's. *@
+@{
+    var w = G.World!; var me = w.Protagonist; var house = me != null ? w.House(me.HouseId) : null;
+}
+@if (me is { Alive: true } && house != null && LadderSystem.TrialsOf(w, house.Id) is { Count: > 0 } trials)
+{
+    string pid = me.Id; var offices = G.Content!.Offices;
+    <Section Title="Trials at the year's end" Count="@trials.Count.ToString()" Info="Every charge is a trial, heard at the end of the year by the praetor named. Until then each side may hire an advocate or gather witnesses, and lean on the judge; the accused may flee into exile, and the charge is then proved in the absence." Class="sn-sub-sec" data-trials="@trials.Count">
+        @foreach (var t in trials)
+        {
+            string tid = t.Id; var who = w.Char(t.AccusedId); var judge = LadderSystem.JudgeOf(w, t); bool ours = t.AccuserId == house.Id;
+            var other = w.House(ours ? t.HouseId : t.AccuserId); var (chance, why) = LadderSystem.TrialOdds(w, t);
+            var hire = new TrialCommand(pid, LadderSystem.Hire, tid); string? noHire = hire.Refusal(G.Ctx);
+            var witnesses = new TrialCommand(pid, LadderSystem.Witnesses, tid); string? noWitnesses = witnesses.Refusal(G.Ctx);
+            var lean = judge != null ? new ProsecutionCommand(pid, ProsecutionCommand.Buy, judge.Id, offices) : null; string? noLean = lean?.Refusal(G.Ctx) ?? "no praetor sits to hear it";
+            bool bought = judge != null && LadderSystem.BoughtBy(w, judge) == house.Id;
+            var exile = !ours && who != null ? new AnswerChargeCommand(pid, tid, ChargeSystem.ExileAnswer, G.Turn!.Charges) : null; string? noExile = exile?.Refusal(G.Ctx);
+            string did = ours ? t.DefenceDid : t.ProsecutionDid; string side = ours ? "the prosecution" : "the defence", brought = other?.Name ?? "the house that brought it";
+            string title = ours ? $"Your charge against {who?.Name}" : $"{other?.Name ?? "A house"} charges {who?.Name}";
+            string hireTip = noHire ?? $"An advocate for {side}: your side is {LadderSystem.HireEdge} the stronger in law and oratory. {Money.Credits(LadderSystem.HireCredits)} from the treasury.";
+            string witnessTip = noWitnesses ?? $"Your agents find witnesses for {side}: your side is {LadderSystem.WitnessEdge} the stronger. One time in {LadderSystem.WitnessTracedOneIn} it is seen whose agents they were, and the other house's head thinks {LadderSystem.WitnessTracedRegard} worse of you.";
+            string exileTip = who == null ? "" : noExile ?? $"{who.Name} leaves the Reach before the verdict: the charge is proved in {Pronoun.His(who)} absence, the house pays the fine and loses legitimacy, and {Pronoun.He(who)} {Pronoun.Verb(who, "live", "lives")} abroad.";
+            string exileAsk = who == null ? "" : $"{who.Name} leaves the Reach before the verdict. The charge is proved in {Pronoun.His(who)} absence: the house pays the fine of {Money.Credits(LadderSystem.FineCredits)} to {brought} and loses legitimacy. This cannot be taken back.";
+            string exileTitle = $"Send {who?.Name} into exile?";
+            string sub = $"heard {LadderSystem.HearsSays(w, t)} by {judge?.Name ?? "no praetor who sits"}" + (judge != null ? ", who is " + why : "") + (bought ? ", in your pocket" : "");
+            string body = $"The prosecution's law and oratory, {LadderSystem.ProsecutionAt(w, t)}, against the defence's, {LadderSystem.DefenceAt(w, t)}: {LadderSystem.TrialOddsSays(w, t)}." + (did.Length > 0 ? $" {other?.Name} has {did}." : "");
+            <div class="sn-ent suit court-suit @(ours ? "" : "warn")" data-trial="@tid">
+                <span class="sn-pic">@if (who != null) { @SenateScreen.Face(w, who, "scales") }</span>
+                <div class="sn-ent-main">
+                    <div class="sn-hd"><b class="sn-nm">@title</b><span class="sn-fig @(ours == chance >= 50 ? "up" : "down")" title="The odds as they stand"><Icon Name="scales" Tone="brass" Size="15" />@SchemeSystem.In100(chance)<i class="fw">proved</i></span></div>
+                    <div class="sn-sub2">@sub</div>
+                    <div class="sn-tx">@body</div>
+                    <div class="sn-acts suit-acts">
+                        @if (lean != null && !bought)
+                        {
+                            <Plate Label="Lean on the judge" Small="true" Locked="@(noLean != null)" Disabled="@(noLean != null)" Tip="@(noLean ?? LeanTip(judge!))" CostIcon="credits" CostText="@Money.Show(LadderSystem.BribeCredits)" OnClick="() => G.ExecuteTold(lean, LeanTitle(who), LeanTitle(who))" data-trial-lean="@tid" />
+                        }
+                        <Plate Label="Hire an advocate" Small="true" Locked="@(noHire != null)" Disabled="@(noHire != null)" Tip="@hireTip" CostIcon="credits" CostText="@Money.Show(LadderSystem.HireCredits)" OnClick="() => G.ExecuteTold(hire, TrialTitle(who), HireWord)" data-trial-hire="@tid" />
+                        <Plate Label="Gather witnesses" Small="true" Locked="@(noWitnesses != null)" Disabled="@(noWitnesses != null)" Tip="@witnessTip" CostIcon="agents_pool" CostText="@LadderSystem.WitnessAgents.ToString()" OnClick="() => G.ExecuteTold(witnesses, TrialTitle(who), WitnessWord)" data-trial-witnesses="@tid" />
+                        @if (exile != null && who != null)
+                        {
+                            <Plate Label="Go into exile" Small="true" Locked="@(noExile != null)" Disabled="@(noExile != null)" Tip="@exileTip" OnClick="() => G.AskDo(exileTitle, exileAsk, Go, exile)"
+ data-trial-exile="@tid" />
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </Section>
+}
+@code {
+    protected override void OnInitialized() => G.Changed += Redraw;
+    private void Redraw() => InvokeAsync(StateHasChanged);
+    public void Dispose() => G.Changed -= Redraw;
+    private const string Go = "Go into exile", HireWord = "Hire an advocate", WitnessWord = "Gather witnesses";
+    private static string TrialTitle(Character? who) => "The trial of " + (who?.Name ?? "the accused");
+    private static string LeanTitle(Character? who) => "Lean on the judge in the trial of " + (who?.Name ?? "the accused");
+    private static string LeanTip(Character judge) => LadderSystem.NatureOf(judge) switch
+    {
+        "upright" => $"{judge.Name} is upright, and would refuse and say in open court what you offered. It costs {Money.Credits(LadderSystem.BribeCredits)} of your own.",
+        "known to be for sale" => $"{judge.Name} is known to be for sale, and would take it. A bought ruling comes out one time in three. It costs {Money.Credits(LadderSystem.BribeCredits)} of your own.",
+        _ => $"{judge.Name} might take it, if {Pronoun.He(judge)} {Pronoun.Verb(judge, "do", "does")} not think ill of you. It costs {Money.Credits(LadderSystem.BribeCredits)} of your own."
+    };
+}

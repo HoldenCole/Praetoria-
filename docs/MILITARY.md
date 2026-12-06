@@ -1372,6 +1372,22 @@ From the round 1 persona reports (brief F): a rich house at peace had nothing mi
 - **A fleet academy**: the house's fleets recover 5 more readiness a year (both places readiness recovers in `FleetSystem`), and each of
   its admirals gains a point of tactics a year, up to 8.
 
+## Pacts between houses (round 2 of the persona loop, E-11)
+
+**A marriage that binds** (`HousePacts.MarriageBar`): a house whose head, or one of the head's close kin (a parent, a child, a brother
+or sister), is married to one of the player's house does not declare war on the player's house while the marriage stands. It is said
+on the marriage's terms (the treaty confirm and the leave to marry: "While the marriage stands, House Lyle will not make war on your
+house") and on the house's page.
+
+**A defensive pact** (`HousePacts`, `PactCommand`), offered from a house's page under Dealings to a house whose head thinks +25 of the
+player or better: 1 influence, for ten years, one pact a house. When either house is attacked, or goes to war rather than give up a
+world or a province it was asked for, the other is asked to join. A house of the Reach joins when its head thinks +10 or better of the
+defender's and it has a third of the aggressor's hulls, with no truce binding it; the player is asked in the year's reports ("House
+Lyle Calls on the Pact": keep it, and the house is at war for its ally; refuse, or leave it to the year's end, and the pact is broken
+and the ally's head thinks 30 worse of you). A war joined by a pact says so in its sides ("for House Lyle, by your pact", `War.ForAlly`).
+A war on one's own partner ends the pact. Houses of the Reach make pacts among themselves the same way (one year in six, two houses
+whose heads think +25 of each other), so a war may draw in a third house. A pact shows on both houses' pages, and spies read it.
+
 ## Still to come
 Stage 2: the Military screen's stance, loadout, style, supply and loyalty controls; the battle brief in the outliner;
 supply shading on the map; a dozen situations. Then the Republic's parties, consuls and generals (docs/REPUBLIC.md) and

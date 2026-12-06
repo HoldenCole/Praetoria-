@@ -78,7 +78,7 @@ public static partial class TurnStages
         "end:ambitions" => "ambitions",
         "end:npc" => "houses",
         "end:lapse" or "end:edicts" or "end:locallaw" or "end:senate" or "end:policy" => "senate",
-        "end:service" or "end:caesar" or "end:charges" or "end:polities" or "end:ladder" => "offices",
+        "end:service" or "end:caesar" or "end:charges" or "end:polities" or "end:ladder" or "end:opposition" => "offices",
         "end:life" or "end:throne" or "end:emergency" or "end:feud" => "life",
         "end:wealth" => "wealth",
         "end:education" => "education",

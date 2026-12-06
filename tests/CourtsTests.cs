@@ -69,12 +69,15 @@ public class CourtsTests
         var (tc, w, me, mine, ctx) = Start(); var others = Others(w, mine); w.Magistrates.Clear(); w.OfficeRecord.Clear();
         var thief = Person(w, others[0], "thief"); var judge = Person(w, others[1], "judge", "Just"); Sit(w, judge, LadderSystem.Praetor); var wronged = others[2];
         var deed = Deed(w, thief, LadderSystem.TookGift, LadderSystem.Praetor, wronged.Id);
-        others[0].Treasury.Credits = 50; int legit = others[0].Legitimacy, mineLegit = mine.Legitimacy, got = wronged.Treasury.Credits, trust = LadderSystem.Trust(w); w.PoolsFor(me.Id).Influence = 5;
+        others[0].Treasury.Credits = 50; int legit = others[0].Legitimacy, mineLegit = mine.Legitimacy, got = mine.Treasury.Credits, trust = LadderSystem.Trust(w); w.PoolsFor(me.Id).Influence = 5;
         var (guilty, why) = LadderSystem.Verdict(w, deed, mine.Id, judge); Assert.True(guilty); Assert.Contains("upright", why);
         Assert.True(tc.Executor.TryExecute(new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deed.Id, Offices), ctx));
+        // a trial at the year's end, not a verdict on the click (round 2, E-05)
+        var trial = Assert.Single(w.Indictments); Assert.Equal(w.Turn, trial.HearTurn); Assert.False(deed.Answered); LadderSystem.HearDue(w, Offices);
         Assert.Equal(5 - LadderSystem.ProsecuteInfluence, w.PoolsFor(me.Id).Influence); Assert.True(deed.Answered);
         Assert.Equal(w.Turn + LadderSystem.BarYears, w.Counter(LadderSystem.BarredKey(thief.Id))); Assert.True(LadderSystem.Tainted(w, others[0].Id));
-        Assert.Equal(legit - LadderSystem.ConvictLegitimacy, others[0].Legitimacy); Assert.Equal(50 - LadderSystem.FineCredits, others[0].Treasury.Credits); Assert.Equal(got + LadderSystem.FineCredits, wronged.Treasury.Credits);
+        // the fine goes to the house that brought the charge (round 2, E-06)
+        Assert.Equal(legit - LadderSystem.ConvictLegitimacy, others[0].Legitimacy); Assert.Equal(50 - LadderSystem.FineCredits - (trial.DefenceHired > 0 ? LadderSystem.HireCredits : 0), others[0].Treasury.Credits); Assert.Equal(got + LadderSystem.FineCredits, mine.Treasury.Credits);
         Assert.Equal(Math.Min(100, mineLegit + 2), mine.Legitimacy); Assert.True(LadderSystem.Trust(w) >= trust); Assert.True(w.HasFlag(LadderSystem.ProsecutionWonFlag));
         // not heard twice, and one charge a year
         Assert.False(tc.Executor.TryExecute(new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deed.Id, Offices), ctx));
@@ -90,7 +93,7 @@ public class CourtsTests
         w.Relationship(Economy.HeadOf(w, others[1])!.Id, Economy.HeadOf(w, others[0])!.Id).Disposition = 40;
         var deed = Deed(w, thief); Assert.False(LadderSystem.Verdict(w, deed, mine.Id, judge).guilty);
         int legit = mine.Legitimacy, trust = LadderSystem.Trust(w); w.PoolsFor(me.Id).Influence = 5;
-        Assert.True(tc.Executor.TryExecute(new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deed.Id, Offices), ctx));
+        Assert.True(tc.Executor.TryExecute(new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deed.Id, Offices), ctx)); LadderSystem.HearDue(w, Offices);
         Assert.False(w.WorldCounters.ContainsKey(LadderSystem.BarredKey(thief.Id))); Assert.Equal(legit - 1, mine.Legitimacy); Assert.Equal(trust - 1, LadderSystem.Trust(w));
         Assert.True(w.HasFlag(LadderSystem.ProsecutionLostFlag)); Fires(w, "the_court_lets_them_go");
         // one known to be for sale: the richer house has the verdict

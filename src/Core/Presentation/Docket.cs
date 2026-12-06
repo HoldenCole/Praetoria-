@@ -32,7 +32,7 @@ public static class Docket
         foreach (var c in LadderSystem.ChargesOn(w, houseId))
         {
             var d = LadderSystem.DeedOf(w, c); var who = w.Char(c.AccusedId); var judge = LadderSystem.JudgeOf(w, c); var pleader = LadderSystem.PleaderOf(w, c); if (d == null || who == null) continue;
-            string leans = judge != null ? LadderSystem.Verdict(w, d, c.AccuserId, judge, LadderSystem.DefenceOf(w, pleader)).why : "";
+            string leans = judge != null ? LadderSystem.Verdict(w, d, c.AccuserId, judge, LadderSystem.DefenceAt(w, c), LadderSystem.ProsecutionEdge(c)).why : "";   // with what either side hired or gathered (E-05)
             list.Add(new DocketEntry(Charge, c.Id, $"{w.House(c.AccuserId)?.Name ?? "A house"} charges {who.Name}", "that " + (who.Sex == "female" ? "she " : who.Sex == "male" ? "he " : "they ") + LadderSystem.DeedSays(w, offices, d), LadderSystem.FineCredits,
                 judge?.Name ?? "no praetor who sits", leans, LadderSystem.ConvictionSays(w, who), LadderSystem.HeardSays(w, c.Turn), pleader?.Name ?? "", c.AccuserId, false));
         }

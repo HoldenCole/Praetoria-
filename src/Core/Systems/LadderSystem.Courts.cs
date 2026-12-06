@@ -76,7 +76,8 @@ public static partial class LadderSystem
     /// <param name="defence">The law and oratory of whoever answers it. Left out, the accused's house is taken to send its best, as
     /// it does when a charge is heard the year it is brought; a charge that waited a year (docs/LADDER.md, "The docket") is answered
     /// only by whoever was sent, and by nobody if nobody was.</param>
-    public static (bool guilty, string why) Verdict(World w, OfficeDeed d, string accuserHouseId, Character judge, int? defence = null)
+    /// <param name="prosecution">What the prosecution brings beyond its best pleader: an advocate hired, witnesses gathered (E-05).</param>
+    public static (bool guilty, string why) Verdict(World w, OfficeDeed d, string accuserHouseId, Character judge, int? defence = null, int prosecution = 0)
     {
         bool honest = judge.NatureTraits.Contains("Honorable") || judge.NatureTraits.Contains("Just");
         if (honest) return (true, "upright, and will go by the record");
@@ -86,7 +87,7 @@ public static partial class LadderSystem
         bool grasping = judge.NatureTraits.Contains("Ruthless") || judge.NatureTraits.Contains("Cruel") || judge.Ambition == "amass_a_fortune";
         bool held = grasping && defence >= AdvocateHolds;   // one for sale does not dare sell it in open court against such a pleader
         if (grasping && !held) return ((accuser?.Treasury.Credits ?? 0) >= (accused?.Treasury.Credits ?? 0), "known to be for sale, and will find for " + RicherHouse(accuser, accused));
-        int plead = Craft(Advocate(w, accuserHouseId)), defend = defence ?? Craft(Advocate(w, d.HouseId));
+        int plead = Craft(Advocate(w, accuserHouseId)) + prosecution, defend = defence ?? Craft(Advocate(w, d.HouseId));
         return (40 + EdictSystem.CourtLean(w) + plead * 6 - defend * 4 > (int)(Hash(d.Id + ":verdict") % 100), held ? "neither free to sell it against such a pleader nor a friend: it will go by who pleads better" : "neither upright nor a friend: it will go by who pleads better");
     }
 
@@ -114,7 +115,8 @@ public static partial class LadderSystem
     {
         var accuser = w.House(head.HouseId)!; var who = w.Char(d.CharacterId)!; var accused = w.House(d.HouseId);
         var defender = held != null ? PleaderOf(w, held) : null;
-        var (guilty, why) = Verdict(w, d, accuser.Id, judge, held != null ? DefenceOf(w, defender) : null); bool bent = !guilty && !why.StartsWith("neither", StringComparison.Ordinal);
+        if (held != null) AiLeans(w, held, judge);   // a house of the Reach against the player's leans on the praetor before the verdict, if it can (E-05)
+        var (guilty, why) = Verdict(w, d, accuser.Id, judge, held != null ? DefenceAt(w, held) : null, held != null ? ProsecutionEdge(held) : 0); bool bent = !guilty && !why.StartsWith("neither", StringComparison.Ordinal);
         d.Answered = true; if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
         var mine = w.Protagonist; bool ours = mine != null && accuser.Id == mine.HouseId, theirs = mine != null && d.HouseId == mine.HouseId;
         var pleader = Advocate(w, accuser.Id) ?? head;
@@ -127,7 +129,10 @@ public static partial class LadderSystem
             if (defender != null && HouseholdSystem.IsAdvocateOf(w, d.HouseId, defender.Id)) HouseholdSystem.AdvocateHeard(w, !guilty);
             if (defender != null && !guilty) LifeSystem.Note(w, defender, "office", defender.Id == who.Id ? "Answered a charge in open court, and was let go." : $"Answered the charge against {who.Name}, and {Pronoun.He(who)} {Pronoun.Was(who)} let go.");
             if (!guilty && defender?.Id != who.Id) LifeSystem.Note(w, who, "office", $"Was charged by {accuser.Name} with what {Pronoun.He(who)} did in office, and let go.");
-            if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
+            if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
+            // the player's own charge, heard at the year's end (E-05): what came of it, and what the other side did
+            else if (ours) w.Tell(guilty ? "good" : "warn", (guilty ? $"{judge.Name}, praetor, finds your charge against {who.Name} of {accused?.Name} proved. {accused?.Name} pays you {pays}" : $"{judge.Name}, praetor, lets {who.Name} of {accused?.Name} go: your charge is not proved")
+                + (held.DefenceDid.Length > 0 ? $". {accused?.Name} {held.DefenceDid}" : ""), "senate:ladder", who.Id);
         }
         if (guilty)
         {
@@ -137,17 +142,16 @@ public static partial class LadderSystem
             if (accused != null)
             {
                 LegitimacyBook.Move(w, accused, -ConvictLegitimacy, LegitimacyBook.Courts, "Convicted of what one of the house did in office");
-                accused.Treasury.Credits -= fine; Presentation.TurnStages.Note(w, accused, $"The fine for what {who.Name} did in office, by order of the court", -fine);
-                var finedTo = w.House(d.AgainstId) is { } wronged ? wronged : RegionSystem.CapitalHolder(w) is { } chair && chair.Id != accused.Id ? chair : null;
-                if (finedTo != null) { finedTo.Treasury.Credits += fine; Presentation.TurnStages.Note(w, finedTo, $"The fine {accused.Name} paid by order of the court", fine); }
+                // the fine goes to the house that brought the charge, and both books name it (the persona playtest, round 2, E-06: "its money never arrives")
+                PayFine(w, accused, accuser, who, fine);
                 Judged(w, judge.Name, accuser.Id, accused.Id, fine, null, $"{who.Name} {DeedSays(w, offices, d)}, and it was found proved", "charge", set: FineCredits);
             }
-            LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -25, RegardBook.Suit);
+            LegitimacyBook.Move(w, accuser, 2, LegitimacyBook.Courts, "A prosecution won"); PolicySystem.Sway(w, accuser.Id, "commons", 2); MoveTrust(w, 1); Shift(w, accused, accuser, -ProvedRegard, RegardBook.Suit);
             bool election = d.What == BoughtElection;
             who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, election ? "Was convicted of buying an election." : d.What == ReachPeace.Deed ? "Was convicted of breaking the Senate's peace." : $"Was convicted of what {Pronoun.He(who)} did in office."); LifeSystem.Note(w, pleader, "office", $"Prosecuted {who.Name} and won.");
             if (ours)
             {
-                Mark(w, ProsecutionWonFlag);
+                Mark(w, ProsecutionWonFlag); MarkReply(w, who);   // one the player had convicted answers it once, in time (E-10)
                 // the report of it names who, and of which house (the persona playtest, B-19)
                 Presentation.Said.Keep(w, Presentation.Said.ChargeProved, accused != null ? $"{who.Name} of {accused.Name}" : who.Name);
                 Presentation.Said.Keep(w, Presentation.Said.ChargeProvedWho, who.Name);
@@ -162,7 +166,7 @@ public static partial class LadderSystem
         }
         else
         {
-            LegitimacyBook.Move(w, accuser, -1, LegitimacyBook.Courts, "A prosecution lost"); Shift(w, accused, accuser, -15, RegardBook.Suit); if (bent) MoveTrust(w, -1);
+            LegitimacyBook.Move(w, accuser, -1, LegitimacyBook.Courts, "A prosecution lost"); Shift(w, accused, accuser, -LetGoRegard, RegardBook.Suit); if (bent) MoveTrust(w, -1);
             if (ours) Mark(w, ProsecutionLostFlag); if (theirs) Mark(w, KinAcquittedFlag);
             w.Log($"{charges} {judge.Name}, praetor, lets {who.Name} go{(bent ? ", and it is understood why" : "")}.");
         }

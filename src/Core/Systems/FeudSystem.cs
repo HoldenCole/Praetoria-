@@ -34,6 +34,21 @@ public static class FeudSystem
     public static IEnumerable<BloodFeud> Open(World w) => w.Feuds.Where(f => f.Open);
     /// <summary>Is there blood between these two houses, either way?</summary>
     public static bool Between(World w, string a, string b) => a != b && w.Feuds.Any(f => f.Open && (f.WrongedId == a && f.OwingId == b || f.WrongedId == b && f.OwingId == a));
+    /// <summary>The world flag a start of the player's own making sets for the house chosen as the rival (Creation/CustomCharacter), with its id.</summary>
+    public const string ChosenRivalFlag = "chosen_rival:";
+    /// <summary>Regard at or below which one is the other's enemy, and so a rival in a report's words.</summary>
+    public const int RivalAt = -50;
+    /// <summary>Is <paramref name="who"/> a rival the game has made for <paramref name="me"/>: of the rival house chosen at the start, an enemy
+    /// (either thinks <see cref="RivalAt"/> or worse of the other), of a house with blood between it and yours, or the rival in a suit of your
+    /// house's? A report says "your rival" only of these; anyone else is "of House X" (persona playtest round 2, E-12).</summary>
+    public static bool IsRival(World w, Character? me, Character? who)
+    {
+        if (me == null || who == null || who.Id == me.Id) return false;
+        if (who.HouseId != me.HouseId && w.HasFlag(ChosenRivalFlag + who.HouseId)) return true;
+        if (Opinion.Of(w, me, who) <= RivalAt || Opinion.Of(w, who, me) <= RivalAt) return true;
+        if (Between(w, me.HouseId, who.HouseId)) return true;
+        return w.Courtships.Any(c => c.RivalId == who.Id && w.Char(c.SuitorId)?.HouseId == me.HouseId);
+    }
     /// <summary>How a house leans on a motion moved by a house it has blood with.</summary>
     public static int Lean(World w, string voterHouseId, string proposerHouseId) => Between(w, voterHouseId, proposerHouseId) ? -LeanBy : 0;
     /// <summary>The one a debt is held against now: whoever did it while they live, then the head of their house.</summary>
@@ -57,10 +72,14 @@ public static class FeudSystem
     /// blood or a war with the killer's, or whose head already thinks very ill of them, needs no proof.</summary>
     public static bool Traced(World w, Character victim, Character killer)
     {
-        if (Between(w, victim.HouseId, killer.HouseId) || w.AtWar(victim.HouseId, killer.HouseId)) return true;
-        if (Head(w, victim.HouseId) is { } head && (w.GetRelationship(head.Id, killer.Id)?.Disposition ?? 0) <= SuspectAt) return true;
+        if (HasCause(w, victim, killer)) return true;
         return Hash($"trace:{victim.Id}:{killer.Id}:{w.Turn}") / 7 % TracedOneIn == 0;
     }
+    /// <summary>The victim's house has cause to lay it at the killer's door without proof: blood or a war between them, or a head who already
+    /// thinks very ill of the killer.</summary>
+    public static bool HasCause(World w, Character victim, Character killer) =>
+        Between(w, victim.HouseId, killer.HouseId) || w.AtWar(victim.HouseId, killer.HouseId)
+        || Head(w, victim.HouseId) is { } head && (w.GetRelationship(head.Id, killer.Id)?.Disposition ?? 0) <= SuspectAt;
 
     /// <summary>A commander dead in battle is war, and forgotten at the peace, unless they were the head of their house or the head's near
     /// blood: that is remembered.</summary>

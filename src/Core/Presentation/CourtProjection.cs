@@ -649,7 +649,7 @@ public static class CourtProjection
                         actions.Add(new Option("marry:" + s.Id, $"Propose {(s.Id == p.Id ? "yourself" : s.Name)} ⚭ {c.Name} by treaty  (2 influence)", pm.Refusal(ctx)));
                     }
                     var kill = new AssassinateCommand(p.Id, c.Id, content.Friction);
-                    actions.Add(new Option("assassinate", $"Arrange an accident  (2 agents · {AssassinateCommand.Odds(w, p, c):P0})", kill.CanExecute(ctx) ? null : "unreachable, or no agents"));
+                    actions.Add(new Option("assassinate", $"Arrange an accident  (2 agents · {AssassinateCommand.OddsSays(w, p, c)})", kill.CanExecute(ctx) ? null : "unreachable, or no agents"));
                 }
                 return new ConnectionLine(c.Id, c.Name, w.House(c.HouseId)?.Name ?? c.HouseId, content.Careers.RankName(c.CareerTrack, c.CareerRank, w.Era) ?? (c.Age < DynastySystem.AgeOfMajority ? $"child, {c.Age}" : $"{c.Age}, untitled"), d, BondName(rel),
                     c.Flags.Where(f => !f.StartsWith("background:")).OrderBy(f => f, StringComparer.Ordinal).ToList(), d < -20, actions);
