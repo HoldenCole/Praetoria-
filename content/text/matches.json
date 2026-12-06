@@ -11,6 +11,15 @@
       }
     },
     {
+      "id": "the_patron_speaks_for_your_suit",
+      "title": "The Patron Speaks for Your Suit",
+      "body": "The patron has heard that you have been courting {match.name} of {match.house}, and that {match.his} family has not said yes. A house with no heir is a poor investment, and the patron's patience with long courtships is short. {match.house} owes the patron a courtesy: a word over dinner, and the family's yes is yours within the year. The match would be made, and everyone would know who made it.",
+      "choices": {
+        "let_the_patron_speak": "Let the patron speak for you.",
+        "win_it_yourself": "Thank the patron: the suit is yours to win."
+      }
+    },
+    {
       "id": "a_match_is_proposed",
       "title": "A Match Is Proposed",
       "body": "A go-between calls with a proposal: {match.name} of {match.house}. The families are of a kind that can sit at one table, the ages suit, and there is no blood between them. You are unmarried, and a house whose head has no heir is one illness from its end.",

@@ -284,6 +284,8 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 .lm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: .8rem; padding: .3333rem 0; border-bottom: 1px solid rgba(255,255,255,.05); }
 .lm-row[title] { cursor: help; }
 .lm-k { min-width: 0; } .lm-k small { color: var(--ink-mute); font-size: .8667rem; margin-left: .4rem; }
+/* a deed under a reason (a slight, a visit): what was done, with its year, on its own line under the cause (the persona playtest, round 1, I-04) */
+.lm-k small.rg-deed { display: block; margin: .1rem 0 0; font-style: italic; color: var(--ink-dim); white-space: normal; }
 .lm-v { font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; }
 .lm-ends .lm-k { color: var(--ink-dim); } .lm-sum { box-shadow: inset 0 1px 0 rgba(201,162,74,.35); border-bottom: 0; } .lm-sum .lm-v { color: var(--brass-hi); font-size: 1rem; }
 .lm-hd { margin: .6667rem 0 .1333rem; font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
@@ -457,3 +459,18 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-win .ui-tabs[data-n="6"] { gap: .1333rem; padding-right: 1.2rem; }
 @container tabs (max-width: 52rem) { .hs-win .ui-tabs[data-n="6"] .ui-tab { padding: 0 .6rem; gap: .4rem; } }
 @container tabs (max-width: 44rem) { .hs-win .ui-tabs[data-n="6"] .ui-tab > .icon { display: none; } }
+
+/* Fill the empty posts (FillPostsBox.razor; the persona playtest, round 1, I-15): one row a post, the proposed person's face, a select */
+.fill-box .fill-lede { margin: 0 0 .6rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
+.fill-box .fill-post { margin: 0 0 .2667rem; }
+.fill-box .fill-why { display: block; margin-top: .1333rem; }
+.fill-box .fill-pick { min-width: 15rem; }
+
+/* Schemes on a person's card (SchemesPanel.razor; the persona playtest, round 1, I-18) */
+.pc .pc-tabs { margin: .6rem 0 .4rem; }
+.sch { display: flex; flex-direction: column; gap: .4rem; margin: .4rem 0 .8rem; }
+.sch .sch-lede { margin: 0 0 .2rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); } .sch .sch-lede b { color: var(--ink); font-weight: 600; }
+.sch .sch-sec { margin: .6rem 0 .1333rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.sch .sch-ic { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; }
+.sch .sch-opt.no { opacity: .78; }
+.sch .sch-knife { border-top: 1px dashed rgba(224, 85, 63, .35); padding-top: .2667rem; }

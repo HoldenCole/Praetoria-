@@ -970,12 +970,13 @@ public partial class VotePromisesTests
     {
         var (g0, theirs0, m0) = Pledged();
         Assert.Equal(1, m0.Votes[g0.Mine.Id]);   // your vote declared for it, however your house leans
-        Assert.True(g0.Told($"You gave {theirs0.Name} your word: your vote on its motion is declared for it. Keep it at the count and {theirs0.Name} owes you a favour, and its head thinks +3 of you; change it and its head thinks −15 of you, and the house takes no pledge of yours for 8 years."));
+        // the world changed (round 1, people and marriage, I-01): a word kept is worth more, so the sum is read from the rule
+        Assert.True(g0.Told($"You gave {theirs0.Name} your word: your vote on its motion is declared for it. Keep it at the count and {theirs0.Name} owes you a favour, and its head thinks {DealingsSystem.PledgeKeptRegard:+0;−0;0} of you; change it and its head thinks −15 of you, and the house takes no pledge of yours for 8 years."));
         var g = Reload(g0); var theirs = g.W.House(theirs0.Id)!; var m = g.W.Motions.First(x => x.Id == m0.Id);
         int before = g.Regard(theirs); Session(g);
         Assert.Equal(1, m.Votes[g.Mine.Id]); Assert.Equal(ForWeight(g, m), m.ForWeight);   // cast and counted
         Assert.Equal(before + DealingsSystem.PledgeKeptRegard, g.Regard(theirs)); Assert.True(WealthSystem.FavourOwed(g.W, theirs.Id, g.Mine.Id));
-        Assert.True(g.Told($"You voted as you gave {theirs.Name} your word you would. Its head thinks +3 of you, and it owes your house a favour."));
+        Assert.True(g.Told($"You voted as you gave {theirs.Name} your word you would. Its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you, and it owes your house a favour."));
         // the favour it owes is a vote: it votes for your next motion, however it leans
         Only(g); var levy = IMove(g); HardAgainst(g, levy, theirs); Assert.True(g.Senate.Owes(g.W, levy, theirs.Id));
     }
@@ -1614,7 +1615,8 @@ public partial class VotePromisesTests
         var m = g.Senate.Add(g.W, mover.Id, "levy", ""); Only(g, m); Leans(g, m, leader, 3); IVote(g, m, 1);
         int regard = g.Regard(leader); g.W.News.Clear(); Session(g);
         Assert.Equal(1, m.Votes[g.Mine.Id]); Assert.True(g.Told($"You kept your word to {leader.Name}: your house was on its feet at the vote."));
-        Assert.Equal(regard, g.Regard(leader)); Assert.Equal(0, g.W.Counter(VoteMarks.StandKey(leader.Id)));
+        // the world changed (round 1, people and marriage, I-01): a vote with the bench is a point of lasting regard with its leader
+        Assert.Equal(regard + LastingRegard.BenchGain, g.Regard(leader)); Assert.Equal(0, g.W.Counter(VoteMarks.StandKey(leader.Id)));
     }
 
     [Fact]
@@ -2106,7 +2108,7 @@ public partial class VotePromisesTests
         YearOf(g, from - 1); Assert.True(g.Told($"From next year the chamber will hear the repeal of"));
         g.W.Turn = from; int regard = g.Regard(theirs); var move = RepealOf(g, law, act);
         Assert.True(g.Do(move), move.Refusal(g.Ctx));
-        Assert.Equal(regard + DealingsSystem.PledgeKeptRegard, g.Regard(theirs)); Assert.True(g.Told($"as you promised {theirs.Name}: its head thinks +3 of you"));
+        Assert.Equal(regard + DealingsSystem.PledgeKeptRegard, g.Regard(theirs)); Assert.True(g.Told($"as you promised {theirs.Name}: its head thinks {DealingsSystem.PledgeKeptRegard:+0;-0} of you"));   // the world changed (round 1, I-01): a word kept is worth more
         Assert.Single(DealingsSystem.Remembered(g.W, DealingsSystem.PledgeKeptKind, g.Mine.Id, theirs.Id));
         Assert.DoesNotContain(g.W.WorldCounters.Keys, k => k.StartsWith(VoteMarks.RepealPrefix, StringComparison.Ordinal));
         YearOf(g, from + VoteMarks.RepealYears); Assert.Equal(regard + DealingsSystem.PledgeKeptRegard, g.Regard(theirs));   // nothing more is asked of you

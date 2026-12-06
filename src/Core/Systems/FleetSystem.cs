@@ -630,7 +630,7 @@ public sealed partial class FleetSystem
         {
             w.WorldCounters[IncursionsCounter] = w.Counter(IncursionsCounter) + 1;
             w.WorldFlags.Add(IncursionFlag(owner));
-            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}, in {w.House(owner)?.Name ?? owner}'s space.");
+            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}, in {Counted.Whose(w.House(owner)?.Name ?? owner)} space.");
             if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{Commands.FleetNames.Whose(w, f)} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
         }
         else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}.");

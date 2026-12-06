@@ -148,6 +148,9 @@ public class FirstStepsTests
         Assert.DoesNotContain(w.Motions, m => m.Open);   // nothing is before the Senate in year 1: the step says why it waits
         Assert.Equal(Cat.NotYet["vote"], Step(w, "vote").NotYet);
         NextYear(tc);
+        // the world changed (round 1, people and marriage): the year's draws moved, and on this seed the old lion may die in the first
+        // year; the vote is cast by whoever heads the house now, as the player would
+        p = w.Protagonist!;
         var motion = w.Motions.First(m => m.Open);
         Assert.Null(Step(w, "vote").NotYet); Assert.False(Step(w, "vote").Done);
         Assert.True(Run(tc, new VoteCommand(p.Id, motion.Id, 1)));

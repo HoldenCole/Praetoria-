@@ -1,0 +1,129 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@* Find a person (the persona playtest, round 1, I-17: "a character finder ... to look for a spouse, a governor or an admiral across the
+   Reach"; docs/LIFE.md, "Finding a person"). A box over the game, opened from the Dynasty window and from the match list. Filters at the
+   head (sex, house, age from and to, unmarried, a skill above a mark, a trait, what they think of you, the post they hold, and a name), three
+   ready searches (a spouse, a governor, an admiral), and the shared table (docs/VISUAL_SYSTEM.md 4.13) of everyone found, sortable by each
+   column: the face and name, the age, the house, the skill, what they think of you, the post they hold, and whom they are wed to. A row
+   chosen docks its actions in the order bar: open the person's card, court them for one of the house, or name one of your own to a post.
+   The rows are Core's Finder. data-finder, data-finder-row and data-finder-act are what tools/browser reads. Styles in css/win/dynasty.css,
+   under .finder. *@
+@{
+    var w = G.World!; var c = G.Content!; var p = w.Protagonist!; string pid = p.Id; var mine = w.House(p.HouseId)!;
+    var rows = Finder.Find(w, c, _q);
+    var sorted = _sort.Order(rows, (r, k) => k switch { "name" => r.Name, "age" => r.Age, "house" => r.HouseName, "skill" => r.Skill, "regard" => r.Regard, "office" => r.Office.Length > 0 ? r.Office : null, "wed" => r.Spouse.Length > 0 ? r.Spouse : null, _ => r.Skill }).ToList();
+    var shown = sorted.Take(_all ? 400 : 40).ToList();
+    var pick = _pick != null ? rows.FirstOrDefault(r => r.Id == _pick) : null;
+    var houses = new List<Select.Option> { new("", "Any house") }; houses.AddRange(w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderByDescending(h => h.Id == mine.Id).ThenBy(h => h.Name, StringComparer.Ordinal).Select(h => new Select.Option(h.Id, h.Name, h.Id == mine.Id ? "your house" : "")));
+    var skills = new List<Select.Option> { new("", "Best skill") }; skills.AddRange(EducationSystem.All.Select(s => new Select.Option(s, CharacterScreen.Cap(s))));
+    var traits = new List<Select.Option> { new("", "Any trait") }; traits.AddRange(Finder.Traits(c).Select(t => new Select.Option(t.id, t.name)));
+    var regards = Finder.Regards.Select(r => new Select.Option(r.at.ToString(), r.name)).ToList();
+    var offices = Finder.Offices.Select(o => new Select.Option(o.key, o.name)).ToList();
+    var sexes = new List<Select.Option> { new("", "Either sex"), new("female", "Women"), new("male", "Men") };
+    string skillHead = _q.Skill.Length > 0 ? CharacterScreen.Cap(_q.Skill) : "Best skill";
+}
+<Box data-finder="@rows.Count" BoxClass="finder" Glyph="spyglass" Kicker="Dynasty · across the Reach" Title="Find a person" Width="min(68rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
+    <ChildContent>
+        <div class="fd-ready">
+            <span class="fd-k">Look for</span>
+            <Link Label="A spouse" Tip="Unmarried and unpromised, of the other sex from you, between 16 and 40" OnClick="Spouse" data-finder-ready="spouse" />
+            <Link Label="A governor" Tip="Of your house, best at administration" OnClick='() => Ready("administration", mine.Id)' data-finder-ready="governor" />
+            <Link Label="An admiral" Tip="Of your house, best at tactics" OnClick='() => Ready("tactics", mine.Id)' data-finder-ready="admiral" />
+            <Link Label="A friend in the Reach" Tip="Anyone who thinks well of you, 50 or more" OnClick="() => { _q = new FinderQuery(RegardAbove: 50); _pick = null; }" data-finder-ready="friend" />
+            <span class="fd-sp"></span>
+            <Link Label="Clear the filters" Tip="Everyone known in the Reach" OnClick="() => { _q = new FinderQuery(); _pick = null; }" data-finder-clear="1" />
+        </div>
+        <div class="fd-filters">
+            <Select Value="@_q.Sex" Options="@sexes" Pick="finder-sex" Tip="Sex" OnChange="v => Set(_q with { Sex = v })" />
+            <Select Value="@_q.HouseId" Options="@houses" Pick="finder-house" Tip="House" OnChange="v => Set(_q with { HouseId = v })" />
+            <Stepper Value="_q.AgeMin" Min="0" Max="@_q.AgeMax" Step="2" Label="Age from" Tip="The youngest to find" OnChange="v => Set(_q with { AgeMin = v })" data-finder-age-min="1" />
+            <Stepper Value="_q.AgeMax" Min="@_q.AgeMin" Max="120" Step="2" Label="to" Tip="The oldest to find" OnChange="v => Set(_q with { AgeMax = v })" data-finder-age-max="1" />
+            <Check Value="_q.Unmarried" Label="Unmarried" Tip="Neither wed nor promised" OnChange="v => Set(_q with { Unmarried = v })" />
+            <Select Value="@_q.Skill" Options="@skills" Pick="finder-skill" Tip="The skill to look at, and to sort by" OnChange="v => Set(_q with { Skill = v })" />
+            <Stepper Value="_q.SkillAbove" Min="0" Max="9" Label="above" Tip="The skill above this mark" OnChange="v => Set(_q with { SkillAbove = v })" data-finder-skill-above="1" />
+            <Select Value="@_q.Trait" Options="@traits" Pick="finder-trait" Tip="A trait they have" OnChange="v => Set(_q with { Trait = v })" />
+            <Select Value="@_q.RegardAbove.ToString()" Options="@regards" Pick="finder-regard" Tip="What they think of you, at least" OnChange="v => Set(_q with { RegardAbove = int.TryParse(v, out int n) ? n : Finder.AnyRegard })" />
+            <Select Value="@_q.Office" Options="@offices" Pick="finder-office" Tip="The post or office they hold" OnChange="v => Set(_q with { Office = v })" />
+        </div>
+        <p class="fd-count" data-finder-count="@rows.Count">@(rows.Count == 0 ? "Nobody known in the Reach answers to all of that." : $"{(rows.Count == 1 ? "1 person" : $"{rows.Count} people")} found{(rows.Count > shown.Count ? $", the first {shown.Count} shown" : "")}.") Click a row for what can be done.</p>
+        @if (rows.Count == 0)
+        {
+            <EmptyState Icon="spyglass" Text="Loosen a filter, or clear them all." LinkLabel="Clear the filters" OnLink="() => { _q = new FinderQuery(); _pick = null; }" />
+        }
+        else
+        {
+            <DataTable Class="fd-table" data-finder-table="@shown.Count">
+                <Head>
+                    <th @attributes='_sort.Th(this, "name", "Their name", firstDesc: false)'>Person</th>
+                    <th @attributes='_sort.Th(this, "age", "Their age", "num")'>Age</th>
+                    <th @attributes='_sort.Th(this, "house", "Their house", firstDesc: false)'>House</th>
+                    <th @attributes='_sort.Th(this, "skill", _q.Skill.Length > 0 ? "Their " + _q.Skill : "The best of their skills", "num")'>@skillHead</th>
+                    <th @attributes='_sort.Th(this, "regard", "What they think of you", "num")'>Of you</th>
+                    <th @attributes='_sort.Th(this, "office", "The post or office they hold", firstDesc: false)'>Holds</th>
+                    <th @attributes='_sort.Th(this, "wed", "Whom they are wed or promised to", firstDesc: false)'>Wed to</th>
+                </Head>
+                <ChildContent>
+                @foreach (var r in shown)
+                {
+                    string rid = r.Id;
+                    <tr class="fd-row @(r.Id == _pick ? "on" : "") @(r.Yours ? "yours" : "")" data-finder-row="@r.Id" title="@($"{r.Name}, {r.Age}, of {r.HouseName}." + (r.Traits.Length > 0 ? $"\nTraits: {r.Traits}." : "") + "\nClick for what can be done.")" @onclick="() => _pick = rid">
+                        <td class="fd-who"><Portrait Id="@r.Id" Name="@r.Name" Sex="@r.Sex" Age="@r.Age" Accent="@r.Accent" Size="24" Height="28" Opens="false" /><span>@r.Name</span></td>
+                        <td class="num">@r.Age</td>
+                        <td class="ex-td-l">@r.HouseName</td>
+                        <td class="num" title="@(r.BestSkill.Length > 0 ? $"Best at {r.BestSkill}, {r.Best}" : "No training")">@if (_q.Skill.Length == 0 && r.BestSkill.Length > 0) { <i class="fd-sk">@r.BestSkill</i> }@r.Skill</td>
+                        <td class="num @(r.Regard >= 20 ? "ui-up" : r.Regard < 0 ? "ui-down" : "")">@Regard.Signed(r.Regard)</td>
+                        <td class="ex-td-l">@(r.Office.Length > 0 ? r.Office : "·")</td>
+                        <td class="ex-td-l">@(r.Spouse.Length > 0 ? r.Spouse : "·")</td>
+                    </tr>
+                }
+                </ChildContent>
+                <OrderBar>
+                    @if (pick != null && w.Char(pick.Id) is { } who)
+                    {
+                        string wid = who.Id; var suitors = Finder.Suitors(w).Where(s => s.Sex != who.Sex && s.Sex.Length > 0).ToList();
+                        var suitor = suitors.FirstOrDefault(s => s.Id == _suitor) ?? suitors.FirstOrDefault();
+                        var court = suitor != null ? new CourtCommand(pid, suitor.Id, wid) : null; string? noCourt = suitor == null ? "nobody of your house is free to court them" : court!.Refusal(G.Ctx);
+                        var posts = Finder.Posts(w, who);
+                        <span class="ui-order-nm"><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@pick.Accent" Size="24" Height="28" Opens="false" />@who.Name</span>
+                        <span class="ui-order-sp"></span>
+                        <Plate Label="Open the card" Small="true" Icon="you" Tip="@($"[you] {who.Name}\nThe person's card: what they think of you and why, and what may be done for or against them")" OnClick="() => G.ShowProfile(wid)" data-finder-act="card" />
+                        @if (!pick.Yours)
+                        {
+                            @if (suitors.Count > 1) { <Select Value="@(suitor?.Id ?? "")" Options="@(suitors.Select(s => new Select.Option(s.Id, s.Id == pid ? "For yourself" : "For " + s.Name, s.Age + "", s.Id, s.Sex, s.Age, mine.AccentColor)).ToList())" Pick="finder-suitor" Tip="Who of your house would court them" OnChange="v => _suitor = v" /> }
+                            <Plate Label="@(suitor == null || suitor.Id == pid ? "Court them" : "Court them for " + TextRenderer.First(suitor.Name))" Small="true" Icon="marriage" Locked="@(noCourt != null)" Disabled="@(noCourt != null)" Need="@CharacterScreen.Cap(noCourt ?? "")" ShowNeed="false"
+                                   Tip="@($"[marriage] Begin a courtship\n{(noCourt != null ? CharacterScreen.Cap(noCourt) + "." : $"{(suitor!.Id == pid ? "You" : suitor.Name)} begin{(suitor.Id == pid ? "" : "s")} to pay court to {who.Name}. It is followed under Dynasty, Marriages.")}")" OnClick="() => Court(court)" data-finder-act="court" />
+                        }
+                        else if (posts.Count > 0)
+                        {
+                            <Select Value="" Placeholder="Name to a post" Options="@(posts.Select(x => new Select.Option(x.key, x.label, Why(w, c, x.key, wid) is { } no ? "cannot: " + no : "")).ToList())" Pick="finder-post" Tip="Name them to a post of your house: a seat of the council, the governing of a world, the command of a fleet" OnChange="v => Appoint(v, wid)" />
+                        }
+                    }
+                    else { <span class="hu-dim">Click a row: open the person's card, court them, or name one of your house to a post.</span> }
+                </OrderBar>
+            </DataTable>
+            @if (rows.Count > 40) { <div class="dy-more"><Link Label="@(_all ? "Show fewer" : $"Show all {rows.Count}")" OnClick="() => _all = !_all" /></div> }
+        }
+    </ChildContent>
+</Box>
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private FinderQuery _q = new();
+    private readonly TableSort _sort = new("skill", desc: true);
+    private string? _pick; private string _suitor = ""; private bool _all;
+    private void Set(FinderQuery q) { _q = q; _pick = null; }
+    private void Ready(string skill, string house) { _q = new FinderQuery(AgeMin: DynastySystem.AgeOfMajority, HouseId: house, Skill: skill); _sort.Toggle("skill", true); if (!_sort.Desc) _sort.Toggle("skill", true); _pick = null; }
+    private void Spouse()
+    {
+        var p = G.World!.Protagonist!; string other = p.Sex == "male" ? "female" : p.Sex == "female" ? "male" : "";
+        _q = new FinderQuery(AgeMin: DynastySystem.AgeOfMajority, AgeMax: 40, Sex: other, Unmarried: true); _pick = null;
+    }
+    private void Court(CourtCommand? court) { if (court != null && G.Execute(court)) _pick = null; }
+    private string? Why(World w, ContentDatabase c, string key, string personId) => EmptyPosts.FillWith(w, c, key, personId) is { } o ? FillPostsCommand.Why(o, G.Ctx) : "no such post";
+    private void Appoint(string key, string personId)
+    {
+        if (key.Length == 0 || G.World is not { } w || EmptyPosts.FillWith(w, G.Content!, key, personId) is not { } order) return;
+        var no = FillPostsCommand.Why(order, G.Ctx);
+        if (no == null) G.Execute(order);   // one who may not take it carries the reason as its note, and nothing is done
+    }
+}

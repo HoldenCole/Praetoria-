@@ -31,7 +31,7 @@ public sealed class DealingsSystem
     public static string CalledKey(string owerHouseId, string toHouseId) => $"favour_called:{owerHouseId}>{toHouseId}";
 
     // a vote pledged
-    public const int PledgeCares = 4, PledgeLeadTimes = 3, PledgeKeptRegard = 3, PledgeBrokenRegard = 15, PledgeMemoryYears = 8;
+    public const int PledgeCares = 4, PledgeLeadTimes = 3, PledgeKeptRegard = 5, PledgeBrokenRegard = 15, PledgeMemoryYears = 8;
 
     // a threat
     public const int ThreatOdds = PolitySystem.ThreatOdds, ThreatRegard = PolitySystem.ThreatRegard, CowedYears = PolitySystem.PledgeYears, PatronDispleasure = 15, DefiedRegard = 10;
@@ -732,11 +732,12 @@ public sealed class DealingsSystem
     {
         string? mine = w.Protagonist?.HouseId;
         w.Dealings.RemoveAll(d => w.Turn - d.Turn > RememberYears || w.House(d.FromHouseId) == null || w.House(d.ToHouseId) == null);
-        // past the most kept, the oldest go first; but not a broken word on a vote younger than the years it bars another pledge for,
-        // since PledgeRefusal reads it (docs/WEALTH.md: "takes no pledge of yours for eight years")
+        // past the most kept, the oldest go first; but not a word on a vote, broken or kept, younger than the years a broken one bars
+        // another pledge for, since PledgeRefusal reads it (docs/WEALTH.md: "takes no pledge of yours for eight years") and a word kept is
+        // remembered as long (docs/LIFE.md, "Kin by marriage, and loyalty to the bench")
         if (w.Dealings.Count > RememberMost)
         {
-            var drop = w.Dealings.Where(d => !(d.Kind == PledgeBrokenKind && w.Turn - d.Turn < PledgeMemoryYears)).Take(w.Dealings.Count - RememberMost).ToHashSet();
+            var drop = w.Dealings.Where(d => !(d.Kind is PledgeBrokenKind or PledgeKeptKind && w.Turn - d.Turn < PledgeMemoryYears)).Take(w.Dealings.Count - RememberMost).ToHashSet();
             w.Dealings.RemoveAll(drop.Contains);
         }
         // a pledge on a motion that never came to a count is void

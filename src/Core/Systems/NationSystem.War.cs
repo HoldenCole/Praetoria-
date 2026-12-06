@@ -53,7 +53,7 @@ public sealed partial class NationSystem
         if (n.AtWar) { n.ScoreReach += ScoreSack; n.LastBattleTurn = w.Turn; w.WorldCounters[WinsKey(raider, n.Id)] = w.Counter(WinsKey(raider, n.Id)) + 1; }
         Bump(w, SackedCounter, n); Mark(w, raider == w.Protagonist?.HouseId ? "world_sacked_by_us" : "world_sacked", n);
         if (raider != w.Protagonist?.HouseId && w.House(raider) is { } rh && Economy.HeadOf(w, rh) is { Alive: true } rhead) rhead.Flags.Add(SackerChar);   // the head whose fleet came home rich, for the report of it (docs/events/war.md)
-        w.Log($"{w.House(raider)?.Name ?? raider} sacks {h.Name} and goes home with what it carried. The world is still {w.House(h.OwnerId)?.Name ?? h.OwnerId}'s.");
+        w.Log($"{w.House(raider)?.Name ?? raider} sacks {h.Name} and goes home with what it carried. The world is still {Counted.Whose(w.House(h.OwnerId)?.Name ?? h.OwnerId)}.");
     }
 
     // ---- a house's own war ----

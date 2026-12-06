@@ -28,8 +28,11 @@ public static class PersonActs
         int regard = Opinion.Of(w, them.Id, me.Id);
 
         // a visit, or amends
-        var visit = new SeekAllyCommand(pid, them.Id);
-        list.Add(new PersonAct("visit", regard < 0 ? "Make amends" : "Pay a visit", "kind", $"{them.Name} thinks 10 the better of you, and you of {him}. It can be done again while you have influence to spend.", visit.CanExecute(ctx) ? null : "needs 1 influence", visit, "1 influence"));
+        // a visit is worth less each time it is paid again soon, and half to one who hates you (RegardDeeds.VisitWorth): the figure is on the button
+        var visit = new SeekAllyCommand(pid, them.Id); int worth = RegardDeeds.VisitWorth(w, pid, them.Id); string visitWhy = RegardDeeds.VisitWhy(w, pid, them.Id);
+        list.Add(new PersonAct("visit", $"{(regard < 0 ? "Make amends" : "Pay a visit")}: +{worth}", "kind",
+            $"{them.Name} thinks {worth} the better of you, and you of {him}{(visitWhy.Length > 0 ? ": " + visitWhy : "")}. Each visit within {Counted.Years(RegardDeeds.VisitSpan)} of the last is worth less ({string.Join(", ", RegardDeeds.VisitWorths.Select(v => "+" + v))}), and the whole again after {Counted.Years(RegardDeeds.VisitSpan)} with none.",
+            visit.CanExecute(ctx) ? null : "needs 1 influence", visit, "1 influence"));
         if (ours)
         {
             var gift = new WealthCommand(pid, WealthCommand.Gift, them.Id, PurseSum.ToString());
@@ -82,8 +85,9 @@ public static class PersonActs
 
         // the harsh acts
         var slight = new NeedleRivalCommand(pid, them.Id);
-        list.Add(new PersonAct("slight", $"Slight {him}", "harsh", $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}.", slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
-            Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: $"{them.Name} thinks 10 the worse of you, and you 5 the worse of {him}. It costs 1 influence.", AskYes: $"Slight {him}"));
+        string slightSays = $"{them.Name} thinks {NeedleRivalCommand.TheyThink} the worse of you, and you {NeedleRivalCommand.YouThink} the worse of {him}. What you did is written under the reason on both sides, with its year.";
+        list.Add(new PersonAct("slight", $"Slight {him}", "harsh", slightSays, slight.CanExecute(ctx) ? null : "needs 1 influence", slight, "1 influence",
+            Ask: "plain", AskTitle: $"Slight {them.Name}?", AskBody: slightSays + " It costs 1 influence.", AskYes: $"Slight {him}"));
         if (ours && grown)
         {
             bool struck = DisownSystem.IsStruck(them);

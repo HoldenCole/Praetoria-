@@ -31,7 +31,9 @@ public sealed class TrainCommand : ICommand
     private static bool Alive(CommandContext ctx, string id) => ctx.World.Char(id)?.Alive == true;
 }
 
-/// <summary>Undermine a rival. Cost: 1 influence. Effect: sours the rival's view of the actor.</summary>
+/// <summary>Undermine a rival. Cost: 1 influence. Effect: sours the rival's view of the actor, and the actor's of the rival. Each slight is a
+/// deed of its own, drawn from the capital's small cruelties and kept with its year under the note on both sides (RegardDeeds); one that
+/// touches the player's house is written into the chronicle.</summary>
 public sealed class NeedleRivalCommand : ICommand
 {
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Influence] = 1 };
@@ -47,15 +49,22 @@ public sealed class NeedleRivalCommand : ICommand
         ctx.World.Char(_targetId)?.Alive == true &&
         ctx.PoolsOf(ActorId).CanAfford(CostMap);
 
+    public const int TheyThink = 10, YouThink = 5;
+
     public void Execute(CommandContext ctx)
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
-        Systems.RegardBook.Move(ctx.World, _targetId, ActorId, -10, Systems.RegardBook.Slight);
-        Systems.RegardBook.Move(ctx.World, ActorId, _targetId, -5, Systems.RegardBook.Slight);
+        var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
+        string deed = Systems.RegardDeeds.Slight(w, by, to);
+        Systems.RegardBook.Move(w, _targetId, ActorId, -TheyThink, Systems.RegardBook.Slight, ActorId, deed);
+        Systems.RegardBook.Move(w, ActorId, _targetId, -YouThink, Systems.RegardBook.Slight, ActorId, deed);
+        if (Systems.RegardDeeds.Ours(w, by, to)) w.Log(deed);
     }
 }
 
-/// <summary>Court an ally. Cost: 1 influence. Effect: warms disposition both ways.</summary>
+/// <summary>Court an ally, or make amends. Cost: 1 influence. Effect: warms disposition both ways, by less for each visit to the same person
+/// within a few years (RegardDeeds.VisitWorth: +10, +6, +3, +1), and by half to one who hates the visitor. The visit is kept as a deed under
+/// the note on both sides, named for who paid it.</summary>
 public sealed class SeekAllyCommand : ICommand
 {
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Influence] = 1 };
@@ -74,7 +83,11 @@ public sealed class SeekAllyCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
+        var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
+        int worth = Systems.RegardDeeds.VisitWorth(w, ActorId, _targetId);
+        string deed = Systems.RegardDeeds.Visit(w, by, to, amends: Systems.Opinion.Of(w, _targetId, ActorId) < 0);
         foreach (var (a, b) in new[] { (ActorId, _targetId), (_targetId, ActorId) })
-            Systems.RegardBook.Move(ctx.World, a, b, 10, Systems.RegardBook.Visit);
+            Systems.RegardBook.Move(w, a, b, worth, Systems.RegardBook.Visit, ActorId, deed);
+        Systems.RegardDeeds.Visited(w, ActorId, _targetId);
     }
 }

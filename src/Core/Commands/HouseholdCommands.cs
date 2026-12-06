@@ -179,9 +179,11 @@ public sealed class EducationCommand : ICommand
                 return who.Skill(_value) < EducationSystem.Ceiling(who, _value) ? null : "you have gone as far in it as you can";
             case Upbringing:
                 if (who.Age >= EducationSystem.Adult) return "they are grown, and choose for themselves";
+                if (EducationSystem.FosteredIn(w, who) is { } fh) return $"{Pronoun.He(who)} {Pronoun.Is(who)} raised in {fh.Name} until {EducationSystem.Adult}, which sets {Pronoun.His(who)} course";
                 return _value.Length == 0 || EducationSystem.Groups.Contains(_value) ? null : "no such course";
             case Tutor:
                 if (!int.TryParse(_value, out int level) || level is < 0 or > 2) return "no such tutor";
+                if (EducationSystem.FosteredIn(w, who) is { } fh2 && level > 0) return $"{Pronoun.He(who)} {Pronoun.Is(who)} raised in {fh2.Name} until {EducationSystem.Adult}, which keeps {Pronoun.His(who)} tutor";
                 if (who.Age < EducationSystem.SchoolAge) return "too young for lessons";
                 return level == 0 || (w.TreasuryOf(head.Id)?.Credits ?? 0) >= EducationSystem.TutorCost(level) ? null : "the house cannot pay for it";
             default: return "no such thing";

@@ -239,6 +239,8 @@ public sealed class World
     public List<WillSuit> WillSuits { get; set; } = new();
     /// <summary>Courtships under way and suits not yet answered (docs/MARRIAGE.md).</summary>
     public List<Courtship> Courtships { get; set; } = new();
+    /// <summary>Schemes against a person under way, and holds won by them (docs/LIFE.md, "Schemes").</summary>
+    public List<Scheme> Schemes { get; set; } = new();
     /// <summary>Every marriage, with its terms and its warmth (docs/MARRIAGE.md).</summary>
     public List<Marriage> Marriages { get; set; } = new();
     public Marriage? MarriageOf(string characterId) => Marriages.FirstOrDefault(m => m.Has(characterId));

@@ -1,0 +1,74 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@* Schemes against a person (the persona playtest, round 1, I-18; docs/LIFE.md, "Schemes"): the Schemes tab of a person's card. What your
+   agents are doing to them (its kind, how far it has gone as a meter, the years left, the chance it works, of its being traced and of its
+   being found out this year) with a plate to call it off; a hold you have over them with a plate to call it in; then each scheme you
+   could set on them, with what it does, the same three chances, how long it would take and what it costs, and the plate that starts it
+   (SchemeCommand), a refused one locked with why; and the knife, as the harsh acts have it (AssassinateCommand). data-schemes,
+   data-scheme-run, data-scheme-hold, data-scheme-start and data-scheme-knife are what tools/browser reads. Styles in css/win/house.css,
+   under .sch. *@
+@{
+    var w = G.World!; var c = G.Content!; var me = w.Protagonist; var t = w.Char(PersonId);
+}
+@if (me is { Alive: true } && t is { Alive: true } && t.HouseId != me.HouseId)
+{
+    string pid = me.Id, tid = t.Id; var run = SchemeSystem.Against(w, pid, tid); var hold = SchemeSystem.HoldOver(w, pid, tid);
+    int watch = SchemeSystem.Watch(w, t), hand = SchemeSystem.Hand(me), pace = SchemeSystem.Pace(w, me, t);
+    var pools = G.Ctx.PoolsOf(pid);
+    <div class="sch" data-schemes="@tid">
+        <p class="sch-lede">Your agents against @t.Name: your intrigue <b>@hand</b> against the watch @(w.House(t.HouseId)?.Name ?? "their house") keeps, <b>@watch</b> (the best intrigue of its head and its spymaster, and its guard at court). A scheme goes about @pace a year toward 100, as a courtship grows, and comes to its end there. You have @Counted.Agents(pools.Agents) to set on it.</p>
+        @if (run != null)
+        {
+            string sid = run.Id; int left = SchemeSystem.YearsLeft(w, run, me, t);
+            <Row Name="@SchemeSystem.Name(run.Kind)" Class="sch-run" Tip="@SchemeSystem.Does(run.Kind, t)" data-scheme-run="@run.Kind">
+                <Picture><span class="ui-thumb sch-ic"><Icon Name="@Glyph(run.Kind)" Tone="brass" Size="18" /></span></Picture>
+                <Sub><span>Begun in year @run.Since · @run.Progress of 100 · about @Counted.Years(left) to go</span></Sub>
+                <Cells>
+                    <Cell Icon="checked-shield" Value="@($"{SchemeSystem.Works(w, run.Kind, me, t)}%")" Word="works" Tip="@($"[checked-shield] The chance it works at its end\n{SchemeSystem.Does(run.Kind, t)}")" />
+                    <Cell Icon="target-arrows" Value="@($"{SchemeSystem.Traced(w, me, t)}%")" Word="traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.Traced(w, me, t, failed: true)}% if it fails\nTraced, {t.Name} and the head of {Pronoun.His(t)} house think {SchemeSystem.TracedRegard} worse of you, and your house loses {SchemeSystem.TracedLegitimacy} legitimacy.")" />
+                    <Cell Icon="spyglass" Value="@($"{SchemeSystem.Found(w, me, t)}%")" Word="a year" Tip="[spyglass] The chance it is found out in a year before its end, with what being traced costs" />
+                </Cells>
+                <Action><Plate Label="Call it off" Small="true" Tip="@("[close] Call the agents off\nNothing comes of it, and nothing is found. The agent spent is not given back.")" OnClick="() => G.Execute(new SchemeCommand(pid, SchemeCommand.Abandon, sid))" data-scheme-off="@sid" /></Action>
+            </Row>
+            <Meter Label="How far it has gone" Value="@run.Progress" Max="100" Text="@($"{run.Progress} of 100")" Tip="@($"It goes about {pace} a year. At 100 it comes to its end.")" />
+        }
+        @if (hold != null)
+        {
+            string hid = hold.Id; var callIn = new SchemeCommand(pid, SchemeCommand.CallIn, hid);
+            <WarnStrip Icon="shaking-hands" Lead="You hold them." data-scheme-hold="@hid">
+                <ChildContent>@t.Name has counted you a friend since year @hold.HeldSince, and owes it. Called in once, @Pronoun.His(t) house speaks for you: its head thinks @SchemeSystem.CallInRegard better of you, and the family's yes in each of your courtships with it is @SchemeSystem.CallInConsent higher. The hold ends with it.</ChildContent>
+                <Action><Plate Label="Call it in" Small="true" Icon="shaking-hands" Tip="@($"[shaking-hands] Call in the hold over {t.Name}\nOnce, and it ends.")" OnClick="() => G.Execute(callIn)" data-scheme-callin="@hid" /></Action>
+            </WarnStrip>
+        }
+        <div class="sch-sec">Set your agents on @Pronoun.Him(t)</div>
+        @foreach (var kind in SchemeSystem.Kinds)
+        {
+            string k = kind; var start = new SchemeCommand(pid, SchemeCommand.Start, tid, k); string? no = start.Refusal(G.Ctx);
+            int works = SchemeSystem.Works(w, k, me, t), traced = SchemeSystem.Traced(w, me, t), found = SchemeSystem.Found(w, me, t), years = (int)Math.Ceiling(100.0 / pace);
+            <Row Name="@SchemeSystem.Name(k)" Class="@("sch-opt" + (no != null ? " no" : ""))" Tip="@SchemeSystem.Does(k, t)" data-scheme-kind="@k">
+                <Picture><span class="ui-thumb sch-ic"><Icon Name="@Glyph(k)" Tone="@(no != null ? "steel" : "ivory")" Size="18" /></span></Picture>
+                <Sub><span>@SchemeSystem.Does(k, t)</span></Sub>
+                <Cells>
+                    <Cell Icon="checked-shield" Value="@($"{works}%")" Word="works" Tip="[checked-shield] The chance it works at its end" />
+                    <Cell Icon="target-arrows" Value="@($"{traced}%")" Word="traced" Tip="@($"[target-arrows] The chance it is traced to you at its end, {SchemeSystem.Traced(w, me, t, failed: true)}% if it fails")" />
+                    <Cell Icon="hourglass" Value="@years.ToString()" Word="@(years == 1 ? "year" : "years")" Tip="@($"[hourglass] About {Counted.Years(years)} to its end. Found out in any year before it at {found}%.")" />
+                </Cells>
+                <Action><Plate Label="Begin" Small="true" Icon="cowled" CostIcon="agents_pool" CostText="@SchemeSystem.AgentCost.ToString()" Locked="@(no != null)" Disabled="@(no != null)" Need="@Cap(no ?? "")" ShowNeed="false"
+                               Tip="@($"[cowled] {SchemeSystem.Name(k)}: {t.Name}\n{(no != null ? Cap(no) + "." : $"{SchemeSystem.AgentCost} agent now. {SchemeSystem.Does(k, t)}")}")" OnClick="() => G.Execute(start)" data-scheme-start="@k" /></Action>
+            </Row>
+        }
+        @{ var knife = new AssassinateCommand(pid, tid, c.Friction); bool canKnife = knife.CanExecute(G.Ctx); int odds = (int)Math.Round(AssassinateCommand.Odds(w, me, t) * 100); }
+        <Row Name="The knife" Class="@("sch-opt sch-knife" + (canKnife ? "" : " no"))" Tip="An accident arranged, at once: it does not grow with the years" data-scheme-knife="@tid">
+            <Picture><span class="ui-thumb sch-ic"><Icon Name="plain-dagger" Tone="@(canKnife ? "ember" : "steel")" Size="18" /></span></Picture>
+            <Sub><span>An accident arranged, at once. Failed, it is always traced: @(t.Name)'s house thinks 40 worse of you and yours loses 5 legitimacy. Done, it is traced one time in three, or at once by a house with cause.</span></Sub>
+            <Cells><Cell Icon="plain-dagger" Value="@($"{odds}%")" Word="works" Tip="[plain-dagger] The chance the knife finds its mark, by your intrigue against the guard their house keeps" /></Cells>
+            <Action><Plate Label="Arrange it" Small="true" Icon="plain-dagger" CostIcon="agents_pool" CostText="2" Locked="@(!canKnife)" Disabled="@(!canKnife)" Need="@(t.Age < DynastySystem.AgeOfMajority ? "Not a child" : "Not now")" ShowNeed="false"
+                           Tip="@($"[plain-dagger] Arrange an accident for {t.Name}\n2 agents. {odds}% that it works.")" OnClick='() => G.AskAccident("Arrange an accident for " + t.Name, knife)' /></Action>
+        </Row>
+    </div>
+}
+@code {
+    [Parameter] public string PersonId { get; set; } = "";
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Glyph(string kind) => kind switch { SchemeSystem.Discredit => "scroll-quill", SchemeSystem.Befriend => "shaking-hands", _ => "padlock" };
+}

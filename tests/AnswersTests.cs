@@ -190,7 +190,8 @@ public class AnswersTests
         w.Courtships.Add(new Courtship { Id = "court_k", SuitorId = kin.Id, TargetId = beloved.Id, Own = true, Since = w.Turn - 2, AskingSince = w.Turn - 1, Favour = 70, Consent = 40, Wish = 100 });
         var leave = tc.QuestionOf("leave:court_k")!; Assert.NotNull(leave);
         Assert.Equal(w.Turn - 1 + CourtshipSystem.LeaveWaitYears, leave.Question!.Due);
-        Assert.Equal(new[] { "give", "wait", "forbid" }, leave.Question.Answers.Select(a => a.Id));
+        // the world changed (round 1, people and marriage, I-09): leave is given with the customary dowry, with none or with a rich one
+        Assert.Equal(new[] { "give", "give_none", "give_rich", "wait", "forbid" }, leave.Question.Answers.Select(a => a.Id));
         Assert.True(tc.Answer(leave, "wait")); Assert.True(w.Courtships.Single(c => c.Id == "court_k").ToldToWait);
 
         // a suit another house has brought against yours, heard at the end of this year, and nobody yet to plead it

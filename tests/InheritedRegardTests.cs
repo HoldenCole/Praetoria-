@@ -99,10 +99,15 @@ public class InheritedRegardTests
         var (w, me, heir) = Start(); var v = Outsiders(w, me, 1, "Vengeful")[0]; Set(w, v, me, -45); Set(w, v, heir, 0);
         DynastySystem.Die(w, me.Id);
         Assert.Contains(InheritedRegard.Why(w, v.Id, heir.Id), l => l.Kind == InheritedRegard.Vengeful && l.Text.Contains("your enemy since year"));
-        // the amends on a person's page: courting them three times brings the regard to -15
+        // the amends on a person's page: courting them three times, and once more when the years have let the visits be worth the whole
+        // again, brings the regard to -16. The world changed (round 1, people and marriage, I-05): visits paid again soon are worth less
+        // (10, 6, 3), where three were once worth 10 each
         var ctx = new CommandContext(w, TestContent.Rng());
-        for (int i = 0; i < 3; i++) { w.PoolsFor(heir.Id).Influence = 6; var seek = new SeekAllyCommand(heir.Id, v.Id); Assert.True(seek.CanExecute(ctx)); seek.Execute(ctx); }
-        Assert.Equal(-15, Regard(w, v, heir));
+        void Visit() { w.PoolsFor(heir.Id).Influence = 6; var seek = new SeekAllyCommand(heir.Id, v.Id); Assert.True(seek.CanExecute(ctx)); seek.Execute(ctx); }
+        for (int i = 0; i < 3; i++) Visit();
+        Assert.Equal(-45 + RegardDeeds.VisitWorths[0] + RegardDeeds.VisitWorths[1] + RegardDeeds.VisitWorths[2], Regard(w, v, heir));
+        w.Turn += RegardDeeds.VisitSpan; Visit();
+        Assert.Equal(-16, Regard(w, v, heir));
         w.Turn++; LifeSystem.Tick(w, Content); HeadSystem.Tick(w);
         Assert.False(heir.Life!.Enemies.ContainsKey(v.Id)); Assert.DoesNotContain(LifeSystem.OldEnemyChar, v.Flags);
         // the page no longer says they are your enemy, and the tie is let go

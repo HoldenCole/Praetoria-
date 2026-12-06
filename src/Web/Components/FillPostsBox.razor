@@ -1,0 +1,60 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@* Fill the empty posts (the persona playtest, round 1, I-15; docs/HOUSEHOLD.md, "Posts a death empties"): a box over the game, opened from
+   the year in brief ("Fill the posts ... left empty all at once"), from the alerts, and from the council card. Each post a death or a
+   succession left empty is one row: what it is and since when, the person proposed for it (the best of the house, no one proposed for two
+   posts) with the skill that counts for it, and a select to name another or leave it empty. One order names them all
+   (FillPostsCommand); each part is the post's own order, checked in turn. data-fill-box, data-fill-post and data-fill-all are what
+   tools/browser reads. Styles in css/win/house.css, under .fill-box. *@
+@{
+    var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var house = w.House(p.HouseId)!; string pid = p.Id;
+    var plan = EmptyPosts.Plan(w, c);
+    var orders = new List<Praetoria.Core.Commands.ICommand>();
+    foreach (var pp in plan) { string chosen = Chosen(pp); if (chosen.Length > 0 && EmptyPosts.FillWith(w, c, pp.Post.Key, chosen) is { } o) orders.Add(o); }
+    var all = new FillPostsCommand(pid, orders); string? no = all.Refusal(G.Ctx);
+}
+<Box data-fill-box="@plan.Count" BoxClass="fill-box" Glyph="round-table" Kicker="@("House · the posts of " + house.Name)" Title="Fill the empty posts" Width="min(46rem, calc(100vw - 2rem))" OnClose="() => OnClose.InvokeAsync()">
+    <ChildContent>
+        @if (plan.Count == 0)
+        {
+            <EmptyState Icon="round-table" Text="No post a death or a succession emptied stands empty now." />
+        }
+        else
+        {
+            <p class="fill-lede">@(plan.Count == 1 ? "One post stands empty." : $"{Counted.Of(plan.Count, "post")} stand empty.") The best of the house is proposed for each, and nobody for two. Change any, or leave one empty, and name them all at once.</p>
+            @foreach (var pp in plan)
+            {
+                string key = pp.Post.Key; string chosen = Chosen(pp); var who = chosen.Length > 0 ? w.Char(chosen) : null;
+                var pick = pp.Choices.FirstOrDefault(x => x.who.Id == chosen);
+                var order = who != null ? EmptyPosts.FillWith(w, c, key, who.Id) : null; string? why = order != null ? FillPostsCommand.Why(order, G.Ctx) : null;
+                var options = new List<Select.Option> { new("", "Leave it empty", "choose later, in its own window", EmptyGlyph: "round-table") };
+                options.AddRange(pp.Choices.Select(x => new Select.Option(x.who.Id, $"{x.who.Name} · {pp.SkillName} {x.skill}", x.note, x.who.Id, x.who.Sex, x.who.Age, house.AccentColor)));
+                <Row Name="@pp.Post.What" Class="fill-post" Tip="@($"{pp.Post.What} is empty {pp.Post.Was}.")" data-fill-post="@key" data-fill-who="@chosen">
+                    <Picture>
+                        @if (who != null) { <Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@house.AccentColor" Size="40" Height="48" /> }
+                        else { <Portrait Size="40" Height="48" EmptyGlyph="round-table" Name="@($"{pp.Post.What}: empty")" /> }
+                    </Picture>
+                    <Sub>
+                        <span>Empty @pp.Post.Was.@if (who != null) { <text> Proposed: </text><b>@who.Name</b><text>, @pp.SkillName @pick.skill@(pick.note != "free" ? ", " + pick.note : "").</text> } else if (pp.Choices.Count == 0) { <text> Nobody of the house can take it.</text> }</span>
+                        @if (why != null) { <span class="ui-warn-t fill-why"> Cannot: @why.</span> }
+                    </Sub>
+                    <Action>
+                        @if (pp.Choices.Count > 0) { <Select Value="@chosen" Options="@options" Class="fill-pick" Pick="@key" Tip="Name another to this post, or leave it empty" OnChange="v => _picked[key] = v" /> }
+                    </Action>
+                </Row>
+            }
+        }
+    </ChildContent>
+    <Foot>
+        <span class="box-note">@(orders.Count == 0 ? "Nobody is named yet." : $"{Counted.Of(orders.Count, "post")} to fill. A governor costs 1 influence and an admiral 1 agent, as in their own windows.")</span>
+        <Plate Label="@(orders.Count <= 1 ? "Name them" : $"Name all {orders.Count}")" Primary="true" Icon="round-table" Locked="@(no != null)" Disabled="@(no != null)" Need="@Cap(no ?? "")" ShowNeed="false" data-fill-all="@orders.Count"
+               Tip="@($"[round-table] Name them all at once\n{string.Join("\n", orders.Select(o => o.Said(w)))}")" OnClick="() => Fill(all)" />
+    </Foot>
+</Box>
+@code {
+    [Parameter] public EventCallback OnClose { get; set; }
+    private readonly Dictionary<string, string> _picked = new();
+    private string Chosen(EmptyPosts.PostPlan pp) => _picked.TryGetValue(pp.Post.Key, out var v) ? v : pp.Proposed;
+    private async Task Fill(FillPostsCommand all) { if (G.Execute(all)) { _picked.Clear(); await OnClose.InvokeAsync(); } }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

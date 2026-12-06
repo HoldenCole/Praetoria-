@@ -13,7 +13,7 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static class Vacancies
 {
-    public const string Council = "council", Governor = "governor", Court = "court";
+    public const string Council = "council", Governor = "governor", Court = "court", Admiral = "admiral";
     /// <summary>How long an empty post is called to the player's notice.</summary>
     public const int Years = 3;
 
@@ -27,6 +27,9 @@ public static class Vacancies
             if (h.OwnerId == mine) { if (h.IsPlanet) Mark(w, Governor, h.Id, c.Id, "death"); }
             else if (w.House(h.OwnerId) is { } other && Ablest(w, other) is { } next) h.GovernorId = next.Id;   // another house names its next at once
         }
+        // a squadron of the house whose admiral died: its command is empty too, and filled with the rest (the persona playtest, round 1,
+        // I-15: "governor of Highmarch, governor of The Spire, admiral of the 2nd Squadron, and steward"); the fleet itself is not touched
+        if (mine != null) foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine && f.AdmiralId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal)) Mark(w, Admiral, f.Id, c.Id, "death");
         if (mine == null || c.HouseId != mine || w.House(mine) is not { } house) return;
         foreach (var d in house.Duties.Where(d => d.HolderId == c.Id).ToList()) { HouseholdSystem.KeepOrders(house, d); house.Duties.Remove(d); Mark(w, Council, d.Role, c.Id, "death"); }
         foreach (var r in house.Court.Where(r => r.KinId == c.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, c.Id, "death"); }
@@ -60,6 +63,7 @@ public static class Vacancies
             Council => house.Duty(v.Id) == null,
             Governor => w.Holding(v.Id) is { } h && h.OwnerId == house.Id && w.Char(h.GovernorId) is not { Alive: true },
             Court => house.Position(v.Id) == null,
+            Admiral => w.Fleets.TryGetValue(v.Id, out var f) && f.OwnerId == house.Id && w.Char(f.AdmiralId) is not { Alive: true },
             _ => false
         };
     }

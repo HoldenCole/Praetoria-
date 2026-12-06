@@ -42,6 +42,11 @@
                     </div>
                 </header>
                 <div class="pc-scroll">
+                    @* two tabs for one of another house (the persona playtest, round 1, I-18): who they are, and the schemes your agents could set on them *@
+                    @{ bool schemable = !p.IsYou && p.Alive && w.Protagonist is { Alive: true } pro && w.Char(p.Id) is { } pch2 && pch2.HouseId != pro.HouseId && pch2.Age >= DynastySystem.AgeOfMajority; if (_for != p.Id) { _for = p.Id; _view = "person"; } }
+                    @if (schemable) { <Tabs Items="@Views(w, p.Id)" Active="@_view" OnPick="v => _view = v" Class="pc-tabs" /> }
+                    @if (schemable && _view == "schemes") { <SchemesPanel PersonId="@p.Id" /> }
+                    else {
                     @if (p.TheirsOfYou is { } t && p.YoursOfThem is { } y)
                     {
                         <div class="pc-regards">
@@ -113,6 +118,7 @@
                             <ol class="pc-deeds">@foreach (var d in p.Deeds) { <li><time>Year @d.Turn<em>aged @d.Age</em></time><span>@d.Text</span></li> }</ol>
                         </section>
                     </div>
+                    }
                 </div>
             </div>
             <i class="ui-win-frame" aria-hidden="true"></i>
@@ -128,6 +134,14 @@
     public void Dispose() => G.Changed -= Refresh;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     [Parameter] public EventCallback<string> OnGo { get; set; }
+    private string _view = "person", _for = "";
+    /// <summary>The card's two tabs: the person, and the schemes against them (with a count of your own at work on them, or held).</summary>
+    private static List<Tabs.Tab> Views(World w, string id)
+    {
+        int mine = w.Schemes.Count(s => s.OwnerId == w.ProtagonistId && s.TargetId == id);
+        return new() { new("person", "The person", "you", Tip: "Who they are, what they think of you and why, and what may be done for them"),
+            new("schemes", "Schemes", "cowled", mine > 0 ? mine.ToString() : "", Tip: "Set your agents on them: discredit them, befriend them for a hold, or unearth a secret; and the knife", CountTip: "Your schemes at work on them, or holds", Attrs: new Dictionary<string, object> { ["data-profile-schemes"] = id }) };
+    }
     /* one act on the menu: a plate that does it, asks first, or opens the window where it is finished */
     private RenderFragment Act(PersonAct a) => @<button class="opt inline @(a.Group == "harsh" ? "harsh" : "")" data-act="@a.Id" disabled="@(a.Refusal != null)" title="@(a.Refusal != null ? Cap(a.Refusal.TrimEnd('.')) + "." : a.Tip)" @onclick="() => Do(a)">@a.Label@(a.Cost.Length > 0 ? " · " + a.Cost : "")</button>;
     private void Do(PersonAct a)

@@ -82,7 +82,7 @@ else
     var unanswered = m.Briefing.Count(b => !b.Resolved);
     // the questions the game waits on whose time is up with this year: left, each comes to what it says (a demand to step down is war)
     var dueNow = m.Briefing.Where(b => !b.Resolved && b.Waiting && b.Item.Question!.Due <= m.Turn).ToList();
-    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
+    bool front = _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || (_brief && G.World is { InAcademy: false, IsDynastyDead: false }) || G.ProfileId != null || _passingOut;
     front |= _cards.Count > 0 || _stops.Count > 0;   // the year's moments stand in front too, and the alerts set to stop: the toasts' clock waits for them
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
        sockets down the left with the house's standard at its foot, one window docked beside it, the alerts row and the toasts over
@@ -263,6 +263,7 @@ else
         }
         @if (_battle != null && G.World != null) { <BattleWindow BattleId="@_battle" OnClose="() => _battle = null" /> }
         @if (_yard != null) { <ShipyardBox SystemId="@_yard" OnClose="() => _yard = null" OnGo="to => { _yard = null; Go(to); }" /> }
+        @if (_box == "fill") { <FillPostsBox OnClose="() => _box = null" /> } else if (_box == "finder") { <FinderBox OnClose="() => _box = null" OnGo="to => { _box = null; Go(to); }" /> }
         <ProfileCard OnGo="Go" />
         @if (_passingOut && G.Academy() is { Graduated: true } grad)
         {
@@ -333,6 +334,8 @@ else
     private readonly HashSet<object> _enterShown = new(ReferenceEqualityComparer.Instance);
     /// <summary>The shipyard box, open on a system's yard ("" for the first that can lay a hull down); null when it is shut.</summary>
     private string? _yard;
+    /// <summary>A box of the people's windows over the game (the persona playtest, round 1): "fill" fills the empty posts at once (I-15), "finder" finds a person (I-17).</summary>
+    private string? _box;
     private SuccessionRecord? _succession; private bool _primer, _primerChecked, _saves, _settings; private int _keptSaves; private ClientSettings _set = ClientSettings.Default;
     /* the year in brief: shown as each year opens unless the player has said not to (kept in this browser), and from the year in the top bar */
     private bool _brief, _briefEvery, _briefAsked;   // the year in brief opens by itself only for one who asks for it (docs/WEB_CLIENT.md, "Quiet by default")
@@ -374,7 +377,7 @@ else
     }
     /* Enter is not heard for half a second after a box in front closes (docs/QOL_PLAYTEST.md, item 24) */
     private bool _frontWas; private long _frontShut = long.MinValue;
-    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
+    private bool InFront() => G.World == null ? false : _openReport != null || _battle != null || _succession != null || _primer || _saves || _settings || _yard != null || _box != null || _stops.Count > 0 || _menu || _brief || G.ProfileId != null || _passingOut || _cards.Count > 0 || G.Asking != null || G.Told != null;
     private void NoteFront() { bool f = InFront(); if (_frontWas && !f) _frontShut = Environment.TickCount64; _frontWas = f; }
     /// <summary>A tool of the console: the map is moved by js/shell.js through the map's own script, never drawn by it.</summary>
     private async Task MapDo(string what) { try { await JS.InvokeVoidAsync("praetoriaShell.map", what); } catch { } }
@@ -436,6 +439,7 @@ else
         if (_settings) { if (key == "Escape") _settings = false; else return; }   // the settings are in front
         else if (_saves) { if (key == "Escape") _saves = false; else return; }   // the saves window is in front
         else if (_yard != null) { if (key == "Escape") _yard = null; else return; }   // the shipyard is in front
+        else if (_box != null) { if (key == "Escape") _box = null; else return; }   // the empty posts or the finder are in front
         else if (_primer) { if (key is "Escape" or "?") await ClosePrimer(); else return; }   // the handbook is in front: it takes Escape, and no key reaches the desk behind it
         else if (key == "Escape" && _menu) _menu = false;   // the game menu is in front
         else if (key == "Escape" && _brief) _brief = false;
@@ -512,6 +516,8 @@ else
             return;
         }
         // a post a death emptied (docs/HOUSEHOLD.md, "Posts a death empties"): its window opens, and the best to take it is offered there
+        if (id == EmptyPosts.All) { _box = "fill"; return; }   // every empty post at once (the persona playtest, round 1, I-15)
+        if (id == "finder") { _box = "finder"; return; }   // find a person across the Reach (I-17)
         if (id.StartsWith(EmptyPosts.Go, StringComparison.Ordinal))
         {
             if (G.World is { } fw && EmptyPosts.Find(fw, G.Content!, id[EmptyPosts.Go.Length..]) is { } post) { Go(post.Window); OfferPost(post); }

@@ -211,6 +211,9 @@ public sealed class DynastySystem
     /// wide margin cool toward them a point a year (to a floor), and the house is marked <c>parvenu</c> while any such
     /// house exists. Earned standing erases it. Also refreshes the regent.</summary>
     public const int ParvenuGap = 30;
+    /// <summary>The most the resentment of the risen takes from what one person thinks of the player (the persona playtest, round 1, I-01
+    /// and I-07: "Resentment of the risen 10 times −10" swamped a marriage and a bench's loyalty, and a child of one held it).</summary>
+    public const int RisenMost = 15;
     private static void Society(World world)
     {
         var p = world.Protagonist;
@@ -220,9 +223,11 @@ public sealed class DynastySystem
         foreach (var other in world.Houses.Values.Where(h => h.Id != house.Id && h.Legitimacy >= house.Legitimacy + ParvenuGap))
         {
             looked_down_on = true;
-            foreach (var head in world.LivingCharacters().Where(c => c.HouseId == other.Id))
+            // the grown of the house resent the risen, not its children; and the resentment has a floor of its own
+            foreach (var head in world.LivingCharacters().Where(c => c.HouseId == other.Id && c.Age >= AgeOfMajority))
             {
-                if ((world.GetRelationship(head.Id, p.Id)?.Disposition ?? 0) > -60) RegardBook.Move(world, head.Id, p.Id, -1, RegardBook.Risen);
+                int held = RegardBook.Notes(world, head.Id, p.Id).Where(n => n.Cause == RegardBook.Risen).Sum(n => n.Amount);
+                if ((world.GetRelationship(head.Id, p.Id)?.Disposition ?? 0) > -60 && held > -RisenMost) RegardBook.Move(world, head.Id, p.Id, -1, RegardBook.Risen);
             }
         }
         // an old name fallen low is not risen: the old blood may look down on it, but it is not a parvenu (docs/PERSONA_PLAYTEST.md, D4)

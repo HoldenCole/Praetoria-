@@ -518,3 +518,21 @@ Every number here is mine, and a first guess:
   cast out, who can be picked to take them back. The suit is on the Senate window's docket (`data-undutiful-will`), with
   terms and a pleader to send, and stays there a little while once decided.
 - `tests/DisinheritTests.cs` (30), and the probe `src/Tools/DisownProbe.cs`.
+
+## Filling the posts a death empties, all at once (2026-12-06)
+
+The persona playtest's first round (I-15, I-16) found a death that emptied four posts (two governors, an admiral and the steward)
+filled one window at a time, and a newcomer to the household who could not be made steward from the council card.
+
+- **An admiral's command** is a post a death empties too (`Vacancies.Admiral`): a squadron of your house whose admiral dies is marked,
+  with the rest of the dead's posts. The squadron itself is not touched. It is filled from the fleet's deck, and costs an agent as
+  naming an admiral does.
+- **Fill the empty posts** (`EmptyPosts.Plan`, `FillPostsBox`, `FillPostsCommand`): one box, opened from the year in brief ("Fill the
+  posts Ysolde left empty all at once") when a death left more than one, and from the council card while any post stands empty. Each
+  post shows the best of the house proposed for it with the skill that counts, and what each other choice already holds ("free",
+  "holds the steward's seat", "commands the 2nd Squadron", "governs 2 worlds"); nobody is proposed for two posts, the free first, and
+  the head may govern more than one world. Any choice can be changed, or the post left empty, and one plate names them all; an order
+  that cannot be given is passed over and said.
+- **The council card** offers every member of the household who may hold a post, not the first eight.
+
+Checked in `tests/R1PeopleITests.cs`.
