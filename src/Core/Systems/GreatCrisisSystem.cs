@@ -183,7 +183,7 @@ public sealed class GreatCrisisSystem
                     foreach (var h in w.Houses.Values.Where(h => h.Bloc == HegemonBloc || h.Bloc == AllianceBloc)) h.Bloc = "";
                     for (int i = blocsStage; i <= stage; i++) w.WorldFlags.Remove(StageFlag(_def.Stages[i].Id));
                     stage = blocsStage - 1; w.WorldCounters[StageCounter] = stage; w.WorldCounters[EasedCounter] = w.Counter(EasedCounter) + 1;
-                    w.Log($"[{_def.Name}] The houses that had been counting each other's fleets stand down. Whatever was coming has not come.");
+                    w.Log($"The houses that had been counting each other's fleets stand down. Whatever was coming has not come.");
                 }
             }
         }
@@ -204,7 +204,7 @@ public sealed class GreatCrisisSystem
         w.WorldFlags.Add(StageFlag(stage.Id));
         var ctx = new EvalContext(w, new Binding(w.ProtagonistId), rng) { Standing = (LegitimacyBook.War, "The great war of the Reach") };
         foreach (var e in stage.Effects) e.Apply(ctx);
-        if (stage.Log.Length > 0) w.Log($"[{_def!.Name}] {stage.Log}");
+        if (stage.Log.Length > 0) w.Log(stage.Log);   // the line says itself: no "[The War of the Reach]" tag before it (round 2, the Paradox veteran)
         switch (stage.Behavior)
         {
             case "blocs": FormBlocs(w); break;

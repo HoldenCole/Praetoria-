@@ -1,3 +1,4 @@
+using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
 using Praetoria.Core.Systems;
 
@@ -100,6 +101,20 @@ public sealed class RetainerCommand : ICommand
     public RetainerCommand(string actorId, string what, string role, string who, Creation.NameCatalog names) { ActorId = actorId; _what = what; _role = role; _who = who ?? ""; _names = names; }
     public string ActorId { get; }
     public string Describe() => $"{_what} {_role} {_who}".Trim();
+    /// <summary>In words for the Undo and the notices: "hire Maro of Kessit as master of ceremonies", not "hire ceremonies ret_ec72ef4e"
+    /// (round 2, the Paradox veteran).</summary>
+    public string Said(World w)
+    {
+        string post = Counted.Lower(CourtSystem.Name(_role));
+        if (_what == Hire)
+        {
+            var house = w.House(w.Char(ActorId)?.HouseId ?? "");
+            string? who = house == null ? null : CourtSystem.Offers(w, _names, house, _role).FirstOrDefault(o => o.Id == _who)?.Name;
+            return who != null ? $"hire {who} as {post}" : $"hire {Counted.A(post)}";
+        }
+        if (_what == Appoint) return $"make {w.Char(_who)?.Name ?? "one of the family"} {post}";
+        return $"let the {post} go";
+    }
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var head = w.Char(ActorId);
