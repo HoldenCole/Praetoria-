@@ -53,7 +53,7 @@
 /* the kin: four plates in a two-by-two grid to the right, the heir's label in brass */
 .you-kin { position: absolute; left: calc(100% + 1.2rem); top: 0; width: 8.5333rem; display: grid; grid-template-columns: 3.8667rem 3.8667rem; column-gap: .8rem; row-gap: .4rem; align-content: start; }
 .you-k { display: flex; flex-direction: column; align-items: center; gap: .2667rem; }
-.you-k > span { font: 500 .8667rem/1 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 2px #000; }
+.you-k > span { font: 500 .8667rem/1.1 var(--f-ui); color: var(--ink-dim); text-shadow: 0 1px 2px #000; text-align: center; max-width: 4.6667rem; }
 .you-k.heir > span { color: var(--brass-hi); font-weight: 600; }
 .you-kin-none { grid-column: 1 / -1; margin: .4rem 0 0; font: italic 400 1rem/1.35 var(--f-prose); color: var(--ink-dim); text-shadow: 0 1px 3px #000; }
 /* the plinth: seven figures, four skills, then a brass hairline, then health, renown and strain */
