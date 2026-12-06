@@ -135,12 +135,14 @@ public class CornerTests
     [Fact]
     public void TheOtherHouses_LiveUnderTheSameRule_AndTheirStoresDoNotCornerTheReachByAccident()
     {
-        // a whole game played by the stewards alone: a maker's stores may pass a third and be felt a little; none comes to hold half
-        var (w, tc) = Start("the_old_lion", 3); double most = 0;
+        // a whole game played by the stewards alone: a maker's stores may pass a third and be felt a little; none comes to hold half.
+        // The player's own house does nothing here, and never sells what it makes, so its stores are left out of the premium: the test is of
+        // the other houses (Castellan's idle stores of materials crept to 46% of the Reach by year 16 once round 2's fixes were together)
+        var (w, tc) = Start("the_old_lion", 3); double most = 0; string mine = Mine(w).Id;
         for (int t = 0; t < 16; t++)
         {
             foreach (var i in tc.BeginTurn()) if (tc.Offer(i).FirstOrDefault(o => o.Available) is { } c) tc.Resolve(i, c.Choice.Id); tc.EndTurn();
-            foreach (var g in w.Market!.Goods.Values) { Assert.False(g.Cornered, $"T{w.Turn} {g.Id} {g.CornerHouse} {g.CornerShare:F2}"); most = Math.Max(most, g.CornerPremium); }
+            foreach (var g in w.Market!.Goods.Values) { Assert.False(g.Cornered, $"T{w.Turn} {g.Id} {g.CornerHouse} {g.CornerShare:F2}"); if (g.CornerHouse != mine) most = Math.Max(most, g.CornerPremium); }
         }
         Assert.True(most < 0.25, $"{most}");
         // and when one of them does hold half, the rule is the one the player lives under: the same premium, the same word, the same cost

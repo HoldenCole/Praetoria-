@@ -772,7 +772,7 @@ public sealed partial class HouseholdSystem
         // taken in goes home, if there is a home; one doing the head's work lays it down. A child stays where they were put.
         foreach (var c in Found(w, house.Id))
         {
-            int keep = KeepOf(c);
+            int keep = KeepOf(c); Presentation.TurnStages.Settled(w, house, "keep", c, -(long)keep * Money.PerUnit);
             if (house.Treasury.Credits >= keep) { house.Treasury.Credits -= keep; w.WorldCounters.Remove(UnpaidKey(c.Id)); continue; }
             unpaid++; Presentation.TurnStages.Unpaid(w, "keep", (long)keep * Money.PerUnit); Presentation.TurnStages.Otherwise(w, house, "keep", $"The keep of {c.Name}, unpaid: the treasury was short", (long)keep * Money.PerUnit); if ((w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0) > -20) Regard(w, c, p, -2);
             int years = w.Counter(UnpaidKey(c.Id)) + 1; w.WorldCounters[UnpaidKey(c.Id)] = years;

@@ -152,6 +152,7 @@ public static partial class TurnStages
         // kept by name, so each item it foretold can say what was in it (docs/MONEY.md, "Every credit named")
         w.Book.RemoveAll(b => b.Turn < w.Turn - 1 || (b.Turn == w.Turn && b.Account != PurseForetold_ && b.Account != YearInBrief.AheadOpenAccount));
         w.WorldCounters[AtKey] = w.Turn;
+        ForetellWho(w, w.House(w.Protagonist.HouseId)!);   // whom the allowances and the keep were foretold for, person by person
         if (ahead != null)
         {
             foreach (var (what, cost) in ahead.Outgoings) Keep(w, Foretold_, ForetoldPartOf(what), what, -((long)cost.Credits * Money.PerUnit + cost.Coin));
@@ -195,6 +196,7 @@ public static partial class TurnStages
     /// year's.</summary>
     public static void End(World w)
     {
+        NameWho(w);
         Pause(w);
         bool kept = w.WorldCounters.ContainsKey(AtKey) && w.Counter(AtKey) == w.Turn - 1;
         foreach (var part in Parts.Select(p => p.key).Append(Rest))

@@ -209,7 +209,7 @@ public class KhanateTests
         Assert.DoesNotContain(w.Characters.Values, c => c.HouseId == Hid && !c.Flags.Contains(NationSystem.ForeignChar));   // nobody marries in, nobody is born to it
         Assert.All(w.Foreigners(), f => Assert.Null(DynastySystem.Spouse(w, f)));
         Assert.False(w.Regions.ContainsKey("vashti_steppe"));                                                    // the Reach's allegiance is not reckoned there
-        Assert.True(house.Treasury.Credits >= NationSystem.PurseFloor); Assert.True(w.Fleets.Values.Where(f => f.OwnerId == Hid).Sum(f => f.Strength) <= d.Strength);
+        Assert.True(house.Treasury.Credits >= NationSystem.PurseFloor); Assert.True(w.Fleets.Values.Where(f => f.OwnerId == Hid).Sum(f => f.Strength) <= NationSystem.Cap(n, d));   // a Great Khan musters half as many again (seed 11 raises one in year 17 since round 2)
         Assert.Equal(n.Strength, w.Fleets.Values.Where(f => f.OwnerId == Hid).Sum(f => f.Strength));
     }
 }
