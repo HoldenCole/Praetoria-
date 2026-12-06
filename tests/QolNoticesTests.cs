@@ -241,6 +241,9 @@ public class QolNoticesTests
         var fleet = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).First(); fleet.AdmiralId = "";
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id != fleet.Id)) f.AdmiralId = me.Id;
         void Years(int n) { for (int i = 0; i < n; i++) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); } }
+        // everyone else of the house told not to ask, so that the one under test is the only one who asks: a kin request is not made by another
+        // of the house within ten years of the same request (the persona playtest, B-21), and Corvin Castellan, who wants a command, would ask first
+        foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && o.Id != c.Id)) w.WorldCounters[AmbitionSystem.HushKey(o.Id)] = int.MaxValue;
         Years(2); Assert.Equal(AmbitionSystem.Command, c.Pursuit!.Request);
         Assert.Equal($"{Pronoun.He(c)} {Pronoun.Is(c)} free to ask already", new AmbitionCommand(me.Id, AmbitionCommand.Hear, c.Id, tc.Ambitions).Refusal(ctx));
         int regard = w.Relationship(c.Id, me.Id).Disposition;

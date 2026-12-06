@@ -17,6 +17,8 @@ public static class RegardBook
 {
     // what came before the notes
     public const string Start = "start", Earlier = "earlier";
+    /// <summary>A note's detail when what moved it was an offer refused: a gift sent back, a suit turned down (the thread a moment can name, B-18).</summary>
+    public const string Refused = "refused";
     // the Senate and the courts
     public const string Vote = "vote", Whip = "whip", Pledge = "pledge", Censure = "censure", Suit = "suit", Charge = "charge", Election = "election", Bench = "bench",
         Word = "word", Ladder = "ladder", Patron = "patron", Duty = "duty", Emergency = "emergency", Edict = "edict", Orders = "orders", Chair = "chair", Feast = "feast";

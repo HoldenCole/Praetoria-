@@ -213,6 +213,9 @@ public class WhoseWarTests
     public void ThePeace_IsPutToThePlayerByAReport_AndTheAnswerIsCarriedOut_InARealGame()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7); w.BeyondVaries = false; var tc = new TurnController(w, Content);
+        // the head lives through the years the answer is waited for: at 68 the Old Lion may die in them, and the report is then not his to answer
+        // (once the Reach's past came into the reports, docs/LORE.md "Paced through a life", seed 7 had him die at 70 in year 2)
+        w.Protagonist!.Age = Math.Min(w.Protagonist.Age, 45);
         var me = w.Protagonist!; var mine = w.House(me.HouseId)!; var n = w.Nation("vashti")!; var other = w.Houses.Values.Where(h => w.OfTheReach(h.Id) && h.Id != mine.Id).OrderBy(h => h.Id, StringComparer.Ordinal).First();
         bool asked = false;
         for (int t = 0; t < 6 && !n.Defied; t++)

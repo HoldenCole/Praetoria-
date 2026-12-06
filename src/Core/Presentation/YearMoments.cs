@@ -239,11 +239,18 @@ public static partial class YearMoments
                 figures + why + stood, "To arms", "crossed-sabres",
                 Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                 foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military")
-            { Why = (MomentWords.WarWhy(w, foe, foeHead, head) + (foeHead != null && MomentWords.Thread(w, foeHead, head) is { Length: > 0 } thread ? " " + thread : "")).Trim(), When = war.Since * 10 + 5 });
+            { Why = WarWhy(w, foe, foeHead, head), When = war.Since * 10 + 5 });
         }
     }
     /// <summary>A war from a house within this many years of a peace with it is told as the peace broken, not as a fresh war.</summary>
     public const int PeaceHeldYears = 10;
+
+    /// <summary>Why a house declared war, and the thread between its head and yours where it is not the reason said already (B-18).</summary>
+    private static string WarWhy(World w, House foe, Character? foeHead, Character head)
+    {
+        string why = MomentWords.WarWhy(w, foe, foeHead, head), thread = foeHead != null ? MomentWords.Thread(w, foeHead, head) : "";
+        return thread.Length > 0 && !why.Contains(thread, StringComparison.Ordinal) ? why + " " + thread : why;
+    }
 
     /// <summary>A house whose head has died or stood aside since the house's record last named one: the card says who leads it now, so the
     /// people on it are as they stand and the succession is told before them (B-07: the card showed the new head, and the brief told the
@@ -367,7 +374,8 @@ public static partial class YearMoments
             list.Add(new Moment(Suit, "suit:" + b.Id, Sued, "The courts", $"{foeName} sues your house",
                 $"{foeName} has brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, and {(judge != null ? judge.Name + ", praetor, hears it" : "it is heard")} {heard}. {LadderSystem.LawFor(w, b, house.Id)}", "Make ready", "scales",
                 Lead(foeHead, "head of " + foeName), around, foe?.Id ?? "",
-                foe?.Id ?? b.Id, YearInBrief.Courts, "warn", $"{foeName} brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, heard {heard}.", "senate:ladder"));
+                foe?.Id ?? b.Id, YearInBrief.Courts, "warn", $"{foeName} brought a suit against your house over {LadderSystem.MatterOf(b)}: {stake} turn on it, heard {heard}.", "senate:ladder")
+                { Why = string.Join(" ", new[] { Questions.SuitBefore(w, foe?.Id ?? "", house.Id).Trim(), MomentWords.Praetor(w, foeHead), foeHead != null ? MomentWords.Thread(w, foeHead, head, courtBefore: 0) : "" }.Where(x => x.Length > 0)) });   // the thread the game knows (B-18); the suits before are said already
         }
         // a charge brought against one of the house
         foreach (var ch in LadderSystem.ChargesOn(w, house.Id).Where(c => c.Turn >= year && c.AccuserId != house.Id))

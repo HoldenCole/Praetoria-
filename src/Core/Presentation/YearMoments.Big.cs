@@ -203,6 +203,10 @@ public static partial class YearMoments
 
     // ---------------- the verdicts ----------------
 
+    /// <summary>What the game knows between the other party to a verdict and the head, said under it (B-18): a sitting praetor, then one thread.</summary>
+    private static string Threaded(World w, Character? other, Character head, int year) =>
+        other == null ? "" : string.Join(" ", new[] { MomentWords.Praetor(w, other), MomentWords.Thread(w, other, head, courtBefore: year) }.Where(x => x.Length > 0));
+
     /// <summary>A charge against one of the house heard (proved or let go) or lapsed; a suit ruled or settled; a charge the house brought proved.</summary>
     private static void Verdicts(World w, Character head, House house, int year, List<Moment> list)
     {
@@ -229,7 +233,8 @@ public static partial class YearMoments
                 new[] { new MomentFace(who.Id, Join(you ? "you" : tie, proved ? "convicted" : lapsed ? "" : "let go")) }, around, c.AccuserId,
                 // the house's alert says a verdict about the one charged; a lapse is said without them
                 lapsed ? "" : who.Id, YearInBrief.Senate, proved ? "warn" : lapsed ? "info" : "good",
-                proved ? $"The charge {by} brought against {who.Name} was proved." : lapsed ? $"The charge {by} brought against {who.Name} lapsed." : $"{who.Name} was let go: the charge {by} brought was not proved.", "senate:ladder"));
+                proved ? $"The charge {by} brought against {who.Name} was proved." : lapsed ? $"The charge {by} brought against {who.Name} lapsed." : $"{who.Name} was let go: the charge {by} brought was not proved.", "senate:ladder")
+                { Why = Threaded(w, accuserHead, head, year) });
         }
         foreach (var j in w.Judgments.Where(j => j.Turn == year && (j.WinnerId == house.Id || j.LoserId == house.Id)).Select((j, i) => (j, i)))
         {
@@ -241,7 +246,8 @@ public static partial class YearMoments
                 list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Ruled, "The verdict", title,
                     LadderSystem.RulingSays(w, j.j, house.Id) + (j.j.Matter.Length > 0 ? $". The suit was over {j.j.Matter}." : "."), won ? "Raise a glass" : "Bear it", "scales",
                     Lead(otherHead, "head of " + otherName), new[] { new MomentFace(head.Id, "you") }, other?.Id ?? "",
-                    "", YearInBrief.Courts, won ? "good" : "warn", LadderSystem.RulingSays(w, j.j, house.Id) + ".", "senate:ladder"));
+                    "", YearInBrief.Courts, won ? "good" : "warn", LadderSystem.RulingSays(w, j.j, house.Id) + ".", "senate:ladder")
+                { Why = Threaded(w, otherHead, head, year) });
             }
             else if (j.j.Kind == "charge" && won && j.j.Judge.Length > 0)
                 list.Add(new Moment(Verdict, $"ruling:{year}:{j.i}", Prosecuted, "The verdict", "Your charge is proved",

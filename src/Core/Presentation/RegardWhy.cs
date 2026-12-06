@@ -109,6 +109,7 @@ public static class RegardWhy
     {
         if (n.Cause == RegardBook.Inherited && w.Char(n.Detail) is { } old) return $"Handed down from {old.Name}";
         if (n.Cause == RegardBook.Report && content?.Text(n.Detail)?.Title is { Length: > 0 } title && !title.Contains('{')) return $"A report answered: {title}";
+        if (n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship) return n.Cause == RegardBook.Purse ? "A gift sent back" : "A suit turned down";
         return RegardBook.CauseName(n.Cause);
     }
 

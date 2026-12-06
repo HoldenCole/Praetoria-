@@ -97,7 +97,7 @@ public static class CourtSystem
             // each thing about them is drawn apart, so that three who offer are three people: no two from one place or with one story
             string key = $"{period}:{i}"; uint h = Hash(key);
             string sex = role == Nurse ? "female" : Hash(key + ":sex") % 2 == 0 ? "male" : "female"; string place = places[(int)((firstPlace + (uint)i) % (uint)places.Count)]; if (place.StartsWith("The ", StringComparison.Ordinal)) place = "the " + place[4..];
-            string given = names.IsEmpty ? "Maro" : names.Pick(house.Culture, sex, new Rng.SplitMix64Rng(h));
+            string given = names.IsEmpty ? "Maro" : names.PickFree(house.Culture, sex, new Rng.SplitMix64Rng(h), w);
             int roll = (int)(Hash(key + ":skill") % 100), skill = roll < 35 ? 1 : roll < 68 ? 2 : roll < 88 ? 3 : 4;
             int span = role == Nurse ? 14 : 30, age = (role == Nurse ? 20 : 24) + (int)(Hash(key + ":age") % (uint)span);
             list.Add(new Retainer { Id = "ret_" + Hash(key + ":id").ToString("x8"), Role = role, Name = $"{given} of {place}", Sex = sex, Age = age, Skill = skill,

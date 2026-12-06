@@ -271,6 +271,7 @@ public static class MomentWords
     {
         var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
         var worst = notes.FirstOrDefault(); if (worst == null || worst.Amount > -5) return "";
+        if (RefusedSays(w, worst, from, head) is { Length: > 0 } refused) return refused;   // the whip shown the door, said as such (B-09, B-18)
         string he = Pronoun.He(from), his = Pronoun.His(from), him = Pronoun.Him(from), when = worst.Turn > 0 ? $" in year {worst.Turn}" : "";
         string times = worst.Times > 1 ? $"{Counted.Word(worst.Times)} times, the last{when}" : when.Trim();
         string n = from.Name;
@@ -299,10 +300,39 @@ public static class MomentWords
         };
     }
 
+    /// <summary>A sitting praetor among the parties to a matter in court, said aloud (B-18: "nobody remarks that Tiberius Calderon is himself
+    /// a sitting praetor"); "" for none.</summary>
+    public static string Praetor(World w, Character? party) =>
+        party != null && LadderSystem.Seat(w, party.Id)?.OfficeId == LadderSystem.Praetor ? $"{party.Name} is {Pronoun.Himself(party)} a sitting praetor." : "";
+
+    /// <summary>The reports in which someone offers the head something it can refuse: a whip asking for a vote, a gift sent to mend a quarrel
+    /// or to ask a favour. A regard such a report leaves below nothing is the offer refused.</summary>
+    private static readonly Dictionary<string, string> RefusedReports = new(StringComparer.Ordinal)
+    {
+        ["the_whip"] = "whip", ["an_invitation_to_the_benches"] = "whip", ["a_gift_to_mend_a_quarrel"] = "gift", ["a_gift_that_asks_a_favour"] = "gift",
+    };
+
+    /// <summary>An offer <paramref name="b"/> refused <paramref name="a"/>, said: "Marcella Severin is the whip you refused in year 9."
+    /// "" when the note is not one.</summary>
+    private static string RefusedSays(World w, RegardNote n, Character a, Character b)
+    {
+        string what = n.Cause == RegardBook.Report ? RefusedReports.GetValueOrDefault(n.Detail, "")
+            : n.Detail == RegardBook.Refused ? n.Cause switch { RegardBook.Courtship => "suit", RegardBook.Purse => "gift", _ => "" } : "";
+        if (n.Amount >= 0 || what.Length == 0) return "";
+        string when = n.Turn > 0 ? $" in year {n.Turn}" : "", you = b.Id == w.ProtagonistId ? "you" : b.Name;
+        return what switch
+        {
+            "whip" => $"{a.Name} is the whip {you} refused{when}.",
+            "suit" => $"{a.Name} has not forgotten the suit {you} turned down{when}.",
+            _ => $"{a.Name} has not forgotten the gift {you} sent back{when}.",
+        };
+    }
+
     /// <summary>One shared fact between two people, as a clause for a line about them (the persona playtest, B-18: "the game made that, and
-    /// no report ever says it aloud"): a rival suit for the same hand, a verdict between their houses, an election won together, a
-    /// marriage between their houses. "" when the game knows nothing between them.</summary>
-    public static string Thread(World w, Character a, Character b, string about = "")
+    /// no report ever says it aloud"): a rival suit for the same hand, an election won together, a verdict between their houses, an offer
+    /// refused, a marriage between their houses. "" when the game knows nothing between them.</summary>
+    /// <param name="courtBefore">Only verdicts given before this year are named: a moment about a matter in court does not tell its own verdict back.</param>
+    public static string Thread(World w, Character a, Character b, string about = "", int courtBefore = int.MaxValue)
     {
         // a third who sued for the same hand: the bride or groom of a wedding, and the rival who lost
         if (about.Length > 0 && w.Char(about) is { } wed)
@@ -316,8 +346,17 @@ public static class MomentWords
         var both = w.Counts.Where(c => c.Won && (c.CharacterId == a.Id || c.CharacterId == b.Id)).Select(c => c.CharacterId).Distinct().Count();
         if (both == 2) return $"{a.Name} and {b.Name} were elected in the same count.";
         // a verdict between their houses
-        var j = w.Judgments.LastOrDefault(j => (j.WinnerId == a.HouseId && j.LoserId == b.HouseId) || (j.WinnerId == b.HouseId && j.LoserId == a.HouseId));
+        var j = w.Judgments.LastOrDefault(j => j.Turn < courtBefore && ((j.WinnerId == a.HouseId && j.LoserId == b.HouseId) || (j.WinnerId == b.HouseId && j.LoserId == a.HouseId)));
         if (j != null && a.HouseId != b.HouseId) return $"Their houses last met in court in year {j.Turn}, and {(w.House(j.WinnerId)?.Name ?? "one of them")} won.";
+        // an offer refused: a whip shown the door, a gift sent back, a suit turned down (the persona playtest, B-18)
+        var refused = RegardBook.Notes(w, a.Id, b.Id).Where(n => n.Amount < 0 && (n.Cause == RegardBook.Report && RefusedReports.ContainsKey(n.Detail)
+                || n.Detail == RegardBook.Refused && n.Cause is RegardBook.Purse or RegardBook.Courtship)).OrderBy(n => n.Turn).LastOrDefault();
+        if (refused != null) return RefusedSays(w, refused, a, b);
+        // their houses bound by a marriage
+        static string From(Character c) => c.BornHouseId.Length > 0 ? c.BornHouseId : c.HouseId;
+        if (a.HouseId != b.HouseId && w.Marriages.FirstOrDefault(m => !m.Has(a.Id) && !m.Has(b.Id) && w.Char(m.A) is { Alive: true } x && w.Char(m.B) is { Alive: true } y
+                && ((From(x) == a.HouseId && From(y) == b.HouseId) || (From(x) == b.HouseId && From(y) == a.HouseId))) is { } tie)
+            return $"Their houses are bound by the marriage of {w.Char(tie.A)!.Name} and {w.Char(tie.B)!.Name}.";
         return "";
     }
 

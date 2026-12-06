@@ -477,7 +477,7 @@ public static partial class WealthSystem
     private static bool Refuses(World w, Character to, Character giver, int at, string? mine)
     {
         if (to.HouseId == mine || (w.GetRelationship(to.Id, giver.Id)?.Disposition ?? 0) > at) return false;
-        Regard(w, giver, to, -RefusedRegard); Count(w, GiftsRefusedKey); return true;
+        RegardBook.Move(w, giver, to, -RefusedRegard, RegardBook.Purse, RegardBook.Refused); Count(w, GiftsRefusedKey); return true;
     }
     /// <summary>Will the head of another house take a thing from this giver? Not one they think very ill of, nor an enemy at war.
     /// A thing that was theirs to begin with is always taken back.</summary>

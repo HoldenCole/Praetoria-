@@ -95,7 +95,7 @@ public sealed class DynastySystem
             if (!world.HoldingsOf(house.Id).Any() && !world.BusinessesOf(house.Id).Any() && !world.Fleets.Values.Any(f => f.OwnerId == house.Id)) continue;   // a name with nothing left ends quietly
             int n = world.Counter("cousins") + 1; world.WorldCounters["cousins"] = n;
             string sex = rng.NextDouble() < 0.5 ? "male" : "female"; string surname = house.Name.Replace("House ", "");
-            string given = Content is { Names.IsEmpty: false } ? Content.Names.Pick(house.Culture, sex, rng) : $"Cousin {n}";
+            string given = Content is { Names.IsEmpty: false } ? Content.Names.PickFree(house.Culture, sex, rng, world) : $"Cousin {n}";
             var tracks = Content is { Careers.IsEmpty: false } ? Content.Careers.Defs.Select(t => t.Id).ToList() : new List<string> { "military", "stewardship", "law" };
             var cousin = new Character { Id = $"cousin_{house.Id}_{n}", Name = $"{given} {surname}", HouseId = house.Id, Age = 26 + rng.NextInt(0, 15), Sex = sex, CareerTrack = tracks[rng.NextInt(0, tracks.Count)], CareerRank = 1 };
             cousin.Skills["administration"] = 1 + rng.NextInt(0, 2);
@@ -369,6 +369,8 @@ public sealed class DynastySystem
                 given = Content.Names.Pick(house?.Culture ?? "reach", sex, rng);
                 if (!taken.Contains(given)) break;
             }
+            // and nobody living anywhere in the Reach, where a name is free (the persona playtest, B-23); no more dice are drawn for it
+            taken.UnionWith(Praetoria.Core.Creation.NameCatalog.InUse(world)); given = Content.Names.Free(house?.Culture ?? "reach", sex, given, taken);
         }
         var child = new Character
         {

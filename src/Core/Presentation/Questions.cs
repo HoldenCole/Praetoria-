@@ -289,7 +289,7 @@ public static class Questions
                 list.Add(new Question
                 {
                     Key = Suit + ":" + b.Id, Kind = Suit, Title = "A Suit Against the House", Scene = "court", Due = b.Turn + 1,
-                    Body = $"{otherName} has brought a suit against your house over {e.Over}: {Money.Credits(stake)} turn on it. {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
+                    Body = SuitOpens(w, b.Id, otherName, e.Over, Money.Credits(stake)) + SuitBefore(w, e.OtherId, house.Id) + $" {e.Judge}, praetor, hears it {e.Heard}{(e.JudgeIs.Length > 0 ? ", and is " + e.JudgeIs : "")}.\n{e.Law} "
                          + LadderSystem.RuledSays(w, b, house.Id),
                     // what it concerns is the matter and its stake; who pleads goes on a line of its own (the persona playtest, B-19)
                     Facts = $"The matter: {e.Over}, with {Money.Credits(stake)} on it, brought by {otherName}.\nWho pleads: nobody of your house yet. Pleading costs {LadderSystem.PleadInfluence} influence of this year's, and goes by law and oratory.",
@@ -655,6 +655,29 @@ public static class Questions
     private static string First(Character c) => c.Name.Split(' ')[0];
     private static string He(Character c) => c.Sex == "female" ? "she" : c.Sex == "male" ? "he" : c.Name.Split(' ')[0];
     private static string Him(Character c) => c.Sex == "female" ? "her" : c.Sex == "male" ? "him" : c.Name.Split(' ')[0];
+    /// <summary>How a suit against the house opens, in one of three ways chosen by the suit, so the same house's suits do not read alike
+    /// (the persona playtest, B-21: "Calderon's three suits read identically").</summary>
+    public static string SuitOpens(World w, string suitId, string other, string over, string stake)
+    {
+        uint h = 2166136261; foreach (char ch in suitId) { h ^= ch; h *= 16777619; }
+        return ((h >> 16) % 3) switch
+        {
+            0 => $"{other} has brought a suit against your house over {over}: {stake} turn on it.",
+            1 => $"{other} sues your house over {over}, for {stake}.",
+            _ => $"A clerk of {other} has served the house with a suit over {over}. {stake} turn on it.",
+        };
+    }
+
+    /// <summary>The suits between the two houses before this one, said once: how many, and how the last went (B-21).</summary>
+    public static string SuitBefore(World w, string otherId, string mineId)
+    {
+        var past = w.Judgments.Where(j => j.Kind == "suit" && ((j.WinnerId == otherId && j.LoserId == mineId) || (j.WinnerId == mineId && j.LoserId == otherId))).OrderBy(j => j.Turn).ToList();
+        if (past.Count == 0) return "";
+        var last = past[^1]; string went = last.WinnerId == mineId ? "your house won it" : "your house lost it";
+        return past.Count == 1 ? $" It is the second suit between your houses; the first, in year {last.Turn}, {went}."
+            : $" It is the {Counted.Nth(past.Count + 1)} suit between your houses; the last, in year {last.Turn}, {went}.";
+    }
+
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Article(string noun) => noun.Length == 0 ? noun : ("aeiouAEIOU".Contains(noun[0]) ? "an " : "a ") + noun.ToLowerInvariant();
     private static string Best(Character c) => c.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key.Replace('_', ' ')).FirstOrDefault() ?? "";

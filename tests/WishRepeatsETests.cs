@@ -194,6 +194,9 @@ public class WishRepeatsETests
         w.Characters[sitting.Id] = sitting; mine.Members.Add(sitting.Id);
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == mine.Id).OrderBy(f => f.Id, StringComparer.Ordinal).ToList(); Assert.NotEmpty(fleets);
         foreach (var f in fleets) f.AdmiralId = me.Id; fleets[0].AdmiralId = sitting.Id;
+        // everyone else of the house told not to ask, so that the officer is the only one who asks: a kin request is not made by another of the
+        // house within ten years of the same request (the persona playtest, B-21), and Corvin Castellan, who wants a command, would ask first
+        foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && o.Id != c.Id)) w.WorldCounters[AmbitionSystem.HushKey(o.Id)] = int.MaxValue;
         int from = w.History.Count;
         for (int i = 0; i < 2 + AmbitionSystem.AskEvery + 1; i++) { w.Turn++; tc.Ambitions.Tick(w, tc.Executor, ctx); }
         var asks = Said(w, from, "Test officer asks");

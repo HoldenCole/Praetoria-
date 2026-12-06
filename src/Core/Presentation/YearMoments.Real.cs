@@ -136,7 +136,7 @@ public static partial class YearMoments
                 $"{foe.Name}{of} died at {foe.Age}.{(regard < 0 ? $" {Cap(He(foe))} thought of you at {Counted.Figure(regard)} to the end." : "")}{after}", "Let it pass", "candle-light",
                 new[] { new MomentFace(foe.Id, Join(theirs?.Name ?? "", "your enemy", $"died at {foe.Age}")) }, new[] { new MomentFace(head.Id, "you") }, foe.HouseId,
                 foe.Id, YearInBrief.Other, "info", $"{foe.Name}{of}, your enemy, died at {foe.Age}.", "houses")
-            { Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" counts your slights", " counted your slights").Replace(" resents", " resented").Replace(" thinks ill", " thought ill") : $"{foe.Name} was the worst enemy you had in the Reach." });
+            { Why = grudge.Length > 0 ? grudge.Replace(" has not forgotten", " never forgot").Replace(" is the whip", " was the whip").Replace(" counts your slights", " counted your slights").Replace(" resents", " resented").Replace(" thinks ill", " thought ill") : $"{foe.Name} was the worst enemy you had in the Reach." });
         }
     }
 

@@ -27,8 +27,10 @@ public class DynastyDepthTests
         Assert.NotNull(child);
         Assert.EndsWith(" Thorne", child!.Name);
         Assert.DoesNotContain("Scion", child.Name);
-        Assert.Contains(child.Name.Split(' ')[0], child.Sex == "male" ? new[] { "Aldous", "Cassian", "Darius", "Eamon", "Felix", "Gaius", "Hadrian", "Idris", "Julian", "Kael", "Lucan", "Marcus", "Nero", "Orrin", "Pell", "Quintus", "Rowan", "Severin", "Tiberius", "Ulric", "Varro", "Wendel" }
-                                                                        : new[] { "Adria", "Brisa", "Cassia", "Delia", "Elara", "Fenna", "Galla", "Helia", "Ione", "Junia", "Kessa", "Livia", "Mira", "Nessa", "Octavia", "Petra", "Quilla", "Rhea", "Sela", "Thessaly", "Una", "Vera" });
+        // the Reach's own list, read from the content: it grew so that a name can walk on to one nobody living has (the persona playtest, B-23)
+        var reach = content.Names.Pool("reach", child.Sex);
+        Assert.Contains("Aldous", content.Names.Pool("reach", "male")); Assert.Contains("Adria", content.Names.Pool("reach", "female"));
+        Assert.Contains(child.Name.Split(' ')[0], reach);
     }
 
     [Fact]

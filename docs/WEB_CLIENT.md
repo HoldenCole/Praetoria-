@@ -208,6 +208,27 @@ the wars' accounts, the sieges, the docket, and the house's rank as each year op
 them, and `tools/browser/moments.js` plays a start until a death and a birth have come and checks the order, the names and
 the faces in a browser.
 
+### The year's story in the window (2026-12-06)
+
+The persona playtest, round 1 (B-01 to B-14, B-17; docs/EVENTS.md, "The year's story", says what Core reads):
+
+- **A card's words.** Under the faces: why it happened (`Moment.Why`, Alegreya), the figures small under it (`Moment.Text`),
+  then the kind's closing line (`Moment.Close`). A rank risen sets the house's arms beside the head (`[data-arms]`).
+- **The cards close onto the brief.** The last card of the year opens the year in brief under it, whether or not the brief is
+  set to open each year, so a gold plate ("Raise a glass", "Mourn her") closes the card and never the year. The banner opens its
+  moment's card again over the brief, and closing that card comes back to the brief (`Index.razor`, `_replay`).
+- **A moment that waits is seen.** While a card stands unseen, the outliner's Reports open with "A moment waits" and its title
+  (`[data-moment-waits]`), which brings it to the front and closes what was opened over it; End Year asks first ("A moment of
+  the year waits").
+- **The brief's parts.** The Senate section holds its votes and "The count" under small headings of their own (`[data-brief-part]`),
+  the house's own motions first and bold, each vote opening the chamber's record. A banner's sentence is not said again under its
+  section. In "The treasury over year N" the turn besides, the purse and the stores open with a chevron into their lines, which sum
+  to the row (`[data-brief-besides]`, `[data-brief-purse-parts]`, `[data-brief-stock]`, `[data-brief-open]`).
+- **The plinth shows the year's close.** The goods strip at the head of the brief shows each good as the year closed and its
+  change over that year, not the live top bar.
+- **How you came here.** The You window's Life tab, after the career, says how the played character came to where the story
+  opens (`[data-came]`), for every written start and a custom one's background; it goes when another character is played.
+
 ## What came of an answer
 
 Built 2026-11-28 from the review against Steam (docs/STEAM_REVIEW.md, item 7: "the answer box is plainer than the question"). After a

@@ -649,7 +649,7 @@ no house.
 
 | Company | Captain | Hulls | A year | Temper | Harbour |
 |---|---|---|---|---|---|
-| The Iron Lanterns | Hesper Vane (tactics 5, gunnery 3, leadership 3) | 3 frigates, 1 cruiser | 900 | steady | Last Harbour |
+| The Iron Lanterns | Hesper Tolland (tactics 5, gunnery 3, leadership 3) | 3 frigates, 1 cruiser | 900 | steady | Last Harbour |
 | The Grey Wake | Otto Marrin (4, 4, 2) | 5 frigates | 900 | greedy | Saltmere |
 | Callow's Free Lances | Idris Callow (3, 2, 4) | 4 corvettes, 2 frigates | 800 | fickle | Drake Crossing |
 | The Salt Widows | Bryn Ashe (6, 2, 3) | 2 cruisers, 1 frigate | 1,000 | steady | Drydock Nine |

@@ -206,7 +206,7 @@ public static class CourtshipSystem
         var host = AfieldHost(w, s)!; int n = w.Counter(AfieldCounter) + 1; w.WorldCounters[AfieldCounter] = n; w.WorldCounters[AfieldKey(s.Id)] = w.Turn;
         string sex = s.Sex == "female" ? "male" : "female"; int age = Math.Clamp(s.Age + rng.NextInt(-6, 4), Adult, 60);
         if (sex == "female") age = Math.Min(age, DynastySystem.FertileMax - 8); if (Math.Abs(s.Age - age) > 30) age = s.Age > age ? s.Age - 30 : s.Age + 30;
-        string given = names.IsEmpty ? $"Cousin {n}" : names.Pick(host.Culture, sex, rng); string[] tracks = { "military", "stewardship", "law" };
+        string given = names.IsEmpty ? $"Cousin {n}" : names.PickFree(host.Culture, sex, rng, w); string[] tracks = { "military", "stewardship", "law" };
         var found = new Character { Id = $"lesser_{host.Id}_{n}", Name = $"{given} {host.Name.Replace("House ", "")}", HouseId = host.Id, Age = age, Sex = sex, CareerTrack = tracks[rng.NextInt(0, tracks.Length)], CareerRank = age >= 26 ? 1 : 0 };
         found.Skills[found.CareerTrack == "military" ? "tactics" : found.CareerTrack == "law" ? "oratory" : "administration"] = 1 + rng.NextInt(0, 3);
         found.Flags.Add(LesserChar);
@@ -440,7 +440,7 @@ public static class CourtshipSystem
     {
         var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); w.Courtships.Remove(c);
         if (t != null) Refused(w, c.SuitorId, t); else w.WorldCounters[RefusedKey(c.SuitorId, c.TargetId)] = Math.Max(1, w.Turn);
-        Sour(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8);
+        RegardBook.Move(w, Head(w, s?.HouseId ?? ""), Head(w, t?.HouseId ?? ""), -8, RegardBook.Courtship, RegardBook.Refused);   // noted as a suit turned down (B-18)
         if (t != null && c.Favour >= LoveAt) { Sour(w, t, Head(w, t.HouseId), -15); Mark(w, SuitRefusedFlag); }
         w.Log($"{w.House(t?.HouseId ?? "")?.Name} declined {s?.Name}'s suit for {t?.Name}.{(c.Favour >= LoveAt ? $" {t?.Name} had wanted it." : "")}");
     }

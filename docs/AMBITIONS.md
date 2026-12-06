@@ -38,6 +38,9 @@ Not in their first year, and no more than once in four years, one of them asks t
 - **Grant it** and they think better of you (+12), and better again when they finally have what they wanted.
 - **Say no** and they think worse of you (−8; −15 for the seat).
 - **Say nothing** for two years and they take it for a no (−5).
+- **Not the same ask twice** (the persona playtest, B-21: "the same request with a new name"): within ten years of one of the
+  house asking for a command or a stake, nobody else of the house asks the same (`AmbitionSystem.KinAskGap`). The one who asked
+  may ask again in their own time. A word for one's own promotion is one's own, and is not held back.
 
 That is the whole of the head's part. They get there, or do not, either way.
 

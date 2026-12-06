@@ -530,7 +530,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} and {spouse.name} were married with the two families at one table and nobody else. Both remembered it fondly."
+              "text": "{self.name} and {spouse.name} were married with the two families at one table and nobody else. Somebody's uncle made a speech. Both of them remembered it fondly."
             }
           ]
         },
@@ -868,7 +868,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} had got into the habit of talking the day over with {spouse.name}, and found the day went better for it."
+              "text": "{self.first} took to talking the day over with {spouse.first} at night, and found the days went better for it. {spouse.first} had known they would."
             }
           ]
         },
@@ -882,7 +882,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {spouse.name} what the year had really been like. Saying it aloud took half the weight off."
+              "text": "{self.first} told {spouse.first} what the year had really been like. {spouse.first} heard all of it, and the year weighed half as much."
             }
           ]
         },
@@ -914,7 +914,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} and {spouse.name} went away for a month and told nobody where."
+              "text": "{self.first} and {spouse.first} went away for a month and told nobody where. The house managed without them, and did not need to know why they came back smiling."
             }
           ]
         }

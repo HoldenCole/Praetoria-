@@ -160,6 +160,25 @@ Harrow will answer for it, or let the fall lie and work. The start's head carrie
 - **Reports**: *How the House Fell* (the Fallen House's first year), *The Unsigned Ledger* (an engine offered the house's
   signature) and *A Letter From the Spire* (the scholars ask leave to dig under the Clause), in `content/events/lore.json`.
 - **The ancestry**: the ship's name, in the creator's face choice and its tooltip.
+- **The two standing laws**: the Signed Hand and the Clause of the Answer stand at the head of Laws, The Reach, as laws nobody can
+  move: the rule, where it came from and what it does in play (`Lore.Standing`).
+- **Each start's past**: every written start says how its character came here ("How you came here", on the You window's Life tab)
+  and why each opening regard stands (docs/CONTENT_GUIDE.md, section 7).
+
+### Paced through a life (2026-12-06)
+
+The persona playtest (B-15): "the lore is in the creator and nowhere else." Eight more reports bring the past into the years, each
+with a choice and a small effect, none of them a lecture: *Under the Terraces* (diggers strike a cut wall older than the Keel,
+which falls under the Clause), *The Keel's Captain* (a rival house asks the Senate to record its descent from the Keel's captain:
+lineage, and no rank), *The Engine in the Wall* (an engine of the Ledger found walled up and still running), *A Deed From
+Porphyra* (a rival brings a deed of the old kings into a suit over a province), *Word of the Outrider* (a Vashti envoy calls; the
+Vashti came on the seventh ship), *Landing Day* (a city reads its landing roll, and its purse is thin), *A Hand That Was Not
+There* (a merchant's clerk turns out to be an engine made to pass for a person: a forgery under the Signed Hand) and *A Crown Hull
+in the Belts* (salvagers find a hull of the Crown's last fleet: archaeology).
+
+They are paced by `lore_seen`, a counter each one raises: no more than two by year 8, three by 12, four by 16, five by 20, six by
+28, seven by 36 and eight after, so a life meets one every few years and never two close together. Tests:
+`tests/R1StoryBTests.cs` (the pace, and no religion in any of them).
 
 ## Writing more of it
 

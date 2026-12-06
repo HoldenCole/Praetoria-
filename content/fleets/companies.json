@@ -9,7 +9,7 @@
   "companies": [
     {
       "id": "iron_lanterns", "name": "The Iron Lanterns", "temper": "steady", "price": 9, "harbour": "last_harbour",
-      "captain": { "name": "Hesper Vane", "sex": "female", "tactics": 5, "gunnery": 3, "leadership": 3 },
+      "captain": { "name": "Hesper Tolland", "sex": "female", "tactics": 5, "gunnery": 3, "leadership": 3 },
       "ships": { "frigate": 3, "cruiser": 1 },
       "description": "Old marines of the Ashen Verge who keep their word and their lamps lit. They have never turned on a paymaster."
     },

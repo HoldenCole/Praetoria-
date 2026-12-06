@@ -82,7 +82,7 @@ public static class FreeCompanySystem
         _ => "Steady: it never changes sides while it is paid."
     };
 
-    /// <summary>The captain with the skill: "Captain Hesper Vane (tactics 5, gunnery 3, leadership 3)".</summary>
+    /// <summary>The captain with the skill: "Captain Hesper Tolland (tactics 5, gunnery 3, leadership 3)".</summary>
     public static string CaptainSays(FreeCompanyDef d) => $"Captain {d.Captain} (tactics {d.Tactics}, gunnery {d.Gunnery}, leadership {d.Leadership})";
 
     /// <summary>What the company's captain is worth to the fleet in battle, by the admiral's reckoning (<see cref="FleetSystem.CommandFactor"/>).</summary>

@@ -96,7 +96,7 @@
       "body": "Salvagers working the wreck fields in {self.house}'s space have found a hull of the Crown's last fleet, the one the Senate's houses met in the belts four hundred years ago, when both fleets broke and nobody won. Its armour is whole. Its log is legible. The salvagers want to know whose it is.",
       "choices": {
         "claim_the_salvage": "Claim it and break it up for its armour (25 materials).",
-        "give_it_to_the_senate": "Give it to the Senate (1 clout).",
+        "give_it_to_the_senate": "Give it to the Senate.",
         "sell_its_log": "Sell its log to the admirals of the Concord (400 credits)."
       }
     }

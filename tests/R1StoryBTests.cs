@@ -1,4 +1,5 @@
 using Praetoria.Core;
+using Praetoria.Core.Creation;
 using Praetoria.Core.Data;
 using Praetoria.Core.Presentation;
 using Praetoria.Core.State;
@@ -514,5 +515,184 @@ public class R1StoryBTests
         Assert.Contains(issues, i => i.Severity == "error" && i.Message.Contains("no_such_thing"));
         Assert.Contains(issues, i => i.Severity == "error" && i.Message.Contains("{fact:charge_proved}") && i.Message.Contains("no words"));
         Assert.DoesNotContain(ContentValidator.Validate(Content), i => i.Severity == "error" && i.Message.Contains("fact"));
+    }
+
+    // ---------------- B-21: no word-for-word repeats ----------------
+
+    [Fact]
+    public void The_whip_and_the_hull_from_the_lists_come_in_three_versions_and_the_whip_always_names_the_motion()
+    {
+        var whip = Content.Texts["the_whip"]; Assert.Equal(3, whip.VersionCount);
+        for (int v = 0; v < whip.VersionCount; v++) { Assert.Contains("{fact:whip_motion|", whip.BodyOf(v)); Plain(whip.BodyOf(v)); }
+        Assert.Equal(3, Enumerable.Range(0, 3).Select(whip.BodyOf).Distinct().Count());
+        var hull = Content.Texts["another_hull_from_the_lists"]; Assert.Equal(3, hull.VersionCount);
+        Assert.Equal(3, Enumerable.Range(0, 3).Select(hull.BodyOf).Distinct().Count());
+    }
+
+    [Fact]
+    public void A_kinsman_does_not_ask_what_another_of_the_house_asked_within_ten_years()
+    {
+        var (w, _, house, _) = Start();
+        var a = w.Characters["corvin_castellan"]; var b = w.Characters["ysolde_castellan"];
+        a.Pursuit = new Pursuit { Goal = "amass_a_fortune" }; b.Pursuit = new Pursuit { Goal = "amass_a_fortune" };
+        w.Turn = 20; w.WorldCounters[AmbitionSystem.AskedKey(house.Id, AmbitionSystem.Stake)] = 17; w.WorldCounters[AmbitionSystem.AskedByKey(house.Id, AmbitionSystem.Stake, a.Id)] = 17;   // Corvin asked a stake three years ago
+        Assert.False(AmbitionSystem.AskedLately(w, a, AmbitionSystem.Stake));   // he may ask again in his own time
+        Assert.True(AmbitionSystem.AskedLately(w, b, AmbitionSystem.Stake));    // nobody else asks the same
+        Assert.False(AmbitionSystem.AskedLately(w, b, AmbitionSystem.Word));    // a word for one's own promotion is one's own
+        w.Turn = 27; Assert.False(AmbitionSystem.AskedLately(w, b, AmbitionSystem.Stake));   // ten years on
+    }
+
+    [Fact]
+    public void Suits_from_one_house_open_differently_and_say_the_suits_before()
+    {
+        var (w, _, house, _) = Start();
+        var foe = Foe(w, house);
+        var opens = Enumerable.Range(0, 30).Select(i => Questions.SuitOpens(w, "suit_" + i, foe.Name, "the March", "1,000 credits")).Distinct().ToList();
+        Assert.Equal(3, opens.Count); foreach (var o in opens) { Assert.Contains(foe.Name, o); Assert.Contains("the March", o); Plain(o); }
+        Assert.Equal("", Questions.SuitBefore(w, foe.Id, house.Id));
+        w.Judgments.Add(new JudgmentRecord { Turn = 4, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id });
+        Assert.Equal(" It is the second suit between your houses; the first, in year 4, your house lost it.", Questions.SuitBefore(w, foe.Id, house.Id));
+        w.Judgments.Add(new JudgmentRecord { Turn = 9, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id });
+        Assert.Equal(" It is the third suit between your houses; the last, in year 9, your house won it.", Questions.SuitBefore(w, foe.Id, house.Id));
+    }
+
+    // ---------------- B-23: a name pool with no clashes among the living ----------------
+
+    [Fact]
+    public void A_name_given_walks_on_to_one_nobody_living_has_and_draws_no_more_dice()
+    {
+        var names = Content.Names;
+        var taken = new HashSet<string> { "Livia", "Mira" };
+        string free = names.Free("reach", "female", "Livia", taken);
+        Assert.NotEqual("Livia", free); Assert.DoesNotContain(free, taken);
+        Assert.Equal("Petra", names.Free("reach", "female", "Petra", taken));   // a name nobody has is kept as picked
+        var (w, _, _, _) = Start();
+        var r1 = new Praetoria.Core.Rng.SplitMix64Rng(99); var r2 = new Praetoria.Core.Rng.SplitMix64Rng(99);
+        names.Pick("reach", "male", r1); names.PickFree("reach", "male", r2, w);
+        Assert.Equal(r1.NextInt(0, 1000), r2.NextInt(0, 1000));   // the world's dice fall as they did
+        var inUse = NameCatalog.InUse(w);
+        for (int i = 0; i < 20; i++)
+        {
+            string given = names.PickFree("reach", i % 2 == 0 ? "male" : "female", new Praetoria.Core.Rng.SplitMix64Rng((ulong)i), w);
+            Assert.DoesNotContain(given, inUse);
+            var c = new Character { Id = "t_named_" + i, Name = given + " Test", HouseId = w.Protagonist!.HouseId, Age = 20 }; w.Characters[c.Id] = c; inUse.Add(given);
+        }
+    }
+
+    [Fact]
+    public void No_captain_for_hire_bears_a_house_name_and_no_house_raised_takes_the_new_mans()
+    {
+        var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "fleets", "companies.json")), new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var captains = doc.RootElement.GetProperty("companies").EnumerateArray().Select(c => c.GetProperty("captain").GetProperty("name").GetString()!).ToList();
+        Assert.NotEmpty(captains);
+        foreach (var id in Starts)
+        {
+            var sc = ScenarioLoader.LoadFromContent(Root, id);
+            var surnames = sc.Houses.Select(h => h.Name.Replace("House ", "")).ToHashSet();
+            foreach (var cap in captains) Assert.DoesNotContain(cap[(cap.LastIndexOf(' ') + 1)..], surnames);
+        }
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(Root, "the_new_man"), 7); _ = new TurnController(w, Content);
+        Assert.Single(w.Houses.Values, h => h.Name.Replace("House ", "") == "Crane");
+    }
+
+    // ---------------- B-24: result lines in the scene's voice ----------------
+
+    [Fact]
+    public void The_naming_of_a_child_ends_in_the_voice_it_was_written_in()
+    {
+        var naming = Content.Events.Single(e => e.Id == "the_naming_of_a_child");
+        var lines = naming.Choices.SelectMany(c => c.Effects.OfType<Praetoria.Core.Events.LogEffect>()).Select(l => l.Text).ToList();
+        Assert.Equal(4, lines.Count);
+        foreach (var l in lines) { Assert.DoesNotContain("was named for", l); Plain(l); }
+        Assert.Contains("{child.name}, for {spouse.first}'s family. {spouse.first} said nothing, and was pleased.", lines);
+    }
+
+    // ---------------- B-18: the thread the game knows ----------------
+
+    [Fact]
+    public void A_sitting_praetor_who_is_a_party_is_said_aloud()
+    {
+        var (w, _, house, me) = Start();
+        var foeHead = Economy.HeadOf(w, Foe(w, house))!;
+        Assert.Equal("", MomentWords.Praetor(w, foeHead));
+        w.Magistrates.RemoveAll(m => m.CharacterId == foeHead.Id);
+        w.Magistrates.Add(new OfficeHolding { OfficeId = LadderSystem.Praetor, HouseId = foeHead.HouseId, CharacterId = foeHead.Id, SinceTurn = 1 });
+        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor.", MomentWords.Praetor(w, foeHead));
+        Assert.Equal("", MomentWords.Praetor(w, null));
+    }
+
+    [Fact]
+    public void The_thread_names_a_whip_refused_a_gift_sent_back_a_suit_turned_down_and_a_marriage_between_the_houses()
+    {
+        var (w, _, house, me) = Start();
+        Character HeadOf(int nth) => Economy.HeadOf(w, Foe(w, house, nth))!;
+        // the whip shown the door (the_whip's "show them the door" moves the whip's regard by −10, noted as that report)
+        var whip = HeadOf(0); w.Turn = 3;
+        Assert.Equal("", MomentWords.Thread(w, whip, me));
+        RegardBook.Move(w, whip.Id, me.Id, -10, RegardBook.Report, "the_whip");
+        Assert.Equal($"{whip.Name} is the whip you refused in year 3.", MomentWords.Thread(w, whip, me));
+        // a gift sent back
+        var giver = HeadOf(1); w.Turn = 4;
+        RegardBook.Move(w, giver.Id, me.Id, -6, RegardBook.Purse, RegardBook.Refused);
+        Assert.Equal($"{giver.Name} has not forgotten the gift you sent back in year 4.", MomentWords.Thread(w, giver, me));
+        // a suit for one of the house turned down, by the real refusal
+        var suitorHouse = Foe(w, house, 2); var suitorHead = Economy.HeadOf(w, suitorHouse)!; w.Turn = 5;
+        var suitor = w.Characters.Values.First(c => c.Alive && c.HouseId == suitorHouse.Id);
+        var corvin = w.Characters["corvin_castellan"];
+        var suit = new Courtship { Id = "suit_b18", SuitorId = suitor.Id, TargetId = corvin.Id, Incoming = true, Since = 4, Own = false };
+        w.Courtships.Add(suit); CourtshipSystem.RefuseSuit(w, suit);
+        Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
+        // a verdict between the houses comes first, but a moment about a matter in court does not tell its own verdict back
+        w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id });
+        Assert.Equal($"Their houses last met in court in year 5, and {suitorHouse.Name} won.", MomentWords.Thread(w, suitorHead, me));
+        Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
+        // a marriage that binds the two houses; the pair's own marriage is not a thread between them
+        var other = Foe(w, house, 3); var otherHead = Economy.HeadOf(w, other)!;
+        var bride = w.Characters.Values.First(c => c.Alive && c.HouseId == other.Id && c.Id != otherHead.Id);
+        w.Marriages.Add(new Marriage { A = otherHead.Id, B = me.Id, Since = 2 });
+        Assert.Equal("", MomentWords.Thread(w, otherHead, me));
+        w.Marriages.Add(new Marriage { A = corvin.Id, B = bride.Id, Since = 4 });
+        Assert.Equal($"Their houses are bound by the marriage of {corvin.Name} and {bride.Name}.", MomentWords.Thread(w, otherHead, me));
+        // a gift to mend a quarrel sent back unopened (that report's "send it back" moves the giver's regard by −14): the latest refusal is the one said
+        w.Turn = 6; RegardBook.Move(w, whip.Id, me.Id, -14, RegardBook.Report, "a_gift_to_mend_a_quarrel");
+        Assert.Equal($"{whip.Name} has not forgotten the gift you sent back in year 6.", MomentWords.Thread(w, whip, me));
+        // and the regard's own line says what moved it
+        Assert.Contains(RegardWhy.Of(w, giver.Id, me.Id, Content), l => l.Text == "A gift sent back");
+        Assert.Contains(RegardWhy.Of(w, suitorHead.Id, me.Id, Content), l => l.Text == "A suit turned down");
+    }
+
+    [Fact]
+    public void A_whip_refused_is_the_grudge_and_the_war_card_says_it_once()
+    {
+        var (w, tc, house, me) = Start();
+        var foe = Foe(w, house); w.Turn = 3;
+        // one with no other cause to think ill of you: the whip refused is the grudge, said as such, and in the past once they are dead
+        var whip = new Character { Id = "b18_whip", Name = "Marcella Severin", Sex = "female", HouseId = foe.Id, Age = 50 }; w.Characters[whip.Id] = whip;
+        RegardBook.Move(w, whip.Id, me.Id, -10, RegardBook.Report, "the_whip");
+        Assert.Equal("Marcella Severin is the whip you refused in year 3.", MomentWords.Grudge(w, whip, me));
+        Assert.StartsWith("Marcella Severin is the whip you refused in year 3. ", MomentWords.WarWhy(w, foe, whip, me));
+        // the head of the house that declares war, with the whip refused among their reasons: the card says it once, as the grudge or as the thread
+        var foeHead = Economy.HeadOf(w, foe)!;
+        RegardBook.Move(w, foeHead.Id, me.Id, -10, RegardBook.Report, "the_whip");
+        tc.Fleets.DeclareWar(w, foe.Id, house.Id);
+        NextYear(w);
+        var card = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.War);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(card.Why, "the whip you refused"));
+        Plain(card.Why);
+    }
+
+    [Fact]
+    public void A_verdict_moment_carries_the_thread_and_not_its_own_ruling()
+    {
+        var (w, _, house, me) = Start();
+        var foe = Foe(w, house); var foeHead = Economy.HeadOf(w, foe)!;
+        w.Magistrates.RemoveAll(m => m.CharacterId == foeHead.Id);
+        w.Magistrates.Add(new OfficeHolding { OfficeId = LadderSystem.Praetor, HouseId = foe.Id, CharacterId = foeHead.Id, SinceTurn = 1 });
+        w.Turn = 6;
+        w.Judgments.Add(new JudgmentRecord { Turn = 2, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id, Judge = "A Praetor", How = "ruled" });
+        w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "A Praetor", How = "ruled", Matter = "the March" });
+        var ruling = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.Verdict);
+        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor. Their houses last met in court in year 2, and {house.Name} won.", ruling.Why);
+        Plain(ruling.Why);
     }
 }

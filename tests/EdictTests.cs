@@ -568,6 +568,9 @@ public class EdictTests
     public void An_edict_is_read_on_as_many_paydays_of_the_court_as_it_has_years()
     {
         var (tc, w, me, mine) = Start(); Rich(w, me); mine.Court.Clear();
+        // the head lives out the edict's years: at 68 the Old Lion may die in them, and the edict lapses with him (once the Reach's past came
+        // into the reports, docs/LORE.md "Paced through a life", seed 7 had him die at 70 in year 2)
+        me.Age = Math.Min(me.Age, 45);
         mine.Court.Add(new Retainer { Id = "r_test", Role = CourtSystem.Positions[0], Name = "Test", Wage = 30, Loyalty = 10, Since = w.Turn });
         Assert.True(Do(w, Issue(me, "sumptuary"))); var e = InForce(w, "sumptuary"); Assert.Equal(w.Turn + 3, e.Until);
         var moved = new List<int>();
