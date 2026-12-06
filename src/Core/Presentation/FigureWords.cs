@@ -59,6 +59,8 @@ public static class FigureWords
             case "resource": return Of(tail, it.Figure);
             case "pool": return Of("pool:" + tail, it.Figure);
             case "skill": return tail.Replace('_', ' ');
+            case "learning": return "learning in " + tail.Replace('_', ' ');
+            case "allegiance": return "allegiance";
             case "estate": return EstateWord(it);
             case "loyalty": return "loyalty";
             case "lawlessness": return "lawlessness";

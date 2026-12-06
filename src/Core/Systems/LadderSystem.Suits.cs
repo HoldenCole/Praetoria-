@@ -24,10 +24,27 @@ public static partial class LadderSystem
     /// <summary>The suits naming a house that wait to be heard: those brought against it, and those it brought.</summary>
     public static List<OfficeBusiness> SuitsNaming(World w, string houseId) =>
         w.OfficeWork.Where(b => b.Held && b.Choice.Length == 0 && b.Kind == Case && (b.HouseA == houseId || b.HouseB == houseId)).OrderBy(b => b.Id, StringComparer.Ordinal).ToList();
-    public static string MatterOf(OfficeBusiness b) => MatterSays(b).Length > 0 ? MatterSays(b) : "a quarrel between the two houses";
-    /// <summary>How the law stands for a house in a suit, in words.</summary>
-    public static string LawFor(World w, OfficeBusiness b, string houseId) =>
-        (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (b.RightId == houseId ? "with you" : "against you") + ".";
+    /// <summary>What a suit is over, in words: a debt says whose, how much and since when ("a debt (House Calderon borrowed 3,000 credits of
+    /// House Vane in year 4, and owes 2,100 credits still)"; persona playtest round 1, H-21).</summary>
+    public static string MatterOf(OfficeBusiness b) => MatterSays(b).Length == 0 ? "a quarrel between the two houses"
+        : b.Matter == "debt" && b.Record.Length > 0 ? $"a debt ({b.Record})" : MatterSays(b);
+    /// <summary>How the law stands for a house in a suit, in words, with what the pleader it has sent will do to it at the hearing
+    /// (persona playtest round 1, H-16: the forecast stayed "it leans against you" after a pleader was sent who would turn it).</summary>
+    public static string LawFor(World w, OfficeBusiness b, string houseId)
+    {
+        string law = (WeightOf(b) == Plain ? "The law, read plainly, is " : WeightOf(b) == Arguable ? "The law is arguable, and leans " : "The law is doubtful. If anything it leans ") + (b.RightId == houseId ? "with you" : "against you") + ".";
+        if (WeightOf(b) != Doubtful || b.RightId == houseId || PleaderSent(w, b, houseId) is not { } adv) return law;
+        int ours = PleaderCraft(w, houseId, adv), theirs = Craft(Advocate(w, OtherIn(b, houseId)));
+        return law + (ours >= theirs + AdvocateEdge ? $" With {adv.Name} pleading (law and oratory {ours} against {theirs}), it turns your way at the hearing."
+            : $" {adv.Name} pleads it with law and oratory {ours}; it would take {theirs + AdvocateEdge} to turn it.");
+    }
+    /// <summary>The pleader a house has sent to a suit, while they live and are of the house.</summary>
+    public static Character? PleaderSent(World w, OfficeBusiness b, string houseId) => w.Char(b.AdvocateId) is { Alive: true } a && a.HouseId == houseId ? a : null;
+    /// <summary>A pleader's law and oratory, with the bar retained behind the house's own advocate.</summary>
+    public static int PleaderCraft(World w, string houseId, Character adv) => Craft(adv) + (HouseholdSystem.IsAdvocateOf(w, houseId, adv.Id) ? w.Counter(HouseholdSystem.CounselEdgeKey(houseId)) : 0);
+    /// <summary>Whether the pleader the house has sent turns the doubtful law its way at the hearing, as the hearing reckons it.</summary>
+    public static bool PleaderTurns(World w, OfficeBusiness b, string houseId) =>
+        WeightOf(b) == Doubtful && b.RightId != houseId && PleaderSent(w, b, houseId) is { } adv && PleaderCraft(w, houseId, adv) >= Craft(Advocate(w, OtherIn(b, houseId))) + AdvocateEdge;
 
     /// <summary>A case naming the player's house is brought: it waits a year, and the house is told.</summary>
     private static void HoldOver(World w, Character judge, OfficeBusiness b, string mine)
@@ -65,7 +82,7 @@ public static partial class LadderSystem
             string choice = Inclination(w, judge, b); string other = OtherIn(b, mine); var adv = w.Char(b.AdvocateId) is { Alive: true } a && a.HouseId == mine ? a : null;
             if (adv != null)
             {
-                int ours = Craft(adv) + (HouseholdSystem.IsAdvocateOf(w, mine, adv.Id) ? w.Counter(HouseholdSystem.CounselEdgeKey(mine)) : 0), theirs = Craft(Advocate(w, other));   // the house's own advocate, with a bar retained behind them
+                int ours = PleaderCraft(w, mine, adv), theirs = Craft(Advocate(w, other));   // the house's own advocate, with a bar retained behind them
                 if (WeightOf(b) == Doubtful && b.RightId == other && ours >= theirs + AdvocateEdge)
                 { b.RightId = mine; w.Log($"{adv.Name} argues the suit over {MatterOf(b)} better than {w.House(other)?.Name}'s pleader, and where the law was doubtful it now leans to {w.House(mine)?.Name}."); LifeSystem.Note(w, adv, "office", "Pleaded for the house and turned a doubtful case."); }
                 if (choice is Friend or Gift && b.RightId == mine && ours >= AdvocateHolds && BoughtWinner(w, b, judge) == null)
@@ -80,7 +97,7 @@ public static partial class LadderSystem
     private static void Judged(World w, string judge, string winner, string loser, int sum, OfficeBusiness? b, string how, string kind = "suit", int set = 0)
     {
         var mine = w.Protagonist?.HouseId; if (mine == null || (winner != mine && loser != mine)) return;
-        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind });
+        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind, Stake = b != null && kind == "suit" ? StakeOf(b) : 0 });
         if (w.Judgments.Count > 40) w.Judgments.RemoveRange(0, w.Judgments.Count - 40);
     }
 
@@ -95,8 +112,11 @@ public static partial class LadderSystem
         bool won = j.WinnerId == houseId; string other = w.House(won ? j.LoserId : j.WinnerId)?.Name ?? "another house";
         string paid = won ? $"{other} paid {PaidOf(j.Sum, j.Owed)}" : $"you paid {other} {PaidOf(j.Sum, j.Owed, "your")}";
         if (!OnTerms(j)) return (won ? "The court found for you: " : "The court found against you: ") + paid;
-        return (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}: " : $"You came to terms with {other}: ") + paid;
+        return (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}") + TermsHalf(j) + ": " + paid;
     }
+    /// <summary>Terms are half of what turned on the suit, said with the whole of it, counter-suit and all: ", at half of the 1,000 credits
+    /// that turned on the suit" (persona playtest round 1, H-15); "" for a finding, or a ruling kept before the stake was written down.</summary>
+    public static string TermsHalf(JudgmentRecord j) => OnTerms(j) && j.Stake > 0 ? $", at half of the {Money.Credits(j.Stake)} that turned on the suit" : "";
     /// <summary>What a house pays now of a sum it owes: all of it, or what its treasury holds if that is less (persona playtest E1).</summary>
     public static int Payable(House? payer, int sum) => Math.Min(sum, Math.Max(0, payer?.Treasury.Credits ?? 0));
     /// <summary>A sum paid, in words, and why when it is less than was owed: "500 credits", "200 credits of the 500 owed, for its treasury
@@ -122,9 +142,10 @@ public static partial class LadderSystem
     /// <summary>What a ruling on the law would move, in words, and that a house pays no more than it has.</summary>
     public static string RuledSays(World w, OfficeBusiness b, string houseId)
     {
-        var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b);
-        if (b.RightId != houseId) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
-        return $"If the praetor rules on the law, {name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");
+        var other = w.House(OtherIn(b, houseId)); string name = other?.Name ?? "the other house"; int stake = StakeOf(b); bool turns = PleaderTurns(w, b, houseId);
+        if (b.RightId != houseId && !turns) return $"If the praetor rules on the law, you pay {name} {Money.Credits(stake)}.";
+        return (turns ? $"Once {PleaderSent(w, b, houseId)!.Name} has turned the law, if the praetor rules on it, " : "If the praetor rules on the law, ")
+            + $"{name} pays you {Money.Credits(stake)}" + (other != null && other.Treasury.Credits < stake ? $", or what its treasury holds then: it holds {Money.HeldCredits(other.Treasury)} now." : ".");
     }
 
     public static string? SettleRefusal(World w, Character? head, OfficeBusiness? b)
@@ -144,7 +165,7 @@ public static partial class LadderSystem
         int asked = TermsAsked(b), half = Payable(wrong, asked);
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
         b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
-        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
+        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard, at half of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
     }
 

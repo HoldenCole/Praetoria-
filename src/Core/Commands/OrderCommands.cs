@@ -50,7 +50,7 @@ public sealed class AskToMoveCommand : ICommand
     private House? Mine(World w) => w.Char(ActorId) is { Alive: true } a && w.House(a.HouseId) is { } h && Economy.HeadOf(w, h)?.Id == a.Id ? h : null;
     public string? Refusal(CommandContext ctx) { var w = ctx.World; return Mine(w) is { } by ? AskAbove.MoveRefusal(w, ctx, by, w.House(_ofId), _kind, _target, _senate, _office, _law, _option) : "only the head of the house asks"; }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; AskAbove.Move(w, ctx, new CommandExecutor(), Mine(w)!, w.House(_ofId)!, _kind, _target, _senate, _office, _law, _option); }
+    public void Execute(CommandContext ctx) { var w = ctx.World; AskAbove.Move(w, ctx, new CommandExecutor(), Mine(w)!, w.House(_ofId)!, _kind, _target, _senate, _office, _law, _option); LadderSystem.UseSeat(w, ActorId); }
 }
 
 /// <summary>Patrons and clients: take a needy house as a client (pay its debts and a gift), put the house under a greater one's

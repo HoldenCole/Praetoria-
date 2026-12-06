@@ -336,9 +336,31 @@ public static partial class LadderSystem
 
     // ---------------- every year as last year (docs/LADDER.md; docs/QOL_PLAYTEST.md, item 1) ----------------
 
-    /// <summary>The duties the head may leave standing: the same work every year, the seat's year and the work of a rank. A hearing, an
-    /// appeal and a great office's charge differ from year to year and are decided each year.</summary>
-    public static bool Standable(string kind) => kind is SeatKind or Desk or Posting or Brief or Ledgers or Watch;
+    /// <summary>The duties the head may leave standing: the same work every year, the seat's year and the work of a rank, and the chores of
+    /// a bench and an office (the hearing, the accounts, the works, the praetor's case: persona playtest round 1, H-03), which are kept only
+    /// while they are routine (<see cref="Routine"/>). An appeal and a great office's charge differ from year to year and are decided each year.</summary>
+    public static bool Standable(string kind) => kind is SeatKind or Desk or Posting or Brief or Ledgers or Watch or Hearing or Accounts or Works or Case;
+    /// <summary>Whether a hearing or a year's business is the usual thing, and may be done as last year without asking: not when it is
+    /// between the player's own house and another, nor when a party is a house the player's thinks ill of or is thought ill of by
+    /// (a rival), at war with, tied to as patron or client, or led by one of the player's blood, nor when one of them has paid the bench.
+    /// The accounts and the works always are.</summary>
+    public static bool Routine(World w, OfficeBusiness b) => b.Kind is not (Hearing or Case) || NewIn(w, b) == null;
+    /// <summary>What makes a hearing or a case more than routine, in a few words; null when nothing does.</summary>
+    public static string? NewIn(World w, OfficeBusiness b)
+    {
+        var p = w.Protagonist; var mine = p != null ? w.House(p.HouseId) : null; if (p == null || mine == null) return "there is nobody to keep it";
+        foreach (var id in new[] { b.HouseA, b.HouseB }.Where(id => id.Length > 0 && id != Estate))
+        {
+            var h = w.House(id); if (h == null) continue;
+            if (id == mine.Id) return "your own house is a party to it";
+            if (w.Wars.Any(x => x.Between(mine.Id, id))) return $"you are at war with {h.Name}";
+            if (mine.PatronId == id || h.PatronId == mine.Id) return $"{h.Name} is your {(mine.PatronId == id ? "patron" : "client")}";
+            if (Economy.HeadOf(w, h) is { } head && DynastySystem.AreKin(w, p, head)) return $"{head.Name}, of your own blood, is a party to it";
+            if (Regard(w, mine, h) <= -20 || Regard(w, h, mine) <= -20) return $"{h.Name} is a rival of your house";
+        }
+        if (b.Kind == Case && (BoughtWinner(w, b, p) != null || TieWinner(w, b, p) != null)) return "one of the parties has paid you, or is an old friend or enemy of yours";
+        return null;
+    }
     /// <summary>The years' duties done as last year, counted for the reports (docs/QA.md).</summary>
     public const string KeptCounter = "duties_kept";
     /// <summary>Whether the head does a kind of duty every year as last year, and with what: null when not; "" while it waits for the
@@ -357,14 +379,24 @@ public static partial class LadderSystem
     {
         var house = w.House(head.HouseId)!;
         if (!on) { house.StandingDuties.Remove(kind); return; }
-        house.StandingDuties[kind] = LastChoice(w, head.Id, kind);
+        house.StandingDuties[kind] = LastChoice(w, head.Id, kind) is { Length: > 0 } last ? last : PlainChoice(kind);
     }
+    /// <summary>The choice kept when "Every year as last year" is turned on before any choice was made: the plain, honest work of the
+    /// duty, said on the switch, so the switch never waits in silence while the year is left (persona playtest round 1, H-01: "the
+    /// convenience toggle set the trap").</summary>
+    public static string PlainChoice(string kind) => kind switch
+    {
+        Desk => Assess, Posting => Drill, Brief => Plead, Ledgers => Diligent, Watch => Watches, Hearing => Law, Accounts => Straight, Works => Grain, Case => Law,
+        _ => CommitteeWork
+    };
     /// <summary>The kept choice for the head's duty of this year, and why it cannot be done now if it cannot: (null, null) when nothing
     /// is kept or nothing waits.</summary>
     public static (string? choice, string? refusal) KeptFor(World w, OfficeCatalog offices, Character head, OfficeBusiness duty)
     {
-        if (w.House(head.HouseId) is not { } house || Standing(house, duty.Kind) is not { Length: > 0 } kept) return (null, null);
-        return (kept, DutyRefusal(w, offices, head, duty.Kind, kept));
+        if (w.House(head.HouseId) is not { } house || Standing(house, duty.Kind) is not { } kept) return (null, null);
+        if (kept.Length == 0) kept = PlainChoice(duty.Kind);   // kept before any choice was made, in a game saved so: the plain work
+        if (NewIn(w, duty) is { } fresh && duty.Kind is Hearing or Case) return (kept, "there is something new in this one: " + fresh);   // a chore with a kinsman, a rival or a bribe in it still asks
+        return (kept, duty.Kind is Accounts or Works or Case ? DecideRefusal(w, head, kept) : DutyRefusal(w, offices, head, duty.Kind, kept));
     }
     /// <summary>A choice in the words the duties panel gives it.</summary>
     public static string DutyLabel(string choice) => choice switch
@@ -554,7 +586,7 @@ public static partial class LadderSystem
                         if (Hash(b.Id + ":exposed") % 4 == 0 && def != null)
                         {
                             OfficeSystem.Strip(w, def, "the Reach's contracts were let to their own house", false);
-                            w.WorldCounters[BarredKey(who.Id)] = w.Turn + BarYears; w.WorldCounters[ScandalKey(who.HouseId)] = w.Turn; MoveTrust(w, -2); if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "The Reach's contracts were let to the house itself");
+                            PutOut(w, who, def.Name, b.Turn); MoveTrust(w, -2); if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "The Reach's contracts were let to the house itself");
                             who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
                             if (ours) Mark(w, who.Id == p!.Id ? ExposedFlag : KinExposedFlag);
                         }
@@ -579,7 +611,7 @@ public static partial class LadderSystem
             }
             default:
             {
-                w.WorldCounters.Remove(AbsentKey); w.WorldCounters.Remove(AbsentRunKey); Sat(w, who);
+                w.WorldCounters.Remove(AbsentKey); w.WorldCounters.Remove(AbsentRunKey); Sat(w, who); if (ours) Seen(w);
                 if (choice == CommitteeWork) { if (house != null) CommitteeYear(w, who, house); }
                 else if (choice == Audit)
                 {
@@ -667,14 +699,24 @@ public static partial class LadderSystem
     private static void CloseDuties(World w, OfficeCatalog offices, PolicyCatalog? policy)
     {
         var p = w.Protagonist; var house = p != null ? w.House(p.HouseId) : null;
+        // a year spent on a great office's charge is a year in the Senate: the absence does not run on through it
+        if (p is { Alive: true } && w.OfficeWork.Any(b => b.HolderId == p.Id && b.Kind == Charge && b.Turn == w.Turn - 1)) { w.WorldCounters.Remove(AbsentKey); w.WorldCounters.Remove(AbsentRunKey); Seen(w); }
         if (p is { Alive: true } && house != null)
-            foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.HolderId == p.Id && Standable(b.Kind)).ToList())
-                if (KeptFor(w, offices, p, b) is { choice: { } kept, refusal: null }) { DecideDuty(w, offices, policy, p, b.Kind, kept); Bump(w, KeptCounter); }
+            foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.HolderId == p.Id && Standable(b.Kind) && b.Kind is not (Accounts or Works or Case)).ToList())
+                if (KeptFor(w, offices, p, b) is { choice: { } kept, refusal: null })
+                {
+                    string said = b.Kind == Hearing ? StakesSay(StakesOf(w, policy, null, b, kept)) : "";
+                    DecideDuty(w, offices, policy, p, b.Kind, kept); Bump(w, KeptCounter);
+                    if (b.Kind == Hearing) w.Log($"You heard the case before your bench as last year: {DutyLabel(kept).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");   // quiet: one line in the brief
+                }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && b.Kind is Hearing or Appeal or SeatKind or Charge or Desk or Posting or Brief or Ledgers or Watch).ToList())
         {
             b.Choice = "left";
             if (b.Kind == SeatKind)
             {
+                // a seat used is a seat sat in, however it was used: a vote declared, a bench whipped, a motion moved or asked of a patron,
+                // or a magistracy or an office held (persona playtest round 1, H-01)
+                if (w.Char(b.HolderId) is { } user && UsedSeat(w, user)) { w.WorldCounters.Remove(AbsentKey); w.WorldCounters.Remove(AbsentRunKey); Sat(w, user); if (user.HouseId == p?.HouseId) Seen(w); continue; }
                 if (w.Char(b.HolderId) is { } absentee) Missed(w, absentee);
                 int years = w.Counter(AbsentKey) + 1; w.WorldCounters[AbsentKey] = years;
                 int run = w.Counter(AbsentRunKey) + 1; w.WorldCounters[AbsentRunKey] = run;   // the whole of the absence, said when it is said again (wish 7)
@@ -685,12 +727,32 @@ public static partial class LadderSystem
                         : $"{p?.Name} has still not been seen in the Senate: {Counted.Word(run)} years now. It is remarked on again, and the house is thought the less of again.");
                 }
             }
-            else if (Junior(b.Kind)) { }   // a junior who lets the year go by has only failed to learn
-            else if (b.Kind is Desk or Posting) { if (b.Kind == Desk && house != null) PolicySystem.Sway(w, house.Id, "merchants", -1); }   // the clerks see to it, and the merchants notice who was not at the desk; an officer ashore who does nothing is merely ashore
+            else if (Junior(b.Kind)) { if (p != null && b.HolderId == p.Id) RankLeft(w, p, b.Kind); }   // a junior who lets the year go by has only failed to learn: said in the brief, once
+            else if (b.Kind is Desk or Posting) { if (b.Kind == Desk && house != null) PolicySystem.Sway(w, house.Id, "merchants", -1); if (p != null && b.HolderId == p.Id) RankLeft(w, p, b.Kind); }   // the clerks see to it, and the merchants notice who was not at the desk; an officer ashore who does nothing is merely ashore
             else if (b.Kind == Charge) { MoveTrust(w, -1); if (house != null && p != null && b.HolderId == p.Id) { LegitimacyBook.Move(w, house, -1, LegitimacyBook.Offices, "A great office held and nothing done with it"); w.Log($"{p.Name} held a great office of the Reach last year and did nothing with it. It was noticed, and said."); } }
             else { if (house != null) PolicySystem.Sway(w, house.Id, "commons", -1); if (p != null && b.HolderId == p.Id) Unheard(w, p); }   // one bench left empty costs its own house, not the Reach's name
         }
     }
+
+    // ---------------- the seat used (persona playtest round 1, H-01) ----------------
+
+    /// <summary>The year the player's house last used its seat other than by the year's seat duty: a vote declared, a bench whipped, a
+    /// motion moved or asked of a patron.</summary>
+    public static string SeatUsedKey(string houseId) => "seat_used:" + houseId;
+    /// <summary>The house of the one acting used its seat this year: called by the Senate's own acts. The scolding for an empty seat,
+    /// if it was still to come, does not come.</summary>
+    public static void UseSeat(World w, string actorId)
+    {
+        if (w.Char(actorId) is not { } a || a.HouseId != w.Protagonist?.HouseId) return;
+        w.WorldCounters[SeatUsedKey(a.HouseId)] = w.Turn; Seen(w);
+    }
+    /// <summary>Whether the one who has the seat used it this year in any way the Senate notices: a vote, a whip, a motion, a magistracy
+    /// or an office of the Reach held.</summary>
+    public static bool UsedSeat(World w, Character who) =>
+        w.Counter(SeatUsedKey(who.HouseId)) == w.Turn && w.WorldCounters.ContainsKey(SeatUsedKey(who.HouseId))
+        || Seat(w, who.Id) != null || w.Offices.Any(o => o.CharacterId == who.Id);
+    /// <summary>The house has been seen in the Senate: the remark about an empty seat, if it is still to be made, is not.</summary>
+    private static void Seen(World w) { w.WorldFlags.Remove(AbsentFlag); w.WorldCounters.Remove("mark:" + AbsentFlag); }
 
     /// <summary>The bench left empty a year, said; left empty the year after too, said with how many years running (docs/PERSONA_PLAYTEST.md,
     /// wish 7: the same line came every year).</summary>
@@ -701,6 +763,21 @@ public static partial class LadderSystem
         w.Log(run == 1 ? $"The matter before {p.Name}'s bench went unheard last year. It was noticed, and held against the house."
             : $"The matter before {p.Name}'s bench went unheard again last year, the {Counted.Nth(run)} year running. It is held against the house.");
     }
+
+    /// <summary>The work of the player's rank left undone and closed by the clerks (persona playtest round 1, H-06: "the ledgers duty went
+    /// undone for years with nothing in the brief"): one line in the brief, with how many years running.</summary>
+    public static string RankLeftKey(string characterId) => "rank_left:" + characterId;
+    private static void RankLeft(World w, Character p, string kind)
+    {
+        string runKey = RankLeftKey(p.Id), lastKey = "rank_left_last:" + p.Id;
+        int run = w.Counter(lastKey) == w.Turn - 1 ? w.Counter(runKey) + 1 : 1; w.WorldCounters[runKey] = run; w.WorldCounters[lastKey] = w.Turn;
+        string what = kind switch { Desk => "The returns on your desk", Posting => "Your year ashore", Brief => "The brief that came to you", Ledgers => "The ledgers of your office", _ => "Your watches" };
+        string how = kind switch { Desk => "the clerks closed them", Posting => "nothing came of it", Brief => "another advocate took it", Ledgers => "the clerks closed them", _ => "others stood them" };
+        w.Log(run == 1 ? $"{what} went undone last year: {how}. It counts for nothing toward your next step."
+            : $"{what} went undone again last year, the {Counted.Nth(run)} year running: {how}.");
+    }
+    /// <summary>Whether the player left the work of the rank undone last year: the alert for this year's is louder for it.</summary>
+    public static bool RankLeftLastYear(World w, Character p) => w.Counter("rank_left_last:" + p.Id) is var last && last > 0 && last >= w.Turn - 1;
 
     /// <summary>The player's office business left undone and closed by the clerks: told plainly the first year, and as a run after.</summary>
     private static void Undone(World w, Character p)

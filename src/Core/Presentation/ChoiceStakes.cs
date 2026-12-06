@@ -103,9 +103,11 @@ public static class ChoiceStakes
                 }
                 case AdjustRelationshipEffect a when ctx.Binding.TryGet(a.To, out var to) && to == player.Id && ctx.Binding.TryGet(a.From, out var from) && from != player.Id && ctx.World.Char(from) is { } who && a.Delta != 0:
                 {
-                    int now = Opinion.Of(ctx.World, who.Id, player.Id);
-                    regard.Add(new StakeItem("regard", "shaking-hands", a.Delta, Signed(a.Delta), who.Name + " thinks " + (a.Delta > 0 ? "better" : "worse") + " of you", a.Delta > 0,
-                        Counted.Figure(now), Counted.Figure(Math.Clamp(now + a.Delta, -100, 100)), who.Id));
+                    // as it will be booked: no further than +100 or −100, and said so when it is there already (persona playtest round 1,
+                    // H-23: "What She Wanted" promised "+8 regard"; the result "nothing that can be counted changed", for she was at +100)
+                    int now = Opinion.Of(ctx.World, who.Id, player.Id), after = Math.Clamp(now + a.Delta, -100, 100), moved = after - now;
+                    regard.Add(moved == 0 ? Changes.CappedRegard(who, now) : new StakeItem("regard", "shaking-hands", moved, Signed(moved), who.Name + " thinks " + (moved > 0 ? "better" : "worse") + " of you", moved > 0,
+                        Counted.Figure(now), Counted.Figure(after), who.Id));
                     break;
                 }
                 case AdvanceCareerEffect c when Me(c.Role):

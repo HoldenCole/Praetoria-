@@ -298,6 +298,28 @@ public static partial class LadderSystem
     public const string TrustKey = "public_trust", ExposedFlag = "office_exposed", KinExposedFlag = "kin_office_exposed", BusinessFlag = "office_business", ExposedChar = "removed_from_office";
     public const int TrustStart = 60, TrustLow = 35, FavourCredits = 8, WorksCredits = 6, GiftCredits = 10, Damages = 5, BarYears = 5, ReliefBy = 2, ReliefCredits = 4, TrustCeiling = 85;
     public static string BarredKey(string characterId) => "barred_office:" + characterId;
+    /// <summary>One put out of office: barred from standing for <see cref="BarYears"/>, with the office the deed was done in and its year
+    /// written down, so that what is said of it later names that office and not one held since (persona playtest round 1, H-13: "elected
+    /// quaestor, and the same brief says she was put out of office for what she did in it").</summary>
+    public static void PutOut(World w, Character who, string office, int deedTurn)
+    {
+        w.WorldCounters[BarredKey(who.Id)] = w.Turn + BarYears; w.WorldCounters[ScandalKey(who.HouseId)] = w.Turn;
+        string prefix = BarredAsPrefix(who.Id); w.WorldFlags.RemoveWhere(f => f.StartsWith(prefix, StringComparison.Ordinal));
+        if (office.Length > 0) w.WorldFlags.Add(prefix + deedTurn.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + office);
+    }
+    private static string BarredAsPrefix(string characterId) => "barred_as:" + characterId + ":";
+    /// <summary>The office one was put out of for what they did in it, and the year of the deed; null when nothing is written.</summary>
+    public static (string Office, int Turn)? BarredAs(World w, string characterId)
+    {
+        string prefix = BarredAsPrefix(characterId);
+        foreach (var f in w.WorldFlags)
+        {
+            if (!f.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            var rest = f[prefix.Length..]; int at = rest.IndexOf(':');
+            if (at > 0 && int.TryParse(rest[..at], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int turn)) return (rest[(at + 1)..], turn);
+        }
+        return null;
+    }
 
     /// <summary>What the Reach thinks of its magistrates, 0 to 100. Low, and they are known to be for sale.</summary>
     public static int Trust(World w) => w.WorldCounters.TryGetValue(TrustKey, out int v) ? Math.Clamp(v, 0, 100) : TrustStart;
@@ -420,13 +442,14 @@ public static partial class LadderSystem
             else if (houses.Count >= 2) { int i = (int)(Hash(b.Id) % (uint)houses.Count); b.HouseA = houses[i].Id; b.HouseB = houses[(i + 1) % houses.Count].Id; }
             var ha = w.House(b.HouseA); var hb = w.House(b.HouseB);
             var open = ha != null && hb != null ? OpenMatters(w, ha, hb) : new List<string>();
+            // against the player's house, only a matter it has not gone to law over lately with anybody: a debt fits only where there
+            // is one now (persona playtest round 1, H-21), so the house that has gone to law over all its matters lately is let be
+            if (mine != null && (b.HouseA == mine || b.HouseB == mine)) open = open.Where(m => !LatelyOver(w, mine, m)).ToList();
             if (open.Count == 0) { b.HouseA = ""; b.HouseB = ""; }   // nothing they could go to law over: the bench sits, and rises
             if (b.HouseA.Length > 0)
             {
-                // against the player's house, a matter it has not gone to law over lately with anybody, where there is one
-                var fresh = mine != null && (b.HouseA == mine || b.HouseB == mine) ? open.Where(m => !LatelyOver(w, mine, m)).ToList() : open;
-                if (fresh.Count == 0) fresh = open;
-                b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)];
+                var fresh = open;
+                b.Matter = fresh[(int)(Hash(b.Id + ":matter") % (uint)fresh.Count)]; b.Record = RecordOf(w, ha!, hb!, b.Matter);   // the debt, the boundary or the blood it is over, named (H-21)
                 b.RightId = Hash(b.Id + ":right") % 2 == 0 ? b.HouseA : b.HouseB; taken.Add(b.HouseA); taken.Add(b.HouseB);
                 // who brought it (docs/LADDER.md, "The docket"): the house whose head thinks worse of the other. The player's house
                 // brings a suit only when its head says so, so a case the bench draws up that names it is the other house's.
@@ -551,6 +574,7 @@ public static partial class LadderSystem
     {
         var b = business ?? BusinessOf(w, who.Id)!;
         TrustOf(w, b, who); try { DecideIt(w, offices, who, choice, b); } finally { TrustDone(); }
+        if (who.Id == w.ProtagonistId && w.House(who.HouseId) is { } house && house.StandingDuties.ContainsKey(b.Kind)) house.StandingDuties[b.Kind] = choice;   // a new choice becomes the one kept
     }
     private static void DecideIt(World w, OfficeCatalog offices, Character who, string choice, OfficeBusiness b)
     {
@@ -583,7 +607,7 @@ public static partial class LadderSystem
                 if (right != null && other != null) { other.Treasury.Credits -= half; right.Treasury.Credits += half; Judged(w, who.Name, right.Id, other.Id, half, b, PraetorTermsHow, set: asked); }
                 Shift(w, other, house, 4, RegardBook.Duty); Shift(w, right, house, WeightOf(b) == Doubtful ? 4 : -3, RegardBook.Duty);
                 if (WeightOf(b) == Doubtful) { MoveTrust(w, 1); if (house is { Legitimacy: < 80 }) Legit(1); }
-                if (ours || b.HouseA == mine || b.HouseB == mine) w.Log($"{who.Name}, praetor, brings {right?.Name} and {other?.Name} to terms. {other?.Name} pays {PaidOf(half, asked)}.");
+                if (ours || b.HouseA == mine || b.HouseB == mine) w.Log($"{who.Name}, praetor, brings {right?.Name} and {other?.Name} to terms, at half of the {Money.Credits(StakeOf(b))} that turned on the suit. {other?.Name} pays {PaidOf(half, asked)}.");
                 if (b.HouseA == mine || b.HouseB == mine) Ruled(w, b, b.RightId == mine, half);
                 break;
             }
@@ -619,7 +643,7 @@ public static partial class LadderSystem
     private static void Expose(World w, OfficeCatalog offices, Character who, OfficeBusiness b)
     {
         var mine = w.Protagonist; var house = w.House(who.HouseId);
-        Unseat(w, who.Id); w.WorldCounters[BarredKey(who.Id)] = w.Turn + BarYears; w.WorldCounters[ScandalKey(who.HouseId)] = w.Turn; MoveTrust(w, -3);
+        Unseat(w, who.Id); PutOut(w, who, offices.Rung(b.RungId)?.Name.ToLowerInvariant() ?? "", b.Turn); MoveTrust(w, -3);
         if (house != null) LegitimacyBook.Move(w, house, -5, LegitimacyBook.Scandal, "What one of the house did in office came out");
         who.Flags.Add(ExposedChar); LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was removed from office for taking money.");
         if (mine != null && who.HouseId == mine.HouseId) Mark(w, who.Id == mine.Id ? ExposedFlag : KinExposedFlag);
@@ -649,6 +673,15 @@ public static partial class LadderSystem
         using (Diagnostics.Perf.Time("ladder:close")) CloseDuties(w, offices, policy);
         HearHeld(w, offices);   // the suits naming the player's house that waited a year (docs/PLAYTHROUGH.md 12)
         Answered(w);    // a house the player sued this year answers it: with a counter-suit, if the law leans its way
+        // the year's business of the player's office kept every year as last year, while it is routine: done, and one line in the brief
+        // (persona playtest round 1, H-03)
+        if (p is { Alive: true } && BusinessOf(w, p.Id) is { } kept && KeptFor(w, offices, p, kept) is { choice: { } choice, refusal: null })
+        {
+            string said = StakesSay(StakesOf(w, policy, null, kept, choice));
+            Decide(w, offices, p, choice, kept); Bump(w, KeptCounter);
+            string what = kept.Kind == Case ? "You ruled on the year's case as last year" : kept.Kind == Works ? "You saw to the year's works as last year" : "You kept the year's accounts as last year";
+            w.Log($"{what}: {BusinessLabel(choice).ToLowerInvariant()}{(said.Length > 0 ? " (" + said + ")" : "")}.");
+        }
         foreach (var b in w.OfficeWork.Where(b => b.Choice.Length == 0 && !b.Held).ToList())   // a held suit waits for its hearing
         {
             b.Choice = "left"; MoveTrust(w, -1);
@@ -727,6 +760,6 @@ public static partial class LadderSystem
         foreach (var c in w.Characters.Values.Where(c => !c.Flags.Contains(StandingChar))) c.Flags.Remove(VoteMarks.StandingHeardChar);   // counted or withdrawn: the next candidacy is news again
         if (w.Candidacies.Any(cd => cd.CharacterId == p.Id)) w.WorldFlags.Add(StandingFlag);
         if (Seat(w, p.Id) is { } mine) { w.WorldFlags.Add(MagistrateFlag); if ((offices.Rung(mine.OfficeId)?.Games ?? 0) > 0) w.WorldFlags.Add(AedileFlag); }
-        ElectionWatches.Warn(w, offices);   // a year before the year of a count: who of the house may stand, and what bars the rest (docs/QOL_PLAYTEST.md, item 14)
+        // the warning a year before the year of a count is told after the year's deaths (TurnController, ElectionWatches.Warn)
     }
 }

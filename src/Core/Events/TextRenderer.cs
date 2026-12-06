@@ -11,14 +11,15 @@ namespace Praetoria.Core.Events;
 /// rankName (the ladder rung, e.g. "Lieutenant", when a career catalog is loaded), title (the house's rung by the era's name),
 /// the pronouns he, him, his, hers and himself (she, her, her, hers and herself for a woman; He, Him, His, Hers and Himself open a
 /// sentence), and rel, how the person stands to the player ("your son and heir"; Rel opens a sentence). {era:A|B} picks A in the
-/// Republic and B under the Imperium. Unknown tokens are left intact (and reported by the content validator) rather than crashing a run.
+/// Republic and B under the Imperium. {years:counter} says the world counter as a span of years in words ("three years"), so a line that
+/// counts never says a figure the rules do not hold. Unknown tokens are left intact (and reported by the content validator) rather than crashing a run.
 /// </summary>
 public static class TextRenderer
 {
     /// <summary>The fields a token may name (docs/CONTENT_GUIDE.md, "Tokens"). The content validator reads this list.</summary>
     public static readonly IReadOnlySet<string> Fields = new HashSet<string>(StringComparer.Ordinal)
     {
-        "name", "first", "house", "rank", "rankName", "title", "rel", "Rel",
+        "name", "first", "house", "rank", "rankName", "title", "rel", "Rel", "want",
         "he", "him", "his", "hers", "himself", "He", "Him", "His", "Hers", "Himself"
     };
 
@@ -56,6 +57,13 @@ public static class TextRenderer
             var alt = token.Substring(4).Split('|', 2);
             return alt.Length == 2 ? (ctx.World.IsImperium ? alt[1] : alt[0]) : original;
         }
+        // {years:counter}: a world counter as years in words, "three years" (persona playtest round 1, H-01: the Clerk's Book said "three
+        // years" of an absence the Duties tab counted otherwise)
+        if (token.StartsWith("years:", StringComparison.Ordinal))
+        {
+            string key = token.Substring(6); if (key.Length == 0) return original;
+            int n = Math.Max(1, ctx.World.Counter(key)); return Counted.Word(n) + (n == 1 ? " year" : " years");
+        }
         var parts = token.Split('.', 2);
         if (parts.Length != 2) return original;
 
@@ -79,6 +87,7 @@ public static class TextRenderer
             case "title":      // the house's rung by the era's name: "Prefect" in the Republic, "Baron" under the Imperium
                 return ctx.World.Houses.TryGetValue(c.HouseId, out var th) ? ctx.Content?.Titles.NameOf(th.Title, ctx.World.Era) ?? th.Title : original;
             case "rel": return Kinship.Said(ctx.World, c);
+            case "want": return Systems.AmbitionSystem.Wants(c.Pursuit?.Goal is { Length: > 0 } goal ? goal : c.Ambition, c);   // what the person set out for, in words ("a command of her own")
             case "Rel": return Capital(Kinship.Said(ctx.World, c));
             case "he" or "him" or "his" or "hers" or "himself":
                 return Pronoun(c, field, ctx);

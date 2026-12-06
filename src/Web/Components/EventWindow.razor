@@ -138,6 +138,11 @@
                     <i class="dot"></i>
                     <span title="@b.Lapse"><Icon Name="hourglass" Tone="brass" Size="15" />@b.Due</span>
                     @if (b.Go.Length > 0) { <i class="dot"></i><button class="ev-later ev-go" data-question-go="@b.Go" @onclick="() => OnGo.InvokeAsync(b.Go)">@b.GoSays</button> }
+                    @* a yearly chore may be kept: the answer given now is given every year after, while the case is routine (persona playtest round 1, H-03) *@
+                    @if (b.Item.Question?.Standing is { Length: > 0 } st && me != null && Praetoria.Core.Systems.LadderSystem.StandingRefusal(w, me, st) == null)
+                    {
+                        <i class="dot"></i><span class="ev-keep" data-keep="@st"><Check Value="@_keep" Label="Every year as last year" Tip="Give this answer every year from now on, at the year's end, without this report opening. One with something new in it (your own house, a kinsman, a rival, a bribe) still opens. You can turn it off on the Senate's Duties." OnChange="v => _keep = v" /></span>
+                    }
                 </div>
             }
             else if (!b.Resolved)
@@ -205,10 +210,18 @@
     private void Leave(int at) { if (_tip == at) _tip = -1; }
     /// <summary>The locked answer last clicked, how many times one has been (so a second click flashes its line again), and what was said.</summary>
     private string _flash = ""; private int _flashes; private string _said = ""; private object? _shown;
+    /// <summary>"Every year as last year" ticked on a yearly chore: the answer given is kept.</summary>
+    private bool _keep;
+    private async Task Keep(ChoiceCard ch)
+    {
+        string st = Card.Item.Question?.Standing ?? ""; var me = G.World?.Protagonist;
+        await OnChoose.InvokeAsync((Card, ch.Id));
+        if (_keep && st.Length > 0 && me != null) G.Execute(new Praetoria.Core.Commands.StandingDutyCommand(me.Id, st, true));
+    }
     private Task Choose(ChoiceCard ch)
     {
         if (Card.Resolved) return Task.CompletedTask;
-        if (ch.Available) return OnChoose.InvokeAsync((Card, ch.Id));
+        if (ch.Available) return Keep(ch);
         // a locked answer does not do nothing: the line under it that says what it needs flashes, and is said for a reader
         _flash = ch.Id; _flashes++; _said = Cap(ch.Reason is { Length: > 0 } why ? why : "This answer is not open to you as things stand").TrimEnd('.') + ".";
         return Task.CompletedTask;
@@ -223,7 +236,7 @@
     protected override void OnParametersSet()
     {
         if (ReferenceEquals(_shown, Card.Item)) return;
-        _shown = Card.Item; _flash = ""; _said = ""; _reread = false; _tip = -1;
+        _shown = Card.Item; _flash = ""; _said = ""; _reread = false; _tip = -1; _keep = false;
     }
 
     /* The digits 1 to 9 pick a choice (docs/VISUAL_SYSTEM.md 6): the shell's keys (index.html, Index.Key) give them to the open report,

@@ -84,7 +84,7 @@ public static class DisownSystem
         if (c.Flags.Contains(CourtshipSystem.ElopedChar) || Lately(At(WedKey(c.Id)))) return "married without the head's leave" + (At(WedKey(c.Id)) is { } y ? $" in year {y}" : "");
         if (c.Flags.Contains(FamilySystem.DefectedFlag)) return "once left the house for a rival";
         if (c.Flags.Contains(FeudSystem.RefusedFieldChar)) return $"{Pronoun.Was(c)} called out over a death and did not come, to the house's shame";
-        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && w.Turn - (until - LadderSystem.BarYears) <= CauseYears) return $"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did in it, in year {until - LadderSystem.BarYears}";
+        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && w.Turn - (until - LadderSystem.BarYears) <= CauseYears) return PutOutFor(w, c, until - LadderSystem.BarYears, true);
         return null;
     }
 
@@ -92,11 +92,17 @@ public static class DisownSystem
     /// from another house by defection. Only a fresh one: a head acts within <see cref="FreshYears"/> of it, or lets it lie.</summary>
     public static (string says, int since, bool grave)? PlainCause(World w, Character c)
     {
-        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && until - LadderSystem.BarYears >= w.Turn - FreshYears) return ($"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did in it", until - LadderSystem.BarYears, true);
+        if (w.WorldCounters.TryGetValue(LadderSystem.BarredKey(c.Id), out var until) && until - LadderSystem.BarYears >= w.Turn - FreshYears) return (PutOutFor(w, c, until - LadderSystem.BarYears, false), until - LadderSystem.BarYears, true);
         if (c.Flags.Contains(FeudSystem.RefusedFieldChar) && w.WorldCounters.TryGetValue(ShamedKey(c.Id), out var shamed) && shamed >= w.Turn - FreshYears) return ($"{Pronoun.Was(c)} called out over a death and did not come", shamed, true);
         if (c.Flags.Contains(FamilySystem.DefectedFlag) && w.WorldCounters.TryGetValue(DefectedKey(c.Id), out var came) && came >= w.Turn - FreshYears) return ($"came over from another house, which {Pronoun.He(c)} had left", came, false);
         return null;
     }
+
+    /// <summary>"was put out of office for what she did as aedile in year 15": the office the deed was done in, not one held since (persona
+    /// playtest round 1, H-13); the year it came out when nothing more is written.</summary>
+    private static string PutOutFor(World w, Character c, int year, bool withYear) => LadderSystem.BarredAs(w, c.Id) is { } a
+        ? $"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did as {a.Office} in year {a.Turn}"
+        : $"{Pronoun.Was(c)} put out of office for what {Pronoun.He(c)} did in it" + (withYear ? $", in year {year}" : "");
 
     public sealed record Price(int Legitimacy, int Kin, int Self, string? Cause);
     /// <summary>What striking out (or casting out) this person would cost now.</summary>
@@ -184,7 +190,7 @@ public static class DisownSystem
     {
         var p = PriceOf(w, who, Struck);
         return $"Strike {who.Name} out of the line of succession. {Pronoun.HeCap(who)} {Pronoun.Verb(who, "stay", "stays")} of the house. {PriceSays(who, p, Struck)} {who.Name} thinks {p.Self} the less of you" + (Grieves(w, who) ? $", wants {Pronoun.His(who)} place back, and may strike back." : ", and takes it quietly.")
-            + SueSays(w, who, p, Struck) + " It can be undone at the same price.";
+            + SueSays(w, who, p, Struck) + LadderSystem.ChargesOnLeaving(w, who, leaves: false) + " It can be undone at the same price.";
     }
     public static string CastOutSays(World w, Character who)
     {
@@ -194,7 +200,7 @@ public static class DisownSystem
         string service = ServiceSystem.Held(w, who) is { } s
             ? (to != null && s.OwnerId == to.Id ? $" {Pronoun.HeCap(who)} {Pronoun.Verb(who, "keep", "keeps")} the command of {s.FleetName}, of {to.Name}, by right and not by service." : $" {Pronoun.HisCap(who)} command of {s.FleetName} of {w.House(s.OwnerId)?.Name ?? s.OwnerId} by service ends.") : "";
         return $"Cast {who.Name} out of the house. {goes}, and {Pronoun.Verb(who, "take", "takes")} {Pronoun.His(who)} purse ({Money.Credits(Math.Max(0, who.Purse))}).{service} {PriceSays(who, p, CastOut)} {who.Name} thinks {p.Self} the less of you."
-            + SueSays(w, who, p, CastOut) + $" {Pronoun.HeCap(who)} can be taken back at the same price, if {Pronoun.He(who)} will come.";
+            + SueSays(w, who, p, CastOut) + LadderSystem.ChargesOnLeaving(w, who, leaves: true) + $" {Pronoun.HeCap(who)} can be taken back at the same price, if {Pronoun.He(who)} will come.";
     }
     public static string RestoreSays(World w, Character who)
     {
@@ -309,6 +315,7 @@ public static class DisownSystem
         if (to == null) to = Found(w, house, who);
         else who.BornHouseId = house.Id;   // in another's house they live as one taken in, under their own name
         who.HouseId = to.Id; if (!to.Members.Contains(who.Id)) to.Members.Add(who.Id); d.WentTo = to.Id;
+        LadderSystem.LeftTheHouse(w, who, house);   // the charges against them lapse that day, as the box that asked said (persona playtest round 1, H-19)
         ServiceSystem.HouseChanged(w, who, $"{who.Name} was cast out of {house.Name}");   // that day: they command no fleet for a house their new one may be at war with
         if (!w.Pools.ContainsKey(who.Id)) w.Pools[who.Id] = ActionPools.ForNpc();
         who.Flags.Add(CastOutChar); who.Flags.Remove(FamilySystem.DefiantFlag); Aggrieve(w, who, d, "outshine_all_rivals");

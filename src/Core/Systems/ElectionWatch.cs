@@ -37,11 +37,35 @@ public static class ElectionWatches
         return list;
     }
 
-    /// <summary>At the year's end (LadderSystem.Tick): the news of a count that is two years off, read at the start of the year before it.</summary>
+    /// <summary>At the year's end, after the year's deaths (TurnController, persona playtest round 1, H-12: the brief put forward for consul a
+    /// man who had died the same night): the news of a count that is two years off, read at the start of the year before it.</summary>
     public static void Warn(World w, OfficeCatalog offices)
     {
+        Struck(w, offices);
         foreach (var watch in Of(w, offices).Where(x => x.In == Ahead))
             w.Tell(watch.Lines.Any(l => l.Status is "can" or "in_time") ? "info" : "warn", watch.Says, watch.Kind == "consul" ? "senate:offices" : "senate:ladder");
+    }
+
+    /// <summary>The one the house put forward for consul, written down when the house declares (StandForConsulCommand).</summary>
+    public static string NomineeFlag(string houseId, string characterId) => $"consul_nominee:{houseId}:{characterId}";
+    public static void Named(World w, string houseId, string? characterId)
+    {
+        w.WorldFlags.RemoveWhere(f => f.StartsWith($"consul_nominee:{houseId}:", StringComparison.Ordinal));
+        if (!string.IsNullOrEmpty(characterId)) w.WorldFlags.Add(NomineeFlag(houseId, characterId));
+    }
+    /// <summary>A nominee for consul who has died is struck from the list, and the brief says so, with who stands for the house now.</summary>
+    public static void Struck(World w, OfficeCatalog offices)
+    {
+        var me = w.Protagonist; if (me == null) return; string prefix = $"consul_nominee:{me.HouseId}:";
+        foreach (var f in w.WorldFlags.Where(f => f.StartsWith(prefix, StringComparison.Ordinal)).ToList())
+        {
+            var dead = w.Char(f[prefix.Length..]); if (dead is { Alive: true } && dead.HouseId == me.HouseId) continue;
+            w.WorldFlags.Remove(f); if (dead == null) continue;
+            var consul = ElectionSystem.ConsulOffices(offices).FirstOrDefault(); var now = consul != null && w.HasFlag(ElectionSystem.StandFlag(me.HouseId)) ? OfficeSystem.Candidate(w, consul, me.HouseId) : null;
+            if (now != null) Named(w, me.HouseId, now.Id);
+            string why = dead.Alive ? $"{Pronoun.He(dead)} is no longer of the house" : $"{Pronoun.He(dead)} is dead";
+            w.Log($"{dead.Name}'s name is struck from the consular list: {why}." + (now != null ? $" {(now.Id == me.Id ? "You stand" : now.Name + " stands")} for the house in {Pronoun.His(dead)} place." : " Nobody of the house can stand in " + Pronoun.His(dead) + " place."));
+        }
     }
 
     private static IEnumerable<Character> People(World w, House house, Character me) =>
@@ -108,7 +132,7 @@ public static class ElectionWatches
         if (ElectionSystem.IsConsul(w, offices, house.Id)) lines.Add(new StandLine("", house.Name, consul.Name, "barred", "Your house holds the consulship, and a consul may not stand again at the next count."));
         else if (w.HasFlag(ElectionSystem.StandFlag(house.Id)) && who != null) lines.Add(new StandLine(who.Id, who.Name, consul.Name, "stands", $"{(who.Id == me.Id ? "You stand" : who.Name + " stands")} for consul for the house."));
         else if (ElectionSystem.Eligible(w, offices, house.Id) && who != null)
-            lines.Add(new StandLine(who.Id, who.Name, consul.Name, "can", who.Id == me.Id ? "You may stand for consul." : $"{who.Name} may stand for consul for the house: you put {Pronoun.Him(who)} forward.", "stand_consul"));
+            lines.Add(new StandLine(who.Id, who.Name, consul.Name, "can", who.Id == me.Id ? "You may stand for consul." : $"{who.Name} may stand for consul for the house, if you put {Pronoun.Him(who)} forward.", "stand_consul"));
         else if (CaesarSystem.Enemy(w, house.Id) is true && w.Counter(CaesarSystem.EnemyKey(house.Id)) is var enemyTill)
             lines.Add(new StandLine("", house.Name, consul.Name, enemyTill <= year ? "in_time" : "barred", $"Your house is an enemy of the Reach until year {enemyTill}{(enemyTill <= year ? ", in time to stand at this count" : ", after this count")}."));
         else if (TriumphSystem.ConsulAwayOne(w, offices, house.Id) is { } away)

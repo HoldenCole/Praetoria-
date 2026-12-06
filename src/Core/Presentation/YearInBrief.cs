@@ -200,7 +200,7 @@ public static class YearInBrief
             if (j.Kind == "charge" && j.Judge.Length == 0) { lines.Add(new BriefLine(Courts, "warn", $"The charge {Nm(j.WinnerId)} brought was admitted before it was heard. {Praetoria.Core.Money.Credits(j.Sum)} left the house.", "senate:ladder")); continue; }
             // terms are said as terms, and what was paid as what was paid, with why when it fell short (persona playtest E1)
             string other = Nm(won ? j.LoserId : j.WinnerId), who = !LadderSystem.OnTerms(j) ? $"{j.Judge}, praetor, ruled {(won ? "for you against " : "against you for ")}{other}"
-                : j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}";
+                : (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}") + LadderSystem.TermsHalf(j);   // half of the stake after a counter-suit (H-15)
             string paid = j.Owed <= 0 ? "" : won ? $". {other} paid {LadderSystem.PaidOf(j.Sum, j.Owed)}" : $". The house paid {LadderSystem.PaidOf(j.Sum, j.Owed)}";
             lines.Add(new BriefLine(Courts, won ? "good" : "warn", $"{who}{(j.Matter.Length > 0 ? ": " + j.Matter : "")}{paid}.", "senate:ladder", Grave: won ? 0 : GraveRuling));
         }

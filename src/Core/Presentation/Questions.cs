@@ -36,6 +36,9 @@ public sealed class Question
     /// <summary>Where it is answered in full ("dynasty:marriages"), and how a link there is worded.</summary>
     public string Go { get; init; } = "";
     public string GoSays { get; init; } = "";
+    /// <summary>The kind of yearly chore it is, when it may be kept "every year as last year" (a hearing, the accounts, the works, the
+    /// praetor's case): the event window offers the switch (persona playtest round 1, H-03). Empty for anything else.</summary>
+    public string Standing { get; init; } = "";
 
     /// <summary>The deadline, said plainly: "Answer by the end of the year", "Answer by the end of year 34".</summary>
     public static string DueSays(int due, int turn) => due <= turn ? "Answer by the end of the year" : "Answer by the end of year " + due.ToString(CultureInfo.InvariantCulture);
@@ -66,7 +69,7 @@ public static class Questions
         Battles(w, tc, ctx, me, house, list);
         TakeASide(w, tc, ctx, me, house, list);
         Recalls(w, tc, ctx, me, house, list);
-        PowerfulCharges(w, tc, ctx, me, house, list);
+        PowerfulCharges(w, tc, content.Offices, ctx, me, house, list);
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
         Benches(w, content, ctx, me, list);
@@ -172,13 +175,15 @@ public static class Questions
     }
 
     // ---------------- one of the house is charged, as one of the powerful ----------------
-    private static void PowerfulCharges(World w, TurnController tc, CommandContext ctx, Character me, House house, List<Question> list)
+    private static void PowerfulCharges(World w, TurnController tc, OfficeCatalog offices, CommandContext ctx, Character me, House house, List<Question> list)
     {
         foreach (var c in ChargeSystem.Touching(w, house.Id).Where(x => x.HouseId == house.Id))
         {
             var who = w.Char(c.AccusedId); if (who is not { Alive: true }) continue;
             bool self = who.Id == me.Id, sentenced = c.Sentence == ChargeSystem.LayDown; string name = self ? "you" : who.Name;
-            if (!sentenced && c.Answer == ChargeSystem.Trial) continue;   // answered: it is to be tried, and who pleads it is the docket's question
+            // one report for one charge, with every answer in it: whether to stand trial and who answers it, admitting it, exile, crossing
+            // (persona playtest round 1, H-18: "Charged as One of the Powerful" and then "A Charge Against You" for the same charge)
+            if (!sentenced && c.PleaderId.Length > 0) continue;   // someone is to answer it: nothing more is asked (the courts' panel still offers exile)
             var accuser = w.House(c.AccuserId); string by = accuser?.Name ?? "A house";
             var answers = new List<QuestionAnswer>();
             QuestionAnswer A(string answer, string label, IReadOnlyList<StakeItem> items, string says, string? warn = null)
@@ -196,7 +201,19 @@ public static class Questions
             }
             else
             {
-                answers.Add(A(ChargeSystem.Trial, self ? "Stand trial" : "Have " + Pronoun.Him(who) + " stand trial", Array.Empty<StakeItem>(), "It is heard at the end of the year by the praetor named, as any charge is."));
+                foreach (var a in w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Age >= DynastySystem.AgeOfMajority).OrderByDescending(LadderSystem.Craft).ThenBy(x => x.Id, StringComparer.Ordinal).Take(2).ToList())
+                {
+                    var plead = new ChargeCommand(me.Id, ChargeCommand.Plead, c.Id, offices, a.Id); string? no = plead.Refusal(ctx);
+                    string label = a.Id == me.Id ? (self ? "Stand trial, and answer it yourself" : "Answer it yourself") : (self ? "Stand trial, with " + a.Name + " to answer it" : "Send " + a.Name + " to answer it");
+                    answers.Add(new QuestionAnswer("plead:" + a.Id, label, plead, no, new[] { PoolCost(w, me, Pool.Influence, LadderSystem.PleadInfluence) },
+                        no == null ? "It is heard at the end of the year by the praetor named. " + Cap(LadderSystem.ChargePleadSays(w, c, a)) + "." : ""));
+                }
+                if (c.Answer != ChargeSystem.Trial && answers.All(x => x.Refusal != null))
+                    answers.Add(A(ChargeSystem.Trial, self ? "Stand trial" : "Have " + Pronoun.Him(who) + " stand trial", Array.Empty<StakeItem>(), "It is heard at the end of the year by the praetor named, as any charge is, with nobody to answer it."));
+                var admit = new ChargeCommand(me.Id, ChargeCommand.Admit, c.Id, offices);
+                var admitItems = new List<StakeItem> { Credits(house, -LadderSystem.FineCredits), Legitimacy(house, -LadderSystem.AdmitLegitimacy) };
+                if (w.House(c.AccuserId) is { } acc && Economy.HeadOf(w, acc) is { } ah) admitItems.Add(Regard(w, ah, me, -LadderSystem.AdmitRegard));
+                answers.Add(new QuestionAnswer("admit", "Admit it", admit, admit.Refusal(ctx), admitItems, Cap(Said(LadderSystem.AdmitSays(w, who), who, self))));
                 answers.Add(A(ChargeSystem.ExileAnswer, self ? "Go into exile" : "Send " + Pronoun.Him(who) + " abroad", new[] { Legitimacy(house, -(ChargeSystem.ExileLegitimacy * (who.Id == Economy.HeadOf(w, house)?.Id ? 2 : 1))) },
                     "The charge is not heard. " + (self ? "Your" : Pronoun.HisCap(who)) + " offices and commands lapse at once, and " + (self ? "you live" : Pronoun.He(who) + " " + Pronoun.Verb(who, "live", "lives")) + " at a nation's court beyond the Reach until the Senate votes " + (self ? "you" : Pronoun.Him(who)) + " home."));
                 answers.Add(A(ChargeSystem.Cross, "March on the capital", crossItems, CrossSays, "This cannot be taken back: it is war with the Senate"));
@@ -208,8 +225,8 @@ public static class Questions
                 Title = sentenced ? (self ? "Convicted in Command" : who.Name + " Is Convicted in Command") : self ? "Charged as One of the Powerful" : by + " Charges " + who.Name,
                 Body = sentenced
                     ? $"The court has found against {name}, and ordered the command laid down by the end of year {c.AnswerBy}. Lay it down, or the house takes up arms against the Senate."
-                    : $"{by} charges {name}. {(self ? "You are" : who.Name + " is")} {ChargeSystem.PowerfulWhy(w, who)}, and a charge against one of the powerful waits a year.\n"
-                      + "Stand trial, go into exile beyond the Reach, or take up arms against the Senate: it is a cause for it, as a recall is.",
+                    : $"{by} charges {name}{(LadderSystem.DeedOf(w, c) is { } deed ? ", who " + LadderSystem.DeedSays(w, offices, deed) : "")}. {(self ? "You are" : who.Name + " is")} {ChargeSystem.PowerfulWhy(w, who)}, and a charge against one of the powerful waits a year.\n"
+                      + "Stand trial and send someone to answer it, admit it and pay, go into exile beyond the Reach, or take up arms against the Senate: it is a cause for it, as a recall is.",
                 Lapse = sentenced ? $"Left alone by the end of year {c.AnswerBy}, the court's officers take the command and the house loses {ChargeSystem.TakenLegitimacy} legitimacy."
                                   : "Left unanswered, the charge is heard at the end of the year by the praetor named.",
                 Cast = Roles(("accused", self ? null : who.Id), ("accuser", accuser != null ? Economy.HeadOf(w, accuser)?.Id : null)),
@@ -297,7 +314,7 @@ public static class Questions
                 });
             }
             else if (e.Kind == Presentation.Docket.Charge && e.Pleader.Length == 0 && w.Indictments.FirstOrDefault(x => x.Id == e.Id) is { } c && w.Char(c.AccusedId) is { } who
-                     && !(c.Powerful && c.Answer != ChargeSystem.Trial))   // a charge against the powerful asks first whether to stand trial at all (PowerfulCharges)
+                     && !c.Powerful)   // a charge against the powerful is asked in one report, with whether to stand trial at all (PowerfulCharges)
             {
                 bool you = who.Id == me.Id; var accuser = w.House(c.AccuserId); var d = LadderSystem.DeedOf(w, c);
                 string over = you && d != null ? "that you " + LadderSystem.DeedSays(w, offices, d) : e.Over;
@@ -328,7 +345,9 @@ public static class Questions
     private static void Benches(World w, ContentDatabase content, CommandContext ctx, Character me, List<Question> list)
     {
         var offices = content.Offices; var policy = content.Policies;
-        if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } bench)
+        // a chore kept every year as last year, and routine this year, does not open: it is done at the year's end (persona playtest round 1, H-03)
+        bool Kept(OfficeBusiness b) => LadderSystem.KeptFor(w, offices, me, b) is { choice: not null, refusal: null };
+        if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) is { } bench && !Kept(bench))
         {
             bool appeal = bench.Kind == LadderSystem.Appeal;
             list.Add(new Question
@@ -337,10 +356,11 @@ public static class Questions
                 Body = LadderSystem.DutySays(w, policy, bench),
                 Lapse = "Left unheard by the end of the year, it is noticed.",
                 Go = "senate:duties", GoSays = "See your duties, in the Senate",
-                Answers = LadderSystem.DutyChoices(bench.Kind).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Answers = LadderSystem.DutyChoices(bench.Kind).Select(ch => { var cmd = new DutyCommand(me.Id, bench.Kind, ch, offices, policy); return new QuestionAnswer(ch, DutyLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, bench, ch), LadderSystem.DutyChoiceSays(w, policy, bench, ch)); }).ToList(),
+                Standing = bench.Kind == LadderSystem.Hearing ? LadderSystem.Hearing : "",
             });
         }
-        if (LadderSystem.BusinessOf(w, me.Id) is { } work)
+        if (LadderSystem.BusinessOf(w, me.Id) is { } work && !Kept(work))
         {
             list.Add(new Question
             {
@@ -349,7 +369,8 @@ public static class Questions
                 Body = LadderSystem.Says(w, offices, work),
                 Lapse = "Left undone by the end of the year, the clerks close it, and it is noticed.",
                 Go = "senate:ladder", GoSays = "See the ladder of offices, in the Senate",
-                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, BusinessLabel(ch), cmd, cmd.Refusal(ctx), Array.Empty<StakeItem>(), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Answers = LadderSystem.ChoicesFor(work.Kind).Select(ch => { var cmd = new LadderCommand(me.Id, LadderCommand.Decide, me.Id, ch, offices); return new QuestionAnswer(ch, BusinessLabel(ch), cmd, cmd.Refusal(ctx), LadderSystem.StakesOf(w, content, work, ch), LadderSystem.ChoiceSays(w, work, ch)); }).ToList(),
+                Standing = work.Kind,
             });
         }
     }
@@ -360,13 +381,7 @@ public static class Questions
         LadderSystem.Overturn => "Overturn the ruling", LadderSystem.SendBack => "Send it back", LadderSystem.Uphold => "Uphold the praetor", _ => Cap(choice.Replace('_', ' ')),
     };
     /// <summary>The office's choices in the words the ladder of offices gives them (LadderPanel).</summary>
-    private static string BusinessLabel(string choice) => choice switch
-    {
-        LadderSystem.Straight => "Close them as they stand", LadderSystem.Relief => "Find money for the lawless region", LadderSystem.Favour => "Favour your own house",
-        LadderSystem.Lanes => "Repair the lanes", LadderSystem.Grain => "Grain for the squares", LadderSystem.Nothing => "Do nothing",
-        LadderSystem.Law => "Rule on the law", LadderSystem.Friend => "Rule for a friend", LadderSystem.Gift => "Take the gift",
-        LadderSystem.Settle => "Bring them to terms", LadderSystem.Both => "Lanes and grain both", _ => Cap(choice.Replace('_', ' ')),
-    };
+    private static string BusinessLabel(string choice) => LadderSystem.BusinessLabel(choice);
 
     // ---------------- a suitor asks for a hand ----------------
     private static void Suitors(World w, CommandContext ctx, Character me, House house, List<Question> list)
@@ -471,6 +486,7 @@ public static class Questions
                 stakes.Add(Credits(house, -staked, "the stake"));
                 var more = sys.StakeAlsoTakes(w, c, ctx); foreach (var r in Resource.All) if (more.Get(r) > 0) stakes.Add(Goods(house, r, -more.Get(r)));
             }
+            if (u.Request == AmbitionSystem.Word) stakes.Add(PoolCost(w, me, Pool.Influence, AmbitionSystem.WordInfluence));   // the word spoken costs this year's influence, shown as it is booked (H-23)
             string costs = sys.GrantCosts(w, c, ctx);
             var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + ".") };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
@@ -646,10 +662,13 @@ public static class Questions
         var names = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
         return names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}";
     }
+    /// <summary>A regard an answer moves, as it will be booked: no further than +100 or −100, and said so when it is there already
+    /// (persona playtest round 1, H-23: "Grant it +12 regard"; the result "+1 regard").</summary>
     private static StakeItem Regard(World w, Character from, Character me, int d)
     {
-        int now = Opinion.Of(w, from.Id, me.Id);
-        return new StakeItem("regard", "shaking-hands", d, (d > 0 ? "+" : "−") + Math.Abs(d), from.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(now), Counted.Figure(Math.Clamp(now + d, -100, 100)), from.Id);
+        int now = Opinion.Of(w, from.Id, me.Id), after = Math.Clamp(now + d, -100, 100), moved = after - now;
+        if (moved == 0) return Changes.CappedRegard(from, now);
+        return new StakeItem("regard", "shaking-hands", moved, (moved > 0 ? "+" : "−") + Math.Abs(moved), from.Name + " thinks " + (moved > 0 ? "better" : "worse") + " of you", moved > 0, Counted.Figure(now), Counted.Figure(after), from.Id);
     }
     private static StakeItem War(House against) => new("war", "war", 0, "War", "War with " + against.Name, false);
 

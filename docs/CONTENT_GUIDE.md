@@ -193,7 +193,9 @@ Only these resolve. Anything else is left intact **and flagged by the validator*
 | `{role.He}` `{role.Him}` `{role.His}` `{role.Hers}` `{role.Himself}` | the same with a capital, to open a sentence |
 | `{role.rel}` | how the person stands to the player, from the family tree: "your son", "your daughter's husband", "your cousin", "your adopted daughter", with "and heir" when they are first in your line ("your son and heir"). One of your house or your blood with no nearer word is "your kinsman" or "your kinswoman"; one married into the house, "your kinsman by marriage". Someone who is no kin at all is named in full, so the sentence still says who |
 | `{role.Rel}` | the same with a capital, to open a sentence |
+| `{role.want}` | what the person set out for, in words, from their aim or ambition: "a command of her own", "a fortune of his own", "to be the first of the house". Use it wherever a report speaks of what someone wanted, so the want is named (persona playtest round 1, H-23: "What She Wanted" never said what) |
 | `{era:A\|B}` | A in the Republic, B under the Imperium (docs/TITLES.md) |
+| `{years:counter}` | a world counter said as a span of years in words: "three years", "one year" (at least one). Use it where a line counts years the rules count, so the text never says a figure the rules do not hold (persona playtest round 1, H-01: the Clerk's Book said "three years" of an absence the Duties tab counted otherwise). The counter is one plain key: `{years:senate_absent_run}` |
 
 `role` is `self` or any role you declared. Example: `{self.name}`, `{rival.house}`, `{kin.He} seeks`.
 
@@ -909,8 +911,8 @@ TITLES     landless knight baron count duke archduke emperor   (§13 ladder ids)
 OPS        eq neq lt lte gt gte   (== != < <= > >=)
 BONDS      none | blood | sworn | marriage
 TRAIT KIND nature | aptitude | any
-TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.title} {role.rel|Rel}
-           {role.he|him|his|hers|himself} {role.He|Him|His|Hers|Himself} {era:A|B}   (role = self or a declared role)
+TOKENS     {role.name} {role.first} {role.house} {role.rank} {role.rankName} {role.title} {role.rel|Rel} {role.want}
+           {role.he|him|his|hers|himself} {role.He|Him|His|Hers|Himself} {era:A|B} {years:counter}   (role = self or a declared role)
 WORDS      a name in full once, then first or he/she · a named person is never they · reports say you, logs say {self.name}
 REFUSED    a {role.name} twice in a string · stress (say strain) · county outside {era:..|county} · of age as a death · American spelling
 TRACKS     military | stewardship | law                 (ladders + rung names in /content/careers)

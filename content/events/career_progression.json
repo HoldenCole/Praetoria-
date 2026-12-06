@@ -1062,6 +1062,11 @@
               "role": "self"
             },
             {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
               "type": "adjustCounter",
               "key": "goodwill",
               "delta": 2
@@ -1153,6 +1158,12 @@
             {
               "type": "advanceCareer",
               "role": "self"
+            },
+            {
+              "type": "adjustSkill",
+              "role": "self",
+              "skill": "law",
+              "delta": 1
             },
             {
               "type": "adjustCounter",

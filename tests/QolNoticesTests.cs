@@ -47,10 +47,11 @@ public class QolNoticesTests
         Assert.Equal("that duty is decided each year", LadderSystem.StandingRefusal(w, me, LadderSystem.Charge));
         var kin = w.LivingCharacters().First(c => c.HouseId == mine.Id && c.Id != me.Id);
         Assert.Equal("not yours to say", new StandingDutyCommand(kin.Id, LadderSystem.SeatKind, true).Refusal(ctx));
-        // on before any choice: the next choice made is the one kept
+        // on before any choice: the plain work of the seat is kept until another choice is made (persona playtest round 1, H-01, which
+        // changed these lines: it used to keep nothing and wait for the next choice, and the seat stood empty, and was scolded, meanwhile)
         Assert.True(tc.Executor.TryExecute(new StandingDutyCommand(me.Id, LadderSystem.SeatKind, true), ctx));
-        Assert.Equal("", LadderSystem.Standing(mine, LadderSystem.SeatKind));
-        Assert.Contains(Now(tc), a => a.Kind == Alerts.Duty && a.Text == "Your year in the Senate is not yet spent");   // nothing kept yet: it waits on you
+        Assert.Equal(LadderSystem.PlainChoice(LadderSystem.SeatKind), LadderSystem.Standing(mine, LadderSystem.SeatKind));
+        Assert.DoesNotContain(Now(tc), a => a.Kind == Alerts.Duty && a.Text == "Your year in the Senate is not yet spent");   // kept: it waits on nobody
         Assert.True(tc.Executor.TryExecute(new DutyCommand(me.Id, LadderSystem.SeatKind, LadderSystem.CommitteeWork, Offices, Content.Policies), ctx));
         Assert.Equal(LadderSystem.CommitteeWork, LadderSystem.Standing(mine, LadderSystem.SeatKind));
         // the next year it waits on nobody: no alert, and at the year's end it is done as last year, not left

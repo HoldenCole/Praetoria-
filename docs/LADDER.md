@@ -159,8 +159,9 @@ Three years running of doing nothing with the seat is remarked on: legitimacy �
 junior's watches) can be kept: "Every year as last year", under the choices, keeps the choice last made, and at the year's
 end a duty left alone is done so, with no box to answer, and is not counted as left. A new choice becomes the one kept, and
 it stands until it is turned off. One that cannot be done that year (no worlds to speak for, no bench to work) is alerted,
-with why, and left if nothing else is chosen. A hearing, an appeal and a great office's charge differ every year and are
-decided each year (`LadderSystem.Standable`, `StandingDutyCommand`; docs/QOL_PLAYTEST.md, item 1).
+with why, and left if nothing else is chosen. The chores of a bench and an office can be kept too, while they are routine
+("Every year as last year" for the chores, below). An appeal and a great office's charge differ every year and are decided
+each year (`LadderSystem.Standable`, `StandingDutyCommand`; docs/QOL_PLAYTEST.md, item 1).
 
 **Somebody else reads the accounts too.** Each year one upright senator of another house audits last year's
 business. Money a magistrate took (yours included) and got away with at the time may come out through them a year
@@ -996,6 +997,87 @@ Every number here is mine, and a first guess:
   `charge_threats_kept`, `charge_threats_empty`, `charge_threats_lapsed`. World flags for a year after the deed:
   `went_into_exile`, `called_home_from_exile`, `charge_thrown_back`.
 - `tests/ChargeAgainstThePowerfulTests.cs` (28).
+
+## Offices, duties and the courts after the persona playtest (round 1, area H)
+
+What five players in character found wrong with the offices, the duties and the courts, and what each now does
+(`tests/R1OfficesHTests.cs`).
+
+### The seat used
+
+The absence the Senate remarks on counts every use of the seat, not only the year's seat duty: a vote declared, a bench
+whipped, a motion moved or asked of a patron (`LadderSystem.UseSeat`, called by `VoteCommand`, `LobbyCommand`,
+`ProposeMotionCommand` and `AskToMoveCommand`), a magistracy or an office of the Reach held, and a year spent on a great
+office's charge (`UsedSeat`). A year so used is a year sat, so the Duties tab's "You have sat 5 of 13 years" and the
+remark agree. A use of the seat before the remark is drawn takes it back. The remark says how long it has been with
+`{years:senate_absent_run}`, the counter the rules keep. "Every year as last year" turned on before any choice keeps the
+plain work of the duty (`PlainChoice`: committee work for the seat), said on the switch, so the switch never waits in
+silence while the year is left.
+
+When no seat duty waits, the Duties tab says what the seat did (`SeatLine`): "The Senate has not yet sat" only in a seat's
+first year; a year spent and on what, with the attendance; and, for a house with no seat, that it owes no senator's year
+and how a seat comes (Senate › Orders).
+
+### What a choice promises
+
+Every choice of a duty, a hearing, the accounts, the works and the praetor's case carries the chips it will book, with
+from and to on hover, in the report and on the Duties and Ladder pages alike (`LadderSystem.StakesOf`, which walks the same
+rules the decision applies on a copy of the figures). What turns on chance is shown as its odds, never as the outcome. A
+regard promised stops at +100 and −100: one who already thinks as well of you as anyone can is said so, with "0"
+(`Changes.CappedRegard`, in `ChoiceStakes` and the answers of a request). "The First Case" no longer has an answer that
+strictly beats another: ruling on the law gives legitimacy +2, following precedent a step in law.
+
+Result chips say whose they are (`ChipLines`): a face chip names the person before its figure, a skill says its step
+("+1 tactics, 0 to 1"), a step in the service says where it goes ("Step up to Governor"), and three or more of one house
+moved alike stand in one chip ("−2 regard each, 4 of House Rourke") whose tooltip names them.
+
+### Every year as last year for the chores
+
+The hearing, the accounts of a quaestor, the works of an aedile and the praetor's case each have the switch, on the
+Duties and Ladder pages and on the report. On, a routine chore does not open: it is done at the year's end as last year,
+and the brief has one line ("You saw to the year's works as last year: grain for the squares (+2 legitimacy)"). A hearing
+or a case with something new in it still asks, and says what (`NewIn`): your own house is a party, a war, a patron or
+client, one of your blood, a rival, or a party who has paid the bench. A new choice becomes the one kept.
+
+The work of a rank left undone (the desk, the posting, the brief, the ledgers, the watches) is a line in the brief
+("The ledgers of your office went undone last year: the clerks closed them"), with how many years running, and the next
+year's alert is a decision ("Your ledgers are on your desk, and last year's went undone").
+
+### The office held, and the next step in a service
+
+The You window and the Duties page lead with the greatest office held now: an office of the Reach over a magistracy
+(`OfficeNow`), with the rank in a service beneath it. Every skill the game tests is on the You window, oratory among
+them, each with what it is used for.
+
+A naval officer in command has no watch or posting to spend, so a year in command now counts as the year's work at the
+rank (four of them, and the years allowing, raise the officer a step), and a battle won in command raises the one who won
+it at the year's end, one rung ahead of their years at most, or the brief says why not and when it will
+(`LadderSystem.CommandYear`, `WonInCommand`). The next rung on the You window says what earns it and how far along the
+player is (`NextStep`, `NextStepSays`): "Commander: a battle won in command (0 of 1); or 4 years in command at this rank
+(1 of 4, and the age of 34)".
+
+### The courts
+
+- **Put out of office.** One convicted for what they did in an office is written down with that office and the year of
+  the deed (`PutOut`, `BarredAs`), and what is said of them later names it ("was put out of office for what she did as
+  aedile in year 15"), not an office held since. A seat won at this year's count (the count comes before the courts) and
+  lost to the conviction is said in the same line, in order.
+- **A nominee for consul who dies** is struck from the list after the year's deaths, with a line, and another of the
+  house stands in their place where one can (`ElectionWatches.Struck`).
+- **Terms** say the stake they halve, after a counter-suit too ("at half of the 1,000 credits that turned on the suit"):
+  the ruling keeps the stake (`JudgmentRecord.Stake`, `TermsHalf`). "Come to terms" on the courts page is done at once,
+  with its result.
+- **The forecast counts the pleader sent**: "With Livia Ferro pleading (law and oratory 7 against 2), it turns your way at
+  the hearing", or what it would take (`LawFor`, `RuledSays`, `PleaderTurns`).
+- **A praetor for sale** names the richer house, with both treasuries (`RicherHouse`).
+- **One charge, one report**: a charge against one of the powerful asks once, with every answer in it: stand trial and who
+  answers it, admit it, exile, or cross the line.
+- **Casting out** one charged lapses the charge that day, and the box that asks first says so; striking out says the charge
+  still falls on the house (`ChargesOnLeaving`, `LeftTheHouse`).
+- **A ruling for life** on a province holds while the one it was found for lives and is of the house: no demand is made of
+  it, and the refusal names the ruling (`Province.RuledForId`, `ProvinceSystem.RuledFor`).
+- **A suit over a debt** is brought only where one house owes the other, and names the debt: who borrowed what of whom, in
+  which year, and what is owed still (`DebtBetween`, `RecordOf`, `OfficeBusiness.Record`).
 
 ## Where it is
 

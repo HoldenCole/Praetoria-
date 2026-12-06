@@ -33,6 +33,9 @@ public static class Changes
         /// <summary>The loyalty of each fleet of the house, and the lawlessness of each region kept: what a duty's drill or patrol moves
         /// (persona playtest E7: "Nothing that can be counted changed by it" under a tooltip that promised both).</summary>
         internal readonly Dictionary<string, int> Loyalty = new(StringComparer.Ordinal), Lawless = new(StringComparer.Ordinal);
+        /// <summary>The allegiance of each region kept, and the learning banked toward each skill's next step: what a desk's assessing
+        /// or a brief's pleading moves (persona playtest round 1, H-04: the promise and the result agree).</summary>
+        internal readonly Dictionary<string, int> Allegiance = new(StringComparer.Ordinal), Learning = new(StringComparer.Ordinal);
         /// <summary>Where the chronicle stood, so what it wrote since can be read (<see cref="Written"/>).</summary>
         public int History { get; internal set; }
         /// <summary>The marks the rules read at the year's turn (the world's flags and counters, the flags on people), as a signature:
@@ -54,6 +57,7 @@ public static class Changes
         foreach (var k in PoolKeys) p.Pools[k] = pools?.Get(k) ?? 0;
         p.Legitimacy = house.Legitimacy; p.Stress = me.Stress; p.Health = me.Health; p.Track = me.CareerTrack; p.Rank = me.CareerRank; p.Title = house.Title;
         foreach (var (k, v) in me.Skills) p.Skills[k] = v;
+        foreach (var (k, v) in me.Learning) p.Learning[k] = v;
         p.Claims.UnionWith(house.Claims);
         p.Enemies.UnionWith(w.EnemiesOf(house.Id));
         p.Worlds.UnionWith(w.HoldingsOf(house.Id).Select(h => h.Id));
@@ -64,7 +68,7 @@ public static class Changes
         p.Trust = LadderSystem.Trust(w);
         foreach (var r in w.Relationships) if (r.ToId == me.Id && r.FromId != me.Id) p.Regard[r.FromId] = r.Disposition;
         foreach (var f in w.Fleets.Values) if (f.OwnerId == house.Id) p.Loyalty[f.Id] = f.Loyalty;
-        foreach (var (id, rs) in w.Regions) p.Lawless[id] = rs.Lawlessness;
+        foreach (var (id, rs) in w.Regions) { p.Lawless[id] = rs.Lawlessness; p.Allegiance[id] = rs.Allegiance; }
         return p;
     }
 
@@ -125,6 +129,9 @@ public static class Changes
             int was = b.Skills.GetValueOrDefault(k), now = me.Skill(k), d = now - was; if (d == 0) continue;
             items.Add(new StakeItem("skill:" + k, ChoiceStakes.SkillIcon(k), d, Sign(d), Cap(k.Replace('_', ' ')) + " " + Sign(d), d > 0, was.ToString(CultureInfo.InvariantCulture), now.ToString(CultureInfo.InvariantCulture)));
         }
+        // learning banked toward a step not yet taken
+        foreach (var k in me.Learning.Keys.Union(b.Learning.Keys).OrderBy(k => k, StringComparer.Ordinal))
+            if (me.Skill(k) == b.Skills.GetValueOrDefault(k) && LearningItem(k, me.Skill(k), b.Learning.GetValueOrDefault(k), me.Learning.GetValueOrDefault(k)) is { } learnt) items.Add(learnt);
         if (me.CareerTrack == b.Track && me.CareerRank != b.Rank)
         {
             bool up = me.CareerRank > b.Rank;
@@ -185,6 +192,11 @@ public static class Changes
             int was = b.Lawless.TryGetValue(id, out var v) ? v : LawlessAtStart(w, id), d = rs.Lawlessness - was; if (d == 0) continue;
             items.Add(new StakeItem("lawlessness:" + id, "threat", d, Sign(d), "Lawlessness in " + (w.Galaxy?.Region(id)?.Name ?? "a region") + " " + Sign(d), d < 0, Num(was), Num(rs.Lawlessness)));
         }
+        foreach (var (id, rs) in w.Regions.OrderBy(x => x.Key, StringComparer.Ordinal))
+        {
+            int was = b.Allegiance.TryGetValue(id, out var v) ? v : AllegianceAtStart(w, id); if (rs.Allegiance == was) continue;
+            items.Add(AllegianceItem(w, id, was, rs.Allegiance));
+        }
         // what each person thinks of you, the largest moves first
         var regard = new List<StakeItem>();
         foreach (var r in w.Relationships)
@@ -198,8 +210,27 @@ public static class Changes
     }
 
     /// <summary>What a region's lawlessness was before anything kept it: where RegionSystem.StateOf starts it, read without keeping it.</summary>
-    private static int LawlessAtStart(World w, string id) =>
+    internal static int LawlessAtStart(World w, string id) =>
         (w.Galaxy?.RulesFor(w.Galaxy.Region(id)?.Ring ?? Praetoria.Core.Galaxy.Ring.Middle) ?? Praetoria.Core.Galaxy.RingRules.Default(Praetoria.Core.Galaxy.Ring.Middle)).LawlessnessStart;
+    /// <summary>What a region's allegiance was before anything kept it: where RegionSystem.StateOf starts it.</summary>
+    internal static int AllegianceAtStart(World w, string id) =>
+        Math.Clamp(50 + (w.Galaxy?.RulesFor(w.Galaxy.Region(id)?.Ring ?? Praetoria.Core.Galaxy.Ring.Middle) ?? Praetoria.Core.Galaxy.RingRules.Default(Praetoria.Core.Galaxy.Ring.Middle)).Allegiance, 0, 100);
+    /// <summary>A region's allegiance moved: "Allegiance in the Verge +2".</summary>
+    internal static StakeItem AllegianceItem(World w, string id, int was, int now)
+    {
+        int d = now - was; return new StakeItem("allegiance:" + id, "flying-flag", d, Sign(d), "Allegiance in " + (w.Galaxy?.Region(id)?.Name ?? "a region") + " " + Sign(d), d > 0, Num(was), Num(now));
+    }
+    /// <summary>Learning banked toward a skill's next step, the step not yet taken: "+2 learning in law", 3 of 7 to 5 of 7. Null when none moved.</summary>
+    internal static StakeItem? LearningItem(string skill, int level, int was, int now)
+    {
+        int d = now - was; if (d == 0) return null; int need = EducationSystem.Need(level);
+        return new StakeItem("learning:" + skill, ChoiceStakes.SkillIcon(skill), d, Sign(d), Cap(skill.Replace('_', ' ')) + ": learning " + Sign(d) + " toward the next step", d > 0,
+            was.ToString(CultureInfo.InvariantCulture) + " of " + need.ToString(CultureInfo.InvariantCulture), now.ToString(CultureInfo.InvariantCulture) + " of " + need.ToString(CultureInfo.InvariantCulture));
+    }
+    /// <summary>A regard asked to move that cannot, being at the end of the scale already (persona playtest round 1, H-23: "+8 regard" promised
+    /// to one at +100, and the result said nothing changed): said as it is, so the promise is the result.</summary>
+    public static StakeItem CappedRegard(Character who, int at) =>
+        new("regard", "shaking-hands", 0, "0", at >= 100 ? $"{who.Name} already thinks as well of you as anyone can (+100), so nothing more" : $"{who.Name} already thinks as ill of you as anyone can (−100), so nothing worse", at >= 100, Counted.Figure(at), Counted.Figure(at), who.Id);
     private static string Sign(long n) => (n > 0 ? "+" : "−") + Math.Abs(n).ToString(CultureInfo.InvariantCulture);
     private static string Num(int n) => Counted.Figure(n);
     private static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);

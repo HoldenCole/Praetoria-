@@ -25,6 +25,7 @@
     var best = skills.FirstOrDefault(); int bestCeil = best.Key != null ? EducationSystem.Ceiling(p, best.Key) : 0;
     string rankName = track?.RankName(p.CareerRank, w.Era) ?? p.CareerRank.ToString(), trackName = track?.NameIn(w.Era) ?? p.CareerTrack;
     string? nextRank = p.CareerRank < maxRank ? track?.RankName(p.CareerRank + 1, w.Era) : null;
+    var nextStep = LadderSystem.NextStep(w, c.Careers, p); string nextSays = LadderSystem.NextStepSays(w, c.Careers, p);
     int renownNext = renown >= 70 ? 0 : renown >= 45 ? 70 : renown >= 25 ? 45 : renown >= 10 ? 25 : 10;
     string epithet = LifeSystem.Epithet(p, w);
     string Mine(string said) => said.Replace("their own", "your own");
@@ -34,8 +35,10 @@
     else if (p.Health < LifeSystem.Sound || ill || wounded) { alarm = $"You are {healthName}{(LifeSystem.IllBesides(p) ? ", and ill" : "")}{(wounded ? ", and carrying a wound" : "")}: health {p.Health} of the {cap} a body of {p.Age} can have. Rest or the physicians come before anything else."; alarmBad = p.Health < LifeSystem.Frail; }
     else if (p.Stress >= 70) alarm = $"The strain is telling: {p.Stress} of 100. A season away eases it; left alone it breaks you.";
     // the one-line lede of the header: the station and the state, then the ambition
-    string station = $"{rankName} in {trackName} at {p.Age}{(m.Character.TitleName.Length > 0 ? ", " + m.Character.TitleName : "")}, and {healthName}{(LifeSystem.IllBesides(p) ? " but ill" : wounded ? " but wounded" : "")}.";
-    string ledeTip = $"[stone-bust] {p.Name}\n{rankName} in {trackName} · {m.Character.TitleName} · {p.Age} years{(m.Character.Background != null ? " · " + m.Character.Background : "")}\n"
+    // the highest office held now leads, the rank in the service beside it (persona playtest round 1, H-07: "Governor in the Administration at 43" while consul)
+    string officeNow = LadderSystem.OfficeNow(w, c.Offices, p);
+    string station = (officeNow.Length > 0 ? $"{officeNow} at {p.Age} ({rankName} in {trackName})" : $"{rankName} in {trackName} at {p.Age}") + $"{(m.Character.TitleName.Length > 0 ? ", " + m.Character.TitleName : "")}, and {healthName}{(LifeSystem.IllBesides(p) ? " but ill" : wounded ? " but wounded" : "")}.";
+    string ledeTip = $"[stone-bust] {p.Name}\n{(officeNow.Length > 0 ? officeNow + " · " : "")}{rankName} in {trackName} · {m.Character.TitleName} · {p.Age} years{(m.Character.Background != null ? " · " + m.Character.Background : "")}\n"
         + $"{Cap(LifeSystem.RenownName(renown, "your"))}. " + (best.Key != null ? $"Your best is {best.Key}, at {best.Value} of a possible {bestCeil}." : "You are untrained: skills grow from what you do, what you study and who teaches you.");
     string scene = p.Age < DynastySystem.AgeOfMajority ? "family" : p.CareerTrack switch { "military" => "bridge", "law" => "court", "stewardship" => "senate", _ => "audience" };
     // the kin beside the portrait: the spouse, the heir, then the children, four at most (the rest are on Family)
@@ -50,7 +53,7 @@
     {
         var sk = skills[i]; int ceil = EducationSystem.Ceiling(p, sk.Key);
         figs.Add(new(SkillIcon(sk.Key), sk.Value.ToString(), Cap(sk.Key), i == 0 ? "brass" : "ivory", Of: ceil.ToString(),
-            Tip: $"[{SkillIcon(sk.Key)}] {Cap(sk.Key)}\n{sk.Value} of a possible {ceil}; every skill runs to ten. {SkillWords.For(sk.Key)}" + (i == 3 && skills.Count > 4 ? $"\nAnd {skills.Count - 4} more on the Learning tab" : "")));
+            Tip: $"[{SkillIcon(sk.Key)}] {Cap(sk.Key)}\n{sk.Value} of a possible {ceil}; every skill runs to ten. {SkillWords.For(sk.Key)}" + (i == Math.Min(4, skills.Count) - 1 ? (skills.Count > 4 ? $"\nAnd {skills.Count - 4} more. " : "\n") + "Every skill, and what it is used for, is under Skills on the Life tab and on the Learning tab" : "")));
     }
     figs.Add(new("heart-beats", p.Health.ToString(), "Health", p.Health < LifeSystem.Frail ? "ember" : p.Health >= 80 ? "good" : "ivory",
         Tip: $"[heart-beats] Health · {healthName}\n{(ill ? "Ill. " : "")}{(wounded ? "Wounded. " : "")}At {p.Age} it can be no better than {cap}. Age lowers what it can be. Wounds, illness and great strain lower it. Rest and time restore it. It bears on how long you live."));
@@ -118,9 +121,18 @@
                     <div class="you-ladder" style="--n:@(maxRank + 1);--past:@Pc(maxRank > 0 ? (double)p.CareerRank / maxRank : 0)">
                         @for (int r = 0; r <= maxRank; r++)
                         {
-                            <div class="you-rung @(r == p.CareerRank ? "now" : r < p.CareerRank ? "past" : "")"><i>@if (r == p.CareerRank) { <Icon Name="@CareerIcon(p.CareerTrack)" Tone="brass" Size="16" /> }</i><span>@(track?.RankName(r, w.Era) ?? r.ToString())</span></div>
+                            <div class="you-rung @(r == p.CareerRank ? "now" : r < p.CareerRank ? "past" : "")" title="@(r == p.CareerRank + 1 ? nextSays : null)"><i>@if (r == p.CareerRank) { <Icon Name="@CareerIcon(p.CareerTrack)" Tone="brass" Size="16" /> }</i><span>@(track?.RankName(r, w.Era) ?? r.ToString())</span></div>
                         }
                     </div>
+                    @if (nextStep.Count > 0)
+                    {
+                        /* what earns the next rung, each road with how far along you are (persona playtest round 1, H-24: "no screen I could find saying what earns the next rung") */
+                        <div class="you-kv you-next-step" title="@nextSays" data-next-step="@nextStep.Count(n => n.Met)">
+                            <span class="k">Next step</span>
+                            <span class="v">@(nextRank ?? "The next rank"), by any one of these: @for (int i = 0; i < nextStep.Count; i++) { var n = nextStep[i]; @if (i > 0) { <text>; </text> }<span class="@(n.Met ? "ui-up" : "")">@n.Need (@n.Have)</span> }.</span>
+                            <span></span>
+                        </div>
+                    }
                     @if (ambition != null)
                     {
                         /* what the ambition asks, how near it is and what would bring it nearer (docs/PLAYTHROUGH.md, Medium, A first game) */
@@ -141,6 +153,13 @@
                     </div>
                 </ChildContent>
             </Section>
+            @* every skill the game tests, with what it is used for in its tooltip, not only the best four of the header (persona playtest round 1,
+               H-08: oratory asked for and used, but nowhere on the You window) *@
+            <div class="you-kv you-skills" data-skills="@EducationSystem.All.Length">
+                <span class="k">Skills</span>
+                <span class="v">@for (int i = 0; i < EducationSystem.All.Length; i++) { string sk = EducationSystem.All[i]; int lv = p.Skills.GetValueOrDefault(sk); @if (i > 0) { <text>, </text> }<span class="you-sk @(lv == 0 ? "ui-mute" : "")" title="@($"[{SkillIcon(sk)}] {Cap(sk)}\n{lv} of a possible {EducationSystem.Ceiling(p, sk)}. {SkillWords.For(sk)}")">@Cap(sk) @lv</span> }</span>
+                <span><Link Label="Learning" Tip="What feeds each skill this year, and what you study" OnClick='() => Pick("learning")' /></span>
+            </div>
             <LifePanel />
             <FeudPanel />
         }

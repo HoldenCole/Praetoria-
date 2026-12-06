@@ -180,6 +180,9 @@ public sealed class OfficeBusiness
     /// <summary>What it is about (docs/LADDER.md, "The facts"): for a case the matter in dispute, for the accounts where the
     /// year's surplus came from.</summary>
     public string Matter { get; set; } = "";
+    /// <summary>For a case, the fact on the record the matter rests on ("House Calderon borrowed 3,000 credits of House Vane in year 4,
+    /// and owes 2,100 credits still"), as it stood when the suit was entered; "" where none is kept, or on a case made before this was.</summary>
+    public string Record { get; set; } = "";
     /// <summary>For a case, how plain the law is: 3 plain, 2 arguable, 1 doubtful. 0 on business made before there were facts.</summary>
     public int Weight { get; set; }
     /// <summary>What turns on it, in credits: a case's damages, the accounts' surplus.</summary>

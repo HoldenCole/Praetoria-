@@ -208,7 +208,12 @@ public static class Alerts
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Charge) is { } chargeWork)
             Add(Duty, Decision, "The year's charge of your office waits on you: " + (content.Offices.Def(chargeWork.RungId)?.Name ?? "an office of the Reach"), "senate:duties");
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.Desk, LadderSystem.Posting, LadderSystem.Brief, LadderSystem.Ledgers, LadderSystem.Watch) is { } rankWork && DutyWaits(w, content, me, rankWork) is { } rankSays)
-            Add(Duty, rankSays.severity, rankSays.text ?? rankWork.Kind switch { LadderSystem.Desk => "The year's returns are on your desk", LadderSystem.Posting => "You have a year ashore to spend", LadderSystem.Brief => "A brief has come to you", LadderSystem.Ledgers => "The year's ledgers are yours to keep", _ => "Your year as a junior officer is yours to spend" }, "senate:duties");
+        {
+            // left undone last year, this year's is a decision, not a note (persona playtest round 1, H-06: years of ledgers missed unseen)
+            bool missed = rankSays.text == null && LadderSystem.RankLeftLastYear(w, me);
+            string says = rankSays.text ?? rankWork.Kind switch { LadderSystem.Desk => "The year's returns are on your desk", LadderSystem.Posting => "You have a year ashore to spend", LadderSystem.Brief => "A brief has come to you", LadderSystem.Ledgers => "Your ledgers are on your desk", _ => "Your year as a junior officer is yours to spend" };
+            Add(Duty, missed ? Decision : rankSays.severity, missed ? says + ", and last year's went undone" : says, "senate:duties");
+        }
         if (LadderSystem.DutyOf(w, me.Id, LadderSystem.SeatKind) is { } seatWork && DutyWaits(w, content, me, seatWork) is { } seatSays) Add(Duty, seatSays.severity, seatSays.text ?? "Your year in the Senate is not yet spent", "senate:duties");
         if (LadderSystem.BusinessOf(w, me.Id) is { } officeWork)
             Add(Duty, Decision, officeWork.Kind == LadderSystem.Case ? "A case waits for your ruling as praetor" : officeWork.Kind == LadderSystem.Works ? "The works wait on you as aedile" : "The year's accounts wait on you as quaestor", Asks(Questions.Office + ":" + officeWork.Id, "senate:ladder"));

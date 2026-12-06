@@ -1002,6 +1002,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 /* the word beside a figure (the persona playtest, wish 11: "icons only, the word in a tooltip"): "+12 legitimacy", "2 influence", in
    the labels' small muted ink after the figure, whatever colour the figure is; the tooltip still says the whole of it (FigureWords) */
 .fw { font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); letter-spacing: .01em; white-space: nowrap; margin-left: .1333rem; }
+.chip.face .fn { font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-dim); white-space: nowrap; margin-right: .2rem; }   /* whose the chip is (persona playtest round 1, H-22) */
 .ui-fx .fw, .ui-cell .fw, .ui-cost .fw, .ui-mini .fw { font-size: .8rem; }
 .ui-btn.primary .ui-cost .fw { color: #4a3812; }
 

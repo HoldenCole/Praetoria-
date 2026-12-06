@@ -156,6 +156,10 @@ public class CourtsTests
     {
         var (_, w, me, mine, _) = Start(); var seen = new HashSet<int>(); var stakes = new HashSet<int>(); var matters = new HashSet<string>(); int cases = 0;
         var benchHouses = Others(w, mine); var j1 = Person(w, benchHouses[0], "bench_one", "Just"); var j2 = Person(w, benchHouses[1], "bench_two", "Just");
+        // a suit over a debt is drawn only between houses one of which owes the other (persona playtest round 1, H-21), and in a world run by
+        // the ladder alone nobody lends: so every house here owes its neighbours, and a debt may come before the bench
+        var all = w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+        for (int i = 0; i < all.Count; i++) for (int k = i + 1; k < all.Count; k++) w.HouseLoans.Add(new HouseLoan { LenderId = all[i].Id, BorrowerId = all[k].Id, Lent = 20, Owed = 12, Since = 1 });
         for (int year = 0; year < 40; year++)
         {
             w.Turn++; Sit(w, j1, LadderSystem.Praetor); Sit(w, j2, LadderSystem.Praetor); LadderSystem.Tick(w, Offices, Content.Policies);   // no election is held here, so the bench is kept filled by hand
@@ -168,7 +172,8 @@ public class CourtsTests
             }
             foreach (var b in w.OfficeWork.Where(b => b.Turn == w.Turn && b.Kind == LadderSystem.Accounts)) { Assert.InRange(b.Stake, 0, 12); if (b.Stake > 0) Assert.Contains(Money.Credits(b.Stake) + " over", LadderSystem.Says(w, Offices, b)); }
         }
-        Assert.True(seen.Count == 3, $"weights seen: {string.Join(",", seen)} over {cases} cases, {w.Magistrates.Count(m => m.OfficeId == LadderSystem.Praetor)} praetors sitting"); Assert.True(stakes.Count >= 2); Assert.True(matters.Count >= 3);
+        Assert.True(seen.Count == 3, $"weights seen: {string.Join(",", seen)} over {cases} cases, {w.Magistrates.Count(m => m.OfficeId == LadderSystem.Praetor)} praetors sitting"); Assert.True(stakes.Count >= 2); Assert.True(matters.Count >= 3, string.Join(", ", matters));
+        Assert.Contains("debt", matters);
         _ = me; _ = mine;
     }
 
