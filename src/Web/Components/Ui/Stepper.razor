@@ -1,11 +1,11 @@
 @* A quantity (docs/VISUAL_SYSTEM.md 4.12): a joined stepper, a minus plate, a recessed figure, a plus plate. Format writes the figure
    (a sum of money through Money.Show, say); Input makes the figure a recessed field the player can type into, clamped to Min and
-   Max. FewerTip and MoreTip are the plates' tooltips ("−1,000"). Any other attribute (a data-* hook for the scripts) lands on the
-   figure. *@
+   Max. FewerTip and MoreTip are the plates' tooltips ("−1,000"). BigStep is how far a shift-click moves it (round 1, K-21: "steppers
+   move by one, shift for five"), said in the plates' tooltips. Any other attribute (a data-* hook for the scripts) lands on the figure. *@
 <span class="ui-step-wrap @(Class.Length > 0 ? " " + Class : "")">
     @if (Label.Length > 0) { <span class="ui-seg-l" title="@(LabelTip.Length > 0 ? LabelTip : null)">@Label</span> }
     <span class="ui-step @(Input ? " input" : "")" title="@(Tip.Length > 0 ? Tip : null)">
-        <button aria-label="@FewerLabel" title="@(FewerTip.Length > 0 ? FewerTip : null)" disabled="@(Value - Step < Min)" @onclick="() => OnChange.InvokeAsync(Math.Max(Min, Value - Step))"><Icon Name="minus" Tone="ivory" Size="12" /></button>
+        <button aria-label="@FewerLabel" title="@Said(FewerTip, "−")" disabled="@(Value - Step < Min)" @onclick="e => OnChange.InvokeAsync(Math.Max(Min, Value - By(e)))"><Icon Name="minus" Tone="ivory" Size="12" /></button>
         @if (Input)
         {
             if (Live) { <input type="number" min="@Min" max="@Max" step="@Step" value="@Value" aria-label="@(InputLabel.Length > 0 ? InputLabel : Label)" @oninput="Typed" @attributes="Attrs" /> }
@@ -15,7 +15,7 @@
         {
             <b @attributes="Attrs">@(Format != null ? Format(Value) : Value.ToString("N0"))</b>
         }
-        <button aria-label="@MoreLabel" title="@(MoreTip.Length > 0 ? MoreTip : null)" disabled="@(Value + Step > Max)" @onclick="() => OnChange.InvokeAsync(Math.Min(Max, Value + Step))"><Icon Name="plus" Tone="ivory" Size="12" /></button>
+        <button aria-label="@MoreLabel" title="@Said(MoreTip, "+")" disabled="@(Value + Step > Max)" @onclick="e => OnChange.InvokeAsync(Math.Min(Max, Value + By(e)))"><Icon Name="plus" Tone="ivory" Size="12" /></button>
     </span>
 </span>
 @code {
@@ -23,6 +23,8 @@
     [Parameter] public int Min { get; set; }
     [Parameter] public int Max { get; set; } = 999;
     [Parameter] public int Step { get; set; } = 1;
+    /// <summary>How far a shift-click moves it; 0 for no larger step.</summary>
+    [Parameter] public int BigStep { get; set; }
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public string LabelTip { get; set; } = "";
     [Parameter] public string Tip { get; set; } = "";
@@ -41,4 +43,12 @@
     [Parameter] public EventCallback<int> OnChange { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attrs { get; set; }
     private Task Typed(ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), out var v) ? OnChange.InvokeAsync(Math.Clamp(v, Min, Max)) : Task.CompletedTask;
+    private int By(MouseEventArgs e) => e.ShiftKey && BigStep > Step ? BigStep : Step;
+    /// <summary>A plate's tooltip: the one given, or its step; and the shift-click's step where there is one.</summary>
+    private string? Said(string tip, string sign)
+    {
+        string big = BigStep > Step ? $"shift-click for {sign}{BigStep}" : "";
+        if (tip.Length == 0) return big.Length == 0 ? null : $"{sign}{Step}; {big}";
+        return big.Length == 0 ? tip : $"{tip}; {big}";
+    }
 }

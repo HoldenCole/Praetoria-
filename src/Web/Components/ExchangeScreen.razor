@@ -10,6 +10,7 @@
     var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var t = c.Trade;
     long yearNet = HouseScreen.YearExact(G, w, house);   // to the single credit, as the top bar says it (docs/MONEY.md, "One ledger")
     var mk = m.Market;
+    var tt = TradeTermsOf.For(w, t, house.Id);   // the house's terms with their working, one reading for every figure here (K-06)
     var mover = mk?.Goods.OrderByDescending(g => Math.Abs(g.ChangePct)).FirstOrDefault();
     // the wars the market feels: between the houses, and the Reach's own beyond it (MarketSystem counts both; docs/PERSONA_PLAYTEST.md B6)
     int wars = w.Wars.Count, abroad = w.Nations.Count(n => n.AtWar), allWars = wars + abroad;
@@ -19,7 +20,7 @@
     // The picture (docs/DASHBOARDS.md): on what terms you trade, what is dear and what is cheap against its usual price, and what you own.
     var goods = mk?.Goods ?? (IReadOnlyList<GoodLine>)Array.Empty<GoodLine>();
     static int Against(GoodLine g) => g.Base > 0 ? (int)Math.Round(100 * (g.Price - g.Base) / g.Base) : 0;
-    var dearest = goods.OrderByDescending(Against).FirstOrDefault(); var cheapest = goods.OrderBy(Against).FirstOrDefault();
+    var dearest = goods.OrderByDescending(g => g.ChangePct).FirstOrDefault(); var cheapest = goods.OrderBy(g => g.ChangePct).FirstOrDefault();
     var lacking = goods.Where(g => g.Held <= 0 && g.NetPerTurn < 0).OrderBy(g => g.NetPerTurn).FirstOrDefault();
     int ventures = m.Businesses?.Count ?? 0, earning = m.Businesses?.Sum(x => x.Earnings) ?? 0, sites = m.Assets?.Projects.Count ?? 0; long net = m.Ledger?.Lines.Sum(l => HouseScreen.X(l.Delta)) ?? 0;
     string terms = mk == null ? "" : mk.OwnMarket ? "through your own market" : "through the caravaneers";
@@ -32,9 +33,9 @@
     else if (goods.FirstOrDefault(g => g.Cornered) is { } cg) { var theirs = goods.Where(g => g.Cornered && g.CornerHouseId == cg.CornerHouseId).ToList();
         story = $"{(cg.CornerMine ? "Your house has" : cg.CornerHouseName + " has")} cornered {Listing(theirs.Select(g => g.Name.ToLowerInvariant()))}: "
             + (theirs.Count == 1 ? $"it holds {cg.CornerSharePct}% of all there is in the Reach, and the price stands at {Money.Show(cg.Price)} a unit against a usual {Money.Show(cg.Base)}." : "it holds half or more of all there is of each in the Reach, and their prices stand higher for as long as it does.")
-            + $" You trade {terms} at a {mk.SpreadPct}% spread."; storyTone = cg.CornerMine ? "" : "warn"; }
-    else if (mover != null && mover.ChangePct != 0) { story = $"{mover.Name} has moved most: {Signed(mover.ChangePct)}% in five years. {Cap(mover.Cause)}. You trade {terms} at a {mk.SpreadPct}% spread."; storyTone = ""; }
-    else { story = $"Prices are steady. You trade {terms} at a {mk.SpreadPct}% spread."; storyTone = ""; }
+            + " " + TermsLine(tt, terms); storyTone = cg.CornerMine ? "" : "warn"; }
+    else if (mover != null && mover.ChangePct != 0) { story = $"{mover.Name} has moved most: {Signed(mover.ChangePct)}% in five years. {Cap(mover.Cause)}. {TermsLine(tt, terms)}"; storyTone = ""; }
+    else { story = $"Prices are steady. {TermsLine(tt, terms)}"; storyTone = ""; }
 
     var figures = new List<WindowHeader.Figure>
     {
@@ -43,14 +44,16 @@
     };
     if (mk != null)
     {
-        figures.Add(new("trade", mk.Embargoed ? "Shut" : $"{mk.SpreadPct}%", "Your spread", mk.Embargoed ? "ember" : mk.OwnMarket ? "brass" : "ivory",
-            Tip: $"[trade] Your terms\nThe spread is what you lose between the price you buy at and the price you sell at.\n{(mk.Embargoed ? "Embargoed: nothing bought or sold until it lifts." : mk.OwnMarket ? "Through your own market: the narrow spread." : $"Through the caravaneers. A market of your own, a free port or a patronage office makes it {c.Market.Rules.SpreadPct}%.")}"));
+        // the house's terms as they are now, both sides: what it pays and what it gets against the market's price (K-06)
+        figures.Add(new("trade", mk.Embargoed ? "Shut" : tt.Short, mk.Embargoed ? "Your terms" : "You pay · you get", mk.Embargoed ? "ember" : mk.OwnMarket ? "brass" : "ivory",
+            Tip: $"[trade] Your terms\nThe spread is what you lose between the price you buy at and the price you sell at: {tt.SpreadPct}% for your house.\n{tt.Says()}\n{tt.Terms}", Attrs: new Dictionary<string, object> { ["data-terms-buy"] = tt.BuyPct, ["data-terms-sell"] = tt.SellPct }));
+        // the dearest and the cheapest by the table's own measure, the change over five years, each named (K-07)
         if (dearest != null)
-            figures.Add(new(IconOf(dearest.Id), Against(dearest) == 0 ? "0%" : Signed(Against(dearest)) + "%", "Dearest good", Against(dearest) >= 50 ? "ember" : ToneOf(dearest.Id),
-                Tip: $"[{IconOf(dearest.Id)}] The dearest good\n{dearest.Name}: {Money.Show(dearest.Price)} a unit against a usual {Money.Show(dearest.Base)}{(dearest.Held > 0 ? $"; you hold {dearest.Held}" : "")}.\n{Cap(dearest.Cause)}"));
+            figures.Add(new(IconOf(dearest.Id), Signed(dearest.ChangePct) + "%", $"Dearest: {dearest.Name.ToLowerInvariant()}, in five years", dearest.ChangePct >= 50 ? "ember" : ToneOf(dearest.Id),
+                Tip: $"[{IconOf(dearest.Id)}] Risen most in five years\n{dearest.Name}: {Signed(dearest.ChangePct)}% in five years, as the table's \"5 yrs\" says. It stands at {Money.Show(dearest.Price)} a unit against a usual {Money.Show(dearest.Base)}{(Against(dearest) != 0 ? $" ({Signed(Against(dearest))}%)" : "")}{(dearest.Held > 0 ? $"; you hold {dearest.Held}" : "")}.\n{Cap(dearest.Cause)}", Attrs: new Dictionary<string, object> { ["data-dearest"] = dearest.Id }));
         if (cheapest != null && cheapest.Id != dearest?.Id)
-            figures.Add(new(IconOf(cheapest.Id), Against(cheapest) == 0 ? "0%" : Signed(Against(cheapest)) + "%", "Cheapest good", Against(cheapest) <= -30 ? "good" : ToneOf(cheapest.Id),
-                Tip: $"[{IconOf(cheapest.Id)}] The cheapest good\n{cheapest.Name}: {Money.Show(cheapest.Price)} a unit against a usual {Money.Show(cheapest.Base)}{(cheapest.Held > 0 ? $"; you hold {cheapest.Held}" : "")}.\n{Cap(cheapest.Cause)}"));
+            figures.Add(new(IconOf(cheapest.Id), Signed(cheapest.ChangePct) + "%", $"Cheapest: {cheapest.Name.ToLowerInvariant()}, in five years", cheapest.ChangePct <= -30 ? "good" : ToneOf(cheapest.Id),
+                Tip: $"[{IconOf(cheapest.Id)}] Fallen most in five years\n{cheapest.Name}: {Signed(cheapest.ChangePct)}% in five years, as the table's \"5 yrs\" says. It stands at {Money.Show(cheapest.Price)} a unit against a usual {Money.Show(cheapest.Base)}{(Against(cheapest) != 0 ? $" ({Signed(Against(cheapest))}%)" : "")}{(cheapest.Held > 0 ? $"; you hold {cheapest.Held}" : "")}.\n{Cap(cheapest.Cause)}", Attrs: new Dictionary<string, object> { ["data-cheapest"] = cheapest.Id }));
     }
     figures.Add(new("factory", ventures.ToString(), ventures == 0 ? "Ventures" : "Ventures, a year", ventures > 0 && earning > 0 ? "brass" : "ivory", Delta: ventures == 0 || earning == 0 ? "" : HouseScreen.Sg(earning),
         Tip: $"[factory] Your ventures\n{(ventures == 0 ? (sites > 0 ? $"None yet: {Counted.Sites(sites)} being built." : "None. Coin that is not land still counts.") : $"{(earning > 0 ? "+" : earning < 0 ? "−" : "")}{Money.Show(Math.Abs(earning))} a year between them{(sites > 0 ? $"; {Counted.Sites(sites)} being built" : "")}.")}\nkey: Found, enlarge, buy and sell them on the Ventures tab"));
@@ -67,7 +70,7 @@
 <div class="ex-win" data-exchange="@_tab" style="--accent:@m.HouseAccent">
     <WindowHeader Scene="market" Kicker="Exchange · the markets of the Reach" Title="The Exchange" Glyph="trade" Figures="figures" Class="ex-head">
         <Facts>
-            @if (mk != null) { <span title="@(mk.OwnMarket ? "Your own market narrows the spread" : $"You have no market of your own and do not hold the capital: the caravaneers carry your orders at a {mk.SpreadPct}% spread. A market, a free port or a patronage office narrows it to {c.Market.Rules.SpreadPct}%.")"><Icon Name="trade" Tone="ivory" Size="16" />@(mk.Embargoed ? "Embargoed" : mk.OwnMarket ? "Your own market" : "The caravaneers")</span> }
+            @if (mk != null) { <span title="@tt.Terms" data-terms-through="@(mk.OwnMarket ? "own" : "caravan")"><Icon Name="trade" Tone="ivory" Size="16" />@(mk.Embargoed ? "Embargoed" : mk.OwnMarket ? "Your own market" : "The caravaneers")</span> }
             <span title="@(allWars > 0 ? "Each war lifts fuel, isotopes, crews and materials, a war beyond the Reach as much as one within it" : "Peace: yards and magazines are not buying ahead")"><Icon Name="war" Tone="@(allWars > 0 ? "ember" : "ivory")" Size="16" />@warWord</span>
             @if (m.Exchange is { } ex0) { <span title="@($"The Exchange's index, {(ex0.IndexChangePct >= 0 ? "+" : "−")}{Math.Abs(ex0.IndexChangePct)}% in five years; confidence in the Reach {ex0.ConfidencePct}")"><Icon Name="coins-pile" Tone="ivory" Size="16" />Index <b>@ex0.Index.ToString("0")</b></span> }
         </Facts>
@@ -85,7 +88,7 @@
         {
             @if (mk.Embargoed) { <WarnStrip Icon="padlock" Lead="Embargoed." Bad="true" Class="ex-strip">The Senate's embargo closes the exchanges to your house. Nothing may be bought or sold until it lifts.</WarnStrip> }
             <Section Title="Goods" Count="@goods.Count.ToString()" Info="@MovesAPrice">
-                <Right><span title="@(mk.OwnMarket ? "" : $"You have no market of your own and do not hold the capital: the caravaneers carry your orders at a {mk.SpreadPct}% spread. A market, a free port or a patronage office narrows it to {c.Market.Rules.SpreadPct}%.")">@Cap(terms) · <b>@mk.SpreadPct%</b> spread</span></Right>
+                <Right><span title="@($"{tt.Says()}\n{tt.Terms}")">@Cap(terms) · <b>@mk.SpreadPct%</b> spread · you pay <b>@(tt.BuyPct == 0 ? "0" : Signed(tt.BuyPct))%</b>, get <b>@Signed(tt.SellPct)%</b></span></Right>
                 <ChildContent>
                 <div class="ex-goods">
                     <DataTable Class="ex-table" data-goods-table="1">
@@ -97,7 +100,7 @@
                         @foreach (var g in _goodsSort.Order(goods, (g, k) => k switch { "name" => g.Name, "price" => g.Price, "change" => g.ChangePct, "stock" => g.Stock, "held" => g.Held, _ => null }))
                         {
                             string gid = g.Id; bool on = sel?.Id == g.Id;
-                            <tr class="@(on ? "on" : "") @(g.Price >= g.Base * 1.5 ? "spike" : g.Price <= g.Base * 0.7 ? "slump" : "")" title="@RowTip(g)" data-good="@g.Id" @onclick="() => _sel = gid">
+                            <tr class="@(on ? "on" : "") @(g.Price >= g.Base * 1.5 ? "spike" : g.Price <= g.Base * 0.7 ? "slump" : "")" title="@RowTip(g, tt)" data-good="@g.Id" @onclick="() => _sel = gid">
                                 <td><Icon Name="@IconOf(g.Id)" Tone="@ToneOf(g.Id)" Size="17" />@g.Name@if (g.Deficit >= 15) { <span class="ex-chip warn" title="The Reach needs more than it brings up and is shipped">short @g.Deficit%</span> }@if (g.CornerHouseId.Length > 0) { <span class="ex-chip @(g.Cornered ? "warn" : "")" data-good-corner="@g.Id" title="@g.CornerHeld">@(g.Cornered ? "cornered" : g.CornerSharePct + "%")</span> }</td>
                                 <td class="ex-price @(g.Price >= g.Base * 1.5 ? "ui-down" : g.Price <= g.Base * 0.7 ? "ui-up" : "")">@Money.Show(g.Price)</td>
                                 <td><Spark Values="g.History" Color="@(g.Price >= g.Base * 1.5 ? "#e0553f" : g.Price <= g.Base * 0.7 ? "#8cc47e" : "#c9a24a")" /></td>
@@ -114,9 +117,9 @@
                             var buy = MarketSystem.QuoteBuy(w, t, house.Id, sel.Id, qty); var sell = MarketSystem.QuoteSell(w, t, house.Id, sel.Id, qty);
                             <span class="ui-order-nm"><Icon Name="@IconOf(sel.Id)" Tone="@ToneOf(sel.Id)" Size="18" />@sel.Name</span>
                             @* whose price each figure is, in words (docs/STEAM_REVIEW.md 8: "buy 1,186, sell 1,309" read as the merchants' prices, backwards) *@
-                            <span class="ex-quote" data-quote-pay="@Money.Show(sel.BuyUnit)" data-quote-get="@Money.Show(sel.SellUnit)" title="@($"For one unit, before your order's own weight. The market's price is {Money.Show(sel.Price)}: you pay more than it and get less, by your spread and the law of trade. Hover the good for how each is made.")">@(sel.CanBuy && sel.BuyRefusal == null ? $"you pay {Money.Show(sel.BuyUnit)} a unit" : "not to be bought") · you get @Money.Show(sel.SellUnit) a unit</span>
+                            <span class="ex-quote" data-quote-pay="@Money.Show(sel.BuyUnit)" data-quote-get="@Money.Show(sel.SellUnit)" title="@($"For one unit, before your order's own weight.\nYou pay {Money.Show(sel.BuyUnit)}: {PayWorking(sel, tt)}.\nYou get {Money.Show(sel.SellUnit)}: {tt.SellWorking(sel.Price)}.\n{Settled(sel)}")">@(sel.CanBuy && sel.BuyRefusal == null ? $"you pay {Money.Show(sel.BuyUnit)} a unit" : "not to be bought") · you get @Money.Show(sel.SellUnit) a unit</span>
                             <span class="ui-order-sp"></span>
-                            <Stepper Label="Lot" LabelTip="How many units to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" Input="true" Live="true" InputLabel="Units in the lot" OnChange="v => _qty[sid] = v" />
+                            <Stepper Label="Lot" LabelTip="How many units to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" BigStep="5" Input="true" Live="true" InputLabel="Units in the lot" OnChange="v => _qty[sid] = v" />
                             @* a lot is the unit's price times the count, to the single credit: every unit of it at the same price, with the order's weight;
                                a lot that cannot be had at all has no price, and the plate says why beside it, not "nothing" (docs/PERSONA_PLAYTEST.md B7) *@
                             @if (sel.CanBuy) { <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Exact > 0 ? "credits" : "")" CostText="@(buy.Exact > 0 ? Money.Exact(buy.Exact) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="@(buy.Exact <= 0)" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(sel, qty, buy, house)" data-lot-buy="@buy.Exact" data-lot-unit="@buy.Unit" data-lot-count="@qty" OnClick="() => G.Execute(new BuyGoodCommand(pid, sid, qty, t))" /> }
@@ -133,15 +136,15 @@
                         bool soSell = _soSell.TryGetValue(sel.Id, out var ss) ? ss : so?.Sell ?? !sel.CanBuy;
                         int soUnits = Math.Clamp(_soUnits.TryGetValue(sel.Id, out var su) ? su : so?.Units ?? Math.Max(1, burns), 1, StandingOrders.Most);
                         var give = new StandingOrderCommand(pid, soId, soSell, soUnits, t); var noGive = give.Refusal(G.Ctx);
-                        var sample = StandingOrders.Preview(w, t, new StandingOrder { HouseId = house.Id, Good = sel.Id, Sell = soSell, Units = soUnits });
+                        var sample = new StandingOrder { HouseId = house.Id, Good = sel.Id, Sell = soSell, Units = soUnits };
                         bool same = so != null && so.Sell == soSell && so.Units == soUnits;
                         <div class="hs-order ex-standing" data-standing-for="@sel.Id" data-standing-on="@(so != null ? (so.Sell ? "sell" : "buy") + ":" + so.Units : "")">
                             <span class="ui-seg-l" title="A standing order: the Exchange buys or sells so many units for the house every year as the year turns, at that year's price, until it is stopped.">Every year</span>
                             <Segmented Value="@(soSell ? "sell" : "buy")" Options="@(new List<(string, string, string)> { ("buy", "Buy", sel.CanBuy ? "Buy so many every year" : "Not to be bought"), ("sell", "Sell", sel.CanSell ? "Sell so many every year, or what is held if less" : "Not to be sold") })"
                                        Refusal="@(k => k == "buy" && !sel.CanBuy ? "not to be bought" : k == "sell" && !sel.CanSell ? "not to be sold" : null)" OnChange='k => _soSell[soId] = k == "sell"' />
-                            <Stepper Label="Units" LabelTip="How many units every year, up to 99." Value="soUnits" Min="1" Max="@StandingOrders.Most" Input="true" Live="true" InputLabel="Units every year" OnChange="v => _soUnits[soId] = v" />
+                            <Stepper Label="Units" LabelTip="How many units every year, up to 99." Value="soUnits" BigStep="5" Min="1" Max="@StandingOrders.Most" Input="true" Live="true" InputLabel="Units every year" OnChange="v => _soUnits[soId] = v" />
                             <Plate Label="@(so == null ? "Give the order" : same ? "Order given" : "Change the order")" Icon="trade" Small="true" Class="@(same ? "down" : "")" Locked="@(noGive != null || same)" Disabled="@(noGive != null || same)" ShowNeed="false" Need="@(noGive ?? "")" data-standing-give="@soUnits"
-                                   Tip="@($"[trade] {(soSell ? "Sell" : "Buy")} {soUnits} {sel.Name.ToLowerInvariant()} every year\nAs the year turns, before your people act, at that year's price. At this year's it would {(soSell ? "fetch" : "cost")} {(sample.units > 0 ? Money.Exact(sample.exact) : "nothing")}{(sample.why != null && sample.units < soUnits ? $" ({sample.units} of {soUnits}: {sample.why})" : "")}. It is counted in the year ahead, and said when it falls short.{(sel.Id == Resource.Helium3 ? "\nYour marshal buys only the fuel it leaves short: the order runs first." : "")}")"
+                                   Tip="@($"[trade] {(soSell ? "Sell" : "Buy")} {soUnits} {sel.Name.ToLowerInvariant()} every year\nAs the year turns, before your people act, at that year's price. {StandingOrders.PreviewSays(w, t, sample)} It is counted in the year ahead, and said when it falls short.{(sel.Id == Resource.Helium3 ? "\nYour marshal buys only the fuel it leaves short: the order runs first." : "")}")"
                                    OnClick="() => G.Execute(give)" />
                             @if (so != null) { <Plate Label="Stop it" Small="true" data-standing-stop="1" Tip="@($"Stop the standing order for {sel.Name.ToLowerInvariant()}: nothing more is bought or sold by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, soId, false, 0, t))" /> }
                             <span class="ex-standing-say hs-note">@(so is { LastTurn: >= 0 } ? so.LastSays : burns > 0 && !soSell ? $"The year ahead burns {burns} more than the house brings up: {burns} a year keeps the stores level." : so != null ? "Given: it runs first as this year ends." : "")</span>
@@ -150,6 +153,11 @@
                     @if (sel != null)
                     {
                         <p class="ex-cause" data-good-cause="@sel.Id"><b>@sel.Name:</b> @Cap(sel.Cause)@(sel.BuyRefusal != null ? " · " + sel.BuyRefusal : "")@if (sel.CornerHouseId.Length > 0) { <span data-good-corner-word="@sel.Id" title="@CornerWord(sel)"> · @CornerPill(sel). @RowWord(sel)</span> }</p>
+                        @* the quote's working, the market's price to each of the house's two prices, and which price that is (K-06, K-08) *@
+                        @if (mk is { Embargoed: false })
+                        {
+                            <p class="ex-cause" data-quote-working="@sel.Id" title="@tt.Terms">@if (sel.CanBuy && sel.BuyRefusal == null) { <span>You pay <b>@Money.Show(sel.BuyUnit)</b>: @PayWorking(sel, tt). </span> }<span>You get <b>@Money.Show(sel.SellUnit)</b>: @tt.SellWorking(sel.Price). </span><span class="ui-mute">@Settled(sel)</span></p>
+                        }
                     }
                 </div>
                 <p class="hs-note ex-corners" data-corner-rule title="@CornerRule()"><Icon Name="crown" Tone="brass" Size="15" />@CornersNow(goods)</p>
@@ -166,7 +174,7 @@
                     {
                         var pv = StandingOrders.Preview(w, t, o); string og = o.Good; var gl = goods.FirstOrDefault(g => g.Id == o.Good);
                         <Row Name="@($"{(o.Sell ? "Sell" : "Buy")} {o.Units} {Resource.Label(o.Good).ToLowerInvariant()} every year")" SubText="@(o.LastTurn >= 0 ? o.LastSays : $"Given in year {o.Since}: it runs first as this year ends.")" Class="ex-standing-row" data-standing-order="@o.Good" OnClick="() => _sel = og"
-                             Tip="@($"{(o.Sell ? "Sold" : "Bought")} at the turn of every year. At this year's price: {(pv.units > 0 ? $"{pv.units} for {Money.Exact(pv.exact)}" : "nothing")}{(pv.why != null ? $" ({pv.why})" : "")}.\nkey: Click for the good")">
+                             Tip="@($"{(o.Sell ? "Sold" : "Bought")} at the turn of every year. {StandingOrders.PreviewSays(w, t, o)}\nkey: Click for the good")">
                             <Picture><span class="ui-medal hs-medal"><Icon Name="@IconOf(o.Good)" Tone="@ToneOf(o.Good)" Size="20" /></span></Picture>
                             <Cells><Cell Icon="credits" Value="@(pv.units > 0 ? (o.Sell ? "+" : "−") + Money.Exact(pv.exact) : "–")" Class="@(o.Sell ? "ui-up" : "ui-down")" Word="credits a year" Tip="At this year's price, a year" /></Cells>
                             <Action><Plate Label="Stop it" Small="true" Stop="true" Tip="@($"Stop it: nothing more of {Resource.Label(o.Good).ToLowerInvariant()} is {(o.Sell ? "sold" : "bought")} by it.")" OnClick="() => G.Execute(new StandingOrderCommand(pid, og, false, 0, t))" /></Action>
@@ -206,13 +214,16 @@
             <div class="favours-row">
             <Section Title="Favours for coin" Count="@s.ExchangeOptions.Count.ToString()" Info="Clout (the house's political capital in store) is not a good and has no market. It is bought and sold in private, at a fixed and poor rate. A house with no exchange of its own gets half.">
                 <div class="hs-line">
+                    @* favours in lots, as goods are (round 1, K-21: "selling is one clout per click: ten clicks for 4,000 credits") *@
+                    <Stepper Label="Lot" LabelTip="How many times over to buy or sell at the rate in one order. Type a number, or step one at a time." Value="_favours" Min="1" Max="99" BigStep="5" Input="true" Live="true" InputLabel="Times over" OnChange="v => _favours = v" data-favour-lot="@_favours" />
                     @foreach (var o in s.ExchangeOptions)
                     {
-                        var rate = c.Holdings.Rates.First(r => $"{r.Give}>{r.Get}" == o.Id); int got = ExchangeCommand.Received(w, w.Protagonist!.HouseId, rate, c.Holdings, 1);
-                        bool buys = rate.Give == Resource.Credits; string what = Resource.Label(buys ? rate.Get : rate.Give);
-                        string coin = buys ? Money.Show(rate.GiveAmount) : Money.Of(rate.Get, got); string verb = buys ? $"Buy {what}" : $"Sell {what}";
-                        <Plate Label="@verb" Icon="laurels" Small="true" CostIcon="@(buys ? "credits" : rate.Get)" CostText="@(buys ? coin : "+" + coin)" Locked="@(o.Refusal != null)" Disabled="@(o.Refusal != null)" ShowNeed="true" Need="@(o.Refusal ?? "")"
-                               Tip="@(buys ? $"Buy {Money.Of(rate.Get, got)} {what} for {Money.Credits(rate.GiveAmount)}" : $"Sell {Money.Of(rate.Give, rate.GiveAmount)} {what} for {coin} {Resource.Label(rate.Get)}")" data-exchange="@o.Id" OnClick="() => G.Execute(new ExchangeCommand(pid, rate, c.Holdings))" />
+                        int n = _favours; var rate = c.Holdings.Rates.First(r => $"{r.Give}>{r.Get}" == o.Id); int got = ExchangeCommand.Received(w, w.Protagonist!.HouseId, rate, c.Holdings, n);
+                        bool buys = rate.Give == Resource.Credits; string what = Resource.Label(buys ? rate.Get : rate.Give); int give = rate.GiveAmount * n;
+                        string? no = o.Refusal ?? (house.Treasury.Get(rate.Give) < give ? $"needs {Money.Of(rate.Give, give)} {Resource.Label(rate.Give)}" : null);
+                        string coin = buys ? Money.Show(give) : Money.Of(rate.Get, got); string verb = buys ? $"Buy {Money.Of(rate.Get, got)} {what}" : $"Sell {Money.Of(rate.Give, give)} {what}";
+                        <Plate Label="@verb" Icon="laurels" Small="true" CostIcon="@(buys ? "credits" : rate.Get)" CostText="@(buys ? coin : "+" + coin)" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")"
+                               Tip="@((buys ? $"Buy {Money.Of(rate.Get, got)} {what} for {Money.Credits(give)}" : $"Sell {Money.Of(rate.Give, give)} {what} for {coin} {Resource.Label(rate.Get)}") + (n > 1 ? $": the rate {n} times over, in one order" : ""))" data-exchange="@o.Id" OnClick="() => G.Execute(new ExchangeCommand(pid, rate, c.Holdings, n))" />
                     }
                 </div>
                 @if (!ExchangeCommand.HasExchange(w, w.Protagonist!.HouseId, c.Holdings)) { <p class="hs-note ui-warn-t">At half the rate: the house has no exchange of its own.</p> }
@@ -225,7 +236,7 @@
 
 @code {
     private string _tab = "goods";
-    private string? _sel; private bool _holders;
+    private string? _sel; private bool _holders; private int _favours = 1;
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "window:tab", or "window:tab:person"
     [Parameter] public string Tab { get; set; } = "";
     [Parameter] public int TabStamp { get; set; }
@@ -244,18 +255,23 @@
     /// <summary>A good's row, said plainly (docs/STEAM_REVIEW.md 8: four prices for one good): the market's price, which nobody pays; what
     /// you pay for a unit and what you get for one, each made from the market's price by your spread and the law of trade; all for one
     /// unit, before the order's own weight, which the plates in the order bar count.</summary>
-    private string RowTip(GoodLine g)
+    private static string RowTip(GoodLine g, TradeTerms tt)
     {
-        var w = G.World!; var t = G.Content!.Trade; string houseId = w.Protagonist!.HouseId;
-        int spread = MarketSystem.SpreadPct(w, t, houseId), half = spread / 2, law = MarketSystem.TariffPct(w, t, houseId);
-        bool clamped = law < 0 && Math.Abs(g.BuyUnit - g.SellUnit) < 1e-9;
-        string pay = !g.CanBuy || g.BuyRefusal != null ? "not to be bought" : Money.Show(g.BuyUnit) + " a unit";
-        string how = $"You pay the market's price, {half}% more for your spread{(law != 0 ? $" and {Math.Abs(law)}% {(law < 0 ? "less" : "more")} by the law of trade" : "")}"
-            + (clamped ? ", though never less than you would get: the merchants do not sell for less than they buy" : "")
-            + $". You get the market's price, {half}% less for your spread.";
+        string pay = !g.CanBuy || g.BuyRefusal != null ? "not to be bought" : $"{Money.Show(g.BuyUnit)} a unit ({PayWorking(g, tt)})";
         string ceiling = g.Ceiling > 0 ? $"\nAn edict of maximum prices holds it at {Money.Show(g.Ceiling)} a unit until year {g.CeilingUntil}: no house pays more, or gets more. Without it the price would be {Money.Show(g.Uncapped)}." : "";
-        return $"{Cap(g.Cause)}\nThe market's price: {Money.Show(g.Price)} a unit{ceiling}\nYou pay: {pay}\nYou get: {Money.Show(g.SellUnit)} a unit\n{how} For one unit, before your order's own weight.\nkey: Click to put it in the order bar";
+        return $"{Cap(g.Cause)}\nThe market's price: {Money.Show(g.Price)} a unit, this year's settled price{ceiling}\nYou pay: {pay}\nYou get: {Money.Show(g.SellUnit)} a unit ({tt.SellWorking(g.Price)})\n{tt.Says()} For one unit, before your order's own weight.\nkey: Click to put it in the order bar";
     }
+    /// <summary>The price to buy from the market's price, step by step, and the edict's ceiling where it holds it lower (K-06).</summary>
+    private static string PayWorking(GoodLine g, TradeTerms tt) =>
+        tt.BuyWorking(g.Price) + (g.Ceiling > 0 && g.BuyUnit < g.Price * tt.BuyFactor - 0.005 ? $", held at the edict's ceiling of {Money.Show(g.Ceiling)}" : "");
+    /// <summary>Which price the market's price is, said where the two could be read as one (K-08: "one price for the good this year, or
+    /// each screen labels which it shows").</summary>
+    private static string Settled(GoodLine g) =>
+        $"{Money.Show(g.Price)} is this year's settled price, the one every screen reads, ventures and the houses' trade included. It moves as the year turns; an order this year moves only the price of your next lot, as the plates show.";
+    /// <summary>The house's terms for the window's opening line: what it pays and gets against the market's price.</summary>
+    private static string TermsLine(TradeTerms tt, string terms) =>
+        tt.Embargoed ? "" : $"You trade {terms}, at a {tt.SpreadPct}% spread: you pay {Over(tt.BuyPct)} the market's price and get {Over(tt.SellPct)} it.";
+    private static string Over(int pct) => pct == 0 ? "the whole of" : pct > 0 ? $"{pct}% over" : $"{-pct}% under";
     /// <summary>A purchase's plate, adding up: the price a unit with the order's weight, times the count, is the lot, to the single credit.</summary>
     /// The price before any order's weight and this lot's price are named as two things, so a lot of one dearer than the price is not
     /// called "one unit alone" at the lower figure (docs/PERSONA_PLAYTEST.md B8). A lot that has no price says only what it is: the

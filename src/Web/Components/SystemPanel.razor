@@ -65,7 +65,8 @@
                     bool closes = w.Holdings.Values.Any(x => x.IsClaim && x.SystemId == sys.Id && x.OwnerId == house.Id);
                     <div class="sw-cost" data-claim="@clid">
                         <span><b>@(co?.Name ?? "A house")</b> <span class="muted small">· brings it @(brings == null || brings.IsEmpty() ? "nothing this year" : Bundle(brings) + " a year") · owes you nothing</span></span>
-                        <button class="opt inline" disabled="@(buyNo != null)" title="@(buyNo != null ? Cap(buyNo) : closes ? "You have a claim in this belt already: this one would be closed down, and the belt has room for another." : "The claim and what it brings up are yours from this year.")" @onclick="() => AskBuyOut(buy, co?.Name ?? string.Empty, price, closes)">Buy it out for @Money.Show(price)</button>
+                        @* what the button does, said on it (round 1, K-20: it read as buying a yield, and it closes the rival claim) *@
+                        <button class="opt inline" data-claim-buyout="@(closes ? "close" : "take")" disabled="@(buyNo != null)" title="@(buyNo != null ? Cap(buyNo) : BuyOutTip(closes, co?.Name, brings))" @onclick="() => AskBuyOut(buy, co?.Name ?? string.Empty, price, closes)">@BuyOutLabel(closes, co?.Name, price)</button>
                     </div>
                     @if (buyNo != null && !buyNo.StartsWith("needs")) { <div class="sw-no">@Cap(buyNo)</div> }
                 }
@@ -560,7 +561,7 @@
             <div class="sw-text">
                 <div class="sw-head"><b>@d.Name</b></div>
                 <div class="sw-does">@BuildingDoes(d, 1)</div>
-                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span>@AllIn(d.Cost)
+                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 0)</span>@AllIn(d.Cost)@PaysBack(BuildYields.OfBuilding(w, planet, d))
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : "")" @onclick="() => G.Execute(new BuildCommand(me.Id, hid, did, cat, c.Titles))">@(d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
@@ -575,8 +576,17 @@
         var w = G.World!; var cat = G.Content!.Holdings; var me = w.Protagonist!; var cmd = new PullDownCommand(me.Id, target, defId, cat); string? no = cmd.Refusal(G.Ctx);
         <div class="sw-pull"><button class="opt inline tiny" data-pull-down="@(target + "|" + defId)" disabled="@(no != null)" title="@(no != null ? Cap(no) : cmd.Says(w))" @onclick="() => AskPullDown(cmd, name)">Pull down</button></div>
     };
+    /// <summary>A rival claim's button: "Close House Kessler's claim: 2,600" where the house has a claim in the belt already and this one
+    /// would be shut, "Take ..." where it would pass to the house (round 1, K-20).</summary>
+    private static string BuyOutLabel(bool closes, string? owner, int price) =>
+        (closes ? "Close " : "Take ") + Whose(owner, "the") + " claim: " + Money.Show(price);
+    private static string BuyOutTip(bool closes, string? owner, Resources? brings) => closes
+        ? "You have a claim in this belt already, and a belt takes one claim from each house: " + Whose(owner, "their") + " claim would be closed down, and nothing it brings up comes to you. Your own claim goes on as it is, and the belt has room for another."
+        : "The claim is yours from this year, and what it brings up" + (brings == null || brings.IsEmpty() ? "" : ", " + Bundle(brings) + " a year,") + " comes to your house.";
+    private static string Whose(string? owner, string none) => owner == null ? none : owner + Possessive;
+    private const string Possessive = "'s";
     private void AskBuyOut(BuyOutClaimCommand cmd, string owner, int price, bool closes) =>
-        G.Ask("Buy out the claim of " + owner + "?", owner + " is paid " + Money.Credits(price) + ". " + (closes ? "You have a claim in this belt already, so this one is closed down and the belt has room for another." : "The claim is yours, with what it brings up each year.") + " It cannot be undone.", "Buy it out", () => G.Execute(cmd));
+        G.Ask((closes ? "Close" : "Take") + " the claim of " + owner + "?", owner + " is paid " + Money.Credits(price) + ". " + (closes ? "You have a claim in this belt already, and a belt takes one claim from each house: this one is closed down, and nothing it brings up comes to you. The belt has room for another." : "The claim is yours, with what it brings up each year.") + " It cannot be undone.", (closes ? "Close it for " : "Take it for ") + Money.Show(price), () => G.Execute(cmd));
     private void AskPullDown(PullDownCommand cmd, string name) => G.Ask("Pull down " + name + "?", cmd.Says(G.World!), "Pull it down", () => G.Execute(cmd));
 
     /// <summary>What a work or a building costs in all, its goods at this year's prices, beside its bundle: a hull's price is said the same
@@ -585,6 +595,16 @@
     {
         string all = Money.Show(Economy.WorthOf(G.World!, cost));
         <span class="muted small sw-all-in" title="What it costs in all, its goods at this year's prices" data-cost-all-in="@all"> · about @all in all</span>
+    };
+
+    /// <summary>What it would clear a year and when it pays back, at the price the house would get, as the House window's build table says
+    /// it (docs/PERSONA_PLAYTEST.md, round 1, K-03: "two build screens, two standards").</summary>
+    private RenderFragment PaysBack(BuildYield at) => __builder =>
+    {
+        var w = G.World!; var house = w.Protagonist != null ? w.House(w.Protagonist.HouseId) : null; if (house == null) return;
+        var y = HouseValue.ForHouse(w, G.Content!.Trade, house.Id, G.YearAhead()?.Net ?? new Resources(), at);
+        <span class="muted small sw-pays" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-yield="@y.PerYear"
+              title="@($"Clears {Money.Signed(y.PerYear)} a year at the price your house would get ({Money.Signed(y.MarketPerYear)} at the market's price){(y.SaleSays.Length > 0 ? ": " + y.SaleSays : "")}; {(y.Pays ? $"pays back what it costs in {y.PaysBack}" : "it never pays back at these prices")}.{(y.Flood.Length > 0 ? " " + y.Flood : "")}")"> · @(y.Pays ? $"{Money.Signed(y.PerYear)} a year, pays back in {y.PaysBack}" : "never pays back")</span>
     };
 
     /// <summary>One thing that could be built on a body: its picture, what it does, what it costs, and the button or why not.</summary>
@@ -598,7 +618,7 @@
                 <div class="sw-head"><b>@d.Name</b> <span class="muted small">@Category(d)</span></div>
                 <div class="muted small">@d.Description</div>
                 <div class="sw-does">@Does(d, sys)</div>
-                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>@AllIn(d.Cost)
+                <div class="sw-cost"><span>@CourtProjection.Bundle(d.Cost)@Takes(d.BuildTurns, 1)</span>@AllIn(d.Cost)@PaysBack(BuildYields.OfWork(w, sys, d))
                     @if (mine) { <button class="opt inline" disabled="@(no != null)" title="@(no != null ? Cap(no) : d.BuildTurns > 1 ? "Begun now and paid for as it rises." : "")" @onclick="() => G.Execute(new BuildWorkCommand(me.Id, sid, body, did, c.Holdings, c.Titles))">@(d.IsMegastructure ? "Raise" : d.BuildTurns > 1 ? "Begin" : "Build")</button> } @if (mine && no != null) { <ShortfallBuy Cost="@Shortfall.Now(d.Cost, d.BuildTurns)" Refusal="@no" What="@d.Name.ToLowerInvariant()" /> }
                 </div>
                 @if (mine && no != null) { <div class="sw-no">@Cap(no)</div> }
@@ -622,7 +642,12 @@
         if (d.Glory > 0) parts.Add($"glory +{d.Glory}");
         return string.Join(" · ", parts);
     }
-    private static string BuildingDoes(BuildingDef d, int level)
+    private string BuildingDoes(BuildingDef d, int level)
+    {
+        if (TradeTermsOf.Opens(G.Content!.Trade, d.Id) is { Length: > 0 } opens) return Cap(opens) + " · " + BuildingDoesCounted(d, level);   // what it does on the Exchange (K-06)
+        return BuildingDoesCounted(d, level);
+    }
+    private static string BuildingDoesCounted(BuildingDef d, int level)
     {
         var parts = new List<string>(); var y = new Resources(); var keep = new Resources(); level = Math.Max(1, level);
         foreach (var r in Resource.All) { y.Set(r, d.Yield.Get(r) * level); keep.Set(r, d.Upkeep.Get(r) * level); }

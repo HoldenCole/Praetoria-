@@ -566,8 +566,10 @@
                                 @if (h.Invest != null && h.Kind != "claim")
                                 {
                                     int ic = c.Businesses.Finance.InvestCredits, ip = c.Businesses.Finance.InvestProsperity;
-                                    <Plate Label="Invest" Icon="sprout" CostIcon="credits" CostText="@Money.Show(ic)" Locked="@(h.Invest.Refusal != null)" Disabled="@(h.Invest.Refusal != null)" ShowNeed="false" Need="@(h.Invest.Refusal ?? "")"
-                                           Tip="@($"[sprout] Invest in {h.Name}\nThe world's yields are scaled by its prosperity, which drifts back toward what its buildings and governor support by 5 a year.\n[credits] Credits = −{Money.Show(ic)}, {Money.Held(house.Treasury)} to {Money.HeldAfter(house.Treasury, -ic)}\n[sprout] Prosperity = +{Math.Min(ip, 100 - h.Prosperity)}, {h.Prosperity} to {Math.Min(100, h.Prosperity + ip)}")"
+                                    @* what the prosperity is worth in credits over the years it lasts (K-04) *@
+                                    var (pworth, pyears) = G.Turn?.Economy?.ProsperityWorth(w, ya?.Ledger, holding, Math.Min(ip, 100 - h.Prosperity)) ?? (0, 0);
+                                    <Plate Label="Invest" Icon="sprout" CostIcon="credits" CostText="@Money.Show(ic)" Locked="@(h.Invest.Refusal != null)" Disabled="@(h.Invest.Refusal != null)" ShowNeed="false" Need="@(h.Invest.Refusal ?? "")" data-invest-worth="@Money.Show(pworth)"
+                                           Tip="@($"[sprout] Invest in {h.Name}\nThe world's yields are scaled by its prosperity, which drifts back toward what its buildings and governor support by 5 a year.\n[credits] Credits = −{Money.Show(ic)}, {Money.Held(house.Treasury)} to {Money.HeldAfter(house.Treasury, -ic)}\n[sprout] Prosperity = +{Math.Min(ip, 100 - h.Prosperity)}, {h.Prosperity} to {Math.Min(100, h.Prosperity + ip)}: about +{Money.Show(pworth)} credits over the {(pyears == 1 ? "year" : pyears + " years")} it lasts, at this year's prices, from the world's own credits and materials and your ventures in its system")"
                                            OnClick="() => G.Execute(new InvestCommand(pid, hid, c.Businesses))" />
                                 }
                             </div>
@@ -642,7 +644,7 @@
                                     int homeBody = sys.Bodies.FindIndex(x => x.IsPrimary); string sysId = sys.Id;
                                     @* what each would bring a year, keep and pay back, read from the engine as the ledger reads it once it stands
                                        (docs/QOL_PLAYTEST.md 8), as a table sorted by any of them; by default only what can be begun now *@
-                                    var rows = canBuild.Select(bo => { var by = BuildYields.Of(w, holding, bo); return (bo, y: by, kind: BuildKind(by)); }).ToList();
+                                    var rows = canBuild.Select(bo => { var by = HouseValue.ForHouse(w, c.Trade, house.Id, ya?.Net ?? new Resources(), BuildYields.Of(w, holding, bo));   /* at the price the house would get (K-01) */ return (bo, y: by, kind: BuildKind(by)); }).ToList();
                                     var kindOpts = new List<Select.Option> { new("", "Every kind") }.Concat(rows.Select(r => r.kind).Distinct().OrderBy(k => k, StringComparer.Ordinal).Select(k => new Select.Option(k, KindName(k)))).ToList();
                                     if (_buildKind.Length > 0 && rows.All(r => r.kind != _buildKind)) _buildKind = string.Empty;
                                     var listed = _buildSort.Order(rows.Where(r => (!_buildNow || r.bo.Refusal == null) && (_buildKind.Length == 0 || r.kind == _buildKind)),
@@ -662,28 +664,28 @@
                                                 <th @attributes='_buildSort.Th(this, "cost", "What it costs in all, at this year&#39;s prices.", "", firstDesc: false)'>Cost</th>
                                                 <th @attributes='_buildSort.Th(this, "yield", "What it brings a year once it stands, before its keep.")'>Yields</th>
                                                 <th @attributes='_buildSort.Th(this, "keep", "What it costs a year to keep.", "", firstDesc: false)'>Keep</th>
-                                                <th @attributes='_buildSort.Th(this, "net", "What it clears a year once it stands, at this year&#39;s prices: its yield less its keep, scaled by the world&#39;s prosperity, raiders and unrest as the ledger scales it.")'>A year</th>
-                                                <th @attributes='_buildSort.Th(this, "pays", "Years until what it clears has paid back what it cost, at this year&#39;s prices.", "", firstDesc: false)'>Pays back</th>
+                                                <th @attributes='_buildSort.Th(this, "net", "What it clears a year once it stands, at the price your house would get: its yield less its keep, scaled by the world&#39;s prosperity, raiders and unrest as the ledger scales it; a good you are short of at what you would pay for it, one you have over at what it would fetch after your spread and your own weight on the market. Hover a row for the market&#39;s figure.")'>A year</th>
+                                                <th @attributes='_buildSort.Th(this, "pays", "Years until what it clears, at the price your house would get, has paid back what it cost at this year&#39;s prices.", "", firstDesc: false)'>Pays back</th>
                                                 <th></th>
                                             </Head>
                                             <ChildContent>
                                             @foreach (var (bo, y, kind) in listed)
                                             {
-                                                string boId = bo.Id; bool isWork = bo.Work != null; bool can = bo.Refusal == null; string besides = BuildYields.Besides(bo);
+                                                string boId = bo.Id; bool isWork = bo.Work != null; bool can = bo.Refusal == null; string besides = BuildYields.Besides(bo, c.Trade);
                                                 var share = can ? MoneyTrap.Shares(w, house, ahead, bo.Cost, bo.BuildTurns) : null;
                                                 ICommand act = isWork ? new BuildWorkCommand(pid, sysId, homeBody, boId, c.Holdings, c.Titles) : new BuildCommand(pid, hid, boId, c.Holdings, c.Titles);
                                                 <tr class="@(can ? "" : "locked")" data-build-row="@boId" data-yield="@y.PerYear" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-cost-worth="@((int)Math.Round(y.CostWorth))"
-                                                    title="@($"{Cap(bo.Name)}{(bo.Work?.Description is { Length: > 0 } dsc ? $": {dsc}" : "")}\nYields {Plain0(y.Yield)} a year and costs {Plain0(y.Upkeep)} to keep: {Bundle0(y.Net)} clear, {Sg(y.PerYear)} at this year's prices.{(besides.Length > 0 ? $"\nBesides: {besides}." : "")}{(can ? "" : $"\nNot now: {bo.Refusal}.")}")">
+                                                    title="@($"{Cap(bo.Name)}{(bo.Work?.Description is { Length: > 0 } dsc ? $": {dsc}" : "")}\nYields {Plain0(y.Yield)} a year and costs {Plain0(y.Upkeep)} to keep: {Bundle0(y.Net)} clear, {Sg(y.PerYear)} at the price your house would get ({Sg(y.MarketPerYear)} at the market's price).{(y.SaleSays.Length > 0 ? $"\n{Cap(y.SaleSays)}." : "")}{(y.Flood.Length > 0 ? $"\n{y.Flood}" : "")}{(besides.Length > 0 ? $"\nBesides: {besides}." : "")}{(can ? "" : $"\nNot now: {bo.Refusal}.")}")">
                                                     <td><span class="hs-bt-nm">@if (!can) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="build" Tone="brass" Size="14" /> }@Cap(bo.Name)</span>@if (besides.Length > 0) { <small class="hs-bt-also">+ @besides</small> }</td>
                                                     <td class="hs-bt-cost" title="@($"About {Money.Show(y.CostWorth)} credits in all at this year's prices: {CourtProjection.Bundle(bo.Cost)}")"><Mini R="bo.Cost" />@if (bo.BuildTurns > 1) { <small> · @bo.BuildTurns yrs</small> }<small class="hs-bt-worth" data-cost-all-in="@Money.Show(y.CostWorth)">about @Money.Show(y.CostWorth)</small></td>
                                                     <td><Mini R="y.Yield" Plus="true" /></td>
                                                     <td><Mini R="y.Upkeep" /></td>
-                                                    <td class="@(y.PerYear > 0 ? "ui-up" : y.PerYear < 0 ? "ui-down" : "ui-mute")">@Sg(y.PerYear)</td>
+                                                    <td class="@(y.PerYear > 0 ? "ui-up" : y.PerYear < 0 ? "ui-down" : "ui-mute")" data-market-year="@y.MarketPerYear">@Sg(y.PerYear)@if (y.MarketPerYear != y.PerYear) { <small class="ui-mute" title="At the market's price, before your spread and your own weight on it"> · market @Sg(y.MarketPerYear)</small> }@if (y.Flood.Length > 0) { <small class="ui-warn-t" title="@y.Flood"> · floods</small> }</td>
                                                     <td class="@(y.Pays ? "" : "ui-mute")">@y.PaysBack</td>
                                                     <td class="hs-bt-act"><span class="hs-bt-acts">
                                                         <Plate Label="@(bo.BuildTurns > 1 ? "Begin" : "Build")" Icon="build" Small="true" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Class="@(share != null ? "warn" : "")" data-share-warn="@(share != null ? "1" : null)"
                                                                CostIcon="@(share != null ? "credits" : "")" CostText="@(share != null ? Money.Show(bo.Cost.Credits) + " in all" : "")"
-                                                               Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all, {CourtProjection.Bundle(Shortfall.Now(bo.Cost, bo.BuildTurns))} now and the same each year over {bo.BuildTurns} years" : "")}\nClears {Sg(y.PerYear)} a year at this year's prices; {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
+                                                               Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all, {CourtProjection.Bundle(Shortfall.Now(bo.Cost, bo.BuildTurns))} now and the same each year over {bo.BuildTurns} years" : "")}\nClears {Sg(y.PerYear)} a year at the price your house would get ({Sg(y.MarketPerYear)} at the market's); {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
                                                                OnClick="() => G.Execute(act)" />
                                                         @if (!can) { <ShortfallBuy Cost="@Shortfall.Now(bo.Cost, bo.BuildTurns)" Refusal="@bo.Refusal" What="@bo.Name.ToLowerInvariant()" /> }</span>
                                                     </td>
@@ -696,7 +698,14 @@
                                             <p class="hs-note hs-share-note" data-share-note><Icon Name="alert" Tone="ember" Size="13" /> A plate with the ember edge would take the year ahead below nothing: its tooltip gives the whole cost and why.</p>
                                         }
                                     }
-                                    <p class="hs-note"><Link Label="The great works and the other bodies of the system are built from its own panel: open it" Tip="Open its system on the map" OnClick='() => OnGo.InvokeAsync("galaxy:" + sysId)' /></p>
+                                    @* the rest of the home system said here, with the way to it (docs/PERSONA_PLAYTEST.md, round 1, K-18: "eight more slots and all local
+                                       law decrees exist only in the map's system panel") *@
+                                    var otherBodies = Enumerable.Range(0, sys.Bodies.Count).Where(i => i != homeBody && SystemWorks.Slots(w, c.Holdings, sys, i) > 0).ToList();
+                                    int otherFree = otherBodies.Sum(i => Math.Max(0, SystemWorks.FreeSlots(w, c.Holdings, sys, i))); int decrees = c.Policies.Local.Laws.Count;
+                                    <div class="hs-note hs-sys-more" data-system-more="@otherFree">
+                                        <Icon Name="ringed-planet" Tone="brass" Size="14" /> @(otherFree > 0 ? $"Your system has {Counted.Of(otherFree, "more", "slot")} on {Bodies(otherBodies.Count(i => SystemWorks.FreeSlots(w, c.Holdings, sys, i) > 0))}" : "The other bodies of your system have no free slot")@(holding.IsPlanet && decrees > 0 ? $", and {holding.Name} takes {Counted.Of(decrees, "local", "law")} by decree (a free port, a staple port, a town charter and the rest)" : ""), with the great works: all are built and set from the system's own panel.
+                                        <Plate Label="Open the system panel" Icon="ringed-planet" Small="true" Tip="@($"Open {sys.Name} on the map: its bodies, their slots and what each could take, and the world's local laws")" data-open-system="@sysId" OnClick='() => OnGo.InvokeAsync("galaxy:" + sysId)' />
+                                    </div>
                                 }
                                 else
                                 {
@@ -834,6 +843,7 @@
         return string.Join("\n", lines);
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string Bodies(int n) => n == 1 ? "1 other body" : $"{n} other bodies";
     /// <summary>A ledger line's label, short enough for its column: "Dues of The Greywater Marches" is "Greywater Marches dues" (the
     /// whole name stays in the line's tooltip).</summary>
     private static string LedLabel(string s)
