@@ -34,6 +34,17 @@ public sealed class ProposeMotionCommand : ICommand
         return SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize ? "the docket is full this session" : null;
     }
 
+    /// <summary>What is still to be chosen before the motion can be moved at all, or null: the house, the region, the nation or the edict it
+    /// names, the office, the law and its setting. Said before any fault of the house's, so that a form half filled is not refused as if it
+    /// named "no such house" (persona playtest, round 1, C-10).</summary>
+    public static string? Unchosen(MotionDef? def, string targetId, string officeId = "", string lawId = "", string optionId = "")
+    {
+        if (def == null) return null;
+        if (def.Law) return lawId.Length == 0 ? "choose the law first" : optionId.Length == 0 ? "choose what the law should be first" : null;
+        if (targetId.Length == 0 && def.Target is "house" or "region" or "nation" or "edict") return def.Target switch { "house" => "choose the house it names first", "region" => "choose the region first", "nation" => "choose the nation first", _ => "choose the edict first" };
+        return def.Office && officeId.Length == 0 ? "choose the office first" : null;
+    }
+
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
@@ -44,6 +55,7 @@ public sealed class ProposeMotionCommand : ICommand
         if ((def.Interest != ChargeSystem.HomeKind || _targetId != house.Id) && ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;   // only its own exile's return
         if (!_senate.MayPropose(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
         if (Barred(w, house) is { } barred) return barred;
+        if (Unchosen(def, _targetId, _officeId, _lawId, _optionId) is { } choose) return choose;   // a form half filled is not "no such house" (C-10)
         if (SenateSystem.Stale(w, house.Id, _kind, def.Law ? _lawId + ":" + _optionId : def.Target == "none" ? "" : def.Office ? _targetId + ":" + _officeId : _targetId)) return "the chamber heard that from you lately";
         if (def.Law)
         {
@@ -71,6 +83,7 @@ public sealed class ProposeMotionCommand : ICommand
             if (def.Interest == "triumph" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.TriumphRefusal(w, t)) is { } noTriumph) return noTriumph;
             if (def.Interest == "reconquest" && (_senate.Polities == null ? "no such motion" : _senate.Polities.ReconquestRefusal(w, t)) is { } noReconquest) return noReconquest;
             if (def.Interest == "recall" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.RecallRefusal(w, t)) is { } noRecall) return noRecall;
+            if (_kind == SenateSystem.RecallConsulKind && ReachPeace.RecallRefusal(w, _senate.Offices, t) is { } noRecallConsul) return noRecallConsul;   // only a consul who made war on a senator (C-15)
             if (def.Interest == TriumphSystem.LeaveKind && TriumphSystem.LeaveRefusal(w, t, house.Id) is { } noLeave) return noLeave;
             if (def.Interest == ChargeSystem.HomeKind && ChargeSystem.HomeRefusal(w, t) is { } noHome) return noHome;
             if (def.Interest == "emergency" && EmergencySystem.GrantRefusal(w, t, _senate.Offices) is { } noPowers) return noPowers;
@@ -180,6 +193,35 @@ public sealed class LobbyCommand : ICommand
         if (house.Id == w.Protagonist?.HouseId)
             w.Tell("info", _bribe ? $"{w.House(_houseId)?.Name} has taken the purse: its own vote leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.BribeWeight} more. Whether that is enough shows in the count"
                 : $"{w.House(_houseId)?.Name} has heard you: it leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.LobbyWeight} more{(FactionSystem.Leads(w, _houseId) ? ", and its bench by half as much" : "")}. Whether that is enough shows in the count", "senate:chamber", _houseId);
+    }
+}
+
+/// <summary>Speak to a motion before the Senate, for it or against it (<see cref="Speeches"/>; persona playtest, round 1, C-21): once a
+/// year on a motion, for one influence.</summary>
+public sealed class SpeakCommand : ICommand
+{
+    private readonly string _motionId; private readonly int _side; private readonly SenateSystem _senate;
+    public SpeakCommand(string actorId, string motionId, int side, SenateSystem senate) { ActorId = actorId; _motionId = motionId; _side = Math.Sign(side); _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"speak {(_side > 0 ? "for" : "against")} {_motionId}";
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
+        if (actor?.Alive != true || house == null) return "no house";
+        if (ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;
+        var m = w.Motions.FirstOrDefault(x => x.Id == _motionId); if (m == null || !m.Open || m.Vetoed) return "no such motion before the Senate";
+        if (_side == 0) return "for or against";
+        if (_senate.Weight(w, house.Id) <= 0) return "your house has no seat in the Senate to speak from";
+        if (w.Counter(Speeches.SpokeKey(m.Id, house.Id)) == w.Turn + 1) return "you have spoken to it this year";
+        return ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Influence] = Speeches.Influence });
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId);
+        ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = Speeches.Influence });
+        string name = _senate.Motions.Def(m.Kind)?.Name is { } n ? "the " + Counted.Lower(n) : "the motion";
+        Speeches.Give(w, _senate, m, actor, _side, name);
     }
 }
 
@@ -362,7 +404,7 @@ public sealed class VetoCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId);
-        ElectionSystem.Veto(w, _offices, actor.HouseId, m);
+        ElectionSystem.Veto(w, _offices, actor.HouseId, m, _senate);
         w.Log($"{w.House(actor.HouseId)?.Name}, as consul, vetoes: {_senate.Describe(w, m)}");
     }
 }

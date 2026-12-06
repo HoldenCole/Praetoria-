@@ -405,3 +405,46 @@ estates' petitions are often refused now (2 of 8), where every bench's habit of 
 - A bench does not whip against its rival's motion, and the rivalry does not change with the years (the parties keep their rivals
   whatever their weight).
 - The player's own bench founded in the game has no rival, and no other bench takes it for one.
+
+## The chamber as the persona playtest asked for it (round 1)
+
+Built 2026-12-06 for the persona playtest, round 1, area C (the Senate and the ranks). Each is a rule with its test in
+`tests/R1PoliticsCTests.cs`, and its figure is said with its sum wherever the player decides.
+
+- **The party line reads a law as a line** (`SenateSystem.PartyLine`): an Act that makes the law what the bench lists is three for
+  (`PartyLawLean`, above any one interest of a house's own), one that undoes it or moves it further away three against, and a step
+  toward it that does not reach it two for. A member whose head thinks −10 or worse of the leader's follows the leader's stance by
+  one, not by the whole of it (`FactionSystem.DisciplineOf`), so a bench can divide. Over 8 starts, 2 games of 20 years: 231 benches
+  on a law their party lists, 1 against its own line by most of its seats.
+- **A peace laid on a house's own war** is judged by that war (`SenateSystem.PeaceOnOwnWar`): a house that smells victory leans
+  three against, one losing it three for, one whose war goes neither way one for.
+- **The lean in parts** (`Presentation.LeanParts`): every reason a house leans as it does, the bench, the leader's stance, the purse,
+  a speech, each with its figure; the parts add up to the lean.
+- **The roll call** (`Motion.Seats`, `Motion.Marks`, `CourtProjection.RollOf`): every count keeps each house's seats and vote, and for
+  your house what lay behind it (a word kept or broken, your whip, a bought vote, a favour, a vote for a vote). A veto keeps the count
+  as it stood and the motion's words (`ElectionSystem.Veto`).
+- **The bench's nomination, house by house** (`ElectionSystem.BenchBackers`): each member, its seats and why it backs you or your
+  rival; what changed since the year opened is said ("House X came over to you with 4 seats").
+- **The Peace of the Reach** (`Systems/ReachPeace.cs`): a peace the Senate carries between two houses stands five years. A war
+  declared inside them is written on the courts' record against the head of the house that declared it (`broke_peace`), and any
+  house may charge it before a praetor; a consul is charged once out of the chair. **Recall the Consul** (`recall_consul`) may be
+  moved against a consul who made war on a house of the Senate since taking the chair; carried, the chair falls empty until the
+  next election. A bench that values peace leans to censure such a house.
+- **A speech** (`Systems/Speeches.cs`, `SpeakCommand`): once a year on a motion, for 1 influence, your oratory against the best
+  speaker on the other side; a lead turns the houses that waver (against by one, or abstaining) one your way, a lead of four two,
+  and a great speech gives 1 legitimacy. The forecast before and after is shown before you speak.
+- **A vote for a vote** (`DealingsSystem.TradeVotes`): your vote for a house's motion for its vote for yours, two words judged at
+  each count; the house takes it if its head thinks no ill of you and it leans no more than three against your motion. Break yours
+  and its word goes with it.
+- **Loyalty to the bench** (`FactionSystem.Loyalty`): 50 of 100 at first, five more for each vote with the leader at a count, ten
+  less for each against; each ten from 50 counts one with the members when the bench chooses between you and its leader. A bench's
+  **two wings** are its members by the courted estate that thinks the better of each (`FactionSystem.Wings`).
+- **A ruined leader** (no world, no province, no hull) gives the lead of a bench that has a member of substance to the weightiest.
+- **The great war's meter** is on the chamber's header: how near, out of 100, what pushes it this year, and where it will stand at
+  the year's end (`GreatCrisisSystem.NearnessSays`, `NearnessNext`). A great war may test the Republic; it never ends it.
+- **The commerce standing** shown is the one the year's count set, which the census and the aims read; what the house would count
+  now is said beside it (`OrderSystem.StandingSays`).
+
+Records on the world for the year in brief: `consul_recalled:<house>`, `reach_peace_broken:<house>` (and the flag
+`reach_peace_broken_on_me`), `bench_lead_lost:<bench>`, `speeches`, `vote_trades`, and the deeds `broke_peace` on the courts'
+record.

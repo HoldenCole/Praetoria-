@@ -11,6 +11,7 @@ public class CountedTests
     public void One_of_a_thing_is_singular_and_anything_else_is_not()
     {
         Assert.Equal("1 hull", Counted.Hulls(1)); Assert.Equal("4 hulls", Counted.Hulls(4)); Assert.Equal("0 hulls", Counted.Hulls(0));
+        Assert.Equal("no hull", Counted.HullsLost(0)); Assert.Equal("2 hulls", Counted.HullsLost(2)); Assert.Equal("none", Counted.NoneOr(0)); Assert.Equal("3", Counted.NoneOr(3));
         Assert.Equal("1 more year", Counted.MoreYears(1)); Assert.Equal("3 more years", Counted.MoreYears(3)); Assert.Equal("2 office hulls", Counted.OfficeHulls(2));
         Assert.Equal("1 seat is", Counted.Seats(1) + " " + Counted.Are(1)); Assert.Equal("5 seats are", Counted.Seats(5) + " " + Counted.Are(5));
         Assert.Equal("was", Counted.Were(1)); Assert.Equal("go", Counted.Go(2)); Assert.Equal("sails", Counted.Sail(1));

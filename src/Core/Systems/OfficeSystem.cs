@@ -66,7 +66,7 @@ public static class OfficeSystem
         if (old != null) Strip(w, def, "the Senate commissions another", false);
         w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = who.Id, SinceTurn = w.Turn });
         var house = w.House(houseId); if (house != null) LegitimacyBook.Move(w, house, GrantLegitimacy, LegitimacyBook.Offices, "An office granted: " + def.Name);
-        who.Flags.Add("office:" + def.Id);
+        who.Flags.Add("office:" + def.Id); who.Flags.Add(AmbitionSystem.HeldPrefix + def.Id);   // kept when the office is gone: the ladder of an ambition counts it (C-16)
         if (def.CommandsFleets) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = houseId;
         w.WorldCounters["offices_granted"] = w.Counter("offices_granted") + 1;
         if (houseId == mine) w.WorldFlags.Add("office_granted");
@@ -123,6 +123,10 @@ public static class OfficeSystem
                 if (next != null) { h.CharacterId = next.Id; next.Flags.Add("office:" + def.Id); w.Log($"{next.Name} takes up the {def.Name} for {house.Name}."); }
                 else { Strip(w, def, "no one of the house has the rank to hold it", false); continue; }
             }
+            // a holder a court has barred from office gives a commission up (persona playtest, round 1, C-12: "Ulric Ferro, convicted and barred,
+            // is still at the rostrum as Speaker"): the office falls vacant, to be commissioned again. Not a consulship, which runs its term
+            if (!def.Elected && w.Char(h.CharacterId) is { } barred && w.Counter(LadderSystem.BarredKey(barred.Id)) > w.Turn)
+            { Strip(w, def, $"a court has barred {Pronoun.Him(barred)} from office until year {w.Counter(LadderSystem.BarredKey(barred.Id))}, and the office falls vacant", false); continue; }
             if (def.CommandsFleets && chair != null && chair.Id != house.Id && w.AtWar(house.Id, chair.Id)) { Strip(w, def, "treason", true); continue; }
             if (def.Stipend > 0 && chair != null && chair.Id != house.Id) { int paid = Math.Min(def.Stipend, Math.Max(0, chair.Treasury.Credits)); chair.Treasury.Credits -= paid; house.Treasury.Credits += paid; }
             if (def.CommandsFleets && w.CivilWar is not { SwordHouseId.Length: > 0 }) foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId != house.Id)) f.OwnerId = house.Id;   // the Admiral's colours on every office hull

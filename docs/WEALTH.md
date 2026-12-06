@@ -1103,3 +1103,12 @@ merit, it goes by the order of the candidates' ids.
 - ~~An heirloom is one of four kinds, and none is ever made, won or given by another house.~~ Closed (W8): see "New things". What is left is W9.
 - Two of the five events (the will is read, sold out of the family) were not seen to fire in the soak.
 - The numbers are first guesses.
+
+## A favour bought with coin (2026-12-06)
+
+Built for the persona playtest, round 1 (C-27: "lent 600, called in for 1,500: it felt like being cheated by the rules"). A house
+you owe a favour calls it in on the next motion it moves of its own; short of coin with no motion before the Senate, it may ask coin
+instead. A favour bought with coin (asked of a patron, a bench's leader or any house) is called in for no more than the coin and a
+quarter again, rounded up (`WealthSystem.CoinCallOf`, the coin kept as `favour_lent:<ower>><to>`); a favour asked as a vote, a
+pledge or a motion for 1,500 credits (`FavourCredits`). The asking says so before it is asked, the house's page and the call say
+the same figure, and the same cap holds when the player calls in a favour owed to them. Tested in `tests/R1PoliticsCTests.cs`.

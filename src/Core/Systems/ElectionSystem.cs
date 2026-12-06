@@ -68,15 +68,69 @@ public static class ElectionSystem
         if (rival == null) return (true, "", weight(mine), 0, new(), new());
         var forMine = new List<string>(); var forRival = new List<string>(); int a = weight(mine), b = weight(rival);
         if (f.LeaderHouseId == mine) return (true, rival, a, b, forMine, forRival);
+        foreach (var x in BenchBackers(w, f, mine, rival, weight))
+            if (x.ForMine) { forMine.Add(x.HouseId); a += x.Seats; } else { forRival.Add(x.HouseId); b += x.Seats; }
+        return (a >= b, rival, a, b, forMine, forRival);
+    }
+
+    /// <summary>One member of the bench in the nomination (persona playtest, round 1, C-05): its seats, whom it backs, what its head
+    /// thinks of each of the two, and why, in words.</summary>
+    public sealed record BenchBacker(string HouseId, int Seats, bool ForMine, int ToMine, int ToRival, bool Pledged, string Why);
+
+    /// <summary>Every other member of the bench in the nomination between the player's house and <paramref name="rival"/>, and whom
+    /// it backs by the rule <see cref="BenchContest"/> counts: a pledge to the player's house, else whichever of the two its head thinks
+    /// the better of, else the weightier.</summary>
+    public static List<BenchBacker> BenchBackers(World w, Faction f, string mine, string rival, Func<string, int> weight)
+    {
         var myHead = w.House(mine) is { } mh ? Economy.HeadOf(w, mh) : null; var rivalHead = w.House(rival) is { } rh ? Economy.HeadOf(w, rh) : null;
+        string rn = w.House(rival)?.Name ?? rival; bool mineHeavier = weight(mine) >= weight(rival);
+        var list = new List<BenchBacker>();
         foreach (var m in f.Members.Where(m => m != mine && m != rival).OrderBy(m => m, StringComparer.Ordinal))
         {
             var head = w.House(m) is { } hm ? Economy.HeadOf(w, hm) : null; if (head == null) continue;
             int toMine = myHead != null ? w.GetRelationship(head.Id, myHead.Id)?.Disposition ?? 0 : 0, toRival = rivalHead != null ? w.GetRelationship(head.Id, rivalHead.Id)?.Disposition ?? 0 : 0;
-            bool mineIt = PledgedTo(w, m) == mine || toMine > toRival || (toMine == toRival && weight(mine) >= weight(rival));
-            if (mineIt) { forMine.Add(m); a += weight(m); } else { forRival.Add(m); b += weight(m); }
+            bool pledged = PledgedTo(w, m) == mine;
+            bool mineIt = pledged || toMine > toRival || (toMine == toRival && mineHeavier);
+            string why = pledged ? "it has pledged its seats to you"
+                : toMine > toRival ? $"its head thinks better of you ({Presentation.Regard.Signed(toMine)}) than of {rn} ({Presentation.Regard.Signed(toRival)})"
+                : toMine < toRival ? $"its head thinks better of {rn} ({Presentation.Regard.Signed(toRival)}) than of you ({Presentation.Regard.Signed(toMine)})"
+                : $"its head thinks the same of you both ({Presentation.Regard.Signed(toMine)}), and backs the weightier: {(mineHeavier ? "you" : rn)}";
+            list.Add(new BenchBacker(m, weight(m), mineIt, toMine, toRival, pledged, why));
         }
-        return (a >= b, rival, a, b, forMine, forRival);
+        return list;
+    }
+
+    /// <summary>The bench's backing as the year opened, kept so that a change can be said ("House Meridian came over to you"): for each
+    /// member, the side it backed (1 you, 2 the rival) and its head's regard of you less its regard of the rival. Written at the end of
+    /// each year's Senate step for the player's bench; cleared when there is no contest.</summary>
+    public const string BenchSidePrefix = "bench_side:", BenchMarginPrefix = "bench_margin:", BenchRivalPrefix = "bench_rival:";
+    public static void NoteBench(World w, OfficeCatalog offices, Func<string, int> weight)
+    {
+        foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(BenchSidePrefix, StringComparison.Ordinal) || k.StartsWith(BenchMarginPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);
+        w.WorldFlags.RemoveWhere(x => x.StartsWith(BenchRivalPrefix, StringComparison.Ordinal));
+        var mine = w.Protagonist?.HouseId; if (mine == null || FactionSystem.Of(w, mine) is not { } f || f.LeaderHouseId == mine) return;
+        if (BenchContest(w, offices, weight, f) is not { rivalId.Length: > 0 } bc) return;
+        w.WorldFlags.Add(BenchRivalPrefix + bc.rivalId);
+        foreach (var x in BenchBackers(w, f, mine, bc.rivalId, weight)) { w.WorldCounters[BenchSidePrefix + x.HouseId] = x.ForMine ? 1 : 2; w.WorldCounters[BenchMarginPrefix + x.HouseId] = x.ToMine - x.ToRival; }
+    }
+
+    /// <summary>What has changed in the bench's backing since the year opened, in words, and the seats that moved (positive toward the
+    /// player's house): "House Meridian came over to you (its head thinks 3 the better of you against House Varga than it did)".
+    /// Nothing when the rival is not the one the year opened with.</summary>
+    public static (List<string> lines, int seats) BenchChanges(World w, string rival, IReadOnlyList<BenchBacker> now)
+    {
+        var lines = new List<string>(); int seats = 0;
+        if (!w.WorldFlags.Contains(BenchRivalPrefix + rival)) return (lines, 0);
+        string rn = w.House(rival)?.Name ?? rival;
+        foreach (var x in now)
+        {
+            int was = w.Counter(BenchSidePrefix + x.HouseId); if (was == 0 || (was == 1) == x.ForMine) continue;
+            int moved = (x.ToMine - x.ToRival) - w.Counter(BenchMarginPrefix + x.HouseId); string name = w.House(x.HouseId)?.Name ?? x.HouseId;
+            string because = x.Pledged ? "it pledged its seats to you" : moved != 0 ? $"its head thinks {Math.Abs(moved)} the {(moved > 0 ? "better" : "worse")} of you against {rn} than it did" : "the weightier of you two changed";
+            lines.Add($"{name} {(x.ForMine ? "came over to you" : "went over to " + rn)} with {Counted.Seats(x.Seats)} ({because})");
+            seats += x.ForMine ? x.Seats : -x.Seats;
+        }
+        return (lines, seats);
     }
 
     // ---------------- a pledge of votes (docs/PLAYTHROUGH.md, Medium, The Senate, P59) ----------------
@@ -300,8 +354,11 @@ public static class ElectionSystem
     private static bool VetoSpent(World w, OfficeCatalog offices, string houseId) => w.Counter("veto_used:" + houseId) == TermStart(w, offices, houseId);
     /// <summary>A term's mark: the turn the chair was taken plus one, so a veto is remembered against the term it was spent in.</summary>
     public static int TermStart(World w, OfficeCatalog offices, string houseId) => ConsulOffices(offices).Select(d => OfficeSystem.Holding(w, d.Id)).FirstOrDefault(h => h?.HouseId == houseId)?.SinceTurn + 1 ?? int.MaxValue;
-    public static void Veto(World w, OfficeCatalog offices, string houseId, Motion m)
+    public static void Veto(World w, OfficeCatalog offices, string houseId, Motion m, SenateSystem? senate = null)
     {
+        // the count as it stood when it was struck, and the motion in words, for the chamber's record (persona playtest, round 1, C-07:
+        // "VETOED BY HOUSE AURELIAN · year 12 · ... the corn law has no count")
+        if (senate != null) { (m.ForWeight, m.AgainstWeight) = senate.Tally(w, m); m.Said = senate.Describe(w, m); }
         m.Resolved = true; m.Passed = false; m.ResolvedTurn = w.Turn; m.Vetoed = true; m.VetoedBy = houseId;
         DealingsSystem.Struck(w, m);   // a word given on it is void, and a favour owed its mover waits (docs/WEALTH.md)
         BreakDivision(w, m, houseId);   // the player struck the business of a colleague who had divided it with them
@@ -334,7 +391,7 @@ public static class ElectionSystem
             // a friend in one chair: the first motion before the Senate that strikes at the player's house is struck for it, and the promise is spent
             if (consul != null && consul.Flags.Contains(FriendChar) && due.FirstOrDefault(m => senate.Motions.Def(m.Kind) is { } fd && LadderSystem.Hostile(fd) && m.TargetId == mine) is { } foe)
             {
-                consul.Flags.Remove(FriendChar); Veto(w, offices, h.HouseId, foe);
+                consul.Flags.Remove(FriendChar); Veto(w, offices, h.HouseId, foe, senate);
                 w.Log($"{consul.Name}, as {d.Name}, vetoes: {senate.Describe(w, foe)} A friend in one chair is worth a veto in the other.");
                 w.Tell("good", $"{consul.Name}, as {d.Name}, strikes the motion against your house with {Pronoun.His(consul)} veto, as a friend in the chair: {senate.Describe(w, foe)}", "senate:chamber", h.HouseId);
                 continue;
@@ -357,7 +414,7 @@ public static class ElectionSystem
                     w.Tell("good", $"{consul.Name}, as {d.Name}, lets your motion stand that {Pronoun.He(consul)} would have struck with the veto: {senate.Describe(w, m)} {Pronoun.HeCap(consul)} {Pronoun.Verb(consul, "remember", "remembers")} who came to {Pronoun.His(consul)} table.", "senate:chamber", h.HouseId);
                     continue;
                 }
-                Veto(w, offices, h.HouseId, m);
+                Veto(w, offices, h.HouseId, m, senate);
                 w.Log($"{w.House(h.HouseId)?.Name ?? h.HouseId}, as {d.Name}, vetoes: {senate.Describe(w, m)}");
                 // the friend spent the veto on a motion against their own house: the one they kept for the player's is gone, and the player is told
                 if (friend && consul!.Flags.Remove(FriendChar))

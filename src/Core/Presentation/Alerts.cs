@@ -276,12 +276,18 @@ public static class Alerts
             if (!aimed && !upstairs && !close) continue;
             string name = card?.KindName ?? x.Kind, when = x.ProposedTurn < w.Turn ? "counted at this year's end" : "counted next year";
             string left = card == null ? "" : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
-            string text = aimed ? $"A motion against your house is before the Senate: {name}, {when}{left}"
+            // "against" only for a motion that strikes at the house; a recognition or a commission of it is a motion on it (persona playtest,
+            // round 1, C-09: "A motion against your house ... Recognition", moved by an ally)
+            bool hostile = card?.AgainstMe == true || SenateSystem.StrikesKinds.Contains(x.Kind);
+            string what = card == null ? name : FirstSentence(card.Text);
+            string text = aimed ? (hostile ? $"A motion against your house is before the Senate: {name}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
                 : upstairs ? $"Your chancellor brings you the vote on {name}, {when}{left}"
                 : $"{(card!.Narrow ? "A close vote in the Senate" : "A vote your house could turn in the Senate")}: {name}, {card.ForWeight} to {card.AgainstWeight}, {when}{left}";   // a wide count is not called close (persona playtest E8)
-            yield return (aimed && card?.AgainstMe == true ? Danger : Decision, text);
+            yield return (aimed && hostile ? Danger : Decision, text);
         }
     }
+    /// <summary>A motion's words to their first full stop, without it: "House Aurelian moves that the Senate recognise the title and standing of House Serval".</summary>
+    private static string FirstSentence(string text) { int at = text.IndexOf(". ", StringComparison.Ordinal); return (at > 0 ? text[..at] : text).TrimEnd('.'); }
 
     /// <summary>An office of the Reach that stands vacant, said only when your house could act on it: one of the house has what the office asks,
     /// and the house may move motions, so its commission can be moved (Senate, Motions). Null otherwise (docs/QOL_PLAYTEST.md, item 2: it

@@ -37,7 +37,9 @@ public static class Obligations
             string motion = MotionName(w, m, content);
             if (p.ByHouseId == mine)
             {
-                string why = p.Paid ? ", and paid for" : p.Bargain ? ", for its vote on a motion of yours" : "";
+                // a vote for a vote names the other motion (C-20)
+                var backFor = p.Bargain ? w.VotePledges.FirstOrDefault(q => q.Bargain && q.ByHouseId == p.ToHouseId && q.ToHouseId == mine) : null;
+                string why = p.Paid ? ", and paid for" : backFor != null && w.Motions.FirstOrDefault(x => x.Id == backFor.MotionId) is { } yours ? $", for its vote for {MotionName(w, yours, content)}" : p.Bargain ? ", for its vote on a motion of yours" : "";
                 bool cast = m.Votes.TryGetValue(mine, out int now);
                 var (status, tone) = cast && now == p.Side ? ($"Your house's vote stands {Side(p.Side)} it: kept at the count, at the year's end.", "good")
                     : cast ? ($"Your house's vote stands {(now == 0 ? "aside" : Side(now))}: the word is broken at the count unless you vote {Side(p.Side)} it.", "warn")
@@ -47,7 +49,9 @@ public static class Obligations
             else
             {
                 bool held = m.Votes.GetValueOrDefault(p.ByHouseId) == p.Side;
-                list.Add(new Obligation(TheirVote, p.ByHouseId, $"{Name(p.ByHouseId)} promised its vote {Side(p.Side)} {motion}",
+                var forMine = p.Bargain ? w.VotePledges.FirstOrDefault(q => q.Bargain && q.ByHouseId == mine && q.ToHouseId == p.ByHouseId) : null;
+                string traded = forMine != null && w.Motions.FirstOrDefault(x => x.Id == forMine.MotionId) is { } theirsM ? $", for your vote for {MotionName(w, theirsM, content)}" : "";
+                list.Add(new Obligation(TheirVote, p.ByHouseId, $"{Name(p.ByHouseId)} promised its vote {Side(p.Side)} {motion}{traded}",
                     held ? "Its vote stands as it promised; it is judged at the count, at the year's end." : "Its vote stands otherwise as things are: if it is so at the count, its word is broken.", held ? "good" : "warn", 0));
             }
         }

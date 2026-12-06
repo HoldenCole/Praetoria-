@@ -21,7 +21,8 @@ public sealed class InheritedTie
     /// <summary>The year it was handed down.</summary>
     public int Turn { get; set; }
     /// <summary>"friend" (a warmth that fades), "enemy" (a coldness that fades), "vengeful" (an enmity taken up at once, which does not
-    /// fade), "let_go" (an enmity let go, by a just or loyal nature) or "unseen" (a friendship that did not pass to a child).</summary>
+    /// fade), "let_go" (an enmity let go, by a just or loyal nature), "unseen" (a friendship that did not pass to a child) or "patron" (a share
+    /// that passed with a patronage, which does not fade).</summary>
     public string Kind { get; set; } = "";
     /// <summary>The nature that decided an enmity: "Vengeful", "Just", "Loyal", or empty.</summary>
     public string Nature { get; set; } = "";
@@ -29,4 +30,7 @@ public sealed class InheritedTie
     public int Amount { get; set; }
     /// <summary>What of a fading tie is still in the regard. It falls by a tenth of <see cref="Amount"/> a year.</summary>
     public int Left { get; set; }
+    /// <summary>For a "patron" tie (a share of the old head's good opinion that passed with a patronage between the houses, persona
+    /// playtest round 1, C-28): what the old head's regard was, of which the share was taken.</summary>
+    public int Was { get; set; }
 }

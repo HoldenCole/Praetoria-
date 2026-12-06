@@ -30,7 +30,7 @@ public class OfficeTests
         var (w, senate, _, ctx) = Chamber();
         Assert.Equal("self", OfficeSystem.Candidate(w, Content.Offices.Def("admiral")!, "vega")!.Id);
         Assert.StartsWith("no one of House Vega has the rank", new ProposeMotionCommand("self", "commission", "vega", senate, "treasurer").Refusal(ctx));
-        Assert.Equal("name an office", new ProposeMotionCommand("self", "commission", "vega", senate, "").Refusal(ctx));
+        Assert.Equal("choose the office first", new ProposeMotionCommand("self", "commission", "vega", senate, "").Refusal(ctx));   // a form not yet filled in asks for what is missing (persona playtest, round 1, C-10); it was "name an office"
         Assert.Null(new ProposeMotionCommand("self", "commission", "vega", senate, "admiral").Refusal(ctx));
     }
 

@@ -329,9 +329,9 @@
     private static string SetBySays(ReachLawLine r, string scope)
     {
         if (r.SetBy.StartsWith("no one holds"))
-            return scope switch { "emperor" => "No Emperor", "chair" => "Chair empty", _ when scope.StartsWith("office:") => "No " + scope["office:".Length..].Replace('_', ' '), _ => Cap(r.SetBy) };
-        // "set by House Aurelian, as the chair" → "Aurelian, as chair"; "set by you, as the chair" → "You, as chair"
-        var m = System.Text.RegularExpressions.Regex.Match(r.SetBy, @"^set by (?:House )?(.+?), as (?:the |an? )?(.+)$");
+            return scope switch { "emperor" => "No Emperor", "chair" => "Chair empty", _ when scope.StartsWith("office:") => "No " + Cap(scope["office:".Length..].Replace('_', ' ')), _ => Cap(r.SetBy) };
+        // "set by House Aurelian, as the chair" → "Aurelian, as chair"; "set by House Ferro (Ulric Ferro), as the Speaker of the Senate" → "Ferro, as Speaker of the Senate"
+        var m = System.Text.RegularExpressions.Regex.Match(r.SetBy, @"^set by (?:House )?(.+?)(?: \([^)]*\))?, as (?:the |an? )?(.+)$");
         return m.Success ? Cap(m.Groups[1].Value) + ", as " + m.Groups[2].Value : Cap(r.SetBy);
     }
     /// <summary>Who may set a law beyond the house's gift, in two or three words: "The spymaster", "The chair", "A bench's leader".</summary>

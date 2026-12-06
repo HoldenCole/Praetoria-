@@ -54,6 +54,15 @@ public sealed class OrderSystem
 
     // ---------------------------------------------------------------- measuring
 
+    /// <summary>The standing in words: the figure the last count set, which is what the census, the aims and the chamber read, and,
+    /// where it differs, what the house would count now and what that is made of (persona playtest, round 1, C-26).</summary>
+    public static string StandingSays(int counted, int now, List<(string what, int points)> parts)
+    {
+        string made = parts.Count == 0 ? "nothing yet" : string.Join(", ", parts.Select(p => $"{p.what} +{p.points}"));
+        return now == counted ? $"Standing {counted} of 100, counted at the end of each year: {made}."
+            : $"Standing {counted} of 100, as last counted at the end of the year; it is counted again at this year's end, and as things stand it would be {now}: {made}.";
+    }
+
     /// <summary>A house's standing in an order and what it is made of, largest part first.</summary>
     public (int score, List<(string what, int points)> parts) Measure(World w, House h, string order)
     {
@@ -233,7 +242,12 @@ public sealed class OrderSystem
     {
         if (w.IsImperium) return "the throne, not the census, seats a house now";
         if (h.Enrolled || seated) return "the house sits in the Senate already";
-        if (Tier(h, Commerce) < 1) return $"the census enrols only a house notable in commerce: that is a standing of {NotableAt}, and the house has {h.Order(Commerce)}";
+        if (Tier(h, Commerce) < 1)
+        {
+            int now = Measure(w, h, Commerce).score;   // the same two figures the Orders tab shows (C-26)
+            return $"the census enrols only a house notable in commerce: that is a standing of {NotableAt}, and the house has {h.Order(Commerce)}"
+                + (now != h.Order(Commerce) ? $" as last counted ({now} at this year's count, as things stand)" : "");
+        }
         return h.Treasury.Credits >= CensusFee ? null : $"the census asks {Money.Credits(CensusFee)}";
     }
     public void Enroll(World w, House h)

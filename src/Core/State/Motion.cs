@@ -35,6 +35,10 @@ public sealed class Motion
     public Dictionary<string, int> Votes { get; set; } = new();
     /// <summary>Lobbying pressure on a house: house id → signed weight added to its lean (positive toward passing).</summary>
     public Dictionary<string, int> Lobby { get; set; } = new();
+    /// <summary>What a speech to the motion moved (Speeches, persona playtest, round 1, C-21): house id → signed shift in its lean, and the
+    /// reason as the roll call says it ("it heard Marcus Crane speak against it").</summary>
+    public Dictionary<string, int> Speech { get; set; } = new();
+    public string SpeechSaid { get; set; } = "";
     /// <summary>Votes that were paid for: house id → signed weight added to that house's own lean. A bench does not follow a leader
     /// who was bought, since it was not the bench that was paid (docs/PLAYTHROUGH.md 13).</summary>
     public Dictionary<string, int> Bought { get; set; } = new();
@@ -55,5 +59,17 @@ public sealed class Motion
     /// <summary>On a peace beyond the Reach: what the house that moved the war said before the vote (SenatePeace): "support", "keep" (the
     /// worlds it took kept), "tribute" (the tribute paid to it), "against", or "" (it has said nothing, or was not asked).</summary>
     public string Say { get; set; } = "";
+    /// <summary>The motion in words as it stood when it was decided or struck (persona playtest, round 1, C-07): an annulment keeps the
+    /// name of the edict it struck, which is gone from the world once it is struck. "" for a motion still open, or one decided before.</summary>
+    public string Said { get; set; } = "";
+    /// <summary>The roll call (persona playtest, round 1, C-04): each house's seats when it was counted, house id → seats; its vote is in
+    /// <see cref="Votes"/>. Empty for a motion still open, or one decided before.</summary>
+    public Dictionary<string, int> Seats { get; set; } = new();
+    /// <summary>What lay behind a house's vote, for the player's house, written at the count: <see cref="Systems.SenateSystem.MarkKept"/> (its
+    /// word, kept), <see cref="Systems.SenateSystem.MarkBroke"/> (its word, broken), <see cref="Systems.SenateSystem.MarkWhipped"/> (turned by
+    /// your whip), <see cref="Systems.SenateSystem.MarkBought"/> (its vote bought by you), <see cref="Systems.SenateSystem.MarkStruck"/>
+    /// (bought, and the purse came out), <see cref="Systems.SenateSystem.MarkOwed"/> (a favour owed your house), <see cref="Systems.SenateSystem.MarkTraded"/>
+    /// (a vote for a vote).</summary>
+    public Dictionary<string, string> Marks { get; set; } = new();
     public bool Open => !Resolved;
 }

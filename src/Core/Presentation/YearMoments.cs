@@ -225,8 +225,8 @@ public static partial class YearMoments
             : $"{WarLedger.Words(won)} won and {WarLedger.Words(lost)} lost";
         string title = fought.Count == 1 ? (good ? $"Victory at {big.Place}" : $"Defeat at {big.Place}") : $"{Cap(WarLedger.Words(fought.Count))} battles, {tally}";
         string text = fought.Count == 1
-            ? $"Your {Counted.Hulls(ours(big, true))} met {theirs(big, true)} of {foeName} at {big.Place}, and {(good ? "carried the day" : "were beaten")}. You lost {ours(big, false)}, they lost {theirs(big, false)}.{stands}"
-            : $"At {string.Join(", ", fought.Select(b => b.Place).Distinct().Take(3))}: {tally}. You lost {Counted.Hulls(ourLost)} and sank {theirLost}.{stands}";
+            ? $"Your {Counted.Hulls(ours(big, true))} met {theirs(big, true)} of {foeName} at {big.Place}, and {(good ? "carried the day" : "were beaten")}. You lost {Counted.NoneOr(ours(big, false))}, they lost {Counted.NoneOr(theirs(big, false))}.{stands}"
+            : $"At {string.Join(", ", fought.Select(b => b.Place).Distinct().Take(3))}: {tally}. You lost {Counted.HullsLost(ourLost)} and sank {Counted.NoneOr(theirLost)}.{stands}";
         var admiral = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true });
         var foeLead = w.Fleets.Values.Where(f => f.OwnerId == foeId && f.SystemId == big.SystemId).Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true }) ?? (foe != null ? Economy.HeadOf(w, foe) : null);
         var lead = admiral != null && admiral.Id != head.Id ? Lead(admiral, Join(Tie(w, head, admiral), "your admiral")) : Lead(head, "you");

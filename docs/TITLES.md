@@ -233,3 +233,15 @@ primer) choose their wording by `World.IsImperium`.
 ## Still to do
 The Imperium-only start (`the_imperial_court`) keeps its noble prose as written. Scenario notes and code comments still
 say baron and duke where they describe ids. The Godot shell under `src/Game` is not updated.
+
+## What each rank gives, and the ladder of the Senate (2026-12-06)
+
+Built for the persona playtest, round 1 (C-16, C-17, C-18). The Senate window's Ranks list says for every rung what it gives over
+the one below (`Presentation.RankGives.Of`): the seat from the rank first, a voice by land at the second rung, the hulls, buildings,
+works and ventures it opens, the household's room, the standing in the Senate's order, a standard at Duke, and at Archduke the
+Imperium, which only the house's own act proclaims; and how it is had (`RankGives.Earned`), with a plate to petition for the next.
+The landed rung's need says which of the land or the seats is enough, and that either one is (`LegitimacyProjection`).
+
+The ambition to master the Senate is a ladder, not all or nothing (`AmbitionSystem.SenateRise`): 15 for a quaestorship, 30 an
+aedileship, 50 a praetorship, 75 a consulship, 90 the Speaker's chair or the rank of First Citizen, 100 the lead of a bench. An
+office held once still counts when it is laid down (`held:<office>` on the person, written by `OfficeSystem.Grant`).

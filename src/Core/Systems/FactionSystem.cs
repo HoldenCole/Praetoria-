@@ -67,6 +67,19 @@ public static class FactionSystem
     public const int FormThreshold = 3, LeaveBelow = 1, AffinityMin = -6, AffinityMax = 12, Discipline = 2, JoinInfluence = 2, FoundInfluence = 2, BreakWhipAffinity = 2, BreakWhipDisposition = 5;
     public static readonly string[] TurnFlags = { "faction_formed", "faction_joined", "faction_dissolved", "broke_the_whip" };
 
+    /// <summary>How closely a member follows its leader's stance (persona playtest, round 1, C-01: "every bench votes as one"): by
+    /// <see cref="Discipline"/>, or by <see cref="DisciplineCold"/> when its head thinks <see cref="ColdAt"/> or worse of the leader's
+    /// head, so that a bench divides where its members' own reasons run against a leader they do not love. <paramref name="regard"/> is
+    /// what the member's head thinks of the leader's.</summary>
+    public static int DisciplineOf(World w, string houseId, Faction f, out int regard)
+    {
+        regard = 0; var head = w.House(houseId) is { } h ? Economy.HeadOf(w, h) : null; var lead = w.House(f.LeaderHouseId) is { } lh ? Economy.HeadOf(w, lh) : null;
+        if (head == null || lead == null || head.Id == lead.Id) return Discipline;
+        regard = w.GetRelationship(head.Id, lead.Id)?.Disposition ?? 0;
+        return regard <= ColdAt ? DisciplineCold : Discipline;
+    }
+    public const int DisciplineCold = 1, ColdAt = -10;
+
     public static string AffinityKey(string a, string b) => string.CompareOrdinal(a, b) <= 0 ? $"affinity:{a}|{b}" : $"affinity:{b}|{a}";
     public static int Affinity(World w, string a, string b) => a == b ? AffinityMax : w.Counter(AffinityKey(a, b));
     public static void AddAffinity(World w, string a, string b, int delta) { if (a == b) return; var k = AffinityKey(a, b); w.WorldCounters[k] = Math.Clamp(w.Counter(k) + delta, AffinityMin, AffinityMax); }
@@ -79,6 +92,7 @@ public static class FactionSystem
     /// follow their leaders on it, but how they voted on one house's rank is not how they will vote on the next house's.</summary>
     public static void RecordVotes(World w, Motion m, string kind, bool platform = true)
     {
+        LoyaltyVote(w, m);   // the player's vote with or against the bench's leader (C-22)
         var declared = m.Votes.Where(kv => kv.Value != 0 && !World.Outsider(kv.Key) && w.Houses.ContainsKey(kv.Key)).OrderBy(kv => kv.Key, StringComparer.Ordinal).ToList();
         for (int i = 0; i < declared.Count; i++)
             for (int j = i + 1; j < declared.Count; j++)
@@ -106,16 +120,67 @@ public static class FactionSystem
     /// <summary>How the bench would divide between a member and its leader, or null where the house is on no bench or leads it.</summary>
     public static (int mine, int leaders, List<string> forMine, List<string> forLeader)? LeadCount(World w, Func<string, int> weight, string houseId)
     {
+        var backers = LeadBackers(w, weight, houseId); if (backers == null) return null;
+        var f = Of(w, houseId)!; int a = weight(houseId), b = weight(f.LeaderHouseId); var forMine = new List<string>(); var forLeader = new List<string>();
+        foreach (var x in backers) if (x.forMine) { forMine.Add(x.houseId); a += x.seats; } else { forLeader.Add(x.houseId); b += x.seats; }
+        return (a, b, forMine, forLeader);
+    }
+    /// <summary>Each other member of the bench in a choice between the house and its leader, and why (persona playtest, round 1, C-22):
+    /// it backs whichever of the two its head thinks the better of, counting the house's loyalty to the bench (<see cref="LoyaltyRegard"/>)
+    /// on the house's side, and the weightier where the two come out the same. Null where the house is on no bench or leads it.</summary>
+    public static List<(string houseId, int seats, bool forMine, string why)>? LeadBackers(World w, Func<string, int> weight, string houseId)
+    {
         var f = Of(w, houseId); if (f == null || f.LeaderHouseId == houseId || !w.Houses.ContainsKey(f.LeaderHouseId)) return null;
-        string leader = f.LeaderHouseId; int a = weight(houseId), b = weight(leader); var forMine = new List<string>(); var forLeader = new List<string>();
+        string leader = f.LeaderHouseId; string ln = w.House(leader)?.Name ?? leader; int loyal = LoyaltyRegard(w, houseId);
         var mineHead = w.House(houseId) is { } mh ? Economy.HeadOf(w, mh) : null; var leadHead = w.House(leader) is { } lh ? Economy.HeadOf(w, lh) : null;
+        var list = new List<(string, int, bool, string)>();
         foreach (var m in f.Members.Where(m => m != houseId && m != leader).OrderBy(m => m, StringComparer.Ordinal))
         {
             var head = w.House(m) is { } hm ? Economy.HeadOf(w, hm) : null; if (head == null) continue;
             int toMine = mineHead != null ? w.GetRelationship(head.Id, mineHead.Id)?.Disposition ?? 0 : 0, toLead = leadHead != null ? w.GetRelationship(head.Id, leadHead.Id)?.Disposition ?? 0 : 0;
-            if (toMine > toLead || (toMine == toLead && weight(houseId) > weight(leader))) { forMine.Add(m); a += weight(m); } else { forLeader.Add(m); b += weight(m); }
+            int mineCounted = toMine + loyal; bool forMine = mineCounted > toLead || (mineCounted == toLead && weight(houseId) > weight(leader));
+            string loyalSaid = loyal != 0 ? $", {(loyal > 0 ? "and" : "less")} {Math.Abs(loyal)} for how you vote with the bench" : "";
+            string why = $"its head thinks {Presentation.Regard.Signed(toMine)} of you{loyalSaid}, and {Presentation.Regard.Signed(toLead)} of {ln}";
+            list.Add((m, weight(m), forMine, why));
         }
-        return (a, b, forMine, forLeader);
+        return list;
+    }
+
+    // ---------------- loyalty to the bench, and its wings (persona playtest, round 1, C-22) ----------------
+    // The player's house keeps a loyalty to its bench, from 0 to 100 and 50 at first: a vote with the bench's leader at a count raises it
+    // by LoyalWith, a vote against lowers it by LoyalAgainst. Each ten above or below 50 counts one with the members when the bench is
+    // asked to choose between the house and its leader (LeadBackers). A bench's members fall into two wings, by which of the bench's two
+    // courted estates thinks the better of each.
+
+    public const string LoyaltyPrefix = "bench_loyalty:"; public const int LoyaltyStart = 50, LoyalWith = 5, LoyalAgainst = 10;
+    public static int Loyalty(World w, string houseId) => w.WorldCounters.TryGetValue(LoyaltyPrefix + houseId, out var v) ? v : LoyaltyStart;
+    /// <summary>What the house's loyalty counts with the members in a choice of leader: one for each ten from 50.</summary>
+    public static int LoyaltyRegard(World w, string houseId) => (Loyalty(w, houseId) - LoyaltyStart) / 10;
+    /// <summary>The player's vote at a count, against or with the bench's leader's.</summary>
+    public static void LoyaltyVote(World w, Motion m)
+    {
+        var mine = w.Protagonist?.HouseId; if (mine == null || Of(w, mine) is not { } f || f.LeaderHouseId == mine) return;
+        if (!m.Votes.TryGetValue(mine, out int v) || v == 0 || !m.Votes.TryGetValue(f.LeaderHouseId, out int lv) || lv == 0) return;
+        w.WorldCounters[LoyaltyPrefix + mine] = Math.Clamp(Loyalty(w, mine) + (v == lv ? LoyalWith : -LoyalAgainst), 0, 100);
+    }
+    public static string LoyaltySays(World w, string houseId)
+    {
+        int l = Loyalty(w, houseId), r = LoyaltyRegard(w, houseId);
+        return $"Loyalty to the bench {l} of 100: each vote with its leader at a count adds {LoyalWith}, each vote against takes {LoyalAgainst}. "
+            + (r == 0 ? "As it stands it counts for nothing when the bench chooses its leader." : $"When the bench chooses its leader, each member counts {Math.Abs(r)} {(r > 0 ? "for" : "against")} you for it.");
+    }
+    /// <summary>The bench's two wings, by courted estate: each member goes with the estate that thinks the better of it (the first, if
+    /// the same). Empty where the bench courts fewer than two estates.</summary>
+    public static List<(string estateId, List<string> members)> Wings(World w, Faction f)
+    {
+        if (f.Estates.Count < 2) return new();
+        var wings = f.Estates.Take(2).Select(e => (estateId: e, members: new List<string>())).ToList();
+        foreach (var m in f.Members.OrderBy(m => m, StringComparer.Ordinal))
+        {
+            int a = PolicySystem.Approval(w, m, wings[0].estateId), b = PolicySystem.Approval(w, m, wings[1].estateId);
+            (b > a ? wings[1] : wings[0]).members.Add(m);
+        }
+        return wings;
     }
     public static string? ChallengeRefusal(World w, Func<string, int> weight, House mine, ActionPools? pools)
     {
@@ -131,7 +196,8 @@ public static class FactionSystem
     {
         var f = Of(w, mine.Id); if (f == null || LeadCount(w, weight, mine.Id) is not { } c) return "";
         string leader = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; string Names(List<string> ids) => ids.Count == 0 ? "its own seats only" : "with " + string.Join(", ", ids.Select(x => w.House(x)?.Name ?? x));
-        return $"As the bench stands, {c.mine} of its seats would be behind you ({Names(c.forMine)}) and {c.leaders} behind {leader} ({Names(c.forLeader)}). "
+        string reasons = LeadBackers(w, weight, mine.Id) is { Count: > 0 } bk ? " House by house: " + string.Join("; ", bk.Select(x => $"{w.House(x.houseId)?.Name} ({Counted.Seats(x.seats)}) for {(x.forMine ? "you" : leader)}, as {x.why}")) + "." : "";
+        return $"As the bench stands, {c.mine} of its seats would be behind you ({Names(c.forMine)}) and {c.leaders} behind {leader} ({Names(c.forLeader)}).{reasons} "
             + (c.mine > c.leaders ? $"You would lead {f.Name}: its nomination for consul is yours when you stand, and the bench follows your lead on motions. {leader}'s head thinks {WonRegard} the worse of you."
                                   : $"You would lose: {leader} keeps the lead, and its head thinks {LostRegard} the worse of you for asking.")
             + $" It costs {ChallengeInfluence} influence, and the bench is not asked again for {ChallengeEvery} years.";
@@ -164,6 +230,16 @@ public static class FactionSystem
             {
                 var next = f.Members.OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
                 if (next != null) { f.LeaderHouseId = next; w.Log($"{w.House(next)?.Name} takes the lead of {f.Name}."); }
+            }
+            // a ruined house (no world, no province, no hull) does not keep the lead of a bench that has a member of substance: the
+            // weightiest such member takes it at the count (persona playtest, round 1, C-25: "Thalen, with no world and no fleet, still
+            // leads the Factors"); a bench of the ruined alone keeps whom it has
+            else if (f.Members.Count > 1 && FleetSystem.Spent(w, f.LeaderHouseId) && f.Members.Where(h => h != f.LeaderHouseId && !FleetSystem.Spent(w, h)).OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault() is { } heir)
+            {
+                string fallen = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; f.LeaderHouseId = heir;
+                w.WorldCounters["bench_lead_lost:" + f.Id] = w.Turn;   // a record on the world for the year in brief
+                w.Log($"{fallen} has no world and no fleet left, and {f.Name} will not be led by it: {w.House(heir)?.Name} takes the lead.");
+                if (mine != null && (heir == mine)) w.WorldFlags.Add("faction_leader");
             }
             if (f.PartyId.Length == 0 && f.Members.Count < 2)
             {

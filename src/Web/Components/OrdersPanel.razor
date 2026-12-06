@@ -18,15 +18,18 @@
     </Section>
     @foreach (var o in OrderSystem.All)
     {
-        var (score, parts) = os.Measure(w, house, o); int tier = OrderSystem.Tier(score); int next = OrderSystem.NextAt(score);
+        @* the standing is the one the year's count set, which the census, the aims and the chamber read; what it would count now is
+           shown beside it (persona playtest, round 1, C-26: "Commerce 11/100 here, while the census says the house has 9") *@
+        var (live, parts) = os.Measure(w, house, o); int score = house.Order(o); int tier = OrderSystem.Tier(score); int next = OrderSystem.NextAt(score);
         int rank = 1 + TheHouses.Of(w).Count(h => h.Id != house.Id && h.Order(o) > score);   // among the houses as every screen counts them
-        <div class="sn-order order-row @(house.Calling == o ? "calling" : "")" title="@string.Join(" · ", parts.Select(p => $"{p.what} +{p.points}"))">
+        string liveSays = OrderSystem.StandingSays(score, live, parts);
+        <div class="sn-order order-row @(house.Calling == o ? "calling" : "")" title="@liveSays" data-order="@o" data-standing="@score" data-standing-now="@live">
             <span class="sn-ic @(tier >= 2 ? "mine" : "")"><Icon Name="@OrderIcon(o)" Tone="@(tier >= 2 ? "brass" : "ivory")" Size="22" /></span>
             <div class="sn-order-main">
                 <div class="sn-order-l1"><span class="sn-order-nm"><b class="sn-nm">@Cap(OrderSystem.Name(o))</b>@if (house.Calling == o) { <span class="sn-tag mine sn-calling" title="The order the house is called to">Calling</span> }</span>
                     <span class="ui-trk sn-gauge"><i class="ui-fill" style="width:@SenateScreen.Pc(score);--mc:@(tier >= 2 ? "#c9a24a" : tier == 1 ? "#a5813a" : "#6f5020")"></i>@if (next > 0) { <i class="ui-tick" style="left:@SenateScreen.Pc(next)"></i> }</span>
                     <span class="sn-order-v"><b>@score</b><small>/100</small></span></div>
-                <div class="sn-sub2"><b class="@(tier >= 2 ? "ui-up" : "")">@Cap(OrderSystem.TierName(tier))</b> · @Ordinal(rank) among the houses@(next > 0 ? $" · {OrderSystem.TierName(tier + 1)} at {next}" : "")@(parts.Count > 0 ? " · " + string.Join(", ", parts.Take(3).Select(p => $"{p.what} +{p.points}")) : " · nothing yet")</div>
+                <div class="sn-sub2"><b class="@(tier >= 2 ? "ui-up" : "")">@Cap(OrderSystem.TierName(tier))</b> · @Ordinal(rank) among the houses@(next > 0 ? $" · {OrderSystem.TierName(tier + 1)} at {next}" : "")@(live != score ? $" · {live} at the year's count as things stand" : "")@(parts.Count > 0 ? " · " + string.Join(", ", parts.Take(3).Select(p => $"{p.what} +{p.points}")) : " · nothing yet")</div>
             </div>
         </div>
     }
@@ -95,6 +98,29 @@
                         <button class="ui-link" title="The Houses window: a client is taken, and a patron sought, from a house's page" onclick="var b = document.querySelector('[data-rail=&quot;houses&quot;]'); if (b) b.click();">Open Houses<Icon Name="chev" Size="11" Class="flat" /></button>
                     </div>
                 </div>
+            }
+            @if (patron == null)
+            {
+                /* the houses that could become clients now, each with its price (persona playtest, round 1, C-23: "I did not find where to recruit one") */
+                var could = w.Houses.Values.Where(x => x.Id != house.Id && !World.Outsider(x.Id) && x.Wealth < house.Wealth && x.PatronId.Length == 0)
+                    .Select(x => (h: x, no: os.TakeClientRefusal(w, house, x))).Where(x => x.no == null || x.no.StartsWith("needs ", StringComparison.Ordinal)).OrderBy(x => x.no == null ? 0 : 1).ThenBy(x => OrderSystem.ClientCost(x.h)).ThenBy(x => x.h.Id, StringComparer.Ordinal).Take(6).ToList();
+                <Row Name="Clients to take" SubText="@($"A client votes for your house's candidate at an election, unless one of its own stands, and leans the way you vote in the chamber. Every two clients give the house one seat more. You pay its debts and a gift to take it, and {Money.Credits(OrderSystem.ClientStipend)} a year to keep it; the house can keep {Counted.Clients(OrderSystem.ClientCap(house))} at its standing, and keeps {clients.Count}.")" Wrap="true" Class="sn-pr" data-clients-to-take="@could.Count">
+                    <Picture><span class="sn-ic"><Icon Name="shaking-hands" Tone="ivory" Size="22" /></span></Picture>
+                </Row>
+                @if (could.Count == 0)
+                {
+                    <div class="sn-tx ui-dim sn-pad">@(clients.Count >= OrderSystem.ClientCap(house) ? $"The house keeps {Counted.Clients(clients.Count)}, as many as its standing allows: a step in Commerce or in the Senate allows one more." : "No house could become your client now: a client is a needy house, at most half as rich as yours, with no patron, whose head does not think too ill of you.")</div>
+                }
+                @foreach (var (ch, chNo) in could)
+                {
+                    var chId = ch.Id; string price = Money.Show(OrderSystem.ClientCost(ch)); string cost = Money.Credits(OrderSystem.ClientCost(ch)), keep = Money.Credits(OrderSystem.ClientStipend);
+                    string takeTip = chNo != null ? Cap(chNo) + "." : $"Pay the debts of {ch.Name} and a gift, {cost}: it votes for your candidate at an election and leans the way you vote; {keep} a year to keep.";
+                    string takeSays = $"You pay its debts and a gift, {cost}, and {keep} a year to keep it. It votes for your candidate at an election, unless one of its own stands, and leans the way you vote in the chamber. Every two clients give your house one seat more.";
+                    <Row Name="@ch.Name" SubText="@(chNo == null ? $"Could be your client: its debts and a gift come to {cost}" : Cap(chNo))" Class="sn-pr sn-client" data-client-candidate="@chId">
+                        <Picture><span class="sn-arms"><Sigil HouseId="@ch.Id" Accent="@ch.AccentColor" Size="26" /></span></Picture>
+                        <Action><Plate Label="Take as a client" Small="true" Locked="@(chNo != null)" Disabled="@(chNo != null)" CostIcon="credits" CostText="@price" Tip="@takeTip" OnClick="@(() => G.AskDo("Take " + ch.Name + " as a client?", takeSays, "Take it", new ClientCommand(pid, ClientCommand.Take, chId, os)))" /></Action>
+                    </Row>
+                }
             }
             @foreach (var (ab, asWhat) in AskAbove.Above(w, house.Id))
             {

@@ -11,8 +11,8 @@ namespace Praetoria.Core.Commands;
 /// favour it has called in for coin.</summary>
 public sealed class DealingsCommand : ICommand
 {
-    public const string Gift = "gift", AskCoin = "ask_coin", AskVote = "ask_vote", CallVote = "call_vote", Pledge = "pledge", Threat = "threat", Lend = "lend", Forgive = "forgive", Press = "press", Honour = "honour", Break = "break";
-    public static readonly string[] All = { Gift, AskCoin, AskVote, CallVote, Pledge, Threat, Lend, Forgive, Press, Honour, Break };
+    public const string Gift = "gift", AskCoin = "ask_coin", AskVote = "ask_vote", CallVote = "call_vote", Pledge = "pledge", Threat = "threat", Lend = "lend", Forgive = "forgive", Press = "press", Honour = "honour", Break = "break", TradeVotes = "trade_votes";
+    public static readonly string[] All = { Gift, AskCoin, AskVote, CallVote, Pledge, Threat, Lend, Forgive, Press, Honour, Break, TradeVotes };
     private readonly string _what, _houseId, _value; private readonly int _rate; private readonly DealingsSystem _dealings;
     public DealingsCommand(string actorId, string what, string houseId, DealingsSystem dealings, string value = "", int ratePct = 0)
     { ActorId = actorId; _what = what; _houseId = houseId; _dealings = dealings; _value = value; _rate = ratePct; }
@@ -29,6 +29,7 @@ public sealed class DealingsCommand : ICommand
             AskVote => _dealings.AskRefusal(w, me, theirs, DealingsSystem.Vote, _value),
             CallVote => _dealings.CallVoteRefusal(w, me, theirs, _value),
             Pledge => _dealings.PledgeRefusal(w, me, theirs, _value),
+            TradeVotes => _dealings.TradeRefusal(w, me, theirs, _value),
             Threat => _dealings.ThreatRefusal(w, me, theirs),
             Lend => _dealings.LendRefusal(w, me, theirs, Sum, _rate),
             Forgive => _dealings.ForgiveRefusal(w, me, theirs),
@@ -49,6 +50,7 @@ public sealed class DealingsCommand : ICommand
             case AskVote: _dealings.Ask(w, me, theirs, DealingsSystem.Vote, _value); break;
             case CallVote: _dealings.CallVote(w, me, theirs, _value); break;
             case Pledge: _dealings.Pledge(w, me, theirs, _value); break;
+            case TradeVotes: _dealings.TradeVotes(w, me, theirs, _value); break;
             case Threat: _dealings.Threat(w, mine, theirs); break;
             case Lend: _dealings.Lend(w, mine, theirs, Sum, _rate); break;
             case Forgive: DealingsSystem.Forgive(w, mine, theirs); break;

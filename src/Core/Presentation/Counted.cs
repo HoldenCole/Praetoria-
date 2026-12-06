@@ -47,6 +47,10 @@ public static class Counted
     public static string Holdings(long n) => Of(n, "holding");
     public static string Houses(long n) => Of(n, "house");
     public static string Hulls(long n) => Of(n, "hull");
+    /// <summary>Hulls lost or taken, with nought said in words: "no hull", "1 hull", "3 hulls" (persona loop, round 1, A-08).</summary>
+    public static string HullsLost(long n) => n == 0 ? "no hull" : Hulls(n);
+    /// <summary>A bare count after a verb, with nought said in words: "none", "1", "3" ("they lost none").</summary>
+    public static string NoneOr(long n) => n == 0 ? "none" : Figure(n);
     public static string Jumps(long n) => Of(n, "jump");
     public static string Lanes(long n) => Of(n, "lane");
     public static string Laws(long n) => Of(n, "law");

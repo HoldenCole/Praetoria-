@@ -343,9 +343,28 @@ public static partial class WealthSystem
     public static Motion? CalledOn(World w, string owerHouseId, string toHouseId) => Apart(w, owerHouseId, toHouseId) ? null :
         w.Motions.Where(m => m.Open && m.ProposerHouseId == toHouseId && m.MovedFor != owerHouseId && !StrikesAt(m, owerHouseId)).OrderBy(m => m.ProposedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).FirstOrDefault();
 
+    // ---- a favour bought with coin is called in for no more than the coin and a quarter again (persona playtest, round 1, C-27:
+    // "lent 600, and called in for 1,500: it felt like being cheated by the rules"). A favour asked as a vote, a pledge or a motion is
+    // called in for coin at FavourCredits, and the asking says so before it is asked.
+    public const string LentPrefix = "favour_lent:"; public const int CallPremiumPct = 25;
+    public static string LentKey(string owerHouseId, string toHouseId) => $"{LentPrefix}{owerHouseId}>{toHouseId}";
+    /// <summary>The coin given for the favour now owed, or 0 where none was given.</summary>
+    public static int LentFor(World w, string owerHouseId, string toHouseId) => w.Counter(LentKey(owerHouseId, toHouseId));
+    /// <summary>What a favour bought with <paramref name="lent"/> coin may be called in for: the coin and a quarter again (rounded up),
+    /// never more than <see cref="FavourCredits"/>; a favour bought with no coin, FavourCredits.</summary>
+    public static int CoinCallOf(int lent) => lent > 0 ? Math.Min(FavourCredits, lent + (lent * CallPremiumPct + 99) / 100) : FavourCredits;
+    public static int CoinCall(World w, string owerHouseId, string toHouseId) => CoinCallOf(LentFor(w, owerHouseId, toHouseId));
+    /// <summary>The coin call in words, as the asking states it beforehand.</summary>
+    public static string CoinCallSays(int lent) => lent > 0
+        ? $"{Money.Credits(CoinCallOf(lent))}, which is what it gave and a quarter again, and no more"
+        : Money.Credits(FavourCredits);
+    /// <summary>The favour just owed was bought with coin: the coin is kept with it, and caps what it may be called in for.</summary>
+    public static void Lent(World w, string owerHouseId, string toHouseId, int coin) { if (coin > 0 && FavourOwed(w, owerHouseId, toHouseId)) w.WorldCounters[LentKey(owerHouseId, toHouseId)] = coin; }
+
     private static void Owe(World w, string owerHouseId, string toHouseId)
     {
         if (FavourOwed(w, owerHouseId, toHouseId)) return;
+        w.WorldCounters.Remove(LentKey(owerHouseId, toHouseId));   // a new favour: what an old one was bought with is nothing to it (C-27)
         w.WorldCounters[FavourKey(owerHouseId, toHouseId)] = Math.Max(1, w.Turn); Count(w, FavoursOwedKey);
         // the player comes to owe a house whose motion is already before the Senate: SenateSystem.Add told them nothing, so they are told now
         if (owerHouseId == w.Protagonist?.HouseId && w.House(toHouseId) is { } to && CalledOn(w, owerHouseId, toHouseId) != null)
@@ -496,14 +515,14 @@ public static partial class WealthSystem
         var mine = me != null ? w.House(me.HouseId) : null; if (me?.Alive != true || mine == null || Economy.HeadOf(w, mine)?.Id != me.Id) return "only the head of a house calls in what it is owed";
         if (theirs == null || !FavourOwed(w, theirs.Id, mine.Id)) return "they owe you nothing";
         if (DealingsSystem.BargainPending(w, mine.Id, theirs.Id) != null) return DealingsSystem.BargainPendingSays(theirs);   // a vote for a vote: your side is not yet counted
-        if (what == ForMoney) return theirs.Treasury.Credits >= FavourCredits ? null : "they have not the money to give";
+        if (what == ForMoney) return theirs.Treasury.Credits >= CoinCall(w, theirs.Id, me.HouseId) ? null : "they have not the money to give";
         if (what == ForMatch) return SuitBetween(w, mine.Id, theirs.Id) != null ? null : "there is no suit between your house and theirs";
         return "no such thing to ask";
     }
     public static void Call(World w, Character me, House theirs, string what)
     {
         var mine = w.House(me.HouseId)!; w.WorldCounters.Remove(FavourKey(theirs.Id, mine.Id));
-        if (what == ForMoney) { theirs.Treasury.Credits -= FavourCredits; mine.Treasury.Credits += FavourCredits; Count(w, FavoursForMoneyKey); w.Log($"{me.Name} calls in what {theirs.Name} owes: {Money.Credits(FavourCredits)}, paid without a word."); }
+        if (what == ForMoney) { int sum = CoinCall(w, theirs.Id, mine.Id); theirs.Treasury.Credits -= sum; mine.Treasury.Credits += sum; Count(w, FavoursForMoneyKey); w.Log($"{me.Name} calls in what {theirs.Name} owes: {Money.Credits(sum)}, paid without a word."); }
         else { var suit = SuitBetween(w, mine.Id, theirs.Id)!; suit.Consent = Math.Clamp(suit.Consent + FavourConsent, 0, 100); Count(w, FavoursForMatchKey); w.Log($"{me.Name} calls in what {theirs.Name} owes: the family looks more kindly on the match."); }
     }
 

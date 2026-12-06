@@ -160,7 +160,7 @@ public sealed partial class FleetSystem
                 w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
                 if (carried)
                 {
-                    w.Log($"{bn} storms {h.Name} and carries it, for {men} manpower and {Counted.Hulls(loss)}.");
+                    w.Log($"{bn} storms {h.Name} and carries it, for {men} manpower and {Counted.HullsLost(loss)}.");
                     if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100: it cost {men} manpower and {Counted.Hulls(loss)}.", "galaxy:" + h.SystemId, h.Id);
                     else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
                     return true;
