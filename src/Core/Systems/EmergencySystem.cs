@@ -87,6 +87,7 @@ public static class EmergencySystem
         if (CaesarSystem.GeneralOf(w, target) is { } g && CaesarSystem.Sway(w, g) >= CaesarSystem.AlarmSway) lean -= 3;
         if (Hulls(w, target.Id) * 100 / AllHulls(w) >= 40) lean -= 2;
         lean -= (w.Emergency?.HouseId == target.Id ? (w.Emergency.Renewals + 1) * 2 : 0) + (w.Counter(KeptOnceKey(target.Id)) > 0 ? 4 : 0);
+        if (w.Emergency == null) lean += ConsulSystem.TermsLean(w, target.Id);   // the terms its consul has named: short ones are granted sooner (D-01)
         return lean;
     }
 
@@ -107,10 +108,14 @@ public static class EmergencySystem
         }
         var consul = ConsulOf(w, offices, target.Id); if (consul == null || w.Emergency != null) return;
         string cause = Danger(w) ?? "the state of the Reach";
-        w.Emergency = new EmergencyPowers { HolderId = consul.Id, HouseId = target.Id, Cause = cause, Since = w.Turn, Until = w.Turn + Years };
+        // on the terms its consul named (D-01): how long they run, who commands the office hulls, what the Senate keeps
+        string terms = ConsulSystem.TermsOf(w, target.Id); w.WorldCounters.Remove(ConsulSystem.TermsKey + target.Id); int years = ConsulSystem.TermYears(terms);
+        w.Emergency = new EmergencyPowers { HolderId = consul.Id, HouseId = target.Id, Cause = cause, Since = w.Turn, Until = w.Turn + years, Terms = terms == ConsulSystem.Custom ? "" : terms };
         consul.Flags.Add(HoldsChar); Bump(w, GrantedKey); Mark(w, GrantedFlag); if (Mine(w, target.Id)) w.WorldFlags.Add(MineFlag);
         LifeSystem.Note(w, consul, "office", $"Was voted the Senate's emergency powers, for {cause}.");
-        w.Log($"THE SENATE VOTES EMERGENCY POWERS to {consul.Name} of {target.Name}, for {cause}, until year {w.Turn + Years}. The other consul's veto is set aside, and no election will be held while they run.");
+        w.Log($"THE SENATE VOTES EMERGENCY POWERS to {consul.Name} of {target.Name}, for {cause}, until year {w.Turn + years}. The other consul's veto is set aside"
+            + (terms == ConsulSystem.Narrow ? "; on the short terms its consul named, the Senate keeps its elections and its purse." : terms == ConsulSystem.Wide ? ", no election will be held while they run, and on the wide terms its consul named the office hulls sail under the holder's command." : ", and no election will be held while they run."));
+        if (terms == ConsulSystem.Wide) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = target.Id;
     }
 
     /// <summary>May this house ask the Senate that its consul hold the powers for life? Only the one who holds them, only after a first
@@ -198,6 +203,7 @@ public static class EmergencySystem
     public static string? LevyRefusal(World w, Character? me)
     {
         if (me?.Alive != true || w.Emergency is not { } e || e.HolderId != me.Id) return "you do not hold the emergency powers";
+        if (e.Terms == ConsulSystem.Narrow) return "on the short terms the Senate keeps its purse: no levy without its vote";
         if (e.LevyTurn == w.Turn) return "the houses have been levied this year";
         return Danger(w) == null ? "there is no war to levy for" : null;
     }

@@ -83,8 +83,25 @@ public static partial class LadderSystem
         "debt" => DebtBetween(w, a, b) ?? "",
         "contract" => Tenure(w, a, b) ?? "",
         "inheritance" => Kinship(w, a, b) ?? "",
+        Prize => Fought(w, a, b) ?? "",
+        Charter => SharedRegion(w, a.Id, b.Id) is { } shared ? $"both houses hold worlds in {shared}, and each says the charter of its lanes is its own" : "",
+        Violence => w.AtWar(a.Id, b.Id) ? "the two houses are at war" : "the two heads think ill enough of each other that their people have come to blows",
+        AppealMatter => Governed(w, a, b) ?? "",
         _ => "",
     };
+    /// <summary>The fight two houses have had, in words, or null: at war now, or the last battle between them.</summary>
+    private static string? Fought(World w, House a, House b) =>
+        w.AtWar(a.Id, b.Id) ? "the two houses are at war, and ships have been taken"
+        : w.Battles.LastOrDefault(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id)) is { } fight ? $"the battle of {fight.Place} in year {fight.Year}" : null;
+    /// <summary>A governor of one house whose ruling the other could appeal: one of the two governs a world, and both hold worlds. Null if none.</summary>
+    private static string? Governed(World w, House a, House b)
+    {
+        if (!w.HoldingsOf(a.Id).Any(h => h.IsPlanet) || !w.HoldingsOf(b.Id).Any(h => h.IsPlanet)) return null;
+        var h = w.Holdings.Values.Where(h => h.IsPlanet && (h.OwnerId == a.Id || h.OwnerId == b.Id) && w.Char(h.GovernorId) is { Alive: true }).OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        return h == null ? null : $"{w.Char(h.GovernorId)!.Name} governs {h.Name} for {w.House(h.OwnerId)?.Name}";
+    }
+    /// <summary>The two houses' quarrel is hot enough for blood: a war, or heads who think very ill of each other.</summary>
+    public const int ViolenceHeat = 60;
     private static string? Kinship(World w, House a, House b)
     {
         bool Of(Character c, string houseId) => c.BornHouseId == houseId || w.Char(c.MotherId)?.HouseId == houseId || w.Char(c.FatherId)?.HouseId == houseId;
@@ -111,6 +128,11 @@ public static partial class LadderSystem
         if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
         else if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
             Add("salvage", $"the battle of {fight.Place} in year {fight.Year}");   // the year it was fought, as the chronicle dates it (docs/PERSONA_PLAYTEST.md, round 1, A-10)
+        // the kinds of case round 2 added (D-14), on their own grounds
+        if (Fought(w, plaintiff, defendant) is { } taken) Add(Prize, taken);
+        if (RecordOf(w, plaintiff, defendant, Charter) is { Length: > 0 } charter) Add(Charter, charter);
+        if (Heat(w, plaintiff, defendant) >= ViolenceHeat) Add(Violence, RecordOf(w, plaintiff, defendant, Violence));
+        if (Governed(w, plaintiff, defendant) is { } governed) Add(AppealMatter, governed);
         // the standing quarrel is over something the two could quarrel over, and not what they went to law over lately (persona playtest E14)
         var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m)).ToList();
         if (open.Count > 0) Add(open[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)open.Count)], "the standing quarrel between the two heads");
@@ -169,7 +191,14 @@ public static partial class LadderSystem
         if (DebtBetween(w, a, b) != null) list.Add("debt");
         list.Add("contract");
         if (Kinship(w, a, b) != null) list.Add("inheritance");
-        if (w.AtWar(a.Id, b.Id) || w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id))) list.Add("salvage");
+        bool fought = w.AtWar(a.Id, b.Id) || w.Battles.Any(x => (x.AttackerId == a.Id && x.DefenderId == b.Id) || (x.AttackerId == b.Id && x.DefenderId == a.Id));
+        if (fought) list.Add("salvage");
+        // the kinds round 2 added (D-14): a prize where they have fought, a charter where they share a region, violence where the quarrel
+        // is hot enough for blood, an appeal where both hold worlds and one of them governs one
+        if (fought) list.Add(Prize);
+        if (SharedRegion(w, a.Id, b.Id) != null) list.Add(Charter);
+        if (Heat(w, a, b) >= ViolenceHeat) list.Add(Violence);
+        if (Governed(w, a, b) != null) list.Add(AppealMatter);
         return list;
     }
     /// <summary>The matters two houses could go to law over this year: what fits them, less what they went to law over lately.</summary>

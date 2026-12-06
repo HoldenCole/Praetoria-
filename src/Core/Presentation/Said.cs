@@ -16,11 +16,11 @@ public static class Said
 {
     public const string ChargeProved = "charge_proved", ChargeProvedWho = "charge_proved_who", ChargeProvedHouse = "charge_proved_house", KinMade = "kin_made",
         Wants = "wants", WhipMotion = "whip_motion", Corner = "corner_good", CornerUse = "corner_use", Skimmer = "skimmer_world", Crash = "crash_good",
-        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed";
+        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed", DamagesPaid = "damages_paid";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
-        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed };
+        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid };
 
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
@@ -71,6 +71,9 @@ public static class Said
                 .OrderByDescending(x => x.regard).ThenBy(x => x.h.Id, StringComparer.Ordinal).FirstOrDefault();
             return best.h != null && best.regard > 0 ? best.h.Name : "";
         },
+        // what a suit the house won or lost paid, by what was paid: all, part or nothing (persona playtest, round 2, D-24: "Damages have
+        // been paid over" while "House Harrow paid nothing of the 1,500 credits owed")
+        [DamagesPaid] = (ctx, _) => DamagesPaidSays(ctx.World),
         // the head who fears the house most: who thinks worst of you, by name
         [WhoFears] = (ctx, _) =>
         {
@@ -101,6 +104,23 @@ public static class Said
     {
         string prefix = key + ":";
         foreach (var k in w.Facts.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal) && !still(k[prefix.Length..])).ToList()) w.Facts.Remove(k);
+    }
+
+    /// <summary>The damages of the last suit the player's house won (case_won) or lost (case_lost), as a sentence without its stop; "" when
+    /// there is none to say.</summary>
+    public static string DamagesPaidSays(World w)
+    {
+        var mine = w.Protagonist?.HouseId; if (mine == null) return "";
+        bool won = w.HasFlag("case_won") || w.HasFlag(LadderSystem.SuitWonFlag), lost = w.HasFlag("case_lost") || w.HasFlag(LadderSystem.SuitLostFlag); if (won == lost) return "";
+        var j = w.Judgments.LastOrDefault(x => x.Kind == "suit" && (won ? x.WinnerId == mine : x.LoserId == mine)); if (j == null || j.Owed <= 0) return "";
+        string owed = Money.Credits(j.Owed), payer = w.House(j.LoserId)?.Name ?? "the other house";
+        if (won)
+            return j.Sum >= j.Owed ? $"Damages of {owed} have been paid over"
+                : j.Sum > 0 ? $"{payer} has paid {Money.Credits(j.Sum)} of the {owed} owed, for its treasury held no more"
+                : $"{payer} has paid nothing of the {owed} owed, for its treasury was empty";
+        return j.Sum >= j.Owed ? $"Damages of {owed} have been paid out of the treasury"
+            : j.Sum > 0 ? $"{Money.Credits(j.Sum)} of the {owed} owed have been paid out of the treasury, which held no more"
+            : $"Nothing of the {owed} owed could be paid, for the treasury was empty";
     }
 
     /// <summary>The good the player's house has cornered most lately, or "".</summary>

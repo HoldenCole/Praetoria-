@@ -84,7 +84,7 @@
                         string ch = choice; var no = new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices).Refusal(G.Ctx); string tip = LadderSystem.ChoiceSays(w, work, ch);
                         var stakes = LadderSystem.StakesOf(w, c, work, ch);   /* the figures the choice will book, as the report shows them (H-04) */
                         <div class="sn-choice suit-acts">
-                            <Plate Label="@Label(ch)" Small="true" Class="@(Kept(work.Kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices), "The business of your office", Label(ch))' />
+                            <Plate Label="@LadderSystem.BusinessLabel(w, work, ch)" Small="true" Class="@(Kept(work.Kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new LadderCommand(pid, LadderCommand.Decide, pid, ch, offices), "The business of your office", LadderSystem.BusinessLabel(w, work, ch))' />
                             <span class="sn-say">@tip</span>
                             @if (stakes.Count > 0) { <EffectChips Items="stakes" Tips="true" Max="5" Class="sn-stakes" data-duty-stakes="@ch" /> }
                         </div>
@@ -122,7 +122,12 @@
                             var x = w.Char(h.CharacterId); if (x == null) continue;
                             <span class="sn-who @(x.HouseId == house.Id ? "mine" : "")" title="@(x.HouseId == house.Id ? $"{x.Name}, of your house" : $"{x.Name} of {w.House(x.HouseId)?.Name}")"><Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@(w.House(x.HouseId)?.AccentColor ?? "#888")" Size="30" Height="36" />@x.Name</span>
                         }
-                        @if (holders.Count > 0 && holders.Count < rung.Seats) { <i class="ui-mute" title="Nobody holds it until the next count.">and @Counted.Of(rung.Seats - holders.Count, "seat") empty</i> }   @* a seat nobody fills is said to be empty (persona playtest E5) *@
+                        @if (holders.Count > 0 && holders.Count < rung.Seats)
+                        {
+                            @* a seat nobody fills is said to be empty (persona playtest E5), and why, where one chosen at the count does not sit (round 2, D-04) *@
+                            var gone = LadderSystem.EmptySeats(w, rung.Id); string whyEmpty = string.Join("; ", gone.Select(g => $"{g.who.Name} was chosen, but {g.why}"));
+                            <i class="ui-mute" title="@(whyEmpty.Length > 0 ? whyEmpty + ". " : "")Nobody holds it until the next count.">and @Counted.Of(rung.Seats - holders.Count, "seat") empty@(whyEmpty.Length > 0 ? ": " + whyEmpty : "")</i>
+                        }
                     </div>
                     @foreach (var cd in ours)
                     {
@@ -133,13 +138,13 @@
                             <span class="sn-say"><b>@(x.Id == pid ? "You are" : x.Name + " is") standing</b> <span class="ui-mute">(the count is @(next <= 0 ? "at this year's end" : "in " + Counted.Years(next) + "") · @Counted.Names(offices.Rung(cd.RungId) is { } cr ? Field(cr) : 1) down for this rung)</span>@(cd.Backing > 0 ? $", with {Counted.Of(cd.Backing, "vote")} of your weight behind {(x.Id == pid ? "you" : Pronoun.Him(x))}" : "")@(LadderSystem.ReportVotes(x) > 0 ? $", and {Counted.Of(LadderSystem.ReportVotes(x), "vote")} of {(x.Id == pid ? "your" : Pronoun.His(x))} own canvass and good grace at this count" : "")@(x.Id == pid ? "" : $", of {Pronoun.His(x)} own accord").</span>
                         </div>
                         <div class="sn-acts suit-acts">
-                            <Plate Label="@(x.Id == pid ? "Call in what is owed" : "Speak for " + Pronoun.Him(x))" Small="true" Icon="public-speaker" Locked="@(back != null)" Disabled="@(back != null)" Tip="@(back ?? $"{LadderSystem.BackVotes} more votes at the count")" CostIcon="public-speaker" CostText="@LadderSystem.BackInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices))" />
+                            <Plate Label="@(back == LadderSystem.CalledIn ? "Called in this year" : x.Id == pid ? "Call in what is owed" : "Speak for " + Pronoun.Him(x))" Small="true" Icon="public-speaker" Locked="@(back != null)" Disabled="@(back != null)" Tip="@(back != null ? Cap(back) + "." : $"{LadderSystem.BackVotes} more votes at the count, for {LadderSystem.BackInfluence} influence; once a year")" CostIcon="public-speaker" CostText="@LadderSystem.BackInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices))" />
                             @foreach (var size in LadderSystem.CampaignSizes)
                             {
                                 /* coin behind the canvass, out of the treasury (docs/WEALTH.md, "Things worth a rich house's money") */
                                 string sz = size, fk = xid + "|" + sz; var fundNo = new FundCampaignCommand(pid, xid, sz, offices).Refusal(G.Ctx); int due = Math.Max(0, LadderSystem.CampaignCost(sz) - (LadderSystem.CampaignOf(w, xid)?.Spent ?? 0));
                                 bool paid = due == 0 && LadderSystem.CampaignOf(w, xid) != null;
-                                <Plate Label="@(paid ? Cap(LadderSystem.CampaignName(sz)) + ": paid for" : "Pay for " + LadderSystem.CampaignName(sz))" Small="true" Locked="@(fundNo != null)" Disabled="@(fundNo != null)" Tip="@(fundNo ?? FundTip(sz))" CostIcon="@(paid ? "" : "credits")" CostText="@(paid ? "" : Money.Show(due))" OnClick="() => G.Execute(new FundCampaignCommand(pid, xid, sz, offices))" data-fund-canvass="@fk" />
+                                <Plate Label="@(paid ? Cap(LadderSystem.CampaignName(sz)) + ": paid for" : "Pay for " + LadderSystem.CampaignName(sz))" Small="true" Locked="@(fundNo != null)" Disabled="@(fundNo != null)" Tip="@(fundNo ?? FundTip(w, sz))" Icon="@(fundNo == null && SenateActs.CanvassRecorded(w, sz) ? "alert" : "")" IconTone="ember" CostIcon="@(paid ? "" : "credits")" CostText="@(paid ? "" : Money.Show(due))" OnClick="() => G.Execute(new FundCampaignCommand(pid, xid, sz, offices))" data-fund-canvass="@fk" />
                             }
                             @if (x.Id == pid) { <Plate Label="Withdraw" Small="true" Tip="Take your name down from the count" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Withdraw, pid, string.Empty, offices))" /> }
                             else
@@ -161,12 +166,21 @@
                             var stands = LadderSystem.CountAsItStands(w, offices, rung, id => G.Turn!.Senate.Weight(w, id));
                             <div class="sn-note" data-count-stands="@rid" title="Heard at the capital, where one of yours standing for this office keeps a house. It is how the count would go if it were held today, and it changes as names go down and coin is spent."><Icon Name="vote" Tone="brass" Size="15" /><span>As the count stands, for @Counted.Seats(rung.Seats): @string.Join(", ", stands.Take(8).Select(x => (x.who.HouseId == house.Id ? x.who.Name + " (yours)" : x.who.Name + " of " + (w.House(x.who.HouseId)?.Name ?? "")) + " " + x.votes)).</span></div>
                         }
-                        else { <div class="sn-say ui-mute">One of the house with a house at the capital would hear how this count stands before it is held (House, Purses and the will).</div> }
+                        else if (G.Turn != null)
+                        {
+                            /* a rough forecast without a house at the capital (persona playtest, round 2, D-13); the house there buys the poll with its figures */
+                            foreach (var o in ours)
+                            {
+                                if (w.Char(o.CharacterId) is not { } ox) continue; var rough = LadderSystem.RoughForecast(w, offices, rung, ox, id => G.Turn!.Senate.Weight(w, id));
+                                <div class="sn-note @(rough.Word == "unlikely" ? "warn" : "")" data-count-rough="@rough.Word"><Icon Name="vote" Tone="@(rough.Word == "unlikely" ? "ember" : "brass")" Size="15" /><span>@rough.Says</span></div>
+                            }
+                            <div class="sn-say ui-mute">With a house at the capital you would hear the poll as it stands, with its figures (House, Purses and the will).</div>
+                        }
                     }
                     @if (myStand == null)
                     {
                         <div class="sn-acts suit-acts">
-                            <Plate Label="@("Stand for " + rung.Name.ToLowerInvariant())" Small="true" Icon="stairs-goal" Locked="@(stand != null)" Disabled="@(stand != null)" Tip="@(stand != null ? Cap(You(stand)) + "." : "Your name goes down for the next election")" CostIcon="public-speaker" CostText="@LadderSystem.StandInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Stand, pid, rid, offices))" />
+                            <Plate Label="@("Stand for " + rung.Name.ToLowerInvariant())" Small="true" Icon="stairs-goal" Locked="@(stand != null)" Disabled="@(stand != null)" Tip="@(stand != null ? Cap(You(stand)) + "." : "Your name goes down for the next election")" CostIcon="public-speaker" CostText="@LadderSystem.StandInfluence.ToString()" OnClick='() => G.AskDo("Stand for " + rung.Name.ToLowerInvariant() + "?", StandAsk.Rung(w, offices, rung), "Stand", new LadderCommand(pid, LadderCommand.Stand, pid, rid, offices))' />
                             @if (stand != null) { <span class="sn-no">@Cap(You(stand)).</span> }
                         </div>
                     }
@@ -190,7 +204,7 @@
                        var standNo = new StandForConsulCommand(pid, offices).Refusal(G.Ctx); bool consulStanding = w.HasFlag(ElectionSystem.StandFlag(house.Id)); bool forOther = consulMan != null && consulMan.Id != pid;
                        string standLabel = ElectionSystem.IsConsul(w, offices, house.Id) ? "You hold the consulship" : consulStanding ? (forOther ? consulMan!.Name + " stands for consul" : "You stand for consul") : forOther ? "Put " + consulMan!.Name + " forward for consul" : "Stand for consul"; }
                     <div class="sn-acts suit-acts" data-consul-stand="@(consulStanding ? "standing" : standNo == null ? "open" : "barred")">
-                        <Plate Label="@standLabel" Small="true" Icon="podium" Locked="@(standNo != null)" Disabled="@(standNo != null)" Tip="@(standNo != null ? Cap(standNo.TrimEnd('.')) + "." : $"{ElectionSystem.StandInfluence} influence: your bench nominates {(forOther ? consulMan!.Name : "you")}, or the house runs alone. The count is at the end of year {w.Turn + ElectionSystem.CountIn(w)}.")" CostIcon="@(consulStanding ? "" : "public-speaker")" CostText="@(consulStanding ? "" : ElectionSystem.StandInfluence.ToString())" OnClick="() => G.Execute(new StandForConsulCommand(pid, offices))" />
+                        <Plate Label="@standLabel" Small="true" Icon="podium" Locked="@(standNo != null)" Disabled="@(standNo != null)" Tip="@(standNo != null ? Cap(standNo.TrimEnd('.')) + "." : $"{ElectionSystem.StandInfluence} influence: your bench nominates {(forOther ? consulMan!.Name : "you")}, or the house runs alone. The count is at the end of year {w.Turn + ElectionSystem.CountIn(w)}.")" CostIcon="@(consulStanding ? "" : "public-speaker")" CostText="@(consulStanding ? "" : ElectionSystem.StandInfluence.ToString())" OnClick='() => G.AskDo(forOther ? "Put " + consulMan!.Name + " forward for consul?" : "Stand for consul?", StandAsk.Consul(w, offices, id => G.Turn!.Senate.Weight(w, id)), "Stand", new StandForConsulCommand(pid, offices))' />
                         @if (standNo != null && !consulStanding) { <span class="sn-no">@(Cap(standNo.TrimEnd('.')) + ".")</span> }
                     </div>
                 </div>
@@ -222,7 +236,9 @@
     };
     /// <summary>The glyph of a rung: the accounts, the works, the courts.</summary>
     private static string RungIcon(string rung) => rung switch { "quaestor" => "abacus", "aedile" => "build", "praetor" => "scales", _ => "stairs-goal" };
-    private static string FundTip(string size) => "Out of the treasury: " + LadderSystem.CampaignVotes(size) + " votes at the count in all, besides what speaking for them does." + (size == LadderSystem.Lavish ? " It goes on the record as votes bought: any house may charge them with it before a praetor, and one convicted loses the office and may not stand for " + Counted.Years(LadderSystem.BarYears) + "." : "");
+    /// <summary>What a canvass buys, and the law's risk on it as the law now stands (persona playtest, round 2, D-12: under the strict law the
+    /// handsome canvass is written down too, and the lavish forbidden).</summary>
+    private static string FundTip(World w, string size) => "Out of the treasury: " + LadderSystem.CampaignVotes(size) + " votes at the count in all, besides what speaking for them does." + (SenateActs.CanvassRecorded(w, size) ? " " + SenateActs.RecordedWarning : "");
     private static string AskDown(Character x) => $"It is {Pronoun.His(x)} name. If {Pronoun.He(x)} {Pronoun.Is(x)} loyal {Pronoun.He(x)} will take it down; if wilful {Pronoun.He(x)} will not, and either way {Pronoun.He(x)} will think less of you.";
     private static string You(string s) => s.Replace("they have laid their work down", "you have laid your work down").Replace("they have", "you have").Replace("they must", "you must").Replace("they command", "you command").Replace("they were", "you were");
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

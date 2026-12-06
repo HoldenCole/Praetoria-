@@ -225,6 +225,7 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
 | `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
 | `skimmed` (with `@role`) | what that person has kept of the house's accounts and over how long ("1,200 credits in four years") | live |
+| `damages_paid` | what a suit the house won or lost paid: all ("Damages of 1,500 credits have been paid over"), part, or nothing, for an empty treasury | live, from the last ruling |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.
 

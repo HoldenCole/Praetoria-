@@ -37,6 +37,7 @@ public static partial class LadderSystem
             TookAccounts => $"took money out of the Reach's accounts as {office} in year {d.Turn}",
             TookGift => $"took a gift to rule as {office} in year {d.Turn}" + (against.Length > 0 ? $", against {against}" : ""),
             Bribed => $"bought a praetor in year {d.Turn}",
+            BoughtElection when d.RungId == ConsulCount && against.Length > 0 => $"bought votes for {against} at the consuls' count of year {d.Turn}",
             BoughtElection => $"bought votes to be made {office} in year {d.Turn}",
             ForeignGoldSystem.Deed => ForeignGoldSystem.DeedSays(w, d),
             ReachPeace.Deed => ReachPeace.DeedSays(w, d),
@@ -132,7 +133,7 @@ public static partial class LadderSystem
         {
             // a seat won at this year's count is lost again, and said in the same line: the brief tells it in order (persona playtest round 1, H-13)
             var lost = Seat(w, who.Id) is { } sat ? offices.Rung(sat.OfficeId)?.Name.ToLowerInvariant() : null; bool fresh = Seat(w, who.Id)?.SinceTurn == w.Turn;
-            Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? "", d.Turn); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
+            Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? "", d.Turn); OfficeSystem.Barred(w, offices, who); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
             if (accused != null)
             {
                 LegitimacyBook.Move(w, accused, -ConvictLegitimacy, LegitimacyBook.Courts, "Convicted of what one of the house did in office");

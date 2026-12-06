@@ -89,7 +89,7 @@
         var a = Alerts.FromNews(w, n); var c = n.SubjectId.Length > 0 ? w.Char(n.SubjectId) : null;
         string t = n.Target ?? "";
         string kicker = c != null && c.HouseId == mine || t.StartsWith("dynasty") || t.StartsWith("you") ? "Of your house"
-            : t.StartsWith("senate:ladder") ? "In the courts" : t.StartsWith("senate") ? "In the Senate" : t.StartsWith("exchange") ? "On the Exchange"
+            : t.StartsWith(LadderSystem.CountGo) ? "In the Senate" : t.StartsWith("senate:ladder") ? "In the courts" : t.StartsWith("senate") ? "In the Senate" : t.StartsWith("exchange") ? "On the Exchange"
             : t.StartsWith("military") ? "Of the fleets" : t.StartsWith("laws") ? "Of the estates" : t.StartsWith("houses") ? "Among the houses" : "News of the Reach";
         // the picture by subject: the Senate's chamber for the Senate, the court for the estates and the courts, the bridge for the fleets
         string scene = kicker switch { "In the Senate" => "senate", "Of the estates" or "In the courts" => "court", "Of the fleets" => "bridge", "On the Exchange" => "market", "Among the houses" => "audience", _ => SceneArt.For(t, n.Text) };

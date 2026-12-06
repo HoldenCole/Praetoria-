@@ -15,6 +15,8 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public static partial class LadderSystem
 {
+    /// <summary>What the chip of a risk of being found out says on the button.</summary>
+    public const string OutOfOffice = "out of office";
     /// <summary>The chips of one choice of the player's duty or office business: empty for a duty that is not the player's.</summary>
     public static List<StakeItem> StakesOf(World w, ContentDatabase? content, OfficeBusiness b, string choice) => StakesOf(w, content?.Policies, content?.Careers, b, choice);
     /// <summary>The same with the catalogs the rules have to hand: the estates' names, and the ranks of a service.</summary>
@@ -40,6 +42,8 @@ public static partial class LadderSystem
         return parts.Count == 0 ? "" : string.Join(", ", parts.Take(max)) + (parts.Count > max ? ", and " + Counted.Word(parts.Count - max) + " more" : "");
     }
 
+    /// <summary>The label of a choice of this business: "Rule for a friend" is "Rule on the law, as a favour" where the friend has the law (D-15).</summary>
+    public static string BusinessLabel(World w, OfficeBusiness b, string choice) => choice == Friend && FriendIsRight(w, b) ? "Rule on the law, as a favour" : BusinessLabel(choice);
     /// <summary>The office's choices in the words the ladder of offices gives them (LadderPanel, the report).</summary>
     public static string BusinessLabel(string choice) => choice switch
     {
@@ -136,7 +140,7 @@ public static partial class LadderSystem
                         l.Allegiance(b.RegionId, RemitBy); l.Chair(chair, -RemitSum(b));
                         foreach (var h in w.Houses.Values.Where(h => h.Id != who.HouseId && HomeRegion(w, h.Id) == b.RegionId).OrderBy(h => h.Id, StringComparer.Ordinal)) l.Shift(h, house, 4);
                         break;
-                    case Contracts: l.Credits += ContractSum(b); l.Trust(-3); l.Chance(4, "it comes out: you are put out of office, barred for five years, and the house loses 5 legitimacy"); break;
+                    case Contracts: l.Credits += ContractSum(b); l.Trust(-3); l.Chance(4, "it comes out: you are put out of office, barred for five years, and the house loses 5 legitimacy", OutOfOffice); break;
                     case Fair: l.Trust(1); l.DutyLegit(1); Leaders(2, 2); break;
                     case Own: l.Influence += 2; Leaders(4, -3); break;
                     case Silence:
@@ -193,7 +197,7 @@ public static partial class LadderSystem
                 break;
             case Favour:
                 l.Credits += FavourSum(b); if (b.Stake > 0 && chair != null && chair.Id != who.HouseId) l.HouseCredits(chair, -Math.Min(b.Stake, Math.Max(0, chair.Treasury.Credits)));
-                l.Trust(-3); l.Chance(FavourSum(b) >= BigSum ? 3 : 4, $"it comes out: you are put out of office, barred for {BarYears} years, and the house loses 5 legitimacy");
+                l.Trust(-3); l.Chance(FavourSum(b) >= BigSum ? 3 : 4, $"it comes out: you are put out of office, barred for {BarYears} years, and the house loses 5 legitimacy", OutOfOffice);
                 break;
             case Both: l.Purse -= WorksCredits * 2; l.Lawless(b.RegionId, -ReliefBy); l.Legit(3); l.Trust(1); break;
             case Lanes: l.Purse -= WorksCredits; l.Lawless(b.RegionId, -ReliefBy); l.Trust(1); break;
@@ -219,11 +223,11 @@ public static partial class LadderSystem
                 if (win != null && lose != null) { l.HouseCredits(lose, -paid); l.HouseCredits(win, paid); }
                 l.Shift(win, house, choice == Law ? 6 : choice == Friend ? 12 : 4); l.Shift(lose, house, choice == Law ? -6 : -12);
                 if (choice == Law) { l.Trust(1); if (l.Legitimacy < 80) l.Legit(1); }
-                else if (choice == Friend) { if (!just) { l.Trust(-BentCost(b)); if (WeightOf(b) != Doubtful) l.Legit(-1); } }
+                else if (choice == Friend) { if (!just) { l.Trust(-BentCost(b)); if (WeightOf(b) != Doubtful) l.Legit(-1); } else l.Trust(-1); }
                 else
                 {
                     if (buyer == null) { l.Purse += GiftCredits; if (win != null) l.HouseCredits(win, -Math.Min(GiftCredits, Math.Max(0, win.Treasury.Credits + (lose != null ? paid : 0)))); }
-                    l.Trust(-4); l.Chance(3, $"it comes out: you are put out of office, barred for {BarYears} years, and the house loses 5 legitimacy");
+                    l.Trust(-4); l.Chance(3, $"it comes out: you are put out of office, barred for {BarYears} years, and the house loses 5 legitimacy", OutOfOffice);
                 }
                 break;
             }
@@ -301,7 +305,8 @@ public static partial class LadderSystem
             while (level < ceiling && have >= EducationSystem.Need(level)) { have -= EducationSystem.Need(level); level++; }
             levels[skill] = level; learning[skill] = level >= ceiling ? 0 : have;
         }
-        public void Chance(int oneIn, string says) => chances.Add(new StakeItem("chance", "rolling-dices", 0, $"1 in {oneIn}", $"1 in {oneIn}: {says}", false));
+        /// <summary>A risk, as its odds; <paramref name="tag"/> is the few words the chip itself says ("1 in 3: out of office").</summary>
+        public void Chance(int oneIn, string says, string tag = "") => chances.Add(new StakeItem("chance", "rolling-dices", 0, tag.Length > 0 ? $"1 in {oneIn}: {tag}" : $"1 in {oneIn}", $"1 in {oneIn}: {says}", false));
         public void Odds(int percent, string says) => chances.Add(new StakeItem("chance", "rolling-dices", 0, $"{percent}%", $"{percent} in 100 to win: {says}", percent >= 50));
         /// <summary>A junior's year done: <see cref="Served"/> and <see cref="Speak"/>, read as they would run.</summary>
         public void JuniorYear(OfficeBusiness b, bool honest)
@@ -375,7 +380,7 @@ public static partial class LadderSystem
                 faces.Add(new StakeItem("regard", "shaking-hands", d, Sign(d), who.Name + " thinks " + (d > 0 ? "better" : "worse") + " of you", d > 0, Counted.Figure(was), Counted.Figure(now), who.Id));
             }
             items.AddRange(faces.OrderByDescending(x => Math.Abs(x.Amount)).ThenBy(x => x.PersonId, StringComparer.Ordinal));
-            items.AddRange(chances);
+            items.InsertRange(0, chances);   // the risk first, on the button itself, never folded into "+N" (persona playtest, round 2, D-16)
             return items;
         }
     }

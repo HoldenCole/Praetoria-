@@ -77,6 +77,7 @@ public static partial class YearInBrief
     private static IEnumerable<BriefLine> Count(World w, ContentDatabase content, int year, string mine)
     {
         var consuls = w.ConsulCounts.Where(c => c.Turn == year).OrderByDescending(c => c.Votes).ThenBy(c => c.HouseId, StringComparer.Ordinal).ToList();
+        bool suffect = consuls.Count > 0 && consuls.All(c => c.Suffect);   // a chair left empty by a death in the term, filled for the rest of it (D-02)
         if (consuls.Count > 0)
         {
             var chosen = consuls.Where(c => c.Won).ToList(); var first = consuls.FirstOrDefault(c => !c.Won);
@@ -85,14 +86,16 @@ public static partial class YearInBrief
             int gap = first != null && chosen.Count > 0 ? chosen.Min(c => c.Votes) - first.Votes : 0;
             string left = first != null ? $"; the first left out was {first.Name}{Of(w, first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, {(gap > 0 ? Praetoria.Core.Counted.Of(gap, "vote") + " short" : "level with the last chosen")}" : "";
             string ours = stood && !won && consuls.FirstOrDefault(c => c.HouseId == mine) is { } me && me != first ? $" Your house's candidate, {me.Name}, had {Praetoria.Core.Counted.Figure(me.Votes)}, {Place(consuls.IndexOf(me) + 1)} of {Praetoria.Core.Counted.Word(consuls.Count)}." : "";
-            yield return new BriefLine(Senate, won ? "good" : "info", $"The consuls: {said}{left}.{ours}", "senate:offices", consuls.FirstOrDefault(c => c.HouseId == mine)?.CharacterId ?? "", Bold: stood, Part: TheCount);
+            yield return new BriefLine(Senate, won ? "good" : "info", $"{(suffect ? "The suffect consul, for the rest of the term" : "The consuls")}: {said}{left}.{ours}", "senate:offices", consuls.FirstOrDefault(c => c.HouseId == mine)?.CharacterId ?? "", Bold: stood, Part: TheCount);
         }
         foreach (var rung in w.Counts.Where(c => c.Turn == year).GroupBy(c => c.RungId).OrderByDescending(g => content.Offices.Rungs.ToList().FindIndex(r => r.Id == g.Key)).ThenBy(g => g.Key, StringComparer.Ordinal))
         {
             var field = rung.OrderByDescending(c => c.Votes).ThenBy(c => c.CharacterId, StringComparer.Ordinal).ToList(); var chosen = field.Where(c => c.Won).ToList();
             if (chosen.Count == 0) continue;
             var first = field.FirstOrDefault(c => !c.Won); int last = chosen.Min(c => c.Votes);
-            string name = field[0].Rung, seats = chosen.Count == 1 ? "one seat" : $"{Praetoria.Core.Counted.Of(chosen.Count, "seat")}";
+            // the rung's true seats, and those left empty when too few stood (persona playtest, round 2, D-04: "Quaestor, 2 seats" for a four-seat rung)
+            int all = content.Offices.Rung(rung.Key)?.Seats ?? chosen.Count, open = Math.Max(0, all - chosen.Count);
+            string name = field[0].Rung, seats = (all == 1 ? "one seat" : Praetoria.Core.Counted.Of(all, "seat")) + (open > 0 ? $", {Praetoria.Core.Counted.Word(open)} of them left empty for want of candidates" : "");
             string who = string.Join(", ", chosen.Take(4).Select(c => $"{c.Name}{Mark(c, mine)} {Praetoria.Core.Counted.Figure(c.Votes)}")) + (chosen.Count > 4 ? $", and {Praetoria.Core.Counted.Of(chosen.Count - 4, "other")}" : "");
             string outOf = first != null ? $" The last seat went at {Praetoria.Core.Counted.Figure(last)}; {first.Name}{Mark(first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, was {Place(field.IndexOf(first) + 1)} of {Praetoria.Core.Counted.Word(field.Count)}." : $" Nobody else stood.";
             var mineOut = field.Where(c => !c.Won && c.HouseId == mine && c != first).Select(c => $"{c.Name} of your house had {Praetoria.Core.Counted.Figure(c.Votes)}, {Place(field.IndexOf(c) + 1)}.").ToList();

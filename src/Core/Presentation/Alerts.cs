@@ -58,6 +58,7 @@ public static class Alerts
     public static Alert FromNews(World w, NewsItem n)
     {
         string t = n.Target ?? "", go = n.SubjectId.Length > 0 && t == "dynasty" ? "dynasty:tree:" + n.SubjectId : n.SubjectId.Length > 0 && t == "houses" ? "houses:" + n.SubjectId : t;
+        if (t.StartsWith(LadderSystem.CountGo, StringComparison.Ordinal)) return new Alert(Office, n.Tone == "warn" ? Danger : n.Tone == "good" ? Good : Info, Plain(n.Text), "senate:ladder");   // a count is the offices' news, not the courts' (D-26)
         string kind = t.StartsWith("dynasty") || t.StartsWith("you") || t.StartsWith("character") ? Family
             : t.StartsWith("house:household") || t.StartsWith("house:court") ? Household
             : t.StartsWith("military") || t.StartsWith("fleet") ? Fleet
@@ -162,7 +163,8 @@ public static class Alerts
         // a motion aimed at your house, one the chancellor brought to you, or a close one nobody will declare for you; one line a motion
         // (docs/QOL_PLAYTEST.md, items 1 and 2). It goes when you declare.
         foreach (var line in VotesToDeclare(w, house, m).Take(3)) Add(Vote, line.severity, line.text, "senate:chamber");
-        if (w.HasFlag("election_near")) Add(Vote, Decision, "The consuls are elected at the turn's end: stand, or see who the parties put up", "senate:consuls");
+        // said by the year being played (persona playtest, round 2, D-07: "at the turn's end" in year XIX for a count at the end of year XX)
+        if (w.HasFlag("election_near")) Add(Vote, Decision, $"The consuls are elected {(ElectionSystem.CountIn(w) <= 0 ? "at the end of this year" : ElectionSystem.CountIn(w) == 1 ? $"at the end of next year, year {w.Turn + 1}" : $"at the end of year {w.Turn + ElectionSystem.CountIn(w)}")}: stand, or see who the parties put up", "senate:consuls");
         if (w.HasFlag("consul_elected")) Add(Vote, Good, "You are elected consul", "senate:consuls");
         if (w.HasFlag("consul_lost")) Add(Vote, Info, "Your consulship has ended", "senate:consuls");
         if (w.HasFlag("vetoed_mine")) Add(Vote, Danger, "A consul has vetoed your motion", "senate:chamber");

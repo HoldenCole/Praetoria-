@@ -124,6 +124,12 @@ public static class SenateActs
         int law = Canvass(w);
         return law < 0 ? false : law > 0 ? size is LadderSystem.Handsome or LadderSystem.Lavish : size == LadderSystem.Lavish;
     }
+    /// <summary>Is coin spent on the voters in a consul's name (OrderSystem.Canvass) written on the record as votes bought? Under the strict
+    /// law, which forbids coin at elections, yes (persona playtest, round 2, D-12: "1,000 credits = one more vote's weight under a law that
+    /// forbids coin at elections, with no warning on that button").</summary>
+    public static bool CoinCanvassRecorded(World w) => Canvass(w) > 0;
+    /// <summary>The warning a canvass the law writes down carries, on every button that pays for one.</summary>
+    public static string RecordedWarning => $"It goes on the record as votes bought: any house may charge it before a praetor, and one convicted loses the office and may not stand for {Counted.Years(LadderSystem.BarYears)}.";
 
     // ---------------------------------------------------------------- forestalling
 

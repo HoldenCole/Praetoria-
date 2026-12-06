@@ -71,8 +71,8 @@
       "title": "The Governor's Seat",
       "body": "A province is offered into your keeping, a real one, with real people, real harvests, real grievances that will now have your name on them. How you govern it is the first true statement of what kind of power you intend to wield, made not in a battle or a courtroom but in the daily, unwatched arithmetic of whose interests come first.",
       "choices": {
-        "govern_justly": "Govern as though the ledger had faces. Slow, steady, loyal in crises.",
-        "govern_efficiently": "Run it like an engine. Immaculate numbers; the people become one of them.",
+        "govern_justly": "Govern as though the ledger had faces. The house pays for it, and the commons and the Senate see it done.",
+        "govern_efficiently": "Run it like an engine. Immaculate numbers that the merchants admire; the people become one of them, and resent it.",
         "govern_for_profit": "Take the opportunity everyone knows it to be. A fortune; a postponed reckoning."
       }
     },

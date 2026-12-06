@@ -230,7 +230,7 @@ public class AnswersTests
         for (int year = 0; year < 4 && LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal) == null; year++) { tc.EndTurn(); tc.BeginTurn(); }
         var bench = LadderSystem.DutyOf(w, me.Id, LadderSystem.Hearing, LadderSystem.Appeal); Assert.NotNull(bench);
         var q = tc.QuestionOf(Questions.Bench + ":" + bench!.Id)!; Assert.NotNull(q);
-        Assert.Equal(w.Turn, q.Question!.Due); Assert.Equal(LadderSystem.DutyChoices(bench.Kind), q.Question.Answers.Select(a => a.Id));
+        Assert.Equal(w.Turn, q.Question!.Due); Assert.Equal(LadderSystem.ChoicesOf(Content.Offices, bench), q.Question.Answers.Select(a => a.Id));   // a hearing's two choices that differ (persona playtest, round 2, D-15)
         Assert.All(q.Question.Answers, a => Assert.IsType<DutyCommand>(a.Command));
         var m = CourtProjection.Build(tc, Content);
         Assert.Equal(Alerts.Report + q.Question.Key, Alerts.For(w, Content, m, tc.Progression).First(a => a.Kind == Alerts.Duty && a.Text.Contains("bench")).Go);

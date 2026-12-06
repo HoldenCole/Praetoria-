@@ -1,0 +1,172 @@
+@preservewhitespace true
+@using Praetoria.Core.Commands
+@using Praetoria.Core.Systems
+@using Praetoria.Core.Presentation
+@inject GameClient G
+@* The Consul tab of the Senate window (persona playtest, round 2, D-01: "The consulship, the prize of twenty years, is a duty card with
+   three choices like the quaestor's accounts. No screen of powers, no veto, no fleet."): shown while the house holds a consulship, it
+   gathers the office on one page (docs/REPUBLIC.md, "The consul's office"). The term and the colleague; a motion of the consul's own,
+   once a year, heard first; the veto, once a term, with what each mover would think of it; the chair's word on each motion; the consul's
+   edicts; the Reach's fleet in a crisis; the terms of emergency powers when the Reach is in danger; and the year's charge, as one item. *@
+@{
+    var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!; var offices = c.Offices; var senate = G.Turn!.Senate;
+    var chair = ConsulSystem.Chair(w, offices, house.Id); var chairDef = chair != null ? offices.Def(chair.OfficeId) : null; var consul = chair != null ? w.Char(chair.CharacterId) : null;
+}
+@if (chair != null && chairDef != null && consul != null)
+{
+    var colleague = ConsulSystem.Colleague(w, offices, house.Id); int ends = ConsulSystem.TermEnds(w), left = ends - w.Turn;
+    bool me = consul.Id == pid; string you = me ? "you" : consul.Name;
+    var docket = G.Court().Senate?.Docket ?? new List<MotionCard>();
+    var ownMotion = ConsulSystem.ChairMotion(w, house.Id); bool fromChair = ConsulSystem.FromChair(w, offices, house.Id);
+    var moveNo = ProposeMotionCommand.Barred(w, house, offices);
+    bool vetoLeft = ElectionSystem.MayVeto(w, offices, house.Id); var presides = LadderSystem.Presiding(w); bool presiding = presides?.Id == pid;
+    var strikable = docket.Where(d => !d.Mine && !d.Petition).ToList();
+    var myEdicts = w.Edicts.Where(e => e.IssuerHouseId == house.Id && e.Issuer == EdictSystem.State).OrderBy(e => e.Since).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
+    var edictKinds = c.Edicts.Defs.Where(d => d.Issuer == EdictSystem.State).ToList();
+    var hullFleets = w.Fleets.Values.Where(f => f.Office).ToList(); int hulls = hullFleets.Sum(f => f.Strength); string? commands = ConsulSystem.FleetHouse(w);
+    var fleetNo = ConsulSystem.FleetRefusal(w, offices, p); string? danger = EmergencySystem.Danger(w); var em = w.Emergency;
+    var charge = w.OfficeWork.Where(b => b.HolderId == pid && b.Kind == LadderSystem.Charge && b.RungId.StartsWith("consul", StringComparison.Ordinal)).OrderByDescending(b => b.Turn).FirstOrDefault();
+    <section class="panel sn-panel consul-office" data-consul-tab="@chairDef.Id">
+        @* the term, and the colleague in the other chair *@
+        <Section Title="The term" Info="A consul sits from the count that elected them to the next count of the consuls. The other chair is the colleague's: a colleague who has divided the year's business with you leaves your motions alone, and you theirs.">
+            <Right><span>@(left == 0 ? "ends at the count at the end of this year" : $"ends at the count at the end of year {ends}, {Counted.MoreYears(left)}")</span></Right>
+            <ChildContent>
+                <div class="ui-row sn-row off-row mine" data-consul-term="@left">
+                    <div>@SenateScreen.Face(w, consul, "podium")</div>
+                    <div class="sn-rmain"><div class="ui-row-nm">@chairDef.Name</div>
+                        <div class="ui-row-sub"><b>@consul.Name</b>@($" of {house.Name} · since year {chair.SinceTurn}")</div></div>
+                    <div class="ui-cols"><span class="sn-tag mine">yours</span></div>
+                    <div></div>
+                </div>
+                @if (colleague is { } col)
+                {
+                    int regard = Opinion.Of(w, col.who.Id, pid); bool divided = col.who.Flags.Contains(ElectionSystem.DividedChar);
+                    <div class="ui-row sn-row off-row" data-consul-colleague="@col.who.Id">
+                        <div>@SenateScreen.Face(w, col.who, "podium")</div>
+                        <div class="sn-rmain"><div class="ui-row-nm">@col.def.Name</div>
+                            <div class="ui-row-sub"><b>@col.who.Name</b>@($" of {w.House(col.who.HouseId)?.Name ?? "another house"}")</div>
+                            <div class="sn-tx">@(divided ? $"{Pronoun.He(col.who)} has divided the year's business with you: you leave each other's motions alone." : $"{Pronoun.He(col.who)} has not divided the year's business with you: either of you may strike the other's motions.")</div></div>
+                        <div class="ui-cols"><span class="ui-cell" title="What @col.who.Name thinks of you"><Icon Name="heart-organ" Tone="@(regard < 0 ? "ember" : "ivory")" Size="16" /><b><RegardFig From="@col.who.Id" To="@pid" /></b><i class="fw">regard</i></span></div>
+                        <div></div>
+                    </div>
+                }
+                else { <div class="sn-note"><Icon Name="podium" Tone="ivory" Size="15" /><span>The other chair is empty@(ElectionSystem.SuffectChairs(w, offices).Count > 0 ? ": the Senate elects a suffect consul at the year's end, to sit out the term" : "").</span></div> }
+            </ChildContent>
+        </Section>
+
+        @* a motion of the consul's own, once a year: heard first, and no place on the docket *@
+        <Section Title="A motion of your own" Info="Once a year a consul moves a motion from the chair: it takes no place on the docket, so it is moved even when the docket is full, and it is heard first. It is voted at the end of next year, like any other motion.">
+            @if (ownMotion != null)
+            {
+                <div class="sn-done" data-consul-motion="moved"><Icon Name="check" Tone="good" Size="14" /><span>You have moved this year's motion from the chair: @senate.Describe(w, ownMotion) It is heard first.</span></div>
+            }
+            else if (fromChair)
+            {
+                <div class="sn-note" data-consul-motion="open"><Icon Name="scroll-quill" Tone="brass" Size="15" /><span>The next motion you move this year is moved from the chair: heard first, and it takes no place on the docket.@(moveNo != null ? " " + Cap(moveNo) + "." : "")</span>
+                    <Link Label="Write it under Motions" Tip="The motions your house may move, each with its cost" OnClick='() => OnGo.InvokeAsync("senate:move")' /></div>
+            }
+            else { <div class="sn-done"><Icon Name="hourglass" Tone="ivory" Size="14" /><span>The chair's motion for this year is spent.</span></div> }
+        </Section>
+
+        @* the veto, once a term, with what each mover would think of it *@
+        <Section Title="The veto" Count="@(strikable.Count > 0 ? strikable.Count.ToString() : "")" Info="@($"A consul may strike one motion from the docket a term, before it is voted; never the house's own. The head of the house that moved it thinks {ConsulSystem.VetoRegard:+0;−0;0} of you for it. While emergency powers run, the holder strikes one a year and the other consul none.")"
+                 IsEmpty="@(strikable.Count == 0)" EmptyIcon="close" EmptyLine="Nothing on the docket that the veto could strike.">
+            <Right><span>@(vetoLeft ? "unspent this term" : em != null && em.HouseId != house.Id ? "set aside by the emergency powers" : "spent")</span></Right>
+            <ChildContent>
+                @foreach (var mo in strikable)
+                {
+                    var motion = w.Motions.FirstOrDefault(x => x.Id == mo.Id); if (motion == null) continue; string cost = ConsulSystem.VetoSays(w, motion); string mid = mo.Id;
+                    var forNo = LadderSystem.ChairRefusal(w, p, motion, LadderSystem.SpeakFor); var againstNo = LadderSystem.ChairRefusal(w, p, motion, LadderSystem.SpeakAgainst);
+                    <div class="ui-row sn-row" data-consul-veto="@mid">
+                        <div><Icon Name="@SenateScreen.KindIcon(mo.KindId)" Tone="ivory" Size="22" /></div>
+                        <div class="sn-rmain"><div class="ui-row-nm">@mo.KindName@(mo.TargetName != null ? " · " + mo.TargetName : "")</div>
+                            <div class="ui-row-sub">moved by @mo.ProposerName · for @mo.ForWeight, against @mo.AgainstWeight as the benches lean</div>
+                            @if (cost.Length > 0) { <div class="sn-tx ui-dim">Struck: @cost.</div> }
+                            <div class="sn-acts">
+                                <Plate Label="Veto" Small="true" Icon="close" Class="sn-veto" Locked="@(mo.VetoRefusal != null)" Disabled="@(mo.VetoRefusal != null)" Tip="@(mo.VetoRefusal is { } vno ? Cap(vno) + "." : "Struck from the docket before it is voted, once a term." + (cost.Length > 0 ? " " + Cap(cost) + "." : ""))"
+                                       OnClick='() => G.AskDo("Veto this motion?", mo.Text + " It is struck from the docket and cannot be moved again this term. A consul has one veto a term: this spends yours." + (cost.Length > 0 ? " " + Cap(cost) + "." : ""), "Veto it", new VetoCommand(pid, mid, offices, senate))' />
+                                @if (presiding)
+                                {
+                                    <Plate Label="Speak for it from the chair" Small="true" Icon="public-speaker" Locked="@(forNo != null)" Disabled="@(forNo != null)" Tip="@(forNo != null ? Cap(forNo) + "." : "As presiding consul: the houses lean with the chair. Once a year.")" OnClick="() => G.Execute(new ChairCommand(pid, mid, LadderSystem.SpeakFor, senate))" />
+                                    <Plate Label="Speak against it" Small="true" Icon="public-speaker" Locked="@(againstNo != null)" Disabled="@(againstNo != null)" Tip="@(againstNo != null ? Cap(againstNo) + "." : "As presiding consul: the houses lean with the chair. Once a year.")" OnClick="() => G.Execute(new ChairCommand(pid, mid, LadderSystem.SpeakAgainst, senate))" />
+                                }
+                            </div>
+                        </div>
+                        <div></div><div></div>
+                    </div>
+                }
+                @if (!presiding) { <div class="sn-say">@(presides != null ? $"{presides.Name} presides over the Senate this year: the chair's word on a motion is {Pronoun.His(presides)}." : "No consul presides this year.")</div> }
+            </ChildContent>
+        </Section>
+
+        @* the consul's edicts: those in force, and the kinds a consul may decree, on Laws › Edicts *@
+        <Section Title="Your edicts" Count="@(myEdicts.Count > 0 ? myEdicts.Count.ToString() : "")" Info="A consul decrees for the whole Reach on the consul's own authority, without a vote: each edict for a few years, and the Senate may move to annul it. They are issued under Laws, Edicts.">
+            <ChildContent>
+                @foreach (var e in myEdicts) { <div class="sn-note"><Icon Name="scroll-quill" Tone="brass" Size="15" /><span>@EdictSystem.Title(w, e), in force until year @e.Until.</span></div> }
+                <div class="sn-say">@(edictKinds.Count > 0 ? $"A consul may decree {string.Join(", ", edictKinds.Take(4).Select(d => EdictSystem.Lower(d.Name)))}{(edictKinds.Count > 4 ? ", and more" : "")}." : "A consul has no edicts in this age.") <Link Label="Laws, Edicts" Tip="The edicts in force, and what you may decree" OnClick='() => OnGo.InvokeAsync("laws:edicts")' /></div>
+            </ChildContent>
+        </Section>
+
+        @* the Reach's fleet in a crisis *@
+        <Section Title="The Reach's fleet" Info="The office hulls are the Reach's own squadron, under the Admiral's colours or, with no Admiral, the chair's. While the Reach is in a danger that would move the Senate to emergency powers, a consul may take command of them for a year: they sail and fight in the coming year under your colours.">
+            <Right><span>@Counted.OfficeHulls(hulls)</span></Right>
+            <ChildContent>
+                <div class="sn-note" data-consul-fleet="@(commands == house.Id ? "mine" : "other")"><Icon Name="fleet" Tone="@(commands == house.Id ? "brass" : "ivory")" Size="15" />
+                    <span>@(commands == house.Id ? (em is { Terms: ConsulSystem.Wide } && em.HouseId == house.Id ? $"You command the office hulls while the emergency powers run, to year {em.Until}." : "You command the office hulls for the year: they return to the Admiral or the chair at the end of next year's session.")
+                        : hullFleets.Count == 0 ? "The Reach has no office hulls." : $"They sail under the colours of {w.House(hullFleets[0].OwnerId)?.Name ?? "the chair"}.")@(danger == null ? " The Reach is in no danger that would give a consul its fleet." : $" The Reach is in danger: {danger}.")</span></div>
+                @if (commands != house.Id)
+                {
+                    <div class="sn-acts"><Plate Label="Take command for the year" Small="true" Icon="fleet" Locked="@(fleetNo != null)" Disabled="@(fleetNo != null)" Tip="@(fleetNo != null ? Cap(fleetNo) + "." : $"{Cap(Counted.OfficeHulls(hulls))} under your colours for the year, as the Admiral's office has them. Free.")"
+                                                  OnClick="() => AskFleet(pid, hulls, danger, offices)" /></div>
+                }
+            </ChildContent>
+        </Section>
+
+        @* the emergency's terms, when the Reach is in danger *@
+        @if (em != null)
+        {
+            <Section Title="Emergency powers" Info="The Senate's emergency powers, while one consul holds them. They are laid down, renewed or asked for life under Offices.">
+                <div class="sn-note"><Icon Name="crisis" Tone="ember" Size="15" /><span>@(w.Char(em.HolderId)?.Name ?? "A consul") of @(w.House(em.HouseId)?.Name) holds them, to year @em.Until, on @(ConsulSystem.TermsName(em.Terms.Length > 0 ? em.Terms : ConsulSystem.Custom).ToLowerInvariant()): @ConsulSystem.TermsSays(em.Terms.Length > 0 ? em.Terms : ConsulSystem.Custom)</span>
+                    <Link Label="Offices" Tip="The consulship and the emergency powers" OnClick='() => OnGo.InvokeAsync("senate:offices")' /></div>
+            </Section>
+        }
+        else if (danger != null)
+        {
+            string named = ConsulSystem.TermsOf(w, house.Id); bool hasNamed = ConsulSystem.Named(w, house.Id); var askNo = new ProposeMotionCommand(pid, "emergency", house.Id, senate).Refusal(G.Ctx);
+            <Section Title="The emergency's terms" Info="When the Reach is in danger the Senate may be asked to give a consul its emergency powers. The consul names the terms: how long they run, who commands the office hulls, and what the Senate keeps. The houses grant short terms more readily than wide ones.">
+                <Right><span>the Reach is in danger: @danger</span></Right>
+                <ChildContent>
+                    <div class="consul-terms" role="radiogroup" aria-label="The terms of emergency powers">
+                        @foreach (var t in ConsulSystem.AllTerms)
+                        {
+                            string term = t; var no = ConsulSystem.TermsRefusal(w, offices, p, term); bool on = hasNamed ? named == term : term == ConsulSystem.Custom;
+                            <PickTile Small="true" Kind="terms" Icon="@(term == ConsulSystem.Narrow ? "scales" : term == ConsulSystem.Wide ? "fleet" : "scroll-unfurled")" Label="@ConsulSystem.TermsName(term)" Note="@ConsulSystem.TermsSays(term)" On="@on" Locked="@(no != null && !on)"
+                                      Tip="@(no != null && !on ? Cap(no) + "." : ConsulSystem.TermsSays(term))" OnClick="() => { if (!on) G.Execute(new EmergencyTermsCommand(pid, term, offices)); }" />
+                        }
+                    </div>
+                    <div class="sn-acts"><Plate Label="Ask the Senate for them" Small="true" Icon="crisis" Locked="@(askNo != null)" Disabled="@(askNo != null)" Tip="@(askNo != null ? Cap(askNo) + "." : "Move it before the Senate, on the terms you have named. The graver the danger the readier it is; a consul it fears is refused.")"
+                                                  OnClick='() => G.AskDo("Ask for emergency powers?", $"The Senate is asked to give you its emergency powers, on {ConsulSystem.TermsName(named).ToLowerInvariant()}: {ConsulSystem.TermsSays(named)}", "Move it", new ProposeMotionCommand(pid, "emergency", house.Id, senate))' /></div>
+                </ChildContent>
+            </Section>
+        }
+
+        @* the year's charge of the office, as one item of the tab *@
+        <Section Title="The year's charge" Info="What the consulship asks of you each year: the magistrates, the Reach's own fleet and your bench. It is decided under Duties, once a year.">
+            @if (charge != null && charge.Choice.Length == 0)
+            {
+                <div class="sn-note warn" data-consul-charge="open"><Icon Name="tied-scroll" Tone="brass" Size="15" /><span>Your charge as @chairDef.Name.ToLowerInvariant() waits for this year.</span>
+                    <Link Label="Decide it under Duties" Tip="The year's duties" OnClick='() => OnGo.InvokeAsync("senate:duties")' /></div>
+            }
+            else if (charge != null) { <div class="sn-done" data-consul-charge="done"><Icon Name="check" Tone="good" Size="14" /><span>The year's charge is carried: @LadderSystem.DutyLabel(charge.Choice).</span></div> }
+            else { <div class="sn-done"><Icon Name="hourglass" Tone="ivory" Size="14" /><span>The charge comes with the year's business.</span></div> }
+        </Section>
+    </section>
+}
+else { <EmptyState Icon="podium-winner" Text="Your house holds no consulship." /> }
+
+@code {
+    [Parameter] public EventCallback<string> OnGo { get; set; }
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private void AskFleet(string pid, int hulls, string? danger, Praetoria.Core.Data.OfficeCatalog offices) =>
+        G.AskDo("Take command of the Reach's fleet?", $"{Cap(Counted.OfficeHulls(hulls))} sail under your colours for the year{(danger != null ? ", against " + danger : "")}. They return to the Admiral or the chair at the end of next year's session.", "Take command", new ConsulFleetCommand(pid, offices));
+}

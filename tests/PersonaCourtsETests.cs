@@ -195,7 +195,7 @@ public class PersonaCourtsETests
         var told = w.News.Skip(news).ToList();
         Assert.Contains(told, n => n.Text.StartsWith("The Reach has elected its magistrates:", StringComparison.Ordinal) || n.Text.StartsWith("The Reach has held its election", StringComparison.Ordinal));
         Assert.Null(LadderSystem.Seat(w, kin.Id)); Assert.Null(LadderSystem.Seat(w, me.Id));   // neither stood
-        Assert.Contains(told, n => n.Text == "Test kin's term as praetor is over, and he sits no more." && n.Target == "senate:ladder");
+        Assert.Contains(told, n => n.Text == "Test kin's term as praetor is over, and he sits no more." && n.Target == LadderSystem.CountGo);   // the news of a count is filed with the offices, not the courts (round 2, D-26)
         Assert.Contains(told, n => n.Text == "Your term as quaestor is over, and you sit no more.");
         Assert.All(told, n => Assert.DoesNotContain("1 seats", n.Text));
     }

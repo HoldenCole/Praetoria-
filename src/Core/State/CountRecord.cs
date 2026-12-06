@@ -12,4 +12,6 @@ public sealed class CountRecord
     public string HouseId { get; set; } = "";
     public int Votes { get; set; }
     public bool Won { get; set; }
+    /// <summary>A count for a consul's chair left empty by a death in the term (persona playtest, round 2, D-02): the suffect consul's.</summary>
+    public bool Suffect { get; set; }
 }

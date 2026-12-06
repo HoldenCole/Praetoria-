@@ -49,6 +49,7 @@
     /// <summary>The ramp a stake's glyph takes (docs/VISUAL_SYSTEM.md 8.3): the goods by their own, strain and war ember, a step up green.</summary>
     public static string ToneOf(StakeItem it) => it.Kind switch
     {
+        "chance" => it.Good ? "ivory" : "ember", /* a risk, red beside the gain it rides with (D-16) */
         "stress" or "war" or "death" or "left" => "ember", "career" or "peace" or "rank" or "joined" or "marriage" => it.Good ? "good" : "ember", "claim" or "purse" => "brass",
         "resource:credits" or "resource:coin" => "brass", "resource:materials" or "resource:exotics" or "resource:helium3" => "steel", "resource:isotopes" => "ember",
         _ => "ivory"

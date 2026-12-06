@@ -103,7 +103,7 @@ public static partial class LadderSystem
             Presentation.TurnStages.Note(w, w.House(winner), $"{on}, from {w.House(loser)?.Name ?? "another house"}", sum);
             Presentation.TurnStages.Note(w, w.House(loser), $"{on}, to {w.House(winner)?.Name ?? "another house"}", -sum);
         }
-        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind, Stake = b != null && kind == "suit" ? StakeOf(b) : 0 });
+        w.Judgments.Add(new JudgmentRecord { Turn = w.Turn, Judge = judge, WinnerId = winner, LoserId = loser, Sum = sum, Set = Math.Max(set, sum), Matter = b != null ? MatterOf(b) : "", How = how, Kind = kind, Stake = b != null && kind == "suit" ? StakeOf(b) : 0, PlaintiffId = b != null && kind == "suit" ? PlaintiffOf(w, b) : "" });
         if (w.Judgments.Count > 40) w.Judgments.RemoveRange(0, w.Judgments.Count - 40);
     }
 
@@ -122,7 +122,10 @@ public static partial class LadderSystem
     }
     /// <summary>Terms are half of what turned on the suit, said with the whole of it, counter-suit and all: ", at half of the 1,000 credits
     /// that turned on the suit" (persona playtest round 1, H-15); "" for a finding, or a ruling kept before the stake was written down.</summary>
-    public static string TermsHalf(JudgmentRecord j) => OnTerms(j) && j.Stake > 0 ? $", at half of the {Money.Credits(j.Stake)} that turned on the suit" : "";
+    public static string TermsHalf(JudgmentRecord j) => OnTerms(j) && j.Stake > 0 ? $", at {HalfWord(j.Stake)} of the {Money.Credits(j.Stake)} that turned on the suit" : "";
+    /// <summary>"half", or "about half" where the books' hundreds do not halve (persona playtest, round 2, D-21: "at half of the 500
+    /// credits ... paid 200").</summary>
+    public static string HalfWord(int stake) => stake % 2 == 0 ? "half" : "about half";
     /// <summary>What a house pays now of a sum it owes: all of it, or what its treasury holds if that is less (persona playtest E1).</summary>
     public static int Payable(House? payer, int sum) => Math.Min(sum, Math.Max(0, payer?.Treasury.Credits ?? 0));
     /// <summary>A sum paid, in words, and why when it is less than was owed: "500 credits", "200 credits of the 500 owed, for its treasury
@@ -175,7 +178,7 @@ public static partial class LadderSystem
         int asked = TermsAsked(b), half = Payable(wrong, asked);
         if (wrong != null && right != null) { wrong.Treasury.Credits -= half; right.Treasury.Credits += half; }
         b.Choice = SettledOut; b.WinnerId = b.RightId; Shift(w, other, house, 4, RegardBook.Suit);
-        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard, at half of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
+        w.Log($"{house.Name} and {other?.Name} come to terms over {MatterOf(b)} before it is heard, at {HalfWord(StakeOf(b))} of the {Money.Credits(StakeOf(b))} that turned on it. {wrong?.Name} pays {PaidOf(half, asked)}, and the suit is withdrawn.");
         Judged(w, "", b.RightId, wrong?.Id ?? "", half, b, HousesTermsHow, set: asked);
     }
 
@@ -202,12 +205,25 @@ public static partial class LadderSystem
         return (last != null ? new[] { last }.Concat(all.Where(x => x.Id != last.Id)) : all).Take(count).ToList();
     }
     /// <summary>What sending this advocate would do, in words, for the docket.</summary>
+    /// <summary>What a pleader would do in this suit, said for the praetor who will hear it (persona playtest, round 2, D-23: "would need 8 to
+    /// keep a partial praetor to the law" before a praetor neither upright nor for sale, who would have ruled on the law): the two pleaders'
+    /// law and oratory, whether it turns doubtful law, and whether this praetor would bend at all.</summary>
     public static string PleadSays(World w, OfficeBusiness b, Character advocate)
     {
-        string other = OtherIn(b, advocate.HouseId); int ours = Craft(advocate), theirs = Craft(Advocate(w, other));
-        string turn = WeightOf(b) == Doubtful && b.RightId == other ? (ours >= theirs + AdvocateEdge ? "would turn the doubtful law your way" : $"would need {theirs + AdvocateEdge} to turn the doubtful law (their best has {theirs})") : "";
-        string hold = b.RightId == advocate.HouseId ? (ours >= AdvocateHolds ? "keeps the praetor to the law" : $"would need {AdvocateHolds} to keep a partial praetor to the law") : "";
-        string says = string.Join("; ", new[] { turn, hold }.Where(x => x.Length > 0));
-        return $"law and oratory {ours}" + (says.Length > 0 ? ": " + says : ": the law is plain enough that pleading will not move it");
+        string mine = advocate.HouseId, other = OtherIn(b, mine), otherName = w.House(other)?.Name ?? "the other house"; int ours = PleaderCraft(w, mine, advocate), theirs = Craft(Advocate(w, other));
+        string turn = WeightOf(b) == Doubtful && b.RightId == other ? (ours >= theirs + AdvocateEdge ? "would turn the doubtful law your way" : $"would need {theirs + AdvocateEdge} to turn the doubtful law") : "";
+        // what this praetor is inclined to, read as the hearing would read it, with the law where the pleading would leave it
+        var judge = JudgeOf(w, b); string? hold = null;
+        if (b.RightId == mine || turn.StartsWith("would turn", StringComparison.Ordinal))
+        {
+            string lean = judge == null ? Law : Inclination(w, judge, b), who = judge?.Name ?? "the praetor";
+            string? leansTo = judge == null ? null : lean == Friend ? TieWinner(w, b, judge) ?? FriendOf(w, b, w.House(judge.HouseId)) : lean == Gift ? BoughtWinner(w, b, judge) ?? RicherOf(w, b) : null;
+            hold = lean == Law || leansTo == mine ? $"{who} would rule on the law as it stands, so the pleading holds nothing more"
+                : lean == Gift && BoughtWinner(w, b, judge!) != null ? $"{who} has been paid, and no pleading holds a bought praetor"
+                : ours >= AdvocateHolds ? $"keeps {who}, who leans to {w.House(leansTo ?? other)?.Name ?? otherName}, to the law"
+                : $"would need {AdvocateHolds} to keep {who}, who leans to {w.House(leansTo ?? other)?.Name ?? otherName}, to the law";
+        }
+        string says = string.Join("; ", new[] { turn, hold ?? "" }.Where(x => x.Length > 0));
+        return $"law and oratory {ours} against {otherName}'s {theirs}" + (says.Length > 0 ? ": " + says : ": the law is plain enough that pleading will not move it");
     }
 }

@@ -120,7 +120,7 @@
                 <div class="sn-tx">@benchSays</div>
                 <div class="sn-duty-choices">
                 @{ int bn = 0; }
-                @foreach (var choice in LadderSystem.DutyChoices(bench.Kind))
+                @foreach (var choice in LadderSystem.ChoicesOf(G.Content!.Offices, bench))
                 {
                     string ch = choice; bn++; string kind = bench.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, bench, ch);
                     @Bar(bn, ch, no, tip, Kept(kind) == ch, () => Decide(kind, ch), Stakes(bench, ch))

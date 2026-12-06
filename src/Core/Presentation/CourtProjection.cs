@@ -861,12 +861,18 @@ public static class CourtProjection
             Func<string, int> wt = id => senate.Weight(w, id);
             var noms = ElectionSystem.Nominees(w, senate.Offices, wt); var tally = ElectionSystem.Tally(w, senate.Offices, wt, noms);
             election = new ElectionCard(ElectionSystem.CountIn(w), ElectionSystem.ConsulOffices(senate.Offices).First().TermTurns,
-                noms.Select(n => { var f = n.partyId != null ? w.Factions.FirstOrDefault(x => x.Id == n.partyId) : null; var nh = w.House(n.houseId); return (f?.Name ?? "independent", f?.Accent ?? "#C9D1DC", n.houseId, nh?.Name ?? n.houseId, nh?.AccentColor ?? "#888", tally.GetValueOrDefault(n.houseId)); }).OrderByDescending(x => x.Item6).ToList(),
+                noms.Select(n =>
+                {
+                    // a house standing alone is still of its bench (persona playtest, round 2, D-11: "House Corvan for independent", of the Optimates)
+                    var f = n.partyId != null ? w.Factions.FirstOrDefault(x => x.Id == n.partyId) : FactionSystem.Of(w, n.houseId); var nh = w.House(n.houseId);
+                    string party = f == null ? "independent" : n.partyId == null && noms.Any(o => o.partyId == f.Id) ? f.Name + ", standing apart from its nominee" : f.Name;
+                    return (party, f?.Accent is { Length: > 0 } fa ? fa : "#C9D1DC", n.houseId, nh?.Name ?? n.houseId, nh?.AccentColor ?? "#888", tally.GetValueOrDefault(n.houseId));
+                }).OrderByDescending(x => x.Item6).ToList(),
                 w.HasFlag(ElectionSystem.StandFlag(house.Id)), new StandForConsulCommand(p.Id, senate.Offices).Refusal(ctx), ElectionSystem.IsConsul(w, senate.Offices, house.Id), ElectionSystem.MayVeto(w, senate.Offices, house.Id));
         }
         return new SenateCard(docket, history, proposals, senate.Weight(w, house.Id), total, senate.MayPropose(w, house.Id), SenateSystem.Embargoed(w, house.Id), Math.Max(0, w.Counter("embargo:" + house.Id) - w.Turn), offices,
             factions, new FoundFactionCommand(p.Id).Refusal(ctx), new LeaveFactionCommand(p.Id).Refusal(ctx), FoundFactionCommand.Followers(w, house.Id).Count, election,
-            ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house));
+            ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house, senate.Offices));
     }
 
     /// <summary>Battles about to be joined, the campaign, and the protagonist's own command style (docs/MILITARY.md).</summary>

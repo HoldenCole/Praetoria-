@@ -25,7 +25,7 @@ public static class Consulship
         int term = defs[0].TermTurns > 0 ? defs[0].TermTurns : ElectionSystem.Every;
         string every = $"Two consuls are elected every {Counted.Years(term)}, by the weight of the houses that vote for them.";
         if (ElectionSystem.IsConsul(w, offices, houseId)) return ("You hold the consulship", every);
-        if (w.Emergency != null) return ("No election while the powers run", $"{every} No election is held while a consul holds emergency powers: one that falls due is held the year after they are laid down.");
+        if (w.Emergency is { } em && em.Terms != ConsulSystem.Narrow) return ("No election while the powers run", $"{every} No election is held while a consul holds emergency powers: one that falls due is held the year after they are laid down.");
         int n = ElectionSystem.CountIn(w);
         if (w.Counter(ElectionSystem.OwedKey) > 0) n = 0;
         return (n == 0 ? "Consuls elected this year" : n == 1 ? "Consuls elected next year" : $"Consuls elected in {Counted.Years(n)}", every);

@@ -24,4 +24,7 @@ public sealed class EmergencyPowers
     public bool SkippedElection { get; set; }
     /// <summary>An election of the magistrates below the consulship fell due while they ran, and was not held.</summary>
     public bool SkippedLadder { get; set; }
+    /// <summary>The terms the consul named when they were asked for (ConsulSystem): "narrow" (two years; the Senate keeps its elections
+    /// and its purse), "wide" (four years; the holder commands the office hulls), or "" for the custom.</summary>
+    public string Terms { get; set; } = "";
 }
