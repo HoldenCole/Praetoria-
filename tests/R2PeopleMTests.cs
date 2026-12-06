@@ -377,4 +377,30 @@ public class R2PeopleMTests
         Assert.All(lines.Take(i), l => Assert.True(Math.Abs(l.Amount) >= Math.Abs(named.Amount)));
         Assert.Equal(Opinion.Of(w, marius.Id, me.Id), lines.Sum(l => l.Amount));
     }
+
+    // ---------------- M-13: a chip says what a choice will really do; each answer buys something of its own ----------------
+
+    [Fact]
+    public void A_strain_chip_is_capped_at_what_you_have_and_going_away_together_buys_what_sharing_the_weight_does_not()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var spouse = DynastySystem.Spouse(w, me); if (spouse == null) { var sp = Person(w, Other(w, mine), "the_spouse", me.Sex == "female" ? "male" : "female", 35); CourtshipSystem.Wed(w, me, sp, CourtshipSystem.Love, log: false); spouse = sp; }
+        Assert.NotNull(spouse);
+        me.Stress = 7; mine.Treasury.Credits = 5000;
+        var ectx = new EvalContext(w, new Binding(me.Id).With("spouse", spouse!.Id), TestContent.Rng(), Content);
+        var ev = Content.Event("a_marriage_of_two_minds")!;
+        var share = ChoiceStakes.Items(ev.Choice("share_the_weight")!, ectx, me);
+        var strain = share.Single(i => i.Kind == "stress");
+        Assert.Equal(-7, strain.Amount); Assert.Equal("−7", strain.Figure); Assert.Equal("0", strain.After);
+        Assert.Equal("strain, all you have", ChipLines.Beside(w, strain));
+        Assert.Contains("strain −7, all you have", ChoiceStakes.Of(ev.Choice("share_the_weight")!, ectx, me));
+        // going away buys the marriage's warmth and the spouse's regard, which sharing the weight does not
+        var away = ChoiceStakes.Items(ev.Choice("go_away_together")!, ectx, me);
+        Assert.Contains(away, i => i.Kind == "warmth" && i.PersonId == spouse.Id && i.Amount > 0);
+        Assert.Contains(away, i => i.Kind == "regard" && i.PersonId == spouse.Id && i.Amount > 0);
+        Assert.DoesNotContain(share, i => i.Kind is "warmth" or "regard");
+        // a strain that has room takes the whole figure
+        me.Stress = 50; var whole = ChoiceStakes.Items(ev.Choice("share_the_weight")!, ectx, me).Single(i => i.Kind == "stress");
+        Assert.Equal("−12", whole.Figure); Assert.Equal("strain", ChipLines.Beside(w, whole));
+    }
 }

@@ -12,6 +12,15 @@ namespace Praetoria.Core.Presentation;
 public static class ChoiceStakes
 {
     private static string Signed(int n) => (n > 0 ? "+" : "−") + Math.Abs(n);
+    /// <summary>What a change to a figure held between <paramref name="lo"/> and <paramref name="hi"/> will really move it by, and the chip's
+    /// figure: "−12", or "−7, all you have" where there is only 7 to take, or "+3, to the most" where it would pass the top.</summary>
+    public static (int by, string figure) Capped(int delta, int now, int lo, int hi)
+    {
+        int by = Math.Clamp(now + delta, lo, hi) - now;
+        if (by == delta) return (by, Signed(delta));
+        if (by == 0) return (0, delta < 0 ? "0, none to take" : "0, at the most already");
+        return (by, Signed(by) + (delta < 0 ? ", all you have" : ", to the most"));
+    }
     private const string EstatePrefix = "estate_offset:";
     private static string Op(CompareOp op) => op.ToString().ToLowerInvariant() switch { "gte" or "ge" => "at least", "gt" => "more than", "lte" or "le" => "at most", "lt" => "less than", "eq" => "exactly", "neq" or "ne" => "not", _ => "at least" };
 
@@ -74,8 +83,8 @@ public static class ChoiceStakes
         long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
         var money = Resource.All.Where(k => k != Resource.Credits && sums.GetValueOrDefault(k) != 0).Select(k => (sums[k] > 0 ? "+" : "−") + Money.Of(k, Math.Abs(sums[k])) + " " + Resource.Label(k)).ToList();
         if (creditsExact != 0) money.Insert(0, (creditsExact > 0 ? "+" : "−") + Money.Coin(Math.Abs(creditsExact)));
-        if (legit != 0) money.Add("legitimacy " + Signed(legit));
-        if (stress != 0) money.Add("strain " + Signed(stress));
+        if (legit != 0) money.Add("legitimacy " + Capped(legit, ctx.World.House(player.HouseId)?.Legitimacy ?? 0, 0, 100).figure);
+        if (stress != 0) money.Add("strain " + Capped(stress, player.Stress, 0, 100).figure);
         return string.Join(" · ", money.Concat(parts));
     }
 
@@ -151,6 +160,13 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
+                // the warmth of your own marriage, on your spouse's face (M-13: "Go away together" bought a warmth no chip showed)
+                case MarriageEffect me when me.Warmth != 0 && Me(me.Role) && ctx.World.MarriageOf(player.Id) is { } wed && ctx.World.Char(wed.Other(player.Id)) is { } spouse:
+                {
+                    int now = wed.Warmth, after = Math.Clamp(now + me.Warmth, 0, 100), by = after - now;
+                    if (by != 0) other.Add(new StakeItem("warmth", "marriage", by, Signed(by), $"Your marriage to {spouse.Name} the {(by > 0 ? "warmer" : "colder")}", by > 0, now.ToString(), after.ToString(), spouse.Id));
+                    break;
+                }
                 // one caught stealing who leaves the house's service: the post stands empty (the persona playtest, round 2, M-03)
                 case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id:
                     other.Add(new StakeItem("post", "office-chair", 0, "Leaves", $"{gone.Name} leaves your service: the post stands empty", false, PersonId: gone.Id)); break;
@@ -180,8 +196,10 @@ public static class ChoiceStakes
             string fig = (d > 0 ? "+" : "−") + Money.Of(k, Math.Abs(d));
             items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
         }
-        if (legit != 0) { int now = house?.Legitimacy ?? 0; items.Add(new StakeItem("legitimacy", "legitimacy", legit, Signed(legit), "Legitimacy " + Signed(legit), legit > 0, now.ToString(), Math.Clamp(now + legit, 0, 100).ToString())); }
-        if (stress != 0) items.Add(new StakeItem("stress", "brain", stress, Signed(stress), "Strain " + Signed(stress), stress < 0, player.Stress.ToString(), Math.Clamp(player.Stress + stress, 0, 100).ToString()));
+        // what the choice will really do, held where the figure is held: "−7, all you have" of a strain of 7 that −12 would take below nought
+        // (the persona playtest, round 2, M-13: the button promised −12 strain and the result said −7)
+        if (legit != 0) { int now = house?.Legitimacy ?? 0; var (by, fig) = Capped(legit, now, 0, 100); items.Add(new StakeItem("legitimacy", "legitimacy", by, by == 0 ? "0" : Signed(by), "Legitimacy " + fig, legit > 0, now.ToString(), (now + by).ToString())); }
+        if (stress != 0) { var (by, fig) = Capped(stress, player.Stress, 0, 100); items.Add(new StakeItem("stress", "brain", by, by == 0 ? "0" : Signed(by), "Strain " + fig, stress < 0, player.Stress.ToString(), (player.Stress + by).ToString())); }
         items.AddRange(skills); items.AddRange(other); items.AddRange(regard);
         return items;
     }

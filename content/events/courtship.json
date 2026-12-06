@@ -914,6 +914,12 @@
               "warmth": 6
             },
             {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 10
+            },
+            {
               "type": "adjustStress",
               "role": "self",
               "delta": -8
