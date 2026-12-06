@@ -66,8 +66,8 @@
       "body": "The boarding parties have done their work and enemy hulls ride under {self.house}'s guard, crews under hatches. The prize-master wants to know what they are for.",
       "choices": {
         "keep_the_prizes": "Keep them under the house's colours.",
-        "sell_them": "Sell them to the yards (800 credits).",
-        "return_them_for_ransom": "Ransom hulls and crews back (500 credits)."
+        "sell_them": "Sell them to the yards (+800 credits).",
+        "return_them_for_ransom": "Ransom hulls and crews back (+500 credits)."
       }
     },
     {

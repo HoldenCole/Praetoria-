@@ -26,7 +26,7 @@ public static class Borrowing
         // a build: what is still to pay on the dearest thing it has begun
         var build = w.Projects.Where(p => p.OwnerId == h.Id && p.CompanyId.Length == 0 && !p.Paused)
             .Select(p => (p, left: Math.Max(0, p.Cost.Credits - p.Paid.Credits))).Where(x => x.left > have).OrderByDescending(x => x.left).ThenBy(x => x.p.Id, StringComparer.Ordinal).FirstOrDefault();
-        if (build.p != null) return new LoanWant(h.Id, h.Name, SumFor(build.left - have), $"to finish its {Lower(build.p.Name)}");
+        if (build.p != null) return new LoanWant(h.Id, h.Name, SumFor(build.left - have), $"to finish its {Counted.Bare(Lower(build.p.Name))}");
         // a war: its fleets' keep for two years
         if (w.Wars.FirstOrDefault(x => x.Involves(h.Id)) is { } war)
         {

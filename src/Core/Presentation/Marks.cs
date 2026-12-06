@@ -218,16 +218,31 @@ public static class Marks
     /// <summary>The marks a page shows, in order.</summary>
     public static List<string> Of(IEnumerable<string> flags) => flags.Where(Shown).OrderBy(f => f, StringComparer.Ordinal).ToList();
     /// <summary>Whether a mark has a sentence of its own.</summary>
-    public static bool HasSentence(string flag) => Known.ContainsKey(flag) || flag.StartsWith("honor:", StringComparison.Ordinal);
+    public static bool HasSentence(string flag) => Known.ContainsKey(flag) || flag.StartsWith("honor:", StringComparison.Ordinal) || flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal);
 
     public static string Label(string flag) => Label(flag, null);
     /// <summary>The mark in a few words, said of this person ("blood on his hands"), or of the player (<paramref name="you"/>: "blood on
-    /// your hands"); "they" when there is nobody in particular.</summary>
-    public static string Label(string flag, Character? c, bool you = false)
+    /// your hands"); "they" when there is nobody in particular. Given the world, a mark that reads like a form is said as a line (the
+    /// persona loop, round 2, A-12 and A-17): "wed to Elara Thorne", not "wed"; "has held the Speaker's chair", not "held speaker".</summary>
+    public static string Label(string flag, Character? c, bool you = false, World? w = null)
     {
-        string words = flag.StartsWith("honor:", StringComparison.Ordinal) ? "honour: " + Words(flag["honor:".Length..]) : Words(flag);
+        string words = flag.StartsWith("honor:", StringComparison.Ordinal) ? "honour: " + Words(flag["honor:".Length..])
+            : flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal) ? "has held " + HeldOffice(flag[Systems.AmbitionSystem.HeldPrefix.Length..])
+            : flag == "wed" && c != null && w != null && Systems.DynastySystem.Spouse(w, c) is { } spouse ? "wed to " + spouse.Name
+            : Phrases.TryGetValue(flag, out var phrase) ? phrase : Words(flag);
         return c == null && !you ? words : Regex.Replace(words, @"\b(themselves|theirs|their|they|them)\b", m => Say(m.Value, c, you));
     }
+    /// <summary>Marks whose words read badly as their id does.</summary>
+    private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
+    {
+        ["duel_masters_pupil"] = "the duel master's pupil", ["quarrel_first"] = "in a quarrel", ["quarrel_second"] = "in a quarrel", ["in_law"] = "an in-law",
+    };
+    /// <summary>An office of the Reach as a mark says it was held: "the Speaker's chair", "the senior consulship".</summary>
+    private static string HeldOffice(string id) => id switch
+    {
+        "speaker" => "the Speaker's chair", "consul_senior" => "the senior consulship", "consul_junior" => "the junior consulship",
+        "admiral" => "the Admiralty of the Reach", "treasurer" => "the Treasury of the Reach", _ => "the office of " + Words(id),
+    };
     private static string Words(string s) => s.Replace('_', ' ').Replace(':', ' ');
 
     public static string Tip(string flag) => Tip(flag, null);
@@ -235,6 +250,7 @@ public static class Marks
     /// "they" when there is nobody in particular.</summary>
     public static string Tip(string flag, Character? c, bool you = false) => Fill(Known.TryGetValue(flag, out var s) ? s
         : flag.StartsWith("honor:", StringComparison.Ordinal) ? $"Invested with an honour for what {{he}} {{have|has}} done: the {Words(flag["honor:".Length..])}."
+        : flag.StartsWith(Systems.AmbitionSystem.HeldPrefix, StringComparison.Ordinal) ? $"Has held {HeldOffice(flag[Systems.AmbitionSystem.HeldPrefix.Length..])}. It counts toward an ambition that asks for it, though the office is gone."
         : "A mark that something done or suffered has left. Later reports read it: it can open a choice, close one, or bring what was owed.", c, you);
 
     private static string Fill(string s, Character? c, bool you)

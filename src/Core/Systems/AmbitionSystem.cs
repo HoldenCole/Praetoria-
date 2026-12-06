@@ -460,7 +460,7 @@ public sealed class AmbitionSystem
         var open = Opening(w, house, who, ctx, budget); if (open == null) return false;
         var (def, sys, cost) = open.Value;
         if (fromPurse) { who.Purse -= cost; house.Treasury.Credits += cost; }
-        if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx))
+        if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles) { Unlogged = true }, ctx))
         { if (fromPurse) { who.Purse += cost; house.Treasury.Credits -= cost; } return false; }
         if (fromPurse) w.WorldCounters[VentureSystem.OwnMoneyPrefix + FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = 1;
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
@@ -711,7 +711,7 @@ public sealed class AmbitionSystem
     public bool SecondStart(World w, Character head, Character who, CommandExecutor executor, CommandContext ctx)
     {
         var house = w.House(head.HouseId)!; var open = Opening(w, house, who, ctx, house.Treasury.Credits); if (open == null) return false; var (def, sys, _) = open.Value;
-        if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx)) return false;
+        if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles) { Unlogged = true }, ctx)) return false;
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; w.WorldCounters.Remove(VentureSystem.FailedFounderKey(who.Id));
         RegardBook.Move(w, who.Id, head.Id, SecondStartRegard, RegardBook.Ambition);
         if (who.Pursuit is { Setbacks: > 0 } u) { u.Setbacks--; u.Note = $"Given a second start: founded {def.Name}."; }

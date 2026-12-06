@@ -56,7 +56,7 @@ public class RichHouseTests
         Assert.True(Do(ctx, new EndowCommand(me.Id, k.Id))); Assert.Equal(WealthSystem.EstatePrice + 2 * WealthSystem.EstateDearer, WealthSystem.EstateCost(w, k));
         mine.Treasury.Credits = 10; Assert.Equal("it costs 4,200 credits and the treasury holds 1,000", new EndowCommand(me.Id, k.Id).Refusal(ctx));
         mine.Treasury.Credits = 100; Assert.True(Do(ctx, new EndowCommand(me.Id, k.Id)));
-        Assert.Equal("they hold 3 estates already, and no more is settled on one person", new EndowCommand(me.Id, k.Id).Refusal(ctx));
+        Assert.Equal($"{Pronoun.Says(w, k, "hold", "holds")} 3 estates already, and no more is settled on one person", new EndowCommand(me.Id, k.Id).Refusal(ctx));   // he or she, never "they" (the persona loop, round 2, A-01)
         Assert.Equal(3, WealthSystem.EstatesHeld(w, k.Id)); Assert.Equal(3 * WealthSystem.EstatePays, WealthSystem.EstateIncome(w, k.Id));
         // it pays into their own purse each year
         k.Purse = 0; WealthSystem.Tick(w);
@@ -164,7 +164,7 @@ public class RichHouseTests
         // refusals
         mine.Treasury.Credits = cost - 1; me.Purse = cost - 1;
         Assert.Equal("only the head of the house buys for its people", new TownHouseCommand(k.Id, k2.Id, false).Refusal(ctx));
-        Assert.Equal("they are a child: a house at the capital is for one who is grown", new TownHouseCommand(me.Id, child.Id, false).Refusal(ctx));
+        Assert.Equal($"{Pronoun.He(child)} {Pronoun.Is(child)} a child: a house at the capital is for one who is grown", new TownHouseCommand(me.Id, child.Id, false).Refusal(ctx));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         Assert.Equal($"it costs {Money.Credits(cost)} and the treasury holds {Money.Show(cost - 1)}", new TownHouseCommand(me.Id, k.Id, false).Refusal(ctx));
         Assert.Equal($"it costs {Money.Credits(cost)} and your purse holds {Money.Show(cost - 1)}", new TownHouseCommand(me.Id, k.Id, true).Refusal(ctx));
         // from the treasury
@@ -174,7 +174,7 @@ public class RichHouseTests
         var house = WealthSystem.TownHouseOf(w, k.Id)!; Assert.Equal(WealthSystem.TownHouse, house.Kind); Assert.Equal(cost * WealthSystem.MadeWorthPct / 100, house.Value); Assert.True(WealthSystem.AtTheCapital(w, k.Id));
         Assert.Equal(regard + WealthSystem.TownHouseRegard, Regard(w, k, me)); Assert.Contains("at the capital", WealthSystem.Does(w, house));
         Assert.Equal(votes + WealthSystem.TownHouseVotes, LadderSystem.Tally(w, Offices, rung, one, _ => 0)[k.Id]);   // their canvass is worth more
-        Assert.Equal("they have a house at the capital already", new TownHouseCommand(me.Id, k.Id, false).Refusal(ctx));
+        Assert.Equal($"{Pronoun.He(k)} {Pronoun.Verb(k, "have", "has")} a house at the capital already", new TownHouseCommand(me.Id, k.Id, false).Refusal(ctx));   // he or she, never "they" (the persona loop, round 2, A-01)
         // from the head's own purse, and it is remembered whose money it was
         me.Purse = 200; int was = Regard(w, k2, me), k2Cost = WealthSystem.TownHouseCost(w, k2); Assert.True(Do(ctx, new TownHouseCommand(me.Id, k2.Id, true)));
         Assert.Equal(200 - k2Cost, me.Purse); Assert.Equal(100 - cost, mine.Treasury.Credits); Assert.Equal(was + WealthSystem.TownHousePurseRegard, Regard(w, k2, me));
@@ -205,7 +205,7 @@ public class RichHouseTests
         var (_, w, me, mine, ctx) = Start(); var k = Kin(w, mine, "kin"); var other = Kin(w, mine, "other"); mine.Treasury.Credits = 0;
         Assert.Equal(new[] { 5, 15, 40 }, LadderSystem.CampaignSizes.Select(LadderSystem.CampaignCost)); Assert.Equal(new[] { 3, 6, 10 }, LadderSystem.CampaignSizes.Select(LadderSystem.CampaignVotes));
         var perCoin = LadderSystem.CampaignSizes.Select(s => LadderSystem.CampaignVotes(s) / (double)LadderSystem.CampaignCost(s)).ToList(); Assert.True(perCoin[0] > perCoin[1] && perCoin[1] > perCoin[2]);
-        Assert.Equal("they are not standing", new FundCampaignCommand(me.Id, k.Id, LadderSystem.Modest, Offices).Refusal(ctx));
+        Assert.Equal($"{Pronoun.Says(w, k, "are", "is")} not standing", new FundCampaignCommand(me.Id, k.Id, LadderSystem.Modest, Offices).Refusal(ctx));   // he or she, or the name, never "they" (the persona loop, round 2, A-01)
         Assert.Equal("you are not standing", new FundCampaignCommand(me.Id, me.Id, LadderSystem.Modest, Offices).Refusal(ctx));
         w.Candidacies.Add(new Candidacy { RungId = "quaestor", CharacterId = k.Id });
         Assert.Equal("only the head of the house spends its treasury on an election", new FundCampaignCommand(other.Id, k.Id, LadderSystem.Modest, Offices).Refusal(ctx));

@@ -1,3 +1,4 @@
+using Praetoria.Core;
 using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.State;
@@ -187,7 +188,7 @@ public class HouseholdTests
         var heirKin = Person(w, mine, "heir_kin", 35); w.Relationship(heirKin.Id, w.ProtagonistId).Disposition = 40; tc.BeginTurn();
         HouseholdSystem.Assign(w, w.Protagonist!, HouseholdSystem.Marshal, heirKin, 0); w.ProtagonistId = heirKin.Id; tc.EndTurn(); Assert.Null(mine.Duty(HouseholdSystem.Marshal)); w.ProtagonistId = me.Id;
         var sulky = Person(w, mine, "sulky_kin", 35); w.Relationship(sulky.Id, me.Id).Disposition = -50;
-        Assert.Equal("they will not serve you", HouseholdSystem.AssignRefusal(w, me, HouseholdSystem.Marshal, sulky));
+        Assert.Equal($"{Pronoun.He(sulky)} will not serve you", HouseholdSystem.AssignRefusal(w, me, HouseholdSystem.Marshal, sulky));   // he or she, never "they" (round 2, A-01)
     }
 
     [Fact]

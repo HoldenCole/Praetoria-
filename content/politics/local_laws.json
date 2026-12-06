@@ -49,7 +49,7 @@
         { "id": "corvee", "name": "A levy for public works", "short": "a labour levy", "effects": { "materials_per_world": 2, "unrest_drift": 3, "prosperity_drift": -1 }, "opinions": { "commons": -10, "magistrates": 5 } },
         { "id": "heavy_corvee", "name": "The heavy levy", "short": "a heavy labour levy", "effects": { "materials_per_world": 4, "unrest_drift": 5, "prosperity_drift": -2, "pop_growth": -1 }, "opinions": { "commons": -20, "magistrates": 5, "merchants": 5 } }
       ] },
-    { "id": "dole", "name": "Bread and games", "cost": 1, "cooldown": 4,
+    { "id": "dole", "name": "The corn dole", "cost": 1, "cooldown": 4,
       "description": "Whether the house feeds and amuses the people of this world at its own cost. It buys quiet with coin, and buys it only for as long as the coin is paid.",
       "model": "The corn law of Gaius Gracchus, 123 BC, sold grain to the citizens of Rome below its price, and Clodius made it free in 58 BC; Juvenal's bread and circuses.",
       "options": [

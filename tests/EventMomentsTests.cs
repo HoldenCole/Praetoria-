@@ -65,7 +65,7 @@ public class EventMomentsTests
         var kid = new Character { Id = "kid", Name = "Ulric Voss", HouseId = me.HouseId, Age = 0, Sex = "male", FatherId = me.Id };
         w.Characters[kid.Id] = kid; w.House(me.HouseId)!.Members.Add(kid.Id);
         w.Tell("good", "A child is born to your house: Ulric Voss, son of Aldric Voss", "dynasty", kid.Id);
-        Assert.Contains(YearInBrief.For(w, Content), l => l.Text == "A child is born to your house: Ulric Voss, son of Aldric Voss");
+        Assert.Contains(YearInBrief.For(w, Content), l => l.Text == "A child is born to your house: Ulric Voss, son of Aldric Voss.");   // every line of the brief ends with a stop (round 2, A-11)
         // the naming card was drawn as the year opened, with the child bound to its once-a-person part
         w.CardsMet[CardSeen.Met("the_naming_of_a_child", "child", kid.Id)] = w.Turn;
         var line = YearInBrief.For(w, Content).Single(l => l.PersonId == kid.Id);

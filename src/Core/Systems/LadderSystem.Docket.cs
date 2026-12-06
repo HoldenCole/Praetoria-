@@ -226,7 +226,7 @@ public static partial class LadderSystem
         if (w.OfficeWork.Any(b => b.Kind == Case && b.Held && b.Choice.Length == 0 && ((b.HouseA == house.Id && b.HouseB == target.Id) || (b.HouseA == target.Id && b.HouseB == house.Id))))
             return $"a suit between your house and {target.Name} is already waiting to be heard";
         if (Heat(w, house, target) < QuarrelHeat)
-            return $"you have no quarrel with {target.Name} that a court would hear: it takes a war, or two heads who think ill of each other (their regard and yours must come to {-QuarrelHeat} or worse, and they come to {Regard(w, house, target) + Regard(w, target, house)})";
+            return $"you have no quarrel with {target.Name} that a court would hear: it takes a war, or two heads who think ill of each other (their regard and yours must come to {Counted.Figure(-QuarrelHeat)} or worse, and they come to {Counted.Figure(Regard(w, house, target) + Regard(w, target, house))})";
         var ground = Grounds(w, house, target).FirstOrDefault(g => g.Matter == matter); if (ground == null) return "there is no such ground between the two houses";
         if (FreshFrom(w, house.Id, target.Id, matter) is > 0 and var from) return $"your house and {target.Name} went to law over {ground.Says} lately: not again before year {from}";   // persona playtest E14
         if (Bench(w, house.Id, target.Id) == null) return "no praetor of a third house sits to hear it";

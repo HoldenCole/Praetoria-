@@ -157,7 +157,7 @@
             },
             {
               "type": "log",
-              "text": "{child.name}, for the old line of {self.house}, as the house expected. {spouse.first} had hoped for the other, and let it go."
+              "text": "{child.name}, a name of {self.house}'s own line, as the house expected. {spouse.first} had hoped for the other, and let it go."
             }
           ]
         },

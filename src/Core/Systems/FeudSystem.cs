@@ -351,9 +351,9 @@ public static class FeudSystem
             case FeudCommand.Challenge:
                 if (!owed) return "it is for the house that is owed to call someone out";
                 if (blamed == null) return "there is nobody left to call out";
-                if (f.FieldRefused) return "they would not come the first time, and will not now";
+                if (f.FieldRefused) return $"{blamed.Name} would not come the first time, and will not now";
                 var who = champion ?? me; if (who.HouseId != me.HouseId || !who.Alive) return "not one of your house";
-                if (who.Age < DynastySystem.AgeOfMajority) return "they are a child";
+                if (who.Age < DynastySystem.AgeOfMajority) return $"{who.Name} is a child";
                 if (who.Health < LifeSystem.Frail) return who.Id == me.Id ? "you are in no state to take the field" : $"{who.Name} is in no state to take the field";
                 if (who.Id != me.Id && !TakesTheField(who)) return $"{who.Name} will not fight for it";
                 return blamed.Age < DynastySystem.AgeOfMajority ? "the one to blame is a child" : null;

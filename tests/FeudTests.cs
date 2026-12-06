@@ -205,7 +205,7 @@ public class FeudTests
         int standing = mine.Legitimacy; w.WorldFlags.Add(FeudSystem.DeclineFlag); w.Turn++; FeudSystem.Tick(w);
         Assert.True(f.Open && f.Refused); Assert.Equal(standing - FeudSystem.FieldRefusedStanding, mine.Legitimacy); Assert.Contains(FeudSystem.RefusedFieldChar, me.Flags);
         // nobody is called out twice: what comes next is a knife, and never for the player's own person
-        Assert.Equal("they would not come the first time, and will not now", new Func<string?>(() => { var mineDead = new BloodFeud { Id = "y", WrongedId = mine.Id, OwingId = theirs.Id, BlamedId = head.Id, FieldRefused = true, Refused = true, VictimName = "x" }; w.Feuds.Add(mineDead); var r = FeudSystem.ActRefusal(w, me, mineDead, FeudCommand.Challenge); w.Feuds.Remove(mineDead); return r; })());
+        Assert.Equal($"{head.Name} would not come the first time, and will not now", new Func<string?>(() => { var mineDead = new BloodFeud { Id = "y", WrongedId = mine.Id, OwingId = theirs.Id, BlamedId = head.Id, FieldRefused = true, Refused = true, VictimName = "x" }; w.Feuds.Add(mineDead); var r = FeudSystem.ActRefusal(w, me, mineDead, FeudCommand.Challenge); w.Feuds.Remove(mineDead); return r; })());
         foreach (var c in w.LivingCharacters().Where(c => c.HouseId == mine.Id && c.Id != me.Id).ToList()) c.Alive = false;
         for (int y = 0; y < 5; y++) { w.Turn++; FeudSystem.Tick(w); Assert.Equal("", f.Asked); }
         Assert.True(me.Alive);

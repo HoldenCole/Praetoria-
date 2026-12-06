@@ -67,7 +67,7 @@ public static partial class LadderSystem
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house brings a charge";
         if (ChargeSystem.AbroadSays(w, head, head.Id == w.ProtagonistId) is { } away) return away;
         if (!PolitySystem.InReach(w, house.Id)) return "the courts of the Reach are not yours to use";
-        if (d == null || !Chargeable(w, house.Id).Contains(d)) return "there is nothing on the record to charge them with, or they still sit";
+        if (d == null || !Chargeable(w, house.Id).Contains(d)) return d != null && w.Char(d.CharacterId) is { } who ? $"there is nothing on the record to charge {Pronoun.Him(who)} with, or {Pronoun.He(who)} still {Pronoun.Verb(who, "sit", "sits")}" : "there is nothing on the record to charge, or the one who did it still sits";
         if (w.Counter(TriedKey(house.Id)) == w.Turn + 1) return "your house has brought a charge this year";
         return Court(w, d, house.Id) == null ? "no praetor sits who could hear it" : null;
     }

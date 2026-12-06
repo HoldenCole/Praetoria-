@@ -17,6 +17,21 @@ public static class Counted
     /// <summary>"the" before a name in the middle of a sentence, unless the name carries its own: "the Anvil belt", but "The Kilns belt",
     /// never "the The Kilns belt" (docs/PERSONA_PLAYTEST.md, round 1, A-06).</summary>
     public static string The(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? name : "the " + name;
+    /// <summary>A line ended with one full stop: "It is done." from "It is done" or "It is done.", never "It is done.." (the persona loop,
+    /// round 2, A-10 and A-11: lines of the brief and the chronicle with none, a tooltip with two).</summary>
+    public static string Stop(string line)
+    {
+        string t = line.TrimEnd(); if (t.Length == 0) return t;
+        char last = t[^1]; if (last is '.' or '!' or '?' or ':') return t;
+        if (last is '\u201d' or '"' or ')' && t.Length > 1 && t[^2] is '.' or '!' or '?') return t;
+        return t + ".";
+    }
+    /// <summary>A name that carries its own "The" in the middle of a sentence, the article lowered and kept: "the Vashti Khanates", so a
+    /// title made from it reads "The Host of the Vashti Khanates", never "The Host of Vashti Khanates" (the persona loop, round 2, A-08).</summary>
+    public static string Mid(string name) => name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;
+    /// <summary>A name after a possessive ("its", "your", "House Oriel's"), its own "the" dropped: "its Patronage Office", never "its the
+    /// Patronage Office"; "your Orbital Ring", never "your The Orbital Ring" (the persona loop, round 2, A-06).</summary>
+    public static string Bare(string name) => name.StartsWith("The ", StringComparison.Ordinal) || name.StartsWith("the ", StringComparison.Ordinal) ? name[4..] : name;
     /// <summary>A name made possessive: "House Oriel's", "House Graves's", but "The Vashti Khanates'" and "The Lawless'" for a name that is a
     /// plural of its own, a "The" before a name ending in s (docs/PERSONA_PLAYTEST.md, round 1, A-09: "The Vashti Khanates's 5").</summary>
     public static string Whose(string name) => name.StartsWith("The ", StringComparison.Ordinal) && name.EndsWith("s", StringComparison.Ordinal) ? name + "'" : name + "'s";

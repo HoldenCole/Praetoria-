@@ -39,6 +39,9 @@ public static class RetiredContent
     { ["send_your_blessing"] = "send_your_good_wishes", ["bless_it_before_the_house"] = "approve_it_before_the_house" };
     /// <summary>The answer to a question of leave to marry recast under a new id, and the words an answered one keeps.</summary>
     public static readonly IReadOnlyDictionary<string, string> LeaveAnswersRecast = new Dictionary<string, string> { ["bless"] = "give" };
+    /// <summary>Systems grown under a name of religion, renamed in a game saved with them (the persona loop, round 2, A-05: "Parson's
+    /// Light"). The system keeps its id, so whatever stands there or sails to it is where it was.</summary>
+    public static readonly IReadOnlyDictionary<string, string> SystemsRenamed = new Dictionary<string, string> { ["Parson's Light"] = "Pedlar's Light" };
     public static readonly IReadOnlyDictionary<string, string> LeaveWordsRecast = new Dictionary<string, string> { ["your blessing"] = "your leave" };
 
     /// <summary>What a work taken out is paid back at: its first level's price at this game's setting, times the levels paid for
@@ -89,6 +92,10 @@ public static class RetiredContent
         foreach (var item in w.Heirlooms)
             if (HeirloomsRecast.TryGetValue(item.Kind, out var now))
             { if (item.Name.EndsWith(" " + item.Kind, StringComparison.Ordinal)) item.Name = item.Name[..^item.Kind.Length] + now; item.Kind = now; }
+
+        if (w.Galaxy != null)
+            foreach (var s in w.Galaxy.Systems.Values)
+                if (SystemsRenamed.TryGetValue(s.Name, out var named)) s.Name = named;
 
         foreach (var (was, now) in FlagsRenamed)
         {

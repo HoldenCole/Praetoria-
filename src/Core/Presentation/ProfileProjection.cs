@@ -77,7 +77,7 @@ public static class ProfileProjection
         string renownName = LifeSystem.RenownName(renown, c, you);   // "known in his own circle"; "your own" of the player
         string story = !c.Alive ? $"Dead at {c.Age}. {Cap(renownName)}."
             : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {renownName}."
-              + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" {(you ? "You want" : "Wants")} to {amb.Name.ToLowerInvariant()}." : "");
+              + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" {(you ? "You want" : "Wants")} to {Counted.Lower(amb.Name)}." : "");
 
         ProfileRegard? theirs = null, yours = null;
         if (me != null && !you)

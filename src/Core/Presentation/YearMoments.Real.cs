@@ -85,7 +85,7 @@ public static partial class YearMoments
             var around = new List<MomentFace>(); if (!ours) around.Add(new MomentFace(head.Id, "you"));
             if (against != null && Economy.HeadOf(w, against) is { } ah) around.Add(new MomentFace(ah.Id, $"head of {against.Name} · voted against"));
             list.Add(new Moment(Act, "act:" + m.Id, ActCarried, "The Senate", ours ? "Your motion carries" : "Your motion carries, in another's name",
-                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}{(ours ? "" : $", moved by {mover} in your name")}.{(m.Swing.Length > 0 ? $" It had stood otherwise: {m.Swing}." : "")}", "So be it", "columns",
+                $"{title}: carried {m.ForWeight} to {m.AgainstWeight}{(ours ? "" : $", moved by {mover} in your name")}.{(m.Swing.Length > 0 ? $" {Cap(m.Swing)}." : "")}", "So be it", "columns",
                 lead, around, against?.Id ?? "",
                 house.Id, YearInBrief.Senate, "good", $"{title}, moved by {(ours ? "your house" : mover + " in your name")}: carried {m.ForWeight} to {m.AgainstWeight}.", "senate:chamber")
             {

@@ -97,7 +97,7 @@ public static class Shipyard
             }).ToList();
             var into = RaiseFleetCommand.Receiving(w, house.Id, h.SystemId);
             string joins = into == null ? $"found a new squadron there, at readiness {NewSquadronReadiness}"
-                : $"join {into.Name}" + (into.LaidUp ? ", which is laid up there" : $", which lies there at readiness {into.Readiness}");
+                : $"join {Counted.Mid(into.Name)}" + (into.LaidUp ? ", which is laid up there" : $", which lies there at readiness {into.Readiness}");
             yards.Add(new Yard(h.Id, h.Name, h.SystemId, w.Galaxy?.System(h.SystemId)?.Name ?? h.SystemId, h.Kind,
                 content.Holdings.Spec(h.Specialization)?.Name ?? h.Specialization.Replace('_', ' '), w.Sieges.ContainsKey(h.Id), into?.Id, joins, berths));
         }

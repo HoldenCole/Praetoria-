@@ -195,7 +195,7 @@ public sealed class HastenWorkCommand : ICommand
         if (actor?.Alive != true || house == null || p == null || p.OwnerId != house.Id) return "no such project";
         if (!SystemWorks.IsGreat(_catalog, p)) return "only a great work is hastened";
         if (p.Hastened == _on) return _on ? "it is being hastened" : "it goes at its own pace";
-        if (_on && p.TurnsLeft <= 1) return "done next year as it is";
+        if (_on && p.TurnsLeft <= 1) return ProjectSystem.DoneNextYear;
         if (_on && p.Gang) return "a gang is on it already: it is sped one way or the other, not both";
         return null;
     }
@@ -221,7 +221,7 @@ public sealed class WorkGangCommand : ICommand
         if (p.CompanyId.Length > 0) return "it is a company's work: the company's hands build it, not the house's men";
         if (p.Gang == _on) return _on ? "a gang is on it" : "no gang is on it";
         if (!_on) return null;
-        if (p.TurnsLeft <= 1) return "done next year as it is";
+        if (p.TurnsLeft <= 1) return ProjectSystem.DoneNextYear;
         if (p.Hastened) return "it is hastened with coin already: it is sped one way or the other, not both";
         int need = _catalog.Rules.GangManpower; return house.Treasury.Manpower >= need ? null : $"a gang is {need} manpower a year, and the house has {house.Treasury.Manpower}";
     }

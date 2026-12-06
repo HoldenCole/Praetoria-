@@ -43,7 +43,7 @@
     {
       "id": "the_enemy_is_dead",
       "title": "The Enemy Is Dead",
-      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. That person is dead, of nothing you did. A part of how you have arranged a life was arranged against them.",
+      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. {dead.name} is dead, of nothing you did. A part of how you have arranged a life was arranged against {dead.him}.",
       "choices": {
         "feel_nothing": "Feel nothing, and go on.",
         "send_a_wreath": "Send a wreath.",

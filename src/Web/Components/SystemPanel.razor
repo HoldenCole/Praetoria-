@@ -176,7 +176,7 @@
                             string cityLine = ck == null ? "" : $"{pv.City}, {ck.Name}: {Census.Say(cityFolk)} citizens in the city, of {Census.Say(Census.CitizensOfProvince(w, planet, pidx))} in the province.\n{ck.What} {(cityDoes.Length > 0 ? cityDoes + "." : "")}{cityOnly}";
                             string tenure = pidx > 0 && holderId != planet.OwnerId ? (pv.Since > 0 ? " since year " + pv.Since : ", for life") : pidx == 0 ? ", with the world" : "";
                             string holds = (pmine ? "Yours" : holderHouse?.Name ?? "nobody's") + tenure;
-                            string doesLine = holds + " · " + (pyield.IsEmpty() ? "pays nothing" : "+" + CourtProjection.Bundle(pyield) + " a year") + (pf != null && pf.Defense > 0 ? " · defence +" + (pf.Defense * Math.Max(1, pv.Level)).ToString("0.##") : "") + (atWar ? " · withheld: its house is at war with the holder of the world" : "");
+                            string doesLine = holds + " · " + (pyield.IsEmpty() ? "pays nothing" : CourtProjection.SignedBundle(pyield) + " a year") + (pf != null && pf.Defense > 0 ? " · defence +" + (pf.Defense * Math.Max(1, pv.Level)).ToString("0.##") : "") + (atWar ? " · withheld: its house is at war with the holder of the world" : "");
                             bool under = pidx > 0 && holderId != planet.OwnerId && !atWar;
                             string overName = mine ? "you" : w.House(planet.OwnerId)?.Name ?? "the holder of the world"; bool warNow = w.EnemiesOf(planet.OwnerId).Any(); int squad = cat.Provinces.LevySquadron * Math.Max(1, pv.Level); string dkey = planet.Id;
                             string youLean = pmine ? "your house is expected to lean" : "it leans";
@@ -359,7 +359,7 @@
                                 <div class="suit-acts" data-site="@pid">
                                     <button class="opt inline tiny" @onclick="() => G.Execute(new PauseProjectCommand(me.Id, pid))">@(p.Paused ? "Resume" : "Pause")</button>
                                     @if (p.Stalled) { <button class="opt inline tiny" disabled="@(payNo != null)" title="@(payNo ?? "Pay the instalment that was missed now: the work goes on and the lost year is made up")" @onclick="() => G.Execute(new PayInstalmentCommand(me.Id, pid))">Pay the instalment now · @Bundle(ProjectSystem.NextInstalment(p))</button> }
-                                    @if (!isGreat && p.TurnsLeft > 1) { <button class="opt inline tiny" disabled="@(rushNo != null)" title="@(rushNo != null ? Cap(rushNo) : "Everything still owed is paid now, and " + Money.Show(rushMore) + " credits more for the haste: it is done next year")" @onclick="() => G.Execute(new RushProjectCommand(me.Id, pid))">Rush · @Bundle(ProjectSystem.Remaining(p)) and @Money.Show(rushMore) credits more</button> }
+                                    @if (!isGreat && p.TurnsLeft > 1) { <button class="opt inline tiny" disabled="@(rushNo != null)" title="@(rushNo != null ? Cap(rushNo) : ProjectSystem.RushSays(rushMore))" @onclick="() => G.Execute(new RushProjectCommand(me.Id, pid))">Rush · @Bundle(ProjectSystem.Remaining(p)) and @Money.Show(rushMore) credits more</button> }
                                     <button class="opt inline tiny" title="half of what was paid comes back" @onclick='() => G.AskDo("Abandon " + p.Name + "?", "The site is cleared. Of the " + Bundle(p.Paid) + " paid so far, " + Bundle(ProjectSystem.Refund(p)) + " comes back and the rest is lost.", "Abandon it", new AbandonProjectCommand(me.Id, pid))'>Abandon · get back @Bundle(ProjectSystem.Refund(p))</button>
                                 </div>
                             }
@@ -530,7 +530,7 @@
     private static string ProvinceDoes(ProvinceFocus? f, int level)
     {
         if (f == null) return string.Empty; var y = new Resources(); foreach (var r in Resource.All) y.Set(r, f.Yield.Get(r) * Math.Max(1, level));
-        string s = y.IsEmpty() ? string.Empty : "+" + CourtProjection.Bundle(y) + " a year";
+        string s = y.IsEmpty() ? string.Empty : CourtProjection.SignedBundle(y) + " a year";
         if (f.Defense > 0) s += (s.Length > 0 ? " · " : string.Empty) + "defence +" + (f.Defense * Math.Max(1, level)).ToString("0.##");
         return s;
     }
@@ -631,7 +631,7 @@
     {
         var parts = new List<string>(); var y = new Resources(); var keep = new Resources(); level = Math.Max(1, level);
         foreach (var r in Resource.All) { y.Set(r, (d.Deposit == r ? d.Yield.Get(r) * Math.Max(1, sys.Deposit(r)) : d.Yield.Get(r)) * level); keep.Set(r, d.Upkeep.Get(r) * level); }
-        if (!y.IsEmpty()) parts.Add($"+{CourtProjection.Bundle(y)} a year");
+        if (!y.IsEmpty()) parts.Add($"{CourtProjection.SignedBundle(y)} a year");
         if (!keep.IsEmpty()) parts.Add($"upkeep {CourtProjection.Bundle(keep)}");
         if (d.Defense > 0) parts.Add($"defence +{d.Defense * level:0.##} ({Counted.MoreYears((int)Math.Ceiling(2 * d.Defense * level))} to besiege)");
         if (d.Depot) parts.Add("supplies fleets as a depot");
@@ -652,7 +652,7 @@
         var parts = new List<string>(); var y = new Resources(); var keep = new Resources(); level = Math.Max(1, level);
         foreach (var r in Resource.All) { y.Set(r, d.Yield.Get(r) * level); keep.Set(r, d.Upkeep.Get(r) * level); }
         string perPoint = d.RequiresDeposit != null ? " for each point of the deposit" : "";
-        if (!y.IsEmpty()) parts.Add("+" + CourtProjection.Bundle(y) + " a year" + perPoint);
+        if (!y.IsEmpty()) parts.Add(CourtProjection.SignedBundle(y) + " a year" + perPoint);
         if (!keep.IsEmpty()) parts.Add($"upkeep {CourtProjection.Bundle(keep)}");
         if (d.Defense > 0) parts.Add($"defence +{d.Defense * 100:0}% to fleets defending here");
         if (d.Id == Economy.GranaryId) parts.Insert(0, $"unrest eases {Economy.GranaryCalm} more each year");
@@ -663,7 +663,7 @@
     private static string TrackDoes(InfrastructureDef t)
     {
         var parts = new List<string>();
-        if (!t.Yield.IsEmpty()) parts.Add($"+{CourtProjection.Bundle(t.Yield)} a year");
+        if (!t.Yield.IsEmpty()) parts.Add($"{CourtProjection.SignedBundle(t.Yield)} a year");
         if (t.Defense > 0) parts.Add($"defence +{t.Defense:0.##}");
         if (t.Prosperity != 0) parts.Add($"prosperity +{t.Prosperity}");
         if (t.Population != 0) parts.Add($"room for more people (+{t.Population} on the world's scale)");

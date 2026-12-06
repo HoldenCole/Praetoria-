@@ -307,7 +307,7 @@ public class EdictTests
         var ctx = new CommandContext(w, TestContent.Rng()); var ex = new CommandExecutor();
         w.Turn = t + 2; EdictSystem.Tick(w, Content, ex, ctx); Assert.Contains(w.Edicts, x => x.Id == e.Id);
         w.Turn = t + 3; EdictSystem.Tick(w, Content, ex, ctx); Assert.DoesNotContain(w.Edicts, x => x.Id == e.Id);
-        Assert.Contains(w.History, h => h.Text.Contains("An amnesty of " + me.Name + " lapses"));
+        Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(me.Name) + " amnesty lapses: its 3 years are run."));   // the issuer's, the article dropped (round 2, A-09)
         Assert.Contains(w.News, n => n.Text.Contains("lapses") && n.Target == "laws");
         Assert.True(w.Counter(EdictSystem.LapsedKey) >= 1);
         Rich(w, me); Assert.Equal($"an amnesty was proclaimed lately: it may be again in year {t + 3 + 8}", No(w, Issue(me, "amnesty")));
@@ -338,7 +338,7 @@ public class EdictTests
         Assert.True(Do(w, Issue(head, "levy_in_mass"))); var levy = InForce(w, "levy_in_mass"); int gone = w.Counter(EdictSystem.GoneKey);
         tc.EndTurn();
         Assert.NotEqual(head.Id, EmergencySystem.Holder(w)?.Id); Assert.DoesNotContain(w.Edicts, e => e.Id == levy.Id || e.Issuer == EdictSystem.Powers && e.IssuerId == head.Id);
-        Assert.True(w.Counter(EdictSystem.GoneKey) > gone); Assert.Contains(w.History, h => h.Text.Contains("A levy in mass of " + head.Name + " lapses with the position it was issued from"));
+        Assert.True(w.Counter(EdictSystem.GoneKey) > gone); Assert.Contains(w.History, h => h.Text.Contains(Counted.Whose(head.Name) + " levy in mass lapses with the position it was issued from"));   // the issuer's, the article dropped (round 2, A-09)
     }
 
     [Fact]

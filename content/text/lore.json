@@ -27,7 +27,7 @@
       "choices": {
         "tell_the_senate": "Tell the Senate, and pay a praetor's clerk to watch the site (200 credits).",
         "keep_it_quiet": "Fill in the trench and say nothing.",
-        "sell_to_the_spire": "Sell the finds to the scholars of the Spire (500 credits)."
+        "sell_to_the_spire": "Sell the finds to the scholars of the Spire (+500 credits)."
       }
     },
     {
@@ -46,8 +46,8 @@
       "body": "Workmen opening an old cellar on one of {self.house}'s worlds have found an engine of the Ledger walled up behind it, still running. It was one of the old kings' counting engines, the kind that set every tax and posted every officer until it struck the Reach from the Crown's lists. It still answers the queries it was set four hundred years ago, in the Crown's figures. A machine may think, says the Signed Hand; it may not decide.",
       "choices": {
         "seal_it": "Wall it up again, with a praetor's clerk to sign for it (200 credits).",
-        "put_it_to_work": "Put it to work on the house's sums (400 credits).",
-        "sell_what_it_knows": "Copy out its old surveys and sell them (600 credits)."
+        "put_it_to_work": "Put it to work on the house's sums (+400 credits).",
+        "sell_what_it_knows": "Copy out its old surveys and sell them (+600 credits)."
       }
     },
     {
@@ -87,7 +87,7 @@
       "choices": {
         "try_the_maker": "Have the maker tried as a forger (1 clout).",
         "void_them_quietly": "Undo the contracts quietly (400 credits).",
-        "sign_them_again": "Sign every one again in your own hand: the good ones stand (200 credits)."
+        "sign_them_again": "Sign every one again in your own hand: the good ones stand (+200 credits)."
       }
     },
     {
@@ -97,7 +97,7 @@
       "choices": {
         "claim_the_salvage": "Claim it and break it up for its armour (25 materials).",
         "give_it_to_the_senate": "Give it to the Senate.",
-        "sell_its_log": "Sell its log to the admirals of the Concord (400 credits)."
+        "sell_its_log": "Sell its log to the admirals of the Concord (+400 credits)."
       }
     }
   ]

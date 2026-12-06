@@ -225,7 +225,7 @@
     private static string CityWord(string icon) => icon switch { "sprout" => "prosperity", "threat" => "unrest", "checked-shield" => "defence", "manpower" => "muster", _ => FigureWords.Of(icon) };
     private static IEnumerable<(string icon, string tone, string value, string tip)> CityFigures(CityKind k)
     {
-        foreach (var r in Resource.All.Where(r => k.Yield.Get(r) != 0)) yield return (r, r == Resource.Credits ? "brass" : "ivory", "+" + Money.Of(r, k.Yield.Get(r)), $"+{Money.Of(r, k.Yield.Get(r))} {Resource.Label(r)} a year");
+        foreach (var r in Resource.All.Where(r => k.Yield.Get(r) != 0)) yield return (r, r == Resource.Credits ? "brass" : "ivory", Money.SignedOf(r, k.Yield.Get(r)), $"{Money.SignedOf(r, k.Yield.Get(r))} {Resource.Label(r)} a year");
         if (k.Prosperity != 0) yield return ("sprout", "good", (k.Prosperity > 0 ? "+" : "−") + Math.Abs(k.Prosperity), "The world's prosperity");
         if (k.Unrest != 0) yield return ("threat", k.Unrest < 0 ? "good" : "ember", (k.Unrest > 0 ? "+" : "−") + Math.Abs(k.Unrest), "Unrest a year");
         if (k.Defense > 0) yield return ("checked-shield", "steel", "+" + k.Defense.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), "Defence");

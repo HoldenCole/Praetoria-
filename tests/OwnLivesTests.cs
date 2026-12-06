@@ -59,7 +59,7 @@ public class OwnLivesTests
         Assert.True(c.AskingSince >= 0); int asked = c.AskingSince, regard = w.Relationship(kin.Id, me.Id).Disposition; w.Turn++;
         Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait)));
         Assert.True(c.ToldToWait); Assert.Equal(w.Turn, c.AskingSince); Assert.True(c.AskingSince > asked); Assert.Equal(regard - CourtshipSystem.WaitRegard, w.Relationship(kin.Id, me.Id).Disposition);
-        Assert.Contains(w.Courtships, x => x.Id == c.Id); Assert.False(c.Forbidden); Assert.Contains(w.History, h => h.Text.Contains("It is not a no"));
+        Assert.Contains(w.Courtships, x => x.Id == c.Id); Assert.False(c.Forbidden); Assert.Contains(w.History, h => h.Text.Contains("It was not a no"));   // the chronicle in the past (round 2, A-15)
         Assert.Contains("yes or no now", new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Wait).Refusal(new CommandContext(w, TestContent.Rng())));
         // leave can still be given, on terms of the head's choosing
         Assert.True(Do(w, new SettleSuitCommand(me.Id, c.Id, SettleSuitCommand.Propose))); Assert.Equal(t.Id, DynastySystem.Spouse(w, kin)?.Id);

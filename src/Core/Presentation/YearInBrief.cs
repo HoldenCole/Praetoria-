@@ -319,17 +319,18 @@ public static partial class YearInBrief
         // the year's moments (YearMoments): a bad one makes the line that says it grave, and one that no line says yet is said here
         foreach (var m in YearMoments.For(w, content))
         {
-            int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || l.Text == m.Line);
+            int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || Praetoria.Core.Counted.Stop(l.Text) == Praetoria.Core.Counted.Stop(m.Line));
             if (at >= 0) { if (m.Bad) lines[at] = lines[at] with { Grave = Math.Max(lines[at].Grave, m.Weight) }; }
             else lines.Add(new BriefLine(m.Section, m.Tone, m.Line, m.Target, m.Subject, m.Bad ? m.Weight : 0));
         }
-        return lines.OrderBy(l => Array.IndexOf(Order, l.Kind)).ToList();
+        // every line of the brief a sentence with its full stop (the persona loop, round 2, A-11)
+        return lines.OrderBy(l => Array.IndexOf(Order, l.Kind)).Select(l => l with { Text = Praetoria.Core.Counted.Stop(l.Text) }).ToList();
     }
 
     /// <summary>The line of the year in brief that says the banner's moment (B-10): the banner says it, so it is not said again under
     /// its section or in the red band.</summary>
     public static BriefLine? LineOf(IEnumerable<BriefLine> lines, Moment? m) =>
-        m == null ? null : lines.FirstOrDefault(l => l.Text == m.Line) ?? lines.FirstOrDefault(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0 && m.Subject.Length > 0);
+        m == null ? null : lines.FirstOrDefault(l => l.Text == Praetoria.Core.Counted.Stop(m.Line)) ?? lines.FirstOrDefault(l => l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0 && m.Subject.Length > 0);
 
     /// <summary>How grave a line of the year is that is not one of its moments: a death in the house beyond its main line, a battle
     /// lost, the treasury below nought at the year's end, a ruling against the house.</summary>

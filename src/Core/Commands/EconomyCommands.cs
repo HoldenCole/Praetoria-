@@ -107,6 +107,9 @@ public sealed class FoundBusinessCommand : ICommand
     /// <param name="companyId">A company the house directs, to found the venture from the company's cash and into its hands; "" for the house's own.</param>
     public FoundBusinessCommand(string actorId, string defId, string systemId, BusinessCatalog ventures, HoldingCatalog catalog, Progression.TitleCatalog? titles = null, string companyId = "") { ActorId = actorId; _defId = defId; _systemId = systemId; _ventures = ventures; _catalog = catalog; _titles = titles; _companyId = companyId ?? ""; }
     public string ActorId { get; }
+    /// <summary>The chronicle's line is written by whoever asked for the founding (a member founding for the house, AmbitionSystem),
+    /// not by the command as well.</summary>
+    public bool Unlogged { get; init; }
     public string Describe() => $"found {_defId} in {_systemId}";
     /// <summary>"found an insurance house at Brandt" (docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
     public string Said(World w) => $"found {Counted.A((_ventures.Def(_defId)?.Name ?? _defId.Replace('_', ' ')).ToLowerInvariant())} at {w.Galaxy?.System(_systemId)?.Name ?? _systemId}{(_companyId.Length > 0 && w.Company(_companyId) is { } co ? " for " + co.Name : "")}";
@@ -143,20 +146,28 @@ public sealed class FoundBusinessCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var house = w.House(w.Char(ActorId)!.HouseId)!; var def = _ventures.Def(_defId)!; var sys = w.Galaxy!.System(_systemId)!;
-        if (_companyId.Length > 0) { ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, Math.Max(1, def.BuildTurns), _companyId); return; }
-        if (def.BuildTurns <= 0) { house.Treasury.Spend(def.Cost); house.Treasury.ClampNonCredit(); Open(w, house, def, sys); return; }
-        ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, def.BuildTurns);
+        if (_companyId.Length > 0) { if (ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, Math.Max(1, def.BuildTurns), _companyId) != null) Founded(w, house, def, sys, Math.Max(1, def.BuildTurns)); return; }
+        if (def.BuildTurns <= 0) { house.Treasury.Spend(def.Cost); house.Treasury.ClampNonCredit(); Open(w, house, def, sys, logged: Unlogged); return; }
+        if (ProjectSystem.Start(w, house.Id, Project.Venture, def.Id, sys.Id, $"{Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}", def.Cost, def.BuildTurns) != null) Founded(w, house, def, sys, def.BuildTurns);
+    }
+    /// <summary>The chronicle dates a founding by the year it was made, not the year the building of it ends (the persona loop, round 2,
+    /// A-15: a skimmer fleet founded in year I was written under year II, when it opened). The opening writes no second line.</summary>
+    private void Founded(World w, House house, BusinessDef def, Galaxy.StarSystem sys, int years)
+    {
+        if (Unlogged) return;
+        w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}, to open {(years <= 1 ? "next year" : "in " + Counted.Years(years))}.");
     }
 
-    /// <summary>The venture opens its doors: it is on the books of the house from this turn.</summary>
-    public static Business Open(World w, House house, BusinessDef def, Galaxy.StarSystem sys)
+    /// <summary>The venture opens its doors: it is on the books of the house from this turn. <paramref name="logged"/>: the chronicle
+    /// has its founding already (written the year it was begun), so the opening writes nothing.</summary>
+    public static Business Open(World w, House house, BusinessDef def, Galaxy.StarSystem sys, bool logged = false)
     {
         var id = IdFor(house.Id, def.Id, sys.Id);
         if (w.Businesses.TryGetValue(id, out var existing)) return existing;
         var b = new Business { Id = id, Name = $"{house.Name.Replace("House ", "")} {def.Name} of {sys.Name}", OwnerId = house.Id, Kind = def.Id, SystemId = sys.Id, Level = 1, Founded = w.Turn };
         w.Businesses[id] = b;
         w.WorldCounters["ventures_founded"] = w.Counter("ventures_founded") + 1;
-        w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}.");
+        if (!logged) w.Log($"{house.Name} founds {Counted.A(def.Name.ToLowerInvariant())} at {sys.Name}.");
         return b;
     }
 }

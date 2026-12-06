@@ -357,6 +357,13 @@ public static class ChoiceStakes
 /// "legitimacy", "stress", "skill:tactics", "regard", "career", "war", "peace", "claim", "pool:influence"), the icon key, the signed amount (0
 /// where it is not a number), the figure a chip shows ("+10", "−900", "Step up"), the line a tooltip says, whether it is good for you, what
 /// it stands at before and after where that is known ("2,500" and "1,900"; "Commander" and "Captain"), and the person it is about.</summary>
-public sealed record StakeItem(string Kind, string Icon, int Amount, string Figure, string Words, bool Good, string Before = "", string After = "", string PersonId = "");
+public sealed record StakeItem(string Kind, string Icon, int Amount, string Figure, string Words, bool Good, string Before = "", string After = "", string PersonId = "")
+{
+    /// <summary>A sum of credits from the books as a chip: its figure signed with the true minus, good (green) only when it is a gain, and
+    /// <paramref name="per"/> after it ("+800 a year", "−100 a year"). The one way a chip says a signed sum, so a loss is never "+−100" in
+    /// green (the persona loop, round 2, A-04).</summary>
+    public static StakeItem Sum(string kind, string icon, int units, string words, string per = "") =>
+        new(kind, icon, units, Money.Signed(units) + per, words, units > 0);
+}
 /// <summary>A requirement of a choice in words, and whether it holds now.</summary>
 public sealed record StakeNeed(string Words, bool Met);

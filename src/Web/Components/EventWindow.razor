@@ -179,7 +179,7 @@
                     </span>
                 </div>
             }
-            @if (ch.Items.Count == 0 && ch.Stakes.Length == 0 && ch.Says.Length == 0) { <div class="line dim">What it brings is told in the story.</div> }
+            @* an answer that moves nothing the chips can show says nothing more: "What it brings is told in the story" told nothing (the persona loop, round 2, A-18) *@
             @if (ch.Says.Length > 0) { <div class="line says">@ch.Says</div> }
             @foreach (var need in ch.Needs)
             {
@@ -265,6 +265,8 @@
     private string RoleWord(string role, House? h, Character? who = null)
     {
         var w = G.World!;
+        // "kid" is a report's own name for a child, not a word to show (the persona loop, round 2, A-14): it is said as "child" is
+        if (role == "kid") role = "child";
         // the dead a funeral buries are named by their tie to you ("your son"), not by the part they play in it
         if (role == "dead") return who != null && w.Protagonist is { } me && YearMoments.Tie(w, me, who) is { Length: > 0 } tie ? tie : "of the house";
         // one of your own house a report is about is said by the tie ("your son"), where the part is only that they are of the house

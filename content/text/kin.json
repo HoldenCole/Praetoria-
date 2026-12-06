@@ -99,7 +99,7 @@
     {
       "id": "a_life_of_their_own",
       "title": "A Life of {kid.His} Own",
-      "body": "{kid.Rel}, {kid.first}, is sixteen, and has been entered on the rolls of a service that neither of {kid.his} parents was in, without asking anyone: {kid.rankName} {kid.name}, from this year. The people of this house choose their own service, and {kid.first} has chosen. What {kid.he} wants now is to hear what you think of it.",
+      "body": "{kid.Rel}, {kid.first}, is sixteen, and has been entered on the rolls of {kid.service}, a service that neither of {kid.his} parents was in, without asking anyone: {kid.rankName} {kid.name}, from this year. The people of this house choose their own service, and {kid.first} has chosen. What {kid.he} wants now is to hear what you think of it.",
       "choices": {
         "approve_it_before_the_house": "Give {kid.him} your approval before the house.",
         "write_to_someone_in_that_service": "Write to someone you know in that service. It will put {kid.him} a step ahead.",

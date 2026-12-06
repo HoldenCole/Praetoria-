@@ -71,7 +71,7 @@ public static class CourtshipSystem
         var s = w.Char(c.SuitorId); var p = w.Protagonist; var t = w.Char(c.TargetId);
         c.ToldToWait = true; c.AskingSince = w.Turn;
         if (s != null && p != null) { RegardBook.Move(w, s.Id, p.Id, -WaitRegard, RegardBook.Courtship); }
-        w.Log($"{p?.Name ?? "The head"} tells {s?.Name ?? "them"} to wait a while over {t?.Name ?? "the match"}. It is not a no.");
+        w.Log($"{p?.Name ?? "The head"} told {s?.Name ?? "the suitor"} to wait a while over {t?.Name ?? "the match"}. It was not a no.");   // the chronicle tells what was done, in the past (the persona loop, round 2, A-15)
     }
 
     /// <summary>One of the house with a will of their own (GDD §18): not Loyal, and ambitious, proud, or set on a great love.</summary>
@@ -176,7 +176,7 @@ public static class CourtshipSystem
         if (w.Char(c.RivalId) is not { } r || w.Char(c.SuitorId) is not { } s) return "";
         int standing = Standing(w, c); string whose = s.Id == w.ProtagonistId ? "your" : s.Name.Split(' ')[0] + "'s";
         return $"A rival: {r.Name} of {w.House(r.HouseId)?.Name ?? "another house"}. {Pronoun.HisCap(r)} suit stands at {c.RivalStanding} against {whose} {standing}, which is {StandingMade(w, c)}"
-            + (c.RivalStanding > standing ? $", and {Pronoun.His(r)} is ahead." : ".") + $" At {RivalWinsAt}, and ahead, {Pronoun.His(r)} is accepted.";
+            + (c.RivalStanding > standing ? $", and {Pronoun.Hers(r)} is ahead." : ".") + $" At {RivalWinsAt}, and ahead, {Pronoun.Hers(r)} is accepted.";   // "hers is accepted", never "her is" (round 2, A-02)
     }
 
     /// <summary>Everyone the suitor could court or be promised to, with where the suit would start. Best first.</summary>
@@ -241,7 +241,7 @@ public static class CourtshipSystem
         var house = head != null ? w.House(head.HouseId) : null;
         if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of the house can";
         if (s?.Alive != true || s.HouseId != house.Id) return "not of your house";
-        if (s.Age < Adult) return "they are a child: a promise is sounded out among the children there are";
+        if (s.Age < Adult) return $"{Pronoun.He(s)} {Pronoun.Is(s)} a child: a promise is sounded out among the children there are";   // he or she (round 2, A-01)
         if (s.Sex.Length == 0) return "no heirs could come of it";
         if (DynastySystem.Spouse(w, s) != null) return "already wed"; if (Promised(w, s.Id)) return "already promised";
         int have = GrownProspects(w, s);

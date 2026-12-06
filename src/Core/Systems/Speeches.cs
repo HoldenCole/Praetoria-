@@ -54,7 +54,7 @@ public static class Speeches
         int nf = f, na = a; foreach (var x in moved) { if (x.before > 0) nf -= x.seats; else if (x.before < 0) na -= x.seats; if (x.after > 0) nf += x.seats; else if (x.after < 0) na += x.seats; }
         string against = rival != null ? $"{rival.Name} of {w.House(rival.HouseId)?.Name}, the best speaker of those {(side > 0 ? "against" : "for")} it (oratory {theirs})" : $"nobody of note, since no house {(side > 0 ? "leans against" : "leans for")} it";
         string head = $"You speak {(side > 0 ? "for" : "against")} it, with oratory {mine}, against {against}. ";
-        if (shift == 0) return head + "They would be heard the better: the speech would move no one. It costs 1 influence, once a year on a motion.";
+        if (shift == 0) return head + (rival != null ? $"{Pronoun.HeCap(rival)} would be heard the better" : "Without oratory you would not be heard") + ": the speech would move no one. It costs 1 influence, once a year on a motion.";
         string who = moved.Count == 0 ? "no house wavers on it today, so it would turn no vote" : "it would turn " + SenateSystem.AndList(moved.Select(x => $"{w.House(x.houseId)?.Name} ({Counted.Seats(x.seats)})").ToList()) + $": the forecast would go from {f} for and {a} against to {nf} for and {na} against";
         return head + $"{(shift >= 2 ? "A great speech: the wavering houses lean two your way, and your house gains " + GreatLegitimacy + " legitimacy" : "The wavering houses lean one your way")}, and {who}. It costs 1 influence, once a year on a motion.";
     }

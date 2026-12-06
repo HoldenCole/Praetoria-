@@ -407,7 +407,7 @@ public class R1StoryBTests
                 Assert.True(n.Detail.Length > 0, $"{id}: {n.FromId} of {n.ToId} has no reason");   // never only "where things stood"
                 Plain(n.Detail); Assert.EndsWith(".", n.Detail);
                 var line = RegardWhy.Of(w, n.FromId, n.ToId, Content).Single(l => l.Cause == RegardBook.Start);
-                Assert.Equal(n.Detail, line.Text); Assert.Equal(n.Amount, line.Amount);
+                Assert.Equal(n.Detail.TrimEnd('.'), line.Text); Assert.Equal(n.Amount, line.Amount);   // the stop goes, as "before your story began" follows it (round 2, A-12)
             }
         }
     }
@@ -645,7 +645,7 @@ public class R1StoryBTests
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
         // a verdict between the houses comes first, but a moment about a matter in court does not tell its own verdict back
         w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id });
-        Assert.Equal($"Their houses last met in court in year 5, and {suitorHouse.Name} won.", MomentWords.Thread(w, suitorHead, me));
+        Assert.Equal($"{suitorHouse.Name} and {house.Name} last met in court in year 5, and {suitorHouse.Name} won.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01)
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
         // a marriage that binds the two houses; the pair's own marriage is not a thread between them
         var other = Foe(w, house, 3); var otherHead = Economy.HeadOf(w, other)!;
@@ -653,7 +653,7 @@ public class R1StoryBTests
         w.Marriages.Add(new Marriage { A = otherHead.Id, B = me.Id, Since = 2 });
         Assert.Equal("", MomentWords.Thread(w, otherHead, me));
         w.Marriages.Add(new Marriage { A = corvin.Id, B = bride.Id, Since = 4 });
-        Assert.Equal($"Their houses are bound by the marriage of {corvin.Name} and {bride.Name}.", MomentWords.Thread(w, otherHead, me));
+        Assert.Equal($"{other.Name} and {house.Name} are bound by the marriage of {corvin.Name} and {bride.Name}.", MomentWords.Thread(w, otherHead, me));
         // a gift to mend a quarrel sent back unopened (that report's "send it back" moves the giver's regard by −14): the latest refusal is the one said
         w.Turn = 6; RegardBook.Move(w, whip.Id, me.Id, -14, RegardBook.Report, "a_gift_to_mend_a_quarrel");
         Assert.Equal($"{whip.Name} has not forgotten the gift you sent back in year 6.", MomentWords.Thread(w, whip, me));
@@ -693,7 +693,7 @@ public class R1StoryBTests
         w.Judgments.Add(new JudgmentRecord { Turn = 2, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id, Judge = "A Praetor", How = "ruled" });
         w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "A Praetor", How = "ruled", Matter = "the March" });
         var ruling = Assert.Single(YearMoments.For(w, Content), m => m.Kind == YearMoments.Verdict);
-        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor. Their houses last met in court in year 2, and {house.Name} won.", ruling.Why);
+        Assert.Equal($"{foeHead.Name} is {Pronoun.Himself(foeHead)} a sitting praetor. {foe.Name} and {house.Name} last met in court in year 2, and {house.Name} won.", ruling.Why);
         Plain(ruling.Why);
     }
 }

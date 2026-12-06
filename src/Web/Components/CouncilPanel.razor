@@ -39,7 +39,7 @@
                 var cands = eligible.OrderByDescending(k => HouseholdSystem.Fit(k, role)).ThenBy(k => k.Id, StringComparer.Ordinal).ToList();
                 var appoint = cands.Select(k => { var no = HouseholdSystem.AssignRefusal(w, p, role, k); return new Select.Option(no == null ? k.Id : "x:" + k.Id, $"{k.Name} · skill {HouseholdSystem.Fit(k, role)}", no != null ? "cannot: " + LawsScreen.Say(no) : (HouseholdSystem.IsFound(k) ? "taken in · " : "") + Best(k), k.Id, k.Sex, k.Age, house.AccentColor); }).ToList();
                 if (holder != null) appoint.Insert(0, new Select.Option("", "Take it back", "you do the work yourself again"));
-                string reserveTip = holder != null && d != null ? $"\nThey leave {Money.Show(d.Reserve)} in the treasury and spend only what is above it." : "";
+                string reserveTip = holder != null && d != null ? $"\n{Pronoun.HeCap(holder)} {Pronoun.Verb(holder, "leave", "leaves")} {Money.Show(d.Reserve)} in the treasury and {Pronoun.Verb(holder, "spend", "spends")} only what is above it." : "";
             }
             <Row Name="@HouseholdSystem.RoleName(role)" Tip="@(Sentence(HouseholdSystem.RoleDoes(role)) + reserveTip + (holder == null && seat != null ? "\n" + seat.Line : ""))">
                 <Picture>
@@ -62,21 +62,21 @@
                 @if (holder != null && d != null)
                 {
                     @if (!(seat != null && d.LastReport.Length > 0 && seat.Line.Contains(d.LastReport))) { <p class="hs-says" data-duty-report="@role"><Icon Name="scroll-quill" Tone="ivory" Size="15" />@(d.LastReport.Length > 0 ? d.LastReport : "Nothing to report yet.")</p> }
-                    @if (holder.Flags.Contains(HouseholdSystem.SkimmingChar)) { <WarnStrip Icon="coins-pile" Lead="Skimming." Bad="true">The accounts under them do not add up.</WarnStrip> }
+                    @if (holder.Flags.Contains(HouseholdSystem.SkimmingChar)) { <WarnStrip Icon="coins-pile" Lead="Skimming." Bad="true">The accounts under @Pronoun.Him(holder) do not add up.</WarnStrip> }
                 }
                 @if (holder != null && postLaws.TryGetValue(role, out var pl)) { var inForce = PolicySystem.Option(w, c.Policies, house.Id, pl.Id); <p class="hs-note" data-post-law="@pl.Id" title="@pl.Description">Its law: <b>@pl.Name</b>, @(inForce?.Name ?? "unset"). It is set in the Laws window.</p> }
                 @if (holder != null && d != null)
                 {
                     <div class="hs-line">
-                        <Stepper Label="Leave in the treasury" LabelTip="They spend only what the treasury holds above this in credits. Materials and the rest they leave alone as far as the year's shares of what is already being built will want them." Value="@ResIdx(d.Reserve)" Min="0" Max="@(Reserves.Length - 1)" Format="@(i => Money.Show(Reserves[i]))" OnChange="i => G.Execute(new DelegateCommand(pid, r, d.HolderId, Reserves[i]))" />
+                        <Stepper Label="Leave in the treasury" LabelTip="@($"{Pronoun.HeCap(holder)} {Pronoun.Verb(holder, "spend", "spends")} only what the treasury holds above this in credits. Materials and the rest {Pronoun.He(holder)} {Pronoun.Verb(holder, "leave", "leaves")} alone as far as the year's shares of what is already being built will want them.")" Value="@ResIdx(d.Reserve)" Min="0" Max="@(Reserves.Length - 1)" Format="@(i => Money.Show(Reserves[i]))" OnChange="i => G.Execute(new DelegateCommand(pid, r, d.HolderId, Reserves[i]))" />
                     </div>
                     @if (role != HouseholdSystem.Steward && role != HouseholdSystem.Marshal)
                     {
                         var opts = HouseholdSystem.Instructions(w, house, role);
                         <div class="hs-line" data-post-instruction="@role">
                             <span class="hs-lbl" title="The one thing you tell whoever holds this post. They do the rest by their own skill.">Told to</span>
-                            @if (opts.Count <= 4) { <span class="ui-seg hs-seg">@foreach (var o in opts) { string ov = o; <button class="@(d.Favour == o ? "on" : "")" title="@HouseholdSystem.InstructionDoes(w, role, o)" @onclick="() => G.Execute(new PostInstructionCommand(pid, r, ov))">@HouseholdSystem.InstructionName(w, role, o)</button> }</span> }
-                            else { <Select Value="@d.Favour" Options="@opts.Select(o => new Select.Option(o, HouseholdSystem.InstructionName(w, role, o))).ToList()" Tip="The one thing you tell them" OnChange="v => G.Execute(new PostInstructionCommand(pid, r, v))" /> }
+                            @if (opts.Count <= 4) { <span class="ui-seg hs-seg">@foreach (var o in opts) { string ov = o; <button class="@(d.Favour == o ? "on" : "")" title="@HouseholdSystem.InstructionDoes(w, role, o)" @onclick="() => G.Execute(new PostInstructionCommand(pid, r, ov))">@HouseholdSystem.InstructionName(w, role, o, holder)</button> }</span> }
+                            else { <Select Value="@d.Favour" Options="@opts.Select(o => new Select.Option(o, HouseholdSystem.InstructionName(w, role, o, holder))).ToList()" Tip="@($"The one thing you tell {Pronoun.Him(holder)}")" OnChange="v => G.Execute(new PostInstructionCommand(pid, r, v))" /> }
                         </div>
                         <p class="hs-note">@HouseholdSystem.InstructionDoes(w, role, d.Favour)</p>
                     }
@@ -85,8 +85,8 @@
                         var plan = G.Turn!.Household.StewardPlan(w, house, G.Ctx);
                         var stewardAhead = (G.YearAhead()?.Works ?? Array.Empty<(string what, Resources cost)>()).Where(o => o.what.StartsWith(HouseholdSystem.StewardLead, StringComparison.Ordinal)).ToList();
                         <div class="hs-line" data-steward-favour="@d.Favour">
-                            <span class="hs-lbl" title="What they put first when they choose what to begin. It changes the order they try things in, not what the house can afford.">Favour</span>
-                            <span class="ui-seg hs-seg">@foreach (var fv in HouseholdSystem.Favours) { string f = fv; <button class="@(d.Favour == fv ? "on" : "")" title="@HouseholdSystem.FavourDoes(fv)" @onclick="() => G.Execute(new StewardFavourCommand(pid, f))">@HouseholdSystem.FavourName(fv)</button> }</span>
+                            <span class="hs-lbl" title="@($"What {Pronoun.He(holder)} {Pronoun.Verb(holder, "put", "puts")} first when {Pronoun.He(holder)} {Pronoun.Verb(holder, "choose", "chooses")} what to begin. It changes the order {Pronoun.He(holder)} {Pronoun.Verb(holder, "try", "tries")} things in, not what the house can afford.")">Favour</span>
+                            <span class="ui-seg hs-seg">@foreach (var fv in HouseholdSystem.Favours) { string f = fv; <button class="@(d.Favour == fv ? "on" : "")" title="@HouseholdSystem.FavourDoes(fv)" @onclick="() => G.Execute(new StewardFavourCommand(pid, f))">@HouseholdSystem.FavourName(fv, holder)</button> }</span>
                         </div>
                         <p class="hs-note steward-plan" data-steward-plan="@(plan.next ?? "")">
                             <b>When the year turns: </b>

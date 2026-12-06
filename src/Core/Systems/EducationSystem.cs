@@ -134,7 +134,7 @@ public static class EducationSystem
         if (head?.Alive != true || who?.Alive != true || who.Id == head.Id || who.HouseId != head.HouseId) return "not of your house";
         if (who.Age < Adult) return "a child is brought up, not asked";
         if (!All.Contains(skill)) return "no such study";
-        if (who.Skill(skill) >= Ceiling(who, skill)) return "they have gone as far in it as they can";
+        if (who.Skill(skill) >= Ceiling(who, skill)) return $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} gone as far in it as {Pronoun.He(who)} can";   // he or she (round 2, A-01)
         if (who.Study == skill) return "it is what they study already";
         return w.WorldCounters.TryGetValue(AskedKey(who.Id), out int last) && w.Turn - last < AskEvery ? $"you asked them not long ago (again in {Counted.Years(AskEvery - (w.Turn - last))})" : null;
     }
@@ -156,7 +156,7 @@ public static class EducationSystem
         if (head?.Alive != true || who?.Alive != true || who.Id == head.Id || who.HouseId != head.HouseId) return "not of your house";
         if (who.Age < Adult) return "a child is brought up, not asked";
         if (!All.Contains(skill)) return "no such study";
-        if (who.Skill(skill) >= Ceiling(who, skill)) return "they have gone as far in it as they can";
+        if (who.Skill(skill) >= Ceiling(who, skill)) return $"{Pronoun.He(who)} {Pronoun.Verb(who, "have", "has")} gone as far in it as {Pronoun.He(who)} can";   // he or she (round 2, A-01)
         if (who.Study == skill) return "it is what they study already";
         int price = StudyPrice(w, head, who, skill);
         return price == 0 ? "they would do it for the asking" : price < 0 ? "they will not, for anything you could offer" : head.Purse >= price ? null : $"they would want {Money.Credits(price)} of your own, and your purse does not hold it";

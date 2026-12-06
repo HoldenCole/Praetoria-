@@ -188,12 +188,12 @@ public sealed class EducationCommand : ICommand
                 return EducationSystem.AskAndSpeakRefusal(w, head, who, _value) ?? (ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Influence] = EducationSystem.FavourPrice(w, head, who, _value) }));
             case Thank: return EducationSystem.ThankRefusal(w, head, who);
             case Study:
-                if (who.Id != head.Id) return "what they study is their own affair; you may ask";
+                if (who.Id != head.Id) return $"what {Pronoun.He(who)} {Pronoun.Verb(who, "study", "studies")} is {Pronoun.His(who)} own affair; you may ask";
                 if (_value.Length == 0) return null;
                 if (!EducationSystem.All.Contains(_value)) return "no such study";
                 return who.Skill(_value) < EducationSystem.Ceiling(who, _value) ? null : "you have gone as far in it as you can";
             case Upbringing:
-                if (who.Age >= EducationSystem.Adult) return "they are grown, and choose for themselves";
+                if (who.Age >= EducationSystem.Adult) return $"{Pronoun.He(who)} {Pronoun.Is(who)} grown, and {Pronoun.Verb(who, "choose", "chooses")} for {Pronoun.Himself(who)}";
                 if (EducationSystem.FosteredIn(w, who) is { } fh) return $"{Pronoun.He(who)} {Pronoun.Is(who)} raised in {fh.Name} until {EducationSystem.Adult}, which sets {Pronoun.His(who)} course";
                 return _value.Length == 0 || EducationSystem.Groups.Contains(_value) ? null : "no such course";
             case Tutor:

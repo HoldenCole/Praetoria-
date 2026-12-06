@@ -232,7 +232,7 @@ public class VentureTests
         Assert.True(ex.TryExecute(new ExpandBusinessCommand("self", biz.Id, v), Ctx(w))); var e = Assert.Single(w.Projects); Assert.Equal(1, biz.Level); Assert.Equal("already being enlarged", new ExpandBusinessCommand("self", biz.Id, v).Refusal(Ctx(w)));
         int owed = ProjectSystem.Remaining(e).Credits, premium = ProjectSystem.RushPremium(w, e); Assert.True(premium > 0); int before = vega.Treasury.Credits;
         Assert.True(ex.TryExecute(new RushProjectCommand("self", e.Id), Ctx(w))); Assert.Equal(before - owed - premium, vega.Treasury.Credits); Assert.Equal(1, e.TurnsLeft);
-        Assert.Equal("done next year as it is", new RushProjectCommand("self", e.Id).Refusal(Ctx(w)));
+        Assert.Equal(ProjectSystem.DoneNextYear, new RushProjectCommand("self", e.Id).Refusal(Ctx(w)));
         w.Turn++; ProjectSystem.Tick(w, Content.Holdings, v); Assert.Equal(2, biz.Level);
         // abandoned: half of what was paid comes back
         Assert.True(ex.TryExecute(new ExpandBusinessCommand("self", biz.Id, v), Ctx(w))); var a = Assert.Single(w.Projects); before = vega.Treasury.Credits;

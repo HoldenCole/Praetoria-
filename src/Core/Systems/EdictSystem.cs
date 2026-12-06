@@ -50,6 +50,8 @@ public static class EdictSystem
     private static void Bump(World w, string key, int by = 1) => w.WorldCounters[key] = w.Counter(key) + by;
     public static string Lower(string name) => name.Length == 0 ? name : char.ToLowerInvariant(name[0]) + name[1..];
     private static string Upper(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+    /// <summary>A name without the article it opens with, for after a possessive: "a day of games" is "day of games".</summary>
+    private static string Unarticled(string name) => name.StartsWith("a ", StringComparison.Ordinal) ? name[2..] : name.StartsWith("an ", StringComparison.Ordinal) ? name[3..] : Counted.Bare(name);
 
     // ---------------------------------------------------------------- positions
 
@@ -341,10 +343,13 @@ public static class EdictSystem
         w.WorldCounters[AgainKey(e.Domain, e.DefId)] = w.Turn + e.Again;
         Bump(w, how switch { Lapsed => LapsedKey, IssuerGone => GoneKey, Annulled => AnnulledKey, _ => WithdrawnKey });
         string who = w.Char(e.IssuerId)?.Name ?? w.House(e.IssuerHouseId)?.Name ?? "the issuer";
+        // "Lucia Serval's day of games lapses: its year is run.", never "A day of games of Lucia Serval lapses: its 1 year are run." (the
+        // persona loop, round 2, A-09): the issuer's, the edict's name without its article, and the years counted as a person says them
+        string whose = Upper(Counted.Whose(who)) + " " + Unarticled(Lower(e.Name)); int ran = e.Until - e.Since;
         string line = how switch
         {
-            Lapsed => $"{Upper(Lower(e.Name))} of {who} lapses: its {Counted.Years(e.Until - e.Since)} are run.",
-            IssuerGone => $"{Upper(Lower(e.Name))} of {who} lapses with the position it was issued from.",
+            Lapsed => $"{whose} lapses: {(ran == 1 ? "its year is run" : $"its {Counted.Years(ran)} are run")}.",
+            IssuerGone => $"{whose} lapses with the position it was issued from.",
             Annulled => $"The Senate strikes down {Title(w, e)}. It is at an end, and {w.House(e.IssuerHouseId)?.Name ?? "the house"} is thought the less of.",
             _ => $"{who} takes back {Lower(e.Name)}."
         };

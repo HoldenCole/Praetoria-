@@ -129,8 +129,8 @@ public static class GreatWorks
             if (h % BankFailOneIn != 0) continue;
             int loss = d.Cost.Credits * BankLossPct / 100;
             house.Treasury.Credits -= loss; w.WorldCounters[FailedKey(b.Id)] = w.Turn + BankFailYears - 1;
-            w.Log($"In the crash the borrowers of {house.Name}'s {d.Name} default: it loses {Money.Credits(loss)} and lends nothing for {BankFailYears} years.");
-            if (house.Id == w.Protagonist?.HouseId) w.Tell("bad", $"The crash: your {d.Name}'s borrowers default. It loses {Money.Credits(loss)}, and lends nothing for {BankFailYears} years.", "house:ledger");
+            w.Log($"In the crash the borrowers of {house.Name}'s {Counted.Bare(d.Name)} default: it loses {Money.Credits(loss)} and lends nothing for {BankFailYears} years.");
+            if (house.Id == w.Protagonist?.HouseId) w.Tell("bad", $"The crash: your {Counted.Bare(d.Name)}'s borrowers default. It loses {Money.Credits(loss)}, and lends nothing for {BankFailYears} years.", "house:ledger");
         }
     }
 

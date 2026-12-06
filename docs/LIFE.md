@@ -89,6 +89,8 @@ dead; a death in the house; the elder at the table.
 
 - Flags each year: `head_ailing`, `head_frail`, `head_ill`, `has_old_friend`, `has_old_enemy`, `elder_in_the_house`.
   Deeds: `wounded_now`, `old_friend_died`, `old_enemy_died`, `funeral_held`, `head_retired`.
+- The old enemy who died binds by an `outlived` condition on a role (`the_enemy_is_dead` names `{dead.name}` and says
+  `{dead.him}`), so the report never calls a named person "them" (the persona loop, round 2, A-01).
 - Character flags: `ill`, `frail`, `retired`, `old_friend`, `old_enemy`, `wounded`.
 
 ## How it is built

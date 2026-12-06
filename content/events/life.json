@@ -295,6 +295,17 @@
       "tier": "situation",
       "weight": 40,
       "repeatable": true,
+      "roles": [
+        {
+          "name": "dead",
+          "when": [
+            {
+              "type": "outlived",
+              "role": "dead"
+            }
+          ]
+        }
+      ],
       "when": [
         {
           "type": "worldFlag",

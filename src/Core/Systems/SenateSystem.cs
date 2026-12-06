@@ -674,7 +674,7 @@ public sealed partial class SenateSystem
         var mh = Economy.HeadOf(w, mover); var th = Economy.HeadOf(w, target); int d = mh != null && th != null ? w.GetRelationship(mh.Id, th.Id)?.Disposition ?? 0 : 0;
         if (FeudSystem.Between(w, mover.Id, target.Id)) return $"The ground: there is blood between {mover.Name} and {target.Name}.";
         if (w.AtWar(mover.Id, target.Id)) return $"The ground: {mover.Name} is at war with {target.Name}.";
-        if (d <= -30) return $"The ground: {mh!.Name} thinks ill of {th!.Name} ({d}), and has the votes to say so.";
+        if (d <= -30) return $"The ground: {mh!.Name} thinks ill of {th!.Name} ({Presentation.Regard.Signed(d)}), and has the votes to say so.";   // the true minus (round 2, A-03)
         return $"The ground: things have been put about against {target.Name}, and {mover.Name} has taken them up.";
     }
 

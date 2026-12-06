@@ -100,6 +100,9 @@ public static class Outline
             {
                 string? sys = SystemOf(w, p);
                 string state = p.Paused ? "paused" : p.Stalled ? "stalled: last year's instalment was not met" : p.Hastened || p.Gang ? "hastened" : "";
-                return new RisingRow(p.Id, p.Name.Length > 0 ? p.Name : p.DefId, WhereOf(w, p), sys ?? "", Math.Max(1, p.TurnsLeft), state, sys != null ? "galaxy:" + sys : "exchange");
+                return new RisingRow(p.Id, Head(p.Name.Length > 0 ? p.Name : p.DefId), WhereOf(w, p), sys ?? "", Math.Max(1, p.TurnsLeft), state, sys != null ? "galaxy:" + sys : "exchange");
             }).ToList();
+    /// <summary>A work's name as a row's title: with a capital, which the name a sentence carries ("a commodity warehouse at Anvil's
+    /// Reach") has not (the persona loop, round 2, A-15).</summary>
+    private static string Head(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
 }

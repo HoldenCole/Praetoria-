@@ -344,8 +344,8 @@ public sealed partial class HouseholdSystem
         if (holder == null) return house.Duty(role) != null ? null : "nobody holds it";
         if (holder.HouseId != house.Id || !holder.Alive || holder.Id == head.Id) return "not someone of your house";
         if (holder.Age < Adult) return "not of age";
-        if (holder.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(holder.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return "they will not serve you";
-        return house.Duties.Any(d => d.HolderId == holder.Id && d.Role != role) ? "they hold a duty already" : null;
+        if (holder.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(holder.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return $"{Pronoun.He(holder)} will not serve you";
+        return house.Duties.Any(d => d.HolderId == holder.Id && d.Role != role) ? $"{Pronoun.He(holder)} {Pronoun.Verb(holder, "hold", "holds")} a duty already" : null;
     }
 
     /// <summary>Hand a duty to someone, change its reserve, or (holder null) take it back. The post's standing orders go with the post
@@ -380,7 +380,7 @@ public sealed partial class HouseholdSystem
     public const string FavourVentures = "ventures", FavourHold = "hold";
     /// <summary>What a steward can be told to favour: their own judgment, a thing the house is short of, its ventures, or nothing new.</summary>
     public static readonly string[] Favours = { "", Resource.Credits, Resource.Materials, Resource.Manpower, Resource.Helium3, FavourVentures, FavourHold };
-    public static string FavourName(string f) => f switch { "" => "As they judge", FavourVentures => "The ventures", FavourHold => "Begin nothing new", Resource.Helium3 => "Helium-3", _ => char.ToUpperInvariant(f[0]) + f[1..] };
+    public static string FavourName(string f, Character? holder = null) => f switch { "" => holder != null ? $"As {Pronoun.He(holder)} {Pronoun.Verb(holder, "judge", "judges")}" : "As they judge", FavourVentures => "The ventures", FavourHold => "Begin nothing new", Resource.Helium3 => "Helium-3", _ => char.ToUpperInvariant(f[0]) + f[1..] };
     public static string FavourDoes(string f) => f switch
     {
         "" => "On each world in turn, what it lacks: a deposit worked first, then the cheapest. When no building can be begun, a venture is enlarged.",

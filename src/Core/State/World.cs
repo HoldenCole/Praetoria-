@@ -211,7 +211,8 @@ public sealed class World
     /// <summary>Tell the player's house something. Kept eighty deep.</summary>
     public void Tell(string tone, string text, string target, string subjectId = "")
     {
-        News.Add(new NewsItem { Seq = ++NewsSeq, Turn = Turn, Tone = tone, Text = text, Target = target, SubjectId = subjectId });
+        // every line of the news ends with a full stop, however the system that told it ended it (the persona loop, round 2, A-11)
+        News.Add(new NewsItem { Seq = ++NewsSeq, Turn = Turn, Tone = tone, Text = Counted.Stop(text), Target = target, SubjectId = subjectId });
         if (News.Count > 80) News.RemoveRange(0, News.Count - 80);
     }
     /// <summary>The news of the year being played.</summary>
@@ -513,8 +514,9 @@ public sealed class World
     /// <summary>The year a line written now is dated with: the year that ended while the year turns, else this one.</summary>
     [JsonIgnore] public int YearOfRecord => Turning && Turn > 1 ? Turn - 1 : Turn;
 
+    /// <summary>A line of the chronicle, ended with a full stop whatever wrote it (the persona loop, round 2, A-11).</summary>
     public void Log(string text, string? eventId = null) =>
-        History.Add(new HistoryEntry { Turn = YearOfRecord, Text = text, EventId = eventId });
+        History.Add(new HistoryEntry { Turn = YearOfRecord, Text = Counted.Stop(text), EventId = eventId });
 }
 
 /// <summary>The year's reports as a save made in the middle of the year holds them.</summary>

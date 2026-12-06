@@ -92,7 +92,7 @@ public static class CourtSystem
 
     private static readonly Dictionary<string, string[]> Origins = new()
     {
-        [Tutor] = new[] { "a schoolmaster of {0} whose school closed", "read law at the capital and never practised", "kept the books of a trading house in {0} for twenty years", "a ship's chaplain put ashore at {0}" },
+        [Tutor] = new[] { "a schoolmaster of {0} whose school closed", "read law at the capital and never practised", "kept the books of a trading house in {0} for twenty years", "a ship's schoolmaster put ashore at {0}" },
         [Nurse] = new[] { "a dockworker's wife of {0} with a child of her own at the breast", "nursed three children of a magistrate in {0}", "a farm girl of {0}, strong and steady" },
         [Physician] = new[] { "a surgeon off the lower deck, twenty years of it", "kept a dispensary in the poor quarter of {0}", "apprenticed to a magistrate's physician in {0}", "a bonesetter of {0} with a name in the markets" },
         [Guard] = new[] { "a sergeant of marines, paid off at {0}", "kept the door of a counting-house in {0} for ten years", "served a house that is gone, and will say no more of it", "a watchman of {0} who has seen most things" },
@@ -128,7 +128,7 @@ public static class CourtSystem
         var house = head != null ? w.House(head.HouseId) : null;
         if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id || w.ProtagonistId != head.Id) return "only the head of a house takes people into its court";
         if (!Positions.Contains(role)) return "no such position";
-        if (house.Position(role) != null) return "the position is filled: let them go first";
+        if (house.Position(role) is { } held) return $"the position is filled: let {held.Name} go first";
         return Offers(w, names, house, role).Any(o => o.Id == offerId) ? null : "nobody of that name offers this year";
     }
     public static void Hire(World w, NameCatalog names, Character head, string role, string offerId)
@@ -141,13 +141,13 @@ public static class CourtSystem
         var house = head != null ? w.House(head.HouseId) : null;
         if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id || w.ProtagonistId != head.Id) return "only the head of a house names its court";
         if (!Positions.Contains(role)) return "no such position";
-        if (house.Position(role) != null) return "the position is filled: let them go first";
+        if (house.Position(role) is { } held) return $"the position is filled: let {held.Name} go first";
         if (kin is not { Alive: true } || kin.HouseId != house.Id || kin.Id == head.Id) return "not someone of your house";
         if (kin.Age < DynastySystem.AgeOfMajority) return "not of age";
         if (role == Nurse && (kin.Sex != "female" || kin.Age > 45)) return "a wet nurse is a woman of an age to nurse";
-        if (kin.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(kin.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return "they will not serve you";
-        if (house.Duties.Any(d => d.HolderId == kin.Id)) return "they hold a post of the council";
-        return house.Court.Any(r => r.KinId == kin.Id) ? "they hold a position already" : null;
+        if (kin.Flags.Contains(FamilySystem.DefiantFlag) || (w.GetRelationship(kin.Id, head.Id)?.Disposition ?? 0) < FamilySystem.DefyBelow) return $"{Pronoun.He(kin)} will not serve you";
+        if (house.Duties.Any(d => d.HolderId == kin.Id)) return $"{Pronoun.He(kin)} {Pronoun.Verb(kin, "hold", "holds")} a post of the council";
+        return house.Court.Any(r => r.KinId == kin.Id) ? $"{Pronoun.He(kin)} {Pronoun.Verb(kin, "hold", "holds")} a position already" : null;
     }
     public static void Appoint(World w, Character head, string role, Character kin)
     {
