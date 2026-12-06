@@ -7,9 +7,9 @@ economy for credits needs to be rescaled."*
 ## What changed
 
 **A house keeps its books in hundreds of credits.** A treasury that read 28 reads **2,800**. A hull that cost 12 costs
-1,200. A purse of 6 is 600. A house that took in 8 a year takes in 800. A servant of the house's court is still paid
-**1 to 3 credits a year**, so a court of seven costs about 14 credits a year against a great house's thousands, and
-weighs on a house that clears fifty.
+1,200. A purse of 6 is 600. A house that took in 8 a year takes in 800. A servant of the house's court is paid
+**100 to 300 credits a year**, as a post of the council is paid 200, so a court of seven costs about 1,200 a year
+(round 2 of the persona loop, M-15: at 1 to 3 credits a post the court was "a free buff", not a choice).
 
 Every amount on every screen, in every report and in every line of the chronicle is 100 times what it was, except
 what is truly small.
@@ -29,15 +29,16 @@ threshold changed. What a player reads is written by one helper, `Money` (`src/C
 shows the books' 28 as "2,800". A test reads the source and fails if a line writes an amount of credits without it.
 
 Below a hundred there are **single credits**: `Resources.Coin`, from 0 to 99 in a treasury. A hundred is broken when
-the coin runs out and made when it fills, so the treasury on screen is exact to the credit (2,794 after the court is
-paid). Single credits are used only for what is truly small:
+the coin runs out and made when it fills, so the treasury on screen is exact to the credit (2,725 after the court is
+paid). Single credits are used where a figure must move by less than a hundred:
 
 | Paid in single credits | Amount |
 |---|---|
-| A year's wage of one of the commons in the house's court | 1 to 3 (docs/COURT.md) |
-| What the scenes of the court cost: a purse for the physician, a year's wage over again for the guard, a pension set aside | 2 to 40 |
+| A year's wage of one of the commons in the house's court | 100 to 300, in steps of 25 (docs/COURT.md) |
+| The law of the household's wages, on each wage | 25 more or less |
 
-A scene pays single credits with `adjustResource` on the resource `coin`.
+The court's scenes pay in the books' hundreds since M-15 (a purse of 200 for the physician, 1,000 for a pension). A scene
+may still pay single credits with `adjustResource` on the resource `coin`.
 
 Since 2026-11-29 an order on the Exchange is paid to the single credit too: every unit of a lot at one price, rounded up for a
 purchase and down for a sale, so a lot is its unit's price times its count (see "Which year a figure belongs to" below).

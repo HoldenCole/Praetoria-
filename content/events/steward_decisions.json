@@ -434,6 +434,7 @@
         {
           "id": "make_example",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": true },
             {
               "type": "returnTheft",
               "role": "steward"
@@ -463,6 +464,7 @@
         {
           "id": "quiet_dismissal",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": true },
             {
               "type": "returnTheft",
               "role": "steward"
@@ -496,6 +498,7 @@
             }
           ],
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": false },
             {
               "type": "adjustResource",
               "resource": "credits",

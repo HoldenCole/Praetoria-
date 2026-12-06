@@ -1049,7 +1049,8 @@ public static class CourtProjection
         "credits_per_world" => "credits a world", "materials_per_world" => "materials a world", "manpower_per_world" => "manpower a world", "unrest_drift" => "unrest a year",
         "prosperity_drift" => "prosperity drift", "pop_growth" => "population growth", "lawlessness_drift" => "lawlessness a year", "allegiance_drift" => "allegiance a year",
         "venture_yield_pct" => "% venture coin", "charter_pct" => "% charters", "market_price_pct" => "% market prices", "fleet_upkeep_pct" => "% fleet upkeep", "readiness" => "readiness a turn",
-        "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth turn", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll", _ => key.Replace('_', ' ')
+        "senate_weight" => "Senate weight", "legitimacy_per_5" => "legitimacy every fifth turn", "motion_cost" => "influence per motion (others)", "tolls_bonus" => "credits a toll",
+        "court_wage" => "credits on each wage of the court", "court_loyalty" => "the court's loyalty a year", _ => key.Replace('_', ' ')
     };
     /// <summary>What a motion does if it carries, from its own numbers: so that a form says more than its name (docs/PLAYTHROUGH.md,
     /// the Senate: "what each motion does, in a line").</summary>

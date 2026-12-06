@@ -224,6 +224,7 @@
         {
           "id": "dismiss_them",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": true },
             {
               "type": "setCharFlag",
               "role": "steward",
@@ -250,6 +251,7 @@
         {
           "id": "make_them_repay_it",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": false },
             {
               "type": "returnTheft",
               "role": "steward"
@@ -269,6 +271,7 @@
         {
           "id": "look_away",
           "effects": [
+            { "type": "caught", "role": "steward", "leavePost": false },
             {
               "type": "setCharFlag",
               "role": "steward",

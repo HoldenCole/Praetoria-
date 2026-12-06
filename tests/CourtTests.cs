@@ -37,7 +37,7 @@ public class CourtTests
         {
             Assert.NotEqual(role, CourtSystem.Name(role)); Assert.True(CourtSystem.Does(role).Length > 40);
             var offers = CourtSystem.Offers(w, Content.Names, house, role); Assert.Equal(CourtSystem.OffersEach, offers.Count); Assert.Equal(offers.Count, offers.Select(o => o.Id).Distinct().Count());
-            Assert.All(offers, o => { Assert.InRange(o.Skill, 1, 4); Assert.Equal(CourtSystem.WageOf(o.Skill), o.Wage); Assert.Contains(" of ", o.Name); Assert.True(o.From.Length > 10); Assert.DoesNotContain("{0}", o.From); Assert.Equal("", o.KinId); });
+            Assert.All(offers, o => { Assert.InRange(o.Skill, 1, 4); Assert.Equal(CourtSystem.WageOf(role, o.Skill), o.Wage); Assert.InRange(o.Wage, CourtSystem.WageFloor, CourtSystem.WageCeiling); Assert.Contains(" of ", o.Name); Assert.True(o.From.Length > 10); Assert.DoesNotContain("{0}", o.From); Assert.Equal("", o.KinId); });
             // the same people offer until the two years are out, whoever asks and however often
             Assert.Equal(offers.Select(o => o.Id + o.Name + o.Skill), CourtSystem.Offers(w, Content.Names, house, role).Select(o => o.Id + o.Name + o.Skill));
             Assert.Equal(offers.Count, offers.Select(o => o.From).Distinct().Count());   // three people, not one story told three times
@@ -62,19 +62,20 @@ public class CourtTests
     }
 
     [Fact]
-    public void A_wage_is_single_credits_out_of_a_treasury_kept_in_hundreds()
+    public void A_wage_is_on_the_councils_scale_and_paid_to_the_single_credit()
     {
-        // docs/MONEY.md: the books are in hundreds, and a servant is paid 1 to 3 credits a year, not 1 to 3 hundred
+        // docs/MONEY.md: the books are in hundreds; a post of the court is paid 100 to 300 credits a year, as a council post is paid 200
+        // (the persona playtest, round 2, M-15), and a wage of 175 is taken to the single credit
         var (_, w, house, me, _) = Start(); house.Treasury.Credits = 5; house.Treasury.Coin = 0;
         CourtSystem.Hire(w, Content.Names, me, CourtSystem.Guard, CourtSystem.Offers(w, Content.Names, house, CourtSystem.Guard)[0].Id); var r = house.Position(CourtSystem.Guard)!;
-        Assert.InRange(r.Wage, 1, 3); CourtSystem.Tick(w, Content.Policies);
-        Assert.Equal(500 - r.Wage, house.Treasury.Total); Assert.Equal(4, house.Treasury.Credits); Assert.Equal(100 - r.Wage, house.Treasury.Coin); Assert.Equal(0, r.UnpaidYears);
-        Assert.Equal("4" + (100 - r.Wage), Money.Held(house.Treasury));
+        Assert.InRange(r.Wage, CourtSystem.WageFloor, CourtSystem.WageCeiling); CourtSystem.Tick(w, Content.Policies);
+        Assert.Equal(500 - r.Wage, house.Treasury.Total); Assert.Equal((500 - r.Wage) / 100, house.Treasury.Credits); Assert.Equal((500 - r.Wage) % 100, house.Treasury.Coin); Assert.Equal(0, r.UnpaidYears);
+        Assert.Equal(Money.Exact(500 - r.Wage), Money.Held(house.Treasury));
         // a house with nothing at all cannot find even that
         house.Treasury.Credits = 0; house.Treasury.Coin = 0; w.Turn++; CourtSystem.Tick(w, Content.Policies); Assert.Equal(1, r.UnpaidYears); Assert.Equal(0, house.Treasury.Total);
-        // and a scene of the court pays in single credits too
+        // and a scene of the court pays on the same scale: in the books' hundreds
         var purse = Content.Events.First(e => e.Id == "the_physicians_cure").Choices.First(c => c.Id == "thank_the_physician").Effects.OfType<Praetoria.Core.Events.AdjustResourceEffect>().Single();
-        Assert.Equal(Resource.Coin, purse.ResourceKey); Assert.Equal(-5, purse.Delta);
+        Assert.Equal(Resource.Credits, purse.ResourceKey); Assert.Equal(-2, purse.Delta);
     }
 
     [Fact]

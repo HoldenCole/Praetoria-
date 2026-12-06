@@ -62,7 +62,7 @@ public static class EmptyPosts
     private static EmptyPost? Build(World w, ContentDatabase content, Character head, House house, Vacancy v, bool filled)
     {
         var left = w.Char(v.LeftById); string who = left?.Name ?? "its holder";
-        string was = v.Why == "seat" ? $"since {who} took the seat" : v.Why == "taken" ? $"since it was taken{(v.Turn < w.Turn ? $" in year {v.Turn}" : "")} and {who} governed it no more" : $"since {who} died{(v.Turn < w.Turn ? $" in year {v.Turn}" : "")}";
+        string was = v.Why == "seat" ? $"since {who} took the seat" : v.Why == "dismissed" ? $"since {who} left it{(v.Turn < w.Turn ? $" in year {v.Turn}" : "")}" : v.Why == "taken" ? $"since it was taken{(v.Turn < w.Turn ? $" in year {v.Turn}" : "")} and {who} governed it no more" : $"since {who} died{(v.Turn < w.Turn ? $" in year {v.Turn}" : "")}";
         switch (v.Kind)
         {
             case Vacancies.Council:

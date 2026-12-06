@@ -46,6 +46,31 @@ public sealed partial class HouseholdSystem
     private static readonly string[] DeedFlags = { TookInFlag, AdoptedFlag, WardStayedFlag, WardLeftFlag, SkimsFlag, MentorLostFlag, MentorTaughtFlag, "kin_found_a_mentor", LeftUnpaidFlag,
         SpyReportFlag, SpyCaughtFlag, EnvoyWarmFlag, EnvoyColdFlag, AdvocateWonFlag, AdvocateLostFlag, ChancellorVotedFlag };
 
+    // ---- a theft found out (the persona playtest, round 2, M-03: "'Mira ... is just' in the same year she was caught keeping two sets of books") ----
+    /// <summary>Whoever is caught stealing from the house carries the mark for good, as their record says, and for <see cref="CaughtYears"/>
+    /// years nobody speaks of them as just, honourable or loyal (<see cref="NatureSaid"/>).</summary>
+    public const int CaughtYears = 10;
+    public const string CaughtPrefix = "caught:";
+    /// <summary>The traits a theft gives the lie to, while the mark is fresh.</summary>
+    public static readonly string[] HonestTraits = { "Just", "Honorable", "Loyal" };
+    /// <summary>The year they were caught, or 0.</summary>
+    public static int CaughtIn(World w, Character c) => w.Counter(CaughtPrefix + c.Id);
+    /// <summary>The mark in words: "caught keeping two sets of books, year 14"; null for none.</summary>
+    public static string? CaughtSays(World w, Character c) => CaughtIn(w, c) is > 0 and var y ? $"caught {CaughtDeed}, year {y}" : null;
+    /// <summary>What a steward is caught at: the one theft from within the house the game has.</summary>
+    public const string CaughtDeed = "keeping two sets of books";
+    /// <summary>The nature traits that may be said of someone: all of them, but those a theft gives the lie to while the mark is fresh.</summary>
+    public static IEnumerable<string> NatureSaid(World w, Character c) =>
+        CaughtIn(w, c) is > 0 and var y && w.Turn - y < CaughtYears ? c.NatureTraits.Where(t => !HonestTraits.Contains(t, StringComparer.Ordinal)) : c.NatureTraits;
+    /// <summary>Someone of the house is caught keeping two sets of books: the mark, a line in their own record, and with
+    /// <paramref name="leave"/> out of every post they hold, the posts empty with a line (<see cref="Vacancies.Dismissed"/>).</summary>
+    public static void Caught(World w, Character c, bool leave)
+    {
+        w.WorldCounters[CaughtPrefix + c.Id] = Math.Max(1, w.Turn); c.Flags.Remove(SkimmingChar);
+        LifeSystem.Note(w, c, LifeSystem.Disgrace, $"Caught {CaughtDeed}{(leave ? ", and left the house's service" : "")}.");
+        if (leave) Vacancies.Dismissed(w, c, $"caught {CaughtDeed}");
+    }
+
     private readonly HoldingCatalog _holdings; private readonly BusinessCatalog _ventures; private readonly TitleCatalog? _titles; private readonly TradeRules _trade; private readonly int _fuelHullsPerUnit;
     public HouseholdSystem(HoldingCatalog holdings, BusinessCatalog ventures, TitleCatalog? titles, TradeRules trade, int fuelHullsPerUnit = 3)
     { _holdings = holdings; _ventures = ventures; _titles = titles; _trade = trade; _fuelHullsPerUnit = fuelHullsPerUnit; }
@@ -139,6 +164,9 @@ public sealed partial class HouseholdSystem
         if (person.HouseId == ours.Id) return "already of your house";
         if (World.Outsider(person.HouseId)) return "not from among the raiders";
         if (person.Flags.Contains(DynastySystem.HiddenFlag)) return "they cannot be found";
+        // the head of a house does not leave it, for a place in yours or at your door (the persona playtest, round 2, M-05: "Urban Ashgrove of
+        // House Ashgrove asks for a place in your household, as a companion. He leads House Ashgrove")
+        if (w.House(person.HouseId) is { } theirs && Economy.HeadOf(w, theirs)?.Id == person.Id) return "the head of a house does not leave it";
         if (w.AtWar(ours.Id, person.HouseId)) return "not while your houses are at war";
         if (kind == Ward ? person.Age >= Adult : person.Age < Adult) return kind == Ward ? "a ward is a child" : "they are a child: take them as a ward";
         if (kind is not (Ward or Protege or Companion)) return "no such place in a household";
@@ -358,6 +386,7 @@ public sealed partial class HouseholdSystem
         "" => "On each world in turn, what it lacks: a deposit worked first, then the cheapest. When no building can be begun, a venture is enlarged.",
         FavourVentures => "A venture is enlarged before anything is built; a building only when no venture can be.",
         FavourHold => "Nothing new is begun. What is already rising is still paid for, and the reserve is not touched.",
+        Resource.Credits => "What pays best is begun before any other, on whichever world can take one: a building's goods are reckoned at the price the house would get for them, as the build list reckons them. Then the rest as they judge.",
         _ => $"Buildings that yield {(f == Resource.Helium3 ? "helium-3" : f)} are begun before any other, on whichever world can take one; then the rest as they judge.",
     };
     /// <summary>How many things the steward does this year: two with a skill of three, one below it, and with no skill at all nothing one year in two.</summary>
@@ -392,18 +421,65 @@ public sealed partial class HouseholdSystem
             foreach (var r in Resource.All) if (r != Resource.Credits && first.Get(r) > 0 && house.Treasury.Get(r) - first.Get(r) < owed.Get(r)) return false;
             return true;
         }
-        bool favours = d.Favour.Length > 0 && d.Favour != FavourVentures;
-        // what a world lacks: the favoured yield first, then world by world, the deposit worked before the rest, cheapest first
+        bool favours = d.Favour.Length > 0 && d.Favour != FavourVentures, byWorth = d.Favour == Resource.Credits;
+        // what a world lacks: the favoured yield first, then world by world, the deposit worked before the rest, cheapest first. Told to
+        // favour credits, a building yields credits when the build list says it pays: what it brings a year, its goods at the price the house
+        // would get for them, less its keep (BuildYields, HouseValue). The best return comes first. (The persona playtest, round 2, M-16: "Nothing
+        // that yields credits can be begun", beside a refinery of rare earths at "+2,835 a year, pays back in 3 years".)
         var buildings = w.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal)
             .SelectMany(h => _holdings.Buildings.Where(b => !b.Megastructure && !h.Buildings.Contains(b.Id)).Select(b => (h, b)))
             .Where(x => house.Treasury.Credits + purse - x.b.Cost.Credits >= reserve && Spare(ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First))
-            .OrderByDescending(x => favours && x.b.Yield.Get(d.Favour) > 0)
+            .Select(x => { double ret = byWorth ? StewardReturn(w, house, x.h, x.b) : 0; return (x.h, x.b, ret, fav: favours && (byWorth ? ret > 0 : x.b.Yield.Get(d.Favour) > 0)); })
+            .OrderByDescending(x => x.fav).ThenByDescending(x => x.fav ? x.ret : 0)
             .ThenBy(x => x.h.Id, StringComparer.Ordinal).ThenByDescending(x => x.b.RequiresDeposit != null).ThenBy(x => x.b.Cost.Credits).ThenBy(x => x.b.Id, StringComparer.Ordinal)
-            .Select(x => ((ICommand)new BuildCommand(holder.Id, x.h.Id, x.b.Id, _holdings, _titles), $"began {x.b.Name} on {x.h.Name}", x.b.Cost, favours && x.b.Yield.Get(d.Favour) > 0, ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First));
+            .Select(x => ((ICommand)new BuildCommand(holder.Id, x.h.Id, x.b.Id, _holdings, _titles), $"began {x.b.Name} on {x.h.Name}", x.b.Cost, x.fav, ProjectSystem.Split(x.b.Cost, x.b.BuildTurns).First));
         var ventures = w.BusinessesOf(house.Id).Where(b => b.CompanyId.Length == 0).Select(b => (b, def: _ventures.Def(b.Kind)))
             .Where(x => x.def != null && house.Treasury.Credits + purse - x.def.ExpandCost.Credits >= reserve && Spare(ProjectSystem.Split(x.def.ExpandCost, x.def.BuildTurns).First))
             .Select(x => ((ICommand)new ExpandBusinessCommand(holder.Id, x.b.Id, _ventures), $"enlarged {x.def!.Name}", x.def.ExpandCost, d.Favour == FavourVentures, ProjectSystem.Split(x.def.ExpandCost, Math.Max(1, x.def.BuildTurns)).First));
         foreach (var c in d.Favour == FavourVentures ? ventures.Concat(buildings) : buildings.Concat(ventures)) yield return c;
+    }
+
+    /// <summary>What a building would return a year on what it costs, as the build list reckons it: its worth a year at the price the house
+    /// would get for its goods, over its cost at this year's prices. Above nought it pays; the higher, the sooner it has paid for itself. The
+    /// house's own surplus is not weighed here (the build list weighs it against the year ahead's net), so each good is reckoned as sold.</summary>
+    public double StewardReturn(World w, House house, Holding h, BuildingDef b) { var (worth, cost) = StewardWorth(w, house, h, b); return worth * Money.PerUnit < 1 ? 0 : worth / Math.Max(1.0, cost); }
+    /// <summary>A building's worth a year at the price the house would get, and its cost at this year's prices, in the books' hundreds.</summary>
+    private (double worth, double cost) StewardWorth(World w, House house, Holding h, BuildingDef b)
+    {
+        var at = Presentation.BuildYields.OfBuilding(w, h, b);
+        return (Presentation.HouseValue.Of(w, _trade, house.Id, new Resources(), at.Net).Worth, at.CostWorth);
+    }
+
+    /// <summary>The building the steward is told to favour that would come first but for the reserve the head set or the materials the
+    /// sites already rising will want, and what holds it back: so the card does not say that nothing of the kind can be begun while the
+    /// build list offers it (the persona playtest, round 2, M-16: the refinery was three materials short). Null when none is held back so.</summary>
+    private string? FavouredHeldBack(World w, House house, Character holder, Duty d, CommandContext ctx, int purse)
+    {
+        if (d.Favour.Length == 0 || d.Favour is FavourVentures or FavourHold) return null;
+        bool byWorth = d.Favour == Resource.Credits; var owed = HouseAccounts.Total(HouseAccounts.Outgoings(w, _holdings, house));
+        var ranked = w.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal)
+            .SelectMany(h => _holdings.Buildings.Where(b => !b.Megastructure && !h.Buildings.Contains(b.Id)).Select(b => (h, b)))
+            .Select(x => (x.h, x.b, ret: byWorth ? StewardReturn(w, house, x.h, x.b) : x.b.Yield.Get(d.Favour)))
+            .Where(x => x.ret > 0).OrderByDescending(x => x.ret).ThenBy(x => x.h.Id, StringComparer.Ordinal).ThenBy(x => x.b.Id, StringComparer.Ordinal).ToList();
+        foreach (var (h, b, _) in ranked)
+        {
+            var first = ProjectSystem.Split(b.Cost, b.BuildTurns).First;
+            // one the house could begin at all, were the money and the goods there (a free slot, the deposit, the rank)
+            foreach (var r in Resource.All) house.Treasury.Add(r, first.Get(r));
+            bool could; try { could = new BuildCommand(holder.Id, h.Id, b.Id, _holdings, _titles).CanExecute(ctx); } finally { foreach (var r in Resource.All) house.Treasury.Add(r, -first.Get(r)); }
+            if (!could) continue;
+            string why = "";
+            foreach (var r in Resource.All)
+                if (r != Resource.Credits && first.Get(r) > 0 && house.Treasury.Get(r) - first.Get(r) < owed.Get(r))
+                { why = $"its first share wants {first.Get(r)} {Resource.Label(r)}, and the house has {house.Treasury.Get(r)}{(owed.Get(r) > 0 ? $", of which the sites already rising want {owed.Get(r)}" : "")}"; break; }
+            if (why.Length == 0 && house.Treasury.Credits + purse - b.Cost.Credits < d.Reserve)
+                why = $"it costs {Money.Credits(b.Cost.Credits)}, which would leave the treasury below the reserve of {Money.Credits(d.Reserve)} you set";
+            if (why.Length == 0 && !house.Treasury.CanAfford(first)) why = $"the treasury is {house.Treasury.Short(first)} of its first share";
+            if (why.Length == 0) return null;   // it is not held back: the steward will begin it
+            string pays = byWorth ? $" would pay best, {Money.SignedExact((long)Math.Round(StewardWorth(w, house, h, b).worth * Money.PerUnit))} a year," : $" would yield {(d.Favour == Resource.Helium3 ? "helium-3" : Resource.Label(d.Favour))},";
+            return $"The {b.Name} on {h.Name}{pays} but {why}";
+        }
+        return null;
     }
 
     /// <summary>What the steward would do when this year turns, as things stand now: the first thing they would begin and what it
@@ -420,14 +496,19 @@ public sealed partial class HouseholdSystem
         {
             int draw = DrawFor(house, d, cost, purse);
             if (!WithDraw(house, draw, () => cmd.CanExecute(ctx))) continue;
-            string unmet = d.Favour.Length == 0 || favoured ? ""
+            // the best of the kind held back is named with what holds it, whether the next of the kind or something else is begun instead
+            string unmet = FavouredHeldBack(w, house, holder, d, ctx, purse) is { } heldBack
+                    ? $"{heldBack}, so {Pronoun.He(holder)} {(favoured ? Pronoun.Verb(holder, "begin", "begins") + " the next best" : Pronoun.Verb(holder, "do", "does") + " as " + Pronoun.He(holder) + " " + Pronoun.Verb(holder, "judge", "judges"))}. "
+                : d.Favour.Length == 0 || favoured ? ""
                 : d.Favour == FavourVentures ? $"No venture of the house can be enlarged now, so {Pronoun.He(holder)} {Pronoun.Verb(holder, "build", "builds")}. "
+                : d.Favour == Resource.Credits ? $"Nothing that would pay its way in credits can be begun on your worlds now, so {Pronoun.He(holder)} {Pronoun.Verb(holder, "do", "does")} as {Pronoun.He(holder)} {Pronoun.Verb(holder, "judge", "judges")}. "
                 : $"Nothing that yields {(d.Favour == Resource.Helium3 ? "helium-3" : d.Favour)} can be begun on your worlds now, so {Pronoun.He(holder)} {Pronoun.Verb(holder, "do", "does")} as {Pronoun.He(holder)} {Pronoun.Verb(holder, "judge", "judges")}. ";
             string drawn = draw > 0 ? $"{Money.Show(draw)} of it is drawn from your purse, so that the treasury keeps the reserve of {Money.Show(d.Reserve)}. " : "";
             return (did, cost, acts, drawn + unmet + (acts > 1 ? "Skilled enough for two things a year: a second follows if the treasury still stands above the reserve after the first." : $"One thing a year, at {Pronoun.His(holder)} skill."), draw);
         }
         if (StewardHeldBack(w, house, holder, d, ctx) is { } held) return (null, null, acts, held.cost.Credits <= 0 ? $"Will begin nothing: the treasury is below the reserve of {Money.Credits(d.Reserve)} you set." : $"Will begin nothing: the cheapest work, {Work(held.did)}, needs {Money.Credits(held.cost.Credits)}, and that would leave the treasury below the reserve of {Money.Credits(d.Reserve)} you set.", 0);
-        return (null, null, acts, $"Finds nothing to begin that leaves {Money.Credits(d.Reserve)} in the treasury and the materials the sites already rising will want{(purse > 0 ? ", even with your purse" : "")}.", 0);
+        string favouredHeld = FavouredHeldBack(w, house, holder, d, ctx, purse) is { } fh ? " " + fh + "." : "";
+        return (null, null, acts, $"Finds nothing to begin that leaves {Money.Credits(d.Reserve)} in the treasury and the materials the sites already rising will want{(purse > 0 ? ", even with your purse" : "")}.{favouredHeld}", 0);
     }
 
     /// <summary>How the year ahead names what the steward means to begin: "your steward means to begin the Power Plant on Sorrow".</summary>

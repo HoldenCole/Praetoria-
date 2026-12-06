@@ -276,8 +276,21 @@ public sealed class DynastySystem
             double chance = c.Age >= MortalityAge ? DeathProbability(c.Age) * LifeSystem.DeathFactor(c) : LifeSystem.EarlyDeath(c);
             if (chance <= 0) continue;   // young and well ⇒ no roll, no RNG
             if (rng.NextDouble() < chance)
-                Die(world, id, c.Age >= MortalityAge ? "of old age" : c.Sex == "female" ? "of what ailed her" : c.Sex == "male" ? "of what ailed him" : "of what ailed them");
+                Die(world, id, NaturalCause(c, world.Turn));
         }
+    }
+
+    /// <summary>From this age a natural death is "of old age"; before it, an illness is named (the persona playtest, round 2, M-06: "aunt Vera
+    /// died 'at 54, of old age'. That is young for old age").</summary>
+    public const int OldAgeFrom = 70;
+    private static readonly string[] Illnesses = { "of a wasting illness", "of a fever", "of a failing heart", "of a sickness of the lungs", "of a stroke" };
+    /// <summary>How a natural death is said: "of old age" from <see cref="OldAgeFrom"/>; an illness named, the same for the same person in the
+    /// same year (a hash, no draw), from <see cref="MortalityAge"/>; and "of what ailed her" for the young, whose deaths are of what ails them.</summary>
+    public static string NaturalCause(Character c, int turn)
+    {
+        if (c.Age >= OldAgeFrom) return "of old age";
+        if (c.Age >= MortalityAge) return Illnesses[Hash(c.Id + ":ill:" + turn) % (uint)Illnesses.Length];
+        return c.Sex == "female" ? "of what ailed her" : c.Sex == "male" ? "of what ailed him" : "of what ailed them";
     }
 
     /// <summary>Per-turn natural-death chance, 0 at <see cref="MortalityAge"/> rising to 1 by
@@ -441,9 +454,10 @@ public sealed class DynastySystem
         {
             /* the death as a report: what it left empty, each with the place it is filled, and what they had and whose it is now */
             var rec = new DeathRecord { Turn = world.Turn, PersonId = c.Id, Name = c.Name, Age = c.Age, How = how, Heir = heir };   // an unknown cause stays unsaid (a death by an event's hand is not "of old age")
-            foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
-            foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
-            foreach (var f in world.Fleets.Values.Where(f => f.CaptainId == c.Id).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the captaincy of " + f.Name, Target = "military:deck" });
+            // only the house's own posts are left empty for you to fill: a world or a fleet of another house that they served names its own (the persona playtest, round 2, M-09)
+            foreach (var h in world.Holdings.Values.Where(h => h.GovernorId == c.Id && h.OwnerId == mine.HouseId).OrderBy(h => h.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the governing of " + h.Name, Target = "galaxy:" + h.SystemId });
+            foreach (var f in world.Fleets.Values.Where(f => f.AdmiralId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the command of " + f.Name, Target = "military:deck" });
+            foreach (var f in world.Fleets.Values.Where(f => f.CaptainId == c.Id && f.OwnerId == mine.HouseId).OrderBy(f => f.Id, StringComparer.Ordinal)) rec.Posts.Add(new DeathPost { What = "the captaincy of " + f.Name, Target = "military:deck" });
             if (world.House(mine.HouseId) is { } hh) foreach (var d in hh.Duties.Where(d => d.HolderId == c.Id)) rec.Posts.Add(new DeathPost { What = "the " + HouseholdSystem.RoleName(d.Role).ToLowerInvariant() + "'s seat on the council", Target = "house:council" });
             if (world.House(mine.HouseId) is { } hc) foreach (var r in hc.Court.Where(r => r.KinId == c.Id)) rec.Posts.Add(new DeathPost { What = "the place of " + CourtSystem.Name(r.Role).ToLowerInvariant() + " at court", Target = "house:court" });
             // said to the head who reads it, of a named person by their sex (docs/VISUAL_SYSTEM.md 1, rule 9): "her purse comes to you"

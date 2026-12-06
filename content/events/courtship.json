@@ -136,6 +136,12 @@
               "role": "beloved",
               "flag": "courted",
               "value": true
+            },
+            {
+              "type": "charFlag",
+              "role": "beloved",
+              "flag": "wed",
+              "value": false
             }
           ]
         },
@@ -906,6 +912,12 @@
               "type": "marriage",
               "role": "self",
               "warmth": 6
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "spouse",
+              "to": "self",
+              "delta": 10
             },
             {
               "type": "adjustStress",

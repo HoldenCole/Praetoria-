@@ -392,10 +392,10 @@ public static class Questions
             var suitor = w.Char(s.SuitorId); var kin = w.Char(s.TargetId); if (suitor is not { Alive: true } || kin is not { Alive: true }) continue;
             var sh = w.House(suitor.HouseId); bool you = kin.Id == me.Id; int due = s.Since + CourtshipSystem.SuitLapseYears;
             var (ok, _, why) = CourtshipSystem.Answer(w, s, CourtshipSystem.Customary, "");
-            bool wePay = kin.Sex == "female"; int dowry = CourtshipSystem.DowryAmount(w, s, CourtshipSystem.Customary);
+            bool wePay = kin.Sex == "female"; var pay = CourtshipSystem.DowryPays(w, s, CourtshipSystem.Customary); int dowry = pay.Due;
             var accept = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, CourtshipSystem.Customary, "");
-            var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, "Weds", (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
-            if (dowry > 0) acceptItems.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay"));
+            var acceptItems = new List<StakeItem> { new("marriage", "marriage", 1, you ? "weds you" : "weds " + kin.Name, (you ? "You wed " : kin.Name + " weds ") + suitor.Name, true, PersonId: suitor.Id) };
+            if (dowry > 0 && DowryChip(house, pay, wePay) is { } chip) acceptItems.Add(chip);
             string? acceptNo = accept.Refusal(ctx) ?? (ok ? null : Cap(why));
             string? unwilling = !you && s.Favour < 25 ? $"{First(kin)} does not want this match, and will hold it against you" : null;
             var refuse = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Refuse);
@@ -410,7 +410,7 @@ public static class Questions
             {
                 Key = Suitor + ":" + s.Id, Kind = Suitor, Title = you ? "A Suitor for Your Hand" : "A Suitor for " + First(kin), Scene = "feast", Due = due,
                 Body = $"{suitor.Name} of {sh?.Name ?? "another house"} asks for {(you ? "your hand" : Kinship.Said(w, kin) + "'s hand")}. {Cap(He(suitor))} is {suitor.Age}, of a {(sh == null ? "" : Progression.Title.StyleOf(sh.Title, w.Era) + " ")}house with a legitimacy of {sh?.Legitimacy ?? 0}.{again}{wish}\n"
-                     + $"On custom's terms: the customary dowry{(dowry > 0 ? $" of {Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
+                     + $"On custom's terms: the customary dowry{(dowry > 0 ? " of " + CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "")}, and the children's name as custom gives it. Other terms can be set in Dynasty, under Marriages.",
                 Facts = ok ? "On custom's terms, they will agree." : "On custom's terms: " + why + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, the suit is withdrawn, and {sh?.Name ?? "their house"} thinks the worse of you for it.",
                 Cast = Roles(("suitor", suitor.Id), ("kin", you ? null : kin.Id)), Go = "dynasty:marriages", GoSays = "Set other terms in Dynasty, under Marriages",
@@ -430,10 +430,10 @@ public static class Questions
         int plain = CourtshipSystem.Terms(w, s, CourtshipSystem.Customary, "");
         foreach (var level in new[] { CourtshipSystem.Customary, CourtshipSystem.None, CourtshipSystem.Rich })
         {
-            var (ok, _, why) = CourtshipSystem.Answer(w, s, level, ""); int dowry = CourtshipSystem.DowryAmount(w, s, level), lean = CourtshipSystem.Terms(w, s, level, "") - plain;
+            var (ok, _, why) = CourtshipSystem.Answer(w, s, level, ""); var pay = CourtshipSystem.DowryPays(w, s, level); int lean = CourtshipSystem.Terms(w, s, level, "") - plain;
             var give = new SettleSuitCommand(me.Id, s.Id, SettleSuitCommand.Propose, level, "");
             var items = new List<StakeItem>();
-            if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "Weds", kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (dowry > 0) items.Add(Credits(house, wePay ? -dowry : dowry, wePay ? "the dowry, yours to pay" : "the dowry, theirs to pay")); }
+            if (ok) { items.Add(new StakeItem("marriage", "marriage", 1, "weds " + kin.Name, kin.Name + " weds " + t.Name, true, PersonId: t.Id)); if (pay.Due > 0 && DowryChip(house, pay, wePay) is { } chip) items.Add(chip); }
             string label = level == CourtshipSystem.Customary ? "Give your leave, with the customary dowry" : level == CourtshipSystem.None ? (wePay ? "Give your leave, with no dowry" : "Give your leave, asking no dowry") : (wePay ? "Give your leave, with a rich dowry" : "Give your leave, asking a rich dowry");
             string terms = lean == 0 ? "" : $" Their yes {(lean > 0 ? "+" : "−")}{Math.Abs(lean)} against the customary sum.";
             yield return new QuestionAnswer(level == CourtshipSystem.Customary ? "give" : "give_" + level, label, give, give.Refusal(ctx), items,
@@ -457,7 +457,7 @@ public static class Questions
             {
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
-                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry is {(dowry > 0 ? $"{Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "nothing")}, or none, or a rich one, and the children's name as custom gives it.",
+                     + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry is {(dowry > 0 ? CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary) : "nothing")}, or none, or a rich one, and the children's name as custom gives it.",
                 Facts = ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
                 Cast = Roles(("kin", kin.Id), ("intended", t.Id)), Go = "dynasty:marriages", GoSays = "Set the children's name in Dynasty, under Marriages",
@@ -489,7 +489,10 @@ public static class Questions
             }
             if (u.Request == AmbitionSystem.Word) stakes.Add(PoolCost(w, me, Pool.Influence, AmbitionSystem.WordInfluence));   // the word spoken costs this year's influence, shown as it is booked (H-23)
             string costs = sys.GrantCosts(w, c, ctx);
-            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + ".") };
+            // and what the venture would earn and when it would pay back, as the venture table reckons it (the persona playtest, round 2, M-02)
+            var prospect = sys.StakeOpening(w, c, ctx) is { } open ? VentureProspect.Of(tc, content, house, open.def, open.systemId) : null;
+            string founds = prospect != null ? $" It founds {prospect.Says}." : "";
+            var answers = new List<QuestionAnswer> { new("grant", "Grant it", grant, grant.Refusal(ctx), stakes, "It costs " + costs + "." + founds) };
             if (later.Refusal(ctx) == null) answers.Add(new QuestionAnswer("later", "Not yet", later, null, new[] { Regard(w, c, me, -AmbitionSystem.DeferRegard) }, $"The request stands, and {First(c)} waits {Counted.Years(AmbitionSystem.RequestYears)} more for an answer. It can be said once."));
             answers.Add(new QuestionAnswer("refuse", "Say no", no, no.Refusal(ctx), new[] { Regard(w, c, me, heir ? -15 : -8) }, First(c) + " will remember it."));
             // a standing no (docs/QOL_PLAYTEST.md, item 16): the game keeps it, and they ask for nothing until it lapses or you lift it in Dynasty
@@ -499,8 +502,8 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Request + ":" + c.Id, Kind = Request, Title = First(c) + " Asks Something of You", Scene = "family", Due = due,
-                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
-                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(content, c)}. Granting it costs " + costs + ".",
+                Body = $"{Cap(Kinship.Said(w, c))} {AmbitionSystem.RequestSays(w, c)}." + (prospect != null ? $" It would be {prospect.Says}." : "") + (loser != null ? $" Granted, {First(c)} stands before {loser.Name}, {Kinship.Said(w, loser)}, who {(house.NamedHeirId == loser.Id ? "is your named heir now" : "stands first by the law of the house now")}." : heir ? $" Nobody stands before {First(c)} now: granted, it is written down." : ""),
+                Facts = $"{First(c)} {Presentation.Regard.Thinks(Opinion.Of(w, c.Id, me.Id))} ({Presentation.Regard.Signed(Opinion.Of(w, c.Id, me.Id))}){Traits(w, content, c)}. Granting it costs " + costs + ".",
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(c)} takes your silence for a no.",
                 Cast = Roles(("kin", c.Id)), Answers = answers, Go = "dynasty:ambitions", GoSays = "See what each of the house is after, in Dynasty",
             });
@@ -639,6 +642,15 @@ public static class Questions
         }
     }
 
+    /// <summary>A dowry as a chip, as it would be paid (CourtshipSystem.DowryPays): what leaves your treasury when the bride is yours, what
+    /// comes when she is theirs, and the sum agreed beside it where they differ (the persona playtest, round 2, M-01).</summary>
+    private static StakeItem? DowryChip(House house, CourtshipSystem.DowryPay pay, bool wePay)
+    {
+        string words = wePay ? $"the dowry of {Money.Show(pay.Due)}, yours to pay" + (pay.Treasury < pay.Due ? ", from the treasury " + Money.Show(pay.Treasury) : "")
+                             : $"the dowry, theirs to pay" + (pay.Short ? $": {Money.Show(pay.Due)} agreed, {Money.Show(pay.Paid)} is all their house can raise now" : "");
+        int moves = wePay ? -pay.Treasury : pay.Paid; return moves == 0 ? null : Credits(house, moves, words);
+    }
+
     // ---------------- the chips an answer shows: the same kinds a report's choice shows (ChoiceStakes.Items) ----------------
     private static StakeItem Credits(House house, int units, string? words = null)
     {
@@ -658,10 +670,12 @@ public static class Questions
         return new StakeItem("pool:" + pool, ChoiceStakes.PoolIcon(pool), -n, Counted.Figure(-n), (pool == Pool.Treasury ? Counted.TreasuryActions(n) : pool == Pool.Agents ? Counted.Agents(n) : n + " " + pool) + " this year", false, Counted.Figure(now), Counted.Figure(now - n));
     }
     /// <summary>", and is ambitious and brave": what someone is like, by their nature, for a sentence about them.</summary>
-    private static string Traits(ContentDatabase content, Character c)
+    private static string Traits(World w, ContentDatabase content, Character c)
     {
-        var names = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
-        return names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}";
+        var names = HouseholdSystem.NatureSaid(w, c).OrderBy(t => t, StringComparer.Ordinal).Select(t => ProfileProjection.TraitName(content, t).ToLowerInvariant()).Where(t => t.Length > 0).ToList();
+        // a theft found out is said with them, and gives the lie to "just" for some years (the persona playtest, round 2, M-03)
+        string caught = HouseholdSystem.CaughtSays(w, c) is { } mark ? $"; {Pronoun.He(c)} was {mark}" : "";
+        return (names.Count == 0 ? "" : $", and is {(names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1])}") + caught;
     }
     /// <summary>A regard an answer moves, as it will be booked: no further than +100 or −100, and said so when it is there already
     /// (persona playtest round 1, H-23: "Grant it +12 regard"; the result "+1 regard").</summary>

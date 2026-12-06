@@ -12,6 +12,8 @@ public static class ChipLines
 {
     /// <summary>The kind a group of regard chips takes: "regard:kin:{house id}:{how many}".</summary>
     public const string KinPrefix = "regard:kin:";
+    /// <summary>What a capped figure's words end with (<see cref="ChoiceStakes.Capped"/>).</summary>
+    private static readonly string[] CapNotes = { ", all you have", ", to the most", ", none to take", ", at the most already" };
 
     /// <summary>The word beside a chip's figure: <see cref="FigureWords.Of(StakeItem)"/>, with a skill's before and after, the rank a
     /// step reaches, and how many of which house a group is.</summary>
@@ -23,6 +25,10 @@ public static class ChipLines
         bool moved = it.Before.Length > 0 && it.After.Length > 0 && it.Before != it.After;
         if (it.Kind.StartsWith("skill:", StringComparison.Ordinal) && moved) return $"{word}, {it.Before} to {it.After}";
         if (it.Kind == "career" && moved) return "to " + it.After;
+        // what one person thinks of another: "−6 regard of Tarquin Serval" (the persona playtest, round 2, M-19)
+        if (it.Kind.StartsWith(ChoiceStakes.RegardOf, StringComparison.Ordinal) && word.Length > 0) return $"{word} of {w?.Char(it.Kind[ChoiceStakes.RegardOf.Length..])?.Name ?? "another"}";
+        // a figure held at its floor or its top says so beside it: "−7 strain, all you have" (the persona playtest, round 2, M-13)
+        foreach (var note in CapNotes) if (it.Words.EndsWith(note, StringComparison.Ordinal)) return word + note;
         return word;
     }
 

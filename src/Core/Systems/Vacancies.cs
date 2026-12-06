@@ -35,6 +35,23 @@ public static class Vacancies
         foreach (var r in house.Court.Where(r => r.KinId == c.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, c.Id, "death"); }
     }
 
+    /// <summary>One of the house sent out of every post of it they hold, for a cause (the persona playtest, round 2, M-03: "'Let her return the
+    /// coin and resign': Mira stays steward"): the posts are empty from this day, with a line that says so, and called to notice as a death's
+    /// are. <paramref name="why"/> finishes "... has left it, ...". Returns the posts' names.</summary>
+    public static List<string> Dismissed(World w, Character c, string why)
+    {
+        var left = new List<string>(); string? mine = w.Protagonist?.HouseId;
+        if (mine == null || c.HouseId != mine || w.House(mine) is not { } house) return left;
+        foreach (var d in house.Duties.Where(d => d.HolderId == c.Id).ToList())
+        {
+            HouseholdSystem.KeepOrders(house, d); house.Duties.Remove(d); Mark(w, Council, d.Role, c.Id, "dismissed");
+            left.Add($"the {HouseholdSystem.RoleName(d.Role).ToLowerInvariant()}'s seat");
+        }
+        foreach (var r in house.Court.Where(r => r.KinId == c.Id).ToList()) { house.Court.Remove(r); Mark(w, Court, r.Role, c.Id, "dismissed"); left.Add("a place at court"); }
+        if (left.Count > 0) w.Log($"{Presentation.PurseBook.Cap(string.Join(" and ", left))} of {house.Name} {(left.Count == 1 ? "is" : "are")} empty: {c.Name} has left {(left.Count == 1 ? "it" : "them")}, {why}.");
+        return left;
+    }
+
     /// <summary>A world taken in war, freed, or ceded: whoever governed it for the house it was taken from governs it no more (round 1, D-27:
     /// "Rowena Thalen is now the governor of the world I took from her"). The player's house names its own, the post called to notice as a
     /// death's is; another house names its ablest at once. A governor already of the new holder's house stays.</summary>

@@ -189,9 +189,9 @@ public static partial class LadderSystem
                     c.Flags.Add(BlamesChar); Mark(w, BlamedFlag);
                     w.Log($"{c.Name} stood alone and lost, and says so: {p.Name} did not speak one word for {Pronoun.Him(c)}.");
                 }
-                w.Log($"{c.Name} stood for {rung.Name.ToLowerInvariant()} and was not chosen ({tally[c.Id]} against {(winners.Count > 0 ? tally[winners[^1].Id] : 0)}).");
+                w.Log($"{c.Name} stood for {rung.Name.ToLowerInvariant()} and was not chosen ({Counted.Figure(tally[c.Id])} against {Counted.Figure(winners.Count > 0 ? tally[winners[^1].Id] : 0)}).");
             }
-            if (winners.Count > 0) lines.Add($"{rung.Name.ToLowerInvariant()}s {string.Join(", ", winners.Select(c => $"{c.Name} ({tally[c.Id]})"))}");
+            if (winners.Count > 0) lines.Add($"{rung.Name.ToLowerInvariant()}s {string.Join(", ", winners.Select(c => $"{c.Name} ({Counted.Figure(tally[c.Id])})"))}");
             int unfilled = rung.Seats - winners.Count;
             if (unfilled > 0) empty.Add($"too few stood for {rung.Name.ToLowerInvariant()}: {Counted.Of(unfilled, "seat")} {(unfilled == 1 ? "stands" : "stand")} empty");
         }

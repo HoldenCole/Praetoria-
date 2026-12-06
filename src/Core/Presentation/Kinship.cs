@@ -97,9 +97,21 @@ public static class Kinship
         {
             bool blood = w.GetRelationship(me.Id, other.Id)?.Bond == BondType.Blood || w.GetRelationship(other.Id, me.Id)?.Bond == BondType.Blood;
             if (other.HouseId != me.HouseId && !blood) return other.Name;
-            word = F(other) ? "your kinswoman" : "your kinsman";
+            word = StartSays(w, me, other) is { } rel ? "your " + rel : F(other) ? "your kinswoman" : "your kinsman";
         }
         return Systems.DynastySystem.FindHeir(w, me)?.Id == other.Id ? word + " and heir" : word;
+    }
+
+    /// <summary>The start's own word for how someone with no recorded parents stands to <paramref name="me"/>, where it names them: "cousin" from
+    /// "Lucia Serval's cousin, son of the late count's brother" (the persona playtest, round 2, M-07: "Your cousin Castor Serval"). Null
+    /// otherwise.</summary>
+    private static string? StartSays(World w, Character me, Character other)
+    {
+        if (other.FatherId.Length > 0 || other.MotherId.Length > 0 || !w.Parentage.TryGetValue(other.Id, out var words)) return null;
+        string mine = me.Name + "'s ";
+        if (!words.StartsWith(mine, StringComparison.Ordinal)) return null;
+        string rel = words[mine.Length..].Split(',')[0].Trim();
+        return rel.Length > 0 && rel.Split(' ').Length <= 3 ? rel : null;
     }
 
     /// <summary>"child of X and Y", from whoever of the two is known.</summary>

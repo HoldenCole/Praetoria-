@@ -13,7 +13,7 @@
     {
       "id": "a_rival_for_the_hand",
       "title": "A Rival for the Hand",
-      "body": "{rival.name} of {rival.house} has begun calling on {beloved.name}. The family receives them both with the same courtesy, which tells you nothing. {rival.first} has a name and prospects, and no reason to step aside.",
+      "body": "{rival.Who} has begun calling on {beloved.name}. The family receives them both with the same courtesy, which tells you nothing. {rival.first} has a name and prospects, and no reason to step aside.",
       "choices": {
         "outshine_them": "Be better company than {rival.he} is.",
         "meet_them_openly": "Speak to the rival openly.",

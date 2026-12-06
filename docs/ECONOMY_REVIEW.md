@@ -189,7 +189,7 @@ not confirm today; treat them as approximate.
    upkeep, family and show, and many lived in debt. Here there is almost nothing that must be paid each year, so
    treasuries pile up to seven years of income and money stops mattering by the middle of a game.
 3. **Nobody is paid to do the work.** A hull's crew costs nothing a year. A world's officials cost nothing. The only
-   wages in the game are the 1 to 3 credits of the house's court and 200 for a council post. In the real world wages
+   wages in the game are the 100 to 300 credits of a post of the house's court (1 to 3 before round 2 of the persona loop) and 200 for a council post. In the real world wages
    are the largest running cost of nearly everything, and that is what would soak up the surplus in point 2.
 4. **Pay is nearly flat.** A cadet draws 100 and the most senior admiral 700: seven to one. A consul is paid no more
    than a praetor, the junior consul is paid the same as a quaestor, and the Admiral of the Reach is paid nothing. A

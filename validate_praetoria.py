@@ -16,13 +16,13 @@ engine's loader accepts. Exit code 0 = clean, 1 = errors. Run after every batch.
 import json, re, sys, glob, os
 
 COND={"office","ventures","topRank","origin","warLead","holding","rankYears","peaceTerm","price","academy","cohort","all","any","not","const","worldFlag","charFlag","relationship","bond","skill","trait","rank","turn","counter","resource","sphere","title","claim","age","track","era","fleetStrength","atWar","bloc","sex","eventFired","wealth","deposit","inLine","buried"}
-EFF={"sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log"}
+EFF={"sellAtMarket","sellVentures","returnTheft","lend","peaceTerms","setUpbringing","takeIn","caught","courtship","marriage","beginCourtship","setWorldFlag","setCharFlag","adjustRelationship","addBond","adjustSkill","adjustStress","adjustCounter","addTrait","advanceCareer","adjustResource","grantClaim","revokeClaim","adjustLegitimacy","setTitle","succeed","kill","declareWar","makePeace","joinBloc","log"}
 TIERS={"ambient","situation","setpiece"}; POOLS={"influence","treasury","agents"}
 RES={"credits","materials","manpower","influence","exotics","helium3","rare_earths","isotopes"}; BONDS={"none","blood","sworn","marriage"}; ERAS={"fractured_stars","imperium"}
 SPHERES={"navy","treasury","senate"}; TITLES={"landless","knight","baron","count","duke","archduke","emperor"}
 # the fields a {role.field} token may name (src/Core/Events/TextRenderer.cs, docs/CONTENT_GUIDE.md "Tokens"): the name, the given
 # name, the house, the ranks, the pronouns by the person's sex (a capital opens a sentence), and how the person stands to you
-TOKEN_FIELDS={"name","first","house","rank","rankName","title","rel","Rel","want","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
+TOKEN_FIELDS={"name","first","house","rank","rankName","title","rel","Rel","who","Who","want","he","him","his","hers","himself","He","Him","His","Hers","Himself"}
 # the "office" condition (docs/CONTENT_GUIDE.md): the kinds of holder, the offices of the Reach and the rungs of the ladder
 OFFICES={"sovereign","head","consul","magistrate","office","commander","admiral","treasurer","speaker","consul_senior","consul_junior","quaestor","aedile","praetor"}
 # §4b: engine-written projections of the player's house — gate on them, but never adjustCounter them.

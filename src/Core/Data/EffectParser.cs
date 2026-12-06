@@ -73,6 +73,8 @@ public static class EffectParser
                 return new SetUpbringingEffect(S(el, "role"), ConditionParser.OptStr(el, "course", ""));
             case "takeIn":
                 return new TakeInEffect(S(el, "role"), ConditionParser.OptStr(el, "as", "companion"));
+            case "caught":
+                return new CaughtEffect(S(el, "role"), B(el, "leavePost", false));
             case "courtship":
                 return new CourtshipEffect(ConditionParser.OptStr(el, "role", ""), I(el, "favour", 0), I(el, "consent", 0), I(el, "rival", 0));
             case "marriage":

@@ -12,6 +12,18 @@ namespace Praetoria.Core.Presentation;
 public static class ChoiceStakes
 {
     private static string Signed(int n) => (n > 0 ? "+" : "−") + Math.Abs(n);
+    /// <summary>What a change to a figure held between <paramref name="lo"/> and <paramref name="hi"/> will really move it by, and the chip's
+    /// figure: "−12", or "−7, all you have" where there is only 7 to take, or "+3, to the most" where it would pass the top.</summary>
+    /// <summary>The kind of a chip for what one person thinks of another, neither of them the player: "regard_of:{whom}".</summary>
+    public const string RegardOf = "regard_of:";
+
+    public static (int by, string figure) Capped(int delta, int now, int lo, int hi)
+    {
+        int by = Math.Clamp(now + delta, lo, hi) - now;
+        if (by == delta) return (by, Signed(delta));
+        if (by == 0) return (0, delta < 0 ? "0, none to take" : "0, at the most already");
+        return (by, Signed(by) + (delta < 0 ? ", all you have" : ", to the most"));
+    }
     private const string EstatePrefix = "estate_offset:";
     private static string Op(CompareOp op) => op.ToString().ToLowerInvariant() switch { "gte" or "ge" => "at least", "gt" => "more than", "lte" or "le" => "at most", "lt" => "less than", "eq" => "exactly", "neq" or "ne" => "not", _ => "at least" };
 
@@ -69,14 +81,15 @@ public static class ChoiceStakes
                 }
                 case AdjustCounterEffect trust when trust.Delta != 0 && trust.Key == Systems.LadderSystem.TrustKey: parts.Add("trust in the magistrates " + Signed(trust.Delta)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id: parts.Add(dead.Name + " is killed"); break;
+                case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id: parts.Add(gone.Name + " leaves your service"); break;
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role): parts.Add(FrontSays(ctx)); break;
             }
         // credits in hundreds and in single credits are said as one sum (docs/MONEY.md): "−614 credits", not "−600 credits · −14 credits"
         long creditsExact = (long)sums.GetValueOrDefault(Resource.Credits) * Money.PerUnit + sums.GetValueOrDefault(Resource.Coin);
         var money = Resource.All.Where(k => k != Resource.Credits && sums.GetValueOrDefault(k) != 0).Select(k => (sums[k] > 0 ? "+" : "−") + Money.Of(k, Math.Abs(sums[k])) + " " + Resource.Label(k)).ToList();
         if (creditsExact != 0) money.Insert(0, (creditsExact > 0 ? "+" : "−") + Money.Coin(Math.Abs(creditsExact)));
-        if (legit != 0) money.Add("legitimacy " + Signed(legit));
-        if (stress != 0) money.Add("strain " + Signed(stress));
+        if (legit != 0) money.Add("legitimacy " + Capped(legit, ctx.World.House(player.HouseId)?.Legitimacy ?? 0, 0, 100).figure);
+        if (stress != 0) money.Add("strain " + Capped(stress, player.Stress, 0, 100).figure);
         return string.Join(" · ", money.Concat(parts));
     }
 
@@ -114,6 +127,16 @@ public static class ChoiceStakes
                     int now = Opinion.Of(ctx.World, who.Id, player.Id), after = Math.Clamp(now + a.Delta, -100, 100), moved = after - now;
                     regard.Add(moved == 0 ? Changes.CappedRegard(who, now) : new StakeItem("regard", "shaking-hands", moved, Signed(moved), who.Name + " thinks " + (moved > 0 ? "better" : "worse") + " of you", moved > 0,
                         Counted.Figure(now), Counted.Figure(after), who.Id));
+                    break;
+                }
+                // what one person thinks of another, neither of them you, when an answer says it moves ("Lucia will think the worse of
+                // Tarquin"): a chip with the face of the one who thinks it (the persona playtest, round 2, M-19)
+                case AdjustRelationshipEffect a when a.Delta != 0 && ctx.Binding.TryGet(a.From, out var from2) && ctx.Binding.TryGet(a.To, out var to2) && from2 != player.Id && to2 != player.Id && from2 != to2
+                                                     && ctx.World.Char(from2) is { } thinker && ctx.World.Char(to2) is { } of:
+                {
+                    int now = ctx.World.GetRelationship(thinker.Id, of.Id)?.Disposition ?? 0, after = Math.Clamp(now + a.Delta, -100, 100), moved = after - now;
+                    if (moved != 0) regard.Add(new StakeItem(RegardOf + of.Id, "shaking-hands", moved, Signed(moved), $"{thinker.Name} thinks {(moved > 0 ? "better" : "worse")} of {of.Name}", moved > 0,
+                        Counted.Figure(now), Counted.Figure(after), thinker.Id));
                     break;
                 }
                 case AdvanceCareerEffect c when Me(c.Role):
@@ -154,6 +177,16 @@ public static class ChoiceStakes
                     other.Add(new StakeItem("trust", "tied-scroll", trust.Delta, Signed(trust.Delta), "Trust in the magistrates " + Signed(trust.Delta), trust.Delta > 0)); break;
                 case KillEffect kill when ctx.Actor(kill.Role) is { } dead && dead.Id != player.Id:
                     other.Add(new StakeItem("death", "plain-dagger", 0, "Dies", dead.Name + " is killed", false, PersonId: dead.Id)); break;
+                // the warmth of your own marriage, on your spouse's face (M-13: "Go away together" bought a warmth no chip showed)
+                case MarriageEffect me when me.Warmth != 0 && Me(me.Role) && ctx.World.MarriageOf(player.Id) is { } wed && ctx.World.Char(wed.Other(player.Id)) is { } spouse:
+                {
+                    int now = wed.Warmth, after = Math.Clamp(now + me.Warmth, 0, 100), by = after - now;
+                    if (by != 0) other.Add(new StakeItem("warmth", "marriage", by, Signed(by), $"Your marriage to {spouse.Name} the {(by > 0 ? "warmer" : "colder")}: warmth {Signed(by)}", by > 0, now.ToString(), after.ToString(), spouse.Id));
+                    break;
+                }
+                // one caught stealing who leaves the house's service: the post stands empty (the persona playtest, round 2, M-03)
+                case CaughtEffect ce when ce.LeavePost && ctx.Actor(ce.Role) is { } gone && gone.Id != player.Id:
+                    other.Add(new StakeItem("post", "office-chair", 0, "Leaves", $"{gone.Name} leaves your service: the post stands empty", false, PersonId: gone.Id)); break;
                 // leading from the front, as Military says it (docs/QOL_PLAYTEST.md, item 15): more power to the fleet, and more risk to you
                 case SetCharFlagEffect front when front.Value && front.Flag == Systems.FleetSystem.FrontFlag && Me(front.Role):
                 {
@@ -180,8 +213,10 @@ public static class ChoiceStakes
             string fig = (d > 0 ? "+" : "−") + Money.Of(k, Math.Abs(d));
             items.Add(new StakeItem("resource:" + k, ResourceIcon(k), d, fig, fig + " " + Resource.Label(k), d > 0, held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Math.Max(0, held + d).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
         }
-        if (legit != 0) { int now = house?.Legitimacy ?? 0; items.Add(new StakeItem("legitimacy", "legitimacy", legit, Signed(legit), "Legitimacy " + Signed(legit), legit > 0, now.ToString(), Math.Clamp(now + legit, 0, 100).ToString())); }
-        if (stress != 0) items.Add(new StakeItem("stress", "brain", stress, Signed(stress), "Strain " + Signed(stress), stress < 0, player.Stress.ToString(), Math.Clamp(player.Stress + stress, 0, 100).ToString()));
+        // what the choice will really do, held where the figure is held: "−7, all you have" of a strain of 7 that −12 would take below nought
+        // (the persona playtest, round 2, M-13: the button promised −12 strain and the result said −7)
+        if (legit != 0) { int now = house?.Legitimacy ?? 0; var (by, fig) = Capped(legit, now, 0, 100); items.Add(new StakeItem("legitimacy", "legitimacy", by, by == 0 ? "0" : Signed(by), "Legitimacy " + fig, legit > 0, now.ToString(), (now + by).ToString())); }
+        if (stress != 0) { var (by, fig) = Capped(stress, player.Stress, 0, 100); items.Add(new StakeItem("stress", "brain", by, by == 0 ? "0" : Signed(by), "Strain " + fig, stress < 0, player.Stress.ToString(), (player.Stress + by).ToString())); }
         items.AddRange(skills); items.AddRange(other); items.AddRange(regard);
         return items;
     }
@@ -298,6 +333,9 @@ public static class ChoiceStakes
             case WorldFlagCondition wf when wf.Flag == Systems.VoteMarks.ClientFlag: return want == wf.Value ? "needs a client house with no favour standing between it and yours, either way" : "";
             case WorldFlagCondition wf when wf.Flag == Systems.VoteMarks.SplittableFlag: return want == wf.Value ? "needs a house of that bench, not its leader, that would vote for the motion and has not declared" : "";
             case WorldFlagCondition wf when wf.Flag == Systems.ElectionSystem.CourtFlag: return want == wf.Value ? "needs another consul, of a third house, with a veto still to use this term" : "";
+            // the marriage's own state, in words (the persona playtest, round 2, M-14: "Not open to you as things stand" with no reason)
+            case WorldFlagCondition wf when wf.Flag == Systems.CourtshipSystem.ColdFlag: return want == wf.Value ? $"only in a cold marriage: yours is {(ctx.World.Protagonist is { } pm && ctx.World.MarriageOf(pm.Id) is { } mm ? Systems.CourtshipSystem.WarmthName(mm) : "not cold")}" : "not in a cold marriage";
+            case WorldFlagCondition wf when wf.Flag == Systems.CourtshipSystem.WarmFlag: return want == wf.Value ? $"only in a warm marriage: yours is {(ctx.World.Protagonist is { } pw && ctx.World.MarriageOf(pw.Id) is { } mw ? Systems.CourtshipSystem.WarmthName(mw) : "not warm")}" : "not in a warm marriage";
             case CounterCondition k when k.Key == Systems.LadderSystem.SuitPaidKey:   // only money that came can be sent back (persona playtest E1)
                 { int got = ctx.World.Counter(k.Key); return !want ? "" : got <= 0 ? "the ruling brought in nothing to send back" : $"the ruling brought in {Money.Credits(got)}, less than {Money.Credits(k.Value)}"; }
             default: return "";   // a flag, a counter, a turn: something that happened or did not, which the story has told

@@ -33,7 +33,7 @@
       "description": "No silk, no plate, no feasts of more than three courses: the house and its stewards on every world keep a plain table, and the house's own court is paid less. Something is saved on every world each year. The old blood call it a merchant's economy, and the merchants who sold the silk agree with them for once.",
       "model": "The Lex Oppia of 215 BC and the Lex Fannia of 161 BC, and the Tudor statutes of apparel.",
       "cost": { "influence": 1 },
-      "effects": { "credits_per_world": 1, "court_wage": -1, "court_loyalty": -2 },
+      "effects": { "credits_per_world": 1, "court_wage": -25, "court_loyalty": -2 },
       "opinions": { "old_blood": -8, "merchants": -5, "commons": 4, "magistrates": 3 } },
     { "id": "games", "name": "A day of games", "issuer": "head", "years": 1, "again": 4, "when": "unrest_coin",
       "description": "Races, beasts and a distribution of meat on every world of the house, at the house's cost. The worlds are quieter for it at once and for the year, and the house is thought well of. The old blood think it vulgar.",

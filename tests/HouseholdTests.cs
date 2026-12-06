@@ -42,7 +42,7 @@ public class HouseholdTests
         // the head of a house with others in it does not leave it; someone who thinks nothing of you does not come
         var crowded = w.Houses.Values.Where(h => h.Id != mine.Id && h.Id != PirateSystem.HouseId && w.LivingCharacters().Count(c => c.HouseId == h.Id) >= 2).OrderBy(h => h.Id, StringComparer.Ordinal).First();
         var head = Economy.HeadOf(w, crowded)!; w.Relationship(head.Id, me.Id).Disposition = 80;
-        Assert.Contains("will not come", HouseholdSystem.TakeInRefusal(w, me, head, HouseholdSystem.Companion));
+        Assert.Equal("the head of a house does not leave it", HouseholdSystem.TakeInRefusal(w, me, head, HouseholdSystem.Companion));   // said plainly (round 2, M-05)
         var cold = Person(w, Other(w, mine, 2), "cold", 30, regardFor: -60, of: me); cold.Name = "Cold Stranger";
         if (HouseholdSystem.Willing(w, me, cold, HouseholdSystem.Companion).score < HouseholdSystem.WillingAt) Assert.False(Do(w, new HouseholdCommand(me.Id, HouseholdCommand.TakeIn, cold.Id, HouseholdSystem.Companion)));
     }
@@ -140,9 +140,12 @@ public class HouseholdTests
             Assert.True(Do(w, new StewardFavourCommand(me.Id, f))); Assert.Equal(f, d.Favour);
             var p = tc.Household.StewardPlan(w, mine, ctx); if (p.next == null) continue;
             string name = p.next["began ".Length..p.next.LastIndexOf(" on ", StringComparison.Ordinal)]; var def = Content.Holdings.Buildings.First(b => b.Name == name);
-            bool any = w.HoldingsOf(mine.Id).Any(h => Content.Holdings.Buildings.Any(b => !b.Megastructure && b.Yield.Get(f) > 0 && new BuildCommand(s.Id, h.Id, b.Id, Content.Holdings, Content.Titles).CanExecute(ctx)
+            // credits are favoured by what a building pays at the price the house would get for its goods (round 2, M-16); a good by its yield
+            bool Yields(Holding h, BuildingDef b) => f == Resource.Credits ? tc.Household.StewardReturn(w, mine, h, b) > 0 : b.Yield.Get(f) > 0;
+            bool any = w.HoldingsOf(mine.Id).Any(h => Content.Holdings.Buildings.Any(b => !b.Megastructure && Yields(h, b) && new BuildCommand(s.Id, h.Id, b.Id, Content.Holdings, Content.Titles).CanExecute(ctx)
                                                            && mine.Treasury.Credits - b.Cost.Credits >= d.Reserve));
-            if (any) Assert.True(def.Yield.Get(f) > 0, $"favouring {f}, would begin {name}");
+            var on = w.HoldingsOf(mine.Id).First(h => p.next.EndsWith(" on " + h.Name, StringComparison.Ordinal));
+            if (any) Assert.True(Yields(on, def), $"favouring {f}, would begin {name}");
             if (p.next != plain) differs = f;
         }
         Assert.NotNull(differs);                                                               // an instruction changes what is begun

@@ -88,10 +88,11 @@ public static class ProfileProjection
             yours = new ProfileRegard(us, RegardWord(us), Bond(fromMe), Array.Empty<string>(), RegardWhy.Of(w, me.Id, c.Id, content));
         }
 
-        var nature = c.NatureTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Nature.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
+        var nature = HouseholdSystem.NatureSaid(w, c).OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Nature.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
         var aptitude = c.AptitudeTraits.OrderBy(t => t, StringComparer.Ordinal).Select(t => new ProfileTrait(TraitName(content, t), content.Traits.Aptitude.FirstOrDefault(d => d.Id == t || d.Name == t)?.Description ?? "")).ToList();
         var marks = new List<string>();   // what a life has left on them, and what state they are in
         if (c.Life is { Wounds: > 0 } life) marks.Add(life.Wounds == 1 ? "wounded once" : $"wounded {life.Wounds} times");
+        if (HouseholdSystem.CaughtSays(w, c) is { } caught) marks.Add(caught);   // a theft found out (the persona playtest, round 2, M-03)
         if (c.Stress >= 70) marks.Add("under great strain"); else if (c.Stress >= 40) marks.Add("strained");
         if (CaesarSystem.Triumphs(w, c) > 0) marks.Add(CaesarSystem.Triumphs(w, c) == 1 ? "a triumph" : $"{CaesarSystem.Triumphs(w, c)} triumphs");
         if (c.Flags.Contains(CaesarSystem.RecalledChar)) marks.Add("under recall");

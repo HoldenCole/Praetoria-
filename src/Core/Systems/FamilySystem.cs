@@ -80,14 +80,25 @@ public sealed class FamilySystem
         }
     }
 
-    /// <summary>The kinsman leaves for a rival house, carrying your blood — and so a claim on your title — with them.</summary>
-    private static void Defect(World w, Character kin, Character patron, House from)
+    /// <summary>The kinsman leaves for a rival house, carrying your blood (and so a claim on your title) with them. They lay down what
+    /// they held of yours that day (posts, commands, a name put down for office, matches the head was making for them), and live in the
+    /// new house as one taken in, under their own name, outside its line. The head is told in order, among the family's news (the persona
+    /// playtest, round 2, M-07: "Your cousin Castor Serval has left House Serval for House Thalen, your enemy's house. Rowena Thalen has
+    /// taken him in.").</summary>
+    internal static void Defect(World w, Character kin, Character patron, House from)
     {
         var to = w.House(patron.HouseId);
         if (to == null) return;
+        var p = w.Protagonist; bool ours = p != null && from.Id == p.HouseId;
+        string who = ours ? Presentation.Kinship.Said(w, kin) : kin.Name;   // said before they go: "your cousin"
         from.Members.Remove(kin.Id);
+        DisownSystem.LayDown(w, from, kin);
+        if (ours) w.Courtships.RemoveAll(c => c.SuitorId == kin.Id || c.TargetId == kin.Id);   // their matches are no longer the head's to make
         to.Members.Add(kin.Id);
         kin.HouseId = to.Id;
+        kin.BornHouseId = from.Id;   // taken in under their own name: not of the new house's blood, nor in its line
+        LadderSystem.LeftTheHouse(w, kin, from);
+        ServiceSystem.HouseChanged(w, kin, $"{kin.Name} left {from.Name} for {to.Name}");
         kin.Flags.Remove(DefiantFlag);
         kin.Flags.Add(DefectedFlag);
         kin.Flags.Add("feud");
@@ -95,5 +106,19 @@ public sealed class FamilySystem
         w.WorldCounters["defections"] = w.Counter("defections") + 1;
         w.WorldFlags.Add("kin_defected");
         w.Log($"{kin.Name} abandons {from.Name} for {to.Name}, and takes {from.Name}'s blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");
+        if (ours) w.Tell("warn", DefectedSays(w, kin, who, patron, from, to), "dynasty", kin.Id);
+    }
+
+    /// <summary>The line the head is told when one of the house leaves it for a rival: who, from which house to which, whose house that is
+    /// to you, and who took them in.</summary>
+    public static string DefectedSays(World w, Character kin, string who, Character patron, House from, House to)
+    {
+        var p = w.Protagonist; var head = Economy.HeadOf(w, to);
+        int Thinks(Character? c) => c != null && p != null ? w.GetRelationship(c.Id, p.Id)?.Disposition ?? 0 : 0;
+        int worst = Math.Min(Thinks(head), Thinks(patron));
+        string whose = worst <= -Presentation.Regard.Devoted ? ", your enemy's house" : worst <= -Presentation.Regard.Friend ? ", a house hostile to you" : "";
+        string named = who == kin.Name ? kin.Name : $"{who} {kin.Name}";
+        var taker = head is { Alive: true } ? head : patron;
+        return $"{Presentation.PurseBook.Cap(named)} has left {from.Name} for {to.Name}{whose}. {taker.Name} has taken {Pronoun.Him(kin)} in.";
     }
 }

@@ -42,9 +42,17 @@ and a line on where they came from (a sergeant of marines paid off at one of the
 whose school closed). The same three offer for two
 years and then others do. One taken on is **sworn to the house**:
 
-- They are paid a wage each year from the treasury, in **single credits** (docs/MONEY.md: a house's books are in
-  hundreds, and a servant's wage is far below one): 1 credit at skill 1, 2 at skills 2 and 3, 3 at 4 and 5. A full
-  court costs about 14 credits a year. A great house does not notice it; a house that clears fifty does.
+- They are paid a wage each year from the treasury, on the scale of the council's stipend of 200: **100 to 300 credits
+  a post** by what the post is worth and how good its holder is (round 2 of the persona loop, M-15: "Filled all seven for
+  17 credits a year ... No decision at all"). The worth at skill 1: a wet nurse 100; the tutor and the master of
+  ceremonies 125; the captain of the guard and the duel master 150; the physician and the shipwright 175. Each step of
+  skill adds 25, and a master (skill 5) 25 more, to 300 at most. A full court at skill 2 costs about 1,200 a year: a
+  choice for a house that takes in 1,700, not a free gift. The wage is kept in single credits (`CourtSystem.WageOf`,
+  paid with `AddCoin`), so a law can move it by 25.
+- One who grows a point better is paid for it from that year. A wage set at the old scale (a game saved before
+  M-15) is raised to the post's worth at the next year's turn.
+- `CourtSystem.Paid` is a post's wage under the law and `CourtSystem.WagesDue` the whole court's: the panel, the payment
+  and the year's book read the same figure.
 - Loyalty begins at 40. A paid year adds 3. An unpaid year takes 15.
 - Unpaid for two years running, one whose loyalty is under 60 leaves. At 60 and over they stay.
 - Every six years in the place they grow a point better, to 5.
@@ -65,9 +73,9 @@ The place is empty again if they die, leave the house or defy the head.
 
 | Option | Wage | Loyalty a year | The commons |
 |---|---|---|---|
-| As little as they will take | 1 less each | 3 less | 5 worse |
+| As little as they will take | 25 less each | 3 less | 5 worse |
 | The customary wage (the default) | as above | as above | |
-| An open hand | 1 more each | 3 more | 5 better; the merchants 3 worse |
+| An open hand | 25 more each | 3 more | 5 better; the merchants 3 worse |
 
 ## What is written for it
 
@@ -75,8 +83,9 @@ Seven scenes (`content/events/court.json`), each for something the court did tha
 between one of the house and a knife, the nurse at a new cradle, one grown old in the house's service, the duel
 master's pupil, a wedding well ordered, and one who left unpaid. Most have an answer that the rest of the household
 sees: it adds or takes 8 loyalty from every sworn member of the court at the year's end, for each point. What they
-cost is in single credits, as the wages are (a purse of 5 for the physician, 20 set aside for a pension), except the
-wedding feast, which is a house's expense (300 credits).
+cost is on the wages' scale, in the books' hundreds: a purse of 200 for the physician, a year's wage again for the guard
+(200), 200 for the nurse's room, 500 to double the watch, 1,000 set aside for a pension, 1,000 of arrears made up,
+1,500 to open a dispensary, 300 for the wedding feast. An answer that costs 500 or more is open only while the treasury holds it.
 
 ## Where it is on the screen
 

@@ -487,6 +487,21 @@ public sealed class TakeInEffect : IEffect
     }
 }
 
+/// <summary>One of the house caught keeping two sets of books (docs/HOUSEHOLD.md, "Caught"): they carry the mark, and with
+/// <c>leavePost</c> they leave every post of the house they hold, which stands empty with a line (the persona playtest, round 2, M-03).
+/// JSON: { "type": "caught", "role": "steward", "leavePost": true }.</summary>
+public sealed class CaughtEffect : IEffect
+{
+    public string Role { get; }
+    public bool LeavePost { get; }
+    public CaughtEffect(string role, bool leavePost) { Role = role; LeavePost = leavePost; }
+    public void Apply(EvalContext ctx)
+    {
+        if (ctx.Actor(Role) is not { Alive: true } c) return;
+        Systems.HouseholdSystem.Caught(ctx.World, c, LeavePost);
+    }
+}
+
 /// <summary>Set the course a child of the house is brought up on (docs/EDUCATION.md): arms, forum, counting, or empty to let
 /// them follow their own bent. JSON: { "type": "setUpbringing", "role": "child", "course": "" }.</summary>
 public sealed class SetUpbringingEffect : IEffect

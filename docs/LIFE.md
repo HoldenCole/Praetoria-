@@ -393,3 +393,20 @@ what they think of you and their office. A row opens the card, begins a courtshi
 post.
 
 Checked in `tests/R1PeopleITests.cs`.
+
+## People, round 2 (2026-12-06)
+
+From the persona playtest's second round (brief M):
+
+- **Old age** (M-06) is a cause of death only from seventy (`DynastySystem.OldAgeFrom`). One who dies younger of no wound or
+  war dies of an illness named for them (`DynastySystem.NaturalCause`), never "of old age at 54".
+- **The start's grievance** (M-12), a named reason someone thinks ill of you from the first day, stands among the reasons by its
+  size, never under a smaller one that came later.
+- **Regard handed down** (M-11) is dated the year the house passed and says from whom: "Handed down from her mother, Lucia Serval".
+- **An heir's good opinion** (M-20) says where it stood and where it stands: "takes up Cassian Lyle's good opinion of you: 20 the
+  better, from 0 to 20, fading over ten years". One who still thinks ill of you after it is not said to hold a good opinion: "thinks
+  20 the better of you for Cassian Lyle's sake, who thought well of you: from −80 to −60, fading over ten years".
+- **A death empties only the house's own posts** (M-09): a governor of another house's world or an admiral of another's fleet is
+  not counted as a post of yours.
+
+Checked in `tests/R2PeopleMTests.cs`.
