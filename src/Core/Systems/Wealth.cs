@@ -20,13 +20,41 @@ public static class Wealth
     /// ledger"). Goods in store count at this year's prices (<see cref="Economy.WorthOf(World, string)"/>), the price the ledger's goods,
     /// a venture's earnings and the top bar's tooltips count them at (influence at four, as nothing trades it): before 2026-12-05 a hoard
     /// counted at two-thirds of it, and the stores and the house's worth gave two prices for one unit. A part that is nought is left out.</summary>
-    public static List<(string what, int worth)> Parts(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null)
+    /// <remarks>Since the round of the persona loop's E-08 each part is the exact part (<see cref="PartsExact"/>) to the nearest hundred, one
+    /// rounding rule for every part ("goods worth 2,593 shown as 2,500" was a part cut down where the stores line kept it whole).</remarks>
+    public static List<(string what, int worth)> Parts(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null) =>
+        PartsExact(w, house, holdings, ventures, economy).Select(p => (p.what, (int)Math.Round(p.credits / (double)Money.PerUnit, MidpointRounding.AwayFromZero)))
+            .Where(p => p.Item2 != 0).ToList();
+
+    /// <summary>What a house is worth to the single credit: the sum of <see cref="PartsExact"/>. The player's own house is shown at this
+    /// figure on every screen (the economic and political players' E-08: "18,100 Wealth" in the header while the page said "worth now 17,100").</summary>
+    public static long Exact(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null) =>
+        PartsExact(w, house, holdings, ventures, economy).Sum(p => p.credits);
+
+    /// <summary>A house's rank among the houses with its own worth taken as it stands now (<see cref="Exact"/>) and the others' as the year
+    /// opened (<see cref="House.Wealth"/>, the last reckoning): the rank beside the figure the player is shown.</summary>
+    public static int RankNow(World w, string houseId, long exactNow) =>
+        1 + TheHouses.Of(w).Count(h => h.Id != houseId && (long)h.Wealth * Money.PerUnit > exactNow);
+
+    /// <summary>What a house is worth, part by part, to the single credit: the treasury as the top bar holds it, each good in store at this
+    /// year's price (to the credit, good by good, as the ledger's stores are valued), and the rest at their worth in the books' hundreds.
+    /// The parts add up to <see cref="Exact"/>; each to the nearest hundred is a part of <see cref="Parts"/>.</summary>
+    public static List<(string what, long credits)> PartsExact(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy = null)
     {
-        var parts = new List<(string, int)>(); void Add(string what, int worth) { if (worth != 0) parts.Add((what, worth)); }
+        var parts = new List<(string, long)>(); void Add(string what, long worth) { if (worth != 0) parts.Add((what, worth)); }
+        void AddH(string what, int hundreds) => Add(what, (long)hundreds * Money.PerUnit);
         var t = house.Treasury;
-        Add("credits in the treasury", t.Credits);
-        double goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits) goods += t.Get(r) * Economy.WorthOf(w, r);
-        Add("goods and clout in store, at this year's prices", (int)goods);
+        Add(TreasuryPart, t.Total);
+        long goods = 0; foreach (var r in Resource.All) if (r != Resource.Credits) goods += (long)Math.Round(t.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit);
+        Add(GoodsPart, goods);
+        PartsRest(w, house, holdings, ventures, economy, AddH);
+        return parts;
+    }
+    /// <summary>The treasury's part, and the goods', by name.</summary>
+    public const string TreasuryPart = "credits in the treasury", GoodsPart = "goods and clout in store, at the market's price (a sale fetches the price less its spread)";
+
+    private static void PartsRest(World w, House house, HoldingCatalog holdings, BusinessCatalog ventures, Economy? economy, Action<string, int> Add)
+    {
         int land = 0, built = 0;
         foreach (var h in w.HoldingsOf(house.Id))
         {
@@ -42,7 +70,17 @@ public static class Wealth
         Add("lent to other houses", w.HouseLoans.Where(l => l.LenderId == house.Id).Sum(l => l.Owed));
         Add("owed to other houses", -w.HouseLoans.Where(l => l.BorrowerId == house.Id && l.LenderId != house.Id).Sum(l => l.Owed));
         Add("the loan", -house.Debt);
-        return parts;
+    }
+
+    /// <summary>Another house's worth as the player may know it (the persona loop's E-09: "the Wealth column is blank", "four diamonds rather
+    /// than a number"): to the hundred as the year opened while the house has a spymaster at work, else about it, to two figures. Null for a
+    /// nation beyond the Reach, which is not ranked. The player's own house is shown exact (<see cref="Exact"/>), not by this.</summary>
+    public static (int value, bool exact)? Known(World w, House viewer, House other)
+    {
+        if (w.Foreign(other.Id)) return null;
+        if (viewer.Duty(HouseholdSystem.Spymaster) != null) return (other.Wealth, true);
+        int v = other.Wealth, mag = 1; while (Math.Abs(v) / mag >= 100) mag *= 10;
+        return ((int)Math.Round(v / (double)mag, MidpointRounding.AwayFromZero) * mag, false);
     }
 
     /// <summary>What a house's paper is worth: its shares at the Exchange's price and its bonds at face (docs/ECONOMY_MARKET.md stage C).</summary>

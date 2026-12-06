@@ -139,7 +139,14 @@ public sealed record ChanceryCard(IReadOnlyList<LawCard> Laws, IReadOnlyList<Est
 public sealed record WealthLine(string HouseId, string Name, string Accent, int Wealth, string Tier, bool Mine);
 /// <summary>The house ledger (GDD §17): every per-turn line, the net, wealth and its rank, the loan.</summary>
 public sealed record LedgerCard(IReadOnlyList<LedgerLine> Lines, Resources Net, int Wealth, int Rank, int Houses, string Tier, int Debt, string? LenderName, int LoanPrincipal, int LoanRepay, int LoanInstalment,
-    Option Loan, Option Repay, IReadOnlyList<WealthLine> Table);
+    Option Loan, Option Repay, IReadOnlyList<WealthLine> Table)
+{
+    /// <summary>What the house is worth now, to the single credit (<see cref="Wealth.Exact"/>): the one figure the plinth, the table's own
+    /// row, the breakdown and the Houses window show for it (the persona loop's E-08). <see cref="Wealth"/> is it to the nearest hundred.</summary>
+    public long WealthNow { get; init; }
+    /// <summary>The parts it is made of, to the single credit; they add up to <see cref="WealthNow"/>.</summary>
+    public IReadOnlyList<(string what, long credits)> WealthParts { get; init; } = Array.Empty<(string, long)>();
+}
 public sealed record PathOption(string Id, string Label, string Tooltip, bool Available)
 {
     /// <summary>What it costs, in words; why it is refused, when it is; and what the player is asked before it is done.</summary>
@@ -355,12 +362,16 @@ public static class CourtProjection
             var bc = content.Businesses; var f = bc.Finance;
             var lg = yearAhead?.Ledger ?? eco.Compute(w, house.Id, tc.Fleets);
             if (house.Wealth == 0 && w.Houses.Values.All(h => h.Wealth == 0)) eco.Reckon(w);
-            var table = Wealth.Ranked(w).Select(x => new WealthLine(x.house.Id, x.house.Name, x.house.AccentColor, x.wealth, Wealth.TierFor(w, x.house.Id), x.house.Id == house.Id)).ToList();
+            // the house's own worth as it stands now, to the credit, and the others' as the year opened: one figure for it on every screen (E-08)
+            var worthParts = Wealth.PartsExact(w, house, content.Holdings, bc, eco); long worthNow = worthParts.Sum(x => x.credits);
+            int worthH = (int)Math.Round(worthNow / (double)Money.PerUnit, MidpointRounding.AwayFromZero);
+            var table = Wealth.Ranked(w).Select(x => new WealthLine(x.house.Id, x.house.Name, x.house.AccentColor, x.house.Id == house.Id ? worthH : x.wealth, Wealth.TierFor(w, x.house.Id), x.house.Id == house.Id))
+                .OrderByDescending(x => x.Mine ? worthNow : (long)x.Wealth * Money.PerUnit).ThenByDescending(x => x.Mine).ThenBy(x => x.HouseId, StringComparer.Ordinal).ToList();
             var lender = house.LenderId.Length > 0 ? w.House(house.LenderId)?.Name : null;
             var (standLent, standOwes) = SenateActs.StandingLoan(w, f, house.Id); int standEach = Math.Min(standOwes, f.LoanInstalment);   // the standing loan as the Usury Law leaves it
-            ledger = new LedgerCard(lg.Lines, lg.Net, house.Wealth, Wealth.RankOf(w, house.Id), TheHouses.Count(w), Wealth.TierFor(w, house.Id), house.Debt, lender, standLent, standOwes, house.Debt > 0 ? Lending.InstalmentOf(w, house, f) : standEach,
+            ledger = new LedgerCard(lg.Lines, lg.Net, worthH, Wealth.RankNow(w, house.Id, worthNow), TheHouses.Count(w), Wealth.TierFor(w, house.Id), house.Debt, lender, standLent, standOwes, house.Debt > 0 ? Lending.InstalmentOf(w, house, f) : standEach,
                 new Option("loan", $"Borrow {Money.Credits(standLent)} (owe {Money.Show(standOwes)}, {Money.Show(standEach)} a year)", new TakeLoanCommand(p.Id, bc).Refusal(ctx)),
-                new Option("repay", $"Clear the debt ({Money.Credits(house.Debt)})", new RepayLoanCommand(p.Id).Refusal(ctx)), table);
+                new Option("repay", $"Clear the debt ({Money.Credits(house.Debt)})", new RepayLoanCommand(p.Id).Refusal(ctx)), table) { WealthNow = worthNow, WealthParts = worthParts };
             var vs = tc.Ventures;
             foreach (var b in w.BusinessesOf(house.Id))
             {

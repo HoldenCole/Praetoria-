@@ -32,7 +32,7 @@
 .hu-win .ui-table.standings { table-layout: fixed; width: 100%; }
 .hu-win .ui-table.standings th.hu-c-hn { width: auto; }
 .hu-win .ui-table.standings .hu-c-rank { width: 6.6rem; } .hu-win .ui-table.standings .hu-c-worlds, .hu-win .ui-table.standings .hu-c-n, .hu-win .ui-table.standings .hu-c-seats { width: 4rem; }
-.hu-win .ui-table.standings .hu-c-wealth { width: 4.8rem; } .hu-win .ui-table.standings .hu-c-ord { width: 4.8rem; } .hu-win .ui-table.standings .hu-c-to { width: 4.4rem; }
+.hu-win .ui-table.standings .hu-c-wealth { width: 7.6rem; white-space: nowrap; } .hu-wnum { font-variant-numeric: tabular-nums; margin-right: .4rem; } .hu-win .ui-table.standings .hu-c-ord { width: 4.8rem; } .hu-win .ui-table.standings .hu-c-to { width: 4.4rem; }
 .hu-win .ui-table.standings th.hu-bench { width: 9rem; }
 .hu-win .ui-table.standings td.hn { overflow: hidden; } .hu-win .ui-table.standings td.hn .hu-hn { max-width: 100%; } .hu-win .ui-table.standings td.hn b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hu-win .ui-table.standings td.hu-c-rank { overflow: hidden; text-overflow: ellipsis; }

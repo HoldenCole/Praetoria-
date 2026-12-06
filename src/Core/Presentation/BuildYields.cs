@@ -19,8 +19,11 @@ public sealed record BuildYield(Resources Yield, Resources Upkeep, Resources Net
 {
     /// <summary>The worth a year to the nearest hundred, as the ledger shows a line.</summary>
     public int PerYear => (int)Math.Round(Worth);
-    /// <summary>Whether it pays for itself at all at this year's prices.</summary>
-    public bool Pays => PerYear > 0;
+    /// <summary>The worth a year to the single credit: the figure the payback is reckoned from, and the one the build list shows beside it,
+    /// so the two agree (the Paradox player's E-06: "clears +200 a year, pays back in 29 years", the true figure about +152).</summary>
+    public long PerYearExact => (long)Math.Round(Worth * Money.PerUnit);
+    /// <summary>Whether it pays for itself at all at this year's prices: a credit a year or more.</summary>
+    public bool Pays => PerYearExact >= 1;
     /// <summary>Years until it has paid for itself; infinity when it never does.</summary>
     public double Payback => Pays ? CostWorth / Worth : double.PositiveInfinity;
     /// <summary>Whole years until it has paid for itself (rounded up), or <see cref="int.MaxValue"/> when it never does: a key to sort by.</summary>

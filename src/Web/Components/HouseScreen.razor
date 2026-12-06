@@ -71,8 +71,9 @@
             Attrs: new Dictionary<string, object> { ["data-house-ahead"] = yearX, ["data-house-clears"] = netX }),
     };
     if (lg != null)
-        figures.Add(new("money-stack", Money.Show(lg.Wealth), lg.Debt > 0 ? "Wealth, in debt" : "Wealth, no debt", "brass",
-            Tip: $"[money-stack] Wealth\n{(above != null ? $"{above.Name} is next above, at {Money.Show(above.Wealth)}." : "The richest house of the Reach.")}\nRank: {Ordinal(lg.Rank)} of {lg.Houses} houses, {lg.Tier}\nDebt: {(lg.Debt > 0 ? $"{Money.Show(lg.Debt)}, {Money.Show(lg.LoanInstalment)} a year to {(lg.LenderName != null ? "the bank of " + lg.LenderName : "the counting-houses")}" : lg.Loan.Refusal == null ? "nothing owed; the counting-houses would lend" : "nothing owed")}"));
+        figures.Add(new("money-stack", Money.Exact(lg.WealthNow), lg.Debt > 0 ? "Wealth, in debt" : "Wealth, no debt", "brass",
+            Attrs: new Dictionary<string, object> { ["data-wealth-figure"] = lg.WealthNow },
+            Tip: $"[money-stack] Wealth\nWhat the house is worth now, to the credit:{WorthLines(lg)}\n{(above != null ? $"{above.Name} is next above, at about {Money.Show(above.Wealth)} as the year opened." : "The richest house of the Reach.")}\nRank: {Ordinal(lg.Rank)} of {lg.Houses} houses, {lg.Tier}\nDebt: {(lg.Debt > 0 ? $"{Money.Show(lg.Debt)}, {Money.Show(lg.LoanInstalment)} a year to {(lg.LenderName != null ? "the bank of " + lg.LenderName : "the counting-houses")}" : lg.Loan.Refusal == null ? "nothing owed; the counting-houses would lend" : "nothing owed")}"));
     figures.Add(new("ringed-planet", lands.Count.ToString(), lands.Count == 0 ? "Worlds" : $"Worlds, {Census.Short(citizens)}", "ivory",
         Tip: lands.Count == 0 ? "[ringed-planet] The worlds\nThe house holds none: a fief is won, granted, or married into." :
             $"[ringed-planet] The worlds\n{Counted.Worlds(planets)}{(stations > 0 ? $", {Counted.Stations(stations)}" : "")}{(claims > 0 ? $", {Counted.Claims(claims)}" : "")}, {Census.Say(citizens)} citizens.\nLoyalty: {loyal}{(lands.Count > 1 ? $", the least loyal, {weakest!.Name}" : "")}\nThriving: {thriving}, the average prosperity\n{(besieged != null ? $"{besieged.Name} is besieged." : "Loyalty is that of the least loyal world; thriving is the average prosperity of them all.")}"));
@@ -462,7 +463,7 @@
                     </tbody>
                 </table>
             </div>
-            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at this year's prices: @Money.Exact(storesWorth) credits.</p> }
+            @if (ya != null) { <p class="hs-note" data-stores-worth="@storesWorth">The stores and the treasury together, at this year's prices: @Money.Exact(storesWorth) credits@(lg != null ? $", two of the parts of the house's worth of {Money.Exact(lg.WealthNow)} (the Ledger tab's wealth has the rest)" : "").</p> }
             <p class="hs-note deposits">Deposits under your worlds and claims: @(m.Deposits is { Count: > 0 } ? string.Join(" · ", m.Deposits.Select(Resource.Label)) : "none; what you need, you buy")</p>
             </ChildContent>
         </Section>
@@ -477,26 +478,26 @@
                 @foreach (var wl in lg.Table.Take(8))
                 {
                     ri++;
-                    <div class="hs-wl @(wl.Mine ? "mine" : "")" title="@($"{wl.Name}: {Money.Show(wl.Wealth)}, {wl.Tier}")">
+                    <div class="hs-wl @(wl.Mine ? "mine" : "")" title="@(wl.Mine ? $"{wl.Name}: {Money.Exact(lg.WealthNow)} now, {wl.Tier}{WorthLines(lg)}" : $"{wl.Name}: about {Money.Show(wl.Wealth)} as the year opened, {wl.Tier}")">
                         <span class="hs-wl-n">@ri</span><Sigil HouseId="@wl.HouseId" Accent="@wl.Accent" Size="18" /><span class="hs-wl-nm">@wl.Name</span>
                         <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, wl.Wealth) / Math.Max(1, lg.Table[0].Wealth)));--mc:@(wl.Mine ? "#e9b949" : Tone(wl.Accent))"></i></span>
-                        <b class="hs-wl-v">@Money.Show(wl.Wealth)</b>
+                        <b class="hs-wl-v">@(wl.Mine ? Money.Exact(lg.WealthNow) : Money.Show(wl.Wealth))</b>
                     </div>
                 }
                 @if (lg.Rank > 8 && lg.Table.FirstOrDefault(x => x.Mine) is { } mine)
                 {
                     <div class="hs-wl mine"><span class="hs-wl-n">@lg.Rank</span><Sigil HouseId="@mine.HouseId" Accent="@mine.Accent" Size="18" /><span class="hs-wl-nm">@mine.Name</span>
-                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, mine.Wealth) / richest));--mc:#e9b949"></i></span><b class="hs-wl-v">@Money.Show(mine.Wealth)</b></div>
+                        <span class="ui-trk"><i class="ui-fill" style="width:@Pc(Math.Max(2, 100.0 * Math.Max(0, mine.Wealth) / richest));--mc:#e9b949"></i></span><b class="hs-wl-v">@Money.Exact(lg.WealthNow)</b></div>
                 }
                 </div>
                 @{
                     // what the house is worth now, part by part, the goods at this year's prices (docs/MONEY.md, "One ledger"); the table ranks the
                     // houses as they stood when the year opened
-                    var parts = Wealth.Parts(w, house, c.Holdings, c.Businesses, G.Turn?.Economy); int worthNow = parts.Sum(x => x.worth);
+                    var parts = lg.WealthParts; long worthNow = lg.WealthNow;
                 }
-                <div class="hs-kv" data-wealth-now="@worthNow" title="@("What the house is worth now, part by part, in the books' hundreds:" + string.Concat(parts.Select(x => $"\n{Cap(x.what)} = {Sg(x.worth)}")) + $"\nIn all: {Money.Show(worthNow)}\nThe table ranks the houses as they stood when the year opened ({Money.Show(lg.Wealth)} for yours); what you have done since is in this figure.")">
+                <div class="hs-kv" data-wealth-now="@worthNow" data-wealth-parts-sum="@parts.Sum(x => x.credits)" title="@("What the house is worth now, part by part, to the credit:" + WorthLines(lg) + "\nThe table ranks the others as they stood when the year opened, and yours at this figure: what you have done since is in it." + (house.Id == w.Protagonist?.HouseId && w.Protagonist!.Purse != 0 ? $"\nBeside it, your own purse holds {Money.Credits(w.Protagonist.Purse)}: it is yours, not the house's, and is not counted." : ""))">
                     <span class="hs-k"><Icon Name="money-stack" Tone="brass" Size="16" />Your house's worth now</span>
-                    <span class="hs-v"><b>@Money.Show(worthNow)</b> <small class="ui-mute">@string.Join(" · ", parts.Select(x => $"{x.what} {Sg(x.worth)}"))</small></span>
+                    <span class="hs-v"><b>@Money.Exact(worthNow)</b> <small class="ui-mute">@string.Join(" · ", parts.Select(x => $"{x.what} {Money.SignedExact(x.credits)}"))</small></span>
                 </div>
                 </ChildContent>
             </Section>
@@ -679,17 +680,17 @@
                                                 var share = can ? MoneyTrap.Shares(w, house, ahead, bo.Cost, bo.BuildTurns) : null;
                                                 ICommand act = isWork ? new BuildWorkCommand(pid, sysId, homeBody, boId, c.Holdings, c.Titles) : new BuildCommand(pid, hid, boId, c.Holdings, c.Titles);
                                                 <tr class="@(can ? "" : "locked")" data-build-row="@boId" data-yield="@y.PerYear" data-payback="@(y.Pays ? y.PaybackYears : -1)" data-cost-worth="@((int)Math.Round(y.CostWorth))"
-                                                    title="@($"{Cap(bo.Name)}{(bo.Work?.Description is { Length: > 0 } dsc ? $": {dsc}" : "")}\nYields {Plain0(y.Yield)} a year and costs {Plain0(y.Upkeep)} to keep: {Bundle0(y.Net)} clear, {Sg(y.PerYear)} at this year's prices.{(besides.Length > 0 ? $"\nBesides: {besides}." : "")}{(can ? "" : $"\nNot now: {bo.Refusal}.")}")">
+                                                    title="@($"{Cap(bo.Name)}{(bo.Work?.Description is { Length: > 0 } dsc ? $": {dsc}" : "")}\nYields {Plain0(y.Yield)} a year and costs {Plain0(y.Upkeep)} to keep: {Bundle0(y.Net)} clear, {Money.SignedExact(y.PerYearExact)} at this year's prices.{(bo.BuildTurns > 1 ? $"\nPaid {CourtProjection.SharesSaid(bo.Cost, bo.BuildTurns)}." : "")}{(besides.Length > 0 ? $"\nBesides: {besides}." : "")}{(can ? "" : $"\nNot now: {bo.Refusal}.")}")">
                                                     <td><span class="hs-bt-nm">@if (!can) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="build" Tone="brass" Size="14" /> }@Cap(bo.Name)</span>@if (besides.Length > 0) { <small class="hs-bt-also">+ @besides</small> }</td>
                                                     <td class="hs-bt-cost" title="@($"About {Money.Show(y.CostWorth)} credits in all at this year's prices: {CourtProjection.Bundle(bo.Cost)}")"><Mini R="bo.Cost" />@if (bo.BuildTurns > 1) { <small> · @bo.BuildTurns yrs</small> }<small class="hs-bt-worth" data-cost-all-in="@Money.Show(y.CostWorth)">about @Money.Show(y.CostWorth)</small></td>
                                                     <td><Mini R="y.Yield" Plus="true" /></td>
                                                     <td><Mini R="y.Upkeep" /></td>
-                                                    <td class="@(y.PerYear > 0 ? "ui-up" : y.PerYear < 0 ? "ui-down" : "ui-mute")">@Sg(y.PerYear)</td>
+                                                    <td class="@(y.PerYearExact > 0 ? "ui-up" : y.PerYearExact < 0 ? "ui-down" : "ui-mute")" data-yield-exact="@y.PerYearExact">@Money.SignedExact(y.PerYearExact)</td>
                                                     <td class="@(y.Pays ? "" : "ui-mute")">@y.PaysBack</td>
                                                     <td class="hs-bt-act"><span class="hs-bt-acts">
                                                         <Plate Label="@(bo.BuildTurns > 1 ? "Begin" : "Build")" Icon="build" Small="true" Locked="@(!can)" Disabled="@(!can)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Class="@(share != null ? "warn" : "")" data-share-warn="@(share != null ? "1" : null)"
                                                                CostIcon="@(share != null ? "credits" : "")" CostText="@(share != null ? Money.Show(bo.Cost.Credits) + " in all" : "")"
-                                                               Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all, {CourtProjection.Bundle(Shortfall.Now(bo.Cost, bo.BuildTurns))} now and the same each year over {bo.BuildTurns} years" : "")}\nClears {Sg(y.PerYear)} a year at this year's prices; {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
+                                                               Tip="@($"[build] {(bo.BuildTurns > 1 ? "Begin" : "Build")} {bo.Name}\nCost: {CourtProjection.Bundle(bo.Cost)}{(bo.BuildTurns > 1 ? $" in all: {CourtProjection.SharesSaid(bo.Cost, bo.BuildTurns)}" : "")}\nClears {Money.SignedExact(y.PerYearExact)} a year at this year's prices; {(y.Pays ? $"pays back in {y.PaysBack}" : "never pays back at these prices")}{(share != null ? $"\n[alert] {share}" : "")}")"
                                                                OnClick="() => G.Execute(act)" />
                                                         @if (!can) { <ShortfallBuy Cost="@Shortfall.Now(bo.Cost, bo.BuildTurns)" Refusal="@bo.Refusal" What="@bo.Name.ToLowerInvariant()" /> }</span>
                                                     </td>
@@ -839,6 +840,8 @@
         if (why.Count > 0) lines.Add($"{sumLabel}: {Fig(why.Sum(x => x.by))}");
         return string.Join("\n", lines);
     }
+    /// <summary>The house's worth part by part, each to the credit, and its sum: they add up to the figure (the persona loop's E-08).</summary>
+    private static string WorthLines(LedgerCard lg) => string.Concat(lg.WealthParts.Select(x => $"\n{Cap(x.what)} = {Money.SignedExact(x.credits)}")) + $"\nIn all: {Money.Exact(lg.WealthNow)}";
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /// <summary>A ledger line's label, short enough for its column: "Dues of The Greywater Marches" is "Greywater Marches dues" (the
     /// whole name stays in the line's tooltip).</summary>
