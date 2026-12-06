@@ -88,7 +88,7 @@
                     <button class="ol-row @(warn != null ? "rep" : "")" data-ol-holding="@h.Id" title="@($"{hname}: {Labels.Sentence(h.SpecName)}{(h.Unrest >= 50 ? ", restless" : "")}{(warn != null && siege != null ? ". " + warn : "")}. Click and the map goes to it.")" @onclick='() => OnGo.InvokeAsync("galaxy:" + (hold?.SystemId ?? ""))'>
                         <Globe Class="@cls" Size="18" Ringed="false" />
                         @if (warn != null) { <span class="nm"><span class="title">@hname</span><span class="k warn" data-holding-warn>@warn</span></span> }
-                        else { string hm = Labels.Sentence(h.SpecName); <span class="nm">@hname</span>@if (Room(hname, hm) || hold?.IsClaim == true) { <span class="m">@hm</span> } }   // every claim carries its tag (the economic player E-05)
+                        else { string hm = Labels.Sentence(h.SpecName); <span class="nm">@hname</span>@if (Room(hname, hm) || hold?.IsClaim == true) { <span class="m">@hm</span> } }   @* every claim carries its tag (the economic player E-05) *@
                     </button>
                 }
                 @foreach (var (uh, ui) in underOthers)
