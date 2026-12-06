@@ -281,3 +281,59 @@ Where pieces met: a hired company in a joined battle may not be let go, and no s
 outlook on Military reads the one ledger. One test moved: with the Senate less unanimous, a Law of the Years that raises the age to
 stand is carried in some games and leaves the quaestorship short until the young catch up; the election says "too few stood", and
 the ladder test now asks for two magistrates under that law and four without it.
+
+## The persona loop, round 1 (2026-12-06)
+
+The owner asked for two more players, one who likes economic games (Victoria 3) and one who likes political games, for all five to
+care a great deal about the interface and the finish, and for their feedback to be built without asking, round after round, until
+all five give 10 of 10; then their standards go up. Each round, the five play the current build in a browser for 17 to 20 years,
+each in character, and write a running log, the bugs they hit, what they expected and could not find, and what would make it a 10.
+
+| Player | Start | Years | Last time | This time | In a line |
+|---|---|---|---|---|---|
+| The Paradox veteran | The Old Lion | 17 | 7 | **8** | "The best Paradox-style game I have played that Paradox did not make: its Senate, courts and ledger tell a better story than most." |
+| The war gamer | The Old Lion, Hard, invasions Often | 18 | 6 | **7** | "I now fight my own battles and storm my own sieges, but the war is slow, half-reported, and I still never see a ship." |
+| The reader of science fiction | The Risen Officer | 20 | 7 | **7** | "A beautiful, well-written political family saga that now stages its big moments, but stages them with ledger lines." |
+| The economic player (new) | a house of their own making | 18 | | **7** | "The best-kept accounts I have seen in a strategy game, wrapped around an economy too small and too optimistic to steer for long." |
+| The political player (new) | The New Man | 20 | | **7** | "The deepest and most legible Senate I have played, let down by a game that does not tell the story of its own politics." |
+
+**245 items** came out of the five reports, sorted into eleven areas and built side by side, one piece of work an area: words (21),
+the year's story (24), the Senate and the ranks (28), battles, records, peace and sieges (28), accounts and the ledger (17), economy
+depth and charts (15), the interface and the look (28), offices, duties and courts (24), people, regard and marriage (18), fleets,
+movement and logistics (19), the Exchange, ventures and shares (23). Each was merged in turn and checked against all that was merged
+before it.
+
+What the players will find, in short:
+
+- **Words.** He or she for every named person; the true minus everywhere a figure falls below nought (a vote tally included); no
+  ids, "turns" or developer text; one and many agree; no nought where words belong; one name for each place and office; the Roman
+  furniture (the throne in the Republic, "tithe", "cross the line", Achilles, the toga, the colonnade) given names of the Reach.
+- **The year's story.** Each start opens with its past; reports name what they are about (the motion, the good cornered, the thing
+  made: `{fact:key|words}` in docs/CONTENT_GUIDE.md); lore paced through a life; versions of the year's moments, so no kind shows the
+  same painting twice running; no two living people share a name; the dowry says which house pays which.
+- **War.** The rounds' records agree with the window; the war declared says the hulls then and now; squadrons named by their epithet;
+  sieges, blockades and peace written with their figures. Fleets sail several jumps a year at a pace, keep standing orders, build at
+  yards, fill helium depots; hired companies leave at the peace; on Hard with invasions Often a great host comes through a march
+  with a stated aim and holds what it takes.
+- **The battle itself** (the lead's decision): round 1 made the sinking follow the blow, and with the field going to the side with
+  more power left, six hulls against five won ninety-nine times in a hundred. The owner's war is "math + skills + rng", so the field
+  now goes to the side that had the better of the exchange: at six to five the weaker side holds it 23 times in 100, at six to four
+  6, at two to one next to never, at three to one never; six against two still lose no hull (docs/MILITARY.md, "Measured").
+- **Money.** What the year books is what the bar foretold, to the single credit, in every start over twenty years; hired-out men
+  are priced on the day they go, so a price that moves as the year turns does not move the line; belt claims say all three goods
+  they bring and share a crowded belt; charts of the years on the Exchange, the Ledger and a company's books; the other houses earn
+  and save on the player's scale; clout buys favours, the estates' backing, a governor's loyalty and the praetors' ear.
+- **The Senate and the courts.** Benches vote against their own law when it hurts them; a quarter or more against in most votes; a
+  vote the player turned is in the year's news; magistrates serve the term the screen says; duties name the year they begin; a
+  charge proved names who and of which house.
+- **People.** Regard with its reasons from one sum; a finder for a match; schemes against a rival; kin who want things say what.
+- **The interface.** The look made consistent window to window; an Over time tab where a figure changes; every figure with its word.
+
+**Not bugs** (each checked, the reason written beside the item): a motion moved in year T is counted at the end of year T+1, by
+design and proved by a test; a quaestor's year that read as off by one was two different deeds; the free port decree never narrowed
+the spread (the free trade law does, and is now named); two prices for one good were the settled price and the listed one, now
+labelled; a governor's growth rule was right and is now shown applied.
+
+**Left for want of a tool here**: the triumph painting (its prompt is rewritten without the arch, in tools/art/scenes.py), the six
+new works' pictures and the helium depot's (tools/art/works.py), and the new variants of the year's paintings; there is no image
+model in this environment, and the game shows the old picture or the work's stand-in until one is painted.
