@@ -50,7 +50,10 @@ public class SenateSaysTests
         var stakes = VoteStakes.Of(w, senate, plain, Content.Holdings);
         var mover = Assert.Single(stakes, s => s.Kind == "mover"); Assert.Equal(others[0].Id, mover.HouseId); Assert.Equal(1, mover.Wants);
         var named = Assert.Single(stakes, s => s.Kind == "target"); Assert.Equal(others[1].Id, named.HouseId); Assert.Equal(-1, named.Wants);
-        Assert.Contains("keeps no account", named.Says);
+        // the house a censure names keeps account of a vote for it (round 2, C-17); a house a motion names for its good does not
+        Assert.Equal(-SenateSystem.CensureVotedRegard, named.IfFor); Assert.Contains($"If you vote for it: −{SenateSystem.CensureVotedRegard} with its head", named.Says);
+        var kind = new Motion { Id = "says_kind", Kind = "recognition", ProposerHouseId = others[0].Id, TargetId = others[1].Id, ProposedTurn = w.Turn };
+        Assert.Contains("keeps no account", Assert.Single(VoteStakes.Of(w, senate, kind, Content.Holdings), s => s.Kind == "target").Says);
 
         // the patron moves it, and the house's word is given to a third house on it
         mine.PatronId = others[0].Id;

@@ -766,6 +766,19 @@ public static class CourtProjection
     /// <summary>A head who thinks this ill of yours is counted among those who would band against a seizure.</summary>
     public const int SeizeFearAt = -10;
 
+    /// <summary>How a bench stands on a motion, in one phrase (persona playtest, round 2, C-14: "the Sword divided, 6 for and 0 against"):
+    /// for or against with two thirds of its seats; "divided" only when both sides are above nought; otherwise the side it has and the
+    /// seats standing aside: "the Sword: 6 for, 30 standing aside".</summary>
+    public static string BenchSays(string name, int forW, int againstW, int all)
+    {
+        int aside = all - forW - againstW;
+        if (forW * 3 >= all * 2) return $"{name} for, {forW} of {all} seats";
+        if (againstW * 3 >= all * 2) return $"{name} against, {againstW} of {all} seats";
+        if (forW + againstW == 0) return $"{name} abstain, {all} seats";
+        if (forW > 0 && againstW > 0) return $"{name} divided, {forW} for and {againstW} against of {all}";
+        return $"{name}: {(forW > 0 ? forW + " for" : againstW + " against")}, {aside} standing aside";
+    }
+
     /// <summary>The roll call of a motion decided (persona playtest, round 1, C-04): every house that was counted, the heaviest first, with
     /// its seats as counted, its vote and what lay behind it for your house.</summary>
     public static List<RollLine> RollOf(World w, Motion m, string mine)
@@ -1067,6 +1080,7 @@ public static class CourtProjection
     {
         var parts = new List<string>();
         if (d.LegitimacyTarget != 0) parts.Add($"the house named {(d.LegitimacyTarget > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyTarget)} legitimacy");
+        if (d.Id == "censure") parts.Add(SenateSystem.CensureDoes);   // each consequence of a censure said (persona playtest, round 2, C-18)
         if (d.LegitimacyProposer != 0) parts.Add($"the mover {(d.LegitimacyProposer > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyProposer)} legitimacy");
         if (d.LevyCredits != 0) parts.Add($"every house pays {Money.Credits(d.LevyCredits)} to the chair");
         if (d.EmbargoTurns > 0) parts.Add($"the exchanges are closed to the house named for {d.EmbargoTurns} years");

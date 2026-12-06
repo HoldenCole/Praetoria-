@@ -30,6 +30,7 @@ public sealed class ProposeMotionCommand : ICommand
     public static string? Barred(World w, House house, SenateSystem? senate = null)
     {
         if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
+        if (SenateSystem.Censured(w, house.Id)) return $"your house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and moves no motion until then";   // C-18
         // the motion named, and the year it is voted; a full docket said with when a place opens (persona playtest, round 2, C-08)
         if (w.Motions.FirstOrDefault(m => m.Open && m.ProposerHouseId == house.Id) is { } own)
             return $"your house has a motion before the Senate already{(senate?.Motions.Def(own.Kind) is { } od ? ": " + Counted.Lower(Counted.The(od.Name)) + (senate.TargetName(w, own) is { Length: > 0 } on ? " on " + on : "") : "")}, voted at the end of {(own.ProposedTurn < w.Turn ? "this year" : $"year {own.ProposedTurn + 1}")}";
@@ -368,6 +369,7 @@ public sealed class StandForConsulCommand : ICommand
         if (ElectionSystem.PledgedTo(w, house.Id) is { } pledged) return $"your seats are pledged to {w.House(pledged)?.Name ?? "another"}: take that back first";   // a pledge says they are counted for that nominee (ElectionSystem.PledgeSays)
         if (ElectionSystem.IsConsul(w, _offices, house.Id)) return "you hold the consulship";
         if (CaesarSystem.Enemy(w, house.Id)) return $"the house is an enemy of the Reach until year {w.Counter(CaesarSystem.EnemyKey(house.Id))}, and may not stand for consul";
+        if (SenateSystem.Censured(w, house.Id)) return $"the house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and may not stand for consul";   // C-18
         if (!ElectionSystem.Eligible(w, _offices, house.Id) && TriumphSystem.ConsulAway(w, _offices, house.Id) is { } away) return away;   // the one who would stand commands away from the capital, and nothing else bars the house
         if (!ElectionSystem.Eligible(w, _offices, house.Id)) return OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), house.Id, evenAway: true) == null ? $"no one of the house may stand: a consul must be {OfficeSystem.Wants(_offices, ElectionSystem.ConsulOffices(_offices).First(), w)}, and not barred from office" : "a consul may not stand again at the next election";
         return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = ElectionSystem.StandInfluence }) ? null : $"needs {ElectionSystem.StandInfluence} influence";

@@ -32,7 +32,7 @@ public static class Speeches
     public static (int mine, int theirs, Character? rival, int shift, List<(string houseId, int seats, int before, int after)> moved) Forecast(World w, SenateSystem senate, Motion m, Character speaker, int side)
     {
         var rival = BestAgainst(w, senate, m, side, speaker.HouseId);
-        int mine = speaker.Skill("oratory"), theirs = rival?.Skill("oratory") ?? 0, margin = mine - theirs;
+        int mine = SenateSystem.Oratory(w, speaker), theirs = rival != null ? SenateSystem.Oratory(w, rival) : 0, margin = mine - theirs;   // the less under censure (C-18)
         int shift = margin <= 0 ? 0 : margin >= GreatMargin ? 2 : 1;
         var moved = new List<(string, int, int, int)>();
         if (shift == 0) return (mine, theirs, rival, 0, moved);

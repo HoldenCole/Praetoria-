@@ -291,4 +291,137 @@ public class R2SenateCTests
         Assert.Null(Alerts.RiseSays(g.W, g.Mine, prog, next.NameIn(g.W.Era), road));
         Assert.Null(g.Senate.PetitionOdds(g.W, g.Mine.Id, next.Id));
     }
+
+    // ------------------------------------------------------------------ C-04, C-05, C-14: one figure said one way
+
+    [Fact]
+    public void C05_TheGreatWar_IsSaidOnTheStageClock_AsTheOfficeCardShowsIt()
+    {
+        var g = Start(); var gc = g.Tc.GreatCrisis; Assert.False(gc.IsEmpty);
+        g.W.WorldCounters[GreatCrisisSystem.ClockCounter] = 24; g.W.WorldCounters[GreatCrisisSystem.StageCounter] = -1;
+        var (clock, at, stage) = gc.StageClock(g.W);
+        var card = CourtProjection.Build(g.Tc, Content).GreatCrisis!;
+        Assert.Equal(card.Clock, clock); Assert.Equal(card.NextAt, at);   // the Senate's header and the Office card read the same pair
+        Assert.Equal($"24 of {at}, where {stage} begin", gc.ClockSays(g.W));
+        Assert.DoesNotContain("of 100", gc.NearnessSays(g.W));
+    }
+
+    [Fact]
+    public void C14_ABench_IsDividedOnlyWhenBothSidesAreAboveNought()
+    {
+        Assert.Equal("the Sword: 6 for, 30 standing aside", CourtProjection.BenchSays("the Sword", 6, 0, 36));
+        Assert.Equal("the Sword: 6 against, 30 standing aside", CourtProjection.BenchSays("the Sword", 0, 6, 36));
+        Assert.Equal("the Sword divided, 10 for and 8 against of 36", CourtProjection.BenchSays("the Sword", 10, 8, 36));
+        Assert.Equal("the Sword for, 30 of 36 seats", CourtProjection.BenchSays("the Sword", 30, 0, 36));
+        Assert.Equal("the Sword abstain, 36 seats", CourtProjection.BenchSays("the Sword", 0, 0, 36));
+    }
+
+    // ------------------------------------------------------------------ C-11: a province asked back on true grounds
+
+    [Fact]
+    public void C11_AHouseWhoseOnlyHullsAreALevyGoingHome_IsNotYourMatch_AndAsksNothingBack()
+    {
+        var g = Start(); var w = g.W; w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false; var cat = Content.Holdings;
+        var (far, idx) = w.ProvincesOf(g.Mine.Id).First(x => x.h.OwnerId != g.Mine.PatronId); var over = w.House(far.OwnerId)!;
+        foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == over.Id || f.OwnerId == g.Mine.Id).ToList()) w.Fleets.Remove(f.Id);
+        // your one hull; its levy of twelve, raised for a war now over, goes home at this year's end
+        w.Fleets["mine_1"] = new Fleet { Id = "mine_1", OwnerId = g.Mine.Id, Name = "Test", SystemId = far.SystemId, Strength = 1 };
+        var levyWorld = w.HoldingsOf(over.Id).First(h => h.IsPlanet && h.Provinces.Count > 1);
+        string levyId = ProvinceSystem.LevyPrefix + ProvinceSystem.Target(levyWorld.Id, 1);
+        w.Fleets[levyId] = new Fleet { Id = levyId, OwnerId = over.Id, Name = "Levy", SystemId = levyWorld.SystemId, Strength = 12 };
+        Assert.Equal(12, FleetSystem.StrengthOf(w, over.Id));
+        Assert.Equal(0, ProvinceSystem.Arms(w, cat, over.Id)); Assert.Equal(1, ProvinceSystem.Arms(w, cat, g.Mine.Id));
+        // defied as often as it bears: it is not your match, so it does not ask
+        w.WorldCounters[ProvinceSystem.DefiedKey(over.Id, g.Mine.Id)] = cat.Provinces.Defiances; w.SeatDemands.Clear();
+        ProvinceSystem.Tick(w, cat);
+        Assert.DoesNotContain(w.SeatDemands, d => d.ById == over.Id && d.AgainstId == g.Mine.Id);
+        Assert.False(w.Fleets.ContainsKey(levyId));   // and the levy went home
+        // the rule, as the chamber says it, names the other road too
+        Assert.Contains("may also ask for a province for itself with no cause", ProvinceSystem.BackRule(0, 2));
+    }
+
+    // ------------------------------------------------------------------ C-17, C-19: houses keep account
+
+    [Fact]
+    public void C17_AHouseRemembersWhoVotedDownItsPetitionForARank_AndTheCensuredWhoVotedForIt()
+    {
+        var g = Start(); var o = Others(g); var asker = o[0]; var head = g.HeadOf(asker);
+        g.Mine.PatronId = ""; if (FactionSystem.Of(g.W, g.Mine.Id) is { } bench) bench.Members.Remove(g.Mine.Id);
+        var next = g.Tc.Progression.NextTitle(g.W, asker.Id) ?? Content.Titles.ById(asker.Title)!;
+        var m = g.Senate.Add(g.W, asker.Id, ProgressionSystem.PetitionKind, asker.Id, titleId: next.Id); Only(g, m);
+        Assert.Contains("will remember who voted it down", Assert.Single(VoteStakes.Of(g.W, g.Senate, m, Content.Holdings), s => s.Kind == "mover").Why);
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, m.Id, -1)));
+        foreach (var h in o) m.Lobby[h.Id] = -50;   // it falls
+        int before = Regard(g.W, head, g.Me);
+        Session(g); Session(g);
+        Assert.True(m.Resolved); Assert.False(m.Passed);
+        Assert.Equal(before - SenateSystem.PetitionKilledRegard, Regard(g.W, head, g.Me));
+        Assert.Contains(RegardBook.Notes(g.W, head.Id, g.Me.Id), n => (n.Deeds ?? new List<RegardDeed>()).Any(d => d.Text.Contains("Voted down our petition for the rank of")));
+
+        // the house a censure names keeps account of a vote for it, carried or not
+        var target = o[1]; var th = g.HeadOf(target); int was = Regard(g.W, th, g.Me);
+        var c = g.Senate.Add(g.W, o[2].Id, "censure", target.Id); Only(g, c);
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, c.Id, 1)));
+        Session(g); Session(g);
+        Assert.True(c.Resolved);
+        Assert.Equal(was - SenateSystem.CensureVotedRegard, Regard(g.W, th, g.Me));
+    }
+
+    [Fact]
+    public void C19_AClient_MindsHowItsPatronVotesOnItsOwnMotion_AndTheBlockIsNeverEmpty()
+    {
+        var g = Start(); var o = Others(g); var client = o[0]; client.PatronId = g.Mine.Id; var ch = g.HeadOf(client);
+        var m = g.Senate.Add(g.W, client.Id, "levy", ""); Only(g, m);
+        var stake = Assert.Single(VoteStakes.Of(g.W, g.Senate, m, Content.Holdings), s => s.HouseId == client.Id);
+        Assert.Equal("client", stake.Kind); Assert.True(stake.Counts);
+        Assert.Equal(SenateSystem.ClientBackedRegard, stake.IfFor); Assert.Equal(-SenateSystem.ClientFailedRegard, stake.IfAgainst);
+        Assert.Contains($"If you vote against it: −{SenateSystem.ClientFailedRegard} with its head", stake.Says);
+        int before = Regard(g.W, ch, g.Me);
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, m.Id, -1)));
+        Session(g); Session(g); Assert.True(m.Resolved);
+        Assert.Equal(before - SenateSystem.ClientFailedRegard, Regard(g.W, ch, g.Me));
+    }
+
+    // ------------------------------------------------------------------ C-18: a censure weighs
+
+    [Fact]
+    public void C18_ACensureCarried_BarsMotionsAndTheConsulship_WeakensTheHeadsOratory_AndIsSaidInItsCarriesLine()
+    {
+        var g = Start(); var o = Others(g); var target = o[0]; var th = g.HeadOf(target); th.Skills["oratory"] = 6;
+        Assert.Contains("moves no motion and may not stand for consul", CourtProjection.MotionDoes(Content.Motions.Def("censure")!));
+        // a house whose member was lately removed for taking money is the easier to censure
+        g.W.WorldCounters[LadderSystem.ScandalKey(target.Id)] = g.W.Turn - 1;
+        var c = g.Senate.Add(g.W, o[1].Id, "censure", target.Id); Only(g, c);
+        Assert.Contains(g.Senate.Why(g.W, c, o[2].Id), x => x.why == $"its member was removed for taking money in year {g.W.Turn - 1}" && x.by == 1);
+        foreach (var h in o) c.Lobby[h.Id] = h.Id == target.Id ? 0 : 50;
+        Session(g); Session(g);
+        Assert.True(c.Passed);
+        Assert.True(SenateSystem.Censured(g.W, target.Id));
+        Assert.Equal(6 - SenateSystem.CensureOratory, SenateSystem.Oratory(g.W, th));
+        Assert.False(ElectionSystem.Eligible(g.W, Content.Offices, target.Id));
+        Assert.Contains("under the Senate's censure until year", ProposeMotionCommand.Barred(g.W, target, g.Senate) ?? "");
+        // its bench keeps its distance from what it asks
+        if (FactionSystem.Of(g.W, target.Id) is { } bench && bench.Members.FirstOrDefault(x => x != target.Id) is { } mate)
+        {
+            var rec = new Motion { Id = "rec_c18", Kind = "recognition", ProposerHouseId = o[1].Id, TargetId = target.Id, ProposedTurn = g.W.Turn };
+            Assert.Contains(g.Senate.Why(g.W, rec, mate), x => x.by == -1 && x.why.Contains("under the Senate's censure"));
+        }
+        // it lifts after its years
+        g.W.Turn += SenateSystem.CensureYears; Assert.False(SenateSystem.Censured(g.W, target.Id));
+    }
+
+    // ------------------------------------------------------------------ C-21: the price of standing aside
+
+    [Fact]
+    public void C21_EachVoteButton_SaysWhatItCostsWithEachHouseThatMinds()
+    {
+        var stakes = new[]
+        {
+            new VoteStake("pledge", "harker", "House Harker", "#fff", "to which you gave your word", 1, 5, -15, -5),
+            new VoteStake("patron", "aurelian", "House Aurelian", "#fff", "your patron", 1, 5, -15, 0),
+        };
+        Assert.Equal("\nStand aside: House Harker −5", VoteStakes.PriceSays(stakes, 0));
+        Assert.Equal("\nVote against it: House Harker −15, House Aurelian −15", VoteStakes.PriceSays(stakes, -1));
+        Assert.Equal("\nNobody minds if you stand aside", VoteStakes.PriceSays(stakes.Skip(1), 0));
+    }
 }

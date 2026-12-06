@@ -11,6 +11,66 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public sealed partial class SenateSystem
 {
+    // ------------------------------------------------------------------ houses keep account (persona playtest, round 2, C-17)
+
+    /// <summary>What a mover's head thinks the worse of you for a motion of its own you voted down: a petition for a rank much more.</summary>
+    public const int MotionKilledRegard = 3, PetitionKilledRegard = 10;
+    /// <summary>What the head of a house censured thinks the worse of you for a vote you cast for it.</summary>
+    public const int CensureVotedRegard = 6;
+    /// <summary>What a client's head thinks of its patron for a vote on the client's own motion: the better for one with it, the worse
+    /// for one against it, carried or not (persona playtest, round 2, C-19).</summary>
+    public const int ClientBackedRegard = 3, ClientFailedRegard = 6;
+
+    /// <summary>After the count: the house whose motion the player voted down remembers it ("Voted down our petition for First Citizen, year
+    /// 15"), and the house a censure names remembers a vote cast for it, whether it carried or not. A vote the player cast, not one left
+    /// to drift; not twice where the house judges the vote already as patron, bench leader or the house given a word.</summary>
+    /// <summary>The houses whose heads judge the player's vote on a motion by another rule already, read before the count spends any of
+    /// them: the patron, the bench's leader, the houses a province is held under, a house given or giving a word on it, a house owed a
+    /// favour that is called in on it, and one whose threat the vote answers. <see cref="KeepAccount"/> does not judge it twice.</summary>
+    internal HashSet<string> JudgedElsewhere(World w, Motion m, string? mine)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal); if (mine == null || w.House(mine) is not { } me) return set;
+        if (me.PatronId.Length > 0) set.Add(me.PatronId);
+        if (FactionSystem.Of(w, mine)?.LeaderHouseId is { Length: > 0 } leader) set.Add(leader);
+        foreach (var o in ProvinceSystem.Overs(w, mine)) set.Add(o.Id);
+        foreach (var p in w.VotePledges.Where(p => p.MotionId == m.Id && (p.ByHouseId == mine || p.ToHouseId == mine))) { set.Add(p.ByHouseId); set.Add(p.ToHouseId); }
+        if (w.House(m.ProposerHouseId) is { } mover && (WealthSystem.FavourOwed(w, mine, mover.Id) || DealingsSystem.Threatened(w, me, mover))) set.Add(mover.Id);
+        set.Remove(mine); return set;
+    }
+
+    internal void KeepAccount(World w, Motion m, string? mine, bool playerCast, HashSet<string> judged)
+    {
+        if (mine == null || !playerCast || IsPetition(m) || !m.Votes.TryGetValue(mine, out var v) || v == 0) return;
+        if (w.House(mine) is not { } me || Economy.HeadOf(w, me) is not { } myHead || _motions.Def(m.Kind) is not { } def) return;
+        bool JudgedAlready(string houseId) => judged.Contains(houseId);
+        string Named() => m.Kind == ProgressionSystem.PetitionKind ? "petition for the rank of " + (_titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId) : Counted.Lower(def.Name);
+        if (m.ProposerHouseId != mine && w.House(m.ProposerHouseId) is { } client && client.PatronId == mine && Economy.HeadOf(w, client) is { } ch && !JudgedAlready(client.Id))
+            RegardBook.Move(w, ch.Id, myHead.Id, v > 0 ? ClientBackedRegard : -ClientFailedRegard, RegardBook.Patron, deed: v > 0 ? $"Our patron voted for our {Named()}, year {w.Turn}." : $"Our patron voted against our {Named()}, year {w.Turn}.");
+        else if (!m.Passed && v < 0 && m.ProposerHouseId != mine && w.House(m.ProposerHouseId) is { } mover && Economy.HeadOf(w, mover) is { } mh && !JudgedAlready(mover.Id))
+        {
+            bool rank = m.Kind == ProgressionSystem.PetitionKind;
+            RegardBook.Move(w, mh.Id, myHead.Id, -(rank ? PetitionKilledRegard : MotionKilledRegard), RegardBook.Vote, deed: $"Voted down our {Named()}, year {w.Turn}.");
+        }
+        if (m.Kind == "censure" && v > 0 && m.TargetId != mine && w.House(m.TargetId) is { } censured && Economy.HeadOf(w, censured) is { } th && !JudgedAlready(censured.Id))
+            RegardBook.Move(w, th.Id, myHead.Id, -CensureVotedRegard, RegardBook.Censure, deed: $"Voted to censure us, year {w.Turn}.");
+    }
+
+    // ------------------------------------------------------------------ a censure weighs (persona playtest, round 2, C-18)
+
+    /// <summary>How long a censure carried weighs on the house named, and how much its head's oratory counts the less meanwhile.</summary>
+    public const int CensureYears = 3, CensureOratory = 2;
+    /// <summary>A censure is the easier for a member of the house removed for taking money within these years.</summary>
+    public const int CensureScandalYears = 5;
+    public static string CensuredKey(string houseId) => "censured_until:" + houseId;
+    /// <summary>Whether the house is under the Senate's censure: it moves no motion, may not stand for consul, its bench keeps its distance
+    /// on what it asks, and its head speaks the weaker.</summary>
+    public static bool Censured(World w, string houseId) => w.Counter(CensuredKey(houseId)) > w.Turn;
+    public static int CensuredUntil(World w, string houseId) => w.Counter(CensuredKey(houseId));
+    /// <summary>A censure's consequences in words, for its "if it carries" line.</summary>
+    public static string CensureDoes => $"for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, its own bench keeps its distance from what it asks, and its head's oratory counts {CensureOratory} the less in the chamber";
+    /// <summary>A head's oratory as the chamber hears it: the less under the Senate's censure.</summary>
+    public static int Oratory(World w, Character c) => Math.Max(0, c.Skill("oratory") - (Censured(w, c.HouseId) ? CensureOratory : 0));
+
     /// <summary>The seats of the whole chamber: every house of the Reach that sits, as the Chamber counts them.</summary>
     public int ChamberSeats(World w) => TheHouses.Of(w).Sum(h => Weight(w, h.Id));
     /// <summary>A petition for the next rank as the houses lean today, said for the nudge that offers it (persona playtest, round 2, C-10):

@@ -13,7 +13,9 @@ public static class LeanParts
     /// <summary>The parts, heaviest first, and their sum.</summary>
     public static (List<(string why, int by)> parts, int lean) Of(World w, SenateSystem senate, Motion m, string houseId)
     {
-        var parts = senate.Why(w, m, houseId); return (parts, parts.Sum(x => x.by));
+        // parts in the same words are one line, their sum (persona playtest, round 2, C-20: "+2 It depends on House Serval" twice)
+        var parts = senate.Why(w, m, houseId).GroupBy(x => x.why, StringComparer.Ordinal).Select(g => (why: g.Key, by: g.Sum(x => x.by))).ToList();
+        return (parts, parts.Sum(x => x.by));
     }
 
     /// <summary>The tooltip: a line for each part with its sign and size, the sum, and how the house is counted.</summary>

@@ -64,17 +64,6 @@
       ]
     },
     {
-      "id": "an_act_before_the_senate", "tier": "situation", "weight": 9, "repeatable": true, "cooldown": 3,
-      "when": [ { "type": "worldFlag", "flag": "act_open" }, { "type": "turn", "op": "gte", "value": 2 } ],
-      "roles": [ { "name": "clerk", "when": [ { "type": "rank", "role": "clerk", "op": "gte", "value": 1 } ] } ],
-      "choices": [
-        { "id": "sound_the_estates", "cost": { "influence": 1 }, "effects": [ { "type": "adjustCounter", "key": "senate_influence", "delta": 1 },
-            { "type": "log", "text": "{self.name} spent the evening with the estates' agents, asking what the Act would cost whom. By the vote {self.he} knew the chamber better than the clerk did." } ] },
-        { "id": "let_it_run", "effects": [ { "type": "adjustCounter", "key": "goodwill", "delta": 1 },
-            { "type": "log", "text": "{self.name} let the Act run its course. A house that leaves the Reach's law to the Reach is thought steady, if not ambitious." } ] }
-      ]
-    },
-    {
       "id": "the_act_carries", "scene": "senate", "tier": "situation", "weight": 10, "repeatable": true,
       "when": [ { "type": "worldFlag", "flag": "act_passed" }, { "type": "holding", "role": "self", "kind": "planet", "op": "gte", "value": 1 } ],
       "choices": [

@@ -19,12 +19,11 @@ public sealed record VoteStake(string Kind, string HouseId, string HouseName, st
             if (Kind == "follows") return $"{HouseName}: {Why}, and so it leans {Follows} the way you vote, for or against.";   // Why is said of the house as "it" (SenateSystem.YouSay)
             string wants = Wants > 0 ? "wants it carried" : Wants < 0 ? "wants it thrown out" : "minds it";
             if (!Counts) return $"{HouseName}, {Why}, {wants}. Its head keeps no account of how you vote on it.";
-            var parts = new List<string>();
-            if (IfFor != 0) parts.Add($"vote for it and its head thinks {Regard.Signed(IfFor)} of you");
-            if (IfAgainst != 0) parts.Add($"{(parts.Count > 0 ? "against it" : "vote against it")}, {Regard.Signed(IfAgainst)}");
-            if (IfAbstain != 0) parts.Add($"{(parts.Count > 0 ? "abstain" : "abstain and its head thinks")} {Regard.Signed(IfAbstain)}{(parts.Count > 0 ? "" : " of you")}");
-            string unsaid = IfFor == 0 && Wants > 0 || IfAgainst == 0 && Wants < 0 ? " Your vote its way costs nothing." : "";
-            return $"{HouseName}, {Why}, {wants}: {string.Join("; ", parts)}.{unsaid}";
+            // each way said as a consequence, not an order (persona playtest, round 2, C-20: "vote against it, −5. Your vote its way costs
+            // nothing" read as an order to vote against): "If you vote for it: nothing. If you vote against it: −5 with its head."
+            string Fig(int n) => n != 0 ? Regard.Signed(n) + " with its head" : "nothing";
+            string aside = IfAbstain != 0 ? $" If you stand aside: {Fig(IfAbstain)}." : "";
+            return $"{HouseName}, {Why}, {wants}. If you vote for it: {Fig(IfFor)}. If you vote against it: {Fig(IfAgainst)}.{aside}";
         }
     }
 }
@@ -37,6 +36,16 @@ public sealed record VoteStake(string Kind, string HouseId, string HouseName, st
 /// so that a motion with nothing riding on it says so.</summary>
 public static class VoteStakes
 {
+    /// <summary>What a vote one way costs or gains with each house that minds, for the vote buttons' tooltips (persona playtest, round 2,
+    /// C-21: "the Abstain button does not say what abstaining costs"): "\nStand aside: House Harker −5, House Aurelian −2", or
+    /// "\nNobody minds if you stand aside" where nobody does.</summary>
+    public static string PriceSays(IEnumerable<VoteStake> stakes, int stance)
+    {
+        string head = stance > 0 ? "Vote for it" : stance < 0 ? "Vote against it" : "Stand aside";
+        var figs = stakes.Select(s => (s.HouseName, by: stance > 0 ? s.IfFor : stance < 0 ? s.IfAgainst : s.IfAbstain)).Where(x => x.by != 0).Select(x => $"{x.HouseName} {Regard.Signed(x.by)}").ToList();
+        return figs.Count > 0 ? $"\n{head}: {string.Join(", ", figs)}" : $"\nNobody minds if you {(stance > 0 ? "vote for it" : stance < 0 ? "vote against it" : "stand aside")}";
+    }
+
     public static List<VoteStake> Of(World w, SenateSystem senate, Motion m, HoldingCatalog? holdings = null)
     {
         var list = new List<VoteStake>(); var me = w.Protagonist; var mine = me != null ? w.House(me.HouseId) : null; var def = senate.Motions.Def(m.Kind);
@@ -65,6 +74,9 @@ public static class VoteStakes
         if (FactionSystem.Of(w, mine.Id) is { } bench && bench.LeaderHouseId != mine.Id && m.TargetId != mine.Id && w.House(bench.LeaderHouseId) is { } leader && !Listed(leader.Id)
             && senate.BenchLine(w, m, bench) is var line && line != 0)
             Add("bench", leader, $"which leads {bench.Name}, your bench", line, line > 0 ? 0 : -FactionSystem.BreakWhipDisposition, line < 0 ? 0 : -FactionSystem.BreakWhipDisposition, 0);
+        // a client minds how its patron votes on its own motion (persona playtest, round 2, C-19: an empty "who minds" on a client's Act)
+        if (w.House(m.ProposerHouseId) is { } client && client.PatronId == mine.Id && !SenateSystem.IsPetition(m) && !Listed(client.Id))
+            Add("client", client, "your client, which moved it", 1, SenateSystem.ClientBackedRegard, -SenateSystem.ClientFailedRegard, 0);
         // the houses that lean the way the player votes (the rule of SenateSystem.YourWay, before any vote is cast)
         bool aimedAtMe = def.Target == "house" && m.TargetId == mine.Id && def.Interest is "commission" or "recognition" or "peace" or "censure" or "embargo" or "breakup";
         if (m.ProposerHouseId != mine.Id && !aimedAtMe)
@@ -74,9 +86,13 @@ public static class VoteStakes
                 Add("follows", h, string.Join(", and ", ties.Select(SenateSystem.YouSay)), 0, 0, 0, 0, by);
             }
         // the house that moved it, and the one it names
-        if (w.House(m.ProposerHouseId) is { } moved && !SenateSystem.IsPetition(m) && !Listed(moved.Id)) Add("mover", moved, "which moved it", 1, 0, 0, 0);
+        // each keeps account (persona playtest, round 2, C-17: "its head keeps no account of how you vote on it"): the mover of a motion you
+        // vote down, a petition for a rank the more; the house a censure names, of a vote for it (SenateSystem.KeepAccount)
+        bool rankPetition = m.Kind == ProgressionSystem.PetitionKind;
+        if (w.House(m.ProposerHouseId) is { } moved && !SenateSystem.IsPetition(m) && !Listed(moved.Id))
+            Add("mover", moved, rankPetition ? "which petitions for the rank, and will remember who voted it down" : "which moved it, and will remember who voted it down", 1, 0, -(rankPetition ? SenateSystem.PetitionKilledRegard : SenateSystem.MotionKilledRegard), 0);
         if (def.Target == "house" && w.House(m.TargetId) is { } named && !Listed(named.Id))
-            Add("target", named, "which it names", def.Interest is "censure" or "embargo" or "breakup" or "recall" or "reconquest" ? -1 : 1, 0, 0, 0);
+            Add("target", named, m.Kind == "censure" ? "which it censures, and will remember who voted for it" : "which it names", def.Interest is "censure" or "embargo" or "breakup" or "recall" or "reconquest" ? -1 : 1, m.Kind == "censure" ? -SenateSystem.CensureVotedRegard : 0, 0, 0);
         return list;
     }
 }

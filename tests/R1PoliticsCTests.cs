@@ -448,13 +448,15 @@ public class R1PoliticsCTests
     {
         var g = Start(); var gc = g.Tc.GreatCrisis; Assert.False(gc.IsEmpty);
         g.W.WorldCounters[GreatCrisisSystem.ClockCounter] = 60; g.W.Turn = Math.Max(g.W.Turn, gc.Def!.StartTurn);
-        int near = gc.Nearness(g.W), next = gc.NearnessNext(g.W);
+        // said on the stage clock, as the Office card shows it, not "of 100" (round 2, C-05: two scales on two screens)
+        int near = gc.Nearness(g.W), next = gc.NearnessNext(g.W), clock = gc.StageClock(g.W).clock, clockNext = gc.ClockNext(g.W);
         string says = gc.NearnessSays(g.W);
-        Assert.Contains($"{near} of 100 toward the {GreatCrisisSystem.WarName(g.W)[4..]}", says);   // "The War of the Reach", said in the middle of a sentence
+        Assert.Contains($"The clock toward the {GreatCrisisSystem.WarName(g.W)[4..]} stands at {gc.ClockSays(g.W)}", says);   // "The War of the Reach", said in the middle of a sentence
+        Assert.DoesNotContain("of 100", says);
         Assert.Contains("A great war may test the Republic; it never ends it", says);
-        if (next != near) Assert.Contains($"{next} of 100 at the year's end", says);
+        if (clockNext != clock) Assert.Contains($"{clockNext} at the year's end", says);
         gc.Tick(g.W, WorldBuilder.RngFor(g.W));
-        Assert.False(GreatCrisisSystem.AtWar(g.W)); Assert.Equal(next, gc.Nearness(g.W));   // the forecast is the year's own sum
+        Assert.False(GreatCrisisSystem.AtWar(g.W)); Assert.Equal(next, gc.Nearness(g.W)); Assert.Equal(clockNext, gc.StageClock(g.W).clock);   // the forecast is the year's own sum
     }
 
     [Fact]

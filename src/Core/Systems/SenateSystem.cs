@@ -268,6 +268,10 @@ public sealed partial class SenateSystem
         if (yourWay) Add(YourWay(w, m, def, h, out var yourWaySaid), yourWaySaid);   // a house that depends on yours (your client, your patron, your debtor, ...): the way you vote, on every division (docs/REPUBLIC.md stage 3)
         Add(FactionSystem.RemembersWhip(w, m, houseId, out var remembers), remembers);   // a bench the player voted against at the last count remembers it at this one: its leader too, so its members follow what it is for, in the forecast as at the count
         Add(VoteMarks.RoundLean(w, m, houseId, out var round), round);   // a house stood a round after your last motion was thrown out leans your way at the count of your next (the_motion_thrown_out)
+        // a house under the Senate's censure: its own bench keeps its distance from what it moves or asks (round 2, C-18)
+        string? underCensure = Censured(w, m.ProposerHouseId) ? m.ProposerHouseId : def.Target == "house" && !StrikesKinds.Contains(m.Kind) && Censured(w, m.TargetId) ? m.TargetId : null;
+        if (underCensure != null && houseId != underCensure && FactionSystem.Of(w, houseId) is { } censuredBench && censuredBench.Members.Contains(underCensure))
+            Add(-1, $"{w.House(underCensure)?.Name} is under the Senate's censure, and its bench keeps its distance");
         switch (def.Interest)
         {
             case "censure":
@@ -276,6 +280,8 @@ public sealed partial class SenateSystem
                 else if (targetHouse != null && (toTarget >= 30 || (h.Bloc.Length > 0 && h.Bloc == targetHouse.Bloc))) Add(-2, "it stands with " + tn);
                 else if (targetHouse != null && (toTarget <= -20 || w.AtWar(houseId, m.TargetId))) Add(2, "it is no friend of " + tn);
                 if (def.Interest == "censure" && houseId != m.TargetId) { var (warBy, warSaid) = ReachPeace.CensureLean(w, houseId, m.TargetId); Add(warBy, warSaid); }   // a war on a fellow senator, answered (C-15)
+                if (m.Kind == "censure" && houseId != m.TargetId && w.WorldCounters.TryGetValue(LadderSystem.ScandalKey(m.TargetId), out var scandal) && w.Turn - scandal < CensureScandalYears)
+                    Add(1, $"its member was removed for taking money in year {scandal}");   // a censure is the easier after a scandal (round 2, C-18)
                 if (m.Kind == RecallConsulKind && houseId != m.TargetId) Add(-1, "a consul is not recalled lightly");
                 break;
             case "recognition":
@@ -321,7 +327,7 @@ public sealed partial class SenateSystem
                     if (targetHouse != null && _offices.Def(m.OfficeId) is { } post)   // the chamber prefers a house of the order the post belongs to
                     {
                         string order = post.Track == "military" ? OrderSystem.Arms : post.Track == "stewardship" ? OrderSystem.Commerce : OrderSystem.Senate;
-                        int tier = OrderSystem.Tier(targetHouse, order); Add(tier >= 2 ? 1 : tier == 0 && order != OrderSystem.Senate ? -1 : 0, "whether " + tn + " is of the order the office belongs to");
+                        int tier = OrderSystem.Tier(targetHouse, order); int ofOrder = tier >= 2 ? 1 : tier == 0 && order != OrderSystem.Senate ? -1 : 0; Add(ofOrder, tn + (ofOrder < 0 ? " is not" : " is") + " of the order the office belongs to");   // said as it is, not as a question (round 2, C-20)
                     }
                     if (RegionSystem.CapitalHolder(w)?.Id == houseId && toTarget >= 0) Add(1, "it holds the capital, and wants a safe pair of hands");         // the chair likes a safe pair of hands
                 }
@@ -664,11 +670,16 @@ public sealed partial class SenateSystem
         return $"The ground: things have been put about against {target.Name}, and {mover.Name} has taken them up.";
     }
 
+    /// <summary>" throughout the Reach" after a law's option, or nothing where the option says it already (persona playtest, round 2, C-12:
+    /// "citizenship for the whole Reach throughout the Reach").</summary>
+    public static string Throughout(string optionName) => optionName.Contains("Reach", StringComparison.OrdinalIgnoreCase) ? "" : " throughout the Reach";
+
     public string Describe(World w, Motion m)
     {
         var def = _motions.Def(m.Kind); if (def == null) return m.Kind;
         string target = def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? m.TargetId : def.Target == "house" ? w.House(m.TargetId)?.Name ?? m.TargetId : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? m.TargetId : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
-        return def.Description.Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
+        string optName = Policies.Law(m.LawId)?.Option(m.LawOption)?.Name ?? m.LawOption;
+        return def.Description.Replace("{option} throughout the Reach", "{option}" + Throughout(optName)).Replace("{proposer}", ProposerName(w, m)).Replace("{target}", target).Replace("{office}", _offices.Def(m.OfficeId)?.Name ?? m.OfficeId).Replace("{rank}", _titles.ById(m.TitleId)?.NameIn(w.Era) ?? m.TitleId)
             .Replace("{law}", (Policies.Law(m.LawId) is { } lw0 ? Counted.Lower(lw0.Name) : null) ?? m.LawId).Replace("{option}", (Policies.Law(m.LawId)?.Option(m.LawOption) is { } op0 ? Counted.Lower(op0.Name) : null) ?? m.LawOption);
     }
 
@@ -723,6 +734,8 @@ public sealed partial class SenateSystem
     private void Resolve(World w, Motion m, string? mine)
     {
         var def = _motions.Def(m.Kind); if (def == null) { m.Resolved = true; return; }
+        KeepDeclared(w);   // the head's own declared vote, whatever moved it in the year (C-01), before the patron reads it
+        var judged = JudgedElsewhere(w, m, mine);   // read before the count spends a favour or a word (C-17)
         // a patron notices how a client votes on what touches the patron (docs/REPUBLIC.md stage 3): a vote the client cast, not one left to drift
         if (mine != null && m.Votes.TryGetValue(mine, out int cast) && cast != 0 && PatronWish(w, m, mine) is var wish && wish != 0 && w.House(mine) is { } client && w.House(client.PatronId) is { } patron
             && Economy.HeadOf(w, patron) is { } ph && Economy.HeadOf(w, client) is { } chd)
@@ -738,7 +751,6 @@ public sealed partial class SenateSystem
         // A house that owes the player's house a favour votes for its motion whatever it leans (docs/WEALTH.md, "A favour owed is a vote"):
         // noted with whether it would have of its own accord, since only a vote the favour bought spends it
         var owed = new Dictionary<string, bool>(); var fromLean = new HashSet<string>(StringComparer.Ordinal);
-        KeepDeclared(w);   // the head's own declared vote, whatever moved it in the year (C-01)
         // The player's house, if the player has not voted, is counted as it leans, and its clients and its patron lean no way with it
         // (YourWay), as in the forecast. Every house not declared is counted at once, as the forecast reads it, and only then are the
         // votes written: so the order in which the houses are taken moves nothing, and the count is the forecast of this moment (C-02)
@@ -779,6 +791,7 @@ public sealed partial class SenateSystem
             m.Swing = $"it had stood at {m.ForecastFor} to {m.ForecastAgainst}" + (why.Count > 0 ? ": " + string.Join(", and ", why) : ": the houses' minds moved with the year's events and the favours called in");
         }
         m.OpenStances.Clear();
+        KeepAccount(w, m, mine, playerCast: !undeclared, judged);   // the mover of a motion voted down, and the house a censure names, remember it (C-17)
         // a vote against the bench that the player cast: not one their house was counted to cast by its lean, when they left it alone
         if (mine != null && !undeclared && FactionSystem.Of(w, mine) is { } bench && bench.LeaderHouseId != mine && m.TargetId != mine && m.Votes.GetValueOrDefault(mine) != 0)
         {
@@ -796,6 +809,11 @@ public sealed partial class SenateSystem
             w.WorldCounters["motions_passed"] = w.Counter("motions_passed") + 1;
             w.WorldCounters["motions_passed:" + m.ProposerHouseId] = w.Counter("motions_passed:" + m.ProposerHouseId) + 1;
             Apply(w, m, def, mine);
+            if (m.Kind == "censure" && w.House(m.TargetId) is { } censured)   // a censure weighs, for some years (C-18)
+            {
+                w.WorldCounters[CensuredKey(censured.Id)] = w.Turn + CensureYears;
+                if (censured.Id == mine) w.Tell("warn", $"Your house is under the Senate's censure until year {w.Turn + CensureYears}: for {Counted.Years(CensureYears)} it moves no motion and may not stand for consul, your own bench keeps its distance from what you ask, and your oratory counts {CensureOratory} the less in the chamber.", "senate:chamber");
+            }
             if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
             w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}" : $"The Senate carries it, {f} to {a}: {text}");
         }
@@ -959,7 +977,7 @@ public sealed partial class SenateSystem
             // no common levy" (docs/PERSONA_PLAYTEST.md, round 1, A-09)
             w.Log(opt.Name.StartsWith("No ", StringComparison.Ordinal) && !opt.Name.StartsWith("No more", StringComparison.Ordinal)
                 ? $"An Act of the Senate: the Reach no longer keeps {Counted.A(Counted.Lower(opt.Name[3..]))}."
-                : $"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)} throughout the Reach.");
+                : $"An Act of the Senate: {Counted.Lower(law.Name)} is now {Counted.Lower(opt.Name)}{Throughout(opt.Name)}.");
         }
         if (def.EmbargoTurns > 0 && target != null)
         {
@@ -990,7 +1008,7 @@ public sealed partial class SenateSystem
         uint hash = 2166136261; foreach (var ch in "senate:" + w.Turn) hash = (hash ^ ch) * 16777619;
         if (hash % 3 != 0) return;
         var g = w.Galaxy;
-        foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && MayPropose(w, h.Id) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id))
+        foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && MayPropose(w, h.Id) && !Censured(w, h.Id) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id))
                  .OrderByDescending(h => h.SphereInfluence.GetValueOrDefault("senate")).ThenByDescending(h => _titles.RankOf(h.Title)).ThenBy(h => h.Id, StringComparer.Ordinal))
         {
             var head = Economy.HeadOf(w, h); if (head == null) continue;

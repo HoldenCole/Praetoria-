@@ -95,8 +95,8 @@
     // the great war's meter where the chamber is, with what moves it (persona playtest, round 1, C-24)
     if (G.Turn!.GreatCrisis is { IsEmpty: false } gcs)
     {
-        int near = gcs.Nearness(w);
-        figures.Add(new("crisis", near.ToString(), "Great war", near >= 50 ? "ember" : "ivory", Of: "100", Tip: "[crisis] The great war\n" + gcs.NearnessSays(w)));
+        int near = gcs.Nearness(w); var (gClock, gAt, _) = gcs.StageClock(w);   // the stage clock, as the Office card shows it (round 2, C-05)
+        figures.Add(new("crisis", gClock.ToString(), "Great war", near >= 50 ? "ember" : "ivory", Of: gAt?.ToString() ?? "", Tip: "[crisis] The great war\n" + gcs.NearnessSays(w)));
     }
     figures.Add(new("scales", trust.ToString(), "Trust in office", trust < LadderSystem.TrustLow ? "ember" : trust >= LadderSystem.TrustHigh ? "good" : "ivory", Of: "100",
         Tip: $"[scales] Trust in the magistrates\n{Cap(trust < LadderSystem.TrustLow ? "the squares blame whoever holds office" : trust < 50 ? "a scandal costs twice the votes" : trust >= LadderSystem.TrustHigh ? "office is honoured" : "neither honoured nor blamed")}.\n{LadderSystem.TrustSays(w)}"));
@@ -182,11 +182,11 @@
                     @if (watched != null && focusStance != null && focusHouse.Id != house.Id)
                     {
                         <div class="sn-acts"><span class="sn-say" title="@(w.Motions.FirstOrDefault(x => x.Id == watched.Id) is { } leanOn ? LeanParts.Tip(w, senate, leanOn, focusHouse.Id) : "")" data-lean-parts="@focusHouse.Id">On @watched.KindName: <b class="@(focusStance.Stance > 0 ? "ui-up" : focusStance.Stance < 0 ? "ui-down" : "")">@(focusStance.Stance > 0 ? "for" : focusStance.Stance < 0 ? "against" : "abstains")@(focusStance.Declared ? "" : " (leaning)")</b></span>
-                            @{ var fMotion = w.Motions.FirstOrDefault(x => x.Id == watched.Id); int fSide = watched.MyStance >= 0 ? 1 : -1; int fSwing = fMotion != null && focusStance.LobbyRefusal == null ? senate.WhipSwing(w, fMotion, focusHouse.Id, fSide) : 0;
+                            @{ var fMotion = w.Motions.FirstOrDefault(x => x.Id == watched.Id); int fSide = watched.WhipSide; int fSwing = fMotion != null && focusStance.LobbyRefusal == null ? senate.WhipSwing(w, fMotion, focusHouse.Id, fSide) : 0;
                                int fLean = fMotion != null ? senate.Lean(w, fMotion, focusHouse.Id) : 0; }
                             @if (focusStance.LobbyRefusal == null) { <span class="sn-swing @(fSwing > 0 ? "up" : "")" data-swing="@fSwing" title="@SwingTip(focusStance, fSwing, fLean, fSide)">@(fSwing > 0 ? "+" + fSwing : "0")</span> }
-                            <Plate Label="Whip" Small="true" Locked="@(focusStance.LobbyRefusal != null)" Disabled="@(focusStance.LobbyRefusal != null)" Tip="@(focusStance.LobbyRefusal ?? "1 influence. " + SwingTip(focusStance, fSwing, fLean, fSide))" CostIcon="public-speaker" CostText="1" OnClick="() => G.Execute(new LobbyCommand(pid, watched.Id, focusHouse.Id, watched.MyStance >= 0 ? 1 : -1))" />
-                            <Plate Label="Bribe" Small="true" Locked="@(focusStance.BribeRefusal != null)" Disabled="@(focusStance.BribeRefusal != null)" Tip="@(focusStance.BribeRefusal ?? BribeTip(focusStance))" CostIcon="credits" CostText="@Money.Show(focusStance.BribePrice)" OnClick="() => AskBribe(watched.Id, focusStance, watched.MyStance >= 0 ? 1 : -1)" />
+                            <Plate Label="Whip" Small="true" Locked="@(focusStance.LobbyRefusal != null)" Disabled="@(focusStance.LobbyRefusal != null)" Tip="@(focusStance.LobbyRefusal ?? "1 influence. " + SwingTip(focusStance, fSwing, fLean, fSide))" CostIcon="public-speaker" CostText="1" OnClick="() => G.Execute(new LobbyCommand(pid, watched.Id, focusHouse.Id, fSide))" />
+                            <Plate Label="Bribe" Small="true" Locked="@(focusStance.BribeRefusal != null)" Disabled="@(focusStance.BribeRefusal != null)" Tip="@(focusStance.BribeRefusal ?? BribeTip(focusStance))" CostIcon="credits" CostText="@Money.Show(focusStance.BribePrice)" OnClick="() => AskBribe(watched.Id, focusStance, fSide)" />
                             @* a vote for a vote, both named (persona playtest, round 1, C-20): your vote for its motion, for its vote for this one of yours *@
                             @if (watched.Mine && SenateSystem.Docket(w).FirstOrDefault(x => x.ProposerHouseId == focusHouse.Id && !x.Vetoed) is { } theirMotion)
                             {
@@ -221,6 +221,8 @@
                             <span class="sn-verdict @(carries ? "up" : "down")">@(carries ? "Carries" : "Fails")</span>
                         </div>
                         <div class="sn-tx">@mo.Text</div>
+                        @* the card's summary is its title, mover, forecast and your vote; the rest is folded under "The detail" (persona playtest, round 2, C-29) *@
+                        <details class="sn-det sn-mo-detail" data-motion-detail="@mo.Id"><summary><Icon Name="chev" Size="11" Class="flat" />The detail<span class="ui-mute"> · the law, the benches, who minds how you vote</span></summary>
                         @if (motionNow is { LawId.Length: > 0 } && m.Chancery?.Laws.FirstOrDefault(l => l.Id == motionNow.LawId) is { } actLaw && actLaw.Options.FirstOrDefault(o => o.Id == motionNow.LawOption) is { } proposed && actLaw.Options.FirstOrDefault(o => o.InForce) is { } nowOpt)
                         {
                             /* what the Act does (docs/QOL_PLAYTEST.md, item 14): the law now and as moved, as the Laws window has them, and how each estate takes the change */
@@ -238,7 +240,11 @@
                             @if (benchLines.Count > 0) { <div class="sn-benches" data-benches-on="@mo.Id" title="How each bench's houses go as they lean now, by weight of seats; a member leans with its leader on anything that does not name it"><Icon Name="flying-flag" Tone="ivory" Size="14" /><span><b>The benches:</b> @string.Join(" · ", benchLines)</span></div> }
                         }
                         <ForeignGoldBlock MotionId="@mo.Id" />
-                        @if (motionNow != null && VoteStakes.Of(w, senate, motionNow, c.Holdings).Where(x => x.Kind != "overlord").ToList() is { Count: > 0 } minds)
+                        @if (motionNow != null && VoteStakes.Of(w, senate, motionNow, c.Holdings).Where(x => x.Kind != "overlord").ToList() is { Count: 0 } && motionNow.ProposerHouseId != house.Id && !ProvinceSystem.Wishes(w, c.Holdings, motionNow, senate.Motions.Def(motionNow.Kind)?.Interest ?? "", senate.Motions.Def(motionNow.Kind)?.Target == "house", house.Id).Any())
+                        {
+                            <div class="sn-minds" data-minds="0"><div class="sn-mind">Nobody minds how you vote on this.</div></div>   @* never the heading alone (C-19) *@
+                        }
+                        else if (motionNow != null && VoteStakes.Of(w, senate, motionNow, c.Holdings).Where(x => x.Kind != "overlord").ToList() is { Count: > 0 } minds)
                         {
                             /* who minds how you vote, on every motion: the word given, the favour owed, the patron, the bench, those who follow your vote, the mover and the house named */
                             <div class="sn-minds" data-minds="@minds.Count">
@@ -254,9 +260,11 @@
                             /* the houses you hold a province under, and what each wants of this motion (docs/PLAYTHROUGH.md, Medium, The Senate, P90) */
                             foreach (var ow in ProvinceSystem.Wishes(w, c.Holdings, motionNow, wishDef.Interest, wishDef.Target == "house", house.Id))
                             {
-                                <div class="sn-note warn" data-overlord-wish="@ow.over.Id"><Icon Name="castle" Tone="brass" Size="15" /><span>@ow.over.Name, which you hold @ow.province under, wants this @(ow.want > 0 ? "carried" : "thrown out"). Vote its way and its head thinks @SenateSystem.ObligeRegard the better of you@(ow.defied > 0 ? " and one of your votes against it is forgotten" : ""); vote the other way and it thinks @Math.Abs(SenateSystem.DefyRegard) the worse. You have voted against it @Counted.Times(ow.defied) on what touched it: at @ow.bears, if it is at least your match in arms and at peace, it asks for the province back.</span></div>
+                                <div class="sn-note warn" data-overlord-wish="@ow.over.Id"><Icon Name="castle" Tone="brass" Size="15" /><span>@ow.over.Name, which you hold @ow.province under, wants this @(ow.want > 0 ? "carried" : "thrown out"). Vote its way and its head thinks @SenateSystem.ObligeRegard the better of you@(ow.defied > 0 ? " and one of your votes against it is forgotten" : ""); vote the other way and it thinks @Math.Abs(SenateSystem.DefyRegard) the worse. @ProvinceSystem.BackRule(ow.defied, ow.bears)</span></div>
                             }
                         }
+                        </details>
+                        @if (mo.Waverers.Length > 0) { <div class="sn-note" data-waverers="@mo.Id"><Icon Name="scales" Tone="brass" Size="15" /><span>@mo.Waverers</span></div> }   @* the houses a whip or a word could turn (C-02) *@
                         <div class="sn-tally" title="@($"For {mo.ForWeight}, against {mo.AgainstWeight}, by weight of seats, as the benches lean. It carries with more for it than against, of those who vote: an abstention counts for neither side.")">
                             <b class="f">@mo.ForWeight</b>
                             <span class="sn-tally-trk"><i class="for" style="width:@Pc(100.0 * mo.ForWeight / total)"></i><i class="against" style="width:@Pc(100.0 * mo.AgainstWeight / total)"></i><i class="half"></i></span>
@@ -266,13 +274,13 @@
                         @if (motionNow != null)
                         {
                             bool declared = motionNow.Votes.TryGetValue(house.Id, out var myVote); int myLean = mo.Default;   // how the house is counted if you say nothing: as it leans, or as your chancellor is told (docs/QOL_PLAYTEST.md, item 1)
-                            bool byChancellor = mo.DefaultBy == SenateSystem.ByChancellor;
+                            bool byChancellor = mo.DefaultBy == SenateSystem.ByChancellor; var stakesNow = VoteStakes.Of(w, senate, motionNow, c.Holdings);   // the price of each way, with each house that minds (C-21)
                             var paid = motionNow.BoughtBy.Where(kv => kv.Value == house.Id).Select(kv => (w.House(kv.Key)?.Name ?? kv.Key) + (motionNow.Bought.GetValueOrDefault(kv.Key) > 0 ? " (for)" : " (against)")).ToList();
                             @if (paid.Count > 0) { <div class="sn-note warn" data-bought="@paid.Count"><Icon Name="credits" Tone="brass" Size="15" /><span>Votes you have paid for on this motion: @string.Join(", ", paid). One time in @SenateSystem.BribeOutOneIn each comes out at the count.</span></div> }
                             <div class="sn-vote">
                                 <span class="ui-seg" role="radiogroup" aria-label="Your vote">
                                     @foreach (var (stance, label) in new[] { (1, "Vote for"), (-1, "Vote against"), (0, "Abstain") })
-                                    { bool isOn = declared && myVote == stance, leans = !declared && myLean == stance; <button class="@(isOn ? "on" : leans ? "leans" : "")" role="radio" aria-checked="@(isOn ? "true" : "false")" title="@(VoteTip(stance) + (leans ? (byChancellor ? "\nLeft alone, your house votes this way: your chancellor declares it so, as you told them." : "\nLeft alone, your house votes this way: it is how it leans, not yet declared.") : ""))" @onclick="() => G.Execute(new VoteCommand(pid, mo.Id, stance))"><span class="sn-vl">@label</span>@if (leans) { <small class="sn-leancap">@(byChancellor ? "chancellor" : "leans")</small> }</button> }
+                                    { bool isOn = declared && myVote == stance, leans = !declared && myLean == stance; <button class="@(isOn ? "on" : leans ? "leans" : "")" role="radio" aria-checked="@(isOn ? "true" : "false")" title="@(VoteTip(stance) + VoteStakes.PriceSays(stakesNow, stance) + (leans ? (byChancellor ? "\nLeft alone, your house votes this way: your chancellor declares it so, as you told them." : "\nLeft alone, your house votes this way: it is how it leans, not yet declared.") : ""))" @onclick="() => G.Execute(new VoteCommand(pid, mo.Id, stance))"><span class="sn-vl">@label</span>@if (leans) { <small class="sn-leancap">@(byChancellor ? "chancellor" : "leans")</small> }</button> }
                                 </span>
                                 <span class="sn-myvote @(declared ? "ui-up" : "")" data-myvote="@(declared ? myVote : 9)">@(declared ? $"You have declared {(myVote > 0 ? "for it" : myVote < 0 ? "against it" : "that you abstain")}. You may change it until the year ends." : $"You have not declared. Left alone, your house {(myLean > 0 ? "votes for it" : myLean < 0 ? "votes against it" : "stands aside")}, {(byChancellor ? "as your chancellor is told" : "as it leans")}.{(mo.NearSays.Length > 0 ? " " + mo.NearSays : "")}")</span>
                             </div>
@@ -306,12 +314,12 @@
                                 <Plate Label="Rise to speak against it" Small="true" Icon="public-speaker" Locked="@(spNoA != null)" Disabled="@(spNoA != null)" Tip="@spSaysA" CostIcon="public-speaker" CostText="@Speeches.Influence.ToString()" OnClick='() => G.AskDo("Speak against it?", spSaysA, "Speak", spAgainst)' data-speak-side="against" />
                             </div>
                         }
-                        <details class="sn-roll">
-                            @{ int margin = mo.ForWeight - mo.AgainstWeight; int side = mo.MyStance >= 0 ? 1 : -1;
+                        <details class="sn-roll" open="@(w.PoolsFor(pid).Influence > 0 && (mo.Close || mo.Narrow))" data-whips="@mo.Id">   @* open by default while you have influence and the motion is in doubt (C-29) *@
+                            @{ int margin = mo.ForWeight - mo.AgainstWeight; int side = mo.WhipSide;   /* your declared or leaned side, never the motion's (C-23) */
                                /* what one whip on each house would do to the count, and the roll in that order (docs/QOL_PLAYTEST.md, item 14) */
                                var swings = mo.Stances.ToDictionary(x => x.HouseId, x => motionNow != null && x.LobbyRefusal == null ? senate.WhipSwing(w, motionNow, x.HouseId, side) : 0);
                                var rollOrder = mo.Stances.Select((x, i) => (x, i)).OrderByDescending(t => swings[t.x.HouseId]).ThenBy(t => t.i).Select(t => t.x).Take(16).ToList(); int turning = swings.Values.Count(v => v > 0); }
-                            <summary><Icon Name="chev" Size="11" Class="flat" />The benches · whip them<span class="ui-mute">@Counted.Houses(rollOrder.Count)@(turning > 0 ? $" · a whip would move {turning}" : " · no whip would move one")</span></summary>
+                            <summary><Icon Name="chev" Size="11" Class="flat" />The benches · whip them<span class="ui-mute">@Counted.Houses(rollOrder.Count)@(turning > 0 ? " · a whip would turn " + SenateSystem.AndList(rollOrder.Where(x => swings[x.HouseId] > 0).Take(3).Select(x => x.HouseName).ToList()) + (turning > 3 ? $" and {turning - 3} more" : "") : " · no one whip would turn a house: each says why")</span></summary>
                             <div class="sn-roll-say" data-margin="@margin">As the benches lean it @(margin > 0 ? $"carries by {margin}" : margin < 0 ? $"fails by {-margin}" : "is tied, and a tie fails unless the chair is for it"), by weight of seats. A house that goes from one side to the other moves that by twice its seats; one that goes to abstaining, or comes from it, by its seats. A whip is worth @SenateSystem.LobbyWeight to a house's lean and a bought vote @SenateSystem.BribeWeight; a house votes for above nought, against below it, and abstains at nought. The figure beside each Whip is what one whip on that house would move the count @(side > 0 ? "toward carrying it" : "toward throwing it out"), its bench's with it where it leads one; those a whip would move come first.</div>
                             @foreach (var st in rollOrder)
                             {
@@ -321,17 +329,26 @@
                                     <div class="sn-roll-nm">
                                         <span class="bn" title="@(st.Faction != null ? $"{st.HouseName} · {st.Faction}{(st.FactionLeader ? " (leads)" : "")}" : st.HouseName)">@st.HouseName@if (st.FactionLeader) { <Icon Name="crown" Tone="brass" Size="12" /> }@if (st.Faction != null) { <small>@st.Faction</small> }</span>
                                         @if (motionNow != null && senate.Owes(w, motionNow, st.HouseId)) { <span class="bench-why ui-up" data-owed-vote="@st.HouseId">votes for it: it owes your house a favour@(leanNow > 0 ? ", and is for it of its own accord, so the favour stays owed" : ", and this vote spends it")</span> }
-                                        @if (why.Count > 0) { <span class="bench-why" data-why-vote="@st.HouseId" title="@(motionNow != null ? LeanParts.Tip(w, senate, motionNow, st.HouseId) : "")">leans @Signed(leanNow): @string.Join("; ", why.Take(3).Select(x => $"{x.why} ({Signed(x.by)})"))@(why.Count > 3 ? $"; and {Counted.LesserThings(why.Count - 3)} ({Signed(why.Skip(3).Sum(x => x.by))})" : "")</span> }
                                     </div>
                                     <span class="wt" title="@Counted.Seats(st.Weight)">@st.Weight</span>
-                                    <span class="stance @(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "")" title="@((st.Declared ? "Declared." : "Leaning: a whip may move it.") + (motionNow != null ? "\n" + LeanParts.Tip(w, senate, motionNow, st.HouseId) : ""))">@(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "abstains")@if (!st.Declared) { <i>?</i> }</span>
+                                    <span class="stance @(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "")" title="@((st.Declared ? "Declared." : "Leaning, not yet declared: a whip may move it.") + (motionNow != null ? "\n" + LeanParts.Tip(w, senate, motionNow, st.HouseId) : ""))">@(st.Stance > 0 ? "for" : st.Stance < 0 ? "against" : "abstains")@if (!st.Declared) { <i>, not yet declared</i> }</span>
                                     @{ int sw = swings[st.HouseId]; }
                                     <span class="sn-swing @(sw > 0 ? "up" : st.LobbyRefusal != null ? "off" : "")" data-swing="@sw" title="@SwingTip(st, sw, leanNow, side)">@(st.LobbyRefusal != null ? "·" : sw > 0 ? "+" + sw : "0")</span>
-                                    <Plate Label="Whip" Small="true" Locked="@(st.LobbyRefusal != null)" Disabled="@(st.LobbyRefusal != null)" Tip="@(st.LobbyRefusal ?? "1 influence. " + SwingTip(st, sw, leanNow, side))" OnClick="() => G.Execute(new LobbyCommand(pid, mo.Id, stl.HouseId, mo.MyStance >= 0 ? 1 : -1))" />
-                                    <Plate Label="Bribe" Small="true" Locked="@(st.BribeRefusal != null)" Disabled="@(st.BribeRefusal != null)" Tip="@(st.BribeRefusal ?? BribeTip(st))" CostIcon="credits" CostText="@Money.Show(st.BribePrice)" OnClick="() => AskBribe(mo.Id, stl, mo.MyStance >= 0 ? 1 : -1)" />
+                                    <span class="sn-roll-acts">
+                                    <Plate Label="Whip" Small="true" Locked="@(st.LobbyRefusal != null)" Disabled="@(st.LobbyRefusal != null)" Tip="@(st.LobbyRefusal ?? "1 influence. " + SwingTip(st, sw, leanNow, side) + (motionNow != null && senate.WhipHolds(w, motionNow, st.HouseId, side) is { Length: > 0 } holds ? "\n" + holds : ""))" OnClick="() => G.Execute(new LobbyCommand(pid, mo.Id, stl.HouseId, side))" />
+                                    <Plate Label="Bribe" Small="true" Locked="@(st.BribeRefusal != null)" Disabled="@(st.BribeRefusal != null)" Tip="@(st.BribeRefusal ?? BribeTip(st))" CostIcon="credits" CostText="@Money.Show(st.BribePrice)" OnClick="() => AskBribe(mo.Id, stl, side)" />
+                                    @* a vote for a vote, offered beside the whip on your own motion to a house with a motion of its own on the docket (C-25) *@
+                                    @if (mo.Mine && SenateSystem.Docket(w).FirstOrDefault(x => x.ProposerHouseId == stl.HouseId && !x.Vetoed) is { } rowMotion && w.House(stl.HouseId) is { } rowHouse)
+                                    {
+                                        string rtv = DealingsSystem.TradeValue(rowMotion.Id, mo.Id); var rowTrade = new DealingsCommand(pid, DealingsCommand.TradeVotes, stl.HouseId, G.Turn!.Dealings, rtv); string? rowTradeNo = rowTrade.Refusal(G.Ctx);
+                                        string rowTradeSays = G.Turn!.Dealings.TradeSays(w, rowHouse, rtv) + (Economy.HeadOf(w, rowHouse) is { } rowHead && w.House(house.Id) is { } myH ? "\n" + Cap(G.Turn!.Dealings.TradeAnswer(w, rowHouse, myH, rowHead, motionNow!).why) + "." : "");
+                                        <Plate Label="Offer a vote for a vote" Small="true" Icon="shaking-hands" Locked="@(rowTradeNo != null)" Disabled="@(rowTradeNo != null)" Tip="@(rowTradeNo != null ? Cap(rowTradeNo) + "." : rowTradeSays)" OnClick='() => G.AskDo("Offer " + rowHouse.Name + " a vote for a vote?", rowTradeSays, "Offer it", rowTrade)' data-row-trade="@rtv" />
+                                    }
+                                    </span>
+                                    @if (why.Count > 0) { <span class="bench-why sn-roll-why" data-why-vote="@st.HouseId" title="@(motionNow != null ? LeanParts.Tip(w, senate, motionNow, st.HouseId) : "")">leans @Signed(leanNow): @string.Join("; ", why.Take(3).Select(x => $"{x.why} ({Signed(x.by)})"))@(why.Count > 3 ? $"; and {Counted.LesserThings(why.Count - 3)} ({Signed(why.Skip(3).Sum(x => x.by))})" : "")</span> }   @* the reasons across the row, not in a narrow column (C-28) *@
                                 </div>
                             }
-                            <div class="sn-roll-say">Whipping leans a house toward your own stance (for, unless you voted against).</div>
+                            <div class="sn-roll-say">Whipping leans a house your way: toward your declared vote, or against a motion aimed at your house, or the way your house leans if you say nothing.</div>
                         </details>
                     </div>
                 </div>
@@ -344,11 +361,11 @@
                 @foreach (var h in _allHistory ? sen.History : sen.History.Take(4))
                 {
                     /* the year it was counted (C-07), a veto with the count as it stood when struck, and the roll call under it (C-04) */
-                    string countSaid = h.Vetoed ? (h.ForWeight + h.AgainstWeight > 0 ? $"stood {h.ForWeight}–{h.AgainstWeight} when struck · " : "") : $"{h.ForWeight}–{h.AgainstWeight} · ";
+                    string countSaid = h.Withdrawn.Length > 0 ? $"withdrawn before the count: {h.Withdrawn} · " : h.Vetoed ? (h.ForWeight + h.AgainstWeight > 0 ? $"stood {h.ForWeight}–{h.AgainstWeight} when struck · " : "") : $"{h.ForWeight}–{h.AgainstWeight} · ";
                     <div class="sn-hist hist @(h.Passed ? "won" : "lost")" data-hist="@h.Id" data-hist-year="@h.Year">
-                        <b class="sn-chip @(h.Vetoed ? "veto" : h.Passed ? "up" : "down")">@(h.Vetoed ? $"vetoed by {h.VetoedBy}" : h.Passed ? "carried" : "thrown out")</b>
+                        <b class="sn-chip @(h.Vetoed || h.Withdrawn.Length > 0 ? "veto" : h.Passed ? "up" : "down")">@(h.Withdrawn.Length > 0 ? "withdrawn" : h.Vetoed ? $"vetoed by {h.VetoedBy}" : h.Passed ? "carried" : "thrown out")</b>
                         <div class="sn-hist-main">
-                            <span class="sn-hist-t"><span class="ui-mute" title="@(h.Vetoed ? $"Struck from the docket in year {h.Year}, before the vote" : $"Counted at the end of year {h.Year}, by weight of seats")">@countSaid@(h.Vetoed ? "struck" : "counted") in year @h.Year ·</span> @h.Text@(h.Swing.Length > 0 ? " (" + h.Swing + ")" : "")</span>
+                            <span class="sn-hist-t"><span class="ui-mute" title="@(h.Vetoed ? $"Struck from the docket in year {h.Year}, before the vote" : $"Counted at the end of year {h.Year}, by weight of seats")">@countSaid@(h.Vetoed ? "struck" : "counted") in year @h.Year ·</span> @h.Text@(h.Swing.Length > 0 ? " (" + h.Swing + ")" : "")@(h.DeclaredSays.Length > 0 ? " · " + h.DeclaredSays : "")</span>
                             @if (h.Roll.Count > 0)
                             {
                                 var rf = h.Roll.Where(x => x.Vote > 0).ToList(); var ra = h.Roll.Where(x => x.Vote < 0).ToList(); var rx = h.Roll.Where(x => x.Vote == 0).ToList(); int turned = h.Roll.Count(x => x.Mark == SenateSystem.MarkWhipped);
@@ -645,7 +662,7 @@
                                 @if (benchOf.LeaderHouseId == house.Id) { <span>You lead the bench: its nomination is yours when you stand.</span> }
                                 else
                                 {
-                                    <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of, the weightier where it thinks the same of both, and a member pledged to you backs you." + (backTip.Length > 0 ? "\n" + backTip : "") + (bc.won ? "" : $"\nYou may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@(el.Standing ? "You have declared, and the bench" : "If you declared, the bench") @(bc.won ? "puts you forward" : "puts " + rivalName + " forward, not you"): @Counted.Seats(bc.mine) to @bc.rival. <Icon Name="info" Tone="ivory" Size="12" /></span>
+                                    <span title="@($"{bc.mine} of its seats behind you ({Names(bc.forMine)}), {bc.rival} behind {rivalName} ({Names(bc.forRival)}). Each other member backs whichever of you its head thinks the better of, the weightier where it thinks the same of both, and a member pledged to you backs you." + (backTip.Length > 0 ? "\n" + backTip : "") + (bc.won ? "" : $"\nYou may still stand alone against the bench's nominee, with your own seats and whatever is pledged to you; the rest of the bench votes for {rivalName}."))">@* the question said in the line, so it is not read against the count to lead the bench below (persona playtest, round 2, C-04) *@To be the bench's nominee for consul@(el.Standing ? "" : ", if you declared"): @(bc.won ? $"you are ahead, {Counted.Seats(bc.mine)} to {rivalName}'s {bc.rival}" : $"{rivalName} is ahead, {Counted.Seats(bc.rival)} to your {bc.mine}"). <Icon Name="info" Tone="ivory" Size="12" /></span>
                                 }</span>
                                 @if (benchMoved.lines.Count > 0)
                                 {
@@ -728,7 +745,7 @@
                                 /* ask the bench to choose between you and its leader (docs/PLAYTHROUGH.md, Medium, The Senate, P9 and P99) */
                                 var askLead = new ChallengeLeaderCommand(pid, senate); string? leadNo = askLead.Refusal(G.Ctx); var count = FactionSystem.LeadCount(w, id => senate.Weight(w, id), house.Id);
                                 <div class="sn-acts" data-lead-count="@(count is { } lc ? lc.mine + ":" + lc.leaders : "")">
-                                    @if (count is { } cnt) { <span class="sn-say">If the bench were asked to choose, @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
+                                    @if (count is { } cnt) { <span class="sn-say" title="@($"Two questions, two counts. To lead the bench, each member weighs you against its leader, {fa.LeaderName}. For the bench's nominee for consul (the Offices tab), it weighs you against the strongest of the others who stand.")">To lead the bench, if it were asked: @cnt.mine of its seats would be behind you and @cnt.leaders behind @fa.LeaderName.</span> }
                                     <Plate Label="Ask the bench to choose" Small="true" Locked="@(leadNo != null)" Disabled="@(leadNo != null)" Tip="@(leadNo ?? askLead.Says(w))" CostIcon="public-speaker" CostText="@FactionSystem.ChallengeInfluence.ToString()" OnClick='() => G.Ask("Ask " + faName + " to choose its leader?", askLead.Says(w), "Ask the bench", () => G.Execute(askLead))' data-challenge="1" />
                                 </div>
                             }
@@ -871,7 +888,7 @@
                 }
                 @if (cr.Active.Count == 0) { <EmptyState Icon="crisis" Text="No crisis is active." /> }
                 @if (cr.Causable.Count > 0) { <div class="ui-wstrip sn-strip flag"><Icon Name="crisis" Tone="brass" Size="18" /><span class="ui-wstrip-t"><b>Ripe to be lit,</b> by you or by a rival: @string.Join(", ", cr.Causable)</span></div> }
-                @if (m.GreatCrisis is { } gc) { <div class="sn-legit" title="How near the Reach is to the next stage of its great war. Before the war it rises each year by what is wrong with the Reach (the Orders tab lists what) and falls back when nothing is; once the war has begun it runs on, faster the more wars there are. The second figure is where the next stage begins."><Meter Label="Great war" Value="@gc.Clock" Max="@(Math.Max(1, gc.NextAt ?? Math.Max(gc.Clock, 1)))" Color="#b8452f" Text="@((gc.Resolved ? "resolved" : gc.Stage ?? "not yet") + " · " + gc.Clock + (gc.NextAt != null ? $"/{gc.NextAt}" : ""))" /></div> }
+                @if (m.GreatCrisis is { } gc) { <div class="sn-legit" title="How near the Reach is to the next stage of its great war. Before the war it rises each year by what is wrong with the Reach (the Orders tab lists what) and falls back when nothing is; once the war has begun it runs on, faster the more wars there are. The second figure is where the next stage begins."><Meter Label="Great war" Value="@gc.Clock" Max="@(Math.Max(1, gc.NextAt ?? Math.Max(gc.Clock, 1)))" Color="#b8452f" Text="@((gc.Resolved ? "resolved" : gc.Stage ?? "not yet") + " · " + gc.Clock + (gc.NextAt != null ? $" / {gc.NextAt}" : ""))" /></div> }
                 </ChildContent>
             </Section>
         }
@@ -946,7 +963,7 @@
         }
         if (all == 0) return "";
         string name = Plain(f.Name);
-        return forW * 3 >= all * 2 ? $"{name} for, {forW} of {all} seats" : againstW * 3 >= all * 2 ? $"{name} against, {againstW} of {all} seats" : forW + againstW == 0 ? $"{name} abstain, {all} seats" : $"{name} divided, {forW} for and {againstW} against of {all}";
+        return CourtProjection.BenchSays(name, forW, againstW, all);
     }
     /* the warning before a count: who of the house may stand and what bars the rest, with the remedy that works in time as a button */
     private static bool WatchHopes(ElectionWatch x) => x.Lines.Any(l => l.Status is "can" or "in_time" or "stands");
