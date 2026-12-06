@@ -290,4 +290,34 @@ public class R2PeopleMTests
         Assert.Contains(rec.Posts, p => p.What == "the governing of " + own.Name);
         Assert.DoesNotContain(rec.Posts, p => p.What.Contains(foreign.Name));
     }
+
+    // ---------------- M-10: no rival for a hand already won; a sister is your sister ----------------
+
+    [Fact]
+    public void A_rival_for_the_hand_does_not_come_once_the_match_is_made_and_names_a_sister_as_your_sister()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        w.Marriages.RemoveAll(m => m.Has(me.Id)); me.Flags.Remove("wed");
+        var theirs = Other(w, mine);
+        var kael = Person(w, theirs, "kael", me.Sex == "female" ? "male" : "female", 30);
+        var rhea = Person(w, mine, "rhea", "female", 25); rhea.FatherId = me.FatherId.Length > 0 ? me.FatherId : "the_father"; me.FatherId = rhea.FatherId;
+        var c = CourtshipSystem.Begin(w, me, kael, own: true); c.RivalId = rhea.Id; c.RivalStanding = 10;
+        kael.Flags.Add(CourtshipSystem.CourtedChar); rhea.Flags.Add(CourtshipSystem.RivalChar); w.WorldFlags.Add(CourtshipSystem.RivalFlag);   // as the year's turn marks an open suit with a rival
+        Assert.Contains(CourtshipSystem.CourtedChar, kael.Flags); Assert.True(w.HasFlag(CourtshipSystem.RivalFlag));
+        var ev = new EventEngine(Content, WorldBuilder.RngFor(w)).GatherEligible(w).FirstOrDefault(e => e.def.Id == "a_rival_for_the_hand");
+        Assert.NotNull(ev.def);   // it may come while the suit is open
+        if (ev.def != null)
+        {
+            // the sister is "your sister Rhea", not "Test rhea of House ..."
+            var ectx = new EvalContext(w, ev.binding, TestContent.Rng(), Content);
+            string body = TextRenderer.Substitute(Content.Text("a_rival_for_the_hand")!.Body, ectx);
+            Assert.StartsWith("Your sister Test", body); Assert.DoesNotContain("of " + mine.Name, body);
+        }
+        Assert.Equal("your sister Test", TextRenderer.Who(w, rhea).Split(' ').Take(3).Aggregate((x, y) => x + " " + y));
+        Assert.Equal(kael.Name + " of " + theirs.Name, TextRenderer.Who(w, kael));
+        // the match is made that morning: the report does not come after it
+        c.Consent = 100; c.Favour = 100; Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.None, ""));
+        Assert.DoesNotContain(CourtshipSystem.CourtedChar, kael.Flags); Assert.False(w.HasFlag(CourtshipSystem.RivalFlag));
+        Assert.DoesNotContain(new EventEngine(Content, WorldBuilder.RngFor(w)).GatherEligible(w), e => e.def.Id == "a_rival_for_the_hand");
+    }
 }

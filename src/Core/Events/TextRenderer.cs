@@ -19,7 +19,7 @@ public static class TextRenderer
     /// <summary>The fields a token may name (docs/CONTENT_GUIDE.md, "Tokens"). The content validator reads this list.</summary>
     public static readonly IReadOnlySet<string> Fields = new HashSet<string>(StringComparer.Ordinal)
     {
-        "name", "first", "house", "rank", "rankName", "title", "rel", "Rel", "want",
+        "name", "first", "house", "rank", "rankName", "title", "rel", "Rel", "who", "Who", "want",
         "he", "him", "his", "hers", "himself", "He", "Him", "His", "Hers", "Himself"
     };
 
@@ -96,12 +96,25 @@ public static class TextRenderer
             case "rel": return Kinship.Said(ctx.World, c);
             case "want": return Systems.AmbitionSystem.Wants(c.Pursuit?.Goal is { Length: > 0 } goal ? goal : c.Ambition, c);   // what the person set out for, in words ("a command of her own")
             case "Rel": return Capital(Kinship.Said(ctx.World, c));
+            case "who": return Who(ctx.World, c);
+            case "Who": return Capital(Who(ctx.World, c));
             case "he" or "him" or "his" or "hers" or "himself":
                 return Pronoun(c, field, ctx);
             case "He" or "Him" or "His" or "Hers" or "Himself":
                 return Capital(Pronoun(c, field.ToLowerInvariant(), ctx));
             default: return original;
         }
+    }
+
+    /// <summary>A person as a sentence introduces them ({role.who}): one the player is tied to by their tie and given name ("your sister
+    /// Rhea"), anyone else by name and house ("Rowena Thalen of House Thalen"). The persona playtest, round 2, M-10: a rival suitor who was
+    /// the player's own sister was called "Rhea Corvan of House Corvan".</summary>
+    public static string Who(World w, Character c)
+    {
+        string rel = Kinship.Said(w, c);
+        if (rel == "you") return rel;
+        if (rel != c.Name) return rel + " " + First(c.Name);
+        return w.Houses.TryGetValue(c.HouseId, out var h) && !World.Outsider(h.Id) ? $"{c.Name} of {h.Name}" : c.Name;
     }
 
     /// <summary>The given name: the first word of the name ("Corvin" of "Corvin Castellan").</summary>

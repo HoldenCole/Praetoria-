@@ -758,6 +758,13 @@ public static class CourtshipSystem
         // a rival who sued for the same hand at one of the house's weddings is remembered, for the year's moments (B-18)
         if (ourWedding) foreach (var c in w.Courtships.Where(c => (c.TargetId == a.Id || c.TargetId == b.Id) && c.SuitorId != a.Id && c.SuitorId != b.Id).OrderBy(c => c.Id, StringComparer.Ordinal).Take(1))
             w.WorldFlags.Add(RivalSuitPrefix + c.TargetId + ":" + c.SuitorId);
+        // the suit is won: what the reports read of it goes the day the match is made, not at the year's turn (the persona playtest, round 2,
+        // M-10: "A Rival for the Hand" arrived after the wedding)
+        a.Flags.Remove(CourtedChar); b.Flags.Remove(CourtedChar);
+        if (w.Protagonist is { } pw && (a.Id == pw.Id || b.Id == pw.Id) && !w.Courtships.Any(c => !c.Incoming && !c.Betrothed && c.SuitorId == pw.Id && c.RivalId.Length > 0 && c.TargetId != a.Id && c.TargetId != b.Id))
+        {
+            w.WorldFlags.Remove(RivalFlag); foreach (var ch in w.Characters.Values) ch.Flags.Remove(RivalChar);
+        }
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }

@@ -136,6 +136,12 @@
               "role": "beloved",
               "flag": "courted",
               "value": true
+            },
+            {
+              "type": "charFlag",
+              "role": "beloved",
+              "flag": "wed",
+              "value": false
             }
           ]
         },
