@@ -32,6 +32,7 @@ public static class FleetLoader
                     ConfidenceAdjacent = ConditionParser.Int(rules, "confidenceAdjacent", d.ConfidenceAdjacent),
                     MovePoolCost = ConditionParser.Int(rules, "movePoolCost", d.MovePoolCost),
                     DefenderBonus = Dbl(rules, "defenderBonus", d.DefenderBonus),
+                    GroundCap = Dbl(rules, "groundCap", d.GroundCap),
                     LoserLossRatio = Dbl(rules, "loserLossRatio", d.LoserLossRatio),
                     WinnerLossRatio = Dbl(rules, "winnerLossRatio", d.WinnerLossRatio),
                     WinnerReadinessCost = ConditionParser.Int(rules, "winnerReadinessCost", d.WinnerReadinessCost),

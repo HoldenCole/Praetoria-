@@ -21,10 +21,12 @@
     "fuelHullsPerUnit": 12,
 
     // COMBAT. Power = hulls × (0.5 + readiness/200); the house holding the system defends at
-    // ×(1 + defenderBonus + Σ holding/building `defense`). A seeded roll on power share picks the winner; the
-    // loser sheds loserLossRatio of its hulls (≥1) and falls back to its nearest port, the winner sheds
-    // winnerLossRatio scaled by how close it was. An unopposed fleet in enemy space takes its holdings.
+    // ×(1 + defenderBonus + Σ holding/building `defense`), never more than ×(1 + groundCap) in a battle: the works beyond
+    // it hold the walls in a siege, not the line (round 2: "+85% turned an even 4 against 4 into a 98"). The battle is
+    // fought in rounds (docs/MILITARY.md); the beaten side falls back to its nearest port, or scatters. An unopposed
+    // fleet in enemy space takes its holdings.
     "defenderBonus": 0.25,
+    "groundCap": 0.25,
     "loserLossRatio": 0.5,
     "winnerLossRatio": 0.3,
     "winnerReadinessCost": 20,

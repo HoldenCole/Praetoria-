@@ -592,7 +592,11 @@ public sealed class Economy
             var holdings = world.HoldingsOf(house.Id).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
             if (holdings.Count == 0 && !world.BusinessesOf(house.Id).Any() && house.Debt == 0 && !world.Businesses.Values.Any(b => world.PlanetHolder(b.SystemId) == house.Id) && !world.Houses.Values.Any(h => h.LenderId == house.Id && paying.Contains(h.Id))
                 && !_dues.Keys.Any(l => l.LenderId == house.Id || l.BorrowerId == house.Id) && !_deliveries.Keys.Any(d => d.SellerId == house.Id || d.BuyerId == house.Id)
-                && !world.ProvincesOf(house.Id).Any() && Compute(world, house.Id).Lines.Count == 0) continue;   // a house that holds only a province given it on another's world books it too, as its year ahead foretells (docs/MONEY.md, "One ledger"); and one with no land at all books what its ledger has (a patron's bounty, a dividend, a coupon): the year ahead foretold it (the persona loop, round 2, J-01)
+                && !world.ProvincesOf(house.Id).Any() && Compute(world, house.Id).Lines.Count == 0
+                && world.Counter(HiredKey(house.Id)) <= 0) continue;   // a house that holds only a province given it on another's world books it too, as its year ahead foretells (docs/MONEY.md, "One ledger");
+                // and one with no land at all books what its ledger has (a patron's bounty, a dividend, a coupon): the year ahead foretold it (the persona loop, round 2, J-01);
+                // and so does one that lost its last world with men past the muster cap hired out: the year ahead foretold what they fetch, and
+                // it was never booked nor cleared (round 2: the_fallen_house, seed 5, Greywater lost in year 10, "foretold 500 and booked 0")
 
             // Snapshot solvency once, before this turn's income, so all of a house's holdings react
             // to the position the player left them in (deterministic regardless of holding order).

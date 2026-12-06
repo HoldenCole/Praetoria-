@@ -92,7 +92,7 @@ public class R1BattlesDTests
         Assert.Equal(forecast, mineAt);   // round 1, D-10: the forecast's figure is the battle's
         Assert.Equal(b.Chance, FleetSystem.ChanceWith(b.Attacker.Weight(), b.Attacker.Tactics, b.Defender.Weight(), b.Defender.Tactics));
         var working = FleetSystem.ChanceWorking(w, b, "vega");
-        Assert.StartsWith("Your side weighs", working[0]); Assert.Contains(working, l => l.StartsWith("Admirals: "));
+        Assert.StartsWith("Your side brings strength", working[0]); Assert.Contains(working, l => l.StartsWith("Admirals: "));   // "strength" for what a side brings (round 2, G-07)
         Assert.Contains(working, l => l.EndsWith($"you hold the field in {mineAt} of 100"));
         Assert.Contains(working, l => l.Contains("readiness") || l.Contains("by class"));
         // an admiral's tactics over the other's are counted in the chance, as the rounds count them in every blow
@@ -152,13 +152,16 @@ public class R1BattlesDTests
     [Fact]
     public void D07_HullsAreNamed_TheSameEveryTime_AndEachSidesLineIsNamedAndClassed()
     {
-        var fs = Fleets(); var words = Content.ShipClasses.Words.HullNames;
-        Assert.NotEmpty(words);
-        string cls = words.Keys.OrderBy(k => k, StringComparer.Ordinal).First(); int n = words[cls].Count;
-        Assert.Equal(fs.HullName("fleet_x", cls, 0), fs.HullName("fleet_x", cls, 0));
-        var first = Enumerable.Range(0, n).Select(k => fs.HullName("fleet_x", cls, k)).ToList();
+        // since round 2 (G-05) a hull's name is kept for life in its fleet's roll (HullBook), not drawn afresh by the fleet each battle, so the
+        // names are asked of the book: a house's new hulls take the next free names of the list, all distinct, and past it come round numbered
+        var words = Content.ShipClasses.Words;
+        Assert.NotEmpty(words.HullNames);
+        string cls = words.HullNames.Keys.OrderBy(k => k, StringComparer.Ordinal).First(); int n = words.HullNames[cls].Count;
+        var taken = new HashSet<string>();
+        var first = Enumerable.Range(0, n).Select(_ => { var x = HullBook.Fresh("house_x", cls, words, taken); taken.Add(x); return x; }).ToList();
         Assert.Equal(n, first.Distinct().Count()); Assert.All(first, x => Assert.False(string.IsNullOrEmpty(x)));
-        Assert.Equal(fs.HullName("fleet_x", cls, 0) + " II", fs.HullName("fleet_x", cls, n));   // past the list, the names come round with a number
+        Assert.Equal(first[0], HullBook.Fresh("house_x", cls, words, new HashSet<string>()));   // the same order each time it is asked
+        Assert.EndsWith(" II", HullBook.Fresh("house_x", cls, words, taken));   // past the list, the names come round with a number
         var (w, tc, mine, _, _, _) = JoinedAtSea(hand: true);
         var b = w.Joined.Single();
         foreach (var s in new[] { b.Attacker, b.Defender })
@@ -178,7 +181,7 @@ public class R1BattlesDTests
         Assert.StartsWith("Their admiral favours", new FleetSystem.BattleRead(BattleTactics.Torpedoes, 6, 0.6, new List<string>()).Says);
         var (w, tc, mine, _, _, _) = JoinedAtSea(hand: true);
         var b = w.Joined.Single(); b.Other(mine.Id).Unled = true;
-        Assert.StartsWith("Their captains favour", tc.Fleets.ReadOf(w, b, mine.Id).Says);
+        Assert.StartsWith("Their captains ", tc.Fleets.ReadOf(w, b, mine.Id).Says);   // "favour", or "have no settled habit" (round 2, G-06)
         // a commander who falls as the last hull of the line is lost: no "the captains fight on"
         var fall = typeof(FleetSystem).GetMethod("Fall", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         var side = b.Side(mine.Id); var c = w.Char(side.CommanderId) ?? w.Protagonist!; side.CommanderId = c.Id; side.Style = ""; side.FallenId = ""; side.Left = 0;

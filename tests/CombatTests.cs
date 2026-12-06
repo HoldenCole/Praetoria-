@@ -82,9 +82,9 @@ public class CombatTests
 
         string loser = r.Winner == "vega" ? "corwin" : "vega";
         var loserFleet = w.Fleets.Values.FirstOrDefault(f => f.OwnerId == loser);
-        if (loserFleet != null)                                                   // survivors retreat toward home
-        {
-            Assert.True(loserFleet.Moving);
+        if (loserFleet != null)                                                   // survivors retreat toward home; beaten over its own seat with
+        {                                                                         // no other port, Vega's shelters there (round 2, G-10)
+            Assert.Equal(loser == "corwin", loserFleet.Moving);
             Assert.Equal(loser == "corwin" ? "anvil" : "tessaly", loserFleet.DestinationId == "" ? loserFleet.SystemId : loserFleet.DestinationId);
         }
     }
@@ -108,10 +108,13 @@ public class CombatTests
     public void FortressHoldings_AndBatteries_RaiseDefensivePower()
     {
         var (_, w, fleets) = Fresh();
-        double plain = fleets.Power(w, "sato", "sato_holdfast", defending: true);   // fortress spec: defense 0.5
-        double attacking = fleets.Power(w, "sato", "sato_holdfast", defending: false);
-        Assert.True(plain > attacking * 1.7, $"fortress defence should bite: {plain} vs {attacking}");
-        Assert.Equal(0.5, fleets.Defense(w, "sato_holdfast", "sato"));
+        Assert.Equal(0.5, fleets.Defense(w, "sato_holdfast", "sato"));   // fortress spec: defense 0.5
+        // since round 2 (G-02: "+85% turned an even 4 against 4 into a 98") the ground in a battle is a quarter at most: the works hold the
+        // walls in a siege, where they count in full, not the line
+        Assert.Equal(0.25, fleets.GroundBonus(w, "sato_holdfast", "sato"), 6);
+        Assert.Equal("its own ground +25%; its works hold the walls, not the line", fleets.GroundSays(w, "sato_holdfast", "sato"));
+        var hold = w.Holdings.Values.Where(h => h.OwnerId == "sato" && h.SystemId == "sato_holdfast").OrderByDescending(h => h.IsPlanet).First();
+        Assert.True(fleets.SiegeRequired(w, hold) > fleets.Rules.SiegeTurns, "the fortress's works lengthen a siege");
     }
 
     [Fact]

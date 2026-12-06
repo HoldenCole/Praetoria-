@@ -64,7 +64,8 @@ public static class ReportFacts
             // what was left of the beaten line and had no port to run to is lost too, and counted in the one figure every screen shows
             // (the playtest of 2026-12, C3; round 1, D-03)
             string foeId = att ? b.DefenderId : b.AttackerId;
-            string after = b.Scattered <= 0 ? "" : won ? " What was left to them had no port to run to, and scattered." : " What was left to you had no port to run to, and scattered: none came home.";
+            // and where it went: the port it fell back to, the world it sheltered at, or that it scattered (round 2, G-10 and G-11)
+            string after = BattleProse.FallBack(b, mine) is { Length: > 0 } back ? " " + back : "";
             if (b.DrewOff(mine)) return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You drew off in round {b.Rounds.Count}, and nothing was lost; they lost {b.LostSays(foeId)}. The full account is under Military, Battles.";
             return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{after}{Spoils(b, mine)} The full account is under Military, Battles.";
         }

@@ -148,6 +148,8 @@
     /** Begin watching: the page's .NET side (for the mode and the width) and the console's minimap canvas. */
     watch(dotnet, canvas) { ref = dotnet; mini = canvas; mode = ''; narrow = null; last = ''; if (!timer) timer = setInterval(tick, 350); tick(); },
     covered, layout,
+    /** Bring an element into view within its scrolling box, as little as will show it (the battle window's field when a card is played). */
+    show(el) { try { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { } },
     /** Let go of the focus (the console's search, after a place is found), so the keys go back to the map. */
     blur() { const a = document.activeElement; if (a && a.blur) a.blur(); },
     /** A tool of the console. */

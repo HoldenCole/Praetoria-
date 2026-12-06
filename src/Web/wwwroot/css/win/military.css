@@ -468,6 +468,9 @@
 }
 /* ---- the battle window (BattleWindow.razor; docs/MILITARY.md, "A battle in three rounds") ---- */
 .battle-box .box-body { display: flex; flex-direction: column; gap: .8rem; }
+/* round 2, G-01: the war gamer's field "shrinks and my row is cut off": the body is a column that scrolls (.box .box-body, min-height 0),
+   so each part keeps its own height and the body scrolls, rather than the field being squeezed to nothing */
+.battle-box .box-body > * { flex: none; }
 .bt-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .8rem; align-items: center; }
 .bt-side { display: flex; gap: .8rem; align-items: center; min-width: 0; }
 .bt-side.theirs { flex-direction: row-reverse; text-align: right; }
@@ -495,45 +498,91 @@
 .bt-result.bad h3 { color: var(--bad); }
 .bt-result p { margin: .3rem 0 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .bt-log, .mb-rounds { margin: .4rem 0 0; padding-left: 1.2rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
-/* the field of the battle window (docs/MILITARY.md, "The battle as a scene"; round 1, D-01): the two lines facing each other, one mark a
-   hull sized by its class in the houses' colours; a round played out between them in under two seconds, a click skips it */
-.bt-field { position: relative; display: grid; grid-template-rows: auto 2.8rem auto; width: 100%; margin: 0 auto; padding: .5333rem .6667rem; background: radial-gradient(ellipse at 50% 50%, rgba(40,60,90,.35), rgba(0,0,0,.35) 70%); box-shadow: var(--sh-inset); cursor: default; overflow: hidden; }
+/* the field of the battle window (docs/MILITARY.md, "The battle to look at"; round 1, D-01; round 2, G-01): the two lines of battle
+   passing each other, theirs above facing left and yours below facing right, one side-on silhouette a hull (HullShapes) in the houses'
+   colours with a light rim, placed by FieldLayout in a field 100 units wide whose height (its aspect) is set inline, so the rows keep
+   the height of round 0 to the end. A round plays out in about two seconds: the fire (the side whose card won first and heavier), the hit
+   flashing at .55s, the sunk bursting at .7s and fading to wrecks, a prize turning to its captor's colour at .9s and crossing from 1.15s,
+   arriving at 1.65s; at the end a hull left burning goes at 1.45s and what scattered sails off from 1.6s. A click skips it; with reduced
+   motion the end stands at once. */
+.bt-field { position: relative; display: block; width: 100%; margin: 0; padding: 0; overflow: hidden; cursor: default;
+  background: radial-gradient(ellipse at 50% 50%, rgba(46,66,98,.4), rgba(0,0,0,.45) 72%), radial-gradient(1px 1px at 18% 30%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1px 1px at 63% 78%, rgba(255,255,255,.4), transparent), radial-gradient(1px 1px at 84% 22%, rgba(255,255,255,.35), transparent), #06080c;
+  box-shadow: var(--sh-inset); }
 .bt-field:not(.calm) { cursor: pointer; }
-.bt-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: center; justify-items: center; min-height: 2.4rem; }
-.bt-hull { display: grid; place-items: center; width: 100%; height: 2.4rem; }
-.bt-hull svg { height: 1.5rem; width: auto; max-width: 100%; overflow: visible; }
-.bt-row.mine .bt-hull svg { fill: var(--us); }
-.bt-row.theirs .bt-hull svg { fill: var(--them); transform: rotate(180deg); }
-.bt-hull path { stroke: rgba(0,0,0,.55); stroke-width: 1; fill-rule: evenodd; }
-.bt-hull.s-1 svg { height: 1.05rem; } .bt-hull.s-2 svg { height: 1.45rem; } .bt-hull.s-3 svg { height: 1.85rem; } .bt-hull.s-4 svg { height: 2.3rem; }
-.bt-hull { position: relative; }
-.bt-hull.lost, .bt-hull.just-lost { --struck: 1; }
-.bt-hull.lost svg { opacity: .22; filter: grayscale(1); }
-.bt-hull.lost::after, .bt-hull.just-lost::after { content: ""; position: absolute; left: 20%; right: 20%; top: 50%; height: 2px; background: var(--bad); transform: rotate(-35deg); }
-.bt-hull.just-lost svg { animation: bt-burst .5s ease-out .55s both; }
-.bt-hull.just-lost::after { opacity: 0; animation: bt-struck .2s linear 1s forwards; }
-.bt-hull.hit svg { animation: bt-hit .45s ease-out .5s both; }
-.bt-row.mine .bt-hull.scatter { animation: bt-scatter-l .7s ease-in 1.1s both; }
-.bt-row.theirs .bt-hull.scatter { animation: bt-scatter-r .7s ease-in 1.1s both; }
-.bt-fire { width: 100%; height: 100%; overflow: visible; }
-.bt-fire .shot { stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: bt-shot .45s ease-out var(--d, 0s) forwards; }
-.bt-fire .shot.us { stroke: var(--us); } .bt-fire .shot.them { stroke: var(--them); }
+.bt-field .bt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bt-row { position: absolute; inset: 0; pointer-events: none; }
+.bt-hull { position: absolute; display: block; pointer-events: auto; }
+.bt-hull svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 50%; }
+.bt-hull .hb { fill: var(--c); fill-rule: evenodd; stroke: rgba(255,255,255,.62); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bt-hull .hs { fill: url(#bt-shade); fill-rule: evenodd; pointer-events: none; }
+.bt-hull .glow { fill: #9fd8ff; opacity: .6; }
+.bt-hull .boom { fill: #ffcf7a; opacity: 0; transform-box: fill-box; transform-origin: center; }
+/* a hull carrying damage: its rim reddened, its drive guttering */
+.bt-hull.scarred .hb { stroke: rgba(255,150,110,.8); } .bt-hull.scarred .glow { opacity: .25; }
+/* a wreck: dark, smaller, no light, where it lay */
+.bt-hull.wreck svg { transform: scale(.8) rotate(4deg); }
+.bt-hull.wreck .hb { fill: #2a2d34; stroke: rgba(255,255,255,.14); }
+.bt-hull.wreck .glow, .bt-hull.wreck .hs { opacity: 0; }
+/* where a hull taken by prize crews lay, and its outline as it is led away */
+.bt-hull.ghost, .bt-hull.gone { pointer-events: none; }
+.bt-hull.ghost .hb, .bt-hull.gone .hb { fill: none; stroke: rgba(255,255,255,.2); stroke-dasharray: 3 3; }
+.bt-hull.gone .glow, .bt-hull.gone .hs { opacity: 0; }
+/* a prize: the captor's colour, its rim broken */
+.bt-hull.prize .hb { stroke-dasharray: 4 2; }
+/* the round's play */
+.bt-hull.hit svg { animation: bt-hit .5s ease-out .55s both; }
+.bt-hull.sinks, .bt-hull.burning { --t: .7s; }
+.bt-hull.burning { --t: 1.45s; }
+.bt-hull.sinks svg, .bt-hull.burning svg { animation: bt-sink .6s ease-out var(--t) both; }
+.bt-hull.sinks .hb, .bt-hull.burning .hb { animation: bt-dark .45s ease-in calc(var(--t) + .15s) both; }
+.bt-hull.sinks .glow, .bt-hull.sinks .hs, .bt-hull.burning .glow, .bt-hull.burning .hs { animation: bt-out .3s linear calc(var(--t) + .1s) both; }
+.bt-hull.sinks .boom, .bt-hull.burning .boom { animation: bt-boom .65s ease-out var(--t) both; }
+.bt-hull.taken .hb { animation: bt-turn .3s linear .9s both; }
+.bt-hull.taken svg { animation: bt-cross .6s ease-in-out 1.15s both; }
+.bt-hull.prize-new svg { animation: bt-in .35s ease-out 1.65s both; }
+.bt-hull.scatter svg { animation: bt-flee .8s ease-in 1.6s both; }
+.bt-fire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bt-fire .shot { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; vector-effect: non-scaling-stroke; animation: bt-shot .5s ease-out var(--d, 0s) forwards; }
+.bt-fire .shot.us { stroke: var(--us); stroke: color-mix(in srgb, var(--us) 55%, #fff); }
+.bt-fire .shot.them { stroke: var(--them); stroke: color-mix(in srgb, var(--them) 55%, #fff); }
+.bt-fire .shot.heavy { stroke-width: 2.6; } .bt-fire .shot.even { stroke-width: 1.7; } .bt-fire .shot.light { stroke-width: 1.1; }
+.bt-fire .spark { fill: #ffe2a8; opacity: 0; animation: bt-spark .3s ease-out var(--d, 0s) both; }
 @keyframes bt-shot { 0% { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes bt-burst { 0% { opacity: 1; filter: none; transform: scale(1); } 35% { opacity: 1; filter: brightness(2.4) drop-shadow(0 0 6px #ffb347); transform: scale(1.35); } 100% { opacity: .22; filter: grayscale(1); transform: scale(1); } }
-.bt-row.theirs .bt-hull.just-lost svg { animation-name: bt-burst-r; }
-@keyframes bt-burst-r { 0% { opacity: 1; filter: none; transform: rotate(180deg) scale(1); } 35% { opacity: 1; filter: brightness(2.4) drop-shadow(0 0 6px #ffb347); transform: rotate(180deg) scale(1.35); } 100% { opacity: .22; filter: grayscale(1); transform: rotate(180deg) scale(1); } }
-@keyframes bt-struck { to { opacity: 1; } }
-@keyframes bt-hit { 0%, 100% { filter: none; } 40% { filter: brightness(2) drop-shadow(0 0 4px #ffd27a); } }
-@keyframes bt-scatter-l { to { transform: translateX(-60vw); opacity: 0; } }
-@keyframes bt-scatter-r { to { transform: translateX(60vw); opacity: 0; } }
-.bt-field.skip *, .bt-field.skip *::after { animation-delay: 0s !important; animation-duration: 1ms !important; }
-@media (prefers-reduced-motion: reduce) { .bt-field *, .bt-field *::after { animation-delay: 0s !important; animation-duration: 1ms !important; } }
+@keyframes bt-spark { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bt-hit { 0%, 100% { filter: none; } 40% { filter: brightness(2.1) drop-shadow(0 0 5px #ffd27a); } }
+@keyframes bt-sink { 0% { transform: none; filter: none; } 30% { transform: scale(1.12); filter: brightness(2.4) drop-shadow(0 0 7px #ffb347); } 100% { transform: scale(.8) rotate(4deg); filter: none; } }
+@keyframes bt-dark { to { fill: #2a2d34; stroke: rgba(255,255,255,.14); } }
+@keyframes bt-out { to { opacity: 0; } }
+@keyframes bt-boom { 0% { opacity: .95; transform: scale(.2); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes bt-turn { to { fill: var(--to); } }
+@keyframes bt-cross { 0% { transform: none; opacity: 1; } 85% { opacity: .9; } 100% { transform: translate(var(--tx, 0), var(--ty, 0)); opacity: 0; } }
+@keyframes bt-in { from { opacity: 0; transform: translateY(var(--fy, 0)); } to { opacity: 1; transform: none; } }
+@keyframes bt-flee { to { transform: translateX(var(--fx, 0)); opacity: 0; } }
+.bt-field.skip *, .bt-field.skip *::before, .bt-field.skip *::after { animation-delay: 0s !important; animation-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) { .bt-field *, .bt-field *::before, .bt-field *::after { animation-delay: 0s !important; animation-duration: 1ms !important; } }
 .bt-scene { margin: .4rem 0 0; font: italic 400 1rem/1.45 var(--f-prose); color: var(--ink); }
 .bt-log .bt-scene { display: block; margin: .1rem 0 .3rem; font-size: .9333rem; color: var(--ink-dim); }
 .bt-chance { display: flex; align-items: center; gap: .4rem; margin: 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); } .bt-chance b { color: var(--ink); }
 .bt-blows { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin: .3rem 0 0; font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink-mute); }
 .bt-names, .bt-spoils { font-style: italic; }
 .bt-result.even h3 { color: var(--ink); }
+/* round 2, G-01 and G-09: the result in one line under the final strip, where the beaten went, then each round's prose with its sums
+   folded under "The sums"; "Show the sums" at the foot opens them all (and is remembered), at the far left of the foot */
+.bt-result h3.bt-head { margin: 0 0 .4rem; }
+.bt-result .bt-tally { font: 400 1rem/1.3 var(--f-ui); color: var(--ink); }
+.bt-result .bt-back, .bt-result .bt-burning { color: var(--ink); }
+.bt-log { list-style: none; padding-left: 0; }
+.bt-log > li { margin-top: .5333rem; padding-top: .5333rem; border-top: 1px solid rgba(255,255,255,.06); }
+.bt-log-head { margin: 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); } .bt-log-head b { color: var(--brass-ink); font-weight: 600; }
+.bt-sums { margin: .3rem 0 0; font: 400 .8667rem/1.4 var(--f-ui); color: var(--ink-mute); }
+.bt-sums > summary { display: inline-block; padding: .1333rem 0; font: 600 .7333rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-ink); }
+.bt-sums > p, .bt-sums > ul { margin: .2rem 0 0; }
+.bt-sums .bt-blows { margin: .2rem 0 0; }
+.bt-sums .bt-working { padding-left: 1.1rem; }
+.bt-sums .bt-rule { font-style: italic; }
+.battle-box .box-foot > .bt-sums-all { margin-right: auto; }
+.battle-box .box-foot > .btn.primary { margin-left: 0; }
 @media (max-width: 40rem) {
   .bt-sides { grid-template-columns: 1fr; } .bt-vs { display: none; }
   .bt-side.theirs { flex-direction: row; text-align: left; }

@@ -634,9 +634,9 @@ hostile head sends a rested fleet at your seat. *Unfamiliar Sails* and *The Revi
 outguns you, or by the `declareWar` effect. Fleets of warring houses that share a system **fight** at the start
 of the turn after moving: power = hulls × (0.5 + readiness/200), the house holding the system defends at
 ×(1 + `defenderBonus` + Σ its holdings' and buildings' `defense` — fortress worlds 0.5, fortress-stations 0.6,
-bastion batteries 0.4); a seeded roll on power share picks the winner; the loser sheds `loserLossRatio` of its
-hulls and falls back to its nearest port (or scatters), the winner sheds `winnerLossRatio` scaled by how close it
-was. An **unopposed fleet in enemy space takes its holdings** (conquest: +`conquestUnrest`, and `seizures`+1 when
+bastion batteries 0.4), never more than ×(1 + `groundCap`, 0.25) in a battle: the works beyond it hold the walls in a
+siege, not the line. The battle is fought in rounds of tactics (docs/MILITARY.md); the beaten side falls back to the
+nearest port of its own or its friends', shelters at a world of its own where it fought, or scatters. An **unopposed fleet in enemy space takes its holdings** (conquest: +`conquestUnrest`, and `seizures`+1 when
 the player does it — the §7 fear machine). Peace: the player sues by command (an NPC refuses while its hulls exceed
 yours by `peaceRefusalRatio`); an NPC suing the player flags its head `suing_for_peace` and *The Envoy* asks you.
 **Engine-written, read-only:** `battles`, `battles_won`, `battles_lost`, `conquests`, `wars_declared` (every war in the Reach), `wars_begun` (the player's own house's) counters;

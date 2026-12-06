@@ -21,6 +21,16 @@ public sealed class BattleRecord
     public int DefenderLost { get; set; }
     /// <summary>The beaten side's hulls lost after the battle: what was left of its line, with no port to run to, scattered.</summary>
     public int Scattered { get; set; }
+    /// <summary>Where what was left of the beaten side went (round 2, G-10 and G-11): the system it fell back to, its name, the jumps and when
+    /// it comes there ("the spring of year 20"); or the world of its own it sheltered at, in the system it was beaten in, having no other
+    /// port within reach. All empty when nothing was left, or it scattered.</summary>
+    public string FellBackTo { get; set; } = "";
+    public string FellBackPlace { get; set; } = "";
+    public int FellBackJumps { get; set; }
+    public string FellBackWhen { get; set; } = "";
+    public string Sheltered { get; set; } = "";
+    /// <summary>The beaten side's hull left burning after the third round, by name ("" none): counted with its hulls lost (round 2, G-08).</summary>
+    public string LeftBehind { get; set; } = "";
     public double AttackerPower { get; set; }
     public double DefenderPower { get; set; }
     /// <summary>What told in it, in words: the ground, the stances, who led, how ready the crews were.</summary>

@@ -318,7 +318,7 @@ public sealed partial class FleetSystem
     }
 
     /// <summary>Hulls lost under the walls: screen-first, the most numerous class of the largest fleet over the world first. The names of
-    /// the hulls lost, as the battle names them (<see cref="HullName"/>), for the war's page.</summary>
+    /// the hulls lost, as the battle names them (<see cref="HullBook.Name"/>), for the war's page; their names are kept as lost, as a battle's are (round 2, G-05).</summary>
     private List<string> LoseHulls(World w, string houseId, string systemId, int losses)
     {
         var names = new List<string>();
@@ -329,13 +329,14 @@ public sealed partial class FleetSystem
             if (f.Ships.Count > 0)
             {
                 var cls = f.Ships.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).First().Key;
-                string name = HullName(f.Id, cls, f.Ships[cls] - 1); if (name.Length > 0) names.Add(name);
+                string name = HullBook.Name(w, f.Id, cls, f.Ships[cls] - 1); if (name.Length > 0) names.Add(name);
                 f.Ships[cls] -= 1; if (f.Ships[cls] == 0) f.Ships.Remove(cls); f.Recount(); if (f.Ships.Count == 0) f.Strength = 0;
             }
             else f.Strength -= 1;
             losses -= 1;
         }
-        foreach (var f in fleets.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList()) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name} is lost under the walls."); }
+        HullBook.Retire(w, houseId, names, w.Turn);
+        foreach (var f in fleets.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList()) { HullBook.RetireFleet(w, f, w.Turn); w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name} is lost under the walls."); }
         return names;
     }
 }

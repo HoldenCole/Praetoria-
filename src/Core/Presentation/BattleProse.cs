@@ -11,11 +11,13 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class BattleProse
 {
-    /// <summary>The rule a round's losses follow, for the hover beside them.</summary>
-    public const string Rule = "A blow is the side's weight now × its card's strike × the edge (30% either way) × its admiral's tactics over the other's (3% a point) × the dice. "
-        + "What strikes home is the blow × what the other side's card takes of it (the press and boarding take 1.2 of it, the line and torpedoes all of it, skirmish 0.7, withdrawing half). "
-        + "Hulls go whole, in the order they are lost, while what struck home and the damage already carried cover their weight; what is left over is carried on the next hull, for the next blow to finish. "
-        + "Where both lines stand after the third round, the side that took the more harm in weight gives way, whichever was the larger.";
+    /// <summary>The rule a round's losses follow, for the hover beside them. A side brings strength; what it takes is damage (round 2, G-07:
+    /// "strength" for what a side brings, "damage" for what it takes, on every screen).</summary>
+    public const string Rule = "A side's fire is its strength now × its card's strike × the edge (half again for the card that beats the other's, half less for the card beaten) "
+        + "× its admiral's tactics over the other's (3% a point) × the dice (0.5 to 1.5). "
+        + "The damage it does is that fire × what the other side's card lets through: the press and boarding add a fifth (×1.2), the line and torpedoes take it all (×1), skirmish lets 0.7 of it through, withdrawing half. "
+        + "Hulls go whole, in the order they are lost, while the damage and what was already carried cover their strength; what is left over is carried on the next hull, for the next fire to finish. "
+        + "Where both lines stand after the third round, the side that took the more damage gives way, whichever was the stronger, and a hull of it already burning cannot get away and is lost.";
 
     private static ulong Hash(string key) { ulong h = 14695981039346656037UL; foreach (var ch in key) h = (h ^ ch) * 1099511628211UL; return h; }
     private static string Pick(BattleWords words, string key, string seed) =>
@@ -48,46 +50,185 @@ public static class BattleProse
         return lines[(int)(Hash(seed + "|" + key) % (ulong)lines.Count)].Replace("{place}", s.Name).Replace("{world}", s.Primary.Name).Replace("{giant}", giant?.Name ?? s.Name);
     }
 
-    /// <summary>A round in a line or two of prose, from the viewer's side: what the cards did, then the hulls lost and hit, by name.</summary>
-    public static string Round(BattleWords words, string battleId, BattleRound r, bool viewerAttacks, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, int myLostBefore, int theirLostBefore)
+    /// <summary>Who had the better of a round, from the viewer's side: +1 the viewer, −1 the other, 0 neither. By the hulls each lost in it; with
+    /// as many lost, by the damage each took, where one took a quarter more than the other.</summary>
+    public static int Outcome(BattleRound r, bool viewerAttacks)
+    {
+        int lostMine = viewerAttacks ? r.AttackerLost : r.DefenderLost, lostTheirs = viewerAttacks ? r.DefenderLost : r.AttackerLost;
+        if (lostMine != lostTheirs) return lostTheirs > lostMine ? 1 : -1;
+        double onMine = viewerAttacks ? r.AttackerStruck : r.DefenderStruck, onTheirs = viewerAttacks ? r.DefenderStruck : r.AttackerStruck;
+        return onTheirs > 1.25 * onMine + 0.05 ? 1 : onMine > 1.25 * onTheirs + 0.05 ? -1 : 0;
+    }
+
+    /// <summary>The pool the round's first sentence is drawn from: the cards and the edge, where the round went as the edge would have it;
+    /// "edge_lost" where the viewer had the edge and the other side had the better of the round, "edge_beaten" the other way about (round 2,
+    /// G-04: the sentence said their press broke on the line, and the line lost two hulls to none). With neither edge, the cards' line,
+    /// and the round's result after it.</summary>
+    public static string CardKey(string mine, string theirs, int edge, int outcome) =>
+        mine == BattleTactics.Withdraw ? "you_withdraw" : theirs == BattleTactics.Withdraw ? "they_withdraw"
+        : edge > 0 ? (outcome < 0 ? "edge_lost" : $"{mine}>{theirs}")
+        : edge < 0 ? (outcome > 0 ? "edge_beaten" : $"{mine}<{theirs}")
+        : $"{mine}={theirs}";
+
+    /// <summary>A round in a line or two of prose, from the viewer's side: what the cards did, as the round went, then the hulls lost and hit,
+    /// by name. A side's "line" is said only where it played the line (G-04); a hull hit is said to keep her place, and one hit again to be hit
+    /// again. <paramref name="myDamageBefore"/> and <paramref name="theirDamageBefore"/> are the damage each side carried into the round.</summary>
+    public static string Round(BattleWords words, string battleId, BattleRound r, bool viewerAttacks, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, int myLostBefore, int theirLostBefore,
+        double myDamageBefore = 0, double theirDamageBefore = 0)
     {
         string seed = battleId + "|" + r.N;
         string mine = viewerAttacks ? r.AttackerTactic : r.DefenderTactic, theirs = viewerAttacks ? r.DefenderTactic : r.AttackerTactic;
-        int edge = viewerAttacks ? r.Edge : -r.Edge;
-        string said;
-        if (mine == BattleTactics.Withdraw) said = Pick(words, "you_withdraw", seed);
-        else if (theirs == BattleTactics.Withdraw) said = Pick(words, "they_withdraw", seed);
-        else
-        {
-            string key = edge > 0 ? $"{mine}>{theirs}" : edge < 0 ? $"{mine}<{theirs}" : $"{mine}={theirs}";
-            said = Pick(words, key, seed);
-            if (said.Length == 0 && edge == 0 && mine == BattleTactics.Torpedoes) said = Pick(words, "torpedoes=any", seed);
-            if (said.Length == 0 && edge == 0 && theirs == BattleTactics.Torpedoes) said = Pick(words, "any=torpedoes", seed);
-            if (said.Length == 0) said = Pick(words, edge > 0 ? "win" : edge < 0 ? "lose" : "even", seed);
-        }
+        int edge = viewerAttacks ? r.Edge : -r.Edge, outcome = Outcome(r, viewerAttacks);
+        string key = CardKey(mine, theirs, edge, outcome);
+        static string Played(string who, string t) => who + " " + FleetSystem.Played(t);
+        string said = Pick(words, key, seed).Replace("{Yours}", Played("Your", mine)).Replace("{yours}", Played("your", mine)).Replace("{Theirs}", Played("Their", theirs)).Replace("{theirs}", Played("their", theirs));
+        bool withdrew = mine == BattleTactics.Withdraw || theirs == BattleTactics.Withdraw;
+        if (said.Length == 0 && edge == 0 && mine == BattleTactics.Torpedoes) said = Pick(words, "torpedoes=any", seed);
+        if (said.Length == 0 && edge == 0 && theirs == BattleTactics.Torpedoes) said = Pick(words, "any=torpedoes", seed);
+        string result = Pick(words, outcome > 0 ? "win" : outcome < 0 ? "lose" : "even", seed);
+        var parts = new List<string> { said };
+        if (!withdrew && (said.Length == 0 || edge == 0)) parts.Add(result);   // the cards' line says nothing of who had the better of it: the result does
         int lostMine = viewerAttacks ? r.AttackerLost : r.DefenderLost, lostTheirs = viewerAttacks ? r.DefenderLost : r.AttackerLost;
         double dmgMine = viewerAttacks ? r.AttackerDamage : r.DefenderDamage, dmgTheirs = viewerAttacks ? r.DefenderDamage : r.AttackerDamage;
-        var parts = new List<string> { said };
         string Names(IReadOnlyList<string> all, int from, int n) => Hulls(all.Skip(from).Take(n).ToList());
         if (lostMine > 0) { var h = Names(myNames, myLostBefore, lostMine); parts.Add(h.Length > 0 ? Cap(Pick(words, "yours_lost", seed).Replace("{hulls}", h)) : $"You lost {Counted.Hulls(lostMine)}."); }
         if (lostTheirs > 0) { var h = Names(theirNames, theirLostBefore, lostTheirs); parts.Add(h.Length > 0 ? Cap(Pick(words, "theirs_lost", seed).Replace("{hulls}", h)) : $"They lost {Counted.Hulls(lostTheirs)}."); }
         if (lostMine == 0 && lostTheirs == 0) parts.Add(Pick(words, "none_lost", seed));
-        if (dmgMine > 0 && myLostBefore + lostMine < myNames.Count && myNames[myLostBefore + lostMine] is { Length: > 0 } hm) parts.Add(Cap(Pick(words, "yours_hit", seed).Replace("{hull}", "the " + hm)));
-        if (dmgTheirs > 0 && theirLostBefore + lostTheirs < theirNames.Count && theirNames[theirLostBefore + lostTheirs] is { Length: > 0 } ht) parts.Add(Cap(Pick(words, "theirs_hit", seed).Replace("{hull}", "the " + ht)));
+        // the hull carrying damage after the round: hit again where it carried damage into it and none of the side was lost
+        string Hit(string side, double before, int lost) => before > 0.005 && lost == 0 && words.Rounds.ContainsKey(side + "_hit_again") ? side + "_hit_again" : side + "_hit";
+        if (dmgMine > 0 && myLostBefore + lostMine < myNames.Count && myNames[myLostBefore + lostMine] is { Length: > 0 } hm) parts.Add(Cap(Pick(words, Hit("yours", myDamageBefore, lostMine), seed).Replace("{hull}", "the " + hm)));
+        if (dmgTheirs > 0 && theirLostBefore + lostTheirs < theirNames.Count && theirNames[theirLostBefore + lostTheirs] is { Length: > 0 } ht) parts.Add(Cap(Pick(words, Hit("theirs", theirDamageBefore, lostTheirs), seed).Replace("{hull}", "the " + ht)));
         return string.Join(" ", parts.Where(p => p.Length > 0));
     }
 
-    /// <summary>How a side's blow became the hulls the other lost, in a sentence (the war gamer's W-4 and the Paradox player's "blows to hulls
-    /// is not shown anywhere"): the blow, what the other side's card took of it, what struck home with the damage already carried, the hulls
-    /// it sank and what is carried on the next.</summary>
+    /// <summary>How a side's fire became the hulls the other lost, in a sentence (the war gamer's W-4 and the Paradox player's "blows to hulls
+    /// is not shown anywhere"): the fire, what the other side's card did to it (round 2, G-07: "their Press adds a fifth: ×1.2", "their
+    /// Skirmish lets 0.7 of it through"), the damage with what was already carried, the hulls it sank and what is carried on the next.</summary>
     public static string Blow(bool yours, double blow, string targetTactic, double struck, double carriedBefore, int sunk, double hullWeight, double carriedAfter)
     {
         var card = BattleTactics.Card(targetTactic);
         string who = yours ? "Your" : "Their", target = yours ? "their" : "your";
-        string takes = Math.Abs(card.Takes - 1) < 1e-9 ? "takes all of it" : $"takes {card.Takes:0.0#} of it";
-        string home = $"{struck:0.0} struck home" + (carriedBefore > 0.005 ? $", with {carriedBefore:0.0} already carried" : "");
-        string result = sunk > 0 ? $"{Counted.Hulls(sunk)} sunk" : $"short of a hull ({hullWeight:0.0})";
+        string home = $"{struck:0.0} damage" + (carriedBefore > 0.005 ? $", with {carriedBefore:0.0} already carried" : "");
+        string result = sunk > 0 ? $"{Counted.Hulls(sunk)} sunk" : $"short of a hull (one is {hullWeight:0.0} strong)";
         string after = carriedAfter > 0.005 ? $", {carriedAfter:0.0} carried on the next" : "";
-        return $"{who} blow {blow:0.0}, and {target} {card.Name} card {takes}: {home}; {result}{after}.";
+        return $"{who} fire {blow:0.0}; {target} {card.Name} {Through(card.Takes)}: {home}; {result}{after}.";
     }
+
+    /// <summary>What a card does to the fire it meets, in words with the figure: "adds a fifth: ×1.2", "takes it all: ×1", "lets 0.7 of it
+    /// through", "lets half of it through: ×0.5".</summary>
+    public static string Through(double takes) =>
+        Math.Abs(takes - 1) < 1e-9 ? "takes it all: ×1"
+        : Math.Abs(takes - 1.2) < 1e-9 ? "adds a fifth: ×1.2"
+        : Math.Abs(takes - 0.5) < 1e-9 ? "lets half of it through: ×0.5"
+        : takes > 1 ? $"adds {Math.Round(100 * (takes - 1))}%: ×{takes:0.0#}"
+        : $"lets {takes:0.0#} of it through";
+
+    /// <summary>The staff's chance as a read, before a round (round 2, G-02): "about 55 in 100: 45 if he keeps the line, 65 if he presses".
+    /// Where what they play moves it less than three points, the figure alone. <paramref name="admiral"/> is the other side's, or null where
+    /// their captains fight it.</summary>
+    public static string SpanSays(FleetSystem.ChanceSpan span, Character? admiral)
+    {
+        string by = SpanBy(span, admiral);
+        return $"about {span.About} in 100" + (by.Length > 0 ? ": " + by : "");
+    }
+
+    /// <summary>The span alone, "45 if he keeps the line, 65 if he presses", for the battle window's line "The staff gives you about 55 in 100
+    /// of holding the field: ..."; "" where what they play moves the chance less than three points.</summary>
+    public static string SpanBy(FleetSystem.ChanceSpan span, Character? admiral)
+    {
+        if (!span.Matters) return "";
+        var (lt, lc) = span.Low; var (ht, hc) = span.High;
+        return $"{lc} if {Plays(admiral, lt)}, {hc} if {Plays(admiral, ht)}";
+    }
+
+    /// <summary>"he keeps the line", "she presses", "their captains board".</summary>
+    public static string Plays(Character? c, string tactic)
+    {
+        string who = c == null ? "their captains" : Pronoun.He(c);
+        string V(string plain, string withS) => c == null ? plain : Pronoun.Verb(c, plain, withS);
+        string does = tactic switch
+        {
+            BattleTactics.Line => V("keep", "keeps") + " the line", BattleTactics.Press => V("press", "presses"), BattleTactics.Skirmish => V("skirmish", "skirmishes"),
+            BattleTactics.Boarding => V("board", "boards"), BattleTactics.Torpedoes => V("fire", "fires") + " torpedoes", BattleTactics.Withdraw => V("withdraw", "withdraws"),
+            _ => V("play", "plays") + " " + BattleTactics.Card(tactic).Favours,
+        };
+        return who + " " + does;
+    }
+
+    /// <summary>"one jump", "three jumps".</summary>
+    public static string Jumps(int n) => $"{Counted.Word(n)} jump{(n == 1 ? "" : "s")}";
+
+    /// <summary>Where what was left of the beaten side went, in a sentence from the viewer's side (round 2, G-10 and G-11: "had no port to run to"
+    /// over its own seat; "withdrew, and the fleet stayed under a siege with no word of where it stood"): the port it fell back to, how far
+    /// and when it comes there; the world of its own it sheltered at, and why; or that it scattered. "" where the viewer won and nothing of
+    /// theirs was left, or the record has none of it (one kept before round 2).</summary>
+    public static string FallBack(BattleRecord rec, string viewer)
+    {
+        bool beaten = rec.WinnerId != viewer, drew = rec.DrewOff(viewer);
+        int left = beaten ? (rec.AttackerId == viewer ? rec.AttackerHulls - rec.AttackerLost : rec.DefenderHulls - rec.DefenderLost) : 0;
+        if (rec.FellBackTo.Length > 0)
+        {
+            string where = $"{rec.FellBackPlace}, {Jumps(rec.FellBackJumps)}" + (rec.FellBackWhen.Length > 0 ? $"; there in {rec.FellBackWhen}" : "");
+            if (!beaten) return $"What was left of theirs fell back to {where}.";
+            return rec.Withdrew.Length > 0 && (rec.Withdrew == "attacker") == (rec.AttackerId == viewer)
+                ? (drew ? $"Withdrew to {where}." : $"Withdrew with the {Counted.Hulls(left)} left to you to {where}.")
+                : $"The {Counted.Hulls(left)} left to you fell back to {where}.";
+        }
+        if (rec.Sheltered.Length > 0)
+            return beaten ? $"The {Counted.Hulls(left)} left to you sheltered under the guns of {rec.Sheltered}: no other port of yours or your friends' was within reach."
+                : $"What was left of theirs sheltered under the guns of {rec.Sheltered}: they had no other port within reach.";
+        if (rec.Scattered > 0)
+            return beaten ? $"What was left to you had no port within reach, and scattered: {Counted.Hulls(rec.Scattered)} lost." : $"What was left of theirs had no port to run to, and scattered: {Counted.Hulls(rec.Scattered)} lost.";
+        return "";
+    }
+
+    /// <summary>The hulls of one side taken by the other's prize crews, by their place in the side's line (the order they are lost): in each
+    /// round, the last of those the side lost in it, as many as the other's crews took. At most <paramref name="cap"/>, the prizes the taker
+    /// kept (<see cref="BattleRecord.PrizesBy"/>). The battle window draws these crossing to the taker's row (round 2, G-01).</summary>
+    public static List<int> TakenFrom(IReadOnlyList<BattleRound> rounds, bool attacker, int cap = int.MaxValue)
+    {
+        var taken = new List<int>(); int before = 0;
+        foreach (var r in rounds)
+        {
+            int lost = attacker ? r.AttackerLost : r.DefenderLost, by = Math.Clamp(attacker ? r.DefenderPrizes : r.AttackerPrizes, 0, lost);
+            for (int i = before + lost - by; i < before + lost && taken.Count < cap; i++) taken.Add(i);
+            before += lost;
+        }
+        return taken;
+    }
+
+    /// <summary>The result's head, from the viewer's side: "You hold the field", "You withdrew", "The day is theirs".</summary>
+    public static string Head(BattleRecord rec, string viewer) =>
+        rec.WinnerId == viewer ? "You hold the field"
+        : rec.Withdrew.Length > 0 && (rec.Withdrew == "attacker") == (rec.AttackerId == viewer) ? "You withdrew"
+        : "The day is theirs";
+
+    /// <summary>What each side lost, in one line, the other side's first where the viewer won: "3 of theirs sunk, 1 taken;
+    /// none of yours lost". The figures are the record's (<see cref="BattleRecord.LostBy"/>): sunk, taken by prize crews and scattered add up
+    /// to the hulls lost every other screen gives.</summary>
+    public static string Tally(BattleRecord rec, string viewer)
+    {
+        string foe = rec.AttackerId == viewer ? rec.DefenderId : rec.AttackerId;
+        string Side(string house, string by, string whose)
+        {
+            int all = rec.LostBy(house), gone = rec.ScatteredBy(house), taken = Math.Clamp(rec.PrizesBy(by), 0, all - gone), sunk = all - taken - gone;
+            if (all == 0) return $"none of {whose} lost";
+            var parts = new List<string>();
+            if (sunk > 0) parts.Add($"{sunk} sunk"); if (taken > 0) parts.Add($"{taken} taken"); if (gone > 0) parts.Add($"{gone} scattered");
+            int sp = parts[0].IndexOf(' ');
+            parts[0] = parts[0][..sp] + $" of {whose}" + parts[0][sp..];
+            return string.Join(", ", parts);
+        }
+        string theirs = Side(foe, viewer, "theirs"), yours = Side(viewer, foe, "yours");
+        return rec.WinnerId == viewer ? theirs + "; " + yours : yours + "; " + theirs;
+    }
+
+    /// <summary>The battle in one line under the final strip (round 2, G-01: "the result itself is a long scroll of text with no summary"):
+    /// "You hold the field: 3 of theirs sunk, 1 taken; none of yours lost".</summary>
+    public static string Summary(BattleRecord rec, string viewer) => Head(rec, viewer) + ": " + Tally(rec, viewer);
+
+    /// <summary>The hull of the beaten side left burning after the third round (G-08), in a sentence from the viewer's side, or "".</summary>
+    public static string Burning(BattleRecord rec, string viewer) =>
+        rec.LeftBehind.Length == 0 ? "" : rec.WinnerId == viewer ? $"The {rec.LeftBehind} of theirs, burning, could not get away as their line gave way, and was lost."
+        : $"The {rec.LeftBehind}, burning, could not get away as your line gave way, and was lost.";
 }

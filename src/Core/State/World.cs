@@ -177,6 +177,10 @@ public sealed class World
     /// <summary>The battles of the player's house joined as the year turned and not yet fought out (docs/MILITARY.md, "A battle in three
     /// rounds"): each waits for the head to play it round by round, or is fought by the admiral before the year's end.</summary>
     public List<JoinedBattle> Joined { get; set; } = new();
+    /// <summary>The names of every fleet's hulls, by fleet (round 2, G-05: a hull keeps its name for life, and no two afloat share one), and
+    /// the names lost in battle (not given again for twenty years, and never by the house that lost them). Systems/HullBook keeps both.</summary>
+    public Dictionary<string, HullRoll> HullRolls { get; set; } = new();
+    public List<LostHull> HullsLost { get; set; } = new();
     /// <summary>The rulings of the courts that touched the player's house, newest last (docs/PLAYTHROUGH.md 12).</summary>
     public List<JudgmentRecord> Judgments { get; set; } = new();
     /// <summary>The charges another house has brought against one of the player's house that wait a year to be heard

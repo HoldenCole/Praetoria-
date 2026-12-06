@@ -144,7 +144,12 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
       sides: [...v.querySelectorAll('[data-side]')].map(s => ({ side: s.dataset.side, who: s.querySelector('.bt-who')?.innerText.replace(/\s+/g, ' ') || '', face: !!(s.firstElementChild && !s.firstElementChild.classList.contains('bt-who')), hulls: +(s.querySelector('[data-hulls]')?.dataset.hulls ?? -1), of: +(s.querySelector('[data-hulls]')?.dataset.of ?? -1) })),
       read: q('[data-read]') ? { tactic: q('[data-read]').dataset.read, inTen: +q('[data-read]').dataset.readIn, text: q('[data-read]').innerText.replace(/\s*i$/, '').trim() } : null,
       cards: [...v.querySelectorAll('[data-tactic]')].map(c => ({ id: c.dataset.tactic, spent: c.dataset.spent === '1', locked: c.getAttribute('aria-disabled') === 'true', tip: c.title })),
-      round: q('[data-round]') ? { n: +q('[data-round]').dataset.round, shown: [...v.querySelectorAll('.bt-face[data-shown]')].map(f => f.dataset.shown), text: q('[data-round]').innerText.replace(/\s+/g, ' ') } : null,
+      // the last round: under the hand while the battle is on, the last of the result's rounds once it is over; its text with the sums,
+      // folded or not (round 2, G-09)
+      round: (() => { const el = q('[data-round]') || [...v.querySelectorAll('[data-round-log]')].pop(); return el ? { n: +(el.dataset.round || el.dataset.roundLog), shown: [...el.querySelectorAll('[data-shown]')].map(f => f.dataset.shown), text: el.textContent.replace(/\s+/g, ' ') } : null; })(),
+      // the field (round 2, G-01): its height, and each hull's state and silhouette
+      field: q('[data-field]') ? { h: Math.round(q('[data-field]').getBoundingClientRect().height), hulls: [...v.querySelectorAll('[data-hull]')].map(e => ({ row: e.closest('[data-row]')?.dataset.row, state: e.dataset.state, drawn: !!e.querySelector('path.hb') })) } : null,
+      tally: q('[data-tally]') ? q('[data-tally]').closest('h3').textContent.replace(/\s+/g, ' ').trim() : '',
       note: [...v.querySelectorAll('.bt-note')].map(e => e.textContent).join(' '),
       result: q('[data-result]') ? { r: q('[data-result]').dataset.result, text: q('[data-result]').innerText.replace(/\s+/g, ' '), log: v.querySelectorAll('.bt-log li').length } : null,
       leave: !!q('[data-battle-leave]'),
@@ -156,7 +161,10 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   check(/^Battle at /.test(s.title) && s.kicker === 'Round 1 of 3' && !s.over, `its head: "${s.title}", "${s.kicker}"`);
   check(s.sides.length === 2 && s.sides.every(x => x.face && x.hulls === x.of && x.of > 0), `both sides with a face and a full hull bar: ${s.sides.map(x => `${x.side} ${x.hulls} of ${x.of}`).join(', ')}`);
   check(s.sides.every(x => /tactics \d+|No admiral aboard/.test(x.who)), `both commanders with their tactics: ${s.sides.map(x => '"' + x.who.slice(0, 80) + '"').join(', ')}`);
-  check(s.read && /^Their admiral favours (the press|the line|skirmish|boarding|torpedoes|withdrawing) \(about \d+ in 10\)\.?$/.test(s.read.text), `the read: "${s.read && s.read.text}"`);
+  const CARD = '(the press|the line|skirmish|boarding|torpedoes|withdrawing)';   // "favours" only of a settled habit (round 2, G-06)
+  check(s.read && new RegExp(`^Their (admiral|captains) (favours? ${CARD} \\(about \\d+ in 10\\)|ha(s|ve) no settled habit: (${CARD} at most|perhaps ${CARD}), about \\d+ in 10)\\.?$`).test(s.read.text), `the read: "${s.read && s.read.text}"`);
+  check(s.field && s.field.hulls.length === s.sides.reduce((a, x) => a + x.of, 0) && s.field.hulls.every(x => x.drawn && x.state === 'afloat'), `the field: one silhouette a hull, all afloat (${s.field && s.field.hulls.length})`);
+  const fieldH = s.field ? s.field.h : 0;
   check(s.cards.length === 6 && ['press', 'line', 'skirmish', 'withdraw'].every(t => s.cards.some(c => c.id === t && !c.locked)), `the hand: ${s.cards.map(c => c.id + (c.locked ? ' (locked)' : '')).join(', ')}`);
   check(s.cards.filter(c => c.locked).every(c => /Not now: /.test(c.tip)), 'a card that cannot be played says why on it');
   check(s.cards.find(c => c.id === 'torpedoes')?.tip.includes('Skirmish beats it'), 'the torpedoes card names its counter');
@@ -171,7 +179,10 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
     const read = s.read?.tactic; const before = s.sides.map(x => x.hulls);
     await page.$eval(`.box-veil[data-battle] [data-tactic="${card}"]`, b => b.click());
     await page.waitForFunction(r => document.querySelector('[data-round]')?.dataset.round == r || !!document.querySelector('[data-result]'), r).catch(() => {});
+    if (r === 1) { await page.waitForTimeout(650); await shot('battle-fire'); }   // the round in play: the fire crossing, the hits flashing
+    await page.waitForTimeout(1800);
     s = await st(); if (!s) { check(false, `the window stays open after round ${r}`); break; }
+    check(s.field && Math.abs(s.field.h - fieldH) <= 1 && s.field.hulls.length >= s.sides.reduce((a, x) => a + x.of, 0), `round ${r}: the field keeps the height of round 0 (${fieldH}px, now ${s.field && s.field.h}px), every hull still drawn`);
     rounds++;
     check(s.round && s.round.n === r && s.round.shown.length === 2 && s.round.shown[0] === card, `round ${r}: both cards turned over (${s.round && s.round.shown.join(' against ')})`);
     check(s.round && /The edge was (yours|theirs)|Neither had the edge/.test(s.round.text) && /Dice: yours ×\d\.\d\d, theirs ×\d\.\d\d/.test(s.round.text) && /You lost .+ They lost /.test(s.round.text), `round ${r}: the edge, the dice and the losses: "${s.round && s.round.text.slice(0, 220)}"`);
@@ -185,6 +196,8 @@ const ONCE = ['line', 'skirmish', 'boarding', 'torpedoes'];
   if (s && !s.over) { await page.$eval('[data-battle-leave]', b => b.click()); await page.waitForSelector('[data-result]').catch(() => {}); s = await st(); }
   check(s && s.over && s.kicker === 'The result' && s.result, `the result: ${s && s.result ? `"${s.result.text.slice(0, 200)}"` : 'none'}`);
   if (s && s.result) check(s.result.log >= rounds && s.result.log <= 3, `the result lists the rounds (${s.result.log})`);
+  if (s && s.result) check(/^(You hold the field|You withdrew|The day is theirs): (none|\d+) of (yours|theirs) /.test(s.tally), `the result in one line: "${s.tally}"`);
+  if (s && s.field) check(s.field.hulls.every(x => x.drawn) && !s.field.hulls.some(x => x.state === 'lost'), `the final strip: wrecks where they lay, survivors bright (${[...new Set(s.field.hulls.map(x => x.state))].join(', ')})`);
   await shot('battle-result');
   await page.$eval('[data-battle-close]', b => b.click());
   // (another battle may be joined the same year, elsewhere: only this one must be gone)

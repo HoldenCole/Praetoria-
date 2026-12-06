@@ -1,14 +1,20 @@
 @inject GameClient G
-@* The battle window (docs/MILITARY.md, "A battle in three rounds" and "The battle as a scene"): a battle the player's fleets have joined,
-   fought round by round. Both commanders' faces with their tactics, each side's hulls as a bar, and above the cards the field itself: the
-   two lines facing each other, one mark a hull sized by its class (a corvette small, a cruiser larger, a carrier or a battleship larger
-   still) in the houses' colours. When a round is fought, fire crosses between the lines, the hulls lost burst and stay struck out, a hull
-   hit and still fighting flashes, and at the end what scattered slides off the edge: under two seconds, and a click on the field skips it
-   (the war gamer's wish 1: "the single change that turns a form into a battle"). The staff's chance stands before the first card, its
-   working on hover (W-5). Each round says in prose what the cards did and who was lost by name, and how the blows became the hulls sunk,
-   the rule on hover (W-4). The read of the other admiral, the hand of tactics as cards (one played once is marked so). At the end, the
-   result: one count of hulls lost, sunk and scattered (W-3); a withdrawal with nothing lost is its own result (W-25); prizes and plunder
-   (W-21). "Leave it to the admiral" fights the rest at once. A round is final, and the window says so.
+@inject IJSRuntime JS
+@* The battle window (docs/MILITARY.md, "A battle in three rounds", "The battle as a scene" and "The battle to look at"): a battle the
+   player's fleets have joined, fought round by round. Both commanders' faces with their tactics, each side's hulls as a bar, and under
+   them the field itself (round 2, G-01): the two lines of battle passing each other, theirs above facing left and yours below facing
+   right, one side-on silhouette a hull (HullShapes: a corvette small, a cruiser with its tower, a carrier with its deck, a battleship
+   twice a corvette) in the houses' colours with a light rim. The rows keep the height of round 0 to the end: a hull lost stays where it
+   lay as a dark wreck, smaller. When a round is fought it plays out in about two seconds: fire from the side whose card won (heavier) and
+   from the other (lighter), the hulls hit flash, the sunk burst and fade to wrecks, a prize turns to its captor's colour and crosses to
+   its row; at the end a hull left burning goes and what scattered sails off the field. A click on the field skips it, and with reduced
+   motion the end stands at once. The staff's chance is a read: "about 55 in 100: 45 if he keeps the line, 65 if he presses", its
+   working on hover (W-5). The read of the other admiral, then the hand of tactics as cards (one played once is marked so), and under it
+   what the last round did: the cards turned, the prose with the hulls by name, the edge and the losses, and the sums folded under "The
+   sums" (G-09: the reader wants the prose, the war gamer the sums; "Show the sums" at the foot opens them all, and is remembered). At
+   the end, the final strip and the result in one line ("You hold the field: 3 of theirs sunk, 1 taken; none of yours lost"), where the
+   beaten went (G-10, G-11), the hulls by name, then each round's prose with its sums folded. "Leave it to the admiral" fights the rest
+   at once. A round is final, and the window says so.
    The scripts know it by .overlay[data-battle], its cards by [data-tactic], the bars by [data-hulls], the read by [data-read], the last
    round by [data-round], the field by [data-field], each hull by [data-hull], the chance by [data-chance] and the end by [data-result]. *@
 @{
@@ -19,12 +25,13 @@
 @if (_b is { } b && b.Involves(mine))
 {
     var us = b.Side(mine); var them = b.Other(mine); bool att = b.Attacker.HouseId == mine;
-    var rec = live == null ? w.Battles.LastOrDefault(r => r.SystemId == b.SystemId && r.Involves(mine) && r.Turn == b.Turn + 1) : null;
+    // a battle left unfought waits a year (G-03), so its record may be dated a year later than the year after it was joined
+    var rec = live == null ? w.Battles.LastOrDefault(r => r.SystemId == b.SystemId && r.Involves(mine) && r.Turn >= b.Turn + 1) : null;
     var last = b.Rounds.LastOrDefault();
     var words = fs.Classes.Words;
-    string foe = w.House(them.HouseId)?.Name ?? them.HouseId;
     string kicker = live != null ? $"Round {b.Rounds.Count + 1} of {JoinedBattle.RoundCount}" : "The result";
-    int chance = att ? b.Chance : 100 - b.Chance;
+    int staff = att ? b.Chance : 100 - b.Chance;
+    var foeAdmiral = !them.Unled && them.CommanderId.Length > 0 ? w.Char(them.CommanderId) : null;
     if (_seenRounds != b.Rounds.Count + (live == null ? 100 : 0)) { _seenRounds = b.Rounds.Count + (live == null ? 100 : 0); _skip = false; }
     <Box data-battle="@b.Id" data-battle-over="@(live == null ? "1" : "0")" BoxClass="battle-box" Glyph="crossed-sabres" Kicker="@kicker" Title="@("Battle at " + b.Place)" Width="min(58rem, calc(100vw - 2rem))" OnClose="Close">
         <ChildContent>
@@ -33,44 +40,20 @@
                 <span class="bt-vs" aria-hidden="true">against</span>
                 @Side(them, false, rec)
             </div>
-            @Field(b, us, them, att, last, rec, words)
+            @Field(b, us, them, att, last, rec)
             @if (b.Rounds.Count == 0)
             {
                 string place = BattleProse.Field(w, words, b.SystemId, b.Id);
                 @if (place.Length > 0) { <p class="bt-scene" data-scene="field">@place</p> }
             }
-            @if (live != null || rec != null)
-            {
-                <p class="bt-chance" data-chance="@chance">The staff @(live != null ? "gives" : "gave") you <b>@chance in 100</b> of holding the field.<span class="ui-info" title="@string.Join("\n", (rec != null && rec.ChanceWhy.Length > 0 ? rec.ChanceWhy.Split('\n').ToList() : FleetSystem.ChanceWorking(w, b, mine)))" tabindex="0" aria-label="How the staff reckons it">i</span></p>
-            }
-            @if (last != null)
-            {
-                string ours = att ? last.AttackerTactic : last.DefenderTactic, theirs = att ? last.DefenderTactic : last.AttackerTactic;
-                int edge = att ? last.Edge : -last.Edge; int lostUs = att ? last.AttackerLost : last.DefenderLost, lostThem = att ? last.DefenderLost : last.AttackerLost;
-                int diceUs = att ? last.AttackerDice : last.DefenderDice, diceThem = att ? last.DefenderDice : last.AttackerDice;
-                int before = b.Rounds.Count - 1;
-                int usBefore = b.Rounds.Take(before).Sum(r => att ? r.AttackerLost : r.DefenderLost), themBefore = b.Rounds.Take(before).Sum(r => att ? r.DefenderLost : r.AttackerLost);
-                var prev = before > 0 ? b.Rounds[before - 1] : null;
-                <div class="bt-round" data-round="@last.N">
-                    <div class="bt-turned">
-                        <span class="bt-face mine @(edge > 0 ? "edge" : "")" data-shown="@ours"><Icon Name="@Glyph(ours)" Tone="brass" Size="20" /><b>@BattleTactics.Card(ours).Name</b><small>yours</small></span>
-                        <span class="bt-vs small">round @last.N</span>
-                        <span class="bt-face theirs @(edge < 0 ? "edge" : "")" data-shown="@theirs"><Icon Name="@Glyph(theirs)" Tone="ivory" Size="20" /><b>@BattleTactics.Card(theirs).Name</b><small>theirs</small></span>
-                    </div>
-                    <p class="bt-scene" data-scene="round">@BattleProse.Round(words, b.Id, last, att, us.Names, them.Names, usBefore, themBefore)</p>
-                    <p class="bt-said">@EdgeSays(ours, theirs, edge) Dice: yours @Dice(diceUs), theirs @Dice(diceThem).</p>
-                    <p class="bt-blows" data-blows="1">
-                        <span>@BattleProse.Blow(true, att ? last.AttackerBlow : last.DefenderBlow, theirs, att ? last.DefenderStruck : last.AttackerStruck, prev == null ? 0 : att ? prev.DefenderDamage : prev.AttackerDamage, lostThem, att ? last.DefenderHullWeight : last.AttackerHullWeight, att ? last.DefenderDamage : last.AttackerDamage)</span>
-                        <span>@BattleProse.Blow(false, att ? last.DefenderBlow : last.AttackerBlow, ours, att ? last.AttackerStruck : last.DefenderStruck, prev == null ? 0 : att ? prev.AttackerDamage : prev.DefenderDamage, lostUs, att ? last.AttackerHullWeight : last.DefenderHullWeight, att ? last.AttackerDamage : last.DefenderDamage)</span>
-                        <span class="ui-info" title="@BattleProse.Rule" tabindex="0" aria-label="How blows become hulls lost">i</span>
-                    </p>
-                    <p class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (last.Prizes > 0) { <span> Prize crews took @Counted.Hulls(last.Prizes).</span> }</p>
-                    @if (last.Fell.Length > 0) { <p class="bt-fell">@last.Fell</p> }
-                </div>
-            }
             @if (live != null)
             {
-                var read = fs.ReadOf(w, b, mine); var hand = fs.Hand(w, us);
+                var span = fs.SpanOf(w, b, mine); string by = BattleProse.SpanBy(span, foeAdmiral);
+                <p class="bt-chance" data-chance="@span.About">
+                    <span>The staff gives you <b>about @span.About in 100</b> of holding the field@(by.Length > 0 ? ": " + by : "").</span>
+                    <span class="ui-info" title="@string.Join("\n", FleetSystem.ChanceWorking(w, b, mine))" tabindex="0" aria-label="How the staff reckons it">i</span>
+                </p>
+                var read = fs.ReadOf(w, b, mine);
                 <p class="bt-read" data-read="@read.Tactic" data-read-in="@read.InTen"><Icon Name="spyglass" Tone="brass" Size="16" />@read.Says.<span class="ui-info" title="@string.Join("\n", read.Why.Select(x => x + "."))" tabindex="0" aria-label="Why">i</span></p>
                 <div class="bt-hand">
                     @foreach (var card in BattleTactics.Cards)
@@ -81,36 +64,53 @@
                     }
                 </div>
                 <p class="bt-note">A round played is final: Undo does not take it back, nor what was done before it this year.</p>
+                @if (last != null)
+                {
+                    <div class="bt-round" data-round="@last.N">
+                        @Turned(last, att)
+                        @Account(b.Id, b.Rounds, b.Rounds.Count - 1, att, us.Names, them.Names, words)
+                    </div>
+                }
             }
             else if (rec != null)
             {
                 string result = rec.ResultFor(mine); bool won = result == "won";
-                var sunkUs = rec.SunkNames(mine); var sunkThem = rec.SunkNames(them.HouseId);
+                var takenUs = BattleProse.TakenFrom(rec.Rounds, att, rec.PrizesBy(them.HouseId)); var takenThem = BattleProse.TakenFrom(rec.Rounds, !att, rec.PrizesBy(mine));
+                var lostUs = (att ? rec.AttackerNames : rec.DefenderNames).Take(rec.SunkBy(mine)).ToList(); var lostThem = (att ? rec.DefenderNames : rec.AttackerNames).Take(rec.SunkBy(them.HouseId)).ToList();
+                List<string> Named(List<string> names, List<int> taken, bool keep) => names.Where((x, i) => x.Length > 0 && taken.Contains(i) == keep).ToList();
+                string back = BattleProse.FallBack(rec, mine), burning = BattleProse.Burning(rec, mine);
                 <div class="bt-result @(won ? "good" : result == "withdrew" ? "even" : "bad")" data-result="@result">
-                    <h3>@(won ? "You hold the field" : result == "withdrew" ? $"Withdrawn at {b.Place}" : "The day is theirs")</h3>
-                    @if (result == "withdrew") { <p>You drew off in round @rec.Rounds.Count, and nothing was lost.@(rec.LostBy(them.HouseId) > 0 ? $" They lost {rec.LostSays(them.HouseId)}." : "")</p> }
-                    else { <p data-lost-ours="@rec.LostBy(mine)" data-lost-theirs="@rec.LostBy(them.HouseId)">Hulls lost: yours @rec.LostSays(mine), @Counted.Whose(foe) @rec.LostSays(them.HouseId).@(won || us.Left == 0 ? "" : rec.Scattered > 0 ? " What was left had no port to run to, and scattered." : $" The {Counted.Hulls(us.Left)} left to you {(us.Left == 1 ? "falls" : "fall")} back.")</p> }
+                    <h3 class="bt-head">@BattleProse.Head(rec, mine)<span class="bt-tally" data-tally="1" data-lost-ours="@rec.LostBy(mine)" data-lost-theirs="@rec.LostBy(them.HouseId)">: @BattleProse.Tally(rec, mine).</span></h3>
+                    @if (burning.Length > 0) { <p class="bt-burning">@burning</p> }
+                    @if (back.Length > 0) { <p class="bt-back" data-fell-back="@(rec.FellBackTo.Length > 0 ? rec.FellBackTo : rec.Sheltered.Length > 0 ? "shelter" : "scattered")">@back</p> }
+                    @foreach (var n in rec.Notes.Where(n => n.StartsWith("The weaker side won", StringComparison.Ordinal) || n.StartsWith("The battle waited", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
+                    @{ var sunkUs = Named(lostUs, takenUs, false); var boardedUs = Named(lostUs, takenUs, true); var sunkThem = Named(lostThem, takenThem, false); var boardedThem = Named(lostThem, takenThem, true); }
                     @if (sunkUs.Count > 0) { <p class="bt-names">Lost from your line: @BattleProse.Hulls(sunkUs).</p> }
+                    @if (boardedUs.Count > 0) { <p class="bt-names">Taken by their prize crews: @BattleProse.Hulls(boardedUs).</p> }
                     @if (sunkThem.Count > 0) { <p class="bt-names">Sunk from theirs: @BattleProse.Hulls(sunkThem).</p> }
-                    @{ string spoils = ReportFacts.Spoils(rec, mine).Trim(); }
-                    @if (spoils.Length > 0) { <p class="bt-spoils" data-spoils="1">@spoils</p> }
+                    @if (boardedThem.Count > 0) { <p class="bt-names">Taken by your prize crews: @BattleProse.Hulls(boardedThem).</p> }
+                    @if (won && rec.Plunder > 0) { <p class="bt-spoils" data-spoils="1">Plunder from the wreck: @Money.Credits(rec.Plunder).</p> }
                     <ol class="bt-log">
-                        @{ int ub = 0, tb = 0; }
-                        @foreach (var r in rec.Rounds)
+                        @for (int k = 0; k < rec.Rounds.Count; k++)
                         {
-                            string o = att ? r.AttackerTactic : r.DefenderTactic, t = att ? r.DefenderTactic : r.AttackerTactic;
-                            int lu = att ? r.AttackerLost : r.DefenderLost, lt = att ? r.DefenderLost : r.AttackerLost;
-                            <li>Your @FleetSystem.Played(o) against their @FleetSystem.Played(t): you lost @lu, they lost @lt@(r.Fell.Length > 0 ? ". " + r.Fell.TrimEnd('.') : ""). <span class="bt-scene">@BattleProse.Round(words, b.Id, r, att, att ? rec.AttackerNames : rec.DefenderNames, att ? rec.DefenderNames : rec.AttackerNames, ub, tb)</span></li>
-                            ub += lu; tb += lt;
+                            var r = rec.Rounds[k];
+                            <li data-round-log="@r.N">@Account(b.Id, rec.Rounds, k, att, att ? rec.AttackerNames : rec.DefenderNames, att ? rec.DefenderNames : rec.AttackerNames, words, head: true)</li>
                         }
                     </ol>
-                    @foreach (var n in rec.Notes.Where(n => n.Contains("withdrew") || n.Contains("break off") || n.Contains("weaker side") || n.Contains("scattered") || n.StartsWith("The exchange was", StringComparison.Ordinal))) { <p class="bt-note">@(n).</p> }
+                    <details class="bt-sums" open="@_sums" data-sums="battle">
+                        <summary>The sums of the battle</summary>
+                        <p>Before a shot was fired the staff gave you about @staff in 100 of holding the field.</p>
+                        @if (rec.ChanceWhy.Length > 0) { <ul class="bt-working">@foreach (var l in rec.ChanceWhy.Split('\n')) { <li>@l</li> }</ul> }
+                        @foreach (var n in rec.Notes.Where(n => n.StartsWith("The exchange was", StringComparison.Ordinal))) { <p>@(n).</p> }
+                        <p class="bt-rule">@BattleProse.Rule</p>
+                    </details>
                 </div>
             }
         </ChildContent>
         <Foot>
+            <Check Class="bt-sums-all" Label="Show the sums" Value="@_sums" Tip="Open the working under every round: the dice, each side's fire and the damage it did. Remembered." OnChange="SetSums" />
             @if (live != null) { <button class="btn" data-battle-leave="1" title="The admiral fights the rounds that are left, at once" @onclick="Leave">Leave it to the admiral</button> }
-            <button class="btn primary" data-battle-close="1" title="@(live != null ? "The battle waits: an unfought battle is fought by the admiral as the year ends" : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
+            <button class="btn primary" data-battle-close="1" title="@(live != null ? Later(b, mine) : "")" @onclick="Close">@(live != null ? "Fight on later" : "Close")</button>
         </Foot>
     </Box>
 }
@@ -122,6 +122,31 @@
     /// <summary>The round the field last played out, and whether the player skipped its play (a click on the field).</summary>
     private int _seenRounds = -1;
     private bool _skip;
+    /// <summary>"Show the sums": every round's working open (G-09), remembered in the browser.</summary>
+    private bool _sums;
+    private const string SumsKey = "praetoria.battle.sums";
+    /// <summary>The field, brought into view when a card is played (the war gamer never saw a round play: the field was above the fold
+    /// while the cards were clicked, G-01).</summary>
+    private ElementReference _field;
+    private bool _show;
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first) { try { if (await JS.InvokeAsync<string?>("localStorage.getItem", SumsKey) == "1") { _sums = true; StateHasChanged(); } } catch { } }
+        if (_show) { _show = false; try { await JS.InvokeVoidAsync("praetoriaShell.show", _field); } catch { } }
+    }
+    private async Task SetSums(bool on)
+    {
+        _sums = on;
+        try { await JS.InvokeVoidAsync("localStorage.setItem", SumsKey, on ? "1" : "0"); } catch { }
+    }
+
+    /// <summary>What "Fight on later" does, on its hover (G-03): a battle of the player's own left unfought waits through the turn of the year
+    /// once; carried once already, or not the player's to fight by hand, the admiral fights it as the year ends.</summary>
+    private static string Later(JoinedBattle b, string mine) =>
+        b.Carried ? "The battle waits. It has waited a year already: left unfought again, the admiral fights it as this year ends."
+        : b.HandOf == mine ? "The battle waits. Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the admiral fights it."
+        : "The battle waits. Left unfought, the admiral fights it as the year ends.";
 
     private RenderFragment Side(BattleSide s, bool ours, BattleRecord? rec) => __builder =>
     {
@@ -141,73 +166,185 @@
         </div>
     };
 
-    /// <summary>The field: the two lines facing each other, theirs above and yours below, one mark a hull in the order they are lost (the
-    /// first to go at the front), and the last round played out between them.</summary>
-    private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec, BattleWords words) => __builder =>
+    /// <summary>The two cards of a round, turned over.</summary>
+    private RenderFragment Turned(BattleRound r, bool att) => __builder =>
+    {
+        string ours = att ? r.AttackerTactic : r.DefenderTactic, theirs = att ? r.DefenderTactic : r.AttackerTactic; int edge = att ? r.Edge : -r.Edge;
+        <div class="bt-turned">
+            <span class="bt-face mine @(edge > 0 ? "edge" : "")" data-shown="@ours"><Icon Name="@Glyph(ours)" Tone="brass" Size="20" /><b>@BattleTactics.Card(ours).Name</b><small>yours</small></span>
+            <span class="bt-vs small">round @r.N</span>
+            <span class="bt-face theirs @(edge < 0 ? "edge" : "")" data-shown="@theirs"><Icon Name="@Glyph(theirs)" Tone="ivory" Size="20" /><b>@BattleTactics.Card(theirs).Name</b><small>theirs</small></span>
+        </div>
+    };
+
+    /// <summary>A round told: the prose (the cards, the hulls by name), the edge and the losses, and the sums folded under it: the dice, each
+    /// side's fire and the damage it did (G-09). With <paramref name="head"/>, a line naming the round and the cards first (the result's log).</summary>
+    private RenderFragment Account(string battleId, IReadOnlyList<BattleRound> rounds, int k, bool att, IReadOnlyList<string> myNames, IReadOnlyList<string> theirNames, BattleWords words, bool head = false) => __builder =>
+    {
+        var r = rounds[k]; var prev = k > 0 ? rounds[k - 1] : null;
+        string ours = att ? r.AttackerTactic : r.DefenderTactic, theirs = att ? r.DefenderTactic : r.AttackerTactic;
+        int edge = att ? r.Edge : -r.Edge; int lostUs = att ? r.AttackerLost : r.DefenderLost, lostThem = att ? r.DefenderLost : r.AttackerLost;
+        int usBefore = rounds.Take(k).Sum(x => att ? x.AttackerLost : x.DefenderLost), themBefore = rounds.Take(k).Sum(x => att ? x.DefenderLost : x.AttackerLost);
+        double carriedUs = prev == null ? 0 : att ? prev.AttackerDamage : prev.DefenderDamage, carriedThem = prev == null ? 0 : att ? prev.DefenderDamage : prev.AttackerDamage;
+        int prizesUs = att ? r.AttackerPrizes : r.DefenderPrizes, prizesThem = att ? r.DefenderPrizes : r.AttackerPrizes;
+        if (head) { <p class="bt-log-head"><b>Round @r.N.</b> Your <span data-shown="@ours">@FleetSystem.Played(ours)</span> against their <span data-shown="@theirs">@FleetSystem.Played(theirs)</span>.</p> }
+        <p class="bt-scene" data-scene="round">@BattleProse.Round(words, battleId, r, att, myNames, theirNames, usBefore, themBefore, carriedUs, carriedThem)</p>
+        <p class="bt-said">@EdgeSays(ours, theirs, edge)
+            <span class="bt-lost"><span class="@(lostUs > 0 ? "bad" : "")">You lost @(lostUs == 0 ? "no hull" : Counted.Hulls(lostUs)).</span> <span class="@(lostThem > 0 ? "good" : "")">They lost @(lostThem == 0 ? "no hull" : Counted.Hulls(lostThem)).</span>@if (prizesUs > 0) { <span> Your prize crews took @Counted.Hulls(prizesUs) of theirs.</span> }@if (prizesThem > 0) { <span> Their prize crews took @Counted.Hulls(prizesThem) of yours.</span> }</span>
+        </p>
+        @if (r.Fell.Length > 0) { <p class="bt-fell">@r.Fell</p> }
+        <details class="bt-sums" open="@_sums" data-sums="@r.N">
+            <summary>The sums</summary>
+            <p>Dice: yours @Dice(att ? r.AttackerDice : r.DefenderDice), theirs @Dice(att ? r.DefenderDice : r.AttackerDice).</p>
+            <p class="bt-blows" data-blows="1">
+                <span>@BattleProse.Blow(true, att ? r.AttackerBlow : r.DefenderBlow, theirs, att ? r.DefenderStruck : r.AttackerStruck, carriedThem, lostThem, att ? r.DefenderHullWeight : r.AttackerHullWeight, att ? r.DefenderDamage : r.AttackerDamage)</span>
+                <span>@BattleProse.Blow(false, att ? r.DefenderBlow : r.AttackerBlow, ours, att ? r.AttackerStruck : r.DefenderStruck, carriedUs, lostUs, att ? r.AttackerHullWeight : r.DefenderHullWeight, att ? r.AttackerDamage : r.DefenderDamage)</span>
+                <span class="ui-info" title="@BattleProse.Rule" tabindex="0" aria-label="How fire becomes damage, and damage hulls lost">i</span>
+            </p>
+        </details>
+    };
+
+    /// <summary>The field (G-01): the two lines facing each other, theirs above and yours below, one silhouette a hull in the order they are
+    /// lost (the first to go at the front of its line), laid out by <see cref="FieldLayout"/>, and the last round played out between them.</summary>
+    private RenderFragment Field(JoinedBattle b, BattleSide us, BattleSide them, bool att, BattleRound? last, BattleRecord? rec) => __builder =>
     {
         var w = G.World!;
         string accentUs = w.House(us.HouseId)?.AccentColor ?? "#c9a24a", accentThem = w.House(them.HouseId)?.AccentColor ?? "#b8452f";
         int n = b.Rounds.Count;
+        var takenUs = BattleProse.TakenFrom(b.Rounds, att, rec?.PrizesBy(them.HouseId) ?? int.MaxValue);
+        var takenThem = BattleProse.TakenFrom(b.Rounds, !att, rec?.PrizesBy(us.HouseId) ?? int.MaxValue);
+        var lay = new FieldLayout(Classes(us), Classes(them), takenThem.Select(them.ClassAt).ToList(), takenUs.Select(us.ClassAt).ToList(), us.CanBoard ? 1 : 0, them.CanBoard ? 1 : 0);
         int lostUsNow = last == null ? 0 : att ? last.AttackerLost : last.DefenderLost, lostThemNow = last == null ? 0 : att ? last.DefenderLost : last.AttackerLost;
         bool hitUs = last != null && (att ? last.AttackerDamage : last.DefenderDamage) > 0, hitThem = last != null && (att ? last.DefenderDamage : last.AttackerDamage) > 0;
-        int scatUs = rec?.ScatteredBy(us.HouseId) ?? 0, scatThem = rec?.ScatteredBy(them.HouseId) ?? 0;
-        double blowUs = last == null ? 0 : att ? last.AttackerBlow : last.DefenderBlow, blowThem = last == null ? 0 : att ? last.DefenderBlow : last.AttackerBlow;
-        <div class="bt-field @(_skip ? "skip" : "") @(last == null ? "calm" : "")" @key="@("field:" + n + (rec != null ? ":end" : ""))" data-field="@n" title="@(last != null ? "Click to skip" : "")" @onclick="() => _skip = true"
-             style="@($"--us:{accentUs};--them:{accentThem}")">
-            @Row(them, false, lostThemNow, hitThem, scatThem)
-            <svg class="bt-fire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                @if (last != null)
+        int edge = last == null ? 0 : att ? last.Edge : -last.Edge;
+        var shots = new List<Shot>();
+        if (last != null)
+        {
+            double blowUs = att ? last.AttackerBlow : last.DefenderBlow, blowThem = att ? last.DefenderBlow : last.AttackerBlow;
+            shots.AddRange(Fire($"{b.Id}:{n}:us", lay.Ours, us.Hulls, us.Lost - lostUsNow, lay.Theirs, them.Hulls, them.Lost - lostThemNow, lostThemNow, hitThem, blowUs,
+                edge > 0 ? "heavy" : edge < 0 ? "light" : "even", edge < 0 ? 0.4 : 0.05, up: true, "us"));
+            shots.AddRange(Fire($"{b.Id}:{n}:them", lay.Theirs, them.Hulls, them.Lost - lostThemNow, lay.Ours, us.Hulls, us.Lost - lostUsNow, lostUsNow, hitUs, blowThem,
+                edge < 0 ? "heavy" : edge > 0 ? "light" : "even", edge > 0 ? 0.4 : edge < 0 ? 0.05 : 0.2, up: false, "them"));
+        }
+        string style = $"--us:{accentUs};--them:{accentThem};aspect-ratio:100 / {HullShapes.F(lay.Height)}";
+        <div class="bt-field @(_skip ? "skip" : "") @(last == null ? "calm" : "")" @key="@("field:" + n + (rec != null ? ":end" : ""))" @ref="_field" data-field="@n" data-scale="@HullShapes.F(lay.Scale)"
+             title="@(last != null ? "Click to skip" : "")" @onclick="() => _skip = true" style="@style">
+            <svg class="bt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                <defs><linearGradient id="bt-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".5" /></linearGradient></defs>
+            </svg>
+            <div class="bt-row theirs" data-row="theirs">@Hulls(them, us, false, lay, takenThem, takenUs, lostThemNow, lostUsNow, hitThem, rec)</div>
+            <div class="bt-row mine" data-row="ours">@Hulls(us, them, true, lay, takenUs, takenThem, lostUsNow, lostThemNow, hitUs, rec)</div>
+            <svg class="bt-fire" viewBox="0 0 100 @HullShapes.F(lay.Height)" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                @foreach (var s in shots)
                 {
-                    @foreach (var (x1, x2, k) in Shots(b.Id + ":" + n + ":us", us.Hulls, them.Hulls, us.Lost - lostUsNow, them.Lost - lostThemNow, lostThemNow, blowUs))
-                    { <line class="shot us" x1="@x1" y1="100" x2="@x2" y2="0" style="@($"--d:{k * 0.06:0.00}s")" pathLength="1" vector-effect="non-scaling-stroke" /> }
-                    @foreach (var (x1, x2, k) in Shots(b.Id + ":" + n + ":them", them.Hulls, us.Hulls, them.Lost - lostThemNow, us.Lost - lostUsNow, lostUsNow, blowThem))
-                    { <line class="shot them" x1="@x1" y1="0" x2="@x2" y2="100" style="@($"--d:{0.08 + k * 0.06:0.00}s")" pathLength="1" vector-effect="non-scaling-stroke" /> }
+                    <line class="shot @s.Side @s.Weight" x1="@HullShapes.F(s.X1)" y1="@HullShapes.F(s.Y1)" x2="@HullShapes.F(s.X2)" y2="@HullShapes.F(s.Y2)" pathLength="1" style="@($"--d:{HullShapes.F(s.Delay)}s")" />
+                    <circle class="spark @s.Side" cx="@HullShapes.F(s.X2)" cy="@HullShapes.F(s.Y2)" r="@(s.Weight == "heavy" ? "1.1" : "0.7")" style="@($"--d:{HullShapes.F(s.Delay + 0.24)}s")" />
                 }
             </svg>
-            @Row(us, true, lostUsNow, hitUs, scatUs)
         </div>
     };
 
-    private RenderFragment Row(BattleSide s, bool ours, int lostNow, bool hitNow, int scattered) => __builder =>
+    private static List<string> Classes(BattleSide s) => Enumerable.Range(0, s.Hulls).Select(s.ClassAt).ToList();
+
+    /// <summary>A row's hulls, each in its state at the round shown: afloat; hit (it flashes); sunk this round (it bursts and fades to a
+    /// wreck) or before it (a wreck); taken by the other's prize crews this round (it turns to their colour and crosses to their row) or
+    /// before it (a faint outline where it lay); at the end, left burning (G-08) or scattered (it sails off the field). Then the prizes this
+    /// side's crews took, at the rear of its row, in its colour with a broken rim.</summary>
+    private RenderFragment Hulls(BattleSide s, BattleSide other, bool ours, FieldLayout lay, List<int> takenHere, List<int> takenThere, int lostNow, int otherLostNow, bool hitNow, BattleRecord? rec) => __builder =>
     {
-        int lostBefore = s.Lost - lostNow;
-        <div class="bt-row @(ours ? "mine" : "theirs")" data-row="@(ours ? "ours" : "theirs")" style="@($"--n:{Math.Max(1, s.Hulls)}")">
-            @for (int i = 0; i < s.Hulls; i++)
+        var w = G.World!;
+        var spots = ours ? lay.Ours : lay.Theirs; var otherSpots = ours ? lay.Theirs : lay.Ours;
+        bool end = rec != null; int scattered = rec?.ScatteredBy(s.HouseId) ?? 0, lostBefore = s.Lost - lostNow, otherBefore = other.Lost - otherLostNow;
+        string me = ours ? "var(--us)" : "var(--them)", foe = ours ? "var(--them)" : "var(--us)";
+        string otherName = w.House(other.HouseId)?.Name ?? other.HouseId;
+        for (int i = 0; i < s.Hulls && i < spots.Count; i++)
+        {
+            string cls = s.ClassAt(i), name = s.NameAt(i); var spot = spots[i];
+            int k = takenHere.IndexOf(i);
+            string state = k >= 0 ? (i < lostBefore ? "gone" : "taken")
+                : i < lostBefore ? "wreck" : i < s.Lost ? "sinks"
+                : end && s.Abandoned > 0 && i == s.Lost ? "burning"
+                : end && scattered > 0 && i >= s.Lost + s.Abandoned && i < s.Lost + s.Abandoned + scattered ? "scatter"
+                : hitNow && i == s.Lost ? "hit" : "afloat";
+            bool scarred = s.Damage > 0.005 && i == s.Lost && state is "afloat" or "hit";
+            string says = state switch
             {
-                string cls = s.ClassAt(i); string name = s.NameAt(i);
-                string state = i < lostBefore ? "lost" : i < s.Lost ? "just-lost" : (hitNow && i == s.Lost) ? "hit" : (scattered > 0 && i >= s.Lost && i < s.Lost + scattered) ? "scatter" : "";
-                string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + (state is "lost" or "just-lost" ? ": lost" : state == "scatter" ? ": scattered after the battle" : state == "hit" ? ": hit, and still fighting" : "");
-                <span class="bt-hull @Size(cls) @state" data-hull="@i" data-state="@(state.Length > 0 ? state : "afloat")" title="@title" style="@($"--i:{i}")">
-                    <svg viewBox="0 0 20 40" aria-hidden="true"><path d="@Shape(cls)" /></svg>
-                </span>
-            }
-        </div>
+                "wreck" or "sinks" => ": lost", "gone" or "taken" => $": taken by {(ours ? "their" : "your")} prize crews", "burning" => ": burning, and lost as the line gave way",
+                "scatter" => ": scattered after the battle", "hit" => ": hit, and still fighting", _ => scarred ? ": damaged, and still fighting" : "",
+            };
+            string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + says;
+            string extra = state switch
+            {
+                "taken" when k >= 0 && other.Hulls + k < otherSpots.Count => Toward(spot, otherSpots[other.Hulls + k]) + $";--to:{foe}",
+                "scatter" => $";--fx:{(ours ? 900 : -900)}%",
+                _ => "",
+            };
+            if (state == "taken") { @Hull(cls, spot, lay, "gone", me, "", "", "", ghost: true) }
+            @Hull(cls, spot, lay, state + (scarred ? " scarred" : ""), me, extra, title, i.ToString(), ghost: false)
+        }
+        for (int k = 0; k < takenThere.Count && s.Hulls + k < spots.Count; k++)
+        {
+            int j = takenThere[k]; string cls = other.ClassAt(j), name = other.NameAt(j);
+            string title = (name.Length > 0 ? "The " + name : "A hull") + (cls.Length > 0 ? $", {Counted.Lower(cls)}" : "") + $", taken from {otherName} by {(ours ? "your" : "their")} prize crews";
+            bool now = j >= otherBefore;
+            @Hull(cls, spots[s.Hulls + k], lay, now ? "prize prize-new" : "prize", me, $";--fy:{(ours ? -140 : 140)}%", title, "prize-" + k, ghost: false)
+        }
     };
 
-    /// <summary>The fire of a round: a few lines from one row to the other, as many as the blow was heavy (one a point, two at least, eight at
-    /// most), aimed at the hulls it sank first and then along the line. Placed by a hash of the battle and the round: the same each time.</summary>
-    private static IEnumerable<(double x1, double x2, int k)> Shots(string seed, int fromHulls, int toHulls, int fromLost, int toLostBefore, int toLostNow, double blow)
+    /// <summary>How far a taken hull crosses to its place in the taker's row, in its own width and height (for a translate).</summary>
+    private static string Toward(FieldLayout.Spot from, FieldLayout.Spot to) =>
+        $";--tx:{HullShapes.F((to.X - from.X) / Math.Max(0.01, from.W) * 100)}%;--ty:{HullShapes.F((to.Y - from.Y) / Math.Max(0.01, from.H) * 100)}%";
+
+    /// <summary>One hull: its silhouette in its box, mirrored in the upper row, with the drive's glow at the stern, the shading over it and
+    /// the burst it makes when it goes.</summary>
+    private RenderFragment Hull(string cls, FieldLayout.Spot spot, FieldLayout lay, string state, string colour, string extra, string title, string id, bool ghost) => __builder =>
     {
-        int shots = Math.Clamp((int)Math.Round(blow), 2, 8); if (fromHulls - fromLost <= 0 || toHulls <= 0) yield break;
+        var sh = HullShapes.Of(cls); string F(double x) => HullShapes.F(x);
+        string style = $"left:{F(spot.X - spot.W / 2)}%;top:{F((spot.Y - spot.H / 2) / lay.Height * 100)}%;width:{F(spot.W)}%;height:{F(spot.H / lay.Height * 100)}%;--c:{colour}{extra}";
+        string? flip = spot.Mirror ? $"matrix(-1 0 0 1 {F(sh.Length)} 0)" : null;
+        if (ghost)
+        {
+            <span class="bt-hull ghost" aria-hidden="true" style="@style"><svg viewBox="0 0 @F(sh.Length) @F(sh.Height)"><g transform="@flip"><path class="hb" d="@sh.Path" /></g></svg></span>
+        }
+        else
+        {
+            <span class="bt-hull @state" data-hull="@id" data-state="@(state.Split(' ')[0])" data-class="@sh.Class" title="@title" style="@style">
+                <svg viewBox="0 0 @F(sh.Length) @F(sh.Height)" aria-hidden="true" focusable="false">
+                    <g transform="@flip">
+                        <ellipse class="glow" cx="0.6" cy="@F(sh.GlowY)" rx="2.8" ry="@F(sh.GlowR)" />
+                        <path class="hb" d="@sh.Path" />
+                        <path class="hs" d="@sh.Path" />
+                    </g>
+                    <circle class="boom" cx="@F(sh.Length / 2)" cy="@F(sh.Height / 2)" r="@F(sh.Height * 0.75)" />
+                </svg>
+            </span>
+        }
+    };
+
+    private readonly record struct Shot(double X1, double Y1, double X2, double Y2, double Delay, string Side, string Weight);
+
+    /// <summary>A side's fire in a round: lines from its hulls afloat to the other's, as many as the blow was heavy, more and broader from
+    /// the side whose card won (G-01: "lines of fire from the side whose card won"), aimed at the hulls it sank first, then the one it hit,
+    /// then along the line. Placed by a hash of the battle and the round: the same each time.</summary>
+    private static IEnumerable<Shot> Fire(string seed, List<FieldLayout.Spot> from, int fromHulls, int fromLost, List<FieldLayout.Spot> to, int toHulls, int toLostBefore, int toLostNow, bool toHit,
+        double blow, string weight, double start, bool up, string side)
+    {
+        int shots = weight switch { "heavy" => Math.Clamp((int)Math.Round(blow * 1.2), 3, 10), "light" => Math.Clamp((int)Math.Round(blow * 0.7), 1, 5), _ => Math.Clamp((int)Math.Round(blow), 2, 8) };
+        if (fromHulls - fromLost <= 0 || toHulls - toLostBefore <= 0 || from.Count < fromHulls || to.Count < toHulls) yield break;
         ulong h = 1469598103934665603UL; foreach (var ch in seed) h = (h ^ ch) * 1099511628211UL;
         for (int k = 0; k < shots; k++)
         {
             h ^= h >> 33; h *= 0xff51afd7ed558ccdUL; h ^= h >> 29;
-            int from = fromLost + (int)(h % (ulong)Math.Max(1, fromHulls - fromLost));
-            int to = toLostNow > 0 && k < toLostNow * 2 ? toLostBefore + k % toLostNow : toLostBefore + (int)((h >> 17) % (ulong)Math.Max(1, toHulls - toLostBefore));
-            yield return (100.0 * (from + 0.5) / fromHulls, 100.0 * (Math.Min(to, toHulls - 1) + 0.5) / toHulls, k);
+            int a = fromLost + (int)(h % (ulong)(fromHulls - fromLost));
+            int hit = toLostBefore + toLostNow;
+            int t = toLostNow > 0 && k < toLostNow * 2 ? toLostBefore + k % toLostNow
+                : toHit && hit < toHulls && k % 2 == 0 ? hit
+                : toLostBefore + (int)((h >> 17) % (ulong)(toHulls - toLostBefore));
+            var f = from[a]; var o = to[Math.Min(t, toHulls - 1)];
+            double jf = ((h >> 40) % 100 / 100.0 - 0.5) * f.W * 0.6, jt = ((h >> 48) % 100 / 100.0 - 0.5) * o.W * 0.5;
+            yield return new Shot(f.X + jf, f.Y + (up ? -0.3 : 0.3) * f.H, o.X + jt, o.Y + (up ? 0.2 : -0.2) * o.H, start + k * 0.07, side, weight);
         }
     }
-
-    private static string Size(string cls) => cls switch { "corvette" => "s-1", "frigate" => "s-2", "cruiser" => "s-3", "carrier" => "s-4 broad", "battleship" => "s-4", _ => "s-2" };
-    private static string Shape(string cls) => cls switch
-    {
-        "corvette" => "M10 4 L15 22 L13 34 L7 34 L5 22 Z",
-        "cruiser" => "M10 1 L16 12 L16 32 L13 39 L7 39 L4 32 L4 12 Z M8 15 L12 15 L12 19 L8 19 Z",
-        "carrier" => "M5 3 L15 3 L17 8 L17 37 L3 37 L3 8 Z M8 8 L12 8 L12 30 L8 30 Z",
-        "battleship" => "M10 0 L15 8 L16 30 L13 40 L7 40 L4 30 L5 8 Z M8 10 L12 10 L12 14 L8 14 Z M8 22 L12 22 L12 26 L8 26 Z",
-        _ => "M10 2 L15 14 L15 32 L12 38 L8 38 L5 32 L5 14 Z",
-    };
 
     private static string Glyph(string tactic) => tactic switch
     {
@@ -223,8 +360,9 @@
     private void Play(string tactic, string? refusal)
     {
         if (refusal != null) return;
+        _show = true;
         G.PlayTactic(BattleId, tactic);
     }
-    private void Leave() => G.LeaveToAdmiral(BattleId);
+    private void Leave() { _show = true; G.LeaveToAdmiral(BattleId); }
     private Task Close() => OnClose.InvokeAsync();
 }

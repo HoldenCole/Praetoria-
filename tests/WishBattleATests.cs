@@ -57,12 +57,14 @@ public class WishBattleATests
         // even: a coin, and a third of each line or so
         Assert.InRange(measured[(6, 6)].weakWins, 0.42, 0.58);
         Assert.InRange(measured[(6, 6)].strongLost, 0.2, 0.5);
-        // six to five: the line that bleeds the more gives way, so the weaker side holds the field about one time in four, not one in a hundred
-        // (round 1: by "more power left" it was 1.1%; the owner's war is "math + skills + rng"); six to four, now and then
-        Assert.InRange(measured[(6, 5)].weakWins, 0.15, 0.35);
-        Assert.InRange(measured[(6, 4)].weakWins, 0.02, 0.15);
-        // 2:1 and 3:1: the weaker side seldom holds the field, and the stronger pays little for it, less the greater its odds
-        foreach (var k in new[] { (8, 4), (6, 3), (12, 6) }) { Assert.True(measured[k].weakWins < 0.05, $"{k}: {measured[k].weakWins}"); Assert.True(measured[k].strongLost < 0.2, $"{k}: {measured[k].strongLost}"); Assert.True(measured[k].weakLost > 2 * measured[k].strongLost); }
+        // six to five: the line that bleeds the more gives way, so the weaker side holds the field about one time in three, not one in a hundred
+        // (round 1: by "more power left" it was 1.1%; the owner's war is "math + skills + rng"); six to four, about one in five. Round 2 (G-02)
+        // widened the dice to 0.5 to 1.5 and the edge to a half: it was one in four and one in sixteen, and the war gamer saw only 98s and 2s
+        Assert.InRange(measured[(6, 5)].weakWins, 0.25, 0.42);
+        Assert.InRange(measured[(6, 4)].weakWins, 0.10, 0.28);
+        // 2:1 and 3:1: the weaker side seldom holds the field (at 2:1 about one in sixteen since round 2), and the stronger pays little for it,
+        // less the greater its odds
+        foreach (var k in new[] { (8, 4), (6, 3), (12, 6) }) { Assert.True(measured[k].weakWins < 0.10, $"{k}: {measured[k].weakWins}"); Assert.True(measured[k].strongLost < 0.2, $"{k}: {measured[k].strongLost}"); Assert.True(measured[k].weakLost > 2 * measured[k].strongLost); }
         foreach (var k in new[] { (6, 2), (9, 3), (12, 4) }) { Assert.True(measured[k].weakWins < 0.02, $"{k}: {measured[k].weakWins}"); Assert.True(measured[k].strongLost < measured[(6, 3)].strongLost + 0.02); }
     }
 
@@ -151,7 +153,7 @@ public class WishBattleATests
         Assert.Contains(rec.Notes, n => n.Contains("withdrew after round 1"));
         // what was left of the line fell back, or with no port to run to scattered
         var left = w.Fleets.Values.Where(f => f.OwnerId == mine.Id && f.Id == ours.Id).ToList();
-        Assert.True(left.Count == 0 ? rec.Scattered > 0 || lost == hulls : left[0].Moving);
+        Assert.True(left.Count == 0 ? rec.Scattered > 0 || lost == hulls : left[0].Moving || rec.Sheltered.Length > 0);   // or, with no other port in reach, sheltered over its own world (round 2, G-10)
         // the withdrawing side takes half of the blow it would have taken
         Assert.Equal(0.5, BattleTactics.Card("withdraw").Takes);
     }
@@ -250,8 +252,10 @@ public class WishBattleATests
         Assert.Contains(why, s => s.Contains("tactics (6) against theirs (2)"));
         foreach (var id in w.Fleets.Values.Where(f => f.OwnerId == foe.Id).Select(f => f.Id)) w.Intel.Remove(id);
         var read = fs.ReadOf(w, b, mine.Id);
-        Assert.Matches(@"^Their (admiral favours|captains favour) (the press|the line|skirmish|boarding|torpedoes|withdrawing) \(about \d+ in 10\)$", read.Says);
-        Assert.Equal(b.Other(mine.Id).Unled, read.Says.StartsWith("Their captains favour"));   // a side with no admiral is read as its captains (round 1, D-08)
+        // "favours" only of a settled habit: the likeliest card at 4 in 10 or more (round 2, G-06); else "no settled habit"
+        const string card = "(the press|the line|skirmish|boarding|torpedoes|withdrawing)";
+        Assert.Matches($@"^(Their (admiral favours|captains favour) {card} \(about \d+ in 10\)|Their (admiral has|captains have) no settled habit: ({card} at most|perhaps {card}), about \d+ in 10)$", read.Says);
+        Assert.Equal(b.Other(mine.Id).Unled, read.Says.StartsWith("Their captains "));   // a side with no admiral is read as its captains (round 1, D-08)
     }
 
     [Fact]
@@ -262,7 +266,7 @@ public class WishBattleATests
         Assert.Equal(mine.Id, b.HandOf);
         var q = Assert.Single(tc.Questions, x => x.Question!.Kind == Questions.Battle).Question!;
         Assert.Equal("battle:" + b.Id, q.Go); Assert.Equal("Fight it yourself, in the battle window", q.GoSays);
-        Assert.Equal("Left unfought, the admiral fights it as the year ends.", q.Lapse);
+        Assert.Equal("Left unfought, it waits through the turn of the year, the fleets holding where they lie; left a second year, the admiral fights it.", q.Lapse);   // round 2, G-03
         Assert.IsType<LeaveToAdmiralCommand>(Assert.Single(q.Answers).Command);
         var m = CourtProjection.Build(tc, Content);
         var alerts = Alerts.For(w, Content, m, tc.Progression);
@@ -314,11 +318,15 @@ public class WishBattleATests
     public void ABattleUnfought_IsFoughtByTheAdmiral_AtTheYearsEnd_AndItsReportsComeAsTheNextYearOpens()
     {
         var (w, tc, mine, foe, ours, theirs) = JoinedAtSea();
-        var b = w.Joined.Single(); int turn = w.Turn;
+        var b = w.Joined.Single();
+        // since round 2 (G-03: "fought for me as the year turned, though I chose Fight them yourself") a hand battle left unfought waits through
+        // the turn of the year once, and the admiral fights it as the next year ends: the rest of this is as it was, a year on
+        tc.EndTurn(); Assert.True(Assert.Single(w.Joined).Carried); tc.BeginTurn();
+        int turn = w.Turn;
         tc.EndTurn();
         Assert.Empty(w.Joined);
         var rec = w.Battles.Last(x => x.Involves(mine.Id));
-        Assert.Equal(turn + 1, rec.Turn); Assert.Equal(turn, rec.Year);   // the year it was joined and fought in
+        Assert.Equal(turn + 1, rec.Turn); Assert.Equal(turn, rec.Year);   // the year it was fought in
         Assert.True(rec.Rounds.Count >= 1);
         Assert.Contains(w.History, h => h.Text.StartsWith("The rounds at " + b.Place) && h.Turn == turn);
         string flag = rec.WinnerId == mine.Id ? "battle_won" : "battle_lost";
@@ -337,8 +345,10 @@ public class WishBattleATests
         Assert.Equal(w.Turn, rec.Turn);
         Assert.InRange(rec.Rounds.Count, 1, 3);
         Assert.True(rec.Chance is >= 1 and <= 99);
-        Assert.Equal(rec.AttackerLost, rec.Rounds.Sum(r => r.AttackerLost));
-        Assert.Equal(rec.DefenderLost, rec.Rounds.Sum(r => r.DefenderLost));
+        // the rounds' losses, and the burning hull the side that gave way could not get away with (round 2, G-08)
+        int burning(string side) => rec.LeftBehind.Length > 0 && rec.WinnerId != side ? 1 : 0;
+        Assert.Equal(rec.AttackerLost, rec.Rounds.Sum(r => r.AttackerLost) + burning(rec.AttackerId));
+        Assert.Equal(rec.DefenderLost, rec.Rounds.Sum(r => r.DefenderLost) + burning(rec.DefenderId));
         var log = w.History.Last(h => h.Text.StartsWith("The rounds at ")).Text;
         Assert.Contains("1: ", log); Assert.Contains("hulls lost", log); Assert.DoesNotContain("—", log);
     }
@@ -352,7 +362,8 @@ public class WishBattleATests
             Assert.InRange(FleetSystem.ChanceOf(r, 1), 1, 99);
         }
         Assert.Equal(50, FleetSystem.ChanceOf(3, 3));
-        Assert.True(FleetSystem.ChanceOf(1.2, 1) > 55); Assert.True(FleetSystem.ChanceOf(2, 1) >= 95);
+        // two to one is about 94 since round 2 widened the dice and the edge (G-02); it was 97 or more
+        Assert.True(FleetSystem.ChanceOf(1.2, 1) > 55); Assert.True(FleetSystem.ChanceOf(2, 1) >= 90); Assert.True(FleetSystem.ChanceOf(1.25, 1) <= 72);
         for (double r = 1; r < 4; r += 0.05) Assert.True(FleetSystem.ChanceOf(r + 0.05, 1) >= FleetSystem.ChanceOf(r, 1));
         _out.WriteLine(string.Join(", ", new[] { 1.1, 1.2, 1.3, 1.5, 2.0, 3.0 }.Select(x => $"{x}:1 {FleetSystem.ChanceOf(x, 1)}")));
     }
