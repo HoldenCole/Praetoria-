@@ -8,7 +8,7 @@
 @{
     var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var pid = p.Id; var house = w.House(p.HouseId)!; var names = c.Names;
     int wages = CourtSystem.Wages(w, house); var wageLaw = c.Policies.Laws.FirstOrDefault(l => l.Id == "household_wages"); var wageNow = wageLaw != null ? PolicySystem.Option(w, c.Policies, house.Id, wageLaw.Id) : null;
-    int lawWage = PolicySystem.Modifier(w, c.Policies, house.Id, "court_wage"); int paid = house.Court.Where(r => r.KinId.Length == 0).Sum(r => Math.Max(0, r.Wage + lawWage));
+    int lawWage = PolicySystem.Modifier(w, c.Policies, house.Id, "court_wage"); int paid = CourtSystem.WagesDue(w, house, c.Policies);
     var kin = w.LivingCharacters().Where(k => k.HouseId == house.Id && k.Id != pid && k.Age >= DynastySystem.AgeOfMajority).OrderBy(k => k.Id, StringComparer.Ordinal).ToList();
 }
 <section class="panel household council court hs-court" data-court-panel>
@@ -34,7 +34,7 @@
                         <span class="ui-cell" title="How good they are at it, of five. It is what the position is worth where it acts. One of the commons grows a point better every six years in the place.">@skill<small>&nbsp;of @CourtSystem.MaxSkill</small></span>
                         @if (r.KinId.Length == 0)
                         {
-                            <Cell Icon="credits" Value="@Math.Max(0, r.Wage + lawWage).ToString()" Word="credits a year" Tip="Their wage a year, in single credits" />
+                            <Cell Icon="credits" Value="@Money.Exact(CourtSystem.Paid(r, lawWage))" Word="credits a year" Tip="@($"Their wage a year: {CourtSystem.WageFloor} to {CourtSystem.WageCeiling} by what the post is worth and how good they are at it, beside the council's stipend of {Money.Show(HouseholdSystem.Stipend)}. It rises as they grow better in the work.")" />
                             <span class="ui-cell @(r.Loyalty < 30 ? "ui-down" : "")" title="How far they are the house's own. It grows each year they are paid and falls hard each year they are not. At 60 they stay through unpaid years; under it, two unpaid years and they go.">@r.Loyalty<small>&nbsp;loyal</small></span>
                         }
                     }
@@ -46,7 +46,7 @@
                            family who could, for nothing; one who may not is kept with the reason as its note, the whole line of each in the tooltip *@
                         var offers = CourtSystem.Offers(w, names, house, role).ToList();
                         var could = kin.Where(k => CourtSystem.AppointRefusal(w, p, role, k) == null).OrderByDescending(k => CourtSystem.KinFit(k, role)).ThenBy(k => k.Id, StringComparer.Ordinal).Take(4).ToList();
-                        var opts = offers.Select(o => { var no = CourtSystem.HireRefusal(w, names, p, role, o.Id); return new Select.Option(no == null ? "hire:" + o.Id : "x:" + o.Id, $"{o.Name}, {o.Age} · skill {o.Skill} of {CourtSystem.MaxSkill}", no != null ? "cannot: " + LawsScreen.Say(no) : $"a wage of {Math.Max(0, o.Wage + lawWage)} a year · {Sentence(o.From)}", o.Id, o.Sex, o.Age, house.AccentColor); })
+                        var opts = offers.Select(o => { var no = CourtSystem.HireRefusal(w, names, p, role, o.Id); return new Select.Option(no == null ? "hire:" + o.Id : "x:" + o.Id, $"{o.Name}, {o.Age} · skill {o.Skill} of {CourtSystem.MaxSkill}", no != null ? "cannot: " + LawsScreen.Say(no) : $"a wage of {Money.Coin(CourtSystem.Paid(o, lawWage))} a year · {Sentence(o.From)}", o.Id, o.Sex, o.Age, house.AccentColor); })
                             .Concat(could.Select(k => new Select.Option("kin:" + k.Id, $"{k.Name} · skill {CourtSystem.KinFit(k, role)} of {CourtSystem.MaxSkill}", "of the family, for nothing", k.Id, k.Sex, k.Age, house.AccentColor))).ToList();
                         if (opts.Count > 0) { <span data-offers="@role" data-kin-for="@role"><Select Value="" Placeholder="Appoint" Class="hs-appoint" Tip="Swear one of the commons to the house for a wage, or give the place to one of the family for nothing" Options="@opts" OnChange="v => Fill(rl, v)" /></span> }
                         else { <span class="hs-mute-s" data-offers="@role">Nobody offers this year</span> }

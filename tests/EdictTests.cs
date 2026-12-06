@@ -186,11 +186,11 @@ public class EdictTests
         int target = eco.ProsperityTarget(w, myWorld); mineU = Unrest(myWorld);
         Assert.True(Do(w, Issue(me, "muster"))); Assert.Equal(Math.Max(0, target - 4), eco.ProsperityTarget(w, myWorld)); Assert.Equal(mineU + 1, Unrest(myWorld));
         // a sumptuary edict: a hundred credits a world saved, and the house's court paid less and the less content
-        (tc, w, me, mine) = Start(); eco = tc.Economy!; Rich(w, me); mine.Court.Clear(); mine.Court.Add(new Retainer { Id = "r_test", Role = CourtSystem.Positions[0], Name = "Test", Wage = 30, Loyalty = 40, Since = w.Turn });
+        (tc, w, me, mine) = Start(); eco = tc.Economy!; Rich(w, me); mine.Court.Clear(); mine.Court.Add(new Retainer { Id = "r_test", Role = CourtSystem.Positions[0], Name = "Test", Wage = 150, Skill = 1, Loyalty = 40, Since = w.Turn });
         var plain = Copy(w); coin = Credits(mine);
         Assert.True(Do(w, Issue(me, "sumptuary"))); Assert.Equal(coin + Worlds(w, mine).Count, Credits(mine));
         CourtSystem.Tick(plain, Content.Policies); CourtSystem.Tick(w, Content.Policies);
-        var pm = plain.House(mine.Id)!; Assert.Equal(100L * pm.Treasury.Credits + pm.Treasury.Coin + 1, 100L * mine.Treasury.Credits + mine.Treasury.Coin);   // a credit less in wages
+        var pm = plain.House(mine.Id)!; Assert.Equal(100L * pm.Treasury.Credits + pm.Treasury.Coin + 25, 100L * mine.Treasury.Credits + mine.Treasury.Coin);   // 25 credits less in wages (M-15)
         Assert.Equal(pm.Court[0].Loyalty - 2, mine.Court[0].Loyalty);
         // a remission of the tithe: two hundred credits a world less, and the worlds fill faster
         (tc, w, me, mine) = Start(); eco = tc.Economy!; Rich(w, me); coin = Credits(mine); var room = Worlds(w, mine).First(h => h.Population > 0 && Content.Holdings.Spec(h.Specialization) is { } s && (s.MaxPopulation == 0 || h.Population < s.MaxPopulation - 5));

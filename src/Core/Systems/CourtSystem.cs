@@ -69,9 +69,24 @@ public static class CourtSystem
     }
     public static int TutorPoints(World w, string houseId) { int s = Skill(w, houseId, Tutor); return s >= 4 ? 2 : s >= 1 ? 1 : 0; }
     public static int ShipwrightPct(World w, string houseId) => Skill(w, houseId, Shipwright) * ShipwrightPctPerSkill;
-    /// <summary>A year's wage, in single credits (docs/MONEY.md): not in the hundreds a house's books are kept in.</summary>
-    public static int WageOf(int skill) => 1 + skill / 2;
+    /// <summary>A post's wage, on the scale of the council's stipends: 100 to 300 credits a year by what the post is worth and how good its
+    /// holder is (the persona playtest, round 2, M-15: "Filled all seven for 17 credits a year ... beside council posts at 200. No decision
+    /// at all"). Kept in single credits (docs/MONEY.md), so that a law may move it by a quarter of a hundred.</summary>
+    public const int WageStep = 25, WageFloor = 100, WageCeiling = 300;
+    /// <summary>What a post is worth to a house, at the least skill: a nurse the least, a physician and a shipwright the most.</summary>
+    public static int WorthOf(string role) => role switch { Nurse => 100, Tutor or Ceremonies => 125, Guard or DuelMaster => 150, Physician or Shipwright => 175, _ => WageFloor };
+    /// <summary>A year's wage for a post held at a skill: its worth, a quarter of a hundred more for each step of skill, and a step more for a
+    /// master. In single credits.</summary>
+    public static int WageOf(string role, int skill)
+    { int s = Math.Clamp(skill, 1, MaxSkill); return Math.Clamp(WorthOf(role) + WageStep * (s - 1) + (s >= MaxSkill ? WageStep : 0), WageFloor, WageCeiling); }
+    /// <summary>What the court's hired posts are owed a year before any law: in single credits.</summary>
     public static int Wages(World w, House house) => house.Court.Where(r => r.KinId.Length == 0).Sum(r => r.Wage);
+    /// <summary>What one hired post is paid a year under the house's law of wages: in single credits. The one figure the court's panel,
+    /// the year's books and the payment itself read.</summary>
+    public static int Paid(Retainer r, int lawWage) => r.KinId.Length > 0 ? 0 : Math.Max(0, r.Wage + lawWage);
+    /// <summary>What the court costs the house a year under its law of wages, in single credits (J-03 books it).</summary>
+    public static int WagesDue(World w, House house, PolicyCatalog? policies) =>
+        house.Court.Sum(r => Paid(r, policies != null ? PolicySystem.Modifier(w, policies, house.Id, "court_wage") : 0));
 
     // ---------------- who offers (docs/COURT.md, "Those who offer") ----------------
 
@@ -101,7 +116,7 @@ public static class CourtSystem
             int roll = (int)(Hash(key + ":skill") % 100), skill = roll < 35 ? 1 : roll < 68 ? 2 : roll < 88 ? 3 : 4;
             int span = role == Nurse ? 14 : 30, age = (role == Nurse ? 20 : 24) + (int)(Hash(key + ":age") % (uint)span);
             list.Add(new Retainer { Id = "ret_" + Hash(key + ":id").ToString("x8"), Role = role, Name = $"{given} of {place}", Sex = sex, Age = age, Skill = skill,
-                Wage = WageOf(skill), From = string.Format(lines[(int)((first + (uint)i) % (uint)lines.Length)], place), Loyalty = 40 });
+                Wage = WageOf(role, skill), From = string.Format(lines[(int)((first + (uint)i) % (uint)lines.Length)], place), Loyalty = 40 });
         }
         return list;
     }
@@ -176,12 +191,14 @@ public static class CourtSystem
                 else { r.Name = k.Name; r.Age = k.Age; }
                 continue;
             }
-            r.Age++; int wage = Math.Max(0, r.Wage + Law("court_wage"));
+            // a wage is never under what the post is worth at the holder's skill: one hired at the old wage of a few credits is raised to it,
+            // and one who has grown better in the work is paid for it
+            r.Age++; r.Wage = Math.Max(r.Wage, WageOf(r.Role, r.Skill)); int wage = Paid(r, Law("court_wage"));
             if (house.Treasury.Total >= wage) { house.Treasury.AddCoin(-wage); r.UnpaidYears = 0; r.Loyalty = Math.Clamp(r.Loyalty + PaidLoyalty + Law("court_loyalty") + goodwill * GoodwillLoyalty, 0, 100); }
             else { r.UnpaidYears++; r.Loyalty = Math.Clamp(r.Loyalty + UnpaidLoyalty, 0, 100); }
             if (r.UnpaidYears >= LeavesUnpaidAfter && r.Loyalty < StaysAtLoyalty)
             { house.Court.Remove(r); Mark(w, LeftFlag); w.Log($"{r.Name}, unpaid for {Counted.Years(r.UnpaidYears)}, leaves the service of {house.Name}."); w.Tell("warn", $"{r.Name}, your {Name(r.Role).ToLowerInvariant()}, has gone: unpaid for {Counted.Years(r.UnpaidYears)}", "house:court", ""); continue; }
-            if (r.Skill < MaxSkill && w.Turn > r.Since && (w.Turn - r.Since) % SkillEvery == 0) { r.Skill++; w.Log($"{r.Name} has grown into the work of {Name(r.Role).ToLowerInvariant()}."); }
+            if (r.Skill < MaxSkill && w.Turn > r.Since && (w.Turn - r.Since) % SkillEvery == 0) { r.Skill++; r.Wage = Math.Max(r.Wage, WageOf(r.Role, r.Skill)); w.Log($"{r.Name} has grown into the work of {Name(r.Role).ToLowerInvariant()}, and is paid {Money.Coin(r.Wage)} a year for it."); }
             // old age: a nurse's work ends sooner than a herald's
             int goes = (r.Role == Nurse ? 46 : OldAt) + (int)(Hash(r.Id + ":old") % 8);
             if (r.Age == goes) { Mark(w, OldFlag); w.WorldCounters["court_old_since"] = w.Turn - r.Since; w.Log($"{r.Name}, {Name(r.Role).ToLowerInvariant()} of {house.Name} these {Counted.Years(w.Turn - r.Since)}, is grown old in its service."); }

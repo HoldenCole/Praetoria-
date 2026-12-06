@@ -429,4 +429,34 @@ public class R2PeopleMTests
         var lacks = ChoiceStakes.Unmet(Content.Event("the_wedding_remembered")!.Choice("say_what_has_gone_wrong")!, ectx);
         Assert.Contains("only in a cold marriage: yours is " + CourtshipSystem.WarmthName(m), lacks);
     }
+
+    // ---------------- M-15: the household's money on the council's scale ----------------
+
+    [Fact]
+    public void A_court_post_is_paid_100_to_300_by_its_worth_and_a_court_scene_costs_hundreds()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        // every offer is paid 100 to 300 a year, a physician more than a nurse, and a master the most
+        foreach (var role in CourtSystem.Positions)
+            Assert.All(CourtSystem.Offers(w, Content.Names, mine, role), o => Assert.InRange(o.Wage, CourtSystem.WageFloor, CourtSystem.WageCeiling));
+        Assert.Equal(100, CourtSystem.WageOf(CourtSystem.Nurse, 1)); Assert.Equal(300, CourtSystem.WageOf(CourtSystem.Physician, CourtSystem.MaxSkill));
+        Assert.True(CourtSystem.WageOf(CourtSystem.Physician, 2) > CourtSystem.WageOf(CourtSystem.Nurse, 2));
+        // a full court costs hundreds, on the scale of a council post's 200, not 17 credits
+        mine.Court.Clear(); mine.Treasury.Credits = 100; mine.Treasury.Coin = 0;
+        foreach (var role in CourtSystem.Positions) CourtSystem.Hire(w, Content.Names, me, role, CourtSystem.Offers(w, Content.Names, mine, role)[0].Id);
+        int due = CourtSystem.WagesDue(w, mine, Content.Policies);
+        Assert.InRange(due, 7 * CourtSystem.WageFloor, 7 * CourtSystem.WageCeiling);
+        long before = mine.Treasury.Total; CourtSystem.Tick(w, Content.Policies);
+        Assert.Equal(before - due, mine.Treasury.Total);
+        // a wage of the old scale (a saved game) is raised to the post's worth at the next turn of the year
+        var guard = mine.Position(CourtSystem.Guard)!; guard.Wage = 2; w.Turn++; CourtSystem.Tick(w, Content.Policies);
+        Assert.Equal(CourtSystem.WageOf(CourtSystem.Guard, guard.Skill), guard.Wage);
+        // the law moves each wage by 25
+        Assert.Contains("−25 credits a year on the wage", EdictSystem.EffectsSay(new Dictionary<string, int> { ["court_wage"] = -25 }, false, "your worlds"));
+        // the nurse's room costs hundreds: "−200 credits", not "−2 credits"
+        var nurse = Content.Event("the_nurse_at_the_cradle")!.Choice("keep_her_close")!.Effects.OfType<AdjustResourceEffect>().Single();
+        Assert.Equal(Resource.Credits, nurse.ResourceKey); Assert.Equal(-2, nurse.Delta);
+        foreach (var id in new[] { "the_physicians_cure", "the_guard_between", "the_nurse_at_the_cradle", "grown_old_in_service", "the_retainer_who_left" })
+            Assert.DoesNotContain(Content.Event(id)!.Choices.SelectMany(ch => ch.Effects.OfType<AdjustResourceEffect>()), e => e.ResourceKey == Resource.Coin);
+    }
 }

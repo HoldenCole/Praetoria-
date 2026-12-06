@@ -1,5 +1,5 @@
 {
-  "//": "THE HOUSE'S COURT (docs/COURT.md; the owner, 2026-11-22). Scenes for the small positions of a house's own court: tutor, wet nurse, physician, captain of the guard, duel master, shipwright, master of ceremonies. Each reads a world flag the court raises (court_physician_cured, court_guard_held, court_nurse_at_the_cradle, court_retainer_grown_old, court_duel_masters_pupil, court_feast_well_ordered, court_retainer_left) and clears it. Those of the court are of the commons and are not persons a scene can name; one of the family touched by it carries a char flag (physician_cured, guard_held_for, duel_masters_pupil). The counter court_goodwill is read at the year's end: the household sees how one of its own was treated. What the scenes cost is in single credits (resource 'coin', docs/MONEY.md), as the wages are: only the feast is a house's expense and is in the books' hundreds.",
+  "//": "THE HOUSE'S COURT (docs/COURT.md; the owner, 2026-11-22). Scenes for the small positions of a house's own court: tutor, wet nurse, physician, captain of the guard, duel master, shipwright, master of ceremonies. Each reads a world flag the court raises (court_physician_cured, court_guard_held, court_nurse_at_the_cradle, court_retainer_grown_old, court_duel_masters_pupil, court_feast_well_ordered, court_retainer_left) and clears it. Those of the court are of the commons and are not persons a scene can name; one of the family touched by it carries a char flag (physician_cured, guard_held_for, duel_masters_pupil). The counter court_goodwill is read at the year's end: the household sees how one of its own was treated. What the scenes cost is in the books' hundreds (resource 'credits', docs/MONEY.md), on the scale of the court's wages of 100 to 300 a post (the persona playtest, round 2, M-15: 'The Nurse at the Cradle: −2 credits').",
   "events": [
     {
       "id": "the_physicians_cure",
@@ -38,8 +38,8 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
-              "delta": -5
+              "resource": "credits",
+              "delta": -2
             },
             {
               "type": "adjustCounter",
@@ -82,8 +82,8 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
-              "delta": -40
+              "resource": "credits",
+              "delta": -15
             },
             {
               "type": "adjustCounter",
@@ -140,8 +140,8 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
-              "delta": -3
+              "resource": "credits",
+              "delta": -2
             },
             {
               "type": "adjustCounter",
@@ -164,8 +164,8 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
-              "delta": -10
+              "resource": "credits",
+              "delta": -5
             },
             {
               "type": "adjustStress",
@@ -228,7 +228,7 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
+              "resource": "credits",
               "delta": -2
             },
             {
@@ -300,8 +300,8 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
-              "delta": -20
+              "resource": "credits",
+              "delta": -10
             },
             {
               "type": "adjustCounter",
@@ -559,7 +559,7 @@
             },
             {
               "type": "adjustResource",
-              "resource": "coin",
+              "resource": "credits",
               "delta": -10
             },
             {
