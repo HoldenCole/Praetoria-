@@ -1,28 +1,1839 @@
 {
-  "//": "THE REACH'S PAST, met in the year (docs/LORE.md, 'Where a player meets it'): the Signed Hand (no engine may decide; an order nobody signed is the head's own) and the Clause of the Answer (a mind that is not human is the Senate's to answer, never one house's). Each comes once in a run, after the first years. No Earth, and nothing that would make the ruins' makers known.",
+  "//": "THE REACH'S PAST, met in the year (docs/LORE.md, 'Where a player meets it'): the Signed Hand (no engine may decide; an order nobody signed is the head's own) and the Clause of the Answer (a mind that is not human is the Senate's to answer, never one house's). Each comes once in a run, after the first years. No Earth, and nothing that would make the ruins' makers known. Eight more came with the persona loop (round 1, B-15): a dig under the terraces, the Keel's captain, an engine of the Ledger in a wall, a deed from Porphyra, word of the Outrider, Landing Day (civic: the landing roll read in the square), a hand that was not there, and a Crown hull in the belts. Every lore report counts itself in 'lore_seen', and the new ones come only while the count is under its pace: two in the first eight years, then one more every four.",
   "events": [
     {
-      "id": "the_unsigned_ledger", "scene": "market", "tier": "situation", "weight": 5, "repeatable": false,
-      "when": [ { "type": "turn", "op": "gte", "value": 3 } ],
+      "id": "the_unsigned_ledger",
+      "scene": "market",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 3
+        }
+      ],
       "choices": [
-        { "id": "sign_them_yourself", "effects": [ { "type": "adjustStress", "role": "self", "delta": 2 }, { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
-            { "type": "log", "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It takes an hour a day. Nobody in the Reach can say the house hides behind its engines." } ] },
-        { "id": "hire_a_clerk", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": -3 },
-            { "type": "log", "text": "{self.name} hired a clerk to sign the house's small orders. The engine still does the sums; the clerk signs them, answers for them, and is paid to." } ] },
-        { "id": "let_the_engine_sign", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 3 }, { "type": "adjustLegitimacy", "role": "self", "delta": -2 },
-            { "type": "log", "text": "{self.name} let the house's engine sign its small orders. It saved a clerk's wages. Under the Signed Hand every one of those orders is {self.his} own, and the Reach knows it." } ] }
+        {
+          "id": "sign_them_yourself",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept signing the house's small orders {self.himself}, every one. It takes an hour a day. Nobody in the Reach can say the house hides behind its engines."
+            }
+          ]
+        },
+        {
+          "id": "hire_a_clerk",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "log",
+              "text": "{self.name} hired a clerk to sign the house's small orders. The engine still does the sums; the clerk signs them, answers for them, and is paid to."
+            }
+          ]
+        },
+        {
+          "id": "let_the_engine_sign",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the house's engine sign its small orders. It saved a clerk's wages. Under the Signed Hand every one of those orders is {self.his} own, and the Reach knows it."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "a_letter_from_the_spire", "scene": "dispatch", "tier": "situation", "weight": 5, "repeatable": false,
-      "when": [ { "type": "turn", "op": "gte", "value": 4 } ],
+      "id": "a_letter_from_the_spire",
+      "scene": "dispatch",
+      "tier": "situation",
+      "weight": 5,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        }
+      ],
       "choices": [
-        { "id": "speak_for_the_dig", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": -1 }, { "type": "adjustLegitimacy", "role": "self", "delta": 1 },
-            { "type": "log", "text": "{self.name} spoke in the Senate for the scholars of the Spire, and the Senate gave them leave to open one more room of the ruins, with a praetor's clerk on the site. They found more wall." } ] },
-        { "id": "ask_what_they_found", "effects": [ { "type": "adjustStress", "role": "self", "delta": -1 },
-            { "type": "log", "text": "{self.name} wrote back to the Spire to ask what the scholars had found so far. The answer ran to forty pages and said, at the end of them, that nobody knows." } ] },
-        { "id": "leave_it_to_the_senate", "effects": [
-            { "type": "log", "text": "{self.name} left the scholars' letter unanswered. Under the Clause of the Answer the ruins are the Senate's business, and the Senate has a great deal of business." } ] }
+        {
+          "id": "speak_for_the_dig",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} spoke in the Senate for the scholars of the Spire, and the Senate gave them leave to open one more room of the ruins, with a praetor's clerk on the site. They found more wall."
+            }
+          ]
+        },
+        {
+          "id": "ask_what_they_found",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} wrote back to the Spire to ask what the scholars had found so far. The answer ran to forty pages and said, at the end of them, that nobody knows."
+            }
+          ]
+        },
+        {
+          "id": "leave_it_to_the_senate",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left the scholars' letter unanswered. Under the Clause of the Answer the ruins are the Senate's business, and the Senate has a great deal of business."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "under_the_terraces",
+      "scene": "world",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 5
+        },
+        {
+          "type": "holding",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_the_senate",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} told the Senate what the terrace diggers had found, as the Clause of the Answer asks, and paid a praetor's clerk to sit on the site. The scholars of the Spire came, measured the cut stone, and agreed only that it was older than the Keel."
+            }
+          ]
+        },
+        {
+          "id": "keep_it_quiet",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the diggers fill in the trench and say nothing. Under the Clause of the Answer that is the house's risk to carry: if the stone was cut by a mind not human, the house kept it from the Senate."
+            }
+          ]
+        },
+        {
+          "id": "sell_to_the_spire",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold the dig's finds to the scholars of the Southern Spire, who carried them off in crates and wrote a paper nobody else read. The Senate heard of it afterwards, from the scholars."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_keels_captain",
+      "scene": "senate",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "relationship",
+              "from": "rival",
+              "to": "self",
+              "op": "lte",
+              "value": 5
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 6
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "contest_the_line",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -8
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the Keel's landing roll before the Senate and showed that {rival.name}'s forebear came in on the third boat, not the first. {rival.house} has not forgiven the arithmetic."
+            }
+          ]
+        },
+        {
+          "id": "let_it_stand",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let {rival.name}'s claim to the Keel's captain stand unanswered. The Senate noted it, as it notes everything, and gave it no weight."
+            }
+          ]
+        },
+        {
+          "id": "find_your_own",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid a genealogist of the Constant's archive to look into the house's own line, and the genealogist found a landing-roll cousin of the Keel's captain in it. Nobody believes it entirely. Nobody can disprove it either."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_engine_in_the_wall",
+      "scene": "intrigue",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 7
+        },
+        {
+          "type": "holding",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "seal_it",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the old engine walled up again and the wall signed for by a praetor's clerk. Whatever it still knows of the Crown's accounts stays in the dark, which is where the Signed Hand puts it."
+            }
+          ]
+        },
+        {
+          "id": "put_it_to_work",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} put the Crown's engine to work on the house's sums. It is faster than any clerk, and it signs nothing; everything it decides for the house is the head's own order, and the Reach will say so if it learns."
+            }
+          ]
+        },
+        {
+          "id": "sell_what_it_knows",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 6
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the engine's old surveys of the Reach copied out by hand and sold to the brokers of the Golden Concourse. The engine itself was left where it was found, answering queries nobody asks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_deed_from_porphyra",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "roles": [
+        {
+          "name": "rival",
+          "when": [
+            {
+              "type": "office",
+              "role": "rival",
+              "office": "head",
+              "present": true
+            },
+            {
+              "type": "relationship",
+              "from": "rival",
+              "to": "self",
+              "op": "lte",
+              "value": 5
+            }
+          ]
+        }
+      ],
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 8
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "nobody_signed_it",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": -6
+            },
+            {
+              "type": "log",
+              "text": "{self.name} argued before the praetors that the old kings' deed bound nobody: the Ledger wrote it, and no living hand ever signed it. The praetors agreed, and {rival.name} took the parchment home."
+            }
+          ]
+        },
+        {
+          "id": "buy_the_deed",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -5
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "adjustRelationship",
+              "from": "rival",
+              "to": "self",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} bought the deed of the old kings from {rival.name} for five hundred credits, and hung it in the hall. It grants the house a province that has had four other owners since."
+            }
+          ]
+        },
+        {
+          "id": "let_the_praetors_read_it",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} let the praetors read the old kings' deed for themselves. They took a year over it and found that the Crown had granted the same moon to three houses in the same decade."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word_of_the_outrider",
+      "scene": "steppe",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 9
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "host_the_envoy",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} kept the Vashti envoy at the house's table for a month. The envoy told how the Outrider went on past the Marches when the other six stopped, and that the Vashti still count their years from the day it did not turn back."
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_log",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} asked the Vashti envoy for a copy of the Outrider's log. The envoy said that it was lost with the ship's first camp, as the Reach's logs were lost with its first capital, and that both peoples had been arguing about it ever since."
+            }
+          ]
+        },
+        {
+          "id": "send_them_to_the_senate",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent the Vashti envoy on to the Senate, which heard a long speech about the seventh ship and voted thanks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "landing_day",
+      "scene": "feast",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 4
+        },
+        {
+          "type": "holding",
+          "op": "gte",
+          "value": 1
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_for_the_day",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -3
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid for Landing Day on the house's world: the reading of the landing roll in the square, every family's first name in it, and lamps along the old landing field until morning. The city remembered who paid."
+            }
+          ]
+        },
+        {
+          "id": "send_a_speech",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sent a speech for Landing Day, read out after the landing roll. It was short, which the city counted in the house's favour."
+            }
+          ]
+        },
+        {
+          "id": "let_the_city_pay",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} left Landing Day to the city's own purse. The roll was read, the lamps were fewer, and somebody in the square asked where the house was."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_hand_that_was_not_there",
+      "scene": "court",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 10
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "try_the_maker",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": -1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} had the maker of the signing engine tried as a forger, as the Signed Hand says a maker must be. The praetors sent the maker to the mines for ten years, and every contract the engine had signed was void."
+            }
+          ]
+        },
+        {
+          "id": "void_them_quietly",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": -4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} paid four hundred credits to undo, one by one, the contracts the merchant's engine had signed with the house, and said nothing to the praetors. The merchant took the money and the engine both."
+            }
+          ]
+        },
+        {
+          "id": "sign_them_again",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustStress",
+              "role": "self",
+              "delta": 2
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 2
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sat up three nights signing again, in {self.his} own hand, every contract the engine had signed for the house. They bind the house now, as they should have from the start."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a_crown_hull_in_the_belts",
+      "scene": "bridge",
+      "tier": "situation",
+      "weight": 6,
+      "repeatable": false,
+      "when": [
+        {
+          "type": "turn",
+          "op": "gte",
+          "value": 11
+        },
+        {
+          "type": "any",
+          "of": [
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 8
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 12
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 16
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 20
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 28
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 36
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "of": [
+                {
+                  "type": "turn",
+                  "op": "lt",
+                  "value": 999
+                },
+                {
+                  "type": "counter",
+                  "key": "lore_seen",
+                  "op": "lt",
+                  "value": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "claim_the_salvage",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "materials",
+              "delta": 25
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": -1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} claimed the Crown hull the salvagers found in the wreck fields and had it broken up for its armour. Its plates were better than anything the Reach makes now, and the yards said so."
+            }
+          ]
+        },
+        {
+          "id": "give_it_to_the_senate",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "influence",
+              "delta": 1
+            },
+            {
+              "type": "adjustLegitimacy",
+              "role": "self",
+              "delta": 1
+            },
+            {
+              "type": "log",
+              "text": "{self.name} gave the Crown hull to the Senate, which towed it to Aurelia Prime and moored it where every captain coming in must pass it: the last fleet the old kings sent, and how it ended."
+            }
+          ]
+        },
+        {
+          "id": "sell_its_log",
+          "effects": [
+            {
+              "type": "adjustCounter",
+              "key": "lore_seen",
+              "delta": 1
+            },
+            {
+              "type": "adjustResource",
+              "resource": "credits",
+              "delta": 4
+            },
+            {
+              "type": "log",
+              "text": "{self.name} sold the Crown hull's log to the admirals of the Concord, who keep everything of the old kings' fleet they can find. They paid in good coin and asked no questions."
+            }
+          ]
+        }
       ]
     }
   ]

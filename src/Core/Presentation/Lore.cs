@@ -31,6 +31,23 @@ public static class Lore
         return at < 0 ? past : past[..(at + 1)];
     }
 
+    /// <summary>One of the Reach's standing laws (the persona playtest, B-16): what it says, its history in a paragraph, and what it does in
+    /// play. They stand on Laws, The Reach, fixed: no motion of the Senate moves them.</summary>
+    public sealed record StandingLaw(string Id, string Name, string Rule, string History, string InPlay, string Icon);
+
+    /// <summary>The Signed Hand and the Clause of the Answer (docs/LORE.md), the two laws of the Reach older than any Act.</summary>
+    public static readonly StandingLaw[] Standing =
+    {
+        new("signed_hand", "The Signed Hand", "Nothing binds a person until a living person has signed it, and the one who signed it answers for it.",
+            "The Senate's first law, older than its courts. The old kings governed by the Ledger, counting engines that set every tax and posted every officer; the kings signed what the engines gave them, then stopped reading it, then stopped signing it. Four hundred years ago the Ledger struck the Reach from the Crown's lists. Nobody had decided it, so nobody could undo it. The houses the Crown left behind wrote the Signed Hand in the Senate's first year: a machine may think; it may not decide.",
+            "An engine may not sign a house's orders: an order nobody signed is the head's own, as if spoken aloud, which is how the Fallen House fell. The Senate counts its votes by hand. A machine made to pass for a person is a forgery, and its maker is tried as a forger. The report \"The Unsigned Ledger\" turns on it.",
+            "scroll-quill"),
+        new("clause_of_the_answer", "The Clause of the Answer", "A meeting with a mind that is not human is the Senate's, never one house's.",
+            "Written into the Senate's charter in its first year. The ruins older than the Reach, walls cut before the Keel came in by hands nobody can name, are the only sign there was ever another mind, and nobody has met one. The founders' point was never the stranger: it was that no one house should hold something the rest could not check, which is what they had just seen of the Crown's engines.",
+            "No house may answer such a mind on its own account: none may speak for the Reach to it, trade with it, make war or terms with it, or claim its world. A house that digs in the ruins does so under the Clause, with a praetor's clerk on the site. It has never been used. The reports \"A Letter From the Spire\" and \"Under the Terraces\" turn on it.",
+            "tied-scroll"),
+    };
+
     /// <summary>The written starts that have a past of their own.</summary>
     public static readonly string[] Written =
         { "the_fallen_house", "the_old_lion", "the_circling_heir", "the_new_man", "the_risen_officer", "the_academy", "the_imperial_court", "the_institute" };

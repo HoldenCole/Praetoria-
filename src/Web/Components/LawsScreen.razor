@@ -194,6 +194,21 @@
     else if (_tab == "reach" && ch.Reach is { Count: > 0 } reach)
     {
         <p class="ui-lede lw-lede">@Bold(ch.Bound ? $"{reach.Count} laws bind every house of the Reach, {byAct} of them changed only by an Act. At its custom a law changes no yield and no cost: what it moves is how the estates think of you." : $"{reach.Count} laws bind the houses of the Reach, and not yours: your house has broken away, and is bound only by its own laws. At its custom a law changes no yield and no cost: what it moves is how the estates think of you.")</p>
+        @* the two laws older than any Act, fixed: no motion moves them (the persona playtest, B-16; docs/LORE.md) *@
+        <Section Title="The standing laws" Count="@Lore.Standing.Length.ToString()" Class="lw-standing-sec" Info="The Signed Hand and the Clause of the Answer stand in the Senate's charter, older than its courts. No motion of the Senate can change them.">
+            @foreach (var s in Lore.Standing)
+            {
+                string sTip = $"[{s.Icon}] {s.Name}\n{s.Rule}\n{s.History}";
+                <div class="lw-row ro fixed" data-standing-law="@s.Id">
+                    <span class="lw-ic" title="@sTip"><Icon Name="@s.Icon" Tone="brass" Size="22" /></span>
+                    <div class="lw-hd">
+                        <b class="lw-nm" title="@sTip">@s.Name</b>
+                        <span class="lw-sub act" title="No motion of the Senate can change it."><Icon Name="padlock" Tone="brass" Size="13" />Fixed</span>
+                    </div>
+                    <div class="lw-standing" title="@sTip"><b>@s.Rule</b> <span>@s.InPlay</span></div>
+                </div>
+            }
+        </Section>
         <Section Title="The law of the Reach" Count="@reach.Count.ToString()" Info="Customary: no Act has yet been carried. A law with nothing written under its name stands at its custom. A law of the Senate changes only by an Act carried in the chamber, and is marked By an Act; a law of a position (the chair, the throne, an office of the Reach) is set by whoever holds it. Each plate is one option, the lit one in force; the two marks on a plate are the estate that would warm to it most and the one that would cool most, every figure in the plate's tooltip.">
             <Right><button class="ui-link lw-senate" data-open-senate title="A law of the Senate changes only by an Act carried in the chamber. Move one from the Senate, under Move a motion." onclick="var b=document.querySelector('[data-rail=senate]');if(b)b.click();">Move an Act in the Senate<Icon Name="chev" Size="11" Class="flat" /></button></Right>
             <ChildContent>
