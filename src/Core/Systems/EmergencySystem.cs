@@ -217,10 +217,11 @@ public static class EmergencySystem
         foreach (var h in w.Houses.Values.Where(h => h.Id != house.Id && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))
         {
             int pay = Math.Clamp(h.Treasury.Credits, 0, LevyCredits); h.Treasury.Credits -= pay; raised += pay;
+            if (pay > 0) Presentation.TurnStages.Note(w, h, $"The levy {holder.Name} raised by the emergency powers", -pay);
             if (Economy.HeadOf(w, h) is { } head) { RegardBook.Move(w, head.Id, holder.Id, LevyRegard, RegardBook.Emergency); }
             if (h.Id == mine && pay > 0) Mark(w, LeviedFlag);
         }
-        house.Treasury.Credits += raised; e.LevyTurn = w.Turn; Trust(w, -1); Bump(w, LeviesKey);
+        house.Treasury.Credits += raised; if (raised > 0) Presentation.TurnStages.Note(w, house, "The levy on the houses by the emergency powers, for the fleets", raised); e.LevyTurn = w.Turn; Trust(w, -1); Bump(w, LeviesKey);
         w.Log($"{holder.Name} levies on the houses by the emergency powers, without a vote: {Money.Credits(raised)} for the fleets.");
         return raised;
     }

@@ -140,6 +140,9 @@ public static class FeudSystem
     {
         var owing = w.House(f.OwingId)!; var wronged = w.House(f.WrongedId)!; int price = Math.Min(f.Price, Math.Max(0, owing.Treasury.Credits));
         owing.Treasury.Credits -= price; wronged.Treasury.Credits += price; LegitimacyBook.Move(w, owing, -PriceAdmits, LegitimacyBook.Family, "A blood price paid, and the death admitted");
+        // the price is a line of the year's book for each side, named by the dead (round 2: the ledger names every credit)
+        Presentation.TurnStages.Note(w, owing, $"The blood price for {f.VictimName}, paid to {wronged.Name}", -price);
+        Presentation.TurnStages.Note(w, wronged, $"The blood price for {f.VictimName}, paid by {owing.Name}", price);
         var head = Economy.HeadOf(w, wronged); var victim = w.Char(f.VictimId);
         if (head != null && victim != null) foreach (var kin in w.LivingCharacters().Where(c => c.HouseId == wronged.Id && c.Id != head.Id && CloseKin(c, victim)).ToList()) Regard(w, kin, head, LetLieKin / 2);
         w.Log($"{owing.Name} pays {wronged.Name} {Money.Credits(price)} for {f.VictimName}. The blood between them is bought off.");

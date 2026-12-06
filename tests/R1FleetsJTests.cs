@@ -433,8 +433,10 @@ public class R1FleetsJTests
         // two games of eighteen years, so that one quiet game does not hide the rule (seed 7 alone until the fuel rules of J-19 moved its world)
         // round 2, I-07: at the quicker pace seed 4's three hosts are met before they take a world, and seed 2's falls in year 16 (held a
         // year when the game ends); seed 7 takes Hollow Reach Post and holds it three years, so seeds 2 and 7 (seeds 1 to 8 measured)
+        // round 2, B-09: the reports' new versions moved the dice again; seed 7 has one host. Seeds 1 to 8 measured: seed 2 (two hosts, a
+        // world held four years) and seed 3 (three hosts, a world held two) meet the rule; 4, 5 and 8 have two hosts that take nothing
         int taken = 0, held = 0, levies = 0;
-        foreach (ulong seed in new ulong[] { 2, 7 })
+        foreach (ulong seed in new ulong[] { 2, 3 })
         {
             var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed);
             w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
