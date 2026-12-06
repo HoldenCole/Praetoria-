@@ -357,7 +357,7 @@ public class WishRepeatsETests
         var (_, w, me, mine, _) = Start(); var foe = Others(w, mine)[0];
         // the butcher's bill: the last battle the house fought, won or lost
         w.Battles.Add(new BattleRecord { Turn = w.Turn, Place = "Test Reach", AttackerId = mine.Id, DefenderId = foe.Id, WinnerId = foe.Id, AttackerHulls = 6, DefenderHulls = 4, AttackerLost = 3, DefenderLost = 1 });
-        Assert.StartsWith($"The battle of Test Reach, year {Math.Max(1, w.Turn - 1)}: your 6 hulls against 4 of {foe.Name}. You lost 3, they lost 1.", Facts(w, "the_butchers_bill"));
+        Assert.StartsWith($"The battle of Test Reach, year {Math.Max(1, w.Turn - 1)}: your 6 hulls against 4 of {foe.Name}. You lost 3 hulls, they lost 1 hull.", Facts(w, "the_butchers_bill"));   // one count of hulls lost, in words, on every screen (round 1, D-03)
         // no day in the Senate: who gave it
         string shut = $"Test Speaker, speaker of the senate, gives {mine.Name} no day in the Senate this year.";
         w.Log(shut); Assert.Equal(shut + " What your house had moved waits a year.", Facts(w, "no_day_in_the_senate"));

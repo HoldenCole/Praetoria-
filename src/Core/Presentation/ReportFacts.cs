@@ -13,6 +13,16 @@ namespace Praetoria.Core.Presentation;
 public static class ReportFacts
 {
     public const string EnvoyReport = "the_envoy_of_peace", VictorReport = "the_victors_terms";
+
+    /// <summary>What a battle brought the house besides the field: hulls its prize crews took, and plunder from a nation's wreck (round 1, D-06).</summary>
+    public static string Spoils(BattleRecord b, string house)
+    {
+        int prizes = b.PrizesBy(house), plunder = b.WinnerId == house ? b.Plunder : 0;
+        var said = new List<string>();
+        if (prizes > 0) said.Add($"Prize crews took {Counted.Hulls(prizes)} of theirs.");
+        if (plunder > 0) said.Add($"Plunder from the wreck: {Money.Credits(plunder)}.");
+        return said.Count == 0 ? "" : " " + string.Join(" ", said);
+    }
     /// <param name="binding">Who the report is about, when the caller has it: a report that names one of the house's dead (a role
     /// bound by <see cref="BuriedCondition"/>) says what was said over them.</param>
     public static string For(World w, EventDef def, ContentDatabase content, Binding? binding = null)
@@ -48,9 +58,12 @@ public static class ReportFacts
             if (b == null) return "";
             won = b.WinnerId == mine;
             bool att = b.AttackerId == mine;
-            // what was left of the beaten line and had no port to run to is lost too, and said (the playtest of 2026-12, C3)
-            string after = b.Scattered <= 0 ? "" : won ? $" The {Counted.Hulls(b.Scattered)} left to them had no port to run to, and scattered." : $" The {Counted.Hulls(b.Scattered)} left to you had no port to run to, and scattered: none came home.";
-            return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(att ? b.DefenderId : b.AttackerId)}. You lost {(att ? b.AttackerLost : b.DefenderLost)}, they lost {(att ? b.DefenderLost : b.AttackerLost)}.{after} The full account is under Military, Battles.";
+            // what was left of the beaten line and had no port to run to is lost too, and counted in the one figure every screen shows
+            // (the playtest of 2026-12, C3; round 1, D-03)
+            string foeId = att ? b.DefenderId : b.AttackerId;
+            string after = b.Scattered <= 0 ? "" : won ? " What was left to them had no port to run to, and scattered." : " What was left to you had no port to run to, and scattered: none came home.";
+            if (b.DrewOff(mine)) return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You drew off in round {b.Rounds.Count}, and nothing was lost; they lost {b.LostSays(foeId)}. The full account is under Military, Battles.";
+            return $"The battle of {b.Place}, year {b.Year}: your {Counted.Hulls((att ? b.AttackerHulls : b.DefenderHulls))} against {(att ? b.DefenderHulls : b.AttackerHulls)} of {Nm(foeId)}. You lost {b.LostSays(mine)}, they lost {b.LostSays(foeId)}.{after}{Spoils(b, mine)} The full account is under Military, Battles.";
         }
         if (flags.Contains(LadderSystem.ElectedFlag) || flags.Contains(LadderSystem.KinElectedFlag) || flags.Contains(LadderSystem.LostFlag))
         {

@@ -23,7 +23,11 @@
     // the house's own war beyond the rim: one another house made on its own account is shown on Beyond, and is not yours (docs/QOL_PLAYTEST.md, B14)
     string? warOfOther = warBeyond != null && G.World!.Nation(warBeyond.Id) is { WarOf.Length: > 0 } wb && wb.WarOf != G.World.Protagonist!.HouseId ? wb.WarOf : null;
     var warAbroad = warOfOther == null ? warBeyond : null;
-    var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || h.Text.Contains("sues for peace") || h.Text.Contains("is at war with") || h.Text.Contains("gutters out") || h.Text.Contains("is lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
+    // only news of the nations: a line of suing or of war counts here when it names a nation, never a house's war with a house (round 1, D-18:
+    // "Maren Oriel of House Oriel sues for peace" was listed as word from beyond)
+    var nationNames = c.Nations.Defs.Select(d => d.Name).Where(n => n.Length > 0).ToList();
+    bool OfANation(string t) => nationNames.Any(t.Contains);
+    var abroadLines = w.History.Where(h => h.Text.Contains("Raiders of ") || h.Text.Contains("beyond the Reach") || h.Text.Contains("in the space of") || h.Text.Contains("in their own space") || h.Text.Contains("comes home from") || ((h.Text.Contains("sues for peace") || h.Text.Contains("is at war with")) && OfANation(h.Text)) || h.Text.Contains("gutters out") || h.Text.Contains("is lost:") || h.Text.Contains("last tribute")).Reverse().Take(8).ToList();
     int maxStr = Math.Max(1, nations.Count == 0 ? 1 : nations.Max(n => Math.Max(n.Strength, n.FullStrength)));
     // the plot: every system on a flat chart, lanes, fronts, our supply, our fleets and the enemy's as reported
     var nodes = GalaxyProjection.Nodes(w); var lanes = GalaxyProjection.Lanes(w);

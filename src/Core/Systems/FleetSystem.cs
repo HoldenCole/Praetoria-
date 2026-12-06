@@ -819,7 +819,10 @@ public sealed partial class FleetSystem
     /// House Lyle at war again the same year, with nothing to say the peace was broken).</summary>
     public static War? PeaceBroken(World w, War war) =>
         w.PastWars.Where(p => p != war && p.Between(war.HouseA, war.HouseB) && p.Ended >= war.Since - 1 && p.Ended <= war.Since).OrderByDescending(p => p.Ended).FirstOrDefault();
-    public static string PeaceBrokenSays(World w, War war) => PeaceBroken(w, war) is { } p ? $" It breaks the peace made in year {p.EndedYear}." : "";
+    public static string PeaceBrokenSays(World w, War war) =>
+        war.BrokeTruce > 0 && w.PastWars.Where(p => p != war && p.Between(war.HouseA, war.HouseB) && p.TruceUntil == war.BrokeTruce).OrderByDescending(p => p.Ended).FirstOrDefault() is { } t
+            ? $" It breaks the peace made in year {t.EndedYear}. That peace bound both houses to a truce until year {war.BrokeTruce}."
+        : PeaceBroken(w, war) is { } p ? $" It breaks the peace made in year {p.EndedYear}." : "";
 
     private void WarWeariness(World w)
     {
@@ -882,7 +885,8 @@ public sealed partial class FleetSystem
     public void DeclareWar(World w, string a, string b, string? byCharacterId = null)
     {
         if (a == b || w.AtWar(a, b)) return;
-        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn });
+        w.Wars.Add(new War { HouseA = a, HouseB = b, Since = w.Turn, ClosedThrough = w.Turn, DeclaredHullsA = StrengthOf(w, a), DeclaredHullsB = StrengthOf(w, b) });
+        TruceBroken(w, w.Wars[^1]);   // a truce the peace bound them to, broken: written on the record, and paid for (round 1, D-23)
         w.WorldCounters[WarsDeclaredCounter] = w.Counter(WarsDeclaredCounter) + 1;
         if (a == w.Protagonist?.HouseId) w.WorldCounters[WarsBegunCounter] = w.Counter(WarsBegunCounter) + 1;
         RefreshWarFlags(w);
@@ -894,6 +898,7 @@ public sealed partial class FleetSystem
             string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})" : StrengthOf(w, a) > StrengthOf(w, b) * 2 ? "it has the hulls and you have not" : "it wants what you hold";
             w.Tell("warn", $"{w.House(a)?.Name ?? a} has declared war on your house: {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)}. Why: {why}.{PeaceBrokenSays(w, w.Wars[^1])}", "military", a);
             w.Wars[^1].Why = why; w.WorldFlags.Add(DeclaredOnMeFlag); w.WorldCounters["mark:" + DeclaredOnMeFlag] = w.Turn;   // and a report comes of it while it is news
+            if (w.Wars[^1].BrokeTruce > 0) w.Wars[^1].BrokeTruceWhy = why;
         }
         if (who != null) _friction.Apply(w, who, "declare_war");
     }
@@ -912,6 +917,7 @@ public sealed partial class FleetSystem
         // blockades still standing end with the war, and what they cost is billed with the rest
         foreach (var s in w.Sieges.Values.Where(s => war.Involves(s.BesiegerId) && war.Involves(w.Holding(s.HoldingId)?.OwnerId ?? "")).OrderBy(s => s.HoldingId, StringComparer.Ordinal).ToList()) VentureSystem.SiegeLifted(w, s);
         w.Joined.RemoveAll(j => j.Involves(war.HouseA) && j.Involves(war.HouseB));   // a battle joined between them is not fought: the fleets stand down
+        war.TruceUntil = w.Turn + TruceYears;   // the peace binds both to a truce (round 1, D-23)
         w.Wars.Remove(war); WarLedger.Archive(w, war);   // kept, with its account by year (docs/MILITARY.md, "Commanding a navy")
         VentureSystem.SettleClaims(w, war, CessionLead);   // the bills for what was sacked are presented (docs/ECONOMY_MARKET.md, section 14)
         if (terms)
@@ -1371,6 +1377,7 @@ public sealed partial class FleetSystem
             if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player);
         }
         RefreshSiegeFlag(w);
+        EndBeatenWars(w);     // a house left with no world and no hull sues at once (round 1, D-22)
         WarLedger.Close(w);   // the year's fighting is done: each war's account for the year is closed (docs/MILITARY.md, "Commanding a navy")
     }
 

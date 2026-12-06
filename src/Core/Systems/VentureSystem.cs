@@ -332,12 +332,12 @@ public sealed class VentureSystem
     {
         foreach (var (x, y) in new[] { (war.HouseA, war.HouseB), (war.HouseB, war.HouseA) })
         {
-            string key = ClaimKey(x, y); int claim = w.Counter(key); if (claim <= 0) continue; w.WorldCounters.Remove(key);
+            string key = ClaimKey(x, y); int claim = w.Counter(key); int blockade = w.Counter(BlockadeKey(x, y)); w.WorldCounters.Remove(BlockadeKey(x, y)); if (claim <= 0) continue; w.WorldCounters.Remove(key);
             var claimant = w.House(x); var payer = w.House(y); if (claimant == null || payer == null) continue;
             bool ours = x == w.Protagonist?.HouseId || y == w.Protagonist?.HouseId;
             if (war.Lead(x) <= -beatenBy) { Bump(w, ClaimsForfeitCounter, claim); if (ours) w.Log($"{claimant.Name}'s bill of {Money.Credits(claim)} for what was sacked is struck out of the peace: the beaten do not present bills."); continue; }
             int pay = Math.Min(claim, Math.Max(0, payer.Treasury.Credits)); payer.Treasury.Credits -= pay; claimant.Treasury.Credits += pay; Bump(w, ClaimsPaidCounter, pay);
-            if (ours) w.Log($"By the peace, {payer.Name} pays {claimant.Name} {Money.Credits(pay)} for the ventures sacked in the war{(pay < claim ? $", of {Money.Show(claim)} claimed" : "")}.");
+            if (ours) w.Log($"By the peace, {payer.Name} pays {claimant.Name} {Money.Credits(pay)} for {ClaimFor(claim, blockade)}{(pay < claim ? $", of {Money.Show(claim)} claimed" : "")}.");
         }
     }
     public const int SiegeClaimATurn = 3; public const string SiegeClaimsCounter = "siege_claims";
@@ -347,13 +347,19 @@ public sealed class VentureSystem
     {
         var world = w.Holding(siege.HoldingId); if (world == null || siege.Turns <= 0 || world.OwnerId == siege.BesiegerId || !w.AtWar(world.OwnerId, siege.BesiegerId)) return;
         int bill = SiegeClaimATurn * siege.Turns; Bump(w, ClaimKey(world.OwnerId, siege.BesiegerId), bill); Bump(w, SiegeClaimsCounter, bill);
+        Bump(w, BlockadeKey(world.OwnerId, siege.BesiegerId), bill);   // the part of the bill that is for blockades, so the peace can say what it pays for
     }
+    public static string BlockadeKey(string ownerId, string takerId) => $"blockade_claim:{ownerId}>{takerId}";
+    /// <summary>What a bill presented at a peace is for, in words: the same in the peace box and in the chronicle (round 1, D-20).</summary>
+    public static string ClaimFor(int claim, int blockade) => blockade >= claim ? "the blockade lifted" : blockade > 0 ? "the ventures sacked and the blockade lifted" : "the ventures sacked in the war";
 
     /// <summary>A bill with no war behind it is not presented: the war ended some other way.</summary>
     private static void LapseClaims(World w)
     {
         foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(ClaimPrefix, StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList())
         { var parts = key[ClaimPrefix.Length..].Split('>'); if (parts.Length != 2 || !w.AtWar(parts[0], parts[1])) w.WorldCounters.Remove(key); }
+        foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith("blockade_claim:", StringComparison.Ordinal)).OrderBy(k => k, StringComparer.Ordinal).ToList())
+        { var parts = key["blockade_claim:".Length..].Split('>'); if (parts.Length != 2 || !w.AtWar(parts[0], parts[1])) w.WorldCounters.Remove(key); }
     }
 
     /// <summary>A company that cannot carry a failing venture sells it rather than close it, if the house that directs it minds

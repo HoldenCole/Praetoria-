@@ -212,10 +212,12 @@ public static partial class YearMoments
     /// blank, as the year in brief's battle lines are, so the brief says the battle once.</summary>
     private static void Battles(World w, Character head, House house, List<Moment> list)
     {
-        var fought = w.Battles.Where(b => b.Turn == w.Turn && b.Involves(house.Id)).ToList(); if (fought.Count == 0) return;
+        // a battle the house drew off from with nothing lost is not a defeat, and not a moment: quiet by default (round 1, D-05)
+        var fought = w.Battles.Where(b => b.Turn == w.Turn && b.Involves(house.Id) && !b.DrewOff(house.Id)).ToList(); if (fought.Count == 0) return;
         int won = fought.Count(b => b.WinnerId == house.Id), lost = fought.Count - won;
-        int ours(BattleRecord b, bool hulls) => b.AttackerId == house.Id ? (hulls ? b.AttackerHulls : b.AttackerLost) : (hulls ? b.DefenderHulls : b.DefenderLost);
-        int theirs(BattleRecord b, bool hulls) => b.AttackerId == house.Id ? (hulls ? b.DefenderHulls : b.DefenderLost) : (hulls ? b.AttackerHulls : b.AttackerLost);
+        // one count of hulls lost on every screen: sunk and scattered (round 1, D-03)
+        int ours(BattleRecord b, bool hulls) => hulls ? (b.AttackerId == house.Id ? b.AttackerHulls : b.DefenderHulls) : b.LostBy(house.Id);
+        int theirs(BattleRecord b, bool hulls) => hulls ? (b.AttackerId == house.Id ? b.DefenderHulls : b.AttackerHulls) : b.LostBy(b.AttackerId == house.Id ? b.DefenderId : b.AttackerId);
         var big = fought.OrderByDescending(b => b.AttackerHulls + b.DefenderHulls).ThenBy(b => b.Place, StringComparer.Ordinal).First();
         string foeId = big.AttackerId == house.Id ? big.DefenderId : big.AttackerId; var foe = w.House(foeId); string foeName = foe?.Name ?? "the enemy";
         bool good = won > lost; int ourLost = fought.Sum(b => ours(b, false)), theirLost = fought.Sum(b => theirs(b, false));
