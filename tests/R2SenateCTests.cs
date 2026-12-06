@@ -223,4 +223,72 @@ public class R2SenateCTests
         Assert.True(WealthSystem.FavourOwed(g.W, debtor.Id, g.Mine.Id));
         Assert.True(g.Told("is withdrawn: the war it named is over"));
     }
+
+    // ------------------------------------------------------------------ C-09: alerts to motions that cannot be moved
+
+    [Fact]
+    public void C09_EveryAlertToTheMotionsTab_HasAMotionThatCanBeMovedNow_ElseItSaysWhyAndWhen()
+    {
+        var g = Start(); var o = Others(g);
+        g.W.WorldFlags.RemoveWhere(f => f == CaesarSystem.GreatNameFlag); g.W.CivilWar = null;
+        // an office of the Reach stands vacant, and you have what it asks; the house's general has the laurels
+        var office = Content.Offices.Defs.Where(d => !d.Elected && d.Requires.Length == 0).OrderBy(d => d.MinRank).First();
+        if (office.Track.Length > 0) g.Me.CareerTrack = office.Track;
+        g.Me.CareerRank = Math.Max(g.Me.CareerRank, office.MinRank);
+        g.W.Offices.RemoveAll(h => h.OfficeId == office.Id);
+        g.W.WorldFlags.Add("office_vacant:" + office.Id); g.W.WorldFlags.Add(CaesarSystem.LaurelsFlag);
+        Assert.NotNull(OfficeSystem.Candidate(g.W, office, g.Mine.Id));
+
+        void EveryOneMovable(CourtModel model)
+        {
+            foreach (var a in Alerts.For(g.W, Content, model, g.Tc.Progression).Where(a => a.Go == "senate:move"))
+            {
+                Assert.True(model.Senate is { MayPropose: true, Embargoed: false, MoveBarred: null }, a.Text);
+                if (a.Text.Contains("triumph")) Assert.True(Alerts.TriumphMovable(model), a.Text);
+                if (a.Text.Contains("stands vacant")) Assert.Null(new ProposeMotionCommand(g.Me.Id, "commission", g.Mine.Id, g.Senate, office.Id).Refusal(g.Ctx));
+            }
+        }
+        var model = CourtProjection.Build(g.Tc, Content);
+        EveryOneMovable(model);
+        var vacant = Alerts.For(g.W, Content, model, g.Tc.Progression).Single(a => a.Text.Contains("stands vacant"));
+        Assert.Equal("senate:move", vacant.Go);
+        // your own house is in the Commission's list, and in Recognition's (PDX: "46 houses and not mine")
+        Assert.Contains(model.Senate!.Proposals.Single(p => p.KindId == "commission").Targets, t => t.Id == g.Mine.Id);
+        Assert.Contains(model.Senate!.Proposals.Single(p => p.KindId == "recognition").Targets, t => t.Id == g.Mine.Id);
+
+        // the docket full: no alert sends you to a motion you cannot move; the triumph says when
+        g.Senate.Add(g.W, o[0].Id, "levy", ""); g.Senate.Add(g.W, o[1].Id, "levy", "");
+        model = CourtProjection.Build(g.Tc, Content);
+        EveryOneMovable(model);
+        var alerts = Alerts.For(g.W, Content, model, g.Tc.Progression);
+        Assert.DoesNotContain(alerts, a => a.Go == "senate:move");
+        Assert.DoesNotContain(alerts, a => a.Text.Contains("stands vacant"));
+        Assert.Contains(alerts, a => a.Text.Contains("A triumph is yours to ask for when a place opens on the docket"));
+    }
+
+    // ------------------------------------------------------------------ C-10: the nudge to rise says the forecast
+
+    [Fact]
+    public void C10_TheNudgeToPetition_SaysTheForecast_AndIsQuietWhenItWouldFailByMoreThanAThird()
+    {
+        var g = Start(); var prog = g.Tc.Progression; var next = prog.NextTitle(g.W, g.Mine.Id)!;
+        var road = new PathOption("petition", "Petition the Senate", "", true);
+        // a road the Senate does not vote is said as it was
+        Assert.StartsWith("You could rise to", Alerts.RiseSays(g.W, g.Mine, prog, next.NameIn(g.W.Era), new PathOption("seize", "Seize it by force", "", true)));
+        // the next rung the Senate votes: Legate or above (move the house up to it where it starts below)
+        while (!prog.Voted(next)) { g.Mine.Title = next.Id; next = prog.NextTitle(g.W, g.Mine.Id)!; }
+        // every head of the chamber warm to you: the nudge says the petition's count
+        foreach (var h in Others(g)) g.W.Relationship(g.HeadOf(h).Id, g.Me.Id).Disposition = 100;
+        var (yes, no) = g.Senate.Forecast(g.W, g.Mine.Id, ProgressionSystem.PetitionKind, g.Mine.Id, titleId: next.Id);
+        string? says = Alerts.RiseSays(g.W, g.Mine, prog, next.NameIn(g.W.Era), road);
+        Assert.NotNull(says);
+        Assert.Contains($"{yes} to {no}", says);
+        Assert.Contains("as the houses lean today it would", says);
+        // every head cold: it would fail by more than a third of the chamber, and the nudge is not given
+        foreach (var h in Others(g)) g.W.Relationship(g.HeadOf(h).Id, g.Me.Id).Disposition = -100;
+        (yes, no) = g.Senate.Forecast(g.W, g.Mine.Id, ProgressionSystem.PetitionKind, g.Mine.Id, titleId: next.Id);
+        Assert.True((no - yes) * 3 > g.Senate.ChamberSeats(g.W), $"{yes} to {no} of {g.Senate.ChamberSeats(g.W)}");
+        Assert.Null(Alerts.RiseSays(g.W, g.Mine, prog, next.NameIn(g.W.Era), road));
+        Assert.Null(g.Senate.PetitionOdds(g.W, g.Mine.Id, next.Id));
+    }
 }

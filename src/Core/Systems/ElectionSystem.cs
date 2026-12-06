@@ -366,7 +366,7 @@ public static class ElectionSystem
     {
         // the count as it stood when it was struck, and the motion in words, for the chamber's record (persona playtest, round 1, C-07:
         // "VETOED BY HOUSE AURELIAN · year 12 · ... the corn law has no count")
-        if (senate != null) { (m.ForWeight, m.AgainstWeight) = senate.Tally(w, m); m.Said = senate.Describe(w, m); }
+        if (senate != null) { (m.ForWeight, m.AgainstWeight) = senate.Tally(w, m); m.Said = senate.Describe(w, m); senate.KeepRoll(w, m); }   // and its roll as it stood (persona playtest, round 2, C-22)
         m.Resolved = true; m.Passed = false; m.ResolvedTurn = w.Turn; m.Vetoed = true; m.VetoedBy = houseId;
         DealingsSystem.Struck(w, m);   // a word given on it is void, and a favour owed its mover waits (docs/WEALTH.md)
         BreakDivision(w, m, houseId);   // the player struck the business of a colleague who had divided it with them

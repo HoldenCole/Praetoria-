@@ -148,7 +148,7 @@
                         <circle cx="@F(seat.x)" cy="@F(seat.y)" r="8.5" class="seat @cls" style="fill:@SeatFill(seatFill.TryGetValue(seat.houseId, out var sf) ? sf : seat.accent, watched != null)" @onclick="() => _focus = seat.houseId"><title>@seat.name · @Counted.Seats(seat.weight)@(seat.bench != null ? $" · {seat.bench}" : "")@(watchedMotion != null && seat.houseId != house.Id ? "\n" + SeatLean(watchedMotion, seat.houseId) : "")</title></circle>
                     }
                 </svg>
-                <div class="sn-hemi-cap"><b>@(sen.Offices?.FirstOrDefault(o => o.Id == "speaker")?.HolderName ?? "Nobody")</b> at the rostrum · @(watched != null ? $"seats ringed by their lean on {watched.KindName}" : "each dot a seat, in its bench's colour; yours are ringed. Click one for its house.")</div>
+                <div class="sn-hemi-cap">@if (sen.Offices?.FirstOrDefault(o => o.Id == "speaker")?.HolderName is { } rostrum) { <b>@rostrum</b><span> at the rostrum</span> } else { <span>The rostrum is empty</span> } · @(watched != null ? $"seats ringed by their lean on {watched.KindName}" : "each dot a seat, in its bench's colour; yours are ringed. Click one for its house.")</div>
             </div>
             <div class="sn-legend">
                 <div class="sn-leg-h"><span>Benches</span><span title="@($"A motion carries with more seats for it than against, of the houses that vote: an abstention counts for neither side. {majority} of the {totalSeats} seats is more than half the whole chamber, a sure majority: a bench that holds it carries whatever it votes together.")">sure majority <b>@majority</b></span></div>
@@ -396,7 +396,7 @@
     else if (_view == "move")
     {
         var oweMe = WealthSystem.OweMe(w, house.Id); var iOwe = WealthSystem.IOwe(w, house.Id);
-        <p class="ui-lede sn-lede">@Bold(sen!.MayPropose ? $"Your house may move a motion. It costs influence of this year's and is voted at the end of the year after it is moved, by weight of seats; you hold {myWeight} of {totalSeats}." : sen.HeadAbroad != null ? $"Your house may move nothing but a return from exile of its own. It votes on every motion with its {Counted.Seats(myWeight)}." : $"Your house may not move a motion yet. It votes on every motion with its {Counted.Seats(myWeight)}; a house above yours may move one in its own name.")</p>
+        <p class="ui-lede sn-lede">@Bold(sen!.MayPropose && sen.MoveBarred is { } moveBarred ? Cap(moveBarred) + $". Your house votes on every motion with its {Counted.Seats(myWeight)} of {totalSeats}." : sen.MayPropose ? $"Your house may move a motion. It costs influence and is voted at the end of the year after it is moved, by weight of seats; you hold {myWeight} of {totalSeats}." : sen.HeadAbroad != null ? $"Your house may move nothing but a return from exile of its own. It votes on every motion with its {Counted.Seats(myWeight)}." : $"Your house may not move a motion yet. It votes on every motion with its {Counted.Seats(myWeight)}; a house above yours may move one in its own name.")</p>
         @if (oweMe.Count + iOwe.Count > 0)
         {
             <Section Title="Favours" Count="@((oweMe.Count + iOwe.Count).ToString())" Info="A favour owed leans a house your way on the next motion you move, and is spent at that vote. One you owe is settled by voting for that house's next motion.">
@@ -417,7 +417,7 @@
             @if (sen.MayPropose || _showForms)
             {
                 <Section Title="What may be moved" Count="@sen.Proposals.Count.ToString()" Info="Each kind of motion, what it costs in influence and what it does. Choose what it is about and move it; a motion is voted at the end of the year after it is moved. Your patron or your bench's leader may move it in its own name for you.">
-                    <Right><span class="sn-pool" title="Influence of this year's, which moving a motion spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@m.Pools.Influence</b> influence to spend</span></Right>
+                    <Right><span class="sn-pool" title="Influence: it grows each year, to a cap, and moving a motion spends it"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@m.Pools.Influence</b> influence to spend</span></Right>
                 </Section>
             }
             @* each motion a row (docs/VISUAL_SYSTEM.md 4.7) under a band by what it is about: its glyph, its name, what it does if it carries,
@@ -436,7 +436,8 @@
                             <Action>
                                 @if (pr.TargetType == "none" && !pr.NeedsLaw) { <Plate Label="Move it" Small="true" Icon="scroll-quill" Stop="true" Locked="@(pr.Refusal != null)" Disabled="@(pr.Refusal != null)" Need="@(pr.Refusal != null ? Cap(pr.Refusal) : "")" ShowNeed="false" Tip="@(pr.Refusal ?? "Put it before the chamber")" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" OnClick="() => MoveNone(prk)" /> }
                                 else if (sen.MoveBarred is { } barred && !picked) { <Plate Label="Move" Small="true" Icon="scroll-quill" Stop="true" Locked="true" Disabled="true" Need="@Cap(barred)" ShowNeed="false" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" Tip="@barred" /> }
-                                else { <Plate Label="@(picked ? "Close" : "Move")" Small="true" Icon="scroll-quill" Stop="true" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" Tip="@(picked ? "Put it away" : "Choose what it is about, then move it")" OnClick="() => _pickMotion = picked ? null : prk" /> }
+                                else if (picked) { <Plate Label="Close" Small="true" Icon="close" Stop="true" Tip="Put it away" OnClick="() => _pickMotion = null" /> }   @* Close alone, without the cost (C-20) *@
+                                else { <Plate Label="Move" Small="true" Icon="scroll-quill" Stop="true" CostIcon="public-speaker" CostText="@pr.Influence.ToString()" Tip="Choose what it is about, then move it" OnClick="() => _pickMotion = prk" /> }
                             </Action>
                         </Row>
                         @if (pr.TargetType == "none" && !pr.NeedsLaw && pr.Refusal != null) { <div class="sn-mneed"><Icon Name="padlock" Tone="ember" Size="13" />@(Cap(pr.Refusal.TrimEnd('.')) + ".")</div> }
@@ -469,7 +470,7 @@
                         {
                             @* what the motion is about, and the office it would give, as Selects; a house is shown by its head's face *@
                             <Select Pick="target" Class="sn-pick" Value="@(_target.GetValueOrDefault(prk) ?? "")" Placeholder="@(pr.TargetType == "house" ? "Choose a house" : pr.TargetType == "nation" ? "Choose a nation beyond the Reach" : pr.TargetType == "edict" ? "Choose an edict in force" : "Choose a region")"
-                                    Tip="What the motion is about" Options="@(pr.Targets.Select(t => TargetOption(pr, t.Id, t.Name)).ToList())" OnChange="v => SetTarget(prk, v)" />
+                                    Tip="What the motion is about, each with how it would stand if moved now, the likeliest to carry first" Filter="true" Options="@PickerOptions(pr)" OnChange="v => SetTarget(prk, v)" />
                             @if (pr.NeedsOffice && pr.Offices != null)
                             {
                                 <Select Pick="office" Class="sn-pick" Value="@(_office.GetValueOrDefault(prk) ?? "")" Placeholder="Which office" Tip="The office the motion would give"
@@ -1060,13 +1061,31 @@
         string first = (cut > 0 ? s[..cut] : s).TrimEnd('.', ';', ' ');
         return first.Length == 0 ? first : char.ToUpperInvariant(first[0]) + first[1..];
     }
-    /// <summary>A motion's target as an option of its Select: a house by its head's face, in the house's colour; the rest by name.</summary>
-    private Select.Option TargetOption(MotionProposal pr, string id, string name)
+    /// <summary>A motion's target as an option of its Select: a house by its head's face, in the house's colour; the rest by name. Your own
+    /// house is marked as yours in every list that may name it (persona playtest, round 2, C-09: it stood first, out of its place by name,
+    /// and unmarked in Recognition's, so it was missed); each says how the motion would stand if moved on it now.</summary>
+    private Select.Option TargetOption(MotionProposal pr, string id, string name, string odds = "")
     {
-        var w = G.World!;
-        if (pr.NeedsOffice && pr.TargetType == "house" && w.House(id) is { } ch && Taker(pr, id) is { } t) return new Select.Option(id, id == w.Protagonist!.HouseId ? name + ", your house" : name, TakerSays(pr, id), t.who.Id, t.who.Sex, t.who.Age, ch.AccentColor);
-        if (pr.TargetType == "house" && w.House(id) is { } h && Economy.HeadOf(w, h) is { } head) return new Select.Option(id, name, head.Name, head.Id, head.Sex, head.Age, h.AccentColor);
-        return new Select.Option(id, name);
+        var w = G.World!; string label = id == w.Protagonist!.HouseId ? name + ", your house" : name;
+        string Note(string first) => first.Length > 0 && odds.Length > 0 ? first + " · " + odds : first + odds;
+        if (pr.NeedsOffice && pr.TargetType == "house" && w.House(id) is { } ch && Taker(pr, id) is { } t) return new Select.Option(id, label, Note(TakerSays(pr, id)), t.who.Id, t.who.Sex, t.who.Age, ch.AccentColor);
+        if (pr.TargetType == "house" && w.House(id) is { } h && Economy.HeadOf(w, h) is { } head) return new Select.Option(id, label, Note(head.Name), head.Id, head.Sex, head.Age, h.AccentColor);
+        return new Select.Option(id, label, odds);
+    }
+    /* the picker of what a motion names, as a list sorted by how it would stand if moved now, with a filter box, each row with its
+       forecast (persona playtest, round 2, C-29: "the picker for a house is a long list of 29 buttons"). Your own house stays first. The
+       forecast is counted only for the motion whose picker is open */
+    private List<Select.Option> PickerOptions(MotionProposal pr)
+    {
+        var w = G.World!; var senate = G.Turn!.Senate; string mine = w.Protagonist!.HouseId;
+        if (_pickMotion != pr.KindId || pr.TargetType is not ("house" or "nation" or "region")) return pr.Targets.Select(t => TargetOption(pr, t.Id, t.Name)).ToList();
+        var rows = pr.Targets.Select(t =>
+        {
+            string o = _office.GetValueOrDefault(pr.KindId) is { Length: > 0 } chosen ? chosen : pr.NeedsOffice && Taker(pr, t.Id) is { } tk ? G.Turn!.Senate.Offices.Defs.FirstOrDefault(d => d.Name == tk.office)?.Id ?? "" : "";
+            var (f, a) = senate.Forecast(w, mine, pr.KindId, t.Id, o);
+            return (t, margin: f - a, odds: f > a ? $"carries {f} to {a}" : f < a ? $"fails {f} to {a}" : $"tied {f} to {a}");
+        }).OrderByDescending(x => x.t.Id == mine).ThenByDescending(x => x.margin).ThenBy(x => x.t.Name, StringComparer.Ordinal).ToList();
+        return rows.Select(x => TargetOption(pr, x.t.Id, x.t.Name, x.odds)).ToList();
     }
     /* a Commission: who of the house would take the office, the one chosen or else the first it has someone for (docs/QOL_PLAYTEST.md, item 25) */
     private (Character who, string office)? Taker(MotionProposal pr, string houseId)
@@ -1097,8 +1116,10 @@
         string t = _target.GetValueOrDefault(kind) ?? "", law = _law.GetValueOrDefault(kind) ?? "", opt = _lawOpt.GetValueOrDefault(kind) ?? "";
         string named = pr.NeedsLaw ? (G.Content!.Policies.Law(law) is { } ld ? $"{ld.Name}, {Counted.Lower(ld.Option(opt)?.Name ?? opt)}" : "")
             : pr.TargetType is "house" or "nation" or "region" or "edict" && t.Length > 0 ? pr.Targets.FirstOrDefault(x => x.Id == t).Name ?? "" : "";
+        // a commission names its office: "Move a Commission: House Serval as Speaker of the Senate?" (persona playtest, round 2, C-20)
+        if (pr.NeedsOffice && pr.Offices?.FirstOrDefault(x => x.Id == (_office.GetValueOrDefault(kind) ?? "")) is { Id: not null } office && named.Length > 0) named += " as " + office.Name;
         string f = ForecastSays(pr);
-        G.AskDo($"Move {pr.KindName}{(named.Length > 0 ? ": " + named : "")}?", $"It costs {pr.Influence} influence of this year's, spent as it is moved. " + (f.Length > 0 ? f : $"The vote is at the end of next year, year {w.Turn + 1}."), "Move it", cmd);
+        G.AskDo($"Move {Counted.A(pr.KindName.StartsWith("The ", StringComparison.Ordinal) ? pr.KindName[4..] : pr.KindName)}{(named.Length > 0 ? ": " + named : "")}?", $"It costs {pr.Influence} influence, spent as it is moved. " + (f.Length > 0 ? f : $"The vote is at the end of next year, year {w.Turn + 1}."), "Move it", cmd);
     }
     /* the refusal for the house, region or nation chosen in the form, not for whichever the list happened to begin with */
     private string? TargetRefusal(MotionProposal pr)

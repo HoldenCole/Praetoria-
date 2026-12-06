@@ -9,8 +9,13 @@
     @if (_open)
     {
         <span class="ui-menu" role="listbox">
+            @if (Filter && Options.Count > FilterFrom)
+            {
+                @* a filter box at the head of a long list: the options whose name or note hold what is typed (persona playtest, round 2, C-29) *@
+                <input class="ui-menu-filter" type="search" placeholder="Filter" aria-label="Filter the list" value="@_filter" @oninput="e => _filter = e.Value?.ToString() ?? string.Empty" @onfocus="() => _keep = true" @onblur="() => _keep = false" />
+            }
             @{ string group = ""; }
-            @foreach (var o in Options)
+            @foreach (var o in Shown())
             {
                 var k = o.Key;
                 if (o.Group.Length > 0 && o.Group != group) { group = o.Group; <span class="ui-menu-group" data-group="@o.Group">@o.Group</span> }
@@ -37,8 +42,13 @@
     [Parameter] public string Pick { get; set; } = "";
     /// <summary>Open from the start (the parts sheet shows the list).</summary>
     [Parameter] public bool StartOpen { get; set; }
-    private bool _open;
+    /// <summary>A filter box at the head of the list, when it holds more than <see cref="FilterFrom"/> options.</summary>
+    [Parameter] public bool Filter { get; set; }
+    private const int FilterFrom = 8;
+    private bool _open, _keep; private string _filter = "";
     protected override void OnInitialized() => _open = StartOpen;
-    private async Task Choose(string k) { _open = false; await OnChange.InvokeAsync(k); }
-    private async Task Blur() { await Task.Delay(150); if (_open && !StartOpen) { _open = false; StateHasChanged(); } }
+    private IEnumerable<Option> Shown() => !Filter || _filter.Trim().Length == 0 ? Options
+        : Options.Where(o => o.Text.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase) || o.Note.Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase));
+    private async Task Choose(string k) { _open = false; _filter = ""; await OnChange.InvokeAsync(k); }
+    private async Task Blur() { await Task.Delay(150); if (_open && !StartOpen && !_keep) { _open = false; StateHasChanged(); } }
 }

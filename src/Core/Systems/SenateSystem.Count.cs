@@ -11,6 +11,17 @@ namespace Praetoria.Core.Systems;
 /// </summary>
 public sealed partial class SenateSystem
 {
+    /// <summary>The seats of the whole chamber: every house of the Reach that sits, as the Chamber counts them.</summary>
+    public int ChamberSeats(World w) => TheHouses.Of(w).Sum(h => Weight(w, h.Id));
+    /// <summary>A petition for the next rank as the houses lean today, said for the nudge that offers it (persona playtest, round 2, C-10):
+    /// "as the houses lean today it would carry, 92 to 60", or "it would fail, 2 to 177". Null when it would fail by more than a third of
+    /// the chamber: the player is not nudged toward a petition the chamber would throw out.</summary>
+    public string? PetitionOdds(World w, string houseId, string titleId)
+    {
+        var (yes, no) = Forecast(w, houseId, ProgressionSystem.PetitionKind, houseId, titleId: titleId);
+        if ((no - yes) * 3 > ChamberSeats(w)) return null;
+        return yes > no ? $"as the houses lean today it would carry, {yes} to {no}" : $"as the houses lean today it would fail, {yes} to {no}";
+    }
     /// <summary>How near nought a member's own lean must be for it to follow its leader: one; two, where the leader has set the bench's
     /// line on the motion (C-24).</summary>
     public const int FollowWithinLean = 1, LineWithin = 2;
@@ -155,6 +166,53 @@ public sealed partial class SenateSystem
                 return m.Lines.ContainsKey(f.Id) ? $"it held the line {leader} set for {f.Name}" : $"it followed {leader}, which turned";
         }
         var why = Why(w, m, id); return why.Count > 0 ? "its own reasons moved in the year; the heaviest now: " + why[0].why : "its own reasons moved in the year";
+    }
+
+    // ---------------- the whip (C-03, C-23) ----------------
+
+    /// <summary>The way the player's whips lean a house on a motion (C-23): the player's declared vote; on a motion that strikes at the
+    /// player's house, against it; else the way the house is counted if the player says nothing (as it leans, or as the chancellor is
+    /// told); for, where that is nought. Never the motion's own side.</summary>
+    public int WhipSide(World w, Motion m, string mine)
+    {
+        if (m.Votes.TryGetValue(mine, out int v) && v != 0) return v;
+        if (m.TargetId == mine && _motions.Def(m.Kind) is { } def && (def.LegitimacyTarget < 0 || def.EmbargoTurns > 0 || StrikesKinds.Contains(def.Interest))) return -1;
+        int d = DefaultVote(w, m, mine).Stance; return d != 0 ? d : 1;
+    }
+    /// <summary>What a whip is worth to a house's lean: <see cref="LobbyWeight"/>, or half that on a house in a blood feud with the house
+    /// that whips it, which takes the whip and gives it half its worth (C-03).</summary>
+    public static int WhipWeight(World w, string byHouseId, string houseId) => FeudSystem.Between(w, byHouseId, houseId) ? LobbyWeight / 2 : LobbyWeight;
+    /// <summary>What one whip on a house would and would not do, in words, for its button (C-03): nothing to turn; the count moved, with
+    /// the motion carrying or falling either way; the house in a blood feud with you, which gives a whip half its worth; or a lean so near
+    /// nought after it that little would turn it back. "" for a motion decided.</summary>
+    public string WhipHolds(World w, Motion m, string houseId, int side)
+    {
+        string? mine = w.Protagonist?.HouseId; var h = w.House(houseId); if (mine == null || h == null || !m.Open) return "";
+        var says = new List<string>(); int swing = WhipSwing(w, m, houseId, side);
+        if (swing <= 0) says.Add(m.Votes.ContainsKey(houseId) ? $"{h.Name} has declared its vote: a whip would not move it." : Math.Sign(Lean(w, m, houseId)) == side ? $"{h.Name} votes your way already: a whip would not change its vote." : $"A whip would not turn its vote: it leans {Counted.Signed(Lean(w, m, houseId))}, too far the other way.");
+        else
+        {
+            var (f, a) = Tally(w, m); int margin = f - a, after = margin + side * swing; bool now = margin > 0, then = after > 0;
+            says.Add(now == then ? $"It moves {Counted.Seats(swing)}, but the motion {(now ? "carries" : "fails")} either way." : $"It moves {Counted.Seats(swing)}, and turns the count: the motion would {(then ? "carry" : "fail")}.");
+        }
+        if (FeudSystem.Between(w, mine, houseId)) says.Add($"{h.Name} holds a blood feud with you: it takes a whip at half its worth, {Counted.Signed(WhipWeight(w, mine, houseId))} and not {Counted.Signed(LobbyWeight)}.");
+        else if (swing > 0 && Lean(w, m, houseId) + side * WhipWeight(w, mine, houseId) is var leanAfter && Math.Abs(leanAfter) <= 1) says.Add($"After the whip it would lean only {Counted.Signed(leanAfter)}: little would turn it back before the count.");
+        return string.Join(" ", says);
+    }
+
+    // ---------------- the roll of a motion struck by a veto (C-22) ----------------
+
+    /// <summary>A motion struck by a consul's veto keeps its roll as it stood when struck: each house's seats and how it would have voted,
+    /// declared or as it leaned.</summary>
+    public void KeepRoll(World w, Motion m)
+    {
+        m.Seats.Clear();
+        foreach (var h in w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
+        {
+            int seats = Weight(w, h.Id); if (seats <= 0) continue;
+            if (!m.Votes.ContainsKey(h.Id)) m.Votes[h.Id] = Stance(w, m, h.Id);
+            m.Seats[h.Id] = seats;
+        }
     }
 
     // ---------------- a motion whose subject is gone (C-13) ----------------

@@ -7,4 +7,7 @@ public sealed class OfficeHolding
     public string HouseId { get; set; } = "";
     public string CharacterId { get; set; } = "";
     public int SinceTurn { get; set; }
+    /// <summary>The holder had not held this office before this grant: an office held less than a year is then not counted as held to an
+    /// ambition (persona playtest, round 2, C-07).</summary>
+    public bool FirstHeld { get; set; }
 }

@@ -148,7 +148,7 @@ public class EarnedTitlesTests
         var mine = senate.Add(w, "vega", "levy", ""); Assert.Equal("the house has a motion before the Senate already: one at a time", cmd.Refusal(ctx)); w.Motions.Remove(mine);
         // the docket holds two
         senate.Add(w, "aurelian", "levy", ""); Assert.Null(cmd.Refusal(ctx)); senate.Add(w, "corwin", "relief", "rim");
-        Assert.Equal("the docket is full this session: the Senate hears two matters at a time", cmd.Refusal(ctx));
+        Assert.Equal("the docket is full: the Senate hears two matters at a time, and a place opens at the year's end", cmd.Refusal(ctx));
         w.Motions.Clear(); Assert.Null(cmd.Refusal(ctx));
         // a house that has left the Reach does not petition its Senate
         w.House("vega")!.PolityId = "gone"; Assert.Equal("a house that has left the Reach does not petition its Senate", cmd.Refusal(ctx));
@@ -433,7 +433,7 @@ public class EarnedTitlesTests
         Assert.Equal("A vote of the Senate", s.Needs[3].Asks); Assert.Equal($"as the houses lean today, {yes} for and {no} against", s.Needs[3].Has); Assert.Equal(yes > no, s.Needs[3].Met);
         Assert.Contains("must be earned: by land or by seats in the Senate, and either is enough", s.Earned); Assert.Contains("it has the seats (", s.Earned); Assert.Contains("which is enough; nothing else stands in the way but the Senate's vote", s.Earned);   // one road met is said to be enough (persona playtest, round 1, C-18) Assert.Contains("only if the chamber carries it", s.Earned);
         // the petition's button: its name, its cost, what is asked before it is done; and nothing about five of legitimacy
-        var path = s.Paths.Single(p => p.Id == "petition"); Assert.True(path.Available); Assert.Equal("Petition the Senate", path.Label); Assert.Equal("2 influence of this year's", path.Cost);
+        var path = s.Paths.Single(p => p.Id == "petition"); Assert.True(path.Available); Assert.Equal("Petition the Senate", path.Label); Assert.Equal("2 influence", path.Cost);   // influence carries over to a cap: not "of this year's" (round 2, C-20)
         Assert.Contains("goes before the Senate", path.Confirm); Assert.Contains("rises only if it is carried", path.Confirm); Assert.Contains("ask again in 2 years", path.Confirm);
         Assert.All(s.Paths, p => { Assert.DoesNotContain("+5", p.Confirm); Assert.DoesNotContain("thought the better of", p.Confirm); });
         // asked, the vote line reads from the docket

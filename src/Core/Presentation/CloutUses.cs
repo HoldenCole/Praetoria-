@@ -32,6 +32,6 @@ public static class CloutUses
         string sale = content.Holdings.Rates.FirstOrDefault(r => r.Give == Resource.Influence && r.Get == Resource.Credits) is { } rate
             ? $" Sold in private on the Exchange, a unit fetches {Money.Credits(ExchangeCommand.Received(w, houseId, rate, content.Holdings, 1))}{(ExchangeCommand.HasExchange(w, houseId, content.Holdings) ? "" : ", half the rate, as the house has no exchange of its own")}."
             : "";
-        return $"It is spent to {string.Join("; to ", uses)}.{sale} Decrees, edicts, motions and the choices of the year's reports spend this year's influence, not clout.";
+        return $"It is spent to {string.Join("; to ", uses)}.{sale} Decrees, edicts, motions and the choices of the year's reports spend influence, which grows each year to a cap, not clout.";
     }
 }

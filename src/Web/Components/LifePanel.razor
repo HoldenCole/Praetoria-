@@ -118,7 +118,7 @@
         (LifeSystem.AskEase, "Take some work", "The elder takes work off your desk this year, however much or little you are carrying."),
         (LifeSystem.AskSpeak, "Speak for you", "The elder speaks for you this year to whoever still thinks best of the old head.")
     };
-    private static readonly string RestTip = "[sundial] A season away\nHealth +8, strain −10. It costs " + LifeSystem.RestInfluence + " influence of this year's.";
+    private static readonly string RestTip = "[sundial] A season away\nHealth +8, strain −10. It costs " + LifeSystem.RestInfluence + " influence.";
     private const string SendTip = "Their health +6, and an illness cured; from your own purse. They will remember who sent them.";
     private bool _confirm, _all;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];

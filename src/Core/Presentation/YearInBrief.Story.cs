@@ -38,11 +38,16 @@ public static partial class YearInBrief
         {
             bool ours = m.ProposerHouseId == mine, inOurName = m.MovedFor == mine, about = m.TargetId == mine;
             string title = YearMoments.MotionTitle(w, content, senate, m), mover = ours ? "your house" : senate.ProposerName(w, m) + (inOurName ? " in your name" : "");
-            string count = m.Vetoed ? $"struck by the veto of {(w.Char(m.VetoedBy) is { } v ? v.Name : w.House(m.VetoedBy)?.Name ?? "the consul")}"
+            // a motion struck by a veto: the count as it stood when struck, and who struck it (persona playtest, round 2, C-22)
+            string count = m.Vetoed ? (m.ForWeight + m.AgainstWeight > 0 ? $"{(m.ForWeight > m.AgainstWeight ? "carrying" : "failing")} {m.ForWeight} to {m.AgainstWeight} as the benches leaned, then struck by the veto of {Vetoer(w, content, m)}" : $"struck by the veto of {Vetoer(w, content, m)}")
+                : m.Withdrawn.Length > 0 ? $"withdrawn before the count: {m.Withdrawn}"
                 : m.Passed ? $"carried {m.ForWeight} to {m.AgainstWeight}" : $"thrown out, {m.ForWeight} to {m.AgainstWeight}";
             var says = new List<string>();
-            if (!ours && m.Votes.TryGetValue(mine, out int vote)) says.Add(vote > 0 ? "Your house voted for it." : vote < 0 ? "Your house voted against it." : "Your house stood aside.");
+            if (!ours && m.Withdrawn.Length == 0 && m.Votes.TryGetValue(mine, out int vote))
+                says.Add((vote > 0 ? "Your house voted for it" : vote < 0 ? "Your house voted against it" : "Your house stood aside") + (m.Vetoed ? ", as declared before the veto" : m.Declared.ContainsKey(mine) ? ", as you declared" : "") + ".");   // the head's own vote said as such (C-01)
             says.AddRange(Whips(w, m, mine));
+            if (m.Swing.Length > 0 && !m.Vetoed) says.Add(char.ToUpperInvariant(m.Swing[0]) + m.Swing[1..] + ".");   // a count far from the year's forecast: who moved, and why (C-02)
+            if (!m.Vetoed && m.Withdrawn.Length == 0 && Speeches.AtTheCount(w, m, mine) is { Length: > 0 } speech) says.Add(speech);   // what a speech of yours did (C-15)
             string tone = ours || inOurName ? (m.Passed && !m.Vetoed ? "good" : "warn") : about ? (m.Passed && !m.Vetoed ? (AgainstTheHouse(content, m) ? "warn" : "good") : "info") : "info";
             string text = $"{title}, moved by {mover}: {count}.{(says.Count > 0 ? " " + string.Join(" ", says) : "")}";
             lines.Add((ours || inOurName ? 0 : about ? 1 : 2, new BriefLine(Senate, tone, text, "senate:chamber", Bold: ours || inOurName || about, Part: Votes)));
@@ -53,20 +58,32 @@ public static partial class YearInBrief
     /// <summary>A motion that, carried, falls on the house it names: a censure, a breaking up, a recall, an embargo.</summary>
     private static bool AgainstTheHouse(ContentDatabase content, Motion m) => m.Kind is "censure" or "breakup" or "recall" or "embargo" or "annul";
 
-    /// <summary>What the house's whips and purse did at a vote: "Your whips turned House Quill and House Sato"; "your whips worked on House
-    /// Rourke, which voted the other way"; "your purse bought House Vey's vote".</summary>
+    /// <summary>What the house's whips and purse did at a vote: "Your whips turned House Quill and House Sato"; "House Vey voted your way of
+    /// its own accord"; "Your whips on House Rourke did not hold: it voted the other way" (persona playtest, round 2, C-03: "worked and
+    /// failed in one clause"); "your purse bought House Vey's vote".</summary>
     private static IEnumerable<string> Whips(World w, Motion m, string mine)
     {
-        string prefix = mine + "→"; var turned = new List<string>(); var not = new List<string>();
+        string prefix = mine + "→"; var turned = new List<string>(); var anyway = new List<string>(); var not = new List<string>();
         foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).OrderBy(x => x, StringComparer.Ordinal))
         {
-            int pushed = Math.Sign(m.Lobby.GetValueOrDefault(t)), voted = Math.Sign(m.Votes.GetValueOrDefault(t));
-            (pushed != 0 && voted == pushed ? turned : not).Add(w.House(t)?.Name ?? t);
+            if (m.BoughtBy.GetValueOrDefault(t) == mine && !m.Lobby.ContainsKey(t)) continue;   // a purse, said below
+            int pushed = Math.Sign(m.Lobby.GetValueOrDefault(t)), voted = Math.Sign(m.Votes.GetValueOrDefault(t)); string name = w.House(t)?.Name ?? t;
+            if (pushed != 0 && voted == pushed) (m.Marks.GetValueOrDefault(t) == SenateSystem.MarkWhipped || m.Marks.Count == 0 && !m.Seats.ContainsKey(t) ? turned : anyway).Add(name);
+            else not.Add(name);
         }
         if (turned.Count > 0) yield return $"Your whips turned {Join(turned)}.";
-        if (not.Count > 0) yield return $"Your whips worked on {Join(not)}, {(not.Count == 1 ? "which" : "who")} voted the other way.";
+        if (anyway.Count > 0) yield return $"{Join(anyway)} voted your way of {(anyway.Count == 1 ? "its" : "their")} own accord: the {(anyway.Count == 1 ? "whip was" : "whips were")} not needed.";
+        if (not.Count > 0) yield return $"Your whips on {Join(not)} did not hold: {(not.Count == 1 ? "it" : "they")} voted the other way.";
         var bought = m.BoughtBy.Where(kv => kv.Value == mine).Select(kv => w.House(kv.Key)?.Name ?? kv.Key).OrderBy(x => x, StringComparer.Ordinal).ToList();
         if (bought.Count > 0) yield return $"Your purse bought the {(bought.Count == 1 ? "vote" : "votes")} of {Join(bought)}.";
+    }
+    /// <summary>Who struck a motion with a veto: the consul by name and office ("Quintus Harker, Junior Consul"), or the house.</summary>
+    private static string Vetoer(World w, ContentDatabase content, Motion m)
+    {
+        if (w.Char(m.VetoedBy) is { } v) return v.Name;
+        foreach (var o in OfficeSystem.HeldBy(w, m.VetoedBy).OrderBy(o => o.OfficeId, StringComparer.Ordinal))
+            if (content.Offices.Def(o.OfficeId) is { Veto: true } od && w.Char(o.CharacterId) is { } c) return $"{c.Name}, {od.Name}";
+        return w.House(m.VetoedBy)?.Name ?? "the consul";
     }
     private static string Join(IReadOnlyList<string> names) => names.Count <= 1 ? string.Concat(names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
 

@@ -141,7 +141,9 @@ public class R1PoliticsCTests
         var m = TheyMove(g, o[0]); var (f, a) = g.Senate.Tally(g.W, m); string said = g.Senate.Describe(g.W, m);
         ElectionSystem.Veto(g.W, Content.Offices, o[1].Id, m, g.Senate);
         Assert.True(m.Vetoed); Assert.Equal(f, m.ForWeight); Assert.Equal(a, m.AgainstWeight); Assert.Equal(said, m.Said);
-        Assert.Empty(CourtProjection.RollOf(g.W, m, g.Mine.Id));   // a struck motion was never counted
+        // the roll of the count it struck is kept, and agrees with it (round 2, C-22: "the roll call kept"; it was empty before)
+        var roll = CourtProjection.RollOf(g.W, m, g.Mine.Id);
+        Assert.Equal(f, roll.Where(r => r.Vote > 0).Sum(r => r.Seats)); Assert.Equal(a, roll.Where(r => r.Vote < 0).Sum(r => r.Seats));
     }
 
     // ------------------------------------------------------------------ C-05: who backs whom for the bench, and what changed

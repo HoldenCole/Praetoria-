@@ -40,7 +40,7 @@ public class SenateTests
         var move = new ProposeMotionCommand("self", "censure", "corwin", senate);
         Assert.Null(move.Refusal(ctx)); Assert.True(ex.TryExecute(move, ctx));
         Assert.Equal(4, w.Pools["self"].Influence); var m = SenateSystem.Docket(w).Single();
-        Assert.Equal("you already have a motion before the Senate", new ProposeMotionCommand("self", "censure", "corwin", senate).Refusal(ctx));
+        Assert.StartsWith("your house has a motion before the Senate already: ", new ProposeMotionCommand("self", "censure", "corwin", senate).Refusal(ctx));
         Assert.True(senate.Lean(w, m, "corwin") < 0);                                  // the target votes against itself
         Assert.Equal(1, m.Votes["vega"]);
         senate.Tick(w);                                                                 // same turn: too soon

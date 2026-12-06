@@ -14,6 +14,8 @@ public static class Speeches
 {
     public const int Influence = 1, GreatMargin = 4, GreatLegitimacy = 1;
     public static string SpokeKey(string motionId, string houseId) => $"spoke:{motionId}:{houseId}";
+    /// <summary>The side a house spoke on a motion (+1, −1), for the count's line of what the speech did (persona playtest, round 2, C-15).</summary>
+    public static string SideKey(string motionId, string houseId) => $"spoke_side:{motionId}:{houseId}";
 
     /// <summary>The best orator among the heads of the houses that lean against <paramref name="side"/> on the motion, or null.</summary>
     public static Character? BestAgainst(World w, SenateSystem senate, Motion m, int side, string speakerHouseId) =>
@@ -64,11 +66,75 @@ public static class Speeches
         w.WorldCounters[SpokeKey(m.Id, speaker.HouseId)] = w.Turn + 1;
         foreach (var x in moved) m.Speech[x.houseId] = m.Speech.GetValueOrDefault(x.houseId) + side * shift;
         if (moved.Count > 0) m.SpeechSaid = $"it heard {speaker.Name} speak {(side > 0 ? "for" : "against")} it";
+        w.WorldCounters[SideKey(m.Id, speaker.HouseId)] = side;
         var house = w.House(speaker.HouseId);
         if (shift >= 2 && house != null) LegitimacyBook.Move(w, house, GreatLegitimacy, LegitimacyBook.Senate, "A great speech in the Senate");
-        string listened = moved.Count == 0 ? (shift == 0 ? ", and the chamber heard the other side the better" : ", and no house was moved by it") : $", and {SenateSystem.AndList(moved.Select(x => w.House(x.houseId)?.Name ?? x.houseId).ToList())} {(moved.Count == 1 ? "was" : "were")} seen to listen";
-        w.Log($"{speaker.Name} spoke {(side > 0 ? "for" : "against")} {motionName}{listened}.");
+        var rival = BestAgainst(w, senate, m, side, speaker.HouseId);
+        // one sentence from a pool kept by the outcome, naming the motion and the one who answered (persona playtest, round 2, C-15: "a
+        // speech produces no line anywhere"): in the chronicle by name, and to you in the alerts. Quiet: no pop-up
+        string movedNames = SenateSystem.AndList(moved.Select(x => w.House(x.houseId)?.Name ?? x.houseId).ToList());
+        string Line(bool you) => Said(Pool(shift, moved.Count, rival), Pick(w, m, speaker), you ? "You" : speaker.Name, you ? "you" : speaker.Name, side, motionName, rival?.Name ?? "", movedNames);
+        w.Log(Line(false));
         w.WorldCounters["speeches"] = w.Counter("speeches") + 1;
-        if (speaker.Id == w.ProtagonistId) w.Tell(moved.Count > 0 ? "good" : "info", $"You spoke {(side > 0 ? "for" : "against")} {motionName}{listened}.{(shift >= 2 ? $" A great speech: your house gains {GreatLegitimacy} legitimacy." : "")}", "senate:chamber");
+        if (speaker.Id == w.ProtagonistId) w.Tell(moved.Count > 0 ? "good" : "info", Line(true) + (shift >= 2 ? $" A great speech: your house gains {GreatLegitimacy} legitimacy." : ""), "senate:chamber", rival?.HouseId ?? "");
+    }
+
+    /// <summary>The lines a speech is told in, six or more for each outcome: it moved many houses, it moved one, it moved none, or a better
+    /// orator answered it. {S} opens a sentence with the speaker ("You", or the speaker's name), {s} is the speaker in the middle of one,
+    /// {side} "for" or "against", {motion} the motion, {rival} the one who answered, {moved} the houses moved.</summary>
+    public static readonly string[] MovedMany =
+    {
+        "{S} rose {side} {motion}, and the benches moved: {moved} were seen to listen.",
+        "{S} spoke {side} {motion} to a full chamber, and by the end {moved} had been won over.",
+        "{S} took the floor {side} {motion} and held it: {moved} came over.",
+        "It was a speech the chamber will remember. {S} spoke {side} {motion}, and {moved} turned in their seats.",
+        "{S} spoke {side} {motion}; heads nodded along the benches, and {moved} were won.",
+        "{S} answered every doubt about {motion} in turn, and {moved} were persuaded.",
+    };
+    public static readonly string[] MovedOne =
+    {
+        "{S} spoke {side} {motion}, and {moved} was seen to listen.",
+        "{S} rose {side} {motion}. Most of the chamber had made up its mind, but {moved} was won over.",
+        "{S} spoke {side} {motion}, and one house came over: {moved}.",
+        "A short speech {side} {motion} from {s} turned {moved}, and no one else.",
+        "{S} argued {side} {motion} to a thin chamber, and {moved} was persuaded.",
+        "{S} spoke {side} {motion}, and caught the ear of {moved}.",
+    };
+    public static readonly string[] MovedNone =
+    {
+        "{S} spoke well {side} {motion}, but every house had made up its mind already.",
+        "{S} rose {side} {motion} to polite attention; no house was moved.",
+        "{S} spoke {side} {motion}. The chamber listened, and nobody changed sides.",
+        "A fine speech {side} {motion} from {s}, to benches whose minds were made up.",
+        "{S} spoke {side} {motion}, and the count stands where it stood.",
+        "{S} argued {side} {motion}; the houses heard it out, and stayed where they were.",
+    };
+    public static readonly string[] Answered =
+    {
+        "{S} spoke {side} {motion}, and {rival} answered, the better heard of the two; the benches did not move.",
+        "{S} rose {side} {motion}; {rival} rose after, and the chamber went with the answer: no house was moved.",
+        "{rival} answered {s} on {motion} point by point, and the speech moved no one.",
+        "{S} spoke {side} {motion}, but {rival} had the last word, and the better one.",
+        "The chamber heard {s} speak {side} {motion}, then heard {rival}, and was moved by neither.",
+        "{S} spoke {side} {motion}; {rival} answered, and the benches stayed as they were.",
+    };
+    /// <summary>The pool for a speech's outcome.</summary>
+    public static string[] Pool(int shift, int moved, Character? rival) => shift == 0 && rival != null ? Answered : moved >= 2 ? MovedMany : moved == 1 ? MovedOne : MovedNone;
+    /// <summary>Which line of the pool: a hash of the motion, the speaker and the year, so a speech is told the same way after a load.</summary>
+    private static int Pick(World w, Motion m, Character speaker) => (int)(Presentation.FaceCast.Hash(m.Id + "|" + speaker.Id + "|" + w.Turn) % 6);
+    public static string Said(string[] pool, int pick, string speakerStart, string speakerMid, int side, string motion, string rival, string moved) =>
+        pool[pick % pool.Length].Replace("{S}", speakerStart).Replace("{s}", speakerMid).Replace("{side}", side > 0 ? "for" : "against").Replace("{motion}", motion).Replace("{rival}", rival).Replace("{moved}", moved);
+
+    /// <summary>What the player's speech on a motion did, said at its count (C-15): "Your speech turned House Cask"; "House Vey heard your
+    /// speech and voted the other way all the same"; "Your speech moved no house". "" where the player's house did not speak to it.</summary>
+    public static string AtTheCount(World w, Motion m, string mine)
+    {
+        if (!w.WorldCounters.ContainsKey(SpokeKey(m.Id, mine))) return "";
+        int side = Math.Sign(w.Counter(SideKey(m.Id, mine)));
+        var heard = m.Speech.Where(kv => side == 0 || Math.Sign(kv.Value) == side).Select(kv => kv.Key).OrderBy(x => x, StringComparer.Ordinal).ToList();
+        if (heard.Count == 0) return "Your speech moved no house.";
+        var turned = heard.Where(id => m.Votes.GetValueOrDefault(id) == Math.Sign(m.Speech[id])).Select(id => w.House(id)?.Name ?? id).ToList();
+        var not = heard.Where(id => m.Votes.GetValueOrDefault(id) != Math.Sign(m.Speech[id])).Select(id => w.House(id)?.Name ?? id).ToList();
+        return (turned.Count > 0 ? $"Your speech turned {SenateSystem.AndList(turned)}." : "") + (not.Count > 0 ? $"{(turned.Count > 0 ? " " : "")}{SenateSystem.AndList(not)} heard your speech and voted the other way all the same." : "");
     }
 }

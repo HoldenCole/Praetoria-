@@ -127,9 +127,9 @@
     else if (_tab == "yours")
     {
         <p class="ui-lede lw-lede">@Bold($"You may set {held.Count} {(held.Count == 1 ? "law" : "laws")} by your positions, {offCustom} of them off the custom{(settled > 0 ? $" and {settled} settled" : "")}. With {pool} influence to spend you can change {(changeable == held.Count && held.Count > 0 ? "any of them" : changeable.ToString())} this year.")</p>
-        <Section Title="In your gift" Count="@held.Count.ToString()" Info="@($"What your positions let you set. Changing a law costs influence of this year's and settles it for some years. Each plate is one option: the lit one is in force, the others show what moving to them costs. The two marks are the estate that would warm to it most (a green rim, a wedge up) and the one that would cool most (a red rim, a wedge down), two wedges for 15 or more; the plate's tooltip has every figure.")"
+        <Section Title="In your gift" Count="@held.Count.ToString()" Info="@($"What your positions let you set. Changing a law costs influence and settles it for some years. Each plate is one option: the lit one is in force, the others show what moving to them costs. The two marks are the estate that would warm to it most (a green rim, a wedge up) and the one that would cool most (a red rim, a wedge down), two wedges for 15 or more; the plate's tooltip has every figure.")"
                  IsEmpty="@(held.Count == 0)" EmptyLine="No law is in your gift: your house holds no position that sets one." EmptyIcon="scales">
-            <Right><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence of this year's, which every change of law spends"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> influence to spend</span></Right>
+            <Right><span class="lw-pool @(pool == 0 ? "none" : "")" title="Influence: it grows each year, to a cap, and every change of law spends it"><Icon Name="public-speaker" Tone="ivory" Size="16" /><b>@pool</b> influence to spend</span></Right>
             <ChildContent>
                 @foreach (var l in held.OrderBy(l => l.Category, StringComparer.Ordinal).ThenBy(l => l.Name, StringComparer.Ordinal))
                 {
@@ -249,7 +249,7 @@
         if (o.InForce || o.Refusal != null) return;
         int years = G.Content!.Policies.Law(l.Id)?.Cooldown ?? 6;
         string estates = o.Opinions.Count == 0 ? "" : " The estates: " + string.Join(", ", o.Opinions.Select(x => x.Name.Replace("The ", "") + " " + Signed(x.Opinion))) + ".";
-        G.AskDo("Enact \"" + o.Name + "\"?", l.Name + ": " + o.Effects + "." + estates + " It costs " + l.Cost + " influence of this year's. Once enacted it cannot be changed again for " + years + " years.", "Enact it · " + l.Cost + " influence", new EnactLawCommand(G.World!.ProtagonistId, l.Id, o.Id, G.Content.Policies));
+        G.AskDo("Enact \"" + o.Name + "\"?", l.Name + ": " + o.Effects + "." + estates + " It costs " + l.Cost + " influence. Once enacted it cannot be changed again for " + years + " years.", "Enact it · " + l.Cost + " influence", new EnactLawCommand(G.World!.ProtagonistId, l.Id, o.Id, G.Content.Policies));
     }
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "window:tab", or "window:tab:person"
     [Parameter] public string Tab { get; set; } = "";

@@ -638,7 +638,7 @@ public sealed partial class SenateSystem
         if (FactionSystem.Of(w, houseId) is { } f && f.LeaderHouseId == houseId) moved.AddRange(f.Members.Where(x => x != houseId && w.House(x) != null && !World.Outsider(x)).OrderBy(x => x, StringComparer.Ordinal));
         int Count() => moved.Sum(h => side * (m.Votes.TryGetValue(h, out var v) ? v : Owes(w, m, h) ? 1 : Math.Sign(LeanNow(w, m, h))) * Weight(w, h));
         int before = Count(); bool had = m.Lobby.TryGetValue(houseId, out int was);
-        m.Lobby[houseId] = was + side * LobbyWeight;
+        m.Lobby[houseId] = was + side * (w.Protagonist?.HouseId is { } whipper ? WhipWeight(w, whipper, houseId) : LobbyWeight);   // a house in a blood feud with you gives it half (C-03)
         try { return Count() - before; }
         finally { if (had) m.Lobby[houseId] = was; else m.Lobby.Remove(houseId); }
     }
@@ -796,7 +796,7 @@ public sealed partial class SenateSystem
             w.WorldCounters["motions_passed"] = w.Counter("motions_passed") + 1;
             w.WorldCounters["motions_passed:" + m.ProposerHouseId] = w.Counter("motions_passed:" + m.ProposerHouseId) + 1;
             Apply(w, m, def, mine);
-            if (m.ProposerHouseId == mine) w.WorldFlags.Add("motion_passed_mine");
+            if (m.ProposerHouseId == mine && !(def.Office && !OfficeSystem.Holds(w, m.TargetId, m.OfficeId))) w.WorldFlags.Add("motion_passed_mine");   // no feast for a commission that lapsed (C-07)
             w.Log(byChair ? $"The Senate is tied, {f} to {a}, and {casting?.Name}, presiding, gives the casting vote for it: {text}" : $"The Senate carries it, {f} to {a}: {text}");
         }
         else
@@ -1009,6 +1009,7 @@ public sealed partial class SenateSystem
                 foreach (var office in _offices.Defs.Where(o => !o.Elected).OrderBy(o => o.Id, StringComparer.Ordinal))
                 {
                     var holder = OfficeSystem.HolderHouse(w, office.Id); if (holder == h.Id || OfficeSystem.Candidate(w, office, h.Id) == null) continue;
+                    if (w.Motions.Any(x => x.Open && x.Kind == "commission" && x.OfficeId == office.Id)) continue;   // a commission to it is before the Senate already: one at a time, as for the player (persona playtest, round 2, C-07)
                     if (office.CommandsFleets && RegionSystem.CapitalHolder(w) is { } ch && ch.Id != h.Id && w.AtWar(h.Id, ch.Id)) continue;   // the chair will not arm its enemy
                     var holderHead = holder != null && w.House(holder) is { } hh ? Economy.HeadOf(w, hh) : null;
                     bool wants = holder == null || (holderHead != null && (w.GetRelationship(head.Id, holderHead.Id)?.Disposition ?? 0) <= -20) || w.AtWar(h.Id, holder);
@@ -1134,6 +1135,10 @@ public sealed partial class SenateSystem
 
     /// <summary>The chamber tires of the same motion: the same house may not move the same kind against the same target for <see cref="RepeatTurns"/> turns.</summary>
     public static bool Stale(World w, string proposerHouseId, string kind, string targetId) => w.Counter($"motion_cd:{proposerHouseId}:{kind}:{targetId}") > w.Turn;
+    /// <summary>The year a motion the chamber heard lately may be moved again (persona playtest, round 2, C-08).</summary>
+    public static int StaleUntil(World w, string proposerHouseId, string kind, string targetId) => w.Counter($"motion_cd:{proposerHouseId}:{kind}:{targetId}");
+    /// <summary>What a motion names, by name: the house, the region, the nation or the edict; "" for one that names none.</summary>
+    public string TargetName(World w, Motion m) => _motions.Def(m.Kind) is not { } def ? "" : def.Target == "house" ? w.House(m.TargetId)?.Name ?? "" : def.Target == "region" ? w.Galaxy?.Regions.FirstOrDefault(r => r.Id == m.TargetId)?.Name ?? "" : def.Target == "nation" ? Nations.Def(m.TargetId)?.Name ?? "" : def.Target == "edict" ? EdictSystem.Title(w, m.TargetId) : "";
 
     /// <summary>How a motion would stand if it were moved now, before anything is paid to move it: the weight for and against as the
     /// houses lean today, reckoned exactly as the docket's own count is (docs/PLAYTHROUGH.md, the Senate: "how it would fare, before
