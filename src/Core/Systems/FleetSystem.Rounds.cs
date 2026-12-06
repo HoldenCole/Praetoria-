@@ -116,6 +116,23 @@ public sealed partial class FleetSystem
     /// admiral's tactics over the other's add to its blows. The one figure the battle window, the forecast and the record all show.</summary>
     public static int ChanceWith(double pa, int ta, double pd, int td) => ChanceOf(pa * TacticsEdge(ta, td), pd * TacticsEdge(td, ta));
     /// <summary>The tactics of the commander who would lead these fleets: the commander of the largest of them, or none.</summary>
+    /// <summary>The staff's chance of a battle not yet joined, from the weights and the admirals the rounds will strike with, as
+    /// <see cref="Engage"/> reckons it at the year's end (round 1, D-10: the forecast's figure is the battle's).</summary>
+    public int ForecastChance(World w, string systemId, string me, string enemy)
+    {
+        string? owner = TerritoryOwner(w, systemId);
+        var mine = SideOf(w, me, enemy, systemId, defending: owner == me);
+        var theirs = SideOf(w, enemy, me, systemId, defending: owner == enemy);
+        return ChanceWith(mine.Weight(), mine.Tactics, theirs.Weight(), theirs.Tactics);
+    }
+
+    /// <summary>A fleet standing in a system with a fleet of a house it is at war with holds there to fight at the year's end: a house's own
+    /// order does not take it away first (round 1, D-10: "Battle at Ember Shoal at the year's end, 99 in a hundred"; then no battle was
+    /// fought, and it was joined a year later). The lawless are not held: they roam whether a war stands or not.</summary>
+    public static bool HoldsToFight(World w, Fleet f) =>
+        !f.Moving && !f.IsAway && f.Strength > 0 && f.OwnerId != "pirates" && (w.Wars.Count > 0 || w.Nations.Any(n => n.AtWar && n.OnMap))
+        && w.Fleets.Values.Any(x => x.SystemId == f.SystemId && !x.Moving && !x.IsAway && x.Strength > 0 && x.OwnerId != f.OwnerId && x.OwnerId != "pirates" && w.AtWar(x.OwnerId, f.OwnerId));
+
     public static int LeadTactics(World w, IEnumerable<Fleet> fleets) =>
         fleets.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => Commander(w, f)).FirstOrDefault() is { } c ? c.Skill("tactics") : 0;
 

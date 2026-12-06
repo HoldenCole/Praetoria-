@@ -200,7 +200,7 @@ public static partial class YearMoments
             var foeHead = Economy.HeadOf(w, foe);
             string why = (war.Why.Length > 0 ? " " + Cap(war.Why) + "." : "") + FleetSystem.PeaceBrokenSays(w, war);   // a peace broken within the year is said (C13)
             list.Add(new Moment(War, "war:" + foe.Id + ":" + war.Since, WarDeclared, "War declared", $"{foe.Name} declares war",
-                $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {Counted.Hulls(FleetSystem.StrengthOf(w, foe.Id))} to your {FleetSystem.StrengthOf(w, house.Id)}.{why}", "To arms", "crossed-sabres",
+                $"{(foeHead != null ? foeHead.Name + " of " + foe.Name : foe.Name)} has declared war on your house, with {FleetSystem.DeclaredSays(w, war, house.Id)}.{why}", "To arms", "crossed-sabres",   // each count labelled (round 1, D-11)
                 Lead(foeHead, "head of " + foe.Name), new[] { new MomentFace(head.Id, "you") }, foe.Id,
                 foe.Id, YearInBrief.War, "warn", $"{foe.Name} declared war on your house.", "military"));
         }

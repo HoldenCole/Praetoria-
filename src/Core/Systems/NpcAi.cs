@@ -95,6 +95,7 @@ public sealed class NpcAi
     /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
+        if (FleetSystem.HoldsToFight(ctx.World, f)) return false;   // it stands with an enemy's fleet, and holds to fight at the year's end (round 1, D-10)
         if (!executor.TryExecute(new MoveFleetCommand(head.Id, f.Id, to, rules), ctx)) return false;
         f.Errand = errand; return true;
     }

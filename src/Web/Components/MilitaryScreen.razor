@@ -351,6 +351,32 @@
                                 }
                             </tbody>
                         </table>
+                        @if (NationSystem.Foe(G.World!, wbn, house.Id) && wbn.OnMap)
+                        {
+                            @* the victor's terms (round 1, D-19): what the nation is made to take when it sues, each with what it gives a year and in all *@
+                            var win = NationSystem.WinTerms(G.World!, wbn, wbd, house.Id); var chosen = win.FirstOrDefault(t => t.Chosen)?.Kind ?? "tribute";
+                            <div class="mt-terms" data-win-terms="@warBeyond.Id">
+                                <div class="mt-note"><b>When they sue:</b> the terms your house sets, if its fleets are the ones that win it.</div>
+                                <Segmented Class="mil-seg" Value="@chosen" Options="@win.Select(t => (t.Kind, t.Label, t.Gives)).ToList()" Refusal="@(id => win.FirstOrDefault(t => t.Kind == id)?.Refusal is { } r ? Cap(r) : null)"
+                                           OnChange='id => G.Execute(new PeacePostureCommand(G.World!.ProtagonistId, id == "client"))' />
+                                <div class="mt-note">@Cap(win.First(t => t.Kind == chosen).Gives).</div>
+                            </div>
+                        }
+                        @if (NationSystem.ChairAsked(G.World!, wbn.Id) > 0 && wbn.MovedBy == house.Id)
+                        {
+                            @* the chair's purchase waits on the house that moved the war (round 1, D-21) *@
+                            string wid = warBeyond.Id; var askCtx = G.Ctx;
+                            var speak = new ChairPeaceSayCommand(G.World!.ProtagonistId, wid, "peace", G.Content!.Nations); var more = new ChairPeaceSayCommand(G.World!.ProtagonistId, wid, "year", G.Content!.Nations);
+                            <WarnStrip Icon="dove" Bad="true" Lead="@($"The chair will buy peace for {Money.Show(NationSystem.ChairPrice(wbd))} at this year's end.")" Class="mil-strip" data-chair-peace="@wid">
+                                <ChildContent>
+                                    @($"You moved this war, and the tally stands {wbn.ScoreNation} to {wbn.ScoreReach} against the Reach: {wbd.Threshold} ahead loses it. {(NationSystem.YearMoreAsked(G.World!, wid) ? "You asked a year more: if the tally turns by the year's end, the war goes on." : "Speak for the peace and it is made now; ask a year more and the chair waits, and buys it then only if the tally still stands against the Reach. Say nothing, and it is bought at the year's end.")}")
+                                    <span class="mn-orders">
+                                        <Plate Label="Speak for the peace" Small="true" Icon="dove" Locked="@(speak.Refusal(askCtx) != null)" Disabled="@(speak.Refusal(askCtx) != null)" ShowNeed="false" Need="@Cap(speak.Refusal(askCtx) ?? "")" Tip="[dove] Speak for the peace\nThe chair buys it now, and the line says you spoke for it." OnClick="() => G.Execute(speak)" />
+                                        <Plate Label="Ask a year more" Small="true" Icon="hourglass" CostIcon="public-speaker" CostText="@NationSystem.YearMoreCost.ToString()" Locked="@(more.Refusal(askCtx) != null)" Disabled="@(more.Refusal(askCtx) != null)" ShowNeed="false" Need="@Cap(more.Refusal(askCtx) ?? "")" Tip="@($"[hourglass] Ask a year more\n{NationSystem.YearMoreCost} influence. The chair waits a year; if the tally still stands against the Reach at its end, the peace is bought then.")" OnClick="() => G.Execute(more)" />
+                                    </span>
+                                </ChildContent>
+                            </WarnStrip>
+                        }
                     }
                     </ChildContent>
                 </Section>
@@ -564,7 +590,7 @@
             @foreach (var b in mil.Brief)
             {
                 <WarnStrip Icon="crossed-sabres" Bad="@(b.Chance < 50)" Lead="@($"Battle at {b.SystemName} at the year's end.")" Class="mil-strip">
-                    @($"{b.EnemyName}, {Counted.Hulls(b.EnemyHulls)} as reported ({b.Confidence}% sure), against your {b.OurHulls}. The staff's chance is {b.Chance} in a hundred; {(G.HandBattles ? "you fight it yourself, in three rounds" : "your admiral fights it")}.")
+                    @($"{b.EnemyName}, {Counted.Hulls(b.EnemyHulls)} as reported ({b.Confidence}% sure), against your {b.OurHulls}. Their fleet holds there to fight; yours fights unless you order it away. The staff's chance is {b.Chance} in a hundred, from the weights and the admirals the rounds will strike with; {(G.HandBattles ? "you fight it yourself, in three rounds" : "your admiral fights it")}.")
                 </WarnStrip>
             }
         }

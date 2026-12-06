@@ -897,7 +897,7 @@ public static class CourtProjection
                     double ours = fs.Power(w, house.Id, sys, defending: owner == house.Id, tactics: false), theirs = fs.Power(w, enemy, sys, defending: owner == enemy, tactics: false);
                     string os = FleetSystem.StanceAt(w, house.Id, sys), ts = FleetSystem.StanceAt(w, enemy, sys);
                     int conf = w.Intel.Values.Where(i => w.Fleets.TryGetValue(i.FleetId, out var ef) && ef.OwnerId == enemy && ef.SystemId == sys).Select(i => i.Confidence).DefaultIfEmpty(50).Max();
-                    brief.Add(new BattleBrief(sys, w.Galaxy.System(sys)?.Name ?? sys, enemy, w.House(enemy)?.Name ?? enemy, FleetSystem.StrengthAt(w, house.Id, sys), FleetSystem.StrengthAt(w, enemy, sys), conf, os, ts, FleetSystem.StanceEdgeOf(os, ts), ours, theirs, FleetSystem.ChanceOf(ours, theirs)));
+                    brief.Add(new BattleBrief(sys, w.Galaxy.System(sys)?.Name ?? sys, enemy, w.House(enemy)?.Name ?? enemy, FleetSystem.StrengthAt(w, house.Id, sys), FleetSystem.StrengthAt(w, enemy, sys), conf, os, ts, FleetSystem.StanceEdgeOf(os, ts), ours, theirs, fs.ForecastChance(w, sys, house.Id, enemy)));   // the battle's own figure (round 1, D-10)
                 }
         string? target = FleetSystem.CampaignTarget(w, house.Id);
         var targets = w.EnemiesOf(house.Id).SelectMany(e => w.HoldingsOf(e).Where(h => h.IsPlanet && h.SystemId.Length > 0).Select(h => (h, e))).OrderBy(x => x.h.Name, StringComparer.Ordinal)

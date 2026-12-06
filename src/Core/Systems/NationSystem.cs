@@ -451,6 +451,11 @@ public sealed partial class NationSystem
         if (!_heard.Contains(n.Id) && Peace(w, n, d, mine)) return;   // the Senate's peace, if one is voted (docs/BEYOND.md, "Whose war"), unless it was reckoned as the year turned
         if (Parley(w, n, d, mine)) return;   // a house in a war of its own makes its own peace
         var chair = RegionSystem.CapitalHolder(w);
+        if (ChairAsked(w, n.Id) > 0 && n.ScoreNation - n.ScoreReach < d.Threshold)
+        {   // the tally turned in the year the mover asked for: the chair buys no peace, and the war goes on (D-21)
+            w.WorldCounters.Remove(ChairAskKey + n.Id); w.WorldCounters.Remove(ChairYearKey + n.Id);
+            w.Log($"The tally with {d.Name} has turned: {n.ScoreReach} to {n.ScoreNation}. The chair buys no peace, and the war goes on.");
+        }
         if (n.ScoreReach - n.ScoreNation >= SuesAt(n, d) || n.Strength <= 0)
         {
             var top = w.Houses.Values.Where(h => !World.Outsider(h.Id)).OrderByDescending(h => w.Counter(WinsKey(h.Id, n.Id))).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault(h => w.Counter(WinsKey(h.Id, n.Id)) > 0);
@@ -463,6 +468,9 @@ public sealed partial class NationSystem
             n.LastPeace = client ? "client" : n.OnMap && Worlds(w, d).Any(x => w.Holding(x.Id) is { } hx && hx.OwnerId != n.HouseId) ? "territory" : "tribute"; Bump(w, PeaceKindCounter + ":" + n.LastPeace, n);
             n.Disposition = Math.Min(100, n.Disposition + 10); if (!n.OnMap) n.Strength = Math.Max(2, n.Strength);
             w.WorldCounters[SubduedCounter] = w.Counter(SubduedCounter) + 1; w.WorldFlags.Add("nation_subdued"); w.WorldFlags.Add("nation_subdued:" + n.Id);
+            // the house that won it (or whose own war it was) is told the terms it set, and what they give (round 1, D-19)
+            if (mine != null && (top?.Id == mine || n.WarOf == mine))
+                w.Tell("good", $"{d.Name} sues, and takes the terms you set: " + (client ? $"a client of the Reach and of your house, paying {Money.Credits(d.Tribute)} a year to {(n.WarOf == mine ? "your house" : "the chair")} and {Money.Credits(ClientShare(d))} to yours while the treaty holds; its worlds go back to it." : $"tribute of {Money.Credits(d.Tribute)} a year for {SubduedTurns} years to {(n.WarOf == mine ? "your house" : "the chair")}, {Money.Credits(d.Tribute * SubduedTurns)} in all, and your house keeps what it took.") + (w.HasFlag(PlayerClientsFlag) && !client ? " You had set a client; it was not beaten decisively, so it pays tribute." : ""), "military:abroad", n.HouseId);
             if (top != null)
             {
 top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyTriumph, LegitimacyBook.Beyond, "A war beyond the Reach won"); top.SphereInfluence["senate"] = top.SphereInfluence.GetValueOrDefault("senate") + InfluenceTriumph;
@@ -478,20 +486,10 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         }
         else if (n.ScoreNation - n.ScoreReach >= d.Threshold)
         {
-            n.Disposition = Math.Max(-100, n.Disposition - 10);
-            w.WorldCounters[LostCounter] = w.Counter(LostCounter) + 1; w.WorldFlags.Add("war_lost_abroad");
-            // a nation that holds worlds of the Reach's keeps them, and is bought off once; one that holds none is paid tribute for ten years
-            bool pays = n.OnMap && !Holds(w, n);
-            if (chair != null) { if (!pays) chair.Treasury.Credits -= d.Tribute * 3; LegitimacyBook.Move(w, chair, -LegitimacyDefeat, LegitimacyBook.Beyond, "A war beyond the Reach lost, and the chair blamed"); }
-            if (pays) { n.PaidUntil = w.Turn + PaidYears; n.TreatyWith = n.WarOf; Mark(w, "reach_pays_tribute", n); }
-            n.LastPeace = pays ? "paid" : n.OnMap ? "ceded" : "bought"; Bump(w, PeaceKindCounter + ":" + n.LastPeace, n);
-            w.Log(pays ? $"The war with {d.Name} is lost. They hold nothing of the Reach's to keep, so the Reach pays: {Money.Credits(d.Tribute)} a year for {PaidYears} years, from the chair{(chair != null ? $" of {chair.Name}" : "")}, and the Reach is shamed."
-                : $"The war with {d.Name} is lost: the chair{(chair != null ? $" of {chair.Name}" : "")} buys peace for {Money.Credits(d.Tribute * 3)}, and the Reach is shamed.");
-            if (n.OnMap) Bump(w, LostOnMapCounter, n);
-            // a warlike ruler who has beaten the Reach is acclaimed: the next time they come, they come to stay
-            if (n.OnMap && d.GreatOneIn > 0 && d.GreatTitle.Length > 0 && n.Ruler is { Nature: "warlike", Great: false } victor) MakeGreat(w, n, d, victor, acclaimed: true);
-            PeaceOnMap(w, n, d, reachWon: false);
-            EndWar(w, n, d);
+            // before the chair buys peace in a war a house moved, the mover is heard (round 1, D-21); then the war is lost, and the line
+            // says who paid, how much, and why it counted as lost
+            if (WaitsOnMover(w, n, d, mine)) return;
+            LoseWar(w, n, d);
         }
         else if (n.OnMap && Buys(d) && !Great(n) && BuysOff(w, n, d))
         {
@@ -538,7 +536,7 @@ top.Glory = Math.Min(12, top.Glory + 4); LegitimacyBook.Move(w, top, LegitimacyT
         Mark(w, WarOverFlag, n);   // however it ended, it is over: for the reports of what the war left behind (docs/events/war.md)
         if (ours) Mark(w, OurWarOverFlag, n);   // and it was the player's house's war: for the reports of its own peace
         if (n.WarOf.Length > 0) w.WorldCounters.Remove(DefiedSinceKey(n.WarOf)); n.WarOf = ""; n.Defied = false; n.PeaceVoted = 0; w.WorldCounters.Remove(ComeHomeKey(n));
-        n.MovedBy = ""; n.KeepFor = ""; n.TributeFor = "";
+        n.MovedBy = ""; n.KeepFor = ""; n.TributeFor = ""; w.WorldCounters.Remove(ChairAskKey + n.Id); w.WorldCounters.Remove(ChairYearKey + n.Id);
         foreach (var h in w.Houses.Keys.ToList()) { w.WorldCounters.Remove(WinsKey(h, n.Id)); w.WorldCounters.Remove(FoughtKey(h, n.Id)); }
         foreach (var f in Expeditions(w, n.Id).ToList()) GoHome(w, f, d, "is recalled: the war is over");
         FleetSystem.RefreshWarFlags(w);   // a war with a nation on the map ends the house's enmity with it (World.EnemiesOf)

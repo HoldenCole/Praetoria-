@@ -40,6 +40,19 @@ public sealed partial class FleetSystem
         w.Log($"{bn} breaks the truce with {vn} that the peace of year {t.EndedYear} bound it to until year {t.TruceUntil}, and every house of the Reach thinks the less of it.");
     }
 
+    /// <summary>The two sides' hulls as a war on <paramref name="viewer"/>'s house was declared, and now if they differ, each labelled for what
+    /// it counts (round 1, D-11: "the banner says 9 hulls to your 3; the worst of it two lines below says 6 hulls to your 0"): "6 hulls to your
+    /// 0 when it was declared; 9 to your 3 now, with what has been built, hired or called out since".</summary>
+    public static string DeclaredSays(World w, War war, string viewer)
+    {
+        string foe = war.Other(viewer); bool first = war.HouseA == viewer;
+        int nowFoe = StrengthOf(w, foe), nowMine = StrengthOf(w, viewer);
+        if (war.DeclaredHullsA < 0 || war.DeclaredHullsB < 0) return $"{Counted.Hulls(nowFoe)} to your {nowMine} now";
+        int thenFoe = first ? war.DeclaredHullsB : war.DeclaredHullsA, thenMine = first ? war.DeclaredHullsA : war.DeclaredHullsB;
+        string then = $"{Counted.Hulls(thenFoe)} to your {thenMine} when it was declared";
+        return thenFoe == nowFoe && thenMine == nowMine ? then : $"{then}; {nowFoe} to your {nowMine} now, with what has been built, hired or called out since";
+    }
+
     /// <summary>A house with no world and no hull left: beaten, whatever station or province it still has.</summary>
     public static bool Beaten(World w, string houseId) =>
         !w.Holdings.Values.Any(h => h.OwnerId == houseId && h.IsPlanet) && !w.Fleets.Values.Any(f => f.OwnerId == houseId && f.Strength > 0);

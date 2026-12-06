@@ -41,8 +41,8 @@ public sealed class War
     /// <summary>Each house's hulls in commission when the war was declared, before the levies were called out: every screen that says
     /// "with 6 hulls to your 0" says it of the day it was declared, and labels the count it gives now (the reader of science fiction's S-3,
     /// the economic player's E-14: "9 hulls to your 3, and two lines below 6 hulls to your 0").</summary>
-    public int DeclaredHullsA { get; set; }
-    public int DeclaredHullsB { get; set; }
+    public int DeclaredHullsA { get; set; } = -1;   // −1: a war declared before the count was kept
+    public int DeclaredHullsB { get; set; } = -1;
     /// <summary>The year to which the peace that ended it binds both houses to keep it (0 for none): a house breaks a truce only with a
     /// reason, at a cost, and it is written on the record (round 1, D-23; the Senate's record of it, C-15).</summary>
     public int TruceUntil { get; set; }

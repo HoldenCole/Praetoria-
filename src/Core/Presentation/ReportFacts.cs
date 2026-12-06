@@ -93,10 +93,18 @@ public static class ReportFacts
         if (flags.Contains(FleetSystem.DeclaredOnMeFlag))
         {
             /* who, with what, why, and what they would take to stop: the terms are the ones the Military window offers */
-            var war = w.Wars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2); if (war == null) return "";
+            var war = w.Wars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2);
+            if (war == null)
+            {
+                // the report promises what follows; a war already ended by the time it is read says so, and how (round 1, D-17: "written
+                // below, and nothing below")
+                var past = w.PastWars.LastOrDefault(x => x.HouseB == mine && x.Since >= w.Turn - 2);
+                return past == null ? "The war has ended already, before this was read: the house that declared it has no war with yours now. Your wars are under Military, Wars."
+                    : $"{Nm(past.HouseA)} declared war on your house in year {past.Since}.{(past.Why.Length > 0 ? $" Why: {past.Why}." : "")} It is over already: {(past.Ending.Length > 0 ? past.Ending : "it ended")} in year {past.EndedYear}.{(FleetSystem.TruceSays(w, mine, past.HouseA) is { Length: > 0 } t ? $" {t}." : "")} Its account is under Military, Wars.";
+            }
             var fleets = new FleetSystem(content.Fleets); string foe = war.HouseA; int theirs = FleetSystem.StrengthOf(w, foe), ours = FleetSystem.StrengthOf(w, mine);
             var terms = HousePeace.Terms(w, fleets, content.Fleets, mine, foe).Where(t => t.Accepted).Select(t => t.Label.ToLowerInvariant()).ToList();
-            return $"{Nm(foe)} declared war on your house in year {war.Since}: its {Counted.Hulls(theirs)} to your {ours}."
+            return $"{Nm(foe)} declared war on your house in year {war.Since}: {FleetSystem.DeclaredSays(w, war, mine)}."
                 + (war.Why.Length > 0 ? $" Why: {war.Why}." : "") + FleetSystem.PeaceBrokenSays(w, war)
                 + (terms.Count > 0 ? $" If you sued for peace today it would take: {string.Join(", or ", terms)}." : " It would take no peace you could offer today: the war must turn first.")
                 + " The war and its terms are under Military, on the deck.";
