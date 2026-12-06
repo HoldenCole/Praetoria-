@@ -46,6 +46,12 @@ public sealed class Courtship
     public string Dowry { get; set; } = "customary";
     /// <summary>The terms agreed at a betrothal: the house whose name the children carry, or empty for custom.</summary>
     public string ChildrenTo { get; set; } = "";
+    /// <summary>The customary dowry of this match, in the books' hundreds, set once on the day the match was first offered and held to
+    /// the wedding, so the offer, the terms, the payment and the chronicle say one figure (the persona playtest, round 2, M-01: "2,200 /
+    /// 2,300", "3,800 / 3,900 / 4,300"). 0 until it is set (a save from before it was kept sets it at the next year's turn).</summary>
+    public int DowrySum { get; set; }
+    /// <summary>The year <see cref="DowrySum"/> was set.</summary>
+    public int DowrySetIn { get; set; }
 }
 
 /// <summary>

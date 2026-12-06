@@ -173,8 +173,11 @@ public sealed class AmbitionSystem
     };
 
     /// <summary>The venture a stake asked for would found if it were granted now, or null: the same choice <see cref="Found"/> makes.</summary>
-    public BusinessDef? StakeFounds(World w, Character c, CommandContext ctx) =>
-        c.Pursuit is { Request: Stake } u && w.House(c.HouseId) is { } house && int.TryParse(u.RequestArg, out int budget) ? Opening(w, house, c, ctx, budget)?.def : null;
+    public BusinessDef? StakeFounds(World w, Character c, CommandContext ctx) => StakeOpening(w, c, ctx)?.def;
+    /// <summary>The venture a stake would found and the system it would stand in, as <see cref="StakeFounds"/> chooses it: what the request
+    /// shows the yield and payback of (the persona playtest, round 2, M-02: "the requests show the cost and never the venture's yield").</summary>
+    public (BusinessDef def, string systemId)? StakeOpening(World w, Character c, CommandContext ctx) =>
+        c.Pursuit is { Request: Stake } u && w.House(c.HouseId) is { } house && int.TryParse(u.RequestArg, out int budget) && Opening(w, house, c, ctx, budget) is { } o ? (o.def, o.systemId) : null;
     /// <summary>What founding the staked venture takes from the house besides the credits staked: its manpower, materials and the rest
     /// (a Convoy Guard's 6 manpower). Empty where it takes nothing more, or nothing would be founded.</summary>
     public Resources StakeAlsoTakes(World w, Character c, CommandContext ctx)

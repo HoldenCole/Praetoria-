@@ -110,6 +110,10 @@
                         <Plate Label="Never ask again" Small="true" data-refuse-never="@cid" Tip="@($"Never ask again\nNo, and {First(c.Name)} asks you for nothing again, unless you let {Pronoun.Him(c)} ask here. It costs {AmbitionSystem.NeverRegard} more of {Pronoun.His(c)} regard than a no.")" OnClick="() => G.Execute(new AmbitionCommand(pid, AmbitionCommand.RefuseNever, cid, sys))" />
                         <span class="you-lbl">Costs @sys.GrantCosts(w, c, G.Ctx).</span>
                     </div>
+                    @if (sys.StakeOpening(w, c, G.Ctx) is { } open && G.Turn != null && G.Content != null && VentureProspect.Of(G.Turn, G.Content, house, open.def, open.systemId) is { } prospect)
+                    {
+                        <div class="dy-blk-sub" data-stake-yield="@cid">It founds @prospect.Says.</div>
+                    }
                 }
                 else if (AmbitionSystem.HushSays(w, c) is { } hushed)
                 {

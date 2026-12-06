@@ -2,23 +2,22 @@
 @* The marriage contract: what passes with the bride, and whose name the children carry. *@
 @{
     var s = W.Char(Suit.SuitorId)!; var t = W.Char(Suit.TargetId)!; var ours = Suit.Incoming ? t : s; var theirs = Suit.Incoming ? s : t;
-    var bride = ours.Sex == "female" ? ours : theirs; var groom = bride.Id == ours.Id ? theirs : ours; bool weReceive = bride.Id == theirs.Id; int due = CourtshipSystem.CustomaryDowry(W, bride, groom);
+    var bride = ours.Sex == "female" ? ours : theirs; var groom = bride.Id == ours.Id ? theirs : ours; bool weReceive = bride.Id == theirs.Id;
     string custom = CourtshipSystem.DefaultNameHouse(W, ours, theirs);
 }
 <div class="terms tp-terms">
     <div class="tp-row">
-        <span class="tp-l" title="@((weReceive ? "Credits that come to your house with the bride. Ask for less and they agree more readily. " : "Credits your house sends with the bride. Offer more and they agree more readily. ") + CourtshipSystem.DowrySays(W, bride, groom))">@(weReceive ? "Dowry asked" : "Dowry offered")</span>
+        <span class="tp-l" title="@((weReceive ? "Credits that come to your house with the bride. Ask for less and they agree more readily. " : "Credits your house sends with the bride. Offer more and they agree more readily. ") + CourtshipSystem.DowrySays(W, Suit))">@(weReceive ? "Dowry asked" : "Dowry offered")</span>
         <span class="ui-seg tp-seg" role="radiogroup">
             @foreach (var d in Levels)
             {
-                string lv = d; int amt = CourtshipSystem.DowryAmount(W, bride, groom, d);
-                int lean = CourtshipSystem.Terms(W, Suit, d, Kids) - CourtshipSystem.Terms(W, Suit, CourtshipSystem.Customary, Kids); int can = Math.Max(0, W.House(bride.HouseId)?.Treasury.Credits ?? 0);
-                bool short_ = amt > 0 && can < amt;
-                <button class="@(Dowry == d ? "on" : "")" role="radio" aria-checked="@(Dowry == d ? "true" : "false")" title="@((lean == 0 ? "What custom expects: it moves their yes neither way." : $"Their yes {(lean > 0 ? "+" : "−")}{Math.Abs(lean)} against the customary sum.") + (short_ && weReceive ? $" Their treasury holds {Money.Held(W.House(bride.HouseId)!.Treasury)}, so {Money.Show(can)} would come and no more: a dowry is paid in whole hundreds." : short_ && !weReceive ? $" Your treasury holds {Money.Held(W.House(bride.HouseId)!.Treasury)}: the rest would have to come from your purse, or go unpaid." : ""))" @onclick="() => OnChange.InvokeAsync((lv, Kids))">@(d == CourtshipSystem.None ? "None" : Cap(d))@if (amt > 0) { <small>@Money.Show(amt)</small> }</button>
+                string lv = d; var pay = CourtshipSystem.DowryPays(W, Suit, d); int amt = pay.Due;
+                int lean = CourtshipSystem.Terms(W, Suit, d, Kids) - CourtshipSystem.Terms(W, Suit, CourtshipSystem.Customary, Kids);
+                <button class="@(Dowry == d ? "on" : "")" role="radio" aria-checked="@(Dowry == d ? "true" : "false")" title="@((lean == 0 ? "What custom expects: it moves their yes neither way." : $"Their yes {(lean > 0 ? "+" : "−")}{Math.Abs(lean)} against the customary sum.") + (amt > 0 ? " The dowry: " + CourtshipSystem.DowryOffer(W, Suit, d) + "." : "") + (pay.Short && weReceive ? $" Their treasury holds {Money.Held(W.House(bride.HouseId)!.Treasury)}, so {Money.Show(pay.Paid)} would come and no more: a dowry is paid in whole hundreds." : pay.Short && !weReceive ? $" Your treasury holds {Money.Held(W.House(bride.HouseId)!.Treasury)}: the rest would go unpaid." : ""))" @onclick="() => OnChange.InvokeAsync((lv, Kids))">@(d == CourtshipSystem.None ? "None" : Cap(d))@if (amt > 0) { <small>@Money.Show(amt)</small> }</button>
             }
         </span>
-        @{ int chosen = CourtshipSystem.DowryAmount(W, bride, groom, Dowry), raise = Math.Max(0, W.House(bride.HouseId)?.Treasury.Credits ?? 0); }
-        @if (chosen > raise) { <span class="tp-note ui-warn-t" title="@(weReceive ? "Their treasury cannot meet the sum: that is all that would come." : "Your treasury cannot meet the sum: the rest would come from your purse, or go unpaid.")">@(weReceive ? "They can raise " + Money.Show(raise) : "Your treasury holds " + Money.Held(W.House(bride.HouseId)!.Treasury))</span> }
+        @{ var chosen = CourtshipSystem.DowryPays(W, Suit, Dowry); }
+        @if (chosen.Short) { <span class="tp-note ui-warn-t" title="@(weReceive ? "Their treasury cannot meet the sum: that is all that would come." : "Your treasury and purse cannot meet the sum: the rest would go unpaid.")">@(weReceive ? $"{CourtshipSystem.HouseSaid(W.House(bride.HouseId))} can raise {Money.Show(chosen.Paid)} of it now" : $"Your house can raise {Money.Show(chosen.Paid)} of it now")</span> }
     </div>
     <div class="tp-row">
         <span class="tp-l" title="By custom the head of a house keeps the seat's children, otherwise the greater house does, otherwise the father's. The contract can say otherwise, at a price.">Children's name</span>

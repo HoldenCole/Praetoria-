@@ -70,7 +70,7 @@
                     <TermsPicker W="w" Suit="s" Dowry="@dowry" Kids="@kids" OnChange="t => _terms[sid] = t" />
                     <div class="dy-answer">On these terms: <b class="@(ans.ok ? "ui-up" : "ui-down")">@Verdict(ans.why)</b>@Reason(ans.why).</div>
                     <div class="you-acts dy-acts suit-acts">
-                        <Plate Label="Accept the suit" Icon="marriage" Small="true" Locked="@(!ans.ok)" Disabled="@(!ans.ok)" Need="They will not agree on these terms." ShowNeed="false" Tip="Accept the suit on these terms" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids))" />
+                        <Plate Label="Accept the suit" Icon="marriage" Small="true" Locked="@(!ans.ok)" Disabled="@(!ans.ok)" Need="They will not agree on these terms." ShowNeed="false" Tip="Accept the suit on these terms" OnClick="() => Wed(s, dowry, kids, ans.ok)" />
                         <Plate Label="Refuse" Small="true" Tip="Their head will think a little worse of you." OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Refuse))" />
                     </div>
                 </div>
@@ -98,7 +98,7 @@
                     @if (s.Betrothed)
                     {
                         int wait = Math.Max(0, Math.Max(16 - who.Age, 16 - t.Age));
-                        <div class="dy-blk-sub">The families have agreed. They wed when both are of age@(wait > 0 ? $", in {Counted.Years(wait)}" : " this year"). Dowry: @s.Dowry.@(s.ChildrenTo.Length > 0 ? $" The children will carry the name of {w.House(s.ChildrenTo)?.Name}." : "")</div>
+                        <div class="dy-blk-sub">The families have agreed. They wed when both are of age@(wait > 0 ? $", in {Counted.Years(wait)}" : " this year"). Dowry: @(s.Dowry == CourtshipSystem.None ? "none" : $"{s.Dowry}, {Money.Credits(CourtshipSystem.DowryAmount(w, s, s.Dowry))}").@(s.ChildrenTo.Length > 0 ? $" The children will carry the name of {w.House(s.ChildrenTo)?.Name}." : "")</div>
                         <div class="you-acts dy-acts suit-acts">
                             @if (_confirm == BrkKey + sid) { <Plate Label="Yes, break it" Small="true" Class="dy-veto" Tip="The promise is broken" OnClick="() => { _confirm = null; G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.BreakOff)); }" /> <Plate Label="No" Small="true" Tip="Keep the promise" OnClick="() => _confirm = null" /> }
                             else { <Plate Label="Break the promise" Small="true" Tip="It costs the house standing and their head's regard." OnClick="() => Ask(BrkKey, sid)" /> }
@@ -134,7 +134,7 @@
                         <div class="dy-answer">Asked now, on these terms: <b class="@(ans.ok ? "ui-up" : "ui-down")">@Verdict(ans.why)</b>@Reason(ans.why).@(!child && s.Favour >= CourtshipSystem.LoveAt ? $" {First(t.Name)} is arguing for it at home." : "")</div>
                         <div class="you-acts dy-acts suit-acts">
                             <Plate Label="@(child ? "Propose the betrothal" : theirOwn ? "Give your leave" : "Propose the match")" Icon="marriage" Small="true" Primary="@(ans.ok && ask == null)" Locked="@(ask != null)" Disabled="@(ask != null)" Need="@LifePanel.Say(ask)" ShowNeed="false"
-                                   Tip="@((child ? "Propose the betrothal" : theirOwn ? "Give your leave and ask the family" : "Propose the match") + "\n" + (ans.ok ? "They will agree." : "They will refuse, and think a little less of the match for being asked too soon."))" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids))" />
+                                   Tip="@((child ? "Propose the betrothal" : theirOwn ? "Give your leave and ask the family" : "Propose the match") + "\n" + (ans.ok ? "They will agree." : "They will refuse, and think a little less of the match for being asked too soon."))" OnClick="() => Wed(s, dowry, kids, ans.ok)" />
                             @if (!child && mine) { <Plate Label="Marry without leave" Small="true" Locked="@(elope != null)" Disabled="@(elope != null)" Need="@LifePanel.Say(elope)" ShowNeed="false" Tip="Marry without the family's leave: no dowry, the children yours, their house's lasting anger and some of your standing." OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.Elope))" /> }
                             @if (!theirOwn) { <Plate Label="Let it drop" Small="true" Tip="End this courtship" OnClick="() => G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.BreakOff))" /> }
                             else if (_confirm == BrkKey + sid) { <Plate Label="Yes, forbid it" Small="true" Class="dy-veto" Tip="Forbid the match" OnClick="() => { _confirm = null; G.Execute(new SettleSuitCommand(pid, sid, SettleSuitCommand.BreakOff)); }" /> <Plate Label="No" Small="true" Tip="Let it stand" OnClick="() => _confirm = null" /> }
@@ -245,6 +245,15 @@
     public void Dispose() => G.Changed -= Redraw;
 
     private string? _suitor, _confirm; private bool _more;
+    /// <summary>Put the match, or accept the suit: a match that will be made is confirmed first, with what it does (the persona playtest,
+    /// round 2, M-17: "accepting a marriage has no confirmation box, though taking a client does"); one they would refuse is asked at once.</summary>
+    private void Wed(Courtship s, string dowry, string kids, bool willAgree)
+    {
+        var cmd = new SettleSuitCommand(G.World!.ProtagonistId, s.Id, SettleSuitCommand.Propose, dowry, kids);
+        if (!willAgree) { G.Execute(cmd); return; }
+        var (title, body, yes) = CourtshipSystem.WeddingConfirm(G.World!, s, dowry, kids);
+        if (title.Length == 0) G.Execute(cmd); else G.AskDo(title, body, yes, cmd);
+    }
     /// <summary>How the table of prospects is sorted: "" the likeliest first, or house, skill, dowry, favour, family.</summary>
     private string _sort = "";
     /// <summary>The prospect picked in the table, whose order bar stands at its foot (the likeliest when none is).</summary>

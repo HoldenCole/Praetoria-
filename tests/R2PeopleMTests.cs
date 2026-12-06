@@ -1,0 +1,154 @@
+using Praetoria.Core;
+using Praetoria.Core.Commands;
+using Praetoria.Core.Data;
+using Praetoria.Core.Events;
+using Praetoria.Core.Presentation;
+using Praetoria.Core.State;
+using Praetoria.Core.Systems;
+using Xunit;
+
+namespace Praetoria.Tests;
+
+/// <summary>The persona playtest, round 2, area M (people, family and the household): one dowry figure from offer to chronicle, a kinswoman's
+/// standing no and her venture's yield, the steward caught keeping two sets of books, a ward called a ward, heads of house never offered as
+/// companions, old age only when old, a cousin's defection told in order, the court tutor shown, a wedding chip that names both, a rival
+/// suit dropped once the match is made, regard handed down by the living heir, the start's grievance that lasts, capped chips, a wedding
+/// remembered on a round year, court wages on the council's scale, the steward who values goods at their price, and a result's chips that
+/// name everyone its text names.</summary>
+public class R2PeopleMTests
+{
+    private static readonly ContentDatabase Content = ContentLoader.LoadFromDirectory(ContentLocator.FindContentDir());
+
+    private static (TurnController tc, World w, Character me, House mine, CommandContext ctx) Start(string scenario = "the_old_lion", int seed = 7)
+    {
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), scenario), (ulong)seed);
+        var tc = new TurnController(w, Content); tc.BeginTurn(); w.Protagonist!.Age = Math.Min(w.Protagonist.Age, 45); w.Protagonist.Health = 100;
+        return (tc, w, w.Protagonist!, w.House(w.Protagonist!.HouseId)!, new CommandContext(w, TestContent.Rng()));
+    }
+    private static Character Person(World w, House h, string id, string sex, int age = 30)
+    {
+        var c = new Character { Id = id, Name = "Test " + id, HouseId = h.Id, Age = age, Sex = sex }; w.Characters[c.Id] = c; h.Members.Add(c.Id); return c;
+    }
+    private static House Other(World w, House mine, int nth = 0) =>
+        w.Houses.Values.Where(h => h.Id != mine.Id && !World.Outsider(h.Id) && Economy.HeadOf(w, h) != null).OrderBy(h => h.Id, StringComparer.Ordinal).Skip(nth).First();
+
+    // ---------------- M-01: one dowry figure ----------------
+
+    [Fact]
+    public void A_dowry_is_set_when_the_suit_is_begun_and_paid_as_set_whatever_the_treasury_does_meanwhile()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine); theirs.Treasury.Credits = 0;
+        var groom = Person(w, mine, "groom", "male", 24); var bride = Person(w, theirs, "bride", "female", 22);
+        var c = CourtshipSystem.Begin(w, groom, bride, own: true);
+        int set = c.DowrySum; Assert.True(set > 0); Assert.Equal(w.Turn, c.DowrySetIn);
+        Assert.Equal(CourtshipSystem.CustomaryDowry(w, bride, groom), set);
+        // their treasury swells: the reckoning today would ask more (the coin in it is a part), the suit's figure holds
+        theirs.Treasury.Credits = 5000; Assert.NotEqual(set, CourtshipSystem.CustomaryDowry(w, bride, groom));
+        Assert.Equal(set, CourtshipSystem.DowryAmount(w, c, CourtshipSystem.Customary)); Assert.Equal(set * 2, CourtshipSystem.DowryAmount(w, c, CourtshipSystem.Rich));
+        Assert.Contains($"in year {c.DowrySetIn}", CourtshipSystem.DowrySays(w, c)); Assert.Contains(Money.Credits(set), CourtshipSystem.DowrySays(w, c));
+        // the wedding pays that figure, and the chronicle says it
+        c.Consent = 100; c.Favour = 100; long before = mine.Treasury.Credits;
+        Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.Customary, ""));
+        var m = w.MarriageOf(groom.Id)!; Assert.Equal(set, m.Dowry); Assert.Equal(set, m.DowryAgreed); Assert.Equal(before + set, mine.Treasury.Credits);
+        Assert.Contains(w.History, e => e.Text.Contains($"pays a dowry of {Money.Credits(set)}"));
+    }
+
+    [Fact]
+    public void An_offer_from_a_house_that_cannot_pay_says_what_it_can_raise_and_the_chip_shows_what_will_come()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine); var suitor = Person(w, theirs, "suitor", "male", 26); var kin = Person(w, mine, "kin", "female", 22);
+        Assert.True(CourtshipSystem.Intercept(w, suitor, kin));
+        var s = w.Courtships.Single(x => x.SuitorId == suitor.Id && x.TargetId == kin.Id);
+        Assert.True(s.Incoming); Assert.True(s.DowrySum > 0);
+        // the bride is ours: ours to pay. Give her a purse: half of it goes to her portion, and the offer says so
+        kin.Purse = 4; mine.Treasury.Credits = 1000;
+        var pay = CourtshipSystem.DowryPays(w, s, CourtshipSystem.Customary);
+        Assert.Equal(Math.Min(2, s.DowrySum / 2), pay.Hers); Assert.Equal(s.DowrySum - pay.Hers, pay.Treasury); Assert.False(pay.Short);
+        Assert.Contains($"{kin.Name} puts {Money.Show(pay.Hers)} of her own toward it", CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary));
+        var q = tc.QuestionOf(Questions.Suitor + ":" + s.Id)!.Question!;
+        Assert.Contains(CourtshipSystem.DowryOffer(w, s, CourtshipSystem.Customary), q.Body);
+        var chip = q.Answers.Single(a => a.Id == "accept").Items.Single(i => i.Kind == "resource:credits");
+        Assert.Equal(-pay.Treasury, chip.Amount);
+        long before = mine.Treasury.Credits;
+        Assert.True(tc.Answer(tc.QuestionOf(Questions.Suitor + ":" + s.Id)!, "accept"));
+        Assert.Equal(before - pay.Treasury, mine.Treasury.Credits);
+        var m = w.MarriageOf(kin.Id)!; Assert.Equal(s.DowrySum, m.Dowry);
+        Assert.Contains(w.History, e => e.Text.Contains($"pays a dowry of {Money.Credits(s.DowrySum)}"));
+    }
+
+    [Fact]
+    public void A_bride_of_a_poor_house_the_offer_says_it_can_raise_only_part_and_the_chip_is_that_part()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        var theirs = Other(w, mine); var groom = Person(w, mine, "groom2", "male", 24); var bride = Person(w, theirs, "bride2", "female", 22);
+        theirs.Treasury.Credits = 0;
+        var c = CourtshipSystem.Begin(w, groom, bride, own: true); int set = c.DowrySum;
+        theirs.Treasury.Credits = Math.Max(1, set / 2);
+        var pay = CourtshipSystem.DowryPays(w, c, CourtshipSystem.Customary);
+        Assert.True(pay.Short); Assert.Equal(theirs.Treasury.Credits, pay.Paid);
+        Assert.Contains($"{CourtshipSystem.HouseSaid(theirs)} can raise {Money.Show(pay.Paid)} of it now", CourtshipSystem.DowryOffer(w, c, CourtshipSystem.Customary));
+        c.Consent = 100; c.Favour = 100; long before = mine.Treasury.Credits;
+        Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.Customary, ""));
+        var m = w.MarriageOf(groom.Id)!; Assert.Equal(pay.Paid, m.Dowry); Assert.Equal(set, m.DowryAgreed); Assert.Equal(before + pay.Paid, mine.Treasury.Credits);
+    }
+
+    // ---------------- M-17: a confirm before a marriage is made ----------------
+
+    [Fact]
+    public void The_confirm_before_a_marriage_names_the_dowry_the_kin_tie_the_childrens_name_and_the_heir()
+    {
+        var (tc, w, me, mine, ctx) = Start();
+        foreach (var m0 in w.Marriages.Where(m => m.Has(me.Id)).ToList()) { var sp = w.Char(m0.Other(me.Id)); if (sp != null) sp.Alive = false; }
+        w.Marriages.RemoveAll(m => m.Has(me.Id));
+        foreach (var r in w.Relationships.Where(r => r.Bond == BondType.Marriage && (r.FromId == me.Id || r.ToId == me.Id))) r.Bond = BondType.None;
+        var theirs = Other(w, mine); var head = Economy.HeadOf(w, theirs)!;
+        var them = Person(w, theirs, "intended", me.Sex == "male" ? "female" : "male", 28);
+        var c = CourtshipSystem.Begin(w, me, them, own: true);
+        var (title, body, yes) = CourtshipSystem.WeddingConfirm(w, c, CourtshipSystem.None, "");
+        Assert.Equal($"Marry {them.Name}?", title); Assert.Equal("Marry", yes);
+        Assert.Contains("The dowry: none.", body);
+        Assert.Contains($"{head.Name}, who heads {CourtshipSystem.HouseSaid(theirs)}, will think +{LastingRegard.KinBase} of you while the marriage stands", body);
+        Assert.Contains("The children will carry the name of", body);
+        Assert.Contains(DynastySystem.FindHeir(w, me) is { } heir ? $"Your heir is {heir.Name}" : "You have no heir", body);
+        // made, the tie is what the confirm said
+        c.Consent = 100; c.Favour = 100; Assert.True(CourtshipSystem.Propose(w, c, CourtshipSystem.None, ""));
+        Assert.Equal(LastingRegard.KinBase, LastingRegard.KinHeld(w, head.Id, me.Id));
+        Assert.DoesNotContain("—", body);
+    }
+
+    // ---------------- M-02: a standing no holds, and a stake shows its venture's yield ----------------
+
+    [Theory]
+    [InlineData("the_old_lion")]
+    [InlineData("the_fallen_house")]
+    public void A_kinswoman_told_not_for_ten_years_asks_no_stake_for_ten_years(string scenario)
+    {
+        var (tc, w, me, mine, ctx) = Start(scenario);
+        foreach (var o in w.Characters.Values.Where(o => o.HouseId == mine.Id && o.Id != me.Id)) w.WorldCounters[AmbitionSystem.HushKey(o.Id)] = int.MaxValue;
+        var mira = Person(w, mine, "mira", "female"); mira.Ambition = "amass_a_fortune"; mira.Purse = 0; w.Relationship(mira.Id, me.Id).Disposition = 30;
+        mine.Treasury.Credits = 500;
+        void Years(int n) { for (int i = 0; i < n; i++) { w.Turn++; mine.Treasury.Credits = 500; mira.Purse = 0; tc.Ambitions.Tick(w, tc.Executor, ctx); } }
+        Years(3); Assert.Equal(AmbitionSystem.Stake, mira.Pursuit!.Request);
+        // answered from the report, as the player answers it
+        var q = tc.QuestionOf(Questions.Request + ":" + mira.Id); Assert.NotNull(q);
+        // the request shows the venture's yield and payback beside its cost, as the venture table reckons them
+        var open = tc.Ambitions.StakeOpening(w, mira, ctx); Assert.NotNull(open);
+        var prospect = VentureProspect.Of(tc, Content, mine, open!.Value.def, open.Value.systemId)!;
+        Assert.Contains(prospect.Says, q!.Question!.Body); Assert.Contains("a year at the price your house would get", q.Question.Body);
+        Assert.Contains("It founds " + prospect.Says, q.Question.Answers.Single(a => a.Id == "grant").Says);
+        var row = CourtProjection.Build(tc, Content).Ventures!.Single(v => v.DefId == open.Value.def.Id && v.SystemId == open.Value.systemId);
+        Assert.Equal(row.EarnsExact, prospect.EarnsExact); Assert.Equal(row.MarketExact, prospect.MarketExact); Assert.Equal(row.PaybackYears, prospect.PaybackYears);
+        Assert.True(tc.Answer(q!, "refuse_ten"));
+        Assert.Equal("", mira.Pursuit!.Request);
+        // whole years go by, the year's turn and all
+        int t0 = w.Turn;
+        for (int y = 1; y < AmbitionSystem.HushYears; y++)
+        {
+            mine.Treasury.Credits = 500; mira.Purse = 0; tc.EndTurn(); tc.BeginTurn(); me.Health = 100; me.Age = 40;
+            Assert.Equal("", mira.Pursuit?.Request ?? ""); Assert.Null(tc.QuestionOf(Questions.Request + ":" + mira.Id));
+        }
+        Assert.Equal(t0 + AmbitionSystem.HushYears - 1, w.Turn); Assert.True(mira.Alive);
+    }
+}

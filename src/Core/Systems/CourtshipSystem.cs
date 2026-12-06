@@ -283,7 +283,7 @@ public static class CourtshipSystem
         bool child = s.Age < Adult || t.Age < Adult; own = own || s.Id == w.ProtagonistId;
         var c = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Since = w.Turn, Favour = child ? 0 : Math.Clamp(StartFavour(w, s, t) + favourBonus, 0, 100), Consent = StartConsent(w, s, t),
             Own = own, Wish = own ? 100 : child ? 50 : StartFavour(w, t, s) };
-        w.Courtships.Add(c);
+        SetDowry(w, c); w.Courtships.Add(c);
         w.Log(child ? $"{w.House(s.HouseId)?.Name} sounds out {w.House(t.HouseId)?.Name} about promising {s.Name} to {t.Name}."
             : s.Id == w.ProtagonistId ? $"{s.Name} begins to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
             : own ? $"{s.Name} has begun, of {Pronoun.His(s)} own accord, to pay court to {t.Name} of {w.House(t.HouseId)?.Name}."
@@ -398,12 +398,80 @@ public static class CourtshipSystem
     public static int DowryAmount(World w, string brideHouseId, string level) => level == Rich ? CustomaryDowry(w, brideHouseId) * 2 : level == Customary ? CustomaryDowry(w, brideHouseId) : 0;
     /// <summary>The dowry of these terms for this match: nothing, the customary sum, or twice it.</summary>
     public static int DowryAmount(World w, Character bride, Character? groom, string level) => level == Rich ? CustomaryDowry(w, bride, groom) * 2 : level == Customary ? CustomaryDowry(w, bride, groom) : 0;
-    /// <summary>The dowry of these terms for a suit: the bride is whichever of the two is a woman.</summary>
+    /// <summary>The dowry of these terms for a suit: nothing, the suit's customary sum (<see cref="SuitDowry"/>), or twice it.</summary>
     public static int DowryAmount(World w, Courtship c, string level)
     {
-        var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); if (s == null || t == null) return 0;
-        var bride = s.Sex == "female" ? s : t; return DowryAmount(w, bride, bride == s ? t : s, level);
+        int sum = SuitDowry(w, c); return level == Rich ? sum * 2 : level == Customary ? sum : 0;
     }
+    /// <summary>The bride and the groom of a suit: the bride is whichever of the two is a woman. Null when either is gone.</summary>
+    public static (Character bride, Character groom)? BrideOf(World w, Courtship c)
+    {
+        var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId); if (s == null || t == null) return null;
+        var bride = s.Sex == "female" ? s : t; return (bride, bride == s ? t : s);
+    }
+    /// <summary>The customary dowry of a suit: the sum set on the day the match was first offered (<see cref="Courtship.DowrySum"/>), held
+    /// to the wedding, so the offer, the terms, the payment and the chronicle say one figure (the persona playtest, round 2, M-01). A suit
+    /// not yet set (a match by treaty, asked and made the same day) reckons it now.</summary>
+    public static int SuitDowry(World w, Courtship c)
+    {
+        if (c.DowrySum > 0) return c.DowrySum;
+        return BrideOf(w, c) is { } p ? CustomaryDowry(w, p.bride, p.groom) : 0;
+    }
+    /// <summary>Set a suit's customary dowry, once: on the day it is begun or brought, or (a save from before it was kept) at the year's turn.</summary>
+    public static void SetDowry(World w, Courtship c)
+    {
+        if (c.DowrySum > 0) return;
+        int sum = SuitDowry(w, c); if (sum > 0) { c.DowrySum = sum; c.DowrySetIn = w.Turn; }
+    }
+    /// <summary>The suit's customary dowry in words: the sum, the day it was set, and its parts while they still add up to it.</summary>
+    public static string DowrySays(World w, Courtship c)
+    {
+        if (BrideOf(w, c) is not { } p) return "";
+        if (c.DowrySum <= 0) return DowrySays(w, p.bride, p.groom);
+        bool same = CustomaryDowry(w, p.bride, p.groom) == c.DowrySum;
+        return $"Custom asks {Money.Credits(c.DowrySum)} with {p.bride.Name}. It was set on the day the match was first put, in year {c.DowrySetIn}, and holds to the wedding, "
+            + (same ? "from " + string.Join(", ", DowryParts(w, p.bride, p.groom).Select(x => $"{x.what} {Money.Show(x.worth)}"))
+                    : "from the rank of the two houses, the coin and paying worlds of the bride's house and the groom's own standing as they stood that day")
+            + $". Goods in store do not count, only coin and worlds that pay; it is never less than {Money.Show(DowryLeast)} nor more than {Money.Show(DowryMost)}.";
+    }
+
+    /// <summary>Who would pay a dowry, and how much would come: the bride's own half of her purse toward her portion (a bride of the
+    /// player's house, up to half the sum), the head's purse where the house pays dowries out of it, then the treasury, to what it holds.
+    /// The one reckoning the wedding pays by and every offer shows (M-01: "the suit box said +3,300 credits and the result was +1,400").</summary>
+    public readonly record struct DowryPay(int Due, int Hers, int Purse, int Treasury)
+    {
+        /// <summary>What would pass with the bride: never more than <see cref="Due"/>.</summary>
+        public int Paid => Hers + Purse + Treasury;
+        /// <summary>The bride's house cannot raise all of it now.</summary>
+        public bool Short => Paid < Due;
+    }
+    public static DowryPay DowryPays(World w, Character bride, int due)
+    {
+        var from = w.House(bride.HouseId); if (due <= 0 || from == null) return new DowryPay(Math.Max(0, due), 0, 0, 0);
+        string? mine = w.Protagonist?.HouseId; var giver = from.DowryFromPurse && from.Id == mine ? w.Protagonist : null;
+        int hers = from.Id == mine && bride.Id != w.ProtagonistId ? Math.Clamp(bride.Purse / 2, 0, due / 2) : 0;
+        int own = giver is { Alive: true } ? Math.Clamp(giver.Purse, 0, due - hers) : 0;
+        return new DowryPay(due, hers, own, Math.Min(due - hers - own, Math.Max(0, from.Treasury.Credits)));
+    }
+    /// <summary>What a suit's dowry on these terms would bring or cost, as it would be paid today.</summary>
+    public static DowryPay DowryPays(World w, Courtship c, string level) => BrideOf(w, c) is { } p ? DowryPays(w, p.bride, DowryAmount(w, c, level)) : default;
+    /// <summary>The dowry of an offer in words, as it would be paid: "3,800 credits, yours to pay (Hanne puts 400 of her own toward it, the
+    /// treasury 3,400)", or "3,300 credits, theirs to pay, and House Severin can raise 1,400 of it now". Empty for no dowry.</summary>
+    public static string DowryOffer(World w, Courtship c, string level)
+    {
+        if (BrideOf(w, c) is not { } p) return "";
+        var pay = DowryPays(w, c, level); if (pay.Due <= 0) return "";
+        bool wePay = p.bride.HouseId == w.Protagonist?.HouseId; var from = w.House(p.bride.HouseId);
+        var parts = new List<string>();
+        if (pay.Hers > 0) parts.Add($"{p.bride.Name} puts {Money.Show(pay.Hers)} of her own toward it");
+        if (pay.Purse > 0) parts.Add($"your purse {Money.Show(pay.Purse)}");
+        if (wePay && parts.Count > 0) parts.Add($"the treasury {Money.Show(pay.Treasury)}");
+        string said = $"{Money.Credits(pay.Due)}, {(wePay ? "yours to pay" : "theirs to pay")}" + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
+        if (pay.Short) said += wePay ? $", and your house can raise {Money.Show(pay.Paid)} of it now" : $", and {HouseSaid(from)} can raise {Money.Show(pay.Paid)} of it now";
+        return said;
+    }
+    /// <summary>A house named as a house: "House Vane", "The Crown's Own"; "no house".</summary>
+    public static string HouseSaid(House? h) => h == null ? "no house" : h.Name.StartsWith("House ", StringComparison.Ordinal) || h.Name.StartsWith("The ", StringComparison.Ordinal) ? h.Name : "House " + h.Name;
 
     /// <summary>Whose name the children would carry with nothing agreed: the head of a house keeps the seat's children, otherwise the
     /// greater house does, otherwise the father's.</summary>
@@ -449,7 +517,7 @@ public static class CourtshipSystem
     public static (bool ok, int score, string why) Answer(World w, Courtship c, string dowry, string childrenTo)
     {
         var (ours, theirs) = Sides(w, c); bool child = IsChildMatch(w, c); bool weReceive = theirs.Sex == "female";
-        if (!weReceive && DowryMeans(w, ours) < DowryAmount(w, ours, theirs, dowry)) return (false, 0, "the house cannot pay such a dowry");
+        if (!weReceive && DowryMeans(w, ours) < DowryAmount(w, c, dowry)) return (false, 0, "the house cannot pay such a dowry");
         int score;
         if (c.Incoming)
             score = 62 + Math.Clamp(((w.House(ours.HouseId)?.Legitimacy ?? 0) - (w.House(theirs.HouseId)?.Legitimacy ?? 0)) / 2, -10, 15) + Terms(w, c, dowry, childrenTo);   // they asked: custom's terms are always enough
@@ -474,6 +542,47 @@ public static class CourtshipSystem
     /// it is answered by the same reckoning as a courtship, with nothing yet done to move it.</summary>
     public static (bool ok, int score, string why) TreatyAnswer(World w, Character s, Character t, string dowry = Customary, string childrenTo = "") => Answer(w, FirstDay(w, s, t), dowry, childrenTo);
 
+    /// <summary>What kind of marriage a suit agreed now would make: for love, for advantage, or arranged.</summary>
+    public static string KindOf(Courtship c) => c.Incoming ? (c.Favour >= LoveAt ? Love : Arranged) : !c.Own && c.Wish < 40 ? Arranged : c.Favour >= LoveAt ? Love : Advantage;
+
+    /// <summary>The confirm before a match is made (the persona playtest, round 2, M-17: "accepting a marriage has no confirmation box, though
+    /// taking a client does"): "Marry Kael Rourke?", and what it does, each in one plain sentence: the dowry as it would be paid, the regard the
+    /// other house's head would hold while the marriage stands, whose name the children carry, and the heir.</summary>
+    public static (string title, string body, string yes) WeddingConfirm(World w, Courtship c, string dowry, string childrenTo)
+    {
+        var (ours, theirs) = Sides(w, c); if (ours == null || theirs == null) return ("", "", "");
+        var p = w.Protagonist; bool you = p != null && ours.Id == p.Id; bool child = IsChildMatch(w, c); var th = w.House(theirs.HouseId);
+        string title = child ? $"Promise {ours.Name} to {theirs.Name}?" : you ? $"Marry {theirs.Name}?" : $"Marry {ours.Name} to {theirs.Name}?";
+        var said = new List<string>();
+        string offer = DowryOffer(w, c, dowry);
+        said.Add(offer.Length == 0 ? "The dowry: none." : $"The dowry: {offer}.");
+        // the tie of kin with the other house's head, as LastingRegard will hold it (its worth, with the marriages there already)
+        if (p != null && th != null && Economy.HeadOf(w, th) is { Alive: true } head && head.Id != p.Id)
+        {
+            if (head.Id == theirs.Id)
+                said.Add($"{theirs.Name} heads {HouseSaid(th)}: {(you ? "you will think" : $"{ours.Name} and {theirs.Name} will think")} {(KindOf(c) == Love ? 30 : 20)} the better of each other as husband and wife.");
+            else
+            {
+                int worth = LastingRegard.KinBase + (dowry == Rich ? LastingRegard.KinRich : dowry == Customary && DowryPays(w, c, dowry).Paid > 0 ? LastingRegard.KinCustomary : 0);
+                var there = LastingRegard.Kin(w).TryGetValue(th.Id, out var list) ? list : new List<Marriage>();
+                int best = there.Select(LastingRegard.Worth).DefaultIfEmpty(0).Max();
+                int tie = Math.Min(LastingRegard.KinMost, Math.Max(worth, best) + LastingRegard.KinMore * there.Count), now = LastingRegard.KinHeld(w, head.Id, p.Id);
+                said.Add($"{head.Name}, who heads {HouseSaid(th)}, will think {Presentation.Regard.Signed(tie)} of you while the marriage stands, as kin by marriage{(now > 0 ? $" ({Presentation.Regard.Signed(tie - now)} on the {Presentation.Regard.Signed(now)} held now)" : "")}.");
+            }
+        }
+        string names = childrenTo.Length > 0 ? childrenTo : DefaultNameHouse(w, ours, theirs);
+        said.Add($"The children will carry the name of {HouseSaid(w.House(names))}{(childrenTo.Length > 0 ? ", as the contract says" : ", as custom gives it")}.");
+        if (you && p != null)
+        {
+            var heir = DynastySystem.FindHeir(w, p);
+            said.Add(heir == null ? "You have no heir: a child of this marriage would be the first."
+                : heir.FatherId == p.Id || heir.MotherId == p.Id ? $"Your heir is {heir.Name}, and stays so."
+                : $"Your heir is {heir.Name}, {Presentation.Kinship.Said(w, heir)}, until a child of yours is born.");
+        }
+        if (child) said.Add("They wed when both are of age.");
+        return (title, string.Join(" ", said), child ? "Make the promise" : you ? "Marry" : "Make the marriage");
+    }
+
     /// <summary>Put the match to the other family. Agreed: a wedding, or a betrothal if either is a child. Refused: it costs a little
     /// of their goodwill to have been asked too soon.</summary>
     public static bool Propose(World w, Courtship c, string dowry, string childrenTo)
@@ -491,7 +600,7 @@ public static class CourtshipSystem
             w.Log($"{s.Name} of {w.House(s.HouseId)?.Name} is promised to {t.Name} of {w.House(t.HouseId)?.Name}. They will wed when both are of age.");
             return true;
         }
-        string kind = c.Incoming ? (c.Favour >= LoveAt ? Love : Arranged) : !c.Own && c.Wish < 40 ? Arranged : c.Favour >= LoveAt ? Love : Advantage;
+        string kind = KindOf(c);
         // what the house's own member thinks of having it settled for them
         var head = w.Protagonist; var member = c.Incoming ? t : s; int wish = c.Incoming ? c.Favour : c.Wish; bool theirOwn = !c.Incoming && c.Own;
         if (head != null && member.Id != head.Id)
@@ -500,7 +609,7 @@ public static class CourtshipSystem
             else if (wish < UnwillingWish) { Sour(w, member, head, member.NatureTraits.Contains("Loyal") ? -8 : -20); w.Log($"{member.Name} did not want the match, and will remember who made it."); }
             else if (wish >= LoveAt) Sour(w, member, head, 6);
         }
-        Wed(w, s, t, kind, dowry, childrenTo, favour: c.Incoming ? c.Favour : Math.Min(c.Favour, c.Own ? 100 : c.Wish + 20));
+        Wed(w, s, t, kind, dowry, childrenTo, favour: c.Incoming ? c.Favour : Math.Min(c.Favour, c.Own ? 100 : c.Wish + 20), due: DowryAmount(w, c, dowry));
         return true;
     }
 
@@ -595,7 +704,9 @@ public static class CourtshipSystem
         }, 5, 95);
 
     /// <summary>The one place a marriage is made: the bond both ways, what rank brings each house, the dowry, and the record.</summary>
-    public static Marriage Wed(World w, Character a, Character b, string kind, string dowry = None, string childrenTo = "", int favour = 0, bool log = true)
+    /// <param name="due">The dowry the suit set (<see cref="DowryAmount(World, Courtship, string)"/>); null reckons it today, for a match
+    /// asked and made the same day.</param>
+    public static Marriage Wed(World w, Character a, Character b, string kind, string dowry = None, string childrenTo = "", int favour = 0, bool log = true, int? due = null)
     {
         foreach (var (x, y) in new[] { (a.Id, b.Id), (b.Id, a.Id) })
         {
@@ -619,20 +730,19 @@ public static class CourtshipSystem
         var bride = a.Sex == "female" ? a : b; var groom = bride == a ? b : a; int paid = 0, agreed = 0;
         if (dowry != None && w.House(bride.HouseId) is { } from && w.House(groom.HouseId) is { } to && from.Id != to.Id)
         {
-            // the head who has said so pays out of their own purse first (docs/WEALTH.md), and the bride knows whose money it was
-            int due = DowryAmount(w, bride, groom, dowry), own = 0; agreed = due; var giver = from.DowryFromPurse && from.Id == mine ? w.Protagonist : null;
-            // a bride with a purse of her own puts half of it toward her portion, up to half of what is due
-            int hers = from.Id == mine && bride.Id != w.ProtagonistId ? Math.Clamp(bride.Purse / 2, 0, due / 2) : 0; bride.Purse -= hers;
+            // the head who has said so pays out of their own purse first (docs/WEALTH.md), and the bride knows whose money it was; a bride
+            // with a purse of her own puts half of it toward her portion, up to half of what is due (DowryPays, the reckoning every offer shows)
+            int sum = due ?? DowryAmount(w, bride, groom, dowry); agreed = sum; var giver = from.DowryFromPurse && from.Id == mine ? w.Protagonist : null;
+            var pay = DowryPays(w, bride, sum); int hers = pay.Hers, own = pay.Purse; paid = pay.Paid;
+            bride.Purse -= hers; if (giver != null) giver.Purse -= own;
             if (hers > 0 && log) w.Log($"{bride.Name} puts {Money.Credits(hers)} of her own toward her portion.");
-            if (giver is { Alive: true }) { own = Math.Clamp(giver.Purse, 0, due - hers); giver.Purse -= own; }
-            paid = hers + own + Math.Min(due - hers - own, Math.Max(0, from.Treasury.Credits));
-            from.Treasury.Credits -= paid - own - hers; to.Treasury.Credits += paid;
-            Presentation.TurnStages.Note(w, from, $"The dowry of {bride.Name}, to {to.Name}", -(paid - own - hers)); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
-            if (paid < due)
+            from.Treasury.Credits -= pay.Treasury; to.Treasury.Credits += paid;
+            Presentation.TurnStages.Note(w, from, $"The dowry of {bride.Name}, to {to.Name}", -pay.Treasury); Presentation.TurnStages.Note(w, to, $"The dowry of {bride.Name}, from {from.Name}", paid);
+            if (paid < sum)
             {
                 /* what was agreed and what could be found are two sums, and both are said (docs/PLAYTHROUGH.md, Easy, F9 and F82) */
-                if (log) w.Log($"{from.Name} agreed a dowry of {Money.Credits(due)} with {bride.Name} and could raise {Money.Show(paid)}.");
-                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(due)} with {bride.Name} and the treasury could find {Money.Show(paid)}." : $"{from.Name} agreed a dowry of {Money.Credits(due)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages");
+                if (log) w.Log($"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise {Money.Show(paid)}.");
+                if (log && (from.Id == mine || to.Id == mine)) w.Tell("warn", from.Id == mine ? $"Your house agreed a dowry of {Money.Credits(sum)} with {bride.Name} and the treasury could find {Money.Show(paid)}." : $"{from.Name} agreed a dowry of {Money.Credits(sum)} with {bride.Name} and could raise only {Money.Show(paid)}: that is all that came.", "dynasty:marriages");
             }
             if (giver != null && own > 0 && own * 2 >= paid && bride.Id != giver.Id)
             {
@@ -653,7 +763,6 @@ public static class CourtshipSystem
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
         // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
-        static string HouseSaid(House? h) => h == null ? "no house" : h.Name.StartsWith("House ", StringComparison.Ordinal) || h.Name.StartsWith("The ", StringComparison.Ordinal) ? h.Name : "House " + h.Name;
         if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id) : "")}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
@@ -754,7 +863,8 @@ public static class CourtshipSystem
             if (!w.Courtships.Any(c => c.Incoming && c.TargetId == t.Id))
             {
                 int n = w.Counter("courtships") + 1; w.WorldCounters["courtships"] = n;
-                w.Courtships.Add(new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Incoming = true, Since = w.Turn, Favour = StartFavour(w, s, t), Consent = 100 });
+                var suit = new Courtship { Id = "court_" + n, SuitorId = s.Id, TargetId = t.Id, Incoming = true, Since = w.Turn, Favour = StartFavour(w, s, t), Consent = 100 };
+                SetDowry(w, suit); w.Courtships.Add(suit);
                 w.Log(refused > 0 ? $"{s.Name} of {w.House(s.HouseId)?.Name} asks again for the hand of {t.Name}, refused {Counted.Years(w.Turn - refused)} ago. The head of the house must answer."
                     : $"{s.Name} of {w.House(s.HouseId)?.Name} asks for the hand of {t.Name}. The head of the house must answer.");
                 // the head's own hand: an alert as well as the question, so it is seen before it lapses
@@ -854,6 +964,7 @@ public static class CourtshipSystem
         foreach (var c in w.Courtships.OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             if (!w.Courtships.Contains(c)) continue;   // a wedding earlier in this pass ended it
+            SetDowry(w, c);   // a suit from a save made before the dowry was kept on it is set now, and held from here (M-01)
             var s = w.Char(c.SuitorId); var t = w.Char(c.TargetId);
             if (s?.Alive != true || t?.Alive != true || DynastySystem.Spouse(w, s) != null || DynastySystem.Spouse(w, t) != null || s.HouseId == t.HouseId
                 || w.AtWar(s.HouseId, t.HouseId) || (mine != null && s.HouseId != mine && t.HouseId != mine))
@@ -873,7 +984,7 @@ public static class CourtshipSystem
             }
             if (c.Betrothed)
             {
-                if (s.Age >= Adult && t.Age >= Adult) Wed(w, s, t, Arranged, c.Dowry, c.ChildrenTo);
+                if (s.Age >= Adult && t.Age >= Adult) Wed(w, s, t, Arranged, c.Dowry, c.ChildrenTo, due: DowryAmount(w, c, c.Dowry));
                 continue;
             }
             bool child = IsChildMatch(w, c);
