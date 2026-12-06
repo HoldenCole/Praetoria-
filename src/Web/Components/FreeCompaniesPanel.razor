@@ -17,7 +17,7 @@
 @if (all.Count > 0)
 {
 <Section Title="Free companies" Count="@(ours > 0 ? ours + " yours" : all.Count.ToString())" Class="mil-companies"
-         Info="@($"Hulls and a captain for hire, for a house at war. The first year is paid when one is hired, then each year. It sails under your colours and orders and fights your battles as your own; it keeps and fuels itself. Its losses are its own: each hull lost adds {Money.Show(FreeCompanySystem.ScarCredits)} to its price, and it rebuilds at its harbour a hull a year. It leaves at the peace, or the year its pay is not found, and then never serves that house again. A greedy company goes over to a house that bids a quarter more than its pay, a fickle one for a tenth more; a steady one never changes sides. Other houses at war hire them too, when their navy is under three quarters of their enemy's and they can pay five years.")">
+         Info="@($"Hulls and a captain for hire, for a house at war. The first year is paid when one is hired and carries it through the turn of the year; the next falls due at the turn after that, and so each year. It sails under your colours and orders and fights your battles as your own; it keeps and fuels itself. Its losses are its own: each hull lost adds {Money.Show(FreeCompanySystem.ScarCredits)} to its price, and it rebuilds at its harbour a hull a year. It leaves at the peace, and may be hired again for another war; a company whose pay is not found leaves at once and never serves that house again. A greedy company goes over to a house that bids a quarter more than its pay, a fickle one for a tenth more; a steady one never changes sides. Other houses at war hire them too, when their navy is under three quarters of their enemy's and they can pay five years.")">
     <ChildContent>
     @if (!atWar) { <div class="mil-line" data-companies-peace="1"><Icon Name="dove" Tone="steel" Size="16" /><span>At peace a free company is hired for a term, to guard a system of yours or one within two lanes of it, at half as much again as in a war.</span></div> }
     @foreach (var (d, s) in all)
@@ -51,7 +51,7 @@
                 {
                     string label = s.HiredBy.Length > 0 ? $"Outbid {employer}" : "Hire it";
                     <Plate Label="@label" Small="true" Icon="swap-bag" CostIcon="credits" CostText="@Money.Show(cost)" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")" data-company-hire="@d.Id"
-                           Tip="@($"[swap-bag] {label}\n" + (no != null ? Cap(no) + "." : $"{Money.Credits(cost)} now for the first year, and as much each year after. ") + "\n" + FreeCompanySystem.Terms(w, d, s))"
+                           Tip="@($"[swap-bag] {label}\n" + (no != null ? Cap(no) + "." : $"{Money.Credits(cost)} now for the first year, which carries it through this turn of the year, and as much each year after. ") + "\n" + FreeCompanySystem.Terms(w, d, s))"
                            OnClick="() => AskHire(did, label, cost)" />
                     @if (no != null && atWar) { <small class="ui-mute">@Cap(no)</small> }
                     @if (!atWar && s.HiredBy.Length == 0 && guardable.Count > 0)
@@ -79,7 +79,9 @@
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     /* the system and term picked for a hire at peace, by company */
     private readonly Dictionary<string, (string sys, int years)> _guard = new();
-    /* how far the company lies from the nearest world of yours, at a hired company's pace: "4 lanes from Greywater, there in the summer of year 12" */
+    /* how far the company lies from the nearest world of yours, at a hired company's pace: "4 lanes from Greywater, a season's sail if hired
+       now". Round 2, I-05: it said the season it would come there were it hired this year, which moved on with the year and read as a
+       promise; the sail is the same whenever it is hired */
     private string Far(FreeCompanyDef d, FreeCompany s, IReadOnlyList<string> worlds)
     {
         var w = G.World!; var c = G.Content!; var fleet = FreeCompanySystem.FleetOf(w, s);
@@ -88,7 +90,7 @@
         var best = worlds.Select(sys => (sys, legs: FreeCompanySystem.Reach(w, c.Fleets, d, s, sys))).Where(x => x.legs.Count > 0)
             .OrderBy(x => x.legs[^1].Month).ThenBy(x => x.legs.Count).ThenBy(x => x.sys, StringComparer.Ordinal).FirstOrDefault();
         if (best.legs == null) return "";
-        return $"{Counted.Lanes(best.legs.Count)} from {w.Galaxy?.System(best.sys)?.Name ?? best.sys}, there in {best.legs[^1].When}";
+        return $"{Counted.Lanes(best.legs.Count)} from {w.Galaxy?.System(best.sys)?.Name ?? best.sys}, {FleetSystem.SailSays(FleetSystem.MonthsOf(best.legs))} if hired now";
     }
     private void AskGuard(string companyId, string systemId, int years, int cost)
     {

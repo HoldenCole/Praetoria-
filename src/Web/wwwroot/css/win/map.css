@@ -295,3 +295,19 @@
   background: rgba(10,12,17,.6); cursor: pointer; } .galaxy .legend .hint .hint-x:hover { border-color: var(--brass); }
 .gs-shell.game.in-window:not(.legend-on) .galaxy .legend:has(.hint) { display: none; }
 .gs-shell.game:not(.legend-on) .galaxy .legend:has(.hint) { min-width: min(24rem, calc(100vw - var(--free-l) - var(--cs-w) - var(--edge) - var(--ey-out, 0px) - 1.6rem)); }
+
+/* The Military mode at the Reach's scale (round 2, I-13): away from close to, the fleets' tokens fold into one badge a side under each
+   region's name (yours gold, your enemies' red, the rest grey) and the hosts under way are drawn as arrows with their hulls; far off,
+   the regions are named rather than the realms, so the badges have a name to stand under */
+.region-label .rh-row { display: none; justify-content: center; gap: .3rem; margin-top: .35rem; letter-spacing: 0; text-transform: none; padding-left: 0; }
+.gl-labels[data-overlay=military]:not(.tier-near):not(.in-system) .region-label .rh-row { display: flex; }
+.region-label .rh { display: inline-flex; align-items: center; gap: .25rem; height: 1.1rem; padding: 0 .35rem; font: 600 .8rem/1.1rem var(--f-ui); color: #10141c; background: #8fa3bd; box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255,255,255,.35); text-shadow: none; }
+.region-label .rh i { width: 0; height: 0; border-left: .3rem solid transparent; border-right: .3rem solid transparent; border-bottom: .55rem solid #10141c; opacity: .7; }
+.region-label .rh.mine { background: #e9c86a; } .region-label .rh.foe { background: #d9806e; }
+.gl-labels[data-overlay=military]:not(.tier-near) .fleet-pin { display: none; }
+.gl-labels[data-overlay=military].tier-far .region-label { display: block; color: rgba(246,236,206,.78); }
+.gl-labels[data-overlay=military].tier-far .realm-label { display: none; }
+.host-pin { width: 0; height: 0; pointer-events: none; }
+.host-pin .host-n { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; padding: .1rem .4rem; font: 600 .8rem/1.1 var(--f-ui); color: #10141c; background: #e9c86a; box-shadow: 0 0 0 1px #000; }
+.host-pin .host-n.foe { background: #d9806e; } .host-pin .host-n i { font-style: normal; font-weight: 500; opacity: .8; }
+.gl-labels:not([data-overlay=military]) .host-pin .host-n, .gl-labels.tier-near .host-pin .host-n, .gl-labels.in-system .host-pin .host-n { display: none; }

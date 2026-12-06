@@ -673,7 +673,8 @@
         {
             var owner = n.OwnerHouseId != null ? w.House(n.OwnerHouseId) : null;
             var siege = w.Sieges.Values.FirstOrDefault(s => w.Holding(s.HoldingId)?.SystemId == n.SystemId);
-            int target = selectedFleet != null && new MoveFleetCommand(pid, selectedFleet.Id, n.SystemId, c.Fleets).CanExecute(ctx) ? w.Galaxy!.Hops(selectedFleet.SystemId, n.SystemId) : 0;
+            int target = selectedFleet != null && new MoveFleetCommand(pid, selectedFleet.Id, n.SystemId, c.Fleets).CanExecute(ctx)
+                ? (selectedFleet.Moving ? 1 + Math.Max(0, w.Galaxy!.Hops(FleetSystem.PlansFrom(selectedFleet), n.SystemId)) : w.Galaxy!.Hops(selectedFleet.SystemId, n.SystemId)) : 0;   // under way: the jump it is making, then on from its next stop (round 2, I-06)
             var taken = n.PlanetHoldingId != null ? Conquered(w, w.Holding(n.PlanetHoldingId)!, n.Ring) : null;
             // the realm a held system is of, for the far view: a nation beyond the Reach, a state that has left it, or the Reach itself
             var nation = n.OwnerHouseId != null ? w.NationOfHouse(n.OwnerHouseId) : null; var reg = regions.FirstOrDefault(r => r.Id == n.RegionId);
@@ -710,15 +711,26 @@
             bool reach = selectedFleet != null && (selectedFleet.SystemId == l.A || selectedFleet.SystemId == l.B);
             return new { a = l.A, b = l.B, front, reach };
         }).ToList();
-        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence }).ToList();
+        var fl = fleets.Select(f => new { id = f.FleetId, name = f.Name, ownerId = f.OwnerHouseId, ownerName = f.OwnerHouseName, accent = f.AccentColor, systemId = f.SystemId, strength = f.Strength, readiness = f.Readiness, isPlayer = f.IsPlayer, moving = f.Moving, destId = f.DestinationId, via = Via(w, f), path = PathOf(w, f), viaPath = ViaPath(w, f), eta = f.Eta, confidence = f.Confidence,
+            /* the Military mode at the Reach's scale (round 2, I-13): whose side it is on, and the world a host is bound for: yours as they
+               sail, an enemy's when it is known to you (as the Move drawer's "sail on to meet" knows it) */
+            side = f.IsPlayer ? "mine" : f.OwnerHouseId != null && w.AtWar(mine, f.OwnerHouseId) ? "foe" : "other",
+            hostTo = f.IsPlayer ? (f.Moving ? f.DestinationId : "") : w.Fleets.TryGetValue(f.FleetId, out var rf) && rf.Moving && !rf.IsAway && w.AtWar(mine, rf.OwnerId) && InterceptFleetCommand.Known(w, mine, rf) ? rf.DestinationId : "" }).ToList();
         var rg = regions.Select(r => new { id = r.Id, name = r.Name, culture = r.Culture, cx = r.CX, cy = r.CY, top = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Min(), bottom = r.SystemIds.Select(id => nodes.First(n => n.SystemId == id).Y).Max(), accent = r.AccentColor, dominant = r.DominantHouseName, loyalty = 100 - r.Unrest, ring = r.Ring, allegiance = r.Allegiance, lawlessness = r.Lawlessness, free = r.FreeMarch, state = r.StateName, stateWar = r.StateAtWar }).ToList();
         var rings = GalaxyProjection.Rings(w);
         // the way to the picked world, lane by lane, through the stops planned (the first leg routes around a held gate, as the order does)
         List<string>? route = null;
         if (selectedFleet != null && RouteTo(selectedFleet, _systemId) is { Count: > 0 } legs)
         {
-            route = new List<string>(); string from = selectedFleet.SystemId;
-            foreach (var leg in legs) { var p = w.Galaxy!.Path(from, leg, route.Count == 0 ? MoveFleetCommand.Barred(w, selectedFleet.OwnerId) : null); if (p.Count < 2) break; route.AddRange(route.Count == 0 ? p : p.Skip(1)); from = leg; }
+            // under way, it finishes the jump it is making and the new course runs from its next stop (round 2, I-06)
+            route = new List<string>(); string from = FleetSystem.PlansFrom(selectedFleet); bool first = true;
+            if (from != selectedFleet.SystemId) route.AddRange(new[] { selectedFleet.SystemId, from });
+            foreach (var leg in legs)
+            {
+                if (leg == from) { first = false; continue; }
+                var p = w.Galaxy!.Path(from, leg, first ? MoveFleetCommand.Barred(w, selectedFleet.OwnerId) : null); if (p.Count < 2) break;
+                route.AddRange(route.Count > 0 && route[^1] == p[0] ? p.Skip(1) : p); from = leg; first = false;
+            }
             if (route.Count < 2) route = null;
         }
         // the house's seat, where the map opens (docs/VISUAL_SYSTEM.md 7.1): the world its seat stands on, else its first world

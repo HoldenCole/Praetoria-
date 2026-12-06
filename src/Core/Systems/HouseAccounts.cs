@@ -55,7 +55,7 @@ public static class HouseAccounts
         if (wages > 0) lines.Add((Presentation.TurnStages.CourtWagesLead, new Resources { Credits = (int)(wages / Money.PerUnit), Coin = (int)(wages % Money.PerUnit) }));
         if (WealthSystem.SeatKeep(house.SeatGrade) is > 0 and var seat) lines.Add(($"the keep of the {WealthSystem.SeatName(house.SeatGrade)}", new Resources { Credits = seat }));
         // a free company's pay, found each year while it serves (docs/MILITARY.md, "Free companies")
-        foreach (var (_, fc) in w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && x.Value.Pay > 0).OrderBy(x => x.Key, StringComparer.Ordinal))
+        foreach (var (_, fc) in w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && FreeCompanySystem.PayDue(w, x.Value)).OrderBy(x => x.Key, StringComparer.Ordinal))   // not the year it was hired (round 2, I-03)
             lines.Add(($"the pay of {(w.Fleets.TryGetValue(fc.FleetId, out var cf) ? cf.Name : "a free company")}", new Resources { Credits = fc.Pay }));
         // a founder's stake in what they founded, paid each year (docs/WEALTH.md; the Paradox player's E-02: "your people's own pursuits +600",
         // with nothing to say whose): foretold, so it is never the turn besides

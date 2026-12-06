@@ -107,8 +107,22 @@ public sealed class Fleet
     /// year by the lanes' pace (FleetSystem.MonthsPerJump). Empty for a fleet on the old reckoning of one jump a year (a save from
     /// before the seasons, or a fleet set under way by hand), which counts <see cref="Eta"/> down a year at a time.</summary>
     public List<string> Route { get; set; } = new();
-    /// <summary>The months already sailed toward the next system of <see cref="Route"/>, carried from one year into the next.</summary>
+    /// <summary>The half-months already sailed toward the next system of <see cref="Route"/>, carried from one year into the next (the pace is
+    /// reckoned to the half month: round 2, I-07).</summary>
     public int Months { get; set; }
+    /// <summary>When the course was first given to arrive, as a month counted from year 0 (round 2, I-05), and why it has been moved since by
+    /// something the fleet's order did ("merged with the slower Cinder Squadron"), or "". The card says the arrival kept, or what moved it.</summary>
+    public int Promised { get; set; }
+    public string Delay { get; set; } = "";
+    /// <summary>What the fleet does when it comes to the end of its course (round 2, I-06): "" for nothing more, "hold" to hold there, "home"
+    /// to sail back to its house's seat, "intercept:&lt;fleet id&gt;" to sail on to meet that enemy fleet, or "patrol:&lt;system id&gt;" to
+    /// patrol between where it came and that system.</summary>
+    public string Then { get; set; } = "";
+    /// <summary>A patrol between two systems ("a|b"), or "" (round 2, I-06): the fleet holds one end a season, then sails to the other and holds
+    /// that, stopping what comes into either while it lies there, until it is given another order. <see cref="PatrolWait"/> counts the
+    /// half-months it has still to hold the end it lies at.</summary>
+    public string Patrol { get; set; } = "";
+    public int PatrolWait { get; set; }
     /// <summary>Where the leg now sailed began: what a recall turns back to.</summary>
     public string From { get; set; } = "";
     /// <summary>The jumps it made at the last turn of the year, and the month (0 to 11) it came to where it lies (-1 when it lay there
@@ -177,6 +191,11 @@ public sealed class FreeCompany
     /// system: kept with its state, so the card and the peace can say them without the content at hand.</summary>
     public string Captain { get; set; } = "";
     public string Harbour { get; set; } = "";
+    /// <summary>The captain's own name, sex and tactics (round 2, I-02): the company's captain commands it in battle as an admiral would,
+    /// and the fleet card, the battle window and the staff's chance name and count them.</summary>
+    public string CaptainName { get; set; } = "";
+    public string CaptainSex { get; set; } = "";
+    public int CaptainTactics { get; set; }
     /// <summary>What it was hired for (docs/MILITARY.md, "Free companies"): the enemies of its employer when it was hired, for a war (it
     /// leaves at the peace with them); or, hired at peace, the year its term ends (<see cref="Term"/>) and the system it guards.</summary>
     public List<string> Against { get; set; } = new();

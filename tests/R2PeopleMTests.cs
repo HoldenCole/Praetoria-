@@ -365,7 +365,10 @@ public class R2PeopleMTests
         var (tc, w, me, mine, ctx) = Start("the_imperial_court");
         var marius = w.Char("marius_valmont")!;
         var start = RegardBook.Notes(w, marius.Id, me.Id).Single(n => n.Cause == RegardBook.Start); int was = start.Amount; Assert.True(was < 0);
-        for (int y = 0; y < 18 && marius.Alive; y++) { tc.EndTurn(); tc.BeginTurn(); me.Health = 100; me.Age = 40; }
+        // round 2, wave 2 (I): the quicker fleets moved the dice, and Marius died at 61 in year 14; he is kept in health and at his age as you
+        // are, the test being of his grievance, not of his life
+        int mariusAge = marius.Age;
+        for (int y = 0; y < 18 && marius.Alive; y++) { tc.EndTurn(); tc.BeginTurn(); me.Health = 100; me.Age = 40; marius.Health = 100; marius.Age = mariusAge; }
         Assert.True(marius.Alive);
         // whole after eighteen years: it fades by less than half in twenty, and here not at all, as nothing has answered it
         Assert.Equal(was, RegardBook.Notes(w, marius.Id, me.Id).Single(n => n.Cause == RegardBook.Start).Amount);

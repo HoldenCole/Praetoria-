@@ -16,6 +16,10 @@ public sealed class GoodDef
     public bool Sell { get; init; } = true;
     /// <summary>A law effect of the Reach that must be in force for a house to buy this good; "" for none.</summary>
     public string License { get; init; } = "";
+    /// <summary>The good's own cap, in the hundred of its base, under the market's: no house pays more for a unit, spread and law and all;
+    /// 0 for the market's cap alone (round 2, I-12: helium-3 at twice its base, so a war does not ground the fleets of a house that cannot
+    /// pay 3× for it).</summary>
+    public int CapPct { get; init; }
 }
 
 /// <summary>The market's numbers (the `rules` object): see the content file for what each does.</summary>
@@ -74,7 +78,7 @@ public sealed class MarketCatalog
                     {
                         Id = ConditionParser.Str(el, "id"), Name = ConditionParser.OptStr(el, "name", ConditionParser.Str(el, "id")), Base = D(el, "base", 1), Sensitivity = D(el, "sensitivity", 2),
                         WarPct = ConditionParser.Int(el, "warPct", 0), MinDemand = D(el, "minDemand", 4), MinStock = D(el, "minStock", 6), Buy = ConditionParser.Bool(el, "buy", true), Sell = ConditionParser.Bool(el, "sell", true),
-                        License = ConditionParser.OptStr(el, "license", "")
+                        License = ConditionParser.OptStr(el, "license", ""), CapPct = ConditionParser.Int(el, "capPct", 0)
                     });
         return new MarketCatalog(rules, goods);
     }

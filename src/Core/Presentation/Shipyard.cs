@@ -92,7 +92,7 @@ public static class Shipyard
                 string? no = new RaiseFleetCommand(p.Id, h.Id, content.Fleets, content.ShipClasses, cls.Id, content.Titles).Refusal(ctx);
                 var unmet = new List<string>();   // in the order the class's Needs says them: the rank, then the kind of world
                 if (cls.MinTitleRank > 0 && rank < cls.MinTitleRank) unmet.Add(RankNeed(w, cls));
-                if (cls.Requires != null && cls.Requires != h.Specialization) unmet.Add(SpecNeed(content, cls));
+                if (!cls.BuiltAt(h.Specialization)) unmet.Add(SpecNeed(content, cls));
                 return new YardBerth(cls.Id, no, no == null ? RaiseFleetCommand.Affordable(house.Treasury, cls, MostInOneOrder) : 0, string.Join(" and ", unmet));
             }).ToList();
             var into = RaiseFleetCommand.Receiving(w, house.Id, h.SystemId);
@@ -120,7 +120,7 @@ public static class Shipyard
     /// <summary>A class's need of rank, in words: "the rank of Legate".</summary>
     private static string RankNeed(World w, ShipClassDef cls) => "the rank of " + Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), w.Era);
     /// <summary>A class's need of a kind of world, in words: "a shipyard world".</summary>
-    private static string SpecNeed(ContentDatabase content, ShipClassDef cls) => Counted.A((content.Holdings.Spec(cls.Requires!)?.Name ?? cls.Requires!.Replace('_', ' ')).ToLowerInvariant());
+    private static string SpecNeed(ContentDatabase content, ShipClassDef cls) => cls.NeedSays(id => content.Holdings.Spec(id)?.Name);
 
     /// <summary>What the house's yards have done this year, from the chronicle: the squadrons founded, the hulls laid down and the fleets
     /// refitted, in the order they were done.</summary>

@@ -44,6 +44,12 @@
 @keyframes mil-topfade { from { --mil-top: 0px; } to { --mil-top: 22px; } }
 .mil-win .ui-lede.mil-lede, .mil-caesar .ui-lede.mil-lede, .mil-service .ui-lede.mil-lede { margin-bottom: .2667rem; }
 .mil-lede.bad b { color: #f3b3a3; } .mil-lede.warn b { color: #f0d39a; }
+/* each tab opens on one short line in plain type, the rest behind More (round 2, I-15) */
+.mil-win .ui-lede.mil-lede-one { font: 400 1.0667rem/1.45 var(--f-ui); color: var(--ink); }
+.mil-win .mil-more { margin-left: .5333rem; padding: 0 .4rem; border: 1px solid #5a4a2a; border-radius: 3px; background: none; color: #d9b96a; font: 600 .8rem/1.6 var(--f-ui); cursor: pointer; vertical-align: .0667rem; }
+.mil-win .mil-more:hover { color: var(--ink); border-color: #8a7140; }
+.mil-win .mil-lede-rest { margin: 0 2rem .4rem 1.8667rem; font: 400 .9333rem/1.5 var(--f-ui); color: var(--ink-dim); }
+.mil-win .mil-lede-rest b { color: var(--ink); }
 .mil-win .ui-sec { padding-left: var(--g-l); padding-right: var(--g-r); }
 .mil-win .ui-sec-r { white-space: nowrap; }
 .mil-win .ui-empty { padding-left: var(--g-l); }

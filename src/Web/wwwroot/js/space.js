@@ -362,7 +362,8 @@ export class Galaxy {
     this.buildStars(model);
     this.buildPins(model, byId);
     this.buildFleets(model, byId);
-    this.buildNames(model);
+    this.buildNames(model, byId);
+    this.buildHosts(model, byId);
     // the route a selected fleet would take to the selected system, lane by lane; and the voyages under way
     if (model.route && model.route.length > 1) { const pts = model.route.map(id => byId[id]).filter(Boolean).map(s => new THREE.Vector3(s.x, -s.y, 1)); const rl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xf6e2a0, dashSize: 10, gapSize: 7, transparent: true, opacity: .9, depthTest: false })); rl.computeLineDistances(); rl.renderOrder = 3; this.objects.add(rl); }
     // a voyage under way is drawn through the systems it passes, lane by lane, where the model gives its path (round 1, J-02)
@@ -695,7 +696,7 @@ export class Galaxy {
     }
   }
 
-  /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, with "?". */
+  /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, its number "about 4". */
   buildFleets(model, byId) {
     const at = {}; for (const f of model.fleets) (at[f.systemId] ||= []).push(f);
     // two columns over the star: the right one from 13px right of it, the left one with its right edge 2px left of it (10px at a
@@ -709,10 +710,10 @@ export class Galaxy {
         const pirate = f.ownerId === 'pirates', known = f.isPlayer || (f.confidence || 0) >= 100;
         const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
         // the left column is anchored by its right edge (its width read when it is placed); until then a token's width is reckoned from its plate
-        const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * String(f.strength + (known ? '' : '?')).length), dx = left ? -gap - wide : spots[k][0];
+        const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * hullsSaid(f).length), dx = left ? -gap - wide : spots[k][0];
         t.style.top = spots[k][1] + 'px'; if (left) { t.style.left = 'auto'; t.style.right = gap + 'px'; } else t.style.left = dx + 'px';
         t.style.setProperty('--fc', f.isPlayer ? '#e9b949' : pirate ? '#a3324a' : f.accent);
-        t.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${f.strength}${known ? '' : '?'}</b>`;
+        t.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${hullsSaid(f)}</b>`;
         el.appendChild(t); this.tokens.push({ f, el: t, sx: s.x, sy: -s.y, dx, dy: spots[k][1] });
       });
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
@@ -720,11 +721,15 @@ export class Galaxy {
   }
 
   /** The names of the regions (the middle distance) and of the realms (from far off), placed later by a search round their centres. */
-  buildNames(model) {
+  buildNames(model, byId) {
     const t = this.terr; if (!t) return;
+    // the Military mode at the Reach's scale (round 2, I-13): the hulls in each region summed for each side, one badge a side, written
+    // under the region's name so the search that places the name keeps them clear too; close to, the fleets' own tokens show as before
+    const sums = {}; for (const f of model.fleets || []) { const s = byId && byId[f.systemId]; if (!s || !s.regionId) continue; const side = f.side || (f.isPlayer ? 'mine' : 'other'); const z = (sums[s.regionId] ||= {})[side] ||= { n: 0, about: false }; z.n += f.strength || 0; if (!f.isPlayer && (f.confidence || 0) < 100) z.about = true; }
+    const badges = rid => { const z = sums[rid]; if (!z) return ''; return '<span class="rh-row">' + ['mine', 'foe', 'other'].filter(k => z[k] && z[k].n > 0).map(k => `<span class="rh ${k}" data-side="${k}"><i></i>${z[k].about ? 'about ' : ''}${z[k].n}</span>`).join('') + '</span>'; };
     for (const r of model.regions || []) {
       const c = t.regionAt[r.id] || { x: r.cx, y: -r.cy };
-      const el = document.createElement('div'); el.className = 'region-pin'; el.innerHTML = `<div class="region-label${r.ring === 'beyond' ? ' beyond' : ''}${r.free || r.state ? ' free' : ''}">${esc(r.name)}${r.state ? `<span class="rs state">${esc(r.state)}${r.stateWar ? ', at war for it' : ', no longer of the Reach'}</span>` : ''}</div>`;
+      const el = document.createElement('div'); el.className = 'region-pin'; el.innerHTML = `<div class="region-label${r.ring === 'beyond' ? ' beyond' : ''}${r.free || r.state ? ' free' : ''}">${esc(r.name)}${r.state ? `<span class="rs state">${esc(r.state)}${r.stateWar ? ', at war for it' : ', no longer of the Reach'}</span>` : ''}${badges(r.id)}</div>`;
       const lab = new CSS2DObject(el); lab.position.set(c.x, c.y, 0); this.objects.add(lab); this.labels.push(lab); this.regionPins.push(this.keepPlace({ el, inner: el.firstChild, lab, x: c.x, y: c.y, key: 'r:' + r.id, rid: r.id }));
     }
     const realms = {}; for (const s of model.systems) { const k = s.realm || ''; if (!k || k === 'none') continue; const z = realms[k] ||= { name: k === 'reach' ? (model.galaxyName || 'The Reach') : (s.polityName || s.ownerName || ''), color: s.realmColor, lands: new Set(), n: 0 }; z.n++; const rg = (model.regions || []).find(r => r.id === s.regionId); if (rg) z.lands.add(rg.name); }
@@ -736,6 +741,29 @@ export class Galaxy {
       const lab = new CSS2DObject(el); lab.position.set(c.x, c.y, 0); this.objects.add(lab); this.labels.push(lab); this.realmPins.push(this.keepPlace({ el, inner: el.firstChild, lab, x: c.x, y: c.y, big: z.n, key: 'm:' + k }));
     }
   }
+
+  /** The hosts under way at the Reach's scale (round 2, I-13): the fleets of one side sailing from one system to one world, drawn in the
+      Military mode as one arrow from where they are to the world they are bound for, with their hulls at its middle. Yours always;
+      an enemy's when its course is known to you. Close to, the voyages are drawn lane by lane as before. */
+  buildHosts(model, byId) {
+    const grp = this.hostGroup = new THREE.Group(); grp.renderOrder = 4; this.hostPins = [];
+    const hosts = {}; for (const f of model.fleets || []) { if (!f.hostTo || f.hostTo === f.systemId || !byId[f.hostTo] || !byId[f.systemId]) continue; const side = f.side || 'other'; if (side === 'other') continue; const h = hosts[side + '|' + f.systemId + '|' + f.hostTo] ||= { side, from: byId[f.systemId], to: byId[f.hostTo], n: 0, about: false }; h.n += f.strength || 0; if (!f.isPlayer && (f.confidence || 0) < 100) h.about = true; }
+    for (const h of Object.values(hosts)) {
+      const ax = h.from.x, ay = -h.from.y, bx = h.to.x, by = -h.to.y, dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy); if (len < 30) continue;
+      const ux = dx / len, uy = dy / len, nx = -uy, ny = ux, start = 14, stop = len - 16, head = 22, half = 2.2, wing = 11;
+      const p = (d, o) => [ax + ux * d + nx * o, ay + uy * d + ny * o, 2];
+      const pts = [p(start, -half), p(stop - head, -half), p(stop - head, half), p(start, -half), p(stop - head, half), p(start, half), p(stop - head, -wing), p(stop, 0), p(stop - head, wing)].flat();
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: h.side === 'mine' ? 0xe9b949 : 0xd2452f, transparent: true, opacity: .78, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+      mesh.renderOrder = 4; grp.add(mesh);
+      const el = document.createElement('div'); el.className = 'host-pin'; el.innerHTML = `<span class="host-n ${h.side}" data-host="${esc(h.to.id)}">${h.about ? 'about ' : ''}${h.n === 1 ? '1 hull' : h.n + ' hulls'} <i>to ${esc(h.to.name)}</i></span>`;
+      const lab = new CSS2DObject(el); lab.position.set(ax + dx * .5, ay + dy * .5, 0); grp.add(lab); this.labels.push(lab); this.hostPins.push(lab);
+    }
+    this.objects.add(grp); this.showHosts();
+  }
+  /** The hosts and the regions' badges stand in for the fleets' tokens in the Military mode away from close to. */
+  massed() { return this.overlay === 'military' && !this.sys && this.tier !== 'near'; }
+  showHosts() { if (this.hostGroup) this.hostGroup.visible = this.massed(); }
 
   /** A region's or a realm's name is hidden until the search has placed it; across a new model it keeps where it was. */
   keepPlace(pin) { const k = (this.places ||= {})[pin.key]; if (k) { pin.inner.style.setProperty('--dx', k.dx + 'px'); pin.inner.style.setProperty('--dy', k.dy + 'px'); } else pin.inner.style.visibility = 'hidden'; return pin; }
@@ -917,7 +945,7 @@ export class Galaxy {
   setOverlay(mode) {
     this.overlay = mode || null; this.paintOverlay();
     if (this.terrMesh) this.terrMesh.material.uniforms.uOver.value = this.overlay ? 1 : 0;
-    this.labelRenderer.domElement.dataset.overlay = this.overlay || '';
+    this.labelRenderer.domElement.dataset.overlay = this.overlay || ''; this.showHosts(); this.relabel = true; this.tierChanged = true;
     if (this.overlay && !this.sys && this.distance > 2000) { this.distance = HOME_D; const t = this.clampTarget(this.target.x, this.target.y, this.distance); this.target.set(t.x, t.y, 0); this.updateCamera(); }
     this.dirty = true;
   }
@@ -983,8 +1011,8 @@ export class Galaxy {
   /** What is under the pointer: inside a system by its shapes; on the map of the Reach in screen space, a fleet's token first, then the nearest star within reach. */
   pick(px, py) {
     if (this.sys) { const rect = this.renderer.domElement.getBoundingClientRect(); this.mouse.set(((px - rect.left) / rect.width) * 2 - 1, -((py - rect.top) / rect.height) * 2 + 1); this.raycaster.setFromCamera(this.mouse, this.camera); const hits = this.raycaster.intersectObjects(this.sysHits, false); return hits.length ? hits[0].object.userData : null; }
-    if (!this.model) return null; const far = this.tier === 'far';
-    for (const t of this.tokens || []) { if (far && !t.f.isPlayer) continue; const p = this.screenOf(t.sx, t.sy); const x = p.x + t.dx, y = p.y + t.dy; if (px >= x - 2 && px <= x + 40 && py >= y - 2 && py <= y + 24) return { kind: 'fleet', id: t.f.id, systemId: t.f.systemId }; }
+    if (!this.model) return null; const far = this.tier === 'far', massed = this.massed();
+    for (const t of this.tokens || []) { if (massed || (far && !t.f.isPlayer)) continue; const p = this.screenOf(t.sx, t.sy); const x = p.x + t.dx, y = p.y + t.dy; if (px >= x - 2 && px <= x + 40 && py >= y - 2 && py <= y + 24) return { kind: 'fleet', id: t.f.id, systemId: t.f.systemId }; }
     let best = null, bd = 18 * 18;
     for (const s of this.model.systems) { const p = this.screenOf(s.x, -s.y); const d = (p.x - px) ** 2 + (p.y - py) ** 2; if (d < bd) { bd = d; best = s; } }
     return best ? { kind: 'system', id: best.id } : null;
@@ -1029,7 +1057,7 @@ export class Galaxy {
       const f = this.model.fleets.find(x => x.id === hit.id), s = f && this.byId[f.systemId]; if (!f || !s) return; const tk = this.tokens.find(t => t.f.id === f.id); const p = this.screenOf(s.x, -s.y); ax = p.x + (tk ? tk.dx + 11 : 0); ay = p.y + (tk ? tk.dy + 11 : 0);
       if (this.tipFor !== key) {
         const row = (icon, t, k, v) => `${ico(icon, t)}<span class="k">${k}</span><span class="v">${v}</span>`; const dest = f.moving && this.byId[f.destId] ? this.byId[f.destId].name : '';
-        let kv = row('flying-flag', 'ivory', 'Of', `<i class="own" style="background:${f.isPlayer ? '#e9b949' : esc(f.accent)}"></i><b>${esc(f.ownerName || '')}</b>`) + row('fleet', 'ivory', 'Hulls', `<b>${f.strength}</b>`);
+        let kv = row('flying-flag', 'ivory', 'Of', `<i class="own" style="background:${f.isPlayer ? '#e9b949' : esc(f.accent)}"></i><b>${esc(f.ownerName || '')}</b>`) + row('fleet', 'ivory', 'Hulls', f.isPlayer || (f.confidence || 0) >= 100 ? `<b>${f.strength}</b>` : esc(hullsSaid(f)));
         kv += f.isPlayer ? row('rally-the-troops', 'ivory', 'Readiness', `<b>${f.readiness}</b>`) : row('spyglass', 'steel', 'Intelligence', `${f.confidence}% sure`);
         if (dest) kv += row('compass', 'ivory', 'Bound for', `${esc(dest)}${f.eta ? `, ${f.eta} ${f.eta === 1 ? 'year' : 'years'} off` : ''}`);
         el.innerHTML = `<div class="hd"><span class="chev" style="--fc:${f.isPlayer ? '#e9b949' : esc(f.accent)}"><svg viewBox="0 0 22 22"><path d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/></svg></span><div><div class="nm">${esc(f.name)}</div><div class="sb">${f.isPlayer ? 'Your fleet' : 'Reported'} · at ${esc(s.name)}</div></div></div><div class="kv">${kv}</div><div class="foot">${f.isPlayer ? 'Click to pick it, then a world to see the way there' : 'Click to see the system it is in'}</div><i class="arr"></i>`;
@@ -1178,7 +1206,7 @@ export class Galaxy {
       }
     };
     this.places ||= {};
-    if (tier === 'far' && !this.regionsOn) { place(this.realmPins.slice().sort((a, b) => b.big - a.big), true); for (const r of this.regionPins) { r.inner.style.visibility = 'hidden'; this.places[r.key] = null; } }
+    if (tier === 'far' && !this.regionsOn && this.overlay !== 'military') { place(this.realmPins.slice().sort((a, b) => b.big - a.big), true); for (const r of this.regionPins) { r.inner.style.visibility = 'hidden'; this.places[r.key] = null; } }
     else { place(this.regionPins, false); for (const r of this.realmPins) { r.inner.style.visibility = 'hidden'; this.places[r.key] = null; } }
     this.tipHidden = []; if (this.tipEl && this.tipEl.style.display === 'block') this.hideUnderTip();
   }
@@ -1302,7 +1330,7 @@ export class Galaxy {
     if (this.terrMesh) { this.terrMesh.material.uniforms.uTier.value.set(far, mid, near); this.terrMesh.material.uniforms.uDpr.value = pr; }
     if (this.starMat) { this.starMat.uniforms.uDpr.value = pr; this.starMat.uniforms.uGrow.value = d < 700 ? 1.25 : d > 2600 ? 0.8 : 1; }
     if (this.laneMat) this.laneMat.uniforms.uDpr.value = pr;
-    const tier = d > 2000 ? 'far' : d < 680 ? 'near' : 'mid'; if (tier !== this.tier) { this.tier = tier; const lr = this.labelRenderer.domElement; lr.classList.toggle('tier-far', tier === 'far'); lr.classList.toggle('tier-mid', tier === 'mid'); lr.classList.toggle('tier-near', tier === 'near'); this.relabel = true; this.tierChanged = true; }
+    const tier = d > 2000 ? 'far' : d < 680 ? 'near' : 'mid'; if (tier !== this.tier) { this.tier = tier; const lr = this.labelRenderer.domElement; lr.classList.toggle('tier-far', tier === 'far'); lr.classList.toggle('tier-mid', tier === 'mid'); lr.classList.toggle('tier-near', tier === 'near'); this.relabel = true; this.tierChanged = true; this.showHosts(); }
     const show = d < 650; if (show !== this.detailsOn) { this.detailsOn = show; for (const g of this.details) g.visible = show; }
     if (show) { this.objects.traverse(o => { if (o.userData.spin) o.rotation.y = t * o.userData.spin; }); this.dirty = true; }
     // a map that is still is drawn a few times a second (the nebula drifts slowly), not twenty: the rest of the page keeps the machine
@@ -1489,7 +1517,7 @@ export class Galaxy {
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: f.accent, transparent: true, opacity: f.isPlayer ? .6 : .28, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(sc * 2.2, sc * 2.2, 1); glow.position.set(px, py, 5); if (!f.laidUp) glow.userData.pulse = true; parent.add(glow);
       if (f.id === chart.selectedFleet) { const sel = new THREE.Mesh(new THREE.RingGeometry(sc * .9, sc * 1.02, 48), new THREE.MeshBasicMaterial({ color: 0xffe8a3, transparent: true, opacity: .95, side: THREE.DoubleSide })); sel.position.set(px, py, 5.5); sel.userData.spinZ = 0.8; parent.add(sel); }
       this.sysFleetSprites.push({ spr, sc, n: pirate ? 0 : Math.min(6, Math.max(0, (f.strength | 0) - 1)) });
-      label(`${esc(f.name)} · ${f.strength}${f.isPlayer ? '' : '?'}${f.laidUp ? ' · laid up' : f.moving ? ' · under way' : ''}`, 'sysv-fleet', px, py, 6, parent, { kind: 'fleet', sc }).element.style.color = f.accent;   // beside its flagship, as on the galaxy map, placed clear of the worlds and the names
+      label(`${esc(f.name)} · ${esc(hullsSaid(f))}${f.laidUp ? ' · laid up' : f.moving ? ' · under way' : ''}`, 'sysv-fleet', px, py, 6, parent, { kind: 'fleet', sc }).element.style.color = f.accent;   // beside its flagship, as on the galaxy map, placed clear of the worlds and the names
       hitAt(px, py, sc * .9, { kind: 'fleet', id: f.id, tip: `<b>${esc(f.name)}</b><div>${esc(f.ownerName || '')} · ${f.strength} hull${f.strength === 1 ? '' : 's'}${f.isPlayer ? '' : ` · reported, ${f.confidence}% sure`}</div>${f.laidUp ? '<div>laid up: no crews aboard</div>' : f.moving ? '<div>making for the lane</div>' : ''}`, at: home ? [hb.x + px, hb.y + py] : [px, py], up: 14 }, parent);
     }
     for (const p of chart.posts) {
@@ -1521,6 +1549,9 @@ export class Galaxy {
 /** The sun of a close map: its radius in the map's units, by its tint (the same as it is drawn). */
 function sunRadius(chart) { return 30 * [1.0, 0.92, 0.84, 1.12, 1.05, 0.88][(chart.sunTint || 0) % 6]; }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+/** A fleet's hulls as the house knows them (round 2, I-14: "The Thalen Guard · 1?"): the count for a fleet of yours or one seen for
+    certain, "about 4" for one only reported, "strength unknown" when nothing is known of it; never a bare "?". */
+function hullsSaid(f) { const sure = f.isPlayer || (f.confidence || 0) >= 100; return sure ? String(f.strength) : (f.confidence || 0) > 0 ? 'about ' + f.strength : 'strength unknown'; }
 /** A deposit's name as the game writes it on a screen (Resource.Label): never the data key. */
 function depositName(d) { return ({ helium3: 'Helium-3', rare_earths: 'Rare earths', isotopes: 'Isotopes' })[d] || (d ? d.charAt(0).toUpperCase() + d.slice(1).replace(/_/g, ' ') : ''); }
 function planetColor(cls) { return ({ terran: 0x3f8f62, ocean: 0x2f6fb5, arid: 0xc98f4a, forge: 0xa5452a, frozen: 0xb9d4ea, gas: 0xc9a06a, belt: 0x7a6f60, barren: 0x6f6a66 })[cls] || 0x3f8f62; }

@@ -23,7 +23,7 @@ public sealed class HoldFleetCommand : ICommand
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         if (f.IsAway) return "it is beyond the Reach";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
-        if (f.Moving) return "it is under way: send it where it should hold, and order it to hold when it is there";
+        if (f.Moving) return "it is under way: give it a new course in Move, to hold where it comes";
         if (_on && f.Orders == "hold") return "it holds here already";
         if (!_on && f.Orders != "hold" && !f.Orders.StartsWith("intercept:", StringComparison.Ordinal)) return "it is not holding";
         return null;
@@ -32,7 +32,7 @@ public sealed class HoldFleetCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; string where = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
-        f.Orders = _on ? "hold" : "";
+        f.Orders = _on ? "hold" : ""; FleetSystem.ClearPlans(f);   // a patrol ends with it (round 2, I-06)
         w.Log(_on ? $"{f.Name} holds {where}: an enemy fleet that comes into it is stopped there and must fight." : $"{f.Name} stops holding {where}.");
     }
 }
@@ -62,7 +62,7 @@ public sealed class InterceptFleetCommand : ICommand
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         if (f.IsAway) return "it is beyond the Reach";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
-        if (f.Moving) return "it is under way already: an interception is ordered from where a fleet lies";
+        if (f.Moving) return "it is under way already: give it a new course in Move, to sail on and meet them when it comes there";
         if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";
         if (f.Loyalty < _rules.LoyaltyRefuse && f.Company.Length == 0) return "the crews will not sail: loyalty " + f.Loyalty;
@@ -77,7 +77,7 @@ public sealed class InterceptFleetCommand : ICommand
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; var t = w.Fleets[_targetId]; var m = Meeting(w)!;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
-        f.Waypoints.Clear(); f.Errand = "";
+        f.Waypoints.Clear(); f.Errand = ""; FleetSystem.ClearPlans(f);
         if (m.SystemId == f.SystemId) f.Orders = "hold";
         else FleetSystem.SetCourse(w, f, m.SystemId, _rules, "intercept:" + t.Id);
         w.Log($"{f.Name} sails to meet {t.Name} of {w.House(t.OwnerId)?.Name ?? t.OwnerId} at {m.Name}: there in {m.Ours.When}, before them ({m.Theirs.When}). It will hold there.");

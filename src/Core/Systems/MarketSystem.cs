@@ -212,7 +212,8 @@ public sealed class MarketSystem
             double depth = Depth(g.Stock), depthNoOrders = Depth(stockNoOrders);
             double pull = Math.Max(0.05, 1 + d.Sensitivity * (pressure - 1)), pullCalm = Math.Max(0.05, 1 + d.Sensitivity * (pressureCalm - 1));
             double factor = pull * (1 + rules.DeficitPct / 100.0 * g.Deficit) * depth * (1 + g.CornerPremium);
-            double clamped = Math.Clamp(factor, rules.FloorPct / 100.0, rules.CapPct / 100.0);
+            double capPct = d.CapPct > 0 ? Math.Min(rules.CapPct, d.CapPct) : rules.CapPct;   // a good's own cap below the market's (round 2, I-12)
+            double clamped = Math.Clamp(factor, rules.FloorPct / 100.0, capPct / 100.0);
             double targetPrice = d.Base * clamped;
             double before = g.Price;
             g.Price += (targetPrice - g.Price) * rules.EasePct / 100.0;
@@ -225,6 +226,7 @@ public sealed class MarketSystem
             g.Parts = Split(g, factors, before, g.Price, d.Base, rules.EasePct / 100.0, out var shares);
             g.Factors = shares; g.Target = targetPrice;
             g.Cause = Cause(w, d, g, before, wars, produced + imports, prevSupplyLong - d.MinDemand, demand, prevDemandLong, target, premiumBefore, holderBefore);
+            if (d.CapPct > 0 && factor >= d.CapPct / 100.0) g.Cause += "; " + CapSays(d);   // held at its own cap: said, so the price is not a mystery (round 2, I-12)
             g.History.Add(g.Price); while (g.History.Count > rules.HistoryKept) g.History.RemoveAt(0);
             g.LastProduction = produced; g.LastConsumption = consumed; g.LastTotal = total; g.Bought = 0; g.Sold = 0; g.TopBuyer = ""; g.TopBought = 0; g.StockRef = g.Stock;
             if (g.Price >= d.Base * rules.SpikePct / 100.0) { w.WorldFlags.Add("price_spike"); w.WorldFlags.Add("price_spike:" + d.Id); }
@@ -234,6 +236,12 @@ public sealed class MarketSystem
     }
 
     // the causes a year's move is split into (docs/ECONOMY_MARKET.md, "Why a price moved")
+    /// <summary>A good held at its own cap, in words: "at its cap: the factors will not ask more than twice the base".</summary>
+    public static string CapSays(GoodDef d) =>
+        $"at its cap: the factors will not ask more than {(d.CapPct == 200 ? "twice" : d.CapPct == 300 ? "three times" : d.CapPct == 150 ? "half as much again as" : $"{d.CapPct} in the hundred of")} the base";
+    /// <summary>Is the good's price at its own cap (the market's target held there this year)?</summary>
+    public static bool AtCap(World w, GoodDef d) => d.CapPct > 0 && w.Market?.Good(d.Id) is { } g && g.Target >= d.Base * d.CapPct / 100.0 - 1e-9;
+
     public const string PartWar = "war", PartFlow = "flow", PartShort = "short", PartStock = "stock", PartOrders = "orders", PartHold = "hold", PartLimit = "limit", PartLag = "lag";
 
     /// <summary>The year's move split into its causes, in whole per cent of last year's price, largest first, adding up to the move as the

@@ -87,7 +87,7 @@ else
     @* The game shell (docs/VISUAL_SYSTEM.md 3): the map is the screen. Everything else sits at its edges: the top bar, the rail of
        sockets down the left with the house's standard at its foot, one window docked beside it, the alerts row and the toasts over
        the free map, the outliner on the right and the console in the bottom-right corner with End Year beside it. *@
-    <div class="gs-shell game @(_screen == "galaxy" ? "on-map" : "in-window") @(_set.RailLabels ? "rail-labels" : "") @(_legend ? "legend-on" : "")" style="--accent:@m.HouseAccent" @ref="_shell" data-era="@m.Era" data-role="@RoleTheme.Of(G.World!)">
+    <div class="gs-shell game @(_screen == "galaxy" ? "on-map" : "in-window") @(_set.RailLabels ? "rail-labels" : "") @(_legend ? "legend-on" : "") @(_clear ? "map-clear" : "")" style="--accent:@m.HouseAccent" @ref="_shell" data-era="@m.Era" data-role="@RoleTheme.Of(G.World!)">
         @if (G.World!.Galaxy != null) { <div class="map-layer"><GalaxyMap @ref="_map" OnPicked="MapPicked" OnGo="Go" /></div> }
         <TopBar OnSave="SaveLocal" OnSaves="() => _saves = true" OnUndo="Undo" OnSettings="() => _settings = true" OnExport="Download" OnQuit="Abandon" OnPrimer="() => _primer = true" OnBrief="() => _brief = true" SavedFlash="@_savedFlash" MenuOpen="@_menu" OnMenu="() => _menu = !_menu" />
         @if (_menu) { <div class="menu-veil" @onclick="() => _menu = false"></div> }
@@ -151,7 +151,7 @@ else
         @* the goal under the top bar (docs/GOALS.md): on the map only, so it never sits under a docked window *@
         @if (_screen == "galaxy") { <GoalPlate Goal="@(_set.Guided ? G.Goal() : Goals.Unguided(G.Goal()))" Year="@G.World!.Turn" OnGo="Go" OnPutAway="PutAimAway" /> }
         <Toasts Notes="Notes()" Paused="front" Hidden="@(_brief && G.World is { InAcademy: false, IsDynastyDead: false })" OnGo="Go" />
-        <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
+        <Outliner Model="m" OnOpenReport="OpenReport" OnGo="Go" Folded="@(_screen != "galaxy" || _narrow || _clear)" Waiting="@(_cards.Count > 0 ? _cards[0] : null)" OnMoment="ShowMoment" />
         @* the console (3.8): the map tools, the map modes as joined sockets, the legend; the minimap and its caption (the mode, and the
            system nearest the middle of the view); End Year beside its lower-left corner, clear of the minimap (3.9), with the count of unanswered reports *@
         <div class="console" data-console>
@@ -159,6 +159,7 @@ else
             <div class="cs-tools">
                 <button class="tool" data-map="home" title="@("[position-marker] Your seat\nThe map goes back to your house's seat")" @onclick='() => MapDo("home")'><Icon Name="position-marker" Tone="ivory" Size="18" /></button>
                 <button class="tool" data-map="fit" title="@("[expand] The whole Reach\nEvery system in the view; inside a system, the whole system")" @onclick='() => MapDo("fit")'><Icon Name="expand" Tone="ivory" Size="18" /></button>
+                <button class="tool @(_clear ? "on" : "")" data-map="clear" aria-pressed="@_clear" title="@("[spyglass] A clear map\nThe docked window and the reports column fold aside, so the whole map is in view; again to bring the reports back. Key: M")" @onclick="ToggleClear"><Icon Name="spyglass" Tone="ivory" Size="18" /></button>
                 <span class="gap"></span>
                 <span class="modes">
                     <button class="tool @(_mode == "realms" ? "on" : "")" data-mode="realms" title="@("[world] Realms\nThe map from far off: the Reach as one, each nation beyond it and each state that has left it in its own colour, and their names")" @onclick='() => MapDo("realms")'><Icon Name="world" Tone="ivory" Size="18" /></button>
@@ -176,7 +177,7 @@ else
                     <button class="tool @(_mode == "hostile" ? "on" : "")" data-mode="hostile" title="@("[crossed-sabres] Diplomacy\nWho is hostile to you: every world in the colour of its holder's stance toward you, from a friend in green to an enemy at war in red. Your own land is gold.")" @onclick='() => MapDo("hostile")'><Icon Name="crossed-sabres" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "deposits" ? "on" : "")" data-mode="deposits" title="@("[rare_earths] Deposits\nWhere helium-3, rare earths and isotopes lie in the ground: the richer, the brighter, in the colour of the richest")" @onclick='() => MapDo("deposits")'><Icon Name="rare_earths" Tone="ivory" Size="18" /></button>
                     <button class="tool @(_mode == "unrest" ? "on" : "")" data-mode="unrest" title="@("[threat] Unrest\nHow restless each held world is: quiet in green, restless in amber, near revolt or in rebellion in red")" @onclick='() => MapDo("unrest")'><Icon Name="threat" Tone="ivory" Size="18" /></button>
-                    <button class="tool @(_mode == "military" ? "on" : "")" data-mode="military" title="@("[military] Military\nThe war on the map: sieges by their clock, hostile fleets by their hulls as your captains report them, the fronts, where your fleets are in supply, and how far the helium-3 in your tanks carries the navy at war. Your fleets' routes are drawn as ever.")" @onclick='() => MapDo("military")'><Icon Name="military" Tone="ivory" Size="18" /></button>
+                    <button class="tool @(_mode == "military" ? "on" : "")" data-mode="military" title="@("[military] Military\nThe war on the map: sieges by their clock, hostile fleets by their hulls as your captains report them, the fronts, where your fleets are in supply, and how far the helium-3 in your tanks carries the navy at war. Away from close to, the fleets fold into one badge a side under each region's name, and the hosts under way are drawn as arrows to the world they are bound for.")" @onclick='() => MapDo("military")'><Icon Name="military" Tone="ivory" Size="18" /></button>
                 </span>
                 <span class="gap"></span>
                 <span class="cs-find" data-find>
@@ -351,13 +352,17 @@ else
 
     /* the shell's own state: the game menu, the legend, the map's mode (as the map reports it), a screen under 1500px wide */
     private bool _menu, _legend, _narrow; private string _mode = "houses", _miniId = ""; private ElementReference _mini;
+    /* a clear map (round 2, I-13: "the map is under the docked window and the reports"): the window folds aside and the reports column to its
+       heads, by M or the console's button; again, and the reports come back */
+    private bool _clear;
+    private void ToggleClear() { if (_clear && _screen == "galaxy") _clear = false; else { _clear = true; _screen = "galaxy"; } }
     private string ModeName => _mode switch { "realms" => "Realms", "systems" => "Systems", "system" => "The system", "regions" => "Regions", "supply" => "Supply", "hostile" => "Diplomacy", "deposits" => "Deposits", "unrest" => "Unrest", "military" => "Military", _ => "Houses" };
     /// <summary>The key of an overlay: each colour and what it means, in the order of the map's own colours (js/space.js, paintOverlay).</summary>
     private static IEnumerable<(string, string)> OverlayKey(string mode) => mode switch
     {
         "hostile" => MapModes.Stances.Select(st => (st switch { MapModes.Mine => "#e9b949", MapModes.Friend => "#5cc76b", MapModes.Warm => "#8cc280", MapModes.Neutral => "#9ea8bd", MapModes.Cool => "#e0a34c", MapModes.Hostile => "#ed6b33", _ => "#e0241f" }, Cap(MapModes.Say(st)))),
         "deposits" => new[] { ("#73b8fa", "Helium-3"), ("#e6d68f", "Rare earths"), ("#fa753d", "Isotopes"), ("#3a3f4a", "None: the brighter, the richer") },
-        "military" => MapModes.MilitaryKinds.Select(k => (k switch { MapModes.Siege => "#f2402f", MapModes.Foe => "#ee7333", MapModes.Front => "#d9342e", MapModes.Supplied => "#5cc76b", _ => "#73b8fa" }, Cap(MapModes.SayMilitary(k)))).Append(("#e6c77a", "Your fleets' routes: dashed gold")),
+        "military" => MapModes.MilitaryKinds.Select(k => (k switch { MapModes.Siege => "#f2402f", MapModes.Foe => "#ee7333", MapModes.Front => "#d9342e", MapModes.Supplied => "#5cc76b", _ => "#73b8fa" }, Cap(MapModes.SayMilitary(k)))).Append(("#e6c77a", "Your fleets' routes: dashed gold")).Append(("#d9806e", "A host bound for a world: an arrow, with its hulls")),
         _ => new[] { ("#66bf61", "Quiet"), ("#e6b33a", "Restless"), ("#e6352e", "Near revolt, or in rebellion") },
     };
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
@@ -478,6 +483,7 @@ else
         else if (key == "undo") { if (!G.CanUndo) return; Undo(); return; }
         else if (key == "home") { _screen = "galaxy"; StateHasChanged(); await Task.Yield(); await MapDo("home"); return; }
         else if (key is "fleet" or "fleet-back") { _screen = "galaxy"; if (_map != null) await _map.CycleFleet(key == "fleet" ? 1 : -1); }
+        else if (key == "clear") ToggleClear();
         else if (key == "find") { if (G.World?.InAcademy == true) return; _findOpen = true; _findFocus = true; }
         else return;
         StateHasChanged();

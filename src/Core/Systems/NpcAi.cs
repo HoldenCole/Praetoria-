@@ -145,6 +145,7 @@ public sealed class NpcAi
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
         if (FleetSystem.HoldsToFight(ctx.World, f)) return false;   // it stands with an enemy's fleet, and holds to fight at the year's end (round 1, D-10)
+        if (f.Moving) return false;   // the other houses let a course run out: a fleet under way may be turned now (round 2, I-06), but they do not
         if (!executor.TryExecute(new MoveFleetCommand(head.Id, f.Id, to, rules), ctx)) return false;
         f.Errand = errand; return true;
     }

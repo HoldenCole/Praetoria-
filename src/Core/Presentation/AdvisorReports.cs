@@ -72,10 +72,11 @@ public static class AdvisorReports
             : $"We field {Counted.Hulls(ours)}; {biggest.name} is reported at {(biggest.conf >= 90 ? "" : "perhaps ")}{biggest.hulls}{(biggest.conf < 60 ? ", an old report, trust it lightly" : "")}.";
         var enemies = w.EnemiesOf(house.Id).Select(e => w.House(e)?.Name ?? e).ToList();
         if (enemies.Count > 0) admiralLine += $" We are at war with {string.Join(", ", enemies)}.";
-        if (w.HasFlag("fuel_short")) admiralLine += " The tanks are dry: no fleet of ours can sail until we find helium-3: a skimmer, the exchange or the open market.";
+        bool dryTanks = FleetSystem.DryTanks(w, house.Id);   /* only a fleet the house fuels is held by dry tanks (round 2, I-01) */
+        if (dryTanks) admiralLine += " The tanks are dry: no fleet of ours can sail until we find helium-3: a skimmer, the exchange or the open market.";
         else if (ours >= 2 && Helium3Outlook(w, content, house, ahead) is { Years: >= 0 and <= 2 } fuel)
             admiralLine += $" The tanks hold {fuel.InTanks} helium-3 and run {-fuel.Net} short a year: {(fuel.Years == 0 ? "dry within the year" : fuel.Years == 1 ? "dry in a year" : "two years at most")}. Buy or skim.";
-        list.Add(new AdvisorReport("Admiral", admiral?.Name, admiralLine, enemies.Count > 0 || (biggest.name != null && biggest.hulls > ours * 2)) { Role = HouseholdSystem.Marshal, Vacant = house.Duty(HouseholdSystem.Marshal) == null, AdvisorId = admiral?.Id, Urgent = w.HasFlag("fuel_short") || (ours == 0 && enemies.Count > 0) });
+        list.Add(new AdvisorReport("Admiral", admiral?.Name, admiralLine, enemies.Count > 0 || (biggest.name != null && biggest.hulls > ours * 2)) { Role = HouseholdSystem.Marshal, Vacant = house.Duty(HouseholdSystem.Marshal) == null, AdvisorId = admiral?.Id, Urgent = dryTanks || (ours == 0 && enemies.Count > 0) });
 
         // Chancellor — standing and the realm
         var chancellor = Seat("law");

@@ -121,7 +121,7 @@ public static class Alerts
         if (m.Character.Regency) Add(Family, Info, "A regent rules in your name", "dynasty");
         if (w.HasFlag("pirates_near")) Add(Fleet, Danger, "Raiders within a lane of your worlds", "military:near");
         if (w.HasFlag("raided")) Add(Fleet, Danger, "Your shipping was plundered", "military:near");
-        if (w.HasFlag("fuel_short")) Add(Fleet, Danger, "The tanks are dry: the fleet cannot sail until helium-3 is bought or skimmed" + (me.Purse > 0 && house.Treasury.Credits < 6 ? $" (your own purse holds {Praetoria.Core.Money.Show(me.Purse)})" : ""), Fuel);
+        if (FleetSystem.DryTanks(w, house.Id)) Add(Fleet, Danger, "The tanks are dry: the fleet cannot sail until helium-3 is bought or skimmed" + (me.Purse > 0 && house.Treasury.Credits < 6 ? $" (your own purse holds {Praetoria.Core.Money.Show(me.Purse)})" : ""), Fuel);
         else if (FuelRunsOut(w, content, house, m) is { } fuelLow) Add(Fleet, Danger, fuelLow, Fuel);
         string NationName(string prefix) => w.WorldFlags.Where(f => f.StartsWith(prefix)).Select(f => content.Nations.Def(f[prefix.Length..])?.Name ?? f[prefix.Length..]).FirstOrDefault() ?? "a nation beyond the Reach";
         if (w.HasFlag("foreign_war_declared")) Add(Beyond, Danger, $"The Senate has made war on {NationName("foreign_war:")}: fleets may be sent", "military:abroad");

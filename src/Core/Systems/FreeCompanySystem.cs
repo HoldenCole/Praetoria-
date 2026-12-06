@@ -44,7 +44,7 @@ public static class FreeCompanySystem
         {
             if (!w.FreeCompanies.ContainsKey(d.Id) && w.Galaxy.System(d.Harbour) != null)
                 w.FreeCompanies[d.Id] = new FreeCompany { Id = d.Id, Ships = d.Ships.ToDictionary(k => k.Key, k => k.Value), HullsKnown = d.Hulls };
-            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) { c.CaptainFactor = CaptainFactor(d); c.Captain = CaptainSays(d); c.Harbour = d.Harbour; }
+            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) { c.CaptainFactor = CaptainFactor(d); c.Captain = CaptainSays(d); c.Harbour = d.Harbour; c.CaptainName = d.Captain; c.CaptainSex = d.Sex; c.CaptainTactics = d.Tactics; }
         }
     }
 
@@ -94,12 +94,19 @@ public static class FreeCompanySystem
 
     /// <summary>The terms, said before it is hired: what it costs and what it does.</summary>
     public static string Terms(World w, FreeCompanyDef d, FreeCompany c) =>
-        $"Paid a year at a time, the first year when it is hired. It sails under your colours and orders and fights your battles; it keeps and fuels itself. "
-        + $"Its losses are its own: each hull lost adds {Money.Show(ScarCredits)} to its price. It leaves at the peace, the moment it is made, or the year its pay is not found, and then never serves your house again. {TemperSays(d)}";
+        $"Paid a year at a time: the first year when it is hired, which carries it through the turn of this year, and the next at the turn after that. It sails under your colours and orders and fights your battles; it keeps and fuels itself. "
+        + $"Its losses are its own: each hull lost adds {Money.Show(ScarCredits)} to its price. It leaves at the peace, the moment it is made, and may be hired again for another war. If a year's pay is not found it leaves at once, and will never serve your house again. {TemperSays(d)}";
+
+    /// <summary>Will the company's pay be charged as this year turns (round 2, I-03: "I paid them and they left unpaid at once")? The hire
+    /// pays the first year, which carries it through the turn of the year it was hired in; then a year's pay at each turn after, while it
+    /// serves. Not for a term of guard that ends at that turn, nor a company abroad with its employer. The forecast (HouseAccounts.Keeps),
+    /// the check as the year ends (YearEndCheck) and the charge (<see cref="Tick"/>) all read this.</summary>
+    public static bool PayDue(World w, FreeCompany c) =>
+        c.HiredBy.Length > 0 && c.Pay > 0 && w.Turn > c.Since && (c.Term == 0 || w.Turn + 1 < c.Term) && FleetOf(w, c) is { IsAway: false };
 
     /// <summary>The terms of a hire at peace: the price, the term, where it guards and what it does there.</summary>
     public static string GuardTerms(World w, FreeCompanyDef d, FreeCompany c, int years, string systemId) =>
-        $"At peace it asks half as much again as in a war: {Money.Credits(GuardPrice(w, d, c))} a year, the first year when it is hired, for {Counted.Years(years)}. "
+        $"At peace it asks half as much again as in a war: {Money.Credits(GuardPrice(w, d, c))} a year, for {Counted.Years(years)}, the first year when it is hired and the next at the turn after that. "
         + $"It sails from {Harbour(w, d)} to {w.Galaxy?.System(systemId)?.Name ?? systemId} and holds it: a raider or an enemy that comes into it is stopped there and must fight. "
         + $"It keeps and fuels itself, and leaves when the term ends, or the year its pay is not found. {TemperSays(d)}";
 
@@ -200,7 +207,7 @@ public static class FreeCompanySystem
         fleet.Recount();
         w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
         ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
-        c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = new(); c.Term = w.Turn + years; c.Guards = systemId;
+        c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = new(); c.Term = w.Turn + years + 1; c.Guards = systemId;   // it serves the turns of `years` years, the first paid now (round 2, I-03)
         string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
         if (fleet.SystemId == systemId) fleet.Orders = "hold"; else FleetSystem.SetCourse(w, fleet, systemId, rules, "guard");
         w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
@@ -299,7 +306,7 @@ public static class FreeCompanySystem
                 if (SenateActs.CompaniesForbidden(w, employer.Id)) { Leave(w, d, c, $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies"); continue; }
                 if (c.Term > 0) { if (w.Turn >= c.Term) { Leave(w, d, c, $"its term of guard at {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} is over"); continue; } }
                 else if (!AtWarFor(w, c)) { Leave(w, d, c, "the war it was hired for is over"); continue; }
-                if (w.Turn <= c.Since) continue;   // the first year was paid when it was hired
+                if (w.Turn <= c.Since + 1) continue;   // the first year was paid when it was hired, and carries it through this turn (round 2, I-03: it was charged again at once, and a company hired with the last credits left unpaid)
                 if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
                 using (Praetoria.Core.Diagnostics.Perf.Time("book:freepay")) employer.Treasury.Credits -= c.Pay;   // quiet: the pay is a line of the year's known outgoings (HouseAccounts.Keeps), booked with the fleets' keep
@@ -331,7 +338,7 @@ public static class FreeCompanySystem
                 .Select(x => (x.Def, x.State, cost: CostFor(w, x.Def, x.State)))
                 .Where(x => house.Treasury.Credits >= x.cost * OthersCoverYears)
                 .OrderBy(x => x.State.HiredBy.Length > 0 ? 1 : 0).ThenBy(x => x.cost).ThenBy(x => x.Def.Id, StringComparer.Ordinal).FirstOrDefault();
-            if (pick.Def != null) Hire(w, pick.Def, pick.State, house);
+            if (pick.Def != null) { Hire(w, pick.Def, pick.State, house); pick.State.Since = w.Turn - 1; }   // hired as the year turned: its pay found this turn, the next at the next (round 2, I-03)
         }
     }
 
@@ -339,7 +346,7 @@ public static class FreeCompanySystem
     public static string Doing(World w, FreeCompanyCatalog cat, Fleet f)
     {
         var d = cat.Def(f.Company); if (d == null || !w.FreeCompanies.TryGetValue(f.Company, out var c)) return "A free company.";
-        string hired = c.Term > 0 ? $"hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} to guard {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} until year {c.Term}, for {Money.Credits(c.Pay)} a year"
+        string hired = c.Term > 0 ? $"hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} to guard {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} through year {c.Term - 1}, for {Money.Credits(c.Pay)} a year"
             : $"hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} for {Money.Credits(c.Pay)} a year" + (c.Against.Count > 0 ? $", for the war with {string.Join(" and ", c.Against.Select(e => w.House(e)?.Name ?? e))}: it leaves at that peace" : "");
         return $"A free company under {CaptainSays(d)}, who commands it in battle, {hired}. It keeps and fuels itself. {TemperSays(d)}";
     }

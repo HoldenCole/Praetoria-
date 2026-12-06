@@ -104,7 +104,8 @@ public sealed partial class FleetSystem
         {
             var led = Admirals(w, side, systemId); var here = Here(w, side, systemId);
             int ready = here.Count == 0 ? 0 : (int)here.Average(f => f.Readiness);
-            bt.Notes.Add($"{w.House(side)?.Name ?? side}: " + (led.Count > 0 ? "led by " + string.Join(" and ", led.Select(c => $"{c.Name} ({(here.Any(f => f.CaptainId == c.Id) ? "its captain, " : "")}tactics {c.Skill("tactics")})")) : "no admiral aboard") + $", readiness {ready}"
+            var hired = led.Count == 0 ? CompanyCaptain(w, here) : null;   // a free company's own captain leads it as an admiral would (round 2, I-02)
+            bt.Notes.Add($"{w.House(side)?.Name ?? side}: " + (led.Count > 0 ? "led by " + string.Join(" and ", led.Select(c => $"{c.Name} ({(here.Any(f => f.CaptainId == c.Id) ? "its captain, " : "")}tactics {c.Skill("tactics")})")) : hired != null ? $"led by Captain {hired.CaptainName} (the company's captain, tactics {hired.CaptainTactics})" : "no admiral aboard") + $", readiness {ready}"
                 + (here.Any(f => f.Supply < _rules.SupplyLow) ? ", short of supply" : "") + (here.Any(f => f.Loadout == "torpedoes") ? ", torpedoes loaded" : ""));
         }
         // the staff's chance from the weights the rounds strike with, and the admirals' tactics, which every blow counts (the war gamer's W-5,
@@ -136,8 +137,18 @@ public sealed partial class FleetSystem
         !f.Moving && !f.IsAway && f.Strength > 0 && f.OwnerId != "pirates" && (w.Wars.Count > 0 || w.Nations.Any(n => n.AtWar && n.OnMap))
         && w.Fleets.Values.Any(x => x.SystemId == f.SystemId && !x.Moving && !x.IsAway && x.Strength > 0 && x.OwnerId != f.OwnerId && x.OwnerId != "pirates" && w.AtWar(x.OwnerId, f.OwnerId));
 
-    public static int LeadTactics(World w, IEnumerable<Fleet> fleets) =>
-        fleets.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).Select(f => Commander(w, f)).FirstOrDefault() is { } c ? c.Skill("tactics") : 0;
+    public static int LeadTactics(World w, IEnumerable<Fleet> fleets)
+    {
+        var lead = fleets.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault(); if (lead == null) return 0;
+        return Commander(w, lead) is { } c ? c.Skill("tactics") : CompanyCaptain(w, new[] { lead })?.CaptainTactics ?? 0;
+    }
+
+    /// <summary>The free company among these fleets that is led by its own captain, having no admiral or captain of the employer's aboard
+    /// (round 2, I-02: "'Captain Bryn Ashe ... commands it' and 'No admiral and no captain: it fights at 85 in a hundred'"): its captain
+    /// commands it in battle, and is named and counted as an admiral is.</summary>
+    public static FreeCompany? CompanyCaptain(World w, IEnumerable<Fleet> fleets) =>
+        fleets.Where(f => f.Company.Length > 0 && Commander(w, f) == null).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal)
+            .Select(f => w.FreeCompanies.TryGetValue(f.Company, out var fc) && fc.CaptainName.Length > 0 ? fc : null).FirstOrDefault(fc => fc != null);
 
     /// <summary>The staff's chance in words, seen from one side: what each side weighs and what it is made of, the admirals' tactics, and how
     /// they combine into the figure (the war gamer's W-5 and the Paradox player's P-4: "a figure I can believe, or its working on hover").</summary>
@@ -167,6 +178,7 @@ public sealed partial class FleetSystem
         var here = Here(w, house, systemId);
         var lead = here.OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
         var c = lead == null ? null : Commander(w, lead);
+        var hired = c == null && lead != null ? CompanyCaptain(w, new[] { lead }) : null;   // a free company led by its own captain (round 2, I-02)
         var t = w.House(house)?.Treasury;
         // the other houses of the Reach in the system lend their guns against a power from outside; the losses are the leader's
         double behind = !w.Foreign(foe) ? 0 : w.Fleets.Values.Where(f => !f.Moving && !f.IsAway && f.SystemId == systemId && f.OwnerId != house && w.AtWar(f.OwnerId, foe))
@@ -174,8 +186,8 @@ public sealed partial class FleetSystem
         var line = LineOf(w, house, systemId, here, defending);
         var s = new BattleSide
         {
-            HouseId = house, Worth = line.Worth, Classes = line.Classes, Names = line.Names, Makeup = line.Makeup, Support = behind, Unled = c == null,
-            CommanderId = c?.Id ?? "", Tactics = c?.Skill("tactics") ?? 0,
+            HouseId = house, Worth = line.Worth, Classes = line.Classes, Names = line.Names, Makeup = line.Makeup, Support = behind, Unled = c == null && hired == null,
+            CommanderId = c?.Id ?? "", Tactics = c?.Skill("tactics") ?? hired?.CaptainTactics ?? 0, CaptainName = hired?.CaptainName ?? "", CaptainSex = hired?.CaptainSex ?? "",
             Style = c == null ? "" : c.Flags.Contains(FrontFlag) ? "front" : c.Flags.Contains(FlagFlag) ? "flag" : "",
             Doctrine = lead?.Stance is { Length: > 0 } st && BattleTactics.Known(st) ? st : BattleTactics.Line,
             CanBoard = (t?.Manpower ?? 0) >= _rules.BoardingManpower,
@@ -221,7 +233,7 @@ public sealed partial class FleetSystem
             void Part(double k, string what) { if (Math.Abs(k - 1) > 0.005) parts.Add($"× {k:0.00} {what}"); }
             Part(0.5 + f.Readiness / 200.0, $"for readiness {f.Readiness}");
             var cmd = Commander(w, f);
-            Part(AdmiralFactor(w, f), cmd != null ? $"for {cmd.Name} commanding" : "with no admiral aboard");
+            Part(AdmiralFactor(w, f), cmd != null ? $"for {cmd.Name} commanding" : CompanyCaptain(w, new[] { f }) is { } fc ? $"for Captain {fc.CaptainName}, the company's captain, commanding" : "with no admiral aboard");
             Part(CaptainFactor(w, f), "for the captain's gunnery");
             Part(1 + f.Veterancy * _rules.VeterancyBonus, $"for veterancy {f.Veterancy}");
             Part(DepthFactor(w, f, tactics: false), "for " + string.Join(", ", DepthSays(w, f)));
@@ -413,7 +425,7 @@ public sealed partial class FleetSystem
     {
         static BattleSide Side(BattleSide s) => new()
         {
-            HouseId = s.HouseId, Hulls = s.Hulls, Left = s.Left, Worth = s.Worth, Support = s.Support, Command = s.Command, CommanderId = s.CommanderId, Tactics = s.Tactics,
+            HouseId = s.HouseId, Hulls = s.Hulls, Left = s.Left, Worth = s.Worth, Support = s.Support, Command = s.Command, CommanderId = s.CommanderId, Tactics = s.Tactics, CaptainName = s.CaptainName, CaptainSex = s.CaptainSex,
             Style = s.Style, Doctrine = s.Doctrine, Spent = s.Spent.ToList(), CanBoard = s.CanBoard, CanTorpedo = s.CanTorpedo, Damage = s.Damage, Unled = s.Unled, Prizes = s.Prizes,
         };
         return new JoinedBattle { Id = b.Id, Turn = b.Turn, SystemId = b.SystemId, Seed = seed, Chance = b.Chance, Attacker = Side(b.Attacker), Defender = Side(b.Defender), Rounds = b.Rounds.ToList(), Withdrew = b.Withdrew };

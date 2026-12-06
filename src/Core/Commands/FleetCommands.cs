@@ -8,24 +8,33 @@ namespace Praetoria.Core.Commands;
 // cost-gated and flow through the shared bus, so NPC houses move fleets exactly as the player does.
 
 /// <summary>Order a fleet along the lanes to a system. Legal when the actor's house commands the fleet, the
-/// target is reachable, and the Treasury pool covers the order. Several jumps a year at the lanes' pace (docs/MILITARY.md, "Several jumps a year"); readiness erodes by the jump.</summary>
+/// target is reachable, and the Treasury pool covers the order. Several jumps a year at the lanes' pace (docs/MILITARY.md, "Several jumps a year"); readiness erodes by the jump.
+/// A fleet under way may be given a new course (round 2, I-06): it finishes the jump it is making and sails on from that next stop. The
+/// order may say what the fleet does when it comes to the end of the course: hold there, sail home, patrol between there and another
+/// system, or sail on to meet a named enemy fleet (<see cref="Fleet.Then"/>).</summary>
 public sealed class MoveFleetCommand : ICommand
 {
-    private readonly string _fleetId, _targetSystemId;
+    private readonly string _fleetId, _targetSystemId, _after;
     private readonly FleetRules _rules;
     private readonly IReadOnlyList<string> _then;
 
     /// <param name="then">The stops after <paramref name="targetSystemId"/> (docs/MILITARY.md, "Orders and waypoints"): on arriving at
     /// each the fleet sails on to the next, if it may.</param>
-    public MoveFleetCommand(string actorId, string fleetId, string targetSystemId, FleetRules rules, IReadOnlyList<string>? then = null)
+    /// <param name="after">What it does at the end of the course: "" (nothing more), "hold", "home", "patrol:&lt;system&gt;" or
+    /// "intercept:&lt;fleet&gt;".</param>
+    public MoveFleetCommand(string actorId, string fleetId, string targetSystemId, FleetRules rules, IReadOnlyList<string>? then = null, string after = "")
     {
-        ActorId = actorId; _fleetId = fleetId; _targetSystemId = targetSystemId; _rules = rules; _then = then ?? Array.Empty<string>();
+        ActorId = actorId; _fleetId = fleetId; _targetSystemId = targetSystemId; _rules = rules; _then = then ?? Array.Empty<string>(); _after = after ?? "";
     }
 
     public string ActorId { get; }
-    public string Describe() => $"move {_fleetId} → {_targetSystemId}" + string.Concat(_then.Select(s => " → " + s));
+    public string Describe() => $"move {_fleetId} → {_targetSystemId}" + string.Concat(_then.Select(s => " → " + s)) + (_after.Length > 0 ? " then " + _after : "");
     public string Said(World w) => $"send {(w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : _fleetId)} to {w.Galaxy?.System(_targetSystemId)?.Name ?? _targetSystemId}"
-        + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy?.System(s)?.Name ?? s)));
+        + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy?.System(s)?.Name ?? s)))
+        + (FleetSystem.ThenSays(w, _after, Last, f) is { Length: > 0 } next ? ", " + next : "");
+
+    /// <summary>The last stop of the course: where its order of what comes after is carried out.</summary>
+    private string Last => _then.Count > 0 ? _then[^1] : _targetSystemId;
 
     /// <summary>The stop that cannot be reached from the one before it, or null when every leg has a lane.</summary>
     private string? BrokenLeg(World w)
@@ -35,34 +44,46 @@ public sealed class MoveFleetCommand : ICommand
         return null;
     }
 
-    public bool CanExecute(CommandContext ctx)
+    /// <summary>Why the order of what comes after the course cannot stand, or null.</summary>
+    private string? AfterRefusal(World w, Fleet f)
     {
-        var w = ctx.World;
-        var actor = w.Char(ActorId);
-        if (actor?.Alive != true || w.Galaxy == null) return false;
-        if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return false;
-        if (f.Moving || f.SystemId == _targetSystemId || f.LaidUp) return false;
-        if (FleetSystem.InBattle(w, f) != null) return false;   // a battle is joined: it is fought first (docs/MILITARY.md, "A battle in three rounds")
-        if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0) return false;
-        if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return false;   // the tanks are dry (GDD §17 fuel); a free company or the Reach's squadron is fuelled from elsewhere
-        if (f.Loyalty < _rules.LoyaltyRefuse) return false;      // the crews will not sail (docs/MILITARY.md loyalty)
-        if (BrokenLeg(w) != null) return false;
-        return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
+        if (_after.Length == 0 || _after is "hold" or "home") return null;
+        if (_after.StartsWith("patrol:", StringComparison.Ordinal))
+        {
+            string other = _after["patrol:".Length..];
+            if (w.Galaxy!.System(other) == null) return "choose the other end of its patrol";
+            if (other == Last || w.Galaxy.Hops(Last, other) <= 0) return $"no lane runs from {w.Galaxy.System(Last)?.Name ?? Last} to {w.Galaxy.System(other)?.Name ?? other} to patrol";
+            return null;
+        }
+        if (_after.StartsWith("intercept:", StringComparison.Ordinal))
+        {
+            if (!w.Fleets.TryGetValue(_after["intercept:".Length..], out var t) || !InterceptFleetCommand.Known(w, f.OwnerId, t)) return "no word of where the fleet it is to meet is";
+            if (!w.AtWar(t.OwnerId, f.OwnerId)) return $"you are not at war with {w.House(t.OwnerId)?.Name ?? t.OwnerId}";
+            return null;
+        }
+        return "no such order";
     }
+
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     /// <summary>Why the order would be refused, for the screens.</summary>
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId);
         if (actor?.Alive != true || w.Galaxy == null) return "no one to give the order";
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
-        if (f.Moving) return "already under way"; if (f.SystemId == _targetSystemId) return "already there";
+        if (f.IsAway) return "it is beyond the Reach";
+        if (f.Moving && f.Route.Count == 0) return "it is under way on a long voyage that cannot be turned: recall it, or let it come there";
+        string from = FleetSystem.PlansFrom(f);
+        if (f.Moving && f.DestinationId == _targetSystemId && _then.SequenceEqual(f.Waypoints.Skip(1)) && _after == f.Then) return "it is bound there already";
+        if (!f.Moving && f.SystemId == _targetSystemId) return "already there";
         if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
-        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
-        if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0)
-            return w.Galaxy.Hops(f.SystemId, _targetSystemId) > 0 ? "no way through: an enemy's fleet holds a gate on the road, and a gate that is held must be taken first" : "no lane runs there from where the fleet lies";
-        if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";
-        if (f.Loyalty < _rules.LoyaltyRefuse) return "the crews will not sail: loyalty " + f.Loyalty;
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;   // a battle is joined: it is fought first (docs/MILITARY.md, "A battle in three rounds")
+        if (from != _targetSystemId && w.Galaxy.Hops(from, _targetSystemId, Barred(w, f.OwnerId)) <= 0)
+            return w.Galaxy.Hops(from, _targetSystemId) > 0 ? "no way through: an enemy's fleet holds a gate on the road, and a gate that is held must be taken first" : f.Moving ? "no lane runs there from the next system on its way" : "no lane runs there from where the fleet lies";
+        if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";   // a free company or the Reach's squadron is fuelled from elsewhere
+        if (f.Loyalty < _rules.LoyaltyRefuse) return "the crews will not sail: loyalty " + f.Loyalty;   // (docs/MILITARY.md loyalty)
         if (BrokenLeg(w) is { } broken) return $"no lane runs on to {w.Galaxy.System(broken)?.Name ?? broken} from the stop before it";
+        if (AfterRefusal(w, f) is { } after) return after;
         return ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
     }
 
@@ -76,11 +97,15 @@ public sealed class MoveFleetCommand : ICommand
     {
         var w = ctx.World;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
-        var f = w.Fleets[_fleetId];
-        FleetSystem.SetCourse(w, f, _targetSystemId, _rules); f.Errand = "";   // several jumps a year, by the lanes' pace (docs/MILITARY.md, "Several jumps a year")
+        var f = w.Fleets[_fleetId]; bool under = f.Moving;
+        FleetSystem.ClearPlans(f);
+        if (under) FleetSystem.Redirect(w, f, _targetSystemId, _rules);   // under way: it finishes the jump it is making and sails on from there (round 2, I-06)
+        else FleetSystem.SetCourse(w, f, _targetSystemId, _rules);   // several jumps a year, by the lanes' pace (docs/MILITARY.md, "Several jumps a year")
+        f.Errand = ""; f.Then = _after;
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
-        w.Log($"{f.Name} sets course for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {FleetSystem.ArrivalSays(w, f, _rules)})"
-            + (_then.Count == 0 ? "." : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s)) + "."));
+        string next = FleetSystem.ThenSays(w, f);
+        w.Log($"{f.Name} {(under ? "changes course" : "sets course")} for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {FleetSystem.ArrivalSays(w, f, _rules)})"
+            + (_then.Count == 0 ? "" : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s))) + (next.Length > 0 ? ", " + next : "") + ".");
     }
 }
 
@@ -185,7 +210,7 @@ public sealed class RecallFleetCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var f = w.Fleets[_fleetId]; int back = YearsBack(w, f); string home = w.Galaxy?.System(f.Route.Count > 0 && f.From.Length > 0 ? f.From : f.SystemId)?.Name ?? f.SystemId;
-        f.Waypoints.Clear();   // the rest of its route goes with the order
+        f.Waypoints.Clear(); FleetSystem.ClearPlans(f);   // the rest of its route goes with the order, and what it was to do after (round 2, I-06)
         if (f.Route.Count > 0)
         {   // under way at the pace: it stands at the last system it came to, and turns back from there
             if (f.From.Length == 0 || f.From == f.SystemId) { f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; w.Log($"{f.Name}'s orders are struck out before it has left {home}."); return; }
@@ -254,7 +279,7 @@ public sealed class RaiseFleetCommand : ICommand
         if (h == null || h.OwnerId != actor.HouseId || h.SystemId == "") return "not your holding";
         var cls = Cls;
         if (_classes.ById(_classId) == null && _classId != _rules.DefaultClass) return $"unknown class {_classId}";
-        if (cls.Requires != null && cls.Requires != h.Specialization) return $"needs a {cls.Requires.Replace('_', ' ')}";
+        if (!cls.BuiltAt(h.Specialization)) return "needs " + cls.NeedSays();   // every kind of world that lays it down (round 2, I-08)
         var house = w.House(actor.HouseId);
         if (house == null) return "no house";
         if (cls.MinTitleRank > 0 && (_titles?.RankOf(house.Title) ?? 0) < cls.MinTitleRank) return $"needs the rank of {Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), ctx.World.Era)}";
@@ -386,6 +411,39 @@ public sealed class AssignAdmiralCommand : ICommand
         FleetSystem.RefreshAdmiralFlags(w);
         w.Log(left != null ? $"{c.Name} shifts {(c.Sex == "female" ? "her" : "his")} flag from {left.Name} to {f.Name}; {left.Name} is without an admiral." : $"{c.Name} takes command of {f.Name}.");
         if (ship != null) w.Log($"{c.Name} was captain of {ship.Name}, which is without a captain now.");
+    }
+}
+
+/// <summary>Take the flag from a fleet's admiral, so its captain commands it (round 2, I-11: "No admiral: its captain commands" as a choice
+/// in the admiral picker). Free: nothing is spent to lay a command down. One who commanded by service ends the service. The admiral is free
+/// for another command, or to stand for an office at home.</summary>
+public sealed class RelieveAdmiralCommand : ICommand
+{
+    private readonly string _fleetId;
+    public RelieveAdmiralCommand(string actorId, string fleetId) { ActorId = actorId; _fleetId = fleetId; }
+    public string ActorId { get; }
+    public string Describe() => $"relieve the admiral of {_fleetId}";
+    public string Said(World w) => $"relieve the admiral of {(w.Fleets.TryGetValue(_fleetId, out var f) ? f.Name : _fleetId)}";
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId);
+        if (actor?.Alive != true) return "no one to give the order";
+        if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
+        if (f.Company.Length > 0) return FreeCompanySystem.KeepsItsOwn;
+        if (f.LevyOf.Length > 0) return "a levy keeps the officer its own house gave it";
+        if (f.AdmiralId.Length == 0) return "it has no admiral";
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
+        return null;
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; var f = w.Fleets[_fleetId]; var admiral = w.Char(f.AdmiralId);
+        if (ServiceSystem.Of(w, f) is { } served) ServiceSystem.End(w, served, $"relieved by {w.Char(ActorId)?.Name}");
+        f.AdmiralId = "";
+        FleetSystem.RefreshAdmiralFlags(w);
+        var captain = w.Char(f.CaptainId) is { Alive: true } c ? c : null;
+        w.Log($"{admiral?.Name ?? "The admiral"} lays down the command of {f.Name}. " + (captain != null ? $"Its captain, {captain.Name}, commands it." : "It has no captain, and fights without a commander."));
     }
 }
 

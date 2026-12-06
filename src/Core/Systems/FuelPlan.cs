@@ -22,7 +22,9 @@ public static class FuelPlan
         public int Depot { get; init; }
         public int DepotHolds { get; init; }
         /// <summary>"4 laid in at 2 depots, of 12 they hold: burned first in war." Empty without a depot.</summary>
-        public string DepotSays => DepotHolds == 0 ? "" : $"{Depot} laid in at {(DepotHolds / FleetSystem.DepotHolds == 1 ? "the depot" : Counted.Of(DepotHolds / FleetSystem.DepotHolds, "depot"))}, of {DepotHolds} {(DepotHolds / FleetSystem.DepotHolds == 1 ? "it holds" : "they hold")}: bought at peace while helium-3 is cheap, and burned first in war.";
+        /// Without one, what a depot would do (round 2, I-12: "nothing on the fuel line says a depot exists").
+        public string DepotSays => DepotHolds == 0 ? $"No helium depot built: one on a world of yours lays in helium-3 at peace, a unit a year up to {FleetSystem.DepotHolds}, from your own beyond a year's burning or bought while it is cheap, and your fleets burn it first in war."
+            : $"{Depot} laid in at {(DepotHolds / FleetSystem.DepotHolds == 1 ? "the depot" : Counted.Of(DepotHolds / FleetSystem.DepotHolds, "depot"))}, of {DepotHolds} {(DepotHolds / FleetSystem.DepotHolds == 1 ? "it holds" : "they hold")}: laid in at peace from your own helium-3 beyond a year's burning, or bought while it is cheap, and burned first in war.";
         /// <summary>"16 shares a year, 12 to the unit, rounded up: 2 units."</summary>
         public string BillSays => Bill(Shares, BillNow, PerUnit, Rows.Where(r => r.Burns).Sum(r => r.Hulls));
         /// <summary>The war estimate in a line: every fleet under way or on campaign beyond two lanes of home.</summary>

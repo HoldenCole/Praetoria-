@@ -4,29 +4,48 @@
    with who holds it, the danger there and the season it comes there (round 1, J-02), its readiness when it comes there and what has moved
    it, and what the voyage burns of helium-3. The list puts the capital first, marked with a star, and gives each system its jumps and the
    season the fleet would come there (J-08). Below it, the standing orders (J-03): hold the system it lies in, or sail to meet an enemy
-   fleet on its way, with where and when they would meet. *@
+   fleet on its way, with where and when they would meet. A fleet under way may be given a new course (round 2, I-06): it finishes the
+   jump it is making and the list plans from that next stop; and any course may say what the fleet does when it comes there: hold, sail
+   home, patrol between there and another system, or sail on to meet an enemy fleet. *@
 @{
     var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var fleet = w.Fleets.GetValueOrDefault(FleetId);
 }
 @if (fleet != null && w.Galaxy != null)
 {
-    string from = _stops.Count > 0 ? _stops[^1] : fleet.SystemId; string capital = w.Galaxy.Capital;
+    string from = _stops.Count > 0 ? _stops[^1] : FleetSystem.PlansFrom(fleet); string capital = w.Galaxy.Capital;   /* under way: from the next system on its way */
+    bool under = fleet.Moving && fleet.Route.Count > 0;
     var pace = new FleetSystem.PaceView(w, c.Fleets, fleet.OwnerId);
     Func<string, List<FleetSystem.Leg>> legsTo = sid => _stops.Count == 0 ? FleetSystem.Plan(w, c.Fleets, fleet, sid, null, pace) : FleetSystem.Plan(w, c.Fleets, fleet, _stops[0], _stops.Skip(1).Append(sid).ToList(), pace);
     int before = _stops.Count == 0 ? 0 : FleetSystem.Plan(w, c.Fleets, fleet, _stops[0], _stops.Skip(1).ToList(), pace).Count;
-    var reach = w.Galaxy.Systems.Values.Where(s => s.Id != from && w.Galaxy.Hops(from, s.Id) > 0)
+    var reach = w.Galaxy.Systems.Values.Where(s => (s.Id != from && w.Galaxy.Hops(from, s.Id) > 0) || (under && _stops.Count == 0 && s.Id == from))
         .Select(s => (s, legs: legsTo(s.Id))).Where(x => x.legs.Count > before).ToList();
     var options = reach.OrderBy(x => x.s.Id == capital ? 0 : 1).ThenBy(x => x.legs.Count).ThenBy(x => x.s.Name, StringComparer.Ordinal)
-        .Select(x => new Select.Option(x.s.Id, x.s.Id == capital ? x.s.Name + ", the capital" : x.s.Name,
+        .Select(x => new Select.Option(x.s.Id, (x.s.Id == capital ? x.s.Name + ", the capital" : x.s.Name) + (under && _stops.Count == 0 && x.s.Id == from ? ", the next on its way" : ""),
             Counted.Jumps(x.legs.Count - before) + " · " + x.legs[^1].When + (w.PlanetHolder(x.s.Id) is { Length: > 0 } holder ? " · " + (w.House(holder)?.Name ?? holder) : ""),
             Icon: x.s.Id == capital ? "star" : "")).ToList();
     string dest = options.Any(o => o.Key == _dest) ? _dest : "";
     var route = _stops.Concat(dest.Length > 0 ? new[] { dest } : Array.Empty<string>()).ToList();
-    var order = route.Count > 0 ? new MoveFleetCommand(pid, fleet.Id, route[0], c.Fleets, route.Skip(1).ToList()) : null; string? no = order?.Refusal(G.Ctx);
+    /* what it does when it comes there (round 2, I-06): the choices for the last stop of the route */
+    string last = route.Count > 0 ? route[^1] : ""; string lastName = w.Galaxy.System(last)?.Name ?? last;
+    var foesUnder = w.Fleets.Values.Where(t => t.Moving && !t.IsAway && t.OwnerId != fleet.OwnerId && w.AtWar(t.OwnerId, fleet.OwnerId) && InterceptFleetCommand.Known(w, fleet.OwnerId, t)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
+    var thenOptions = new List<Select.Option> { new("", "Nothing more", "It lies where it comes") };
+    if (last.Length > 0)
+    {
+        thenOptions.Add(new("hold", "Hold " + lastName, "An enemy fleet that comes into it is stopped there and must fight"));
+        if (FleetSystem.HomeOf(w, fleet) is { } homeSys && homeSys != last) { thenOptions.Add(new("home", "Sail home", "To " + (w.Galaxy.System(homeSys)?.Name ?? homeSys) + ", your house's seat")); }
+        foreach (var n in w.Galaxy.Neighbors(last).Append(fleet.SystemId).Distinct().Where(n => n != last && w.Galaxy.Hops(last, n) > 0).OrderBy(n => w.Galaxy.System(n)?.Name ?? n, StringComparer.Ordinal))
+        {
+            thenOptions.Add(new("patrol:" + n, $"Patrol to {w.Galaxy.System(n)?.Name ?? n} and back", $"Between {lastName} and {w.Galaxy.System(n)?.Name ?? n}, a season at each, holding each it lies at"));
+        }
+        foreach (var t in foesUnder) { thenOptions.Add(new("intercept:" + t.Id, "Sail on to meet " + t.Name, $"{w.House(t.OwnerId)?.Name ?? t.OwnerId} · {Counted.Hulls(t.Strength)} · bound for {w.Galaxy.System(t.DestinationId)?.Name ?? t.DestinationId}")); }
+    }
+    string after = thenOptions.Any(o => o.Key == _then) ? _then : "";
+    var order = route.Count > 0 ? new MoveFleetCommand(pid, fleet.Id, route[0], c.Fleets, route.Skip(1).ToList(), after) : null; string? no = order?.Refusal(G.Ctx);
     var legs = order != null && no == null ? FleetSystem.Plan(w, c.Fleets, fleet, route[0], route.Skip(1).ToList(), pace) : new List<FleetSystem.Leg>();
     string estimate = legs.Count > 0 ? StaffEstimate.Move(w, c.Fleets, fleet, route[0], route.Skip(1).ToList()) : ""; string fid = fleet.Id;
     <div class="mf-drawer list mf-move" data-move="@fleet.Id">
-        <div class="mf-dh">Send it @(_stops.Count > 0 ? "on" : "to")</div>
+        @if (under) { <div class="mf-standing" data-move-under="@fleet.Id">Under way: it finishes the jump to @(w.Galaxy.System(from)?.Name ?? from) and sails on from there.</div> }
+        <div class="mf-dh">@(under && _stops.Count == 0 ? "A new course to" : _stops.Count > 0 ? "Send it on" : "Send it to")</div>
         <div class="mf-row">
             <Select Options="options" Value="@dest" Placeholder="@(_stops.Count > 0 ? "The next stop" : "A system")" Pick="move-to" Tip="Where it sails: the capital first, then the nearest" OnChange="v => _dest = v" />
             @if (dest.Length > 0) { <button class="ui-link" data-move-stop="1" title="Make this a stop on the way, and choose where it sails on to from there" @onclick="AddStop">Stop there and go on<Icon Name="chev" Size="11" Class="flat" /></button> }
@@ -59,24 +78,31 @@
                 }
             </ol>
         }
+        @if (route.Count > 0)
+        {
+            <div class="mf-row" data-move-then="@after">
+                <span class="mo-l">When it comes there</span>
+                <Select Options="thenOptions" Value="@after" Pick="move-then" Tip="What it does at the last stop of its course: lie there, hold it, sail home, patrol, or sail on to meet an enemy fleet" OnChange="v => _then = v" />
+            </div>
+        }
         @if (no != null) { <div class="mf-none ui-warn-t">@Cap(no).</div> }
-        else if (estimate.Length > 0) { <div class="mf-standing" data-move-estimate="1"><b>@Counted.Jumps(legs.Count), there in @legs[^1].When.</b> @estimate</div> }
+        else if (estimate.Length > 0) { <div class="mf-standing" data-move-estimate="1"><b>@Counted.Jumps(legs.Count), there in @legs[^1].When.</b> @estimate@(FleetSystem.ThenSays(w, after, last, fleet) is { Length: > 0 } next ? " Then it " + next["then ".Length..] + "." : "")</div> }
         <div class="mf-row">
-            <Plate Label="@(route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="1" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
+            <Plate Label="@(under ? "Change course" : route.Count > 1 ? "Send it by this route" : "Send it")" Small="true" Primary="true" Icon="compass" CostIcon="treasury_pool" CostText="1" Locked="@(order == null || no != null)" Disabled="@(order == null || no != null)" ShowNeed="false" Need="@Cap(no ?? (order == null ? "choose where it sails" : ""))" data-move-send="@fleet.Id"
                    Tip="@($"[compass] Send {fleet.Name}\nOne treasury action. " + (route.Count > 1 ? "It sails on from each stop to the next; a stop where it finds the enemy, dry tanks or no way on is where it stops, and the chronicle says why." : "It can be called back on the way, and coming back takes as long as it has sailed."))"
                    OnClick="() => Send(order!)" />
             @if (_stops.Count > 0) { <button class="ui-link" @onclick="() => { _stops.Clear(); _dest = string.Empty; }">Clear the route</button> }
         </div>
 
-        @* the standing orders: hold where it lies, or meet an enemy on its way (round 1, J-03) *@
-        @{
+        @* the standing orders: hold where it lies, or meet an enemy on its way (round 1, J-03); under way, they are given above, for when it comes there *@
+        @if (!under)
+        {
             bool holding = fleet.Orders == "hold"; var hold = new HoldFleetCommand(pid, fleet.Id, !holding); string? noHold = hold.Refusal(G.Ctx);
             var foes = w.Fleets.Values.Where(t => t.Moving && !t.IsAway && t.OwnerId != fleet.OwnerId && w.AtWar(t.OwnerId, fleet.OwnerId) && InterceptFleetCommand.Known(w, fleet.OwnerId, t))
                 .OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
             var foeOptions = foes.Select(t => new Select.Option(t.Id, t.Name, $"{w.House(t.OwnerId)?.Name ?? t.OwnerId} · {Counted.Hulls(t.Strength)} · bound for {w.Galaxy.System(t.DestinationId)?.Name ?? t.DestinationId}")).ToList();
             string target = foes.Any(t => t.Id == _target) ? _target : "";
             var meet = target.Length > 0 ? new InterceptFleetCommand(pid, fleet.Id, target, c.Fleets) : null; string? noMeet = meet?.Refusal(G.Ctx); var meeting = meet?.Meeting(w);
-        }
         <div class="mf-dh">Or hold</div>
         <div class="mf-row" data-move-hold="@(holding ? "1" : "0")">
             <span class="mf-say">@(holding ? $"It holds {w.Galaxy.System(fleet.SystemId)?.Name ?? fleet.SystemId}: an enemy fleet that comes into it is stopped there and must fight." : w.PlanetHolder(fleet.SystemId) == fleet.OwnerId ? "Over a world of your own it holds the system without the order." : "Hold a gate or open space: an enemy fleet that comes into it on its way somewhere else is stopped there, and they fight as the year turns.")</span>
@@ -93,14 +119,15 @@
             @if (meeting != null) { <div class="mf-standing" data-move-meeting="@meeting.SystemId">They would meet at <b>@meeting.Name</b>: you there in @meeting.Ours.When, they in @meeting.Theirs.When.</div> }
             else if (noMeet != null) { <div class="mf-none ui-warn-t">@Cap(noMeet).</div> }
         }
+        }
     </div>
 }
 @code {
     [Parameter, EditorRequired] public string FleetId { get; set; } = "";
     [Parameter] public EventCallback<string> OnGo { get; set; }
-    private string _dest = "", _target = "";
+    private string _dest = "", _target = "", _then = "";
     private readonly List<string> _stops = new();
     private void AddStop() { if (_dest.Length > 0) { _stops.Add(_dest); _dest = ""; } }
-    private void Send(MoveFleetCommand order) { G.Execute(order); _stops.Clear(); _dest = ""; }
+    private void Send(MoveFleetCommand order) { G.Execute(order); _stops.Clear(); _dest = ""; _then = ""; }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 }

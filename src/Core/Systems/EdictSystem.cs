@@ -118,6 +118,7 @@ public static class EdictSystem
     public static double Capped(World w, GoodDef d, double price)
     {
         foreach (var e in w.Edicts) if (e.Domain.Length == 0 && e.TargetId == d.Id && e.Effects.TryGetValue(PriceCeiling, out int pct)) price = Math.Min(price, d.Base * pct / 100.0);
+        if (d.CapPct > 0) price = Math.Min(price, d.Base * d.CapPct / 100.0);   // and a good's own cap, which no edict is needed for (round 2, I-12: helium-3 at twice its base)
         return price;
     }
     /// <summary>The edict of maximum prices on a good, and the ceiling it sets a unit, or null when none stands on it.</summary>
