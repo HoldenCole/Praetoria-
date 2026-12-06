@@ -238,7 +238,7 @@
                     <div class="mf-row mil-campaign">
                         <Select Options="@(mil.Campaign.Targets.Select(t => new Select.Option(t.Id, t.Label, t.Refusal != null ? Cap(t.Refusal) : "")).ToList())" Value="@_campaign" Placeholder="Name the war's object" OnChange="v => _campaign = v" Tip="The enemy's world the campaign is for" />
                         <Plate Label="Declare the campaign" Small="true" Icon="flag-objective" CostIcon="public-speaker" CostText="@mil.Campaign.Cost.ToString()" Locked="@(pick == null || pick.Refusal != null)" Disabled="@(pick == null || pick.Refusal != null)" ShowNeed="false"
-                               Need="@(pick == null ? "Choose the system the campaign is for first" : Cap(pick.Refusal ?? ""))" Tip="@($"[flag-objective] Declare the campaign\n{mil.Campaign.Cost} influence of this year's")" OnClick="() => G.Execute(new DeclareCampaignCommand(pid, _campaign, c.Fleets))" />
+                               Need="@(pick == null ? "Choose the system the campaign is for first" : Cap(pick.Refusal ?? ""))" Tip="@($"[flag-objective] Declare the campaign\n{mil.Campaign.Cost} influence")" OnClick="() => G.Execute(new DeclareCampaignCommand(pid, _campaign, c.Fleets))" />
                     </div>
                 }
             </Section>

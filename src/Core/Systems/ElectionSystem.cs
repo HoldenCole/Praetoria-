@@ -32,7 +32,7 @@ public static class ElectionSystem
     public static bool IsConsul(World w, OfficeCatalog offices, string houseId) => ConsulOffices(offices).Any(d => OfficeSystem.Holds(w, houseId, d.Id));
     /// <summary>Eligible: a qualified member for the office, and not elected at the last election.</summary>
     public static bool Eligible(World w, OfficeCatalog offices, string houseId) =>
-        !CaesarSystem.Enemy(w, houseId) && PolitySystem.InReach(w, houseId) && (!World.Outsider(houseId) && w.House(houseId) != null && ConsulOffices(offices).FirstOrDefault() is { } d && OfficeSystem.Candidate(w, d, houseId) != null && w.Turn - w.Counter("consul_term:" + houseId) >= Every * 2 - 1 || (w.Counter("consul_term:" + houseId) == 0 && !World.Outsider(houseId) && w.House(houseId) != null && ConsulOffices(offices).FirstOrDefault() is { } d2 && OfficeSystem.Candidate(w, d2, houseId) != null));
+        !CaesarSystem.Enemy(w, houseId) && !SenateSystem.Censured(w, houseId) && PolitySystem.InReach(w, houseId) && (!World.Outsider(houseId) && w.House(houseId) != null && ConsulOffices(offices).FirstOrDefault() is { } d && OfficeSystem.Candidate(w, d, houseId) != null && w.Turn - w.Counter("consul_term:" + houseId) >= Every * 2 - 1 || (w.Counter("consul_term:" + houseId) == 0 && !World.Outsider(houseId) && w.House(houseId) != null && ConsulOffices(offices).FirstOrDefault() is { } d2 && OfficeSystem.Candidate(w, d2, houseId) != null));
 
     /// <summary>The nominees as they stand: one a party (the weightiest eligible member, or the player if standing), plus the player alone if unaffiliated and standing.</summary>
     public static List<(string houseId, string? partyId)> Nominees(World w, OfficeCatalog offices, Func<string, int> weight)
@@ -45,8 +45,10 @@ public static class ElectionSystem
             // weightiest eligible member is, as when the player does not stand. A house that has pledged its seats to the player's,
             // standing, does not stand against it, on its own bench or any other (AskAbove: "they are counted for you")
             bool mineHere = mineStands && f.Members.Contains(mine!);
+            // a nominee its leader named, while it may stand (persona playtest, round 2, C-24)
+            string? named = SenateSystem.NamedNominee(w, f) is { } nn && f.Members.Contains(nn) && Eligible(w, offices, nn) && !(mineStands && PledgedTo(w, nn) == mine) ? nn : null;
             string? pick = mineHere && BenchContest(w, offices, weight, f) is { won: true } ? mine
-                : f.Members.Where(h => Eligible(w, offices, h) && h != mine && !(mineStands && PledgedTo(w, h) == mine)).OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
+                : named ?? f.Members.Where(h => Eligible(w, offices, h) && h != mine && !(mineStands && PledgedTo(w, h) == mine)).OrderByDescending(weight).ThenBy(h => h, StringComparer.Ordinal).FirstOrDefault();
             if (pick != null) list.Add((pick, f.Id));
         }
         if (mine != null && w.HasFlag(StandFlag(mine)) && Eligible(w, offices, mine) && !list.Any(x => x.Item1 == mine)) list.Add((mine, null));
@@ -214,12 +216,29 @@ public static class ElectionSystem
         return tally;
     }
 
+    /// <summary>What the head of the house the player's took its bench's nomination from thinks the worse of the player (C-17).</summary>
+    public const int NominationTakenRegard = 8;
+    /// <summary>The house whose bench's nomination for consul the player's house took, at the count, minds it (persona playtest, round 2,
+    /// C-17: "took the Optimates' nomination from House Rourke, my husband's house, which said nothing about it"). Not where the player
+    /// leads the bench: its nomination is the leader's when it stands.</summary>
+    private static void NominationTaken(World w, OfficeCatalog offices, Func<string, int> weight, List<(string houseId, string? partyId)> nominees)
+    {
+        var mine = w.Protagonist?.HouseId; if (mine == null || FactionSystem.Of(w, mine) is not { } bench || bench.LeaderHouseId == mine) return;
+        if (!nominees.Any(n => n.houseId == mine && n.partyId == bench.Id)) return;
+        if (BenchContest(w, offices, weight, bench) is not { won: true } c || c.rivalId.Length == 0 || w.House(c.rivalId) is not { } passed) return;
+        if (Economy.HeadOf(w, passed) is not { } ph || w.House(mine) is not { } me || Economy.HeadOf(w, me) is not { } myHead) return;
+        RegardBook.Move(w, ph.Id, myHead.Id, -NominationTakenRegard, RegardBook.Election, deed: $"Took our bench's nomination for consul, year {w.Turn}.");
+        w.Tell("info", $"{passed.Name} had looked to stand for {bench.Name} itself: its head thinks {NominationTakenRegard} the worse of you for taking the nomination.", "houses", passed.Id);
+    }
+
     public static void Hold(World w, OfficeCatalog offices, Func<string, int> weight)
     {
         var consuls = ConsulOffices(offices).ToList(); if (consuls.Count == 0) return;
         var mine = w.Protagonist?.HouseId; w.WorldCounters.Remove(OwedKey);
         TermEnds(w, offices);   // a new term: what the last consuls promised the player lapses with their chairs, and the player is told
         var nominees = Nominees(w, offices, weight); var tally = Tally(w, offices, weight, nominees);
+        NominationTaken(w, offices, weight, nominees);
+        w.WorldFlags.RemoveWhere(f => f.StartsWith("bench_nominee:", StringComparison.Ordinal));   // a named nominee serves for one election
         var winners = tally.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Take(consuls.Count).ToList();
         // the count as it stood, every house that stood, for the year in brief ("The count"): read before the chairs change hands
         w.ConsulCounts.Clear();
@@ -410,7 +429,7 @@ public static class ElectionSystem
     {
         // the count as it stood when it was struck, and the motion in words, for the chamber's record (persona playtest, round 1, C-07:
         // "VETOED BY HOUSE AURELIAN · year 12 · ... the corn law has no count")
-        if (senate != null) { (m.ForWeight, m.AgainstWeight) = senate.Tally(w, m); m.Said = senate.Describe(w, m); }
+        if (senate != null) { (m.ForWeight, m.AgainstWeight) = senate.Tally(w, m); m.Said = senate.Describe(w, m); senate.KeepRoll(w, m); }   // and its roll as it stood (persona playtest, round 2, C-22)
         m.Resolved = true; m.Passed = false; m.ResolvedTurn = w.Turn; m.Vetoed = true; m.VetoedBy = houseId;
         DealingsSystem.Struck(w, m);   // a word given on it is void, and a favour owed its mover waits (docs/WEALTH.md)
         BreakDivision(w, m, houseId);   // the player struck the business of a colleague who had divided it with them

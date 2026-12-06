@@ -605,7 +605,7 @@ public class PlaythroughFixTests
     {
         var defs = Content.Motions.Defs; Assert.NotEmpty(defs);
         Assert.Contains("legitimacy", Praetoria.Core.Presentation.CourtProjection.MotionDoes(defs.First(d => d.LegitimacyTarget < 0)));
-        Assert.Contains("exchanges are closed", Praetoria.Core.Presentation.CourtProjection.MotionDoes(defs.First(d => d.EmbargoTurns > 0)));
+        Assert.Contains(SenateSystem.EmbargoStops[0], Praetoria.Core.Presentation.CourtProjection.MotionDoes(defs.First(d => d.EmbargoTurns > 0)));   // what it stops, from its rules (round 2, C-27)
         Assert.All(defs, d => { var says = Praetoria.Core.Presentation.CourtProjection.MotionDoes(d); Assert.True(says.Length == 0 || says.StartsWith("If it carries: ")); });
     }
 

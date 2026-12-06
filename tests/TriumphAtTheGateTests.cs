@@ -222,7 +222,7 @@ public class TriumphAtTheGateTests
         Assert.Null(Leave(mine.Id).Refusal(ctx));
         Assert.Contains("stand for office at the next election without coming home", Praetoria.Core.Presentation.CourtProjection.MotionDoes(tc.Senate.Motions.Def(TriumphSystem.LeaveKind)!));
         Assert.True(tc.Executor.TryExecute(Leave(mine.Id), ctx)); var m = w.Motions.Single(x => x.Open && x.Kind == TriumphSystem.LeaveKind);
-        Assert.Equal("you already have a motion before the Senate", Leave(mine.Id).Refusal(ctx));
+        Assert.StartsWith("your house has a motion before the Senate already: ", Leave(mine.Id).Refusal(ctx));
         // the houses lean by what they make of it; the house itself is for it
         var other = Rival(w, mine);
         Assert.Equal(4, TriumphSystem.LeaveLean(w, mine, mine, 0, Offices)); Assert.True(TriumphSystem.LeaveLean(w, other, mine, 30, Offices) > TriumphSystem.LeaveLean(w, other, mine, -30, Offices));
@@ -232,7 +232,7 @@ public class TriumphAtTheGateTests
         Assert.True(m.Passed);
         Assert.True(TriumphSystem.HasLeave(w, mine.Id)); Assert.Equal(1, w.Counter(TriumphSystem.LeaveGrantedKey));
         Assert.Null(TriumphSystem.AwayRefusal(w, me)); Assert.Null(LadderSystem.Bar(w, Offices, me, Offices.Rung(LadderSystem.Quaestor)));
-        Assert.Equal("the chamber heard that from you lately", Leave(mine.Id).Refusal(ctx));
+        Assert.StartsWith("the chamber heard that from you lately: it may be moved again in year ", Leave(mine.Id).Refusal(ctx));
         Assert.Equal("your house has leave already, until the next election", TriumphSystem.LeaveRefusal(w, mine, mine.Id));
         Assert.Equal($"{mine.Name} has leave already, until the next election", TriumphSystem.LeaveRefusal(w, mine, other.Id));
         var back = SaveSystem.Deserialize(SaveSystem.Serialize(w)); Assert.True(TriumphSystem.HasLeave(back, mine.Id));

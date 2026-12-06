@@ -101,7 +101,7 @@ public static class Alerts
         // what a player should not have to find by looking (docs/PLAYTHROUGH.md, "New alerts where there are none")
         if (house.Treasury.Manpower <= 0 && m.Fleets.Count + m.Holdings.Count > 0) Add(Money, Danger, "Manpower is at nought: no new hull can be crewed and no levy raised until it recovers", "house:ledger");
         foreach (var ng in w.HoldingsOf(house.Id).Where(x => x.IsPlanet && w.Char(x.GovernorId) is not { Alive: true }).Take(2)) Add(Governor, Danger, Places.Holding(w, ng) + " has no governor: name one, or it goes ungoverned", GovernorChair + ng.Id);   // the holding with its system, so the name is found on the map (docs/QOL_PLAYTEST.md, item 5)
-        if (m.Standing is { NextTitle: not null } st && st.Paths.FirstOrDefault(pp => pp.Available) is { } open1) Add(Office, Decision, "You could rise to " + st.NextTitle + " now: " + open1.Label.ToLowerInvariant(), "senate:offices");
+        if (m.Standing is { NextTitle: not null } st && st.Paths.FirstOrDefault(pp => pp.Available) is { } open1 && RiseSays(w, house, progression, st.NextTitle, open1) is { } rise) Add(Office, Decision, rise, "senate:offices");
         foreach (var (wh, wi) in w.Holdings.Values.Where(x => x.OwnerId == house.Id).SelectMany(x => x.Provinces.Select((pv, i) => (x, i))).Where(t => t.x.Provinces[t.i].Withheld && t.x.Provinces[t.i].HolderId != house.Id).Take(2))
             Add(Holdings, Danger, (w.House(wh.Provinces[wi].HolderId)?.Name ?? "A house") + " is withholding the dues of " + wh.Provinces[wi].Name, "galaxy:" + wh.SystemId);
         /* the year's news is told once, by a card or a toast (Notices): what stands is alerted here. Kin who are ill stand until they are
@@ -202,7 +202,9 @@ public static class Alerts
         if (w.HasFlag("capital_lost")) Add(War, Danger, "The capital is lost", "military:general");
         if (w.HasFlag("rebellion")) Add(Holdings, Danger, w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion) is { } rh ? Places.Holding(w, rh) + ", a world of yours, is in revolt" : "A world of yours is in revolt", "galaxy:" + (w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion)?.SystemId ?? ""));
         // the next rank is within reach: said the year it becomes so, and while it stays so (docs/PLAYTHROUGH.md, Medium, The Senate)
-        if (progression is { } prog && prog.NextTitle(w, house.Id) is { } nextRank && prog.OpenRoads(w, w.ProtagonistId) is { Count: > 0 } roads) Add(Office, Decision, RankWithinReach(nextRank.NameIn(w.Era), roads, prog.Voted(nextRank)), "senate:offices");
+        if (progression is { } prog && prog.NextTitle(w, house.Id) is { } nextRank && prog.OpenRoads(w, w.ProtagonistId) is { Count: > 0 } roads0
+            && roads0.Where(r => r != "petition" || !prog.Voted(nextRank) || prog.Senate?.PetitionOdds(w, house.Id, nextRank.Id) != null).ToList() is { Count: > 0 } roads)   // not a petition the chamber would throw out (C-10)
+            Add(Office, Decision, RankWithinReach(nextRank.NameIn(w.Era), roads, prog.Voted(nextRank)), "senate:offices");
         if (w.HasFlag("fief_granted")) Add(Holdings, Good, w.IsImperium ? "You have been granted a fief" : "You have been entrusted with a world", "worlds");
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("house_fell:"))) Add(Houses, Info, $"{f["house_fell:".Length..]} has passed out of the rolls", "houses");
         if (m.GreatCrisis is { Stage: not null, Resolved: false } gc) Add(Crisis, Info, $"{gc.Name}: {gc.Stage}", "senate:offices");
@@ -241,7 +243,7 @@ public static class Alerts
         }
         else if (w.HasFlag(CaesarSystem.GreatNameFlag) && w.Characters.Values.FirstOrDefault(c => c.Alive && c.Flags.Contains(CaesarSystem.GreatNameChar)) is { } rising)
             Add(Military, Danger, $"{rising.Name} of {w.House(rising.HouseId)?.Name} is a commander of the first rank, and loved: the Reach has few of these", "military:general");
-        else if (w.HasFlag(CaesarSystem.LaurelsFlag)) Add(Military, Info, "The house's general has the victories for a triumph: move it in the Senate", "senate:move");
+        else if (w.HasFlag(CaesarSystem.LaurelsFlag)) Add(Military, Info, TriumphSays(w, house, m), TriumphMovable(m) ? "senate:move" : "senate:chamber");
         if (me.Health < LifeSystem.Sound) Add(Health, Danger, me.Health < LifeSystem.Frail ? "Your health is failing" : "You are ailing", Physicians);
         if (me.Flags.Contains(LifeSystem.IllChar)) Add(Health, Danger, "You are ill", Physicians);
         if (w.HasFlag(WealthSystem.DebtFlag)) Add(Money, Danger, "One of the house is in debt", "house:purse");
@@ -314,6 +316,27 @@ public static class Alerts
                 && !w.Motions.Any(x => x.Open && x.OfficeId == def.Id))   // a commission for it already before the chamber is not a vacancy to move (persona playtest E13)
                 return $"The office of {def.Name} stands vacant, and {(who.Id == w.ProtagonistId ? "you have" : who.Name + " has")} what it asks: move the commission in the Senate";
         return null;
+    }
+
+    /// <summary>The nudge to rise a rung, with the forecast where the Senate votes it (persona playtest, round 2, C-10: "You could rise to
+    /// Legate now" at 2 for and 177 against): "You could rise to Legate now: petition the Senate; as the houses lean today it would fail,
+    /// 60 to 92". Quiet when the petition would fail by more than a third of the chamber and it is the only road.</summary>
+    public static string? RiseSays(World w, House house, ProgressionSystem? prog, string title, PathOption road)
+    {
+        string says = "You could rise to " + title + " now: " + road.Label.ToLowerInvariant();
+        if (road.Id != "petition" || prog is null || prog.NextTitle(w, house.Id) is not { } next || !prog.Voted(next) || prog.Senate is not { } senate) return says;
+        return senate.PetitionOdds(w, house.Id, next.Id) is { } odds ? says + "; " + odds : null;
+    }
+
+    /// <summary>Whether the triumph can be moved now by the player's house: the Motions tab offers it unbarred (persona playtest, round 2, C-09).</summary>
+    public static bool TriumphMovable(CourtModel m) => m.Senate is { MayPropose: true, Embargoed: false, MoveBarred: null } sen && sen.Proposals.FirstOrDefault(p => p.KindId == "triumph") is { Refusal: null, Targets.Count: > 0 };
+    /// <summary>The general's laurels: move the triumph, or why it cannot be moved now and when it can.</summary>
+    private static string TriumphSays(World w, House house, CourtModel m)
+    {
+        if (TriumphMovable(m)) return "The house's general has the victories for a triumph: move it in the Senate";
+        string why = m.Senate?.MoveBarred ?? m.Senate?.Proposals.FirstOrDefault(p => p.KindId == "triumph")?.Refusal ?? "your house may not move a motion now";
+        return "The house's general has the victories for a triumph. "
+            + (why.StartsWith("the docket is full", StringComparison.Ordinal) ? "A triumph is yours to ask for when a place opens on the docket, at the year's end" : "It cannot be moved now: " + why.TrimEnd('.'));
     }
 
     /// <summary>Whether a duty of the year asks for an alert: (null text) for the usual line while it waits on you; nothing when it is kept

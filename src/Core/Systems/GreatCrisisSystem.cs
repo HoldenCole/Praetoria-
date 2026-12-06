@@ -73,7 +73,25 @@ public sealed class GreatCrisisSystem
         if (PolitySystem.Stirring(w)) list.Add(("somebody's money is setting the great houses against one another", StirPoints));
         return list;
     }
-    /// <summary>How near the Reach is to its great war, in hundredths of the way (100 = the war).</summary>
+    /// <summary>The great war's clock and where its next stage begins, with that stage's name: the one measure every screen shows, on
+    /// one scale (persona playtest, round 2, C-05: "Great war 44 / 150" on the Office card, "14/100" in the Senate's header the same
+    /// year). NextAt is null past the last stage.</summary>
+    public (int clock, int? nextAt, string nextStage) StageClock(World w)
+    {
+        int idx = w.WorldCounters.TryGetValue(StageCounter, out var si) ? si : -1;
+        var next = _def != null && idx + 1 < _def.Stages.Count ? _def.Stages[idx + 1] : null;
+        return (w.Counter(ClockCounter), next?.At, next == null ? "" : StageName(next.Id));
+    }
+    /// <summary>A stage in words: "the rumblings", "the alliances", "the war", "the climax", "the resolution".</summary>
+    public static string StageName(string id) => "the " + id.Replace('_', ' ');
+    /// <summary>The clock in one phrase: "24 of 40, where the rumblings begin".</summary>
+    public string ClockSays(World w)
+    {
+        var (clock, at, stage) = StageClock(w);
+        return at is { } a ? $"{clock} of {a}, where {stage} begin{(stage.EndsWith("s", StringComparison.Ordinal) ? "" : "s")}" : clock.ToString();
+    }
+    /// <summary>How near the Reach is to its great war, in hundredths of the way (100 = the war). For the rules' thresholds; the screens show
+    /// <see cref="StageClock"/>.</summary>
     public int Nearness(World w)
     {
         int at = _def?.Stages.FirstOrDefault(x => x.Behavior == "bloc_war")?.At ?? 300;
@@ -87,24 +105,31 @@ public sealed class GreatCrisisSystem
     /// back, and the guard: a great war tests the Republic but never ends it.</summary>
     public string NearnessSays(World w)
     {
-        int near = Nearness(w), next = NearnessNext(w); var push = Pressure(w);
+        // on the stage clock, as the Office card shows it (round 2, C-05)
+        var (clock, _, _) = StageClock(w); int next = ClockNext(w); var push = Pressure(w);
         string name = WarName(w), toward = name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name;   // "toward the War of the Reach"
-        string then = next > near ? $" As things stand it comes to {next} of 100 at the year's end." : next < near ? $" As things stand it eases back to {next} of 100 at the year's end." : "";
-        string now = AtWar(w) ? $"{name} is being fought: {Counted.Years(WarYears(w))} so far, and it runs faster the more wars there are between houses."
+        string then = next > clock ? $" As things stand it comes to {next} at the year's end." : next < clock ? $" As things stand it eases back to {next} at the year's end." : "";
+        string at = $"The clock toward {toward} stands at {ClockSays(w)}.";
+        string now = AtWar(w) ? $"{name} is being fought: {Counted.Years(WarYears(w))} so far, and it runs faster the more wars there are between houses. The clock stands at {ClockSays(w)}."
             : w.HasFlag(ResolvedFlag) ? $"The last great war is over; {Counted.MoreYears(PeaceLeft(w))} before the Reach could come to another."
-            : push.Count == 0 ? $"{near} of 100 toward {toward}. Nothing pushes the Reach toward it this year: no house fights another over the Reach's own laws, no house overshadows the rest in arms, no coalition is forming, no general marches." + then
-            : $"{near} of 100 toward {toward}. What pushes it this year: " + string.Join("; ", push.Select(x => x.what)) + "." + then;
+            : push.Count == 0 ? $"{at} Nothing pushes the Reach toward it this year: no house fights another over the Reach's own laws, no house overshadows the rest in arms, no coalition is forming, no general marches." + then
+            : $"{at} What pushes it this year: " + string.Join("; ", push.Select(x => x.what)) + "." + then;
         return now + " The coalition against an over-mighty house feeds it, and so do wars between houses and worlds taken by force. A great war may test the Republic; it never ends it: only a house's own act can do that.";
     }
     /// <summary>Where <see cref="Nearness"/> will stand after this year's count, before the war has begun, if nothing changes: this
     /// year's pressure added, or the clock run back by <see cref="EasesBy"/> where there is none (the same sums as <see cref="Tick"/>).</summary>
     public int NearnessNext(World w)
     {
-        if (_def == null || AtWar(w) || w.HasFlag(ResolvedFlag) || w.Turn < _def.StartTurn) return Nearness(w);
-        double intensity = _def.IntensityOf(w.CrisisIntensity); if (intensity <= 0) return Nearness(w);
-        int at = _def.Stages.FirstOrDefault(x => x.Behavior == "bloc_war")?.At ?? 300, pressure = Pressure(w).Sum(x => x.points);
-        int clock = pressure > 0 ? w.Counter(ClockCounter) + (int)Math.Round(pressure * intensity) : Math.Max(0, w.Counter(ClockCounter) - EasesBy);
-        return Math.Clamp(100 * clock / Math.Max(1, at), 0, 100);
+        int at = _def?.Stages.FirstOrDefault(x => x.Behavior == "bloc_war")?.At ?? 300;
+        return _def == null || AtWar(w) || w.HasFlag(ResolvedFlag) || w.Turn < _def.StartTurn ? Nearness(w) : Math.Clamp(100 * ClockNext(w) / Math.Max(1, at), 0, 100);
+    }
+    /// <summary>Where the stage clock will stand after this year's count, before the war has begun, if nothing changes.</summary>
+    public int ClockNext(World w)
+    {
+        if (_def == null || AtWar(w) || w.HasFlag(ResolvedFlag) || w.Turn < _def.StartTurn) return w.Counter(ClockCounter);
+        double intensity = _def.IntensityOf(w.CrisisIntensity); if (intensity <= 0) return w.Counter(ClockCounter);
+        int pressure = Pressure(w).Sum(x => x.points);
+        return pressure > 0 ? w.Counter(ClockCounter) + (int)Math.Round(pressure * intensity) : Math.Max(0, w.Counter(ClockCounter) - EasesBy);
     }
     private static int Hulls(World w, string bloc) => w.Houses.Values.Where(h => h.Bloc == bloc).Sum(h => FleetSystem.StrengthOf(w, h.Id));
     private static bool HoldsCapital(World w, string bloc)

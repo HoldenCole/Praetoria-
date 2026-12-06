@@ -27,12 +27,17 @@ public sealed class ProposeMotionCommand : ICommand
 
     /// <summary>What bars the house from moving any motion at all, whatever it is about: rule by decree, a motion of its own already
     /// before the Senate, or a full docket. The chamber locks its Move plates on it before a motion is written (persona playtest E9).</summary>
-    public static string? Barred(World w, House house, OfficeCatalog? offices = null)
+    public static string? Barred(World w, House house, OfficeCatalog offices) => Barred(w, house, null, offices);
+    public static string? Barred(World w, House house, SenateSystem? senate = null, OfficeCatalog? offices = null)
     {
+        offices ??= senate?.Offices;
         if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
+        if (SenateSystem.Censured(w, house.Id)) return $"your house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and moves no motion until then";   // C-18
         if (offices != null && ConsulSystem.FromChair(w, offices, house.Id)) return null;   // the consul's own motion, once a year: no place on the docket (D-01)
-        if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id && !m.Consular)) return "you already have a motion before the Senate";
-        return SenateSystem.Places(w) >= SenateSystem.DocketSize ? "the docket is full this session" : null;
+        // the motion named, and the year it is voted; a full docket said with when a place opens (persona playtest, round 2, C-08)
+        if (w.Motions.FirstOrDefault(m => m.Open && m.ProposerHouseId == house.Id && !m.Consular) is { } own)
+            return $"your house has a motion before the Senate already{(senate?.Motions.Def(own.Kind) is { } od ? ": " + Counted.Lower(Counted.The(od.Name)) + (senate.TargetName(w, own) is { Length: > 0 } on ? " on " + on : "") : "")}, voted at the end of {(own.ProposedTurn < w.Turn ? "this year" : $"year {own.ProposedTurn + 1}")}";
+        return SenateSystem.Places(w) >= SenateSystem.DocketSize ? $"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end" : null;
     }
 
     /// <summary>What is still to be chosen before the motion can be moved at all, or null: the house, the region, the nation or the edict it
@@ -55,9 +60,10 @@ public sealed class ProposeMotionCommand : ICommand
         if (def.Rank) return "a rank is asked for by petition, from the ladder of titles";
         if ((def.Interest != ChargeSystem.HomeKind || _targetId != house.Id) && ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;   // only its own exile's return
         if (!_senate.MayPropose(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
-        if (Barred(w, house, _senate.Offices) is { } barred) return barred;
+        if (Barred(w, house, _senate) is { } barred) return barred;
         if (Unchosen(def, _targetId, _officeId, _lawId, _optionId) is { } choose) return choose;   // a form half filled is not "no such house" (C-10)
-        if (SenateSystem.Stale(w, house.Id, _kind, def.Law ? _lawId + ":" + _optionId : def.Target == "none" ? "" : def.Office ? _targetId + ":" + _officeId : _targetId)) return "the chamber heard that from you lately";
+        string staleOn = def.Law ? _lawId + ":" + _optionId : def.Target == "none" ? "" : def.Office ? _targetId + ":" + _officeId : _targetId;
+        if (SenateSystem.Stale(w, house.Id, _kind, staleOn)) return $"the chamber heard that from you lately: it may be moved again in year {SenateSystem.StaleUntil(w, house.Id, _kind, staleOn)}";   // and when (C-08)
         if (def.Law)
         {
             var law = _senate.Policies.Law(_lawId); if (law == null || law.Scope != "senate") return "name a law of the Senate";
@@ -73,12 +79,13 @@ public sealed class ProposeMotionCommand : ICommand
             if (OfficeSystem.Holds(w, _targetId, office.Id)) return $"{w.House(_targetId)?.Name} holds it already";
             if (OfficeSystem.Candidate(w, office, _targetId) == null) return $"no one of {w.House(_targetId)?.Name} has the rank for the {office.Name}";
             if (office.CommandsFleets && RegionSystem.CapitalHolder(w) is { } chair && chair.Id != _targetId && w.AtWar(_targetId, chair.Id)) return "the chair will not arm a house at war with it";
-            if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.OfficeId == _officeId)) return "the office is already before the Senate";
+            if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.OfficeId == _officeId)) return "a commission to that office is before the Senate already: vote on it";   // one at a time (persona playtest, round 2, C-07)
         }
         if (def.Target == "house")
         {
             var t = w.House(_targetId); if (t == null || World.Outsider(_targetId)) return "no such house";
             if (_targetId == house.Id && !def.TargetSelfAllowed) return "not against yourself";
+            if (def.Interest == SenateSystem.LiftKind && !SenateSystem.Embargoed(w, _targetId)) return "no embargo lies on that house";
             if (def.TargetMustBeAtWar && !w.Wars.Any(x => x.Involves(_targetId))) return $"{t.Name} is at peace";
             if (w.Motions.Any(m => m.Open && m.Kind == _kind && m.TargetId == _targetId)) return "already before the Senate";
             if (def.Interest == "triumph" && (_senate.Caesar == null ? "no such motion" : _senate.Caesar.TriumphRefusal(w, t)) is { } noTriumph) return noTriumph;
@@ -119,10 +126,11 @@ public sealed class ProposeMotionCommand : ICommand
     public void Execute(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var def = _senate.Motions.Def(_kind)!;
-        ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = Cost(w, actor.HouseId, def) });
+        int cost = Cost(w, actor.HouseId, def); ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = cost });
         bool fromChair = ConsulSystem.FromChair(w, _senate.Offices, actor.HouseId);   // the consul's own motion, once a year (D-01)
         var m = _senate.Add(w, actor.HouseId, _kind, def.Target == "none" ? "" : _targetId, def.Office ? _officeId : "", def.Law ? _lawId : "", def.Law ? _optionId : "");
-        m.Votes[actor.HouseId] = 1;
+        m.Paid = cost;   // given back if it is withdrawn, its subject gone (C-13)
+        SenateSystem.Declare(w, m, actor.HouseId, 1);
         if (fromChair) ConsulSystem.MovedFromChair(w, m);
         LadderSystem.UseSeat(w, ActorId);   // a motion moved is the seat used (docs/LADDER.md, "The seat used")
     }
@@ -144,7 +152,7 @@ public sealed class VoteCommand : ICommand
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); m.Votes[actor.HouseId] = _stance; LadderSystem.UseSeat(w, ActorId);
+        var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId); SenateSystem.Declare(w, m, actor.HouseId, _stance); LadderSystem.UseSeat(w, ActorId);   // the head's own: it stands until the head changes it (C-01)
         // a vote the house has given its word on, or sold: the reminder before the count, at the moment it is changed (docs/events/votes.md, "Promises")
         if (actor.HouseId == w.Protagonist?.HouseId && DealingsSystem.PledgeOn(w, actor.HouseId, m.Id) is { } p && p.Side != _stance && w.House(p.ToHouseId) is { } to)
             w.Tell("warn", $"Your vote on this motion is {(p.Paid ? "bought by" : "pledged to")} {to.Name}, {(p.Side > 0 ? "for" : "against")} it. Leave it so at the count, or its head thinks {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you, it is written down, and {to.Name} takes no word of yours on a vote for {Counted.Years(DealingsSystem.PledgeMemoryYears)}.", "houses", to.Id);
@@ -168,6 +176,7 @@ public sealed class LobbyCommand : ICommand
         var m = w.Motions.FirstOrDefault(x => x.Id == _motionId); if (m == null || !m.Open) return "no such motion before the Senate";
         var target = w.House(_houseId); if (target == null || _houseId == house.Id || World.Outsider(_houseId)) return "no such house";
         if (_side == 0) return "for or against";
+        if (m.Declared.ContainsKey(_houseId)) return "its head has declared its vote, and it stands";   // the player's declared vote is the head's own (C-01)
         if (m.Lobbied.Contains(house.Id + "→" + _houseId)) return "you have already had their ear";
         // a declared vote is struck when the house is lobbied: one declared your way (a favour called in, a vote asked or a debt paid) would be lost by it
         if (m.Votes.TryGetValue(_houseId, out int cast) && cast == _side) return $"it has declared {(cast > 0 ? "for" : "against")} it already";
@@ -188,15 +197,15 @@ public sealed class LobbyCommand : ICommand
             if (Economy.HeadOf(w, w.House(_houseId)!) is { } taker) taker.Purse += price;   // it is the head who is paid, not the house's treasury
             m.Bought[_houseId] = m.Bought.GetValueOrDefault(_houseId) + _side * SenateSystem.BribeWeight; m.BoughtBy[_houseId] = house.Id;
         }
-        else { ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 }); m.Lobby[_houseId] = m.Lobby.GetValueOrDefault(_houseId) + _side * SenateSystem.LobbyWeight; }
+        else { ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = 1 }); m.Lobby[_houseId] = m.Lobby.GetValueOrDefault(_houseId) + _side * SenateSystem.WhipWeight(w, house.Id, _houseId); }   // half, on a house in a blood feud with yours (C-03)
         m.Lobbied.Add(house.Id + "→" + _houseId); LadderSystem.UseSeat(w, ActorId);
-        m.Votes.Remove(_houseId);   // a lobbied house reconsiders
+        if (!m.Declared.ContainsKey(_houseId)) m.Votes.Remove(_houseId);   // a lobbied house reconsiders; never a vote its head declared (C-01)
         var head = Economy.HeadOf(w, w.House(_houseId)!); if (head != null && !_bribe) RegardBook.Move(w, head.Id, actor.Id, 2, RegardBook.Whip);
         w.WorldCounters["lobbied"] = w.Counter("lobbied") + 1;
         // the one who asked is told that it was heard, and by how much (docs/PLAYTHROUGH.md: "a whip or a bribe says whether it worked")
         if (house.Id == w.Protagonist?.HouseId)
             w.Tell("info", _bribe ? $"{w.House(_houseId)?.Name} has taken the purse: its own vote leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.BribeWeight} more. Whether that is enough shows in the count"
-                : $"{w.House(_houseId)?.Name} has heard you: it leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.LobbyWeight} more{(FactionSystem.Leads(w, _houseId) ? ", and its bench by half as much" : "")}. Whether that is enough shows in the count", "senate:chamber", _houseId);
+                : $"{w.House(_houseId)?.Name} has heard you: it leans {(_side > 0 ? "for" : "against")} the motion by {SenateSystem.WhipWeight(w, house.Id, _houseId)} more{(FeudSystem.Between(w, house.Id, _houseId) ? ", and no more: there is blood between your houses" : "")}{(FactionSystem.Leads(w, _houseId) ? ", and its bench by half as much" : "")}. Whether that is enough shows in the count", "senate:chamber", _houseId);
     }
 }
 
@@ -224,7 +233,7 @@ public sealed class SpeakCommand : ICommand
     {
         var w = ctx.World; var actor = w.Char(ActorId)!; var m = w.Motions.First(x => x.Id == _motionId);
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Influence] = Speeches.Influence });
-        string name = _senate.Motions.Def(m.Kind)?.Name is { } n ? "the " + Counted.Lower(n) : "the motion";
+        string name = _senate.Motions.Def(m.Kind)?.Name is { } n ? Counted.Lower(Counted.The(n)) : "the motion";   // "the peace of the Reach", never "the the" 
         Speeches.Give(w, _senate, m, actor, _side, name);
     }
 }
@@ -366,6 +375,7 @@ public sealed class StandForConsulCommand : ICommand
         if (ElectionSystem.PledgedTo(w, house.Id) is { } pledged) return $"your seats are pledged to {w.House(pledged)?.Name ?? "another"}: take that back first";   // a pledge says they are counted for that nominee (ElectionSystem.PledgeSays)
         if (ElectionSystem.IsConsul(w, _offices, house.Id)) return "you hold the consulship";
         if (CaesarSystem.Enemy(w, house.Id)) return $"the house is an enemy of the Reach until year {w.Counter(CaesarSystem.EnemyKey(house.Id))}, and may not stand for consul";
+        if (SenateSystem.Censured(w, house.Id)) return $"the house is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and may not stand for consul";   // C-18
         if (!ElectionSystem.Eligible(w, _offices, house.Id) && TriumphSystem.ConsulAway(w, _offices, house.Id) is { } away) return away;   // the one who would stand commands away from the capital, and nothing else bars the house
         if (!ElectionSystem.Eligible(w, _offices, house.Id)) return OfficeSystem.Candidate(w, ElectionSystem.ConsulOffices(_offices).First(), house.Id, evenAway: true) == null ? $"no one of the house may stand: a consul must be {OfficeSystem.Wants(_offices, ElectionSystem.ConsulOffices(_offices).First(), w)}, and not barred from office" : "a consul may not stand again at the next election";
         return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Influence] = ElectionSystem.StandInfluence }) ? null : $"needs {ElectionSystem.StandInfluence} influence";
@@ -429,4 +439,65 @@ public sealed class ChairCommand : ICommand
         var w = ctx.World; var m = w.Motions.First(x => x.Id == _motionId);
         LadderSystem.Chair(w, w.Char(ActorId)!, m, _what, _senate.Describe(w, m));
     }
+}
+
+/// <summary>A bench's leader sets the bench's line on a motion (persona playtest, round 2, C-24): each member within two of nought votes
+/// it; the rest are named as likely to break it.</summary>
+public sealed class SetLineCommand : ICommand
+{
+    private readonly string _motionId; private readonly int _side; private readonly SenateSystem _senate;
+    public SetLineCommand(string actorId, string motionId, int side, SenateSystem senate) { ActorId = actorId; _motionId = motionId; _side = side; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"set line {_side} {_motionId}";
+    public string? Refusal(CommandContext ctx) => _senate.LineRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Motions.FirstOrDefault(x => x.Id == _motionId), _side);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.SetLine(ctx.World, ctx.World.Char(ActorId)!, ctx.World.Motions.First(x => x.Id == _motionId), _side);
+}
+
+/// <summary>A bench's leader expels a house that has voted against the line twice in five years (C-24).</summary>
+public sealed class ExpelFromBenchCommand : ICommand
+{
+    private readonly string _houseId;
+    public ExpelFromBenchCommand(string actorId, string houseId) { ActorId = actorId; _houseId = houseId; }
+    public string ActorId { get; }
+    public string Describe() => $"expel {_houseId}";
+    public string? Refusal(CommandContext ctx) => SenateSystem.ExpelRefusal(ctx.World, ctx.World.Char(ActorId), _houseId);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => SenateSystem.Expel(ctx.World, ctx.World.Char(ActorId)!, ctx.World.House(_houseId)!);
+}
+
+/// <summary>A bench's leader names the bench's nominee for consul among its houses (C-24).</summary>
+public sealed class NameNomineeCommand : ICommand
+{
+    private readonly string _houseId; private readonly SenateSystem _senate;
+    public NameNomineeCommand(string actorId, string houseId, SenateSystem senate) { ActorId = actorId; _houseId = houseId; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"name nominee {_houseId}";
+    public string? Refusal(CommandContext ctx) => _senate.NomineeRefusal(ctx.World, ctx.World.Char(ActorId), _houseId);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.NameNominee(ctx.World, ctx.World.Char(ActorId)!, ctx.World.House(_houseId)!);
+}
+
+/// <summary>A house under embargo pays the house that moved it to move its lifting (C-27).</summary>
+public sealed class BuyOffEmbargoCommand : ICommand
+{
+    private readonly SenateSystem _senate;
+    public BuyOffEmbargoCommand(string actorId, SenateSystem senate) { ActorId = actorId; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => "buy off the embargo";
+    public string? Refusal(CommandContext ctx) => _senate.BuyOffRefusal(ctx.World, ctx.World.Char(ActorId));
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.BuyOff(ctx.World, ctx.World.Char(ActorId)!);
+}
+
+/// <summary>A committee's chair holds a motion in its field over, or brings it on first (C-26).</summary>
+public sealed class CommitteeChairCommand : ICommand
+{
+    private readonly string _motionId, _what; private readonly SenateSystem _senate;
+    public CommitteeChairCommand(string actorId, string motionId, string what, SenateSystem senate) { ActorId = actorId; _motionId = motionId; _what = what; _senate = senate; }
+    public string ActorId { get; }
+    public string Describe() => $"committee {_what} {_motionId}";
+    public string? Refusal(CommandContext ctx) => _senate.CommitteeRefusal(ctx.World, ctx.World.Char(ActorId), ctx.World.Motions.FirstOrDefault(x => x.Id == _motionId), _what);
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx) => _senate.CommitteeAct(ctx.World, ctx.World.Char(ActorId)!, ctx.World.Motions.First(x => x.Id == _motionId), _what);
 }

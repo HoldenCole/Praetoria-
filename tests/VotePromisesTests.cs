@@ -91,8 +91,22 @@ public partial class VotePromisesTests
     private static void Session(G g) { g.W.Turn++; g.Senate.Tick(g.W); }
     /// <summary>A house leans hard against a motion: the other benches have whipped it, and a nudge of two would not bring it over.</summary>
     private static void HardAgainst(G g, Motion m, House h, int to = -6) { Leans(g, m, h, to); Assert.True(to + WealthSystem.FavourLeanBy < 0, "a nudge alone would carry it"); }
-    /// <summary>A house leans this way on a motion, whatever moved it there.</summary>
-    private static void Leans(G g, Motion m, House h, int to) { m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id); Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id)); }
+    /// <summary>A house's own reasons on a motion (its bench's platform counted, its leader not) brought to <paramref name="to"/>: within one of
+    /// nought, a member of a bench follows its leader (persona playtest, round 2, C-02).</summary>
+    private static void OwnAt(G g, Motion m, House h, int to)
+    {
+        int own = g.Senate.RawLean(g.W, m, h.Id) + (FactionSystem.Of(g.W, h.Id) is { } f && m.TargetId != h.Id && Content.Motions.Def(m.Kind) is { } d ? SenateSystem.PlatformLean(f, d) : 0);
+        m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - own;
+    }
+    /// <summary>A house leans this way on a motion, whatever moved it there.
+    /// A member of a bench whose own reasons are within one of nought follows its leader (persona playtest, round 2, C-02), so a lean the
+    /// lobby cannot bring it to, near nought, is one only a house on no bench has: it is taken off its bench for the test.</summary>
+    private static void Leans(G g, Motion m, House h, int to)
+    {
+        for (int i = 0; i < 4 && g.Senate.Lean(g.W, m, h.Id) != to; i++) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id);
+        if (g.Senate.Lean(g.W, m, h.Id) != to && FactionSystem.Of(g.W, h.Id) is { } f && f.LeaderHouseId != h.Id) { f.Members.Remove(h.Id); m.Lobby[h.Id] += to - g.Senate.Lean(g.W, m, h.Id); }
+        Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id));
+    }
 
     /// <summary>The report as the event engine gathers it, with the one it casts in the part.</summary>
     private static (FiredEvent fired, Character cast) Report(G g, string eventId, string role)
@@ -684,6 +698,7 @@ public partial class VotePromisesTests
     {
         var g = Start(); var m = IMove(g); var quiet = Takers(g, m, comesOut: false); Assert.True(quiet.Count >= 2, "two houses whose purse stays hidden");
         var near = quiet[0]; var far = quiet[1];
+        foreach (var f in g.W.Factions) { f.Members.Remove(near.Id); f.Members.Remove(far.Id); }   // on no bench: what the purse buys is the house's own vote, not a member's that follows its leader near nought (round 2, C-02)
         Leans(g, m, near, -2); Leans(g, m, far, -6);   // one a little against, one hard against
         Assert.True(g.Do(new LobbyCommand(g.Me.Id, m.Id, near.Id, 1, bribe: true))); Assert.True(g.Do(new LobbyCommand(g.Me.Id, m.Id, far.Id, 1, bribe: true)));
         Assert.Equal(-2 + SenateSystem.BribeWeight, g.Senate.Lean(g.W, m, near.Id)); Assert.Equal(-6 + SenateSystem.BribeWeight, g.Senate.Lean(g.W, m, far.Id));
@@ -703,6 +718,7 @@ public partial class VotePromisesTests
         g.W.Factions.Add(new Faction { Id = "test_bench", Name = "the Test Bench", LeaderHouseId = leader.Id, Members = { leader.Id, member.Id } });
         g.W.Relationship(g.HeadOf(leader).Id, g.Me.Id).Disposition = 0; levy.Lobby.Remove(leader.Id);
         int lead = g.Senate.Lean(g.W, levy, leader.Id);
+        levy.Lobby[member.Id] = levy.Lobby.GetValueOrDefault(member.Id) - g.Senate.RawLean(g.W, levy, member.Id);   // its own reasons at nought, so it follows its leader (round 2, C-02)
         Assert.True(g.Do(new LobbyCommand(g.Me.Id, levy.Id, leader.Id, 1)));
         Assert.Equal(lead + SenateSystem.LobbyWeight, g.Senate.Lean(g.W, levy, leader.Id));
         Assert.Contains(g.Senate.Why(g.W, levy, member.Id), x => x.why == "its leader has been lobbied" && x.by == SenateSystem.LobbyWeight / 2);   // its bench by half as much
@@ -1540,6 +1556,7 @@ public partial class VotePromisesTests
         var purse = LadderSystem.CommitteeMembers(g.W, LadderSystem.Purse).Select(x => x.Id).ToHashSet();
         var member = LadderSystem.CommitteeMembers(g.W, LadderSystem.Purse).First(x => x.Id != g.Mine.Id && (FactionSystem.Of(g.W, x.Id) is not { } b || (b.LeaderHouseId != x.Id && !purse.Contains(b.LeaderHouseId))));
         var levy = IMove(g); Only(g, levy); var levy2 = IMove(h); Only(h, levy2);
+        foreach (var f in g.W.Factions.Concat(h.W.Factions)) f.Members.Remove(member.Id);   // on no bench, so that the two points are all that part the two worlds: a member near nought follows its leader (round 2, C-02)
         Assert.Contains(g.Senate.Why(g.W, levy, member.Id), x => x.why == "your standing on its committee" && x.by == 2);
         Leans(g, levy, member, 1); levy2.Lobby[member.Id] = levy.Lobby[member.Id]; Assert.Equal(-1, h.Senate.Lean(h.W, levy2, member.Id));   // the same house, two points apart
         Session(g); Session(h);
@@ -1648,8 +1665,10 @@ public partial class VotePromisesTests
         var (g0, _, members0, m0) = AtTheTable(choice); var member0 = members0[0];
         IVote(g0, m0, 1);
         Assert.Equal(FactionSystem.Discipline, By(g0, m0, member0, $"{g0.Mine.Name}, who leads")); Assert.Equal(FactionSystem.FollowedBy, By(g0, m0, member0, because));   // the whip count's reason
-        Leans(g0, m0, member0, 1);   // for it, by the one the table gave: without it the house would sit it out
-        g0.W.WorldFlags.Remove(choice == "a_dinner" ? FactionSystem.FedFlag : FactionSystem.WhippedFlag); Assert.Equal(0, g0.Senate.Lean(g0.W, m0, member0.Id));
+        // for it, by the table: its own reasons are two against, and the table widens by one how far from nought a member follows its
+        // leader (round 2, C-02), so it follows; without the table it does not follow, and votes its own reasons, against
+        Leans(g0, m0, member0, 1);
+        g0.W.WorldFlags.Remove(choice == "a_dinner" ? FactionSystem.FedFlag : FactionSystem.WhippedFlag); Assert.Equal(-2, g0.Senate.Lean(g0.W, m0, member0.Id));
         g0.W.WorldFlags.Add(choice == "a_dinner" ? FactionSystem.FedFlag : FactionSystem.WhippedFlag);
         var g = Reload(g0); var m = g.W.Motions.First(x => x.Id == m0.Id); var member = g.W.House(member0.Id)!;   // a save and a load before the count
         int forecast = g.Senate.Stance(g.W, m, member.Id); Assert.Equal(1, forecast);
@@ -1698,10 +1717,12 @@ public partial class VotePromisesTests
         g.Senate.Tick(g.W); Assert.False(mine.Resolved);   // the year's own session: nothing of yours to count, and the bench still remembers
         Assert.Equal(-FactionSystem.WhipRemembered, By(g, mine, other, "it remembers that you voted against the Test Bench"));
         g = Reload(g); mine = g.W.Motions.First(x => x.Id == mine.Id); other = g.W.House(other.Id)!; leader = g.W.House(leader.Id)!;   // a save and a load before the count
-        Leans(g, mine, leader, 1); Leans(g, mine, other, 0); int forecast = g.Senate.Stance(g.W, mine, other.Id);   // the leader is for your motion still, so voting for it breaks no whip
+        // the leader is for your motion still, so voting for it breaks no whip; the house's own reasons, the memory counted, are two against,
+        // more than one from nought, so it does not follow its leader (round 2, C-02); without the memory they are within one, and it follows
+        Leans(g, mine, leader, 1); Leans(g, mine, other, -2); int forecast = g.Senate.Stance(g.W, mine, other.Id);
         g.W.WorldCounters.Remove(FactionSystem.WhipKey(bench.Id)); Assert.True(g.Senate.Lean(g.W, mine, other.Id) > 0); g.W.WorldCounters[FactionSystem.WhipKey(bench.Id)] = FactionSystem.WhipActive;   // its own one, and what its leader remembers too
         Session(g);
-        Assert.Equal(forecast, mine.Votes[other.Id]); Assert.Equal(0, mine.Votes[other.Id]);   // it sat on its hands, where it would have voted for you
+        Assert.Equal(forecast, mine.Votes[other.Id]); Assert.Equal(-1, mine.Votes[other.Id]);   // it voted against you, where it would have voted for you
         Assert.Equal(0, g.W.Counter(FactionSystem.WhipKey(bench.Id)));   // and it is forgotten after that count
         g.W.WorldCounters.Remove($"motion_cd:{g.Mine.Id}:levy:"); var later = IMove(g); Only(g, later); Assert.Equal(0, By(g, later, other, "it remembers"));
     }
@@ -1911,11 +1932,12 @@ public partial class VotePromisesTests
         var (g, leader, bench, censure) = Aisle((g, m, b) =>
         {
             stands = b.Members.Where(id => id != b.LeaderHouseId).Select(id => g.W.House(id)!).OrderBy(h => h.Id, StringComparer.Ordinal).First();
-            g.W.Relationship(g.HeadOf(stands).Id, g.Me.Id).Disposition = 40; Leans(g, m, stands, -1);   // it stands with your house, and that is a reason of its own
+            foreach (var id in b.Members.Where(id => id != b.LeaderHouseId && id != stands.Id)) OwnAt(g, m, g.W.House(id)!, 0);   // the rest have no reasons of their own: they follow (round 2, C-02)
+            g.W.Relationship(g.HeadOf(stands).Id, g.Me.Id).Disposition = 40; Leans(g, m, stands, -3);   // it stands with your house, and that is a reason of its own, more than one from nought, so it does not follow its leader (round 2, C-02)
         });
         Assert.True(g.W.HasFlag(SenateSystem.AgainstMeFlag)); var report = ReportOf(g, "across_the_aisle"); Answer(g, report, "face_them");
-        foreach (var id in bench.Members.Where(id => id != leader.Id)) Assert.Equal(FactionSystem.Discipline, By(g, censure, g.W.House(id)!, $"it follows {leader.Name}, who leads {bench.Name}"));
-        Assert.Equal(-2, By(g, censure, stands!, "it stands with"));
+        foreach (var id in bench.Members.Where(id => id != leader.Id && id != stands!.Id)) Assert.Equal(FactionSystem.Discipline, By(g, censure, g.W.House(id)!, $"it follows {leader.Name}, who leads {bench.Name}"));
+        Assert.Equal(-2, By(g, censure, stands!, "it stands with")); Assert.Equal(0, By(g, censure, stands!, $"it follows {leader.Name}"));   // its reason is its own: it does not follow (round 2, C-02)
         var stances = bench.Members.ToDictionary(id => id, id => g.Senate.Stance(g.W, censure, id)); Session(g);
         foreach (var id in bench.Members) Assert.Equal(stances[id], censure.Votes[id]);   // as the whip count showed them
         Assert.Equal(1, censure.Votes[leader.Id]); Assert.Equal(-1, censure.Votes[stands!.Id]);
@@ -1953,7 +1975,7 @@ public partial class VotePromisesTests
     [Fact]
     public void AcrossTheAisle_SplitTheBench_IsClosedWithItsReason_WhenNoHouseOfTheBenchWouldVoteForIt()
     {
-        var (g, _, bench, censure) = Aisle((g, m, b) => { foreach (var id in b.Members.Where(id => id != b.LeaderHouseId)) Leans(g, m, g.W.House(id)!, -1); });
+        var (g, _, bench, censure) = Aisle((g, m, b) => { foreach (var id in b.Members.Where(id => id != b.LeaderHouseId)) Leans(g, m, g.W.House(id)!, -3); });   // reasons of their own, more than one from nought: they do not follow the leader (round 2, C-02)
         Assert.True(g.W.HasFlag(SenateSystem.AgainstMeFlag)); Assert.False(g.W.HasFlag(VoteMarks.SplittableFlag)); g.Me.Skills["intrigue"] = 3;
         var f = ReportOf(g, "across_the_aisle"); var engine = new EventEngine(Content, WorldBuilder.RngFor(g.W)); Assert.False(engine.IsChoiceAvailable(f, g.W, "split_the_bench"));
         var why = ChoiceStakes.Unmet(f.Def.Choice("split_the_bench")!, new EvalContext(g.W, f.Binding, WorldBuilder.RngFor(g.W), Content));

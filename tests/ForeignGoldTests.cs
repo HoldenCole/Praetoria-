@@ -29,6 +29,9 @@ public class ForeignGoldTests
         public void SetLeans(Motion m, params (House h, int to)[] leans)
         {
             for (int i = 0; i < 6 && leans.Any(x => S.Lean(W, m, x.h.Id) != x.to); i++) foreach (var (h, to) in leans) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - S.Lean(W, m, h.Id);
+            // a member whose own reasons are within one of nought follows its leader (persona playtest, round 2, C-02): a lean near nought the
+            // lobby cannot bring it to is one only a house on no bench has, so it is taken off its bench for the test
+            foreach (var (h, to) in leans) if (S.Lean(W, m, h.Id) != to && FactionSystem.Of(W, h.Id) is { } f && f.LeaderHouseId != h.Id) { f.Members.Remove(h.Id); m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - S.Lean(W, m, h.Id); }
             foreach (var (h, to) in leans) Assert.Equal(to, S.Lean(W, m, h.Id));
         }
         /// <summary>The Senate counts the motion now.</summary>

@@ -213,8 +213,8 @@ public static class ReportFacts
         if (content.Policies.Law(m.LawId) is not { } law || law.Option(m.LawOption) is not { } opt) return "";
         string who = SenateSystem.PetitionEstate(m) is { } e ? SenateActs.InASentence(content.Policies.Estate(e)?.Name ?? e) + " petitioned for it" : w.House(m.ProposerHouseId) is { } h ? h.Name + " moved it" : "";
         string said = m.Resolved
-            ? $"The Act, carried in year {m.ResolvedTurn} by {m.ForWeight} to {m.AgainstWeight}: {SenateActs.InASentence(law.Name)}, now {Counted.Lower(opt.Name)} throughout the Reach."
-            : $"Before the Senate since year {m.ProposedTurn}: an Act on {SenateActs.InASentence(law.Name)}, to be {Counted.Lower(opt.Name)} throughout the Reach.";
+            ? $"The Act, carried in year {m.ResolvedTurn} by {m.ForWeight} to {m.AgainstWeight}: {SenateActs.InASentence(law.Name)}, now {Counted.Lower(opt.Name)}{SenateSystem.Throughout(opt.Name)}."
+            : $"Before the Senate since year {m.ProposedTurn}: an Act on {SenateActs.InASentence(law.Name)}, to be {Counted.Lower(opt.Name)}{SenateSystem.Throughout(opt.Name)}.";
         string yours = !m.Resolved || !m.Votes.TryGetValue(mine, out int v) ? "" : v > 0 ? "your house voted for it" : v < 0 ? "your house voted against it" : "your house abstained";
         if (who.Length > 0) who = char.ToUpperInvariant(who[0]) + who[1..];
         return said + (who.Length > 0 && yours.Length > 0 ? $" {who}, and {yours}." : who.Length > 0 ? $" {who}." : yours.Length > 0 ? $" {char.ToUpperInvariant(yours[0])}{yours[1..]}." : "");

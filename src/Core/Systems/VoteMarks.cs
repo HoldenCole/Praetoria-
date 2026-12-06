@@ -99,6 +99,8 @@ public static partial class VoteMarks
     /// player's bench and patron as the chamber stands (<see cref="AgainstYourOwn"/>). A world no controller has claimed says nothing more.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SenateSystem> Senates = new();
     public static void Use(World w, SenateSystem senate) => Senates.AddOrUpdate(w, senate);
+    /// <summary>This world's Senate, if a controller has claimed it.</summary>
+    public static SenateSystem? SenateOf(World w) => Senates.TryGetValue(w, out var s) ? s : null;
     /// <summary>What keeping a word on this motion, on this side, would cost the player besides the word itself, said when it is given: the
     /// vote is declared, so at the count it is a vote the player cast. Against the line of the player's bench as its leader stands now
     /// (SenateSystem.LeaderStance), it breaks the whip (FactionSystem.BreakWhip: the leader's regard, the tie, and the bench's lean at the
@@ -108,7 +110,7 @@ public static partial class VoteMarks
     {
         if (!Senates.TryGetValue(w, out var senate) || side == 0) return "";
         var said = new List<string>();
-        if (m.TargetId != mine && FactionSystem.Of(w, mine) is { } bench && bench.LeaderHouseId != mine && senate.LeaderStance(w, m, bench) is var line && line != 0 && line == -side)
+        if (m.TargetId != mine && FactionSystem.Of(w, mine) is { } bench && bench.LeaderHouseId != mine && senate.BenchLine(w, m, bench) is var line && line != 0 && line == -side)
             said.Add($"{w.House(bench.LeaderHouseId)?.Name ?? "the house that leads it"}, which leads {bench.Name}, is {(line > 0 ? "for" : "against")} the motion as things stand, so your vote is against your bench, and at the count {Head(w, bench.LeaderHouseId)?.Name ?? "its head"} thinks {FactionSystem.BreakWhipDisposition} the worse of you, your tie to the bench is weaker by {FactionSystem.BreakWhipAffinity}, and every house of it leans {FactionSystem.WhipRemembered} against your next motion at its count");
         if (senate.PatronWish(w, m, mine) is var wish && wish != 0 && wish == -side && w.House(mine) is { } me && w.House(me.PatronId) is { } patron)
             said.Add($"your patron, {patron.Name}, wants it {(wish > 0 ? "carried" : "thrown out")}, and its head thinks {-SenateSystem.DefyRegard} the worse of you for that vote");

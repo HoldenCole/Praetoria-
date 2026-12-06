@@ -46,7 +46,7 @@ public static partial class LadderSystem
     }
 
     /// <summary>Put a motion off by a year. Whoever moved it thinks the worse of the one who did it; whoever it was aimed at, the better.</summary>
-    private static void HoldOver(World w, Motion m, House? by)
+    internal static void HoldOver(World w, Motion m, House? by)
     {
         m.HeldOver = true; m.ProposedTurn++; Bump(w, HeldCounter);
         Shift(w, w.House(m.ProposerHouseId), by, HeldRegard, RegardBook.Chair);

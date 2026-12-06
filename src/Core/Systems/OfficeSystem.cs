@@ -67,8 +67,10 @@ public static class OfficeSystem
     {
         var mine = w.Protagonist?.HouseId;
         var old = Holding(w, def.Id);
+        // a commission carried that undoes the player's own: the player is told (persona playtest, round 2, C-07)
+        if (old != null && old.HouseId == mine && houseId != mine) w.Tell("warn", $"The Senate commissions {w.House(houseId)?.Name ?? "another house"} as {def.Name}, and that undoes yours: {w.Char(old.CharacterId)?.Name ?? "your holder"} is relieved of the office{(w.Turn - old.SinceTurn < 1 ? ", held for less than a year, and not counted as held" : "")}.", "senate:offices", houseId);
         if (old != null) Strip(w, def, "the Senate commissions another", false);
-        w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = who.Id, SinceTurn = w.Turn });
+        w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = who.Id, SinceTurn = w.Turn, FirstHeld = !who.Flags.Contains(AmbitionSystem.HeldPrefix + def.Id) });
         var house = w.House(houseId); if (house != null) LegitimacyBook.Move(w, house, GrantLegitimacy, LegitimacyBook.Offices, "An office granted: " + def.Name);
         who.Flags.Add("office:" + def.Id); who.Flags.Add(AmbitionSystem.HeldPrefix + def.Id);   // kept when the office is gone: the ladder of an ambition counts it (C-16)
         if (def.CommandsFleets && ConsulSystem.FleetHouse(w) == null) foreach (var f in w.Fleets.Values.Where(f => f.Office)) f.OwnerId = houseId;   // not while a consul commands them (D-01)
@@ -83,6 +85,7 @@ public static class OfficeSystem
         var mine = w.Protagonist?.HouseId; var h = Holding(w, def.Id); if (h == null) return;
         w.Offices.Remove(h);
         var house = w.House(h.HouseId); var who = w.Char(h.CharacterId); who?.Flags.Remove("office:" + def.Id);
+        if (h.FirstHeld && w.Turn - h.SinceTurn < 1) who?.Flags.Remove(AmbitionSystem.HeldPrefix + def.Id);   // held less than a year: not counted to an ambition (C-07)
         if (house != null) LegitimacyBook.Move(w, house, -(treason ? TreasonLegitimacy : GrantLegitimacy), LegitimacyBook.Offices, (treason ? "An office taken away for treason: " : "An office lost: ") + def.Name);
         if (def.CommandsFleets) { var back = FleetsDefaultOwner(w); foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == h.HouseId)) f.OwnerId = back ?? f.OwnerId; }
         if (h.HouseId == mine) { w.WorldFlags.Add("office_lost"); if (treason) w.WorldFlags.Add("treason"); }
@@ -146,7 +149,8 @@ public static class OfficeSystem
         var house = w.House(houseId); var head = house != null ? Economy.HeadOf(w, house) : null; if (head == null) return;
         foreach (var def in offices.Defs)
         {
-            var h = Holding(w, def.Id); if (h?.HouseId == houseId) continue;
+            var h = Holding(w, def.Id); if (h?.HouseId == houseId && h.CharacterId == head.Id) continue;
+            if (h?.HouseId == houseId) { w.Char(h.CharacterId)?.Flags.Remove("office:" + def.Id); h.CharacterId = head.Id; h.SinceTurn = w.Turn; head.Flags.Add("office:" + def.Id); continue; }   // the living Emperor, never the dead one (persona playtest, round 2, C-16)
             if (h != null) { w.Offices.Remove(h); w.Char(h.CharacterId)?.Flags.Remove("office:" + def.Id); }
             w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = head.Id, SinceTurn = w.Turn });
             head.Flags.Add("office:" + def.Id);

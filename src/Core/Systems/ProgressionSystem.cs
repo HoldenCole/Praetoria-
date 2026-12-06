@@ -141,7 +141,7 @@ public sealed class ProgressionSystem
         if (!PolitySystem.InReach(w, h.Id)) return "a house that has left the Reach does not petition its Senate";
         if (PetitionOf(w, h.Id) is { } asked) return $"the house's petition is before the Senate already: it is voted at the end of {(asked.ProposedTurn < w.Turn ? "this" : "next")} year";
         if (w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id)) return "the house has a motion before the Senate already: one at a time";
-        if (SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize) return "the docket is full this session: the Senate hears two matters at a time";
+        if (SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize) return $"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end";   // as the chamber says it (persona playtest, round 2, C-08)
         int wait = w.Counter(AskedKey(h.Id, next.Id)) - w.Turn;
         return wait > 0 ? $"the Senate has heard the house on this lately: it may ask again in {Counted.Years(wait)}" : null;
     }
@@ -177,7 +177,7 @@ public sealed class ProgressionSystem
         var next = NextTitle(w, h.Id)!;
         if (Voted(next))
         {
-            var m = Senate!.Add(w, h.Id, PetitionKind, h.Id, titleId: next.Id); m.Votes[h.Id] = 1;
+            var m = Senate!.Add(w, h.Id, PetitionKind, h.Id, titleId: next.Id); SenateSystem.Declare(w, m, h.Id, 1);
             w.WorldCounters[AskedKey(h.Id, next.Id)] = w.Turn + AskAgainYears;   // turned away, it may ask again sooner than the chamber's ten years
             int times = w.Counter("petitioned:" + h.Id + ":" + next.Id) + 1; w.WorldCounters["petitioned:" + h.Id + ":" + next.Id] = times;
             if (w.Protagonist != null && h.Id != w.Protagonist.HouseId)   // turned away before, it is said to ask again, and how often (wish 7)

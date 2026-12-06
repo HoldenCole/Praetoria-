@@ -140,10 +140,16 @@ public class PersonaWordsTests
     [Fact]
     public void A4_An_Act_before_the_Senate_is_named()
     {
+        // the report "An Act Before the Senate" is retired: it sold for 1 influence what the chamber shows free (persona playtest, round 2,
+        // C-12). The open Act is named on the chamber's own card, by its description, and the report of one carried names it as before
         var w = NewWorld(); w.Turn = 5; var other = Other(w);
-        Act(w, "letters_of_marque", "sanctioned", other.Id, resolved: false);
-        string facts = ReportFacts.For(w, Content.Events.First(e => e.Id == "an_act_before_the_senate"), Content);
-        Assert.Equal($"Before the Senate since year {w.Turn - 1}: an Act on Letters of Marque, to be sanctioned throughout the Reach. {other.Name} moved it.", facts);
+        Assert.DoesNotContain(Content.Events, e => e.Id == "an_act_before_the_senate");
+        Act(w, "letters_of_marque", "sanctioned", other.Id, resolved: true);
+        string facts = ReportFacts.For(w, Content.Events.First(e => e.Id == "the_act_carries"), Content);
+        Assert.Contains("Letters of Marque, now sanctioned throughout the Reach.", facts);
+        // and an option that names the Reach is not said "throughout the Reach" twice
+        Assert.Equal("", SenateSystem.Throughout("Citizenship for the whole Reach"));
+        Assert.Equal(" throughout the Reach", SenateSystem.Throughout("Sanctioned"));
     }
 
     [Fact]

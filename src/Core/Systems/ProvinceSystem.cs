@@ -225,7 +225,7 @@ public static class ProvinceSystem
                 w.WorldFlags.Add(with ? "obliged_overlord" : "defied_overlord");
                 // what the Senate window said it would do, told as it is done
                 w.Tell(with ? "good" : "warn", with ? $"You voted as {over.Name}, which you hold a province under, wished: its head thinks {oblige:+0;−0;0} of you{(was > now ? ", and one of your votes against it is forgotten" : "")}."
-                    : $"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks {defy:+0;−0;0} of you. You have voted against it {Counted.Times(now)}: at {cat.Provinces.Defiances}, if it is at least your match in arms and at peace, it asks for the province back.", "houses", over.Id);
+                    : $"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks {defy:+0;−0;0} of you. {BackRule(now, cat.Provinces.Defiances)}", "houses", over.Id);
                 w.Log(with ? $"{under.Name} votes as {over.Name}, which it holds a province under, wished. It is noted." : $"{under.Name} votes against {over.Name}, which it holds a province under. It is noted.");
             }
         }
@@ -587,6 +587,27 @@ public static class ProvinceSystem
     }
 
     public const string LevyPrefix = "levy_";
+    /// <summary>Why a levy goes home at this year's end, or null while it stays: its province is gone, its world is no longer its
+    /// house's, the war is over, or the dues that raised it are not owed.</summary>
+    public static string? GoesHome(World w, HoldingCatalog cat, Fleet f)
+    {
+        if (!f.Id.StartsWith(LevyPrefix, StringComparison.Ordinal)) return null;
+        var (hid, idx) = Parse(f.Id[LevyPrefix.Length..]); var planet = w.Holding(hid);
+        if (planet == null || idx <= 0 || idx >= planet.Provinces.Count) return "their province is no more";
+        if (f.OwnerId != planet.OwnerId) return "the world they were raised on is no longer yours";
+        if (!w.EnemiesOf(planet.OwnerId).Any()) return WarOverWhy;
+        return Dues(w, cat, planet, idx).IsEmpty() ? LevyDuesWhy(w) : null;
+    }
+    /// <summary>A house's arms as a demand weighs them: its hulls in commission, without the levies that go home this year's end (persona
+    /// playtest, round 2, C-11: "at least your match in arms" over the line "House Teague has 0 hulls to your 1": a levy sent home at peace
+    /// was counted when it asked).</summary>
+    public static int Arms(World w, HoldingCatalog cat, string houseId) =>
+        FleetSystem.StrengthOf(w, houseId) - w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.LaidUp && GoesHome(w, cat, f) != null).Sum(f => f.Strength);
+    /// <summary>The rule a defiance in the Senate counts toward, and the other road by which a province is asked back, so the player is not
+    /// told one trigger and met with another (C-11: "asks for a province back at 2 votes against it; I had voted against it 0 times").</summary>
+    public static string BackRule(int defied, int bears) =>
+        $"You have voted against it {Counted.Times(defied)} on what touched it: at {bears}, if it is at least your match in arms and at peace, it asks for the province back. "
+        + "A house at least your match in arms and at peace may also ask for a province for itself with no cause, now and then.";
     /// <summary>When the player's levies last stood down, and how many hulls went home: the Military window says so (B-03).</summary>
     public const string LevyHomeKey = "levies_home_turn", LevyHomeHullsKey = "levies_home_hulls";
     /// <summary>Why a levy owes nothing now: the Senate's Act on the levy carried this year, when one was; else its dues are done.</summary>
@@ -707,7 +728,7 @@ public static class ProvinceSystem
                 {
                     string holder = HolderOf(h, i); if (holder == owner.Id) continue;
                     int defied = w.Counter(DefiedKey(owner.Id, holder)); bool provoked = h.Provinces[i].Withheld || defied >= rules.Defiances;
-                    if (!provoked || FleetSystem.StrengthOf(w, owner.Id) < FleetSystem.StrengthOf(w, holder) || DemandRefusal(w, cat, owner, h, i, owner.Id, false) != null) continue;
+                    if (!provoked || Arms(w, cat, owner.Id) < Arms(w, cat, holder) || DemandRefusal(w, cat, owner, h, i, owner.Id, false) != null) continue;
                     string why = h.Provinces[i].Withheld ? "you are withholding the dues the province owes it" : $"you have voted against it in the Senate {Counted.Times(defied)} on what touched it, and it bears {rules.Defiances - 1}";
                     w.WorldCounters.Remove(DefiedKey(owner.Id, holder)); Demand(w, cat, owner, h, i, owner.Id, why); changed = true; break;
                 }
@@ -715,11 +736,11 @@ public static class ProvinceSystem
             if (Hash(h.Id + ":province:" + w.Turn) % (uint)rules.NpcProvinceYears == 0 && !w.EnemiesOf(owner.Id).Any())
                 for (int i = 1; i < h.Provinces.Count; i++)
                 {
-                    string holder = HolderOf(h, i); if (holder == owner.Id || FleetSystem.StrengthOf(w, owner.Id) < FleetSystem.StrengthOf(w, holder)) continue;
+                    string holder = HolderOf(h, i); if (holder == owner.Id || Arms(w, cat, owner.Id) < Arms(w, cat, holder)) continue;
                     if (DemandRefusal(w, cat, owner, h, i, owner.Id, false) == null) { Demand(w, cat, owner, h, i, owner.Id, "you have given it no cause: it is at peace, it is at least your match in arms, and it wants the province for itself"); changed = true; break; }
                 }
             // and the leader over a rival asks it to make way for the stronger of the houses under it
-            if (Hash(h.Id + ":world:" + w.Turn) % (uint)rules.NpcWorldYears == 0 && Over(w, h) is { } over && over.Id != me && !w.EnemiesOf(over.Id).Any() && FleetSystem.StrengthOf(w, over.Id) >= FleetSystem.StrengthOf(w, owner.Id))
+            if (Hash(h.Id + ":world:" + w.Turn) % (uint)rules.NpcWorldYears == 0 && Over(w, h) is { } over && over.Id != me && !w.EnemiesOf(over.Id).Any() && Arms(w, cat, over.Id) >= Arms(w, cat, owner.Id))
             {
                 string? to = Enumerable.Range(1, h.Provinces.Count - 1).Select(i => HolderOf(h, i)).Where(x => x != owner.Id).Distinct().OrderByDescending(x => FleetSystem.StrengthOf(w, x)).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault();
                 if (to != null && DemandRefusal(w, cat, over, h, 0, to, false) == null) { Demand(w, cat, over, h, 0, to, $"it stands over you, and would have the stronger house, {w.House(to)?.Name ?? to}, hold the world"); changed = true; }
@@ -733,10 +754,9 @@ public static class ProvinceSystem
         foreach (var f in w.Fleets.Values.Where(f => f.Id.StartsWith(LevyPrefix, StringComparison.Ordinal)).ToList())
         {
             var (hid, idx) = Parse(f.Id[LevyPrefix.Length..]); var planet = w.Holding(hid);
-            bool gone = planet == null || idx <= 0 || idx >= planet.Provinces.Count, lost = !gone && f.OwnerId != planet!.OwnerId, peace = !gone && !lost && !w.EnemiesOf(planet!.OwnerId).Any();
-            if (gone || lost || peace || Dues(w, cat, planet!, idx).IsEmpty())
+            if (GoesHome(w, cat, f) is { } why)
             {
-                if (f.OwnerId == me) home.Add((f.Strength, gone ? "their province is no more" : lost ? "the world they were raised on is no longer yours" : peace ? warOver : LevyDuesWhy(w)));
+                if (f.OwnerId == me) home.Add((f.Strength, why == WarOverWhy ? warOver : why));   // the war that ended named (H-19)
                 w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1; if (planet != null && idx > 0 && idx < planet.Provinces.Count) planet.Provinces[idx].Levied = false;
             }
         }

@@ -134,7 +134,16 @@ public sealed record MotionCard(string Id, string KindId, string KindName, strin
   public int Year { get; init; }
   /// <summary>The roll call of a motion decided (C-04): each house, its seats, its vote and what lay behind it for your house. Empty for
   /// a motion open, struck by a veto, or decided before the roll was kept.</summary>
-  public IReadOnlyList<RollLine> Roll { get; init; } = Array.Empty<RollLine>(); }
+  public IReadOnlyList<RollLine> Roll { get; init; } = Array.Empty<RollLine>();
+  /// <summary>How your house stands, where your head declared it: "Your house: against, declared" (persona playtest, round 2, C-01), or "".</summary>
+  public string DeclaredSays { get; init; } = "";
+  /// <summary>The houses within one of turning, and their seats (C-02): "Within one of turning: House A, House B (41 seats)." An open motion only.</summary>
+  public string Waverers { get; init; } = "";
+  /// <summary>The way your whips lean a house on it (C-23): your declared vote, or against a motion aimed at your house, or the way your house
+  /// is counted if you say nothing; never the motion's own side.</summary>
+  public int WhipSide { get; init; } = 1;
+  /// <summary>Why it was withdrawn before the count, its subject gone (C-13), or "".</summary>
+  public string Withdrawn { get; init; } = ""; }
 /// <summary>One house in a roll call: its seats when counted, its vote (+1 for, −1 against, 0 abstained) and the mark for your house
 /// ("kept", "broke", "whipped", "bought", "struck", "owed", "traded", or "") with the mark said in words.</summary>
 public sealed record RollLine(string HouseId, string HouseName, string Accent, int Seats, int Vote, string Mark, string MarkSays, string? Bench, bool Mine);
@@ -470,12 +479,12 @@ public static class CourtProjection
                 bool voted = prog.Voted(next);
                 paths.Add(new PathOption("petition", voted || !w.IsImperium ? "Petition the Senate" : "Petition the throne", voted ? "By merit: the petition goes before the Senate, which votes on it at the end of next year. The house rises only if it is carried. It gives no legitimacy." : "By merit: granted to a house thought to deserve it. It gives no legitimacy.", pt)
                 {
-                    Cost = "2 influence of this year's", Refusal = pt ? null : Why(prog.PetitionRefusal(w, p.Id), false, "2 influence of this year's"),
+                    Cost = "2 influence", Refusal = pt ? null : Why(prog.PetitionRefusal(w, p.Id), false, "2 influence"),
                     Confirm = voted ? $"The house's petition for the rank of {rung} goes before the Senate. It is voted at the end of next year like any motion: the houses may be lobbied until then, and the house rises only if it is carried. Thrown out, the house may ask again in {Counted.Years(ProgressionSystem.AskAgainYears - 1)} after the vote. Its legitimacy stays as it is either way."
                         : $"The house is granted the rank of {rung}. Its legitimacy stays as it is. One rung a year."
                 });
                 paths.Add(new PathOption("claim", "Press a claim", "By a claim the house holds: it launders the rise, and leaves a trail.", cl)
-                { Cost = "1 influence of this year's, 2 agents", Refusal = cl ? null : Why(prog.ClaimRefusal(w, p.Id), false, "1 influence of this year's and 2 agents"), Confirm = $"The house presses its claim and takes the rank of {rung} (+12 legitimacy). The claim is spent, and the way it was pressed leaves a trail. One rung a year." });
+                { Cost = "1 influence, 2 agents", Refusal = cl ? null : Why(prog.ClaimRefusal(w, p.Id), false, "1 influence and 2 agents"), Confirm = $"The house presses its claim and takes the rank of {rung} (+12 legitimacy). The claim is spent, and the way it was pressed leaves a trail. One rung a year." });
             }
             var honors = new HonorSystem(content.Honors).Held(p).Select(h => h.Name).ToList();
             var laws = SetSuccessionLawCommand.Laws.Select(l => new Option(l, l, new SetSuccessionLawCommand(p.Id, l).CanExecute(ctx) ? null : (house.SuccessionLaw == l ? "current law" : "no influence"))).ToList();
@@ -757,11 +766,24 @@ public static class CourtProjection
     /// <summary>A head who thinks this ill of yours is counted among those who would band against a seizure.</summary>
     public const int SeizeFearAt = -10;
 
+    /// <summary>How a bench stands on a motion, in one phrase (persona playtest, round 2, C-14: "the Sword divided, 6 for and 0 against"):
+    /// for or against with two thirds of its seats; "divided" only when both sides are above nought; otherwise the side it has and the
+    /// seats standing aside: "the Sword: 6 for, 30 standing aside".</summary>
+    public static string BenchSays(string name, int forW, int againstW, int all)
+    {
+        int aside = all - forW - againstW;
+        if (forW * 3 >= all * 2) return $"{name} for, {forW} of {all} seats";
+        if (againstW * 3 >= all * 2) return $"{name} against, {againstW} of {all} seats";
+        if (forW + againstW == 0) return $"{name} abstain, {all} seats";
+        if (forW > 0 && againstW > 0) return $"{name} divided, {forW} for and {againstW} against of {all}";
+        return $"{name}: {(forW > 0 ? forW + " for" : againstW + " against")}, {aside} standing aside";
+    }
+
     /// <summary>The roll call of a motion decided (persona playtest, round 1, C-04): every house that was counted, the heaviest first, with
     /// its seats as counted, its vote and what lay behind it for your house.</summary>
     public static List<RollLine> RollOf(World w, Motion m, string mine)
     {
-        if (m.Vetoed || m.Seats.Count == 0) return new List<RollLine>();
+        if (m.Seats.Count == 0) return new List<RollLine>();   // a motion struck by a veto keeps the roll as it stood when struck (round 2, C-22)
         return m.Seats.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv =>
         {
             var h = w.House(kv.Key); string mark = m.Marks.GetValueOrDefault(kv.Key) ?? ""; bool me = kv.Key == mine;
@@ -785,7 +807,7 @@ public static class CourtProjection
     private static SenateCard BuildSenate(World w, Character p, House house, SenateSystem senate, CommandContext ctx, FleetSystem? fleets = null)
     {
         using var perf_ = Perf.Time("proj:BuildSenate");
-        int Side(Motion m) => m.Votes.GetValueOrDefault(house.Id) >= 0 ? 1 : -1;   // the way the whip button leans a house: the player's own stance (SenateScreen)
+        int Side(Motion m) => m.Open ? senate.WhipSide(w, m, house.Id) : 1;   // the way the whip button leans a house: the player's declared or leaned side, never the motion's (persona playtest, round 2, C-23)
         MotionCard Card(Motion m)
         {
             var def = senate.Motions.Def(m.Kind); var proposer = w.House(m.ProposerHouseId);
@@ -802,7 +824,8 @@ public static class CourtProjection
                 f, a, m.Votes.GetValueOrDefault(house.Id), m.ProposerHouseId == house.Id, againstMe, stances, SenateSystem.IsPetition(m),
                 m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null)
                 { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id), Narrow = m.Open && SenateSystem.Narrow(f, a), Decides = m.Open && senate.Decides(w, m, house.Id),
-                  Year = m.Open ? m.ProposedTurn : m.ResolvedTurn, Roll = m.Open ? Array.Empty<RollLine>() : RollOf(w, m, house.Id) };
+                  Year = m.Open ? m.ProposedTurn : m.ResolvedTurn, Roll = m.Open ? Array.Empty<RollLine>() : RollOf(w, m, house.Id),
+                  DeclaredSays = SenateSystem.DeclaredSays(m, house.Id), Waverers = m.Open ? senate.WaverersSays(w, m) : "", WhipSide = Side(m), Withdrawn = m.Withdrawn };
         }
         var docket = SenateSystem.Docket(w).Select(Card).ToList();
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();
@@ -815,6 +838,7 @@ public static class CourtProjection
                 : d.Target == "edict" ? EdictSystem.Annullable(w).Select(e => (Id: e.Id, Name: EdictSystem.Title(w, e))).ToList() : new List<(string Id, string Name)>();   // the edicts the Senate may strike down (docs/EDICTS.md)
             var commissionable = senate.Offices.Defs.Where(o => !o.Elected).ToList();
             if (d.Office) targets = targets.Where(x => commissionable.Any(o => OfficeSystem.Candidate(w, o, x.Id) != null)).ToList();   // only houses with someone of the rank
+            if (d.Interest == SenateSystem.LiftKind) targets = targets.Where(x => SenateSystem.Embargoed(w, x.Id)).ToList();   // only a house under embargo (C-27)
             if (d.Id == SenateSystem.RecallConsulKind) targets = targets.Where(x => w.House(x.Id) is { } th && ReachPeace.RecallRefusal(w, senate.Offices, th) == null).ToList();   // only a consul who made war on a senator (C-15)
             if (d.TargetSelfAllowed) targets = targets.OrderByDescending(x => x.Id == house.Id).ToList();   // your own house first, then the rest by name (docs/QOL_PLAYTEST.md, item 25)
             string firstOffice = d.Office && commissionable.Count > 0 ? commissionable[0].Id : "";
@@ -842,7 +866,7 @@ public static class CourtProjection
         int total = w.Houses.Values.Where(h => !World.Outsider(h.Id)).Sum(h => senate.Weight(w, h.Id));
         var offices = senate.Offices.Defs.Select(o =>
         {
-            var h = OfficeSystem.Holding(w, o.Id); var hh = h != null ? w.House(h.HouseId) : null; var who = h != null ? w.Char(h.CharacterId) : null;
+            var h = OfficeSystem.Holding(w, o.Id); var hh = h != null ? w.House(h.HouseId) : null; var who = h != null && w.Char(h.CharacterId) is { Alive: true } living ? living : null;   // the living holder, never the dead (persona playtest, round 2, C-16)
             int hulls = o.CommandsFleets ? w.Fleets.Values.Where(f => f.Office).Sum(f => f.Strength) : 0;
             return new OfficeCard(o.Id, o.Name, o.Description, hh?.Id, hh?.Name, who?.Name, hh?.AccentColor, h?.SinceTurn ?? 0, hh?.Id == house.Id, OfficeSystem.Candidate(w, o, house.Id)?.Name, hulls, o.Track, o.MinRank, o.Elected);
         }).ToList();
@@ -872,7 +896,7 @@ public static class CourtProjection
         }
         return new SenateCard(docket, history, proposals, senate.Weight(w, house.Id), total, senate.MayPropose(w, house.Id), SenateSystem.Embargoed(w, house.Id), Math.Max(0, w.Counter("embargo:" + house.Id) - w.Turn), offices,
             factions, new FoundFactionCommand(p.Id).Refusal(ctx), new LeaveFactionCommand(p.Id).Refusal(ctx), FoundFactionCommand.Followers(w, house.Id).Count, election,
-            ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house, senate.Offices));
+            ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house, senate));
     }
 
     /// <summary>Battles about to be joined, the campaign, and the protagonist's own command style (docs/MILITARY.md).</summary>
@@ -1064,9 +1088,11 @@ public static class CourtProjection
     {
         var parts = new List<string>();
         if (d.LegitimacyTarget != 0) parts.Add($"the house named {(d.LegitimacyTarget > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyTarget)} legitimacy");
+        if (d.Id == "censure") parts.Add(SenateSystem.CensureDoes);   // each consequence of a censure said (persona playtest, round 2, C-18)
         if (d.LegitimacyProposer != 0) parts.Add($"the mover {(d.LegitimacyProposer > 0 ? "gains" : "loses")} {Math.Abs(d.LegitimacyProposer)} legitimacy");
         if (d.LevyCredits != 0) parts.Add($"every house pays {Money.Credits(d.LevyCredits)} to the chair");
-        if (d.EmbargoTurns > 0) parts.Add($"the exchanges are closed to the house named for {d.EmbargoTurns} years");
+        if (d.EmbargoTurns > 0) parts.Add(SenateSystem.EmbargoSays(d.EmbargoTurns));   // what an embargo stops, from its rules (C-27)
+        if (d.Interest == SenateSystem.LiftKind) parts.Add("the embargo on the house named ends at once, and the Reach trades with it again");
         if (d.LawlessnessRegion != 0) parts.Add($"the region's lawlessness {(d.LawlessnessRegion < 0 ? "falls" : "rises")} by {Math.Abs(d.LawlessnessRegion)}");
         if (d.AllegianceRegion != 0) parts.Add($"the region's allegiance {(d.AllegianceRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.AllegianceRegion)}");
         if (d.ProsperityRegion != 0) parts.Add($"its worlds' prosperity {(d.ProsperityRegion > 0 ? "rises" : "falls")} by {Math.Abs(d.ProsperityRegion)}");

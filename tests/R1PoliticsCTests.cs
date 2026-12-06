@@ -48,7 +48,15 @@ public class R1PoliticsCTests
         return g.W.Motions.Last(m => m.Open && m.ProposerHouseId == g.Mine.Id);
     }
     private static void Session(G g) { g.W.Turn++; g.Senate.Tick(g.W); }
-    private static void Leans(G g, Motion m, House h, int to) { m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id); Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id)); }
+    /// <summary>A house leans this way on a motion, whatever moved it there. A member of a bench whose own reasons are within one of nought
+    /// follows its leader (persona playtest, round 2, C-02), so a lean the lobby cannot bring it to, near nought, is one only a house on no
+    /// bench has: it is taken off its bench for the test.</summary>
+    private static void Leans(G g, Motion m, House h, int to)
+    {
+        for (int i = 0; i < 4 && g.Senate.Lean(g.W, m, h.Id) != to; i++) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) + to - g.Senate.Lean(g.W, m, h.Id);
+        if (g.Senate.Lean(g.W, m, h.Id) != to && FactionSystem.Of(g.W, h.Id) is { } f && f.LeaderHouseId != h.Id) { f.Members.Remove(h.Id); m.Lobby[h.Id] += to - g.Senate.Lean(g.W, m, h.Id); }
+        Assert.Equal(to, g.Senate.Lean(g.W, m, h.Id));
+    }
     private static int Regard(World w, Character from, Character to) => w.GetRelationship(from.Id, to.Id)?.Disposition ?? 0;
 
     // ------------------------------------------------------------------ C-01, C-02, C-03: the lean and its parts
@@ -73,10 +81,14 @@ public class R1PoliticsCTests
         g.W.Relationship(g.HeadOf(cold).Id, g.HeadOf(leader).Id).Disposition = FactionSystem.ColdAt;
         Assert.Equal(FactionSystem.Discipline, FactionSystem.DisciplineOf(g.W, warm.Id, f, out int r1)); Assert.Equal(10, r1);
         Assert.Equal(FactionSystem.DisciplineCold, FactionSystem.DisciplineOf(g.W, cold.Id, f, out int r2)); Assert.Equal(FactionSystem.ColdAt, r2);
-        var m = TheyMove(g, o[3]); m.Votes[leader.Id] = -1;
+        // the leader sets the bench's line against it, and the two have no reasons of their own (round 2, C-02: a member follows only
+        // within one of nought, two on a line; an AI leader's declared vote is its own, not the bench's)
+        var m = TheyMove(g, o[3]); m.Lines[f.Id] = -1;
+        foreach (var h in new[] { warm, cold }) m.Lobby[h.Id] = m.Lobby.GetValueOrDefault(h.Id) - g.Senate.RawLean(g.W, m, h.Id) - SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!);
         int warmRaw = g.Senate.RawLean(g.W, m, warm.Id), coldRaw = g.Senate.RawLean(g.W, m, cold.Id);
-        Assert.Equal(warmRaw - FactionSystem.Discipline, g.Senate.Lean(g.W, m, warm.Id));
-        Assert.Equal(coldRaw - FactionSystem.DisciplineCold, g.Senate.Lean(g.W, m, cold.Id));
+        // on a line, each is held one harder than by a lean (round 2, C-24); the cold one still the less
+        Assert.Equal(warmRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.Discipline - SenateSystem.LineHold, g.Senate.Lean(g.W, m, warm.Id));
+        Assert.Equal(coldRaw + SenateSystem.PlatformLean(f, Content.Motions.Def(m.Kind)!) - FactionSystem.DisciplineCold - SenateSystem.LineHold, g.Senate.Lean(g.W, m, cold.Id));
     }
 
     [Fact]
@@ -130,7 +142,9 @@ public class R1PoliticsCTests
         var m = TheyMove(g, o[0]); var (f, a) = g.Senate.Tally(g.W, m); string said = g.Senate.Describe(g.W, m);
         ElectionSystem.Veto(g.W, Content.Offices, o[1].Id, m, g.Senate);
         Assert.True(m.Vetoed); Assert.Equal(f, m.ForWeight); Assert.Equal(a, m.AgainstWeight); Assert.Equal(said, m.Said);
-        Assert.Empty(CourtProjection.RollOf(g.W, m, g.Mine.Id));   // a struck motion was never counted
+        // the roll of the count it struck is kept, and agrees with it (round 2, C-22: "the roll call kept"; it was empty before)
+        var roll = CourtProjection.RollOf(g.W, m, g.Mine.Id);
+        Assert.Equal(f, roll.Where(r => r.Vote > 0).Sum(r => r.Seats)); Assert.Equal(a, roll.Where(r => r.Vote < 0).Sum(r => r.Seats));
     }
 
     // ------------------------------------------------------------------ C-05: who backs whom for the bench, and what changed
@@ -342,7 +356,7 @@ public class R1PoliticsCTests
         Assert.Equal(1, g.W.Counter(DealingsSystem.TradesKey));
         Assert.NotNull(new DealingsCommand(g.Me.Id, DealingsCommand.TradeVotes, theirs.Id, g.Tc.Dealings, value).Refusal(g.Ctx));   // promised already
         // you go back on your word at its count: its word on your motion goes with it
-        tm.Votes[g.Mine.Id] = -1; Session(g);
+        Assert.True(g.Do(new VoteCommand(g.Me.Id, tm.Id, -1))); Session(g);   // the head's own act: nothing else changes a declared vote (round 2, C-01)
         Assert.DoesNotContain(g.W.VotePledges, p => p.ByHouseId == theirs.Id && p.MotionId == mm.Id);
         Assert.True(g.Told($"so {theirs.Name} is no longer bound to vote for your motion"));
     }
@@ -435,13 +449,15 @@ public class R1PoliticsCTests
     {
         var g = Start(); var gc = g.Tc.GreatCrisis; Assert.False(gc.IsEmpty);
         g.W.WorldCounters[GreatCrisisSystem.ClockCounter] = 60; g.W.Turn = Math.Max(g.W.Turn, gc.Def!.StartTurn);
-        int near = gc.Nearness(g.W), next = gc.NearnessNext(g.W);
+        // said on the stage clock, as the Office card shows it, not "of 100" (round 2, C-05: two scales on two screens)
+        int near = gc.Nearness(g.W), next = gc.NearnessNext(g.W), clock = gc.StageClock(g.W).clock, clockNext = gc.ClockNext(g.W);
         string says = gc.NearnessSays(g.W);
-        Assert.Contains($"{near} of 100 toward the {GreatCrisisSystem.WarName(g.W)[4..]}", says);   // "The War of the Reach", said in the middle of a sentence
+        Assert.Contains($"The clock toward the {GreatCrisisSystem.WarName(g.W)[4..]} stands at {gc.ClockSays(g.W)}", says);   // "The War of the Reach", said in the middle of a sentence
+        Assert.DoesNotContain("of 100", says);
         Assert.Contains("A great war may test the Republic; it never ends it", says);
-        if (next != near) Assert.Contains($"{next} of 100 at the year's end", says);
+        if (clockNext != clock) Assert.Contains($"{clockNext} at the year's end", says);
         gc.Tick(g.W, WorldBuilder.RngFor(g.W));
-        Assert.False(GreatCrisisSystem.AtWar(g.W)); Assert.Equal(next, gc.Nearness(g.W));   // the forecast is the year's own sum
+        Assert.False(GreatCrisisSystem.AtWar(g.W)); Assert.Equal(next, gc.Nearness(g.W)); Assert.Equal(clockNext, gc.StageClock(g.W).clock);   // the forecast is the year's own sum
     }
 
     [Fact]

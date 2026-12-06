@@ -403,7 +403,7 @@ public class R2OfficesDTests
         Assert.Same(ours, ConsulSystem.ChairMotion(w, mine.Id));
         // the year's is spent: the next is moved as any house's would be, and the docket is full
         Assert.False(ConsulSystem.FromChair(w, Offices, mine.Id));
-        Assert.Equal("the docket is full this session", ProposeMotionCommand.Barred(w, mine, Offices));
+        Assert.StartsWith("the docket is full", ProposeMotionCommand.Barred(w, mine, Offices));   // C-08 says when a place opens
         w.Turn++;
         Assert.True(ConsulSystem.FromChair(w, Offices, mine.Id));
     }

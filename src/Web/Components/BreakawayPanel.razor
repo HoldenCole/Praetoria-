@@ -14,6 +14,7 @@
         + (warYears < GreatCrisisSystem.MinWarYears ? "" : ending == null ? "As things stand it goes on." : "As things stand it would end " + EndingSays(ending) + ".");
     string? noPartition = greatWar && own == null ? new SecessionCommand(pid, SecessionCommand.SeekPartition, "", "", ps).Refusal(G.Ctx) : "not now";
     var pressure = GreatCrisisSystem.Pressure(w); int near = gc.Nearness(w); bool warOver = w.HasFlag(GreatCrisisSystem.ResolvedFlag);
+    var (gClock, gAt, _) = gc.StageClock(w);   // the stage clock, the one scale every screen shows (persona playtest, round 2, C-05)
     var pastWars = GreatCrisisSystem.Past(w); string pastLine = pastWars.Count == 0 ? "" : "Great wars fought: " + string.Join("; ", pastWars.Select((x, i) => (i == 0 ? "the first" : i == 1 ? "the second" : "another") + " from year " + x.began + ", " + Counted.Years(x.years) + ", ended " + EndingSays(x.how))) + ".";
     int peaceLeft = GreatCrisisSystem.PeaceLeft(w); int wars = w.Counter(GreatCrisisSystem.WarsCounter);
     string? noStir = new SecessionCommand(pid, SecessionCommand.Stir, "", "", ps).Refusal(G.Ctx); bool stirring = PolitySystem.Stirring(w);
@@ -23,7 +24,7 @@
     var court = own != null && own.HeadHouseId == house.Id ? w.Houses.Values.Where(h => PolitySystem.Courtable(w, own, h)).OrderBy(h => h.Id, StringComparer.Ordinal).Take(6).ToList() : new List<House>();
     string stirLine = stirring ? "Somebody's money is setting the great houses against one another, until year " + w.Counter(PolitySystem.StirKey) + "." : "";
     string peace = warOver ? "The Reach has fought its great war" + (wars > 1 ? " (" + wars + " of them now)" : "") + ". For " + Counted.MoreYears(peaceLeft) + " nobody will be stirred to another; after that it is something people were told about, and what is wrong with the Reach can bring one again. " : greatWar ? "" : near == 0 && pressure.Count == 0 ? "The Reach is at peace with itself, and nothing is pushing it toward a great war. "
-        : (near < 15 ? "The Reach is quiet" : near < 50 ? "The Reach is uneasy" : "The houses are counting each other's fleets") + " (" + near + " in a hundred of the way to a great war). "
+        : (near < 15 ? "The Reach is quiet" : near < 50 ? "The Reach is uneasy" : "The houses are counting each other's fleets") + " (the clock toward a great war at " + gc.ClockSays(w) + "). "
           + (pressure.Count == 0 ? "Nothing is pushing it that way this year, and it is easing." : "What is pushing it: " + string.Join("; ", pressure.Select(x => x.what)) + ". Put those right and it recedes.");
     string treatyLine = own == null || own.Recognised == 0 ? "" : "The Reach named it in a treaty in year " + own.Recognised + ". "
         + (w.Turn < own.TreatyUntil ? "Until year " + own.TreatyUntil + " no house of the Reach may make war on it, nor it on them. After that the Senate may vote to come back for it, if the Reach is rested and thinks it can."
@@ -48,7 +49,7 @@
 }
 <section class="panel breakaway sn-panel">
     <Section Title="Breaking away" Info="@($"A house that controls a region may take it out of {(w.IsImperium ? "the Imperium" : "the Republic")} and found a state of its own: a republic, a republic under one hand, or a kingdom. It must hold a quarter of the region's worlds itself, and three in five with the houses there that would follow it. Whether the Reach fights for it depends on its temper. You may also declare with what you have and fight for as long as you can.")">
-        <Right>@if (!greatWar && !warOver) { <span title="How far the Reach is on the way to a great war, in a hundred">@near in a hundred to a great war</span> } else if (greatWar) { <span class="ui-down">the great war, year @(warYears + 1)</span> }</Right>
+        <Right>@if (!greatWar && !warOver) { <span title="@($"The clock toward a great war: {gc.ClockSays(w)}")">great war @gClock@(gAt != null ? " / " + gAt : "")</span> } else if (greatWar) { <span class="ui-down">the great war, year @(warYears + 1)</span> }</Right>
     </Section>
     @if (peace.Length > 0)
     {
@@ -56,7 +57,7 @@
         <div class="ac-fact sn-peace">
             <Row Name="The peace of the Reach" SubText="@peace" Wrap="true" Class="sn-pr">
                 <Picture><span class="sn-ic @(near >= 50 ? "bad" : "")"><Icon Name="@(warOver ? "laurels" : near < 15 ? "dove" : "threat")" Tone="@(near >= 50 ? "ember" : near < 15 ? "good" : "brass")" Size="22" /></span></Picture>
-                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@near" Max="100" Color="@(near < 15 ? "#a5813a" : near < 50 ? "#e3a64a" : "#b8452f")" Tip="@($"{near} in a hundred of the way to a great war")" /></span> }</Cells>
+                <Cells>@if (!warOver && !greatWar) { <span class="sn-peacem"><Meter Label="Toward war" Value="@gClock" Max="@(Math.Max(1, gAt ?? gClock))" Text="@(gClock + (gAt != null ? $" / {gAt}" : ""))" Color="@(near < 15 ? "#a5813a" : near < 50 ? "#e3a64a" : "#b8452f")" Tip="@($"The clock toward a great war: {gc.ClockSays(w)}")" /></span> }</Cells>
             </Row>
         </div>
     }

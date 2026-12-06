@@ -270,8 +270,8 @@ public class PersonaCourtsETests
         var (tc, w, _, mine, _) = Start(); w.Motions.RemoveAll(x => x.Open);
         Assert.Null(ProposeMotionCommand.Barred(w, mine)); Assert.Null(CourtProjection.Build(tc, Content).Senate!.MoveBarred);
         w.Motions.Add(new Motion { Id = "e9_own", Kind = "levy", ProposerHouseId = mine.Id, ProposedTurn = w.Turn });
-        Assert.Equal("you already have a motion before the Senate", ProposeMotionCommand.Barred(w, mine));
-        Assert.Equal("you already have a motion before the Senate", CourtProjection.Build(tc, Content).Senate!.MoveBarred);
+        Assert.StartsWith("your house has a motion before the Senate already", ProposeMotionCommand.Barred(w, mine));
+        Assert.StartsWith("your house has a motion before the Senate already: ", CourtProjection.Build(tc, Content).Senate!.MoveBarred);   // the motion named (round 2, C-08)
     }
 
     // ---------------- E10: one standing on every screen; no lean toward an enemy ----------------

@@ -197,7 +197,7 @@ public static class FactionSystem
         var f = Of(w, mine.Id); if (f == null || LeadCount(w, weight, mine.Id) is not { } c) return "";
         string leader = w.House(f.LeaderHouseId)?.Name ?? f.LeaderHouseId; string Names(List<string> ids) => ids.Count == 0 ? "its own seats only" : "with " + string.Join(", ", ids.Select(x => w.House(x)?.Name ?? x));
         string reasons = LeadBackers(w, weight, mine.Id) is { Count: > 0 } bk ? " House by house: " + string.Join("; ", bk.Select(x => $"{w.House(x.houseId)?.Name} ({Counted.Seats(x.seats)}) for {(x.forMine ? "you" : leader)}, as {x.why}")) + "." : "";
-        return $"As the bench stands, {c.mine} of its seats would be behind you ({Names(c.forMine)}) and {c.leaders} behind {leader} ({Names(c.forLeader)}).{reasons} "
+        return $"To lead the bench, as it stands: {c.mine} of its seats would be behind you ({Names(c.forMine)}) and {c.leaders} behind {leader} ({Names(c.forLeader)}).{reasons} "
             + (c.mine > c.leaders ? $"You would lead {f.Name}: its nomination for consul is yours when you stand, and the bench follows your lead on motions. {leader}'s head thinks {WonRegard} the worse of you."
                                   : $"You would lose: {leader} keeps the lead, and its head thinks {LostRegard} the worse of you for asking.")
             + $" It costs {ChallengeInfluence} influence, and the bench is not asked again for {ChallengeEvery} years.";
