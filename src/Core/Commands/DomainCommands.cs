@@ -62,7 +62,7 @@ public sealed class BuildCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var holding = w.Holding(_holdingId)!; var building = _catalog.Building(_buildingId)!;
         if (building.BuildTurns <= 0) { house.Treasury.Spend(building.Cost); Raise(w, house, holding, building, actor.Id == w.ProtagonistId); return; }
         Systems.ProjectSystem.Start(w, house.Id, Project.Building, building.Id, holding.Id, $"the {building.Name} at {holding.Name}", building.Cost, building.BuildTurns);
-        if (building.Megastructure) w.Log($"{house.Name} begins the {building.Name} over {holding.Name}: {building.BuildTurns} years in the building.");
+        if (building.Megastructure) w.Log($"{house.Name} begins the {building.Name} over {holding.Name}: {Counted.Years(building.BuildTurns)} in the building.");
     }
 
     /// <summary>The building stands: it is on the holding, and a megastructure is announced.</summary>
@@ -215,7 +215,7 @@ public sealed class PetitionFiefCommand : ICommand
         var court = Chosen(w, house.Id);
         if (court == null) return _grantorId.Length == 0 ? "no house has a world to spare" : "that house has no world to spare, or will not hear you";
         int regard = RegardOf(w, court, actor);
-        if (regard < Need) return $"{court.Name} does not think well enough of you: {Systems.Economy.HeadOf(w, court)?.Name ?? "its head"} thinks {regard:+0;-0} of you, and grants a world at {Need:+0;-0} ({Need - regard} short)";
+        if (regard < Need) return $"{court.Name} does not think well enough of you: {Systems.Economy.HeadOf(w, court)?.Name ?? "its head"} thinks {regard:+0;−0;0} of you, and grants a world at {Need:+0;−0;0} ({Need - regard} short)";
         return ctx.PoolsOf(ActorId).Short(CostMap);
     }
 

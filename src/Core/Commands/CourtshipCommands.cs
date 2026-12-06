@@ -42,6 +42,17 @@ public sealed class WooCommand : ICommand
     public WooCommand(string actorId, string courtshipId, string act) { ActorId = actorId; _courtshipId = courtshipId; _act = act; }
     public string ActorId { get; }
     public string Describe() => $"{_act} for {_courtshipId}";
+    /// <summary>"send a gift to Kessa Vane" (docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
+    public string Said(World w)
+    {
+        var c = w.Courtships.FirstOrDefault(x => x.Id == _courtshipId); string who = c != null ? w.Char(c.Incoming ? c.SuitorId : c.TargetId)?.Name ?? "the match" : "the match";
+        return _act switch
+        {
+            CourtshipSystem.ActTime => $"spend time with {who}", CourtshipSystem.ActGift => $"send a gift to {who}",
+            CourtshipSystem.ActFamily => $"put the case to the family of {who}", CourtshipSystem.ActRival => $"put word about against the rival for {who}",
+            _ => Describe(),
+        };
+    }
     public static IReadOnlyDictionary<string, int> Cost(string act) => act switch
     {
         CourtshipSystem.ActTime => new Dictionary<string, int> { [Pool.Influence] = 1 },
@@ -75,6 +86,15 @@ public sealed class SettleSuitCommand : ICommand
     { ActorId = actorId; _courtshipId = courtshipId; _how = how; _dowry = dowry; _childrenTo = childrenTo; }
     public string ActorId { get; }
     public string Describe() => $"{_how} {_courtshipId}";
+    public string Said(World w)
+    {
+        var c = w.Courtships.FirstOrDefault(x => x.Id == _courtshipId); string who = c != null ? w.Char(c.Incoming ? c.SuitorId : c.TargetId)?.Name ?? "the match" : "the match";
+        return _how switch
+        {
+            Propose => $"ask for the hand of {who}", Elope => $"elope with {who}", BreakOff => $"break off the courtship of {who}",
+            Refuse => $"refuse the suit of {who}", Wait => $"bid {who} wait", _ => Describe(),
+        };
+    }
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var c = w.Courtships.FirstOrDefault(x => x.Id == _courtshipId); var actor = w.Char(ActorId);

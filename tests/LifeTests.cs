@@ -62,7 +62,7 @@ public class LifeTests
     {
         var (_, w, me, mine, _) = Start(); var k = Kin(w, mine, me, "doer"); Assert.Equal(0, LifeSystem.Renown(k)); Assert.Equal("", LifeSystem.Epithet(k));
         for (int i = 0; i < 3; i++) LifeSystem.Note(w, k, "victory", "Won a battle in command of a fleet.");
-        Assert.Equal(24, LifeSystem.Renown(k)); Assert.Equal("the Victorious", LifeSystem.Epithet(k)); Assert.Equal("little known", LifeSystem.RenownName(LifeSystem.Renown(k)));
+        Assert.Equal(24, LifeSystem.Renown(k)); Assert.Equal("the Victorious", LifeSystem.Epithet(k)); Assert.Equal("little known", LifeSystem.RenownName(LifeSystem.Renown(k), k));
         k.CareerTrack = "military"; k.CareerRank = 2; k.Skills["tactics"] = 5; w.Turn++; LifeSystem.Tick(w, Content); w.Turn++; LifeSystem.Tick(w, Content);
         Assert.Contains(k.Life!.Deeds, d => d.Kind == "mastery" && d.Text.Contains("tactics")); int deeds = k.Life.Deeds.Count;
         w.Turn++; LifeSystem.Tick(w, Content); Assert.Equal(deeds, k.Life.Deeds.Count);   // nothing is noted twice

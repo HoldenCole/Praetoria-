@@ -74,9 +74,10 @@ public static class ProfileProjection
         if (head && !foreign) offices.Insert(0, "Head of " + house!.Name);
 
         int renown = LifeSystem.Renown(c);
-        string story = !c.Alive ? $"Dead at {c.Age}. {Cap(LifeSystem.RenownName(renown))}."
-            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {LifeSystem.RenownName(renown)}."
-              + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" Wants to {amb.Name.ToLowerInvariant()}." : "");
+        string renownName = LifeSystem.RenownName(renown, c, you);   // "known in his own circle"; "your own" of the player
+        string story = !c.Alive ? $"Dead at {c.Age}. {Cap(renownName)}."
+            : $"{station}, {c.Age}. {Cap(LifeSystem.HealthName(c))}, and {renownName}."
+              + (c.Ambition.Length > 0 && content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition) is { } amb ? $" {(you ? "You want" : "Wants")} to {amb.Name.ToLowerInvariant()}." : "");
 
         ProfileRegard? theirs = null, yours = null;
         if (me != null && !you)
@@ -109,7 +110,7 @@ public static class ProfileProjection
         var deeds = LifeSystem.Newest(c.Life).Take(DeedsShown).Select(d => new ProfileDeed(d.Turn, d.Age, d.Kind, d.Text)).ToList();
 
         return new PersonProfile(c.Id, c.Name, LifeSystem.Epithet(c, w), c.Sex, c.Age, c.Alive, c.HouseId, nd?.Name ?? house?.Name ?? c.HouseId, house?.AccentColor ?? "#888888",
-            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, LifeSystem.RenownName(renown), c.Stress,
+            you, head, foreign, station, offices, story, theirs, yours, nature, aptitude, marks, skills, c.Health, LifeSystem.HealthName(c), renown, renownName, c.Stress,
             content.Traits.Ambitions.FirstOrDefault(a => a.Id == c.Ambition)?.Name ?? "", kin, deeds, c.CareerTrack == "military" ? CaesarSystem.Sway(w, c) : 0, content.Ancestries.Name(Lineage.Of(w, content.Ancestries, c)));
     }
 

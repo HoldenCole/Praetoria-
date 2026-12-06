@@ -228,7 +228,7 @@ public class LocalLawTests
         // the law stays with the world: it is in the new holder's ledger, and its estates feel it
         Assert.Equal("surcharge", LocalLawSystem.OptionId(Cat, h, "local_tithe"));
         Assert.Equal(before, Line(eco, w, "corwin", "Barony").Credits);
-        Assert.Contains(("local law: a surcharge on the tithe", 5), eco.UnrestWhy(w, h));
+        Assert.Contains(("local law: a surcharge on the dues", 5), eco.UnrestWhy(w, h));
         Assert.Equal(-8, LocalLawSystem.Opinion(w, Cat, "corwin", "commons"));   // −15 over its two worlds
         Assert.Equal(0, LocalLawSystem.Opinion(w, Cat, "vega", "commons"));
         // the old holder can no longer decree there; the new one is not bound by the years the old one's decree was settled for
@@ -309,7 +309,7 @@ public class LocalLawTests
         for (int t = 1; t <= 4 && cw.LocalLaws.Count == 0; t++) { w.Turn = t; w.Pools["corwin_head"].Influence = 2; LocalLawSystem.Tick(w, Cat, ex, Ctx(w), Content.Holdings); }
         Assert.Equal("surcharge", cw.LocalLaws["local_tithe"]);
         Assert.Empty(w.Holding("barony")!.LocalLaws); Assert.Empty(w.Holding("outer")!.LocalLaws);
-        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decrees for Ember Hold: a surcharge on the tithe."));
+        Assert.Contains(w.History, e => e.Text.Contains("House Corwin decrees for Ember Hold: a surcharge on the dues."));
         // a house does not decree what would turn one of its estates against it
         var near = Reach(); near.House("corwin")!.Treasury.Credits = 2; var nw = near.Holding("corwin_world")!; nw.Prosperity = 60; nw.Specialization = "agri_world"; nw.Population = 50;
         near.Laws["corwin"] = new Dictionary<string, string> { ["tithe"] = "harsh" };   // the commons already at −25

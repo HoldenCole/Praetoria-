@@ -29,7 +29,7 @@
             Tip: $"[family-tree] The line of succession\nHow many stand in it, in order, by {law}.{(heirs.Count > 1 ? $" Then {First(heirs[1].Name)}." : "")}" + (heir != null ? $"\nYour heir, {heir.Name}, {heir.Age}{(heirRank != null ? $", {heirRank}" : "")}, thinks {(heirRegard >= 0 ? "+" : "")}{Counted.Figure(heirRegard)} of you." : "\nNo heir: wed, or the name dies with you.")),
         new("three-friends", living.ToString(), "Of the blood", "ivory",
             Tip: $"[three-friends] Of the blood\nThose born to the house: {grown.Count} grown, {children} children{(dead > 0 ? $", {dead} remembered" : "")}. Those taken in are on the House window."),
-        new("roman-toga", children.ToString(), "Children", "ivory", Tip: $"[roman-toga] Children of the house\nUnder 16. How they are raised is under Upbringing."),
+        new("family-house", children.ToString(), "Children", "ivory", Tip: $"[family-house] Children of the house\nUnder 16. How they are raised is under Upbringing."),
         new("marriage", unwed.Count.ToString(), "Unwed of age", unwed.Count > 0 ? "brass" : "ivory",
             Tip: $"[marriage] Unwed and of age\n{(unwed.Count == 0 ? "Every grown one of the blood is wed." : string.Join(", ", unwed.Take(3).Select(k => First(k.Name))) + (unwed.Count > 3 ? " and others" : "") + ".")} A match is an alliance, a dowry and the next generation. They court for themselves, and ask your leave."),
         new("heart-beats", ailing.Count.ToString(), "Ailing", ailing.Count > 0 ? "ember" : "good",
@@ -97,7 +97,7 @@
                     {
                         var tc = w.Char(n.id); string nid = n.id; bool isHeir = heirs.Count > 0 && heirs[0].Id == n.id;
                         <button class="tn @(n.me ? "me" : "") @(n.alive ? "" : "dead") @(n.id == _focus ? "focus" : "") @(isHeir ? "heir" : "") @(n.inHouse ? "" : "wed")" style="left:@Pc((n.x - x0) / treeW * 100);top:calc(@Row(n.y) * 9.3333rem)"
-                                title="@($"{n.name}{(n.alive ? $", {tc?.Age}" : ", remembered")}{(n.inHouse ? "" : " · " + n.house)}{(n.me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who they are")" @onclick="() => _focus = nid">
+                                title="@($"{n.name}{(n.alive ? $", {tc?.Age}" : ", remembered")}{(n.inHouse ? "" : " · " + n.house)}{(n.me ? " · you" : isHeir ? " · your heir" : "")}\nClick for who {(n.me ? "you are" : tc != null ? Pronoun.He(tc) + " " + Pronoun.Is(tc) : "they are")}")" @onclick="() => _focus = nid">
                             @if (tc != null) { <Portrait Id="@tc.Id" Name="@tc.Name" Sex="@tc.Sex" Age="@tc.Age" Alive="@tc.Alive" Accent="@n.accent" Size="58" Height="70" Opens="false" /> }
                             <b class="nm">@First(n.name)</b><span class="sub">@n.sub</span>
                         </button>
@@ -111,7 +111,7 @@
             var fh = w.House(fc.HouseId)!; var rel = w.GetRelationship(fc.Id, pid); int d = Opinion.Of(w, fc.Id, pid); var sp = DynastySystem.Spouse(w, fc);
             var mother = fc.MotherId.Length > 0 ? w.Char(fc.MotherId) : null; var father = fc.FatherId.Length > 0 ? w.Char(fc.FatherId) : null; var hl = G.Court().Household.FirstOrDefault(x => x.Id == fc.Id);
             string? frn = fc.Alive ? c.Careers.RankName(fc.CareerTrack, fc.CareerRank, w.Era) : null; bool fHeir = heirs.Count > 0 && heirs[0].Id == fc.Id;
-            <Section Title="@First(fc.Name)" Class="dy-focus-sec" Info="Who they are to you and to the house, and what can be done about them. Click the face for their whole profile.">
+            <Section Title="@First(fc.Name)" Class="dy-focus-sec" Info="@($"Who {Pronoun.He(fc)} {Pronoun.Is(fc)} to you and to the house, and what can be done about {Pronoun.Him(fc)}. Click the face for {Pronoun.His(fc)} whole profile.")">
                 <Right><Link Label="Clear" Tip="Pick nobody on the tree" OnClick="() => _focus = null" /></Right>
                 <ChildContent>
                 <div class="dy-focus" data-focus="@fc.Id">
@@ -126,7 +126,7 @@
                 else if (fc.Alive && CourtshipSystem.PromisedSays(w, fc.Id) is { Length: > 0 } promisedSays) { <div class="you-kv dy-kv" data-promised="@fc.Id"><span class="k">Betrothed</span><span class="v">@promisedSays</span><span></span></div> }
                 @if (fc.NatureTraits.Count + fc.AptitudeTraits.Count > 0 || fc.Ambition.Length > 0)
                 {
-                    <div class="you-kv dy-kv"><span class="k">What they are</span><span class="v dy-traits">@foreach (var t in fc.NatureTraits.Concat(fc.AptitudeTraits)) { <span class="dy-trait" title="@ProfileProjection.TraitName(c, t)"><Icon Name="@CharacterScreen.TraitIcon(t)" Tone="ivory" Size="15" />@ProfileProjection.TraitName(c, t)</span> }@if (fc.Ambition.Length > 0) { <span class="dy-trait amb" title="What they want"><Icon Name="@CharacterScreen.AmbitionIcon(fc.Ambition)" Tone="brass" Size="15" />Wants to @fc.Ambition.Replace('_', ' ')</span> }</span><span></span></div>
+                    <div class="you-kv dy-kv"><span class="k">@(fc.Id == pid ? "What you are" : $"What {Pronoun.He(fc)} {Pronoun.Is(fc)}")</span><span class="v dy-traits">@foreach (var t in fc.NatureTraits.Concat(fc.AptitudeTraits)) { <span class="dy-trait" title="@ProfileProjection.TraitName(c, t)"><Icon Name="@CharacterScreen.TraitIcon(t)" Tone="ivory" Size="15" />@ProfileProjection.TraitName(c, t)</span> }@if (fc.Ambition.Length > 0) { <span class="dy-trait amb" title="@(fc.Id == pid ? "What you want" : $"What {Pronoun.He(fc)} {Pronoun.Verb(fc, "want", "wants")}")"><Icon Name="@CharacterScreen.AmbitionIcon(fc.Ambition)" Tone="brass" Size="15" />@(fc.Id == pid ? "You want" : "Wants") to @((c.Traits.Ambitions.FirstOrDefault(a => a.Id == fc.Ambition)?.Name ?? fc.Ambition.Replace('_', ' ')).ToLowerInvariant())</span> }</span><span></span></div>
                 }
                 @if (fc.Skills.Any(k => k.Value > 0)) { <div class="you-kv dy-kv"><span class="k">Best at</span><span class="v dy-traits">@foreach (var k in fc.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(4)) { <span class="dy-trait" title="@SkillWords.For(k.Key)"><Icon Name="@CharacterScreen.SkillIcon(k.Key)" Tone="ivory" Size="15" />@CharacterScreen.Cap(k.Key) <b>@k.Value</b></span> }</span><span></span></div> }
                 @if (Marks.Of(fc.Flags) is { Count: > 0 } fcMarks) { <div class="you-kv dy-kv"><span class="k">Marked as</span><span class="v you-marks sc-flags">@for (int i = 0; i < fcMarks.Count; i++) { var f = fcMarks[i]; @if (i > 0) { <span class="mark-sep">, </span> }<em title="@Marks.Tip(f, fc, you: fc.Id == pid)">@Marks.Label(f, fc, you: fc.Id == pid)</em> }</span><span></span></div> }
@@ -136,7 +136,7 @@
                     @foreach (var o in hl.Actions)
                     {
                         var opt = o;
-                        if (o.Id == "defiant") { <span class="dy-tag warn" title="They will not do as they are bid">Defiant</span> }
+                        if (o.Id == "defiant") { <span class="dy-tag warn" title="@($"{Pronoun.HeCap(fc)} will not do as {Pronoun.He(fc)} {Pronoun.Is(fc)} bid")">Defiant</span> }
                         else { <Plate Label="@opt.Label" Small="true" Locked="@(opt.Refusal != null)" Disabled="@(opt.Refusal != null)" Need="@LifePanel.Say(opt.Refusal)" ShowNeed="false" Tip="@HouseholdWords.Tip(opt.Id)" OnClick="() => G.Execute(Household(opt.Id, hl.Id))" /> }
                     }
                     </div>
@@ -165,14 +165,14 @@
             @foreach (var h in heirs.Take(6))
             {
                 rank++; int place = rank; string hid = h.Id; string? hr = h.CareerTrack.Length > 0 ? c.Careers.RankName(h.CareerTrack, h.CareerRank, w.Era) : null;
-                <Row Wrap="true" Name="@h.Name" SubText="@($"{h.Age} · {(Kinship.OfOrKin(w, p, h) is { Length: > 0 } hk ? hk : "kin")}{(hr != null ? " · " + hr : "")}")" Class="@("person heir dy-heir" + (place == 1 ? " first" : ""))" OnClick="() => _focus = hid" Tip="Pick them on the tree">
+                <Row Wrap="true" Name="@h.Name" SubText="@($"{h.Age} · {(Kinship.OfOrKin(w, p, h) is { Length: > 0 } hk ? hk : "kin")}{(hr != null ? " · " + hr : "")}")" Class="@("person heir dy-heir" + (place == 1 ? " first" : ""))" OnClick="() => _focus = hid" Tip="@($"Pick {Pronoun.Him(h)} on the tree")">
                     <Picture><span class="dy-rank">@place</span><Portrait Id="@h.Id" Name="@h.Name" Sex="@h.Sex" Age="@h.Age" Alive="@h.Alive" Accent="@house.AccentColor" Size="46" Height="56" Opens="false" /></Picture>
                     <Cells>@if (DisownSystem.IsStruck(h)) { <span class="dy-tag warn" title="@Marks.Tip(DisownSystem.StruckChar, h)">Struck out</span> }</Cells>
                 </Row>
             }
             @if (struckOut.Count > 0)
             {
-                <p class="you-note" data-struck-list="1"><b>Struck from the line:</b>@(" ")@foreach (var d in struckOut) { string did = d.PersonId; string by = d.Cause.Length > 0 ? "they " + d.Cause : "no cause given"; <span class="line dy-pick" title="@by" @onclick="() => _focus = did">@d.PersonName, year @d.Turn. </span> }</p>
+                <p class="you-note" data-struck-list="1"><b>Struck from the line:</b>@(" ")@foreach (var d in struckOut) { string did = d.PersonId; string by = d.Cause.Length > 0 ? (w.Char(did) is { } sc ? Pronoun.He(sc) : "they") + " " + d.Cause : "no cause given"; <span class="line dy-pick" title="@by" @onclick="() => _focus = did">@d.PersonName, year @d.Turn. </span> }</p>
             }
             @if (castOuts.Count > 0)
             {

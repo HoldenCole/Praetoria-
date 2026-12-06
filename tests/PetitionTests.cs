@@ -111,6 +111,6 @@ public class QolTests
         var w = Rings(0); w.Turn = 5; PolicySystem.Enact(w, Content.Policies, "vega", "tithe", "harsh"); w.WorldCounters[$"law_cd:vega:tithe"] = 0;
         var tc = new TurnController(w, Content); var model = CourtProjection.Build(tc, Content);
         var commons = model.Chancery!.Estates.Single(e => e.Id == "commons");
-        Assert.NotNull(commons.Wants); Assert.StartsWith("the tithe → ", commons.Wants);
+        Assert.NotNull(commons.Wants); Assert.StartsWith("the dues → ", commons.Wants);
     }
 }

@@ -117,7 +117,7 @@
         @foreach (var (cd, who) in standing)
         {
             string xid = who!.Id; var fund = LadderSystem.CampaignOf(w, xid); string office = offices.Rung(cd.RungId)?.Name.ToLowerInvariant() ?? cd.RungId;
-            <Row Class="rich-row" Name="@(xid == pid ? "You" : who.Name)" SubText="@($"standing for {office}{(fund != null ? " · " + LadderSystem.CampaignName(fund.Size) + " paid for, " + Money.Show(fund.Spent) + " in all, worth " + fund.Votes + " votes" : " · nothing paid for yet")}")">
+            <Row Class="rich-row" Name="@(xid == pid ? "You" : who.Name)" SubText="@($"standing for {office}{(fund != null ? " · " + LadderSystem.CampaignName(fund.Size) + " paid for, " + Money.Show(fund.Spent) + " in all, worth " + Counted.Of(fund.Votes, "vote") : " · nothing paid for yet")}")">
                 <Picture><Portrait Id="@who.Id" Name="@who.Name" Sex="@who.Sex" Age="@who.Age" Accent="@house.AccentColor" Size="46" Height="56" /></Picture>
                 <Action><span class="hs-acts">
                     @foreach (var size in LadderSystem.CampaignSizes)

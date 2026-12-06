@@ -187,7 +187,7 @@ public static class Alerts
         if (w.HasFlag("out_of_supply")) Add(Fleet, Danger, "A fleet is out of supply: hulls will desert", "military:deck");
         else if (w.HasFlag("supply_low")) Add(Fleet, Info, "A fleet is running short of supply", "military:deck");
         if (w.HasFlag("campaign_over")) Add(Fleet, Info, "The campaign is over: the fleet is recalled", "military:deck");
-        if (w.HasFlag("became_achilles")) Add(Military, Good, "The Reach speaks your name as it speaks of Achilles", "military:general");
+        if (w.HasFlag("became_achilles")) Add(Military, Good, "The Reach speaks your name as it speaks of the Outrider's captain", "military:general");
         if (w.HasFlag("hulls_captured")) Add(Fleet, Good, "Prize crews have taken enemy hulls", "military:deck");
         if (w.HasFlag("capital_lost")) Add(War, Danger, "The capital is lost", "military:general");
         if (w.HasFlag("rebellion")) Add(Holdings, Danger, w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion) is { } rh ? Places.Holding(w, rh) + ", a world of yours, is in revolt" : "A world of yours is in revolt", "galaxy:" + (w.HoldingsOf(house.Id).FirstOrDefault(x => x.InRebellion)?.SystemId ?? ""));
@@ -221,7 +221,7 @@ public static class Alerts
             Add(Military, Decision, $"The Senate has ordered {(recall.CharacterId == w.ProtagonistId ? "you" : w.Char(recall.CharacterId)?.Name)} home by year {recall.Deadline}: answer it", Asks(Questions.Recall + ":" + recall.CharacterId, "military:general"));
         if (w.CivilWar is { } civil)
         {
-            if (civil.HouseId == me.HouseId) Add(War, Danger, "Your house has crossed the line: hold the capital's orbit or break the Senate's fleets", "military:general");
+            if (civil.HouseId == me.HouseId) Add(War, Danger, "Your house has taken up arms against the Senate: hold the capital's orbit or break the Senate's fleets", "military:general");
             else if (!civil.Declared.ContainsKey(me.HouseId)) Add(War, Decision, $"{w.Char(civil.GeneralId)?.Name} marches on the capital: declare for a side, or stand aside", Asks(Questions.CivilWar + ":" + civil.Since.ToString(System.Globalization.CultureInfo.InvariantCulture), "military:general"));
         }
         else if (w.HasFlag(CaesarSystem.GreatNameFlag) && w.Characters.Values.FirstOrDefault(c => c.Alive && c.Flags.Contains(CaesarSystem.GreatNameChar)) is { } rising)

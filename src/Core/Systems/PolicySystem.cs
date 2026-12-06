@@ -232,7 +232,7 @@ public static class PolicySystem
                 if (diff != 0) w.WorldCounters[key] = Math.Clamp(a + Math.Sign(diff) * Math.Min(DriftStep, Math.Abs(diff)), -100, 100);
             }
         w.WorldCounters["rivals_with_hostile_commons"] = w.Houses.Values.Count(h => h.Id != mine && !World.Outsider(h.Id) && Approval(w, h.Id, "commons") <= Hostile);
-        // keep the tithe in step with the law for every house that chose one
+        // keep the dues in step with the law for every house that chose one
         foreach (var (hid, set) in w.Laws) foreach (var law in cat.Laws.Where(l => l.TaxPolicy)) if (set.TryGetValue(law.Id, out var o) && w.House(hid) is { } hh) hh.TaxPolicy = o;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("estate_loyal:") || f.StartsWith("estate_hostile:") || f.StartsWith("law:")).ToList()) w.WorldFlags.Remove(f);
         foreach (var e in cat.Estates)

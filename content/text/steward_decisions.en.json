@@ -5,7 +5,7 @@
       "title": "The Lean Season",
       "body": "Your steward lays the accounts before you with the particular flat calm of someone delivering bad news rehearsed in advance. The treasury runs dry within a few turns at the present rate. The numbers are not in dispute; only what you do about them is. Every choice on the table balances the books and unbalances something else, the people, the house's future, your own freedom, because in stewardship there is no such thing as free money, only debts wearing different faces.",
       "choices": {
-        "raise_the_tithe": "Raise the tithe. The coffers breathe; the field-towns remember.",
+        "raise_the_tithe": "Raise the dues. The coffers breathe; the field-towns remember.",
         "sell_a_holding": "Sell a holding. Solvent today, smaller tomorrow.",
         "take_the_loan": "Take {lender.name}'s loan. Coin now, and a hold over you, later.",
         "austerity": "Cut your own household first. Raises little; costs pride; the people see it."
@@ -46,7 +46,7 @@
       "title": "The Delegation",
       "body": "They have come a long way to stand in your hall, a delegation from a world where the unrest is no longer a number in a report but a thing with faces, hungry and frightened and, beneath both, angry. They are respectful. They are also a warning wearing its best clothes. What you grant or refuse here travels home with them tonight, and becomes the story that world tells about your house for a generation.",
       "choices": {
-        "grant_relief": "Grant relief, remitted tithes, grain from the stores. Expensive patience.",
+        "grant_relief": "Grant relief, remitted dues, grain from the stores. Expensive patience.",
         "send_the_garrison": "Answer with the garrison. Order by nightfall, never forgiven.",
         "blame_a_scapegoat": "Give the crowd a name to hate that isn't yours. The hand beats the mob, once."
       }

@@ -52,8 +52,8 @@
     },
     {
       "id": "the_achilles_name",
-      "title": "The Achilles Name",
-      "body": "Three victories with you on the bridge, and the Reach has started to say your name the way it says Achilles. The crews chant it. The Senate's clerks write it down. Names like that are not given back.",
+      "title": "A Name the Reach Speaks",
+      "body": "Three victories with you on the bridge, and the Reach has started to say your name the way it says the Outrider's captain. The crews chant it. The Senate's clerks write it down. Names like that are not given back.",
       "choices": {
         "wear_it": "Wear it.",
         "refuse_it": "Refuse it in public.",
@@ -127,7 +127,7 @@
       "choices": {
         "load_the_tubes": "Load the tubes (1 isotope).",
         "hold_the_stock": "Keep the isotopes in the vault.",
-        "sell_to_the_enemys_enemy": "Sell two lots to the enemy's enemy."
+        "sell_to_the_enemys_enemy": "Sell two isotopes to the enemy's enemy."
       }
     },
     {

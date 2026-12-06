@@ -154,14 +154,14 @@ public static partial class YearMoments
                 if (!you) around.Add(new MomentFace(head.Id, "you"));
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, you ? HeadElected : KinElected, "The count",
                     you ? $"You are elected {office}" : $"{(tie.StartsWith("your ", StringComparison.Ordinal) ? Cap(tie) : who.Name)} is elected {office}",
-                    $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{(next != null ? $", ahead of {next.Name} with {next.Votes}" : "")}.", "Take the oath", "vote",
+                    $"The count is in: {(you ? "you were" : who.Name + " was")} chosen {office} with {Counted.Of(c.Votes, "vote")}{(next != null ? $", ahead of {next.Name} with {Counted.Figure(next.Votes)}" : "")}.", "Take the oath", "vote",
                     new[] { new MomentFace(who.Id, Join(you ? "you" : tie, "elected " + office)) }, around, "",
                     who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {office}, with {Counted.Of(c.Votes, "vote")}.", "senate:ladder"));
             }
             else
             {
                 var chosen = rivals.Where(x => x.Won).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).ToList();
-                string names = string.Join(" and ", chosen.Take(2).Select(x => $"{x.Name} with {x.Votes}"));
+                string names = string.Join(" and ", chosen.Take(2).Select(x => $"{x.Name} with {Counted.Figure(x.Votes)}"));
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, HeadNotElected, "The count", "The count goes against you",
                     $"You stood for {office} and were not chosen, with {Counted.Of(c.Votes, "vote")}.{(chosen.Count > 0 ? $" Chosen: {names}{(chosen.Count > 2 ? $", and {Counted.Of(chosen.Count - 2, "other")}" : "")}." : "")}", "Bear it", "vote",
                     new[] { new MomentFace(head.Id, "you · not chosen") },

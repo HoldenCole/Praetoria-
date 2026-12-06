@@ -100,7 +100,7 @@
         storyTone = warAbroad.ScoreReach >= warAbroad.ScoreNation ? "warn" : "bad";
     }
     else if (anyDanger && danger.j.d <= 2) { story = $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}. You have {ours}."; storyTone = "warn"; }
-    else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} make the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest hostile sail is {danger.j.d} jumps off." : "; nothing hostile sails within three jumps of your worlds."); storyTone = "good"; }
+    else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} {(ours == 1 && laidHulls == 0 ? "makes" : "make")} the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest hostile sail is {danger.j.d} jumps off." : "; nothing hostile sails within three jumps of your worlds."); storyTone = "good"; }
     if (!dry && m.Fleets.Count > 0 && firstBattle == null && ours > 0 && (avgLoyal < 40 || avgSupply < 50 || avgReady < 50)) { story += avgLoyal < 40 ? " The crews are wavering." : avgSupply < 50 ? " The fleets are short of supply." : " The fleets are not ready to fight."; }
     string condition = m.Fleets.Count == 0 ? "No fleet" : avgLoyal < 30 ? "Will not sail" : avgSupply < 40 ? "Short of supply" : avgReady < 50 ? "Not ready" : avgLoyal < 50 ? "Wavering" : "Ready";
     string conditionTone = condition == "Ready" ? "good" : condition is "Wavering" or "Not ready" ? "warn" : "bad";
@@ -297,7 +297,7 @@
             {
                 int tot = Math.Max(1, warBeyond.ScoreReach + warBeyond.ScoreNation); int lead = warBeyond.ScoreReach - warBeyond.ScoreNation;
                 <Section Title="@("War with " + warBeyond.Name)" Info="@(warBeyond.OnMap ? $"Sail to their worlds by the lanes. A fleet that raids sacks a world in a season and leaves it; one that takes and holds besieges it. Their host beaten counts two; a world of the Reach freed, or one of theirs taken, three; their capital, {warBeyond.Capital}, ends it. A squadron of the Reach beaten counts one for them and a world occupied three. The house that does most takes the triumph." : $"Each victory abroad brings {Money.Show(warBeyond.Wealth)} credits of plunder home and a point of valour to a commander at the front; the house whose fleets win most takes the triumph.")">
-                    <Right><span>since turn <b>@warBeyond.WarSince</b></span></Right>
+                    <Right><span>since year <b>@warBeyond.WarSince</b></span></Right>
                     <ChildContent>
                     <div class="mil-tally war abroad-war">
                         <div class="mt-line"><span>@(warBeyond.OnMap ? "Fought on the map" : Counted.Fleets(warBeyond.Expeditions) + " of the Reach in their space") · they hold @Counted.Hulls(warBeyond.Strength)</span><b>@warBeyond.ScoreReach : @warBeyond.ScoreNation</b></div>
@@ -461,7 +461,7 @@
         <Section Title="What is near" Count="@near.Count.ToString()" Info="Every fleet within three jumps of your worlds, hostile first, as your captains report it: a figure with ~ is a guess. To you is what its house's head thinks of you, from −100 to +100."
                  IsEmpty="@(near.Count == 0)" EmptyLine="Nothing sails within three jumps of your worlds. Your captains report other houses' fleets here as they come near." EmptyIcon="spyglass">
             <DataTable Class="mil-table near">
-                <Head><th @attributes='_nearSort.Th(this, "whose", "Whose fleet it is.", "", firstDesc: false)'>Whose</th><th @attributes='_nearSort.Th(this, "hulls", "Its hulls, as reported.")'>Hulls</th><th @attributes='_nearSort.Th(this, "at", "Where it lies: a world of yours, or how many jumps it is from the nearest of them (the whole of it in the tooltip).", "", firstDesc: false)'>At</th><th @attributes='_nearSort.Th(this, "to", "What its house&#39;s head thinks of you.", "", firstDesc: false)'>To you</th></Head>
+                <Head><th @attributes='_nearSort.Th(this, "whose", "Whose fleet it is.", "", firstDesc: false)'>Whose</th><th @attributes='_nearSort.Th(this, "hulls", "Its hulls, as reported.")'>Hulls</th><th @attributes='_nearSort.Th(this, "at", "Where it lies: a world of yours, or how many jumps it is from the nearest of them (the whole of it in the tooltip).", "", firstDesc: false)'>At</th><th @attributes='_nearSort.Th(this, "to", "What its house\u0027s head thinks of you.", "", firstDesc: false)'>To you</th></Head>
                 <ChildContent>
                 @foreach (var x in _nearSort.Order(near.Take(8), (x, k) => k switch { "whose" => x.f.OwnerHouseName, "hulls" => x.f.Strength, "at" => x.j.d, "to" => x.f.OwnerHouseId == PirateSystem.HouseId ? -1000 : x.hostile ? -999 : RegardOf(x.f.OwnerHouseId), _ => null }))
                 {
@@ -538,7 +538,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                     <Portrait Id="@p.Id" Name="@p.Name" Sex="@p.Sex" Age="@p.Age" Accent="@m.HouseAccent" Size="46" Height="56" />
                     <div class="mm-t">
                         <b>You command from</b>
-                        <span class="mm-sub"><span title="A commander can lead this many hulls well: it comes of rank and tactics. A fleet larger than its commander's number fights worse.">up to @Counted.Hulls(mil.MyCap) without loss</span>@(mil.MyValour > 0 ? $" · valour {mil.MyValour}" : "")@(mil.MyAchilles ? " · the Achilles of the Reach" : "")</span>
+                        <span class="mm-sub"><span title="A commander can lead this many hulls well: it comes of rank and tactics. A fleet larger than its commander's number fights worse.">up to @Counted.Hulls(mil.MyCap) without loss</span>@(mil.MyValour > 0 ? $" · valour {mil.MyValour}" : "")@(mil.MyAchilles ? " · a name the Reach speaks" : "")</span>
                     </div>
                     @Seg(mil.MyStyleOptions, mil.MyStyle, StyleLabel, StyleHelp, id => G.Execute(new SetCommandStyleCommand(pid, pid, id)))
                 </div>
@@ -615,7 +615,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                     <div class="mf-people">
                         <div class="mf-who mf-admline">
                             <span class="k">Admiral</span>
-                            <span class="mw-sub">@if (f.AdmiralName != null) { <b>@f.AdmiralName</b> <text>@admSays</text>@if (f.Achilles) { <span class="ui-warn-t"> · the Achilles</span> } } else { <text>@NoAdmiralSays(f)</text> }</span>
+                            <span class="mw-sub">@if (f.AdmiralName != null) { <b>@f.AdmiralName</b> <text>@admSays</text>@if (f.Achilles) { <span class="ui-warn-t"> · a name the Reach speaks</span> } } else { <text>@NoAdmiralSays(f)</text> }</span>
                         </div>
                         <div class="mf-who" title="@CaptainHelp">
                             @if (capt != null) { <Portrait Id="@capt.Id" Name="@capt.Name" Sex="@capt.Sex" Age="@capt.Age" Alive="@capt.Alive" Accent="@(w.House(capt.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" /> } else { <Portrait Size="40" Height="48" EmptyGlyph="checked-shield" Name="No captain" /> }

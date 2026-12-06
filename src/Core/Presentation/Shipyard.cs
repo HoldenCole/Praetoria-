@@ -106,7 +106,7 @@ public static class Shipyard
     /// <summary>A class's need of rank, in words: "the rank of Legate".</summary>
     private static string RankNeed(World w, ShipClassDef cls) => "the rank of " + Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), w.Era);
     /// <summary>A class's need of a kind of world, in words: "a shipyard world".</summary>
-    private static string SpecNeed(ContentDatabase content, ShipClassDef cls) => "a " + (content.Holdings.Spec(cls.Requires!)?.Name ?? cls.Requires!.Replace('_', ' ')).ToLowerInvariant();
+    private static string SpecNeed(ContentDatabase content, ShipClassDef cls) => Counted.A((content.Holdings.Spec(cls.Requires!)?.Name ?? cls.Requires!.Replace('_', ' ')).ToLowerInvariant());
 
     /// <summary>What the house's yards have done this year, from the chronicle: the squadrons founded, the hulls laid down and the fleets
     /// refitted, in the order they were done.</summary>

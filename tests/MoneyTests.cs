@@ -13,7 +13,7 @@ public class MoneyTests
     public void The_books_figure_is_written_as_the_credits_it_is()
     {
         Assert.Equal(100, Money.PerUnit);
-        Assert.Equal("2,800", Money.Show(28)); Assert.Equal("0", Money.Show(0)); Assert.Equal("-400", Money.Show(-4)); Assert.Equal("1,234,500", Money.Show(12345));
+        Assert.Equal("2,800", Money.Show(28)); Assert.Equal("0", Money.Show(0)); Assert.Equal("−400", Money.Show(-4)); Assert.Equal("1,234,500", Money.Show(12345));
         Assert.Equal("125", Money.Show(1.25)); Assert.Equal("70", Money.Show(0.7));
         Assert.Equal("+800", Money.Signed(8)); Assert.Equal("−200", Money.Signed(-2)); Assert.Equal("0", Money.Signed(0));
         Assert.Equal("2,800 credits", Money.Credits(28)); Assert.Equal("100 credits", Money.Credits(1));

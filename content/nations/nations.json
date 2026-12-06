@@ -50,8 +50,8 @@
       "house": { "name": "The Hollow Crown", "accent": "#9B5DE5", "title": "duke", "legitimacy": 45 },
       "worlds": [
         { "id": "porphyra_palace", "system": "porphyra", "name": "The Purple Palace", "specialization": "trade_hub", "population": 60, "capital": true },
-        { "id": "chrysopolis_mint", "system": "chrysopolis", "name": "The Mint of Chrysopolis", "specialization": "trade_hub", "population": 36 },
-        { "id": "melitene_estates", "system": "melitene", "name": "The Estates of Melitene", "specialization": "agri_world", "population": 30 },
+        { "id": "chrysopolis_mint", "system": "chrysopolis", "name": "The Mint of Chrysarion", "specialization": "trade_hub", "population": 36 },
+        { "id": "melitene_estates", "system": "melitene", "name": "The Estates of Meliandra", "specialization": "agri_world", "population": 30 },
         { "id": "chalke_gate", "system": "chalke", "name": "The Bronze Gate", "specialization": "fortress", "population": 14 }
       ],
       "holdYears": 0, "treasure": 120, "titles": 8, "regalia": "the diadem of the Autokrators", "mettle": 70, "hostName": "The Tagmata", "guardName": "The Palace Guard of Porphyra",

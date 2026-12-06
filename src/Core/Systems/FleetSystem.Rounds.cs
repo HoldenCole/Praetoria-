@@ -428,7 +428,7 @@ public sealed partial class FleetSystem
         string Nm(string h) => w.House(h)?.Name ?? h;
         var notes = new List<string>(b.Notes);
         if (attackerWins ? b.Chance < 40 : b.Chance > 60) notes.Add($"The weaker side won: at these odds that happens {(attackerWins ? b.Chance : 100 - b.Chance)} times in 100");
-        if (b.Withdrew.Length > 0) notes.Add($"{Nm(loser)} withdrew after round {b.Rounds.Count}, and kept the {Counted.Hulls(L.Left)} left to it");
+        if (b.Withdrew.Length > 0) notes.Add(L.Left > 0 ? $"{Nm(loser)} withdrew after round {b.Rounds.Count}, and kept the {Counted.Hulls(L.Left)} left to it" : $"{Nm(loser)} withdrew after round {b.Rounds.Count} with no hull left");
         int winnerLosses = W.Lost, loserLosses = L.Lost;
 
         var loserAdmirals = Admirals(w, loser, systemId); var winnerAdmirals = Admirals(w, winner, systemId);

@@ -194,7 +194,7 @@ public static class Marks
         ["won_a_duel"] = "Won a duel.",
         ["refused_the_field"] = "Refused a challenge to a duel.",
         ["blood_on_their_hands"] = "Blamed for a death in a feud between houses.",
-        [Systems.FleetSystem.AchillesFlag] = "Has led from the front through so many victories that the Reach speaks the name as it speaks of Achilles.",
+        [Systems.FleetSystem.AchillesFlag] = "Has led from the front through so many victories that the Reach speaks the name as it speaks of the Outrider's captain.",
         ["loved_by_the_fleet"] = "So loved by the fleet that its hulls would follow {him} anywhere.",
         ["great_name"] = "A general of the first rank whose name is great in the Reach.",
         ["triumphator"] = "Has been granted a triumph.",

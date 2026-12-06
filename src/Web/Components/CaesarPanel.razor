@@ -18,20 +18,20 @@
     string who = general == null ? "" : mineIsMe ? "you" : general.Name; string whose = general == null ? "" : mineIsMe ? "your" : general.Name + "'s";
     string swayWhy = general == null ? "" : string.Join(" · ", CaesarSystem.SwayParts(w, general).Select(x => $"{x.what}, +{x.points}"));   /* a count, then the points of sway it gives (C10) */
     string generalLine = general == null ? "" : (mineIsMe ? "You are the house's general. " : general.Name + " is the house's general. It is " + general.Name + "'s name the crews know. ")
-        + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : "them") + " home.";
+        + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : general != null ? Pronoun.Him(general) : "them") + " home.";
     string crewsLine = Counted.Hulls(hulls) + " would follow " + who + " before the house" + (triumphs > 0 ? " · " + Counted.Triumphs(triumphs) + "" : "") + ". A triumph asks " + CaesarSystem.TriumphLaurels + " victories since the last: " + whose + " count is";
     string watchedLine = string.Join("; ", watched.Select(x => x.g!.Name + " of " + x.h.Name + " (sway " + CaesarSystem.Sway(w, x.g) + (CaesarSystem.Triumphs(w, x.g) > 0 ? ", a triumph" : "") + (w.Recalls.Any(r => r.HouseId == x.h.Id) ? ", under recall" : "") + ")"));
     var troubles = CaesarSystem.Troubles(w); var gates = CaesarSystem.Gates(w, house); var forecast = cz.Forecast(w, house);
     string republic = troubles.Count == 0 ? "sound" : troubles.Count < CaesarSystem.TroubledAt ? "uneasy" : "troubled";
     string republicLine = troubles.Count == 0 ? "Nothing is wrong that the Senate cannot manage. A general who marched now would be marching on a Republic its houses will defend."
         : Cap(string.Join("; ", troubles)) + (troubles.Count < CaesarSystem.TroubledAt ? ". One thing wrong is not enough to make the houses look for a strong hand." : ". These are the times a general waits for.");
-    string forecastLine = general == null ? "" : "If the house crossed the line today, " + Counted.Houses(forecast.forGeneral.Count) + " would declare for " + who + " and " + forecast.forSenate.Count + " for the Senate"
+    string forecastLine = general == null ? "" : "If the house took up arms against the Senate today, " + Counted.Houses(forecast.forGeneral.Count) + " would declare for " + who + " and " + forecast.forSenate.Count + " for the Senate"
         + (forecast.forGeneral.Count > 0 ? " (for: " + string.Join(", ", forecast.forGeneral.Take(4).Select(h => h.Name)) + (forecast.forGeneral.Count > 4 ? ", and others" : "") + ")" : "") + ". The rest would stand aside.";
     string greatNames = string.Join("; ", w.Houses.Values.Where(h => h.Id != house.Id && h.Id != PirateSystem.HouseId).Select(h => (h, g: CaesarSystem.GeneralOf(w, h))).Where(x => x.g != null && x.g.Flags.Contains(CaesarSystem.GreatNameChar)).Select(x => x.g!.Name + " of " + x.h.Name));
     string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(id => id == house.Id ? "your house" : w.House(id)?.Name ?? id).DefaultIfEmpty("nobody"));
 }
 @* The general and the Senate (docs/CAESAR.md), the General tab of the Military window: the general as a row with their face, their sway
-   as a meter with the recall line ticked, the triumph as a plate; a recall or a civil war as a strip; what a Caesar is made of as three
+   as a meter with the recall line ticked, the triumph as a plate; a recall or a civil war as a strip; what it takes to march as three
    rows met or not; the Republic's state; whose the crews are, a fleet to a row with its token, a meter and the donative. *@
 <div class="panel caesar mil-caesar">
     @if (w.IsImperium)
@@ -40,19 +40,19 @@
     }
     else
     {
-        <p class="ui-lede mil-lede @(cw != null || recall != null ? "bad" : "")">@MilitaryScreen.Bold(cw != null ? (cw.HouseId == house.Id && w.Char(cw.GeneralId)?.Id == pid ? "You have crossed the line." : (w.Char(cw.GeneralId)?.Name ?? "A general") + " has crossed the line, and the Reach is at war with itself.")
+        <p class="ui-lede mil-lede @(cw != null || recall != null ? "bad" : "")">@MilitaryScreen.Bold(cw != null ? (cw.HouseId == house.Id && w.Char(cw.GeneralId)?.Id == pid ? "You have taken up arms against the Senate." : (w.Char(cw.GeneralId)?.Name ?? "A general") + " has taken up arms against the Senate, and the Reach is at war with itself.")
             : general == null ? "Nobody of the house commands a fleet, so the house has no general. A name is made in command."
-            : $"{(mineIsMe ? "You are" : general.Name + " is")} the house's general, with a sway of {sway}; at {CaesarSystem.RecallSway} the Senate may order {(mineIsMe ? "you" : "them")} home. The Republic is {republic}.")</p>
+            : $"{(mineIsMe ? "You are" : general.Name + " is")} the house's general, with a sway of {sway}; at {CaesarSystem.RecallSway} the Senate may order {(mineIsMe ? "you" : Pronoun.Him(general))} home. The Republic is {republic}.")</p>
         @if (cw != null)
         {
             var g = w.Char(cw.GeneralId); bool mineWar = cw.HouseId == house.Id; string? declared = cw.Declared.GetValueOrDefault(house.Id);
             int standing = CaesarSystem.Standing(w, cw); int hg = CaesarSystem.Hulls(w, cw.With.Prepend(cw.HouseId)), hs = CaesarSystem.Hulls(w, cw.Against);
             string gName = g?.Name ?? "A general"; string gHouse = mineWar ? "your house" : w.House(cw.HouseId)?.Name ?? "";
-            string headline = mineWar && g?.Id == pid ? "You have crossed the line." : gName + " of " + gHouse + " has crossed the line.";
+            string headline = mineWar && g?.Id == pid ? "You have taken up arms against the Senate." : gName + " of " + gHouse + " has taken up arms against the Senate.";
             string swordName = cw.SwordHouseId == house.Id ? "yours" : (w.House(cw.SwordHouseId)?.Name ?? "nobody") + "'s";
             string swordLine = cw.SwordHouseId.Length > 0 ? " · the war is " + swordName + " to carry" : "";
             bool good = mineWar || declared == CaesarSystem.General ? standing > 0 : standing < 0;
-            string standTip = "The lead in the battles fought, and each year nobody met counted to the stronger side. At +" + CaesarSystem.DecisiveLead + " the Senate's fleets are broken; at -" + CaesarSystem.DecisiveLead + " the general is.";
+            string standTip = "The lead in the battles fought, and each year nobody met counted to the stronger side. At +" + CaesarSystem.DecisiveLead + " the Senate's fleets are broken; at −" + CaesarSystem.DecisiveLead + " the general is.";
             string declaredFor = declared == CaesarSystem.General ? gName : "the Senate";
             <Section Title="The civil war" Info="@($"The general wins by holding the capital's orbit for {CaesarSystem.HoldYears} years running or by breaking the Senate's fleets. The general loses if the fleet is broken, the field is lost, or the war drags past {CaesarSystem.WarYears} years; then the general dies and the house pays.")">
                 <Right><span>year <b>@(w.Turn - cw.Since)</b> of at most @CaesarSystem.WarYears</span></Right>
@@ -60,8 +60,8 @@
                 <div class="caesar-war mc-war">
                     <div class="mc-head"><Icon Name="crossed-sabres" Tone="ember" Size="20" /><b>@headline</b><span class="ui-dim">since year @cw.Since</span></div>
                     <div class="mc-sides">
-                        <span class="k">With the general</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.General).Select(kv => kv.Key))</b> · @hg hulls in the field</span>
-                        <span class="k">For the Senate</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.Senate).Select(kv => kv.Key))</b> · @hs hulls in the field@(swordLine)</span>
+                        <span class="k">With the general</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.General).Select(kv => kv.Key))</b> · @Counted.Hulls(hg) in the field</span>
+                        <span class="k">For the Senate</span><span><b>@Names(cw.Declared.Where(kv => kv.Value == CaesarSystem.Senate).Select(kv => kv.Key))</b> · @Counted.Hulls(hs) in the field@(swordLine)</span>
                         <span class="k">Held</span><span>the capital's orbit, @cw.Held of @CaesarSystem.HoldYears years running</span>
                     </div>
                     <Meter Kind="diverging" Label="How it stands" Value="@standing" Max="@CaesarSystem.DecisiveLead" Text="@((standing > 0 ? Plus : string.Empty) + standing)" Color="@(good ? "#8cc47e" : "#c4472f")" Tip="@standTip" />
@@ -98,7 +98,7 @@
                     <Meter Label="Sway" Value="@sway" Target="@CaesarSystem.RecallSway" Text="@sway.ToString()" Color="@(sway >= CaesarSystem.FearedSway ? "#8cc47e" : "#c9a24a")" Tip="@($"[eagle-emblem] Sway\n{(swayWhy.Length > 0 ? swayWhy : "No victories yet")}. The tick is {CaesarSystem.RecallSway}, where the Senate may order the general home.")" />
                 </div>
                 @{ int ofFleet = fleets.Sum(f => f.Strength); }
-                <div class="mc-crews-fig" title="@($"{crewsLine} {laurels}.")"><Icon Name="fleet" Tone="steel" Size="18" /><b>@hulls</b><span>of @ofFleet hulls follow @(mineIsMe ? "you" : general?.Name ?? "the general") before the house</span></div>
+                <div class="mc-crews-fig" title="@($"{crewsLine} {laurels}.")"><Icon Name="fleet" Tone="steel" Size="18" /><b>@hulls</b><span>of @Counted.Hulls(ofFleet) @(hulls == 1 ? "follows" : "follow") @(mineIsMe ? "you" : general?.Name ?? "the general") before the house</span></div>
                 <div class="suit-acts mc-acts">
                     <Plate Label="Ask the Senate for a triumph" Small="true" Icon="laurels" Locked="@(noTriumph != null)" Disabled="@(noTriumph != null)" ShowNeed="false" Need="@Cap(Mine(noTriumph))" Tip="@("[laurels] Ask the Senate for a triumph\n" + TriumphTip)" OnClick="() => G.Execute(new ProposeMotionCommand(pid, MotionTriumph, house.Id, G.Turn!.Senate))" />
                     @if (noTriumph != null) { <span class="ui-need">@Cap(Mine(noTriumph)).</span> }
@@ -110,7 +110,7 @@
                 string recallHead = "The Senate has ordered " + (meRecalled ? "you" : rName) + " to lay down the command and come home, by year " + recall.Deadline + ".";
                 string recallWhat = meRecalled ? "Come home and you may not hold a command for " + CaesarSystem.BarredYears + " years, but the house is seen to keep the law."
                     : rg != null && CourtshipSystem.Wilful(rg) ? rName + " has not come home, and is waiting to hear what you will do."
-                    : rName + " keeps the law, and will come home next year unless the house crosses the line first.";
+                    : rName + " keeps the law, and will come home next year unless the house takes up arms against the Senate first.";
                 string orderHome = rg != null ? $"Order {Pronoun.Him(rg)} home" : "Order the general home";
                 <div class="caesar-recall mc-recall">
                     <WarnStrip Icon="columns" Bad="true" Lead="@recallHead">
@@ -121,7 +121,7 @@
             }
             @if (cw == null)
             {
-                <Section Title="What a Caesar is made of" Count="@($"{gates.Count(x => x.met)} of {gates.Count}")" Info="There was one, and for a reason. You may march without all three: the houses weigh them when they choose a side.">
+                <Section Title="What it takes to march" Count="@($"{gates.Count(x => x.met)} of {gates.Count}")" Info="Three things make a march on the capital more than a mutiny. You may march without all three: the houses weigh them when they choose a side.">
                     @foreach (var gate in gates)
                     {
                         <div class="gate-row mc-gate @(gate.met ? "met" : "")">
@@ -132,7 +132,7 @@
                     }
                     <p class="mc-note">@forecastLine</p>
                     <div class="suit-acts mc-acts">
-                        <Plate Label="Cross the line" Small="true" Icon="eagle-emblem" Locked="@(noCross != null)" Disabled="@(noCross != null)" ShowNeed="false" Need="@Cap(Mine(noCross))" Tip="@("[eagle-emblem] Cross the line\n" + CrossTip)" OnClick='() => G.Ask("Cross the line?", CrossTip + (forecastLine.Length > 0 ? " " + forecastLine : ""), "March on the capital", () => G.Execute(new CaesarCommand(pid, CaesarCommand.Cross, string.Empty, cz)), "Do not march")' />
+                        <Plate Label="March on the capital" Small="true" Icon="eagle-emblem" Locked="@(noCross != null)" Disabled="@(noCross != null)" ShowNeed="false" Need="@Cap(Mine(noCross))" Tip="@("[eagle-emblem] Take up arms against the Senate\n" + CrossTip)" OnClick='() => G.Ask("March on the capital?", CrossTip + (forecastLine.Length > 0 ? " " + forecastLine : ""), "March on the capital", () => G.Execute(new CaesarCommand(pid, CaesarCommand.Cross, string.Empty, cz)), "Do not march")' />
                         @if (noCross != null) { <span class="ui-need">@Cap(Mine(noCross)).</span> }
                     </div>
                 </Section>
@@ -155,7 +155,7 @@
                     string admName = adm?.Id == pid ? "you" : adm?.Name ?? ""; string giftTip = no ?? "+" + CaesarSystem.DonativeDevotion + " to their regard for " + admName + ", and a little to the house";
                     <div class="crew-row mc-crew">
                         <span class="mil-tok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20 L12 3 L21 20 L12 15 Z" fill="@house.AccentColor" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /><path d="M12 3 L12 15 L3 20 Z" fill="#fff" opacity=".22" /></svg></span>
-                        <span class="mc-gt"><b>@f.Name</b><span class="mc-sub">@f.Strength hulls · @admName</span></span>
+                        <span class="mc-gt"><b>@f.Name</b><span class="mc-sub">@Counted.Hulls(f.Strength) · @admName</span></span>
                         <Meter Value="@f.Devotion" Target="@CaesarSystem.DevotedAt" Text="@f.Devotion.ToString()" Color="@(f.Devotion >= CaesarSystem.DevotedAt ? "#8cc47e" : "#c9a24a")" Tip="@($"[shaking-hands] Devotion to the commander\nAt {CaesarSystem.DevotedAt} (the tick) they follow the commander before the house.")" />
                         <Plate Label="Donative" Small="true" Icon="coins-pile" CostIcon="credits" CostText="@Money.Show(CaesarSystem.DonativeCost(f))" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="false" Need="@Cap(no ?? "")" Tip="@("[coins-pile] A donative of " + Money.Show(CaesarSystem.DonativeCost(f)) + " credits\n" + Cap(giftTip))" OnClick="() => G.Execute(new CaesarCommand(pid, CaesarCommand.Donative, fid, cz))" />
                     </div>

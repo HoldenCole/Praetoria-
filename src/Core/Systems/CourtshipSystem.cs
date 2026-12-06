@@ -256,7 +256,7 @@ public static class CourtshipSystem
             case ActTime: return $"Their favour +{6 + s.Skill("charisma") * 2 + (Spark(s.Id, t.Id) > 8 ? 3 : 0)} (now {c.Favour}).";
             case ActGift: return $"{(IsChildMatch(w, c) ? "" : "Their favour +5, and the ")}{(IsChildMatch(w, c) ? "The " : "")}family's yes +4 (now {c.Consent}, and they agree at {AcceptAt}).";
             case ActFamily: return $"The family's yes +{6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2} (now {c.Consent}, and they agree at {AcceptAt}): {head.Name} speaks, and it is the better of their oratory and diplomacy that counts.";
-            default: return $"The rival's standing −{10 + head.Skill("intrigue") * 3} (now {c.RivalStanding}; the rival carries the match at {RivalWinsAt}). {Math.Max(5, 35 - head.Skill("intrigue") * 6)} times in 100 it is traced to you, and then the family's yes falls by 10.";
+            default: return $"The rival's standing −{10 + head.Skill("intrigue") * 3} (now {Counted.Figure(c.RivalStanding)}; the rival carries the match at {RivalWinsAt}). {Math.Max(5, 35 - head.Skill("intrigue") * 6)} times in 100 it is traced to you, and then the family's yes falls by 10.";
         }
     }
 
@@ -353,7 +353,7 @@ public static class CourtshipSystem
             score = c.Consent + (child ? 0 : c.Favour >= LoveAt ? 15 : c.Favour < 25 ? -10 : 0) + Terms(w, c, dowry, childrenTo);
         }
         score += OldTie(w, theirs) + WealthSystem.EstateMatchOf(w, ours);   // and land settled on our own counts with their family (docs/WEALTH.md, "Things worth a rich house's money")
-        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {score} with them and needs {AcceptAt}");
+        return score >= AcceptAt ? (true, score, "they will agree") : (false, score, $"they will refuse: the match stands at {Counted.Figure(score)} with them and needs {AcceptAt}");
     }
 
     /// <summary>A courtship as it would stand on its first day, not yet begun: what a match by treaty is judged on
@@ -539,7 +539,10 @@ public static class CourtshipSystem
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
-        if (log) w.Log($"{a.Name} of {ha?.Name} weds {b.Name} of {hb?.Name}{(kind == Love ? ", and by every account gladly" : "")}.{(paid > 0 ? $" {Money.Credits(paid)} pass with the bride." : "")}");
+        // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
+        // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
+        static string HouseSaid(House? h) => h == null ? "no house" : h.Name.StartsWith("House ", StringComparison.Ordinal) || h.Name.StartsWith("The ", StringComparison.Ordinal) ? h.Name : "House " + h.Name;
+        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? ", and by every account gladly" : "")}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {

@@ -749,7 +749,7 @@ bullets, triangles, plus and minus, the multiplication sign on close buttons) is
 ### 8.2 The rail
 | window | icon |
 |---|---|
-| You | delapouite/roman-toga |
+| You | delapouite/stone-bust (the toga read as Rome: round 1, A-17) |
 | Dynasty | delapouite/family-tree |
 | House | delapouite/castle |
 | Worlds | lorc/ringed-planet |

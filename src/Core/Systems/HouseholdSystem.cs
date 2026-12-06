@@ -83,7 +83,7 @@ public sealed partial class HouseholdSystem
     public static (int score, List<string> why) Willing(World w, Character head, Character person, string kind)
     {
         var ours = w.House(head.HouseId); var theirs = w.House(person.HouseId); var why = new List<string>(); int v = 30;
-        void Add(int d, string what) { if (d != 0) { v += d; why.Add($"{what} {(d > 0 ? "+" : "")}{d}"); } }
+        void Add(int d, string what) { if (d != 0) { v += d; why.Add($"{what} {Counted.Signed(d)}"); } }
         if (ours == null || theirs == null) return (0, why);
         var theirHead = Economy.HeadOf(w, theirs); bool child = person.Age < Adult;
         var speaker = child && theirHead != null && theirHead.Id != person.Id ? theirHead : person;
@@ -225,7 +225,7 @@ public sealed partial class HouseholdSystem
         if (mentor.Age < me.Age + 8) return "too near your own age to be a mentor";
         if (w.AtWar(me.HouseId, mentor.HouseId)) return "your houses are at war";
         int regard = w.GetRelationship(mentor.Id, me.Id)?.Disposition ?? 0;
-        return regard >= 10 ? null : $"they do not think enough of you (regard {regard}, needs 10)";
+        return regard >= 10 ? null : $"{Pronoun.He(mentor)} {Pronoun.Verb(mentor, "do", "does")} not think enough of you (regard {Counted.Figure(regard)}, needs 10)";
     }
 
     public static void TakeMentor(World w, Character me, Character mentor)

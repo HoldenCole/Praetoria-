@@ -442,7 +442,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} wore the Achilles name like a cloak. The fleet loved it. The Senate began to count {self.house}'s hulls."
+              "text": "{self.name} wore the name the Reach gave like a cloak. The fleet loved it. The Senate began to count {self.house}'s hulls."
             }
           ]
         },
@@ -461,7 +461,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} refused the Achilles name in public and the old blood approved of the modesty. The fleet used the name anyway, quietly."
+              "text": "{self.name} refused the name the Reach gave in public and the old blood approved of the modesty. The fleet used the name anyway, quietly."
             }
           ]
         },
@@ -1038,7 +1038,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold two lots of isotopes to a house that hates the same enemy. Twelve hundred credits; a question no one asked aloud."
+              "text": "{self.name} sold two isotopes to a house that hates the same enemy. Twelve hundred credits; a question no one asked aloud."
             }
           ]
         }

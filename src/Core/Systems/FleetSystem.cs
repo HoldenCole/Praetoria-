@@ -505,11 +505,11 @@ public sealed partial class FleetSystem
     public static FuelOutlook Outlook(int inTanks, int burnedAYear, int netAYear)
     {
         int brought = Math.Max(0, burnedAYear + netAYear);
-        if (burnedAYear <= 0) return new FuelOutlook(inTanks, 0, brought, -1, brought > 0 ? $"{inTanks} in the tanks · nothing is burning it, and {brought} comes up a year" : $"{inTanks} in the tanks · nothing is burning it");
-        if (netAYear >= 0) return new FuelOutlook(inTanks, burnedAYear, brought, -1, $"{inTanks} in the tanks · {brought} comes up a year and {burnedAYear} is burned: the tanks " + (netAYear > 0 ? $"fill by {netAYear} a year" : "hold level"));
+        if (burnedAYear <= 0) return new FuelOutlook(inTanks, 0, brought, -1, brought > 0 ? $"{inTanks} in the tanks · nothing is burning it, and {brought} {Counted.Come(brought)} up a year" : $"{inTanks} in the tanks · nothing is burning it");
+        if (netAYear >= 0) return new FuelOutlook(inTanks, burnedAYear, brought, -1, $"{inTanks} in the tanks · {brought} {Counted.Come(brought)} up a year and {burnedAYear} {Counted.Are(burnedAYear)} burned: the tanks " + (netAYear > 0 ? $"fill by {netAYear} a year" : "hold level"));
         int years = inTanks / -netAYear;
         string end = years == 0 ? "dry within the year" : years == 1 ? "dry in a year" : $"dry in {Counted.Years(years)}";
-        return new FuelOutlook(inTanks, burnedAYear, brought, years, $"{inTanks} in the tanks · {(brought > 0 ? brought + " comes up a year" : "none comes up")} and {burnedAYear} is burned: {-netAYear} short each year, {end}");
+        return new FuelOutlook(inTanks, burnedAYear, brought, years, $"{inTanks} in the tanks · {(brought > 0 ? brought + " " + Counted.Come(brought) + " up a year" : "none comes up")} and {burnedAYear} {Counted.Are(burnedAYear)} burned: {-netAYear} short each year, {end}");
     }
 
     public static int FuelBillFor(World w, string houseId, int hullsPerUnit)
@@ -548,7 +548,7 @@ public sealed partial class FleetSystem
         int turns = w.Counter(key) + 1; w.WorldCounters[key] = turns;
         foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.Company.Length == 0)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - FuelReadinessLoss); ReadinessBook.Note(w, f, ReadinessBook.Fuel, was); }
         if (mine) w.WorldFlags.Add("fuel_short");
-        if (turns == 1) w.Log($"The tanks of {house.Name} run dry: its fleets ride at anchor for want of helium-3 ({need} a turn).");
+        if (turns == 1) w.Log($"The tanks of {house.Name} run dry: its fleets ride at anchor for want of helium-3 ({need} a year).");
         else if (turns % LayUpTurns == 0)   // a navy dry for years is laid up a hull at a time: fewer mouths, a smaller bill, a way back
         {
             var victim = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.Strength > 0 && f.Company.Length == 0).OrderBy(f => f.Readiness).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
@@ -630,8 +630,8 @@ public sealed partial class FleetSystem
         {
             w.WorldCounters[IncursionsCounter] = w.Counter(IncursionsCounter) + 1;
             w.WorldFlags.Add(IncursionFlag(owner));
-            w.Log($"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId} arrives at {sys?.Name ?? f.SystemId}, in {w.House(owner)?.Name ?? owner}'s space.");
-            if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{f.Name} of {w.House(f.OwnerId)?.Name ?? f.OwnerId} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
+            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}, in {w.House(owner)?.Name ?? owner}'s space.");
+            if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{Commands.FleetNames.Whose(w, f)} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
         }
         else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}.");
     }
@@ -1082,9 +1082,9 @@ public sealed partial class FleetSystem
             int v = w.Counter(ValourKey(c.Id)) + 1; w.WorldCounters[ValourKey(c.Id)] = v;
             if (v >= _rules.AchillesValour && !c.Flags.Contains(AchillesFlag))
             {
-                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} has led from the front through {v} victories; the Reach begins to speak the name the way it speaks of Achilles.");
+                c.Flags.Add(AchillesFlag); w.Log($"{c.Name} has led from the front through {v} victories; the Reach begins to speak the name the way it speaks of the Outrider's captain.");
                 if (c.Id == w.ProtagonistId) w.WorldFlags.Add("became_achilles");
-                if (w.House(c.HouseId) is { } ah) LegitimacyBook.Move(w, ah, 2, LegitimacyBook.War, "An admiral of the house spoken of as Achilles is");
+                if (w.House(c.HouseId) is { } ah) LegitimacyBook.Move(w, ah, 2, LegitimacyBook.War, "An admiral of the house whose name the Reach speaks");
             }
         }
     }
@@ -1362,7 +1362,7 @@ public sealed partial class FleetSystem
             {
                 siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md)
                 w.Sieges[h.Id] = siege;
-                w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({siege.Required} turns to fall).");
+                w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
             }
             siege.Turns += 1;
             if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) continue;   // storm, starve or bribe (FleetSystem.Siege.cs)
@@ -1400,7 +1400,7 @@ public sealed partial class FleetSystem
         if (conqueror == player)
         {
             w.WorldCounters[ConquestsCounter] = w.Counter(ConquestsCounter) + 1;
-            w.WorldFlags.Add(ConquestMadeFlag); w.WorldCounters["mark:" + ConquestMadeFlag] = w.Turn; w.WorldCounters[ConqueredKey(h.Id)] = w.Turn;   // news the year it falls, and the report can say which world
+            w.WorldFlags.Add(ConquestMadeFlag); w.WorldCounters["mark:" + ConquestMadeFlag] = w.Turn; w.WorldCounters[ConqueredKey(h.Id)] = w.YearOfRecord;   // news the year it falls, and the report can say which world, dated as the chronicle dates it (round 1, A-10)
             w.WorldCounters["seizures"] = w.Counter("seizures") + 1;
             _friction.Apply(w, w.Protagonist, "conquest");
         }

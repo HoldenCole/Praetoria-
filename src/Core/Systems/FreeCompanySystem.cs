@@ -135,8 +135,8 @@ public static class FreeCompanySystem
             ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
             c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay;
             w.Log($"{d.Name} leave {oldName}'s service for {house.Name}'s, which pays {Money.Credits(pay)} a year against {oldName}'s lesser pay.");
-            if (old?.Id == w.Protagonist?.HouseId) w.Tell("bad", $"{d.Name} have gone over to {house.Name}, which bid {Money.Credits(pay)} a year for them. Their {Counted.Hulls(f.Strength)} sail for {house.Name} now", "military", house.Id);
-            if (house.Id == w.Protagonist?.HouseId) w.Tell("good", $"{d.Name} leave {oldName} for your pay: {Money.Credits(pay)} a year. Their {Counted.Hulls(f.Strength)} lie at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}", "military", house.Id);
+            if (old?.Id == w.Protagonist?.HouseId) w.Tell("bad", $"{d.Name} have gone over to {house.Name}, which bid {Money.Credits(pay)} a year for them. Their {Counted.Hulls(f.Strength)} sail for {house.Name} now.", "military", house.Id);
+            if (house.Id == w.Protagonist?.HouseId) w.Tell("good", $"{d.Name} leave {oldName} for your pay: {Money.Credits(pay)} a year. Their {Counted.Hulls(f.Strength)} lie at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.", "military", house.Id);
         }
         else
         {
@@ -175,7 +175,7 @@ public static class FreeCompanySystem
         }
         if (spurned) c.Spurned = c.HiredBy;
         w.Log($"{d.Name} leave {name}'s service ({why}) and sail for {Harbour(w, d)}.");
-        if (c.HiredBy == w.Protagonist?.HouseId) w.Tell(spurned ? "bad" : "info", $"{d.Name} have left your service: {why}. They sail for {Harbour(w, d)}", "military", c.HiredBy);
+        if (c.HiredBy == w.Protagonist?.HouseId) w.Tell(spurned ? "bad" : "info", $"{d.Name} have left your service: {why}. They sail for {Harbour(w, d)}.", "military", c.HiredBy);
         c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.HullsKnown = c.Ships.Values.Sum();
         FleetSystem.RefreshAdmiralFlags(w);
     }

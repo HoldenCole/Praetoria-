@@ -92,7 +92,7 @@ public static partial class LadderSystem
         if (Kinship(w, plaintiff, defendant) is { } kin) Add("inheritance", kin);
         if (w.AtWar(plaintiff.Id, defendant.Id)) Add("salvage", "the two houses are at war, and ships have been lost");
         else if (w.Battles.LastOrDefault(x => (x.AttackerId == plaintiff.Id && x.DefenderId == defendant.Id) || (x.AttackerId == defendant.Id && x.DefenderId == plaintiff.Id)) is { } fight)
-            Add("salvage", $"the battle of {fight.Place} in year {fight.Turn}");
+            Add("salvage", $"the battle of {fight.Place} in year {fight.Year}");   // the year it was fought, as the chronicle dates it (docs/PERSONA_PLAYTEST.md, round 1, A-10)
         // the standing quarrel is over something the two could quarrel over, and not what they went to law over lately (persona playtest E14)
         var open = Fitting(w, plaintiff, defendant).Where(m => list.All(g => g.Matter != m) && Fresh(w, plaintiff.Id, defendant.Id, m)).ToList();
         if (open.Count > 0) Add(open[(int)(Hash($"suit_{w.Turn}_{plaintiff.Id}_{defendant.Id}") % (uint)open.Count)], "the standing quarrel between the two heads");
@@ -326,7 +326,7 @@ public static partial class LadderSystem
         if (c == null || c.Outcome.Length > 0 || c.HouseId != house.Id) return "no such charge is waiting";
         if (pleader is not { Alive: true } || pleader.HouseId != house.Id || pleader.Age < DynastySystem.AgeOfMajority) return "there is no one of age in the house to send";
         if (ChargeSystem.AbroadSays(w, pleader, pleader.Id == w.ProtagonistId) is { } away) return away;   // an exile pleads in no court of the Reach
-        return c.PleaderId == pleader.Id ? "they are already to plead it" : null;
+        return c.PleaderId == pleader.Id ? $"{Pronoun.He(pleader)} {Pronoun.Is(pleader)} already sent to plead it" : null;
     }
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {

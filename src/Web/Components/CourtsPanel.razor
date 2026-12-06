@@ -51,7 +51,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noDefend = new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid).Refusal(G.Ctx); string defendTip = noDefend ?? LadderSystem.ChargePleadSays(w, charge, a);
-                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noDefend != null)" Disabled="@(noDefend != null)" Tip="@(LastSays(a) + defendTip)" OnClick="() => G.Execute(new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid))" data-defend="@aid"><Cost>@Craft(a)</Cost></Plate>
+                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noDefend != null)" Disabled="@(noDefend != null)" Tip="@(LastSays(a) + (noDefend != null ? LifePanel.Say(noDefend) : defendTip))" OnClick="() => G.Execute(new ChargeCommand(pid, ChargeCommand.Plead, eid, offices, aid))" data-defend="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noAnswer = new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid).Refusal(G.Ctx); string answerTip = noAnswer ?? DisownSystem.PleadSays(w, ws, a);
-                                <Plate Label="@("Send " + a.Name + " to answer" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noAnswer != null)" Disabled="@(noAnswer != null)" Tip="@(LastSays(a) + answerTip)" OnClick="() => G.Execute(new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid))" data-will-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
+                                <Plate Label="@("Send " + a.Name + " to answer" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noAnswer != null)" Disabled="@(noAnswer != null)" Tip="@(LastSays(a) + (noAnswer != null ? LifePanel.Say(noAnswer) : answerTip))" OnClick="() => G.Execute(new WillSuitCommand(pid, WillSuitCommand.Plead, eid, aid))" data-will-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -102,7 +102,7 @@
                             @foreach (var a in pleaders)
                             {
                                 string aid = a.Id; var noPlead = new SuitCommand(pid, SuitCommand.Plead, eid, aid).Refusal(G.Ctx); string pleadTip = noPlead ?? LadderSystem.PleadSays(w, s, a);
-                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noPlead != null)" Disabled="@(noPlead != null)" Tip="@(LastSays(a) + pleadTip)" OnClick="() => G.Execute(new SuitCommand(pid, SuitCommand.Plead, eid, aid))" data-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
+                                <Plate Label="@("Send " + a.Name + " to plead" + Again(a))" Small="true" Class="@LastClass(a)" Locked="@(noPlead != null)" Disabled="@(noPlead != null)" Tip="@(LastSays(a) + (noPlead != null ? LifePanel.Say(noPlead) : pleadTip))" OnClick="() => G.Execute(new SuitCommand(pid, SuitCommand.Plead, eid, aid))" data-plead="@aid"><Cost>@Craft(a)</Cost></Plate>
                             }
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                 <div class="sn-ent-main">
                     <div class="sn-hd"><b class="sn-nm">@who.Name</b><span class="sn-sub">of @(w.House(d.HouseId)?.Name) · @LadderSystem.DeedSays(w, offices, d)</span></div>
                     <div class="sn-tx ui-dim">@hears</div>
-                    <div class="sn-acts suit-acts"><Plate Label="Bring the charge" Small="true" Icon="scales" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ChargeTip)" CostIcon="public-speaker" CostText="@LadderSystem.ProsecuteInfluence.ToString()" OnClick="() => G.Execute(new ProsecutionCommand(pid, ProsecutionCommand.Prosecute, did, offices))" /></div>
+                    <div class="sn-acts suit-acts"><Plate Label="Bring the charge" Small="true" Icon="scales" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ChargeTip(who))" CostIcon="public-speaker" CostText="@LadderSystem.ProsecuteInfluence.ToString()" OnClick="() => G.Execute(new ProsecutionCommand(pid, ProsecutionCommand.Prosecute, did, offices))" /></div>
                 </div>
             </div>
         }
@@ -249,7 +249,7 @@
     private void AskSettle(string suitId, bool forUs, string other, string says) => G.Ask(forUs ? "Take terms from " + other + "?" : "Come to terms with " + other + "?", says,
         forUs ? "Take the terms" : "Pay, and end it", () => G.Execute(new SuitCommand(G.World!.ProtagonistId, SuitCommand.Settle, suitId)), "Let it be heard");
     private const string Intro = "A magistrate cannot be touched while they sit. When the term is over, what they took is still on the record, and any house may bring it before a sitting praetor. The verdict is that praetor's.";
-    private const string ChargeTip = "If it is proved they may not stand for five years, their house pays and is thought the less of, and yours the better. If they are let go, your house looks the worse for bringing it. Either way their house will not forgive you.";
+    private static string ChargeTip(Character who) => $"If it is proved {Pronoun.He(who)} may not stand for {Counted.Years(LadderSystem.BarYears)}, {Pronoun.His(who)} house pays and is thought the less of, and yours the better. If {Pronoun.He(who)} {Pronoun.Is(who)} let go, your house looks the worse for bringing it. Either way {Pronoun.His(who)} house will not forgive you.";
     private const string UprightTip = "Upright. They would refuse, and say in open court what you offered: your house would lose standing and its candidates votes.";
     private const string SaleTip = "Known to be for sale. They would take it. A bought ruling comes out one time in three, and you fall with them.";
     private const string MaybeTip = "They might take it, if they do not think ill of you. If they do not, they say nothing and think the less of you.";

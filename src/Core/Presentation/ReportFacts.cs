@@ -60,7 +60,7 @@ public static class ReportFacts
             foreach (var r in rungs)
             {
                 var row = w.Counts.Where(x => x.RungId == r).OrderByDescending(x => x.Votes).ThenBy(x => x.Name, StringComparer.Ordinal).ToList();
-                said.Add($"For {row[0].Rung.ToLowerInvariant()}: " + string.Join(", ", row.Take(6).Select(x => $"{x.Name}{(x.HouseId == mine ? " (yours)" : " of " + Nm(x.HouseId))} {x.Votes}{(x.Won ? ", elected" : "")}")) + (row.Count > 6 ? $", and {row.Count - 6} more" : ""));
+                said.Add($"For {row[0].Rung.ToLowerInvariant()}: " + string.Join(", ", row.Take(6).Select(x => $"{x.Name}{(x.HouseId == mine ? " (yours)" : " of " + Nm(x.HouseId))} {Counted.Figure(x.Votes)}{(x.Won ? ", elected" : "")}")) + (row.Count > 6 ? $", and {row.Count - 6} more" : ""));
             }
             return $"The count, year {w.Counts[0].Turn}. " + string.Join(". ", said) + ".";
         }

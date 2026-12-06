@@ -306,7 +306,7 @@ public sealed class Economy
         return HeadSystem.HeadOf(w, house);   // its eldest, kept until death or a challenge (docs/HOUSEHOLD.md, "Who leads another house")
     }
 
-    /// <summary>Where a holding's prosperity is heading (GDD §17): the governor's administration, what is built, the tithe,
+    /// <summary>Where a holding's prosperity is heading (GDD §17): the governor's administration, what is built, the dues,
     /// unrest, a blockade, the ventures working the world.</summary>
     /// <summary>The manpower the ledgers of the Reach showed in a year that no house could keep, because it was past the cap.</summary>
     public static string UnmusteredKey(int turn) => "unmustered:" + turn;
@@ -346,7 +346,7 @@ public sealed class Economy
         Add(governor != null ? $"{governor.Name}'s administration ({governor.Skill("administration")})" : "the governor's administration", (governor?.Skill("administration") ?? 0) * ProsperityPerAdministration);
         Add($"{Counted.Buildings(holding.Buildings.Count)} standing", holding.Buildings.Count * ProsperityPerBuilding);
         Add($"unrest of {holding.Unrest}", -(holding.Unrest / 2));
-        Add($"the tithe ({tax?.Name ?? "customary"})", -(tax?.CreditsBonus ?? 0) * 4);
+        Add((tax?.Name ?? "Customary dues").ToLowerInvariant(), -(tax?.CreditsBonus ?? 0) * 4);
         if (house != null) Add("the laws in force", (Law(world, house.Id, "prosperity_drift", world.Galaxy?.System(holding.SystemId)?.RegionId) + ReachLaw(world, "prosperity_drift", house.Id)) * 2);   // justice, settlement, the magistrates' regard
         foreach (var (what, by) in LocalLawSystem.Causes(Policies, holding, "prosperity_drift", 2)) Add(what, by);   // the law of this one world (docs/POLITICS.md, "Local law")
         var headOf = house != null ? HeadOf(world, house) : null;
@@ -369,7 +369,7 @@ public sealed class Economy
         var why = new List<(string, int)>(); void Add(string what, int by) { if (by != 0) why.Add((what, by)); }
         var tax = _catalog.Tax(house.TaxPolicy); string? lawRegion = world.Galaxy?.System(holding.SystemId)?.RegionId;
         if (insolvent) Add("the house is insolvent", UnrestStep); else Add("a solvent house: it settles", -UnrestDecay);
-        Add($"the tithe ({tax?.Name ?? "customary"})", tax?.UnrestDrift ?? 0);
+        Add((tax?.Name ?? "Customary dues").ToLowerInvariant(), tax?.UnrestDrift ?? 0);
         if (world.Galaxy != null && holding.SystemId.Length > 0) Add($"where it lies (the {world.Galaxy.RingOf(holding.SystemId)})", world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)).UnrestDrift);
         if (holding.Buildings.Contains(GranaryId)) Add("the public granary", -GranaryCalm);
         Add("the laws of the house", Law(world, house.Id, "unrest_drift", lawRegion));
@@ -439,7 +439,9 @@ public sealed class Economy
                 if (house.Id == world.Protagonist?.HouseId && manpowerBefore < cap && MusterNews(world.Counter(MusterToldKey), cap))
                 {
                     world.WorldCounters[MusterToldKey] = cap;
-                    world.Tell("info", $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(Presentation.Census.CitizensOf(world, house.Id))} citizens can keep under arms. It grows only as they do.", "house", house.Id);
+                    long folk = Presentation.Census.CitizensOf(world, house.Id);   // a house with no worlds has no citizens to speak of (round 1, A-08: "their 0 citizens")
+                    world.Tell("info", folk > 0 ? $"Your worlds can muster no more: manpower stands at {cap}, which is what their {Presentation.Census.Say(folk)} citizens can keep under arms. It grows only as they do."
+                        : $"The house holds no world, so it can muster no more: manpower stands at {cap}, all it can keep under arms without citizens of its own.", "house", house.Id);
                 }
                 // what the worlds could not muster was never made: the exchanges are told, or they would read it as men used up
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;
@@ -452,7 +454,7 @@ public sealed class Economy
             drifting.AddRange(holdings);
 
             house.Treasury.ClampNonCredit();
-            if (tax is { LegitimacyPerTurn: not 0 } && holdings.Count > 0) LegitimacyBook.Move(world, house, tax.LegitimacyPerTurn, LegitimacyBook.Laws, "The tithe the house takes from its worlds");
+            if (tax is { LegitimacyPerTurn: not 0 } && holdings.Count > 0) LegitimacyBook.Move(world, house, tax.LegitimacyPerTurn, LegitimacyBook.Laws, "The dues the house takes from its worlds");
         }
 
         // prosperity is the slow variable: it drifts after the yield is read, so a decree is felt next turn. Every house's yield is read

@@ -10,7 +10,7 @@
     var deeds = LifeSystem.Newest(life);   // the newest first, by year and then by age (docs/PERSONA_PLAYTEST.md, D10)
     var rest = new LifeCommand(pid, LifeCommand.Rest).Refusal(G.Ctx); var phys = new LifeCommand(pid, LifeCommand.Physicians).Refusal(G.Ctx); var retire = new LifeCommand(pid, LifeCommand.Retire).Refusal(G.Ctx);
     var heir = DynastySystem.FindHeir(w, p); var elder = LifeSystem.ElderOf(w, w.House(p.HouseId)!); string counsel = elder?.Life?.Counsel ?? ""; int tieVotes = LifeSystem.TieVotes(w, p.HouseId);
-    string tieLine = tieVotes > 0 ? "Old friends are worth " + tieVotes + " votes to anyone of your house who stands, and stand by you in a court and in a match." : tieVotes < 0 ? "Old enemies cost anyone of your house who stands " + (-tieVotes) + " votes, and are against you in a court and in a match." : "";
+    string tieLine = tieVotes > 0 ? "Old friends are worth " + Counted.Of(tieVotes, "vote") + " to anyone of your house who stands, and stand by you in a court and in a match." : tieVotes < 0 ? "Old enemies cost anyone of your house who stands " + Counted.Of(-tieVotes, "vote") + ", and are against you in a court and in a match." : "";
     var unwell = w.LivingCharacters().Where(x => x.HouseId == house.Id && x.Id != pid && (x.Flags.Contains(LifeSystem.IllChar) || x.Health < LifeSystem.Sound)).OrderBy(x => x.Health).ThenBy(x => x.Id, StringComparer.Ordinal).Take(4).ToList();
     string TieSub(string id, int since, bool friend) { var o = w.Char(id)!; int y = w.Turn - since; return $"{(friend ? "Old friend" : "Old enemy")}{(y >= LifeSystem.OldTieYears ? "" : ", not yet old")} · of {w.House(o.HouseId)?.Name} · {(y <= 0 ? "this year" : y == 1 ? "a year" : y + " years")}"; }
     string TieText(string id, int since) { var o = w.Char(id)!; int y = w.Turn - since; return $"{o.Name} of {w.House(o.HouseId)?.Name}, {(y <= 0 ? "this year" : y == 1 ? "a year" : y + " years")}{(y >= LifeSystem.OldTieYears ? "" : " (not yet old)")}"; }
@@ -20,7 +20,7 @@
    as faces, and what you have done. The class "panel life" and the .deed, .ac-fact and .ui-meter inside are what tools/browser reads. *@
 <div class="panel life you-life">
     <Section Title="Health and renown" Info="@($"Health: age lowers what it can be (the brass mark, {cap} at {p.Age}). Wounds, illness and great strain lower it. Rest and time restore it. It bears on how long you live. Renown: what you are apart from your house, how far you rose and what you did.")">
-        <Right><span>@(epithet.Length > 0 ? Cap(epithet) + " · " : "")@Cap(LifeSystem.RenownName(renown).Replace("their own", "your own"))</span></Right>
+        <Right><span>@(epithet.Length > 0 ? Cap(epithet) + " · " : "")@Cap(LifeSystem.RenownName(renown, "your"))</span></Right>
         <ChildContent>
             <div class="you-meters">
                 <Meter Label="Health" Value="@p.Health" Max="100" Target="@cap" Color="@(p.Health < LifeSystem.Frail ? "#e0553f" : p.Health < LifeSystem.Sound ? "#e3a64a" : "#8cc47e")" Tip="@($"Health {p.Health}; at {p.Age} it can be no better than {cap} (the mark)")" />

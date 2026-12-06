@@ -3,7 +3,7 @@
     {
       "id": "factors_strike",
       "title": "The Factors Down Tools",
-      "body": "The house's trading company has not shipped a crate in nine days. The factors want a larger share, a shorter contract, and an apology for something said by a steward three turns dead. The warehouses are full, the customs seals are drying, and every rival factor on the lanes is watching to see whether {self.house} pays, breaks, or listens.",
+      "body": "The house's trading company has not shipped a crate in nine days. The factors want a larger share, a shorter contract, and an apology for something said by a steward three years dead. The warehouses are full, the customs seals are drying, and every rival factor on the lanes is watching to see whether {self.house} pays, breaks, or listens.",
       "choices": {
         "pay_them": "Pay what they ask. A margin is cheaper than a grudge.",
         "break_them": "Lock them out and hire new hands. The company keeps its margin.",

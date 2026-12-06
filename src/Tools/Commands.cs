@@ -537,7 +537,7 @@ internal static class Commands
                 if (world.IsDynastyDead) ended++;
                 gens += world.Counter("generation");
                 wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter); conquests += world.History.Count(h => h.Text.Contains(" takes ") && h.Text.Contains(" from "));
-                thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis '") && h.Text.Contains("erupts"));
+                thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis: ") && h.Text.Contains("breaks out"));
                 births += world.Counter("dynasty_births"); plots += world.Counter("assassinations_attempted"); broke += world.Counter("breakdowns");
             }
             int n = o.Seeds;

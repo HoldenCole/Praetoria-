@@ -36,7 +36,7 @@
                     <div><b>@f.VictimName</b>, @Years(f)<div class="you-blk-sub"><span class="ui-down">@Name(f.OwingId) owes you blood</span>@(blamed != null ? $" · held against {blamed.Name}" : "")</div></div>
                     @if (oh != null) { <span class="you-arms" title="@oh.Name"><Sigil HouseId="@oh.Id" Accent="@oh.AccentColor" Size="22" /></span> }
                 </div>
-                <p class="you-note">@(f.Unanswered > FeudSystem.GraceYears ? $"Unanswered {f.Unanswered} years: it has cost the house {f.Shame} standing, and your near kin hold it against you. " : f.Unanswered > 0 ? $"Unanswered {Counted.Years(f.Unanswered)}. After {FeudSystem.GraceYears} it begins to cost the house standing. " : "")After @FeudSystem.LetLieYears years it is let lie whether you say so or not.@(f.Refused ? " They have refused you once: what you do now is on them." : "")</p>
+                <p class="you-note">@(f.Unanswered > FeudSystem.GraceYears ? $"Unanswered {Counted.Years(f.Unanswered)}: it has cost the house {f.Shame} standing, and your near kin hold it against you. " : f.Unanswered > 0 ? $"Unanswered {Counted.Years(f.Unanswered)}. After {FeudSystem.GraceYears} it begins to cost the house standing. " : "")After @FeudSystem.LetLieYears years it is let lie whether you say so or not.@(f.Refused ? " They have refused you once: what you do now is on them." : "")</p>
                 @if (f.Asked == "offer")
                 {
                     <div class="you-acts"><span class="you-lbl">They offer <b>@Money.Credits(f.Price)</b> to end it.</span>

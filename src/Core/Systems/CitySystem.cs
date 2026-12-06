@@ -121,7 +121,7 @@ public static class CitySystem
         var y = Resource.All.Where(r => k.Yield.Get(r) != 0).Select(r => $"+{Money.Of(r, k.Yield.Get(r))} {Resource.Label(r)}").ToList();
         if (y.Count > 0) parts.Add(string.Join(", ", y) + " a year to the house that holds the province");
         if (k.Prosperity != 0) parts.Add($"the world's prosperity heads {Math.Abs(k.Prosperity)} {(k.Prosperity > 0 ? "higher" : "lower")}");
-        if (k.Unrest != 0) parts.Add(k.Unrest < 0 ? $"unrest {k.Unrest} a year" : $"unrest +{k.Unrest} a year");
+        if (k.Unrest != 0) parts.Add($"unrest {Counted.Signed(k.Unrest)} a year");
         if (k.Defense > 0) parts.Add($"defence +{k.Defense:0.##}");
         if (k.Muster > 0) parts.Add($"the world's holder can keep {k.Muster} more manpower");
         return string.Join(" · ", parts);

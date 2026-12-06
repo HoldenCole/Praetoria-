@@ -60,7 +60,7 @@
         { "id": "pay_and_complain", "effects": [ { "type": "adjustResource", "resource": "influence", "delta": 1 }, { "type": "adjustCounter", "key": "goodwill", "delta": -1 },
             { "type": "log", "text": "{self.name} paid, and spoke for an hour about the paying. The chamber remembered the speech longer than the coin." } ] },
         { "id": "pass_it_on", "effects": [ { "type": "adjustResource", "resource": "credits", "delta": 3 }, { "type": "adjustCounter", "key": "unrest", "delta": 3 },
-            { "type": "log", "text": "{self.name} passed the levy down to the worlds as a tithe. The coin came back; the loyalty did not." } ] }
+            { "type": "log", "text": "{self.name} passed the levy down to the worlds as dues. The coin came back; the loyalty did not." } ] }
       ]
     },
     {

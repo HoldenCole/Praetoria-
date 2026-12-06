@@ -16,6 +16,16 @@ public sealed class DeclareWarCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => _goalSystemId.Length > 0 ? $"declare war on {_targetHouseId} for {_goalSystemId}" : $"declare war on {_targetHouseId}";
+    /// <summary>"declare war on House Oriel, for Oriel's Rest at Cinder Gate" (docs/PERSONA_PLAYTEST.md, round 1, A-03).</summary>
+    public string Said(World w)
+    {
+        string them = w.House(_targetHouseId)?.Name ?? _targetHouseId;
+        if (_goalSystemId.Length == 0) return $"declare war on {them}";
+        var sys = w.Galaxy?.System(_goalSystemId);
+        var world = w.Holdings.Values.Where(h => h.SystemId == _goalSystemId && h.IsPlanet).OrderByDescending(h => h.OwnerId == _targetHouseId).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
+        string goal = world != null && sys != null && world.Name != sys.Name ? $"{world.Name} at {sys.Name}" : sys?.Name ?? world?.Name ?? _goalSystemId;
+        return $"declare war on {them}, for {goal}";
+    }
 
     /// <summary>What the declaration costs in influence: the war's price, and the campaign's with it when a goal is named.</summary>
     public static int Cost(FleetRules rules, bool withGoal) => rules.DeclareWarCost + (withGoal ? rules.CampaignCost : 0);
@@ -85,6 +95,7 @@ public sealed class SueForPeaceCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => $"sue for peace with {_targetHouseId}";
+    public string Said(World w) => $"sue {w.House(_targetHouseId)?.Name ?? _targetHouseId} for peace";
 
     public bool CanExecute(CommandContext ctx)
     {
@@ -147,6 +158,7 @@ public sealed class OfferTermsCommand : ICommand
 
     public string ActorId { get; }
     public string Describe() => $"offer terms to {_targetHouseId}";
+    public string Said(World w) => $"offer {w.House(_targetHouseId)?.Name ?? _targetHouseId} terms";
 
     public bool CanExecute(CommandContext ctx)
     {

@@ -35,7 +35,7 @@ public class WishLabelsGTests
         Assert.Equal("legitimacy", Word("legitimacy"));
         Assert.Equal("tactics", Word("skill:tactics"));
         Assert.Equal("regard", Word("regard"));
-        Assert.Equal("commons", Word("estate:commons"));
+        Assert.Equal("with the commons", Word("estate:commons"));   // whose regard it is (round 1, A-09: "+2 magistrates")
         Assert.Equal("", Word("career"));   // "Step up" says itself
     }
 

@@ -73,12 +73,13 @@ public static class FigureWords
         return w.Length is > 0 and <= 24 ? char.ToLowerInvariant(w[0]) + w[1..] : "";
     }
 
-    /// <summary>An estate's chip says its name without the article, "+2 commons", the name the Laws window gives it.</summary>
+    /// <summary>An estate's chip says whose regard it is: "+2 with the commons", not "+2 commons", which reads as two more of them
+    /// (docs/PERSONA_PLAYTEST.md, round 1, A-09: "+2 magistrates").</summary>
     private static string EstateWord(StakeItem it)
     {
         string w = it.Words.EndsWith(" " + it.Figure, StringComparison.Ordinal) ? it.Words[..^(it.Figure.Length + 1)] : it.Words;
         if (w.StartsWith("The ", StringComparison.Ordinal) || w.StartsWith("the ", StringComparison.Ordinal)) w = w[4..];
-        return w.ToLowerInvariant();
+        return "with the " + w.ToLowerInvariant();
     }
 
     /// <summary>A figure that is a number, signed or not, with its thousands and an optional per cent: "+12", "−1,200", "3", "+10%".</summary>

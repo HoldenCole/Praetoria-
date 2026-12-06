@@ -55,7 +55,7 @@
     private static string Key(string law, string option) => law + ":" + option;
     private string Minds(LocalLawOptionDef o) => o.Opinions.Count == 0 ? "No estate minds it." : string.Join("\n", o.Opinions.OrderByDescending(kv => Math.Abs(kv.Value)).Select(kv => $"[{LawsScreen.EstateIcon(kv.Key)}] {G.Content!.Policies.Estate(kv.Key)?.Name ?? kv.Key} = {LawsScreen.Signed(kv.Value)}"));
     private string ReadTip(LocalLawDef law, LocalLawOptionDef o, bool inForce, int left) => $"[{Glyph(law.Id)}] {Named(o)}\n{LawsScreen.Prose(LawsScreen.Cap(LocalLawSystem.Does(o)))}.\n{Minds(o)}\n" + (inForce ? "key: In force on this world" + (o.Default ? ", the custom" : "") + (left > 0 ? $"; settled for {Counted.MoreYears(left)}" : "") : "key: The holder of the world may decree it");
-    /// <summary>An option's name at the head of its tooltip: its short form where that says more ("A surcharge on the tithe" for "A surcharge laid on").</summary>
+    /// <summary>An option's name at the head of its tooltip: its short form where that says more ("A surcharge on the dues" for "A surcharge laid on").</summary>
     private static string Named(LocalLawOptionDef o) => o.Short.Length > o.Name.Length ? LawsScreen.Cap(o.Short) : o.Name;
     /// <summary>Each local law its own glyph on its row, as on the Laws window.</summary>
     private static string Glyph(string law) => law switch

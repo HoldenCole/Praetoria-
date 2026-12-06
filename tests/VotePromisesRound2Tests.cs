@@ -175,7 +175,7 @@ public partial class VotePromisesTests
         g.W.News.Clear(); Answer(g, f, "say_you_will_next_time");
         Assert.True(LadderSystem.SpeakPromised(g.W, kin.Id));
         Assert.True(g.Told($"You told {kin.Name} you would speak for {Pronoun.Him(kin)} the next time {Pronoun.He(kin)} {Pronoun.Verb(kin, "stand", "stands")}."));
-        Assert.True(g.Told($"{Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {LadderSystem.SpeakKept:+0;-0} of you; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-LadderSystem.SpeakBroken:+0;-0} of you"));
+        Assert.True(g.Told($"{Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {LadderSystem.SpeakKept:+0;−0;0} of you; let the count come with neither, and {Pronoun.He(kin)} {Pronoun.Verb(kin, "think", "thinks")} {-LadderSystem.SpeakBroken:+0;−0;0} of you"));
         return (g, kin);
     }
     /// <summary>The years to the next count of the ladder, Bastien putting his name down two years before it, as he wants to rise (or, if
@@ -385,7 +385,7 @@ public partial class VotePromisesTests
         var ask = new DealingsCommand(g.Me.Id, DealingsCommand.AskCoin, mover.Id, g.Tc.Dealings); Assert.True(g.Do(ask), ask.Refusal(g.Ctx));
         var war = g.Senate.Add(g.W, mover.Id, "foreign_war", "thessar"); YearEnds(g); Only(g, war); Assert.Same(war, WealthSystem.CalledOn(g.W, g.Mine.Id, mover.Id));
         var take = new ForeignGoldCommand(g.Me.Id, Offer(g, war, ForeignGoldSystem.Against).Id, ForeignGoldSystem.Take);
-        Assert.Equal($"you owe {mover.Name} a favour, and it is called in at this motion's count: take this and you break that (its head would think -15 of you)", take.Refusal(g.Ctx));
+        Assert.Equal($"you owe {mover.Name} a favour, and it is called in at this motion's count: take this and you break that (its head would think −15 of you)", take.Refusal(g.Ctx));
         Assert.False(g.Do(take)); Assert.False(war.Votes.ContainsKey(g.Mine.Id));
         // gold to stay away, with your word to the bench's leader that your house would vote at the bench's next vote
         var (h, leader, mover2, _) = Promised();
@@ -419,7 +419,7 @@ public partial class VotePromisesTests
         Assert.True(m.Resolved); Assert.Equal(-1, m.Votes[g.Mine.Id]); Assert.Equal(regard, g.Regard(over)); Assert.Equal(0, g.W.Counter(ProvinceSystem.DefiedKey(over.Id, g.Mine.Id)));
         Only(g); var n = Moves(g, over, "relief", Region(g)); IVote(g, n, -1); g.W.News.Clear(); Session(g);
         Assert.Equal(regard + SenateSystem.DefyRegard, g.Regard(over)); Assert.Equal(1, g.W.Counter(ProvinceSystem.DefiedKey(over.Id, g.Mine.Id)));
-        Assert.True(g.Told($"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks -15 of you."));
+        Assert.True(g.Told($"You voted against {over.Name}, which you hold a province under, on what touched it: its head thinks −15 of you."));
     }
 
     // ------------------------------------------------------------------ the gates after a window command: a favour repaid across a war, the night of favours

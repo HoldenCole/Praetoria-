@@ -48,7 +48,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} raised the tithe a third again. The coffers breathe. In the field-towns, a harder winter is doing its sums, and writing {self.his} name in the ledger of grievances that houses inherit."
+              "text": "{self.name} raised the dues by a third. The coffers breathe. In the field-towns, a harder winter is doing its sums, and writing {self.his} name in the ledger of grievances that houses inherit."
             }
           ]
         },
@@ -551,7 +551,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} heard the delegation out and granted the relief, remitted tithes, grain from the house stores, the small mercies that cost a {era:senator|lord} coin and buy a people's patience. It is expensive. It is also the difference between subjects who grumble and subjects who rise."
+              "text": "{self.name} heard the delegation out and granted the relief, remitted dues, grain from the house stores, the small mercies that cost a {era:senator|lord} coin and buy a people's patience. It is expensive. It is also the difference between subjects who grumble and subjects who rise."
             }
           ]
         },

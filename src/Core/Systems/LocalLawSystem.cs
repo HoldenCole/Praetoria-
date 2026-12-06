@@ -93,7 +93,7 @@ public static class LocalLawSystem
         if (cat.Local.IsEmpty) yield break;
         var planets = w.HoldingsOf(houseId).Where(h => h.IsPlanet).ToList(); int with = planets.Count(h => InForce(cat, h).Any(x => x.option.Opinions.GetValueOrDefault(estateId) != 0));
         int by = Opinion(w, cat, houseId, estateId);
-        if (with > 0) yield return $"local law on {with} of {Counted.Worlds(planets.Count)} {(by > 0 ? "+" : "")}{by}";
+        if (with > 0) yield return $"local law on {with} of {Counted.Worlds(planets.Count)} {Counted.Signed(by)}";
     }
 
     /// <summary>How many local laws off their default this world can carry.</summary>
@@ -163,7 +163,7 @@ public static class LocalLawSystem
     /// <summary>What the estates make of an option, as it stands in the content: "Commons +10, Magistrates −5".</summary>
     public static string Minds(PolicyCatalog cat, LocalLawOptionDef o) => o.Opinions.Count == 0 ? "" :
         string.Join(", ", o.Opinions.OrderByDescending(kv => Math.Abs(kv.Value)).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{(cat.Estate(kv.Key)?.Name ?? kv.Key).Replace("The ", "")} {(kv.Value > 0 ? "+" : "−")}{Math.Abs(kv.Value)}"));
-    /// <summary>A world's local laws off their default, as a list in words: "a garrison, the tithe remitted". Empty when it keeps the custom.</summary>
+    /// <summary>A world's local laws off their default, as a list in words: "a garrison, the dues remitted". Empty when it keeps the custom.</summary>
     public static string Summary(PolicyCatalog cat, Holding h) => string.Join(", ", InForce(cat, h).Select(x => x.option.Short));
 
     // ---- the other houses ----

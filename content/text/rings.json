@@ -13,9 +13,9 @@
     {
       "id": "a_world_in_revolt",
       "title": "A World in Revolt",
-      "body": "A world of {self.house} has stopped paying. The governor's writ ends at the palace gate; beyond it the square is full every night and the tithe-houses are shuttered. The region has not loved the Core in years and does not love the house now. Nothing comes off that world until the rising ends, by gift, by steel, or by a fleet in orbit.",
+      "body": "A world of {self.house} has stopped paying. The governor's writ ends at the palace gate; beyond it the square is full every night and the toll-houses are shuttered. The region has not loved the Core in years and does not love the house now. Nothing comes off that world until the rising ends, by gift, by steel, or by a fleet in orbit.",
       "choices": {
-        "concede": "Go down to the square unguarded. Forgive the tithe. Make councillors of the ringleaders.",
+        "concede": "Go down to the square unguarded. Forgive the dues. Make councillors of the ringleaders.",
         "break_them": "Give the order. The square will be quiet by morning.",
         "wait_for_the_fleet": "Send for the fleet and wait. A garrison ends a rising."
       }
@@ -42,7 +42,7 @@
     {
       "id": "the_rim_remembers",
       "title": "The Rim Remembers",
-      "body": "The house's seat is on the Rim, where the lanes end and the law thins. Out here a {era:senator|lord} is a rumour unless they come in person, and a tithe is an insult unless it is collected by someone who has shared the hall's bread. The season is right for a ride along the frontier; the ledger says a steward would do.",
+      "body": "The house's seat is on the Rim, where the lanes end and the law thins. Out here a {era:senator|lord} is a rumour unless they come in person, and dues are an insult unless they are collected by someone who has shared the hall's bread. The season is right for a ride along the frontier; the ledger says a steward would do.",
       "choices": {
         "ride_out": "Ride the frontier yourself. Sleep in their halls.",
         "send_a_steward": "Send a steward with a ledger."
@@ -85,7 +85,7 @@
       "choices": {
         "open_court": "{era:Open the capital|Open the court} to every house that will come.",
         "garrison_it": "Put the household troops on every gate first.",
-        "tax_it": "Levy the capital's tithe within the week."
+        "tax_it": "Levy the capital's dues within the week."
       }
     },
     {
@@ -121,9 +121,9 @@
     {
       "id": "the_pirate_kings_offer",
       "title": "The Pirate King's Offer",
-      "body": "A raider captain who calls himself a king has sent an envoy to {self.house}'s seat. The offer is the oldest on the rim: a tithe from his takings for a blind eye, a letter of marque if the house prefers to point him at an enemy, and a hanging if the house prefers to make an example. The envoy seems content with any of the three.",
+      "body": "A raider captain who calls himself a king has sent an envoy to {self.house}'s seat. The offer is the oldest on the rim: a share of his takings for a blind eye, a letter of marque if the house prefers to point him at an enemy, and a hanging if the house prefers to make an example. The envoy seems content with any of the three.",
       "choices": {
-        "take_the_tithe": "Take the tithe and ask no questions.",
+        "take_the_tithe": "Take the share and ask no questions.",
         "hang_the_envoy": "Hang the envoy from the customs mast.",
         "offer_a_letter_of_marque": "Give him a letter and a list of enemy lanes."
       }
@@ -141,11 +141,11 @@
     {
       "id": "the_governors_revolt",
       "title": "The Governor's Revolt",
-      "body": "A governor of {self.house}'s has declared a world for themselves. The proclamation was read from the palace steps, the garrison swore to the new banner, and the house's tithe went into a treasury with another name on the door. Ambition, long nursed and poorly watched, has done what no enemy fleet managed.",
+      "body": "A governor of {self.house}'s has declared a world for themselves. The proclamation was read from the palace steps, the garrison swore to the new banner, and the house's dues went into a treasury with another name on the door. Ambition, long nursed and poorly watched, has done what no enemy fleet managed.",
       "choices": {
         "swear_vengeance": "Swear before the household that the new house will not outlive the year.",
         "name_the_price": "Send word the world can be bought back, and name a figure.",
-        "let_it_go": "Recognise the new house and ask only for the tithe owed to the day of the revolt."
+        "let_it_go": "Recognise the new house and ask only for the dues owed to the day of the revolt."
       }
     },
     {
@@ -160,7 +160,7 @@
     {
       "id": "the_terms_of_peace",
       "title": "The Terms of Peace",
-      "body": "The war is over and the terms are signed: a world has changed hands, and it is now {self.house}'s. Its people did not ask for a new banner. Its governor is still the old {era:senator|lord}'s man. Its customs house has already written to ask whose tithe it collects this season.",
+      "body": "The war is over and the terms are signed: a world has changed hands, and it is now {self.house}'s. Its people did not ask for a new banner. Its governor is still the old {era:senator|lord}'s man. Its customs house has already written to ask whose dues it collects this season.",
       "choices": {
         "garrison_the_prize": "Put a garrison on it before the ink dries.",
         "leave_its_customs": "Leave it its customs and its governor, and tax it lightly."

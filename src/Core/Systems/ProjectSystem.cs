@@ -247,7 +247,7 @@ public static class ProjectSystem
                 break;
         }
         w.WorldCounters["projects_done"] = w.Counter("projects_done") + 1;
-        if (p.TurnsTotal > 1) w.Log($"{house.Name} completes {p.Name} after {w.Turn - p.Started} year{(w.Turn - p.Started == 1 ? "" : "s")}.");
+        if (p.TurnsTotal > 1) w.Log($"{house.Name} completes {p.Name} after {Counted.Years(w.Turn - p.Started)}.");
     }
 
     /// <summary>Is something of this kind already being built on this site?</summary>

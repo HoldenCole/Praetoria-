@@ -232,7 +232,7 @@ public static class ServiceSystem
     public static string? LeaveRefusal(World w, Character lenderHead, Character borrowerHead, Character officer, string enemyId)
     {
         var lender = w.House(lenderHead.HouseId); string lenderName = lender?.Name ?? lenderHead.HouseId;
-        if (officer.Id == lenderHead.Id) return $"{officer.Name} is the head of {lenderName}: a head is not lent, though a head may offer their own service";
+        if (officer.Id == lenderHead.Id) return $"{officer.Name} is the head of {lenderName}: a head is not lent, though {Pronoun.He(officer)} may offer {Pronoun.His(officer)} own service";
         if (w.AtWar(lenderHead.HouseId, borrowerHead.HouseId)) return $"{lenderName} is at war with {Nm(w, borrowerHead.HouseId)}";
         if (enemyId == lenderHead.HouseId) return $"the war is with {lenderName} itself";
         bool ally = enemyId.Length > 0 && w.AtWar(lenderHead.HouseId, enemyId); int need = ally ? 0 : LeaveRegard, regard = Regard(w, lenderHead, borrowerHead);
@@ -289,16 +289,16 @@ public static class ServiceSystem
         }
         FleetSystem.RefreshAdmiralFlags(w);
         var c = w.Char(s.CommanderId); string won = s.Won > 0 ? $" Under {(c != null ? Pronoun.Him(c) : "them")} it won {Counted.Of(s.Won, "battle")}." : "";
-        if (c is { Alive: true }) LifeSystem.Note(w, c, "post", keepCommand ? $"Commanded {s.FleetName} of {Nm(w, s.OwnerId)} by service no longer, and kept the command: {how}.{won}" : $"Gave up the command of {s.FleetName} of {Nm(w, s.OwnerId)}: {how}.{won}");
-        w.Log(keepCommand ? $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} commands {s.FleetName} of {Nm(w, s.OwnerId)} by service no longer, but keeps the command: {how}."
-                          : $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} no longer commands {s.FleetName} of {Nm(w, s.OwnerId)}: {how}.");
+        if (c is { Alive: true }) LifeSystem.Note(w, c, "post", keepCommand ? $"Commanded {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)} by service no longer, and kept the command: {how}.{won}" : $"Gave up the command of {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)}: {how}.{won}");
+        w.Log(keepCommand ? $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} commands {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)} by service no longer, but keeps the command: {how}."
+                          : $"{c?.Name ?? "The commander"} of {Nm(w, s.CommanderHouseId)} no longer commands {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)}: {how}.");
         var mine = w.Protagonist?.HouseId;
         if (mine != null && (s.CommanderHouseId == mine || s.OwnerId == mine || w.Char(s.NamedById)?.HouseId == mine))
         {
             Mark(w, EndedFlag);
             string who = s.CommanderId == w.ProtagonistId ? "You" : c?.Name ?? "The commander";
-            w.Tell("info", keepCommand ? $"{who} {(s.CommanderId == w.ProtagonistId ? "command" : "commands")} {s.FleetName} of {Nm(w, s.OwnerId)} by service no longer, but {(s.CommanderId == w.ProtagonistId ? "keep" : "keeps")} the command: {how}."
-                                       : $"{who} no longer {(s.CommanderId == w.ProtagonistId ? "command" : "commands")} {s.FleetName} of {Nm(w, s.OwnerId)} by service: {how}.", Target, s.FleetId);
+            w.Tell("info", keepCommand ? $"{who} {(s.CommanderId == w.ProtagonistId ? "command" : "commands")} {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)} by service no longer, but {(s.CommanderId == w.ProtagonistId ? "keep" : "keeps")} the command: {how}."
+                                       : $"{who} no longer {(s.CommanderId == w.ProtagonistId ? "command" : "commands")} {Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)} by service: {how}.", Target, s.FleetId);
         }
     }
 
@@ -335,7 +335,7 @@ public static class ServiceSystem
         foreach (var f in w.Fleets.Values.Where(f => f.AdmiralId == general.Id && f.OwnerId != house.Id && f.DevotedTo == general.Id && f.Devotion >= CaesarSystem.DevotedAt).OrderBy(f => f.Id, StringComparer.Ordinal).ToList())
         {
             string from = f.OwnerId;
-            if (Of(w, f) is { } s) End(w, s, $"{general.Name} crossed the line, and the crews went with {Pronoun.Him(general)}", keepCommand: true);
+            if (Of(w, f) is { } s) End(w, s, $"{general.Name} took up arms against the Senate, and the crews went with {Pronoun.Him(general)}", keepCommand: true);
             f.OwnerId = house.Id; f.Office = false; hulls += f.Strength; Bump(w, WentOverKey);
             w.Log($"The crews of {f.Name} were {general.Name}'s before they were {Nm(w, from)}'s: {Counted.Hulls(f.Strength)} go over with {general.Name} to {house.Name}.");
         }
@@ -654,7 +654,7 @@ public static class ServiceSystem
     {
         var c = w.Char(s.CommanderId); var namer = w.Char(s.NamedById);
         string what = s.Kind == Legate ? $"legate, named by {namer?.Name ?? "a magistrate"}{(namer != null ? ", " + AuthorityName(s.Authority) : "")}" : $"an officer lent for its war with {Nm(w, s.EnemyId)}";
-        string who = $"{c?.Name ?? s.CommanderId} of {Nm(w, s.CommanderHouseId)}", fleet = $"{s.FleetName} of {Nm(w, s.OwnerId)} as {what}";
+        string who = $"{c?.Name ?? s.CommanderId} of {Nm(w, s.CommanderHouseId)}", fleet = $"{Commands.FleetNames.Whose(w, s.FleetName, s.OwnerId)} as {what}";
         string record = s.Won + s.Lost == 0 ? (s.Ended > 0 ? "no battle" : "no battle yet") : $"{Counted.Of(s.Won, "battle")} won, {s.Lost} lost";
         return s.Ended > 0 ? $"{who} commanded {fleet}, from year {s.Since} to year {s.Ended}: {record}. It ended: {s.How}." : $"{who} commands {fleet}, since year {s.Since}: {record}.";
     }

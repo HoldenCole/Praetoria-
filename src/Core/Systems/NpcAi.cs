@@ -492,7 +492,7 @@ public sealed class NpcAi
             if (steward == null) continue;
 
             // an insolvent steward raises coin where it can (GDD §17 "the one you run out of"): sells surplus materials or
-            // exotics on the exchange, and tightens the tithe; a solvent one with a restless world eases it again.
+            // exotics on the exchange, and tightens the dues; a solvent one with a restless world eases it again.
             if (house.Treasury.Credits < 0)
             {
                 // exotics first (dearest), then materials beyond a small reserve, then any strategic stock beyond a year's need
@@ -594,7 +594,7 @@ public sealed class NpcAi
     private int _fuelHullsPerUnit = 3; private HoldingCatalog? _catalog;
 
     /// <summary>Rival stewards legislate (GDD §3 abstracted rivals; POLITICS.md): about one house in eight a turn, by a hash, looks at its
-    /// position and changes one law — relaxes whatever its hostile Commons hate most, tightens the tithe when the coffers are empty,
+    /// position and changes one law — relaxes whatever its hostile Commons hate most, tightens the dues when the coffers are empty,
     /// conscripts and doubles the guard at war, declares martial law over a lawless region it dominates, raises the Reach's tolls when
     /// it holds the chair and is poor. One change a turn a house; the law's cooldown keeps it from flapping.</summary>
     private void Legislate(House house, Character steward, CommandExecutor executor, CommandContext ctx)

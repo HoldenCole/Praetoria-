@@ -365,7 +365,7 @@
         "standing_orders" => "open-book", "imperial_edict" => "throne-king", "common_law" => "scales", "trade_charter" => "trade_hub", "arms_market" => "cannon",
         "exchange_levy" => "trade", "levy_of_the_reach" => "rally-the-troops", "usury" => "money-stack", "canvassing" => "podium-winner", "forestalling" => "cargo-crate",
         "hired_companies" => "cruiser", "corn_law" => "agri_world", "land_law" => "frontier_colony", "law_of_service" => "eagle-emblem", "navigation_act" => "ship",
-        "law_of_years" => "sundial", "citizenship" => "roman-toga",
+        "law_of_years" => "sundial", "citizenship" => "wax-seal",
         _ => GroupIcon(category)
     };
     /// <summary>An option's name on its plate, which holds one line: a word or two, the full name heading the plate's tooltip. "Customary"
@@ -374,7 +374,7 @@
     {
         string? named = name switch
         {
-            "Lenient tithe" => "Lenient", "Harsh tithe" => "Harsh", "Volunteers only" => "Volunteers", "The household levy" => "Household", "No standing guard" => "No guard",
+            "Lenient dues" => "Lenient", "Harsh dues" => "Harsh", "Volunteers only" => "Volunteers", "The household levy" => "Household", "No standing guard" => "No guard",
             "A standing guard" => "Standing", "The guard doubled" => "Doubled", "Protective tariffs" => "Protective",
             "Bonded labour" => "Bonded", "Lenient courts" => "Lenient", "The closed franchise" => "Closed", "The open ballot" => "Open ballot",
             "Conserve the hulls" => "Conserve hulls", "Aggressive doctrine" => "Aggressive", "Open exchanges" => "Open", "Guarded exchanges" => "Guarded",
@@ -388,7 +388,7 @@
             "A levy on private sales" => "Sales levy", "The staple" => "The staple", "The years relaxed" => "Relaxed", "The years enforced" => "Enforced",
             "Citizens of the old worlds only" => "Old worlds", "Citizenship for the whole Reach" => "Whole Reach",
             // local law
-            "The tithe remitted" => "Remitted", "A surcharge laid on" => "Surcharge", "A garrison quartered" => "Garrison", "Governed from the seat" => "From the seat",
+            "The dues remitted" => "Remitted", "A surcharge laid on" => "Surcharge", "A garrison quartered" => "Garrison", "Governed from the seat" => "From the seat",
             "No grants of land" => "No grants", "No levy of labour" => "No levy", "A levy for public works" => "Public works", "A corn dole and games" => "Dole and games",
             "Open to the Reach" => "Open", "A closed world" => "Closed",
             _ => null
@@ -399,7 +399,7 @@
         return name;
     }
     /// <summary>An option's name on the estates' step plate, which says it without its law beside it: the name with its article dropped
-    /// ("Guard doubled", "Free trade", "Lenient tithe"), or the plate's short name when that is too long for the step.</summary>
+    /// ("Guard doubled", "Free trade", "Lenient dues"), or the plate's short name when that is too long for the step.</summary>
     public static string StepName(string name)
     {
         string s = name; foreach (var art in new[] { "The ", "A ", "An " }) if (s.StartsWith(art) && s.Length > art.Length) { s = Cap(s[art.Length..]); break; }

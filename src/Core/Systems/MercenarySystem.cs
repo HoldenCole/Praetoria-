@@ -50,7 +50,7 @@ public static class MercenarySystem
         var foes = w.EnemiesOf(employerId).Distinct().ToList(); if (foes.Count == 0) return $"{employer.Name} is at war with no one: it has no use for a hired sword";
         if (w.Wars.Any(x => x.Involves(actor.HouseId))) return "your house is at war itself: its ships are wanted at home";
         var head = Economy.HeadOf(w, employer); int regard = head != null ? w.GetRelationship(head.Id, actor.Id)?.Disposition ?? 0 : 0;
-        if (regard < TakesAt) return $"{head?.Name ?? "its head"} thinks too ill of you to put your ships in {employer.Name}'s line (regard {regard}; {TakesAt} or better would do)";
+        if (regard < TakesAt) return $"{head?.Name ?? "its head"} thinks too ill of you to put your ships in {employer.Name}'s line (regard {Counted.Figure(regard)}; {Counted.Figure(TakesAt)} or better would do)";
         if (SenateActs.CompanyFee(w, actor.HouseId) is > 0 and var fee && w.House(actor.HouseId) is { } sender && RegionSystem.CapitalHolder(w) is { } chair && chair.Id != sender.Id && sender.Treasury.Credits < fee)   // asked only where another house holds the capital, as Hire takes it
             return $"{SenateActs.LawName(w, SenateActs.CompanyLicence)} asks {Money.Credits(fee)} for the licence, paid to the chair, and the house has {Money.Held(sender.Treasury)}";
         int pay = PayOf(f); return employer.Treasury.Credits >= pay ? null : $"{employer.Name} cannot find the first year's pay ({Money.Credits(pay)}; it has {Money.Held(employer.Treasury)})";

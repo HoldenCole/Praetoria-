@@ -180,7 +180,7 @@
             {
                 <div class="hs-shares" data-buy-own title="@(heldTotal == 0 ? "You hold none in your own name." : $"You hold {heldTotal} share{(heldTotal == 1 ? "" : "s")} in your own name.")">
                 <DataTable Class="hs-sh-table">
-                    <Head><th @attributes='_sharesSort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sharesSort.Th(this, "price", "A share&#39;s price.")'>A share</th><th @attributes='_sharesSort.Th(this, "paid", "What it paid out last year, as a part of its price.")'>Paid</th><th @attributes='_sharesSort.Th(this, "held", "Shares in your own name, and what they pay you a year; a dot where you hold none.")'>You hold</th></Head>
+                    <Head><th @attributes='_sharesSort.Th(this, "name", "The company.", "", firstDesc: false)'>Company</th><th @attributes='_sharesSort.Th(this, "price", "A share\u0027s price.")'>A share</th><th @attributes='_sharesSort.Th(this, "paid", "What it paid out last year, as a part of its price.")'>Paid</th><th @attributes='_sharesSort.Th(this, "held", "Shares in your own name, and what they pay you a year; a dot where you hold none.")'>You hold</th></Head>
                     <ChildContent>
                     @foreach (var co in _sharesSort.Order(shareRows, (co, k) => k switch { "name" => co.Name, "price" => co.Price, "paid" => co.Price > 0 && co.Shares > 0 ? co.LastDividend * 100.0 / (co.Price * co.Shares) : 0.0, "held" => myShares.FirstOrDefault(x => x.Co.Id == co.Id).Shares, _ => null }))
                     {

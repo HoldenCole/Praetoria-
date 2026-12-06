@@ -51,7 +51,7 @@
             @foreach (var v in visitors)
             {
                 var vc = v.ch.ch!; var vh = w.House(vc.HouseId); var card = v.card;
-                <button class="or-visitor @card.Tier.ToLowerInvariant()" data-visitor="@vc.Id" title="@($"[report] {card.Title}\n{vc.Name}{(vh != null ? ", " + vh.Name : "")} · {v.ch.role.Replace('_', ' ')}\n{(card.Waiting ? card.Due : card.Setpiece || card.Tier == "AMBIENT" ? "It lapses at the year's end" : "Answer by the year's end")}\nkey: Click to hear their business")"
+                <button class="or-visitor @card.Tier.ToLowerInvariant()" data-visitor="@vc.Id" title="@($"[report] {card.Title}\n{vc.Name}{(vh != null ? ", " + vh.Name : "")} · {v.ch.role.Replace('_', ' ')}\n{(card.Waiting ? card.Due : card.Setpiece || card.Tier == "AMBIENT" ? "It lapses at the year's end" : "Answer by the year's end")}\nkey: Click to hear {Pronoun.His(vc)} business")"
                         @onclick="() => OnOpenReport.InvokeAsync(card)">
                     <Portrait Id="@vc.Id" Name="@vc.Name" Sex="@vc.Sex" Age="@vc.Age" Alive="@vc.Alive" Accent="@(vh?.AccentColor ?? "#888")" Size="110" Height="137" Opens="false" Titled="false" />
                     <span class="nm">@vc.Name</span>
@@ -206,7 +206,11 @@
         int stop = text.IndexOf(". ", StringComparison.Ordinal); string first = stop > 0 ? text[..(stop + 1)] : text;
         if (first.Length <= Room) return first;
         int cut = Math.Max(first.LastIndexOf(':', Room), first.LastIndexOf(';', Room));
-        return cut > 30 ? first[..cut].TrimEnd() + "." : first;
+        if (cut <= 30) return first;
+        // a bracket opened before the cut is not left open (persona round 1, A-09: "(law and oratory 4."): cut before it instead
+        string part = first[..cut].TrimEnd(); int open = part.LastIndexOf('(');
+        if (open > part.LastIndexOf(')')) part = part[..open].TrimEnd().TrimEnd(',', ';', ':');
+        return part.Length > 30 ? part + "." : first;
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..].Replace('_', ' ');
     private string TraitName(string id) => G.Content!.Traits.Nature.Concat(G.Content.Traits.Aptitude).FirstOrDefault(t => t.Id == id)?.Name ?? id;

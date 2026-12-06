@@ -131,7 +131,7 @@ public class ActTests
         var reach = model.Chancery!.Reach!; var levy = reach.Single(r => r.Id == "levy_of_the_reach");
         Assert.True(levy.Act); Assert.Equal("The Reach's levy", levy.OptionName); Assert.Equal("by an Act of the Senate", levy.SetBy); Assert.True(levy.CooldownLeft > 0);
         Assert.Equal("the custom, no Act yet carried", reach.Single(r => r.Id == "common_law").SetBy);
-        var commons = model.Chancery.Estates.Single(e => e.Id == "commons"); Assert.Contains("the Reach's the reach's levy -15", commons.LawsSay);
+        var commons = model.Chancery.Estates.Single(e => e.Id == "commons"); Assert.Contains("the Reach's the reach's levy −15", commons.LawsSay);
         var act = model.Senate!.Proposals.Single(p => p.KindId == "act");
         Assert.True(act.NeedsLaw); Assert.Equal(15, act.Laws!.Count);
         var charter = act.Laws.Single(l => l.Id == "levy_of_the_reach"); Assert.Equal("common_levy", charter.InForce);

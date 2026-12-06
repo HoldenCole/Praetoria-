@@ -98,7 +98,7 @@ public static class Shortfall
         if (best is { } b)
         {
             var missing = Missing(house, b.cls.Cost); string good = Resource.All.FirstOrDefault(r => missing.Get(r) > 0) ?? "";
-            return ($"No hull can be laid down now: the cheapest, a {b.cls.Name.ToLowerInvariant()} at {b.at.Name}, costs {Presentation.CourtProjection.Bundle(b.cls.Cost)}, and the house is {house.Treasury.Short(b.cls.Cost)}.",
+            return ($"No hull can be laid down now: the cheapest, {Counted.A(b.cls.Name.ToLowerInvariant())} at {b.at.Name}, costs {Presentation.CourtProjection.Bundle(b.cls.Cost)}, and the house is {house.Treasury.Short(b.cls.Cost)}.",
                 good.Length > 0 ? "exchange:goods:" + good : "house:ledger", b.cls.Cost, b.at.Id);
         }
         return ("No world of yours can lay down a hull now: each class wants a world given over to it or a higher rank. The House window's worlds say what each lacks.", "house:estate", null, null);

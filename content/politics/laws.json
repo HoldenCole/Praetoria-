@@ -1,12 +1,12 @@
 {
-  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's tithe (the exchange.json tax policies). `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
+  "//": "THE LAWS (GDD §6.1 'legislation'; §9 'resource policy'). A law has a scope, the position you must hold to set it: house (any head), world (you hold a planet), region (you are the dominant house of a region; the effects fall on the regions you dominate), chair (you hold the capital; effects fall on the whole Reach), office:<id> (you hold that office), emperor, bench (you lead a faction), and options, one of which is in force (the `default` for every house that has never chosen). Each option carries effects (modifier keys, see estates.json) and opinions: what each estate thinks of it. Changing a law costs `cost` influence and cannot be changed again for `cooldown` turns. `taxPolicy: true` makes the option id the house's dues (the exchange.json tax policies). `reach: true` means the effects apply to every house in the Reach, not the enacting one.",
   "laws": [
-    { "id": "tithe", "name": "The Tithe", "category": "Taxation", "scope": "house", "cost": 1, "cooldown": 6, "taxPolicy": true,
-      "description": "What the house takes from its worlds. The customary tithe is what everyone expects; a harsh one pays and is hated; a lenient one calms and costs.",
+    { "id": "tithe", "name": "The Dues", "category": "Taxation", "scope": "house", "cost": 1, "cooldown": 6, "taxPolicy": true,
+      "description": "What the house takes from its worlds. Customary dues are what everyone expects; harsh ones pay and are hated; a lenient one calms and costs.",
       "options": [
-        { "id": "lenient", "name": "Lenient tithe", "opinions": { "commons": 15, "magistrates": -5 } },
-        { "id": "normal", "name": "Customary tithe", "default": true },
-        { "id": "harsh", "name": "Harsh tithe", "opinions": { "commons": -25, "merchants": -10, "magistrates": 5 } }
+        { "id": "lenient", "name": "Lenient dues", "opinions": { "commons": 15, "magistrates": -5 } },
+        { "id": "normal", "name": "Customary dues", "default": true },
+        { "id": "harsh", "name": "Harsh dues", "opinions": { "commons": -25, "merchants": -10, "magistrates": 5 } }
       ] },
     { "id": "levies", "name": "The Levies", "category": "Military", "scope": "house", "cost": 1, "cooldown": 6,
       "description": "How the house raises crews. Volunteers come willingly and slowly; conscription fills the yards and empties the villages.",
@@ -23,7 +23,7 @@
         { "id": "closed_court", "name": "Closed doors", "effects": { "legitimacy_per_5": 1, "credits_per_world": -1 }, "opinions": { "old_blood": 20, "commons": -10, "magistrates": 5 } }
       ] },
     { "id": "household_guard", "name": "The Household Guard", "category": "Military", "scope": "house", "cost": 1, "cooldown": 6,
-      "description": "A standing guard keeps the hulls ready and the officers content, and costs more each turn.",
+      "description": "A standing guard keeps the hulls ready and the officers content, and costs more each year.",
       "options": [
         { "id": "none", "name": "No standing guard", "effects": { "readiness": -2, "fleet_upkeep_pct": -15 }, "opinions": { "officers": -10, "merchants": 5 } },
         { "id": "standing", "name": "A standing guard", "default": true },
@@ -135,7 +135,7 @@
         { "id": "open_lanes", "name": "Open lanes", "effects": { "market_price_pct": -10, "venture_yield_pct": 10 }, "opinions": { "merchants": 20, "frontier": 5, "magistrates": -5 } }
       ] },
     { "id": "arms_market", "name": "The Arms Market", "category": "Trade", "scope": "senate", "reach": true, "cost": 3, "cooldown": 10,
-      "description": "Whether weapons-grade isotopes may be bought on the Reach's exchanges (docs/ECONOMY_MARKET.md). Closed, they come only from a deposit; licensed, any house with the credits arms its torpedoes, and the magistrates count the warheads.",
+      "description": "Whether weapons-grade isotopes may be bought on the Reach's exchanges. Closed, they come only from a deposit; licensed, any house with the credits arms its torpedoes, and the magistrates count the warheads.",
       "options": [
         { "id": "closed", "name": "Closed", "default": true },
         { "id": "licensed", "name": "A licensed market", "effects": { "isotope_market": 1 }, "opinions": { "officers": 10, "merchants": 10, "magistrates": -10, "commons": -5 } }

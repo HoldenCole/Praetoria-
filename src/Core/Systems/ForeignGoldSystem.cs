@@ -190,11 +190,11 @@ public static class ForeignGoldSystem
         if (w.Motions.FirstOrDefault(x => x.Id == o.MotionId) is not { Open: true }) return "the vote it was sent for is over";
         // the house's vote on it is pledged or sold another way: taking the gold would turn it, and break that word
         if (answer == Take && o.Ask != Withdraw && DealingsSystem.PledgeOn(w, house.Id, o.MotionId) is { } p && p.Side != (o.Ask == Against ? -1 : 0))
-            return $"your vote on it is {(p.Paid ? "bought by" : "pledged to")} {w.House(p.ToHouseId)?.Name ?? "another house"}, {(p.Side > 0 ? "for" : "against")} it: take this and you break that word (its head would think {-DealingsSystem.PledgeBrokenRegard:+0;-0} of you)";
+            return $"your vote on it is {(p.Paid ? "bought by" : "pledged to")} {w.House(p.ToHouseId)?.Name ?? "another house"}, {(p.Side > 0 ? "for" : "against")} it: take this and you break that word (its head would think {-DealingsSystem.PledgeBrokenRegard:+0;−0;0} of you)";
         // a favour the house owes the war's mover, called in at this count (WealthSystem.FavoursCalled): the gold's vote would break it, as a word against it would (DealingsSystem.PledgeRefusal)
         var war = w.Motions.First(x => x.Id == o.MotionId);
         if (answer == Take && o.Ask != Withdraw && war.ProposerHouseId != house.Id && WealthSystem.FavourOwed(w, house.Id, war.ProposerHouseId) && WealthSystem.CalledOn(w, house.Id, war.ProposerHouseId) == war && w.House(war.ProposerHouseId) is { } mover)
-            return $"you owe {mover.Name} a favour, and it is called in at this motion's count: take this and you break that (its head would think {-WealthSystem.FavourBroken:+0;-0} of you)";
+            return $"you owe {mover.Name} a favour, and it is called in at this motion's count: take this and you break that (its head would think {-WealthSystem.FavourBroken:+0;−0;0} of you)";
         return null;
     }
 

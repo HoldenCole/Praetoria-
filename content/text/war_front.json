@@ -132,7 +132,7 @@
       "title": "Plunder on the Exchange",
       "body": "{sacker.house}'s fleet is home from beyond the rim. It sacked a world out there and came back with its holds full, and {sacker.name} is selling what it carried: metals, stores, worked things from a world that was never the house's. Plunder sells fast and cheap. {sacker.first} has sent word that {sacker.house} will sail again, and has room for a partner.",
       "choices": {
-        "buy_from_the_plunder": "Buy from the plunder (500 credits): two lots of metals and a crate of exotics, at half what the Exchange asks.",
+        "buy_from_the_plunder": "Buy from the plunder (500 credits): 2 materials and 1 exotic, at half what the Exchange asks.",
         "put_money_into_the_next_raid": "Put money into {sacker.his} next raid (300 credits).",
         "call_for_a_tax_on_plunder": "Ask the Senate for a tax on plunder (1 clout).",
         "have_nothing_to_do_with_it": "Have nothing to do with it."

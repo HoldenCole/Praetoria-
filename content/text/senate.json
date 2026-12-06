@@ -1,7 +1,7 @@
 {
   "texts": [
     { "id": "the_whip", "title": "The Whip",
-      "body": "{whip.name} of {whip.house} finds you in the colonnade before the session with a purse and a smile. {whip.house} has a motion before the Senate, and {self.house}'s vote has a weight. The purse is six hundred credits. The smile says there are other purses.",
+      "body": "{whip.name} of {whip.house} finds you in the galleries of the Senate before the session with a purse and a smile. {whip.house} has a motion before the Senate, and {self.house}'s vote has a weight. The purse is six hundred credits. The smile says there are other purses.",
       "choices": { "take_the_coin": "Take the purse and promise your vote for the motion of {whip.house}. Six hundred credits.", "name_your_price": "No coin. Your vote for the motion of {whip.house}, for a favour to be named later.", "show_them_the_door": "Show the whip the door, purse and all." } },
     { "id": "a_censure_on_the_docket", "title": "A Motion Against the House",
       "body": "The clerk reads the docket and {self.house}'s name is in it: a motion of censure or embargo, moved by a rival, to be voted next session. The benches are already counting. So should you.",
@@ -14,7 +14,7 @@
       "choices": { "a_feast": "Give a feast for the houses that voted it. Six hundred credits.", "bank_it": "Accept it with a nod and go back to work." } },
     { "id": "the_levy_falls_due", "title": "The Levy Falls Due",
       "body": "The Senate's levy has carried: three hundred credits from every landed house to the chair, for the common defence. The chair's collector is polite and early.",
-      "choices": { "pay_with_grace": "Pay, and be seen paying.", "pay_and_complain": "Pay, and speak for an hour about it.", "pass_it_on": "Pass it down to the worlds as a tithe." } },
+      "choices": { "pay_with_grace": "Pay, and be seen paying.", "pay_and_complain": "Pay, and speak for an hour about it.", "pass_it_on": "Pass it down to the worlds as dues." } },
     { "id": "an_act_before_the_senate", "title": "An Act Before the Senate",
       "body": "The clerk reads it twice, as the forms require: an Act of the Senate, to bind every house in the Reach when it carries. {clerk.name} folds the paper and looks at the benches, and the benches look at their estates. Every {era:senator|lord} in the chamber is doing the same sum you are.",
       "choices": { "sound_the_estates": "Spend the evening learning what the Act costs whom (1 influence).", "let_it_run": "Let it run. The Reach's law is the Reach's business." } },

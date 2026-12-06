@@ -207,7 +207,7 @@ public class DisinheritTests
         var (w4, h4, head4, eldest4, _, _, ctx4) = Small(); eldest4.Purse = 9;
         Assert.Contains("founds a name of his own", DisownSystem.CastOutSays(w4, eldest4));
         Do(ctx4, head4.Id, DisownCommand.CastOut, eldest4.Id);
-        var mine = w4.House(eldest4.HouseId)!; Assert.Equal("House Corvin", mine.Name); Assert.Equal("landless", mine.Title); Assert.Equal(9, mine.Treasury.Credits); Assert.Equal(0, eldest4.Purse);
+        var mine = w4.House(eldest4.HouseId)!; Assert.Equal("House Varro Minor", mine.Name); Assert.Equal("landless", mine.Title); Assert.Equal(9, mine.Treasury.Credits); Assert.Equal(0, eldest4.Purse);
         Assert.Equal(eldest4.Id, mine.HeadId); Assert.Equal("", eldest4.BornHouseId); Assert.Equal(DisownSystem.Alone, w4.Disownings[0].WentHow); Assert.Equal(1, w4.Counter(DisownSystem.NewNamesKey));
         HouseSystem.Tick(w4); Assert.NotNull(w4.House(mine.Id));   // a name with someone in it stays on the rolls
         // one struck out first and then cast out: the striking ends, the casting out stands

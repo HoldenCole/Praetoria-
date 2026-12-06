@@ -49,7 +49,7 @@
       "name": "Political Economy",
       "skill": "economics",
       "track": "stewardship",
-      "description": "Tithes, tariffs, ventures and the exchange: where a house's credits come from and where they go."
+      "description": "Dues, tariffs, ventures and the exchange: where a house's credits come from and where they go."
     },
     {
       "id": "administration",
@@ -461,7 +461,7 @@
           "id": "valour",
           "group": "War",
           "term": "Valour",
-          "means": "Earned by a commander at the front, a point a victory. At three the commander is an Achilles: a name the Reach speaks.",
+          "means": "Earned by a commander at the front, a point a victory. At three the Reach speaks the commander's name as it speaks of the Outrider's captain.",
           "where": "military"
       },
       {
@@ -733,7 +733,7 @@
       "brief": "Six estates judge the laws you set; a loyal estate pays, a hostile one costs, and one hostile everywhere petitions the Senate.",
       "full": [
         "A house does not rule alone. Six estates watch it: the Commons, the Old Blood, the Magistrates, the Officers, the Merchants and the Frontier. Each has an opinion of your house from zero to a hundred, and each wants different things.",
-        "What they judge is the law. Every law has a handful of options, one of which is in force. Some laws are your house's own: the tithe, justice, the franchise, how open your hall is. Others belong to a position: a law for a region you dominate, for the chair, for an office you hold. Changing a law costs influence and cannot be changed again for some years.",
+        "What they judge is the law. Every law has a handful of options, one of which is in force. Some laws are your house's own: the dues, justice, the franchise, how open your hall is. Others belong to a position: a law for a region you dominate, for the chair, for an office you hold. Changing a law costs influence and cannot be changed again for some years.",
         "Each option pleases some estates and galls others, and has effects of its own: more credits and more unrest, more order and less prosperity. An estate that becomes loyal pays you a bonus; one that becomes hostile costs you, and its people make trouble on your worlds.",
         "When an estate is hostile in an eighth of the houses of the Reach it stops asking houses and petitions the Senate for an Act. If the Senate carries it, the estate warms to every house; if the Senate turns it away, it sours in every house that already distrusted it, and their worlds stir.",
         "The Laws screen shows the estates, what each wants, and every law in your gift."
@@ -760,7 +760,7 @@
       "full": [
         "A fleet is a number of hulls of one or more classes, under an admiral or without one. Its power in a battle is its hulls, weighed by their class, by readiness, by the admiral's skill, by veterancy, and by the choices below. The battle itself is a roll in proportion to the two sides' power.",
         "Stance is the first choice. The line beats the press, the press beats the skirmish, the skirmish beats the line. The press hits harder and loses more; the skirmish hits softer and loses far less; boarding is a press that takes prizes if you have the manpower. Torpedoes add a quarter to a fleet's power and burn an isotope a battle.",
-        "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of Achilles. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
+        "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of the Outrider's captain. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
         "Supply is the third. A fleet is supplied within a lane of a world you hold, two with a depot. Beyond that its supply drains; low, it fights at four-fifths; at nothing, hulls desert. A campaign names an enemy world as the war's object for eight years: fleets near it are supplied and fight harder.",
         "Loyalty is the last. Crews are paid in credits and fuel and victories. Under thirty they will not sail; under fifteen they desert a hull a year. A commander can lead only so many hulls without strain, and that number grows with rank.",
         "Fleets move on the Galaxy map, a lane a year. Everything else is on the Military screen."
@@ -783,11 +783,11 @@
       "id": "the_turn",
       "term": 4,
       "title": "A year in the chair",
-      "brief": "Each turn is a year: read the briefing, spend from three pools, end the turn.",
+      "brief": "Each round is a year: read the briefing, spend from three pools, end the year.",
       "full": [
-        "When you leave here, time moves a year at a turn. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free. Acting is not. A report you do not answer is set aside when the year ends.",
+        "When you leave here, time moves a year at a time. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free. Acting is not. A report you do not answer is set aside when the year ends.",
         "What acting costs comes from three pools. Influence pays for plots, favours and the Senate. Treasury actions pay for fleet orders and for seizing a rank by force; building and the exchange cost credits alone. Agents pay for schemes and training. Each refills a little every year and holds six at most. The strip at the top of the screen shows what is left.",
-        "Between the briefing and the end of the year you may do anything you can afford on any screen: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you end the turn. The other houses act, the Senate votes, the estates weigh the laws, the year turns.",
+        "Between the briefing and the end of the year you may do anything you can afford on any screen: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you end the year. The other houses act, the Senate votes, the estates weigh the laws, the year turns.",
         "The panel on the right lists what needs you: unanswered reports, wars, sieges, motions against you, a vote you have not declared. The Chronicle keeps everything that has happened, by year.",
         "A great clock runs behind all of it. The houses of the Reach are drifting toward a war for the whole of it, in stages. You will see the stages arrive. Be somewhere worth being when the last one does."
       ]

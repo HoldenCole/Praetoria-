@@ -34,7 +34,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} spoke at the hustings for the squares: a lighter tithe, an open hall. The commons cheered; the old blood made notes."
+              "text": "{self.name} spoke at the hustings for the squares: lighter dues, an open hall. The commons cheered; the old blood made notes."
             }
           ]
         },

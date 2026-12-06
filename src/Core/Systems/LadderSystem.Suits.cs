@@ -153,7 +153,7 @@ public static partial class LadderSystem
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house sends its pleader";
         if (b == null || !b.Held || b.Choice.Length > 0 || (b.HouseA != house.Id && b.HouseB != house.Id)) return "no such suit is waiting";
         if (advocate is not { Alive: true } || advocate.HouseId != house.Id || advocate.Age < DynastySystem.AgeOfMajority) return "there is no one of age in the house to send";
-        return b.AdvocateId == advocate.Id ? "they are already to plead it" : null;
+        return b.AdvocateId == advocate.Id ? $"{Pronoun.He(advocate)} {Pronoun.Is(advocate)} already sent to plead it" : null;
     }
     public static void SendPleader(World w, Character head, OfficeBusiness b, Character advocate)
     {

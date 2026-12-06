@@ -49,7 +49,7 @@ public sealed class Holding
     public const string Claim = "claim";
 
     /// <summary>0..100, the health of the local economy (GDD §17). Drifts each turn toward a target set by the governor's
-    /// administration, unrest, what is built, the tithe and whether the world is blockaded; scales credit and material
+    /// administration, unrest, what is built, the dues and whether the world is blockaded; scales credit and material
     /// output (50 = par). Investment lifts it at once.</summary>
     public int Prosperity { get; set; } = 50;
 

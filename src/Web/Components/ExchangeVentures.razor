@@ -59,8 +59,8 @@
                 {
                     var its = VentureSystem.HolderOf(w, own);
                     <div class="hs-acts ex-row" data-settle>
-                        @if (its != null) { <span class="hs-tag gold" title="What it earns is paid over to them each year, it is not sold or listed unless they agree, and it goes as they leave it.">@(its.Id == pid ? "your own, apart from the house" : its.Name + "'s own")</span> }
-                        else if (own.FounderId.Length > 0 && w.Char(own.FounderId) is { Alive: true } fo && fo.Id != pid) { <span class="hs-mute-s">Founded by @fo.Name: a fifth of its price is theirs if it is sold, and they will mind.</span> }
+                        @if (its != null) { <span class="hs-tag gold" title="@(its.Id == pid ? "What it earns is paid over to you each year, it is not sold or listed unless you agree, and it goes as you leave it." : $"What it earns is paid over to {Pronoun.Him(its)} each year, it is not sold or listed unless {Pronoun.He(its)} {Pronoun.Verb(its, "agree", "agrees")}, and it goes as {Pronoun.He(its)} {Pronoun.Verb(its, "leave", "leaves")} it.")">@(its.Id == pid ? "your own, apart from the house" : its.Name + "'s own")</span> }
+                        else if (own.FounderId.Length > 0 && w.Char(own.FounderId) is { Alive: true } fo && fo.Id != pid) { <span class="hs-mute-s">Founded by @fo.Name: a fifth of its price is @Pronoun.Hers(fo) if it is sold, and @Pronoun.He(fo) will mind.</span> }
                         @if (its == null)
                         {
                             bool pledged = w.House(w.Protagonist!.HouseId)!.PledgedId == bid0; var noPledge = vs.PledgeRefusal(w, w.Protagonist, pledged ? string.Empty : bid0);
@@ -69,7 +69,7 @@
                         @if (its == null || its.Id == pid)
                         {
                             <span class="hs-lbl">Settle it on</span>
-                            @foreach (var k in settleOn.Where(k => k.Id != its?.Id).Take(5)) { string kid = k.Id; var noSettle = vs.SettleRefusal(w, w.Protagonist, own, k); <Plate Label="@(kid == pid ? "yourself" : k.Name.Split(' ')[0])" Small="true" Locked="@(noSettle != null)" Disabled="@(noSettle != null)" ShowNeed="false" Need="@(noSettle ?? "")" Tip="@(kid == pid ? "It is yours, not the house's: what it earns goes to your purse, and it goes by your will." : "It is theirs from now on: what it earns, and the say in selling it. They will think much better of you. You cannot take it back.")" OnClick="() => G.Execute(new SettleVentureCommand(pid, bid0, kid, vs))" /> }
+                            @foreach (var k in settleOn.Where(k => k.Id != its?.Id).Take(5)) { string kid = k.Id; var noSettle = vs.SettleRefusal(w, w.Protagonist, own, k); <Plate Label="@(kid == pid ? "yourself" : k.Name.Split(' ')[0])" Small="true" Locked="@(noSettle != null)" Disabled="@(noSettle != null)" ShowNeed="false" Need="@(noSettle ?? "")" Tip="@(kid == pid ? "It is yours, not the house's: what it earns goes to your purse, and it goes by your will." : $"It is {Pronoun.Hers(k)} from now on: what it earns, and the say in selling it. {Pronoun.HeCap(k)} will think much better of you. You cannot take it back.")" OnClick="() => G.Execute(new SettleVentureCommand(pid, bid0, kid, vs))" /> }
                         }
                     </div>
                 }
@@ -159,7 +159,7 @@
             <Head>
                 <th @attributes='_foundSort.Th(this, "name", "The kind of venture.", "", firstDesc: false)'>Venture</th>
                 <th @attributes='_foundSort.Th(this, "places", "Where it would do best, and how many other places it could be founded now.")'>Where</th>
-                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today&#39;s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
+                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today\u0027s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
                 <th @attributes='_foundSort.Th(this, "pays", "Years until it has paid for itself, where it would do best.", "", firstDesc: false)'>Pays back</th>
                 <th @attributes='_foundSort.Th(this, "years", "Years to build.", "", firstDesc: false)'>Built in</th>
             </Head>
@@ -258,7 +258,7 @@
     @* one row a venture and one order bar under them (4.13): Buy at the asking price, then an offer on the stepper and its Offer plate *@
     <div class="ex-found ex-sale">
     <DataTable Class="ex-table">
-        <Head><th @attributes='_saleSort.Th(this, "name", "The venture.", "", firstDesc: false)'>Venture</th><th @attributes='_saleSort.Th(this, "holder", "Whose it is.", "", firstDesc: false)'>Holder</th><th @attributes='_saleSort.Th(this, "year", "Credits&#39; worth a year to you, in goods at today&#39;s prices.")'>A year</th><th @attributes='_saleSort.Th(this, "pays", "How long until it has paid for itself at the asking price.", "", firstDesc: false)'>Pays back</th></Head>
+        <Head><th @attributes='_saleSort.Th(this, "name", "The venture.", "", firstDesc: false)'>Venture</th><th @attributes='_saleSort.Th(this, "holder", "Whose it is.", "", firstDesc: false)'>Holder</th><th @attributes='_saleSort.Th(this, "year", "Credits\u0027 worth a year to you, in goods at today\u0027s prices.")'>A year</th><th @attributes='_saleSort.Th(this, "pays", "How long until it has paid for itself at the asking price.", "", firstDesc: false)'>Pays back</th></Head>
         <ChildContent>
         @foreach (var f in _saleSort.Order(assets.ForSale, (f, key) => key switch { "name" => f.Name, "holder" => f.OwnerName, "year" => f.PerYear, "pays" => f.Payback == "never" ? null : f.PerYear > 0 ? f.Ask / (double)f.PerYear : null, _ => null }))
         {

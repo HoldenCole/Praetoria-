@@ -1458,7 +1458,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold two lots of isotopes to a broker who did not say where they were going. Fourteen hundred credits, and a question not asked."
+              "text": "{self.name} sold two isotopes to a broker who did not say where they were going. Fourteen hundred credits, and a question not asked."
             }
           ]
         },

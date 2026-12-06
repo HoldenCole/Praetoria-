@@ -9,7 +9,7 @@
       "loyal": { "readiness": 5 }, "hostile": { "readiness": -5, "fleet_upkeep_pct": 25 } },
     { "id": "old_blood", "name": "The Old Blood", "description": "The titled houses and their clients. They want ceremony kept, the ballot closed, and the upjumped kept in their place.",
       "loyal": { "senate_weight": 2, "legitimacy_per_5": 1 }, "hostile": { "senate_weight": -1, "legitimacy_per_5": -1 } },
-    { "id": "magistrates", "name": "The Magistrates", "description": "The clerks, the courts, the collectors. They want iron law, orderly tithes and a chancery that respects procedure.",
+    { "id": "magistrates", "name": "The Magistrates", "description": "The clerks, the courts, the collectors. They want iron law, orderly dues and a chancery that respects procedure.",
       "loyal": { "credits_per_world": 1, "prosperity_drift": 2 }, "hostile": { "prosperity_drift": -3 } },
     { "id": "frontier", "name": "The Frontier", "description": "Belt-rats, free companies, the homesteaders of the rim. They want open lanes, open land and no patrols asking for papers.",
       "loyal": { "lawlessness_drift": -2 }, "hostile": { "lawlessness_drift": 2 } }

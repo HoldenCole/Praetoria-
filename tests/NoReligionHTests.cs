@@ -39,6 +39,30 @@ public class NoReligionHTests
         return hits;
     }
 
+    /// <summary>"Tithe", a church's tenth in plain English (docs/PERSONA_PLAYTEST.md, round 1, A-13): the player reads "dues". The
+    /// ids keep the old word ("tithe", "local_tithe", "take_the_tithe") so that a save loads, so only what is written in words is held:
+    /// every string of content and every string the engine and the screens write, but not a string that is an id and nothing else.</summary>
+    private static readonly Regex Tithe = new(@"(?<![_.\w])tithes?(?![_\w])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex Quoted = new(@"""((?:[^""\\\n]|\\.)*)""", RegexOptions.Compiled);
+
+    [Fact]
+    public void NoWordThePlayerReadsSaysTithe()
+    {
+        var files = Directory.EnumerateFiles(ContentLocator.FindContentDir(), "*.json", SearchOption.AllDirectories)
+            .Concat(new[] { "src/Core", "src/Web" }.SelectMany(d => Directory.EnumerateFiles(Path.Combine(Root, d), "*", SearchOption.AllDirectories))
+                .Where(f => (f.EndsWith(".cs") || f.EndsWith(".razor")) && !f.Contains("/bin/") && !f.Contains("/obj/") && !f.Contains("wwwroot")))
+            .OrderBy(f => f, StringComparer.Ordinal);
+        var hits = new List<string>();
+        foreach (var f in files)
+        {
+            var lines = File.ReadAllLines(f);
+            for (int i = 0; i < lines.Length; i++)
+                foreach (Match q in Quoted.Matches(lines[i]))
+                    if (!Regex.IsMatch(q.Groups[1].Value, @"^[a-z_:]*$") && Tithe.IsMatch(q.Groups[1].Value)) hits.Add($"{Path.GetRelativePath(Root, f)}:{i + 1}: {q.Groups[1].Value[..Math.Min(80, q.Groups[1].Value.Length)]}");
+        }
+        Assert.True(hits.Count == 0, "the player reads \"dues\", not \"tithe\":\n" + string.Join("\n", hits.Take(40)));
+    }
+
     [Fact]
     public void NoContentNamesAWordOfReligion()
     {
