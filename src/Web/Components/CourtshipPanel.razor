@@ -109,23 +109,23 @@
                         var (dowry, kids) = TermsOf(sid); var ans = CourtshipSystem.Answer(w, s, dowry, kids); bool acted = s.ActedTurn >= w.Turn;
                         var elope = CourtshipSystem.ElopeRefusal(w, s); var ask = new SettleSuitCommand(pid, sid, SettleSuitCommand.Propose, dowry, kids).Refusal(G.Ctx);
                         @if (s.Forbidden) { <div class="dy-blk-sub ui-down">You forbade it. @First(who.Name) has not given it up.</div> }
-                        else if (asking) { <div class="dy-ask"><b>@First(who.Name) wants this match and has asked for your leave.</b> They will wait @Counted.MoreYears(Math.Max(1, CourtshipSystem.LeaveWaitYears - (w.Turn - s.AskingSince))) for an answer.</div> }
-                        else if (theirOwn) { <div class="dy-blk-sub">@First(who.Name) sees to the courting. When it is serious they will ask your leave. You can help with the family, or not.</div> }
+                        else if (asking) { <div class="dy-ask"><b>@First(who.Name) wants this match and has asked for your leave.</b> @Pronoun.HeCap(who) will wait @Counted.MoreYears(Math.Max(1, CourtshipSystem.LeaveWaitYears - (w.Turn - s.AskingSince))) for an answer.</div> }
+                        else if (theirOwn) { <div class="dy-blk-sub">@First(who.Name) sees to the courting. When it is serious @Pronoun.He(who) will ask your leave. You can help with the family, or not.</div> }
                         else if (!mine && !child) { <div class="dy-blk-sub">A match you are arranging. @First(who.Name) @(s.Wish >= CourtshipSystem.LoveAt ? "likes the idea" : s.Wish >= 40 ? "is willing" : s.Wish >= CourtshipSystem.UnwillingWish ? "is not keen" : "does not want it, and will hold it against you")@(s.Wish >= 40 ? $" and will do {Pronoun.His(who)} own part of the courting." : ".")</div> }
                         <div class="dy-meters">
-                            @if (!mine && !child && !s.Own) { <Meter Label="@(First(who.Name) + "'s wish")" Value="@s.Wish" Max="100" Color="@(s.Wish >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Wish < CourtshipSystem.UnwillingWish ? "#e3a64a" : "#c9a24a")" Tip="What your own kin thinks of the match you are arranging. Marry them against their inclination and they will hold it against you." /> }
+                            @if (!mine && !child && !s.Own) { <Meter Label="@(First(who.Name) + "'s wish")" Value="@s.Wish" Max="100" Color="@(s.Wish >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Wish < CourtshipSystem.UnwillingWish ? "#e3a64a" : "#c9a24a")" Tip="@($"What {who.Name} thinks of the match you are arranging. Marry {Pronoun.Him(who)} against {Pronoun.His(who)} inclination and {Pronoun.He(who)} will hold it against you.")" /> }
                             @if (!child) { <Meter Label="@(First(t.Name) + "'s favour")" Value="@s.Favour" Max="100" Target="@CourtshipSystem.LoveAt" Color="@(s.Favour >= CourtshipSystem.LoveAt ? "#8cc47e" : s.Favour < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What {t.Name} feels. At {CourtshipSystem.LoveAt} (the mark) {Pronoun.He(t)} {Pronoun.Verb(t, "argue", "argues")} for the match at home; at {CourtshipSystem.ElopeAt} {Pronoun.He(t)} would marry without leave; below {CourtshipSystem.UnwillingBelow} {Pronoun.He(t)} will not have it at all.")" /> }
                             <Meter Label="The family" Value="@s.Consent" Max="100" Target="@CourtshipSystem.AcceptAt" Color="@(s.Consent >= CourtshipSystem.AcceptAt ? "#8cc47e" : s.Consent < 25 ? "#e3a64a" : "#c9a24a")" Tip="@($"What the family thinks of the match. They agree at {CourtshipSystem.AcceptAt} (the mark), counting the terms and whether {t.Name} wants it.")" />
                             @if (rival != null) { <Meter Label="@(First(rival.Name) + "'s suit")" Value="@s.RivalStanding" Max="100" Target="@standing" Color="#e0553f" Tip="@($"Another suit for the same hand. At {CourtshipSystem.RivalWinsAt}, and ahead of yours ({standing}, the mark), it is accepted.")" /> }
                         </div>
-                        @if (rival != null) { <div class="dy-blk-sub @(s.RivalStanding > standing ? "ui-down" : "")">A rival: @rival.Name of @w.House(rival.HouseId)?.Name. Their suit stands at @s.RivalStanding against your @standing@(s.RivalStanding > standing ? ", and is ahead" : "").</div> }
+                        @if (rival != null) { <div class="dy-blk-sub @(s.RivalStanding > standing ? "ui-down" : "")">A rival: @rival.Name of @w.House(rival.HouseId)?.Name. @Pronoun.HisCap(rival) suit stands at @s.RivalStanding against your @standing@(s.RivalStanding > standing ? ", and is ahead" : "").</div> }
                         <div class="you-acts dy-acts suit-acts">
                             @foreach (var act in Acts)
                             {
                                 if (act.id == CourtshipSystem.ActRival && rival == null) continue; if (act.id == CourtshipSystem.ActTime && (child || !mine)) continue;
                                 string a = act.id; var no = new WooCommand(pid, sid, a).Refusal(G.Ctx);
-                                <Plate Label="@(mine ? act.label : act.help)" Icon="@act.icon" Small="true" CostIcon="@act.costIcon" CostText="@act.cost" Locked="@(no != null)" Disabled="@(no != null)" Need="@LifePanel.Say(no)" ShowNeed="false"
-                                       Tip="@($"[{act.icon}] {(mine ? act.label : act.help)}\n{CourtshipSystem.ActSays(w, s, a)} One act a year for each courtship.")" OnClick="() => G.Execute(new WooCommand(pid, sid, a))" />
+                                <Plate Label="@(mine ? act.label : Help(act.help, who))" Icon="@act.icon" Small="true" CostIcon="@act.costIcon" CostText="@act.cost" Locked="@(no != null)" Disabled="@(no != null)" Need="@LifePanel.Say(no)" ShowNeed="false"
+                                       Tip="@($"[{act.icon}] {(mine ? act.label : Help(act.help, who))}\n{CourtshipSystem.ActSays(w, s, a)} One act a year for each courtship.")" OnClick="() => G.Execute(new WooCommand(pid, sid, a))" />
                             }
                             @if (acted) { <span class="you-lbl">@(mine ? "Done for this year." : "You have helped this year.")</span> }
                             else if (!mine) { <span class="you-lbl">Optional.</span> }
@@ -272,11 +272,13 @@
     {
         (CourtshipSystem.ActTime, "Time together", "", "charm", "public-speaker", "1"),
         (CourtshipSystem.ActGift, "A gift", "Send a gift", "coins-pile", "credits", Money.Show(CourtshipSystem.GiftCredits)),
-        (CourtshipSystem.ActFamily, "Put the case", "Speak for them", "public-speaker", "public-speaker", "2"),
-        (CourtshipSystem.ActRival, "Undercut the rival", "Undercut their rival", "cowled", "cowled", "1"),
+        (CourtshipSystem.ActFamily, "Put the case", "Speak for {him}", "public-speaker", "public-speaker", "2"),
+        (CourtshipSystem.ActRival, "Undercut the rival", "Undercut {his} rival", "cowled", "cowled", "1"),
     };
+    /// <summary>The words for helping a relative, said of that relative: "Speak for her", "Undercut his rival".</summary>
+    private static string Help(string help, Character who) => help.Replace("{him}", Pronoun.Him(who)).Replace("{his}", Pronoun.His(who));
     private string ForbidTip(Character who, Courtship s) =>
-        $"{First(who.Name)} will hold it against you{(who.NatureTraits.Contains("Loyal") ? ", a little" : "")}.{(CourtshipSystem.Wilful(who) && s.Favour >= CourtshipSystem.ElopeAt ? " They are wilful and it has gone far: they may marry anyway." : "")}";
+        $"{First(who.Name)} will hold it against you{(who.NatureTraits.Contains("Loyal") ? ", a little" : "")}.{(CourtshipSystem.Wilful(who) && s.Favour >= CourtshipSystem.ElopeAt ? $" {Pronoun.HeCap(who)} {Pronoun.Is(who)} wilful and it has gone far: {Pronoun.He(who)} may marry anyway." : "")}";
     private const string TendTip = "[charm] Give it the quiet months\nA season of your attention: the marriage warms. It costs 1 influence.";
     private const string DivKey = "div:", BrkKey = "brk:";
     private void Ask(string what, string id) => _confirm = what + id;

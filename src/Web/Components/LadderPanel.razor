@@ -114,10 +114,10 @@
                         @if (TriumphSystem.AwaySays(w, x) is { } awayNow) { <div class="sn-note warn" data-stand-away="@xid"><Icon Name="eagle-emblem" Tone="brass" Size="15" /><span>@Cap(awayNow). The name is taken down at the year's end unless the fleet is brought to the capital, or the command given up, first.</span></div> }
                         <div class="sn-cand">
                             <Portrait Id="@x.Id" Name="@x.Name" Sex="@x.Sex" Age="@x.Age" Accent="@house.AccentColor" Size="24" Height="28" />
-                            <span class="sn-say"><b>@(x.Id == pid ? "You are" : x.Name + " is") standing</b> <span class="ui-mute">(the count is @(next <= 0 ? "at this year's end" : "in " + Counted.Years(next) + "") · @Counted.Names(w.Candidacies.Count(o => o.RungId == cd.RungId)) down for this rung)</span>@(cd.Backing > 0 ? $", with {Counted.Of(cd.Backing, "vote")} of your weight behind {(x.Id == pid ? "you" : "them")}" : "")@(LadderSystem.ReportVotes(x) > 0 ? $", and {Counted.Of(LadderSystem.ReportVotes(x), "vote")} of {(x.Id == pid ? "your" : "their")} own canvass and good grace at this count" : "")@(x.Id == pid ? "" : ", of their own accord").</span>
+                            <span class="sn-say"><b>@(x.Id == pid ? "You are" : x.Name + " is") standing</b> <span class="ui-mute">(the count is @(next <= 0 ? "at this year's end" : "in " + Counted.Years(next) + "") · @Counted.Names(w.Candidacies.Count(o => o.RungId == cd.RungId)) down for this rung)</span>@(cd.Backing > 0 ? $", with {Counted.Of(cd.Backing, "vote")} of your weight behind {(x.Id == pid ? "you" : Pronoun.Him(x))}" : "")@(LadderSystem.ReportVotes(x) > 0 ? $", and {Counted.Of(LadderSystem.ReportVotes(x), "vote")} of {(x.Id == pid ? "your" : Pronoun.His(x))} own canvass and good grace at this count" : "")@(x.Id == pid ? "" : $", of {Pronoun.His(x)} own accord").</span>
                         </div>
                         <div class="sn-acts suit-acts">
-                            <Plate Label="@(x.Id == pid ? "Call in what is owed" : "Speak for them")" Small="true" Icon="public-speaker" Locked="@(back != null)" Disabled="@(back != null)" Tip="@(back ?? $"{LadderSystem.BackVotes} more votes at the count")" CostIcon="public-speaker" CostText="@LadderSystem.BackInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices))" />
+                            <Plate Label="@(x.Id == pid ? "Call in what is owed" : "Speak for " + Pronoun.Him(x))" Small="true" Icon="public-speaker" Locked="@(back != null)" Disabled="@(back != null)" Tip="@(back ?? $"{LadderSystem.BackVotes} more votes at the count")" CostIcon="public-speaker" CostText="@LadderSystem.BackInfluence.ToString()" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Back, xid, string.Empty, offices))" />
                             @foreach (var size in LadderSystem.CampaignSizes)
                             {
                                 /* coin behind the canvass, out of the treasury (docs/WEALTH.md, "Things worth a rich house's money") */
@@ -129,7 +129,7 @@
                             else
                             {
                                 var down = new LadderCommand(pid, LadderCommand.Dissuade, xid, string.Empty, offices).Refusal(G.Ctx);
-                                <Plate Label="Ask them to stand down" Small="true" Locked="@(down != null)" Disabled="@(down != null)" Tip="@(down ?? AskDown)" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Dissuade, xid, string.Empty, offices))" />
+                                <Plate Label="@($"Ask {Pronoun.Him(x)} to stand down")" Small="true" Locked="@(down != null)" Disabled="@(down != null)" Tip="@(down ?? AskDown(x))" OnClick="() => G.Execute(new LadderCommand(pid, LadderCommand.Dissuade, xid, string.Empty, offices))" />
                             }
                         </div>
                     }
@@ -197,7 +197,7 @@
     /// <summary>The glyph of a rung: the accounts, the works, the courts.</summary>
     private static string RungIcon(string rung) => rung switch { "quaestor" => "abacus", "aedile" => "build", "praetor" => "scales", _ => "stairs-goal" };
     private static string FundTip(string size) => "Out of the treasury: " + LadderSystem.CampaignVotes(size) + " votes at the count in all, besides what speaking for them does." + (size == LadderSystem.Lavish ? " It goes on the record as votes bought: any house may charge them with it before a praetor, and one convicted loses the office and may not stand for " + Counted.Years(LadderSystem.BarYears) + "." : "");
-    private const string AskDown = "It is their name. The loyal will take it down; the wilful will not, and either will think less of you.";
+    private static string AskDown(Character x) => $"It is {Pronoun.His(x)} name. If {Pronoun.He(x)} {Pronoun.Is(x)} loyal {Pronoun.He(x)} will take it down; if wilful {Pronoun.He(x)} will not, and either way {Pronoun.He(x)} will think less of you.";
     private static string You(string s) => s.Replace("they have laid their work down", "you have laid your work down").Replace("they have", "you have").Replace("they must", "you must").Replace("they command", "you command").Replace("they were", "you were");
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     protected override void OnInitialized() => G.Changed += Redraw;

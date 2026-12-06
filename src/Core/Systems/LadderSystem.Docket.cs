@@ -326,7 +326,7 @@ public static partial class LadderSystem
         if (c == null || c.Outcome.Length > 0 || c.HouseId != house.Id) return "no such charge is waiting";
         if (pleader is not { Alive: true } || pleader.HouseId != house.Id || pleader.Age < DynastySystem.AgeOfMajority) return "there is no one of age in the house to send";
         if (ChargeSystem.AbroadSays(w, pleader, pleader.Id == w.ProtagonistId) is { } away) return away;   // an exile pleads in no court of the Reach
-        return c.PleaderId == pleader.Id ? "they are already to plead it" : null;
+        return c.PleaderId == pleader.Id ? $"{Pronoun.He(pleader)} {Pronoun.Is(pleader)} already sent to plead it" : null;
     }
     public static void SendDefender(World w, Character head, Indictment c, Character pleader)
     {

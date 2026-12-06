@@ -9,6 +9,9 @@
 @if (p != null)
 {
     var ph = w!.House(p.HouseId);
+    /* the words for the person the card is about: you, or he or she by sex (Pronoun); "they" only for one whose sex is not known */
+    var subj = w.Char(p.Id); string he = p.IsYou ? "you" : subj != null ? Pronoun.He(subj) : "they", his = p.IsYou ? "your" : subj != null ? Pronoun.His(subj) : "their";
+    string him = p.IsYou ? "you" : subj != null ? Pronoun.Him(subj) : "them", isW = p.IsYou ? "are" : subj != null ? Pronoun.Is(subj) : "are";
     @* The card (docs/VISUAL_SYSTEM.md 4.15, 5.2): a window in the frame over the dimmed map. Its head is the person's painting by
        career under the shade, their portrait plate (150 by 188, the dead in greyscale with the ribbon) with their house's wax seal on
        its corner, the kicker, the name in Cinzel, what they are and the story; then what they think of you and you of them as two
@@ -35,7 +38,7 @@
                         @if (p.Alive && CourtshipSystem.PromisedSays(w, p.Id) is { Length: > 0 } promised) { <div class="pc-kinword" data-promised="@p.Id">@promised</div> }
                         <div class="ui-facts pc-station"><span><Icon Name="@(p.Alive ? "heart-beats" : "candle-light")" Tone="ivory" Size="16" /><b>@p.Station</b></span><span>@(p.Alive ? $"{p.Age} years" : $"died at {p.Age}")</span></div>
                         @if (p.Offices.Count > 0) { <div class="pc-offices">@foreach (var o in p.Offices) { <span><Icon Name="podium" Tone="brass" Size="13" />@o</span> }</div> }
-                        <p class="pc-story">@(p.IsYou ? p.Story.Replace("their own", "your own").Replace(" Wants to ", " You want to ") : p.Story)</p>
+                        <p class="pc-story">@p.Story</p>
                     </div>
                 </header>
                 <div class="pc-scroll">
@@ -43,15 +46,15 @@
                     {
                         <div class="pc-regards">
                             <div class="pc-regard">
-                                <Meter Label="Of you" Kind="diverging" Value="@t.Disposition" Text="@Signed(t.Disposition)" ValueClass="@Tone(t.Disposition)" Tip="@(w != null ? RegardWhy.Card(w, p.Id, w.ProtagonistId, c) : "What they think of you")" />
-                                <div class="pc-rg-top"><span>What they think of you</span><b class="@Tone(t.Disposition)">@Cap(t.Word)@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</b></div>
+                                <Meter Label="Of you" Kind="diverging" Value="@t.Disposition" Text="@Signed(t.Disposition)" ValueClass="@Tone(t.Disposition)" Tip="@(w != null ? RegardWhy.Card(w, p.Id, w.ProtagonistId, c) : $"What {he} thinks of you")" />
+                                <div class="pc-rg-top"><span>What @he thinks of you</span><b class="@Tone(t.Disposition)">@Cap(t.Word)@(t.Bond.Length > 0 ? $" · {t.Bond}" : "")</b></div>
                                 @if (t.Reasons.Count > 0) { <div class="pc-rg-why">@Cap(string.Join(" · ", t.Reasons))</div> }
                                 @if (t.Why is { Count: > 0 } why) { <RegardMade Lines="why" FromId="@p.Id" Sum="false" Class="pc-rg-made" /> }
                                 @if (G.World?.Protagonist is { } heirNow) { foreach (var line in InheritedRegard.Why(G.World, p.Id, heirNow.Id)) { <div class="pc-rg-why" data-inherited-regard="@line.Kind">@line.Text</div> } }
                             </div>
                             <div class="pc-regard">
-                                <Meter Label="Of them" Kind="diverging" Value="@y.Disposition" Text="@Signed(y.Disposition)" ValueClass="@Tone(y.Disposition)" Tip="@(w != null ? RegardWhy.Card(w, w.ProtagonistId, p.Id, c) : "What you think of them")" />
-                                <div class="pc-rg-top"><span>What you think of them</span><b class="@Tone(y.Disposition)">@Cap(y.Word)@(y.Bond.Length > 0 ? $" · {y.Bond}" : "")</b></div>
+                                <Meter Label="@($"Of {him}")" Kind="diverging" Value="@y.Disposition" Text="@Signed(y.Disposition)" ValueClass="@Tone(y.Disposition)" Tip="@(w != null ? RegardWhy.Card(w, w.ProtagonistId, p.Id, c) : $"What you think of {him}")" />
+                                <div class="pc-rg-top"><span>What you think of @him</span><b class="@Tone(y.Disposition)">@Cap(y.Word)@(y.Bond.Length > 0 ? $" · {y.Bond}" : "")</b></div>
                             </div>
                         </div>
                     }
@@ -72,25 +75,25 @@
                     }
                     <div class="pc-gauges">
                         <Meter Label="Health" Value="@p.Health" Text="@p.HealthName" Color="#8cc47e" Tip="Age lowers what it can be; wounds, illness and strain lower it." />
-                        <Meter Label="Renown" Value="@(Math.Min(100, p.Renown))" Text="@p.Renown.ToString()" Tip="What they are apart from their house: how far they rose and what they did." />
-                        @if (p.Sway > 0) { <Meter Label="Sway" Value="@(Math.Min(100, p.Sway))" Text="@p.Sway.ToString()" Tip="How far their fleets would follow them against the Senate." /> }
+                        <Meter Label="Renown" Value="@(Math.Min(100, p.Renown))" Text="@p.Renown.ToString()" Tip="@($"What {he} {isW} apart from {his} house: how far {he} rose and what {he} did.")" />
+                        @if (p.Sway > 0) { <Meter Label="Sway" Value="@(Math.Min(100, p.Sway))" Text="@p.Sway.ToString()" Tip="@($"How far {his} fleets would follow {him} against the Senate.")" /> }
                     </div>
                     <div class="pc-sections">
                         <section>
-                            <Section Title="What they are like" />
-                            @if (p.Nature.Count + p.Aptitude.Count == 0) { <p class="pc-empty">Nothing is known of their nature yet.</p> }
+                            <Section Title="@Cap($"What {he} {isW} like")" />
+                            @if (p.Nature.Count + p.Aptitude.Count == 0) { <p class="pc-empty">Nothing is known of @his nature yet.</p> }
                             @foreach (var tr in p.Nature) { <div class="pc-trait nature"><b>@Cap(tr.Name)</b><span>@tr.Description</span></div> }
                             @foreach (var tr in p.Aptitude) { <div class="pc-trait apt"><b>@Cap(tr.Name)</b><span>@tr.Description</span></div> }
                             @if (p.Ambition.Length > 0) { <div class="pc-trait amb"><b>Wants</b><span>To @(p.Ambition.ToLowerInvariant()).</span></div> }
                             @if (p.Marks.Count > 0) { <div class="pc-marks">@foreach (var mk in p.Marks) { <span>@mk</span> }</div> }
                         </section>
                         <section>
-                            <Section Title="What they are good at" />
+                            <Section Title="@Cap($"What {he} {isW} good at")" />
                             @if (p.Skills.Count == 0) { <p class="pc-empty">Untrained.</p> }
                             @foreach (var s in p.Skills) { <div class="pc-skill"><Meter Label="@Cap(s.Name)" Value="@s.Value" Max="10" Tip="@SkillWords.For(s.Name.ToLowerInvariant())" /></div> }
                         </section>
                         <section>
-                            <Section Title="Whose they are" Count="@(p.Kin.Count > 0 ? p.Kin.Count.ToString() : "")" />
+                            <Section Title="@(p.IsYou ? "Your kin" : $"Whose {he} {isW}")" Count="@(p.Kin.Count > 0 ? p.Kin.Count.ToString() : "")" />
                             @if (p.Kin.Count == 0) { <p class="pc-empty">No kin the record knows.</p> }
                             <div class="pc-kin">
                                 @foreach (var k in p.Kin.Take(8))
@@ -105,7 +108,7 @@
                             @if (p.Kin.Count > 8) { <p class="pc-empty">and @(p.Kin.Count - 8) more.</p> }
                         </section>
                         <section class="wide">
-                            <Section Title="What they have done" Count="@(p.Deeds.Count > 0 ? p.Deeds.Count.ToString() : "")" />
+                            <Section Title="@Cap($"What {he} {(p.IsYou ? "have" : subj != null ? Pronoun.Verb(subj, "have", "has") : "have")} done")" Count="@(p.Deeds.Count > 0 ? p.Deeds.Count.ToString() : "")" />
                             @if (p.Deeds.Count == 0) { <p class="pc-empty">Nothing the record remembers yet.</p> }
                             <ol class="pc-deeds">@foreach (var d in p.Deeds) { <li><time>Year @d.Turn<em>aged @d.Age</em></time><span>@d.Text</span></li> }</ol>
                         </section>

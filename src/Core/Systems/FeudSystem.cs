@@ -390,7 +390,7 @@ public static class FeudSystem
             case FeudCommand.Offer:
                 f.Offered = true;
                 if (TakesAPrice(w, f)) PayPrice(w, f);
-                else w.Log($"{w.House(f.OwingId)?.Name} offers {Money.Credits(f.Price)} for {f.VictimName}. {w.House(f.WrongedId)?.Name} will not take money for their dead.");
+                else w.Log($"{w.House(f.OwingId)?.Name} offers {Money.Credits(f.Price)} for {f.VictimName}. {w.House(f.WrongedId)?.Name} will not take money for its dead.");
                 return;
             case FeudCommand.LetLie: LetLie(w, f, chosen: true); return;
         }

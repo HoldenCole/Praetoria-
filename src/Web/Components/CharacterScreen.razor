@@ -36,7 +36,7 @@
     // the one-line lede of the header: the station and the state, then the ambition
     string station = $"{rankName} in {trackName} at {p.Age}{(m.Character.TitleName.Length > 0 ? ", " + m.Character.TitleName : "")}, and {healthName}{(LifeSystem.IllBesides(p) ? " but ill" : wounded ? " but wounded" : "")}.";
     string ledeTip = $"[roman-toga] {p.Name}\n{rankName} in {trackName} · {m.Character.TitleName} · {p.Age} years{(m.Character.Background != null ? " · " + m.Character.Background : "")}\n"
-        + $"{Cap(Mine(LifeSystem.RenownName(renown)))}. " + (best.Key != null ? $"Your best is {best.Key}, at {best.Value} of a possible {bestCeil}." : "You are untrained: skills grow from what you do, what you study and who teaches you.");
+        + $"{Cap(LifeSystem.RenownName(renown, "your"))}. " + (best.Key != null ? $"Your best is {best.Key}, at {best.Value} of a possible {bestCeil}." : "You are untrained: skills grow from what you do, what you study and who teaches you.");
     string scene = p.Age < DynastySystem.AgeOfMajority ? "family" : p.CareerTrack switch { "military" => "bridge", "law" => "court", "stewardship" => "senate", _ => "audience" };
     // the kin beside the portrait: the spouse, the heir, then the children, four at most (the rest are on Family)
     var kin = new List<(Character who, string label, bool heir)>();
@@ -55,7 +55,7 @@
     figs.Add(new("heart-beats", p.Health.ToString(), "Health", p.Health < LifeSystem.Frail ? "ember" : p.Health >= 80 ? "good" : "ivory",
         Tip: $"[heart-beats] Health · {healthName}\n{(ill ? "Ill. " : "")}{(wounded ? "Wounded. " : "")}At {p.Age} it can be no better than {cap}. Age lowers what it can be. Wounds, illness and great strain lower it. Rest and time restore it. It bears on how long you live."));
     figs.Add(new("laurels", renown.ToString(), "Renown", renown >= 45 ? "brass" : "ivory",
-        Tip: $"[laurels] Renown · {Mine(LifeSystem.RenownName(renown))}\nWhat you are apart from your house: how far you rose and what you did.{(renownNext > 0 ? $" {Cap(LifeSystem.RenownName(renownNext))} at {renownNext}." : "")}"));
+        Tip: $"[laurels] Renown · {LifeSystem.RenownName(renown, "your")}\nWhat you are apart from your house: how far you rose and what you did.{(renownNext > 0 ? $" {Cap(LifeSystem.RenownName(renownNext, "your"))} at {renownNext}." : "")}"));
     figs.Add(new("brain", p.Stress.ToString(), "Strain", m.Character.Broken || p.Stress >= 70 ? "ember" : "steel",
         Tip: $"[brain] Strain{(m.Character.Broken ? " · broken" : p.Stress >= 70 ? " · close to breaking" : "")}\nWhat you carry, of 100. Hard choices and bad years add to it; rest takes it away. It tells at 70."));
 

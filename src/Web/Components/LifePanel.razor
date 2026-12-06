@@ -20,7 +20,7 @@
    as faces, and what you have done. The class "panel life" and the .deed, .ac-fact and .ui-meter inside are what tools/browser reads. *@
 <div class="panel life you-life">
     <Section Title="Health and renown" Info="@($"Health: age lowers what it can be (the brass mark, {cap} at {p.Age}). Wounds, illness and great strain lower it. Rest and time restore it. It bears on how long you live. Renown: what you are apart from your house, how far you rose and what you did.")">
-        <Right><span>@(epithet.Length > 0 ? Cap(epithet) + " · " : "")@Cap(LifeSystem.RenownName(renown).Replace("their own", "your own"))</span></Right>
+        <Right><span>@(epithet.Length > 0 ? Cap(epithet) + " · " : "")@Cap(LifeSystem.RenownName(renown, "your"))</span></Right>
         <ChildContent>
             <div class="you-meters">
                 <Meter Label="Health" Value="@p.Health" Max="100" Target="@cap" Color="@(p.Health < LifeSystem.Frail ? "#e0553f" : p.Health < LifeSystem.Sound ? "#e3a64a" : "#8cc47e")" Tip="@($"Health {p.Health}; at {p.Age} it can be no better than {cap} (the mark)")" />

@@ -232,7 +232,7 @@ public static class ServiceSystem
     public static string? LeaveRefusal(World w, Character lenderHead, Character borrowerHead, Character officer, string enemyId)
     {
         var lender = w.House(lenderHead.HouseId); string lenderName = lender?.Name ?? lenderHead.HouseId;
-        if (officer.Id == lenderHead.Id) return $"{officer.Name} is the head of {lenderName}: a head is not lent, though a head may offer their own service";
+        if (officer.Id == lenderHead.Id) return $"{officer.Name} is the head of {lenderName}: a head is not lent, though {Pronoun.He(officer)} may offer {Pronoun.His(officer)} own service";
         if (w.AtWar(lenderHead.HouseId, borrowerHead.HouseId)) return $"{lenderName} is at war with {Nm(w, borrowerHead.HouseId)}";
         if (enemyId == lenderHead.HouseId) return $"the war is with {lenderName} itself";
         bool ally = enemyId.Length > 0 && w.AtWar(lenderHead.HouseId, enemyId); int need = ally ? 0 : LeaveRegard, regard = Regard(w, lenderHead, borrowerHead);

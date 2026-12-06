@@ -19,7 +19,7 @@
     @foreach (var c in living.Take(8))
     {
         string epithet = LifeSystem.Epithet(c, w); bool ill = c.Flags.Contains(LifeSystem.IllChar), hurt = c.Flags.Contains(LifeSystem.WoundedChar);
-        <div class="health-row dy-hrow" title="@($"Renown {LifeSystem.Renown(c)}: {LifeSystem.RenownName(LifeSystem.Renown(c))}")">
+        <div class="health-row dy-hrow" title="@($"Renown {LifeSystem.Renown(c)}: {LifeSystem.RenownName(LifeSystem.Renown(c), c)}")">
             <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Accent="@house.AccentColor" Size="46" Height="56" Condition="@(ill ? "pill" : hurt ? "sticking-plaster" : "")" ConditionTip="@(ill ? "Ill" : "Wounded")" />
             @{ string hTone = c.Health < LifeSystem.Frail ? "ui-down" : c.Health < LifeSystem.Sound || ill ? "ui-warn-t" : c.Health >= 80 ? "ui-up" : ""; }
             <div class="dy-hrow-who"><b>@c.Name</b>@(epithet.Length > 0 ? $", {epithet}" : "") <span>@c.Age · <em class="@hTone">@LifeSystem.HealthName(c)</em>@if (LifeSystem.IllBesides(c)) { <em class="ui-warn-t"> · ill</em> }@if (hurt) { <em class="ui-warn-t"> · wounded</em> }@if (c.Flags.Contains(LifeSystem.RetiredChar)) { <text> · has laid down @Pronoun.His(c) work</text> }</span></div>

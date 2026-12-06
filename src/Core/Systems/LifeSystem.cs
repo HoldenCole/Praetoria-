@@ -130,7 +130,11 @@ public static class LifeSystem
 
     /// <summary>What a person is, apart from their house: how far they rose and what they did. 0 to 100.</summary>
     public static int Renown(Character c) => Math.Clamp(c.CareerRank * 5 + (c.Life?.Deeds.Sum(d => Weight(d.Kind)) ?? 0) + AcademySystem.Laurels(c) * AcademySystem.RenownPerLaurel, 0, 100);
-    public static string RenownName(int renown) => renown >= 70 ? "known across the Reach" : renown >= 45 ? "a name people know" : renown >= 25 ? "known in their own circle" : renown >= 10 ? "little known" : "unknown";
+    /// <summary>Renown in words, said of the person it belongs to: "known in his own circle", "known in her own circle", and "known in
+    /// your own circle" of the player (docs/PERSONA_PLAYTEST.md, round 1, A-01: it said "their own" of every named man and woman).</summary>
+    public static string RenownName(int renown, Character c, bool you = false) => RenownName(renown, you ? "your" : Pronoun.His(c));
+    /// <summary>The same with the possessive given: "his", "her", "your", or "their" for no one in particular.</summary>
+    public static string RenownName(int renown, string his) => renown >= 70 ? "known across the Reach" : renown >= 45 ? "a name people know" : renown >= 25 ? $"known in {his} own circle" : renown >= 10 ? "little known" : "unknown";
 
     /// <summary>The name they are known by, if their life has earned one. Given the world, "the Great" reads the present too: it is not
     /// said of the head of a house that holds no world (docs/PERSONA_PLAYTEST.md, D3).</summary>

@@ -18,7 +18,7 @@
     string who = general == null ? "" : mineIsMe ? "you" : general.Name; string whose = general == null ? "" : mineIsMe ? "your" : general.Name + "'s";
     string swayWhy = general == null ? "" : string.Join(" · ", CaesarSystem.SwayParts(w, general).Select(x => $"{x.what}, +{x.points}"));   /* a count, then the points of sway it gives (C10) */
     string generalLine = general == null ? "" : (mineIsMe ? "You are the house's general. " : general.Name + " is the house's general. It is " + general.Name + "'s name the crews know. ")
-        + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : "them") + " home.";
+        + (swayWhy.Length > 0 ? Cap(swayWhy) + ". " : "No victories yet. ") + "At " + CaesarSystem.RecallSway + " the Senate may order " + (mineIsMe ? "you" : general != null ? Pronoun.Him(general) : "them") + " home.";
     string crewsLine = Counted.Hulls(hulls) + " would follow " + who + " before the house" + (triumphs > 0 ? " · " + Counted.Triumphs(triumphs) + "" : "") + ". A triumph asks " + CaesarSystem.TriumphLaurels + " victories since the last: " + whose + " count is";
     string watchedLine = string.Join("; ", watched.Select(x => x.g!.Name + " of " + x.h.Name + " (sway " + CaesarSystem.Sway(w, x.g) + (CaesarSystem.Triumphs(w, x.g) > 0 ? ", a triumph" : "") + (w.Recalls.Any(r => r.HouseId == x.h.Id) ? ", under recall" : "") + ")"));
     var troubles = CaesarSystem.Troubles(w); var gates = CaesarSystem.Gates(w, house); var forecast = cz.Forecast(w, house);
@@ -42,7 +42,7 @@
     {
         <p class="ui-lede mil-lede @(cw != null || recall != null ? "bad" : "")">@MilitaryScreen.Bold(cw != null ? (cw.HouseId == house.Id && w.Char(cw.GeneralId)?.Id == pid ? "You have crossed the line." : (w.Char(cw.GeneralId)?.Name ?? "A general") + " has crossed the line, and the Reach is at war with itself.")
             : general == null ? "Nobody of the house commands a fleet, so the house has no general. A name is made in command."
-            : $"{(mineIsMe ? "You are" : general.Name + " is")} the house's general, with a sway of {sway}; at {CaesarSystem.RecallSway} the Senate may order {(mineIsMe ? "you" : "them")} home. The Republic is {republic}.")</p>
+            : $"{(mineIsMe ? "You are" : general.Name + " is")} the house's general, with a sway of {sway}; at {CaesarSystem.RecallSway} the Senate may order {(mineIsMe ? "you" : Pronoun.Him(general))} home. The Republic is {republic}.")</p>
         @if (cw != null)
         {
             var g = w.Char(cw.GeneralId); bool mineWar = cw.HouseId == house.Id; string? declared = cw.Declared.GetValueOrDefault(house.Id);

@@ -560,7 +560,7 @@ public static class ProvinceSystem
                 if (by.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{against.Name} will not give up {what}, and is at war with your house to keep it.{FleetSystem.PeaceBrokenSays(w, w.Wars[^1])}", "military", against.Id);
             }
             w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
-            w.Log($"{against.Name} will not give up {what}. It was theirs for life, and they take up arms against {by.Name} to keep it.");
+            w.Log($"{against.Name} will not give up {what}. It was the house's for life, and it takes up arms against {by.Name} to keep it.");
             return War;
         }
         if (d.Province == 0)
