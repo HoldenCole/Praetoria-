@@ -15,6 +15,17 @@
 .aim-plate:has(.aim-x) .aim-kick { padding-right: 1.6rem; }
 .aim-plate.folded .aim-x { position: static; flex: none; order: 3; }
 .aim-plate.folded:has(.aim-x) .aim-kick { padding-right: 0; }
+/* the fold beside the close (the persona loop, G-02): a chevron that folds the plate to a strip and opens it again */
+.aim-fold { position: absolute; top: .4rem; right: .4rem; z-index: 1; width: 1.4667rem; height: 1.4667rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 50% 35%, #2a3142, #0d1017); box-shadow: inset 0 0 0 1px rgba(165,129,58,.45), 0 1px 2px #000; }
+.aim-fold:hover { box-shadow: inset 0 0 0 1px var(--brass), 0 0 8px rgba(232,196,110,.25); }
+.aim-fold .icon { width: .6667rem; height: .6667rem; transform: rotate(-90deg); transition: transform .15s; }
+.aim-plate.folded .aim-fold .icon { transform: rotate(90deg); }
+.aim-plate:has(.aim-x) .aim-fold { right: 2.1333rem; }
+.aim-plate .aim-kick { padding-right: 1.6rem; } .aim-plate:has(.aim-x) .aim-kick { padding-right: 3.3333rem; }
+.aim-plate.folded .aim-fold { position: static; flex: none; order: 2; }
+.aim-plate.folded .aim-kick, .aim-plate.folded:has(.aim-x) .aim-kick { padding-right: 0; }
+.aim-plate.folded .aim-medal { width: 2.2667rem; height: 2.2667rem; }
 /* a sandbox's plate is the warning alone: no medal ring to fill, the band at the top */
 .aim-plate.ruin-only .aim-ruin { margin-top: .4667rem; }
 .aim-medal { flex: none; position: relative; width: 2.9333rem; height: 2.9333rem; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer;

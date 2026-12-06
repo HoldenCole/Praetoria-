@@ -83,6 +83,21 @@ public sealed class ActionPools
         _ => 0
     };
 
+    /// <summary>What a pool will hold when the next year begins if nothing more is spent: its refill added and held to the cap, as
+    /// <see cref="Regenerate"/> does it (a pool over the cap, from a duty's reward, comes back down to it).</summary>
+    public int NextYear(string pool) => Math.Min(Cap, Get(pool) + RegenOf(pool));
+
+    /// <summary>A pool's refill in words, for the top bar beside the figure and in its tooltip (the persona loop, G-05): "+2 next year,
+    /// to 6"; "full: stays at 6 next year" when the cap takes the whole refill; "−1 next year, back to the cap of 6" when a reward put it
+    /// over the cap. The figure is <see cref="NextYear"/> less what it holds now, so the bar and the tooltip cannot disagree.</summary>
+    public string RefillSays(string pool)
+    {
+        int now = Get(pool), next = NextYear(pool), by = next - now;
+        if (by > 0) return $"+{by} next year, to {next}";
+        if (by < 0) return $"−{-by} next year, back to the cap of {next}";
+        return now >= Cap ? $"full: stays at {next} next year" : $"nothing comes back next year: stays at {next}";
+    }
+
     /// <summary>How much of next year's refill is lost to the cap if nothing more is spent this year.</summary>
     public int LostAtRefill(string pool) => Math.Max(0, Math.Min(RegenOf(pool), Get(pool) + RegenOf(pool) - Cap));
 

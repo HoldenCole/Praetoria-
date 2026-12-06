@@ -2,7 +2,10 @@
    name, one subtitle, figures as icon-and-number cells right-aligned, one action at the right. Hover or On: a brass-tinted plate with
    a brass bar at the left. Secondary actions belong in the tooltip. Wrap lets a long subtitle run onto more lines. The gutters and
    the picture's gap are --ui-row-gl, --ui-row-gr and --ui-row-gap, so a window can line a row up with its other blocks. *@
-<div class="ui-row @(Picture == null ? " nopic" : "") @(Wrap ? " wrap" : "") @(OnClick.HasDelegate ? " click" : "") @(On ? " on" : "") @(Class.Length > 0 ? " " + Class : "")" title="@Tip" @onclick="OnClick" @attributes="Attrs">
+@* a row that picks or opens something is a button to the keyboard (the persona loop, G-21): in the Tab order, with a visible focus ring,
+   pressed by Enter or Space (js/handling.js), and saying whether it is the one picked *@
+<div class="ui-row @(Picture == null ? " nopic" : "") @(Wrap ? " wrap" : "") @(OnClick.HasDelegate ? " click" : "") @(On ? " on" : "") @(Class.Length > 0 ? " " + Class : "")" title="@Tip" @onclick="OnClick"
+     role="@(OnClick.HasDelegate ? "button" : null)" tabindex="@(OnClick.HasDelegate ? "0" : null)" aria-pressed="@(OnClick.HasDelegate ? (On ? "true" : "false") : null)" @attributes="Attrs">
     @if (Picture != null) { <div>@Picture</div> }
     <div style="min-width:0">
         <div class="ui-row-nm">@Name@NameExtra</div>

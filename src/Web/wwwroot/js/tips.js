@@ -127,7 +127,10 @@
     const r = owner.getBoundingClientRect(), wide = r.width > 260 || r.height > 90;
     // one inside another opens beside its parent, level with the word, so the parent can still be read
     const beside = () => { const pr = stack[level - 1].el.getBoundingClientRect(), tr = owner.getBoundingClientRect(); return { getBoundingClientRect: () => ({ x: pr.left, y: tr.top, left: pr.left, right: pr.right, top: tr.top, bottom: tr.bottom, width: pr.width, height: tr.height }) }; };
-    const done = level > 0 ? place(el, beside(), 'right-start', 6) : byKey || !wide && !isFinite(x) ? place(el, owner, 'bottom-start', 8) : place(el, at(x, y), 'bottom-start', 16);
+    // a thing may say where its tooltip goes (data-tip-at, a placement, and data-tip-anchor, a box round it to stand clear of): the
+    // minimap's opens above the console, never over End Year beside it (the persona loop, G-06)
+    const pin = owner.dataset ? owner.dataset.tipAt : '', anchor = pin && owner.dataset.tipAnchor ? owner.closest(owner.dataset.tipAnchor) || owner : owner;
+    const done = level > 0 ? place(el, beside(), 'right-start', 6) : pin ? place(el, anchor, pin, 6) : byKey || !wide && !isFinite(x) ? place(el, owner, 'bottom-start', 8) : place(el, at(x, y), 'bottom-start', 16);
     done.then(() => el.classList.add('on'));
     if (!watch) watch = setInterval(() => { if (stack.length && !document.contains(stack[0].owner)) hideAll(); }, 700);   // the window was drawn again under it
   };

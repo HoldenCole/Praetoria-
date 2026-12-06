@@ -181,7 +181,8 @@ void main(){
   if (uTier.y > 0.001) {   // the middle distance: the houses
     vec4 d = vec4(0.0);
     if (reach) over(d, WASH, 0.025 * cover);
-    if (!none) over(d, hf.rgb, (nation ? 0.05 + 0.15 * bnd + 0.09 * hatch : mine ? 0.15 + 0.27 * bnd : 0.06 + 0.18 * bnd) * hIn);
+    // the fills are light inside and brightest at the edge, so the stars and the cloud show through the middle of the land (G-28)
+    if (!none) over(d, hf.rgb, (nation ? 0.04 + 0.14 * bnd + 0.09 * hatch : mine ? 0.12 + 0.26 * bnd : 0.04 + 0.17 * bnd) * hIn);
     // a region's edge inside the Reach, an ivory hairline, where it does not run beside a holder's edge
     if (reach && inside) over(d, vec3(0.95, 0.9, 0.78), clamp(1.0 - abs(pReg - 0.5), 0.0, 1.0) * 0.13 * clamp((min(pOwn, pOut) - pReg - 2.0) / 3.0, 0.0, 1.0));
     if (seam) { over(d, vec3(0.0), clamp(1.0 - abs(pOwn), 0.0, 1.0) * 0.5); if (!none) over(d, hl.rgb, band(pOwn, 0.6, mine ? 2.6 : 1.9) * (mine ? 0.92 : 0.56)); }
@@ -236,7 +237,7 @@ void main(){
   vec4 ca = projectionMatrix * modelViewMatrix * vec4(position, 1.0), cb = projectionMatrix * modelViewMatrix * vec4(pb, 1.0);
   vec2 sa = (ca.xy / ca.w * 0.5 + 0.5) * uRes, sb = (cb.xy / cb.w * 0.5 + 0.5) * uRes;
   vec2 dv = sb - sa; float L = max(length(dv), 1e-3); vec2 dir = dv / L, nrm = vec2(-dir.y, dir.x);
-  float hw = (wpx * 0.5 + 1.0) * uDpr;
+  float hw = (wpx * 0.5 + 4.0) * uDpr;   // room for the faint glow either side of the hairline (G-28)
   vec2 sp = mix(sa, sb, corner.x) + nrm * corner.y * hw; vec4 c = corner.x < 0.5 ? ca : cb;
   gl_Position = vec4((sp / uRes * 2.0 - 1.0) * c.w, c.z, c.w);
   vCol = col; vSide = corner.y * hw; vAlong = corner.x * L; vLen = L; vWd = wpx * uDpr;
@@ -247,7 +248,9 @@ varying vec4 vCol; varying float vSide; varying float vAlong; varying float vLen
 void main(){
   float gap = uGap * uDpr; float cap = clamp(min(vAlong - gap, vLen - gap - vAlong) / uDpr + 0.5, 0.0, 1.0);
   float a = clamp((max(vWd, uDpr) * 0.5 - abs(vSide)) / uDpr + 0.5, 0.0, 1.0) * min(1.0, vWd / uDpr);
-  float al = vCol.a * a * cap; if (al <= 0.003) discard;
+  // a lane is a lit hairline with a faint glow round it (G-28), a few pixels wide at every zoom
+  float o = max(0.0, abs(vSide) - vWd * 0.5) / uDpr, glow = exp(-o * o / 5.0) * 0.24;
+  float al = vCol.a * (a + glow * (1.0 - a)) * cap; if (al <= 0.003) discard;
   gl_FragColor = vec4(vCol.rgb * al, al);
 }`;
 
@@ -320,9 +323,16 @@ export class Galaxy {
     this.nebula = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: NEBULA_VS, fragmentShader: NEBULA_FS, depthWrite: false,
       uniforms: { uTime: { value: 0 }, uA: { value: new THREE.Color(0x1d2c66) }, uB: { value: new THREE.Color(0x4a2f6e) }, uC: { value: new THREE.Color(0x1f6a7a) }, uDesat: { value: 0 }, uDim: { value: 1 } } }));
     this.nebula.position.set(600, -350, -900); this.scene.add(this.nebula);
-    // stars in depth for parallax
-    const r = rnd(1234); const n = 2600; const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3); const size = new Float32Array(n);
-    for (let i = 0; i < n; i++) { pos[i * 3] = -1500 + r() * 4200; pos[i * 3 + 1] = -2200 + r() * 3700; pos[i * 3 + 2] = -800 + r() * 700; const t = r(); const c = t < .15 ? [.7, .8, 1] : t < .8 ? [1, 1, 1] : [1, .85, .6]; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; size[i] = 1 + r() * r() * 4; }
+    // stars in depth for parallax (G-28: deeper and denser, so the land reads as lying in space): a far field of faint dust, a middle
+    // field, and a few bright near stars, banded a little along a galactic plane; seeded, so every load draws the same sky
+    const r = rnd(1234); const n = 7000; const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3); const size = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const layer = i < 4200 ? 0 : i < 6600 ? 1 : 2, x = -1500 + r() * 4200; let y = -2200 + r() * 3700;
+      if (layer === 0 && r() < .45) y = -350 + (r() + r() + r() - 1.5) * 900 + (x - 600) * .18;   // the band
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = layer === 0 ? -820 + r() * 120 : layer === 1 ? -700 + r() * 500 : -260 + r() * 180;
+      const t = r(), c = t < .15 ? [.7, .8, 1] : t < .8 ? [1, 1, 1] : [1, .85, .6], k = layer === 0 ? .55 + r() * .3 : 1;
+      col[i * 3] = c[0] * k; col[i * 3 + 1] = c[1] * k; col[i * 3 + 2] = c[2] * k; size[i] = layer === 0 ? 1.6 + r() * 1.4 : layer === 1 ? 1 + r() * r() * 4 : 2.2 + r() * r() * 4;
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('size', new THREE.BufferAttribute(size, 1));
     const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTex: { value: TEX.star }, uTime: { value: 0 } },
       vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; varying float vS; uniform float uTime; void main(){ vC = color; vS = size; vec4 mv = modelViewMatrix * vec4(position,1.0); float tw = 0.75 + 0.25*sin(uTime*1.3 + position.x*0.37 + position.y*0.11); gl_PointSize = size * tw * (900.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
@@ -674,26 +684,35 @@ export class Galaxy {
       if (s.id === this.selected.systemId) marks += '<i class="mk sel"></i>';
       const stn = (s.stations || 0) + (s.deepWorks || 0); if (stn) marks += `<span class="stn" title="${stn === 1 ? 'A station' : stn + ' stations and works'} in orbit"><svg class="icon ico steel" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-station"/></svg>${stn > 1 ? `<b>${stn}</b>` : ''}</span>`;   // a 12px glyph of the icon set in the steel ramp (8.1), never a boxed square
       el.innerHTML = marks + (s.capital ? `<span class="cap">${ico('crown', 'brass')}</span>` : '')
-        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}${s.holding ? ' has-hn' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${esc(s.name)}</span>${deps}${s.holding ? `<span class="hn">${esc(s.holding)}</span>` : ''}</div>`;
+        + `<div class="sys-label${s.isPlayer ? ' mine' : ''}${s.holding ? ' has-hn' : ''}"><span class="nm" style="--hc:${under || 'transparent'}">${esc(s.name)}</span>${deps}${s.holding ? `<div class="hn">${esc(s.holding)}</div>` : ''}</div>`;
+      // the pin is a point and the name hangs below it (G-01): the geometry the placing below relies on is set here as well as in the
+      // sheet, so a name is never drawn over its own star; the holding's line is a block of its own, so it never runs on from the name
+      el.style.width = el.style.height = '0'; const nameEl = el.querySelector('.sys-label');
+      Object.assign(nameEl.style, { position: 'absolute', whiteSpace: 'nowrap', left: '0', top: '14px', transform: 'translateX(-50%)' });
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
-      this.pins.push({ s, el, lab, name: el.querySelector('.sys-label') });
+      this.pins.push({ s, el, lab, name: nameEl, hn: nameEl.querySelector('.hn') });
     }
   }
 
   /** Fleets (7.3): a chevron in the owner's colour with a dark outline and a light facet, and a number plate; a fleet only reported is hollow, with "?". */
   buildFleets(model, byId) {
     const at = {}; for (const f of model.fleets) (at[f.systemId] ||= []).push(f);
-    const spots = [[13, -33], [-45, -33], [13, -58], [-45, -58], [22, 6], [-54, 6]];
+    // two columns over the star: the right one from 13px right of it, the left one with its right edge 2px left of it (10px at a
+    // capital, so the crown stands between the columns and never over a token's number, G-02); a third pair beside the name
+    const spots = [[13, -33], [-2, -33], [13, -58], [-2, -58], [22, 6], [-22, 6]];
     for (const [sid, list] of Object.entries(at)) {
-      const s = byId[sid]; if (!s) continue;
+      const s = byId[sid]; if (!s) continue; const crown = s.capital ? 10 : 2;
       list.sort((a, b) => (b.isPlayer ? 1 : 0) - (a.isPlayer ? 1 : 0) || b.strength - a.strength);
       const el = document.createElement('div'); el.className = 'fleet-pin';
       list.slice(0, spots.length).forEach((f, k) => {
         const pirate = f.ownerId === 'pirates', known = f.isPlayer || (f.confidence || 0) >= 100;
         const t = document.createElement('div'); t.className = 'fl-tok' + (f.isPlayer ? ' mine' : '') + (known ? '' : ' reported') + (pirate ? ' raid' : '') + (f.moving ? ' moving' : '') + (f.id === this.selected.fleetId ? ' sel' : '');
-        t.style.left = spots[k][0] + 'px'; t.style.top = spots[k][1] + 'px'; t.style.setProperty('--fc', f.isPlayer ? '#e9b949' : pirate ? '#a3324a' : f.accent);
+        // the left column is anchored by its right edge (its width read when it is placed); until then a token's width is reckoned from its plate
+        const left = k % 2 === 1, gap = k < 4 ? crown : 22, wide = 24 + Math.max(16, 6 + 7 * String(f.strength + (known ? '' : '?')).length), dx = left ? -gap - wide : spots[k][0];
+        t.style.top = spots[k][1] + 'px'; if (left) { t.style.left = 'auto'; t.style.right = gap + 'px'; } else t.style.left = dx + 'px';
+        t.style.setProperty('--fc', f.isPlayer ? '#e9b949' : pirate ? '#a3324a' : f.accent);
         t.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true"><path class="b" d="M11 2.2 L20 19 L11 14.6 L2 19 Z"/><path class="f" d="M11 2.2 L11 14.6 L2 19 Z"/></svg><b>${f.strength}${known ? '' : '?'}</b>`;
-        el.appendChild(t); this.tokens.push({ f, el: t, sx: s.x, sy: -s.y, dx: spots[k][0], dy: spots[k][1] });
+        el.appendChild(t); this.tokens.push({ f, el: t, sx: s.x, sy: -s.y, dx, dy: spots[k][1] });
       });
       const lab = new CSS2DObject(el); lab.position.set(s.x, -s.y, 0); this.objects.add(lab); this.labels.push(lab);
     }
@@ -1062,24 +1081,52 @@ export class Galaxy {
     // where the stars are on the screen
     const stars = []; for (const p of this.pins) { const q = this.screenOf(p.s.x, -p.s.y); p.at = q; if (q.z < 1 && q.x > host.left - 20 && q.x < host.right + 20 && q.y > host.top - 20 && q.y < host.bottom + 20) { stars.push({ x: q.x - 12, y: q.y - 12, w: 24, h: 24, s: p.s }); if (p.s.capital) stars.push({ x: q.x - 9, y: q.y - 32, w: 18, h: 20, s: p.s }); } }
     const placed = [];
-    // fleets first: they stand beside their stars
-    for (const t of this.tokens) { const b = rect(t.el); const show = b.w > 0 && inView(b) && !ui.some(u => hits(b, u, 4)); t.el.style.visibility = show ? '' : 'hidden'; if (show) placed.push(b); }
-    // the names of systems: yours first, the capital, then the most peopled
+    // fleets first: they stand beside their stars (where each token really is, read back for the pointer)
+    for (const t of this.tokens) { const b = rect(t.el); const show = b.w > 0 && inView(b) && !ui.some(u => hits(b, u, 4)); t.el.style.visibility = show ? '' : 'hidden'; if (show) { placed.push(b); const q = this.screenOf(t.sx, t.sy); t.dx = b.x - q.x; } }
+    // the small marks that stand at a star (a station's glyph, a fleet's reach): a name keeps off them as it keeps off a star
+    for (const p of this.pins) for (const m of p.el.querySelectorAll('.stn, .jumps')) { const mb = rect(m); if (mb.w) stars.push({ x: mb.x - 2, y: mb.y - 2, w: mb.w + 4, h: mb.h + 4, s: p.s, mark: true }); }
+    // The names of systems (G-01): yours first, the capital, then the most peopled. Each is tried round its star, under it first, then
+    // over it (clear of its crown), then to its right and to its left; with the holding's line under it, then without it (the lesser
+    // label gives way before the name does); a name that finds no clear place is not drawn. Never over a star, its own included, nor
+    // over a fleet, another name, a mark or the interface. The places are reckoned from the star's point on the screen and the
+    // name's measured size, so only the place chosen is written.
     const order = this.pins.slice().sort((a, b) => (b.s.isPlayer ? 4 : 0) + (b.s.capital ? 2 : 0) - (a.s.isPlayer ? 4 : 0) - (a.s.capital ? 2 : 0) || (b.s.pop || 0) - (a.s.pop || 0));
+    const sizes = new Map();
+    for (const p of order) { if (p.hn) p.hn.style.display = ''; p.el.classList.remove('up'); }   // every write before the first read, so the sizes cost one layout
     for (const p of order) {
-      const e = p.name; let why = 'none', b = null;
-      // under its star first; failing that, over it (clear of its crown and its fleets)
-      for (const up of [false, true]) {
-        p.el.classList.toggle('up', up); const b0 = rect(e); if (!b0.w) { why = 'none'; break; }
-        b = { x: b0.x + 5, y: b0.y + 1, w: b0.w - 10, h: b0.h - 3 };   // the name itself, without the soft backing round it
-        why = !inView(b) ? 'off' : ui.find(u => hits(b, u, 4)) ? 'ui' : placed.find(q => hits(b, q, 2)) ? 'name' : stars.find(st => (st.s !== p.s || up) && hits(b, { x: st.x + 4, y: st.y + 4, w: st.w - 8, h: st.h - 8 }, 0))?.s.name || '';
-        if (!why) break;
-      }
-      if (why) p.el.classList.remove('up'); const bad = !!why;
-      if (window.__mapWhy) window.__mapWhy[p.s.name] = why ? why + ' ' + JSON.stringify(b) : 'shown';
-      e.style.visibility = bad ? 'hidden' : ''; if (!bad) placed.push(b);
-      for (const m of p.el.querySelectorAll('.cap, .mk, .jumps, .stn')) { const mb = rect(m); m.style.visibility = mb.w && (!inView(mb, -20) || ui.some(u => hits(mb, u, 0))) ? 'hidden' : ''; }
+      const e = p.name;
+      if (!e.offsetWidth || !p.at || p.at.z >= 1) { sizes.set(p, null); continue; }
+      const W = e.offsetWidth, H = e.offsetHeight, nm = e.querySelector('.nm'), rowH = nm ? nm.offsetHeight : H, hnH = p.hn ? p.hn.offsetHeight : 0;
+      let w0 = W; if (p.hn) { let r = 0; for (const c of e.children) if (c !== p.hn) r = Math.max(r, c.offsetLeft + c.offsetWidth); let l = Infinity; for (const c of e.children) if (c !== p.hn) l = Math.min(l, c.offsetLeft); w0 = Math.min(W, r - l + 12); }
+      sizes.set(p, { W, H, rowH, w0, h0: H - hnH });
     }
+    const starHit = b => stars.find(st => hits(b, st.mark ? st : { x: st.x + 4, y: st.y + 4, w: st.w - 8, h: st.h - 8 }, 0));
+    for (const p of order) {
+      const e = p.name, z = sizes.get(p); let why = 'none', b = null, pick = null;
+      if (z) {
+        const q = p.at, cap = !!p.s.capital;
+        for (const withHn of p.hn ? [true, false] : [true]) {
+          const w = withHn ? z.W : z.w0, h = withHn ? z.H : z.h0;
+          const places = [['below', q.x - w / 2, q.y + 14], ['above', q.x - w / 2, q.y - h - (cap ? 28 : 14)], ['right', q.x + 14, q.y - 1 - z.rowH / 2], ['left', q.x - 14 - w, q.y - 1 - z.rowH / 2]];
+          for (const [side, x, y] of places) {
+            b = { x: x + 5, y: y + 1, w: w - 10, h: h - 3 };   // the name itself, without the soft backing round it
+            const st = starHit(b);
+            why = !inView(b) ? 'off' : ui.find(u => hits(b, u, 4)) ? 'ui' : placed.find(r => hits(b, r, 2)) ? 'name' : st ? st.s.name : '';
+            if (!why) { pick = { side, dx: x - q.x, dy: y - q.y, withHn }; break; }
+          }
+          if (pick) break;
+        }
+      }
+      const bad = !pick;
+      if (window.__mapWhy) window.__mapWhy[p.s.name] = bad ? why + ' ' + JSON.stringify(b) : 'shown ' + pick.side;
+      if (pick) {
+        Object.assign(e.style, { left: Math.round(pick.dx) + 'px', top: Math.round(pick.dy) + 'px', transform: 'none' }); e.dataset.side = pick.side;
+        if (p.hn) p.hn.style.display = pick.withHn ? '' : 'none';
+      }
+      e.style.visibility = bad ? 'hidden' : ''; if (!bad) placed.push(b);
+    }
+    const marks = []; for (const p of order) for (const m of p.el.querySelectorAll('.cap, .mk, .jumps, .stn')) { const mb = rect(m); marks.push([m, mb.w && (!inView(mb, -20) || ui.some(u => hits(mb, u, 0)))]); }
+    for (const [m, off] of marks) m.style.visibility = off ? 'hidden' : '';
     // the lanes as segments on the screen, which a name may cross at a cost
     const segs = []; for (const l of this.model.lanes) { const a = this.byId[l.a], b = this.byId[l.b]; if (!a || !b) continue; const pa = this.screenOf(a.x, -a.y), pb = this.screenOf(b.x, -b.y); segs.push([pa.x, pa.y, pb.x, pb.y]); }
     const crosses = r => { let n = 0; for (const [x1, y1, x2, y2] of segs) { if (Math.max(x1, x2) < r.x || Math.min(x1, x2) > r.x + r.w || Math.max(y1, y2) < r.y || Math.min(y1, y2) > r.y + r.h) continue; const dx = x2 - x1, dy = y2 - y1; let t0 = 0, t1 = 1; for (const [p, q] of [[-dx, x1 - r.x], [dx, r.x + r.w - x1], [-dy, y1 - r.y], [dy, r.y + r.h - y1]]) { if (p === 0) { if (q < 0) { t0 = 2; break; } } else { const t = q / p; if (p < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } } if (t0 <= t1) n++; } return n; };
@@ -1116,7 +1163,7 @@ export class Galaxy {
         for (let dy = -110; dy <= 110; dy += 10) for (let dx = -180; dx <= 180; dx += 15) {
           const b = { x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h };
           // a region's name keeps off the stars, the lanes where it can and the seams; a realm's, from far off, may lie over the stars
-          if (!inView(b, 6) || ui.some(u => hits(b, u, 12)) || placed.some(q => hits(b, q, big ? 14 : 6)) || names.some(q => hits(b, q, 26)) || (!big && stars.some(st => hits(b, st, 4)))) continue;
+          if (!inView(b, 6) || ui.some(u => hits(b, u, 12)) || placed.some(q => hits(b, q, big ? 14 : 9)) || names.some(q => hits(b, q, 26)) || (!big && stars.some(st => hits(b, st, 4)))) continue;
           let pen = Math.hypot(dx, dy * 1.6) * 0.05;
           if (big) pen += stars.filter(st => hits(b, st, 0)).length * 3;
           else { const l = lie(b, r.rid); if (l == null) continue; pen += crosses(b) * 14 + l; }

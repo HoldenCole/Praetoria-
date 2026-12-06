@@ -270,3 +270,17 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
   .dyn-win .ui-row.dy-up.acts-under > div:nth-child(4) > span.dy-up-ctl { gap: .4rem .6rem; }
 }
 @container dw (max-width: 44rem) { .dy-studying.work .lg { display: none; } }
+
+/* ---- the persona loop, G-14: the table of matches fits the window ("DOWRY '4,6', FAVOUR and FAMILY columns cut off"). The name sits
+   over the age, the nature wraps to two lines, the best skill is its glyph and level (its name is in the cell's tooltip and the head's),
+   the house's legitimacy is left to the cell's tooltip, and the cells close up a little. Should a window still be too narrow (a larger
+   text size, the wish column), the table scrolls sideways inside itself, never the window. ---- */
+.dyn-win .ui-table-wrap.dy-table { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.55) transparent; }
+.dyn-win table.prospects { width: 100%; }
+.dyn-win table.prospects td, .game .win-body .dyn-win table.prospects th { padding: 0 .3333rem; }
+.dyn-win table.prospects .dy-who > span { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: .3333rem; line-height: 1.15; }
+.dyn-win table.prospects .dy-who > span > b { grid-column: 1 / -1; }
+.dyn-win table.prospects .dy-who small { font-size: .8rem; }
+.dyn-win table.prospects td.dy-like { white-space: normal; min-width: 4.8rem; max-width: 6.4rem; font: 500 .8667rem/1.15 var(--f-ui); color: var(--ink-dim); text-wrap: balance; }
+.dyn-win table.prospects td.dy-best .fw { display: none; }
+.dyn-win table.prospects .dy-house small { display: none; }

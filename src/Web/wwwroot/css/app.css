@@ -840,6 +840,7 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .ui-row { display: grid; grid-template-columns: 3.6rem minmax(0,1fr) auto auto; align-items: center; column-gap: var(--ui-row-gap, .9333rem); min-height: 3.8667rem; padding: .4667rem var(--ui-row-gr, 1.6rem) .4667rem var(--ui-row-gl, 1.8667rem); border-bottom: 1px solid rgba(255,255,255,.05); position: relative; }
 .ui-row.nopic { grid-template-columns: minmax(0,1fr) auto auto; }
 .ui-row.click { cursor: pointer; }
+.ui-row.click:focus-visible { outline: 2px solid var(--brass-hi, #f0d996); outline-offset: -2px; background: linear-gradient(90deg, rgba(201,162,74,.12), rgba(255,255,255,.02)); }   /* the keyboard's ring (G-21) */
 .ui-row:hover, .ui-row.on { background: linear-gradient(90deg, rgba(201,162,74,.10), rgba(255,255,255,.02)); }
 .ui-row:hover::before, .ui-row.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--brass); }
 .ui-row-nm { font: 600 1rem/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1110,11 +1111,14 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .topbar .tb-vd { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: .3333rem; }
 .topbar .res:has(> .tb-vl) > .icon { grid-column: 1; grid-row: 1; align-self: center; width: 1.2rem; height: 1.2rem; }
 .topbar .tb-l { grid-column: 1 / -1; grid-row: 2; font: 500 .8rem/1 var(--f-ui); font-style: normal; color: var(--ink-mute); white-space: nowrap; }
-/* which year the small figures belong to, in words on the bar (docs/STEAM_REVIEW.md 8): "The year / ahead" at the end of the treasury
-   well, in the labels' muted ink; it goes with the small figures when the bar folds */
-.topbar .tb-ahead { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; height: 2rem; padding: 0 .5rem 0 .6rem; position: relative; cursor: help; white-space: nowrap; }
+/* which year the small figures belong to, in words on the bar (docs/STEAM_REVIEW.md 8), as their key (G-05): the small figures' two
+   colours, "+" and "−", where a store has its figure, and "Year ahead" under them where a store has its name, so it reads as the
+   caption of the small figures and not as a figure with no number; it goes with the small figures when the bar folds */
+.topbar .tb-ahead { display: grid; grid-template-rows: auto auto; justify-items: start; align-content: center; row-gap: .0667rem; min-height: 2rem; padding: 0 .5rem 0 .6rem; position: relative; cursor: help; white-space: nowrap; }
 .topbar .tb-ahead::before { content: ""; position: absolute; left: 0; top: .4667rem; bottom: .4667rem; width: 1px; background: linear-gradient(transparent, rgba(255,255,255,.09), transparent); }
-.topbar .tb-ahead b { font: 600 .8rem/1 var(--f-ui); color: var(--ink-mute); letter-spacing: .02em; } .topbar .tb-ahead i { font: italic 500 .8rem/1 var(--f-prose); color: var(--ink-mute); }
+.topbar .tb-ahead .tb-key { grid-row: 1; display: flex; align-items: center; gap: .2rem; height: 1rem; font: 600 .8rem/1 var(--f-ui); }
+.topbar .tb-ahead .tb-key .up { color: var(--good); } .topbar .tb-ahead .tb-key .down { color: var(--bad); } .topbar .tb-ahead .tb-key .sl { color: var(--ink-mute); font-weight: 500; }
+.topbar .tb-ahead .tb-l { grid-column: 1; }
 .topbar .strat.dry { box-shadow: var(--sh-inset), 0 0 0 1px rgba(224,85,63,.6); } .topbar .strat.dry .res:first-child .v { color: var(--bad); }
 .topbar .stud { width: .6rem; height: .6rem; transform: rotate(45deg); flex: none; background: linear-gradient(135deg, #f3dfa6, #b8923f 50%, #5e4318); box-shadow: 0 0 0 1px #000, 0 1px 3px #000; }
 .topbar .tb-pools-wrap { display: contents; }
@@ -1144,17 +1148,17 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 /* folded (under 1500 of the interface's pixels, ui-w1500: a narrow screen, or a large interface on a wide one; or tb-fold, set by shell.js
    when the stocks will not fit unfolded): the strategic well
    and the pools in one plate that opens them below it; the yearly changes go to the tooltips, and the date plate loses its second line */
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar { gap: .6rem; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .res .d { display: none; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-l { display: none; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar > .tb-res .res:has(> .tb-vl) { row-gap: 0; padding: 0 .4667rem; column-gap: .4rem; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar > .tb-res .res:has(> .tb-vl) > .icon { width: 1.4rem; height: 1.4rem; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate { width: 9.6rem; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate .e { display: none; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .dateplate .y { margin-top: 0; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-pools-wrap { display: block; position: relative; flex: none; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more-btn { display: flex; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more { display: none; position: absolute; left: 0; top: calc(100% + .9333rem); z-index: 60; align-items: center; gap: .6rem; padding: 0 .3rem; height: auto;
+:where(.tb-fold) .gs-shell.game .topbar { gap: .6rem; }
+:where(.tb-fold) .gs-shell.game .topbar .res .d { display: none; } :where(.tb-fold) .gs-shell.game .topbar .tb-l { display: none; }
+:where(.tb-fold) .gs-shell.game .topbar > .tb-res .res:has(> .tb-vl) { row-gap: 0; padding: 0 .4667rem; column-gap: .4rem; } :where(.tb-fold) .gs-shell.game .topbar > .tb-res .res:has(> .tb-vl) > .icon { width: 1.4rem; height: 1.4rem; }
+:where(.tb-fold) .gs-shell.game .topbar .dateplate { width: 9.6rem; } :where(.tb-fold) .gs-shell.game .topbar .dateplate .e { display: none; } :where(.tb-fold) .gs-shell.game .topbar .dateplate .y { margin-top: 0; }
+:where(.tb-fold) .gs-shell.game .topbar .tb-pools-wrap { display: block; position: relative; flex: none; }
+:where(.tb-fold) .gs-shell.game .topbar .tb-more-btn { display: flex; }
+:where(.tb-fold) .gs-shell.game .topbar .tb-more { display: none; position: absolute; left: 0; top: calc(100% + .9333rem); z-index: 60; align-items: center; gap: .6rem; padding: 0 .3rem; height: auto;
   background: linear-gradient(180deg, #1a1e28, #0a0c11); border: 16px solid transparent; border-image: url(../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px; box-shadow: var(--sh-drop); }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-ahead { display: none; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar.more-open .tb-more { display: flex; }
-:where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more .res .d { display: inline; } :where(.ui-w1500, .tb-fold) .gs-shell.game .topbar .tb-more .tb-l { display: block; }
+:where(.tb-fold) .gs-shell.game .topbar .tb-ahead { display: none; }
+:where(.tb-fold) .gs-shell.game .topbar.more-open .tb-more { display: flex; }
+:where(.tb-fold) .gs-shell.game .topbar .tb-more .res .d { display: inline; } :where(.tb-fold) .gs-shell.game .topbar .tb-more .tb-l { display: block; }
 .topbar .tb-more-btn { align-items: center; gap: .4rem; height: 2.6667rem; padding: 0 .7rem; border: 1px solid #000; border-radius: 2px; cursor: pointer; color: var(--ink);
   font: 600 .9333rem/1 var(--f-ui); background: linear-gradient(#323b50, #1c2231); box-shadow: var(--sh-plate); }
 .topbar .tb-more-btn:hover { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass-mid); }
@@ -1265,8 +1269,11 @@ button.ui-fig:hover .ui-fig-l, button.ui-fig:focus-visible .ui-fig-l { color: va
 .gtip .li::before { content: ""; position: absolute; left: .1rem; top: .62em; width: .3333rem; height: .3333rem; transform: rotate(45deg); background: var(--brass); box-shadow: 0 0 0 1px #000; }
 .gtip .li + .li { border-top: 1px solid rgba(255,255,255,.05); }
 
-/* ---- toasts (3.6): news that needs no answer, under the alerts row, right-aligned to the outliner ---- */
-.gs-shell.game .toasts { position: absolute; top: max(calc(var(--top) + 4.2rem), var(--toasts-top, 0px)); right: calc(var(--ol-w) + var(--edge) + .9333rem); width: 22.9333rem; max-width: calc(100vw - var(--free-l) - var(--ol-w) - 2.6667rem); z-index: 27; display: flex; flex-direction: column; gap: 1.2rem; pointer-events: none; }
+/* ---- toasts (3.6): news that needs no answer, in a lane of their own (the persona loop, G-03): at the foot of the free map, right-
+   aligned beside the console and above End Year, the newest at the foot and the older rising over it; no card, panel, plate, breadcrumb
+   or window header uses that corner, and the lane never reaches under the docked window ---- */
+.gs-shell.game .toasts { position: absolute; bottom: calc(var(--edge) + var(--ey) + 1rem); right: calc(var(--edge) + var(--cs-w) + .8rem); width: 22.9333rem;
+  max-width: max(13.3333rem, calc(100vw - var(--free-l) - var(--edge) - var(--cs-w) - 2.4rem)); z-index: 27; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.2rem; pointer-events: none; }
 .toast { pointer-events: auto; position: relative; display: flex; gap: .8rem; align-items: center; width: 100%; padding: 0 .3rem 0 0; margin: 0; text-align: left; color: var(--ink); font: inherit;
   background: linear-gradient(180deg, rgba(26,30,40,.97), rgba(10,12,17,.97)); background-clip: padding-box; border: 16px solid transparent; border-image: url(../img/ui/frame-md.svg) 16 / 16px stretch; border-image-outset: 6px;
   box-shadow: var(--sh-drop); animation: toast-in .25s ease-out both; }
@@ -1283,19 +1290,17 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .toast .timer { position: absolute; left: -4px; right: -4px; bottom: -10px; height: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
 .toast .timer::after { content: ""; position: absolute; inset: 0; background: var(--brass); transform-origin: left; }
 .toast.run .timer::after { animation: toast-time 6s linear forwards; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes toast-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 /* ---- the outliner (3.7): no slab behind it; steel head strips over rows with their own backing; it stops above the console ---- */
-.gs-shell.game .outliner { position: absolute; right: var(--edge); top: calc(var(--top) + .6rem); width: var(--ol-w); max-height: calc(100vh - var(--top) - .6rem - var(--cs-h) - var(--edge) - 1.2rem);
+.gs-shell.game .outliner { position: absolute; right: var(--edge); top: calc(var(--top) + .6rem); width: var(--ol-w); max-height: calc(100vh - var(--top) - .6rem - var(--cs-h) - var(--edge) - 1.6rem);
   z-index: 25; display: flex; flex-direction: column; gap: .4rem; overflow-y: auto; scrollbar-width: none; padding: 0; border: 0; background: none; }
-/* a short screen holds less than the list: its foot fades while more lies below (a scroll-driven fade, so none when it all fits) */
-@property --ol-foot { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.gs-shell.game .outliner { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--ol-foot)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--ol-foot)), transparent); }
-@supports (animation-timeline: scroll()) { .gs-shell.game .outliner { animation: ol-foot linear both; animation-timeline: scroll(self); } }
-@keyframes ol-foot { from { --ol-foot: 2.4rem; } 90% { --ol-foot: 2.4rem; } to { --ol-foot: 0px; } }
-.outliner .ol-sec { flex: none; background: rgba(6,8,12,.8); box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 4px 10px rgba(0,0,0,.45); }
+/* a short screen holds less than the list (the persona loop, G-07): the list ends with a clean edge well above the console, never a row
+   faded as if it ran behind the minimap, and a thin brass bar at its right shows it scrolls inside its own box */
+.gs-shell.game .outliner { scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.55) rgba(6,8,12,.5); overscroll-behavior: contain; }
+.outliner .ol-sec { flex: none; background: rgba(6,8,12,.97); box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 4px 10px rgba(0,0,0,.45); }   /* opaque, so no name of the map shows through a row (G-02) */
 .outliner .ol-head { width: 100%; height: 1.8667rem; display: flex; align-items: center; gap: .4667rem; padding: 0 .6rem 0 .5333rem; border: 0; cursor: pointer; color: inherit; text-align: left;
   background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.2)), var(--tex-steel); background-color: #1b202b; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(165,129,58,.55); }
 .outliner .ol-head:hover { filter: brightness(1.12); }
@@ -1624,3 +1629,39 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .confirm-box .cb-choice:not(:disabled):hover { border-color: var(--brass-mid); }
 /* the shipyard's quantity */
 .hs-pick .hs-lay-n { flex: none; }
+
+/* ==== the top bar as the figures grow (the persona loop, G-04): js/shell.js goes step by step, each only when the last will not fit.
+   Tight (tb-tight, held in every later step): smaller gaps, glyphs and figures and a narrower date plate, every label, every yearly
+   change and the pools kept. Two rows (tb-two): the house and the date above, the three wells below, the bar taller (--bar, so the
+   rail, the windows and the map all stand under it). Only past that the fold (tb-fold, the rules above). ==== */
+:where(.tb-tight) .gs-shell.game .topbar { gap: .5333rem; padding-right: .6rem; }
+:where(.tb-tight) .gs-shell.game .topbar .tb-name { font-size: 1.0667rem; }
+:where(.tb-tight) .gs-shell.game .topbar .well { padding: 0 .1333rem; }
+:where(.tb-tight) .gs-shell.game .topbar .res:has(> .tb-vl) { padding: 0 .2rem; column-gap: .2667rem; }
+:where(.tb-tight) .gs-shell.game .topbar .res:has(> .tb-vl) > .icon { width: 1.0667rem; height: 1.0667rem; }
+:where(.tb-tight) .gs-shell.game .topbar .res .v { font-size: .9333rem; }
+:where(.tb-tight) .gs-shell.game .topbar .tb-vd { gap: .2rem; }
+:where(.tb-tight) .gs-shell.game .topbar .tb-ahead { padding: 0 .3333rem 0 .4rem; }
+:where(.tb-tight) .gs-shell.game .topbar .tb-right { gap: .4667rem; }
+:where(.tb-tight) .gs-shell.game .topbar .dateplate { width: 12rem; } :where(.tb-tight) .gs-shell.game .topbar .dateplate .e { font-size: .8rem; }
+:where(.tb-two) .gs-shell.game { --bar: 6.5333rem; }
+:where(.tb-two) .gs-shell.game .topbar { flex-wrap: wrap; align-content: center; row-gap: .3333rem; }
+:where(.tb-two) .gs-shell.game .topbar::before { content: ""; order: 2; flex: 0 0 100%; height: 0; }
+:where(.tb-two) .gs-shell.game .topbar .tb-right { order: 1; }
+:where(.tb-two) .gs-shell.game .topbar > .tb-res, :where(.tb-two) .gs-shell.game .topbar .tb-more > * { order: 3; }
+/* G-20: with the rail's names turned off, each button's own label says where they are turned back on */
+.rail .sock .rlab .rl-set { padding-left: .5333rem; border-left: 1px solid rgba(201,162,74,.35); font: 400 .8rem/1 var(--f-ui); color: var(--ink-mute); }
+/* G-24: the question asked before something is done stands over the window it came from (js/shell.js notes the window's span as it is
+   pressed, --ask-l and --ask-r), centred in that span and in the height of the page; with nothing noted it stands in the middle */
+.confirm-veil { justify-content: center; align-content: center; padding-left: var(--ask-l, 0px); padding-right: max(0px, calc(100vw - var(--ask-r, 100vw))); }
+/* G-27: a painted face worn past the age it was painted at (Portrait.razor, AgeMark): grey at the sides of the brow (a light, colourless wash
+   over where the hair meets the brow on either side) and the colour drawn a little out of the face, more from 42 than from 38 */
+.portrait:has(.pf-age) { isolation: isolate; }
+.portrait .pf-age, .portrait .pf-grey { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.portrait .pf-age { mix-blend-mode: saturation; background: radial-gradient(ellipse 24% 17% at 27% 25%, #808080, transparent 72%), radial-gradient(ellipse 24% 17% at 73% 25%, #808080, transparent 72%); opacity: .55; }
+.portrait .pf-grey { mix-blend-mode: screen; background: radial-gradient(ellipse 21% 14% at 27% 24%, rgba(205,205,210,.16), transparent 70%), radial-gradient(ellipse 21% 14% at 73% 24%, rgba(205,205,210,.16), transparent 70%); }
+.portrait .pf-age.a2, .portrait .pf-age.o1 { opacity: .8; }
+.portrait .pf-grey.a2 { background: radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.22), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.22), transparent 70%); }
+.portrait .pf-grey.o1 { background: radial-gradient(ellipse 30% 18% at 50% 14%, rgba(205,205,210,.14), transparent 72%), radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.2), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.2), transparent 70%); }
+.portrait:has(.pf-age.a1) img.lib { filter: contrast(1.05) saturate(.86) sepia(.06); }
+.portrait:has(.pf-age.a2) img.lib, .portrait:has(.pf-age.o1) img.lib { filter: contrast(1.06) saturate(.8) sepia(.07); }

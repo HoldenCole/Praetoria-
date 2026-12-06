@@ -11,8 +11,14 @@ namespace Praetoria.Core.Presentation;
 public sealed record YardClass(string Id, string Name, int Attack, int Defense, Resources Cost, Resources Upkeep, string Needs, bool RankBars);
 
 /// <summary>One class at one yard: why a hull of it cannot be laid down there now (null when it can, said as the order would say it),
-/// and how many the treasury pays for now, up to <see cref="Shipyard.MostInOneOrder"/>.</summary>
-public sealed record YardBerth(string ClassId, string? Refusal, int Affordable);
+/// and how many the treasury pays for now, up to <see cref="Shipyard.MostInOneOrder"/>. <see cref="Unmet"/> is what of the class's
+/// <see cref="YardClass.Needs"/> this yard and this house lack ("" when they have it all), and <see cref="Why"/> the one line the
+/// shipyard prints for a class it cannot lay down: every need it lacks at once, said once (the persona loop, G-09: the class's needs and
+/// then the order's refusal of the first of them said the same thing twice), or the order's own refusal when the needs are all met.</summary>
+public sealed record YardBerth(string ClassId, string? Refusal, int Affordable, string Unmet = "")
+{
+    public string? Why => Refusal == null ? null : Unmet.Length > 0 ? "needs " + Unmet : Refusal;
+}
 
 /// <summary>A world or station of the house where hulls are laid down: its system, what it is given over to, whether it is under siege,
 /// where the new hulls go (<see cref="Joins"/>: the squadron lying there, or a new one) and each class's berth there.</summary>
@@ -61,8 +67,8 @@ public static class Shipyard
         var classes = defs.Select(cls =>
         {
             var needs = new List<string>();
-            if (cls.MinTitleRank > 0) needs.Add("the rank of " + Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), w.Era));
-            if (cls.Requires != null) needs.Add("a " + (content.Holdings.Spec(cls.Requires)?.Name ?? cls.Requires.Replace('_', ' ')).ToLowerInvariant());
+            if (cls.MinTitleRank > 0) needs.Add(RankNeed(w, cls));
+            if (cls.Requires != null) needs.Add(SpecNeed(content, cls));
             return new YardClass(cls.Id, cls.Name, cls.Attack, cls.Defense, cls.Cost, cls.Upkeep, string.Join(" and ", needs), cls.MinTitleRank > 0 && rank < cls.MinTitleRank);
         }).ToList();
 
@@ -72,7 +78,10 @@ public static class Shipyard
             var berths = defs.Select(cls =>
             {
                 string? no = new RaiseFleetCommand(p.Id, h.Id, content.Fleets, content.ShipClasses, cls.Id, content.Titles).Refusal(ctx);
-                return new YardBerth(cls.Id, no, no == null ? RaiseFleetCommand.Affordable(house.Treasury, cls, MostInOneOrder) : 0);
+                var unmet = new List<string>();   // in the order the class's Needs says them: the rank, then the kind of world
+                if (cls.MinTitleRank > 0 && rank < cls.MinTitleRank) unmet.Add(RankNeed(w, cls));
+                if (cls.Requires != null && cls.Requires != h.Specialization) unmet.Add(SpecNeed(content, cls));
+                return new YardBerth(cls.Id, no, no == null ? RaiseFleetCommand.Affordable(house.Treasury, cls, MostInOneOrder) : 0, string.Join(" and ", unmet));
             }).ToList();
             var into = RaiseFleetCommand.Receiving(w, house.Id, h.SystemId);
             string joins = into == null ? $"found a new squadron there, at readiness {NewSquadronReadiness}"
@@ -93,6 +102,11 @@ public static class Shipyard
 
         return new ShipyardView(yards, classes, fleets, ThisYear(w, house), CourtSystem.ShipwrightPct(w, house.Id), content.Fleets.FuelHullsPerUnit);
     }
+
+    /// <summary>A class's need of rank, in words: "the rank of Legate".</summary>
+    private static string RankNeed(World w, ShipClassDef cls) => "the rank of " + Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), w.Era);
+    /// <summary>A class's need of a kind of world, in words: "a shipyard world".</summary>
+    private static string SpecNeed(ContentDatabase content, ShipClassDef cls) => "a " + (content.Holdings.Spec(cls.Requires!)?.Name ?? cls.Requires!.Replace('_', ' ')).ToLowerInvariant();
 
     /// <summary>What the house's yards have done this year, from the chronicle: the squadrons founded, the hulls laid down and the fleets
     /// refitted, in the order they were done.</summary>

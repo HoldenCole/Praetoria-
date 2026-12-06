@@ -14,6 +14,8 @@
     double ring = 2 * Math.PI * 17, fill = ring * Math.Clamp(g.Percent, 0, 100) / 100.0;
     <section class="aim-plate @(_folded ? "folded" : "") @(g.Ruin != null ? "has-ruin" : "") @(g.Reached ? "reached" : "") @(aim ? "" : "ruin-only")" data-aim="@g.Kind" data-aim-percent="@g.Percent" aria-label="@kick">
         @if (aim && OnPutAway.HasDelegate) { <button class="aim-x" data-aim-put-away title="@PutAwayTip" aria-label="Put your aim away" @onclick="() => OnPutAway.InvokeAsync()"><Icon Name="close" Tone="ivory" Size="11" /></button> }
+        @* the fold, in words beside the close (the persona loop, G-02): the plate folds to a strip of its title, so it covers little of the map *@
+        <button class="aim-fold" data-aim-fold-btn title="@(_folded ? "Open the plate to its steps" : "Fold the plate to a strip: the title and the count. It stays folded in this browser until opened.")" aria-label="@(_folded ? "Open the plate" : "Fold the plate")" aria-expanded="@(!_folded)" @onclick="Toggle"><Icon Name="chev" Tone="brass" Size="10" /></button>
         <button class="aim-medal" data-aim-fold title="@(aim ? (_folded ? "[laurels] Open your aim" : "[laurels] Fold your aim to its medal") : (_folded ? "[threat] Open the warning" : "[threat] Fold the warning to its medal"))" aria-expanded="@(!_folded)" @onclick="Toggle">
             <svg class="aim-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="track" /><circle cx="20" cy="20" r="17" class="fill" style="stroke-dasharray:@F(fill) @F(ring)" /></svg>
             <Icon Name="@(aim ? "laurels" : "threat")" Tone="@(aim ? "brass" : "ember")" Size="18" />

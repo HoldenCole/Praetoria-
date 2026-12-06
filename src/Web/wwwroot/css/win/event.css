@@ -199,3 +199,7 @@
 :where(.ui-w640) .ev-veil { padding: .4rem; } :where(.ui-w640) .ev-cast { display: none; } :where(.ui-w640) .ev-head { left: 1rem; right: 1rem; }
 :where(.ui-w640) .ev-ch.choice { grid-template-columns: 2rem minmax(0, 1fr); } :where(.ui-w640) .ev-ch .fx { grid-column: 2; justify-content: flex-start; }
 @media (prefers-reduced-motion: reduce) { .ev-win.ui-win, .ev-tip { animation: none; } }
+
+/* the persona loop, G-19: every choice's hover head in one case, the sentence's own, however short ("KEEP TIBERIUS HOME" beside "Let
+   Tiberius go to Vespasian until sixteen" in one event) */
+.ev-tip .th, .ev-tip .th.long { font: 600 .9333rem/1.25 var(--f-ui); letter-spacing: 0; text-transform: none; }

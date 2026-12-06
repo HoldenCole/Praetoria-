@@ -48,8 +48,9 @@
                     <div class="yd-nm">
                         <b>@cls.Name</b>
                         <span class="yd-cost" title="@($"The price of {Counted.Of(n, cls.Name.ToLowerInvariant())}")"><span class="yd-k">@(n == 1 ? "Costs" : $"{n} cost")</span><Mini R="@price" Words="true" /></span>
-                        <span class="yd-sub"><span title="What one hull brings to an assault">attack <b>@cls.Attack</b></span> · <span title="What one hull brings holding a system">defence <b>@cls.Defense</b></span>@if (!cls.Upkeep.IsEmpty()) { <text> · keep </text><Mini R="@cls.Upkeep" Words="true" /><text> a year</text> }@if (cls.Needs.Length > 0) { <span class="@(cls.RankBars ? "ui-warn-t" : "")"> · needs @cls.Needs</span> }</span>
-                        @if (berth.Refusal != null) { <span class="yd-why">@Cap(berth.Refusal)</span> }
+                        <span class="yd-sub"><span title="What one hull brings to an assault">attack <b>@cls.Attack</b></span> · <span title="What one hull brings holding a system">defence <b>@cls.Defense</b></span>@if (!cls.Upkeep.IsEmpty()) { <text> · keep </text><Mini R="@cls.Upkeep" Words="true" /><text> a year</text> }@if (cls.Needs.Length > 0 && berth.Unmet.Length == 0) { <span> · needs @cls.Needs</span> }</span>
+                        @* what it lacks, said once (G-09): every need the yard and the house lack together, or the order's own refusal *@
+                        @if (berth.Why != null) { <span class="yd-why">@Cap(berth.Why)</span> }
                     </div>
                     <span class="yd-do">
                         @if (most > 1) { <Stepper Value="n" Min="1" Max="most" OnChange="v => _count[key] = v" Tip="@($"How many to lay down in one order: up to {most}, what the treasury pays for now")" Class="yd-step" data-yard-count="@cls.Id" /> }

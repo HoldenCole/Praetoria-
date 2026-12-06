@@ -21,6 +21,8 @@
       topbar: shown(q('.gs-shell.game .topbar')), rail: shown(q('.gs-shell.game > .rail')), outliner: shown(q('.gs-shell.game .outliner')),
       console: shown(q('.gs-shell.game .console')), alerts: shown(q('.gs-shell.game .alerts-row')), toasts: shown(q('.gs-shell.game .toasts')),
       endyear: shown(q('.gs-shell.game .endturn-dock')),
+      // the aim's plate over the top of the free map: the map's names keep out from under it as from the other panels (G-02)
+      aim: shown(q('.gs-shell.game .aim-plate')),
     };
   }
   /** The map's mode as its camera makes it: from far off the realms, the houses in the middle distance, the systems close to. */
@@ -40,30 +42,40 @@
     }
     root.classList.toggle('alerts-under', under);
     if (a) root.style.setProperty('--aim-b', Math.round(a.bottom) + 'px'); else root.style.removeProperty('--aim-b');
-    const toasts = q('.gs-shell.game .toasts'), t = box(toasts);
-    if (a && t && t.left < a.right + .6 * rem) {
-      let low = a.bottom; const r = under ? box(row) : null; if (r && r.bottom > low) low = r.bottom;
-      const top = toasts.offsetParent ? toasts.offsetParent.getBoundingClientRect().top : 0;
-      root.style.setProperty('--toasts-top', Math.round(low + .6 * rem - top) + 'px');
-    } else root.style.removeProperty('--toasts-top');
+    // the breadcrumb of the close map (G-02): under the aim, and under the alerts where they stand over it, so neither covers it
+    const crumbs = q('.gs-shell.game .galaxy .crumbs'), cin = crumbs && q('.gs-shell.game .galaxy .crumbs .crumbs-in'); let crumbsLow = 0;
+    if (crumbs && cin) {
+      const cr = cin.getBoundingClientRect(); let low = 0;
+      if (a && a.right > cr.left - 8 && a.left < cr.right + 8) low = a.bottom;
+      for (const b of row ? row.querySelectorAll(':scope > .alert-badge') : []) { const r = box(b); if (r && r.bottom > low && r.right > cr.left - 8 && r.left < cr.right + 8) low = r.bottom; }
+      const top = crumbs.offsetParent ? crumbs.offsetParent.getBoundingClientRect().top : 0;
+      if (low) { root.style.setProperty('--crumbs-top', Math.round(low + .5 * rem - top) + 'px'); crumbsLow = low + .5 * rem + cr.height; } else root.style.removeProperty('--crumbs-top');
+    } else root.style.removeProperty('--crumbs-top');
     if (ob) {
-      let low = a ? a.bottom : 0;
+      let low = Math.max(a ? a.bottom : 0, crumbsLow);
       for (const b of row ? row.querySelectorAll(':scope > .alert-badge') : []) { const r = box(b); if (r && r.bottom > low && r.right > ob.getBoundingClientRect().left - 8 && r.left < ob.getBoundingClientRect().right + 8) low = r.bottom; }
       const top = ob.offsetParent ? ob.offsetParent.getBoundingClientRect().top : 0;
       root.style.setProperty('--ob-top', Math.round(low + .6 * rem - top) + 'px');
     }
   }
-  /** The top bar folds as it does under 1500px (the class tb-fold on <html>, read by the same rules as ui-w1500) whenever its stocks
-   *  will not fit unfolded: the figures grow with the house (a purse of 2,000, manpower 45/80), and at 1600px the bar ran past the
-   *  screen's edge and took the menu with it. Measured unfolded once when it folds, and again only when its figures change. */
-  let foldNeed = 0, foldText = '';
+  /** The top bar keeps every store's label and yearly change and the pools on the bar as the figures grow (G-04): when they will not
+   *  fit it first tightens (the class tb-tight on <html>: smaller gaps, glyphs and figures), then goes to two rows (tb-two: the house
+   *  and the date above, the three wells below, the bar taller), and only past that folds the strategic three and the pools into one
+   *  plate (tb-fold), which a screen too narrow for even two rows needs. A screen under 1500 of the interface's pixels (ui-w1500)
+   *  starts tight. Measured afresh from the first stage whenever the figures or the width change, all in one go, so nothing flickers. */
+  const BAR = ['', 'tb-tight', 'tb-two', 'tb-fold'];
+  let barKey = '';
   function fold() {
     const root = document.documentElement, bar = q('.gs-shell.game .topbar');
-    if (!bar || root.classList.contains('ui-w1500')) { root.classList.remove('tb-fold'); foldNeed = 0; return; }
-    const text = bar.textContent, folded = root.classList.contains('tb-fold');
-    if (!folded) { if (bar.scrollWidth > bar.clientWidth + 1) { foldNeed = bar.scrollWidth; foldText = text; root.classList.add('tb-fold'); } return; }
-    if (text !== foldText) { root.classList.remove('tb-fold'); foldNeed = bar.scrollWidth; foldText = text; root.classList.toggle('tb-fold', foldNeed > bar.clientWidth + 1); return; }
-    if (bar.clientWidth >= foldNeed + 1) root.classList.remove('tb-fold');
+    const set = i => { for (let k = 1; k < BAR.length; k++) root.classList.toggle(BAR[k], k === i || (k === 1 && i >= 1)); };   // tight holds in every later stage
+    if (!bar) { set(0); barKey = ''; return; }
+    const over = () => bar.scrollWidth > bar.clientWidth + 1 || bar.scrollHeight > bar.clientHeight + 1;
+    const key = bar.textContent + '|' + window.innerWidth + '|' + root.classList.contains('ui-w1500') + '|' + root.style.fontSize;
+    if (key === barKey && !over()) return;
+    barKey = key;
+    let i = root.classList.contains('ui-w1500') ? 1 : 0;
+    for (; i < BAR.length - 1; i++) { set(i); if (!over()) break; }
+    set(i);
   }
   /** The system nearest the middle of the view (inside a system, that system). */
   function nearest(g) {
@@ -110,6 +122,21 @@
   });
   window.addEventListener('keyup', e => { const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key; held.delete(k); });
   window.addEventListener('blur', () => held.clear());
+
+  // a question asked before something is done (ConfirmBox.razor) opens over the window it was asked from, not over the middle of the
+  // whole page where it stood half on the map (the persona loop, G-24: "the confirmation appears ... not on the button I pressed"): the
+  // window under the press, by pointer or by key, is noted as it is pressed, before the box is drawn, and css/app.css centres the box
+  // over that span. A press anywhere else (the map, the top bar) forgets it, and the box stands in the middle as before.
+  const ASK_FROM = '.screen.window, .ui-win.docked, .map-side, .ui-win, .box';
+  function askFrom(t) {
+    if (!t || !t.closest || t.closest('.confirm-veil')) return;
+    const s = document.documentElement.style, win = t.closest(ASK_FROM);
+    if (!win) { s.removeProperty('--ask-l'); s.removeProperty('--ask-r'); return; }
+    const r = win.getBoundingClientRect();
+    s.setProperty('--ask-l', Math.max(0, Math.round(r.left)) + 'px'); s.setProperty('--ask-r', Math.min(window.innerWidth, Math.round(r.right)) + 'px');
+  }
+  window.addEventListener('pointerdown', e => askFrom(e.target), true);
+  window.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') askFrom(document.activeElement); }, true);
 
   window.praetoriaShell = {
     /** Begin watching: the page's .NET side (for the mode and the width) and the console's minimap canvas. */

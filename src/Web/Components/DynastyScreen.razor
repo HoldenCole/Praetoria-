@@ -283,7 +283,7 @@
         foreach (var k in kin.OrderBy(k => k.Id, StringComparer.Ordinal))
             if (gen[k.Id] == 0 && !ids.Contains(k.MotherId) && !ids.Contains(k.FatherId) && Mate(k) is { } partner && gen.TryGetValue(partner.Id, out var pg) && pg > 0) gen[k.Id] = pg;
         var rows = kin.GroupBy(k => gen[k.Id]).OrderBy(g => g.Key).ToList(); int rowCount = Math.Max(1, (rows.LastOrDefault()?.Key ?? 0) + 1);
-        var nodes = new List<TreeNode>(); var pos = new Dictionary<string, (double x, double y)>(); var spouses = new List<Wed>();
+        var nodes = new List<TreeNode>(); var pos = new Dictionary<string, (double x, double y)>(); var spouses = new List<Wed>(); var wedPairs = new HashSet<string>();
         foreach (var row in rows)
         {
             // children stand under their parents: a row is ordered by where each one's parents stand in the row above, the eldest of
@@ -313,7 +313,14 @@
                 string hn = w.House(ch.HouseId)?.Name ?? "";
                 string sub = (ch.Alive ? ch.Age.ToString() : "Remembered") + (inHouse ? "" : " · " + hn.Replace("House ", "")) + (ch.Id == p.Id ? " · you" : "") + (ch.Alive && CourtshipSystem.Promised(w, ch.Id) ? " · promised" : "");
                 nodes.Add(new TreeNode(ch.Id, ch.Name, sub, inHouse ? house.AccentColor : (w.House(ch.HouseId)?.AccentColor ?? "#55617a"), ch.Id == p.Id, ch.Alive, inHouse, hn, x, y));
-                var sp2 = Mate(ch); if (inHouse && sp2 != null && pos.TryGetValue(sp2.Id, out var sppos) && Math.Abs(sppos.y - y) < 1) spouses.Add(new Wed(Math.Min(x, sppos.x), Math.Max(x, sppos.x), y));
+            }
+            // the wed joined once the whole row stands (the persona loop, G-22: a partner from another house stands after the one of the
+            // house, so a line drawn as the first of them was placed found no partner yet, and no couple wed in from outside was joined)
+            foreach (var (ch, _) in slots)
+            {
+                if (Mate(ch) is not { } mate || !pos.TryGetValue(mate.Id, out var mp) || Math.Abs(mp.y - y) >= 1) continue;
+                string pair = string.CompareOrdinal(ch.Id, mate.Id) < 0 ? ch.Id + "|" + mate.Id : mate.Id + "|" + ch.Id;
+                if (wedPairs.Add(pair)) spouses.Add(new Wed(Math.Min(pos[ch.Id].x, mp.x), Math.Max(pos[ch.Id].x, mp.x), y));
             }
         }
         var links = new List<TreeLink>();

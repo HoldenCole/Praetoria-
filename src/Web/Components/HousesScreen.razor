@@ -79,11 +79,11 @@
             <div class="ui-table-wrap hu-table">
             <table class="ui-table standings">
                 <thead><tr>
-                    <th class="hu-c-hn">House</th>
-                    <th class="sortable hu-c-rank @(_sort == "title" ? "here" : "")" title="Sort by @(w.IsImperium ? "title" : "rank"), then legitimacy" @onclick='() => _sort = "title"'>@(w.IsImperium ? "Title" : "Rank")</th>
-                    <th class="sortable hu-c-worlds @(_sort == "worlds" ? "here" : "")" title="Worlds held. Sort by it." @onclick='() => _sort = "worlds"'>Worlds</th>
-                    <th class="sortable hu-c-n @(_sort == "hulls" ? "here" : "")" title="Hulls in its fleets. Sort by it." @onclick='() => _sort = "hulls"'>Hulls</th>
-                    <th class="sortable hu-c-seats @(_sort == "seats" ? "here" : "")" title="Its weight in the Senate. Sort by it." @onclick='() => _sort = "seats"'>Seats</th>
+                    <th class="hu-c-hn" title="The house, its sigil and its marks: yours, the capital, the throne, a free hold. Click a row to open its page.">House</th>
+                    <th class="sortable hu-c-rank @(_sort == "title" ? "here" : "")" title="@($"Its {(w.IsImperium ? "title" : "rank")}: how high the house stands in the Reach, highest first. Sort by it, then by legitimacy.")" @onclick='() => _sort = "title"'>@(w.IsImperium ? "Title" : "Rank")</th>
+                    <th class="sortable hu-c-worlds @(_sort == "worlds" ? "here" : "")" title="The worlds it holds, with a bar against the house that holds the most. Sort by it." @onclick='() => _sort = "worlds"'>Worlds</th>
+                    <th class="sortable hu-c-n @(_sort == "hulls" ? "here" : "")" title="The hulls in all its fleets, with a bar against the strongest. Sort by it." @onclick='() => _sort = "hulls"'>Hulls</th>
+                    <th class="sortable hu-c-seats @(_sort == "seats" ? "here" : "")" title="Its seats in the Senate: the weight it votes with, with a bar against the most. Sort by it." @onclick='() => _sort = "seats"'>Seats</th>
                     <th class="sortable hu-c-wealth @(_sort == "wealth" ? "here" : "")" title="What the house would fetch sold up, in credits: its treasury, its stores at two-thirds of the market, its worlds and what is built on them, its ventures and shares, less what it owes. Ranked among the houses of the Reach: the top sixth opulent (four marks), the next quarter rich (three), then comfortable (two), the bottom quarter poor (one). A nation beyond the Reach is a dash: it is not ranked. Sort by it." @onclick='() => _sort = "wealth"'>Wealth</th>
                     <th class="hu-ord hu-c-ord" title="@("[columns] The three orders\nIts standing in the Senate, in arms and in commerce: a glyph lit in brass where the house is great or dominant, plain where it is notable, dim where it is of no account; ringed where it is the house's calling. Click a glyph to sort by that order.")">
                         <span class="hu-ords">
@@ -93,7 +93,7 @@
                         </span>
                     </th>
                     <th class="sortable hu-c-to @(_sort == "disposition" ? "here" : "")" title="@($"Toward you: what its head thinks of you, from −100 to +100. {Regard.Decides} What the rest of the house think of you is in each figure's tooltip. Sort by it.")" @onclick='() => _sort = "disposition"'>To you</th>
-                    <th class="hu-bench">Bench</th>
+                    <th class="hu-bench" title="The bench of the Senate the house sits with, if any">Bench</th>
                 </tr></thead>
                 <tbody>
                 @foreach (var h in rows)
@@ -126,7 +126,7 @@
             <Section Title="Beyond the Reach" Count="@nations.Count.ToString()" Info="The nations beyond the Reach, on the map's rim. They are not houses: no family, no seat in the Senate, no marriages and no place in the wealth of the houses, so no screen counts them among the houses. What each thinks of the Reach, its ruler and its fleets are on its card under Military, Beyond." data-nation-count="@nations.Count">
                 <div class="ui-table-wrap hu-table">
                 <table class="ui-table standings nations">
-                    <thead><tr><th class="hu-c-hn">Nation</th><th class="hu-c-worlds">Worlds</th><th class="hu-c-n">Hulls</th><th class="hu-c-to" title="What the nation thinks of the Reach, from −100 to +100">Of the Reach</th><th class="hu-bench"></th></tr></thead>
+                    <thead><tr><th class="hu-c-hn" title="A nation beyond the Reach: not a house, with no seat and no family">Nation</th><th class="hu-c-worlds" title="The worlds the nation holds">Worlds</th><th class="hu-c-n" title="The hulls in all its fleets">Hulls</th><th class="hu-c-to" title="What the nation thinks of the Reach, from −100 to +100">Of the Reach</th><th class="hu-bench"></th></tr></thead>
                     <tbody>
                     @foreach (var nh in nations)
                     {

@@ -132,7 +132,8 @@
             <span class="lg" title="A world of the Reach's that a nation has taken or been ceded, or a world of a nation's that a house of the Reach holds: a broken ring in the holder's colour. It can be taken back."><i class="sw conq"></i>Conquered</span>
             <span class="lg"><i class="sw ck"></i>Chokepoint</span>
             <span class="lg" title="The mark after a system's name: helium-3, rare earths or isotopes in its ground."><Icon Name="helium3" Tone="steel" Size="13" /><Icon Name="rare_earths" Tone="ivory" Size="13" /><Icon Name="isotopes" Tone="ember" Size="13" /> Deposits</span>
-            @if (selectedFleet == null && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1">@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span> }
+            @* the hint to send a fleet (G-08): in the first three years, until a fleet of yours has been sent once in this browser, or the hint is closed *@
+            @if (selectedFleet == null && !_hintDone && w.Turn <= 3 && w.Fleets.Values.Any(f => f.OwnerId == playerHouse && !f.IsAway)) { <span class="hint" data-send-hint="1"><span>@(chart != null ? "Pick a fleet of yours (F), then right-click anywhere in this system to send it here" : "Pick a fleet of yours (F, or click its chevron), then right-click a world to send it there")</span><button class="hint-x" data-send-hint-x title="Put this hint away for good. The legend (the console's i) still says how to send a fleet." aria-label="Put the hint away" @onclick="HintDone"><Icon Name="close" Tone="ivory" Size="10" /></button></span> }
             @if (chart != null) { <span class="muted">Click a world to pick it, twice to go to it · click a gate to follow its lane · with a fleet picked, right-click anywhere to send it here · pull back with the wheel to leave</span> }
             else { <span class="muted">Drag or the arrows to pan · wheel to zoom · click a world or a fleet · twice on a system to go into it · F picks your fleets · Home your seat</span> }
         </div>
@@ -448,10 +449,16 @@
     private void Back() { if (_world) _world = false; else Leave(); }
     private async Task FitSystem() { _world = false; try { await JS.InvokeVoidAsync("praetoriaSpace.fit", _id); } catch { } }
 
+    /// <summary>The hint to send a fleet is put away (G-08): a fleet has been sent once in this browser, or the hint was closed.</summary>
+    private bool _hintDone;
+    private const string HintKey = "praetoria.hint.send";
+    private async Task HintDone() { _hintDone = true; try { await JS.InvokeVoidAsync("localStorage.setItem", HintKey, "1"); } catch { } }
+
     protected override async Task OnAfterRenderAsync(bool first)
     {
         if (first)
         {
+            try { if (await JS.InvokeAsync<string?>("localStorage.getItem", HintKey) == "1") { _hintDone = true; StateHasChanged(); } } catch { }
             _self = DotNetObjectReference.Create(this);
             try { if (await JS.InvokeAsync<bool>("praetoria.ready", "praetoriaSpace")) { await JS.InvokeVoidAsync("praetoriaSpace.create", _id, _host, _self); _created = true; await JS.InvokeVoidAsync("praetoriaSpace.minimap", _id, _minimap); } } catch { }
         }
@@ -524,7 +531,7 @@
     private void Send(string fleetId, IReadOnlyList<string> route, int years = 0)
     {
         var w = G.World!; var then = route.Skip(1).ToList(); var cmd = new MoveFleetCommand(w.ProtagonistId, fleetId, route[0], G.Content!.Fleets, then);
-        void Go() { G.Execute(cmd); _stops.Clear(); }
+        void Go() { G.Execute(cmd); _stops.Clear(); if (!_hintDone) _ = HintDone(); }   // a fleet sent: the hint that says how has done its work (G-08)
         if (years < 3) { Go(); return; }
         string Name(string id) => w.Galaxy?.System(id)?.Name ?? id;
         string to = Name(route[^1]) + (route.Count > 1 ? " by " + string.Join(", ", route.Take(route.Count - 1).Select(Name)) : ""), name = w.Fleets.TryGetValue(fleetId, out var f) ? f.Name : "The fleet";
