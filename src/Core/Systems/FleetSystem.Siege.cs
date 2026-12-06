@@ -45,6 +45,60 @@ public sealed partial class FleetSystem
     /// <summary>The years of siege left after the next turn of the year has been counted: what a storm or a purse would save.</summary>
     public static int WallsLeft(Siege s) => Math.Max(0, s.Required - s.Turns - 1);
 
+    // ---------------- the clock, one sentence on every screen (round 2, H-06 and H-08) ----------------
+
+    /// <summary>The year at whose end a siege's world falls for certain, unless the sky is taken back: the clock moves once as each year
+    /// ends, and the year it reaches <see cref="Siege.Required"/> the world falls.</summary>
+    public static int FallsAtEndOf(World w, Siege s) => w.Turn + Math.Max(1, s.Required - s.Turns) - 1;
+    /// <summary>When it falls for certain, in words: "at the end of this year", "at the end of year 7".</summary>
+    public static string FallsWhen(World w, Siege s) => s.Required - s.Turns <= 1 ? "at the end of this year" : $"at the end of year {FallsAtEndOf(w, s)}";
+    /// <summary>The clock on a short line (the outliner, the alerts, the Military tab): "1 of 4 years spent, falls at the end of year 7".</summary>
+    public static string ClockShort(World w, Siege s) => $"{s.Turns} of {Counted.Years(s.Required)} spent, falls {FallsWhen(w, s)}";
+    /// <summary>The siege of the world was broken and laid again within the last two years: its clock began again (round 2, H-06: "the
+    /// siege clock did not move, or the siege restarted without saying so"). The year it was broken, or 0.</summary>
+    public static int BrokenAndBegunAgain(World w, Siege s) => w.WorldCounters.TryGetValue(BrokenKey(s.HoldingId), out var t) && t > 0 && s.Turns <= 1 && w.Turn - t <= 2 ? Math.Max(1, t - 1) : 0;
+    /// <summary>Whether a fleet lies over a world its house besieges: it is laying the siege, and is not to be called off it by a lesser errand
+    /// (round 2, H-06).</summary>
+    public static bool Besieging(World w, Fleet f) => !f.Moving && f.SystemId.Length > 0 && w.Sieges.Values.Any(s => s.BesiegerId == f.OwnerId && w.Holding(s.HoldingId)?.SystemId == f.SystemId);
+
+    public static string BrokenKey(string holdingId) => "siege_broken:" + holdingId;
+
+    /// <summary>The siege's clock in one sentence, the same in the brief, the Military window and the system's card: the years spent and
+    /// the year it falls for certain; for the house that holds the world, the storm that could cut it short when the besieger could make
+    /// one ("about 50 in 100 that a storm carries, with 9 hulls against walls of 2"); and the help on its way, set against the fall.</summary>
+    public static string ClockSays(World w, Holding h, Siege s, string viewer)
+    {
+        string bn = w.House(s.BesiegerId)?.Name ?? s.BesiegerId; bool laying = s.BesiegerId == viewer;
+        var said = new List<string>();
+        int broken = BrokenAndBegunAgain(w, s);
+        if (broken > 0) said.Add($"The siege was broken in year {broken} and begun again: its clock started over.");
+        said.Add($"{h.Name} falls for certain {FallsWhen(w, s)} ({s.Turns} of {Counted.Years(s.Required)} spent){(laying ? "" : ", unless the sky is taken back")}.");
+        int walls = WallsLeft(s); bool stormRisk = false;
+        if (laying) { if (walls > 0) said.Add("Sooner if you storm it, buy its governor, or it yields to hunger."); }
+        else if (walls > 0 && !NationSystem.Sacks(w, h, s.BesiegerId))
+        {
+            var (hulls, _, _, _, chance) = StormOdds(w, h, s.BesiegerId, walls);
+            if (hulls > 0)
+            {
+                stormRisk = true;
+                bool reach = w.OfTheReach(s.BesiegerId), will = reach && hulls >= 3 && chance >= NpcStormAt;
+                said.Add($"Sooner if it is stormed: {bn} has {Counted.Hulls(hulls)} against walls of {walls}, about {chance} in 100 that a storm carries{(will ? ", and at that it will storm" : reach ? $" (it storms at {NpcStormAt} or better)" : "")}.");
+            }
+        }
+        // help on its way: the holder's fleets bound for the world, the hired among them, set against the fall
+        if (!laying)
+        {
+            int falls = FallsAtEndOf(w, s);
+            foreach (var f in w.Fleets.Values.Where(f => f.OwnerId == h.OwnerId && f.Moving && !f.IsAway && f.DestinationId == h.SystemId && f.Strength > 0).OrderBy(f => f.Eta).ThenBy(f => f.Id, StringComparer.Ordinal).Take(2))
+            {
+                var legs = f.Route.Count > 0 ? Plan(w, FleetRules.Default, f, f.DestinationId) : new List<Leg>();
+                int year = legs.Count > 0 ? legs[^1].Year : w.Turn + Math.Max(1, f.Eta) - 1; string when = legs.Count > 0 ? legs[^1].When : $"year {year}";
+                said.Add($"{f.Name} comes in {when}: {(year <= falls ? (stormRisk ? "before it falls for certain, if it is not stormed first" : "before it falls") : "after it falls")}.");
+            }
+        }
+        return string.Join(" ", said);
+    }
+
     // ---------------- the reckoning, by the walls left and the years stood, so the step and the screen read the same sums ----------------
 
     /// <summary>The fleets of the besieger over the world that could storm it: in commission, not under way.</summary>
@@ -96,20 +150,27 @@ public sealed partial class FleetSystem
         // starve
         int starve = StarveChance(s, stood);
         string starveSums = falls ? $"Its stores are spent: {s.Turns} of {s.Required} years are counted, and the next is the last. It falls when the year turns."
-            : $"The clock: {s.Turns} of {s.Required} years spent, and it falls for certain in {Counted.Years(s.Required - s.Turns)}. Before that it may yield: {StarveYieldPerYear} in 100 for each year the blockade has stood after the first, so {starve} in 100 at the next turn of the year ({stood} {(stood == 1 ? "year" : "years")} stood).";
+            : $"The clock: {s.Turns} of {s.Required} years spent; this year's turn is counted, and {Counted.Years(walls)} more after it: it falls for certain {FallsWhen(w, s)}. Before that it may yield: {StarveYieldPerYear} in 100 for each year the blockade has stood after the first, so {starve} in 100 at the next turn of the year ({stood} {(stood == 1 ? "year" : "years")} stood).";
         list.Add(new SiegeChoice(Starve, "Starve it", starve, starveSums, "Nothing but the fleet's keep. The world sends out half its yield while the blockade holds.", null, way == Starve));
         // storm
         var (hulls, ready, attack, guard, storm) = StormOdds(w, h, houseId, walls);
         int men = StormManpower(walls), won = StormLoss(walls, true, hulls), lost = StormLoss(walls, false, hulls);
+        // an order given stands at the figure it was given at, while the same hulls make it: the panel shows the figure that is rolled (round 2, H-07)
+        int live = storm; string held = "";
+        if (way == Storm && s.OrderedChance > 0)
+        {
+            if (hulls == s.OrderedHulls) { storm = s.OrderedChance; if (live != storm) held = $" The order was given at {storm} in 100, and that is the figure rolled while the same {Counted.Hulls(hulls)} make it (reckoned now it would be {live}, as readiness has moved)."; }
+            else held = $" The order was given at {s.OrderedChance} in 100 with {Counted.Hulls(s.OrderedHulls)}; the hulls over it have changed, so it is reckoned again: {storm} in 100.";
+        }
         string? stormNo = falls ? fallsSays : hulls == 0 ? "no fleet of yours over it has crews to land" : house.Treasury.Manpower < men ? $"a storm wants {men} manpower for the landings, and the house has {house.Treasury.Manpower}" : null;
         // the last storm, and what it left: the sums below are of the fleets as they stand after it (round 1, D-25)
         string last = s.LastStormTurn > 0 ? $"The last storm, in year {Math.Max(1, s.LastStormTurn - 1)}, was thrown back at {s.LastStormChance} in 100: {Counted.Hulls(s.LastStormHulls)} made it, {s.LastStormLost} {(s.LastStormLost == 1 ? "was" : "were")} lost, and the rest came back {StormReadiness} the less ready. Now: " : "";
-        string stormSums = last + $"Your fleets over it: {Counted.Hulls(hulls)} at readiness {ready}, counting {attack:0.#}. Its walls: {Counted.Years(Math.Max(1, walls))} of siege left, at {StormWallWeight} each, {guard}. "
-            + $"{attack:0.#} against {guard}: {storm} in 100 (never under {StormMin} or over {StormMax}). Thrown back, the siege stands, its years are kept, and the blockade's own chance still holds.";
+        string stormSums = last + $"Your fleets over it: {Counted.Hulls(hulls)} at readiness {ready}, counting {attack:0.#}. Its walls: the {Counted.Years(Math.Max(1, walls))} of siege that would be left after this year's, at {StormWallWeight} each, {guard}. "
+            + $"{attack:0.#} against {guard}: {live} in 100 (never under {StormMin} or over {StormMax}).{held} Thrown back, the siege stands, its years are kept, and the blockade's own chance still holds.";
         string stormCost = $"{men} manpower ({StormManpowerPerWall} for each year of walls); {Counted.Hulls(won)} if it carries, {Counted.Hulls(lost)} if it is thrown back; readiness −{StormReadiness}.";
         list.Add(new SiegeChoice(Storm, "Storm it", stormNo == null && !falls ? storm : 0, stormSums, stormCost, stormNo, way == Storm, Manpower: men));
         // bribe
-        var (gov, loyalty, greedy, never) = Governor(w, h); int price = BribePrice(walls), bribe = BribeChance(loyalty, greedy, stood);
+        var (gov, loyalty, greedy, never) = Governor(w, h); int price = BribePrice(walls), bribe = way == Bribe && s.OrderedChance > 0 ? s.OrderedChance : BribeChance(loyalty, greedy, stood);
         string whom = gov != null ? $"{gov.Name}, its governor" : "the commander of its garrison (it has no governor)";
         string? bribeNo = falls ? fallsSays : never ?? (s.BribeRefused ? "its governor has refused one purse in this siege: nobody will carry another" : house.Treasury.Credits < price ? $"the purse is {Money.Credits(price)}, and the treasury holds {Money.Held(house.Treasury)}" : null);
         string bribeSums = never != null ? Cap(never) + "." : $"{Cap(whom)}: loyalty {loyalty} (50, and half what {(gov != null ? Pronoun.He(gov) : "they")} {(gov != null ? Pronoun.Verb(gov, "think", "thinks") : "think")} of the head of the house{(gov != null && gov.HouseId == h.OwnerId ? $", and {BribeOfTheHouse} for one of the house" : "")}). "
@@ -138,13 +199,17 @@ public sealed partial class FleetSystem
 
     /// <summary>The siege's year, once its clock is moved: the way it is pressed this year (the order the player gave, or the rule for other
     /// houses), tried. True if the world falls now; the caller then takes it as it takes one starved out. The order is spent.</summary>
+    /// <summary>How the world the last <see cref="SiegeYear"/> gave up fell ("stormed", "bought", "starved out"), for the war's page.</summary>
+    private string _fellBy = "";
+
     private bool SiegeYear(World w, Holding h, Siege s, string? player)
     {
+        _fellBy = "";
         string way = s.BesiegerId == player ? (s.Way.Length == 0 ? Starve : s.Way) : NpcSiegeWay(w, h, s);
         int ordered = s.BesiegerId == player ? s.OrderedChance : 0, orderedHulls = s.OrderedHulls;
         s.Way = ""; s.OrderedChance = 0; s.OrderedHulls = 0;
         int walls = Math.Max(0, s.Required - s.Turns), stood = s.Turns;
-        if (walls <= 0) return true;   // the clock ran out: the caller takes it
+        if (walls <= 0) { _fellBy = "starved out"; return true; }   // the clock ran out: the caller takes it
         var besieger = w.House(s.BesiegerId); string bn = besieger?.Name ?? s.BesiegerId, holder = w.House(h.OwnerId)?.Name ?? h.OwnerId;
         bool mine = s.BesiegerId == player, theirs = h.OwnerId == player;
         // what the order came to, told once with what the blockade did after it (round 1, D-26: "I ordered Storm it; the world yielded to
@@ -159,13 +224,16 @@ public sealed partial class FleetSystem
             string changed = ordered > 0 && chance != ordered ? $" (it was {ordered} in 100 when the order was given, with {Counted.Hulls(orderedHulls)} over it; {hulls} made it)" : "";
             if (hulls == 0 || besieger.Treasury.Manpower < men)
             {
-                if (mine) told = $"The storm of {h.Name} was not made: {(hulls == 0 ? "no fleet of yours over it had crews to land" : $"it wanted {men} manpower and the house had {besieger.Treasury.Manpower}")}.";
+                string why = hulls == 0 ? (mine ? "no fleet of yours over it had crews to land" : "no fleet over it had crews to land") : $"it wanted {men} manpower and the house had {besieger.Treasury.Manpower}";
+                WarLedger.Siege(w, h, s.BesiegerId, "notmade", Cap(why) + ".");
+                if (mine) told = $"The storm of {h.Name} was not made: {why}.";
             }
             else
             {
                 besieger.Treasury.Manpower -= men;
                 int roll = SiegeRoll(w, h, s, Storm); bool carried = roll < chance;
-                int loss = StormLoss(walls, carried, hulls); LoseHulls(w, s.BesiegerId, h.SystemId, loss);
+                int loss = StormLoss(walls, carried, hulls); var names = LoseHulls(w, s.BesiegerId, h.SystemId, loss);
+                WarLedger.Storm(w, h, s.BesiegerId, carried, chance, names, loss, men);   // the war's page and its losses count the hulls lost under the walls (round 2, H-02)
                 foreach (var f in Stormers(w, h, s.BesiegerId)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - StormReadiness); ReadinessBook.Note(w, f, ReadinessBook.StormOf(h.Name), was); }
                 w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
                 if (carried)
@@ -173,7 +241,7 @@ public sealed partial class FleetSystem
                     w.Log($"{bn} storms {h.Name} and carries it, for {men} manpower and {Counted.HullsLost(loss)}.");
                     if (mine) w.Tell("good", $"{h.Name} is stormed and carried, at {chance} in 100{changed}: it cost {men} manpower and {Counted.HullsLost(loss)}.", "galaxy:" + h.SystemId, h.Id);
                     else if (theirs) w.Tell("warn", $"{bn} has stormed {h.Name} and carried it.", "galaxy:" + h.SystemId, h.Id);
-                    return true;
+                    _fellBy = "stormed"; return true;
                 }
                 s.StormsFailed += 1;
                 s.LastStormTurn = w.Turn; s.LastStormChance = chance; s.LastStormHulls = hulls; s.LastStormLost = loss;   // what the sums say after it (D-25)
@@ -187,7 +255,8 @@ public sealed partial class FleetSystem
             var (gov, loyalty, greedy, never) = Governor(w, h); int price = BribePrice(walls);
             if (never != null || s.BribeRefused || besieger.Treasury.Credits < price)
             {
-                if (mine) told = $"No purse went to {h.Name}: {(never ?? (s.BribeRefused ? "its governor has refused one already" : $"it was {Money.Credits(price)}, and the treasury could not pay it"))}.";
+                string why = never ?? (s.BribeRefused ? "its governor has refused one already" : $"it was {Money.Credits(price)}, and the treasury could not pay it");
+                if (mine) { told = $"No purse went to {h.Name}: {why}."; WarLedger.Siege(w, h, s.BesiegerId, "notmade", $"No purse went: {why}."); }
             }
             else
             {
@@ -201,9 +270,9 @@ public sealed partial class FleetSystem
                     w.Log($"{whom} takes {Counted.Whose(bn)} purse and opens {h.Name} to it.");
                     if (mine) w.Tell("good", $"{Cap(whom)} took your purse of {Money.Credits(price)}, at {chance} in 100, and has opened {h.Name} to your fleet.", "galaxy:" + h.SystemId, h.Id);
                     else if (theirs) w.Tell("warn", $"{Cap(whom)} has sold {h.Name} to {bn} and opened it to {Counted.Whose(bn)} fleet.", "galaxy:" + h.SystemId, h.Id);
-                    return true;
+                    _fellBy = "bought"; return true;
                 }
-                s.BribeRefused = true;
+                s.BribeRefused = true; WarLedger.Siege(w, h, s.BesiegerId, "bribe", "", price, chance);
                 LegitimacyBook.Move(w, besieger, -BribeTalk, LegitimacyBook.Scandal, $"A purse offered to the governor of {h.Name}, and refused");
                 if (Economy.HeadOf(w, besieger) is { } bh && w.House(h.OwnerId) is { } hh && Economy.HeadOf(w, hh) is { } holderHead) RegardBook.Move(w, holderHead.Id, bh.Id, -BribeRegard, RegardBook.War);
                 w.Log($"{bn} offers {whom} a purse to open {h.Name}, and it is refused. It is talked about.");
@@ -218,9 +287,9 @@ public sealed partial class FleetSystem
             w.WorldCounters[StarvedOutCounter] = w.Counter(StarvedOutCounter) + 1;
             w.Log($"{h.Name}, starved by {Counted.Whose(bn)} blockade, yields before its stores are spent.");
             if (mine) w.Tell("good", (told != null ? told + " But the blockade held: " : "") + $"{h.Name} has yielded to your blockade, at {starve} in 100, with {Counted.Years(walls)} of siege still to run.", "galaxy:" + h.SystemId, h.Id);
-            return true;
+            _fellBy = "starved out"; return true;
         }
-        if (told != null) w.Tell(toldTone, told + $" The blockade goes on: the siege stands at {s.Turns} of {s.Required} years.", "galaxy:" + h.SystemId, h.Id);
+        if (told != null) w.Tell(toldTone, told + $" The blockade goes on: the siege stands at {ClockShort(w, s)}.", "galaxy:" + h.SystemId, h.Id);
         return false;
     }
     public const string StormsCarriedCounter = "storms_carried", StormsFailedCounter = "storms_failed", BribesTakenCounter = "siege_bribes_taken", BribesRefusedCounter = "siege_bribes_refused", StarvedOutCounter = "sieges_starved_out";
@@ -248,9 +317,11 @@ public sealed partial class FleetSystem
         return (int)(x % 100);
     }
 
-    /// <summary>Hulls lost under the walls: screen-first, the most numerous class of the largest fleet over the world first.</summary>
-    private static void LoseHulls(World w, string houseId, string systemId, int losses)
+    /// <summary>Hulls lost under the walls: screen-first, the most numerous class of the largest fleet over the world first. The names of
+    /// the hulls lost, as the battle names them (<see cref="HullName"/>), for the war's page.</summary>
+    private List<string> LoseHulls(World w, string houseId, string systemId, int losses)
     {
+        var names = new List<string>();
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && !f.LaidUp && f.SystemId == systemId).ToList();
         while (losses > 0 && fleets.Any(f => f.Strength > 0))
         {
@@ -258,11 +329,13 @@ public sealed partial class FleetSystem
             if (f.Ships.Count > 0)
             {
                 var cls = f.Ships.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).First().Key;
+                string name = HullName(f.Id, cls, f.Ships[cls] - 1); if (name.Length > 0) names.Add(name);
                 f.Ships[cls] -= 1; if (f.Ships[cls] == 0) f.Ships.Remove(cls); f.Recount(); if (f.Ships.Count == 0) f.Strength = 0;
             }
             else f.Strength -= 1;
             losses -= 1;
         }
         foreach (var f in fleets.Where(f => f.Strength <= 0).OrderBy(f => f.Id, StringComparer.Ordinal).ToList()) { w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name} is lost under the walls."); }
+        return names;
     }
 }

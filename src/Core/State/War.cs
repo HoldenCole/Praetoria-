@@ -54,6 +54,12 @@ public sealed class War
     /// <summary>The truce this war broke, if it broke one: the year it ran to (0 for none), and why it was broken.</summary>
     public int BrokeTruce { get; set; }
     public string BrokeTruceWhy { get; set; } = "";
+    /// <summary>The terms the peace was made on ("white", "tribute", "cede"), and the house that set them; "" when it ended without terms
+    /// (round 2, H-16: "the terms were yours to set" only when terms were set).</summary>
+    public string Terms { get; set; } = "";
+    public string TermsBy { get; set; } = "";
+    /// <summary>A war of the march on the capital (docs/CAESAR.md): it ends with the civil war, and is told in its words.</summary>
+    public bool Civil { get; set; }
 }
 
 /// <summary>One year of a war, as it is written down when the year turns: the battles and who won them, the hulls each side lost
@@ -89,11 +95,74 @@ public sealed class WarYear
     /// <summary>People of other houses who commanded each side's fleets by service in a battle of the year (docs/MILITARY.md, "A command by service"): character ids.</summary>
     public List<string> ServedA { get; set; } = new();
     public List<string> ServedB { get; set; } = new();
-    public bool Empty() => Battles == 0 && Changed.Count == 0 && TakenA + TakenB + CreditsA + CreditsB + FuelA + FuelB == 0;
+    /// <summary>Storms of a world made by each side in the year, those carried, and the hulls each side lost under the walls (the war gamer's
+    /// W-1: "You lost no hull" when storms had cost three). <see cref="LostA"/> is the battles' alone: <see cref="AllLostA"/> is the whole.</summary>
+    public int StormsA { get; set; }
+    public int StormsB { get; set; }
+    public int CarriedA { get; set; }
+    public int CarriedB { get; set; }
+    public int StormLostA { get; set; }
+    public int StormLostB { get; set; }
+    /// <summary>The year's events in the order they happened (round 2, H-01: "one page per war listing every battle, storm, siege, ship lost
+    /// by name, prize taken, credit and helium spent, and the score after each event").</summary>
+    public List<WarEvent> Events { get; set; } = new();
+    /// <summary>Every hull a side lost in the year: in battle (sunk, scattered and taken as prizes) and under the walls.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int AllLostA => LostA + StormLostA;
+    [System.Text.Json.Serialization.JsonIgnore] public int AllLostB => LostB + StormLostB;
+    /// <summary>A side's hulls lost in battle that the other's prize crews did not take: sunk (or scattered). Sunk and taken add up to the
+    /// battles' loss (round 2, H-03: "Prizes are counted among the sunk").</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int SunkA => Math.Max(0, LostA - TakenB);
+    [System.Text.Json.Serialization.JsonIgnore] public int SunkB => Math.Max(0, LostB - TakenA);
+    public bool Empty() => Battles == 0 && Changed.Count == 0 && Events.Count == 0 && StormsA + StormsB == 0 && TakenA + TakenB + CreditsA + CreditsB + FuelA + FuelB == 0;
+}
+
+/// <summary>One event of a war, as the war's page lists it (round 2, H-01): a battle, a storm, a siege laid or lifted, a world that fell or
+/// was ceded, a seat taken, the peace. Each says where, who did it, what each side lost (by name where the hull had one), what was taken
+/// as prizes, what it cost, and the score after it. A and B are the war's two houses, as on <see cref="War"/>.</summary>
+public sealed class WarEvent
+{
+    /// <summary>"battle", "storm", "siege" (laid), "lifted", "fell" (a world taken by siege, storm or purse), "ceded", "seat", "bribe" (a purse
+    /// refused), "peace".</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>The turn it is written under, as <see cref="WarYear.Turn"/> is.</summary>
+    public int Turn { get; set; }
+    public string Place { get; set; } = "";
+    /// <summary>The house that did it: the attacker in a battle, the house that stormed or laid the siege, the house that took the world.</summary>
+    public string By { get; set; } = "";
+    /// <summary>A battle: the house that won it. A storm or a purse: <see cref="Carried"/> is whether it carried.</summary>
+    public string Winner { get; set; } = "";
+    public bool Carried { get; set; }
+    /// <summary>The chance it was made at, in a hundred, or −1.</summary>
+    public int Chance { get; set; } = -1;
+    /// <summary>Each side's hulls lost in it, all told; of them, the sunk, the scattered, and those taken by the other's prize crews.</summary>
+    public int LostA { get; set; }
+    public int LostB { get; set; }
+    public int SunkA { get; set; }
+    public int SunkB { get; set; }
+    public int ScatteredA { get; set; }
+    public int ScatteredB { get; set; }
+    /// <summary>Hulls each side's prize crews took from the other.</summary>
+    public int TakenA { get; set; }
+    public int TakenB { get; set; }
+    /// <summary>The names of each side's hulls sunk or lost under the walls, and of its hulls the other's prize crews took.</summary>
+    public List<string> NamesA { get; set; } = new();
+    public List<string> NamesB { get; set; } = new();
+    public List<string> PrizeNamesA { get; set; } = new();
+    public List<string> PrizeNamesB { get; set; } = new();
+    /// <summary>What it cost the house that did it: manpower, credits (the books' hundreds), helium-3.</summary>
+    public int Manpower { get; set; }
+    public int Credits { get; set; }
+    public int Fuel { get; set; }
+    /// <summary>The points it gave in the war's score, and the score after it.</summary>
+    public int Points { get; set; }
+    public int ScoreA { get; set; }
+    public int ScoreB { get; set; }
+    /// <summary>Words kept with it for what its figures cannot tell (the clock of a siege laid, why a storm was not made).</summary>
+    public string Note { get; set; } = "";
 }
 
 /// <summary>A world or a station that changed hands in a war: which, from whom to whom, and how ("taken" by siege, "ceded" at the
-/// peace, "freed" for the house it had been taken from). <see cref="Seat"/>: it was the last the losing house held.</summary>
+/// peace, "freed" for the house it had been taken from).</summary>
 public sealed class WarChange
 {
     public string HoldingId { get; set; } = "";
@@ -102,7 +171,10 @@ public sealed class WarChange
     public string ToId { get; set; } = "";
     public string How { get; set; } = "taken";
     public bool World { get; set; } = true;
+    /// <summary>It was the losing house's seat: the world its head sat at (round 2, H-18: "It was House Harrow's seat").</summary>
     public bool Seat { get; set; }
+    /// <summary>The losing house held no other world after it (round 2, H-18: "the last world it held" only when it held none).</summary>
+    public bool Last { get; set; }
 }
 
 /// <summary>What happened in one battle — logged, and surfaced to the UI/chronicle.</summary>

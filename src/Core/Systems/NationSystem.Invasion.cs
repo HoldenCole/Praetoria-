@@ -62,8 +62,8 @@ public sealed partial class NationSystem
             bool held = target != null && target.OwnerId == n.HouseId;
             if (n.AtWar && !n.Fallen && _catalog.Def(n.Id) is { } nd && (InvasionHost(w, n) == null || (!held && w.Turn - n.WarSince >= InvasionSpent)))
             {   // its host is destroyed, or has spent itself without taking the world it came for: the invasion is beaten, and the nation sues as the year turns (ResolveWar)
-                n.ScoreReach = Math.Max(n.ScoreReach, n.ScoreNation + SuesAt(n, nd));
                 string how = InvasionHost(w, n) == null ? "its great host is no more" : $"its great host has spent {Counted.Years(w.Turn - n.WarSince)} in the Reach and taken nothing";
+                TallyTo(w, n, n.ScoreNation + SuesAt(n, nd), "beaten", how);
                 w.Log($"The invasion of {nd.Name} is beaten: {how}.");
                 if (w.Protagonist?.HouseId is { } mine && w.OfTheReach(mine)) w.Tell("good", $"The invasion of {nd.Name} is beaten: {how}, and it will sue for peace", "military", n.HouseId);
                 n.Invasion = "";

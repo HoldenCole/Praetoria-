@@ -1132,6 +1132,59 @@ no say of the player's to wait on.
 Tests: `tests/R1BattlesDTests.cs` (D12, D16, D19, D21), with `WhoseWarTests`, `NationTests` and `KhanateTests` waiting the year on
 the mover.
 
+## The war beyond, point by point, and fought
+
+Built 2026-12 for round 2 of the persona loop (brief H: H-11, H-12, H-13, H-15, H-22). The war gamer saw a tally go 0 to 3 to 0 to 7
+in a turn with one line for it, never found a way to strike a host at the door, watched a host sit two jumps from his world for a year,
+read one peace on the Beyond tab and was paid another by the chair, and saw a terms row say "not yet" for a lead he had passed.
+
+### Every point a named event
+Every change of a war's tally is written where it happened (`BeyondWar.Events`, `TallyEvent`: the year, what it was, the place, the
+house of the Reach whose fleets did it or suffered it, the points each way and the tally after). `NationSystem.Tally` and `TallyTo`
+move the tally and write the event in one step, so a year's change is the sum of its named events: a battle on the map, a raid, a
+sack, a world taken, their capital, a sweep, an invasion's host beaten. The year in brief's WAR section gives the year's events in
+a line each (`TallyIn`, `TallySays`: "Raid on Cinderfall: 1 to them, 0 to 1"; "Battle at The Veil, won by House Voss: 2 to the Reach,
+2 to 1"), and the Beyond tab lists them under the war, year by year. A house's own battles and campaign in a war beyond score the
+same way, and are written with its name.
+
+### The terms table against the tally
+Each term's lead is said the way the tally moves ("2 behind or better", "level or better", "3 ahead or better": `OrBetter`), and its
+"now" or "not yet" is read from the same tally as the table's header, so at 3 behind the row that wants 2 behind reads "now". The
+"When they sue" block and its terms sit inside the tab's gutters at every width (css: `.mil-abroad .pt-terms` and `.mt-terms` keep the gutters; they were clipped at the left).
+
+### Strike across the march
+A fleet of the house at a nation's door (one of its march systems, or a lane from one; two hulls or more, not laid up) may **strike
+across the march** at a host of the nation in the field (not its guard) or at a world of its own space, within three lanes of the
+march (`NationSystem.Strike.cs`: `AtDoor`, `AtTheDoor`, `StrikeTargets`, `StrikeReach`; `StrikeAcrossCommand`). The order is on the
+Beyond tab for a war on the map: a plate for each target, nearest first, with what is there ("the Ardent host, 12 hulls"; "a world of
+theirs, 3 hulls over it"). It costs a move, sails the fleet there by the lanes with the errand "to strike across the march at The
+Veil", and the battle there is fought as any battle on the map: a host beaten counts two in the tally, a world taken three, and both
+are written as events. The refusals say why: the nation is off the map (send an expedition), the house is not at war with it, the
+fleet is not at the door (and where the door is), or nothing of theirs is there. The counter `strikes_across_the_march` counts them.
+
+### A host that will not come on says why
+A host fit to march (strong, supplied and rested enough) that passes over the nearest world of the Reach in its reach because more
+hulls stand guard there than it will face says so, once a year a host (`HeldOff`, `SayHeldOff`): "The Ardent host turns aside from
+Drydock Nine, where 9 hulls of the Reach stand guard against its 7, and makes for Cinderfall instead", or "The Ardent host, 7 hulls,
+waits at Khal Orda: the 9 hulls of the Reach over Drydock Nine are more than it will face". The player is told when the world or the
+guard is theirs, with the way to go at it: from the door, a strike across the march. What makes a host go for a guarded world is
+unchanged (it comes on only where it outnumbers the guard, as `HostOrder` reckons it): the line says why it waits, the strike lets the
+player go to it.
+
+### The chair's peace, the one promised
+One reckoning of what losing a war beyond costs the Reach (`NationSystem.LossTerms`), read by the Beyond tab, the chair's box and the
+war's end alike: a nation on the map that holds no world of the Reach's is paid tribute for ten years from the chair; one that holds
+worlds keeps them, and the chair buys the peace once from its own treasury; one off the map is bought off. When the tally stands the
+threshold against the Reach and the player's house moved the war or its fleets fought in it (`HasPart`), the house is asked before
+the chair pays, in a box on the Beyond tab, "The chair would buy peace" (`ChairPeaceBox.razor`, with `NationId`; the Emperor's war
+powers use the same box). It sets what the tab promised when the house was first asked against what is to be paid now, says what
+changed if the nation took or lost a world of the Reach's since, and asks the house's word: **Accept it**, and the peace is made now
+("House Voss, who moved the war, accepted the peace"); or **Speak against it** in the Senate for 1 influence, and the chair waits a
+year: if the tally turns by its end, the war goes on. Say nothing, and it is bought at the year's end. The alert and the news say the
+same ("Accept it and the peace is made now, or speak against it in the Senate (1 influence) and the chair waits a year").
+
+Tests: `tests/R2WarHTests.cs` (H11, H12, H13, H15, H22).
+
 ## What is yours to decide
 
 Three nations were built on assumptions, as the owner asked ("then we can figure out the details"; "after we add the

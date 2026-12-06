@@ -41,15 +41,26 @@ public sealed class BattleRecord
     [System.Text.Json.Serialization.JsonIgnore] public int Year => Math.Max(1, Turn - 1);
     /// <summary>The hulls a side lost: in the battle, and, for the beaten side, what scattered after it. The one figure every screen shows
     /// (the war gamer's W-3: "the battle box says Oriel lost 4, the record says 3"), with its parts beside it (<see cref="LostSays"/>).</summary>
-    public int LostBy(string houseId) => SunkBy(houseId) + ScatteredBy(houseId);
-    /// <summary>The hulls a side lost in the rounds, and what of its line scattered after it.</summary>
-    public int SunkBy(string houseId) => AttackerId == houseId ? AttackerLost : DefenderId == houseId ? DefenderLost : 0;
+    public int LostBy(string houseId) => RoundsLostBy(houseId) + ScatteredBy(houseId);
+    /// <summary>The hulls a side lost in the rounds: sunk, and taken by the other's prize crews.</summary>
+    public int RoundsLostBy(string houseId) => AttackerId == houseId ? AttackerLost : DefenderId == houseId ? DefenderLost : 0;
+    /// <summary>The hulls a side lost in the rounds that the other's prize crews did not take: sunk. Sunk, taken and scattered add up to
+    /// <see cref="LostBy"/> (round 2, H-03: "Prizes are counted among the sunk").</summary>
+    public int SunkBy(string houseId) => Math.Max(0, RoundsLostBy(houseId) - TakenFrom(houseId));
+    /// <summary>The hulls of a side the other's prize crews took.</summary>
+    public int TakenFrom(string houseId) => AttackerId == houseId ? DefenderPrizes : DefenderId == houseId ? AttackerPrizes : 0;
     public int ScatteredBy(string houseId) => WinnerId != houseId && Involves(houseId) ? Scattered : 0;
-    /// <summary>A side's losses in words, the same everywhere: "no hull", "3 hulls", "5 hulls (3 sunk, 2 scattered)".</summary>
+    /// <summary>A side's losses in words, the same everywhere: "no hull", "3 hulls", "5 hulls (3 sunk, 2 scattered)", "4 hulls (3 sunk, 1
+    /// taken as a prize)".</summary>
     public string LostSays(string houseId)
     {
-        int all = LostBy(houseId), sunk = SunkBy(houseId), gone = ScatteredBy(houseId);
-        return all == 0 ? "no hull" : gone == 0 ? Counted.Hulls(all) : $"{Counted.Hulls(all)} ({sunk} sunk, {gone} scattered)";
+        int all = LostBy(houseId), sunk = SunkBy(houseId), gone = ScatteredBy(houseId), taken = TakenFrom(houseId);
+        if (all == 0) return "no hull";
+        if (gone == 0 && taken == 0) return Counted.Hulls(all);
+        var parts = new List<string> { $"{sunk} sunk" };
+        if (taken > 0) parts.Add(taken == 1 ? "1 taken as a prize" : $"{taken} taken as prizes");
+        if (gone > 0) parts.Add($"{gone} scattered");
+        return $"{Counted.Hulls(all)} ({string.Join(", ", parts)})";
     }
     /// <summary>Hulls taken by each side's prize crews, and the credits of plunder its winner took from the wreck (a nation's fleet beaten).</summary>
     public int AttackerPrizes { get; set; }
@@ -62,8 +73,11 @@ public sealed class BattleRecord
     public List<string> DefenderNames { get; set; } = new();
     public List<string> AttackerClasses { get; set; } = new();
     public List<string> DefenderClasses { get; set; } = new();
-    /// <summary>The names of the hulls a side lost in the rounds, in the order they went.</summary>
+    /// <summary>The names of the hulls a side lost in the rounds and that were sunk, in the order they went. Of the hulls a side lost in the
+    /// rounds, the last <see cref="TakenFrom"/> are those the other's boarders took (<see cref="TakenNames"/>), named apart.</summary>
     public List<string> SunkNames(string houseId) => (AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new()).Take(SunkBy(houseId)).Where(n => n.Length > 0).ToList();
+    /// <summary>The names of a side's hulls the other's prize crews took.</summary>
+    public List<string> TakenNames(string houseId) => (AttackerId == houseId ? AttackerNames : DefenderId == houseId ? DefenderNames : new()).Skip(SunkBy(houseId)).Take(TakenFrom(houseId)).Where(n => n.Length > 0).ToList();
     /// <summary>The staff's chance in words, its working: each side's weight and what it is made of, and how they combine. Said in the battle
     /// window before the first round and repeated in the record (the war gamer's W-5: "the box where I choose never shows it").</summary>
     public string ChanceWhy { get; set; } = "";

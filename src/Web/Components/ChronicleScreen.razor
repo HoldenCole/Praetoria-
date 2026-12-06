@@ -48,7 +48,10 @@
     };
     var more = new List<WindowHeader.Figure>();
     if (wars > 0) more.Add(new("war", wars.ToString(), "Wars declared", w.Wars.Count > 0 ? "ember" : "ivory", Tip: $"[war] Wars declared\n{(w.Wars.Count == 0 ? "None being fought now." : $"{w.Wars.Count} being fought now.")}"));
-    if (battles > 0) more.Add(new("crossed-sabres", battles.ToString(), "Battles", "ivory", Tip: $"[crossed-sabres] Battles\nYour house won {won} of the {battles} fought."));
+    // the Reach's battles, and the house's own as the Wars tab counts them: won, lost, drawn off (round 2, H-01: "the chronicle says '21 battles
+    // were fought, 6 of them its victories' while the Wars tab says '6 won, 0 lost'")
+    int lostB = w.Counter(FleetSystem.BattlesLostCounter), drewB = w.Counter(FleetSystem.BattlesDrewOffCounter), ownB = won + lostB + drewB;
+    if (battles > 0) more.Add(new("crossed-sabres", battles.ToString(), "Battles", "ivory", Tip: $"[crossed-sabres] Battles\n{Counted.Of(battles, "battle")} fought in the Reach. {(ownB == 0 ? "Your house fought none of them." : $"Your house fought {ownB}: {won} won, {lostB} lost{(drewB > 0 ? $", {drewB} drawn off" : "")}.")}"));
     if (fallen > 0) more.Add(new("flying-flag", fallen.ToString(), "Houses fallen", "ember", Tip: $"[flying-flag] Houses fallen\n{Counted.Houses(fallen)} {(fallen == 1 ? "has" : "have")} passed out of the rolls, and {Counted.Houses(standing)} still stand."));
     more.Add(new("candle-light", deaths.ToString(), deaths == 1 ? "Death" : "Deaths", "ivory", Tip: $"[candle-light] Deaths written\n{deaths} in the Reach, {ownDeaths} of them of your house."));
     figures.AddRange(more.Take(2));

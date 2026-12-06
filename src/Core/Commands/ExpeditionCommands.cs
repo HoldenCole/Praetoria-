@@ -144,6 +144,41 @@ public sealed class SendExpeditionCommand : ICommand
     }
 }
 
+/// <summary>Strike across the march (round 2, H-12; docs/BEYOND.md): a fleet of the house at a nation's door sails by the lanes at a host of
+/// the nation or a world of its near the march. The battle is fought there as any battle on the map, and its points go in the tally. The
+/// price is a move's.</summary>
+public sealed class StrikeAcrossCommand : ICommand
+{
+    private readonly string _fleetId, _nationId, _systemId; private readonly FleetRules _rules; private readonly NationCatalog _nations;
+    public StrikeAcrossCommand(string actorId, string fleetId, string nationId, string systemId, FleetRules rules, NationCatalog nations)
+    { ActorId = actorId; _fleetId = fleetId; _nationId = nationId; _systemId = systemId; _rules = rules; _nations = nations; }
+    public string ActorId { get; }
+    public string Describe() => $"strike across the march with {_fleetId} at {_systemId}";
+    public string Said(World w) => $"strike across the march at {w.Galaxy?.System(_systemId)?.Name ?? _systemId}";
+    public string? Refusal(CommandContext ctx)
+    {
+        var w = ctx.World; var actor = w.Char(ActorId); if (actor?.Alive != true) return "no one to give the order";
+        var d = _nations.Def(_nationId); var n = w.Nation(_nationId); if (d == null || n == null) return "no such nation";
+        if (!n.OnMap) return $"{d.Name} is not on the map: a fleet is sent against it as an expedition";
+        if (!n.AtWar || !NationSystem.Foe(w, n, actor.HouseId)) return $"your house is not at war with {d.Name}";
+        if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
+        if (!NationSystem.AtDoor(w, d, f)) return $"the fleet is not at the door: it strikes from the march at {string.Join(" or ", NationSystem.Marches(w, d).Select(m => w.Galaxy?.System(m)?.Name ?? m))}, or a lane from it";
+        if (NationSystem.StrikeTargets(w, n, d).All(t => t.SystemId != _systemId)) return "nothing of theirs to strike there";
+        return new MoveFleetCommand(ActorId, _fleetId, _systemId, _rules).Refusal(ctx);
+    }
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
+    public void Execute(CommandContext ctx)
+    {
+        var w = ctx.World; var d = _nations.Def(_nationId)!; var n = w.Nation(_nationId)!; var f = w.Fleets[_fleetId];
+        var target = NationSystem.StrikeTargets(w, n, d).First(t => t.SystemId == _systemId);
+        ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
+        FleetSystem.SetCourse(w, f, _systemId, _rules); f.Errand = $"to strike across the march at {target.Name}";
+        w.WorldCounters[NationSystem.StrikesCounter] = w.Counter(NationSystem.StrikesCounter) + 1;
+        string when = FleetSystem.ThereIn(w, f, _rules);
+        w.Log($"{f.Name} strikes across the march at {target.Name} ({target.What}){(when.Length > 0 ? $", there in {when}" : "")}.");
+    }
+}
+
 /// <summary>Call an expedition home before its season is done. Free: a signal, not a favour.</summary>
 public sealed class RecallExpeditionCommand : ICommand
 {

@@ -20,9 +20,58 @@ public sealed partial class NationSystem
         return r;
     }
 
+    /// <summary>The war's tally moves, and the move is written on its record where it happened (round 2, H-11: "the tally went from 0 to 3 to
+    /// 0 to 7 in one turn ... No world, battle or raid was named"). Every point of a war beyond goes through here or <see cref="TallyTo"/>,
+    /// so the change in a year is the sum of its named events.</summary>
+    public static void Tally(World w, Nation n, int reach, int nation, string what, string place, string by = "")
+    {
+        if (!n.AtWar || reach + nation == 0) return;
+        n.ScoreReach += reach; n.ScoreNation += nation;
+        Write(w, n, what, place, by, reach, nation);
+    }
+
+    /// <summary>The Reach's side of the tally is raised to a mark (their capital taken, an invasion beaten), and written with what it moved by.</summary>
+    public static void TallyTo(World w, Nation n, int reachAtLeast, string what, string place, string by = "")
+    {
+        if (!n.AtWar || n.ScoreReach >= reachAtLeast) return;
+        int moved = reachAtLeast - n.ScoreReach; n.ScoreReach = reachAtLeast;
+        Write(w, n, what, place, by, moved, 0);
+    }
+
+    private static void Write(World w, Nation n, string what, string place, string by, int reach, int nation)
+    {
+        var r = w.BeyondWars.LastOrDefault(x => x.NationId == n.Id && x.Ended == 0);
+        if (r == null) { r = new BeyondWar { NationId = n.Id, Name = n.Id, Since = n.WarSince }; w.BeyondWars.Add(r); }
+        r.Events.Add(new TallyEvent { Year = w.YearOfRecord, What = what, Place = place, By = by, Reach = reach, Nation = nation, ReachAfter = n.ScoreReach, NationAfter = n.ScoreNation });
+    }
+
+    /// <summary>One change of the tally in a line: "Raid on Cinderfall: 1 to them, 0 to 1"; "Battle at The Veil, won by House Voss: 2 to the Reach, 2 to 1".</summary>
+    public static string TallySays(World w, TallyEvent e, string viewer)
+    {
+        string Who(string id) => id.Length == 0 ? "" : id == viewer ? "your fleets" : w.House(id)?.Name ?? id;
+        string pts = e.Reach > 0 ? $"{e.Reach} to the Reach" : $"{e.Nation} to them";
+        string what = e.What switch
+        {
+            "battle" => e.Reach > 0 ? $"Battle at {e.Place}, won{(e.By.Length > 0 ? " by " + Who(e.By) : "")}" : $"Battle at {e.Place}, lost{(e.By.Length > 0 ? " by " + Who(e.By) : "")}",
+            "raid" => $"Raid on {e.Place}",
+            "sack" => $"{e.Place} sacked{(e.By.Length > 0 ? " by " + Who(e.By) : "")}",
+            "world" => e.Reach > 0 ? $"{e.Place} taken{(e.By.Length > 0 ? " by " + Who(e.By) : "")}" : $"{e.Place} taken by them",
+            "capital" => $"Their capital, {e.Place}, taken{(e.By.Length > 0 ? " by " + Who(e.By) : "")}",
+            "sweep" => $"{(e.By.Length > 0 ? Cap1(Who(e.By)) : "A fleet of the Reach")} swept their lanes unopposed",
+            "beaten" => $"The invasion beaten{(e.Place.Length > 0 ? ": " + e.Place : "")}",
+            _ => Cap1(e.What),
+        };
+        return $"{what}: {pts}, {e.ReachAfter} to {e.NationAfter}.";
+    }
+
+    /// <summary>What a war's tally did in a year, event by event, for the year in brief and the Beyond tab.</summary>
+    public static List<TallyEvent> TallyIn(World w, string nationId, int year) =>
+        (w.BeyondWars.LastOrDefault(x => x.NationId == nationId && x.Ended == 0) ?? w.BeyondWars.LastOrDefault(x => x.NationId == nationId))?.Events.Where(e => e.Year == year).ToList() ?? new();
+
     /// <summary>What the war stands at now, written on its record: whose it is, who moved it, the tally, and each house's battles.</summary>
     private static void Note(World w, Nation n, NationDef d, BeyondWar r)
     {
+        if (r.Name == r.NationId) r.Name = d.Name;
         if (n.WarOf.Length > 0) r.WarOf = n.WarOf;
         if (n.MovedBy.Length > 0) r.MovedBy = n.MovedBy;
         r.OnMap |= n.OnMap; r.ScoreReach = n.ScoreReach; r.ScoreNation = n.ScoreNation;
@@ -63,6 +112,7 @@ public sealed partial class NationSystem
     public static List<BeyondWar> RecordOf(World w, string houseId, Func<string, string>? nameOf = null)
     {
         var list = w.BeyondWars.Where(r => r.Of(houseId)).ToList();
+        if (nameOf != null) foreach (var r in list.Where(r => r.Name == r.NationId)) r.Name = nameOf(r.NationId);   // a record begun by a tally event, before its year turned
         foreach (var n in w.Nations.Where(n => n.AtWar && Foe(w, n, houseId) && !w.BeyondWars.Any(r => r.NationId == n.Id && r.Ended == 0)).OrderBy(n => n.Id, StringComparer.Ordinal))
             list.Add(new BeyondWar { NationId = n.Id, Name = nameOf?.Invoke(n.Id) ?? n.Id, Since = n.WarSince, WarOf = n.WarOf, MovedBy = n.MovedBy, OnMap = n.OnMap, ScoreReach = n.ScoreReach, ScoreNation = n.ScoreNation });
         return list.OrderBy(r => r.Ended == 0 ? 0 : 1).ThenByDescending(r => r.Ended).ThenByDescending(r => r.Since).ToList();

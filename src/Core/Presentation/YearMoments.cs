@@ -26,6 +26,9 @@ public sealed record Moment(string Kind, string Key, int Weight, string Kicker, 
     public string Why { get; init; } = "";
     /// <summary>The closing line, from the kind's pool (<see cref="MomentWords"/>), never the same twice in a game while the pool lasts.</summary>
     public string Close { get; init; } = "";
+    /// <summary>The pool the closing line is drawn from, where it is not the kind's own: a war won cheaply or dearly, the march on the
+    /// capital (round 2, H-16: "It was a costly one" for a war that cost 600 credits).</summary>
+    public string CloseFrom { get; init; } = "";
     /// <summary>Which moment of its kind this is in the game, from nought: it picks the painting and the closing line.</summary>
     public int Nth { get; init; }
     /// <summary>When it happened, for the order of the cards within one story (a war won before the war that follows it): the turn
@@ -303,13 +306,12 @@ public static partial class YearMoments
                 .Select(f => w.Char(f.AdmiralId)).FirstOrDefault(c => c is { Alive: true });
             var lead = admiral ?? (foe != null ? Economy.HeadOf(w, foe) : null);
             var gov = w.Char(h.GovernorId) is { Alive: true } g && g.HouseId == house.Id && g.Id != head.Id ? g : null;
-            int left = Math.Max(1, s.Required - s.Turns);
-            string falls = left == 1 ? "falls at the end of this year" : "falls in " + Counted.Years(left);
+            string clock = FleetSystem.ClockSays(w, h, s, house.Id);   // the one clock, with the storm that could cut it short and help on its way (round 2, H-06)
             var around = new List<MomentFace>(); if (gov != null) around.Add(new MomentFace(gov.Id, Join(Tie(w, head, gov), "governor of " + h.Name))); around.Add(new MomentFace(head.Id, "you"));
             list.Add(new Moment(Siege, "siege:" + h.Id, Besieged, "Under siege", $"{h.Name} is under siege",
-                $"The fleet of {foeName} lies over {h.Name}{(admiral != null ? ", under " + admiral.Name : "")}. Unless the sky is taken back, the world {falls}.", "To arms", "checked-shield",
+                $"The fleet of {foeName} lies over {h.Name}{(admiral != null ? ", under " + admiral.Name : "")}. {clock}", "To arms", "checked-shield",
                 Lead(lead, admiral != null ? "admiral of " + foeName : "head of " + foeName), around, s.BesiegerId,
-                h.Id, YearInBrief.War, "warn", $"{Cap(foeName)} laid siege to {h.Name}: unless the sky is taken back, the world {falls}.", "galaxy:" + h.SystemId));
+                h.Id, YearInBrief.War, "warn", $"{Cap(foeName)} laid siege to {h.Name}: {clock}", "galaxy:" + h.SystemId));
         }
     }
 

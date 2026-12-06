@@ -172,7 +172,7 @@ public class YearMomentsTests
         Assert.Equal($"{foe.Name} declares war", war.Title); Assert.Equal(foeHead.Id, war.Lead[0].Id); Assert.Equal(foe.Id, war.House);
         Assert.Contains("has declared war on your house, with ", war.Text); Assert.Equal("battle", war.Scene);
         var siege = Assert.Single(moments, x => x.Kind == YearMoments.Siege);
-        Assert.Equal($"{world.Name} is under siege", siege.Title); Assert.EndsWith("the world falls in 3 years.", siege.Text);
+        Assert.Equal($"{world.Name} is under siege", siege.Title); Assert.Contains($"{world.Name} falls for certain at the end of year {w.Turn + 2} (1 of 4 years spent), unless the sky is taken back.", siege.Text);   // the one clock (round 2, H-06)
         var rank = Assert.Single(moments, x => x.Kind == YearMoments.RankLost);
         Assert.StartsWith($"Your house held the rank of {Content.Titles.NameOf(rankWas, w.Era)} as the year opened", rank.Text);
         var suit = Assert.Single(moments, x => x.Kind == YearMoments.Suit);

@@ -96,6 +96,11 @@ public sealed class NpcAi
     /// at war with no campaign names the nearest enemy world; a head on the military track leads from the front when young and from the flag when
     /// a Commander or better.</summary>
     /// <summary>Order a fleet somewhere and keep the reason with it, so the house whose space it comes into can be told what it is there for.</summary>
+    /// <summary>A fleet held where it lies by a greater errand: laying a siege (round 2, H-06: a siege is not given up for a menace or a
+    /// strike elsewhere), or holding the capital's orbit for the Senate in a civil war (H-17).</summary>
+    public static bool Pinned(World w, Fleet f) =>
+        FleetSystem.Besieging(w, f) || (w.CivilWar != null && !f.Moving && f.Errand == CaesarSystem.MusterErrand && f.SystemId == w.Galaxy?.Capital);
+
     private static bool Sail(CommandExecutor executor, CommandContext ctx, Character head, Fleet f, string to, FleetRules rules, string errand)
     {
         if (FleetSystem.HoldsToFight(ctx.World, f)) return false;   // it stands with an enemy's fleet, and holds to fight at the year's end (round 1, D-10)
@@ -266,7 +271,16 @@ public sealed class NpcAi
                 bool truceHolds = FleetSystem.Truce(world, house.Id, playerHouse) != null && !FeudSystem.Between(world, house.Id, playerHouse) && disposition >= warAppetite - 30;
                 if (!atWar && !truceHolds && disposition < warAppetite && FleetSystem.StrengthOf(world, house.Id) > FleetSystem.StrengthOf(world, playerHouse) && !FleetSystem.Spent(world, playerHouse))   // nothing to take and no one to fight: no war (C13)
                 { if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx)) atWar = true; }
-                else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0) || FleetSystem.Beaten(world, house.Id)))   // beaten (no world, no hull): it sues at once (D-22)
+                // a rich house with no navy is a magnet for wars (round 2, H-20): on Hard, a house that does not like you and has the hulls
+                // covets the treasury of a house that keeps one and no navy to guard it, once in so many years
+                else if (!atWar && FleetSystem.Truce(world, house.Id, playerHouse) == null && disposition < FleetSystem.CovetFriend && world.Wars.All(x => !x.Involves(house.Id))
+                    && world.Turn - world.Counter(FleetSystem.CovetedKey) >= FleetSystem.CovetYears && FleetSystem.Coveted(world, house.Id, playerHouse))
+                {
+                    if (executor.TryExecute(new DeclareWarCommand(head.Id, playerHouse, rules), ctx))
+                    { atWar = true; world.WorldCounters[FleetSystem.CovetedKey] = world.Turn; world.WorldCounters["wars_of_covetousness"] = world.Counter("wars_of_covetousness") + 1; }
+                }
+                else if (atWar && (FleetSystem.StrengthOf(world, house.Id) * 2 < FleetSystem.StrengthOf(world, playerHouse) || (weary && ourWar!.Lead(house.Id) <= 0) || FleetSystem.Beaten(world, house.Id)
+                    || FleetSystem.Losing(world, ourWar!, house.Id)))   // beaten (no world, no hull): it sues at once (D-22); losing, it sues sooner (round 2, H-10)
                 { if (executor.TryExecute(new SueForPeaceCommand(head.Id, playerHouse, rules), ctx)) continue; }
                 else if (weary && ourWar!.Lead(house.Id) > 0)
                 { if (executor.TryExecute(new OfferTermsCommand(head.Id, playerHouse, rules), ctx)) continue; }
@@ -341,7 +355,7 @@ public sealed class NpcAi
             // menace: a hostile (or belligerent), rested house fleet moves on the player's seat
             if (seat != null && player != null && (atWar || disposition < -40 && world.Counter(FleetSystem.AskedOffKey(house.Id, playerHouse!)) <= world.Turn))
             {
-                var fleet = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat)
+                var fleet = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 80 && f.SystemId != seat && !Pinned(world, f))
                                                .OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (fleet != null && Sail(executor, ctx, head, fleet, seat, rules, atWar ? "to make war on your seat" : "to stand over your seat as a threat: its head thinks ill of you")) continue;
             }
@@ -351,7 +365,7 @@ public sealed class NpcAi
             var home = world.HoldingsOf(house.Id).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;
             if (enemy != null && home != null)
             {
-                var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 70 && f.Strength >= 2).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
+                var strike = world.Fleets.Values.Where(f => f.OwnerId == house.Id && !f.Moving && f.Readiness >= 70 && f.Strength >= 2 && !Pinned(world, f)).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).FirstOrDefault();
                 if (strike != null)
                 {
                     var theirSeat = world.HoldingsOf(enemy).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.SystemId;

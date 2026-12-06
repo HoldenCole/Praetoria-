@@ -519,10 +519,12 @@ internal static class Commands
             : new List<string> { o.Scenario };
         int turns = Math.Max(o.Turns, 40);
         Console.WriteLine($"=== SIMULATE — {Counted.Seeds(o.Seeds)} × {turns} turns, difficulty {o.Difficulty}, intensity {o.Intensity} ===\n");
-        Console.WriteLine($"{"scenario",-20} {"ended",5} {"gens",5} {"wars",5} {"battl",5} {"conq",5} {"throne",6} {"crises",6} {"births",6} {"plots",5} {"broke",5} {"events",6}");
+        Console.WriteLine($"{"scenario",-20} {"ended",5} {"gens",5} {"wars",5} {"battl",5} {"conq",5} {"throne",6} {"crises",6} {"births",6} {"plots",5} {"broke",5} {"events",6} {"len",5} {"lmax",5} {"onme",5}");
+        int allYears = 0, allEnded = 0, allOnMe = 0;
         foreach (var sid in scenarios)
         {
             int ended = 0, gens = 0, wars = 0, battles = 0, conquests = 0, thrones = 0, crises = 0, births = 0, plots = 0, broke = 0, events = 0;
+            int warYears = 0, warsEnded = 0, longest = 0, onMe = 0;   // the pace of a house war (round 2, H-10) and the wars that came to the player (H-20)
             for (int seed = 1; seed <= o.Seeds; seed++)
             {
                 var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), (ulong)seed);
@@ -539,11 +541,15 @@ internal static class Commands
                 wars += world.Counter(FleetSystem.WarsDeclaredCounter); battles += world.Counter(FleetSystem.BattlesCounter); conquests += world.History.Count(h => h.Text.Contains(" takes ") && h.Text.Contains(" from "));
                 thrones += world.Counter("thrones_taken"); crises += world.History.Count(h => h.Text.StartsWith("Crisis: ") && h.Text.Contains("breaks out"));
                 births += world.Counter("dynasty_births"); plots += world.Counter("assassinations_attempted"); broke += world.Counter("breakdowns");
+                foreach (var x in world.PastWars.Where(x => x.Ended > 0 && !World.Outsider(x.HouseA) && !World.Outsider(x.HouseB))) { int len = x.Ended - x.Since + 1; warYears += len; warsEnded++; longest = Math.Max(longest, len); }
+                if (world.Protagonist?.HouseId is { } me) onMe += world.PastWars.Concat(world.Wars).Count(x => x.HouseB == me);
             }
+            allYears += warYears; allEnded += warsEnded; allOnMe += onMe;
             int n = o.Seeds;
-            Console.WriteLine($"{sid,-20} {ended,5} {gens / (double)n,5:F1} {wars / (double)n,5:F1} {battles / (double)n,5:F1} {conquests / (double)n,5:F1} {thrones,6} {crises / (double)n,6:F1} {births / (double)n,6:F1} {plots / (double)n,5:F1} {broke / (double)n,5:F1} {events / (double)n,6:F0}");
+            Console.WriteLine($"{sid,-20} {ended,5} {gens / (double)n,5:F1} {wars / (double)n,5:F1} {battles / (double)n,5:F1} {conquests / (double)n,5:F1} {thrones,6} {crises / (double)n,6:F1} {births / (double)n,6:F1} {plots / (double)n,5:F1} {broke / (double)n,5:F1} {events / (double)n,6:F0} {(warsEnded == 0 ? 0 : warYears / (double)warsEnded),5:F1} {longest,5} {onMe / (double)n,5:F1}");
         }
-        Console.WriteLine("\n(ended = runs where the dynasty died; per-seed averages elsewhere; throne = total throne takes)");
+        Console.WriteLine($"\nHouse wars ended: {allEnded}, lasting {(allEnded == 0 ? 0 : allYears / (double)allEnded):F1} years on average; wars declared on the player: {allOnMe / (double)Math.Max(1, o.Seeds * scenarios.Count):F1} a game.");
+        Console.WriteLine("(ended = runs where the dynasty died; per-seed averages elsewhere; throne = total throne takes; len = the years a house war that ended lasted, lmax the longest; onme = wars declared on the player's house)");
         return 0;
     }
 

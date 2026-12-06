@@ -247,7 +247,7 @@
                                 <span class="mw-fig" title="@($"[build] Built\n{builtNames}")"><Icon Name="build" Tone="brass" Size="20" /><span class="mw-fv"><b>@planet.Buildings.Count</b><small>Built</small></span></span>
                             </div>
                             @if (Conquered(w, planet, sel.Ring) is { } taken) { <WarnStrip Icon="crossed-sabres" Lead="Conquered.">@Cap(taken.line).</WarnStrip> }
-                            @if (w.Sieges.TryGetValue(planet.Id, out var sg)) { <WarnStrip Icon="threat" Lead="Under siege.">@(w.House(sg.BesiegerId)?.Name) · @sg.Turns of @sg.Required years</WarnStrip> @if (sg.BesiegerId == playerHouse) { <SiegeWays HoldingId="@planet.Id" /> } }
+                            @if (w.Sieges.TryGetValue(planet.Id, out var sg)) { <WarnStrip Icon="threat" Lead="@($"Under siege by {w.House(sg.BesiegerId)?.Name ?? "an enemy"}.")" data-siege-clock="@sg.HoldingId">@FleetSystem.ClockSays(w, planet, sg, playerHouse)</WarnStrip> @if (sg.BesiegerId == playerHouse) { <SiegeWays HoldingId="@planet.Id" /> } }
                             @if (planet.InRebellion) { <WarnStrip Icon="threat" Lead="Rising.">In revolt for @Counted.Years(planet.Rebellion) · breaks away after @RegionSystem.SecessionTurns</WarnStrip> }
                             @if (gov != null)
                             {

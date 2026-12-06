@@ -282,6 +282,16 @@ public static partial class YearInBrief
         }
         // the war's year as one account: battles, hulls, worlds, the score and the cost (docs/MILITARY.md, "Commanding a navy")
         foreach (var (tone, text) in WarLedger.Brief(w, mine)) lines.Add(new BriefLine(War, tone, text, WarLedger.Target));
+        // the wars beyond, point by point: every change of the tally in the year, named, so the year's change is the sum of its lines
+        // (round 2, H-11: "a raid 'turns a point their way', but the tally went 0 to 2, and the brief had no line for it")
+        foreach (var n in w.Nations.Where(n => NationSystem.Foe(w, n, mine)).OrderBy(n => n.Id, StringComparer.Ordinal))
+        {
+            var evs = NationSystem.TallyIn(w, n.Id, year); if (evs.Count == 0) continue;
+            int toReach = evs.Sum(e => e.Reach), toThem = evs.Sum(e => e.Nation);
+            string name = content.Nations.Def(n.Id)?.Name ?? n.Id;
+            lines.Add(new BriefLine(War, toReach >= toThem ? "info" : "warn", $"The tally with {name} in the year: {toReach} to the Reach and {toThem} to them, {evs[^1].ReachAfter} to {evs[^1].NationAfter} at its end. "
+                + string.Join(" ", evs.Select(e => NationSystem.TallySays(w, e, mine))), "military:abroad", Part: Beyond));
+        }
         // a war declared in the year, on the house or by it: a war declared as the year turned is the year that ended's (War.SinceYear)
         foreach (var war in w.Wars.Concat(w.PastWars).Where(x => x.SinceYear == year && x.Involves(mine)).DistinctBy(x => (x.HouseA, x.HouseB, x.Since)))
         {

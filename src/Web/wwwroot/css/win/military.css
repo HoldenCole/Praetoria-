@@ -193,6 +193,39 @@
 .mil-tally .mt-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); margin-bottom: .4rem; }
 .mil-tally .mt-line b { font: 600 1.2rem/1 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
 .mil-tally .mt-note { margin-top: .4rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.mil-war .mf-row { margin: .4rem 0 0 3.0667rem; } .mil-fold .mf-row { margin: 0 var(--g-r) .2667rem calc(var(--g-l) + 1.2rem); }
+/* a war's page (round 2, H-01): its totals, then each year's events in order with the score after each */
+.war-page { padding: .6667rem var(--g-r) 1.0667rem var(--g-l); }
+.wp-bar { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .6667rem; }
+.wp-back .wp-flip { transform: rotate(180deg); margin-right: .2667rem; }
+.war-page .mw-score b { color: var(--ink); }
+.wp-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.6667rem, 1fr)); gap: .5333rem; margin: .8rem 0 .4rem; }
+.wp-fig { display: flex; flex-direction: column; gap: .2rem; padding: .5333rem .6667rem; background: rgba(0,0,0,.22); box-shadow: var(--sh-inset); border-top: 1px solid rgba(201,162,74,.28); min-width: 0; cursor: help; }
+.wp-fig small { font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
+.wp-fig b { font: 600 1.3333rem/1.1 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+.wp-fig em { font: 400 .8667rem/1.3 var(--f-ui); font-style: normal; color: var(--ink-dim); }
+.wp-fig.bad { border-top-color: rgba(236,108,76,.5); }
+.wp-year { margin-top: .9333rem; }
+.wp-yh { display: flex; align-items: baseline; gap: .6667rem; padding-bottom: .2667rem; border-bottom: 1px solid rgba(201,162,74,.3); }
+.wp-yh b { font: 600 1rem/1.2 var(--f-ui); color: var(--brass-hi); } .wp-yh span { font: 400 .8667rem/1.2 var(--f-ui); color: var(--ink-mute); }
+.wp-yh .wp-sc { margin-left: auto; }
+.wp-ev { display: grid; grid-template-columns: 6.6667rem minmax(0, 1fr) 3.4667rem; gap: .6667rem; align-items: baseline; padding: .4rem 0 .4rem .5333rem; border-bottom: 1px solid rgba(255,255,255,.045); font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.wp-ev.good { box-shadow: inset 2px 0 0 var(--good); } .wp-ev.warn { box-shadow: inset 2px 0 0 var(--warn); }
+.wp-kind { font: 600 .8333rem/1.5 var(--f-ui); letter-spacing: .04em; color: var(--ink); }
+.wp-sc { text-align: right; font: 600 .9333rem/1.4 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wp-cost { color: var(--ink-mute); } .wp-cost .wp-kind { color: var(--ink-dim); }
+@container mil (max-width: 40rem) { .wp-ev { grid-template-columns: minmax(0, 1fr) auto; } .wp-ev .wp-kind { grid-column: 1 / -1; } }
+/* a war beyond's tally, point by point (round 2, H-11) */
+.tally-fold { margin: .4rem 0 .2667rem; } .tally-fold .mw-year.good { color: var(--ink); } .tally-fold .mw-year.warn .yr { color: var(--warn); }
+/* the chair's box (round 2, H-13): what the tab promised against what is paid */
+.chair-box .cb-why, .chair-box .cb-say { display: block; }
+.chair-box .cb-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .4rem .8rem; margin: .4rem 0; }
+.chair-box .cb-terms > span { display: flex; flex-direction: column; gap: .1333rem; padding: .4rem .5333rem; background: rgba(0,0,0,.22); box-shadow: var(--sh-inset); }
+.chair-box .cb-terms small { font: 600 .8rem/1 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
+.chair-box .cb-terms b { font: 600 .9333rem/1.35 var(--f-ui); color: var(--ink); } .chair-box .cb-changed { font: 400 .8667rem/1.3 var(--f-ui); font-style: normal; color: var(--warn); }
+.chair-box .mn-orders, .mt-strike .mn-orders { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+/* strike across the march (round 2, H-12) */
+.mil-abroad .mt-strike { margin: .6667rem 0 .2667rem; }
 .mil-campaign { padding: .6667rem var(--g-r) .6667rem var(--g-l); }
 .mil-more { padding: .4rem var(--g-r) 0 var(--g-l); font: 400 .9333rem/1.3 var(--f-ui); color: var(--ink-dim); }
 
@@ -303,6 +336,9 @@
 .mc-head { display: flex; align-items: center; gap: .6rem; } .mc-head b { font: 600 1.0667rem/1.25 var(--f-ui); color: var(--ink); }
 .mc-sides { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3333rem .9333rem; margin: .6667rem 0; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
 .mc-sides .k { font: 600 .8rem/1.75 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); } .mc-sides b { color: var(--ink); }
+/* a side of the civil war as a row of shields, the names on the count's hover (round 2, H-17) */
+.mc-side { display: flex; flex-wrap: wrap; align-items: center; gap: .2667rem; min-width: 0; } .mc-side b[title] { cursor: help; margin-left: .2667rem; }
+.mc-shield { display: inline-flex; line-height: 0; }
 .mc-war .mc-acts { padding-left: 0; } .mc-war .mc-note { margin-left: 0; }
 .mc-recall { padding: .6667rem var(--g-r) 0 var(--g-l); }
 .mc-crew { display: grid; grid-template-columns: 3.0667rem minmax(0, 1fr) minmax(8rem, 12rem) auto; gap: .9333rem; align-items: center; padding: .5333rem var(--g-r) .5333rem var(--g-l); border-bottom: 1px solid rgba(255,255,255,.05); border-top: 0; }
@@ -344,6 +380,14 @@
 @container mil (max-width: 46rem) { .peace-terms { margin-left: 0; } .peace-term { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .pt-pays { grid-column: 1; } }
 /* the war beyond's terms as a small table on the tally's one scale (round 1, D-16) */
 .pt-terms { width: 100%; margin: .5333rem 0 0; font: 400 .9333rem/1.35 var(--f-ui); } .pt-terms th { text-align: left; } .pt-terms tr.now td { color: var(--good); } .pt-terms td b { color: var(--ink); }
+/* the Beyond tab's terms, and the block of the terms set when they sue, sit inside the window's gutters as the tally above them does
+   (round 2, H-22: "'/hen they sue', '00 credits'": they ran to the window's edge and were clipped there) */
+.mil-abroad .pt-terms { width: calc(100% - var(--g-l) - var(--g-r)); margin-left: var(--g-l); margin-right: var(--g-r); }
+.mil-abroad .pt-terms td:first-child { white-space: normal; }
+.mil-abroad .mt-terms { display: grid; gap: .4rem; min-width: 0; margin: .6667rem var(--g-r) .4rem var(--g-l); }
+.mil-abroad .mt-terms .mt-note { font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); overflow-wrap: anywhere; }
+.mil-abroad .mt-terms .ui-seg { flex-wrap: wrap; max-width: 100%; }
+.mil-abroad .mil-strip { margin-top: .6667rem; }
 /* a battle drawn off from with nothing lost: its own result, not a defeat (round 1, D-05) */
 .mil-battle.withdrew .mb-med { --rim: conic-gradient(from 210deg, #e8eef6, #5d6b7c, #c5d0dc, #2f3946, #e8eef6); }
 .mb-drew { list-style: none; margin-left: -1.2rem; font-style: italic; }

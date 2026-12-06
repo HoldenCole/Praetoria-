@@ -32,11 +32,58 @@ public static class WarLedger
     /// <summary>The accounts that are closed, oldest first.</summary>
     public static IEnumerable<WarYear> ClosedYears(War war) => war.Years.Where(y => y.Turn <= Closed(war) || war.Ended > 0);
 
-    /// <summary>A battle of the war (call before the score is moved): who won, and what each lost.</summary>
-    public static void Battle(World w, War war, string winner, int winnerLost, int loserLost)
+    /// <summary>A battle of the war: who won, and what each lost (sunk, scattered and taken as prizes, all told). With its record, it is
+    /// written on the war's page by place, with each side's hulls by name, the prizes apart from the sunk, and the score after it; the
+    /// <paramref name="points"/> it scores are moved here, after the year's account is opened.</summary>
+    public static WarEvent? Battle(World w, War war, string winner, int winnerLost, int loserLost, BattleRecord? rec = null, int points = 0)
     {
         var y = Year(w, war); y.Battles++;
         if (winner == war.HouseA) { y.WonA++; y.LostA += winnerLost; y.LostB += loserLost; } else { y.WonB++; y.LostB += winnerLost; y.LostA += loserLost; }
+        if (points > 0) war.AddScore(winner, points);
+        if (rec == null) return null;
+        string a = war.HouseA, b = war.HouseB;
+        var e = new WarEvent
+        {
+            Kind = "battle", Turn = y.Turn, Place = rec.Place, By = rec.AttackerId, Winner = winner, Chance = rec.AttackerChance(), Points = points,
+            LostA = rec.LostBy(a), LostB = rec.LostBy(b), SunkA = rec.SunkBy(a), SunkB = rec.SunkBy(b), ScatteredA = rec.ScatteredBy(a), ScatteredB = rec.ScatteredBy(b),
+            TakenA = rec.PrizesBy(a), TakenB = rec.PrizesBy(b), NamesA = rec.SunkNames(a), NamesB = rec.SunkNames(b), PrizeNamesA = rec.TakenNames(a), PrizeNamesB = rec.TakenNames(b),
+            ScoreA = war.ScoreA, ScoreB = war.ScoreB,
+        };
+        y.Events.Add(e);
+        return e;
+    }
+
+    /// <summary>A storm of a world in the war (round 2, H-02: "hulls lost in storms counted in the war's losses"): who stormed it, at what
+    /// chance, whether it carried, the hulls lost under the walls by name, and the manpower it took. A storm that carries is followed by the
+    /// world's fall (<see cref="Changed"/>), which moves the score.</summary>
+    public static WarEvent? Storm(World w, Holding h, string stormer, bool carried, int chance, List<string> lostNames, int lost, int manpower)
+    {
+        var war = w.Wars.FirstOrDefault(x => x.Between(stormer, h.OwnerId)); if (war == null) return null;
+        var y = Year(w, war); bool a = stormer == war.HouseA;
+        if (a) { y.StormsA++; if (carried) y.CarriedA++; y.StormLostA += lost; } else { y.StormsB++; if (carried) y.CarriedB++; y.StormLostB += lost; }
+        var e = new WarEvent { Kind = "storm", Turn = y.Turn, Place = h.Name, By = stormer, Carried = carried, Chance = chance, Manpower = manpower, ScoreA = war.ScoreA, ScoreB = war.ScoreB };
+        if (a) { e.LostA = lost; e.SunkA = lost; e.NamesA = lostNames.ToList(); } else { e.LostB = lost; e.SunkB = lost; e.NamesB = lostNames.ToList(); }
+        y.Events.Add(e);
+        return e;
+    }
+
+    /// <summary>A step of a siege between two houses at war, for the war's page: laid ("siege", its clock in the note), lifted, a purse refused,
+    /// or an order that could not be carried out (its reason in the note).</summary>
+    public static WarEvent? Siege(World w, Holding h, string besieger, string kind, string note = "", int credits = 0, int chance = -1)
+    {
+        var war = w.Wars.FirstOrDefault(x => x.Between(besieger, h.OwnerId)); if (war == null) return null;
+        var y = Year(w, war);
+        var e = new WarEvent { Kind = kind, Turn = y.Turn, Place = h.Name, By = besieger, Note = note, Credits = credits, Chance = chance, ScoreA = war.ScoreA, ScoreB = war.ScoreB };
+        y.Events.Add(e);
+        return e;
+    }
+
+    /// <summary>The world a house's head sits at: its seat if it has built one, else its most peopled world.</summary>
+    public static Holding? SeatOf(World w, string houseId)
+    {
+        var house = w.House(houseId); if (house == null) return null;
+        if (house.SeatGrade > 0 && w.Holding(house.SeatHoldingId) is { } s && s.OwnerId == houseId && s.IsPlanet) return s;
+        return w.HoldingsOf(houseId).Where(x => x.IsPlanet).OrderByDescending(x => x.Population).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault();
     }
 
     /// <summary>Somebody of another house commanded <paramref name="side"/>'s fleet by service in a battle of the war (docs/MILITARY.md, "A command by service").</summary>
@@ -54,12 +101,19 @@ public static class WarLedger
     }
 
     /// <summary>A world or a station changed hands between two houses at war (call when it has, before the score is moved): taken by
-    /// siege, or ceded at the peace. A peace made this year is still the war's: what it cedes is written into it.</summary>
-    public static void Changed(World w, Holding h, string from, string to, string how)
+    /// siege, or ceded at the peace. A peace made this year is still the war's: what it cedes is written into it.
+    /// <para><paramref name="seat"/>: it was the losing house's seat (<see cref="SeatOf"/>, read before it changed hands). The
+    /// <paramref name="points"/> it scores go to <paramref name="to"/>, moved here; <paramref name="way"/> says how a siege ended it
+    /// ("starved", "stormed", "bought"), for the war's page.</para></summary>
+    public static void Changed(World w, Holding h, string from, string to, string how, bool seat = false, int points = 0, string way = "")
     {
         var war = w.Wars.FirstOrDefault(x => x.Between(from, to)) ?? w.PastWars.LastOrDefault(x => x.Between(from, to) && x.Ended == w.Turn);
         if (war == null) return;
-        Year(w, war).Changed.Add(new WarChange { HoldingId = h.Id, Name = h.Name, FromId = from, ToId = to, How = how, World = h.IsPlanet, Seat = !w.HoldingsOf(from).Any() });
+        var y = Year(w, war);
+        bool last = h.IsPlanet && !w.HoldingsOf(from).Any(x => x.IsPlanet && x.Id != h.Id);
+        y.Changed.Add(new WarChange { HoldingId = h.Id, Name = h.Name, FromId = from, ToId = to, How = how, World = h.IsPlanet, Seat = seat && h.IsPlanet, Last = last });
+        if (points > 0 && w.Wars.Contains(war)) war.AddScore(to, points);
+        y.Events.Add(new WarEvent { Kind = how == "ceded" ? "ceded" : "fell", Turn = y.Turn, Place = h.Name, By = to, Winner = to, Points = points, Note = way, ScoreA = war.ScoreA, ScoreB = war.ScoreB });
     }
 
     /// <summary>A seat on a world (a province of it, docs/PROVINCES.md) passed from one house at war to the other: the house that
@@ -67,7 +121,9 @@ public static class WarLedger
     public static void Seat(World w, Holding h, string seat, string from, string to)
     {
         var war = w.Wars.FirstOrDefault(x => x.Between(from, to)); if (war == null) return;
-        Year(w, war).Changed.Add(new WarChange { HoldingId = h.Id, Name = seat, FromId = from, ToId = to, How = "taken", World = false });
+        var y = Year(w, war);
+        y.Changed.Add(new WarChange { HoldingId = h.Id, Name = seat, FromId = from, ToId = to, How = "taken", World = false });
+        y.Events.Add(new WarEvent { Kind = "seat", Turn = y.Turn, Place = seat, By = to, Winner = to, Note = h.Name, ScoreA = war.ScoreA, ScoreB = war.ScoreB });
     }
 
     /// <summary>What a house's fleets in commission cost it as the year turned, in credits (hundreds) and helium-3. A house in more
@@ -162,6 +218,7 @@ public static class WarLedger
         {
             t.Battles += y.Battles; t.WonA += y.WonA; t.WonB += y.WonB; t.LostA += y.LostA; t.LostB += y.LostB; t.TakenA += y.TakenA; t.TakenB += y.TakenB;
             t.CreditsA += y.CreditsA; t.CreditsB += y.CreditsB; t.FuelA += y.FuelA; t.FuelB += y.FuelB; t.Changed.AddRange(y.Changed);
+            t.StormsA += y.StormsA; t.StormsB += y.StormsB; t.CarriedA += y.CarriedA; t.CarriedB += y.CarriedB; t.StormLostA += y.StormLostA; t.StormLostB += y.StormLostB; t.Events.AddRange(y.Events);
             foreach (var id in y.ServedA) if (!t.ServedA.Contains(id)) t.ServedA.Add(id);
             foreach (var id in y.ServedB) if (!t.ServedB.Contains(id)) t.ServedB.Add(id);
         }
@@ -171,33 +228,71 @@ public static class WarLedger
     private static string BattlesSay(World w, War war, WarYear y, string a, bool mine)
     {
         int won = a == war.HouseA ? y.WonA : y.WonB, lost = y.Battles - won; string b = war.Other(a);
-        if (y.Battles == 0) return "no battle was fought";
-        if (mine) return y.Battles == 1 ? (won == 1 ? "one battle, and it was won" : "one battle, and it was lost") : $"{Words(y.Battles)} battles, {(won == y.Battles ? "all" : won == 0 ? "none" : Words(won))} won";
-        return y.Battles == 1 ? $"one battle, which {Nm(w, war, won == 1 ? a : b)} won" : $"{Words(y.Battles)} battles, {Nm(w, war, a)} winning {(won == 0 ? "none" : Words(won))} and {Nm(w, war, b)} {(lost == 0 ? "none" : Words(lost))}";
+        string storms = StormsSay(w, war, y, a, mine);
+        if (y.Battles == 0) return storms.Length > 0 ? "no battle was fought, " + storms : "no battle was fought";
+        string said = mine ? (y.Battles == 1 ? (won == 1 ? "one battle, and it was won" : "one battle, and it was lost") : $"{Words(y.Battles)} battles, {(won == y.Battles ? "all" : won == 0 ? "none" : Words(won))} won")
+            : y.Battles == 1 ? $"one battle, which {Nm(w, war, won == 1 ? a : b)} won" : $"{Words(y.Battles)} battles, {Nm(w, war, a)} winning {(won == 0 ? "none" : Words(won))} and {Nm(w, war, b)} {(lost == 0 ? "none" : Words(lost))}";
+        return storms.Length > 0 ? said + "; " + storms : said;
     }
 
+    /// <summary>The storms of the year, in a clause: "a storm of yours, thrown back", "two storms of theirs, one carried".</summary>
+    private static string StormsSay(World w, War war, WarYear y, string a, bool mine)
+    {
+        bool first = a == war.HouseA; int sa = first ? y.StormsA : y.StormsB, sb = first ? y.StormsB : y.StormsA, ca = first ? y.CarriedA : y.CarriedB, cb = first ? y.CarriedB : y.CarriedA;
+        string One(int n, int carried, string whose) => n == 1 ? $"a storm {whose}, {(carried == 1 ? "carried" : "thrown back")}" : $"{Words(n)} storms {whose}, {(carried == n ? "all carried" : carried == 0 ? "none carried" : Words(carried) + " carried")}";
+        var parts = new List<string>();
+        if (sa > 0) parts.Add(One(sa, ca, mine ? "of yours" : "by " + Nm(w, war, a)));
+        if (sb > 0) parts.Add(One(sb, cb, mine ? "of theirs" : "by " + Nm(w, war, war.Other(a))));
+        return string.Join(" and ", parts);
+    }
+
+    /// <summary>The hulls lost, each side's in one count with its parts beside it (round 2, H-01 to H-03): what the battles cost (the hulls
+    /// the other's prize crews took among them, never counted among the sunk) and what the storms cost under the walls.</summary>
     private static string HullsSay(World w, War war, WarYear y, string a, bool mine)
     {
-        bool first = a == war.HouseA; int la = first ? y.LostA : y.LostB, lb = first ? y.LostB : y.LostA, ta = first ? y.TakenA : y.TakenB, tb = first ? y.TakenB : y.TakenA; string b = war.Other(a);
-        string s = "";
-        if (la + lb > 0)
-            s = mine ? (la == 0 ? $"You lost no hull and sank {lb}." : lb == 0 ? $"You lost {Counted.Hulls(la)} and sank none." : $"You lost {Counted.Hulls(la)} and sank {lb}.")
-                     : $"{Nm(w, war, a)} lost {(la == 0 ? "no hull" : Counted.Hulls(la))} and {Nm(w, war, b)} {(lb == 0 ? "none" : lb.ToString())}.";
-        if (ta > 0) s += (s.Length > 0 ? " " : "") + (mine ? $"Your prize crews took {Counted.Hulls(ta)}." : $"The prize crews of {Nm(w, war, a)} took {Counted.Hulls(ta)}.");
-        if (tb > 0) s += (s.Length > 0 ? " " : "") + (mine ? $"Theirs took {Counted.Hulls(tb)} of yours." : $"The prize crews of {Nm(w, war, b)} took {Counted.Hulls(tb)}.");
-        return s;
+        bool first = a == war.HouseA; string b = war.Other(a);
+        int la = first ? y.AllLostA : y.AllLostB, lb = first ? y.AllLostB : y.AllLostA;
+        int stormA = first ? y.StormLostA : y.StormLostB, stormB = first ? y.StormLostB : y.StormLostA;
+        int takenByA = first ? y.TakenA : y.TakenB, takenByB = first ? y.TakenB : y.TakenA;   // hulls each side's prize crews took from the other
+        int sunkB = first ? y.SunkB : y.SunkA;
+        if (la + lb == 0) return "";
+        // the parts of a side's count: under the walls, and taken by the other's prize crews
+        string Parts(int storm, int taken, string whose)
+        {
+            var p = new List<string>();
+            if (storm > 0) p.Add($"{storm} under the walls");
+            if (taken > 0) p.Add($"{taken} taken by {whose} prize crews");
+            return p.Count == 0 ? "" : $" ({string.Join(", ", p)})";
+        }
+        if (mine)
+        {
+            string ours = la == 0 ? "You lost no hull" : $"You lost {Counted.Hulls(la)}{Parts(stormA, takenByB, "their")}";
+            if (takenByA == 0 && stormB == 0) return ours + (sunkB == 0 ? " and sank none." : $" and sank {sunkB}.");
+            var theirs = new List<string>();
+            if (sunkB > 0) theirs.Add($"sank {sunkB}");
+            if (takenByA > 0) theirs.Add($"took {Counted.Hulls(takenByA)} as {(takenByA == 1 ? "a prize" : "prizes")}");
+            string them = theirs.Count > 0 ? $" Of theirs you {string.Join(" and ", theirs)}." : "";
+            if (stormB > 0) them += $" Their storms cost them {Counted.Hulls(stormB)} under your walls.";
+            return ours + "." + them;
+        }
+        string an = Nm(w, war, a), bn = Nm(w, war, b);
+        return $"{an} lost {(la == 0 ? "no hull" : Counted.Hulls(la))}{Parts(stormA, takenByB, Counted.Whose(bn))} and {bn} {(lb == 0 ? "none" : lb.ToString())}{Parts(stormB, takenByA, Counted.Whose(an))}.";
     }
+
+    /// <summary>Whether a house holds a world now: "the last world it held" is said only of a house that holds none (round 2, H-18).</summary>
+    private static bool HoldsNone(World w, string houseId) => !w.HoldingsOf(houseId).Any(h => h.IsPlanet);
 
     private static string ChangesSay(World w, War war, WarYear y, string a, bool mine)
     {
         var parts = new List<string>();
         foreach (var c in y.Changed)
         {
-            string from = Nm(w, war, c.FromId), to = Nm(w, war, c.ToId);
-            if (!mine) { parts.Add((c.How == "ceded" ? $"{from} ceded {c.Name} to {to}." : $"{to} took {c.Name} from {from}.") + (c.Seat ? $" It was the last {from} held." : "")); continue; }
+            string from = Nm(w, war, c.FromId), to = Nm(w, war, c.ToId); bool last = c.Last && HoldsNone(w, c.FromId);
+            if (!mine) { parts.Add((c.How == "ceded" ? $"{from} ceded {c.Name} to {to}." : $"{to} took {c.Name} from {from}.") + (c.Seat ? $" It was {Counted.Whose(from)} seat." : "") + (last ? $" It was the last world {from} held." : "")); continue; }
             bool gained = c.ToId == a;
             parts.Add((c.How == "ceded" ? (gained ? $"{c.Name} was ceded to you." : $"{c.Name} was ceded to {to}.") : gained ? $"{c.Name} was taken." : $"{c.Name} was lost.")
-                + (c.Seat ? (gained ? $" It was the last {from} held." : " It was the last you held.") : ""));
+                + (c.Seat ? (gained ? $" It was {Counted.Whose(from)} seat." : " It was your seat.") : "")
+                + (last ? (gained ? $" It was the last world {from} held." : " It was the last world you held.") : ""));
         }
         return string.Join(" ", parts);
     }
@@ -269,10 +364,112 @@ public static class WarLedger
         {
             var y = war.Years.LastOrDefault(y => y.Turn == w.Turn && y.Turn <= Closed(war)); if (y == null) continue;
             bool first = houseId == war.HouseA; int won = first ? y.WonA : y.WonB, lost = y.Battles - won;
+            // a storm of ours thrown back is a loss of the year, one of theirs thrown back a win
+            won += (first ? y.CarriedA : y.CarriedB) + (first ? y.StormsB - y.CarriedB : y.StormsA - y.CarriedA);
+            lost += (first ? y.StormsA - y.CarriedA : y.StormsB - y.CarriedB) + (first ? y.CarriedB : y.CarriedA);
             bool gained = y.Changed.Any(c => c.ToId == houseId), gave = y.Changed.Any(c => c.FromId == houseId);
             list.Add((gave || lost > won ? "warn" : gained || won > lost ? "good" : "info", Say(w, war, y, houseId)));
         }
         return list;
+    }
+
+    /// <summary>A house's wars between houses added up from their ledgers (round 2, H-01): every screen that totals them reads this, the
+    /// Wars tab's lede and the Saga's Turning among them, so that no screen counts apart. Hulls lost are all told (sunk and scattered in
+    /// battle, taken by the other's prize crews, lost under the walls in storms), with the parts beside them.</summary>
+    public sealed record WarTotals(int Wars, int Standing, int WarsWon, int WarsLost, int Battles, int BattlesWon, int Storms, int StormsCarried,
+        int Lost, int LostTaken, int LostUnderWalls, int Sank, int Took, int WorldsTaken, int WorldsLost, int Credits, int Fuel)
+    {
+        public int BattlesLost => Battles - BattlesWon;
+        /// <summary>The house's hulls lost in battle that the other's prize crews did not take: sunk or scattered.</summary>
+        public int LostSunk => Lost - LostTaken - LostUnderWalls;
+    }
+
+    public static WarTotals Totals(World w, string houseId) => Totals(w, houseId, w.Wars.Concat(w.PastWars).Where(x => x.Involves(houseId)).Distinct().ToList());
+    /// <summary>One war added up for a house, as its page heads it.</summary>
+    public static WarTotals Of(World w, War war, string houseId) => Totals(w, houseId, new List<War> { war });
+
+    private static WarTotals Totals(World w, string houseId, List<War> wars)
+    {
+        int battles = 0, won = 0, storms = 0, carried = 0, lost = 0, lostTaken = 0, walls = 0, sank = 0, took = 0, worldsIn = 0, worldsOut = 0, credits = 0, fuel = 0;
+        foreach (var war in wars)
+        {
+            var t = Whole(war); bool a = war.HouseA == houseId;
+            battles += t.Battles; won += a ? t.WonA : t.WonB; storms += a ? t.StormsA : t.StormsB; carried += a ? t.CarriedA : t.CarriedB;
+            lost += a ? t.AllLostA : t.AllLostB; lostTaken += a ? t.TakenB : t.TakenA; walls += a ? t.StormLostA : t.StormLostB;
+            sank += a ? t.SunkB : t.SunkA; took += a ? t.TakenA : t.TakenB;
+            worldsIn += t.Changed.Count(c => c.World && c.ToId == houseId); worldsOut += t.Changed.Count(c => c.World && c.FromId == houseId);
+            credits += a ? t.CreditsA : t.CreditsB; fuel += a ? t.FuelA : t.FuelB;
+        }
+        var over = wars.Where(x => x.Ended > 0).ToList();
+        return new WarTotals(wars.Count, wars.Count - over.Count, over.Count(x => Outcome(x, houseId) > 0), over.Count(x => Outcome(x, houseId) < 0),
+            battles, won, storms, carried, lost, lostTaken, walls, sank, took, worldsIn, worldsOut, credits, fuel);
+    }
+
+    /// <summary>What a war cost a house against what it had (round 2, H-16: "It was a costly one" only above a share of the house's hulls
+    /// or wealth): 1, costly, when it lost a third of the hulls it had as the war was declared (two at least), or spent on its fleets a
+    /// quarter of what it held; −1, cheap, when it lost a hull at most and spent a tenth of what it held or less; else 0.</summary>
+    public static int Toll(World w, War war, string houseId)
+    {
+        var t = Whole(war); bool a = war.HouseA == houseId;
+        int lost = a ? t.AllLostA : t.AllLostB, credits = a ? t.CreditsA : t.CreditsB;
+        int had = a ? war.DeclaredHullsA : war.DeclaredHullsB; if (had < 0) had = FleetSystem.StrengthOf(w, houseId) + lost;
+        long wealth = Math.Max(1L, (w.House(houseId)?.Treasury.Credits ?? 0) + (long)credits);
+        if ((lost >= 2 && lost * 3 >= Math.Max(1, had)) || (credits >= 10 && credits * 4L >= wealth)) return 1;
+        return lost <= 1 && credits * 10L <= wealth ? -1 : 0;
+    }
+
+    /// <summary>The kind of a war's event as the page heads it.</summary>
+    public static string KindSays(WarEvent e) => e.Kind switch
+    {
+        "battle" => "Battle", "storm" => "Storm", "siege" => "Siege laid", "lifted" => "Siege lifted", "fell" => "World taken", "ceded" => "Ceded",
+        "seat" => "Seat taken", "bribe" => "Purse", "notmade" => "No storm", _ => e.Kind,
+    };
+
+    /// <summary>One event of a war in a line, for the war's page (round 2, H-01): where, what, what each side lost by name (the prizes named
+    /// apart from the sunk), what it cost. The score after it is shown beside it by the page.</summary>
+    public static string EventSays(World w, War war, WarEvent e, string viewer)
+    {
+        bool mine = war.Involves(viewer); string a = Side(war, viewer), b = war.Other(a); bool first = a == war.HouseA;
+        string Who(string id) => mine ? (id == a ? "you" : Nm(w, war, id)) : Nm(w, war, id);
+        string WhoCap(string id) => mine && id == a ? "You" : Nm(w, war, id);
+        string Named(List<string> names) => names.Count == 0 ? "" : ": " + SenateSystem.AndList(names.Where(n => n.Length > 0).Select(n => "the " + n).ToList());
+        string SideLost(bool sideA)
+        {
+            int lost = sideA ? e.LostA : e.LostB, sunk = sideA ? e.SunkA : e.SunkB, gone = sideA ? e.ScatteredA : e.ScatteredB, taken = sideA ? e.TakenB : e.TakenA;
+            var names = sideA ? e.NamesA : e.NamesB; var prizes = sideA ? e.PrizeNamesA : e.PrizeNamesB; string who = sideA == (a == war.HouseA) ? WhoCap(a) : WhoCap(b);
+            if (lost == 0) return $"{who} lost no hull.";
+            var parts = new List<string>();
+            if (sunk > 0) parts.Add($"{sunk} sunk{Named(names)}");
+            if (taken > 0) parts.Add($"{taken} taken as {(taken == 1 ? "a prize" : "prizes")}{Named(prizes)}");
+            if (gone > 0) parts.Add($"{gone} scattered");
+            return $"{who} lost {Counted.Hulls(lost)} ({string.Join("; ", parts)}).";
+        }
+        string chance = e.Chance >= 0 ? $" at {e.Chance} in 100" : "";
+        switch (e.Kind)
+        {
+            case "battle":
+            {
+                string loser = war.Other(e.Winner);
+                string res = mine ? (e.Winner == a ? "won" : "lost") : $"won by {Nm(w, war, e.Winner)}";
+                if (e.Points == 1) res += mine ? (loser == a ? ", you drawing off" : ", they drawing off") : $", {Nm(w, war, loser)} drawing off";
+                return $"Battle at {e.Place}, {Who(e.By)} attacking{chance}: {res}. {SideLost(first)} {SideLost(!first)}";
+            }
+            case "storm":
+            {
+                int lost = e.By == war.HouseA ? e.LostA : e.LostB; var names = (e.By == war.HouseA) ? e.NamesA : e.NamesB;
+                return $"{WhoCap(e.By)} stormed {e.Place}{chance}: {(e.Carried ? "carried" : "thrown back")}. "
+                    + (lost == 0 ? "No hull was lost under the walls." : $"{Counted.Hulls(lost)} lost under the walls{Named(names)}.")
+                    + (e.Manpower > 0 ? $" It took {e.Manpower} manpower." : "");
+            }
+            case "siege": return $"{WhoCap(e.By)} laid siege to {e.Place}." + (e.Note.Length > 0 ? " " + e.Note : "");
+            case "lifted": return $"The siege of {e.Place} was lifted." + (e.Note.Length > 0 ? " " + e.Note : "");
+            case "fell": return $"{e.Place} fell to {Who(e.By)}{(e.Note.Length > 0 ? $", {e.Note}" : "")}." + (e.Points > 0 ? $" {Counted.Signed(e.Points)} to {Who(e.By)}." : "");
+            case "ceded": return $"{e.Place} was ceded to {Who(e.By)} at the peace.";
+            case "seat": return $"The seat of {e.Place} on {e.Note} passed to {Who(e.By)}.";
+            case "bribe": return $"{WhoCap(e.By)} offered the governor of {e.Place} {Money.Credits(e.Credits)}{chance}: refused." + (e.Note.Length > 0 ? " " + e.Note : "");
+            case "notmade": return $"The storm of {e.Place} was not made: {e.Note}";
+            default: return e.Note.Length > 0 ? e.Note : e.Place;
+        }
     }
 
     /// <summary>Every war to show on the Military window: the house's own, standing first and then ended, newest first; and the same

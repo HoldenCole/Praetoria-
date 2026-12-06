@@ -1,0 +1,72 @@
+@using Praetoria.Core.Systems
+@inject GameClient G
+@* A war's page (round 2, H-01: "one page per war listing every battle, storm, siege, ship lost by name, prize taken, credit and helium spent,
+   and the score after each event"): opened from its row on the Wars tab. The totals at its head are the ledger's (WarLedger.Of), the same
+   the year in brief, the victory card and the Wars tab's lede read; under them each year of the war, its events in the order they
+   happened, each with the score after it, and what the year's keep of the fleets cost each side. Styles: .war-page in css/win/military.css. *@
+@{
+    var w = G.World!; string me = w.Protagonist!.HouseId; var war = War;
+    bool mine = war.Involves(me); string a = mine ? me : war.HouseA, b = war.Other(a); bool first = a == war.HouseA;
+    string Nm(string id) => w.House(id)?.Name ?? (id == war.HouseA && war.NameA.Length > 0 ? war.NameA : id == war.HouseB && war.NameB.Length > 0 ? war.NameB : id);
+    var t = WarLedger.Of(w, war, a); var them = WarLedger.Of(w, war, b); var oh = w.House(b);
+    int sa = war.Score(a), sb = war.Score(b);
+    string Parts(WarLedger.WarTotals x)
+    {
+        var p = new List<string>(); if (x.LostSunk > 0) p.Add($"{x.LostSunk} sunk or scattered"); if (x.LostTaken > 0) p.Add($"{x.LostTaken} taken as {(x.LostTaken == 1 ? "a prize" : "prizes")}"); if (x.LostUnderWalls > 0) p.Add($"{x.LostUnderWalls} under the walls");
+        return p.Count == 0 ? "none lost" : string.Join(", ", p);
+    }
+    string Cost(WarLedger.WarTotals x) => $"{(x.Credits > 0 ? Money.Credits(x.Credits) : "no credits")} and {(x.Fuel > 0 ? x.Fuel.ToString() : "no")} helium-3";
+    var years = war.Years.Where(y => y.Events.Count > 0 || y.Battles > 0 || y.Changed.Count > 0 || y.CreditsA + y.CreditsB + y.FuelA + y.FuelB > 0).ToList();
+}
+<div class="war-page" data-war-page="@Key">
+    <div class="wp-bar">
+        <button class="ui-link wp-back" data-war-back="1" @onclick="OnBack"><Icon Name="chev" Size="11" Class="flat wp-flip" />All wars</button>
+        @if (war.Ended == 0) { <span class="mil-st bad">standing</span> } else { <span class="mil-st">ended in year @war.EndedYear</span> }
+    </div>
+    <div class="mw-top">
+        <span class="mw-arms">@if (oh != null) { <Sigil HouseId="@oh.Id" Accent="@oh.AccentColor" Size="30" /> } else { <Icon Name="crossed-sabres" Tone="ivory" Size="24" /> }</span>
+        <b class="mw-say">@(war.Ended > 0 ? WarLedger.Over(w, war, me) : WarLedger.Standing(w, war, me))</b>
+        <span class="mw-score" title="@($"The war's score, {(mine ? "yours" : Nm(a))} first: a battle won is 2, drawn off from 1, a world taken 3")"><b>@sa : @sb</b><small>war score</small></span>
+    </div>
+    @* the war added up, each side: one count of hulls lost, its parts beside it *@
+    <div class="wp-totals" data-war-totals="@Key">
+        <span class="wp-fig" data-war-battles="@t.Battles" title="Battles fought in the war, and how many your side won"><small>Battles</small><b>@t.BattlesWon of @t.Battles</b><em>won@(t.Battles > 0 ? $", {t.BattlesLost} lost" : "")</em></span>
+        <span class="wp-fig" data-war-storms="@(t.Storms + them.Storms)" title="Storms of a world made in the war, each side's, and those carried"><small>Storms</small><b>@t.StormsCarried of @t.Storms</b><em>@(mine ? "yours" : Nm(a)) carried@(them.Storms > 0 ? $"; theirs {them.StormsCarried} of {them.Storms}" : "")</em></span>
+        <span class="wp-fig bad" data-war-lost="@t.Lost" title="@($"Every hull {(mine ? "your house" : Nm(a))} lost in the war: in battle, to the other's prize crews, and under the walls")"><small>@(mine ? "Your hulls lost" : $"{Nm(a)} lost")</small><b>@t.Lost</b><em>@Parts(t)</em></span>
+        <span class="wp-fig" data-war-theirs="@them.Lost" title="@($"Every hull {Nm(b)} lost in the war, the prizes taken from it named apart from the sunk")"><small>@(mine ? "Theirs lost" : $"{Nm(b)} lost")</small><b>@them.Lost</b><em>@Parts(them)</em></span>
+        <span class="wp-fig" data-war-worlds="@(t.WorldsTaken - t.WorldsLost)" title="Worlds that changed hands in the war, taken or ceded"><small>Worlds</small><b>@Counted.Signed(t.WorldsTaken - t.WorldsLost)</b><em>@t.WorldsTaken gained, @t.WorldsLost lost</em></span>
+        <span class="wp-fig" data-war-credits="@t.Credits" title="What each side's fleets in commission cost it while the war stood, in credits and helium-3"><small>Its cost</small><b>@Money.Show(t.Credits)</b><em>@(mine ? "yours" : Nm(a)): @Cost(t); theirs: @Cost(them)</em></span>
+    </div>
+    @if (years.Count == 0) { <div class="mw-year ui-mute">Nothing of it is written yet: its first account is kept as this year ends.</div> }
+    @foreach (var y in years)
+    {
+        int ca = first ? y.CreditsA : y.CreditsB, fa = first ? y.FuelA : y.FuelB, cb = first ? y.CreditsB : y.CreditsA, fb = first ? y.FuelB : y.FuelA;
+        <div class="wp-year" data-war-year="@y.Turn">
+            <div class="wp-yh"><b>Year @y.Year</b><span>@WarLedger.Nth(Math.Max(1, war.Years.IndexOf(y) + 1)) year of the war</span><span class="wp-sc" title="The score as the year's account closed">@(first ? y.CloseA : y.CloseB) : @(first ? y.CloseB : y.CloseA)</span></div>
+            @if (y.Events.Count == 0)
+            {
+                @* an account kept before the war's page listed its events: the year in a paragraph *@
+                <div class="wp-ev"><span class="wp-kind">The year</span><span class="wp-text">@WarLedger.Say(w, war, y, me, false)</span><span class="wp-sc"></span></div>
+            }
+            @foreach (var e in y.Events)
+            {
+                bool ours = e.Winner == a || (e.Kind == "storm" && e.By == a && e.Carried) || (e.Kind is "siege" && e.By == a);
+                bool bad = (e.Kind == "battle" && e.Winner == b) || (e.Kind is "fell" or "ceded" or "seat" && e.By == b) || (e.Kind == "storm" && e.By == a && !e.Carried) || (e.Kind == "storm" && e.By == b && e.Carried);
+                <div class="wp-ev @(mine && ours ? "good" : mine && bad ? "warn" : "")" data-war-event="@e.Kind">
+                    <span class="wp-kind">@WarLedger.KindSays(e)</span>
+                    <span class="wp-text">@WarLedger.EventSays(w, war, e, me)</span>
+                    <span class="wp-sc" title="The score after it">@(first ? e.ScoreA : e.ScoreB) : @(first ? e.ScoreB : e.ScoreA)</span>
+                </div>
+            }
+            @if (ca + fa + cb + fb > 0)
+            {
+                <div class="wp-ev wp-cost" data-war-cost="@y.Turn"><span class="wp-kind">The keep</span><span class="wp-text">@($"The fleets in commission cost {(mine ? "you" : Nm(a))} {(ca > 0 ? Money.Credits(ca) : "no credits")} and {(fa > 0 ? fa.ToString() : "no")} helium-3{((first ? y.SharedA : y.SharedB) ? ", the keep being shared between wars" : "")}; {Nm(b)} {(cb > 0 ? Money.Credits(cb) : "no credits")} and {(fb > 0 ? fb.ToString() : "no")} helium-3.")</span><span class="wp-sc"></span></div>
+            }
+        </div>
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public Praetoria.Core.State.War War { get; set; } = default!;
+    [Parameter] public string Key { get; set; } = "";
+    [Parameter] public EventCallback OnBack { get; set; }
+}

@@ -951,7 +951,7 @@ public class PlaythroughFixTests
         w.Wars.Clear(); fleets.DeclareWar(w, house.Id, foe.Id); fleets.DeclareWar(w, ally.Id, foe.Id);
         w.Fleets["mine"] = new Fleet { Id = "mine", Name = "Mine", OwnerId = house.Id, SystemId = target.SystemId, Strength = 6, ArrivedTurn = w.Turn };
         // an enemy's world says how it is taken, in the years this one would take
-        string how = fleets.HowToTake(w, target, house.Id); Assert.Contains(Praetoria.Core.Counted.Years(fleets.SiegeRequired(w, target)), how); Assert.Contains("Your fleet is over it", how);
+        string how = fleets.HowToTake(w, target, house.Id); Assert.Contains(Praetoria.Core.Counted.Years(fleets.SiegeRequired(w, target, house.Id)), how);   // the years for this besieger: a year less with twice the holder's hulls (round 2, H-10) Assert.Contains("Your fleet is over it", how);
         Assert.Equal("", fleets.HowToTake(w, w.HoldingsOf(house.Id).First(), house.Id));
         // and a fleet far from home says what its supply will do there
         string fed = fleets.SupplySays(w, w.Fleets["mine"], w.HoldingsOf(house.Id).First(x => x.IsPlanet).SystemId); Assert.Contains("in supply", fed);

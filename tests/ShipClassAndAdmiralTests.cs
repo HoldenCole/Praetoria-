@@ -158,6 +158,8 @@ public class ShipClassAndAdmiralTests
         Assert.Equal(Math.Min(w.House("vega")!.Treasury.Credits, 6 * content.Fleets.TributePerScore), fleets.Tribute(w, "vega", "corwin"));
         Assert.False(fleets.WouldAcceptPeace(w, "corwin", "vega"));              // ahead ≥5 and not weaker → refuses
         war.AddScore("vega", 6);
+        Assert.False(fleets.WouldAcceptPeace(w, "corwin", "vega"));             // level, but 2 hulls to 1: twice the other's refuses (round 2, H-21)
+        w.Fleets["fleet_vega"].Strength = 2;
         Assert.True(fleets.WouldAcceptPeace(w, "corwin", "vega"));
     }
 

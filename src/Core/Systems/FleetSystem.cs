@@ -89,6 +89,8 @@ public sealed partial class FleetSystem
     public const string BattlesCounter = "battles";
     public const string BattlesWonCounter = "battles_won";
     public const string BattlesLostCounter = "battles_lost";
+    /// <summary>Battles the player's side drew off from with nothing lost: neither won nor lost (round 2, H-01).</summary>
+    public const string BattlesDrewOffCounter = "battles_drew_off";
     public const string ConquestsCounter = "conquests";
     public const string BattleFoughtFlag = "battle_fought";
     /// <summary>One-turn flags of the military depth (docs/MILITARY.md), cleared at the top of <see cref="Tick"/>.</summary>
@@ -468,13 +470,21 @@ public sealed partial class FleetSystem
         foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith("campaign_until:")).OrderBy(k => k, StringComparer.Ordinal).ToList())   // by name: a dictionary that has had removals does not enumerate as a reloaded one does
         {
             string houseId = key["campaign_until:".Length..];
-            // a campaign ends with its term, or with the war it was for: a house at war with nobody is not on campaign (docs/PLAYTHROUGH.md, fleets)
-            bool atPeace = !w.EnemiesOf(houseId).Any();   // (a nation the Reach fights on the map is among a house's enemies)
-            if (w.WorldCounters[key] > w.Turn && !atPeace) continue;
+            // a campaign ends with its term, or with the war it was for: a house at war with nobody is not on campaign (docs/PLAYTHROUGH.md, fleets),
+            // nor one whose object is held by a house or nation it is no longer at war with (round 2, H-14: "the campaign on The Long Grass is
+            // still listed with '5 years more' after the Vashti war ended", the house being at war with another)
+            var enemies = w.EnemiesOf(houseId).ToHashSet();   // (a nation the Reach fights on the map is among a house's enemies)
+            string? target = w.WorldFlags.FirstOrDefault(f => f.StartsWith(CampaignPrefix(houseId)))?[CampaignPrefix(houseId).Length..];
+            string? holder = target != null ? w.PlanetHolder(target) : null;
+            bool atPeace = enemies.Count == 0, itsWarOver = !atPeace && holder != null && holder != houseId && !enemies.Contains(holder);
+            if (w.WorldCounters[key] > w.Turn && !atPeace && !itsWarOver) continue;
             foreach (var f in w.WorldFlags.Where(f => f.StartsWith(CampaignPrefix(houseId))).ToList()) w.WorldFlags.Remove(f);
             w.WorldCounters.Remove(key);
             if (houseId == mine) { w.WorldFlags.Add("campaign_over"); w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
-            w.Log(atPeace ? $"The war is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
+            string place = target != null ? w.Galaxy?.System(target)?.Name ?? target : "", foe = holder != null ? w.House(holder)?.Name ?? holder : "";
+            w.Log(atPeace || itsWarOver ? $"The war{(itsWarOver && foe.Length > 0 ? " with " + foe : "")} is over, and with it the campaign of {w.House(houseId)?.Name ?? houseId}{(place.Length > 0 ? " on " + place : "")}; its fleets are recalled to their stations." : $"The campaign of {w.House(houseId)?.Name ?? houseId} is over; its fleets are recalled to their stations.");
+            if (houseId == mine && (atPeace || itsWarOver))
+                w.Tell("info", $"The war{(foe.Length > 0 ? " with " + foe : "")} is over, and with it your campaign{(place.Length > 0 ? " on " + place : "")}: its supply ends, and its fleets are recalled to their stations.", "military", holder ?? "");
         }
         foreach (var f in new[] { "campaign_open" }) w.WorldFlags.Remove(f);
         if (mine != null && CampaignTarget(w, mine) != null) w.WorldFlags.Add("campaign_open");
@@ -1044,7 +1054,9 @@ public sealed partial class FleetSystem
         if (b == w.Protagonist?.HouseId)
         {
             var theirHead = w.House(a) is { } ah ? Economy.HeadOf(w, ah) : null; int regard = theirHead != null ? w.GetRelationship(theirHead.Id, w.ProtagonistId)?.Disposition ?? 0 : 0;
-            string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})" : StrengthOf(w, a) > StrengthOf(w, b) * 2 ? "it has the hulls and you have not" : "it wants what you hold";
+            string why = FeudSystem.Between(w, a, b) ? "there is blood between the houses" : regard <= -20 ? $"{theirHead?.Name} thinks ill of you ({Counted.Figure(regard)})"
+                : Coveted(w, a, b) ? $"your treasury is rich and your navy small ({Money.Credits(w.House(b)?.Treasury.Credits ?? 0)} against {Counted.Hulls(StrengthOf(w, b))}): it wants what you hold"   // round 2, H-20
+                : StrengthOf(w, a) > StrengthOf(w, b) * 2 ? "it has the hulls and you have not" : "it wants what you hold";
             w.Tell("warn", $"{w.House(a)?.Name ?? a} has declared war on your house: {Counted.Hulls(StrengthOf(w, a))} to your {StrengthOf(w, b)} as it declares. Why: {why}.{PeaceBrokenSays(w, w.Wars[^1])}", "military", a);
             w.Wars[^1].Why = why; w.WorldFlags.Add(DeclaredOnMeFlag); w.WorldCounters["mark:" + DeclaredOnMeFlag] = w.Turn;   // and a report comes of it while it is news
             if (w.Wars[^1].BrokeTruce > 0) w.Wars[^1].BrokeTruceWhy = why;
@@ -1055,6 +1067,10 @@ public sealed partial class FleetSystem
     public const int CessionLead = 10;   // the side this far behind cedes a world at the peace
 
     public void MakePeace(World w, string a, string b) => MakePeace(w, a, b, terms: true);
+    /// <summary>End a war, as <see cref="MakePeace(World, string, string, bool)"/>, with how it ended as the war's account says it (the
+    /// march on the capital ends its wars in its own words).</summary>
+    public void MakePeace(World w, string a, string b, bool terms, string how) { _how = how; try { MakePeace(w, a, b, terms); } finally { _how = ""; } }
+    private string _how = "";
 
     /// <summary>End a war. With <paramref name="terms"/>, the house behind by <see cref="CessionLead"/> or more cedes its least peopled
     /// world (never the capital) to the winner: wars have prizes (GAP §7).</summary>
@@ -1076,7 +1092,7 @@ public sealed partial class FleetSystem
             {
                 string winner = loser == a ? b : a;
                 var ceded = w.HoldingsOf(loser).Where(h => h.IsPlanet && !(w.Galaxy is { Capital.Length: > 0 } g && g.Capital == h.SystemId)).OrderBy(h => h.Population).ThenBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault();
-                if (ceded != null && w.HoldingsOf(loser).Count(h => h.IsPlanet) > 1) CedeWorld(w, ceded, loser, winner);
+                if (ceded != null && w.HoldingsOf(loser).Count(h => h.IsPlanet) > 1) { CedeWorld(w, ceded, loser, winner); war.Terms = HousePeace.Cede; war.TermsBy = winner; }
             }
         }
         foreach (var s in w.Sieges.Values.Where(s => (war.Involves(s.BesiegerId)) && war.Involves(w.Holding(s.HoldingId)?.OwnerId ?? "")).ToList()) w.Sieges.Remove(s.HoldingId);
@@ -1086,17 +1102,18 @@ public sealed partial class FleetSystem
         w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} make peace.");
         if (w.Protagonist?.HouseId is { } mine && war.Involves(mine)) { w.WorldFlags.Add(OurPeaceFlag); w.WorldCounters["mark:" + OurPeaceFlag] = w.Turn; }   // news for the year, for the reports of the peace (docs/events/war.md)
         FreeCompanySystem.Released(w);   // a free company hired for the war leaves at its peace, as the hire box says (round 1, J-11)
-        WarLedger.Finish(w, war, "peace was made");
+        WarLedger.Finish(w, war, _how.Length > 0 ? _how : "peace was made");
     }
 
     /// <summary>A world changes hands at a peace: its new house's head governs it, and its people take it badly for a while.</summary>
     public void CedeWorld(World w, Holding ceded, string loser, string winner)
     {
+        bool seat = WarLedger.SeatOf(w, loser)?.Id == ceded.Id;   // read before it changes hands (round 2, H-18)
         ceded.FormerOwnerId = loser; ceded.OwnerId = winner; ceded.Unrest = Math.Min(100, ceded.Unrest + 10);
         var newGov = Economy.HeadOf(w, w.House(winner)!); if (newGov != null) ceded.GovernorId = newGov.Id;
         w.WorldCounters["cessions"] = w.Counter("cessions") + 1;
         var player = w.Protagonist?.HouseId; if (winner == player) w.WorldFlags.Add("won_a_world"); if (loser == player) w.WorldFlags.Add("ceded_a_world");
-        WarLedger.Changed(w, ceded, loser, winner, "ceded");
+        WarLedger.Changed(w, ceded, loser, winner, "ceded", seat);
         w.Log($"By the terms of the peace, {w.House(loser)?.Name ?? loser} cedes {ceded.Name} to {w.House(winner)?.Name ?? winner}.");
         // a world that changes hands is news to the house that gains or loses it
         if (winner == player) w.Tell("good", $"By the terms of the peace {w.House(loser)?.Name ?? loser} cedes {ceded.Name} to you. You govern it yourself until you name another, and its people take the change badly for a while.", "galaxy:" + ceded.SystemId, ceded.Id);
@@ -1113,13 +1130,26 @@ public sealed partial class FleetSystem
     }
 
     /// <summary>Would NPC house <paramref name="houseId"/> accept peace from <paramref name="from"/>? Not while it smells
-    /// victory — ahead on war score, or hulls past the refusal ratio. (A war worn past the weariness threshold changes what the side
-    /// ahead will take, not this: it takes a peace that pays it, <see cref="HousePeace.Terms"/>.)</summary>
+    /// victory: ahead on war score, or hulls at the refusal ratio or past it: a house with twice the other's hulls does not take a white
+    /// peace at once (round 2, H-21: "accepted at once although they had 4 hulls to my 2"; the ratio was read as "more than twice").
+    /// (A war worn past the weariness threshold changes what the side ahead will take, not this: it takes a peace that pays it,
+    /// <see cref="HousePeace.Terms"/>.)</summary>
     public bool WouldAcceptPeace(World w, string houseId, string from)
     {
         var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from));
         if (war != null && war.Lead(houseId) >= 5 && StrengthOf(w, houseId) >= StrengthOf(w, from)) return false;
-        return StrengthOf(w, houseId) <= Math.Max(1, StrengthOf(w, from)) * _rules.PeaceRefusalRatio;
+        return StrengthOf(w, houseId) < Math.Max(1, StrengthOf(w, from)) * _rules.PeaceRefusalRatio;
+    }
+
+    /// <summary>Why NPC house <paramref name="houseId"/> will not hear of peace from <paramref name="from"/> (round 2, H-21), or "" when it
+    /// would: "4 hulls to your 2, twice yours" or "ahead by 6, with the stronger fleet".</summary>
+    public string DeafWhy(World w, string houseId, string from)
+    {
+        if (WouldAcceptPeace(w, houseId, from)) return "";
+        var war = w.Wars.FirstOrDefault(x => x.Between(houseId, from)); int theirs = StrengthOf(w, houseId), mine = StrengthOf(w, from), lead = war?.Lead(houseId) ?? 0;
+        bool past = theirs >= Math.Max(1, mine) * _rules.PeaceRefusalRatio;
+        string ratio = _rules.PeaceRefusalRatio == 2.0 ? "twice" : _rules.PeaceRefusalRatio.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " times";
+        return past ? $"{Counted.Hulls(theirs)} to your {mine}, {ratio} yours or more{(lead > 0 ? ", and ahead by " + lead : "")}" : $"ahead by {lead}, with {Counted.Hulls(theirs)} to your {mine}";
     }
 
     public static void RefreshWarFlags(World w)
@@ -1428,10 +1458,22 @@ public sealed partial class FleetSystem
 
     // ---------------- siege & conquest ----------------
 
-    /// <summary>Turns a blockade needs to take a holding: the base plus two per point of its defense.</summary>
-    public int SiegeRequired(World w, Holding h) =>
-        _rules.SiegeTurns + (int)Math.Ceiling(2 * ((_catalog.Spec(h.Specialization)?.Defense ?? 0) + h.Buildings.Sum(b => _catalog.Building(b)?.Defense ?? 0)
-            + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Defense(w, _catalog, h.SystemId) : 0) + (h.IsPlanet && h.Provinces.Count > 0 ? ProvinceSystem.Defense(_catalog, h) : 0)));
+    /// <summary>The most years a siege takes of a world with no works of defence (no building, system work or province that adds to its
+    /// walls): what its kind adds is capped here, so that a house war for one world ends in two to four years when one side commits
+    /// (round 2, H-10). A besieger with <see cref="SiegeOutnumber"/> times the holder's hulls takes a year off, never under
+    /// <see cref="SiegeFloor"/>.</summary>
+    public const int SiegeBareCap = 3, SiegeOutnumber = 2, SiegeFloor = 2;
+
+    /// <summary>Turns a blockade needs to take a holding: the base plus two per point of its defence; for a world with no works, never over
+    /// <see cref="SiegeBareCap"/>; a year less for a besieger <see cref="SiegeOutnumber"/> times as strong as the holder.</summary>
+    public int SiegeRequired(World w, Holding h, string? besieger = null)
+    {
+        double works = h.Buildings.Sum(b => _catalog.Building(b)?.Defense ?? 0) + (h.IsPlanet && SystemWorks.Any(w) ? SystemWorks.Defense(w, _catalog, h.SystemId) : 0) + (h.IsPlanet && h.Provinces.Count > 0 ? ProvinceSystem.Defense(_catalog, h) : 0);
+        int years = _rules.SiegeTurns + (int)Math.Ceiling(2 * ((_catalog.Spec(h.Specialization)?.Defense ?? 0) + works));
+        if (works <= 0) years = Math.Min(years, Math.Max(_rules.SiegeTurns, SiegeBareCap));
+        if (besieger != null && w.OfTheReach(besieger) && w.OfTheReach(h.OwnerId) && StrengthOf(w, besieger) >= SiegeOutnumber * Math.Max(1, StrengthOf(w, h.OwnerId))) years = Math.Max(Math.Min(years, SiegeFloor), years - 1);
+        return years;
+    }
 
     /// <summary>What a year at drill costs a fleet's house in manpower.</summary>
     public int DrillCost(Fleet f) => Math.Max(1, (f.Strength + _rules.DrillHullsPerManpower - 1) / Math.Max(1, _rules.DrillHullsPerManpower));
@@ -1469,7 +1511,7 @@ public sealed partial class FleetSystem
     public string HowToTake(World w, Holding h, string attacker)
     {
         if (h.OwnerId == attacker || !w.AtWar(attacker, h.OwnerId) || w.Foreign(h.OwnerId) || h.SystemId.Length == 0) return "";
-        string them = w.House(h.OwnerId)?.Name ?? h.OwnerId; int years = SiegeRequired(w, h);
+        string them = w.House(h.OwnerId)?.Name ?? h.OwnerId; int years = SiegeRequired(w, h, attacker);
         bool theirs = StrengthAt(w, h.OwnerId, h.SystemId) > 0, mine = StrengthAt(w, attacker, h.SystemId) > 0;
         string now = w.Sieges.TryGetValue(h.Id, out var s) ? (s.BesiegerId == attacker ? $"Your siege stands at {s.Turns} of {s.Required} years." : $"{w.House(s.BesiegerId)?.Name ?? s.BesiegerId} is besieging it ({s.Turns} of {s.Required}): while its fleet stays, the siege and the world are its.")
             : theirs ? $"A fleet of {them}'s is over it now: it must be beaten or drawn off first." : mine ? "Your fleet is over it: the siege begins when the year turns." : "No fleet of yours is there.";
@@ -1498,44 +1540,92 @@ public sealed partial class FleetSystem
 
         foreach (var h in w.Holdings.Values.Where(h => h.SystemId != "").OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
         {
-            if (BattleAt(w, h.SystemId) != null) continue;   // a battle is joined in the sky over it: no siege moves until it is fought
-            var besieger = StrengthAt(w, h.OwnerId, h.SystemId) > 0 ? null : Besieger(w, h);
-            if (besieger == null)
+            if (BattleAt(w, h.SystemId) != null)
             {
-                if (w.Sieges.TryGetValue(h.Id, out var lifted)) { VentureSystem.SiegeLifted(w, lifted); w.Sieges.Remove(h.Id); w.Log($"The blockade of {h.Name} is lifted."); }   // what it cost is written down for the peace
+                // a battle is joined in the sky over it: the siege's year waits on it, and is counted when it is fought (round 2, H-09: "I
+                // ordered a storm ... Nothing happened, no line was written, and the clock stood at 1 of 4 years for a second year")
+                if (w.Sieges.TryGetValue(h.Id, out var waits))
+                {
+                    w.WorldCounters[SiegeWaitsKey(h.Id)] = w.Turn;
+                    if (waits.BesiegerId == player || h.OwnerId == player)
+                        w.Tell("info", $"The siege of {h.Name} waits on the battle joined over it: its year is counted{(waits.BesiegerId == player && waits.Way is Storm or Bribe ? ", and the " + (waits.Way == Storm ? "storm" : "purse") + " you ordered tried," : "")} once the battle is fought.", "galaxy:" + h.SystemId, h.Id);
+                }
                 continue;
             }
-            // a house that raids a nation sacks its world and goes home (docs/BEYOND.md, "Whose war"): a season's work, and not again for years
-            bool sack = NationSystem.Sacks(w, h, besieger);
-            if (sack && NationSystem.Sacked(w, h)) { w.Sieges.Remove(h.Id); continue; }
-            if (w.Sieges.TryGetValue(h.Id, out var left) && left.BesiegerId != besieger && !sack)
-            {
-                // the house that pressed it has gone, and another at war with the holder is still in the sky: the walls are no
-                // stronger for the change of flag, so the years already spent stand (docs/PLAYTHROUGH.md: an ally's fleet took a siege over and its years were lost)
-                string was = w.House(left.BesiegerId)?.Name ?? left.BesiegerId, now = w.House(besieger)?.Name ?? besieger;
-                left.BesiegerId = besieger; left.Way = ""; left.OrderedChance = 0; left.LastStormTurn = 0; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
-                if (besieger == player) w.Tell("good", $"{was} has left the siege of {h.Name}. It is yours now, with {left.Turns} of {left.Required} years already spent.", "galaxy:" + h.SystemId, h.Id);
-            }
-            if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
-            {
-                siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
-                w.Sieges[h.Id] = siege;
-                w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
-            }
-            siege.Turns += 1;
-            if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) continue;   // storm, starve or bribe (FleetSystem.Siege.cs)
-
-            w.Sieges.Remove(h.Id);
-            if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player);
+            ConquestStep(w, h, player);
         }
         RefreshSiegeFlag(w);
         EndBeatenWars(w);     // a house left with no world and no hull sues at once (round 1, D-22)
+        EndLostWars(w);       // and one that has had enough of a war it is losing (round 2, H-10)
         WarLedger.Close(w);   // the year's fighting is done: each war's account for the year is closed (docs/MILITARY.md, "Commanding a navy")
     }
 
-    private void Conquer(World w, Holding h, string conqueror, string? player)
+    public static string SiegeWaitsKey(string holdingId) => "siege_waits:" + holdingId;
+
+    /// <summary>A battle joined over a besieged world has been fought: the siege's year that waited on it is counted now, and what was
+    /// ordered for it tried (round 2, H-09).</summary>
+    public void SiegesAfterBattle(World w, string systemId)
+    {
+        var player = w.Protagonist?.HouseId; bool any = false;
+        foreach (var h in w.Holdings.Values.Where(h => h.SystemId == systemId).OrderBy(h => h.Id, StringComparer.Ordinal).ToList())
+        {
+            if (!w.WorldCounters.TryGetValue(SiegeWaitsKey(h.Id), out var t)) continue;
+            w.WorldCounters.Remove(SiegeWaitsKey(h.Id));
+            if (t != w.Turn || BattleAt(w, systemId) != null) continue;
+            ConquestStep(w, h, player); any = true;
+        }
+        if (any) { RefreshSiegeFlag(w); EndBeatenWars(w); }
+    }
+
+    /// <summary>One world's siege for the year: laid, pressed, lifted or ended in its fall.</summary>
+    private void ConquestStep(World w, Holding h, string? player)
+    {
+        var besieger = StrengthAt(w, h.OwnerId, h.SystemId) > 0 ? null : Besieger(w, h);
+        if (besieger == null)
+        {
+            if (w.Sieges.TryGetValue(h.Id, out var lifted))
+            {
+                VentureSystem.SiegeLifted(w, lifted); w.Sieges.Remove(h.Id); w.Log($"The blockade of {h.Name} is lifted.");   // what it cost is written down for the peace
+                w.WorldCounters[BrokenKey(h.Id)] = w.Turn;   // if it is laid again soon, its clock begins again, and is said to (round 2, H-06)
+                bool held = StrengthAt(w, h.OwnerId, h.SystemId) > 0;
+                string why = held ? $"a fleet of {w.House(h.OwnerId)?.Name ?? h.OwnerId}'s holds the sky over it" : $"no fleet of {w.House(lifted.BesiegerId)?.Name ?? lifted.BesiegerId}'s is over it";
+                WarLedger.Siege(w, h, lifted.BesiegerId, "lifted", Cap(why) + $", at {lifted.Turns} of {Counted.Years(lifted.Required)}.");
+                // the house that laid it is told, with what it had ordered that was not tried (round 2, H-09)
+                if (lifted.BesiegerId == player) w.Tell("warn", $"The siege of {h.Name} is lifted: {(held ? why : "no fleet of yours is over it")}. Its {lifted.Turns} of {Counted.Years(lifted.Required)} are lost{(lifted.Way is Storm or Bribe ? $", and the {(lifted.Way == Storm ? "storm" : "purse")} you ordered was not tried" : "")}.", "galaxy:" + h.SystemId, h.Id);
+                else if (h.OwnerId == player) w.Tell("good", $"The siege of {h.Name} is lifted: {why}.", "galaxy:" + h.SystemId, h.Id);
+            }
+            return;
+        }
+        // a house that raids a nation sacks its world and goes home (docs/BEYOND.md, "Whose war"): a season's work, and not again for years
+        bool sack = NationSystem.Sacks(w, h, besieger);
+        if (sack && NationSystem.Sacked(w, h)) { w.Sieges.Remove(h.Id); return; }
+        if (w.Sieges.TryGetValue(h.Id, out var left) && left.BesiegerId != besieger && !sack)
+        {
+            // the house that pressed it has gone, and another at war with the holder is still in the sky: the walls are no
+            // stronger for the change of flag, so the years already spent stand (docs/PLAYTHROUGH.md: an ally's fleet took a siege over and its years were lost)
+            string was = w.House(left.BesiegerId)?.Name ?? left.BesiegerId, now = w.House(besieger)?.Name ?? besieger;
+            left.BesiegerId = besieger; left.Way = ""; left.OrderedChance = 0; left.LastStormTurn = 0; w.Log($"{was} leaves the siege of {h.Name}; {now} takes it up at {left.Turns} of {left.Required}.");
+            if (besieger == player) w.Tell("good", $"{was} has left the siege of {h.Name}. It is yours now, with {left.Turns} of {left.Required} years already spent.", "galaxy:" + h.SystemId, h.Id);
+        }
+        if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
+        {
+            siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h, besieger) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
+            w.Sieges[h.Id] = siege;
+            w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
+            if (!sack) WarLedger.Siege(w, h, besieger, "siege", $"{Counted.Years(siege.Required)} to fall.");
+        }
+        siege.Turns += 1;
+        if (siege.Turns < siege.Required && (sack || !SiegeYear(w, h, siege, player))) return;   // storm, starve or bribe (FleetSystem.Siege.cs)
+
+        w.Sieges.Remove(h.Id); w.WorldCounters.Remove(BrokenKey(h.Id));
+        string way = siege.Turns >= siege.Required ? "starved out" : _fellBy;
+        if (sack) NationSystem.Sack(w, h, besieger); else Conquer(w, h, besieger, player, way);
+    }
+
+    private void Conquer(World w, Holding h, string conqueror, string? player, string way = "")
     {
         string old = h.OwnerId, before = h.FormerOwnerId;
+        bool seat = WarLedger.SeatOf(w, old)?.Id == h.Id;   // read before it changes hands (round 2, H-18)
         // what a nation took from a house of the Reach, and another house of the Reach takes back, goes home to the house it was taken from (docs/BEYOND.md)
         string? freedFor = w.Foreign(old) && before.Length > 0 && w.OfTheReach(before) && w.OfTheReach(conqueror) ? before : null;
         if (freedFor != null)
@@ -1550,8 +1640,7 @@ public sealed partial class FleetSystem
         string oldGovernor = h.GovernorId; Vacancies.Taken(w, h, oldGovernor);   // the house it was taken from governs it no more (round 1, D-27)
         if (h.IsPlanet) { WealthSystem.Plunder(w, old, conqueror, h, Admirals(w, conqueror, h.SystemId)); VentureSystem.Sack(w, h.SystemId, conqueror); }   // some of the enemy's ventures there do not survive the storming (docs/ECONOMY_MARKET.md)
         h.Unrest = Math.Clamp(h.Unrest + _rules.ConquestUnrest, 0, 100);
-        WarLedger.Changed(w, h, old, conqueror, "taken");   // written into the war's account before the score moves
-        w.Wars.FirstOrDefault(x => x.Between(old, conqueror))?.AddScore(conqueror, 3);
+        WarLedger.Changed(w, h, old, conqueror, "taken", seat, points: 3, way: way);   // written into the war's account, and the three it scores moved there
         NationSystem.WorldTaken(w, h, conqueror, old, null);
         // a world taken or lost is news (docs/playthroughs/soldier.md 27: a world fell with no report)
         bool scores = w.Wars.Any(x => x.Between(old, conqueror));

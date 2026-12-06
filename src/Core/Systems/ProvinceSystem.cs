@@ -725,25 +725,36 @@ public static class ProvinceSystem
                 if (to != null && DemandRefusal(w, cat, over, h, 0, to, false) == null) { Demand(w, cat, over, h, 0, to, $"it stands over you, and would have the stronger house, {w.House(to)?.Name ?? to}, hold the world"); changed = true; }
             }
         }
-        // a levy whose province is gone, or whose war is over, has gone home; the player is told how many of theirs, and why (B-03)
+        // a levy whose province is gone, or whose war is over, has gone home; the player is told how many of theirs, and why (B-03), the war
+        // that ended named (round 2, H-19: "Levies stood down ... your war is over" while a new war stood)
         var home = new List<(int hulls, string why)>();
+        string warOver = me != null && w.PastWars.Where(x => x.Involves(me) && x.Ended >= w.Turn - 1).OrderByDescending(x => x.Ended).FirstOrDefault() is { } ended
+            ? $"your war with {w.House(ended.Other(me))?.Name ?? (ended.HouseA == me ? ended.NameB : ended.NameA)} is over" : WarOverWhy;
         foreach (var f in w.Fleets.Values.Where(f => f.Id.StartsWith(LevyPrefix, StringComparison.Ordinal)).ToList())
         {
             var (hid, idx) = Parse(f.Id[LevyPrefix.Length..]); var planet = w.Holding(hid);
             bool gone = planet == null || idx <= 0 || idx >= planet.Provinces.Count, lost = !gone && f.OwnerId != planet!.OwnerId, peace = !gone && !lost && !w.EnemiesOf(planet!.OwnerId).Any();
             if (gone || lost || peace || Dues(w, cat, planet!, idx).IsEmpty())
             {
-                if (f.OwnerId == me) home.Add((f.Strength, gone ? "their province is no more" : lost ? "the world they were raised on is no longer yours" : peace ? "your war is over" : LevyDuesWhy(w)));
+                if (f.OwnerId == me) home.Add((f.Strength, gone ? "their province is no more" : lost ? "the world they were raised on is no longer yours" : peace ? warOver : LevyDuesWhy(w)));
                 w.Fleets.Remove(f.Id); w.WorldCounters["levies_home"] = w.Counter("levies_home") + 1; if (planet != null && idx > 0 && idx < planet.Provinces.Count) planet.Provinces[idx].Levied = false;
             }
         }
         foreach (var g in home.GroupBy(x => x.why))
         {
             int n = g.Count(), hulls = g.Sum(x => x.hulls);
-            w.Tell(g.Key == "your war is over" ? "info" : "warn", $"{(n == 1 ? "Your levy is" : $"Your {n} levies are")} stood down and gone home, {Counted.Hulls(hulls)} {(n == 1 ? "that sailed" : "in all that sailed")} under your flag: {g.Key}.", "military", me ?? "");
+            w.Tell(g.Key == warOver ? "info" : "warn", $"{(n == 1 ? "Your levy is" : $"Your {n} levies are")} stood down and gone home, {Counted.Hulls(hulls)} {(n == 1 ? "that sailed" : "in all that sailed")} under your flag: {g.Key}.", "military", me ?? "");
             w.WorldCounters[LevyHomeKey] = w.Turn; w.WorldCounters[LevyHomeHullsKey] = hulls;
         }
         if (changed) w.ProvincesChanged();
         if (w.SeatDemands.Any(x => x.AgainstId == me)) w.WorldFlags.Add(DemandFlag); else w.WorldFlags.Remove(DemandFlag);
     }
+
+    /// <summary>Why levies go home when the house's wars are over and none can be named.</summary>
+    public const string WarOverWhy = "your war is over";
+
+    /// <summary>Whether the Military window's "Levies stood down" strip is still news (round 2, H-19): the levies went home this year or the
+    /// last, and, if they went home because a war was over, no war of the house's stands now (a new war since makes it old news).</summary>
+    public static bool StoodDownNews(World w, string houseId, string text) =>
+        w.Counter(LevyHomeKey) is var at && at > 0 && at >= w.Turn - 1 && !(text.Contains(" is over", StringComparison.Ordinal) && w.Wars.Any(x => x.Involves(houseId)));
 }

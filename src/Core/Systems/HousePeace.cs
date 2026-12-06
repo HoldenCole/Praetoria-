@@ -74,7 +74,8 @@ public static class HousePeace
         // a house that has sent its terms hears a peace that pays them, but not one that asks nothing (docs/MILITARY.md, "A decided war ends")
         bool offering = w.LivingCharacters().Any(c => c.HouseId == other && c.Flags.Contains(FleetSystem.OfferingTermsFlag));
         bool listens = suing || offering || fleets.WouldAcceptPeace(w, other, asker);
-        string deaf = $"{them} smells victory ({Counted.Hulls(theirs)} to your {mine}{(war.Lead(other) > 0 ? ", and ahead by " + war.Lead(other) : "")}): it will not hear of peace yet";
+        string why = fleets.DeafWhy(w, other, asker);   // the reason said (round 2, H-21)
+        string deaf = $"{them} smells victory ({(why.Length > 0 ? why : $"{Counted.Hulls(theirs)} to your {mine}{(war.Lead(other) > 0 ? ", and ahead by " + war.Lead(other) : "")}")}): it will not hear of peace yet";
         // a war worn past the weariness threshold: the side ahead takes the price of a peace from the side behind, though it still asks
         // something for stopping (docs/MILITARY.md, "A decided war ends")
         bool weary = fleets.Weary(w, war);
@@ -196,6 +197,7 @@ public static class HousePeace
         }
         else if (kind == Cede && w.Holding(holdingId) is { } h && h.OwnerId == behind) fleets.CedeWorld(w, h, behind, ahead);
         string worldName = kind == Cede ? w.Holding(holdingId)?.Name ?? "a world" : "";
+        war.Terms = kind; war.TermsBy = ahead;   // the terms are the side ahead's to set (round 2, H-16)
         fleets.MakePeace(w, asker, other, terms: false);
         // the peace taken, said in a line, with the truce it makes (the economic player's E-log VI: "the house that had just declared war
         // took it without a word"; round 1, D-23)
