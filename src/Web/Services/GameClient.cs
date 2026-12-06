@@ -127,9 +127,14 @@ public sealed class GameClient
     }
     /// <summary>A marriage by treaty is made at once, with no courtship and no terms.</summary>
     public void AskTreatyMarriage(string label, ICommand command) =>
-        Ask("Marry by treaty?", label + ". The other family is asked today, as it would be on the first day of a courtship, and has said it would agree. The marriage is made at once on custom's terms: the customary dowry, and the children's name as custom gives it. One of your house who does not want the match will hold it against you, as in any marriage arranged for them. To offer other terms, or to bring round a family that would refuse, arrange the match in Dynasty, under Marriages.", "Make the marriage", () => Execute(command));
-    public void AskAccident(string label, ICommand command) =>
-        Ask("Arrange an accident?", label + ". If it is traced to you it is a blood feud with that house, and the Senate hears of it. It cannot be called back once the order is given.", "Give the order", () => Execute(command));
+        Ask("Marry by treaty?", label + ". The other family is asked today, as it would be on the first day of a courtship, and has said it would agree. The marriage is made at once on custom's terms: the customary dowry, and the children's name as custom gives it. One of your house who does not want the match will hold it against you, as in any marriage arranged for them. To offer other terms, or to bring round a family that would refuse, arrange the match in Dynasty, under Marriages."
+            + (command is ProposeMarriageCommand pm && World?.Char(pm.TargetId) is { } theirs ? HousePacts.MarriageSays(World, theirs) : ""), "Make the marriage", () => Execute(command));   // what the marriage binds (round 2, E-11)
+    public void AskAccident(string label, ICommand command)
+    {
+        // the odds in the confirm, as on the plate (the persona playtest, round 2, E-02), and what came of it told at once
+        string head = label.Split("  (")[0], odds = command is AssassinateCommand k && World is { } w && w.Char(k.ActorId) is { } a && w.Char(k.TargetId) is { } t ? " Two agents: " + AssassinateCommand.OddsSays(w, a, t) + "." : "";
+        Ask("Arrange an accident?", head + "." + odds + " If it is traced to you it is a blood feud with that house, and the Senate hears of it. It cannot be called back once the order is given.", "Give the order", () => ExecuteTold(command, "Arrange an accident", head));
+    }
 
     /// <summary>Whether anything has been done since this year began. A save is the start of the year (see <see cref="SaveJson"/>):
     /// what is done in a year is kept when the year is ended, and the screen says so.</summary>
@@ -305,6 +310,7 @@ public sealed class GameClient
         if (Turn == null || World == null) return false;
         Changing();
         Base();
+        Told = null;   // what came of the last act goes when another is done (E-07)
         // a report is found again by its place in the year's list, a standing question by its key: the list a save is loaded with is in
         // the same order, and a question answered elsewhere since leaves the questions' list
         int at = Turn.Briefing.ToList().IndexOf(item); string key = item.Question?.Key ?? "";
@@ -353,6 +359,7 @@ public sealed class GameClient
         if (Turn == null || World == null) return false;
         Changing();
         Base();
+        Told = null;   // the last act's box goes when a new act is done (the persona playtest, round 2, E-07: a duty's answer stood over a charge's)
         string what = command.Said(World);   // in the player's words, said before it is done (docs/PERSONA_PLAYTEST.md, A5)
         bool ok = Turn.Executor.TryExecute(command, new CommandContext(World, WorldBuilder.RngFor(World)));
         Turn.SyncRng();

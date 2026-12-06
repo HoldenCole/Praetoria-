@@ -384,6 +384,40 @@ The houses of the Reach do the same to you: the head of a house who thinks −30
 discredit you or unearth a secret, one house in six a year and two schemes against you at most. You are told when one is found out,
 and when one works, though not by whom.
 
+#### Agents as a menu (round 2 of the persona loop, E-01, E-02, E-04, E-09)
+
+On a house's page, under **The people**, each person of another house has an **Agents** menu beside the knife: every scheme with its
+note in the same words as the card ("1 agent · 4 years · 55 in 100 works · 30 in 100 traced", `SchemeSystem.NoteOf`; never "35 %"),
+then **Guard your house**. The Agents pool's tooltip says what agents do and where (`SchemeSystem.AgentsDo`). Two schemes are new:
+
+| Scheme | When it works |
+| --- | --- |
+| Spy on the house | For 5 years its page has **What your agents learned** (`SchemeSystem.Learned`): what its head thinks of you and whether he means to move against you this year (the opposition's own chance), its motions before the Senate, the provinces it has demanded, its wars and hulls against yours, its pact, and the schemes its people run against your house. |
+| Steal from the house | A tenth of its credits, to 2,000, or 3 of the good it holds most of; a line in each house's book. Traced, it is a feud: every one of the house thinks 40 worse of you and your house loses 5 legitimacy. |
+
+**Guard your house** keeps an agent home for the year, three at most: each takes 6 in 100 off the chance any scheme against the house
+works, and adds 4 to the chance it is found and 4 to the chance it is traced. The houses of the Reach steal now and then too.
+
+The knife says both odds, on the plate and in the confirm: "35 in 100 that it is done; 60 in 100 that it is traced to you" (a miss
+is always traced; a kill one time in three, or always by a house with cause, `FeudSystem.HasCause`), and what came of it is told at
+once ("Eamon Thalen is dead. It was traced to you: House Thalen holds a blood feud").
+
+A secret dug up is put on a named one of the house with its year (`SchemeSystem.SecretOf`): a killing of the house never proven first,
+then the steward, a governor or one of the kin, and the head only when nobody else fits. The charge that follows names them ("charges
+your steward Hadrian Orme, who sold a lane chart to a free company in year 12: the house answers for it").
+
+A scheme of another house found against yours is a report of the year, **Agents of House Thalen** (`Questions`, kind `scheme`), saying
+what they were after and, for a secret, which deed they found. It offers **Expose it in the Senate** (1 influence: its house loses 3
+legitimacy and every other house leans one away from its motions until the end of next year), **Buy the witness** (500 credits: it
+ends, a deed it dug up is struck from the record if no charge stands on it, and the schemer sets no agents on you for 8 years),
+**Answer in kind** (a scheme of yours on the schemer, its odds shown), and **Let it be known you know** (free: the schemer thinks 5
+worse of you, and for 10 years the next scheme of the house is 10 in 100 likelier found). Unanswered, it lapses at the end of the
+year it is asked in.
+
+A report's plate says "your rival" only of a rival the game has made (`FeudSystem.IsRival`, E-12): one of the house chosen as the rival
+at the start (the world flag `chosen_rival:<house>`), an enemy (either thinks −50 of the other or worse), one of a house with blood
+between it and yours, or the rival in a suit of your house's. Anyone else cast as a rival is only "House Kessler" on the plate.
+
 ### Finding a person
 
 "Find a person" (from Dynasty, or the go key `finder`) searches everyone known in the Reach (`Finder`, `FinderBox`): filters for age,

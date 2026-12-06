@@ -157,6 +157,7 @@
     </Section>
     }
 
+    <TrialsPanel />
     @if (rulings.Count > 0)
     {
         <Section Title="What the courts ruled" Count="@w.Judgments.Count.ToString()" Info="What the courts have ruled on your house, the latest first." Class="sn-sub-sec">
@@ -182,7 +183,7 @@
                 <div class="sn-ent-main">
                     <div class="sn-hd"><b class="sn-nm">@who.Name</b><span class="sn-sub">of @(w.House(d.HouseId)?.Name) · @LadderSystem.DeedSays(w, offices, d)</span></div>
                     <div class="sn-tx ui-dim">@hears</div>
-                    <div class="sn-acts suit-acts"><Plate Label="Bring the charge" Small="true" Icon="scales" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ChargeTip(who))" CostIcon="public-speaker" CostText="@LadderSystem.ProsecuteInfluence.ToString()" OnClick="() => G.Execute(new ProsecutionCommand(pid, ProsecutionCommand.Prosecute, did, offices))" /></div>
+                    <div class="sn-acts suit-acts"><Plate Label="Bring the charge" Small="true" Icon="scales" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? ChargeTip(who))" CostIcon="public-speaker" CostText="@LadderSystem.ProsecuteInfluence.ToString()" OnClick="() => AskCharge(did)" data-bring-charge="@did" /></div>
                 </div>
             </div>
         }
@@ -243,7 +244,17 @@
             + "It costs " + Money.Credits(LadderSystem.FeeOf(g.Stake)) + " and " + LadderSystem.BringClout + " clout now. " + them.Name + " may answer with a counter-suit, which doubles what turns on it.",
             "Bring the suit", () => G.Execute(new BringSuitCommand(G.World!.ProtagonistId, houseId, matter, G.Content!.Offices)), "Not this year");
     }
-    private void AskAdmit(string chargeId, string who) => G.Ask("Admit the charge against " + who + "?",
+    /// <summary>A charge is asked first, with what it costs, what the accused's house will think, and the trial it sets (round 2, E-08), and its
+    /// result is said in the box as the act's own (E-07).</summary>
+    private void AskCharge(string deedId)
+    {
+        var w = G.World!; var d = w.OfficeRecord.FirstOrDefault(x => x.Id == deedId); if (d == null || w.Protagonist is not { } me) return;
+        var (title, text) = LadderSystem.BringSays(w, d, me.HouseId); string name = w.Char(d.CharacterId)?.Name ?? "them";
+        var cmd = new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, deedId, G.Content!.Offices);
+        G.Ask(title, text, "Bring the charge", () => { G.ExecuteTold(cmd, "A charge before the praetor", "Bring the charge against " + name); }, "Not this year");
+    }
+    private void AskAdmit(string chargeId, string who) =>
+ G.Ask("Admit the charge against " + who + "?",
         "The house pays the fine of " + Money.Credits(LadderSystem.FineCredits) + " now and loses " + LadderSystem.AdmitLegitimacy + " legitimacy. It is not heard: " + who + " keeps what they hold and may stand. A conviction would cost " + LadderSystem.ConvictLegitimacy + " legitimacy, " + LadderSystem.BarYears + " years out of office and votes at every count for " + LadderSystem.ScandalYears + " years.",
         "Admit it, and pay", () => G.Execute(new ChargeCommand(G.World!.ProtagonistId, ChargeCommand.Admit, chargeId, G.Content!.Offices)), "Let it be heard");
     /// <summary>Terms out of court, done at once and said in the result box with what was paid, as the report's own answer does (persona

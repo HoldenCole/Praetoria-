@@ -34,6 +34,20 @@ public sealed class Indictment
     public string Sentence { get; set; } = "";
     /// <summary>The year by whose end a convicted commander must have answered.</summary>
     public int AnswerBy { get; set; }
+    /// <summary>The year at whose end it is heard (docs/LADDER.md, "A trial"): a charge the player brings is heard at the end of the year it
+    /// is brought, one brought against the player's house at the end of the next. 0 in a save from before: the end of the year after.</summary>
+    public int HearTurn { get; set; }
+    /// <summary>An advocate hired for the prosecution, and one for the defence: what each adds to its side's law and oratory.</summary>
+    public int ProsecutionHired { get; set; }
+    public int DefenceHired { get; set; }
+    /// <summary>Witnesses the house that brought it gathered with its agents, and those the accused's house gathered: what each adds to its
+    /// side. It may be seen whose agents they were.</summary>
+    public int Witnesses { get; set; }
+    public int DefenceWitnesses { get; set; }
+    /// <summary>What a house of the Reach did for its side, said ("hired an advocate, and leaned on the judge"), for the trial's card; ""
+    /// for nothing.</summary>
+    public string DefenceDid { get; set; } = "";
+    public string ProsecutionDid { get; set; } = "";
 }
 
 /// <summary>One who went into exile beyond the Reach rather than wait for a verdict (docs/LADDER.md, "A charge against the

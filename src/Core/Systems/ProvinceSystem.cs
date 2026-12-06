@@ -563,6 +563,7 @@ public static class ProvinceSystem
                 FleetSystem.RefreshWarFlags(w);
                 // the house that asked is told it has a war, and whether a peace was broken by it (the playtest of 2026-12, C13)
                 if (by.Id == w.Protagonist?.HouseId) w.Tell("warn", $"{against.Name} will not give up {what}, and is at war with your house to keep it.{FleetSystem.PeaceBrokenSays(w, w.Wars[^1])}", "military", against.Id);
+                HousePacts.Attacked(w, by.Id, against.Id);   // a province demanded meets two houses, not one (round 2, E-11)
             }
             w.WorldCounters[WarsCounter] = w.Counter(WarsCounter) + 1;
             w.Log($"{against.Name} will not give up {what}. It was the house's for life, and it takes up arms against {by.Name} to keep it.");

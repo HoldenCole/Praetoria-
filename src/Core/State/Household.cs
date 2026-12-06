@@ -171,6 +171,10 @@ public sealed class OfficeDeed
     public string AgainstId { get; set; } = "";
     /// <summary>Removed for it at the time, or tried for it since.</summary>
     public bool Answered { get; set; }
+    /// <summary>For a secret another house's agents dug up (docs/LIFE.md, "Schemes"): the year the deed itself was done (0: the year it
+    /// was dug up), and what it was in words, past tense, when it is a real deed of the house ("had Eamon Thalen killed"); "" for one drawn.</summary>
+    public int Done { get; set; }
+    public string Says { get; set; } = "";
 }
 
 /// <summary>A year's business for one who sits in an elected office (docs/LADDER.md, the work of office): the accounts for a

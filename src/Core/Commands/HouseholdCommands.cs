@@ -390,7 +390,8 @@ public sealed class ProsecutionCommand : ICommand
         var w = ctx.World; var head = w.Char(ActorId)!;
         if (_what == Buy) { LadderSystem.Buy(w, head, w.Char(_targetId)!); return; }
         ctx.PoolsOf(ActorId).Spend(Cost); var deed = w.OfficeRecord.First(d => d.Id == _targetId);
-        if (ChargeSystem.Powerful(w, deed)) LadderSystem.Indict(w, _offices, head, deed); else LadderSystem.Prosecute(w, _offices, head, deed);   // a charge against the powerful waits a year (docs/LADDER.md)
+        // a charge is a trial, not a click (the persona playtest, round 2, E-05): heard at the year's end, or the end of the next against the powerful (docs/LADDER.md)
+        LadderSystem.Indict(w, _offices, head, deed);
     }
 }
 

@@ -47,6 +47,7 @@ public static class Marks
         ["widowed"] = "Widowed, and not married again.",
         ["courted"] = "Courted by one of your house.",
         ["rival_suitor"] = "Courts the same person as one of your house.",
+        ["long_reply"] = "{He} {owe|owes} your house a reply for a charge it brought, and will make it once within ten years of the verdict.",
         ["in_law"] = "Head of a house your house is married into.",
         ["torn_between"] = "Married into another house and torn between the two families while they quarrel.",
         // ambition, schooling and the ladder
@@ -211,7 +212,7 @@ public static class Marks
         Systems.FleetSystem.AdmiralFlag, "foreign", "nation_ruler", "nation_commander", "came_of_age", "heard_at_the_will", "heard_left_behind", "standing_heard",
         "spouse_ambition_heard", "ships_counted", "mourned", "canvassed_every_door", "canvassed_with_coin", "had_a_grandchild", "named_a_child",
     };
-    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:" };
+    private static readonly string[] BookkeepingPrefixes = { "background:", "office:", "command:", "feud_asks_", "valour:", "long_reply_of:" };   // whose long reply an heir took up (round 2, E-10) is said in the reply itself
 
     /// <summary>Whether a mark is shown on a page at all.</summary>
     public static bool Shown(string flag) => !Bookkeeping.Contains(flag) && !BookkeepingPrefixes.Any(p => flag.StartsWith(p, StringComparison.Ordinal));

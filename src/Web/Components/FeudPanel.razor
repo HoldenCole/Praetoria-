@@ -55,7 +55,7 @@
                         }
                         <Plate Label="Ask the price" Icon="credits" Small="true" CostText="@Money.Show(f.Price)" Locked="@(demand != null)" Disabled="@(demand != null)" Need="@LifePanel.Say(demand)" ShowNeed="false" Tip="@($"[credits] Ask the price\nAsk {Money.Credits(f.Price)}. A house pays if it has the money twice over or you are the stronger. Taking money for the dead costs you with their near kin.")" OnClick="() => Do(f, FeudCommand.Demand)" />
                         <Plate Label="A knife" Icon="knife" Small="true" Locked="@(!canKnife)" Disabled="@(!canKnife)" Need="You have not the agents, or there is nobody to reach." ShowNeed="false" Class="you-veto"
-                               Tip="@(canKnife ? $"[knife] A knife\nA hired hand for {blamed!.Name}: about {(int)(AssassinateCommand.Odds(w, p, blamed) * 100)} in a hundred, 2 agents. If the one to blame dies, the debt is paid. Anyone else of theirs is the wrong blood, and they will hold it against you in turn." : "[knife] A knife")" OnClick="() => G.Execute(knife!)" />
+                               Tip="@(canKnife ? $"[knife] A knife\nA hired hand for {blamed!.Name}, 2 agents: {AssassinateCommand.OddsSays(w, p, blamed)}. If the one to blame dies, the debt is paid. Anyone else of theirs is the wrong blood, and they will hold it against you in turn." : "[knife] A knife")" OnClick="() => G.Execute(knife!)" />
                         <Plate Label="Let it lie" Small="true" Locked="@(lie != null)" Disabled="@(lie != null)" Need="@LifePanel.Say(lie)" ShowNeed="false" Tip="@LieTip(f)" OnClick="() => Do(f, FeudCommand.LetLie)" />
                     </div>
                 }

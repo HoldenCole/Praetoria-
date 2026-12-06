@@ -308,7 +308,7 @@ public sealed class ChargeSystem
     public string? AnswerRefusal(World w, Character? head, Indictment? c, string answer)
     {
         var house = head != null ? w.House(head.HouseId) : null; if (head?.Alive != true || house == null || Economy.HeadOf(w, house)?.Id != head.Id) return "only the head of a house answers a charge for it";
-        if (c == null || !c.Powerful || c.HouseId != house.Id) return "no such charge is waiting";
+        if (c == null || (!c.Powerful && answer != ExileAnswer) || c.Outcome.Length > 0 && !c.Powerful || c.HouseId != house.Id) return "no such charge is waiting";
         var who = w.Char(c.AccusedId); if (who is not { Alive: true } || who.HouseId != house.Id) return "there is nobody of the house to answer it";
         if (w.CivilWar?.HouseId == house.Id) return "the house has taken up arms against the Senate: the Republic's courts will not hear it";   // it is settled at the turn of the year
         bool self = who.Id == head.Id; bool wilful = !self && CourtshipSystem.Wilful(who) && w.FamilyAutonomy > 0;
@@ -339,7 +339,7 @@ public sealed class ChargeSystem
         switch (answer)
         {
             case Trial: c.Answer = Trial; w.Log($"{who.Name} will stand trial on the charge {Nm(w, c.AccuserId)} brought, and says so."); break;
-            case ExileAnswer: Exile(w, who, c); break;
+            case ExileAnswer: Exile(w, who, c); if (!c.Powerful) LadderSystem.ProvedInAbsence(w, c, who); break;   // an ordinary trial fled: proved in the absence (E-05)
             case LayDown: LaidDownBy(w, who, c, late: false); break;
             case Cross:
                 c.Answer = Cross; _caesar.Cross(w, house);
@@ -466,6 +466,9 @@ public sealed class ChargeSystem
                 else if (w.Turn >= c.AnswerBy) LaidDownBy(w, who, c, late: true);
             }
         }
+        // an ordinary trial heard at the end of this year: one of another house may flee before the verdict, and it is proved in their absence (E-05)
+        foreach (var c in w.Indictments.Where(c => !c.Powerful && LadderSystem.Due(w, c)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+            if (w.Char(c.AccusedId) is { Alive: true } who && LadderSystem.Flees(w, c)) { Exile(w, who, c); LadderSystem.ProvedInAbsence(w, c, who); }
         Threats(w, mine);
     }
 

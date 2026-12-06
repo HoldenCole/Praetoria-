@@ -108,7 +108,7 @@ public static class PersonActs
         if (!ours && grown)
         {
             var knife = new AssassinateCommand(pid, them.Id, content.Friction);
-            list.Add(new PersonAct("accident", "Arrange an accident", "harsh", $"Two agents, and {AssassinateCommand.Odds(w, me, them):P0} that it is done. If it is traced to you it is a blood feud with {theirs.Name}, and the Senate hears of it.",
+            list.Add(new PersonAct("accident", "Arrange an accident", "harsh", $"Two agents: {AssassinateCommand.OddsSays(w, me, them)}. If it is traced to you it is a blood feud with {theirs.Name}, and the Senate hears of it.",
                 knife.CanExecute(ctx) ? null : "unreachable, or no agents", knife, "2 agents", Ask: "accident", AskBody: $"Arrange an accident for {them.Name}"));
         }
         return list;

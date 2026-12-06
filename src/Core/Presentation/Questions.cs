@@ -52,9 +52,10 @@ public sealed record QuestionAnswer(string Id, string Label, ICommand? Command, 
 public static class Questions
 {
     public const string Seat = "seat", Suitor = "suitor", Leave = "leave", Suit = "suit", Charge = "charge", Door = "door", Request = "request", Triumph = "triumph", Peace = "peace", Venture = "venture",
-        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle";
+        Bench = "bench", Office = "office", Recall = "recall", Powerful = "powerful", CivilWar = "civil_war", PeaceSay = "peace_say", Battle = "battle",
+        Pact = "pact", Scheme = "scheme";
     /// <summary>The kinds, in the order the year's list shows them: what is war first.</summary>
-    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Powerful, Seat, Suit, Charge, Bench, Office, Suitor, Leave, Request, Door, Triumph, PeaceSay, Peace, Venture };
+    public static readonly string[] Kinds = { Battle, CivilWar, Recall, Pact, Powerful, Seat, Suit, Charge, Scheme, Bench, Office, Suitor, Leave, Request, Door, Triumph, PeaceSay, Peace, Venture };
     /// <summary>The answer that lets a thing lie with no command (an offer let pass).</summary>
     public const string LetItLie = "let_it_lie";
     private static readonly IRng NoRng = new SplitMix64Rng(0);
@@ -69,9 +70,11 @@ public static class Questions
         Battles(w, tc, ctx, me, house, list);
         TakeASide(w, tc, ctx, me, house, list);
         Recalls(w, tc, ctx, me, house, list);
+        PactCalls(w, ctx, me, house, list);   // the house in pact with yours attacked (round 2, E-11)
         PowerfulCharges(w, tc, content.Offices, ctx, me, house, list);
         Seats(w, tc, content, ctx, me, house, list);
         Docket(w, content, ctx, me, house, list);
+        SchemesFound(w, ctx, me, house, list);   // another house's agents found out against yours (round 2, E-04)
         Benches(w, content, ctx, me, list);
         Suitors(w, ctx, me, house, list);
         Leaves(w, ctx, me, house, list);
@@ -169,6 +172,61 @@ public static class Questions
                     new QuestionAnswer("cross", "March on the capital", cross, cross.Refusal(ctx), new[] { new StakeItem("war", "eagle-emblem", 0, "Civil war", "A civil war for the Republic", false) },
                         "A civil war. The houses declare for you, for the Senate, or stand aside. Hold the capital's orbit for two years or break the Senate's fleets and the Republic ends with your house on the throne. Lose, and the general dies and the house is ruined for a generation.",
                         Warn: "This cannot be taken back: it is war with the Senate"),
+                },
+            });
+        }
+    }
+
+    // ---------------- the house in pact with yours is attacked (docs/MILITARY.md, "Pacts between houses"; round 2, E-11) ----------------
+    private static void PactCalls(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        if (HousePacts.Call(w) is not { } p) return;
+        var defender = w.House(p.CallDefender); var aggressor = w.House(p.CallAggressor); if (defender == null || aggressor == null) return;
+        var defHead = Economy.HeadOf(w, defender); var join = new PactCommand(me.Id, PactCommand.Join, p.Id); var refuse = new PactCommand(me.Id, PactCommand.Refuse, p.Id);
+        int ours = FleetSystem.StrengthOf(w, house.Id), theirs = FleetSystem.StrengthOf(w, aggressor.Id), friend = FleetSystem.StrengthOf(w, defender.Id);
+        list.Add(new Question
+        {
+            Key = Pact + ":" + p.Id, Kind = Pact, Title = defender.Name + " Calls on the Pact", Scene = "audience", Due = p.CallTurn + 1,
+            Body = $"{aggressor.Name} is at war with {defender.Name}, and {defender.Name} calls on the pact your houses made in year {p.Since}: when either is attacked, the other joins the war.\n"
+                 + "Keep it, and your house is at war with " + aggressor.Name + ", for " + defender.Name + ". Refuse, and the pact is broken.",
+            Facts = $"{aggressor.Name} has about {Counted.Hulls(theirs)}; {defender.Name} has {Counted.Hulls(friend)}, and your house {Counted.Hulls(ours)}. The pact runs to year {p.Until}.",
+            Lapse = $"Left unanswered by the end of {YearSays(p.CallTurn + 1, w.Turn)}, it is a refusal: the pact is broken, and the head of {defender.Name} thinks {-HousePacts.RefusedRegard} worse of you.",
+            Cast = Roles(("ally", defHead?.Id), ("enemy", Economy.HeadOf(w, aggressor)?.Id)), Go = "military", GoSays = "See the wars, in Military",
+            Answers = new[]
+            {
+                new QuestionAnswer("join", "Keep the pact", join, join.Refusal(ctx), new[] { War(aggressor) }, $"Your house is at war with {aggressor.Name}, for {defender.Name}.", Warn: "This is war"),
+                new QuestionAnswer("refuse", "Refuse the call", refuse, refuse.Refusal(ctx), defHead != null ? new[] { Regard(w, defHead, me, HousePacts.RefusedRegard) } : Array.Empty<StakeItem>(), $"The pact is broken, and {defender.Name} remembers it."),
+            },
+        });
+    }
+
+    // ---------------- a scheme of another house found out against yours (docs/LIFE.md, "Schemes"; round 2, E-04) ----------------
+    private static void SchemesFound(World w, CommandContext ctx, Character me, House house, List<Question> list)
+    {
+        foreach (var f in SchemeSystem.Waiting(w).Take(2))
+        {
+            var owner = w.Char(f.OwnerId); var oh = w.House(f.OwnerHouseId); if (owner == null || oh == null) continue;
+            var pools = ctx.PoolsOf(me.Id); string kind = SchemeSystem.KindOf(f);
+            SchemeCommand Do(string how) => new(me.Id, SchemeCommand.Answer, f.Id, how);
+            var expose = Do(SchemeSystem.Expose); var buy = Do(SchemeSystem.Buy); var inKind = Do(SchemeSystem.InKind); var known = Do(SchemeSystem.Known);
+            int works = SchemeSystem.Works(w, kind, me, owner), traced = SchemeSystem.TracedAll(w, kind, me, owner);
+            list.Add(new Question
+            {
+                Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
+                Body = $"{owner.Name} of {oh.Name} set agents to {SchemeSystem.Verb(f.Kind)} {(f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house")}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
+                Facts = $"{owner.Name} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
+                Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
+                Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
+                Answers = new[]
+                {
+                    new QuestionAnswer("expose", "Expose it in the Senate", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), Legitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
+                        $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
+                    new QuestionAnswer("buy", "Buy the witness", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
+                        $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
+                    new QuestionAnswer("kind", "Answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost) },
+                        $"Your agents on {owner.Name}: {SchemeSystem.Name(kind).ToLowerInvariant()}. {SchemeSystem.In100(works)} that it works; {SchemeSystem.In100(traced)} that it is traced to you."),
+                    new QuestionAnswer("known", "Let it be known you know", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
+                        $"Free. {owner.Name} thinks the worse of you, and until the end of year {w.Turn + SchemeSystem.KnownYears} the next scheme of {oh.Name} against yours is {SchemeSystem.KnownFound} in 100 likelier found each year."),
                 },
             });
         }
@@ -458,7 +516,7 @@ public static class Questions
                 Key = Leave + ":" + s.Id, Kind = Leave, Title = First(kin) + " Asks Your Leave to Marry", Scene = "family", Due = due,
                 Body = $"{Cap(Kinship.Said(w, kin))} wants to marry {t.Name} of {th?.Name ?? "another house"}, and has asked for your leave. {First(t)} {(s.Favour >= CourtshipSystem.LoveAt ? "is arguing for the match at home" : "is not yet won")}.\n"
                      + $"With your leave the match is put to {th?.Name ?? "the other family"} on the terms you give: the customary dowry is {(dowry > 0 ? $"{Money.Credits(dowry)}, {(wePay ? "yours to pay" : "theirs to pay")}" : "nothing")}, or none, or a rich one, and the children's name as custom gives it.",
-                Facts = ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".",
+                Facts = (ok ? "Asked now, on custom's terms, they will agree." : "Asked now, on custom's terms: " + why + ".") + HousePacts.MarriageSays(w, t),   // what the marriage binds (round 2, E-11)
                 Lapse = $"Left unanswered by the end of {YearSays(due, w.Turn)}, {First(kin)} gives it up, and holds it against you.",
                 Cast = Roles(("kin", kin.Id), ("intended", t.Id)), Go = "dynasty:marriages", GoSays = "Set the children's name in Dynasty, under Marriages",
                 Answers = Gives(w, ctx, me, house, s, kin, t, wePay).Concat(new[]

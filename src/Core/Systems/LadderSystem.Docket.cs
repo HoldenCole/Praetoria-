@@ -291,7 +291,7 @@ public static partial class LadderSystem
         return DeedOf(w, c) is { } d ? Court(w, d, c.AccuserId) : null;
     }
     /// <summary>In a hundred, how likely a charge is found proved before a praetor who goes by the pleading.</summary>
-    public static int ProvedChance(World w, string accuserHouseId, int defence) => Math.Clamp(40 + Craft(Advocate(w, accuserHouseId)) * 6 - defence * 4, 0, 100);
+    public static int ProvedChance(World w, string accuserHouseId, int defence, int prosecution = 0) => Math.Clamp(40 + EdictSystem.CourtLean(w) + (Craft(Advocate(w, accuserHouseId)) + prosecution) * 6 - defence * 4, 0, 100);   // as the verdict reckons it, an edict on the courts with it
     /// <summary>What a conviction would cost the house, in words.</summary>
     public static string ConvictionSays(World w, Character who) =>
         $"If it is found proved, {who.Name} is put out of any office and may not stand for {BarYears} years, the house pays {Money.Credits(FineCredits)} and loses {ConvictLegitimacy} legitimacy, and its candidates lose votes for {ScandalYears} years.";
@@ -302,17 +302,24 @@ public static partial class LadderSystem
     /// <summary>Another house charges one of the player's house, or anybody charges one of the powerful (docs/LADDER.md, "A charge
     /// against the powerful"): it is not heard this year. It is written down, and the house is told; another house's accused is
     /// answered for by its best pleader.</summary>
-    public static Indictment Indict(World w, OfficeCatalog offices, Character head, OfficeDeed d)
+    /// <param name="cause">Why the house brings it, said to the player when it is against the player's house (E-03: "with its cause").</param>
+    public static Indictment Indict(World w, OfficeCatalog offices, Character head, OfficeDeed d, string cause = "")
     {
         var accuser = w.House(head.HouseId)!; var judge = Court(w, d, accuser.Id)!; var who = w.Char(d.CharacterId)!; var accused = w.House(d.HouseId);
-        var c = new Indictment { Id = "charge_" + d.Id, DeedId = d.Id, AccuserId = accuser.Id, AccusedId = who.Id, HouseId = d.HouseId, JudgeId = judge.Id, Turn = w.Turn };
+        // a charge the player brings is a trial at the end of this year; one against the powerful, or one another house brings at the year's
+        // turn, at the end of the next (the persona playtest, round 2, E-05: "a charge is decided the instant you click")
+        bool byPlayer = accuser.Id == w.Protagonist?.HouseId, powerful = ChargeSystem.Powerful(w, d);
+        var c = new Indictment { Id = "charge_" + d.Id, DeedId = d.Id, AccuserId = accuser.Id, AccusedId = who.Id, HouseId = d.HouseId, JudgeId = judge.Id, Turn = w.Turn, HearTurn = byPlayer && !powerful ? w.Turn : w.Turn + 1 };
         w.Indictments.Add(c);
         if (d.HouseId != w.Protagonist?.HouseId && Advocate(w, d.HouseId) is { } best) c.PleaderId = best.Id;   // another house sends its best, as it does to a charge heard at once
         w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1;
-        w.Log($"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, hears it {(accuser.Id == w.Protagonist?.HouseId ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
+        w.Log(byPlayer && !powerful ? $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. The trial is set for the year's end, before {judge.Name}, praetor."
+            : $"{accuser.Name} charges {who.Name} of {accused?.Name}, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, hears it {(byPlayer ? "at the end of next year" : "at the year's end")}.");   // the player brings it in the year, the others at its courts
+        // the one charged is named by their part in the house, and the house answers for it (E-09: "the charge should say who")
         if (d.HouseId == w.Protagonist?.HouseId)
-            w.Tell("warn", $"{accuser.Name} charges {who.Name} of your house, who {DeedSays(w, offices, d)}. {judge.Name}, praetor, who is {Verdict(w, d, accuser.Id, judge, 0).why}, hears it at the end of the year. {ConvictionSays(w, who)} Until then you may send someone to plead, or admit it and pay the fine.", "senate:ladder", who.Id);
+            w.Tell("warn", $"{accuser.Name} charges {SchemeSystem.NameOf(w, who)}, who {DeedSays(w, offices, d)}: the house answers for it. {judge.Name}, praetor, who is {Verdict(w, d, accuser.Id, judge, 0).why}, hears it at the end of the year. {ConvictionSays(w, who)} Until then you may send someone to plead, hire an advocate, gather witnesses, or admit it and pay the fine." + (cause.Length > 0 ? " " + cause : ""), "senate:ladder", who.Id);
         ChargeSystem.Brought(w, accuser.Id, d, c);
+        AiTrial(w, c);   // a house of the Reach on either side does what its means allow, and it is said (E-05)
         return c;
     }
 
@@ -344,7 +351,7 @@ public static partial class LadderSystem
     private static void HearCharges(World w, OfficeCatalog offices)
     {
         w.Indictments.RemoveAll(c => c.Outcome.Length > 0 && c.Turn < w.Turn - 1);
-        foreach (var c in w.Indictments.Where(c => c.Outcome.Length == 0 && c.Turn < w.Turn).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        foreach (var c in w.Indictments.Where(c => Due(w, c)).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
         {
             var d = DeedOf(w, c); var who = w.Char(c.AccusedId); var accuser = w.House(c.AccuserId); var head = accuser != null ? Economy.HeadOf(w, accuser) : null;
             var judge = d != null ? JudgeOf(w, c) : null;
@@ -405,8 +412,8 @@ public static partial class LadderSystem
         try
         {
             var house = w.House(head.HouseId)!; var who = w.Char(c.AccusedId)!; var accuser = w.House(c.AccuserId);
-            house.Treasury.Credits -= FineCredits;
-            if (w.House(d.AgainstId) is { } wronged && wronged.Id != house.Id) wronged.Treasury.Credits += FineCredits; else if (RegionSystem.CapitalHolder(w) is { } chair && chair.Id != house.Id) chair.Treasury.Credits += FineCredits;
+            // the fine goes to the house that brought the charge, as a conviction's does (E-06)
+            if (accuser != null && accuser.Id != house.Id) PayFine(w, house, accuser, who, FineCredits); else house.Treasury.Credits -= FineCredits;
             LegitimacyBook.Move(w, house, -AdmitLegitimacy, LegitimacyBook.Courts, "A charge admitted and the fine paid"); d.Answered = true; c.Outcome = Admitted; MoveTrust(w, 1); Shift(w, house, accuser, -AdmitRegard, RegardBook.Suit);
             w.WorldCounters["charges_admitted"] = w.Counter("charges_admitted") + 1;
             LifeSystem.Note(w, who, LifeSystem.Disgrace, $"Admitted what {Pronoun.He(who)} did in office before it was heard, and the house paid for it.");

@@ -276,6 +276,10 @@ public sealed class World
     public List<Courtship> Courtships { get; set; } = new();
     /// <summary>Schemes against a person under way, and holds won by them (docs/LIFE.md, "Schemes").</summary>
     public List<Scheme> Schemes { get; set; } = new();
+    /// <summary>Schemes of other houses against the player's found out, each waiting a year on the player's answer (docs/LIFE.md, "Schemes").</summary>
+    public List<SchemeFound> SchemesFound { get; set; } = new();
+    /// <summary>Defensive pacts between two houses, standing and ended (docs/MILITARY.md, "Pacts between houses").</summary>
+    public List<HousePact> Pacts { get; set; } = new();
     /// <summary>Every marriage, with its terms and its warmth (docs/MARRIAGE.md).</summary>
     public List<Marriage> Marriages { get; set; } = new();
     public Marriage? MarriageOf(string characterId) => Marriages.FirstOrDefault(m => m.Has(characterId));

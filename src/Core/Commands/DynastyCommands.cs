@@ -61,6 +61,8 @@ public sealed class ProposeMarriageCommand : ICommand
     private static readonly Dictionary<string, int> CostMap = new() { [Pool.Influence] = 2 };
     private readonly string _suitorId, _targetId;
     private readonly Progression.TitleCatalog? _titles; private readonly string _dowry, _childrenTo;
+    /// <summary>The one of the other house asked for (round 2, E-11: the confirm says what the marriage binds).</summary>
+    public string TargetId => _targetId;
     public ProposeMarriageCommand(string actorId, string suitorId, string targetId, Progression.TitleCatalog? titles = null, string dowry = CourtshipSystem.Customary, string childrenTo = "")
     { ActorId = actorId; _suitorId = suitorId; _targetId = targetId; _titles = titles; _dowry = dowry; _childrenTo = childrenTo; }
     /// <summary>Is this the player's own house proposing for one of its own to someone of another house?</summary>
@@ -151,8 +153,22 @@ public sealed class AssassinateCommand : ICommand
         foreach (var guard in w.LivingCharacters().Where(c => c.HouseId == target.HouseId && c.AptitudeTraits.Contains("Paranoid"))) odds -= 0.15;
         if (target.Id == w.ProtagonistId) odds -= 0.10;
         odds -= CourtSystem.GuardPerSkill * CourtSystem.Skill(w, target.HouseId, CourtSystem.Guard);   // the house's own guard (docs/COURT.md)
+        odds -= SchemeSystem.GuardWorks / 100.0 * SchemeSystem.GuardOf(w, target.HouseId);   // its agents kept home this year (E-01)
         return Math.Clamp(odds, 0.05, 0.9);
     }
+    public string TargetId => _targetId;
+    /// <summary>The chance in a hundred that it is done (the persona playtest, round 2, E-02).</summary>
+    public static int DoneIn100(World w, Character actor, Character target) => (int)Math.Round(Odds(w, actor, target) * 100);
+    /// <summary>The chance in a hundred that it is traced to the one who gave the order, all told: a knife that misses always is; one that
+    /// finds its mark is one time in <see cref="FeudSystem.TracedOneIn"/>, or always by a house with cause (<see cref="FeudSystem.Traced"/>).</summary>
+    public static int TracedIn100(World w, Character actor, Character target)
+    {
+        double done = Odds(w, actor, target), ifDone = FeudSystem.HasCause(w, target, actor) ? 1.0 : 1.0 / FeudSystem.TracedOneIn;
+        return (int)Math.Round(((1 - done) + done * ifDone) * 100);
+    }
+    /// <summary>"35 in 100 that it is done; 77 in 100 that it is traced to you": on the plate and in the confirm alike.</summary>
+    public static string OddsSays(World w, Character actor, Character target) =>
+        $"{SchemeSystem.In100(DoneIn100(w, actor, target))} that it is done; {SchemeSystem.In100(TracedIn100(w, actor, target))} that it is traced to you";
 
     public void Execute(CommandContext ctx)
     {
@@ -174,6 +190,8 @@ public sealed class AssassinateCommand : ICommand
             Knives.Note(w, actor, t, killed: true, traced);   // a moment of the year, with faces (docs/EVENTS.md, "The big moments")
             DynastySystem.Die(w, t.Id, "by a knife in the dark");
             if (player) w.WorldCounters["corruption"] = w.Counter("corruption") + 1;
+            // said at once, not only at the year's end (the persona playtest, round 2, E-02: "Nothing told me in the moment")
+            if (player) w.Tell(traced ? "warn" : "good", traced ? $"{t.Name} is dead. It was traced to you: {w.House(t.HouseId)?.Name ?? "the house"} holds a blood feud" : $"{t.Name} is dead. Nothing is proven", "houses", t.HouseId);
         }
         else
         {
@@ -192,7 +210,7 @@ public sealed class AssassinateCommand : ICommand
             }
             w.WorldFlags.Add($"assassin:{actor.HouseId}"); if (!player) w.WorldFlags.Add("assassin_any");   // a knife from somewhere, for content to trace
             if (w.House(actor.HouseId) is { } h) LegitimacyBook.Move(w, h, -5, LegitimacyBook.Scandal, "An attempt on a life, traced to the house");
-            if (player) { w.WorldCounters["seizures"] = w.Counter("seizures") + 1; w.WorldFlags.Add("plot_exposed"); }
+            if (player) { w.WorldCounters["seizures"] = w.Counter("seizures") + 1; w.WorldFlags.Add("plot_exposed"); w.Tell("warn", $"The attempt on {t.Name} failed, and the trail leads to you. Every one of {w.House(t.HouseId)?.Name ?? "the house"} thinks 40 worse of you, and your house loses 5 legitimacy", "houses", t.HouseId); }
             if (t.Id == w.ProtagonistId || t.HouseId == w.Protagonist?.HouseId) { w.WorldFlags.Add("knife_turned"); CourtSystem.Held(w, t); }
         }
         w.WorldCounters["assassinations_attempted"] = w.Counter("assassinations_attempted") + 1;

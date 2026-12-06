@@ -433,7 +433,7 @@ public static class CharacterWorkshop
         }
         if (spouseHouse.Length > 0) Regard(spouseHouse, SpouseHouseRegard, SpouseHouseRegardBack);   // the marriage first: a friend or a rival named below says more
         if (c.FriendId.Length > 0) Regard(c.FriendId, 45, 35);
-        if (c.RivalId.Length > 0) Regard(c.RivalId, -45, -35);
+        if (c.RivalId.Length > 0) { Regard(c.RivalId, -45, -35); w.WorldFlags.Add(FeudSystem.ChosenRivalFlag + c.RivalId); }
         if (house.PatronId.Length > 0) Regard(house.PatronId, 30, 20);
         foreach (var h in w.Holdings.Values.Where(h => h.OwnerId == house.Id && (h.GovernorId.Length == 0 || w.Char(h.GovernorId)?.Alive != true))) h.GovernorId = p.Id;
 
