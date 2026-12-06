@@ -227,7 +227,7 @@
             {
                 string ksys = k.SystemId; bool on = claim == k;
                 <tr class="@(on ? "on" : "") @(k.Refusal != null ? "ex-locked" : "")" title="@($"The {k.SystemName} belt: richness {k.Belt}, {k.Staked} of {k.Belt} staked{(k.Refusal != null ? $"\nYou cannot stake it: {k.Refusal}" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _claim = ksys">
-                    <td data-claim-mine="@(k.Mine ? "1" : null)">@if (k.Mine) { <Icon Name="checked-shield" Tone="brass" Size="15" /> } else if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@k.SystemName belt@if (k.Mine) { <span class="ex-chip" title="Your house has a claim in this belt: one a belt for each house">yours</span> }</td>
+                    <td data-claim-mine="@(k.Mine ? "1" : null)">@if (k.Mine) { <Icon Name="checked-shield" Tone="brass" Size="15" /> } else if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@($"{k.SystemName} belt")@if (k.Mine) { <span class="ex-chip" title="Your house has a claim in this belt: one a belt for each house">yours</span> }</td>
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
                     <td class="ui-up" title="@($"A claim staked here books {k.YieldSays}, as the ledger reckons it.")" data-claim-materials="@k.Yield.Materials">+@k.Yield.Materials</td>

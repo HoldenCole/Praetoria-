@@ -270,7 +270,7 @@
                         <span class="mb-med"><Icon Name="@(res == "withdrew" ? "anticlockwise-rotation" : "crossed-sabres")" Tone="@(bwon ? "brass" : res == "withdrew" ? "ivory" : "ember")" Size="22" /></span>
                         <div class="mb-text">
                             <div class="mb-nm"><b>@(bwon ? "Won" : res == "withdrew" ? "Withdrawn" : "Lost"): the battle of @b.Place</b></div>
-                            <div class="mb-sub">Year @b.Year · against @Nm(foeId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100@if (b.ChanceWhy.Length > 0) { <span class="ui-info" title="@b.ChanceWhy" tabindex="0" aria-label="How the staff reckoned it">i</span> }</div>
+                            <div class="mb-sub">Year @b.Year · against @Nm(foeId) · you were @(att ? "attacking" : "holding") · your chance was @ch in 100 @if (b.ChanceWhy.Length > 0) { <span class="ui-info" title="@b.ChanceWhy" tabindex="0" aria-label="How the staff reckoned it">i</span> }</div>
                             <div class="mb-sides">
                                 <span><b>@Nm(b.AttackerId)</b> attacking: @Counted.Hulls(b.AttackerHulls), lost @b.LostSays(b.AttackerId), weight @b.AttackerPower.ToString("0.#")</span>
                                 <span><b>@Nm(b.DefenderId)</b> holding: @Counted.Hulls(b.DefenderHulls), lost @b.LostSays(b.DefenderId), weight @b.DefenderPower.ToString("0.#")</span>
