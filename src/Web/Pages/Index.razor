@@ -107,7 +107,7 @@ else
                             string says = label + (waiting > 0 ? " · " + waiting + " waiting" : "") + (railKey.Length > 0 && _set.NumberKeys ? " · key " + railKey : "");
                             <button class="rail-btn sock @(_screen == id ? "active on" : "")" data-label="@says" aria-label="@says" data-rail="@id" @onclick="() => Go(id)">
                                 <Icon Name="@icon" Size="28" Tone="@(_screen == id ? "dark" : "ivory-hi")" /><span class="rl">@label</span>
-                                <span class="rlab" aria-hidden="true"><b>@label</b>@if (waiting > 0) { <i class="@(danger ? "danger" : "")">@waiting waiting</i> }@if (railKey.Length > 0 && _set.NumberKeys) { <kbd>@railKey</kbd> }</span>
+                                <span class="rlab" aria-hidden="true"><b>@label</b>@if (waiting > 0) { <i class="@(danger ? "danger" : "")">@waiting waiting</i> }@if (railKey.Length > 0 && _set.NumberKeys) { <kbd>@railKey</kbd> }@if (!_set.RailLabels) { <small class="rl-set">Names under the buttons: Options, Show rail labels</small> }</span>
                                 @if (waiting > 0) { <span class="pip @(danger ? "danger" : "")" data-n="@waiting" aria-hidden="true"></span> }
                             </button>
                         }
@@ -772,7 +772,7 @@ else
             if (now == "on" && (w.FirstSteps.Dismissed || w.Turn > cat.Years || FirstStepsSystem.AllDone(w, cat))) now = "done";
             if (now != _firstYears) { _firstYears = now; G.FirstGame = now == "on"; try { await JS.InvokeVoidAsync("localStorage.setItem", "praetoria.firstyears", now); } catch { } }
         }
-        var shown = _set.WithLabels(G.Turn != null && G.LabelsByThemselves);
+        var shown = _set.WithLabels();
         if (shown != _set) { _set = shown; StateHasChanged(); }
     }
 }

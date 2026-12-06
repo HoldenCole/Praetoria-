@@ -70,14 +70,12 @@
             <div class="sn-ent-main">
                 <div class="sn-hd"><b class="sn-nm">@chargeTitle</b><span class="sn-tag warn">waits on you</span></div>
                 <div class="sn-tx">@chargeSays</div>
-                <div class="sn-choices">
+                <div class="sn-duty-choices">
+                @{ int cn = 0; }
                 @foreach (var choice in LadderSystem.ChoicesOf(offices, charge))
                 {
-                    string ch = choice; var no = new DutyCommand(pid, LadderSystem.Charge, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, charge, ch);
-                    <div class="sn-choice suit-acts">
-                        <Plate Label="@Label(ch)" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new DutyCommand(pid, LadderSystem.Charge, ch, offices, policy), "The year’s duty", Label(ch))' />
-                        <span class="sn-say">@tip</span>
-                    </div>
+                    string ch = choice; cn++; var no = new DutyCommand(pid, LadderSystem.Charge, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, charge, ch);
+                    @Bar(cn, ch, no, tip, false, () => G.ExecuteTold(new DutyCommand(pid, LadderSystem.Charge, ch, offices, policy), "The year’s duty", Label(ch)))
                 }
                 </div>
                 <div class="sn-say ui-mute">A great office held and not used is noticed, and said.</div>
@@ -92,16 +90,12 @@
             <div class="sn-ent-main">
                 <div class="sn-hd"><b class="sn-nm">Your seat in the Senate</b><span class="sn-tag warn">not yet spent</span></div>
                 <div class="sn-tx">@seatSays</div>
-                @* the year's four choices as the event window's choice plates (docs/VISUAL_SYSTEM.md 6): full width, the digit disc, a verb,
-                   what it does in the tooltip *@
                 <div class="sn-duty-choices">
                 @{ int dn = 0; }
                 @foreach (var choice in LadderSystem.DutyChoices(LadderSystem.SeatKind))
                 {
                     string ch = choice; dn++; var no = new DutyCommand(pid, LadderSystem.SeatKind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, seat, ch);
-                    <button class="sn-duty-ch @(no != null ? "locked" : "") @(Kept(LadderSystem.SeatKind) == ch ? "kept" : "")" disabled="@(no != null)" title="@(Label(ch) + (Kept(LadderSystem.SeatKind) == ch ? " (kept every year)" : "") + "\n" + (no != null ? LawsScreen.Say(no) + ". " : "") + tip)" @onclick='() => Decide(LadderSystem.SeatKind, ch)'>
-                        <span class="n">@dn</span><span class="l">@Label(ch)</span>@if (no != null) { <span class="req"><Icon Name="padlock" Tone="ember" Size="13" />@LawsScreen.Say(no)</span> }
-                    </button>
+                    @Bar(dn, ch, no, tip, Kept(LadderSystem.SeatKind) == ch, () => Decide(LadderSystem.SeatKind, ch))
                 }
                 </div>
                 @Standing(LadderSystem.SeatKind, seat)
@@ -122,14 +116,12 @@
             <div class="sn-ent-main">
                 <div class="sn-hd"><b class="sn-nm">@benchTitle</b><span class="sn-sub">@rank</span><span class="sn-tag warn">waits on you</span></div>
                 <div class="sn-tx">@benchSays</div>
-                <div class="sn-choices">
+                <div class="sn-duty-choices">
+                @{ int bn = 0; }
                 @foreach (var choice in LadderSystem.DutyChoices(bench.Kind))
                 {
-                    string ch = choice; string kind = bench.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, bench, ch);
-                    <div class="sn-choice suit-acts">
-                        <Plate Label="@Label(ch)" Small="true" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => G.ExecuteTold(new DutyCommand(pid, kind, ch, offices, policy), "The year’s duty", Label(ch))' />
-                        <span class="sn-say">@tip</span>
-                    </div>
+                    string ch = choice; bn++; string kind = bench.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, bench, ch);
+                    @Bar(bn, ch, no, tip, false, () => G.ExecuteTold(new DutyCommand(pid, kind, ch, offices, policy), "The year’s duty", Label(ch)))
                 }
                 </div>
                 <div class="sn-say ui-mute">Left unheard, it is noticed.</div>
@@ -144,14 +136,12 @@
             <div class="sn-ent-main">
                 <div class="sn-hd"><b class="sn-nm">@postTitle</b><span class="sn-sub">@rank</span></div>
                 <div class="sn-tx">@postSays</div>
-                <div class="sn-choices">
+                <div class="sn-duty-choices">
+                @{ int pn = 0; }
                 @foreach (var choice in LadderSystem.DutyChoices(post.Kind))
                 {
-                    string ch = choice; string kind = post.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, post, ch);
-                    <div class="sn-choice suit-acts">
-                        <Plate Label="@Label(ch)" Small="true" Class="@(Kept(kind) == ch ? "kept" : "")" Locked="@(no != null)" Disabled="@(no != null)" Tip="@(no ?? tip)" OnClick='() => Decide(kind, ch)' />
-                        <span class="sn-say">@tip</span>
-                    </div>
+                    string ch = choice; pn++; string kind = post.Kind; var no = new DutyCommand(pid, kind, ch, offices, policy).Refusal(G.Ctx); string tip = LadderSystem.DutyChoiceSays(w, policy, post, ch);
+                    @Bar(pn, ch, no, tip, Kept(kind) == ch, () => Decide(kind, ch))
                 }
                 </div>
                 @Standing(post.Kind, post)
@@ -206,6 +196,19 @@
         var cmd = new DutyCommand(G.World!.ProtagonistId, kind, choice, G.Content!.Offices, G.Content.Policies);
         if (Kept(kind) != null) G.Execute(cmd); else G.ExecuteTold(cmd, "The year’s duty", Label(choice));
     }
+    /// <summary>One choice of a duty as the report windows draw theirs (docs/VISUAL_SYSTEM.md 6; the persona loop, G-10: the charge, the bench
+    /// and the post were flat plates with their words beside them, "the one screen that looks like a web form"): a full-width bar with the
+    /// digit's disc, the choice in prose, what it does under it, and a slot at the right for its figures (.fx, the event window's chips). A
+    /// choice that cannot be done is greyed, with why under it and in its tooltip; the one kept every year has a brass edge.</summary>
+    private RenderFragment Bar(int n, string choice, string? no, string tip, bool kept, Action go) => __builder =>
+    {
+        <button class="sn-duty-ch @(no != null ? "locked" : "") @(kept ? "kept" : "")" disabled="@(no != null)" data-choice="@choice"
+                title="@(Label(choice) + (kept ? " (kept every year)" : "") + "\n" + (no != null ? LawsScreen.Say(no) + ". " : "") + tip)" @onclick="go">
+            <span class="n">@n</span><span class="l">@Label(choice)</span><span class="fx"></span>
+            <span class="say">@tip</span>
+            @if (no != null) { <span class="req"><Icon Name="padlock" Tone="ember" Size="13" />@LawsScreen.Say(no)</span> }
+        </button>
+    };
     /// <summary>"Every year as last year" for the seat and the post (docs/QOL_PLAYTEST.md, item 1): on, the choice last made is made again at
     /// the year's end whenever the duty is left, with no box to answer; a new choice becomes the kept one. It stays until it is turned off.</summary>
     private RenderFragment Standing(string kind, OfficeBusiness? duty) => __builder =>
@@ -218,7 +221,7 @@
             : duty != null ? $"On: \"{Label(kept)}\" is done at the year's end unless you choose otherwise."
             : $"On: \"{Label(kept)}\" is kept.";
         <div class="sn-acts suit-acts sn-standing" data-standing="@kind" data-kept="@(kept ?? "")">
-            <Check Value="@(kept != null)" Label="Every year as last year" Tip="@(no != null ? Cap(no) + "." : "Keep the choice you make: each year it is made again at the year's end if you do not choose otherwise, and nothing asks you. A choice that cannot be done one year waits on you that year. It stays until you turn it off.")"
+            <Check Class="sn-sw" Value="@(kept != null)" Label="Every year as last year" Tip="@(no != null ? Cap(no) + "." : "Keep the choice you make: each year it is made again at the year's end if you do not choose otherwise, and nothing asks you. A choice that cannot be done one year waits on you that year. It stays until you turn it off.")"
                    OnChange="on => { if (no == null) G.Execute(new StandingDutyCommand(me.Id, kind, on)); }" />
             <span class="sn-say ui-mute">@says</span>
         </div>

@@ -325,7 +325,7 @@ in the bright ivory ramp with a soft light, so it reads at 1x. Hover: a 1px bras
 beside the socket with what waits there ("Senate · 4 waiting"), no delay. Active: a brass plate (`#f3dd9a`, `#c9a24a`,
 `#8f6c2a`) with the glyph in `#1d1506` and a 3px brass tab on the window's side. The window's own header kicker repeats
 the name. An option in Settings, "Show rail labels", adds 12px labels under the sockets for new players.
-A first game shows the labels by themselves for its first three years until the player chooses (docs/WEB_CLIENT.md, "Settings").
+They are on until the player turns them off (docs/WEB_CLIENT.md, "Settings").
 
 **Pips** count what waits: a round brass pip for a decision, a notched ember diamond for danger, so the two differ in
 shape and not only in colour. Order of the rail follows `RoleTheme.Priority`; a register changes only the order, the

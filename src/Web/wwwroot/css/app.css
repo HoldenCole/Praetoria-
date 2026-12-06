@@ -1649,3 +1649,19 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 :where(.tb-two) .gs-shell.game .topbar::before { content: ""; order: 2; flex: 0 0 100%; height: 0; }
 :where(.tb-two) .gs-shell.game .topbar .tb-right { order: 1; }
 :where(.tb-two) .gs-shell.game .topbar > .tb-res, :where(.tb-two) .gs-shell.game .topbar .tb-more > * { order: 3; }
+/* G-20: with the rail's names turned off, each button's own label says where they are turned back on */
+.rail .sock .rlab .rl-set { padding-left: .5333rem; border-left: 1px solid rgba(201,162,74,.35); font: 400 .8rem/1 var(--f-ui); color: var(--ink-mute); }
+/* G-24: the question asked before something is done stands over the window it came from (js/shell.js notes the window's span as it is
+   pressed, --ask-l and --ask-r), centred in that span and in the height of the page; with nothing noted it stands in the middle */
+.confirm-veil { justify-content: center; align-content: center; padding-left: var(--ask-l, 0px); padding-right: max(0px, calc(100vw - var(--ask-r, 100vw))); }
+/* G-27: a painted face worn past the age it was painted at (Portrait.razor, AgeMark): grey at the sides of the brow (a light, colourless wash
+   over where the hair meets the brow on either side) and the colour drawn a little out of the face, more from 42 than from 38 */
+.portrait:has(.pf-age) { isolation: isolate; }
+.portrait .pf-age, .portrait .pf-grey { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.portrait .pf-age { mix-blend-mode: saturation; background: radial-gradient(ellipse 24% 17% at 27% 25%, #808080, transparent 72%), radial-gradient(ellipse 24% 17% at 73% 25%, #808080, transparent 72%); opacity: .55; }
+.portrait .pf-grey { mix-blend-mode: screen; background: radial-gradient(ellipse 21% 14% at 27% 24%, rgba(205,205,210,.16), transparent 70%), radial-gradient(ellipse 21% 14% at 73% 24%, rgba(205,205,210,.16), transparent 70%); }
+.portrait .pf-age.a2, .portrait .pf-age.o1 { opacity: .8; }
+.portrait .pf-grey.a2 { background: radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.22), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.22), transparent 70%); }
+.portrait .pf-grey.o1 { background: radial-gradient(ellipse 30% 18% at 50% 14%, rgba(205,205,210,.14), transparent 72%), radial-gradient(ellipse 22% 15% at 27% 24%, rgba(205,205,210,.2), transparent 70%), radial-gradient(ellipse 22% 15% at 73% 24%, rgba(205,205,210,.2), transparent 70%); }
+.portrait:has(.pf-age.a1) img.lib { filter: contrast(1.05) saturate(.86) sepia(.06); }
+.portrait:has(.pf-age.a2) img.lib, .portrait:has(.pf-age.o1) img.lib { filter: contrast(1.06) saturate(.8) sepia(.07); }

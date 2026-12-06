@@ -95,7 +95,10 @@
                         <Facts>
                             <span><Icon Name="@(sc.Era == "imperium" ? "throne-king" : "columns")" Tone="ivory" Size="16" />@(sc.Era == "imperium" ? "The Imperium" : "The Republic")</span>
                             @if (house != null) { <span><Icon Name="castle" Tone="ivory" Size="16" />@house.Name</span> }
-                            @if (hard is { } hh) { <span class="fr-fact-hard @hh.tone" title="@hh.why"><Icon Name="@(hh.tone == "warn" ? "threat" : "laurels")" Tone="@(hh.tone == "warn" ? "ember" : "good")" Size="16" />@Cap(hh.word)</span> }
+                            @* the difficulty chosen under The world, with how hard the start is beside it (the persona loop, G-26: "I chose Hard;
+                               the header chip still read 'Gentle'", which was the start's own word) *@
+                            @{ var (dWord, dWhy) = DifficultyOf(_difficulty); bool dHard = _difficulty is "1.5" or "2"; string dTone = dHard ? "warn" : hard?.tone ?? ""; }
+                            <span class="fr-fact-hard @dTone" data-difficulty="@_difficulty" title="@($"Difficulty: {dWord}. {dWhy}. It is set under The world, below." + (hard is { } hw ? $"\nThe start itself: {hw.word}. {hw.why}" : ""))"><Icon Name="@(dTone == "warn" ? "threat" : "laurels")" Tone="@(dTone == "warn" ? "ember" : "good")" Size="16" />@dWord@if (hard is { } hh) { <small class="fr-fact-start"> · @hh.word start</small> }</span>
                         </Facts>
                         <ChildContent>
                             @* the character as the choices so far make them: their traits and ambition as the You window shows them, changing as
@@ -168,7 +171,7 @@
                                                               Mark="@(p.Ambition == aid ? "scroll-quill" : made.Background?.AmbitionHint == aid ? Workshop.BackgroundIcon(made.Background.Id) : "")"
                                                               MarkTip="@(p.Ambition == aid ? "The ambition the start wrote" : $"{made.Background?.Name} leans this way")"
                                                               Tip="@($"[{Workshop.AmbitionIcon(aid)}] {a.Name}\n{a.Description}\nReports that speak to what you want come to you more often, and the You window shows how near you are.")"
-                                                              OnClick="() => _ambition = aid == deflt || (on && _ambition == aid) ? string.Empty : aid" data-ambition="@aid" />
+                                                              OnClick="() => { if (!on) _ambition = aid == deflt ? string.Empty : aid; }" data-ambition="@aid" />   @* a second click on the chosen one does nothing (G-26) *@
                                                 }
                                             </div>
                                         </div>
@@ -184,7 +187,7 @@
                                         @foreach (var b in G.Content!.Backgrounds.Defs)
                                         {
                                             string bid = b.Id;
-                                            <PickCard Icon="@Workshop.BackgroundIcon(bid)" Label="@b.Name" On="@(made.Background?.Id == bid)" Tip="@($"[{Workshop.BackgroundIcon(bid)}] {b.Name}\n{b.Description}")" OnClick="() => _background = _background == bid ? string.Empty : bid" data-background="@bid">
+                                            <PickCard Icon="@Workshop.BackgroundIcon(bid)" Label="@b.Name" On="@(made.Background?.Id == bid)" Tip="@($"[{Workshop.BackgroundIcon(bid)}] {b.Name}\n{b.Description}")" OnClick="() => _background = bid" data-background="@bid">
                                                 @Workshop.BackgroundFx(b, G.Content!.Traits)
                                             </PickCard>
                                         }
@@ -225,10 +228,15 @@
         _ => "",
     };
     /// <summary>How hard a start is, and why, so a first game is not begun on the hardest (docs/PLAYTHROUGH.md, "The front door").</summary>
+    /// <summary>The difficulty chosen under The world, in the words its row uses ("Hard", "Rivals quicker and harder").</summary>
+    private static (string word, string why) DifficultyOf(string d) => d switch
+    {
+        "0.5" => ("Forgiving", "Rivals slow to act"), "1.5" => ("Hard", "Rivals quicker and harder"), "2" => ("Harsh", "The galaxy hunts you"), _ => ("Standard", "As the game is meant"),
+    };
     private static (string word, string tone, string why)? Hardness(string id) => id switch
     {
         "the_academy" => ("tutorial", "good", "Four terms at the Academy before the map: the lectures teach the screens one at a time, then you take a first posting with a house behind you. To go straight to the map, take The Old Lion."),
-        "the_institute" => ("the Imperium's tutorial", "good", "A year at the Institute under an Emperor, then a first posting."),
+        "the_institute" => ("tutorial", "good", "The tutorial of the Imperium: a year at the Institute under an Emperor, then a first posting."),   // one word, as the Academy's: the era is on the line above it (G-25)
         "the_old_lion" => ("gentle", "good", "The first game on the map: a great house, rich and of high rank, with worlds and a fleet. The danger is the head's age: the first succession comes early."),
         "the_circling_heir" => ("moderate", "", "Wealth and a name, and relatives who want both."),
         "the_imperial_court" => ("moderate", "", "A minor house inside a standing empire: there is a ladder to climb and an Emperor watching."),

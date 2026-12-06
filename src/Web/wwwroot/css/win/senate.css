@@ -546,3 +546,45 @@ p.sn-say { margin: .2667rem 0; }
 .sn-peace .ui-row.sn-pr > div:first-child { padding-top: .1333rem; }
 .sn-peace .sn-peacem { width: 11.2rem; padding-top: .2rem; } .sn-peace .sn-peacem .ui-meter { grid-template-columns: 5.0667rem 1fr 1.6rem; cursor: help; }
 @container sn (max-width: 39rem) { .sn-peace .sn-peacem { width: 8rem; } .sn-peace .sn-peacem .ui-meter { grid-template-columns: 1fr 1.6rem; } .sn-peace .sn-peacem .ui-meter-l { display: none; } }
+
+/* ---- the persona loop, G-10: every duty's choices as the report windows draw theirs (docs/VISUAL_SYSTEM.md 6), not flat plates with
+   their words beside them. A full-width bar: the digit's gold disc, the choice in prose, what it does on a second line, the figures at
+   the right (.fx, the event window's chips), the whole bar the button. Locked: greyed, the disc grey, why under it. ---- */
+.panel.duties .sn-duty-choices { gap: .4rem; margin: .5333rem 0 .4rem; border-top: 0; }
+.panel.duties .sn-duty-ch { grid-template-columns: 1.8667rem minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: .8rem; row-gap: .1333rem;
+  min-height: 3.4667rem; padding: .4667rem .8rem .5333rem; border: 1px solid #000 !important; border-radius: 2px;
+  background: linear-gradient(#262e40, #161b27) !important; box-shadow: var(--sh-plate) !important; }
+.panel.duties .sn-duty-ch::after { content: none; }
+.panel.duties .sn-duty-ch .n { grid-row: 1 / span 2; align-self: center; width: 1.6rem; height: 1.6rem; font-size: .8667rem; }
+.panel.duties .sn-duty-ch .l { grid-column: 2; grid-row: 1; font: 500 1.1333rem/1.25 var(--f-prose); color: #f1e8cf; text-wrap: pretty; }
+.panel.duties .sn-duty-ch .fx { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; max-width: 18rem; }
+.panel.duties .sn-duty-ch .fx:empty { display: none; }
+.panel.duties .sn-duty-ch .say { grid-column: 2; grid-row: 2; font: 400 .9333rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.panel.duties .sn-duty-ch .req { grid-column: 2 / -1; grid-row: 3; margin-top: .1333rem; font-weight: 600; color: var(--warn); }
+.panel.duties .sn-duty-ch:hover:not(:disabled), .panel.duties .sn-duty-ch:focus-visible { outline: 0; background: linear-gradient(#2f3850, #1b2131) !important;
+  box-shadow: var(--sh-plate), 0 0 0 1px var(--brass), 0 0 18px rgba(232,196,110,.16) !important; }
+.panel.duties .sn-duty-ch:hover:not(:disabled)::before, .panel.duties .sn-duty-ch:focus-visible::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: .2rem;
+  background: linear-gradient(#f6e2a0, #a5813a); }
+.panel.duties .sn-duty-ch:hover:not(:disabled) .say { color: var(--ink); }
+.panel.duties .sn-duty-ch.locked { cursor: default; background: linear-gradient(#1a1f2a, #11141b) !important; }
+.panel.duties .sn-duty-ch.locked .l { color: var(--ink-dim); }
+.panel.duties .sn-duty-ch.locked .say { color: var(--ink-mute); }
+.panel.duties .sn-duty-ch.kept { box-shadow: var(--sh-plate), 0 0 0 1px var(--brass) !important; }
+/* "Every year as last year" as the game's switches (the Settings box's .set-sw): a plate with a lamp, lit gold when on */
+.ui-check.sn-sw { gap: .5333rem; height: 1.8667rem; padding: 0 .8rem 0 .6rem; font: 600 .8667rem/1 var(--f-ui); color: #eae2cc;
+  background: linear-gradient(#262c3a, #161a23); border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.5); }
+.ui-check.sn-sw:hover { background: linear-gradient(#2f3648, #1b202b); }
+.ui-check.sn-sw .ui-check-box { width: .6rem; height: .6rem; border-radius: 50%; background: #2a2f3a; box-shadow: 0 0 0 1px #000, inset 0 1px 1px rgba(255,255,255,.1); }
+.ui-check.sn-sw .ui-check-box .icon { display: none; }
+.ui-check.sn-sw:has(input:checked) { color: var(--brass-hi); background: #0b0e14; box-shadow: inset 0 2px 4px #000, inset 0 -2px 0 var(--brass); }
+.ui-check.sn-sw:has(input:checked) .ui-check-box { background: radial-gradient(circle at 40% 35%, #fff0bc, #d6ae55 60%, #8f6a26); box-shadow: 0 0 0 1px #000, 0 0 6px rgba(246,226,160,.55); }
+.ui-check.sn-sw:has(input:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ui-check.sn-sw input:focus-visible + .ui-check-box { outline: 0; }
+/* ---- the persona loop, G-11: a seat's lean in colours no bench is given (the benches are red, green, blue and grey, so a red ring on a
+   red seat was lost). For: a white ring. Against: a black ring with a light rim round it. Your own seats keep their gold ring, dashed
+   when they lean; the house picked out glows gold, so it is never taken for a lean. ---- */
+.hemicycle .seat.focus { stroke: #f6e2a0; stroke-width: 3.6; filter: drop-shadow(0 0 4px rgba(246,226,160,.9)); }
+.hemicycle .seat.for { stroke: #ffffff; stroke-width: 3.4; }
+.hemicycle .seat.against { stroke: #05070a; stroke-width: 3.8; filter: drop-shadow(0 0 .8px rgba(240,236,224,.95)) drop-shadow(0 0 .8px rgba(240,236,224,.95)); }
+.sn-key i.for { box-shadow: inset 0 0 0 2px #ffffff; }
+.sn-key i.against { box-shadow: inset 0 0 0 2px #05070a, 0 0 0 1px rgba(240,236,224,.95); }

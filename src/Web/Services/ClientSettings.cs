@@ -5,7 +5,7 @@ namespace Praetoria.Web.Services;
 /// <summary>The settings a browser keeps for the game (docs/WEB_CLIENT.md, "Settings"): the text size, which keys act, and whether the
 /// rail's sockets carry their names under them (docs/VISUAL_SYSTEM.md 3.3, "Show rail labels"). <see cref="RailLabels"/> is what the page
 /// shows; <see cref="RailLabelsChosen"/> is what the player chose in Options, or null while they have not, when a first game shows the
-/// labels by themselves for its first years (<see cref="GameClient.LabelsByThemselves"/>). <see cref="Guided"/> is the guidance (docs/GOALS.md,
+/// labels until the player turns them off. <see cref="Guided"/> is the guidance (docs/GOALS.md,
 /// "Guided or sandbox"): on, the map shows the player's aim; off (a sandbox) it shows only the warning before ruin. <see cref="Motion"/> is
 /// the motion chosen in Options, "full" or "reduced" (docs/WEB_CLIENT.md, "Settings"; docs/VISUAL_SYSTEM.md 2.8), or null while the player
 /// has not chosen, when the page follows the system's own preference (index.html sets &lt;html data-motion&gt; from either).
@@ -22,7 +22,7 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
     public HashSet<string> StoppingAlerts => StopAlerts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
     /// <summary>A kind's level: Stop, Alert or Quiet (Core's AlertLevels).</summary>
     public string AlertLevel(string kind) => Praetoria.Core.Presentation.AlertLevels.Of(kind, StoppingAlerts, HiddenAlerts);
-    public static ClientSettings Default { get; } = new("normal", true, true, false);
+    public static ClientSettings Default { get; } = new("normal", true, true, true);
     /// <summary>Read what the page's store holds; anything missing or unreadable is the default.</summary>
     public static ClientSettings Parse(string? json)
     {
@@ -37,10 +37,11 @@ public sealed record ClientSettings(string Text, bool EnterEnds, bool NumberKeys
             string? motion = r.TryGetProperty("motion", out var mo) && mo.ValueKind == JsonValueKind.String && mo.GetString() is "full" or "reduced" ? mo.GetString() : null;
             string Kinds(string name) => r.TryGetProperty(name, out var ha) && ha.ValueKind == JsonValueKind.Array
                 ? string.Join(",", ha.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(k => k.Length > 0 && !k.Contains(',')).Distinct().OrderBy(k => k, StringComparer.Ordinal)) : "";
-            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen == true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"));
+            return new ClientSettings(text, B("enterEnds"), B("numberKeys"), chosen ?? true, chosen, B("guided"), motion, Kinds("hideAlerts"), Kinds("stopAlerts"), B("handBattles"));
         }
         catch { return Default; }
     }
-    /// <summary>The settings with the rail's labels as they are to be shown: the player's choice, or the first game's own when there is none.</summary>
-    public ClientSettings WithLabels(bool byThemselves) => this with { RailLabels = RailLabelsChosen ?? byThemselves };
+    /// <summary>The settings with the rail's labels as they are to be shown: the player's choice, and on while there is none (the persona loop,
+    /// G-20: they went by themselves after a first game's first years, and the player "could not find why").</summary>
+    public ClientSettings WithLabels() => this with { RailLabels = RailLabelsChosen ?? true };
 }

@@ -156,3 +156,9 @@
 .gs-shell.game .screen.window.wide[data-screen="office"] { width: min(65.3333rem, calc(100vw - var(--rail) - var(--ol-w) - 17.3333rem), calc(66vw - var(--rail))); }
 .gs-shell.game.in-window:has(.screen.window.wide[data-screen="office"]) { --free-l: calc(var(--rail) + 4px + min(65.3333rem, calc(100vw - var(--rail) - var(--ol-w) - 17.3333rem), calc(66vw - var(--rail)))); }
 @container (max-width: 54rem) { .game .win-body .or-who h2, .or-who h2 { font-size: 1.0667rem; } .or-who { gap: .6667rem; } }
+
+/* the persona loop, G-15: the skills as a grid of figures that wraps onto a second line, never cut at the card's edge
+   ("4 administration 3 diplomacy 2 ora") */
+.or-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.8rem, 1fr)); justify-content: start; column-gap: .8rem; row-gap: .4rem; }
+.or-fig { min-width: 0; white-space: nowrap; }
+.or-fig .fw { overflow: hidden; text-overflow: ellipsis; }

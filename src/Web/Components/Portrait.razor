@@ -21,6 +21,7 @@ else
     @if (Painted is { } url) { <img @key="url" class="lib" src="@url" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" loading="eager" decoding="async" onerror="this.onerror=null;this.removeAttribute('src');this.classList.remove('lib');window.praetoriaBust&&praetoriaBust.paint()" /> }
     else { <img @key="SpecNow" data-bust="@SpecNow" alt="@Name" width="@Size" height="@(Height ?? Size)" /> }
     @if (Size > 22) { <i class="pf-band"></i> }
+    @if (Size >= 40 && Painted != null && AgeMark(Age, Sex) is { } aged) { <i class="pf-age @aged" aria-hidden="true"></i><i class="pf-grey @aged" aria-hidden="true"></i> }
     @if (!Alive && Size > 22) { <i class="pf-ribbon"></i> }
     @if (Condition.Length > 0 && Size >= 40) { <i class="pf-cond" title="@ConditionTip"><Icon Name="@Condition" Tone="ember" Size="12" /></i> }
 </span>
@@ -31,6 +32,13 @@ else
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string Sex { get; set; } = "";
     [Parameter] public int Age { get; set; }
+    /// <summary>The years a painted face is worn past the age it was painted at (the persona loop, G-27: "Kessa's face at 45 is the face she
+    /// had at 26"): from 38 in the grown band (painted at about 32) and from 54 in the older (painted at about 54), grey comes in at the
+    /// sides of the brow and the colour goes out of the face a little (css/app.css, .pf-age and .pf-grey), until the next band's picture takes over.</summary>
+    public static string? AgeMark(int age, string sex) => FaceCast.Band(age, sex) switch
+    {
+        "adult" when age >= 42 => "a2", "adult" when age >= 38 => "a1", "older" when age >= 54 => "o1", _ => null,
+    };
     [Parameter] public bool Alive { get; set; } = true;
     [Parameter] public string Accent { get; set; } = "#888";
     [Parameter] public int Size { get; set; } = 48;

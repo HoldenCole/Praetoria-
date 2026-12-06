@@ -123,6 +123,21 @@
   window.addEventListener('keyup', e => { const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key; held.delete(k); });
   window.addEventListener('blur', () => held.clear());
 
+  // a question asked before something is done (ConfirmBox.razor) opens over the window it was asked from, not over the middle of the
+  // whole page where it stood half on the map (the persona loop, G-24: "the confirmation appears ... not on the button I pressed"): the
+  // window under the press, by pointer or by key, is noted as it is pressed, before the box is drawn, and css/app.css centres the box
+  // over that span. A press anywhere else (the map, the top bar) forgets it, and the box stands in the middle as before.
+  const ASK_FROM = '.screen.window, .ui-win.docked, .map-side, .ui-win, .box';
+  function askFrom(t) {
+    if (!t || !t.closest || t.closest('.confirm-veil')) return;
+    const s = document.documentElement.style, win = t.closest(ASK_FROM);
+    if (!win) { s.removeProperty('--ask-l'); s.removeProperty('--ask-r'); return; }
+    const r = win.getBoundingClientRect();
+    s.setProperty('--ask-l', Math.max(0, Math.round(r.left)) + 'px'); s.setProperty('--ask-r', Math.min(window.innerWidth, Math.round(r.right)) + 'px');
+  }
+  window.addEventListener('pointerdown', e => askFrom(e.target), true);
+  window.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') askFrom(document.activeElement); }, true);
+
   window.praetoriaShell = {
     /** Begin watching: the page's .NET side (for the mode and the width) and the console's minimap canvas. */
     watch(dotnet, canvas) { ref = dotnet; mini = canvas; mode = ''; narrow = null; last = ''; if (!timer) timer = setInterval(tick, 350); tick(); },

@@ -93,7 +93,7 @@ played in it; the page reads them before the game starts, so the title is alread
 | Interface size | How large the words, buttons and windows are: **Fit the screen** (the default), or 80, 90, 100, 110, 125 or 150 percent. The root size is 15 pixels at 100 percent and every size in the stylesheets is in `rem`, the rail, the windows, the outliner, the console and End Year with the rest, so the whole interface grows and shrinks as one; the map's own drawing does not (its names do). A size the screen cannot hold is a dark plate that says why. Kept as `scale` (a number, or null to fit the screen). See "The interface's size" below. |
 | Enter ends the year | On by default. On, Enter first opens each unanswered report that can be answered, one at a time and once each, and with none left it ends the year (a click on End Year still sets the unanswered ones aside). With a report open and not yet answered it does nothing; once it is answered, its window says what came of it and Enter goes on as the window's one button does, to the next unanswered report in the same window, or with none left back to where you were (see "What came of an answer"). While a box is open over the game (the question asked before something that cannot be taken back, or what came of an act from another window) no key reaches the game behind it: the question takes Esc for its "no" and wants a click for its "yes", and what came of an act takes Enter or Esc. So do the cards that stand in front of a year (the seat passing, the year's moments: see "After End Year"): Enter or Esc closes each. Off, a year ends only by the End Year medallion. |
 | Number keys open windows | On by default. Each window has its own key, the same in every game whatever the role puts first on the rail: 1 You, 2 Dynasty, 3 House, 4 Worlds, 5 Military, 6 Exchange, 7 Senate, 8 Laws, 9 Houses, 0 Chronicle, - Office (`Presentation/ShellKeys.cs`), shown beside each window on the rail; the same key again closes the window. See "The map's keys and search". |
-| Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). Until the player chooses, a first game shows them by themselves for its first three years and Options says "On for your first years"; every other game leaves them off. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`; `GameClient.LabelsByThemselves`). |
+| Show rail labels | On, each socket of the rail carries its window's name under it (the name shows beside a socket on hover either way). They are on until the player turns them off, and Options says "On until you turn them off" while nothing is chosen; with them off, each socket's hover label names this setting. Kept as `railLabels` once chosen (`ClientSettings.RailLabelsChosen`). |
 | Guidance | Guided (the default) or Sandbox. Guided, the map shows the player's aim under the top bar; Sandbox leaves the map to the player and shows only the warning before ruin, while there is one. Also chosen on the new-saga screen and by the aim's own close. Kept as `guided` (`ClientSettings.Guided`, `GameClient.Guided`; docs/GOALS.md, "Guided or sandbox"). |
 | Motion | Full or Reduced (docs/VISUAL_SYSTEM.md 2.8). Full: the buttons lift a little under the pointer and go down when held. Reduced: they neither lift nor move, and change at once (a button held down still shows it). Until the player chooses, the game does as the system asks (`prefers-reduced-motion`), and Options says "As your system asks". Kept as `motion` ("full" or "reduced"; `ClientSettings.Motion`); the page sets `<html data-motion>` from it before the game starts (`praetoriaSettings` in `index.html`, which also gives Options the state with `praetoriaSettings.motion`), and `css/motion.css` reads it. |
 | The year in brief | Every year, or only when asked (the same choice the card itself offers). |
@@ -738,6 +738,37 @@ Reports open as event windows with the cast's portraits; the first visitor steps
 - `Components/CreationScreen.razor` — the title and creation screen.
 - `Components/Portrait.razor`, `Sigil.razor` — painted portrait plates and the house's marks; `Services/Svg.cs` — SVG helpers.
 - `Services/GameClient.cs` — the one object the UI talks to. `wwwroot/css/app.css` — the look.
+
+### The persona loop, round 1: layout and the look
+
+What the five playtesters found wrong with the layout, and what stands now.
+
+- **The map's names** (`js/space.js`, `declutter`). Each system's name is placed round its star: under it, then over it (above the crown
+  of a capital), then to the right, then to the left. Each place is tried first with the holding's line under the name, then without
+  it. A name never covers a star, its own included, nor a fleet token, a station or jump mark, or a panel (the aim plate is one of the
+  covers now). The geometry is written inline, so a name stands where it was placed whatever stylesheet has loaded. Fleet tokens keep
+  10px clear of a capital's crown. The starfield is deeper (three layers and a band), the lanes glow, and the realms' fills are lighter.
+- **The top bar** (`js/shell.js`, `fold`) goes through stages as it fills: whole, then tight (smaller gaps and glyphs), then two rows,
+  and folds only when two rows will not hold it. "The year ahead" is a key to the small figures (+ / −). Each pool shows next year's
+  refill beside it, and its tooltip says the same thing (`ActionPools.NextYear`, `RefillSays`).
+- **Toasts** stand in their own lane at the foot of the free map, above End Year, and never under a window or the outliner.
+- **The outliner** ends above the console with a thin scrollbar, and has no fade that makes its last row look cut.
+- **Tooltips** placed by `data-tip-at` and `data-tip-anchor` (`js/tips.js`). The minimap's tooltip opens above the console.
+- **Confirmations** (`ConfirmBox`) stand over the window they were asked from. `shell.js` notes the span of that window as it is
+  pressed (`--ask-l`, `--ask-r`). Pressed from anywhere else, the box stands in the middle.
+- **The rail's names** stay on until the player turns them off. With them off, each socket's hover label names the setting.
+- **Rows that act** (`Ui/Row.razor`) are buttons to the keyboard: Tab, a focus ring, Enter and Space (`js/handling.js`).
+- **Windows.** The duties are numbered bars like a report's choices, with a slot for their figures, and "Every year as last year" is
+  the game's switch (`DutiesPanel`). The chamber's lean is drawn in colours no bench has: white for, black ringed light against. "Fear
+  of you" says what its three figures are. In the battle window the round is a label that can be read. "Yours" and "theirs" sit
+  under each card's name. PLAYED is stamped across the medallion. A card that cannot be played is greyed, and says why on hover. Tables
+  explain every column. The table of matches, the fuel table, the Office's skills, the House's ledger, its figures and its tabs all
+  fit their windows. Long names wrap to two lines before any is cut, and a table too wide for its window scrolls inside itself. One
+  fleet card is open at a time; a folded card shows its readiness and supply. The family tree joins every couple by the wed line. A
+  venture's private bids sit under one "Sell to a house" plate. An answered report's kicker says "Answered". Creation's chip shows the
+  difficulty chosen, and a second click on a chosen ambition or background does nothing. The seed is shown in full.
+- **Ageing.** A face worn past the age it was painted at greys at the sides of the brow from 38 and from 54 (`Portrait.AgeMark`), until the next
+  band's picture takes over.
 
 ## Art and how it is made
 

@@ -465,3 +465,48 @@
   .yard .yd-cls, .yard .yd-fleet { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .yard .yd-do, .yard .yd-fleet > .ui-btn { grid-column: 2; justify-self: start; }
 }
+
+/* ---- the persona loop, G-12: the battle window's cards. The round between the two turned cards is a label that can be read, not a
+   small italic; "yours" and "theirs" sit under each card's name, not at the far end of its plate. The hand is a row of upright cards:
+   the medallion, the name and its line under it at the card's full width (no more "Once / a / battle" a word a line); a card played is
+   stamped PLAYED across its medallion, never over its name; a card that cannot be played now is greyed, and its tooltip says why. ---- */
+.battle-box .bt-vs.small { padding: .2667rem .6rem; font: 600 .8rem/1 var(--f-ui); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--brass-ink);
+  white-space: nowrap; background: rgba(0,0,0,.4); border: 1px solid rgba(201,162,74,.4); border-radius: 2px; }
+.battle-box .bt-face { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .6rem; row-gap: .1333rem; align-items: center; }
+.battle-box .bt-face > :first-child { grid-column: 1; grid-row: 1 / span 2; }
+.battle-box .bt-face b { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.battle-box .bt-face small { grid-column: 2; grid-row: 2; margin: 0 !important; font: 600 .7333rem/1.1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+.battle-box .bt-face.theirs { grid-template-columns: minmax(0, 1fr) auto; }
+.battle-box .bt-face.theirs > :first-child { grid-column: 2; }
+.battle-box .bt-face.theirs b, .battle-box .bt-face.theirs small { grid-column: 1; text-align: right; }
+.battle-box .bt-card.ui-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: .4667rem; min-height: 7.0667rem; padding: .7333rem .4rem .6667rem; text-align: center; }
+.battle-box .bt-card .ui-card-t { align-items: center; width: 100%; }
+.battle-box .bt-card .ui-card-t > b { overflow-wrap: anywhere; }
+.battle-box .bt-card .ui-card-t > small { text-wrap: balance; }
+.battle-box .bt-card .ui-card-mark { position: absolute; z-index: 2; left: 50%; top: 1.9333rem; margin: 0; padding: .2rem .4667rem; transform: translate(-50%, -50%) rotate(-12deg);
+  font-size: .7333rem; letter-spacing: .16em; color: #f0d38a; background: rgba(9,11,16,.86); border: 1.5px solid rgba(240,211,138,.85); border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.battle-box .bt-card.spent { opacity: 1; }
+.battle-box .bt-card.spent .ui-card-ico, .battle-box .bt-card.spent .ui-card-t { opacity: .5; }
+.battle-box .bt-card.off:not(.spent) { filter: grayscale(1); background: linear-gradient(#12151c, #0c0e13); }
+.battle-box .bt-card.off:not(.spent) .ui-card-ico, .battle-box .bt-card.off:not(.spent) .ui-card-t { opacity: .55; }
+.battle-box .bt-card.off:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 0 0 1px rgba(201,162,74,.35); }
+@media (max-width: 40rem) {
+  .battle-box .bt-face.theirs { grid-template-columns: auto minmax(0, 1fr); }
+  .battle-box .bt-face.theirs > :first-child { grid-column: 1; }
+  .battle-box .bt-face.theirs b, .battle-box .bt-face.theirs small { grid-column: 2; text-align: left; }
+}
+
+/* ---- the persona loop, G-17. The fuel table fits the window: the fleet's name and where it lies may take two lines, the cells close
+   up, and the figures keep to one line; should it still be too wide it scrolls inside itself, never past the frame ("UNDER WAY" off
+   the window). A war's score never breaks at its colon ("5 :" over "0"). The Near list's distance follows its place after a dot. ---- */
+.mil-table.fuel { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(201,162,74,.55) transparent; }
+.mil-table.fuel .ui-table th, .mil-table.fuel .ui-table td { padding: 0 .4rem; }
+.mil-table.fuel .ui-table td:first-child, .mil-table.fuel .ui-table td:nth-child(3) { white-space: normal; line-height: 1.2; padding-top: .2667rem; padding-bottom: .2667rem; }
+.mil-table.fuel .ui-table td:nth-child(3) { min-width: 6.4rem; max-width: 10rem; text-align: left; }
+.mil-table.fuel .ui-table th:nth-child(3) { text-align: left; }
+.mil-table.fuel .ui-table td:nth-child(n+4) { white-space: nowrap; }
+.mw-score b, .mil-tally .mt-line b { white-space: nowrap; }
+.mil-table.near .mt-far { margin-left: .2rem; }
+/* G-18: a folded fleet card says its readiness and supply on its one line; opened, its meters say them */
+.mil-fleet .mf-rs b { font-weight: 600; color: var(--ink); } .mil-fleet .mf-rs b.ui-down { color: var(--bad); }
+.mil-fleet.open .mf-rs { display: none; }

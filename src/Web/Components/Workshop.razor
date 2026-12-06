@@ -48,8 +48,10 @@
                 <button class="chip @(free ? "on" : "")" role="radio" aria-checked="@(free ? "true" : "false")" @onclick="() => SetMode(CustomCharacter.Free)" title="no budget and very high caps; the run is marked as custom">Free · no limits</button>
             </span>
             <span class="ws-power @rating" title="@($"How strong a start this person is, by the points spent: under 30 modest, to 60 able, to 110 formidable, to 220 overpowered, beyond that absurd.\n{costLines}")">
-                <b>@total</b> point@(total == 1 ? "" : "s") · <b class="ws-rating">@rating</b>
-                @if (!free) { <span class="ws-bar ui-trk"><i class="ui-fill @(over ? "over" : "")" style="width:@(Math.Min(100, 100 * total / Math.Max(1, lim.Budget)))%;--mc:@(over ? "#e0553f" : "#8cc47e")"></i></span> <span class="ui-mute">of @lim.Budget</span> }
+                @* the budget said with the points, before the bar, so nothing stands after the bar for its end to run into (the persona
+                   loop, G-26: at 65 of 60 the red bar ran into "of 60") *@
+                <b>@total</b>@if (!free) { <span class="ws-of"> of @lim.Budget</span> } point@(total == 1 && free ? "" : "s") · <b class="ws-rating">@rating</b>
+                @if (!free) { <span class="ws-bar ui-trk @(over ? "over" : "")"><i class="ui-fill @(over ? "over" : "")" style="width:@(Math.Min(100, 100 * total / Math.Max(1, lim.Budget)))%;--mc:@(over ? "#e0553f" : "#8cc47e")"></i></span> }
                 else { <span class="ui-mute">· made without limits; the saga will say so</span> }
             </span>
         </Facts>

@@ -142,3 +142,11 @@
 /* a standing order for the chosen good, under the goods table (docs/ECONOMY_MARKET.md, "Standing orders") */
 .ex-standing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6667rem; padding: .4667rem .6667rem; border-top: 1px solid rgba(201,162,74,.2); }
 .ex-standing-say { flex: 1 1 14rem; margin: 0; font-size: .8667rem; }
+
+/* ---- the persona loop, G-23: a venture's private bids under one "Sell to a house" plate, opened as a short list of houses under the
+   card's actions (the best bid first), not a row of plates wrapping like a web form; a holder's name wraps in full ---- */
+.ex-bids { display: grid; gap: 0; margin: .2667rem 0 .4rem; border-top: 1px solid rgba(201,162,74,.3); background: rgba(5,7,11,.45); box-shadow: inset 2px 0 0 var(--brass); }
+.ex-bid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .8rem; min-height: 2.6667rem; padding: .2667rem .8rem .2667rem 1rem; border-bottom: 1px solid rgba(255,255,255,.05); }
+.ex-bid-nm { display: inline-flex; align-items: center; gap: .5333rem; min-width: 0; font: 500 .9333rem/1.25 var(--f-ui); color: var(--ink); }
+.ex-bid-nm b { font-weight: 600; overflow-wrap: anywhere; }
+.ex-bid-nm small { font: 500 .8rem/1 var(--f-ui); color: var(--brass-ink); cursor: help; white-space: nowrap; }

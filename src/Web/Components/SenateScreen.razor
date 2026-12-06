@@ -86,7 +86,11 @@
     figures.Add(new("scroll-quill", motions.ToString(), motions == 1 ? "Motion" : "Motions", againstMe != null ? "ember" : "ivory", Tip: $"[scroll-quill] Before the chamber\n{(motionNote.Length > 0 ? Cap(motionNote) + ".\n" : "")}Motions are voted at the year's end, by weight of seats."));
     // the mark is said in words beside the figure, not as "52/40": it is where the houses draw together, not a ceiling (docs/STEAM_REVIEW.md, item 8)
     figures.Add(new("threat", threat.ToString(), $"Fear of you, mark {SphereSystem.CoalitionThreshold}", threat >= SphereSystem.CoalitionThreshold ? "ember" : "ivory",
-        Tip: $"[threat] Fear of you\nHow over-mighty the Reach thinks your house: {threat}{(threat >= SphereSystem.CoalitionThreshold ? $", {threat - SphereSystem.CoalitionThreshold} past the mark" : $", {SphereSystem.CoalitionThreshold - threat} short of the mark")}. Past it, the houses begin to combine against it.\nThe houses draw together at {SphereSystem.CoalitionThreshold}" + (pressure > 0 ? $"; pressure {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."));
+        // what each of the three figures is, said plainly (the persona loop, G-11: "the 'Fear of you, mark 25 · 60' stat I never understood")
+        Tip: $"[threat] Fear of you: {threat}\nHow over-mighty the other houses think your house. It grows with each estate where your weight is more than an even share, with each world beyond your first, and with the capital in your hands.\n"
+            + $"The mark, {SphereSystem.CoalitionThreshold}, is where they draw together: past it, the houses begin to combine against you. "
+            + (threat >= SphereSystem.CoalitionThreshold ? $"You are {threat - SphereSystem.CoalitionThreshold} past it" : $"You are {SphereSystem.CoalitionThreshold - threat} short of it")
+            + (pressure > 0 ? $", and their will to combine stands at {pressure} of {SphereSystem.MaxCoalitionPressure}" : "") + "."));
     figures.Add(new("scales", trust.ToString(), "Trust in office", trust < LadderSystem.TrustLow ? "ember" : trust >= LadderSystem.TrustHigh ? "good" : "ivory", Of: "100",
         Tip: $"[scales] Trust in the magistrates\n{Cap(trust < LadderSystem.TrustLow ? "the squares blame whoever holds office" : trust < 50 ? "a scandal costs twice the votes" : trust >= LadderSystem.TrustHigh ? "office is honoured" : "neither honoured nor blamed")}.\n{LadderSystem.TrustSays(w)}"));
 
@@ -212,7 +216,7 @@
                             <div class="sn-act" data-act-law="@actLaw.Id" data-act-option="@proposed.Id">
                                 <div class="sn-act-row" title="@LawTip(actLaw, nowOpt)"><span class="k">The law now</span><span class="v"><b>@nowOpt.Name</b> · @LawsScreen.FxSay(nowOpt.Effects)</span></div>
                                 <div class="sn-act-row" title="@LawTip(actLaw, proposed)"><span class="k">If it carries</span><span class="v"><b>@proposed.Name</b> · @LawsScreen.FxSay(proposed.Effects)</span></div>
-                                <div class="sn-act-row" data-act-estates="@shifts.Count" title="What each estate thinks of the change, as the Laws window has it: what it thinks of the law as moved, less what it thinks of the law now. A law of the Reach counts at half toward an estate's regard of your house."><span class="k">The estates</span><span class="v">@(shifts.Count == 0 ? "No estate minds the change." : string.Join(" · ", shifts.Select(x => $"{x.Name} {Signed(x.by)}")))</span></div>
+                                <div class="sn-act-row" data-act-estates="@shifts.Count" title="What each estate thinks of the change, as the Laws window has it: what it thinks of the law as moved, less what it thinks of the law now. A law of the Reach counts at half toward an estate's regard of your house."><span class="k">The estates</span><span class="v">@(shifts.Count == 0 ? "No estate minds the change." : string.Join(" · ", shifts.Select(x => (x.Name + " " + Signed(x.by)).Replace(' ', ' '))))</span></div>@* an estate and its figure never part at a line's end (G-11: "The Commons" over "−5") *@
                             </div>
                         }
                         @if (motionNow != null && benches.Count > 0)

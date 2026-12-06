@@ -470,7 +470,7 @@
                     <tr class="@(x.hostile ? "hostile" : "")" title="@x.f.Name · confidence @(x.f.Confidence)%">
                         <td><span class="mt-nm">@if (!raider) { <Sigil HouseId="@x.f.OwnerHouseId" Accent="@x.f.AccentColor" Size="18" /> } else { <Icon Name="plain-dagger" Tone="ember" Size="17" /> }@(raider ? "Raiders" : x.f.OwnerHouseName)</span></td>
                         <td class="@(x.hostile && x.f.Strength > ours ? "ui-down" : "")" title="@(x.f.Strength > ours ? "more than yours" : x.f.Strength == ours ? "as many as yours" : "fewer than yours")">@(x.f.Confidence < 100 ? "~" : "")@x.f.Strength</td>
-                        <td title="@($"{Cap(JumpWord(x.j.d))} {x.j.from}{(x.f.Moving ? ", under way" : "")}")">@(byId.TryGetValue(x.f.SystemId, out var at) ? at.Name : x.f.SystemId)@(x.f.Moving ? ", under way" : "")<span class="mt-far">@(x.j.d == 0 ? "yours" : Counted.Jumps(x.j.d))</span></td>
+                        <td title="@($"{Cap(JumpWord(x.j.d))} {x.j.from}{(x.f.Moving ? ", under way" : "")}")">@(byId.TryGetValue(x.f.SystemId, out var at) ? at.Name : x.f.SystemId)@(x.f.Moving ? ", under way" : "")<span class="mt-far">@(x.j.d == 0 ? " · yours" : " · " + Counted.Jumps(x.j.d))</span></td>@* the place and its distance are two words to a reader too, not "The Long Grassyours" (G-17) *@
                         <td class="@(x.hostile || regard <= -30 ? "ui-down" : regard >= 30 ? "ui-up" : "ui-dim")">@if (!raider && w.NationOfHouse(x.f.OwnerHouseId) == null && w.House(x.f.OwnerHouseId) is { } xh) { <RegardFig OfHouse="xh" Text="@toYou" Toned="false" /> } else { @toYou }</td>
                     </tr>
                 }
@@ -583,11 +583,11 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                 <div class="mil-fleet @(f.Loyalty < 30 || f.Supply < 40 ? "warn" : "") @(fleet.LaidUp ? "laid" : "") @(fOpen ? "open" : "shut")" data-fleet="@f.Id">
                     @* the row (docs/VISUAL_SYSTEM.md 4.7, 5.3): the fleet's token, its name and state, where it lies, the admiral's face and the
                        hulls. A click opens it for its condition, its ships, its captain, how it fights, and its orders. *@
-                    <div class="mf-top" role="button" aria-expanded="@(fOpen ? "true" : "false")" title="@(fOpen ? "Fold it away" : "Open it: its condition, its ships, its captain, how it fights and its orders")" @onclick="() => ToggleFleet(f, m.Fleets.Count)">
+                    <div class="mf-top" role="button" aria-expanded="@(fOpen ? "true" : "false")" title="@(fOpen ? "Fold it away" : "Open it: its condition, its ships, its captain, how it fights and its orders")" @onclick="() => ToggleFleet(f, m.Fleets)">
                         @Token(m.HouseAccent, fleet.LaidUp)
                         <div class="mf-id">
                             <div class="mf-nm"><b>@f.Name</b><span class="mil-st @StatusTone(f)">@StatusOf(f)</span></div>
-                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {Counted.Years(f.Eta)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")</div>
+                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {Counted.Years(f.Eta)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")<span class="mf-rs"> · readiness <b class="@(f.Readiness < 50 ? "ui-down" : "")">@f.Readiness</b> · supply <b class="@(f.Supply < 40 ? "ui-down" : "")">@f.Supply</b></span></div>
                         </div>
                         <span class="mf-adm" title="@(f.AdmiralName == null ? NoAdmiralSays(f) : $"Admiral {f.AdmiralName}: {admSays}")">
                             @if (adm != null) { <Portrait Id="@adm.Id" Name="@adm.Name" Sex="@adm.Sex" Age="@adm.Age" Alive="@adm.Alive" Accent="@(w.House(adm.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" Titled="false" /> } else { <Portrait Size="40" Height="48" EmptyGlyph="office-chair" Name="No admiral" /> }
@@ -626,7 +626,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                     <div class="mf-orders">
                         <span class="mo"><span class="mo-l">Stance</span>@Seg(f.StanceOptions, f.Stance, Cap, StanceHelp, id => G.Execute(new SetStanceCommand(pid, fid, id)))</span>
                         <span class="mo"><span class="mo-l">Loadout</span>@Seg(f.LoadoutOptions, f.Loadout, Cap, id => id == "torpedoes" ? "A quarter more power; burns an isotope a battle" : "The guns", id => G.Execute(new SetLoadoutCommand(pid, fid, id)))</span>
-                        @if (f.StyleOptions != null && f.AdmiralId != null && f.AdmiralId != pid) { var aid = f.AdmiralId; <span class="mo"><span class="mo-l">The admiral, from</span>@Seg(f.StyleOptions, f.AdmiralStyle, StyleLabel, StyleHelp, id => G.Execute(new SetCommandStyleCommand(pid, aid, id)))</span> }
+                        @if (f.StyleOptions != null && f.AdmiralId != null && f.AdmiralId != pid) { var aid = f.AdmiralId; <span class="mo"><span class="mo-l" title="Where this fleet's admiral commands from: yours is set above, under your own name">@(f.AdmiralName) commands from</span>@Seg(f.StyleOptions, f.AdmiralStyle, StyleLabel, StyleHelp, id => G.Execute(new SetCommandStyleCommand(pid, aid, id)))</span> }
                     </div>
                     @foreach (var laid in w.Sieges.Values.Where(s => s.BesiegerId == w.Protagonist!.HouseId && !fleet.Moving && w.Holding(s.HoldingId)?.SystemId == fleet.SystemId).OrderBy(s => s.HoldingId, StringComparer.Ordinal))
                     { <SiegeWays HoldingId="@laid.HoldingId" Compact="true" /> }
@@ -815,7 +815,14 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
        open until it is folded, the rest are folded until opened */
     private readonly Dictionary<string, bool> _fleetOpen = new();
     private bool FleetOpen(FleetLine f, int count) => _fleetOpen.TryGetValue(f.Id, out var o) ? o : f.Loyalty < 30 || f.Supply < 40;
-    private void ToggleFleet(FleetLine f, int count) { _fleetOpen[f.Id] = !FleetOpen(f, count); if (!_fleetOpen[f.Id] && _ordersFor == f.Id) _ordersFor = null; }
+    /// <summary>A card opened or folded. Opening one folds every other (the persona loop, G-18: "an opened card stays open under the next
+    /// one, which makes the list long"), so one card's detail is open at a time.</summary>
+    private void ToggleFleet(FleetLine f, IReadOnlyList<FleetLine> all)
+    {
+        bool open = !FleetOpen(f, all.Count);
+        if (open) foreach (var o in all) if (o.Id != f.Id) { _fleetOpen[o.Id] = false; if (_ordersFor == o.Id) _ordersFor = null; }
+        _fleetOpen[f.Id] = open; if (!open && _ordersFor == f.Id) _ordersFor = null;
+    }
     /// <summary>The fleet whose Orders menu is open.</summary>
     private string? _ordersFor;
     private void SendCaptain(string fleetId, bool on) { if (on) { _withCap.Add(fleetId); } else { _withCap.Remove(fleetId); } }

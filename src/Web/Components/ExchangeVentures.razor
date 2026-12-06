@@ -37,7 +37,7 @@
     {
         var raw = w.Business(b.Id); string bid0 = b.Id;
         <div class="vcard ex-venture @(raw is { LosingYears: > 0 } ? "distress" : "")" data-venture="@b.Id">
-            <Row Name="@b.Name" SubText="@($"{b.KindName} · level {b.Level} of {b.MaxLevel}{(b.SystemName != null ? $" · {b.SystemName}" : "")}{(b.CompanyName != null ? $" · held by {b.CompanyName}" : "")}")" Tip="@($"Pays {(b.Yield.Length == 0 ? "nothing" : b.Yield)}{(b.Charter != null ? $"; charter {b.Charter}" : "")}")">
+            <Row Name="@b.Name" Wrap="true" SubText="@($"{b.KindName} · level {b.Level} of {b.MaxLevel}{(b.SystemName != null ? $" · {b.SystemName}" : "")}{(b.CompanyName != null ? $" · held by {b.CompanyName}" : "")}")" Tip="@($"Pays {(b.Yield.Length == 0 ? "nothing" : b.Yield)}{(b.Charter != null ? $"; charter {b.Charter}" : "")}")">
                 <Picture>@if (raw != null && G.WorkPicture(raw.Kind) is { } art) { <span class="ui-thumb"><img src="@art" alt="" loading="eager" decoding="async" /></span> } else { <span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span> }</Picture>
                 <Cells>
                     <Cell Icon="credits" Value="@HouseScreen.Sg(b.Earnings)" Word="credits a year" Class="@(b.Earnings > 0 ? "ui-up" : "ui-down")" Tip="What it earns a year at this year's prices" />
@@ -82,13 +82,30 @@
                     @if (vs != null && b.CompanyName == null)
                     {
                         <Plate Label="Sell" Small="true" CostIcon="credits" CostText="@SellPrice(b)" Locked="@(b.Sell.Refusal != null)" Disabled="@(b.Sell.Refusal != null)" ShowNeed="false" Need="@(b.Sell.Refusal ?? "")" Tip="@($"{b.Sell.Label}: four-fifths of its worth; the caravaneers break it up")" OnClick='() => G.AskDo("Sell " + b.Name + "?", b.Sell.Label + ". The caravaneers break it up and pay four-fifths of what it is worth today: a venture is worth what it cost in its first year and comes to its full worth over five. It is gone for good, and what it yielded each year goes with it.", "Sell it", new SellVentureCommand(pid, bid0, string.Empty, vs))' />
-                        @foreach (var bid in b.Bids ?? new List<VentureBid>())
+                        @* the private sales gathered in one control with its list (the persona loop, G-23: "Sell to House Ashkar / Aurelian /
+                           Holloway" wrapped onto a second row like a web form): the best offer on the plate, every house's under it when opened *@
+                        var bids = b.Bids ?? new List<VentureBid>();
+                        if (bids.Count > 0)
                         {
-                            string? bidNo = new SellVentureCommand(pid, b.Id, bid.HouseId, vs).Refusal(G.Ctx); var bb = bid;
-                            <Plate Label="@($"Sell to {bid.HouseName}")" Small="true" CostIcon="credits" CostText="@Money.Show(bid.Price)" Locked="@(bidNo != null)" Disabled="@(bidNo != null)" ShowNeed="false" Need="@(bidNo ?? "")" Tip="@((bid.HoldsTheWorld ? "It holds the world the venture works, and pays the more for that. " : "") + $"A private sale: the venture stays whole and goes on working for {bid.HouseName}, whose head thinks {VentureSystem.PrivateSaleRegard} the better of you for it. The open market breaks it up and buys you no regard: take whichever pays you more for what you want.")" OnClick='() => G.AskDo("Sell " + b.Name + " to " + bb.HouseName + "?", bb.HouseName + " pays " + Money.Credits(bb.Price) + " and has the venture and what it yields from now on. It cannot be asked back.", "Sell for " + Money.Show(bb.Price), new SellVentureCommand(pid, bid0, bb.HouseId, vs))' />
+                            var best = bids.OrderByDescending(x => x.Price).First(); bool open = _bidsFor == bid0;
+                            <Plate Label="@(bids.Count == 1 ? $"Sell to {best.HouseName}" : "Sell to a house")" Small="true" Icon="chev" CostIcon="credits" CostText="@(bids.Count == 1 ? Money.Show(best.Price) : "up to " + Money.Show(best.Price))" Class="@(open ? "on" : "")" data-bids="@bids.Count"
+                                   Tip="@($"A private sale: the venture stays whole and goes on working for the house that buys it, whose head thinks {VentureSystem.PrivateSaleRegard} the better of you for it. {(bids.Count == 1 ? "One house bids" : $"{bids.Count} houses bid")}; {(open ? "click to fold the bids away" : "click to see each bid")}.")" OnClick="() => _bidsFor = open ? null : bid0" />
                         }
                     }
                 </div>
+                @if (vs != null && b.CompanyName == null && _bidsFor == bid0 && b.Bids is { Count: > 0 } openBids)
+                {
+                    <div class="ex-bids" data-bids-for="@b.Id">
+                        @foreach (var bid in openBids.OrderByDescending(x => x.Price).ThenBy(x => x.HouseName, StringComparer.Ordinal))
+                        {
+                            string? bidNo = new SellVentureCommand(pid, b.Id, bid.HouseId, vs).Refusal(G.Ctx); var bb = bid;
+                            <div class="ex-bid" data-bid="@bid.HouseId">
+                                <span class="ex-bid-nm"><Sigil HouseId="@bid.HouseId" Accent="@(w.House(bid.HouseId)?.AccentColor ?? "#888")" Size="16" /><b>@bid.HouseName</b>@if (bid.HoldsTheWorld) { <small title="It holds the world the venture works, and pays the more for that">holds the world</small> }</span>
+                                <Plate Label="Sell" Small="true" CostIcon="credits" CostText="@Money.Show(bid.Price)" Locked="@(bidNo != null)" Disabled="@(bidNo != null)" ShowNeed="false" Need="@(bidNo ?? "")" Tip="@((bid.HoldsTheWorld ? "It holds the world the venture works, and pays the more for that. " : "") + $"A private sale: the venture stays whole and goes on working for {bid.HouseName}, whose head thinks {VentureSystem.PrivateSaleRegard} the better of you for it. The open market breaks it up and buys you no regard: take whichever pays you more for what you want.")" OnClick='() => G.AskDo("Sell " + b.Name + " to " + bb.HouseName + "?", bb.HouseName + " pays " + Money.Credits(bb.Price) + " and has the venture and what it yields from now on. It cannot be asked back.", "Sell for " + Money.Show(bb.Price), new SellVentureCommand(pid, bid0, bb.HouseId, vs))' />
+                            </div>
+                        }
+                    </div>
+                }
             </div>
         </div>
     }
@@ -270,7 +287,7 @@
 @code {
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     private bool _allClaims;
-    private string? _pick, _claim, _sale;
+    private string? _pick, _claim, _sale, _bidsFor;   // _bidsFor: the venture whose private bids are open (G-23)
     // the Found table: one row a kind, where each is to be founded, its filters and sort (docs/QOL_PLAYTEST.md 9)
     private sealed record KindRow(string DefId, VentureOption Best, List<VentureOption> Places);
     private readonly Dictionary<string, string> _where = new();
