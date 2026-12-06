@@ -302,6 +302,7 @@ public sealed class TurnController
         _senate.OpenYear(World);   // the forecast of each motion to be counted this year, as the year opens: the count is set against it (C-02)
         VoteMarks.Leanings(World, _senate, World.Protagonist?.HouseId);   // who leans which way on the player's motion as the year opens, so a report that says so is right (docs/events/votes.md, "Promises")
         VoteMarks.Refresh(World, World.Protagonist?.HouseId);   // and the bargains and favours as they stand after the year's turn: a war or blood since the session closes a bargain with that house
+        Presentation.Lore.Tick(World);   // the clock of the Reach's past: a report of it every five to seven years, in every start (round 2, B-13) — RNG-free
         using (Perf.Time("begin:events"))
         {
             // the house's last world lost is the year's report, and does not wait on the draw: it is drawn first, as a moment of the year,

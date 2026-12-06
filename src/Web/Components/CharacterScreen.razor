@@ -4,7 +4,10 @@
     var m = G.Court(); /* fresh: a command from this window redraws it before the page hands down the new model */ var w = G.World!; var c = G.Content!; var p = w.Protagonist!; var house = w.House(p.HouseId)!;
     var track = c.Careers.ById(p.CareerTrack); int maxRank = track?.MaxRank ?? 0;
     var skills = p.Skills.Where(k => k.Value > 0).OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).ToList();
-    var mine = w.History.Where(h => h.EventId != null && h.Text.Contains(p.Name)).Reverse().Take(12).ToList();
+    // the whole life, newest first, by the year; the turning points only when it is long, and all at the toggle (round 2, B-14)
+    var story = Praetoria.Core.Presentation.YourStory.For(w, c, p); int storyAll = Praetoria.Core.Presentation.YourStory.Count(story);
+    bool turningOnly = _turningOnly ?? storyAll > Praetoria.Core.Presentation.YourStory.LongAt;
+    var shown = turningOnly ? Praetoria.Core.Presentation.YourStory.For(w, c, p, turningOnly: true) : story; int storyShown = Praetoria.Core.Presentation.YourStory.Count(shown);
     var spouse = DynastySystem.Spouse(w, p);
     var heirNow = DynastySystem.FindHeir(w, w.Protagonist!);
     var children = w.Characters.Values.Where(k => k.MotherId == p.Id || k.FatherId == p.Id).OrderByDescending(k => k.Age).ToList();
@@ -76,7 +79,7 @@
         new("ties", "Relations", "shaking-hands", tieCount > 0 ? tieCount.ToString() : "", Tip: "Those outside your house who think well of you, and those who think ill, each with why"),
         new("promises", "Promises", "tied-scroll", promises.Count > 0 ? promises.Count.ToString() : "", promisesAtRisk > 0, Hidden: promises.Count == 0 && _tab != "promises", Tip: "What your house has promised and is owed: votes, repeals and favours, each with where it stands"),
         new("learning", "Learning", "open-book", Tip: "Your skills, what feeds them this year, and what you study"),
-        new("record", "Record", "scroll-unfurled", mine.Count > 0 ? mine.Count.ToString() : "", Hidden: mine.Count == 0 && _tab != "record", Tip: "What the chronicle has written of you")
+        new("record", "Record", "scroll-unfurled", storyAll > 0 ? storyAll.ToString() : "", Hidden: storyAll == 0 && _tab != "record", Tip: "What the chronicle has written of you")
     };
 }
 @* The You window (docs/VISUAL_SYSTEM.md 5.2, FINAL/you.png): a person's window, laid out as Crusader Kings III lays its own. The
@@ -235,9 +238,28 @@
         else if (_tab == "learning") { <LearningPanel /> }
         else
         {
-            <Section Title="Your story so far" Count="@mine.Count.ToString()" Info="What the chronicle has written of you, the newest first. What you have done is kept under A life."
-                     IsEmpty="@(mine.Count == 0)" EmptyIcon="scroll-unfurled" EmptyLine="Nothing is written of you yet. It is what will be said of you.">
-                @foreach (var h in mine) { <div class="you-line"><span>Year @h.Turn</span><p>@h.Text</p></div> }
+            <Section Title="Your story so far" Count="@(storyShown == storyAll ? storyAll.ToString() : $"{storyShown} of {storyAll}")" Info="What the chronicle has written of you, and the turns of your life, the newest year first. Turning points only keeps the set pieces, ranks, offices and the deeds that changed your life."
+                     IsEmpty="@(storyAll == 0)" EmptyIcon="scroll-unfurled" EmptyLine="Nothing is written of you yet. It is what will be said of you.">
+                <Right>
+                    @if (storyAll > 0)
+                    {
+                        <label class="you-turning" data-story-turning="@(turningOnly ? "1" : "0")" title="Show only the turning points of your life: the set pieces, ranks, offices and the deeds that changed it">
+                            <input type="checkbox" checked="@turningOnly" @onchange="e => _turningOnly = e.Value is true" />Turning points only
+                        </label>
+                    }
+                </Right>
+                <ChildContent>
+                    <div class="you-story" data-story-years="@shown.Count">
+                        @foreach (var y in shown)
+                        {
+                            for (int i = 0; i < y.Lines.Count; i++)
+                            {
+                                var l = y.Lines[i];
+                                <div class="you-line @(l.Turning ? "turning" : "")" data-story-year="@y.Number"><span>@(i == 0 ? $"Year {y.Number}" : "")</span><p>@l.Text</p></div>
+                            }
+                        }
+                    </div>
+                </ChildContent>
             </Section>
             @if (m.Character.Background != null) { <div class="you-kv you-born"><span class="k">Born</span><span class="v">@m.Character.Background</span><span></span></div> }
         }
@@ -247,6 +269,8 @@
 
 @code {
     private string _tab = "life";
+    /// <summary>The toggle of "Your story so far": null until the player moves it, when a long story opens on its turning points.</summary>
+    private bool? _turningOnly;
     private async Task Pick(string k) { bool moved = _tab != k; _tab = k; if (moved) { try { await JS.InvokeVoidAsync("praetoria.scrollHome", ".you-scroll"); } catch { } } }
     // an alert opens this window on its subject (docs/PLAYTHROUGH.md 15): "window:tab", or "window:tab:person"
     [Parameter] public EventCallback<string> OnGo { get; set; }

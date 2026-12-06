@@ -79,6 +79,9 @@ public sealed class Director
         // so the card for an election does not come two years after the count (docs/PLAYTHROUGH.md, Easy, P78).
         if (IsNews(def, world)) w *= FreshBias;
 
+        // The Reach's past comes with its clock, one report every five to seven years (round 2, B-13; Presentation.Lore.Tick).
+        w *= Presentation.Lore.Bias(def, world);
+
         // A lull breeds complications: weight above-ambient events up the longer nothing has happened.
         if (def.Tier != EventTier.Ambient)
             w *= 1.0 + Math.Min(1.5, world.Counter(LullCounter) * 0.25);

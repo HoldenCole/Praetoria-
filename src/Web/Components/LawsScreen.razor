@@ -205,7 +205,8 @@
                         <b class="lw-nm" title="@sTip">@s.Name</b>
                         <span class="lw-sub act" title="No motion of the Senate can change it."><Icon Name="padlock" Tone="brass" Size="13" />Fixed</span>
                     </div>
-                    <div class="lw-standing" title="@sTip"><b>@s.Rule</b> <span>@s.InPlay</span></div>
+                    @* when the courts last read it, in the world's words (round 2, B-13) *@
+                    <div class="lw-standing" title="@sTip"><b>@s.Rule</b> <span>@s.InPlay</span> <span class="lw-read" data-law-read>@Lore.LastRead(G.World!, G.Content!, s)</span></div>
                 </div>
             }
         </Section>

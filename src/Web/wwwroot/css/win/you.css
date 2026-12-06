@@ -113,6 +113,10 @@
 .you-line { display: grid; grid-template-columns: 4.2667rem minmax(0, 1fr); column-gap: .9333rem; padding: .5333rem var(--yg-r) .5333rem var(--yg-l); border-bottom: 1px solid rgba(255,255,255,.05); }
 .you-line > span { font: 600 .8rem/1.6 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brass-ink); white-space: nowrap; }
 .you-line p { margin: 0; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink); }
+/* "Your story so far": the whole life by the year, the turning points marked, and the toggle (round 2, B-14) */
+.you-line.turning p { color: var(--ink); font-weight: 500; }
+.you-turning { display: inline-flex; align-items: center; gap: .35rem; font: 400 .8667rem/1 var(--f-ui); color: var(--brass-ink); cursor: pointer; }
+.you-turning input { accent-color: var(--brass, #b89a5a); }
 .you-born { border-bottom: 0; margin-top: .5333rem; }
 
 /* ---- Relations: a face, who they are, and what they think of you as a diverging meter ---- */

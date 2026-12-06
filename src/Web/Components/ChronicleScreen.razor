@@ -31,7 +31,7 @@
     bool now = _whose == "now";
     var turns = now ? w.History.Where(h => h.Turn == lastYear && lastYear > 0).GroupBy(h => h.Turn).ToList()
         : w.History.Where(h => vol.key != null && h.Turn >= vol.from && h.Turn <= vol.to).GroupBy(h => h.Turn).OrderByDescending(g => g.Key).ToList();
-    var shown = turns.Select(g => (year: g.Key, all: g.Count(), lines: g.Where(h => (now || ((!_onlyNotable || h.EventId != null || Notable(h.Text)) && Kind(h.Text))) && (_whose is "all" or "now" || (_whose == "house") == Own(h))).ToList())).Where(x => x.lines.Count > 0).ToList();
+    var shown = turns.Select(g => (year: g.Key, all: g.Count(), lines: g.Where(h => (now || ((!_onlyNotable || h.EventId != null || Notable(h.Text)) && Kind(h.Text))) && (_whose is "all" or "now" || (_whose == "house") == Own(h))).DistinctBy(h => h.Text).ToList())).Where(x => x.lines.Count > 0).ToList();   // no line twice (round 2, B-15)
     int every = last <= 20 ? 1 : last <= 60 ? 5 : 10;
     // mourning: a death in the house this year or last puts the funeral painting at the head
     bool mourning = w.History.Any(h => h.Turn >= w.Turn - 1 && Own(h) && h.Text.Contains(" dies"));
@@ -195,9 +195,8 @@
         ("coin", "Coin", "Credits, companies, stakes, loans and the dues"), ("realm", "Realm", "Thrones, capitals, governors, fiefs and the Senate's benches"), ("politics", "Politics", "The Senate, its Acts, petitions, offices and the estates")
     };
     private static string ThisYearLede(int year, int all, int own) => all == 0 ? "Nothing is written yet this year." : $"Year {year}: {Counted.Things(all)} {Counted.Were(all)} written, {own} of them of your house. The news of the year is kept here.";
-    private static bool Notable(string t) =>
-        t.Contains("war", StringComparison.OrdinalIgnoreCase) || t.Contains("dies") || t.Contains("born") || t.Contains("wed") || t.Contains("takes ") ||
-        t.Contains("destroyed") || t.Contains("Crisis") || t.Contains("throne", StringComparison.OrdinalIgnoreCase) || t.Contains("succeeds") || t.Contains("desert");
+    // by whole words, never a fleet's stance or a squadron taking on a hull (round 2, B-15: "Bulwark Squadron will fight in skirmish order", twice)
+    private static bool Notable(string t) => ChronicleNotable.Is(t);
     private bool Kind(string t) => Is(_kind, t);
     private static bool Is(string kind, string t) => kind switch
     {

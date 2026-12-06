@@ -381,7 +381,8 @@ public class R1StoryBTests
             Plain(l.Rule); Plain(l.History); Plain(l.InPlay);
             Assert.True(l.History.Length > 200); Assert.NotEmpty(l.InPlay); Assert.NotEmpty(l.Icon);
         }
-        Assert.Contains("The Unsigned Ledger", Lore.Standing[0].InPlay);
+        // the report a law turns on is said in the world's words, when the courts last read it (round 2, B-13), not as a note in its text
+        Assert.DoesNotContain("The Unsigned Ledger", Lore.Standing[0].InPlay);
         Assert.Contains("engine may not sign", Lore.Standing[0].InPlay);
     }
 
