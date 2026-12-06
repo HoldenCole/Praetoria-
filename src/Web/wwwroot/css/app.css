@@ -1563,7 +1563,7 @@ button.toast { cursor: pointer; } button.toast:hover { filter: brightness(1.08);
 .ui-plinth { overflow: hidden; }
 @container head (max-width: 52rem) {
   .ui-plinth .ui-fig > .icon { width: 1.3333rem; height: 1.3333rem; }
-  .ui-plinth .ui-fig-l { white-space: normal; max-width: 8.5rem; line-height: 1.1; }   /* a docked window (49rem): "Cheapest: materials, in five years" on two lines, not cut at the frame */
+  .ui-plinth .ui-fig-l { white-space: normal; max-width: 9rem; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }   /* a docked window (49rem): "Fallen most: materials" on two lines at most, not cut at the frame */
   .ui-plinth .ui-fig { gap: .4rem; }
   .ui-plinth .ui-fig + .ui-fig, .ui-plinth button.ui-fig + .ui-fig, .ui-plinth .ui-fig + button.ui-fig { margin-left: .7333rem; padding-left: .7333rem; }
 }

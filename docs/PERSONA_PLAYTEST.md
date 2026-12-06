@@ -344,7 +344,8 @@ back inside its waiting time. The fourteen browser scripts of the areas found wh
 - the top bar folded into its plate on every screen, wide or narrow, so no store had its word under it: the portrait that hangs
   below the bar was counted as the bar's overflow (tools/browser/wishg.js);
 - the Exchange's Over time tab ran under the window's frame at both sides, and the figures over a docked window cut the last label
-  short ("Cheapest: materi"); the tab now keeps the window's padding and the labels take two lines;
+  short ("Cheapest: materi"); the tab now keeps the window's padding, the labels are shorter ("Fallen most: materials") and take
+  two lines at most, and a good is named only when it has truly risen or fallen (no "Risen most" at 0%);
 - the year's moment for an ambition won read "You set out to to see the house rich again";
 - the death card said of a named woman "Those who loved them": the lines of a death speak of the dead without he, she or they;
 - the outliner said a fleet comes "in year 2" where its bar and the map said "in the summer of year 1": the row says the season too;

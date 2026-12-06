@@ -20,7 +20,8 @@
     // The picture (docs/DASHBOARDS.md): on what terms you trade, what is dear and what is cheap against its usual price, and what you own.
     var goods = mk?.Goods ?? (IReadOnlyList<GoodLine>)Array.Empty<GoodLine>();
     static int Against(GoodLine g) => g.Base > 0 ? (int)Math.Round(100 * (g.Price - g.Base) / g.Base) : 0;
-    var dearest = goods.OrderByDescending(g => g.ChangePct).FirstOrDefault(); var cheapest = goods.OrderBy(g => g.ChangePct).FirstOrDefault();
+    // only a good that has truly risen or fallen is named: "Risen most: manpower" at 0% says nothing
+    var dearest = goods.Where(g => g.ChangePct > 0).OrderByDescending(g => g.ChangePct).FirstOrDefault(); var cheapest = goods.Where(g => g.ChangePct < 0).OrderBy(g => g.ChangePct).FirstOrDefault();
     var lacking = goods.Where(g => g.Held <= 0 && g.NetPerTurn < 0).OrderBy(g => g.NetPerTurn).FirstOrDefault();
     int ventures = m.Businesses?.Count ?? 0, earning = m.Businesses?.Sum(x => x.Earnings) ?? 0, sites = m.Assets?.Projects.Count ?? 0; long net = m.Ledger?.Lines.Sum(l => HouseScreen.X(l.Delta)) ?? 0;
     string terms = mk == null ? "" : mk.OwnMarket ? "through your own market" : "through the caravaneers";
@@ -49,10 +50,10 @@
             Tip: $"[trade] Your terms\nThe spread is what you lose between the price you buy at and the price you sell at: {tt.SpreadPct}% for your house.\n{tt.Says()}\n{tt.Terms}", Attrs: new Dictionary<string, object> { ["data-terms-buy"] = tt.BuyPct, ["data-terms-sell"] = tt.SellPct }));
         // the dearest and the cheapest by the table's own measure, the change over five years, each named (K-07)
         if (dearest != null)
-            figures.Add(new(IconOf(dearest.Id), Signed(dearest.ChangePct) + "%", $"Dearest: {dearest.Name.ToLowerInvariant()}, in five years", dearest.ChangePct >= 50 ? "ember" : ToneOf(dearest.Id),
+            figures.Add(new(IconOf(dearest.Id), Signed(dearest.ChangePct) + "%", $"Risen most: {dearest.Name.ToLowerInvariant()}", dearest.ChangePct >= 50 ? "ember" : ToneOf(dearest.Id),
                 Tip: $"[{IconOf(dearest.Id)}] Risen most in five years\n{dearest.Name}: {Signed(dearest.ChangePct)}% in five years, as the table's \"5 yrs\" says. It stands at {Money.Show(dearest.Price)} a unit against a usual {Money.Show(dearest.Base)}{(Against(dearest) != 0 ? $" ({Signed(Against(dearest))}%)" : "")}{(dearest.Held > 0 ? $"; you hold {dearest.Held}" : "")}.\n{Cap(dearest.Cause)}", Attrs: new Dictionary<string, object> { ["data-dearest"] = dearest.Id }));
         if (cheapest != null && cheapest.Id != dearest?.Id)
-            figures.Add(new(IconOf(cheapest.Id), Signed(cheapest.ChangePct) + "%", $"Cheapest: {cheapest.Name.ToLowerInvariant()}, in five years", cheapest.ChangePct <= -30 ? "good" : ToneOf(cheapest.Id),
+            figures.Add(new(IconOf(cheapest.Id), Signed(cheapest.ChangePct) + "%", $"Fallen most: {cheapest.Name.ToLowerInvariant()}", cheapest.ChangePct <= -30 ? "good" : ToneOf(cheapest.Id),
                 Tip: $"[{IconOf(cheapest.Id)}] Fallen most in five years\n{cheapest.Name}: {Signed(cheapest.ChangePct)}% in five years, as the table's \"5 yrs\" says. It stands at {Money.Show(cheapest.Price)} a unit against a usual {Money.Show(cheapest.Base)}{(Against(cheapest) != 0 ? $" ({Signed(Against(cheapest))}%)" : "")}{(cheapest.Held > 0 ? $"; you hold {cheapest.Held}" : "")}.\n{Cap(cheapest.Cause)}", Attrs: new Dictionary<string, object> { ["data-cheapest"] = cheapest.Id }));
     }
     figures.Add(new("factory", ventures.ToString(), ventures == 0 ? "Ventures" : "Ventures, a year", ventures > 0 && earning > 0 ? "brass" : "ivory", Delta: ventures == 0 || earning == 0 ? "" : HouseScreen.Sg(earning),
