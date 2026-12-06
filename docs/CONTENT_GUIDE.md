@@ -225,6 +225,15 @@ that raised the report (`World.Facts`, `Said.Keep`), or read live from the world
 | `who_fears` | the head who thinks worst of you, and what they have begun to do | live |
 | `hulls_left` | how many hulls a nation has left after the lists | kept by the nation's war |
 | `skimmed` (with `@role`) | what that person has kept of the house's accounts and over how long ("1,200 credits in four years") | live |
+| `tie` (with `@role`) | who that person is to you, as a sentence of its own: "Oren is sworn to you.", "Oren is your cousin.", or the biggest recorded reason between you ("Marcus Vey called you a clerk's child, in year 4."); write the words for one you have never had to do with | live (Reasons.Sentence) |
+| `charge_small`, `charge_grave` (with `@role`) | what that person is charged with, small or grave ("with forging the seal on a lease of mining rights"), the same charge for the same person | live |
+| `besieged` | the house's world under siege, by name, with its comma ("Sorrow, the only world your house holds,") | live |
+| `steward` | the house's steward by name, and who they are to you, with its comma ("Elara Thorne, your wife and your steward,") | live |
+| `fallen_house` | the last house to pass out of the rolls of the Reach | kept by HouseSystem |
+| `act_fell` | the Act last thrown out, by its title, with its comma ("An Act of the Senate, “The Levy of the Reach: no common levy”,") | live |
+| `enemy_dead` | the old enemy who has died, by name and house, with the reason between you ("Quintus Harker of House Harker, whom you convicted in year 8,") | live |
+| `venture_how` (with `@role`) | a venture founded with the stake the head granted, said as such ("has the venture running that she asked you for last year: ..."); the words are for one founded with their own money | kept by AmbitionSystem |
+| `crash_ours` | the house among the losers of a crash, only when it holds the good or brings it up; the words are for a house that does not | live |
 | `damages_paid` | what a suit the house won or lost paid: all ("Damages of 1,500 credits have been paid over"), part, or nothing, for an empty treasury | live, from the last ruling |
 
 The check refuses a fact with a key not in `Said.Keys`, a role the event did not declare, or no words after the bar.

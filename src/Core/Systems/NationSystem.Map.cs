@@ -46,6 +46,19 @@ public sealed partial class NationSystem
         if (!w.HasFlag("world_sacked")) foreach (var c in w.Characters.Values.Where(c => c.Flags.Contains(SackerChar))) c.Flags.Remove(SackerChar);
     }
     /// <summary>Count something once for the Reach and once for the nation it concerns ("key:nation"), so each nation on the map can be measured.</summary>
+    /// <summary>The years a nation's hosts came through the march (round 2, B-09: "came twice, ten years apart, word for word"): how many
+    /// years a host came in, the first and the one before this, so the second is told as the second.</summary>
+    public static string HostTimesKey(string nationId) => "host_times:" + nationId;
+    public static string HostFirstKey(string nationId) => "host_first:" + nationId;
+    public static string HostPrevKey(string nationId) => "host_prev:" + nationId;
+    public static string HostLastKey(string nationId) => "host_last:" + nationId;
+    private static void HostYear(World w, Nation n)
+    {
+        int year = w.YearOfRecord, last = w.Counter(HostLastKey(n.Id));
+        if (last == year && w.WorldCounters.ContainsKey(HostLastKey(n.Id))) return;
+        if (w.WorldCounters.ContainsKey(HostLastKey(n.Id))) w.WorldCounters[HostPrevKey(n.Id)] = last; else w.WorldCounters[HostFirstKey(n.Id)] = year;
+        w.WorldCounters[HostLastKey(n.Id)] = year; w.WorldCounters[HostTimesKey(n.Id)] = w.Counter(HostTimesKey(n.Id)) + 1;
+    }
     private static void Bump(World w, string key, Nation n, int by = 1) { w.WorldCounters[key] = w.Counter(key) + by; w.WorldCounters[key + ":" + n.Id] = w.Counter(key + ":" + n.Id) + by; }
     public const string PlunderCounter = "plunder_from_nations", HiredCounter = "nation_hulls_hired", RansomedCounter = "nation_worlds_ransomed", TributeStoppedCounter = "tribute_stopped_early", WonCounter = "wars_won_on_the_map", LostOnMapCounter = "wars_lost_on_the_map", GutteredCounter = "wars_guttered_on_the_map", SentCounter = "fleets_sent_against_nations";
     public const int PlunderPerWorld = 2, RansomPerWealth = 4, UnwatchedYears = 3, RansomWaits = 2, BuysPeaceAfter = 4, BoughtPeaceTributes = 4;
@@ -274,7 +287,7 @@ public sealed partial class NationSystem
             if (!FleetSystem.SetCourse(w, f, to, _fleets.Rules)) continue;   // at the pace, as every fleet sails (docs/MILITARY.md, "Several jumps a year")
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
             {
-                Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n);
+                Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n); HostYear(w, n);
                 w.Log($"{f.Name} is through the march and bound for {w.Galaxy.System(to)?.Name ?? to}: {Counted.Hulls(f.Strength)}{(f.AdmiralId == n.Commander.CharacterId ? $" under {Styled(d, n.Commander, false)}" : "")}.");
             }
         }

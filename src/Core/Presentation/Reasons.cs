@@ -42,6 +42,43 @@ public static class Reasons
     public static string Named(World w, Character who, Character head, bool more = true, ContentDatabase? content = null) =>
         Clause(w, who, head, content) is { Length: > 0 } c ? $"{who.Name}, {c}{(more ? "," : "")}" : who.Name;
 
+    /// <summary>Who someone is to the head, as a sentence of its own (the persona loop, round 2, B-10: "my sworn man Oren is the defendant, and
+    /// the card does not say so"): sworn to you, your kin, of your own house, or the biggest recorded reason between you ("Marcus Vey called you
+    /// a clerk's child, in year 4."). "" for one the head has never had to do with.</summary>
+    public static string Sentence(World w, Character who, Character head, ContentDatabase? content = null)
+    {
+        if (who.Id == head.Id) return "";
+        string first = who.Name.Split(' ')[0];
+        if (w.GetRelationship(who.Id, head.Id)?.Bond == BondType.Sworn || w.GetRelationship(head.Id, who.Id)?.Bond == BondType.Sworn) return $"{first} is sworn to you.";
+        if (Kinship.Of(w, head, who) is { Length: > 0 } kin && kin.StartsWith("your ", StringComparison.Ordinal)) return $"{first} is {kin}.";
+        string c = Clause(w, who, head, content);
+        if (c.Length == 0) return who.HouseId == head.HouseId ? $"{first} is of your own house." : "";
+        if (c.StartsWith("who ", StringComparison.Ordinal)) return $"{who.Name} {c[4..]}.";
+        if (c.StartsWith("whom you ", StringComparison.Ordinal)) { string rest = c["whom you ".Length..]; int sp = rest.IndexOf(' '); return sp < 0 ? $"You {rest} {who.Name}." : $"You {rest[..sp]} {who.Name}{rest[sp..]}."; }
+        if (c.StartsWith("whose ", StringComparison.Ordinal)) return $"{who.Name}'s {c[6..]}.";
+        if (c.StartsWith("to whom you ", StringComparison.Ordinal)) { string rest = c["to whom you ".Length..]; int sp = rest.IndexOf(' '); return sp < 0 ? $"You {rest} to {who.Name}." : $"You {rest[..sp]}{rest[sp..]} to {who.Name}."; }
+        if (c.StartsWith("of a house with blood", StringComparison.Ordinal)) return $"There is blood between {who.Name}'s house and yours.";
+        if (c.StartsWith("your ", StringComparison.Ordinal)) return $"{who.Name} has been {c}.";
+        return $"{who.Name}: {c}.";
+    }
+
+    /// <summary>Why someone thinks ill of the head, as a clause that stands as the reason for a deed of theirs (the persona loop, round 2,
+    /// B-08: the war declared "still gives the cause as 'Marcella Severin thinks ill of you (−28)'"): "Marcella Severin took up Valerian
+    /// Severin's quarrel with you", "you convicted Quintus Harker in year 8", "Vibia Severin, whose gift you sent back in year 3, thinks ill
+    /// of you". No figure: the figure is the Relations tab's.</summary>
+    public static string IllOfYou(World w, Character who, Character head, ContentDatabase? content = null)
+    {
+        string c = Clause(w, who, head, content);
+        if (c.StartsWith("who ", StringComparison.Ordinal) && !c.StartsWith("who has ", StringComparison.Ordinal)) return $"{who.Name} {c[4..]}";
+        if (c.StartsWith("whom you ", StringComparison.Ordinal))
+        {
+            string rest = c["whom you ".Length..]; int sp = rest.IndexOf(' ');
+            return sp < 0 ? $"you {rest} {who.Name}" : $"you {rest[..sp]} {who.Name}{rest[sp..]}";
+        }
+        if (c.StartsWith("your enemy since ", StringComparison.Ordinal)) return $"{who.Name} has been {c}";
+        return c.Length > 0 ? $"{who.Name}, {c}, thinks ill of you" : $"{who.Name} thinks ill of you";
+    }
+
     /// <summary>Who someone is to a person the player cares about, in a few words: "the Emperor's husband", "the Emperor's heir", "a
     /// sitting consul", "head of House Vey"; "" for nobody in particular.</summary>
     public static string Station(World w, Character c)

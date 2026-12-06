@@ -13,7 +13,7 @@
     {
       "id": "the_act_falls",
       "title": "The Act Falls",
-      "body": "An Act of the Senate has been thrown out, and the estates that wanted it are reading the tally in every square of {self.house}'s worlds. They will remember who spoke for it and who did not; they are less clear on what you did.",
+      "body": "{fact:act_fell|An Act of the Senate} has been thrown out, and the estates that wanted it are reading the tally in every square of {self.house}'s worlds. They will remember who spoke for it and who did not; they are less clear on what you did.",
       "choices": {
         "console_the_estates": "Tell the estates it will come again (1 influence).",
         "let_it_lie": "Say nothing."
@@ -178,7 +178,7 @@
     {
       "id": "the_siege_bell",
       "title": "The Siege Bell",
-      "body": "A world of {self.house}'s is under siege and the bell has not stopped since dawn. The garrison commander wants to sally; the steward wants the grain locked; the clerk wants a letter sent to the chair.",
+      "body": "{fact:besieged|A world of your house's} is under siege and the bell has not stopped since dawn. The garrison commander wants to sally; {fact:steward|the steward} wants the grain locked; the clerk wants a letter sent to the chair.",
       "choices": {
         "sally": "Sally from the walls.",
         "hoard_the_grain": "Lock the granaries for the siege.",
@@ -238,7 +238,7 @@
     {
       "id": "the_empty_hall",
       "title": "The Empty Hall",
-      "body": "A house has passed out of the rolls of the Reach, and its retainers have come to {self.house}'s gate with a cart, a crest they no longer have the right to, and the house's archive in a chest.",
+      "body": "{fact:fallen_house|A house} has passed out of the rolls of the Reach, and its retainers have come to {self.house}'s gate with a cart, a crest they no longer have the right to, and the house's archive in a chest.",
       "choices": {
         "take_them_in": "Take them in (200 credits).",
         "take_the_archive": "Buy the archive from the last clerk.",

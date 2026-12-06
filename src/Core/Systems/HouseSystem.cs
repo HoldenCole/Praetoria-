@@ -74,6 +74,7 @@ public static class HouseSystem
         foreach (var f in w.WorldFlags.Where(f => f.EndsWith(":" + house.Id)).ToList()) w.WorldFlags.Remove(f);
         w.Houses.Remove(house.Id);
         w.WorldCounters["houses_fallen"] = w.Counter("houses_fallen") + 1; w.WorldFlags.Add("house_fell:" + house.Name);
+        Presentation.Said.Keep(w, Presentation.Said.FallenHouse, house.Name);   // The Empty Hall names it (round 2, B-10)
         w.Log(line);
     }
 }

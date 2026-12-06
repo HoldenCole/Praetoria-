@@ -133,6 +133,10 @@
       "id": "the_host_is_through_the_march",
       "title": "The Host Is Through the March",
       "body": "Their host has come through the march and is bound for a world of the Reach. It will sit over that world until the world falls, which takes it longer than it would take a fleet of the Reach, and then it will go home with what it took. The houses that mean to stop it have that long.",
+      "versions": [
+        { "body": "A host from beyond the march has crossed into the Reach and is making for one of its worlds. It is slow, and it is patient: it will sit over that world until the world gives in, and then go home heavier than it came. Whoever means to stop it has until then." },
+        { "body": "Word from the march: their host is through, and its course is set on a world of the Reach. Hosts like this one do not hurry and do not leave early. The houses with hulls to spare have a season, perhaps two, to decide whether it is their business." }
+      ],
       "choices": {
         "send_word": "Write to the houses near the march with what is known.",
         "see_to_our_own": "Look to our own orbits first."

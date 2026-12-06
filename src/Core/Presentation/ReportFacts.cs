@@ -184,7 +184,12 @@ public static class ReportFacts
         if (flag == "nation_host_sails")
         {
             var hosts = n == null ? new List<string>() : w.Fleets.Values.Where(f => f.OwnerId == n.HouseId).Select(f => f.Name).ToList();
-            return $"The host of {d.Name}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal))) ?? "bound for a world of the Reach.");
+            // a second host is told as a second host, with its own figures (round 2, B-09)
+            int times = n == null ? 0 : w.Counter(NationSystem.HostTimesKey(n.Id)), prev = n == null ? 0 : w.Counter(NationSystem.HostPrevKey(n.Id)), first = n == null ? 0 : w.Counter(NationSystem.HostFirstKey(n.Id));
+            int now = n == null ? 0 : w.Counter(NationSystem.HostLastKey(n.Id));
+            string again = times == 2 && prev > 0 ? $"Another host of {d.Name} is through the march, the second in {Counted.Years(Math.Max(1, now - prev))}. "
+                : times > 2 && first > 0 ? $"Another host of {d.Name} is through the march, the {WarLedger.Nth(times)} since year {first}. " : "";
+            return again + $"The host of {d.Name}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal))) ?? "bound for a world of the Reach.");
         }
         return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {d.Name}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {d.Name} is dead", StringComparison.Ordinal))) ?? $"The nation: {d.Name}.";
     }

@@ -469,7 +469,7 @@ public static class MomentWords
             RegardBook.Inherited => w.Char(worst.Detail) is { } old ? $"{n} took up {old.Name}'s quarrel with you, and has kept it." : $"{n} took up an old quarrel with you, and has kept it.",
             RegardBook.Report => $"{n} has not forgotten how you answered a matter between you{when}.",
             RegardBook.Start => worst.Detail.Length > 0 ? Named(worst.Detail, n) : $"{n} has thought ill of you since before your story began.",
-            _ => $"{n} thinks ill of you ({Counted.Figure(RegardBook.Notes(w, from.Id, head.Id).Sum(x => x.Amount))}), {Lower(RegardBook.CauseName(worst.Cause))} above all.",
+            _ => Reasons.IllOfYou(w, from, head) + ".",   // the reason in words, not a figure (round 2, B-08)
         };
     }
 

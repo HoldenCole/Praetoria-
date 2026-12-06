@@ -265,13 +265,16 @@ public static class InheritedRegard
         // round 2, M-20: "takes up Cassian Lyle's good opinion ... 20 the better ... You stand at −60")
         int stands = w.GetRelationship(now.Id, w.ProtagonistId)?.Disposition ?? 0, before = stands - t.Amount;
         string moved = $"from {Signed(before)} to {Signed(stands)}, fading over {Counted.Years(FadeYears)}";
+        // who the heir is to the throne or the chamber, said where it matters (round 2, B-08: "Lucius Lucent is the Emperor's husband. Nobody
+        // remarks on it.")
+        string station = Presentation.Reasons.Station(w, now) is { Length: > 0 } st ? $"{now.Name}, {st}," : now.Name;
         return (t.Kind switch
         {
             Friend => stands >= Regard.Disposed
                 ? $" {now.Name} takes up {old.Name}'s good opinion of you: {t.Amount} the better, {moved}."
                 : $" {now.Name} thinks {t.Amount} the better of you for {old.Name}'s sake, who thought well of you: {moved}.",
-            Enemy => $" {now.Name} takes up {old.Name}'s quarrel with you: {-t.Amount} the worse, {moved}.",
-            Vengeful => $" {now.Name} is vengeful by nature, and takes up {old.Name}'s quarrel with you at once: your enemy now.",
+            Enemy => $" {station} takes up {old.Name}'s quarrel with you: {-t.Amount} the worse, {moved}.",
+            Vengeful => $" {station} is vengeful by nature, and takes up {old.Name}'s quarrel with you at once: your enemy now.",
             LetGo => $" {now.Name} is {t.Nature.ToLowerInvariant()} by nature, and lets {old.Name}'s quarrel with you go.",
             Unseen => $" {now.Name} is a child, and takes on nothing of {old.Name}'s good opinion of you.",
             Kin => $" {now.Name} is your {t.Nature}, and does not take up {old.Name}'s quarrel with you.",

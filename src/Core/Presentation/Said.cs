@@ -16,11 +16,33 @@ public static class Said
 {
     public const string ChargeProved = "charge_proved", ChargeProvedWho = "charge_proved_who", ChargeProvedHouse = "charge_proved_house", KinMade = "kin_made",
         Wants = "wants", WhipMotion = "whip_motion", Corner = "corner_good", CornerUse = "corner_use", Skimmer = "skimmer_world", Crash = "crash_good",
-        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed", DamagesPaid = "damages_paid";
+        SeatedFriend = "seated_friend", WhoFears = "who_fears", HullsLeft = "hulls_left", Skimmed = "skimmed", DamagesPaid = "damages_paid",
+        // the persona loop, round 2, B-10 ("name every subject") and B-08 (the reason on every report about a person)
+        Tie = "tie", ChargeSmall = "charge_small", ChargeGrave = "charge_grave", Besieged = "besieged", Steward = "steward", FallenHouse = "fallen_house",
+        ActFell = "act_fell", EnemyDead = "enemy_dead", VentureHow = "venture_how", CrashOurs = "crash_ours";
 
     /// <summary>Every key a report may name: the kept and the live. The content validator reads it.</summary>
     public static readonly HashSet<string> Keys = new(StringComparer.Ordinal)
-        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid };
+        { ChargeProved, ChargeProvedWho, ChargeProvedHouse, KinMade, Wants, WhipMotion, Corner, CornerUse, Skimmer, Crash, SeatedFriend, WhoFears, HullsLeft, Skimmed, DamagesPaid,
+          Tie, ChargeSmall, ChargeGrave, Besieged, Steward, FallenHouse, ActFell, EnemyDead, VentureHow, CrashOurs };
+
+    /// <summary>The charges a magistrate hears, small and grave (B-10: "it never says what he is accused of"), one chosen for the accused by a
+    /// hash of who they are, so the same person is always charged with the same thing.</summary>
+    public static readonly string[] SmallCharges =
+    {
+        "with selling grain short-weighted at the Exchange", "with forging the seal on a lease of mining rights", "with keeping back the harbour dues of a world",
+        "with striking a magistrate's clerk in the street", "with trading in a good the Senate has embargoed", "with letting a ship sail on a false manifest",
+    };
+    public static readonly string[] GraveCharges =
+    {
+        "with taking the Senate's grain money into a private treasury", "with selling the command of a squadron", "with buying the count of an election",
+        "with letting a world go hungry to keep its revenues", "with treating with a power beyond the Reach without the Senate's leave", "with buying the verdict of a praetor",
+    };
+    private static string ChargeOf(Character c, string[] pool)
+    {
+        uint h = 2166136261; foreach (char ch in c.Id) h = (h ^ ch) * 16777619;
+        return pool[h % (uint)pool.Length];
+    }
 
     private static readonly Dictionary<string, Func<EvalContext, Character?, string>> Live = new(StringComparer.Ordinal)
     {
@@ -34,7 +56,7 @@ public static class Said
         {
             if (c == null || ctx.Content == null) return "";
             var m = SenateSystem.Docket(ctx.World).FirstOrDefault(m => m.ProposerHouseId == c.HouseId && !SenateSystem.IsPetition(m));
-            return m == null ? "" : YearMoments.MotionTitle(ctx.World, ctx.Content, YearMoments.SenateFor(ctx.Content), m);
+            return m == null ? "" : $"“{YearMoments.MotionTitle(ctx.World, ctx.Content, YearMoments.SenateFor(ctx.Content), m)}”";
         },
         [Corner] = (ctx, _) => CornerOf(ctx.World) is { Length: > 0 } r ? Resource.Label(r) : "",
         [CornerUse] = (ctx, _) => CornerOf(ctx.World) switch
@@ -57,10 +79,16 @@ public static class Said
         // the good whose price has fallen furthest from its recent best
         [Crash] = (ctx, _) =>
         {
-            var market = ctx.World.Market; if (market == null || ctx.Content == null) return "";
-            var fell = market.Goods.Values.Where(g => g.History.Count > 0 && g.History.Max() > 0)
-                .OrderBy(g => g.Price / g.History.Max()).ThenBy(g => g.Id, StringComparer.Ordinal).FirstOrDefault();
-            return fell == null ? "" : ctx.Content.Market.Good(fell.Id)?.Name is { Length: > 0 } name ? Counted.Lower(name) : "";
+            if (ctx.Content == null || CrashGood(ctx.World) is not { } fell) return "";
+            return ctx.Content.Market.Good(fell.Id)?.Name is { Length: > 0 } name ? Counted.Lower(name) : "";
+        },
+        // the house among the losers of a crash only when it holds the good or brings it up (round 2, B-12: "I am 'among' the poorer,
+        // though I never held a unit of it"); "" otherwise, and the report says the other houses lose
+        [CrashOurs] = (ctx, _) =>
+        {
+            var w = ctx.World; var mine = w.Protagonist?.HouseId; if (mine == null || w.House(mine) is not { } house || CrashGood(w) is not { } fell) return "";
+            bool holds = house.Treasury.Get(fell.Id) > 0 || (w.Galaxy != null && w.HoldingsOf(mine).Any(h => w.Galaxy.System(h.SystemId)?.Deposit(fell.Id) > 0));
+            return holds ? "every house with holdings that sell into it is poorer this morning, yours among them" : "";
         },
         // the seated house whose head thinks best of yours
         [SeatedFriend] = (ctx, _) =>
@@ -74,6 +102,46 @@ public static class Said
         // what a suit the house won or lost paid, by what was paid: all, part or nothing (persona playtest, round 2, D-24: "Damages have
         // been paid over" while "House Harrow paid nothing of the 1,500 credits owed")
         [DamagesPaid] = (ctx, _) => DamagesPaidSays(ctx.World),
+        // who someone is to the head, as a sentence: "Oren is sworn to you.", "Marcus Vey called you a clerk's child, in year 4." (B-10, B-08)
+        [Tie] = (ctx, c) => c != null && ctx.World.Protagonist is { } me ? Reasons.Sentence(ctx.World, c, me, ctx.Content) : "",
+        [ChargeSmall] = (_, c) => c != null ? ChargeOf(c, SmallCharges) : "",
+        [ChargeGrave] = (_, c) => c != null ? ChargeOf(c, GraveCharges) : "",
+        // the house's world under siege, by name: "Sorrow, the only world your house holds," (B-10: "my only world, unnamed")
+        [Besieged] = (ctx, _) =>
+        {
+            var w = ctx.World; var mine = w.Protagonist?.HouseId; if (mine == null) return "";
+            var held = w.Sieges.Values.Select(s => w.Holding(s.HoldingId)).Where(h => h != null && h.OwnerId == mine).OrderBy(h => h!.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (held == null) return "";
+            bool only = w.HoldingsOf(mine).Count(h => h.IsPlanet) <= 1;
+            return $"{held.Name}, {(only ? "the only world your house holds" : "a world of your house's")},";
+        },
+        // the house's steward by name, and who they are to you: "Elara Thorne, your wife and your steward," (B-10)
+        [Steward] = (ctx, _) =>
+        {
+            var w = ctx.World; var me = w.Protagonist; if (me == null || w.House(me.HouseId) is not { } h) return "";
+            var d = h.Duties.FirstOrDefault(x => x.Role == HouseholdSystem.Steward); if (d == null || w.Char(d.HolderId) is not { Alive: true } s) return "";
+            string kin = s.Id == me.Id ? "" : Kinship.Of(w, me, s);
+            return s.Id == me.Id ? "" : kin.StartsWith("your ", StringComparison.Ordinal) ? $"{s.Name}, {kin} and your steward," : $"{s.Name}, your steward,";
+        },
+        // the Act thrown out, by its title (B-10: "does not name which Act fell")
+        [ActFell] = (ctx, _) =>
+        {
+            var w = ctx.World; if (ctx.Content == null) return "";
+            var m = w.Motions.Where(m => m.Resolved && (!m.Passed || m.Vetoed) && ctx.Content.Motions.Def(m.Kind) is { Law: true })
+                .OrderByDescending(m => m.ResolvedTurn).ThenByDescending(m => m.Id, StringComparer.Ordinal).FirstOrDefault();
+            return m == null ? "" : $"An Act of the Senate, “{YearMoments.MotionTitle(w, ctx.Content, YearMoments.SenateFor(ctx.Content), m)}”,";
+        },
+        // the enemy who has died, by name and with the reason between you: "Quintus Harker of House Harker, whom you convicted in year 8," (B-08)
+        [EnemyDead] = (ctx, _) =>
+        {
+            var w = ctx.World; var me = w.Protagonist; if (me == null) return "";
+            string prefix = LifeSystem.EnemyDiedFlag + ":";
+            var dead = w.WorldFlags.Where(f => f.StartsWith(prefix, StringComparison.Ordinal)).Select(f => w.Char(f[prefix.Length..])).Where(c => c != null).Select(c => c!)
+                .OrderBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (dead == null) return "";
+            string of = w.House(dead.HouseId) is { } h ? " of " + h.Name : "", why = YearMoments.DiedWhy(w, dead, me);
+            return why.Length > 0 ? $"{dead.Name}{of}, {why}," : $"{dead.Name}{of}";
+        },
         // the head who fears the house most: who thinks worst of you, by name
         [WhoFears] = (ctx, _) =>
         {
@@ -122,6 +190,10 @@ public static class Said
             : j.Sum > 0 ? $"{Money.Credits(j.Sum)} of the {owed} owed have been paid out of the treasury, which held no more"
             : $"Nothing of the {owed} owed could be paid, for the treasury was empty";
     }
+
+    /// <summary>The good whose price has fallen furthest from its recent best, or null.</summary>
+    private static GoodState? CrashGood(World w) => w.Market?.Goods.Values.Where(g => g.History.Count > 0 && g.History.Max() > 0)
+        .OrderBy(g => g.Price / g.History.Max()).ThenBy(g => g.Id, StringComparer.Ordinal).FirstOrDefault();
 
     /// <summary>The good the player's house has cornered most lately, or "".</summary>
     private static string CornerOf(World w) => w.Protagonist is { } me && w.House(me.HouseId) is { Corners.Count: > 0 } h ? h.Corners[^1] : "";

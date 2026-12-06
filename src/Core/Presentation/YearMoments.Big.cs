@@ -137,7 +137,8 @@ public static partial class YearMoments
         list.Add(new Moment(RankWon, "rank_won:" + was + ":" + now, RankRises, "Rank won", $"The house rises to {nowName}",
             (was > 0 ? $"Your house held the rank of {wasName} as the year opened" : "Your house held no rank as the year opened") + $", and holds the rank of {nowName} at its end.{voted} {RankGifts(now)}", "Mark the day", "laurels",
             new[] { new MomentFace(head.Id, "you · head of " + house.Name) }, Array.Empty<MomentFace>(), house.Id,
-            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}.{voted}" : $"Your house rose to the rank of {nowName}.{voted}", "senate")
+            // the count is the petition's own line under The votes: the rank's line does not say it again (round 2, B-06)
+            house.Id, YearInBrief.Senate, "good", was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}.", "senate")
         {
             Arms = true,
             Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house as the year opened; the Reach names it {Article(nowName)} {nowName.ToLowerInvariant()}'s now, and will remember who raised it."

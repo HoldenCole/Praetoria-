@@ -463,6 +463,14 @@ public sealed class AmbitionSystem
         if (!executor.TryExecute(new FoundBusinessCommand(who.Id, def.Id, sys, _ventures, _holdings, _titles), ctx))
         { if (fromPurse) { who.Purse += cost; house.Treasury.Credits -= cost; } return false; }
         if (fromPurse) w.WorldCounters[VentureSystem.OwnMoneyPrefix + FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = 1;
+        // a venture founded with the stake the head granted is not one founded "without a word to anyone" (round 2, B-11): the report says so
+        if (fromPurse) w.Facts.Remove(Presentation.Said.VentureHow + ":" + who.Id);
+        else
+        {
+            int asked = who.Pursuit?.RequestSince is int since && since >= 0 ? since : w.Turn, ago = w.Turn - asked;
+            string when = ago <= 0 ? "this year" : ago == 1 ? "last year" : $"in year {asked}";
+            Presentation.Said.Keep(w, Presentation.Said.VentureHow, $"has the venture running that {Pronoun.He(who)} asked you for {when}: your stake of {Money.Credits(cost)} is {Counted.A(def.Name.ToLowerInvariant())} now, and {Pronoun.He(who)} found the site and struck the bargain {Pronoun.Himself(who)}", who.Id);
+        }
         w.Founders[FoundBusinessCommand.IdFor(house.Id, def.Id, sys)] = who.Id; who.Pursuit!.Note = $"Founded {Counted.A(def.Name.ToLowerInvariant())}."; who.Flags.Add(FounderChar); Mark(w, FoundedFlag); LifeSystem.Note(w, who, "venture", $"Founded {Counted.A(def.Name.ToLowerInvariant())} for the house.");
         if (who.Pursuit.Goal == "restore_house_fortunes") who.Pursuit.Given += cost;   // what they built for the house is what they gave it
         w.Log($"{who.Name} founds {Counted.A(def.Name.ToLowerInvariant())} for {house.Name}{(fromPurse ? $" with {Pronoun.His(who)} own money" : " with the house's stake")}.");

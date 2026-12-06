@@ -4,6 +4,10 @@
       "id": "the_naming_of_a_child",
       "title": "The Naming of a Child",
       "body": "{child.name} has been born to you and {spouse.name}, and the house is waiting to hear the name said aloud. It is already written in the book. What is left is how it is given, and whose family it is seen to come from. {spouse.first} has said once, quietly, which family {spouse.he} would like it to be.",
+      "versions": [
+        { "body": "{child.name} has been born to you and {spouse.name}, and the book is open at the page. The name is written; how it is given is not. Your house will want to hear its own in it. {spouse.first}'s family will want to hear theirs, and {spouse.first} has let you know, without quite saying so, that {spouse.he} would like them to." },
+        { "body": "The house has a new name to learn: {child.name}, born to you and {spouse.name}. At the naming the family is called in, and whose kin stand nearest the cradle will be talked about for a month. {spouse.first} has asked, once, that {spouse.his} own family not be made to stand at the back." }
+      ],
       "choices": {
         "a_naming_feast": "Hold a naming feast the city hears of. {spouse.name} is glad of it.",
         "a_name_from_their_side": "Say it is a name from {spouse.name}'s family. Your marriage is the warmer for it.",

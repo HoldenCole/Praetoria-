@@ -63,7 +63,7 @@
     {
       "id": "the_market_crash",
       "title": "The Crash",
-      "body": "The price of {fact:crash_good|the house's goods} has broken on the Reach's exchange, and every house with holdings that sell into it is poorer this morning, yours among them. The merchants are selling to anyone with cash. Some of the buyers will be glad of it by spring.",
+      "body": "The price of {fact:crash_good|the house's goods} has broken on the Reach's exchange, and {fact:crash_ours|every house with holdings that sell into it is poorer this morning; yours holds none of it, and watches the others count their losses}. The merchants are selling to anyone with cash. Some of the buyers will be glad of it by spring.",
       "choices": {
         "weather_it": "Sit it out. The price will come back; the house has seen worse.",
         "buy_the_dip": "Buy while the others sell."

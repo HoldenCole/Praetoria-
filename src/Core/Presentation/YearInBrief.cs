@@ -329,7 +329,9 @@ public static partial class YearInBrief
                 lines[led] = lines[led] with { Text = m.Line + (stop >= 0 ? rest[(stop + 1)..] : ""), PersonId = m.Subject, Grave = Math.Max(lines[led].Grave, m.Weight) };
                 continue;
             }
-            int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || l.Text == m.Line);
+            // a line of a part (The votes) that opens with the moment's own line says it in full: the motion is told once (round 2, B-06)
+            int at = lines.FindIndex(l => (l.PersonId == m.Subject && l.Tone == m.Tone && l.Kind == m.Section && l.Part.Length == 0) || l.Text == m.Line
+                || (l.Part.Length > 0 && l.Kind == m.Section && m.Line.Length > 1 && l.Text.StartsWith(m.Line.TrimEnd('.'), StringComparison.Ordinal)));
             if (at >= 0) { if (m.Bad) lines[at] = lines[at] with { Grave = Math.Max(lines[at].Grave, m.Weight) }; }
             else lines.Add(new BriefLine(m.Section, m.Tone, m.Line, m.Target, m.Subject, m.Bad ? m.Weight : 0));
         }
@@ -351,6 +353,19 @@ public static partial class YearInBrief
     /// (docs/WEB_CLIENT.md, "After End Year"), with its painting, its faces and its line of prose; none in a year with no moment. Its
     /// line stays in its section as well, so the banner takes nothing out of the brief.</summary>
     public static Moment? Greatest(World w, ContentDatabase content) => YearMoments.For(w, content).OrderByDescending(m => m.Weight).FirstOrDefault();
+
+    /// <summary>How a war the banner's card is about stands now, when it has ended since (the persona loop, round 2, B-05: the brief
+    /// reopened "repeats the war moment card after peace is already made"): "The war with House Harrow · ended in year 12 by a peace";
+    /// "" while it stands, and for any other card.</summary>
+    public static string StandsNow(World w, Moment m)
+    {
+        if (m.Kind is not (YearMoments.War or YearMoments.PeaceBroken) || w.Protagonist?.HouseId is not { } mine) return "";
+        string[] key = m.Key.Split(':'); if (key.Length < 3 || !int.TryParse(key[2], out int since)) return "";
+        var war = w.PastWars.LastOrDefault(x => x.Between(mine, key[1]) && x.Since == since && x.Ended > 0); if (war == null) return "";
+        string name = w.House(key[1])?.Name ?? (war.HouseA == key[1] ? war.NameA : war.NameB);
+        string how = war.Ending.Contains("peace", StringComparison.Ordinal) || war.Terms.Length > 0 ? " by a peace" : "";
+        return $"The war with {name} · ended in year {war.EndedYear}{how}";
+    }
 
     /// <summary>The worst news of the year, the gravest first: what the red band at the head of the brief holds. The other lines stay
     /// in their sections.</summary>

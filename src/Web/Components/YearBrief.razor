@@ -235,7 +235,8 @@
         var lead = m.Lead.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
         var around = m.Around.Select(f => (f, c: w.Char(f.Id))).Where(x => x.c != null).Select(x => (x.f, c: x.c!)).Take(2).ToList();
         var other = m.House.Length > 0 ? w.House(m.House) : null;
-        string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + "\nOpen the moment again";
+        string tip = $"[{m.Icon}] The year's greatest moment\n{m.Title}" + string.Concat(lead.Concat(around).Select(x => $"\n{x.c.Name}{(x.f.Says.Length > 0 ? ": " + x.f.Says : "")}")) + (m.Why.Length > 0 ? "\n" + m.Text : "") + "\nOpen the moment again";
+        string now = YearInBrief.StandsNow(w, m);   // a war's card reopened after the peace says how it stands (round 2, B-05)
         <button type="button" class="yb-banner @(m.Bad ? "bad" : m.Tone == "good" ? "good" : "info")" data-brief-banner="@m.Kind" data-moment-key="@m.Key" data-subject="@m.Subject" data-weight="@m.Weight"
                 title="@tip" aria-label="@($"The year's greatest moment: {m.Title}. {(m.Why.Length > 0 ? m.Why + " " : "")}{m.Text}")" @onclick="() => OnMoment.HasDelegate ? OnMoment.InvokeAsync(m) : OnGo.InvokeAsync(go)">
             <span class="yb-ban-art @(m.Kind == YearMoments.Death || m.Kind == YearMoments.Friend ? "grey" : "")" style="background-image:url('img/scenes/@(m.Scene).webp')" aria-hidden="true"></span>
@@ -255,7 +256,13 @@
             <span class="yb-ban-txt">
                 <span class="yb-ban-kick"><Icon Name="@m.Icon" Tone="brass" Size="14" />@m.Kicker@(year >= 1 ? " · Year " + Roman(year) : "")</span>
                 <b class="yb-ban-title">@m.Title</b>
-                @if (m.Why.Length > 0) { <span class="yb-ban-prose">@m.Why</span><span class="yb-ban-fig">@m.Text</span> }
+                @if (now.Length > 0) { <span class="yb-ban-now" data-war-now>@now</span> }
+                @if (m.Why.Length > 0)
+                {
+                    <span class="yb-ban-prose">@m.Why</span>
+                    @* the figures as a small row, not a second sentence (round 2, B-04); the line itself is in the tooltip *@
+                    if (m.Figures.Count > 0) { <span class="yb-ban-figs" data-moment-figs="@m.Figures.Count">@foreach (var f in m.Figures) { <span><b>@f.Value</b> @f.Label</span> }</span> }
+                }
                 else { <span class="yb-ban-prose">@m.Text</span> }
             </span>
             <Icon Name="chev" Tone="brass" Size="12" Class="yb-open" />
@@ -293,6 +300,6 @@
     private static string SceneOf(string kind, BriefLine l) => kind switch
     {
         YearInBrief.Family => "family", YearInBrief.War => "battle", YearInBrief.Senate => "senate", YearInBrief.Courts => "court",
-        YearInBrief.Works => "world", YearInBrief.Money => "market", _ => SceneArt.For(l.Target, l.Text) is var s && s != "audience" ? s : "dispatch",
+        YearInBrief.Works => "world", YearInBrief.Money => "market", YearInBrief.People => "audience", _ => SceneArt.For(l.Target, l.Text) is var s && s != "audience" ? s : "dispatch",
     };
 }
