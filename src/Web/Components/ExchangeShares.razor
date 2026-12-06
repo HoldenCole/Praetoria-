@@ -57,6 +57,7 @@ else
         {
             bool wc = !sel.Chartered && !sel.Directed && (sel.Held + Qty(sel.Id)) * 2 > sel.Shares;
             <p class="ex-cause" data-company-cause="@sel.Id"><b>@sel.Name:</b> @sel.SectorName@(sel.OutlookPct != 0 ? $" ({(sel.OutlookPct > 0 ? "+" : "−")}{Math.Abs(sel.OutlookPct)}% outlook)" : "") · @(sel.Directed ? "you direct it" : $"directed by {sel.ControllerName}")@(sel.MonopolyName.Length > 0 ? $" · monopoly of {sel.MonopolyName}" : ""). @Cap(sel.Cause)@(sel.Stakes.Count > 0 ? " · held by " + string.Join(", ", sel.Stakes.Select(s => $"{s.HouseName} {s.Pct}%")) : "")@(sel.Description.Length > 0 ? " · " + sel.Description : "")@(sel.Ventures.Count > 0 ? " · owns " + string.Join(", ", sel.Ventures) : "")@(wc && sel.GoldenShare ? " · its founder may refuse a takeover once" : "")</p>
+            @if (w.Company(sel.Id) is { } shown) { <CompanyBooks Company="shown" Accounts="@sel.Directed" /> }
         }
     </div>
     </ChildContent>

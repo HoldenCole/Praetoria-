@@ -246,6 +246,8 @@ public sealed class World
     public List<Bond> Bonds { get; set; } = new();
     public Company? Company(string id) => Companies.FirstOrDefault(c => c.Id == id);
 
+    /// <summary>The saga's books by year, for the charts (docs/ECONOMY_MARKET.md, "Over time"): empty in a save from before they were kept.</summary>
+    public Annals Annals { get; set; } = new();
     /// <summary>The Reach's markets: commodity prices and the merchants' stocks (docs/ECONOMY_MARKET.md). Null until first reckoned.</summary>
     public MarketState? Market { get; set; }
 

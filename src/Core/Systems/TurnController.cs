@@ -263,7 +263,9 @@ public sealed class TurnController
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one
         LadderSystem.Handover(World);   // a head who died after the year's business was drawn: the seat's year is the new head's
         foreach (var pools in World.Pools.Values) pools.Regenerate();
+        AnnalsSystem.Close(World, _content, _economy, h => _senate.Weight(World, h));   // the year that ended, into the books for the charts, before anything of this one is reckoned (docs/ECONOMY_MARKET.md, "Over time") — RNG-free
         using (Perf.Time("begin:_economy.Accrue")) { _economy?.Accrue(World); }     // RNG-free, so determinism is preserved (GDD §17)
+        AnnalsSystem.Booked(World, _economy);   // and what the turn booked to the player's house, by source
         SystemWorks.Tick(World, _content.Holdings);
         ProvinceSystem.Tick(World, _content.Holdings);   // provinces: demands left unanswered, houses that are gone, and what rivals ask (docs/PROVINCES.md)   // last year's marks are cleared before this year's works are finished (docs/SYSTEMS.md)
         using (Perf.Time("begin:ProjectSystem.Tick")) { ProjectSystem.Tick(World, _content.Holdings, _content.Businesses); }   // a year passes on every building site (docs/ECONOMY_MARKET.md stage B)

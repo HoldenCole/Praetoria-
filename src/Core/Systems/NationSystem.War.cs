@@ -337,8 +337,8 @@ public sealed partial class NationSystem
             w.Log($"{d.Name} throws off the treaty: {Styled(d, n.Ruler, true)} sends the Reach's envoys home, and pays nobody. {(patron != null ? $"{patron.Name} has lost a client." : "")}");
             return;
         }
-        if (chair != null) { chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute; }
-        if (patron != null) { patron.Treasury.Credits += ClientShare(d); w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + ClientShare(d); }
+        if (chair != null) { chair.Treasury.Credits += d.Tribute; w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + d.Tribute; AnnalsSystem.Earned(w, chair.Id, AnnalsSystem.TributeTally, d.Tribute); }
+        if (patron != null) { patron.Treasury.Credits += ClientShare(d); w.WorldCounters[TributeCounter] = w.Counter(TributeCounter) + ClientShare(d); AnnalsSystem.Earned(w, patron.Id, AnnalsSystem.TributeTally, ClientShare(d)); }
     }
 
     /// <summary>A house that fought on comes home (CaesarSystem.Obey, when its general lays down the command): the peace is made at the next reckoning.</summary>

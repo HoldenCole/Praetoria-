@@ -58,6 +58,7 @@
     var tabs = new List<Tabs.Tab>
     {
         new("goods", "Goods", "cargo-crate", Tip: "Every good of the Reach: its price, where it has been, and an order to buy or sell"),
+        new("history", "Over time", "hourglass", Tip: "Each good's price for the whole game, the merchants' stock and your holding, with the wars marked; why it moved, and what it is used for"),
         new("ventures", "Ventures", "factory", (m.Assets?.Offers.Count ?? 0) is > 0 and var oc ? oc.ToString() : "", (m.Assets?.Offers.Count ?? 0) > 0, Tip: "Your ventures, what can be founded, belt claims, and the ventures other houses would sell"),
         new("projects", "Projects", "build", sites > 0 ? sites.ToString() : "", Hidden: sites == 0 && _tab != "projects", Tip: "What is being built: years left, what is paid and what is owed"),   // an empty tab is hidden (4.4)
         new("shares", "Shares", "coins-pile", m.Exchange?.Companies.Count is > 0 and var cc ? cc.ToString() : "", Tip: "The companies of the Exchange, your paper, the boards you sit on, and war bonds")
@@ -77,6 +78,7 @@
     @if (_tab == "ventures") { <ExchangeVentures Model="m" /> }
     else if (_tab == "projects") { <ExchangeProjects Model="m" OnTab="@(x => _tab = x)" OnGo="OnGo" /> }
     else if (_tab == "shares") { <ExchangeShares Model="m" /> }
+    else if (_tab == "history") { <ExchangeOverTime Good="@(_otGood ?? sel?.Id ?? "")" /> }
     else
     {
         <p class="ui-lede ex-lede @storyTone">@HouseScreen.Bold(story)</p>
@@ -100,7 +102,7 @@
                             <tr class="@(on ? "on" : "") @(g.Price >= g.Base * 1.5 ? "spike" : g.Price <= g.Base * 0.7 ? "slump" : "")" title="@RowTip(g)" data-good="@g.Id" @onclick="() => _sel = gid">
                                 <td><Icon Name="@IconOf(g.Id)" Tone="@ToneOf(g.Id)" Size="17" />@g.Name@if (g.Deficit >= 15) { <span class="ex-chip warn" title="The Reach needs more than it brings up and is shipped">short @g.Deficit%</span> }@if (g.CornerHouseId.Length > 0) { <span class="ex-chip @(g.Cornered ? "warn" : "")" data-good-corner="@g.Id" title="@g.CornerHeld">@(g.Cornered ? "cornered" : g.CornerSharePct + "%")</span> }</td>
                                 <td class="ex-price @(g.Price >= g.Base * 1.5 ? "ui-down" : g.Price <= g.Base * 0.7 ? "ui-up" : "")">@Money.Show(g.Price)</td>
-                                <td><Spark Values="g.History" Color="@(g.Price >= g.Base * 1.5 ? "#e0553f" : g.Price <= g.Base * 0.7 ? "#8cc47e" : "#c9a24a")" /></td>
+                                <td><Spark Values="g.History" Color="@(g.Price >= g.Base * 1.5 ? "#e0553f" : g.Price <= g.Base * 0.7 ? "#8cc47e" : "#c9a24a")" Tip="@($"{g.Name} over the whole game: its price on an axis, the wars and your orders marked\nkey: Click for Over time")" OnClick="() => History(gid)" /></td>
                                 <td class="@(g.ChangePct >= 10 ? "ui-warn-t" : g.ChangePct <= -10 ? "ui-up" : "ui-mute")">@Signed(g.ChangePct)%</td>
                                 <td>@g.Stock</td>
                                 <td title="@HoldTitle(g)">@g.Held@if (g.NetPerTurn != 0) { <small class="@(g.NetPerTurn > 0 ? "ui-up" : "ui-down")">&nbsp;@Signed(g.NetPerTurn)</small> }<small class="ex-of" data-good-all="@g.Id">&nbsp;of @g.All</small></td>
@@ -149,10 +151,12 @@
                     }
                     @if (sel != null)
                     {
-                        <p class="ex-cause" data-good-cause="@sel.Id"><b>@sel.Name:</b> @Cap(sel.Cause)@(sel.BuyRefusal != null ? " · " + sel.BuyRefusal : "")@if (sel.CornerHouseId.Length > 0) { <span data-good-corner-word="@sel.Id" title="@CornerWord(sel)"> · @CornerPill(sel). @RowWord(sel)</span> }</p>
+                        @* a caption, not a paragraph: the year's move in a few words, the rest in the row's tooltip and on Over time (docs/ECONOMY_MARKET.md, "Over time") *@
+                        string sid2 = sel.Id;
+                        <p class="ex-cause ex-caption" data-good-cause="@sel.Id" title="@Cap(sel.Cause)"><b>@sel.Name:</b> @CaptionOf(sel.Cause)@(sel.BuyRefusal != null ? " · " + sel.BuyRefusal : "")@if (sel.CornerHouseId.Length > 0) { <span data-good-corner-word="@sel.Id" title="@($"{CornerWord(sel)} {RowWord(sel)}")"> · @CornerPill(sel)</span> } · <Link Label="Why, over time" Tip="@($"{sel.Name}: its price for the whole game, the causes of each year's move, and what it is used for")" OnClick="() => History(sid2)" /></p>
                     }
                 </div>
-                <p class="hs-note ex-corners" data-corner-rule title="@CornerRule()"><Icon Name="crown" Tone="brass" Size="15" />@CornersNow(goods)</p>
+                <p class="hs-note ex-corners ex-caption" data-corner-rule title="@CornerRule()"><Icon Name="crown" Tone="brass" Size="15" />@CornersNow(goods)</p>
                 </ChildContent>
             </Section>
 
@@ -231,7 +235,12 @@
     [Parameter] public int TabStamp { get; set; }
     private static int _seenStamp;
     protected override void OnParametersSet() { if (TabStamp != _seenStamp) { _seenStamp = TabStamp; if (Tab.Length > 0) OpenOn(Tab); } }
-    private void OpenOn(string tab) { var t = tab.Split(':'); if (t[0] is "goods" or "projects" or "shares" or "ventures") _tab = t[0]; if (t[0] == "goods" && t.Length > 1) _sel = t[1]; }
+    private void OpenOn(string tab) { var t = tab.Split(':'); if (t[0] is "goods" or "projects" or "shares" or "ventures" or "history") _tab = t[0]; if (t[0] is "goods" or "history" && t.Length > 1) { _sel = t[1]; _otGood = t[0] == "history" ? t[1] : null; } }
+    // the Over time tab, opened on a good from its sparkline (docs/ECONOMY_MARKET.md, "Over time")
+    private string? _otGood;
+    private void History(string good) { _sel = good; _otGood = good; _tab = "history"; }
+    /// <summary>The caption under the table: the year's move without its causes ("up 12% on the year"), which the row's tooltip and Over time give.</summary>
+    private static string CaptionOf(string cause) { int i = cause.IndexOf(": ", StringComparison.Ordinal); string head = i < 0 ? cause : cause[..i]; return Cap(head) + (i < 0 ? "" : ", for " + Counted.Of(cause[(i + 2)..].Split("; ").Length, "cause")); }
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private readonly Dictionary<string, int> _qty = new();
@@ -254,7 +263,8 @@
             + (clamped ? ", though never less than you would get: the merchants do not sell for less than they buy" : "")
             + $". You get the market's price, {half}% less for your spread.";
         string ceiling = g.Ceiling > 0 ? $"\nAn edict of maximum prices holds it at {Money.Show(g.Ceiling)} a unit until year {g.CeilingUntil}: no house pays more, or gets more. Without it the price would be {Money.Show(g.Uncapped)}." : "";
-        return $"{Cap(g.Cause)}\nThe market's price: {Money.Show(g.Price)} a unit{ceiling}\nYou pay: {pay}\nYou get: {Money.Show(g.SellUnit)} a unit\n{how} For one unit, before your order's own weight.\nkey: Click to put it in the order bar";
+        string used = GoodUses.Line(w, G.Content!, G.Turn?.Economy, G.Turn?.Fleets, g.Id);
+        return $"{Cap(g.Cause)}\nThe market's price: {Money.Show(g.Price)} a unit{ceiling}\nYou pay: {pay}\nYou get: {Money.Show(g.SellUnit)} a unit\n{how} For one unit, before your order's own weight.{(used.Length > 0 ? "\n" + used : "")}\nkey: Click to put it in the order bar; click its line for Over time";
     }
     /// <summary>A purchase's plate, adding up: the price a unit with the order's weight, times the count, is the lot, to the single credit.</summary>
     /// The price before any order's weight and this lot's price are named as two things, so a lot of one dearer than the price is not

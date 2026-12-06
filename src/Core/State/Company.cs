@@ -52,6 +52,12 @@ public sealed class Company
     /// <summary>Shares each house has bought this turn, for the yearly cap.</summary>
     public Dictionary<string, int> BoughtThisTurn { get; set; } = new();
     public int HeldBy(string holder) => Holders.TryGetValue(holder, out var n) ? n : 0;
+    /// <summary>Its books by year, oldest first (docs/ECONOMY_MARKET.md, "Over time"): one entry for each year the Exchange reckoned it.</summary>
+    public List<CompanyYear> Accounts { get; set; } = new();
+    /// <summary>Shares floated and bought back, and special dividends paid, since its books were last closed.</summary>
+    public int FloatedSince { get; set; }
+    public int BoughtBackSince { get; set; }
+    public int SpecialSince { get; set; }
 }
 
 /// <summary>A war bond of the Reach (stage D): credits lent to the chair for a war abroad, repaid with interest when it ends.</summary>

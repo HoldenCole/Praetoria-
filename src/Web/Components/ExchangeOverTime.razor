@@ -1,0 +1,91 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* The Exchange's "Over time" (docs/ECONOMY_MARKET.md, "Over time"; docs/VISUAL_SYSTEM.md 4.20): a good's price for the whole game on
+   its axis, with the Reach's wars shaded and your big orders marked, and each year's figures and why it moved on hover; under it the
+   merchants' stock and your holding; then this year's move split into its causes, and what the good is used for. Tick more goods to
+   draw them together against their usual price. Opened from the goods table's sparklines on the good clicked. *@
+@{
+    var w = G.World!; var c = G.Content!; var goods = c.Market.Goods; var tc = G.Turn;
+    var chosen = goods.Where(g => _picked.Contains(g.Id)).Select(g => g.Id).ToList();
+    if (chosen.Count == 0) chosen.Add(goods.Any(g => g.Id == Good) ? Good : goods.FirstOrDefault()?.Id ?? "");
+}
+<div class="ex-ot" data-over-time="@string.Join(",", chosen)">
+    <div class="ui-filters ex-ot-pick" data-ot-pick>
+        <span class="ui-seg-l" title="Tick one good for its price, its stock and its uses; tick more to draw their prices together, each against its usual price">Goods</span>
+        @foreach (var d in goods)
+        {
+            string gid = d.Id;
+            <Check Value="@chosen.Contains(gid)" Label="@d.Name" Tip="@($"Draw {d.Name.ToLowerInvariant()}")" Class="ex-ot-check" OnChange="v => Pick(gid, v, chosen)" />
+        }
+    </div>
+    @if (chosen.Count == 1 && c.Market.Good(chosen[0]) is { } def && w.Market?.Good(def.Id) is { } g)
+    {
+        string id = def.Id; var price = OverTime.Price(w, c, id); var stores = OverTime.Stores(w, c, id);
+        <div class="ui-chart-head"><h4>@def.Name: the market's price</h4><small>@Money.Show(g.Price) a unit now, against a usual @Money.Show(def.Base)</small></div>
+        <Chart Data="price" Height="11" Key="@("price:" + id)" />
+        <div class="ui-chart-head"><h4>The merchants' stock and your holding</h4><small>units, as each year ended</small></div>
+        <Chart Data="stores" Height="6.5" Key="@("stores:" + id)" />
+        @if (g.Parts.Count > 0)
+        {
+            <Section Title="Why it moved this year" Info="The year's move split into its causes, each in the hundred of last year's price. They add up to the move. A cause that pushes the price toward where the market settles is closed by half its gap each year, so a cause gone keeps a part for a year or two (the price recovering, or a rise wearing off).">
+                <div class="ex-ot-parts" data-ot-parts="@id">
+                    <span class="ex-ot-head">@Head(g.Cause)</span>
+                    @foreach (var (fig, says) in Pieces(g.Cause))
+                    {
+                        <span class="ex-ot-part @(fig.StartsWith("+") ? "up" : fig.Length > 0 ? "down" : "")"><b>@fig</b> @says</span>
+                    }
+                </div>
+            </Section>
+        }
+        var uses = GoodUses.Of(w, c, tc?.Economy, tc?.Fleets, id); var needs = GoodUses.Needs(w, c, id); int war = GoodUses.WarPct(w, c, id);
+        <Section Title="Used by" Count="@(((int)Math.Round(uses.Sum(u => u.Units))).ToString())" Info="This year's demand for the good, part by part: the Reach's own, which grows with its people and its works; what the houses' worlds, works, ventures and fleets burn; and what the nations at peace with the Reach buy of it. A war adds to it. Then what is built with it.">
+            <div class="ex-ot-uses" data-ot-uses="@id">
+                @foreach (var u in uses)
+                {
+                    <div class="ex-ot-use" data-use="@u.Kind"><span>@u.Name</span><b>@((int)Math.Round(u.Units))</b><small>@u.Note</small></div>
+                }
+                @if (war > 0) { <div class="ex-ot-use" data-use="war"><span>The wars</span><b>+@war%</b><small>yards and magazines buying ahead</small></div> }
+            </div>
+            @if (needs.Count > 0)
+            {
+                <div class="hs-sub-hd">Built and kept with it</div>
+                <div class="ex-ot-uses" data-ot-needs="@id">
+                    @foreach (var n in needs)
+                    {
+                        <div class="ex-ot-use"><span>@n.Name <small>@n.Kind</small></span><b>@n.Standing</b><small>@NeedWord(n)</small></div>
+                    }
+                </div>
+            }
+        </Section>
+    }
+    else if (chosen.Count > 1)
+    {
+        <div class="ui-chart-head"><h4>Prices against their usual price</h4><small>100 is a good's usual price</small></div>
+        <Chart Data="@OverTime.Compare(w, c, chosen)" Height="12" Key="compare" />
+    }
+</div>
+@code {
+    /// <summary>The good opened on (a sparkline clicked).</summary>
+    [Parameter] public string Good { get; set; } = "";
+    private readonly HashSet<string> _picked = new(); private string _seen = "";
+    protected override void OnParametersSet() { if (Good != _seen) { _seen = Good; _picked.Clear(); if (Good.Length > 0) _picked.Add(Good); } }
+    private void Pick(string id, bool on, List<string> shown)
+    {
+        if (_picked.Count == 0) foreach (var s in shown) _picked.Add(s);
+        if (on) _picked.Add(id); else if (_picked.Count > 1) _picked.Remove(id);
+    }
+    /// <summary>"Up 12% on the year" from a price note.</summary>
+    private static string Head(string cause) { int i = cause.IndexOf(": ", StringComparison.Ordinal); var h = i < 0 ? cause : cause[..i]; return h.Length == 0 ? h : char.ToUpperInvariant(h[0]) + h[1..]; }
+    /// <summary>The note's causes, each with its figure: "+8%" and "a war".</summary>
+    private static IEnumerable<(string fig, string says)> Pieces(string cause)
+    {
+        int i = cause.IndexOf(": ", StringComparison.Ordinal); if (i < 0) yield break;
+        foreach (var part in cause[(i + 2)..].Split("; "))
+        {
+            int sp = part.IndexOf(' '); bool fig = sp > 0 && (part[0] == '+' || part[0] == '−') && part[sp - 1] == '%';
+            yield return fig ? (part[..sp], part[(sp + 1)..]) : ("", part);
+        }
+    }
+    private static string NeedWord(GoodNeed n) =>
+        string.Join(", ", new[] { n.Build > 0 ? $"{n.Build} to raise" : "", n.Keep > 0 ? $"{n.Keep} a year to keep" : "" }.Where(x => x.Length > 0)) + (n.Standing == 1 ? "; one stands" : n.Standing > 1 ? $"; {n.Standing} stand" : "; none stands");
+}

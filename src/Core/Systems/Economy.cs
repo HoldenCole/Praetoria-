@@ -445,6 +445,7 @@ public sealed class Economy
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;
                 house.Treasury.Manpower = settled;
             }
+            if (house.Id == world.Protagonist?.HouseId) { Booked = ledger; BookedTurn = world.Turn; }   // the year's books by source, for the charts (AnnalsSystem)
             if (house.Id == world.Protagonist?.HouseId) foreach (var r in Resource.All) world.WorldCounters[Presentation.YearInBrief.LedgerKey(r)] = ledger.Net.Get(r);   // what the standing ledger really brought this year: last year's accounts read it
             if (house.Debt > 0) house.Debt = Math.Max(0, house.Debt - Lending.InstalmentOf(world, house, _ventures.Finance));
             if (house.Debt == 0) { house.LenderId = ""; house.LoanInstalment = 0; }
@@ -470,6 +471,10 @@ public sealed class Economy
         HouseTradeSystem.Settled(world, _deliveries); _deliveries = null;
         Reckon(world);
     }
+    /// <summary>The ledger the player's house was booked as the year last turned, and the turn it was: what the charts' income by source
+    /// reads (AnnalsSystem). Not saved: the books close it into the annals within the same turn.</summary>
+    public Ledger? Booked { get; private set; }
+    public int BookedTurn { get; private set; } = -1;
     /// <summary>What each house-to-house loan pays in the year being accrued; null outside it, when a ledger is a forecast.</summary>
     private Dictionary<HouseLoan, int>? _dues;
     /// <summary>What each standing trade deal delivers in the year being accrued; null outside it.</summary>

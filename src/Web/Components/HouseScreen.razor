@@ -215,8 +215,14 @@
     else if (_view == "council") { <CouncilPanel /> }
     else if (_view == "court") { <CourtPanel /> }
     else if (_view == "purse") { <WealthPanel Part="@_purse" OnPart="v => _purse = v" OnGo="OnGo" /> }
+    else if (_view == "ledger" && _ledgerTime)
+    {
+        <Segmented Class="hs-ledger-when" Value="time" Options="@LedgerWhen" OnChange='k => _ledgerTime = k == "time"' />
+        <LedgerOverTime />
+    }
     else if (_view == "ledger")
     {
+        <Segmented Class="hs-ledger-when" Value="year" Options="@LedgerWhen" OnChange='k => _ledgerTime = k == "time"' />
         <p class="ui-lede hs-lede @storyTone">@Bold(gross == 0 ? (spend > 0 ? $"The house takes in nothing, and spends {Money.Exact(spend)} a year." : "The house takes in nothing and spends nothing.") : $"The house takes in {Money.Exact(gross)} a year and spends {Money.Exact(spend)}{(spend > gross ? $", {Money.Exact(spend - gross)} more than it takes in" : $", {100 * spend / gross}% of it")}{(drain != null ? $", the most on {drain.Source}" : "")}.")</p>
         @if (lg != null)
         {
@@ -843,6 +849,9 @@
     }
     [Parameter, EditorRequired] public CourtModel Model { get; set; } = default!;
     [Parameter] public EventCallback<string> OnGo { get; set; }
+    // the Ledger this year, or over the years (docs/WEALTH.md, "Over time")
+    private bool _ledgerTime;
+    private static readonly IReadOnlyList<(string, string, string)> LedgerWhen = new List<(string, string, string)> { ("year", "This year", "The year's ledger, line by line"), ("time", "Over time", "The treasury, the income by source, the goods brought up, the worth and the standing of the house, year by year") };
     private string? _focus, _build, _appoint; private string _view = "estate";
     // the build list (docs/QOL_PLAYTEST.md 8 and 9): sorted by when each pays back, the best first; by default only what can be begun now
     private readonly TableSort _buildSort = new("pays", desc: false); private bool _buildNow = true; private string _buildKind = string.Empty;

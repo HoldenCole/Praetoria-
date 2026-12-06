@@ -1,0 +1,179 @@
+@using System.Globalization
+@* A chart over the years (docs/VISUAL_SYSTEM.md 4.20; docs/ECONOMY_MARKET.md, "Over time"): lines, or areas stacked, on one axis with its
+   values and the unit beside it, the years along the foot, the Reach's wars shaded as bands, your big orders as small brass diamonds on the
+   foot. The plot is SVG stretched to its box with lines that keep their width; every word is HTML laid over it, so it reads at 1600px
+   and at a phone's width alike. Each year is a column: resting on it draws a rule and a dot on each line, and the game's tooltip gives
+   the year's figures and why. The legend names each line with its last figure, which is now (the figure on the page). "Figures" opens
+   the same as a table. No script and no library. *@
+@if (Data.Empty)
+{
+    <p class="ui-chart-none hs-note">@EmptyLine</p>
+}
+else
+{
+    var n = Data.Years.Count; var (lo, hi, ticks) = Scale();
+    <div class="ui-chart @(Class)" style="--ch:@(Height.ToString(Inv))rem" data-chart="@Key" data-chart-years="@n" data-chart-last="@LastSaid()">
+        <div class="ui-chart-body">
+            <div class="ui-chart-y" aria-hidden="true">
+                @foreach (var t in ticks) { <span style="top:@Pc(Y(t, lo, hi) / 10)">@Axis(t)</span> }
+            </div>
+            <div class="ui-chart-plot" @onmouseleave="() => _hover = null">
+                <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    @foreach (var b in Data.Bands)
+                    {
+                        int i0 = Data.Years.ToList().IndexOf(Math.Max(b.From, Data.Years[0])), i1 = Data.Years.ToList().IndexOf(Math.Min(b.To, Data.Years[^1]));
+                        if (i0 < 0 || i1 < 0) continue; double half = n <= 1 ? 500 : 500.0 / (n - 1);
+                        double x0 = Math.Max(0, X(i0) - half), x1 = Math.Min(1000, X(i1) + half);
+                        <rect class="ui-chart-band" x="@F(x0)" y="0" width="@F(x1 - x0)" height="1000" />
+                    }
+                    @foreach (var t in ticks) { <line class="ui-chart-grid @(Math.Abs(t) < 1e-9 ? "zero" : "")" x1="0" x2="1000" y1="@F(Y(t, lo, hi))" y2="@F(Y(t, lo, hi))" vector-effect="non-scaling-stroke" /> }
+                    @{ var floor = new double[n]; }
+                    @foreach (var l in Data.Lines.Where(l => l.Area && Data.Stacked))
+                    {
+                        var top = new double[n]; for (int i = 0; i < n; i++) top[i] = floor[i] + Math.Max(0, l.Values[i] ?? 0);
+                        string pts = string.Join(" ", Enumerable.Range(0, n).Select(i => $"{F(X(i))},{F(Y(top[i], lo, hi))}")) + " " + string.Join(" ", Enumerable.Range(0, n).Reverse().Select(i => $"{F(X(i))},{F(Y(floor[i], lo, hi))}"));
+                        if (n == 1) pts = $"{F(400)},{F(Y(top[0], lo, hi))} {F(600)},{F(Y(top[0], lo, hi))} {F(600)},{F(Y(floor[0], lo, hi))} {F(400)},{F(Y(floor[0], lo, hi))}";
+                        <polygon class="ui-chart-area" points="@pts" style="fill:@l.Color" vector-effect="non-scaling-stroke" />
+                        floor = top;
+                    }
+                    @foreach (var l in Data.Lines.Where(l => !(l.Area && Data.Stacked)))
+                    {
+                        foreach (var run in Runs(l)) { <polyline class="ui-chart-line @(l.Dashed ? "dash" : "")" points="@run" style="stroke:@l.Color" vector-effect="non-scaling-stroke" /> }
+                    }
+                    @if (_hover is int hv && hv < n) { <line class="ui-chart-rule" x1="@F(X(hv))" x2="@F(X(hv))" y1="0" y2="1000" vector-effect="non-scaling-stroke" /> }
+                </svg>
+                @{ int at = _hover is int h0 && h0 < n ? h0 : n - 1; var cum = Cumulative(at); }
+                @foreach (var (l, v) in cum)
+                {
+                    <i class="ui-chart-dot @(_hover == null ? "last" : "")" style="left:@Pc(X(at) / 10);top:@Pc(Y(v, lo, hi) / 10);--c:@l.Color"></i>
+                }
+                @foreach (var mk in Data.Marks)
+                {
+                    int mi = Data.Years.ToList().IndexOf(mk.Year); if (mi < 0) continue;
+                    <b class="ui-chart-mark" style="left:@Pc(X(mi) / 10)" title="@mk.Label" data-chart-mark="@mk.Year"></b>
+                }
+                @for (int i = 0; i < n; i++)
+                {
+                    int k = i; double w = n <= 1 ? 100 : 100.0 / (n - 1); double left = n <= 1 ? 0 : Math.Max(0, X(i) / 10 - w / 2), width = n <= 1 ? 100 : Math.Min(w, 100 - left);
+                    if (n > 1 && i == n - 1) width = 100 - left;
+                    <span class="ui-chart-hit" style="left:@Pc(left);width:@Pc(width)" title="@Tip(k)" data-chart-year="@Data.Years[k]" @onmouseenter="() => _hover = k" @onclick="() => _hover = k"></span>
+                }
+            </div>
+        </div>
+        <div class="ui-chart-x" aria-hidden="true">
+            @foreach (var i in XLabels()) { <span style="left:@Pc(X(i) / 10)" class="@(i == 0 ? "first" : i == n - 1 ? "last" : "")">@(i == n - 1 && Data.Live ? "now" : Data.Years[i].ToString(Inv))</span> }
+        </div>
+        <div class="ui-chart-foot">
+            <span class="ui-chart-unit">@Unit()</span>
+            <span class="ui-chart-legend">
+                @foreach (var l in Data.Lines)
+                {
+                    <span class="ui-chart-key" title="@($"{l.Name}: {Say(l.Values[^1])}{(Data.Live ? " now" : "")}")" data-chart-line="@l.Key" data-chart-now="@(l.Values[^1]?.ToString("0.##", Inv) ?? "")"><i class="@(l.Area && Data.Stacked ? "area" : l.Dashed ? "dash" : "")" style="--c:@l.Color"></i>@l.Name <b>@Say(l.Values[^1])</b></span>
+                }
+                @if (Data.Bands.Count > 0) { <span class="ui-chart-key" title="@string.Join("\n", Data.Bands.Select(b => b.Label))"><i class="band"></i>Years of war</span> }
+                @if (Data.Marks.Count > 0) { <span class="ui-chart-key" title="@string.Join("\n", Data.Marks.Select(m => m.Label))"><i class="mark"></i>Your big orders</span> }
+            </span>
+            <Link Class="ui-chart-tablelink" Label="@(_table ? "Hide the figures" : "Figures")" Tip="The same figures as a table, year by year" OnClick="() => _table = !_table" />
+        </div>
+        @if (_table)
+        {
+            <div class="ui-chart-table-wrap">
+                <table class="ui-chart-table">
+                    <thead><tr><th>Year</th>@foreach (var l in Data.Lines) { <th>@l.Name</th> }</tr></thead>
+                    <tbody>
+                        @for (int i = n - 1; i >= 0; i--)
+                        {
+                            <tr><td>@(i == n - 1 && Data.Live ? $"{Data.Years[i]}, now" : Data.Years[i].ToString(Inv))</td>@foreach (var l in Data.Lines) { <td>@Say(l.Values[i])</td> }</tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+@code {
+    [Parameter, EditorRequired] public ChartData Data { get; set; } = default!;
+    /// <summary>The plot's height in rem.</summary>
+    [Parameter] public double Height { get; set; } = 10;
+    [Parameter] public string Key { get; set; } = "";
+    [Parameter] public string Class { get; set; } = "";
+    /// <summary>The tooltip's glyph.</summary>
+    [Parameter] public string Icon { get; set; } = "sundial";
+    [Parameter] public string EmptyLine { get; set; } = "Nothing to draw yet: the books open as the first year closes.";
+    private int? _hover; private bool _table;
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    private static string F(double v) => v.ToString("0.#", Inv);
+    private static string Pc(double v) => v.ToString("0.###", Inv) + "%";
+    private double X(int i) => Data.Years.Count <= 1 ? 500 : i * 1000.0 / (Data.Years.Count - 1);
+    private static double Y(double v, double lo, double hi) => 1000 - (v - lo) / Math.Max(1e-9, hi - lo) * 1000;
+
+    /// <summary>The axis: from nought where the figures are all on one side of it and not far from it, else from just under the least;
+    /// ticks at a round step, four or five of them.</summary>
+    private (double lo, double hi, List<double> ticks) Scale()
+    {
+        var vals = new List<double>(); int n = Data.Years.Count;
+        if (Data.Stacked) for (int i = 0; i < n; i++) vals.Add(Data.Lines.Where(l => l.Area).Sum(l => Math.Max(0, l.Values[i] ?? 0)));
+        vals.AddRange(Data.Lines.Where(l => !(l.Area && Data.Stacked)).SelectMany(l => l.Values).Where(v => v != null).Select(v => v!.Value));
+        if (vals.Count == 0) vals.Add(0);
+        double lo = vals.Min(), hi = vals.Max();
+        if (Data.Stacked || (lo >= 0 && lo <= hi * 0.45)) lo = Math.Min(0, lo);
+        if (hi <= lo) { hi = lo + (Math.Abs(lo) < 1e-9 ? 1 : Math.Abs(lo) * 0.2); lo -= Math.Abs(lo) * 0.2; if (vals.Min() >= 0) lo = Math.Max(0, lo); }
+        double step = Nice((hi - lo) / 4);
+        double a = Math.Floor(lo / step) * step, b = Math.Ceiling(hi / step) * step; if (b - hi < step * 0.08 && b > 0) b += 0; if (Math.Abs(b - a) < 1e-9) b = a + step;
+        var ticks = new List<double>(); for (double t = a; t <= b + step * 0.01; t += step) ticks.Add(Math.Round(t, 6));
+        return (a, b, ticks);
+    }
+    private static double Nice(double raw)
+    {
+        if (raw <= 0) return 1; double e = Math.Pow(10, Math.Floor(Math.Log10(raw))), f = raw / e;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+    }
+    /// <summary>A line in runs where it has figures: a year with none breaks it rather than drawing it at nought.</summary>
+    private IEnumerable<string> Runs(ChartLine l)
+    {
+        var (lo, hi, _) = Scale(); var run = new List<string>(); int n = Data.Years.Count;
+        for (int i = 0; i < n; i++)
+        {
+            if (l.Values[i] is double v) { run.Add($"{F(X(i))},{F(Y(v, lo, hi))}"); continue; }
+            if (run.Count > 0) { yield return Only(run); run.Clear(); }
+        }
+        if (run.Count > 0) yield return Only(run);
+        string Only(List<string> pts) => pts.Count == 1 ? pts[0] + " " + pts[0].Replace(pts[0].Split(',')[0], F(Math.Min(1000, double.Parse(pts[0].Split(',')[0], Inv) + 4))) : string.Join(" ", pts);
+    }
+    /// <summary>Where each line's dot stands in a year: a stacked area at the top of its band.</summary>
+    private List<(ChartLine l, double v)> Cumulative(int i)
+    {
+        var dots = new List<(ChartLine, double)>(); double floor = 0;
+        foreach (var l in Data.Lines)
+        {
+            if (l.Values[i] is not double v) continue;
+            if (l.Area && Data.Stacked) { floor += Math.Max(0, v); dots.Add((l, floor)); } else dots.Add((l, v));
+        }
+        return dots;
+    }
+    private IEnumerable<int> XLabels()
+    {
+        int n = Data.Years.Count; if (n == 0) yield break; int every = Math.Max(1, (int)Math.Ceiling(n / 6.0));
+        for (int i = 0; i < n; i++) if (i == n - 1 || (i % every == 0 && n - 1 - i >= every / 2.0)) yield return i;
+    }
+    private string Say(double? v) => v is not double d ? "–" : Data.Money ? Money.Show(d) : Math.Abs(d - Math.Round(d)) < 0.05 ? Counted.Figure((long)Math.Round(d)) : d.ToString("0.0", Inv).Replace("-", "−");
+    private string Axis(double v)
+    {
+        double shown = Data.Money ? v * Money.PerUnit : v; string sign = shown < 0 ? "−" : ""; shown = Math.Abs(shown);
+        string s = shown >= 1_000_000 ? (shown / 1_000_000).ToString("0.#", Inv) + "m" : shown >= 10_000 ? (shown / 1000).ToString("0.#", Inv) + "k" : shown.ToString(shown < 10 && shown % 1 != 0 ? "0.#" : "#,0", Inv);
+        return sign + s;
+    }
+    private string Unit() => Data.Unit;
+    private string LastSaid() => string.Join(";", Data.Lines.Select(l => $"{l.Key}={Say(l.Values[^1])}"));
+    private string Tip(int i)
+    {
+        int y = Data.Years[i]; bool now = Data.Live && i == Data.Years.Count - 1;
+        var lines = new List<string> { $"[{Icon}] Year {y}{(now ? ", now" : "")}" };
+        foreach (var l in Data.Lines) if (l.Values[i] is double v) lines.Add($"{l.Name}: {Say(v)}");
+        if (Data.Stacked && Data.Lines.Count(l => l.Area) > 1) lines.Add($"In all: {Say(Data.Lines.Where(l => l.Area).Sum(l => Math.Max(0, l.Values[i] ?? 0)))}");
+        if (i < Data.Notes.Count && Data.Notes[i].Length > 0) lines.Add(Data.Notes[i]);
+        foreach (var b in Data.Bands.Where(b => b.From <= y && y <= b.To)) lines.Add(b.Label);
+        foreach (var m in Data.Marks.Where(m => m.Year == y)) lines.Add(m.Label + ".");
+        return string.Join("\n", lines);
+    }
+}

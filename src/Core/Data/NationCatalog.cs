@@ -21,6 +21,8 @@ public sealed class NationDef
     public int Threshold { get; init; } = 6;
     /// <summary>What the nation ships into the Reach's markets a turn while at peace and not hostile (good id → units); twice as much while subdued.</summary>
     public IReadOnlyDictionary<string, int> Exports { get; init; } = new Dictionary<string, int>();
+    /// <summary>What the nation buys of the Reach a year while it is at peace with it and open to it (docs/ECONOMY_MARKET.md, "Used by"): good → units.</summary>
+    public IReadOnlyDictionary<string, int> Imports { get; init; } = new Dictionary<string, int>();
     /// <summary>The systems of the rim that face the nation: its march (docs/BEYOND.md). Raids come through them and an expedition leaves by them.</summary>
     public IReadOnlyList<string> Marches { get; init; } = Array.Empty<string>();
     /// <summary>Years an expedition sails beyond the march before it fights.</summary>
@@ -100,7 +102,8 @@ public sealed class NationCatalog
                         Yields = el.TryGetProperty("yields", out var yl) && yl.ValueKind == JsonValueKind.Object ? yl.EnumerateObject().Where(x => x.Value.ValueKind == JsonValueKind.Number).ToDictionary(x => x.Name, x => x.Value.GetInt32()) : new Dictionary<string, int>(), HostName = ConditionParser.OptStr(el, "hostName", ""), GuardName = ConditionParser.OptStr(el, "guardName", ""),
                         SenateGold = Math.Max(0, ConditionParser.Int(el, "senateGold", 0)), Favours = Strings(el, "favours"),
                         RulerTitle = ConditionParser.OptStr(el, "rulerTitle", "ruler"), CommanderTitle = ConditionParser.OptStr(el, "commanderTitle", "commander"), Names = Strings(el, "names"),
-                        Exports = el.TryGetProperty("exports", out var ex) && ex.ValueKind == JsonValueKind.Object ? ex.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Number).ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>()
+                        Exports = el.TryGetProperty("exports", out var ex) && ex.ValueKind == JsonValueKind.Object ? ex.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Number).ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>(),
+                        Imports = el.TryGetProperty("imports", out var im) && im.ValueKind == JsonValueKind.Object ? im.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Number).ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>()
                     });
         return new NationCatalog(defs);
     }
