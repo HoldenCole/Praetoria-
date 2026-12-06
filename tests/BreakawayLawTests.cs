@@ -190,8 +190,8 @@ public class BreakawayLawTests
         var third = Another(w, stays, gone); int small = DealingsSystem.LoanSizes[0];
         Assert.DoesNotContain("Usury", tc.Dealings.LendRefusal(w, Economy.HeadOf(w, gone), third, small, 30) ?? "");
         Assert.Equal("the Usury Law allows no more than 10 in the hundred, and this is 30", tc.Dealings.LendRefusal(w, Economy.HeadOf(w, stays), gone, small, 30));
-        Assert.Equal(small + (small * 30 + 99) / 100, tc.Dealings.Lend(w, gone, third, small, 30).Owed);   // not cut to the cap
-        Assert.Equal(small + small * 10 / 100, tc.Dealings.Lend(w, stays, gone, small, 10).Owed);   // at the cap, and never rounded past it
+        Assert.Equal((long)small * Money.PerUnit + small * 30, DealingsSystem.OwedExact(tc.Dealings.Lend(w, gone, third, small, 30)));   // not cut to the cap, to the single credit (round 1, K-14)
+        Assert.Equal((long)small * Money.PerUnit + small * 10, DealingsSystem.OwedExact(tc.Dealings.Lend(w, stays, gone, small, 10)));   // at the cap, and never rounded past it
     }
 
     [Fact]

@@ -51,6 +51,10 @@ public sealed class Company
     public bool GoldenShareUsed { get; set; }
     /// <summary>Shares each house has bought this turn, for the yearly cap.</summary>
     public Dictionary<string, int> BoughtThisTurn { get; set; } = new();
+    /// <summary>Every change of the float, newest last, in words with its year ("Year 14: House Orlov bought 10 shares off the float"):
+    /// who bought, sold, floated or bought back (docs/ECONOMY_MARKET.md, "Your boards"). The last <see cref="FloatLogKept"/> are kept.</summary>
+    public List<string> FloatLog { get; set; } = new();
+    public const int FloatLogKept = 8;
     public int HeldBy(string holder) => Holders.TryGetValue(holder, out var n) ? n : 0;
 }
 
@@ -64,4 +68,8 @@ public sealed class Bond
     /// <summary>Per cent a year, fixed when bought.</summary>
     public int YieldPct { get; set; }
     public int Bought { get; set; }
+    /// <summary>The turn it was repaid (-1 while it stands), and what was paid back, in the books' hundreds: a repaid bond is listed as
+    /// repaid for the year it was repaid in (<see cref="World.BondsRepaid"/>).</summary>
+    public int Repaid { get; set; } = -1;
+    public int RepaidSum { get; set; }
 }

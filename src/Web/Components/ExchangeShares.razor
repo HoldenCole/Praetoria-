@@ -16,7 +16,12 @@
 }
 else
 {
-<p class="ui-lede ex-lede">@HouseScreen.Bold($"The index stands at {ex.Index:0}, {(ex.IndexChangePct >= 0 ? "+" : "−")}{Math.Abs(ex.IndexChangePct)}% in five years, and confidence in the Reach at {ex.ConfidencePct}. Your paper is worth {Money.Show(ex.PaperValue)}, with {Money.Show(ex.DividendsDue)} in dividends next year.")</p>
+<p class="ui-lede ex-lede">@HouseScreen.Bold($"The index stands at {ex.Index:0}, {(ex.IndexChangePct >= 0 ? "+" : "−")}{Math.Abs(ex.IndexChangePct)}% in five years, and confidence in the Reach at {ex.ConfidencePct}. Your paper is worth {Money.Show(ex.PaperValue)}, with {Money.Exact(ex.DividendsDue)} in dividends as the year turns.")</p>
+@if (ex.DividendsDue > 0)
+{
+    @* the forecast is the ledger's own lines, company by company, to the single credit (docs/PERSONA_PLAYTEST.md, round 1, K-12) *@
+    <p class="hs-note ex-dividends" data-dividends-due="@ex.DividendsDue" title="Declared last year from each company's earnings and paid as the year turns to whoever holds the shares then: the ledger books these same lines.">@string.Join(" · ", w.Companies.Where(co => CompanySystem.DividendDue(co, house.Id) > 0).OrderBy(co => co.Id, StringComparer.Ordinal).Select(co => $"{co.Name}: {co.HeldBy(house.Id)} of {co.Shares} shares of the {Money.Show(co.LastDividend)} declared, {Money.Exact(CompanySystem.DividendDue(co, house.Id))}"))</p>
+}
 @if (ex.LevyPct > 0) { <WarnStrip Icon="scales" Lead="@($"Exchange levy {ex.LevyPct}%.")" Class="ex-strip">Every purchase of shares pays it, to the chair.</WarnStrip> }
 <Section Title="The companies" Count="@ex.Companies.Count.ToString()" Info="@SharePriced">
     <Right><span title="The index over the last twelve years"><Spark Values="ex.IndexHistory" Color="@(ex.IndexChangePct >= 0 ? "#8cc47e" : "#e0553f")" /> Confidence <b class="@(ex.ConfidencePct < 85 ? "ui-warn-t" : "")">@ex.ConfidencePct</b></span></Right>
@@ -47,9 +52,10 @@ else
                 <span class="ui-order-nm"><Icon Name="coins-pile" Tone="brass" Size="18" />@sel.Name</span>
                 <span class="ex-quote">@Money.Show(sel.Price) a share</span>
                 <span class="ui-order-sp"></span>
-                <Stepper Label="Lot" LabelTip="How many shares to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" Input="true" Live="true" InputLabel="Shares in the lot" OnChange="v => _qty[sid] = v" />
-                <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Credits > 0 ? "credits" : "")" CostText="@(buy.Credits > 0 ? Money.Show(buy.Credits) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(buy, sel, wouldControl)" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
-                @if (sel.Held > 0) { <Plate Label="@($"Sell {qty}")" CostIcon="credits" CostText="@(sell.Refusal == null ? Money.Show(sell.Credits) : "nothing")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="false" Need="@(sell.Refusal ?? "")" Tip="@($"{Money.Show(sell.UnitPrice)} a share with your order's weight")" OnClick="() => G.Execute(new SellSharesCommand(pid, sid, qty, cs))" /> }
+                <Stepper Label="Lot" LabelTip="How many shares to buy or sell at once. Change it: the plates show the lot and what it comes to." Value="qty" Min="1" Max="999" BigStep="5" Input="true" Live="true" InputLabel="Shares in the lot" OnChange="v => _qty[sid] = v" />
+                @* the plate's sum is what the click takes or pays, to the single credit, and its tooltip the share's price in it (K-10) *@
+                <Plate Label="@($"Buy {qty}")" CostIcon="@(buy.Exact > 0 ? "credits" : "")" CostText="@(buy.Exact > 0 ? Money.Exact(buy.Exact) : "")" Locked="@(buy.Refusal != null)" Disabled="@(buy.Refusal != null)" ShowNeed="false" Need="@(buy.Refusal ?? "")" Tip="@BuyTip(buy, sel, qty, wouldControl)" data-share-buy="@buy.Exact" data-share-unit="@buy.Unit" OnClick="() => G.Execute(new BuySharesCommand(pid, sid, qty, cs))" />
+                @if (sel.Held > 0) { <Plate Label="@($"Sell {qty}")" CostIcon="credits" CostText="@(sell.Refusal == null ? Money.Exact(sell.Exact) : "nothing")" Locked="@(sell.Refusal != null)" Disabled="@(sell.Refusal != null)" ShowNeed="false" Need="@(sell.Refusal ?? "")" Tip="@SellTip(sell, qty)" data-share-sell="@sell.Exact" data-share-unit="@sell.Unit" OnClick="() => G.Execute(new SellSharesCommand(pid, sid, qty, cs))" /> }
             }
             </OrderBar>
         </DataTable>
@@ -72,9 +78,10 @@ else
         var sp = cs.SpecialRefusal(w, house.Id, co); var pv = cs.PrivateRefusal(w, house.Id, co);
         string? pin = new BoardCommand(pid, c.Id, BoardCommand.PayIn, n, cs).Refusal(G.Ctx);
         <div class="vcard ex-board" data-board="@c.Id">
-            <Row Name="@c.Name" SubText="@($"you hold {c.Held * 100 / Math.Max(1, c.Shares)}% · {Money.Show(c.Cash)} credits in hand · pays out {c.PayoutPct}% of what it earns")">
+            @* "in hand" and "to spare" from one rule: the reserve is said beside the cash (K-11) *@
+            <Row Name="@c.Name" SubText="@($"you hold {c.Held * 100 / Math.Max(1, c.Shares)}% · {Money.Show(c.Cash)} credits in hand, {Money.Show(Math.Min(Math.Max(0, c.Cash), CompanySystem.Reserve))} of it the reserve it keeps, {Money.Show(CompanySystem.Spare(co!))} to spare · pays out {c.PayoutPct}% of what it earns · {c.Float} of {c.Shares} shares on the float")">
                 <Picture><span class="ui-medal hs-medal lit"><Icon Name="coins-pile" Tone="brass" Size="22" /></span></Picture>
-                <Cells><Cell Icon="credits" Value="@Money.Show(c.Cash)" Word="in hand" Tip="Cash in hand" /></Cells>
+                <Cells><Cell Icon="credits" Value="@Money.Show(c.Cash)" Word="in hand" Tip="@($"Cash in hand. It keeps {Money.Credits(CompanySystem.Reserve)} as its reserve whatever it pays out; what is above that, {Money.Credits(CompanySystem.Spare(co!))}, is what it could pay out now.")" /></Cells>
             </Row>
             <div class="ex-under">
                 <div class="hs-line">
@@ -92,6 +99,13 @@ else
                     <Plate Label="Pay out the cash" Small="true" Locked="@(sp != null)" Disabled="@(sp != null)" ShowNeed="false" Need="@(sp ?? "")" Tip="The cash in hand is paid to every holder by their shares, now" OnClick="() => G.Execute(new BoardCommand(pid, cid, BoardCommand.Special, 0, cs))" />
                     <Plate Label="Wind it up" Small="true" Locked="@(pv != null)" Disabled="@(pv != null)" ShowNeed="false" Need="@(pv ?? "")" Tip="The ventures and the cash are the house's again" OnClick="() => G.Execute(new BoardCommand(pid, cid, BoardCommand.Private, 0, cs))" />
                 </div>
+                @if (co is { FloatLog.Count: > 0 })
+                {
+                    @* every change of the float, and who made it (K-11) *@
+                    <details class="ex-floatlog" data-float-log="@c.Id"><summary>The float: @c.Float of @c.Shares shares · @co.FloatLog.Count.ToString() @(co.FloatLog.Count == 1 ? "change" : "changes")</summary>
+                        @foreach (var line in Enumerable.Reverse(co.FloatLog)) { <p class="hs-note">@line</p> }
+                    </details>
+                }
             </div>
         </div>
     }
@@ -105,20 +119,21 @@ else
 
 @if (ex.BondOffer != null || ex.Bonds.Count > 0)
 {
-    <Section Title="War bonds" Count="@ex.Bonds.Count.ToString()" Info="Lent to the chair for the war abroad. A bond pays its yield a year while the war lasts, and is repaid when the war ends: a tenth over if the nation is subdued, fifteen in the hundred short if not; if the chair's treasury cannot find the whole sum, only what it can. There is no selling a bond before then.">
+    <Section Title="War bonds" Count="@ex.Bonds.Count(b => b.Repaid < 0).ToString()" Info="Lent to the chair for the war abroad. A bond pays its yield a year while the war lasts, and is repaid in full when the war ends, a tenth over if the nation is subdued; if the chair's treasury cannot find the whole sum, only what it can. There is no selling a bond before then. A bond repaid is listed for the year it was repaid in, and its repayment has a line of its own in the year's accounts.">
         <Right>@if (ex.BondOffer is { } bo0) { <span>You hold <b>@bo0.Held</b> of @bo0.Cap</span> }</Right>
         <ChildContent>
         @if (ex.BondOffer is { } bo)
         {
-            <Row Name="@($"The war with {bo.NationName}")" SubText="@($"The Reach borrows for the war: {Money.Show(bo.Face)} credits a bond at {bo.YieldPct}% a year, repaid when the war ends.")">
+            long coupon = (long)bo.Face * Money.PerUnit * bo.YieldPct / 100;
+            <Row Name="@($"The war with {bo.NationName}")" SubText="@($"The Reach borrows for the war: {Money.Show(bo.Face)} credits a bond at {bo.YieldPct}% a year, {Money.Exact(coupon)} a year, repaid in full when the war ends.")">
                 <Picture><span class="ui-medal hs-medal"><Icon Name="war" Tone="ember" Size="22" /></span></Picture>
-                <Action><Plate Label="Buy a bond" Small="true" CostIcon="credits" CostText="@Money.Show(bo.Face)" Locked="@(bo.Refusal != null)" Disabled="@(bo.Refusal != null)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Tip="@($"{Money.Credits(bo.Face)} lent to the chair now. It pays {bo.YieldPct}% a year while the war lasts. When the war ends it is repaid: {Money.Show(bo.Face * 110 / 100)} if {bo.NationName} was subdued, {Money.Show(bo.Face * 85 / 100)} if not; and if the chair's treasury cannot find the whole sum, only what it can. There is no selling a bond before then.")" OnClick="() => G.Execute(new BuyBondCommand(pid, cs))" /></Action>
+                <Action><Plate Label="Buy a bond" Small="true" CostIcon="credits" CostText="@Money.Show(bo.Face)" Locked="@(bo.Refusal != null)" Disabled="@(bo.Refusal != null)" ShowNeed="false" Need="@(bo.Refusal ?? "")" Tip="@($"{Money.Credits(bo.Face)} lent to the chair now. It pays {bo.YieldPct}% a year while the war lasts: {Money.Exact(coupon)} credits. When the war ends it is repaid: {Money.Show(bo.Face)} in full, or {Money.Show(bo.Face * 110 / 100)} if {bo.NationName} was subdued; and if the chair's treasury cannot find the whole sum, only what it can. There is no selling a bond before then.")" OnClick="() => G.Execute(new BuyBondCommand(pid, cs))" /></Action>
             </Row>
         }
         @foreach (var b in ex.Bonds)
         {
-            <Row Name="@Money.Show(b.Face)" SubText="@($"at {b.YieldPct}% · the war with {b.NationName} · bought in year {b.Bought}")">
-                <Picture><span class="ui-medal hs-medal"><Icon Name="scroll-quill" Tone="brass" Size="20" /></span></Picture>
+            <Row Name="@Money.Show(b.Face)" SubText="@BondSays(b)" Class="@(b.Repaid >= 0 ? "ex-bond-repaid" : "")">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="@(b.Repaid >= 0 ? "checked-shield" : "scroll-quill")" Tone="brass" Size="20" /></span></Picture>
             </Row>
         }
         </ChildContent>
@@ -165,7 +180,7 @@ else
         <Row Name="@b.Name" SubText="@($"earns {Money.Show(b.Earnings)} a year at the prices of this year{(b.Yield.Length > 0 ? $" ({b.Yield})" : "")} · worth {Money.Show(b.Value)}")">
             <Picture><span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span></Picture>
             <Action><span class="hs-acts">
-                <Plate Label="Incorporate" Icon="coins-pile" Small="true" CostIcon="public-speaker" CostText="@cs.Rules.IncorporateInfluence.ToString()" Locked="@(refusal != null)" Disabled="@(refusal != null)" ShowNeed="false" Need="@(refusal ?? "")" Tip="A hundred shares, all yours; sell some for coin, or float new ones to build" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. Its profit is then paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again.", "Incorporate", new IncorporateCommand(pid, bid, string.Empty, cs))' />
+                <Plate Label="Incorporate" Icon="coins-pile" Small="true" CostIcon="public-speaker" CostText="@cs.Rules.IncorporateInfluence.ToString()" Locked="@(refusal != null)" Disabled="@(refusal != null)" ShowNeed="false" Need="@(refusal ?? "")" Tip="A hundred shares, all yours; sell some for coin, or float new ones to build" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. Its profit is then paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again. " + cs.IncorporateSays(w, house, w.Businesses[bid]), "Incorporate", new IncorporateCommand(pid, bid, string.Empty, cs))' />
                 @foreach (var c in directed) { string? foldNo = new IncorporateCommand(pid, b.Id, c.Id, cs).Refusal(G.Ctx); string ccid = c.Id; <Plate Label="@($"Fold into {c.Name}")" Small="true" Locked="@(foldNo != null)" Disabled="@(foldNo != null)" ShowNeed="false" Need="@(foldNo ?? "")" Tip="New shares are issued to you for what it is worth" OnClick="() => G.Execute(new IncorporateCommand(pid, bid, ccid, cs))" /> }
             </span></Action>
         </Row>
@@ -184,8 +199,17 @@ else
     private int Qty(string key) => _qty.TryGetValue(key, out var q) ? q : 5;
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
-    private static string BuyTip(ShareQuote q, CompanyLine c, bool wouldControl) =>
-        Money.Show(q.UnitPrice) + " a share with your order's weight" + (q.Levy > 0 ? ", " + Money.Show(q.Levy) + " of it the levy" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "");
+    private static string BuyTip(ShareQuote q, CompanyLine c, int n, bool wouldControl) =>
+        $"{Money.Exact(q.Unit)} a share with your order's weight: {n} at {Money.Exact(q.Unit)} is {Money.Exact((long)q.Unit * n)}" + (q.LevyExact > 0 ? $", and {Money.Exact(q.LevyExact)} the levy, {Money.Exact(q.Exact)} in all" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "");
+    /// <summary>A war bond's line: its coupon while it stands, or what came back when the war ended (K-13).</summary>
+    private static string BondSays(BondLine b)
+    {
+        if (b.Repaid < 0) return $"at {b.YieldPct}%, {Money.Exact(b.Coupon)} a year · the war with {b.NationName} · bought in year {b.Bought}";
+        string how = b.RepaidSum > b.Face ? ", a tenth over for a nation subdued" : b.RepaidSum < b.Face ? ", all the chair's purse could find" : ", in full";
+        return $"the war with {b.NationName} is over · repaid {Money.Show(b.RepaidSum)} as year {b.Repaid} opened{how}";
+    }
+    private static string SellTip(ShareQuote q, int n) =>
+        $"{Money.Exact(q.Unit)} a share with your order's weight: {n} at {Money.Exact(q.Unit)} is {Money.Exact((long)q.Unit * n)}" + (q.LevyExact > 0 ? $", less {Money.Exact(q.LevyExact)} the levy, {Money.Exact(q.Exact)} to you" : "");
     private static readonly string SharePriced = string.Join("\n", new[]
     {
         "[coins-pile] How a share is priced",

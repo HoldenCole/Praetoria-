@@ -202,7 +202,7 @@ public class R1AccountsETests
     public void E12_the_fuel_outlook_says_what_comes_up_what_an_order_sells_and_what_is_burned()
     {
         var fill = FleetSystem.Outlook(21, 1, new FleetSystem.FuelFlow(2, 0, 0));
-        Assert.Equal(-1, fill.Years); Assert.Equal(1, fill.Net); Assert.Contains("2 comes up", fill.Says); Assert.DoesNotContain("none comes up", fill.Says);
+        Assert.Equal(-1, fill.Years); Assert.Equal(1, fill.Net); Assert.Contains("2 come up", fill.Says);   // the count agrees with its verb (round 1, A-07): "1 comes up", "2 come up" Assert.DoesNotContain("none comes up", fill.Says);
         var sold = FleetSystem.Outlook(21, 1, new FleetSystem.FuelFlow(2, -6, 0));
         Assert.Equal(-5, sold.Net); Assert.Equal(-1, sold.Years); Assert.Contains("sells 6", sold.Says);   // only the sale empties the tanks: the fleets are covered
         var dry = FleetSystem.Outlook(10, 4, new FleetSystem.FuelFlow(1, 0, 0));

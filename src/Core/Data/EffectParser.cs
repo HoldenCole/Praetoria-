@@ -54,6 +54,8 @@ public static class EffectParser
                 return new KillEffect(S(el, "role"), ConditionParser.OptStr(el, "by", ""));
             case "sellAtMarket":
                 return new SellAtMarketEffect(ConditionParser.OptStr(el, "role", "self"), S(el, "resource"), I(el, "units", 1));
+            case "sellVentures":
+                return new SellVenturesEffect(ConditionParser.OptStr(el, "role", "self"), I(el, "of", 3), I(el, "pct", 100));
             case "adjustResource":
                 return new AdjustResourceEffect(
                     ConditionParser.OptStr(el, "role", "self"), S(el, "resource"), I(el, "delta", 0));

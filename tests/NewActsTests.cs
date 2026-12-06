@@ -105,11 +105,11 @@ public class NewActsTests
         Assert.Equal("the Usury Law allows no more than 10 in the hundred, and this is 20", mineAsks);
         Assert.Equal("the Usury Law allows no more than 10 in the hundred, and this is 30", otherAsks);
         Assert.DoesNotContain("Usury", tc.Dealings.LendRefusal(w, Economy.HeadOf(w, mine), third, DealingsSystem.LoanSizes[0], 10) ?? "");
-        // and a loan between houses at the cap: 500 at 10 owe 500, said so before it is made
-        int small = DealingsSystem.LoanSizes[0]; Assert.StartsWith($"{third.Name} would owe you {Money.Credits(small + small * 10 / 100)},", tc.Dealings.LendSays(w, third, small, 10));
-        Assert.Equal(small + small * 10 / 100, tc.Dealings.Lend(w, other, third, small, 10).Owed);
-        // where contract is free, the interest is rounded up as it always was
-        w.Laws.Remove(PolicySystem.SenateHolder); Assert.Equal(small + (small * 10 + 99) / 100, tc.Dealings.Lend(w, mine, Third(w, mine, other, third), small, 10).Owed);
+        // and a loan between houses at the cap: 500 at 10 owe 550 to the single credit, said so before it is made (round 1, K-14)
+        int small = DealingsSystem.LoanSizes[0]; Assert.StartsWith($"{third.Name} would owe you {Money.Exact((long)small * Money.PerUnit + small * 10)} credits,", tc.Dealings.LendSays(w, third, small, 10));
+        Assert.Equal((long)small * Money.PerUnit + small * 10, DealingsSystem.OwedExact(tc.Dealings.Lend(w, other, third, small, 10)));
+        // where contract is free, the interest is the rate exactly too: the cap binds only a rate above it
+        w.Laws.Remove(PolicySystem.SenateHolder); Assert.Equal((long)small * Money.PerUnit + small * 10, DealingsSystem.OwedExact(tc.Dealings.Lend(w, mine, Third(w, mine, other, third), small, 10)));
     }
 
     // ---------------------------------------------------------------- canvassing

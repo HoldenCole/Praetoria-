@@ -34,6 +34,7 @@ public static class ReportFacts
             var asks = terms.Where(t => t.Kind != HousePeace.White).Select(t => t.Accepted ? $"{t.Label}: {t.What}" : $"{t.Label}: not to be had ({t.Why}).").ToList();
             return stands + (asks.Count > 0 ? (victor ? " What they will take: " : " What may be asked: ") + string.Join(" ", asks) : victor ? " There is nothing of yours they will take." : " Nothing may be asked beyond the peace itself.") + " While the envoy waits, the same terms are under Wars in the Military window.";
         }
+        if (flags.Contains(CompanySystem.FloatedFlag) && Prospectus(w) is { Length: > 0 } prospectus) return prospectus;   // round 1, K-16
         if (flags.Contains("case_won") || flags.Contains("case_lost") || flags.Contains(LadderSystem.SuitWonFlag) || flags.Contains(LadderSystem.SuitLostFlag))
         {
             bool won = flags.Contains("case_won") || flags.Contains(LadderSystem.SuitWonFlag);
@@ -162,6 +163,24 @@ public static class ReportFacts
             return $"The host of {d.Name}: " + (Said(t => t.Contains(" is through the march and bound for ", StringComparison.Ordinal) && hosts.Any(x => t.StartsWith(x, StringComparison.Ordinal))) ?? "bound for a world of the Reach.");
         }
         return (flag == "white_peace" ? Said(t => t.StartsWith($"A white peace with {d.Name}", StringComparison.Ordinal)) : Said(t => t.Contains($" of {d.Name} is dead", StringComparison.Ordinal))) ?? $"The nation: {d.Name}.";
+    }
+
+    /// <summary>What a choice that changes nothing but the story tells, for its tooltip: on the report of new paper, reading the prospectus
+    /// gives it (K-16). "" for any other.</summary>
+    public static string ChoiceSays(World w, EventDef def, Choice choice) =>
+        choice.Effects.All(e => e is LogEffect) && def.Conditions.OfType<WorldFlagCondition>().Any(c => c.Value && c.Flag == CompanySystem.FloatedFlag) ? Prospectus(w) : "";
+
+    /// <summary>The prospectus of the company another house floated last (docs/PERSONA_PLAYTEST.md, round 1, K-16: "'Read the prospectus'
+    /// tells nothing"): the company, who floated it, its earnings, the price of a share, the shares on offer and what it yields.</summary>
+    public static string Prospectus(World w)
+    {
+        var co = w.Companies.Where(c => !c.Chartered && w.WorldCounters.ContainsKey(CompanySystem.FloatedTurnKey(c.Id)))   // a float in the first year is turn 0
+            .OrderByDescending(c => w.Counter(CompanySystem.FloatedTurnKey(c.Id))).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+        if (co == null) return "";
+        int year = w.Counter(CompanySystem.FloatedTurnKey(co.Id)); string by = w.House(co.ControllerId)?.Name ?? "its board";
+        double worth = co.Price * co.Shares; int yieldPct = worth > 0 ? (int)Math.Round(100.0 * co.LastDividend / worth) : 0;
+        return $"The prospectus: {co.Name}, floated by {by} in year {year}. It earned {Money.Signed(co.LastEarnings)} last year and paid {Money.Show(co.LastDividend)} of it in dividends, "
+            + $"{yieldPct}% on what its shares are worth. A share stands at {Money.Exact((long)Math.Round(co.Price * Money.PerUnit))}; {co.HeldBy(Company.Public)} of its {co.Shares} shares are on the float, for anyone with credits. They are bought on the Exchange's Shares tab.";
     }
 
     /// <summary>An Act in a sentence: the law and what it makes it, who moved it, and for one decided, the count and how the house voted.</summary>

@@ -42,4 +42,9 @@ public sealed class Business
     /// <summary>The years running in which it has earned nothing or lost money (docs/ECONOMY_MARKET.md, "A venture can fail").
     /// Three, and it is wound up.</summary>
     public int LosingYears { get; set; }
+    /// <summary>What it earned when it was last judged, as the year turned, at that year's prices (in the books' hundreds), and the turn it
+    /// was judged in (-1 = never): the record the card sets beside this year's earnings, so "+700 a year" and "2 years without a profit"
+    /// are told apart (docs/PERSONA_PLAYTEST.md, round 1, K-05).</summary>
+    public int LastEarned { get; set; }
+    public int LastJudged { get; set; } = -1;
 }

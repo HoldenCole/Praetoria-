@@ -129,7 +129,8 @@ public class VentureTests
         int value = vs.Value(w, trade); Assert.True(value > 0);
         // the holder of the world bids most; a stranger bids less; a house that cannot keep a reserve bids nothing
         int corwin = vs.Bid(w, "corwin", trade), aurelian = vs.Bid(w, "aurelian", trade);
-        Assert.Equal(value * (85 + 25) / 100, corwin); Assert.Equal(value * 85 / 100, aurelian);
+        Assert.Equal(Math.Max(vs.MarketPrice(w, trade), value * (85 + 25) / 100), corwin); Assert.Equal(Math.Max(vs.MarketPrice(w, trade), value * 85 / 100), aurelian);   // never under what the open market pays (round 1, K-05)
+        Assert.True(aurelian >= vs.MarketPrice(w, trade) && corwin > aurelian, $"open market {vs.MarketPrice(w, trade)}, aurelian {aurelian}, corwin {corwin}");
         Assert.Equal("corwin", vs.Bidders(w, trade)[0].house.Id);
         w.House("aurelian")!.Treasury.Credits = aurelian + VentureSystem.Reserve - 1; Assert.Equal(0, vs.Bid(w, "aurelian", trade)); w.House("aurelian")!.Treasury.Credits = 300;
         w.Wars.Add(new War { HouseA = "vega", HouseB = "aurelian", Since = 1 }); Assert.Equal(0, vs.Bid(w, "aurelian", trade)); w.Wars.Clear();
@@ -376,7 +377,7 @@ public class VentureTests
         Assert.Contains(w.History, h => h.Text.Contains("to those the house owes"));
         // a name for bad business: for five years buyers bid a tenth less for what the house sells
         Assert.True(VentureSystem.BadName(w, "vega")); w.Holding("barony")!.Prosperity = 80; RegionSystem.StateOf(w, "rim").Lawlessness = 0; w.WorldCounters.Remove("embargo:vega");
-        var good = Content.Businesses.Defs.OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => { var x = Put(w, "good_" + d.Id, "vega", d.Id, "tessaly"); x.Founded = w.Turn - 5; return x; }).First(x => vs.Earnings(w, x) > 0 && vs.Bid(w, "aurelian", x) > 0);
+        var good = Content.Businesses.Defs.OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => { var x = Put(w, "good_" + d.Id, "vega", d.Id, "tessaly"); x.Founded = w.Turn - 5; return x; }).First(x => vs.Earnings(w, x) > 0 && vs.Bid(w, "aurelian", x) > vs.MarketPrice(w, x));   // a bid above the open market's floor, where a bad name can show
         int low = vs.Bid(w, "aurelian", good); w.Turn += VentureSystem.BadNameYears; Assert.False(VentureSystem.BadName(w, "vega")); Assert.True(vs.Bid(w, "aurelian", good) > low);
     }
 

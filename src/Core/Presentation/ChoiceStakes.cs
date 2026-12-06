@@ -34,6 +34,7 @@ public static class ChoiceStakes
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
+                case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); parts.Add(sv.Says(ctx)); break; }   // the ventures that pass and their worth, against the sum (round 1, K-15)
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0: parts.Add(k.Skill.Replace('_', ' ') + " " + Signed(k.Delta)); break;
@@ -93,6 +94,7 @@ public static class ChoiceStakes
             {
                 case AdjustResourceEffect r when Mine(r.Role): sums[r.ResourceKey] = sums.GetValueOrDefault(r.ResourceKey) + r.Delta; break;
                 case SellAtMarketEffect sm when Mine(sm.Role): { long got = sm.ProceedsExact(ctx); sums[sm.ResourceKey] = sums.GetValueOrDefault(sm.ResourceKey) - sm.Units; sums[Resource.Coin] = sums.GetValueOrDefault(Resource.Coin) + (int)got; break; }   // the Exchange pays to the single credit
+                case SellVenturesEffect sv when Mine(sv.Role): { sums[Resource.Credits] = sums.GetValueOrDefault(Resource.Credits) + sv.Price(ctx); int lost = sv.Plan(ctx).Count; if (lost > 0) other.Add(new StakeItem("ventures", "factory", -lost, "−" + lost, Cap(sv.Says(ctx)), false, Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0)), Counted.Figure(ctx.World.Businesses.Values.Count(b => b.OwnerId == player.HouseId && b.CompanyId.Length == 0) - lost))); break; }
                 case AdjustLegitimacyEffect l when Mine(l.Role): legit += l.Delta; break;
                 case AdjustStressEffect s when Me(s.Role): stress += s.Delta; break;
                 case AdjustSkillEffect k when Me(k.Role) && k.Delta != 0:

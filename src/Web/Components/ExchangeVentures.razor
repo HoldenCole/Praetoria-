@@ -29,24 +29,26 @@
 <p class="ui-lede ex-lede">@HouseScreen.Bold(mine.Count == 0 ? $"The house owns no venture. {(open.Count > 0 ? $"{open.Count} could be founded with what it holds and where it stands" : "Nothing can be founded with what it holds now")}, or one bought from a house that needs the coin." : $"The house owns {(mine.Count == 1 ? "one venture" : mine.Count + " ventures")}, earning {Money.Show(earns)} a year at this year's prices and worth {Money.Show(worth)}.")</p>
 @if (VentureSystem.BadName(w, w.Protagonist!.HouseId)) { <WarnStrip Icon="alert" Lead="A name for bad business." Class="ex-strip">A venture of the house failed and was wound up: other houses bid a tenth less for what you sell until year @w.Counter(VentureSystem.BadNameKey(w.Protagonist!.HouseId)).</WarnStrip> }
 
-<Section Title="Your ventures" Count="@mine.Count.ToString()" Info="A venture's worth is six years of what it earns now, half its book at least. What it yields is goods, not coin: its earnings are what a year of it is worth at today's prices, after its keep and the charter. A venture that earns nothing or loses money three years running is wound up: half its salvage comes back, and whoever of the house founded it has failed at it."
+<Section Title="Your ventures" Count="@mine.Count.ToString()" Info="@($"A venture's full worth is six years of what it earns at this year's prices, and never less than its salvage, half what it cost. A venture founded lately has no record: it is worth what it cost in its first year, coming to its full worth over {Counted.Years(VentureSystem.Seasoning)}. One that has gone a year without a profit loses a third of what it is worth above its salvage for each such year. That one worth is the card's, a buyer's and the house's wealth's. The open market pays four-fifths of it, or the salvage if that is more; a house that bids pays at least that. What it yields is goods, not coin: its earnings are what a year of it is worth at today's prices, after its keep and the charter. A venture that earns nothing or loses money three years running is wound up: half its salvage comes back, and whoever of the house founded it has failed at it.")"
          IsEmpty="@(mine.Count == 0)" EmptyLine="Found one below, or buy one from a house that needs the coin: they are under For sale in the Reach." EmptyIcon="factory">
     <Right><span>Earning <b class="@(earns >= 0 ? "ui-up" : "ui-down")">@HouseScreen.Sg(earns)</b> a year · worth <b>@Money.Show(worth)</b></span></Right>
     <ChildContent>
     @foreach (var b in mine)
     {
         var raw = w.Business(b.Id); string bid0 = b.Id;
-        <div class="vcard ex-venture @(raw is { LosingYears: > 0 } ? "distress" : "")" data-venture="@b.Id">
+        <div class="vcard ex-venture @(raw is { LosingYears: > 0 } ? "distress" : "")" data-venture="@b.Id" data-venture-worth="@b.Value">
             <Row Name="@b.Name" Wrap="true" SubText="@($"{b.KindName} · level {b.Level} of {b.MaxLevel}{(b.SystemName != null ? $" · {b.SystemName}" : "")}{(b.CompanyName != null ? $" · held by {b.CompanyName}" : "")}")" Tip="@($"Pays {(b.Yield.Length == 0 ? "nothing" : b.Yield)}{(b.Charter != null ? $"; charter {b.Charter}" : "")}")">
                 <Picture>@if (raw != null && G.WorkPicture(raw.Kind) is { } art) { <span class="ui-thumb"><img src="@art" alt="" loading="eager" decoding="async" /></span> } else { <span class="ui-thumb hs-thumb-none"><Icon Name="factory" Tone="brass" Size="20" /></span> }</Picture>
                 <Cells>
-                    <Cell Icon="credits" Value="@HouseScreen.Sg(b.Earnings)" Word="credits a year" Class="@(b.Earnings > 0 ? "ui-up" : "ui-down")" Tip="What it earns a year at this year's prices" />
-                    <Cell Icon="money-stack" Value="@Money.Show(b.Value)" Word="worth" Tip="Its worth: six years of what it earns now, half its book at least" />
+                    <Cell Icon="credits" Value="@HouseScreen.Sg(b.Earnings)" Word="credits a year" Class="@(b.Earnings > 0 ? "ui-up" : "ui-down")" Tip="@($"What it earns a year at this year's prices: {(b.Yield.Length == 0 ? "nothing" : b.Yield)}, valued at the market's price.{(b.Record.Length > 0 ? " " + b.Record : "")}")" />
+                    <Cell Icon="money-stack" Value="@Money.Show(b.Value)" Word="worth" Tip="@b.WorthSays" />
                 </Cells>
                 <Action><Plate Label="Expand" Icon="upgrade" Small="true" Locked="@(b.Expand.Refusal != null)" Disabled="@(b.Expand.Refusal != null)" ShowNeed="false" Need="@(b.Expand.Refusal ?? "")" Tip="@b.Expand.Label" OnClick="() => G.Execute(new ExpandBusinessCommand(pid, bid0, c.Businesses))" /></Action>
             </Row>
             <div class="ex-under">
                 <p class="hs-note ex-pays">@(b.Yield.Length == 0 ? "Yields nothing this year" : "Pays " + b.Yield)@(b.Charter != null ? $" · charter {b.Charter}" : "")</p>
+                @if (b.Level < b.MaxLevel && b.Expand.Label.StartsWith("Expand", StringComparison.Ordinal)) { <p class="hs-note ex-expand-says" data-expand-says="@b.Id">@b.Expand.Label.</p> }
+                @if (b.Record.Length > 0 && raw is { LosingYears: > 0 }) { <p class="hs-note ex-record" data-venture-record="@b.Id">@b.Record</p> }
                 @if (vs != null && raw is { LosingYears: > 0 } failing)
                 {
                     var noProp = vs.PropRefusal(w, w.House(w.Protagonist!.HouseId), failing);
@@ -77,11 +79,11 @@
                     @if (b.CompanyName == null && G.Turn!.Companies is { Open: true } cx)
                     {
                         var listing = cx.IncorporateRefusal(w, w.Protagonist!.HouseId, w.Businesses.GetValueOrDefault(b.Id), string.Empty);
-                        <Plate Label="Incorporate" Icon="coins-pile" Small="true" Locked="@(listing != null)" Disabled="@(listing != null)" ShowNeed="false" Need="@(listing ?? "")" Tip="List it on the Exchange as a company: a hundred shares, all yours" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. It is then a company and not a venture of the house: its profit is paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again.", "Incorporate", new IncorporateCommand(pid, bid0, string.Empty, cx))' />
+                        <Plate Label="Incorporate" Icon="coins-pile" Small="true" Locked="@(listing != null)" Disabled="@(listing != null)" ShowNeed="false" Need="@(listing ?? "")" Tip="List it on the Exchange as a company: a hundred shares, all yours" OnClick='() => G.AskDo("Incorporate " + b.Name + "?", "It is listed on the Exchange as a company of a hundred shares, all yours to begin with. It is then a company and not a venture of the house: its profit is paid as dividends to whoever holds the shares, and others may buy in. It cannot be made a private venture again. " + cx.IncorporateSays(G.World!, G.World!.House(G.World!.Protagonist!.HouseId)!, G.World!.Businesses[bid0]), "Incorporate", new IncorporateCommand(pid, bid0, string.Empty, cx))' />
                     }
                     @if (vs != null && b.CompanyName == null)
                     {
-                        <Plate Label="Sell" Small="true" CostIcon="credits" CostText="@SellPrice(b)" Locked="@(b.Sell.Refusal != null)" Disabled="@(b.Sell.Refusal != null)" ShowNeed="false" Need="@(b.Sell.Refusal ?? "")" Tip="@($"{b.Sell.Label}: four-fifths of its worth; the caravaneers break it up")" OnClick='() => G.AskDo("Sell " + b.Name + "?", b.Sell.Label + ". The caravaneers break it up and pay four-fifths of what it is worth today: a venture is worth what it cost in its first year and comes to its full worth over five. It is gone for good, and what it yielded each year goes with it.", "Sell it", new SellVentureCommand(pid, bid0, string.Empty, vs))' />
+                        <Plate Label="Sell" Small="true" CostIcon="credits" CostText="@SellPrice(b)" Locked="@(b.Sell.Refusal != null)" Disabled="@(b.Sell.Refusal != null)" ShowNeed="false" Need="@(b.Sell.Refusal ?? "")" Tip="@b.SaleSays" data-venture-sale="@b.MarketPrice" OnClick='() => G.AskDo("Sell " + b.Name + "?", b.SaleSays + " " + b.WorthSays + " It is gone for good, and what it yielded each year goes with it.", "Sell for " + Money.Show(b.MarketPrice), new SellVentureCommand(pid, bid0, string.Empty, vs))' />
                         @* the private sales gathered in one control with its list (the persona loop, G-23: "Sell to House Ashkar / Aurelian /
                            Holloway" wrapped onto a second row like a web form): the best offer on the plate, every house's under it when opened *@
                         var bids = b.Bids ?? new List<VentureBid>();
@@ -159,18 +161,18 @@
             <Head>
                 <th @attributes='_foundSort.Th(this, "name", "The kind of venture.", "", firstDesc: false)'>Venture</th>
                 <th @attributes='_foundSort.Th(this, "places", "Where it would do best, and how many other places it could be founded now.")'>Where</th>
-                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth at today\u0027s prices, after its keep and the charter, where it would do best. Prices move.")'>Earns</th>
-                <th @attributes='_foundSort.Th(this, "pays", "Years until it has paid for itself, where it would do best.", "", firstDesc: false)'>Pays back</th>
+                <th @attributes='_foundSort.Th(this, "earns", "What it yields is goods, not coin: what a year of it is worth to your house, after its keep and the charter, where it would do best. A good you are short of is counted at what you would pay for it; one you have over at what it would fetch after your spread and your own weight on the market, given what you make already. Hover a row for the market\u0027s figure. Prices move.")'>Earns</th>
+                <th @attributes='_foundSort.Th(this, "pays", "Years until what it earns your house has paid for what it costs at this year\u0027s prices, where it would do best.", "", firstDesc: false)'>Pays back</th>
                 <th @attributes='_foundSort.Th(this, "years", "Years to build.", "", firstDesc: false)'>Built in</th>
             </Head>
             <ChildContent>
             @foreach (var k in kinds)
             {
                 var v = k.Best; string kid = k.DefId; bool on = pickKind == k; bool can = k.Places.Count > 0;
-                <tr class="@(on ? "on" : "") @(can ? "" : "ex-locked")" data-found-kind="@k.DefId" data-found-places="@k.Places.Count" data-earns="@v.PerYear" title="@($"{v.Name}: {v.Description}{(v.Sector.Length > 0 ? $" ({v.Sector})" : "")}{(v.Swing.Length > 0 ? $"\n{v.Swing}" : "")}{(can ? $"\nCan be founded at {string.Join(", ", k.Places.Select(x => x.SystemName))}" : $"\nNot now: {v.Refusal}")}\nkey: Click to put it in the order bar")" @onclick="() => _pick = kid">
+                <tr class="@(on ? "on" : "") @(can ? "" : "ex-locked")" data-found-kind="@k.DefId" data-found-places="@k.Places.Count" data-earns="@v.PerYear" title="@($"{v.Name}: {v.Description}{(v.Sector.Length > 0 ? $" ({v.Sector})" : "")}{(v.Swing.Length > 0 ? $"\n{v.Swing}" : "")}\nEarns {Money.SignedExact(v.EarnsExact)} a year at the price your house would get, {Money.SignedExact(v.MarketExact)} at the market's price{(v.SaleSays.Length > 0 ? $": {v.SaleSays}" : "")}.{(v.Flood.Length > 0 ? $"\n{v.Flood}" : "")}{(can ? $"\nCan be founded at {string.Join(", ", k.Places.Select(x => x.SystemName))}" : $"\nNot now: {v.Refusal}")}\nkey: Click to put it in the order bar")" @onclick="() => _pick = kid">
                     <td>@if (can) { <Icon Name="factory" Tone="@(v.PerYear > 0 ? "brass" : "ivory")" Size="16" /> } else { <Icon Name="padlock" Tone="ivory" Size="14" /> }@v.Name</td>
                     <td class="ex-td-l">@(can ? v.SystemName : "nowhere now")@if (k.Places.Count > 1) { <small> and @(k.Places.Count - 1) more</small> }</td>
-                    <td class="@(v.PerYear > 0 ? "ui-up" : "ui-warn-t")">@HouseScreen.Sg(v.PerYear)@if (v.Swing.Length > 0) { <small class="ex-swing" data-swing title="@v.Swing">&nbsp;swings</small> }</td>
+                    <td class="@(v.PerYear > 0 ? "ui-up" : "ui-warn-t")" data-market-year="@v.MarketExact">@Money.SignedExact(v.EarnsExact)@if (v.MarketExact != v.EarnsExact) { <small class="ui-mute" title="At the market's price, before your spread and your own weight on it">&nbsp;market @Money.SignedExact(v.MarketExact)</small> }@if (v.Swing.Length > 0) { <small class="ex-swing" data-swing title="@v.Swing">&nbsp;swings</small> }@if (v.Flood.Length > 0) { <small class="ui-warn-t" data-flood title="@v.Flood">&nbsp;floods</small> }</td>
                     <td>@v.Payback</td>
                     <td>@(v.BuildTurns <= 0 ? "at once" : v.BuildTurns == 1 ? "a year" : $"{v.BuildTurns} years")</td>
                 </tr>
@@ -187,7 +189,7 @@
                 <span class="ui-order-nm"><Icon Name="factory" Tone="brass" Size="18" />@pick.Name</span>
                 @if (pickKind.Places.Count > 1)
                 {
-                    <Select Options="@pickKind.Places.Select(x => new Select.Option(x.SystemId, x.SystemName, $"{HouseScreen.Sg(x.PerYear)} a year, pays back {(x.PaybackYears == int.MaxValue ? "never" : "in " + x.Payback)}{(x.RegionName.Length > 0 ? " · " + x.RegionName : "")}")).ToList()" Value="@pick.SystemId" Pick="found-where" Tip="Where to found it: each place with what it would earn there" OnChange="v => _where[pk] = v" />
+                    <Select Options="@pickKind.Places.Select(x => new Select.Option(x.SystemId, x.SystemName, $"{Money.SignedExact(x.EarnsExact)} a year, pays back {(x.PaybackYears == int.MaxValue ? "never" : "in " + x.Payback)}{(x.RegionName.Length > 0 ? " · " + x.RegionName : "")}")).ToList()" Value="@pick.SystemId" Pick="found-where" Tip="Where to found it: each place with what it would earn there" OnChange="v => _where[pk] = v" />
                 }
                 <span class="ex-quote">@(canFound ? $"at {pick.SystemName} · " : "")@(pick.BuildTurns > 1 ? pick.Shares : pick.Cost)</span>
                 @if (!canFound) { <span class="ui-need ex-order-warn">@Cap(foundNo ?? "")</span> }
@@ -196,7 +198,7 @@
                 @if (!canFound && def != null) { <ShortfallBuy Cost="@Shortfall.Now(def.Cost, def.BuildTurns)" Refusal="@pick.Refusal" What="@pick.Name.ToLowerInvariant()" Small="false" /> }
                 <Plate Label="Found" Icon="build" Primary="true" Locked="@(foundNo != null)" Disabled="@(foundNo != null)" ShowNeed="false" Need="@(foundNo ?? "")" Class="@(share != null ? "warn" : "")"
                        CostIcon="@(share != null && def != null ? "credits" : "")" CostText="@(share != null && def != null ? Money.Show(def.Cost.Credits) + " in all" : "")"
-                       Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all: {pick.Shares}" : "")}\nEarns: {HouseScreen.Sg(pick.PerYear)} a year at this year's prices{(pick.Yields.Length > 0 ? $": it yields {pick.Yields} a year, as the ledger will book it; the worth of the goods moves with their price" : "")}\nPays back: {pick.Payback}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
+                       Tip="@($"[factory] Found {pick.Name} at {pick.SystemName}\n{pick.Description}\nCost: {pick.Cost}{(pick.BuildTurns > 1 ? $" in all: {pick.Shares}" : "")}\nYields: {(pick.Yields.Length > 0 ? pick.Yields : "nothing")} a year, after its keep and the charter, as the ledger will book it\nEarns: {Money.SignedExact(pick.EarnsExact)} a year at the price your house would get for it{(pick.SaleSays.Length > 0 ? $" ({pick.SaleSays})" : "")}; at the market's price, as the ledger values it, {Money.SignedExact(pick.MarketExact)}. The worth of the goods moves with their price{(pick.Flood.Length > 0 ? $"\n[alert] {pick.Flood}" : "")}\nPays back: {pick.Payback}{(share != null ? $"\n[alert] {share}" : "")}")" OnClick="() => G.Execute(foundCmd)" />
             }
             </OrderBar>
         </DataTable>
@@ -209,10 +211,11 @@
 {
     var cspec = c.Holdings.Spec(StakeClaimCommand.Spec); int cbase = cspec?.BaseYield.Materials ?? 0, ckeep = cspec?.Upkeep.Credits ?? 0;
     <div data-claims>
-    <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness.")">
-        <Right><span>A claim costs <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits, <b>@c.Businesses.Finance.ClaimMaterials</b> materials</span></Right>
+    <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness, one claim a house: a belt your house has staked is marked yours.")">
+        <Right><span>One claim a belt for each house · a claim costs <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits, <b>@c.Businesses.Finance.ClaimMaterials</b> materials</span></Right>
         <ChildContent>
-        @{ var claimsOrdered = cl.OrderBy(k => k.InReach ? 0 : 1).ThenBy(k => k.Refusal != null).ThenByDescending(k => k.Belt).ThenBy(k => k.Lanes).ThenBy(k => k.SystemName, StringComparer.Ordinal).ToList();
+        @* the list keeps its order when a claim is staked, and the belt staked stays in the order bar (round 1, K-19: "the list re-sorts") *@
+        @{ var claimsOrdered = cl.OrderBy(k => k.InReach ? 0 : 1).ThenByDescending(k => k.Belt).ThenBy(k => k.Lanes).ThenBy(k => k.SystemName, StringComparer.Ordinal).ToList();
            var claimsShown = _claimSort.Order(_allClaims ? claimsOrdered : claimsOrdered.Take(6).ToList(), (k, key) => key switch { "name" => k.SystemName, "belt" => k.Belt, "staked" => k.Staked, "year" => k.Belt, "lanes" => k.Lanes < 0 ? 0 : k.Lanes, _ => null }).ToList();
            var claim = cl.FirstOrDefault(k => k.SystemId == _claim) ?? claimsShown.FirstOrDefault(k => k.Refusal == null) ?? claimsShown.FirstOrDefault(); }
         @* one row a belt and one order bar under them (docs/VISUAL_SYSTEM.md 4.13): the chosen belt's Stake plate with its cost, and why not *@
@@ -224,7 +227,7 @@
             {
                 string ksys = k.SystemId; bool on = claim == k;
                 <tr class="@(on ? "on" : "") @(k.Refusal != null ? "ex-locked" : "")" title="@($"The {k.SystemName} belt: richness {k.Belt}, {k.Staked} of {k.Belt} staked{(k.Refusal != null ? $"\nYou cannot stake it: {k.Refusal}" : "")}\nkey: Click to put it in the order bar")" @onclick="() => _claim = ksys">
-                    <td>@if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@k.SystemName belt</td>
+                    <td data-claim-mine="@(k.Mine ? "1" : null)">@if (k.Mine) { <Icon Name="checked-shield" Tone="brass" Size="15" /> } else if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@k.SystemName belt@if (k.Mine) { <span class="ex-chip" title="Your house has a claim in this belt: one a belt for each house">yours</span> }</td>
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
                     <td class="ui-up" title="@($"A claim staked here books {k.YieldSays}, as the ledger reckons it.")" data-claim-materials="@k.Yield.Materials">+@k.Yield.Materials</td>
@@ -237,9 +240,10 @@
             {
                 string csys = claim.SystemId;
                 <span class="ui-order-nm"><Icon Name="materials" Tone="steel" Size="18" />@claim.SystemName belt</span>
-                @if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-says="@claim.SystemId" title="What the year's ledger books for a claim staked here now, at par prosperity: prosperity and the raiders on the lanes move it as the years go.">@Cap(claim.YieldSays)</span> }
+                @if (claim.Mine) { <span class="ui-need ex-order-warn">Your house has its claim here: a belt takes one claim from each house</span> }
+                else if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-says="@claim.SystemId" title="What the year's ledger books for a claim staked here now, at par prosperity: prosperity and the raiders on the lanes move it as the years go.">@Cap(claim.YieldSays)</span> }
                 <span class="ui-order-sp"></span>
-                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(c.Businesses.Finance.ClaimCredits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(c.Businesses.Finance.ClaimCredits)} credits and {c.Businesses.Finance.ClaimMaterials} materials")" OnClick="() => G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses))" />
+                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(c.Businesses.Finance.ClaimCredits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(c.Businesses.Finance.ClaimCredits)} credits and {c.Businesses.Finance.ClaimMaterials} materials. One claim a belt for each house.")" data-claim-stake="@csys" OnClick="() => { _claim = csys; G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses)); }" />
             }
             </OrderBar>
         </DataTable>

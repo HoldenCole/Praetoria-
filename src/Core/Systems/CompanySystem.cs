@@ -3,7 +3,18 @@ using Praetoria.Core.State;
 
 namespace Praetoria.Core.Systems;
 
-public sealed record ShareQuote(int Credits, int Levy, double UnitPrice, string? Refusal);
+public sealed record ShareQuote(int Credits, int Levy, double UnitPrice, string? Refusal)
+{
+    /// <summary>What the order comes to, to the single credit, the levy with it: what a purchase takes from the treasury, or what a sale
+    /// puts in it (docs/PERSONA_PLAYTEST.md, round 1, K-10: "buy tooltip '151 a share', paid 800 for 5"). <see cref="Credits"/> is the
+    /// same in the books' hundreds, rounded against the house, for the stewards' sums.</summary>
+    public long Exact { get; init; }
+    /// <summary>A share's price in the order, to the single credit, before the levy: every share of the lot at it, so the lot is it
+    /// times the count.</summary>
+    public int Unit { get; init; }
+    /// <summary>The Exchange levy on the order, to the single credit.</summary>
+    public long LevyExact { get; init; }
+}
 
 /// <summary>
 /// The Exchange (docs/ECONOMY_MARKET.md stages C and D). A company is one or more ventures under a name, with shares, cash and a
@@ -119,11 +130,31 @@ public sealed partial class CompanySystem
     public static IEnumerable<Company> ControlledBy(World w, string houseId) => w.Companies.Where(c => c.ControllerId == houseId).OrderBy(c => c.Id, StringComparer.Ordinal);
 
     private int LevyPct(World w) => _trade.Policies.IsEmpty ? 0 : Math.Max(0, PolicySystem.ReachModifier(w, _trade.Policies, "exchange_levy_pct"));
-    private static void PayLevy(World w, string payerId, int levy)
+    private static void PayLevy(World w, string payerId, long levy)
     {
         if (levy <= 0) return;
-        var chair = RegionSystem.CapitalHolder(w); if (chair != null && chair.Id != payerId) chair.Treasury.Credits += levy;
+        var chair = RegionSystem.CapitalHolder(w); if (chair != null && chair.Id != payerId) chair.Treasury.AddCoin((int)levy);   // to the single credit, as it was taken
     }
+
+    /// <summary>What a holder is paid as the year turns of the dividend a company declared, to the single credit: its share of the
+    /// declared sum by the shares it holds now. The one figure the ledger books and the Exchange foretells (docs/PERSONA_PLAYTEST.md,
+    /// round 1, K-12).</summary>
+    public static long DividendDue(Company co, string holder) =>
+        co.Shares <= 0 || co.LastDividend <= 0 ? 0 : (long)co.LastDividend * Money.PerUnit * co.HeldBy(holder) / co.Shares;
+    /// <summary>What a war bond pays a year, to the single credit: its yield of its face (6% of 2,000 is 120).</summary>
+    public static long Coupon(Bond b) => (long)b.Face * Money.PerUnit * b.YieldPct / 100;
+    /// <summary>What a war bond is repaid when its war ends, in the books' hundreds: its face in full, and a tenth over if the nation was
+    /// subdued.</summary>
+    public static int RepaidOf(Bond b, bool subdued) => subdued ? b.Face * 110 / 100 : b.Face;
+
+    /// <summary>A change of the float, written in the company's own record with its year: every share that leaves or joins the float
+    /// is said, and who moved it (docs/PERSONA_PLAYTEST.md, round 1, K-11).</summary>
+    public static void NoteFloat(World w, Company co, string what)
+    {
+        co.FloatLog.Add($"Year {w.Turn}: {what}");
+        while (co.FloatLog.Count > Company.FloatLogKept) co.FloatLog.RemoveAt(0);
+    }
+    private static string SharesSaid(int n) => n == 1 ? "1 share" : $"{n} shares";
 
     // ---------------------------------------------------------------- founding
 
@@ -152,6 +183,20 @@ public sealed partial class CompanySystem
         return house.Treasury.Influence >= Rules.IncorporateInfluence ? null : $"needs {Rules.IncorporateInfluence} influence for the charter";
     }
 
+    /// <summary>What incorporating a venture moves, in words, for the confirmation (docs/PERSONA_PLAYTEST.md, round 1, K-11: "moved the
+    /// venture's helium-3 into the company without a word; the standing order then sold my own stock down"): what it yields goes to the
+    /// company, not the house's stores, and a standing order to sell that good would then sell from the stores.</summary>
+    public string IncorporateSays(World w, House house, Business b)
+    {
+        var line = _economy.VentureLine(w, b);
+        var goods = Resource.All.Where(r => r != Resource.Credits && line.Get(r) > 0).ToList();
+        string yields = string.Join(", ", goods.Select(r => $"{line.Get(r)} {Resource.Label(r)}"));
+        var says = new List<string> { $"What the {b.Name} yields goes to the company from now on{(yields.Length > 0 ? $": its {yields} a year no longer reach{(goods.Count == 1 && line.Get(goods[0]) == 1 ? "es" : "")} your stores" : "")}, and the house is paid by the dividend." };
+        foreach (var so in StandingOrders.Of(w, house.Id).Where(o => o.Sell && goods.Contains(o.Good)).OrderBy(o => o.Good, StringComparer.Ordinal))
+            says.Add($"Your standing order sells {so.Units} {Resource.Label(so.Good)} every year: without this venture's {line.Get(so.Good)} it will sell what is in your stores. Change it on the Goods tab.");
+        return string.Join(" ", says);
+    }
+
     /// <summary>A venture becomes a company: a hundred shares, all the founder's, priced at what the venture is worth.</summary>
     public Company Incorporate(World w, House house, Business b)
     {
@@ -168,7 +213,7 @@ public sealed partial class CompanySystem
     /// <summary>A venture is folded into a company its owner directs: new shares are issued to the owner for what it is worth.</summary>
     public void Fold(World w, Company co, Business b)
     {
-        int issued = Math.Max(1, (int)Math.Round(_economy.VentureValue(w, b) / Math.Max(0.05, co.Price)));
+        int issued = Math.Max(1, (int)Math.Round(_economy.VentureWorth(w, b) / Math.Max(0.05, co.Price)));
         b.CompanyId = co.Id; co.Shares += issued; co.Holders[b.OwnerId] = co.HeldBy(b.OwnerId) + issued;
         w.Log($"The {b.Name} is folded into {co.Name}; {issued} new shares go to {w.House(b.OwnerId)?.Name}.");
         Recontrol(w, co);
@@ -190,8 +235,10 @@ public sealed partial class CompanySystem
         if (co.Chartered && co.MonopolyOf.Length == 0 && (co.HeldBy(houseId) + n) * 4 > co.Shares) return new ShareQuote(0, 0, 0, "its charter lets no house hold more than a quarter");
         if (co.ControllerId.Length > 0 && co.ControllerId != houseId && w.AtWar(houseId, co.ControllerId)) return new ShareQuote(0, 0, 0, "you are at war with the house that directs it");
         double cost = co.Price * (n + Rules.ImpactPct / 100.0 * (n * (double)already + n * n / 2.0) / Math.Max(1, co.Shares));
-        int credits = Math.Max(1, (int)Math.Ceiling(cost - 1e-9)); int levy = (int)Math.Ceiling(credits * LevyPct(w) / 100.0);
-        return new ShareQuote(credits + levy, levy, cost / n, house.Treasury.Credits < credits + levy ? $"needs {Money.Credits(credits + levy)}" : null);
+        // every share of the lot at one price, to the single credit and rounded up; the levy on the whole, rounded up
+        int unit = Math.Max(1, (int)Math.Ceiling(cost * Money.PerUnit / n - 1e-6)); long gross = (long)unit * n, levy = (gross * LevyPct(w) + 99) / 100, total = gross + levy;
+        int credits = (int)((total + Money.PerUnit - 1) / Money.PerUnit), levyHundreds = credits - (int)((gross + Money.PerUnit - 1) / Money.PerUnit);
+        return new ShareQuote(credits, levy > 0 ? Math.Max(1, levyHundreds) : 0, unit / (double)Money.PerUnit, house.Treasury.Total < total ? $"needs {Money.Exact(total)} credits" : null) { Exact = total, Unit = unit, LevyExact = levy };
     }
 
     public ShareQuote QuoteSell(World w, string houseId, Company? co, int n)
@@ -201,8 +248,9 @@ public sealed partial class CompanySystem
         if (Barred(w, houseId)) return new ShareQuote(0, 0, 0, "the Senate's embargo closes the Exchange to you");
         if (co.HeldBy(houseId) < n) return new ShareQuote(0, 0, 0, $"you hold only {co.HeldBy(houseId)}");
         double fetched = co.Price * Math.Max(0.3 * n, n - Rules.ImpactPct / 100.0 * (n * n / 2.0) / Math.Max(1, co.Shares)) * 0.98;
-        int credits = Math.Max(0, (int)Math.Floor(fetched + 1e-9)); int levy = (int)Math.Ceiling(credits * LevyPct(w) / 100.0);
-        return new ShareQuote(Math.Max(0, credits - levy), levy, fetched / n, null);
+        // every share of the lot at one price, to the single credit and rounded down; the levy on the whole taken out of it
+        int unit = Math.Max(0, (int)Math.Floor(fetched * Money.PerUnit / n + 1e-6)); long gross = (long)unit * n, levy = (gross * LevyPct(w) + 99) / 100, net = Math.Max(0, gross - levy);
+        return new ShareQuote((int)(net / Money.PerUnit), (int)((levy + Money.PerUnit - 1) / Money.PerUnit), unit / (double)Money.PerUnit, null) { Exact = net, Unit = unit, LevyExact = levy };
     }
 
     /// <summary>Would this order pass control from a founder who still has their one refusal?</summary>
@@ -227,8 +275,9 @@ public sealed partial class CompanySystem
             w.Log($"{founder.Name} invokes its founder's share in {co.Name}: the board refuses {house.Name}'s order. It cannot do so twice.");
             return false;
         }
-        house.Treasury.Credits -= q.Credits; PayLevy(w, houseId, q.Levy);
+        house.Treasury.AddCoin((int)-q.Exact); PayLevy(w, houseId, q.LevyExact);   // to the single credit the plate showed
         co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Holders[houseId] = co.HeldBy(houseId) + n;
+        NoteFloat(w, co, $"{house.Name} bought {SharesSaid(n)} off the float at {Money.Exact(q.Unit)} a share.");
         co.BoughtThisTurn[houseId] = co.BoughtThisTurn.GetValueOrDefault(houseId) + n; co.Flow += n;
         w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n;
         Recontrol(w, co);
@@ -238,9 +287,10 @@ public sealed partial class CompanySystem
     public bool Sell(World w, string houseId, Company co, int n)
     {
         var q = QuoteSell(w, houseId, co, n); if (q.Refusal != null) return false; var house = w.House(houseId)!;
-        house.Treasury.Credits += q.Credits; PayLevy(w, houseId, q.Levy);
+        house.Treasury.AddCoin((int)q.Exact); PayLevy(w, houseId, q.LevyExact);   // to the single credit the plate showed
         co.Holders[houseId] = co.HeldBy(houseId) - n; if (co.Holders[houseId] <= 0) co.Holders.Remove(houseId);
         co.Holders[Company.Public] = co.HeldBy(Company.Public) + n; co.Flow -= n;
+        NoteFloat(w, co, $"{house.Name} sold {SharesSaid(n)} to the float at {Money.Exact(q.Unit)} a share.");
         w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n;
         Recontrol(w, co);
         return true;
@@ -264,7 +314,8 @@ public sealed partial class CompanySystem
     {
         int cash = FloatProceeds(co, n); co.Cash += cash; co.Shares += n; co.Holders[Company.Public] = co.HeldBy(Company.Public) + n; co.LastFloat = w.Turn; co.Flow -= n / 2.0;
         var by = w.House(co.ControllerId);
-        if (co.ControllerId != w.Protagonist?.HouseId && co.HeldBy(Company.Public) == n) Mark(w, FloatedFlag);
+        if (co.ControllerId != w.Protagonist?.HouseId && co.HeldBy(Company.Public) == n) { Mark(w, FloatedFlag); w.WorldCounters[FloatedTurnKey(co.Id)] = w.Turn; }
+        NoteFloat(w, co, $"{(by != null ? by.Name : "Its board")} floated {SharesSaid(n)} new and raised {Money.Credits(cash)} for the company.");
         w.Log($"{co.Name} floats {n} new shares and raises {Money.Credits(cash)}{(by != null ? $"; {by.Name} now holds {StakePct(co, by.Id)}%" : "")}.");
         Recontrol(w, co);
         return cash;
@@ -283,17 +334,24 @@ public sealed partial class CompanySystem
     /// <summary>The company buys its own shares off the float with its own cash and cancels them: every holder's share grows.</summary>
     public void Buyback(World w, Company co, int n)
     {
-        co.Cash -= BuybackCost(co, n); co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Shares -= n; co.Flow += n / 2.0;
+        int cost = BuybackCost(co, n); co.Cash -= cost; co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Shares -= n; co.Flow += n / 2.0;
+        NoteFloat(w, co, $"The company bought back {SharesSaid(n)} off the float for {Money.Credits(cost)} of its cash and cancelled them.");
         w.Log($"{co.Name} buys back {n} of its shares and cancels them.");
         Recontrol(w, co);
     }
 
+    /// <summary>What a company keeps in hand whatever it pays out: the board says so beside its cash (1,000 in hand, of which 1,000 is the
+    /// reserve, is nothing to spare).</summary>
     public const int Reserve = 10;
+    /// <summary>What a company could pay out now: its cash above the reserve.</summary>
+    public static int Spare(Company co) => Math.Max(0, co.Cash - Reserve);
+    /// <summary>The turn a company of another house first floated shares to the public, for the prospectus (K-16).</summary>
+    public static string FloatedTurnKey(string companyId) => "floated_turn:" + companyId;
     public string? SpecialRefusal(World w, string houseId, Company? co)
     {
         if (co == null || co.Chartered) return "no such company";
         if (co.ControllerId != houseId) return "you do not direct it";
-        return co.Cash > Reserve ? null : "it has no cash to spare";
+        return co.Cash > Reserve ? null : $"it has no cash to spare: it keeps {Money.Credits(Reserve)} in hand as its reserve, and has {Money.Show(Math.Max(0, co.Cash))}";
     }
 
     /// <summary>The cash the company is sitting on, above a small reserve, is paid out to every holder by their shares, at once.</summary>
@@ -347,7 +405,7 @@ public sealed partial class CompanySystem
     public void Liquidate(World w, Company co, string why)
     {
         int pot = co.Cash;
-        foreach (var b in VenturesOf(w, co).ToList()) { pot += Math.Max((_ventures.Def(b.Kind)?.Value(b.Level) ?? 0) * Economy.SalvagePct / 100, _economy.VentureValue(w, b) * VentureSystem.MarketPct / 100); w.Businesses.Remove(b.Id); }
+        foreach (var b in VenturesOf(w, co).ToList()) { pot += Math.Max((_ventures.Def(b.Kind)?.Value(b.Level) ?? 0) * Economy.SalvagePct / 100, _economy.VentureWorth(w, b) * VentureSystem.MarketPct / 100); w.Businesses.Remove(b.Id); }
         foreach (var p in w.Projects.Where(p => p.CompanyId == co.Id).ToList()) { pot += (int)(Economy.WorthOf(w, p.Paid) / 2); w.Projects.Remove(p); }
         if (co.Chartered) pot = Math.Max(pot, (int)(Cap(co) * 0.6));
         if (pot > 0) foreach (var kv in co.Holders.Where(kv => kv.Key != Company.Public).OrderBy(kv => kv.Key, StringComparer.Ordinal)) PayHolder(w, kv.Key, pot * kv.Value / Math.Max(1, co.Shares));
@@ -410,16 +468,23 @@ public sealed partial class CompanySystem
     private void SettleBonds(World w)
     {
         var mine = w.Protagonist?.HouseId; var chair = RegionSystem.CapitalHolder(w); bool defaulted = false;
+        w.BondsRepaid.RemoveAll(b => b.Repaid < w.Turn);   // a repaid bond is listed for the year it was repaid in, and no longer
         foreach (var gone in w.Bonds.Where(b => w.House(b.HolderId) == null).ToList()) w.Bonds.Remove(gone);
         foreach (var b in w.Bonds.OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             var n = w.Nations.FirstOrDefault(x => x.Id == b.NationId); if (n is { AtWar: true }) continue;
-            int due = n != null && n.SubduedUntil > w.Turn ? b.Face * 110 / 100 : b.Face * 85 / 100;
+            int due = RepaidOf(b, n != null && n.SubduedUntil > w.Turn);
             int paid = chair == null ? 0 : Math.Min(due, Math.Max(0, chair.Treasury.Credits));
             if (chair != null) chair.Treasury.Credits -= paid;
-            w.House(b.HolderId)!.Treasury.Credits += paid; w.Bonds.Remove(b);
+            var holder = w.House(b.HolderId)!;
+            using (Praetoria.Core.Diagnostics.Perf.Time("book:bonds")) holder.Treasury.Credits += paid;   // a line of its own in the year's accounts (K-13)
+            w.Bonds.Remove(b); b.Repaid = w.Turn; b.RepaidSum = paid; w.BondsRepaid.Add(b);
             if (paid < due) defaulted = true;
-            if (b.HolderId == mine) w.WorldFlags.Add(BondsRepaidFlag);
+            if (b.HolderId == mine)
+            {
+                w.WorldFlags.Add(BondsRepaidFlag);
+                w.Log($"The Reach repays {holder.Name}'s war bond of {Money.Credits(b.Face)}: {Money.Credits(paid)}{(paid < due ? $" of the {Money.Show(due)} it owed" : due > b.Face ? ", a tenth over for a nation subdued" : ", in full")}.");
+            }
         }
         if (defaulted) { w.WorldFlags.Add(BondDefaultFlag); var m = Market(w); m.Confidence = Math.Max(Rules.ConfidenceFloorPct / 100.0, m.Confidence - 0.06); w.Log("The Reach cannot repay its war bonds in full. The Exchange takes note."); }
         if (NationSystem.AtWar(w) != null && mine != null && BondRefusal(w, mine) == null) w.WorldFlags.Add(BondsOfferedFlag);

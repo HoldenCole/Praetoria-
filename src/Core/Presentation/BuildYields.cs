@@ -17,11 +17,24 @@ namespace Praetoria.Core.Presentation;
 /// <param name="CostWorth">What it costs, at this year's prices, in the books' hundreds.</param>
 public sealed record BuildYield(Resources Yield, Resources Upkeep, Resources Net, double Worth, double CostWorth)
 {
+    /// <summary>The net at the market's price, where <see cref="Worth"/> is at the price the house would get (<see cref="HouseValue.ForHouse"/>);
+    /// NaN where it is the market's own.</summary>
+    public double AtMarket { get; init; } = double.NaN;
+    /// <summary>Where the house's own output of a good would weigh on its price, the words for it; "" otherwise.</summary>
+    public string Flood { get; init; } = "";
+    /// <summary>How the worth at the house's price is made, good by good; "" at the market's price.</summary>
+    public string SaleSays { get; init; } = "";
+    /// <summary>Whether the worth is at the price the house would get, not the market's.</summary>
+    public bool AtSale => !double.IsNaN(AtMarket);
+    /// <summary>The worth a year at the market's price, to the nearest hundred.</summary>
+    public int MarketPerYear => (int)Math.Round(AtSale ? AtMarket : Worth);
     /// <summary>The worth a year to the nearest hundred, as the ledger shows a line.</summary>
     public int PerYear => (int)Math.Round(Worth);
     /// <summary>The worth a year to the single credit: the figure the payback is reckoned from, and the one the build list shows beside it,
     /// so the two agree (the Paradox player's E-06: "clears +200 a year, pays back in 29 years", the true figure about +152).</summary>
     public long PerYearExact => (long)Math.Round(Worth * Money.PerUnit);
+    /// <summary>The worth a year at the market's price, to the single credit (beside <see cref="PerYearExact"/>, at the house's own price).</summary>
+    public long MarketPerYearExact => (long)Math.Round((AtSale ? AtMarket : Worth) * Money.PerUnit);
     /// <summary>Whether it pays for itself at all at this year's prices: a credit a year or more.</summary>
     public bool Pays => PerYearExact >= 1;
     /// <summary>Years until it has paid for itself; infinity when it never does.</summary>
@@ -73,7 +86,7 @@ public static class BuildYields
     }
 
     /// <summary>What else it does, that the ledger does not count: defence, a depot, room for people, calm, prosperity, legitimacy.</summary>
-    public static string Besides(SystemWorks.Buildable b)
+    public static string Besides(SystemWorks.Buildable b, TradeRules? t = null)
     {
         var parts = new List<string>();
         if (b.Work is { } d)
@@ -87,6 +100,7 @@ public static class BuildYields
         }
         else if (b.Building is { } bd)
         {
+            if (t != null && TradeTermsOf.Opens(t, bd.Id) is { Length: > 0 } opens) parts.Add(opens);   // what it does on the Exchange (round 1, K-06)
             if (bd.Id == Economy.GranaryId) parts.Add($"unrest eases {Economy.GranaryCalm} more each year");
             if (bd.Id == "supply_depot") parts.Add("your fleets are in supply within 2 lanes of here, not 1");
             if (bd.Defense > 0) parts.Add($"defence +{bd.Defense * 100:0}% to fleets defending here");

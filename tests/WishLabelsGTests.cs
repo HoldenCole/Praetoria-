@@ -61,7 +61,8 @@ public class WishLabelsGTests
                         Assert.DoesNotContain("—", word);
                         // the tooltip line of the chip says the same thing in full (a person's regard is said as "thinks better of you")
                         if (it.Kind is not ("regard" or "venture") && !it.Kind.StartsWith("world") && !it.Kind.StartsWith("province") && !it.Kind.StartsWith("front"))
-                            Assert.True(it.Words.Contains(word.TrimEnd('s'), StringComparison.OrdinalIgnoreCase) || (word == "strain" && it.Words.Contains("Strain")),
+                            // an estate's chip says whose regard it is, "with the officers" (round 1, A-09), where its tooltip names "The Officers"
+                            Assert.True(it.Words.Contains((word.StartsWith("with the ") ? word[9..] : word).TrimEnd('s'), StringComparison.OrdinalIgnoreCase) || (word == "strain" && it.Words.Contains("Strain")),
                                 $"{it.Kind}: the chip says \"{word}\" and its tooltip \"{it.Words}\"");
                     }
             tc.EndTurn(); tc.BeginTurn();

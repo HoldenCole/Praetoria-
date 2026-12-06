@@ -52,9 +52,9 @@ public sealed partial class CompanySystem
     public bool BuyPrivately(World w, Character who, Company co, int n)
     {
         var q = QuotePrivateBuy(w, who, co, n); if (q.Refusal != null) return false; string key = Company.PersonKey(who.Id);
-        who.Purse -= q.Credits; PayLevy(w, who.HouseId, q.Levy);
+        who.Purse -= q.Credits; PayLevy(w, who.HouseId, (long)q.Levy * Money.PerUnit);
         co.Holders[Company.Public] = co.HeldBy(Company.Public) - n; co.Holders[key] = co.HeldBy(key) + n; co.Flow += n;
-        w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n; Count(w, PrivateBoughtKey, n);
+        w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n; Count(w, PrivateBoughtKey, n); NoteFloat(w, co, $"{who.Name} bought {SharesSaid(n)} off the float in {Pronoun.His(who)} own name.");
         Recontrol(w, co);   // their voice is added to their house's, if they stand with it
         return true;
     }
@@ -62,10 +62,10 @@ public sealed partial class CompanySystem
     public bool SellPrivately(World w, Character who, Company co, int n)
     {
         var q = QuotePrivateSell(w, who, co, n); if (q.Refusal != null) return false; string key = Company.PersonKey(who.Id);
-        who.Purse += q.Credits; PayLevy(w, who.HouseId, q.Levy);
+        who.Purse += q.Credits; PayLevy(w, who.HouseId, (long)q.Levy * Money.PerUnit);
         co.Holders[key] = co.HeldBy(key) - n; if (co.Holders[key] <= 0) co.Holders.Remove(key);
         co.Holders[Company.Public] = co.HeldBy(Company.Public) + n; co.Flow -= n;
-        w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n; Count(w, PrivateSoldKey, n);
+        w.WorldCounters[SharesTradedCounter] = w.Counter(SharesTradedCounter) + n; Count(w, PrivateSoldKey, n); NoteFloat(w, co, $"{who.Name} sold {SharesSaid(n)} of {Pronoun.His(who)} own to the float.");
         Recontrol(w, co);
         return true;
     }

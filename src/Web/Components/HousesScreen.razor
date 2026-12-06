@@ -294,7 +294,7 @@
                     else
                     {
                         var noPress = Deal(DealingsCommand.Press, did).Refusal(G.Ctx); var noForgive = Deal(DealingsCommand.Forgive, did).Refusal(G.Ctx);
-                        <Row Name="@($"It owes you {Money.Show(myLoan.Owed)}")" SubText="Forgive the debt, or press for it" Class="hu-deal" data-dealing="loan">
+                        <Row Name="@($"It owes you {Money.Exact(DealingsSystem.OwedExact(myLoan))}")" SubText="Forgive the debt, or press for it" Class="hu-deal" data-dealing="loan">
                             <Picture><span class="ui-medal hu-medal lit"><Icon Name="treasury_pool" Tone="brass" Size="22" /></span></Picture>
                             <Action>@Menu("debt", "The debt", "treasury_pool", "What to do about what it owes you", new List<Offer> { new("Forgive the debt", "", noForgive, ForgiveSays(myLoan), () => G.Execute(Deal(DealingsCommand.Forgive, did)), "data-forgive", did), new("Press for it", "", noPress, PressSays, () => G.Execute(Deal(DealingsCommand.Press, did)), "data-press", did) })</Action>
                         </Row>
@@ -358,7 +358,7 @@
                     </table>
                     @if (sel.Length > 0)
                     {
-                        string gid = sel; int lot = _lot, term = _term; var gname = goods.First(g => g.Id == sel).Name; int li = Math.Max(0, Array.IndexOf(HouseTradeSystem.Lots, lot));
+                        string gid = sel; int lot = _lot, term = _term; var gname = goods.First(g => g.Id == sel).Name;
                         var buy = Trade(HouseTradeCommand.Buy, did, gid, lot); var sell = Trade(HouseTradeCommand.Sell, did, gid, lot); var bq = buy.Quote(w); var sq = sell.Quote(w);
                         var dealIn = Trade(HouseTradeCommand.DealBuy, did, gid, lot, term); var dealOut = Trade(HouseTradeCommand.DealSell, did, gid, lot, term); var noIn = dealIn.Refusal(G.Ctx); var noOut = dealOut.Refusal(G.Ctx);
                         int inYear = noIn == null ? HouseTradeSystem.YearCost(tr.DealUnitCredits(w, mine, fh, gid, false), lot) : 0, outYear = noOut == null ? HouseTradeSystem.YearCost(tr.DealUnitCredits(w, mine, fh, gid, true), lot) : 0;
@@ -366,7 +366,8 @@
                            a standing deal either way under the Deal plate, whose menu holds its length *@
                         <div class="ui-orderbar hu-orderbar" data-trade-terms="@did">
                             <span class="hu-ob-nm"><Icon Name="@GoodIcon(gid)" Tone="@GoodTone(gid)" Size="16" />@gname</span>
-                            <Stepper Label="Lot" LabelTip="How many units a purchase or a sale is for, and how many a year a standing deal sends." Value="@li" Min="0" Max="@(HouseTradeSystem.Lots.Length - 1)" Format="@(v => HouseTradeSystem.Lots[v].ToString())" FewerTip="A smaller lot" MoreTip="A larger lot" Class="hu-lot" OnChange="v => _lot = HouseTradeSystem.Lots[v]" />
+                            @* one at a time, five with shift, or typed (round 1, K-21: "a lot of 2 to 4 cannot be chosen") *@
+                            <Stepper Label="Lot" LabelTip="How many units a purchase or a sale is for, and how many a year a standing deal sends. Type a number, or step one at a time." Value="@lot" Min="1" Max="@HouseTradeSystem.LotMost" BigStep="5" Input="true" Live="true" InputLabel="Units in the lot" FewerTip="One fewer" MoreTip="One more" Class="hu-lot" OnChange="v => _lot = v" />
                             <span class="ui-order-sp"></span>
                             <Plate Label="Buy" Small="true" CostIcon="credits" CostText="@(bq.Credits > 0 ? Money.Show(bq.Credits) : "")" data-trade-buy="@gid" Locked="@(bq.Refusal != null)" Disabled="@(bq.Refusal != null)" ShowNeed="false" Need="@(bq.Refusal ?? "")" Tip="@(bq.Refusal ?? tr.BuySays(w, mine, fh, gid, lot))" OnClick="() => G.Execute(buy)" />
                             <Plate Label="Sell" Small="true" CostIcon="credits" CostText="@(sq.Credits > 0 ? Money.Show(sq.Credits) : "")" data-trade-sell="@gid" Locked="@(sq.Refusal != null)" Disabled="@(sq.Refusal != null)" ShowNeed="false" Need="@(sq.Refusal ?? "")" Tip="@(sq.Refusal ?? tr.SellSays(w, mine, fh, gid, lot))" OnClick="() => G.Execute(sell)" />
@@ -527,7 +528,7 @@
         int lean = G.Turn!.Senate.Lean(G.World!, m, h.Id); return lean > 0 ? $"it leans for (+{lean})" : lean < 0 ? $"it leans against (−{-lean})" : "it leans neither way";
     }
     private static string RateSays(House h) => $"The rate it bears follows how short it is: {DealingsSystem.BearsShort} in the hundred while it holds under {Money.Show(DealingsSystem.ShortAt)}, {DealingsSystem.BearsPinched} under {Money.Show(DealingsSystem.PinchedAt)}, {DealingsSystem.BearsInTheRed} in the red. It holds {Money.Held(h.Treasury)}. A low rate is taken as a kindness, a high one as business.";
-    private static string ForgiveSays(HouseLoan l) => $"Let the {Money.Credits(l.Owed)} go. Its head thinks +{DealingsSystem.ForgiveRegard} of you, and the house owes you a favour.";
+    private static string ForgiveSays(HouseLoan l) => $"Let the {DealingsSystem.OwedCredits(l)} go. Its head thinks +{DealingsSystem.ForgiveRegard} of you, and the house owes you a favour.";
     private static string PressSays => $"Say you want your money. Its head thinks −{DealingsSystem.PressRegard} of you. From now on it pays what it has each year; {Counted.Years(DealingsSystem.DefaultYears)} running short of the instalment and it is a default: the rest is written off, its standing falls by {DealingsSystem.DefaultLegitimacy}, and every lender in the Reach charges it more.";
     private static string CallMoneySays => "They pay it into your treasury, and owe you nothing more.";
     private static string CallMatchSays => "Call in its favour for consent to the match: the family looks more kindly on the suit between your house and theirs.";

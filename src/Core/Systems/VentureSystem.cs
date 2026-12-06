@@ -30,18 +30,41 @@ public sealed class VentureSystem
     public int Value(World w, Business b) => _economy.VentureValue(w, b);
     public int Earnings(World w, Business b) => _economy.VentureEarnings(w, b);
     public int Salvage(Business b) => (_ventures.Def(b.Kind)?.Value(b.Level) ?? 0) * Economy.SalvagePct / 100;
-    /// <summary>What the open market pays: four-fifths of value, never less than salvage.</summary>
-    public int MarketPrice(World w, Business b) => Math.Max(Salvage(b), Trading(w, b) * MarketPct / 100);
+    /// <summary>What the open market pays: four-fifths of what it is worth now (<see cref="Trading"/>), never less than its salvage. The
+    /// rule the sale button, its tooltip and its confirmation all say (<see cref="SaleSays"/>).</summary>
+    public int MarketPrice(World w, Business b) => Math.Max(Salvage(b), Trading(w, b) * MarketPctFor(w, b) / 100);
+    /// <summary>The open market's share of the worth for this seller: four-fifths, and a tenth less from a house with a name for bad
+    /// business, as every buyer takes off (a private bid is never under the open market's price, so the bad name falls on both).</summary>
+    public static int MarketPctFor(World w, Business b) => MarketPct - (BadName(w, b.OwnerId) ? BadNameBidPct : 0);
     /// <summary>Years before a buyer pays for what a venture earns and not for what it cost.</summary>
-    public const int Seasoning = 5;
-    /// <summary>What a buyer reckons a venture at (docs/PLAYTHROUGH.md 4): its value, but a venture founded lately has no record, and
-    /// is reckoned at what it cost, rising to its value over its first <see cref="Seasoning"/> years. Without this a venture sold
-    /// the year it was finished for many times its price, and could be founded again at once.</summary>
-    public int Trading(World w, Business b)
+    public const int Seasoning = Economy.Seasoning;
+    /// <summary>What a venture is worth now (docs/PLAYTHROUGH.md 4; round 1, K-05): <see cref="Economy.VentureWorth"/>, the one worth the
+    /// card shows, a buyer bids from and the house's wealth counts. A venture founded lately has no record and is reckoned at what it cost,
+    /// rising to its full worth over its first <see cref="Seasoning"/> years; one going years without a profit is worth the less. Without
+    /// the first a venture sold the year it was finished for many times its price, and could be founded again at once.</summary>
+    public int Trading(World w, Business b) => _economy.VentureWorth(w, b);
+    /// <summary>The one worth, in words, with why it is less than its full worth where it is: what the card's "i", its worth's tooltip and
+    /// the sale's confirmation say.</summary>
+    public string WorthSays(World w, Business b)
     {
-        int value = Value(w, b); if (b.Founded <= 0) return value;
-        int held = w.Turn - b.Founded, book = _ventures.Def(b.Kind)?.Value(b.Level) ?? value;
-        return held >= Seasoning || value <= book ? value : book + (value - book) * Math.Max(0, held) / Seasoning;
+        var def = _ventures.Def(b.Kind); if (def == null) return "";
+        int worth = Trading(w, b), full = Value(w, b), book = def.Value(b.Level), salvage = Salvage(b), earns = Earnings(w, b), held = w.Turn - b.Founded;
+        var says = new List<string> { full > salvage ? $"Its full worth is six years of what it earns at this year's prices: 6 × {Money.Show(earns)} is {Money.Show(full)}." : $"Its full worth is its salvage, half what it cost: {Money.Show(salvage)}, for six years of what it earns ({Money.Show(Math.Max(0, earns) * Economy.EarningsMultiple)}) are less." };
+        if (b.Founded > 0 && held < Seasoning && full > book)
+            says.Add($"It was founded in year {b.Founded} and has no record yet: it is reckoned at what it cost, {Money.Show(book)}, rising to its full worth over {Counted.Years(Seasoning)}, so {Money.Show(book + (full - book) * Math.Max(0, held) / Seasoning)} now.");
+        if (b.LosingYears > 0 && full > salvage)
+            says.Add($"It has gone {Counted.Years(b.LosingYears)} of {FailsAfter} without a profit, and is wound up at {FailsAfter}: a buyer takes off a {(FailsAfter == 3 ? "third" : "share")} of what it is worth above its salvage for each.");
+        says.Add($"It is worth {Money.Show(worth)}.");
+        return string.Join(" ", says);
+    }
+    /// <summary>What the open market pays and why, in words: four-fifths of its worth, or its salvage if that is more.</summary>
+    public string SaleSays(World w, Business b)
+    {
+        int worth = Trading(w, b), salvage = Salvage(b), price = MarketPrice(w, b), pct = MarketPctFor(w, b);
+        string share = pct == MarketPct ? "four-fifths of its worth" : $"{pct} in the hundred of its worth, a tenth less, as the house has a name for bad business";
+        return price > worth * pct / 100
+            ? $"The open market pays its salvage, half what it cost: {Money.Show(price)}, for {share} ({Money.Show(worth * pct / 100)} of {Money.Show(worth)}) is less. The caravaneers break it up."
+            : $"The open market pays {share}: {Money.Show(price)} of {Money.Show(worth)}{(salvage > 0 ? $", and never less than its salvage, {Money.Show(salvage)}" : "")}. The caravaneers break it up.";
     }
 
     private static int Regard(World w, House from, House to)
@@ -66,7 +89,7 @@ public sealed class VentureSystem
         int regard = Regard(w, buyer, seller); pct += regard >= 20 ? 5 : regard <= -20 ? -10 : 0;
         if (BadName(w, seller.Id)) pct -= BadNameBidPct;   // a house known for bad business is known to have to sell
         if (Wealth.TierIndex(Wealth.TierFor(w, buyerId)) >= 3) pct += 5;
-        int bid = Trading(w, b) * pct / 100;
+        int bid = Math.Max(MarketPrice(w, b), Trading(w, b) * pct / 100);   // never less than the open market pays: a private bid under it was no bid (K-05)
         return bid > 0 && buyer.Treasury.Credits >= bid + Reserve ? bid : 0;
     }
 
@@ -526,7 +549,8 @@ public sealed class VentureSystem
         {
             if (w.Turn - b.Founded < 1) continue;   // its first year is not judged
             w.WorldCounters[VentureYearsCounter] = w.Counter(VentureYearsCounter) + 1;
-            if (Earnings(w, b) > 0) { b.LosingYears = 0; continue; }
+            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn;   // the record the card shows beside this year's earnings (K-05)
+            if (earned > 0) { b.LosingYears = 0; continue; }
             b.LosingYears++; w.WorldCounters[LossYearsCounter] = w.Counter(LossYearsCounter) + 1;
             if (b.LosingYears < FailsAfter) { if (b.LosingYears == FailsAfter - 1) { if (b.OwnerId == mine) w.WorldFlags.Add(FailingFlag); else OthersAct(w, b, mine); } continue; }
             Fail(w, b, mine);
@@ -535,7 +559,8 @@ public sealed class VentureSystem
         foreach (var b in w.Businesses.Values.Where(b => b.CompanyId.Length > 0 && w.Company(b.CompanyId) != null && _ventures.Def(b.Kind) != null).OrderBy(b => b.Id, StringComparer.Ordinal).ToList())
         {
             if (w.Turn - b.Founded < 1) continue;
-            if (Earnings(w, b) > 0) { b.LosingYears = 0; continue; }
+            int earned = Earnings(w, b); b.LastEarned = earned; b.LastJudged = w.Turn;   // the record the card shows beside this year's earnings (K-05)
+            if (earned > 0) { b.LosingYears = 0; continue; }
             b.LosingYears++; if (b.LosingYears < FailsAfter) continue;
             var co = w.Company(b.CompanyId)!; int cost = PropCost(w, b);
             if (co.Cash >= cost + CompanyCarryReserve) { co.Cash -= cost; b.LosingYears = 0; Bump(w, CompanyCarriedCounter); continue; }

@@ -478,3 +478,45 @@ public sealed class SellAtMarketEffect : IEffect
     }
 }
 
+/// <summary>Sell part of the house's own ventures to a buyer outside the Reach's houses (docs/PERSONA_PLAYTEST.md, round 1, K-15: "'a sum
+/// for a third of the house's ventures'; the take option shows only credits and clout"): one in <c>of</c> of them, rounded up, the least
+/// worth first, paid <c>pct</c> in the hundred of what each is worth on the Exchange (<see cref="Systems.Economy.VentureWorth"/>, the worth
+/// the card shows). A venture inside a company is the company's and is not sold. What passes and for what is said under the choice.
+/// JSON: { "type": "sellVentures", "role": "self", "of": 3, "pct": 125 }.</summary>
+public sealed class SellVenturesEffect : IEffect
+{
+    public string Role { get; } public int Of { get; } public int Pct { get; }
+    public SellVenturesEffect(string role, int of, int pct) { Role = role; Of = Math.Max(1, of); Pct = Math.Max(0, pct); }
+    /// <summary>The ventures that would pass, each with its worth, in the books' hundreds.</summary>
+    public IReadOnlyList<(Business Venture, int Worth)> Plan(EvalContext ctx)
+    {
+        var c = ctx.Actor(Role); var house = c == null ? null : ctx.World.House(c.HouseId); if (house == null || ctx.Content == null) return Array.Empty<(Business, int)>();
+        var eco = new Systems.Economy(ctx.Content.Holdings, ctx.Content.Businesses, ctx.Content.Policies);
+        var own = ctx.World.Businesses.Values.Where(b => b.OwnerId == house.Id && b.CompanyId.Length == 0)
+            .Select(b => (Venture: b, Worth: eco.VentureWorth(ctx.World, b))).OrderBy(x => x.Worth).ThenBy(x => x.Venture.Id, StringComparer.Ordinal).ToList();
+        return own.Take((own.Count + Of - 1) / Of).ToList();
+    }
+    /// <summary>What the buyer pays, in the books' hundreds.</summary>
+    public int Price(EvalContext ctx) => Plan(ctx).Sum(x => x.Worth) * Pct / 100;
+    /// <summary>"the Ore Refinery at Veyra and the Commodity Warehouse at Tarn pass to the buyer, worth 3,200 on the Exchange".</summary>
+    public string Says(EvalContext ctx)
+    {
+        var plan = Plan(ctx); if (plan.Count == 0) return "no venture of the house's own to sell";
+        var names = plan.Select(x => $"the {x.Venture.Name}{(ctx.World.Galaxy?.System(x.Venture.SystemId) is { } s ? " at " + s.Name : "")}").ToList();
+        string list = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+        return $"{list} {(plan.Count == 1 ? "passes" : "pass")} to the buyer, worth {Money.Show(plan.Sum(x => x.Worth))} on the Exchange";
+    }
+    public void Apply(EvalContext ctx)
+    {
+        var c = ctx.Actor(Role); var house = c == null ? null : ctx.World.House(c.HouseId); if (house == null) return;
+        var plan = Plan(ctx); if (plan.Count == 0) return;
+        int price = plan.Sum(x => x.Worth) * Pct / 100;
+        foreach (var (b, _) in plan)
+        {
+            ctx.World.Businesses.Remove(b.Id);
+            foreach (var o in ctx.World.Offers.Where(o => o.BusinessId == b.Id).ToList()) ctx.World.Offers.Remove(o);
+        }
+        house.Treasury.Credits += price;
+    }
+}
+
