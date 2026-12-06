@@ -91,6 +91,7 @@ public class EconomyDepthTests
         var w = Reach(); var cat = Catalog(); var v = Ventures();
         Assert.Equal("no belt", new StakeClaimCommand("self", "tessaly", cat, v).Refusal(Ctx(w)));
         Assert.Equal("too far from your holdings", new StakeClaimCommand("self", "far", cat, v).Refusal(Ctx(w)));
+        w.House("vega")!.Treasury.Credits = new StakeClaimCommand("self", "ember", cat, v).Cost(w).Credits + 24;   // a rich belt's stake is five years of what it brings up (docs/BUILDINGS.md, "Belt claims")
         Assert.True(new CommandExecutor().TryExecute(new StakeClaimCommand("self", "ember", cat, v), Ctx(w)));   // next door
         var claim = w.Holding("claim_vega_ember")!;
         Assert.True(claim.IsClaim); Assert.False(claim.IsPlanet); Assert.Equal("vega", claim.OwnerId);
@@ -292,6 +293,7 @@ public class EconomyDepthTests
         Assert.Equal(1, w.Counter("wealth_rank")); Assert.True(w.HasFlag("richest:vega"));
         Assert.Equal("comfortable", Wealth.Tier(vega.Wealth));
         new CommandExecutor().TryExecute(new TakeLoanCommand("self", v), Ctx(w));
+        vega.Treasury.Credits += new StakeClaimCommand("self", "ember", cat, v).Cost(w).Credits;   // a rich belt's stake (docs/BUILDINGS.md, "Belt claims")
         new CommandExecutor().TryExecute(new StakeClaimCommand("self", "ember", cat, v), Ctx(w));
         eco.Reckon(w);
         Assert.True(w.HasFlag("in_debt")); Assert.True(w.HasFlag("claim_holder"));

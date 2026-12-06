@@ -157,6 +157,8 @@ public sealed class MarketSystem
         if (w.Market == null || w.Market.Goods.Count == 0) { Seed(w); }
         var m = Of(w, _trade.Market); var rules = _trade.Market.Rules; var ledgers = Ledgers(w); int wars = WarsOf(w); var mine = w.Protagonist?.HouseId;
         foreach (var f in w.WorldFlags.Where(f => f.StartsWith("price_spike") || f.StartsWith("price_slump")).ToList()) w.WorldFlags.Remove(f);
+        // what the Reach traded on its exchanges this year, for a listed exchange's fee (GreatWorks)
+        w.WorldCounters[GreatWorks.TradedKey] = (int)Math.Round(_trade.Market.Goods.Sum(d => (m.Goods[d.Id].Bought + m.Goods[d.Id].Sold) * m.Goods[d.Id].Price));
         foreach (var d in _trade.Market.Goods)
         {
             var g = m.Goods[d.Id]; var (produced, needed) = ledgers[d.Id];
@@ -339,7 +341,7 @@ public sealed class MarketSystem
     public static bool HasMarket(World w, string houseId, HoldingCatalog holdings) =>
         (holdings.ExchangeBuildings.Count > 0 && w.HoldingsOf(houseId).Any(h => h.Buildings.Any(b => holdings.ExchangeBuildings.Contains(b)))) || RegionSystem.CapitalHolder(w)?.Id == houseId;
 
-    private static double Spread(World w, string houseId, TradeRules t) => (HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct) / 100.0;
+    private static double Spread(World w, string houseId, TradeRules t) => SpreadPct(w, t, houseId) / 100.0;
     private static double Tariff(World w, string houseId, TradeRules t) =>
         t.Policies.IsEmpty ? 1 : Math.Max(0.1, 1 + (PolicySystem.ReachModifierFor(w, t.Policies, "market_price_pct", houseId)   // the law of the Reach, and its edicts, fall only on the houses of the Reach (docs/BREAKAWAY.md, docs/EDICTS.md)
             + PolicySystem.Modifier(w, t.Policies, houseId, "market_price_pct")) / 100.0);
@@ -361,7 +363,9 @@ public sealed class MarketSystem
     /// the Exchange's words.</summary>
     public static int TariffPct(World w, TradeRules t, string houseId) => (int)Math.Round((Tariff(w, houseId, t) - 1) * 100);
     /// <summary>The spread the house trades at, in the hundred: its own market's, or the caravaneers'.</summary>
-    public static int SpreadPct(World w, TradeRules t, string houseId) => HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct;
+    public static int SpreadPct(World w, TradeRules t, string houseId) => Narrowed(w, houseId, HasMarket(w, houseId, t.Holdings) ? t.Market.Rules.SpreadPct : t.Market.Rules.CaravanSpreadPct);
+    /// <summary>A trade hub of the house's narrows its spread (<see cref="GreatWorks"/>), never below the least.</summary>
+    private static int Narrowed(World w, string houseId, int pct) => GreatWorks.SpreadCut(w, houseId) is > 0 and var cut ? Math.Max(Math.Min(pct, GreatWorks.LeastSpread), pct - cut) : pct;
     public static double SellPrice(World w, TradeRules t, string houseId, string good) =>
         t.Market.Good(good) is { } d ? EdictSystem.Capped(w, d, Of(w, t.Market).Goods[d.Id].Price) * (1 - Spread(w, houseId, t) / 2) : 0;
 

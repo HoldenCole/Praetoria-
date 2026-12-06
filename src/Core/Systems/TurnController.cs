@@ -213,7 +213,7 @@ public sealed class TurnController
         if (world.Counter(CourtshipSystem.OpenedCounter) == 0) { CourtshipSystem.Sync(world, announce: false); world.WorldCounters[CourtshipSystem.OpenedCounter] = 1; }
         _honors = new HonorSystem(content.Honors);
         _dealings = new DealingsSystem(_economy, _senate, content.Motions);
-        _houseTrade = new HouseTradeSystem(content.Trade, _economy, _fleets);
+        _houseTrade = new HouseTradeSystem(content.Trade, _economy, _fleets); _npcAi.HouseTrade = _houseTrade;
         _greatCrisis = new GreatCrisisSystem(content.GreatCrisis, _fleets); _greatCrisis.Polities = _polities;
         _briefingBudget = briefingBudget;
         Executor.Executed += (command, _) => AfterAct(command);
@@ -263,7 +263,8 @@ public sealed class TurnController
         CaesarSystem.Open(World);   // once, at the start of the first year in the Reach: the same moment in an unbroken run and a resumed one
         LadderSystem.Handover(World);   // a head who died after the year's business was drawn: the seat's year is the new head's
         foreach (var pools in World.Pools.Values) pools.Regenerate();
-        AnnalsSystem.Close(World, _content, _economy, h => _senate.Weight(World, h));   // the year that ended, into the books for the charts, before anything of this one is reckoned (docs/ECONOMY_MARKET.md, "Over time") — RNG-free
+        AnnalsSystem.Close(World, _content, _economy, h => _senate.Weight(World, h));   // the year that ended, into the books for the charts, before anything of this one is reckoned (docs/ECONOMY_MARKET.md, "Over time"), RNG-free
+        GreatWorks.Year(World, _content.Holdings); Commands.SendVoyageCommand.Return(World, _content.Nations);   // what the houses' works do this year: a hub's spread, an academy's admirals, a bank failing in a crash (docs/BUILDINGS.md), RNG-free
         using (Perf.Time("begin:_economy.Accrue")) { _economy?.Accrue(World); }     // RNG-free, so determinism is preserved (GDD §17)
         AnnalsSystem.Booked(World, _economy);   // and what the turn booked to the player's house, by source
         SystemWorks.Tick(World, _content.Holdings);

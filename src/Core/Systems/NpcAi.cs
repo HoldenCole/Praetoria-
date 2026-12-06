@@ -34,6 +34,9 @@ public sealed class NpcAi
     public VentureSystem? VentureTrade { get; init; }
     /// <summary>The Exchange, when the age has one: stewards incorporate, float, invest and sell paper by temperament (docs/ECONOMY_MARKET.md stage C).</summary>
     public CompanySystem? Exchange { get; init; }
+    /// <summary>Trade between the houses: what a house keeps and would spare, so a maker selling into a dear market leaves the houses that
+    /// need the good something to buy (set by the turn once both exist).</summary>
+    public HouseTradeSystem? HouseTrade { get; set; }
     /// <summary>The three orders: stewards buy a seat, take clients and canvass (docs/REPUBLIC.md stage 3).</summary>
     public OrderSystem? Orders { get; init; }
     /// <summary>The holdings catalog, for a company's steward founding a venture (set by the turn controller).</summary>
@@ -780,6 +783,69 @@ public sealed class NpcAi
         if (n2 >= 1) executor.TryExecute(new BuySharesCommand(steward.Id, pick.Id, n2, cs), ctx);
     }
 
+    // ---- houses on the player's scale (docs/WEALTH.md, "Houses on the player's scale"; docs/ECONOMY_MARKET.md, "Rival producers")
+    /// <summary>A house with this many hundreds in hand buys ventures more often, and founds more of them.</summary>
+    public const int RichSaves = 300;
+    /// <summary>How many ventures a house will hold of its own founding: three, and one more for every <see cref="WorthPerVenture"/> of
+    /// its worth, up to <see cref="MostVentures"/>.</summary>
+    public const int WorthPerVenture = 150, MostVentures = 8;
+    public static int VentureCap(House h) => Math.Clamp(3 + Math.Max(0, h.Wealth) / WorthPerVenture, 3, MostVentures);
+    /// <summary>A price this far over the usual (in the hundred) is a good to sell into; a house that holds this share of all there is of a good
+    /// another is cornering buys this share of the merchants' stock against it.</summary>
+    public const int DearPct = 130, ResistBuyPct = 20, DearLot = 8, ResistToldYears = 5;
+    /// <summary>The year a house last bought against the player's corner of a good, and the year the player was last told of it.</summary>
+    public static string ResistedYearKey(string good) => "corner_resisted_year:" + good;
+    public static string ResistedToldKey(string good) => "corner_resisted_told:" + good;
+    public const string ResistedKey = "corner_resisted";
+
+    /// <summary>A rival producer (docs/ECONOMY_MARKET.md, "Rival producers"): it sells into a dear market what it holds past a year's need;
+    /// it buys against the player's corner where it has the coin, and the player hears of it; and a house that wants a loan for a build, a
+    /// war or a dowry borrows it of the richest house that will lend (<see cref="Borrowing"/>).</summary>
+    public void Rivalry(House house, Character steward, int net, CommandExecutor executor, CommandContext ctx)
+    {
+        var world = ctx.World; var market = Trade.Market; string? player = world.Protagonist?.HouseId;
+        if (!market.IsEmpty && world.Market != null)
+            foreach (var d in market.Goods.Where(d => d.Id != Resource.Manpower).OrderBy(d => d.Id, StringComparer.Ordinal))
+            {
+                var g = world.Market.Good(d.Id); if (g == null) continue;
+                // a dear market: a house that makes more of a good than it burns sells into it what the year brings up past what it burns,
+                // up to half of what it would spare another house, and keeps the rest for the houses that need it (HouseTradeSystem.Spare)
+                int held = house.Treasury.Get(d.Id), keep = d.Id == Resource.Helium3 ? FleetSystem.FuelBillFor(world, house.Id, _fuelHullsPerUnit) * 2 + 4 : 6;
+                var (made, burn) = HouseTrade?.Flow(world, house, d.Id) ?? (held, 0);
+                int sell = Math.Min(Math.Min(DearLot, made - burn), (HouseTrade?.Spare(world, house, d.Id) ?? Math.Max(0, held - keep)) / 2);   // no more than the year brings up past what it burns
+                if (g.Price >= d.Base * DearPct / 100.0 && made > burn && sell >= 2 && d.Sell) { executor.TryExecute(new SellGoodCommand(steward.Id, d.Id, sell, Trade), ctx); continue; }
+                // the player is cornering it: a house with coin buys a share of the merchants' stock against the corner
+                // only a corner the player has made (CornerSystem: half of all there is), not a store that has grown past a third; one house a
+                // year a good, and the player hears of it once in a while, not every year (quiet by default)
+                if (player == null || house.Treasury.Credits < RichSaves / 3 || !d.Buy) continue;
+                if (!g.Cornered || g.CornerHouse != player || g.Stock < 4 || world.Counter(ResistedYearKey(d.Id)) == world.Turn) continue;
+                var standing = CornerSystem.Standing(world, market, d.Id);
+                if (standing.Top is not { } top || top.HouseId != player) continue;
+                uint rh = 2166136261; foreach (var ch in house.Id + ":resist:" + d.Id + ":" + world.Turn) rh = (rh ^ ch) * 16777619;
+                if (rh % 3 != 0) continue;
+                int lot = Math.Max(2, (int)(g.Stock * ResistBuyPct / 100));
+                var buy = new BuyGoodCommand(steward.Id, d.Id, lot, Trade);
+                if (buy.Refusal(ctx) == null && buy.Cost(world) <= house.Treasury.Credits / 3 && executor.TryExecute(buy, ctx))
+                {
+                    world.WorldCounters[ResistedKey] = world.Counter(ResistedKey) + 1; world.WorldCounters[ResistedYearKey(d.Id)] = world.Turn;
+                    if (world.Counter(ResistedToldKey(d.Id)) == 0 || world.Counter(ResistedToldKey(d.Id)) <= world.Turn - ResistToldYears)
+                    {
+                        world.WorldCounters[ResistedToldKey(d.Id)] = world.Turn;
+                        world.Tell("warn", $"{house.Name} buys {lot} {d.Name.ToLowerInvariant()} against your corner: you hold {top.SharePct}% of all there is, and what the merchants had is now in its stores.", "exchange:goods:" + d.Id);
+                    }
+                }
+            }
+        // borrowing for what outruns its coin, of the richest house that will lend and can wait for it
+        if (house.Debt == 0 && DealingsSystem.LoanOwedBy(world, house.Id) == null && Borrowing.Want(world, house) is { } want)
+        {
+            int rate = DealingsSystem.Bears(house);
+            var lender = TheHouses.Of(world).Where(o => o.Id != house.Id && o.Id != player && o.Treasury.Credits >= want.Amount + Borrowing.LenderKeeps && !world.AtWar(o.Id, house.Id))
+                .OrderByDescending(o => o.Treasury.Credits).ThenBy(o => o.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (lender != null && net > 0 && Lending.Owed(world, want.Amount, rate, lender.Id, house.Id) <= DealingsSystem.LoanIncomeYears * Math.Max(net, 1) * 3)
+                DealingsSystem.Make(world, lender, house, want.Amount, rate);
+        }
+    }
+
     private void Venture(House house, Character steward, HoldingCatalog catalog, CommandExecutor executor, CommandContext ctx)
     {
         var world = ctx.World; var f = _ventures.Finance; var galaxy = world.Galaxy; var eco = new Economy(catalog, _ventures);
@@ -804,12 +870,14 @@ public sealed class NpcAi
             executor.TryExecute(new SellGoodCommand(steward.Id, res, Math.Min(6, surplus), Trade), ctx);
         }
         // a rich house buys what pays (docs/ECONOMY_MARKET.md stage B): about one year in ten, by a hash, the venture it most wants
-        // at its owner's asking price — what works its own world first, a distressed seller's before a comfortable one's
+        // at its owner's asking price (what works its own world first, a distressed seller's before a comfortable one's); a house with
+        // coin piling up, one year in three (docs/WEALTH.md, "Houses on the player's scale")
         if (VentureTrade != null && house.Treasury.Credits >= 120)
         {
             uint bh = 2166136261; foreach (var ch in house.Id + ":buy:" + world.Turn) bh = (bh ^ ch) * 16777619;
-            if (bh % 10 == 0 && VentureTrade.Target(world, house.Id) is { } wanted) executor.TryExecute(new BuyVentureCommand(steward.Id, wanted.Id, VentureTrade), ctx);
+            if (bh % (house.Treasury.Credits >= RichSaves ? 3u : 10u) == 0 && VentureTrade.Target(world, house.Id) is { } wanted) executor.TryExecute(new BuyVentureCommand(steward.Id, wanted.Id, VentureTrade), ctx);
         }
+        Rivalry(house, steward, net, executor, ctx);
         // a poor house with two ventures or more sells the one that pays least to whoever will give most for it
         if (VentureTrade != null && house.Treasury.Credits < 10 && house.Treasury.Credits >= -10 && world.BusinessesOf(house.Id).Count(b => b.CompanyId.Length == 0) >= 2)
         {
@@ -838,7 +906,7 @@ public sealed class NpcAi
                 if (executor.TryExecute(new StakeClaimCommand(steward.Id, sys.Id, catalog, _ventures), ctx)) break;
         if (_ventures.IsEmpty) return;
         var mine = world.BusinessesOf(house.Id).ToList();
-        if (mine.Count < 3)
+        if (mine.Count < VentureCap(house))
         {
             // every kind in every system it can afford, ranked by what it would clear in credits a turn; nothing that would lose coin
             var own = world.HoldingsOf(house.Id).Select(h => h.SystemId).Where(s => s.Length > 0).Distinct().ToHashSet();

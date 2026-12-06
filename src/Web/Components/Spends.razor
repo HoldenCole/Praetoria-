@@ -1,0 +1,42 @@
+@inject GameClient G
+@using Praetoria.Core.Presentation
+@* What a full treasury and a store of clout can buy (docs/WEALTH.md, "What clout buys"; docs/MILITARY.md, "Expeditions"): goodwill
+   bought with clout (a house's favour, the estates' backing, a governor's loyalty, the praetors' ear), each once a year with its price
+   and what it does; and an expedition beyond the Reach at peace. The great works (a house bank, a listed exchange, a trade hub, a fortress,
+   a fleet academy, a muster ground) are in the build lists, with what each pays back. Under the House window's Ledger. *@
+@{
+    var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!;
+    var others = TheHouses.Of(w).Where(h => h.Id != house.Id).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
+    var worlds = w.HoldingsOf(house.Id).Where(h => h.GovernorId.Length > 0 && h.GovernorId != pid).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
+    if (_house.Length == 0 || others.All(h => h.Id != _house)) _house = others.FirstOrDefault()?.Id ?? "";
+    if (_world.Length == 0 || worlds.All(h => h.Id != _world)) _world = worlds.FirstOrDefault()?.Id ?? "";
+}
+<div class="hs-spends" data-spends>
+    <Section Title="What clout buys" Count="@house.Treasury.Influence.ToString()" Info="Clout is the house's political capital in store. Each of these may be bought once a year.">
+        @foreach (var kind in SpendCloutCommand.Kinds)
+        {
+            string k = kind; string target = k == SpendCloutCommand.Favour ? _house : k == SpendCloutCommand.Governor ? _world : "";
+            var cmd = new SpendCloutCommand(pid, k, target, c.Policies); var no = cmd.Refusal(G.Ctx);
+            <Row Name="@Cap(SpendCloutCommand.Name(k))" SubText="@SpendCloutCommand.Effect(k)" Class="hs-spend" data-clout-spend="@k">
+                <Picture><span class="ui-medal hs-medal"><Icon Name="laurels" Tone="brass" Size="20" /></span></Picture>
+                <Action>
+                    @if (k == SpendCloutCommand.Favour && others.Count > 0) { <Select Options="@others.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_house" Pick="favour-house" Tip="The house whose head is to owe you" OnChange="v => _house = v" /> }
+                    @if (k == SpendCloutCommand.Governor && worlds.Count > 0) { <Select Options="@worlds.Select(h => new Select.Option(h.Id, h.Name)).ToList()" Value="@_world" Pick="governor-world" Tip="The world whose governor is to be won" OnChange="v => _world = v" /> }
+                    <Plate Label="Spend" Small="true" CostIcon="influence" CostText="@SpendCloutCommand.Price(k).ToString()" Locked="@(no != null)" Disabled="@(no != null)" ShowNeed="true" Need="@(no ?? "")" Tip="@($"[laurels] {Cap(SpendCloutCommand.Name(k))}\n{SpendCloutCommand.Price(k)} clout: {SpendCloutCommand.Effect(k)}.")" OnClick="() => G.Execute(cmd)" />
+                </Action>
+            </Row>
+        }
+    </Section>
+    @{ var voyage = new SendVoyageCommand(pid); var noVoyage = voyage.Refusal(G.Ctx); int away = SendVoyageCommand.Away(w, house.Id); }
+    <Section Title="An expedition beyond the Reach" Info="@($"Ships fitted out and sent past the marches for a year, at peace. They come home with a find ({SendVoyageCommand.FindExotics} exotics and {SendVoyageCommand.FindRareEarths} rare earths) about {SendVoyageCommand.FindPct} times in the hundred, a nation's goodwill about {SendVoyageCommand.ClientPct}, and otherwise charts and a little glory.")">
+        <Row Name="Send an expedition" SubText="@(away > w.Turn ? $"One is away: it comes home in year {away}." : $"{Money.Credits(SendVoyageCommand.Credits)} and {SendVoyageCommand.Fuel} helium-3; home as the next year opens")" Class="hs-spend" data-voyage="@(away > w.Turn ? "away" : "home")">
+            <Picture><span class="ui-medal hs-medal"><Icon Name="spaceship" Tone="brass" Size="20" /></span></Picture>
+            <Action><Plate Label="Send it" Small="true" CostIcon="credits" CostText="@Money.Show(SendVoyageCommand.Credits)" Locked="@(noVoyage != null)" Disabled="@(noVoyage != null)" ShowNeed="true" Need="@(noVoyage ?? "")" Tip="Send an expedition beyond the Reach for a year" OnClick="() => G.Execute(voyage)" /></Action>
+        </Row>
+    </Section>
+    <p class="hs-note">The great works for a full treasury (a house bank, a listed exchange at the capital, a trade hub, a fortress, a fleet academy, a muster ground) are in each world's build list and its system's panel, with what each pays back.</p>
+</div>
+@code {
+    private string _house = "", _world = "";
+    private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+}

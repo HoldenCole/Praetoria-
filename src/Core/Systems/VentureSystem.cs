@@ -20,6 +20,8 @@ namespace Praetoria.Core.Systems;
 public sealed class VentureSystem
 {
     public const int MarketPct = 80, BidPct = 85, HolderPremium = 25, AskPct = 130, DistressAskPct = 95, OwnWorldAsk = 30, LastVentureAsk = 40, Reserve = 15, OfferPct = 90;
+    /// <summary>A fair asking price, in years of what the venture would earn the buyer (a seller short of coin asks the least).</summary>
+    public const int FairLeastYears = 6, FairMostYears = 10;
     public const string OfferedFlag = "venture_offered", SoldCounter = "ventures_sold", BoughtFlag = "venture_bought", RefusedFirstFlag = "first_refusal_taken";
 
     private readonly Economy _economy; private readonly BusinessCatalog _ventures;
@@ -90,6 +92,10 @@ public sealed class VentureSystem
         if (!w.HoldingsOf(seller.Id).Any(h => h.IsPlanet) && w.BusinessesOf(seller.Id).Count() == 1) pct += LastVentureAsk;   // it is all they have
         if (regard >= 30) pct -= 10;
         int asked = Math.Max(Salvage(b), Trading(w, b) * pct / 100);
+        // a fair sale pays back in six to ten years of what it would earn the buyer; a seller short of coin takes six, a bargain to watch
+        // for (docs/ECONOMY_MARKET.md, "Ventures for sale"); never under what its yards and plant would fetch broken up
+        if (EarningsFor(w, b, buyerId) is > 0 and var earn)
+            asked = Math.Max(Salvage(b), Distressed(seller) ? Math.Min(asked, FairLeastYears * earn) : Math.Clamp(asked, FairLeastYears * earn, FairMostYears * earn));
         // an offer made this year and answered: the answer is their price for the rest of the year
         if (w.Counter(CounterUntilKey(b.Id, buyerId)) > w.Turn && w.Counter(CounterKey(b.Id, buyerId)) is > 0 and var last) asked = Math.Min(asked, last);
         return (asked, null);

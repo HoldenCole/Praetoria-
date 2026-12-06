@@ -1206,7 +1206,8 @@
    },
    "unrest": -1,
    "legitimacy": 2,
-   "description": "A seat fit to govern from: audience halls, archives, a guard. The world knows where its master lives."
+   "description": "A seat fit to govern from: audience halls, archives, a guard. The world knows where its master lives.",
+   "loyalty": 20
   },
   {
    "id": "forum",
@@ -1237,7 +1238,8 @@
     "influence": 1
    },
    "prosperity": 3,
-   "description": "A square where the world does its business and its talking, with the house's name over the colonnade."
+   "description": "A square where the world does its business and its talking, with the house's name over the colonnade.",
+   "seats": 1
   },
   {
    "id": "academy",
@@ -2531,7 +2533,192 @@
    },
    "prosperity": 3,
    "defense": 0.4,
-   "description": "The hill the Senate sits on, walled, paved and garrisoned as the capital of the Reach should be. There is one, and it stands in that capital."
+   "description": "The hill the Senate sits on, walled, paved and garrisoned as the capital of the Reach should be. There is one, and it stands in that capital.",
+   "seats": 2
+  },
+  {
+   "id": "house_bank",
+   "name": "House Bank",
+   "category": "civil",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "house",
+   "megastructure": true,
+   "minTitleRank": 2,
+   "cost": {
+    "credits": 160,
+    "materials": 30
+   },
+   "buildTurns": 4,
+   "upkeep": {
+    "credits": 2
+   },
+   "effect": "house_bank",
+   "amount": 15,
+   "prosperity": 2,
+   "description": "A counting house with vaults under it, lending the house's coin to the houses of the Reach at interest. The more houses are short of coin, the more it lends. In a crash its borrowers may default."
+  },
+  {
+   "id": "listed_exchange",
+   "name": "The Listed Exchange",
+   "category": "civil",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "galaxy",
+   "megastructure": true,
+   "minTitleRank": 2,
+   "cost": {
+    "credits": 300,
+    "materials": 60
+   },
+   "buildTurns": 4,
+   "upkeep": {
+    "credits": 3
+   },
+   "effect": "listed_exchange",
+   "amount": 15,
+   "prosperity": 4,
+   "description": "The Reach's own exchange, at the capital, with the house's name over its doors. Every good traded on the exchanges of the Reach pays it a fee."
+  },
+  {
+   "id": "trade_hub",
+   "name": "Trade Hub",
+   "category": "orbital",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "system",
+   "megastructure": true,
+   "minTitleRank": 1,
+   "cost": {
+    "credits": 110,
+    "materials": 40
+   },
+   "buildTurns": 4,
+   "upkeep": {
+    "credits": 2
+   },
+   "effect": "trade_hub",
+   "amount": 3,
+   "prosperity": 3,
+   "description": "Docks, bonded sheds and brokers where the lanes meet. The house's orders go through its own brokers at a narrower spread, and every lane into the system brings trade."
+  },
+  {
+   "id": "muster_ground",
+   "name": "Muster Ground",
+   "category": "military",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "system",
+   "cost": {
+    "credits": 12,
+    "materials": 10
+   },
+   "buildTurns": 1,
+   "upkeep": {
+    "credits": 1
+   },
+   "effect": "muster",
+   "amount": 10,
+   "description": "Barracks, drill yards and a recruiting office. The house's worlds may muster more men before the rest go unmustered, and the men past the cap can still be hired out."
+  },
+  {
+   "id": "fortress",
+   "name": "Fortress",
+   "category": "military",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "system",
+   "megastructure": true,
+   "cost": {
+    "credits": 100,
+    "materials": 60,
+    "manpower": 6
+   },
+   "buildTurns": 4,
+   "upkeep": {
+    "credits": 2
+   },
+   "defense": 2,
+   "effect": "fortress",
+   "amount": 100,
+   "unrest": -1,
+   "description": "Walls in depth round the world's cities, and batteries on its heights. A siege of it is long, and a storm is thrown back far more often."
+  },
+  {
+   "id": "fleet_academy",
+   "name": "Fleet Academy",
+   "category": "military",
+   "on": "world",
+   "bodies": [
+    "terran",
+    "ocean",
+    "arid",
+    "forge",
+    "frozen",
+    "barren",
+    "gas",
+    "belt"
+   ],
+   "limit": "house",
+   "megastructure": true,
+   "minTitleRank": 1,
+   "cost": {
+    "credits": 140,
+    "materials": 30
+   },
+   "buildTurns": 4,
+   "upkeep": {
+    "credits": 3
+   },
+   "effect": "fleet_academy",
+   "amount": 5,
+   "glory": 2,
+   "description": "A school of the line for the house's officers. Its admirals learn their tactics, and its crews come back to readiness faster after a battle."
   }
  ]
 }

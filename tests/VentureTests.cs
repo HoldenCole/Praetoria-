@@ -75,6 +75,7 @@ public class VentureTests
         var theirs = Put(w, "c", "aurelian", "trading_company", "mid1");                        // Aurelian's company on Corwin's world: no premium for its own world
         w.House("corwin")!.Treasury.Credits = 0;                                                // the world's holder cannot match a price
         int ask = vs.Ask(w, theirs, "vega").price, least = vs.Least(w, theirs, "vega"), insult = vs.Insult(w, theirs, "vega");
+        int askOfCorwin = vs.Ask(w, theirs, "corwin").price;   // years of what it would earn each buyer (docs/ECONOMY_MARKET.md, "Ventures for sale")
         Assert.True(least < ask && least >= vs.MarketPrice(w, theirs)); Assert.Equal(ask * VentureSystem.InsultPct / 100, insult);
         Assert.InRange(least * 100 / ask, VentureSystem.ComesDownPct - VentureSystem.MoodSwing - 1, VentureSystem.ComesDownPct + VentureSystem.MoodSwing);
 
@@ -90,7 +91,7 @@ public class VentureTests
         Assert.Equal(counter, vs.Ask(w, theirs, "vega").price);                                 // the answer is the asking now
         Assert.Contains("last word this year", new OfferForVentureCommand("self", "c", least, vs).Refusal(Ctx(w)));
         Assert.Contains(w.News, n => n.Text.Contains("that is its last word this year"));
-        Assert.Equal(ask, vs.Ask(w, theirs, "corwin").price);                                   // and only to the house that offered
+        Assert.Equal(askOfCorwin, vs.Ask(w, theirs, "corwin").price);                           // and only to the house that offered
         Assert.True(exec.TryExecute(new BuyVentureCommand("self", "c", vs), Ctx(w)));           // which may take it at the answer
         Assert.Equal("vega", theirs.OwnerId); Assert.Equal(500 - counter, mine.Treasury.Credits);
 
@@ -137,10 +138,13 @@ public class VentureTests
         var theirs = Put(w, "c", "corwin", "trading_company", "mid1"); int theirValue = vs.Value(w, theirs);
         Assert.Equal("you already have one here", vs.Ask(w, theirs, "vega").refusal);
         w.Businesses.Remove("t");
-        Assert.Equal((theirValue * (130 + 30) / 100, (string?)null), vs.Ask(w, theirs, "vega"));
-        w.House("corwin")!.Debt = 10; Assert.Equal(theirValue * (95 + 30) / 100, vs.Ask(w, theirs, "vega").price); w.House("corwin")!.Debt = 0;
+        // and then held to six to ten years of what it would earn the buyer, the least from a seller in distress (docs/ECONOMY_MARKET.md, "Ventures for sale")
+        int earn = vs.EarningsFor(w, theirs, "vega"); Assert.True(earn > 0);
+        int Fair(int asked) => Math.Max(vs.Salvage(theirs), Math.Clamp(asked, VentureSystem.FairLeastYears * earn, VentureSystem.FairMostYears * earn));
+        Assert.Equal((Fair(theirValue * (130 + 30) / 100), (string?)null), vs.Ask(w, theirs, "vega"));
+        w.House("corwin")!.Debt = 10; Assert.Equal(Math.Max(vs.Salvage(theirs), Math.Min(theirValue * (95 + 30) / 100, VentureSystem.FairLeastYears * earn)), vs.Ask(w, theirs, "vega").price); w.House("corwin")!.Debt = 0;
         w.Relationship("corwin_head", "self").Disposition = -40; Assert.Equal("House Corwin will not sell to you at any price", vs.Ask(w, theirs, "vega").refusal);
-        w.Relationship("corwin_head", "self").Disposition = 40; Assert.Equal(theirValue * (130 + 30 - 10) / 100, vs.Ask(w, theirs, "vega").price);
+        w.Relationship("corwin_head", "self").Disposition = 40; Assert.Equal(Fair(theirValue * (130 + 30 - 10) / 100), vs.Ask(w, theirs, "vega").price);
     }
 
     [Fact]

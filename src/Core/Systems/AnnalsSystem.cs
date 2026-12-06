@@ -40,7 +40,7 @@ public static class AnnalsSystem
         "world" or "station" or "province" or "work" or "court" or "rebellion" => Worlds,
         "claim" => Claims,
         "venture" or "dividend" or "charter" => Ventures,
-        "tolls" or "escort" or "interest" or "clients" or HouseTradeSystem.LedgerKind => Trade,
+        "tolls" or "escort" or "interest" or "clients" or "hire" or HouseTradeSystem.LedgerKind => Trade,
         _ => Other
     };
 

@@ -35,18 +35,18 @@ public sealed class InvestCommand : ICommand
 /// <summary>The holder of a system's world buys out a belt claim another house holds there (<see cref="ClaimSystem"/>).</summary>
 public sealed class BuyOutClaimCommand : ICommand
 {
-    private readonly string _claimId; private readonly BusinessCatalog _ventures;
-    public BuyOutClaimCommand(string actorId, string claimId, BusinessCatalog ventures) { ActorId = actorId; _claimId = claimId; _ventures = ventures; }
+    private readonly string _claimId; private readonly BusinessCatalog _ventures; private readonly HoldingCatalog? _catalog;
+    public BuyOutClaimCommand(string actorId, string claimId, BusinessCatalog ventures, HoldingCatalog? catalog = null) { ActorId = actorId; _claimId = claimId; _ventures = ventures; _catalog = catalog; }
     public string ActorId { get; }
     public string Describe() => $"buy out {_claimId}";
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId); var house = actor != null ? w.House(actor.HouseId) : null;
         if (actor?.Alive != true || house == null) return "no house";
-        return ClaimSystem.BuyOutRefusal(w, _ventures, house, w.Holding(_claimId));
+        return ClaimSystem.BuyOutRefusal(w, _ventures, house, w.Holding(_claimId), _catalog);
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
-    public void Execute(CommandContext ctx) { var w = ctx.World; ClaimSystem.BuyOut(w, _ventures, w.House(w.Char(ActorId)!.HouseId)!, w.Holding(_claimId)!); }
+    public void Execute(CommandContext ctx) { var w = ctx.World; ClaimSystem.BuyOut(w, _ventures, w.House(w.Char(ActorId)!.HouseId)!, w.Holding(_claimId)!, _catalog); }
 }
 
 /// <summary>Stake a mining claim in a system's asteroid belt (GDD §17 asteroids). The belt's richness is how many claims it
@@ -70,14 +70,16 @@ public sealed class StakeClaimCommand : ICommand
         if (w.Holdings.Values.Any(h => h.IsClaim && h.SystemId == _systemId && h.OwnerId == house.Id)) return "already staked here";
         bool present = w.HoldingsOf(house.Id).Any(h => h.SystemId == _systemId || w.Galaxy!.Neighbors(h.SystemId).Contains(_systemId));
         if (!present && w.HoldingsOf(house.Id).Any()) return "too far from your holdings";
-        var f = _ventures.Finance;
-        return house.Treasury.Credits >= f.ClaimCredits && house.Treasury.Materials >= f.ClaimMaterials ? null : $"needs {Money.Credits(f.ClaimCredits)}, {f.ClaimMaterials} materials";
+        var cost = Cost(w);   // priced by what the belt brings up (docs/BUILDINGS.md, "Belt claims")
+        return house.Treasury.Credits >= cost.Credits && house.Treasury.Materials >= cost.Materials ? null : $"needs {Money.Credits(cost.Credits)}, {cost.Materials} materials";
     }
+    /// <summary>What staking here costs now (<see cref="ClaimSystem.StakeCost"/>).</summary>
+    public Resources Cost(World w) => ClaimSystem.StakeCost(w, _catalog, _ventures, _systemId);
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var sys = w.Galaxy!.System(_systemId)!; var f = _ventures.Finance;
-        house.Treasury.Credits -= f.ClaimCredits; house.Treasury.Materials -= f.ClaimMaterials;
+        var w = ctx.World; var actor = w.Char(ActorId)!; var house = w.House(actor.HouseId)!; var sys = w.Galaxy!.System(_systemId)!; var cost = Cost(w);
+        house.Treasury.Credits -= cost.Credits; house.Treasury.Materials -= cost.Materials;
         var id = $"claim_{house.Id}_{_systemId}";
         w.Holdings[id] = new Holding { Id = id, OwnerId = house.Id, Name = $"{sys.Name} Claim", Specialization = Spec, SystemId = _systemId, Kind = Holding.Claim, GovernorId = actor.Id, Culture = w.Galaxy.CultureOf(_systemId) };
         w.WorldCounters["claims"] = w.Counter("claims") + 1;

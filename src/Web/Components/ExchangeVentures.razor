@@ -192,8 +192,8 @@
 {
     var cspec = c.Holdings.Spec(StakeClaimCommand.Spec); int cbase = cspec?.BaseYield.Materials ?? 0, ckeep = cspec?.Upkeep.Credits ?? 0;
     <div data-claims>
-    <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness.")">
-        <Right><span>A claim costs <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits, <b>@c.Businesses.Finance.ClaimMaterials</b> materials</span></Right>
+    <Section Title="Belt claims" Count="@cl.Count.ToString()" Info="@($"A claim brings up {cbase} materials a year and one more for each mark of the belt's richness, with some of any rare earths the belt holds and an exotic a year from the richest (richness 3). It costs {Money.Credits(ckeep)} a year to keep, and a belt takes as many claims as it has marks of richness. Each further claim in a belt yields less, and staking one costs {ClaimSystem.StakeYears} years of what it would bring up, so a rich belt costs more than a poor one.")">
+        <Right><span>A claim costs at least <b>@Money.Show(c.Businesses.Finance.ClaimCredits)</b> credits, <b>@c.Businesses.Finance.ClaimMaterials</b> materials</span></Right>
         <ChildContent>
         @{ var claimsOrdered = cl.OrderBy(k => k.InReach ? 0 : 1).ThenBy(k => k.Refusal != null).ThenByDescending(k => k.Belt).ThenBy(k => k.Lanes).ThenBy(k => k.SystemName, StringComparer.Ordinal).ToList();
            var claimsShown = _claimSort.Order(_allClaims ? claimsOrdered : claimsOrdered.Take(6).ToList(), (k, key) => key switch { "name" => k.SystemName, "belt" => k.Belt, "staked" => k.Staked, "year" => k.Belt, "lanes" => k.Lanes < 0 ? 0 : k.Lanes, _ => null }).ToList();
@@ -210,7 +210,7 @@
                     <td>@if (k.Refusal != null) { <Icon Name="padlock" Tone="ivory" Size="14" /> } else { <Icon Name="materials" Tone="steel" Size="16" /> }@k.SystemName belt</td>
                     <td>@k.Belt</td>
                     <td>@k.Staked of @k.Belt</td>
-                    <td class="ui-up">+@(cbase + k.Belt)</td>
+                    <td class="ui-up">+@ClaimSystem.Expected(w, c.Holdings, ksys).Materials</td>
                     <td class="@(k.InReach ? "" : "ui-mute")" data-claim-lanes="@k.Lanes">@(k.Lanes < 0 ? "–" : k.Lanes == 0 ? "here" : k.Lanes == int.MaxValue ? "none" : k.Lanes == 1 ? "next door" : $"{k.Lanes} lanes")</td>
                 </tr>
             }
@@ -218,11 +218,12 @@
             <OrderBar>
             @if (claim != null)
             {
-                string csys = claim.SystemId;
+                string csys = claim.SystemId; var stake = ClaimSystem.StakeCost(w, c.Holdings, c.Businesses, csys); var cpay = ClaimSystem.Payback(w, c.Holdings, c.Businesses, csys);
+                var cyear = ClaimSystem.Expected(w, c.Holdings, csys); string cbrings = string.Join(", ", Resource.All.Where(r => r != Resource.Credits && cyear.Get(r) > 0).Select(r => $"+{cyear.Get(r)} {Resource.Label(r).ToLowerInvariant()}"));
                 <span class="ui-order-nm"><Icon Name="materials" Tone="steel" Size="18" />@claim.SystemName belt</span>
-                @if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote">+@(cbase + claim.Belt) materials a year · @Money.Credits(ckeep) a year to keep</span> }
+                @if (claim.Refusal != null) { <span class="ui-need ex-order-warn">@Cap(claim.Refusal)</span> } else { <span class="ex-quote" data-claim-payback="@(cpay is { } py ? Math.Round(py, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : "")">@cbrings a year · @Money.Credits(ckeep) a year to keep · @(cpay is { } yrs ? $"pays back in {Counted.Of((int)Math.Ceiling(yrs), "year")}" : "does not pay back")</span> }
                 <span class="ui-order-sp"></span>
-                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(c.Businesses.Finance.ClaimCredits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(c.Businesses.Finance.ClaimCredits)} credits and {c.Businesses.Finance.ClaimMaterials} materials")" OnClick="() => G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses))" />
+                <Plate Label="Stake a claim" Icon="build" CostIcon="credits" CostText="@Money.Show(stake.Credits)" Locked="@(claim.Refusal != null)" Disabled="@(claim.Refusal != null)" ShowNeed="false" Need="@(claim.Refusal ?? "")" Tip="@($"Stake a claim in the {claim.SystemName} belt: {Money.Show(stake.Credits)} credits and {stake.Materials} materials")" OnClick="() => G.Execute(new StakeClaimCommand(pid, csys, c.Holdings, c.Businesses))" />
             }
             </OrderBar>
         </DataTable>

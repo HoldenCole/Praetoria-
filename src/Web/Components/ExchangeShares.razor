@@ -63,6 +63,7 @@ else
     </ChildContent>
 </Section>
 
+<WouldBorrow Bonds="true" />
 @if (directed.Count > 0)
 {
     <Section Title="Your boards" Count="@directed.Count.ToString()" Info="A company you direct: more than half of its shares are the house's. You set its dividend, float new shares, buy its own back, pay in coin, pay out its cash, or wind it up. Enlarge its ventures on the Ventures tab: the company pays from its own cash.">
@@ -186,7 +187,8 @@ else
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     private static string Signed(int n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.Abs(n);
     private static string BuyTip(ShareQuote q, CompanyLine c, bool wouldControl) =>
-        Money.Show(q.UnitPrice) + " a share with your order's weight" + (q.Levy > 0 ? ", " + Money.Show(q.Levy) + " of it the levy" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "");
+        Money.Show(q.UnitPrice) + " a share with your order's weight" + (q.Levy > 0 ? ", " + Money.Show(q.Levy) + " of it the levy" : "") + (wouldControl ? "; this would give you more than half" + (c.GoldenShare ? ", and its founder may refuse it once" : "") : "")
+        + (c.Directed || c.Chartered ? "" : $"\nA fifth ({(c.Shares * CompanySystem.BlockPct + 99) / 100} shares): a say on its board, so its director floats no new shares without you, and a fifth of its dividends. More than half ({c.Shares / 2 + 1}): you direct it. You hold {c.Held}.");
     private static readonly string SharePriced = string.Join("\n", new[]
     {
         "[coins-pile] How a share is priced",

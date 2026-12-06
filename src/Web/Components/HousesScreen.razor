@@ -73,6 +73,7 @@
     @if (_tab != "house" || fh == null)
     {
         <p class="ui-lede hu-lede @(warring.Count > 0 ? "bad" : "")">@LawsScreen.Bold(story)</p>
+        <WouldBorrow Most="4" />
         <Section Title="The standings" Count="@allHouses.ToString()" Info="@($"Every house, yours among them: {Counted.Houses(allHouses)}, the same count as the House window and the Senate. The nations beyond the Reach are not houses and are listed apart, under the standings. Click a head to sort by it; click a house to open its page. Worlds, hulls and seats carry a short bar against the most any house or nation has.")" data-house-count="@allHouses">
             <Right><span>By @SortName(_sort, w.IsImperium)</span></Right>
             <ChildContent>

@@ -246,6 +246,14 @@ public sealed class WorkDef
     /// <summary>Given once, when it is finished: legitimacy to the house, and glory.</summary>
     public int Legitimacy { get; init; }
     public int Glory { get; init; }
+    /// <summary>Weight in the Senate given once, when it is finished (the house's standing in the Senate sphere).</summary>
+    public int Seats { get; init; }
+    /// <summary>What the governor of the system's world thinks better of the head of the house, once, when it is finished.</summary>
+    public int Loyalty { get; init; }
+    /// <summary>What it does beyond its yield (<see cref="Systems.GreatWorks"/>): house_bank, listed_exchange, trade_hub, muster, fortress, fleet_academy.</summary>
+    public string Effect { get; init; } = "";
+    /// <summary>How much of it (<see cref="Systems.GreatWorks"/> says what the figure is for each effect).</summary>
+    public int Amount { get; init; }
     public bool Fits(string bodyClass) => Bodies.Count == 0 ? bodyClass != "star" : Bodies.Contains(bodyClass);
     /// <summary>The kind of city this is raised in and nowhere else ("" for a building any place takes): a guild hall in a city of
     /// craftsmen, the Senate's precinct in the capital of the Reach (docs/CITIES.md).</summary>

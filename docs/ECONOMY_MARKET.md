@@ -605,3 +605,76 @@ would earn there). Filters: possible now, the trade, the region, and those that 
 venture's cost over its earnings at this year's prices, as for a building (docs/BUILDINGS.md, "What a building yields"). Belt claims list
 those within reach first: the lanes from the nearest world of the house (`ClaimOption.Lanes`), a claim one lane off or nearer being in
 reach.
+
+## 19. Over time, why a price moved, and a market that lives (2026-12-06)
+
+From the round 1 persona reports (brief F): no charts of any kind; a price note that said what moved a price but not by how much; no
+way to see what a good is for; rivals who never answered a corner; ventures that never came up for sale at a sane price.
+
+### Over time
+
+The engine keeps the saga's books (`Annals`, `src/Core/State/Annals.cs`; `AnnalsSystem`). Each figure is a `YearLine`: the year it was
+first kept and one whole number a year, so a save grows by a few integers a year and stays small. The year is closed into the books
+as the next opens (`AnnalsSystem.Close`, before the accrual), and the player's income by source once the year is booked
+(`AnnalsSystem.Booked`). Kept per good: price (in hundredths of a book), the merchants' stock, what your house held, what it made and
+used, and your net order of the year. Kept per house: treasury, wealth and its parts, and for the player also the purse, seats,
+legitimacy, the war score, the ranking, income by source group (worlds, claims, ventures, trade, offices, tribute, the rest) and output
+by good. The years of war are kept by name; years of peace are not kept at all. The price notes are kept 60 years; the figures for the
+whole game. All of it is read from the world as it stands, so it is as deterministic as the turn.
+
+`OverTime` (`src/Core/Presentation/OverTime.cs`) turns the books into `ChartData` (lines, war bands, marks). The last point of every
+chart is the live figure, read the same way the page reads it, so a chart's last point equals the figure beside it (a test holds it).
+The client draws them all with one component, `Ui/Chart.razor` (inline SVG, no script library): axes with round ticks and units, a
+legend, wars as shaded bands, a hover column for each year with its figures (and, for a price, why it moved), and a "Figures" toggle
+that shows the same numbers as a table. Colours come in a fixed order from the palette in `css/chart.css`; your own line is gold.
+
+On the Exchange, "Over time" is a tab of its own, and clicking a good's sparkline opens it on that good: its price with your big
+orders marked, the merchants' stock against your holding, why it moved this year, and what uses it. Tick several goods to compare them
+on one axis, each against its usual price (100 is usual). The paragraph that sat under the goods table is now its caption. The House
+window's Ledger has "Over time" too (`LedgerOverTime.razor`): treasury and purse, income stacked by source, goods output, wealth by its
+parts, the wealth ranking against the three richest other houses, seats and legitimacy, and the war score. A company's page has its
+share price over time, and for a company you control its accounts (`CompanyBooks.razor`).
+
+### Why a price moved, in figures
+
+Each cause of a price holds a share of the price's distance from its usual (in logarithms) and closes the same part of the gap to what
+it asks each year (`MarketSystem.Split`, `GoodState.Factors`). So the year's move splits exactly into its causes, rounded so the parts add
+up to the whole: "up 12% on the year: +8% the Reach burns more than it brings up; +6% two wars; −2% the merchants' stocks fill". The
+causes are war, supply and demand, the Reach's shortfall, the merchants' stock, the orders of the year, a holder's grip, the limit on a
+year's move, and what was still catching up. The note sits in the hover of the sparkline and in "Why it moved this year".
+
+### Used by, and demand that grows
+
+`GoodUses` lists what uses a good, with how much a year: your own ledger lines, the other houses, and the nations that buy it. The
+goods table's tooltip says it in one line ("Used by: ..."), and "Over time" lists it with what each building and hull needs of it.
+Demand now grows with the Reach: its population against where the game began, and the works standing (clamped between 0.8 and 1.5
+times), and the nations beyond the Reach buy what their book says they import (`NationDef.Imports`), while they are at peace.
+
+### Manpower past the cap
+
+Men raised past the muster cap are no longer simply lost: they stand down at the year's reckoning as before (and the exchanges are
+told, so they are not read as men used up), and are hired out to the free companies and the houses. What they fetch, at the market's
+price of manpower less 15%, is a ledger line of its own the next year (kind `hire`, "N men raised past the muster cap last year, hired
+out"; counter `hired:<house>`). It is fixed before the year is foretold, so the year ahead and the year's books still agree to the
+credit whatever the worlds grow by as the year turns. A muster ground raises the cap by its amount; the top bar's manpower tooltip says
+both.
+
+### Ventures for sale
+
+A venture another house sells is priced at 6 to 10 years of what it would earn its buyer (`VentureSystem.FairLeastYears`,
+`FairMostYears`), never below what it would fetch broken up. A house short of coin asks no more than 6 years of it.
+
+### Rival producers
+
+Other houses now own up to eight ventures, more as they grow rich (`NpcAi.VentureCap`, three plus one for each 150 books of worth), and
+a rich house looks to buy one year in three. Each year a house that makes more of a good than it burns sells into a dear market (a price at
+130% of usual or more) what the year brings up past what it burns, up to half of what it would spare another house (so the houses
+that need it can still buy of it). When the player has cornered a good (half of all there is: "Cornering a good", above), a house
+with coin may buy a fifth of the merchants' stock to break the corner: one house a year a good, each in one year of three. The player
+is warned, with a link to the good, at most once in five years a good: a store that has merely grown past a third draws no one, and
+the alerts stay quiet (counters `corner_resisted`, `corner_resisted_year:<good>`, `corner_resisted_told:<good>`).
+
+### Buying into another house's company
+
+The Buy shares tooltip says what a holding gives: a fifth of a company's shares and its owner cannot thin your share by floating more
+(`CompanySystem.BlockPct`, `Blocker`); half and you control it. Other houses' companies trade on the Shares tab like any other.

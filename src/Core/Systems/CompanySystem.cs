@@ -248,12 +248,20 @@ public sealed partial class CompanySystem
 
     // ---------------------------------------------------------------- the board
 
+    /// <summary>A house other than the director that holds this share of a company (in the hundred) has a say on its board: no new shares
+    /// are floated without it, and it is paid its share of every dividend.</summary>
+    public const int BlockPct = 20;
+    /// <summary>The house, not the director, that holds a fifth or more of a company, the largest first.</summary>
+    public static House? Blocker(World w, Company co) =>
+        co.Holders.Where(kv => kv.Key != co.ControllerId && kv.Key != Company.Public && kv.Value * 100 >= BlockPct * Math.Max(1, co.Shares)).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .Select(kv => w.House(kv.Key)).FirstOrDefault(h => h != null);
     public string? FloatRefusal(World w, string houseId, Company? co, int n)
     {
         if (co == null || co.Chartered) return "no such company";
         if (co.ControllerId != houseId) return "you do not direct it";
         if (n <= 0) return "nothing offered";
         if (co.LastFloat == w.Turn) return "it has floated shares this year already";
+        if (Blocker(w, co) is { } fifth) return $"{fifth.Name} holds a fifth of it and will not see its share thinned";   // docs/ECONOMY_MARKET.md, "Buying into another house's company"
         int max = Math.Max(1, co.Shares * Rules.FloatMaxPct / 100); if (n > max) return $"no more than {max} new shares a year";
         return co.Price < 0.1 ? "nobody would buy them" : null;
     }

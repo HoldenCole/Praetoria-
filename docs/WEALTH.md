@@ -1093,6 +1093,54 @@ last year it plays; the test now lays them out before it looks. And at a count, 
 party in the race give their whole weight to one name: where their heads like several equally and those are level on
 merit, it goes by the order of the candidates' ids.
 
+## Over time, other houses on your scale, who would borrow, and what clout buys (2026-12-06)
+
+From the round 1 persona reports (brief F): the merchant's wealth was "ten times the next house" by year IV, every house asked for a
+loan was "not short of coin", and clout piled up with nothing to spend it on.
+
+### Over time
+
+The House window's Ledger has three views: "Each year", "Over time" and "To spend on". "Over time" draws the books
+(docs/ECONOMY_MARKET.md, "Over time"): treasury and purse, income stacked by source, goods output, wealth by its parts, the wealth
+ranking against the three richest other houses, seats and legitimacy, and the war score. The last point of each is the figure the page
+shows.
+
+### Houses on the player's scale
+
+The other houses now earn and save on the player's scale. A house may own up to eight ventures, three plus one for each 150 books of
+worth (`NpcAi.VentureCap`); a house with 300 books or more in hand looks to buy one every third year, a poorer one every tenth. They sell
+into dear markets, resist a corner, and borrow from each other (below). A test plays eighteen years of the merchant's start and holds
+that no more than a quarter of the houses are in the red, the middle house holds at least 20 books and clears at least 5 a year, the
+richest other house is worth between half and five times the player's, and the three richest can each buy two lots of isotopes and keep
+what they keep by. In a probe of that game at year 18 the middle house held about 3,200 credits and cleared about 1,500 a year, one house in
+thirty-one was in the red, the richest held 11,100, and the richest was worth about a third of what a skilled merchant player had made
+by then (and twice what the first-choice test player had).
+
+### Who would borrow
+
+A house wants a loan when what it has begun outruns its coin (`Borrowing.Want`, `src/Core/Systems/Borrowing.cs`): a build whose unpaid
+credits are more than its treasury ("to finish its shipyard"); a war with fleets to keep and less than two years of their keep in hand
+("to keep its fleets at sea in its war with House Pike"); the rest of a dowry its contract promised within three years. It wants the
+least of the loan sizes (5, 10, 20, 40, 80 or 150 books) that covers the gap. Such a house takes a loan whatever its treasury: the
+"not short of coin" refusal no longer stands in the way. The Houses window lists "Who would borrow" (`WouldBorrow.razor`), each with a
+plate to lend it the sum at the rate it bears, and the Exchange's Shares tab lists the same as "House bonds": the same paper, said as a
+bond. Another house's steward with coin to spare (50 books past the sum) lends to a borrower on its own, the richest first.
+
+### What clout buys
+
+Clout (the treasury's influence) buys goodwill, each kind once a year (`SpendCloutCommand`, `src/Core/Commands/CloutCommands.cs`):
+
+| Spend | Clout | What it does |
+|---|---|---|
+| a favour from a house | 6 | its head thinks 20 better of you |
+| the estates' backing for your laws | 10 | every estate's regard +15, wearing off a little a year |
+| a governor's loyalty | 4 | the governor of one of your worlds thinks 25 better of you, and neither skims nor sells it |
+| the ear of the praetors | 8 | every praetor not of your house thinks 20 better of you |
+
+They are under the Ledger's "To spend on" (`Spends.razor`), with the expedition beyond the Reach (docs/MILITARY.md) and a pointer to the
+great works (docs/BUILDINGS.md). The top bar's clout tooltip lists what clout buys and its prices. Counters: `clout_<kind>:<house>`
+(the year it was last spent).
+
 ## Not in this piece
 
 - **Only your house has purses.** Everyone else in the Reach still has only their house's treasury.
