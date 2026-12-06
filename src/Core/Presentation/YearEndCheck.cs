@@ -56,7 +56,8 @@ public static class YearEndCheck
     {
         long end = house.Treasury.Total + ahead.Exact; bool broke = end < 0 && house.Treasury.Total >= 0;
         var stalls = Stalls(w, cat, house, ahead);
-        if (!broke && stalls.Count == 0) return null;
+        var unpaid = Unpaid(w, house, end);
+        if (!broke && stalls.Count == 0 && unpaid.Count == 0) return null;
         var says = new List<string>();
         if (broke)
             says.Add("With what the house takes in and what it has promised to pay this year (the year ahead, " + Money.SignedExact(ahead.Exact) + "), the treasury will stand at " + Money.Exact(end) + ". A house below nought is insolvent: unrest climbs on its worlds, unpaid crews desert, and building stops."
@@ -64,8 +65,18 @@ public static class YearEndCheck
         if (stalls.Count > 0)
             says.Add((stalls.Count == 1 ? "A building site will stall when the year comes to it, for the stores will not meet its share: " : "Building sites will stall when the year comes to them, for the stores will not meet their shares: ")
                 + string.Join("; ", stalls.Select(s => s.Says)) + ". A stalled site pays nothing this year and is a year later finishing. Buy what it lacks on the Exchange, or pause it.");
-        string title = broke ? "The year will end " + Money.Coin(-end) + " short" : stalls.Count == 1 ? $"{Cap(stalls[0].Site)} will stall" : $"{Counted.Of(stalls.Count, "building site")} will stall";
+        if (unpaid.Count > 0)
+            says.Add(string.Join(" ", unpaid.Select(u => $"{u.Name} will leave your service as the year turns: their pay of {Money.Credits(u.Pay)} falls due then, and the treasury will not hold it. A company left unpaid never serves your house again.")));
+        string title = broke ? "The year will end " + Money.Coin(-end) + " short" : unpaid.Count > 0 ? $"{unpaid[0].Name} will leave unpaid" : stalls.Count == 1 ? $"{Cap(stalls[0].Site)} will stall" : $"{Counted.Of(stalls.Count, "building site")} will stall";
         return (title, string.Join(" ", says));
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>The free companies of the house whose pay falls due as the year turns and will not be found (round 2, I-03: "warn me before
+    /// they leave"): the pay is charged after the year's income and outgoings, so a company leaves unpaid when the treasury the year ends
+    /// with, its pay already counted out, is below nought.</summary>
+    public static IReadOnlyList<(string Name, int Pay)> Unpaid(World w, House house, long end) =>
+        end >= 0 ? Array.Empty<(string, int)>()
+            : w.FreeCompanies.Where(x => x.Value.HiredBy == house.Id && FreeCompanySystem.PayDue(w, x.Value)).OrderBy(x => x.Key, StringComparer.Ordinal)
+                .Select(x => (w.Fleets.TryGetValue(x.Value.FleetId, out var f) ? f.Name : x.Key, x.Value.Pay)).ToList();
 }

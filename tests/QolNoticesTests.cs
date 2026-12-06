@@ -159,7 +159,8 @@ public class QolNoticesTests
         Assert.Equal(Alerts.Physicians, Assert.Single(Now(tc), a => a.Text == "Your health is failing").Go);
         var world = w.HoldingsOf(mine.Id).First(h => h.IsPlanet); world.GovernorId = "";
         Assert.Equal("house:estate:" + world.Id, Assert.Single(Now(tc), a => a.Text.StartsWith(Places.Holding(w, world) + " has no governor", StringComparison.Ordinal)).Go);
-        w.WorldFlags.Add("fuel_short");
+        // round 2, I-01: the alert reads the tanks themselves (empty, short a year, a fleet of the house's own that burns), not the flag alone
+        w.WorldFlags.Add("fuel_short"); w.WorldCounters[FleetSystem.FuelShortKey(mine.Id)] = 1; mine.Treasury.Helium3 = 0;
         Assert.Equal("exchange:goods:helium3", Assert.Single(Now(tc), a => a.Text.StartsWith("The tanks are dry", StringComparison.Ordinal)).Go);
         // every target names a screen the shell knows, and none is a bare screen where a tab answers it
         string[] screens = { "house", "you", "senate", "military", "exchange", "dynasty", "houses", "laws", "planets", "worlds", "galaxy", "fleet", "report", "character", "chronicle", "beyond" };

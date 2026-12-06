@@ -224,7 +224,8 @@ public class EdictTests
         Assert.True(Do(w, Issue(me, "price_edict"))); Assert.Equal("helium3", InForce(w, "price_edict").TargetId);
         // the merchants' spread is laid on the ceiling, and what a house pays is held at the ceiling all the same: no house buys above it
         // (docs/EDICTS.md; docs/PERSONA_PLAYTEST.md B5, where the Exchange charged 776 to 878 a unit under a ceiling of 750)
-        Assert.Equal(Math.Min(he * 1.25 / 2.5, Content.Market.Good("helium3")!.Base * 1.25), MarketSystem.BuyPrice(w, Content.Trade, other.Id, "helium3"), 6); Assert.Equal(heSell * 1.25 / 2.5, MarketSystem.SellPrice(w, Content.Trade, other.Id, "helium3"), 6);
+        // round 2, I-12: helium-3 is held at twice its base (its own cap), so the shortage's two and a half times is bought and sold at two
+        Assert.Equal(Math.Min(he * 1.25 / 2.0, Content.Market.Good("helium3")!.Base * 1.25), MarketSystem.BuyPrice(w, Content.Trade, other.Id, "helium3"), 6); Assert.Equal(heSell * 1.25 / 2.0, MarketSystem.SellPrice(w, Content.Trade, other.Id, "helium3"), 6);
         Assert.Equal(mat, MarketSystem.BuyPrice(w, Content.Trade, other.Id, "materials"), 9);
         // and between houses: the market's price a house names is held under the ceiling, and so is what a seller asks of a buyer its head dislikes
         var heDef = Content.Market.Good("helium3")!; double ceiling = heDef.Base * 125 / 100.0; var seller = Other(w, mine, 1);
@@ -236,7 +237,7 @@ public class EdictTests
         Assert.Contains("no house may sell helium-3 above", tc.HouseTrade.PriceSays(w, seller, mine, "helium3", selling: true).ToLowerInvariant());
         Assert.DoesNotContain("dearer to you", tc.HouseTrade.PriceSays(w, seller, mine, "helium3", selling: true));
         Assert.Equal(w.Market!.Goods["materials"].Price, tc.HouseTrade.Mid(w, "materials"), 9);
-        EdictSystem.End(w, InForce(w, "price_edict"), EdictSystem.Withdrawn); Assert.Equal(heDef.Base * 2.5, tc.HouseTrade.Mid(w, "helium3"), 6);
+        EdictSystem.End(w, InForce(w, "price_edict"), EdictSystem.Withdrawn); Assert.Equal(heDef.Base * heDef.CapPct / 100.0, tc.HouseTrade.Mid(w, "helium3"), 6);   // at its own cap (round 2, I-12)
         // rule by decree: no house but the holder's may move a motion, and the others bring none of their own
         (tc, w, me, mine) = Start(); other = Other(w, mine); var holder = Economy.HeadOf(w, other)!; Rich(w, holder); Consul(w, other, holder); Powers(w, other, holder); w.Motions.Clear();
         Assert.True(Do(w, Issue(holder, "rule_by_decree")));

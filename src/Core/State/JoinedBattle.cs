@@ -61,6 +61,10 @@ public sealed class BattleSide
     /// <summary>Who leads the side: the commander of its largest fleet ("" for none), their tactics, and how they command.</summary>
     public string CommanderId { get; set; } = "";
     public int Tactics { get; set; }
+    /// <summary>A free company's own captain who leads the side, when no admiral of the house does (round 2, I-02): named, and counted by
+    /// <see cref="Tactics"/>, as an admiral is. "" otherwise.</summary>
+    public string CaptainName { get; set; } = "";
+    public string CaptainSex { get; set; } = "";
     /// <summary>"front", "flag" or "" (the captains fight the ships).</summary>
     public string Style { get; set; } = "";
     /// <summary>The order of battle of its largest fleet: the tactic its admiral favours.</summary>

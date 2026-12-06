@@ -62,6 +62,8 @@ public class AlertsTests
     public void DryTanks_AndAWarAbroad_HaveTheirKinds_AndTheWarHasNoEmDash()
     {
         var (content, tc) = Start("the_old_lion"); var w = tc.World;
+        // round 2, I-01: the dry tanks alert reads the tanks themselves (empty, short a year, a fleet of the house's own that burns), not the flag alone
+        var house = w.House(w.Protagonist!.HouseId)!; w.WorldCounters[FleetSystem.FuelShortKey(house.Id)] = 1; house.Treasury.Helium3 = 0;
         w.WorldFlags.Add("fuel_short"); w.WorldFlags.Add("foreign_war_declared"); w.WorldFlags.Add("market_crash"); w.WorldFlags.Add("election_near");
         var list = Now(content, tc);
         var fuel = Assert.Single(list, x => x.Text.StartsWith("The tanks are dry"));

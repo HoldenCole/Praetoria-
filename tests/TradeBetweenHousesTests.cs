@@ -289,7 +289,9 @@ public class TradeBetweenHousesTests
         // it pays under the market, and will not promise more than half of what it takes in
         int unit = g.T.DealUnitCredits(g.W, g.Mine, burner, He, selling: true), yearly = HouseTradeSystem.YearCost(unit, need); Assert.Equal(180, unit); Assert.Equal((need * 180 + 50) / 100, yearly);
         g.Good(He).Price = 400; int income = g.T.Income(g.W, burner);
-        Assert.Equal($"{burner.Name} takes in {Money.Credits(income)} a year and will not promise more than half of it: this is {Money.Show(HouseTradeSystem.YearCost(36000, need))} a year", g.No(HouseTradeCommand.DealSell, burner, He, need));
+        // round 2, I-12: helium-3 is held at twice its base, so a price of 400 is dealt at the cap (it was 36,000 a unit); the rule is the same
+        int dear = g.T.DealUnitCredits(g.W, g.Mine, burner, He, selling: true); Assert.True(dear <= Content.Market.Good(He)!.Base * 2 * Money.PerUnit);
+        Assert.Equal($"{burner.Name} takes in {Money.Credits(income)} a year and will not promise more than half of it: this is {Money.Show(HouseTradeSystem.YearCost(dear, need))} a year", g.No(HouseTradeCommand.DealSell, burner, He, need));
         g.Good(He).Price = 2.0;
         Assert.StartsWith($"You send {burner.Name} {HouseTradeSystem.Of(need, He)} every year for 10 years, from next year, at 180 a unit: {Money.Credits(yearly)} a year into your treasury", g.T.DealSays(g.W, g.Mine, burner, He, need, 10, selling: true));
         g.Do(HouseTradeCommand.DealSell, burner, He, need, 10);

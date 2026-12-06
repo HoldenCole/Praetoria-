@@ -279,7 +279,10 @@ public class WishFleetBTests
         Assert.True(tc.Fleets.Upkeep(f).IsEmpty());
         Assert.Equal(FreeCompanySystem.CaptainFactor(d), FleetSystem.AdmiralFactor(w, f));
         Assert.Equal(FreeCompanySystem.KeepsItsOwn, new RenameFleetCommand(me.Id, f.Id, "Mine Now").Refusal(ctx));
-        // the next year it is paid again, as the year's known outgoings said it would be
+        // the next year it is paid again, as the year's known outgoings said it would be. Round 2, I-03: the hire pays the turn of this
+        // year, so the year it was hired in the outgoings do not name it, and the turn after next is the first that pays
+        Assert.DoesNotContain(HouseAccounts.Keeps(w, house), l => l.what == "the pay of " + d.Name);
+        w.Turn++; credits = house.Treasury.Credits; FreeCompanySystem.Tick(w, Content.Companies); Assert.Equal(credits, house.Treasury.Credits);
         Assert.Contains(HouseAccounts.Keeps(w, house), l => l.what == "the pay of " + d.Name && l.cost.Credits == d.Price);
         w.Turn++; credits = house.Treasury.Credits; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal(credits - d.Price, house.Treasury.Credits); Assert.Equal(house.Id, c.HiredBy);
@@ -322,6 +325,7 @@ public class WishFleetBTests
         tc.Fleets.DeclareWar(w, house.Id, foe.Id);
         new HireFreeCompanyCommand(me.Id, d.Id, Content.Companies).Execute(ctx);
         house.Treasury.Credits = d.Price - 1;
+        w.Turn++; FreeCompanySystem.Tick(w, Content.Companies); Assert.Equal(house.Id, c.HiredBy);   // round 2, I-03: the hire paid this turn
         w.Turn++; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal("", c.HiredBy); Assert.Equal(house.Id, c.Spurned); Assert.Equal(d.Price - 1, house.Treasury.Credits);
         house.Treasury.Credits = 500;
@@ -363,7 +367,7 @@ public class WishFleetBTests
         Assert.Equal(1, w.FreeCompanies.Values.Count(c => c.HiredBy == foe.Id));   // one company a house
         Assert.Equal(100 - cheapest.Price, foe.Treasury.Credits);
         // with less than two years of its pay left, it lets the company go rather than empty its treasury, and may hire it again
-        foe.Treasury.Credits = cheapest.Price * FreeCompanySystem.OthersKeepYears - 1; w.Turn++;
+        foe.Treasury.Credits = cheapest.Price * FreeCompanySystem.OthersKeepYears - 1; w.Turn += 2;   // round 2, I-03: the hire paid the next turn
         FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal("", w.FreeCompanies[cheapest.Id].HiredBy); Assert.Equal(cheapest.Price * FreeCompanySystem.OthersKeepYears - 1, foe.Treasury.Credits);
         Assert.NotEqual(foe.Id, w.FreeCompanies[cheapest.Id].Spurned);

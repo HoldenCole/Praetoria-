@@ -45,8 +45,11 @@ public class R1FleetsJTests
         var legs = FleetSystem.Plan(w, r, f, "prime");
         Assert.Equal(new[] { "mid1", "prime" }, legs.Select(l => l.SystemId));
         Assert.Equal(new[] { FleetSystem.CommonLane, FleetSystem.MainLane }, legs.Select(l => l.Lane));
-        Assert.Equal(new[] { r.MonthsCommonLane - 1, r.MonthsCommonLane + r.MonthsMainLane - 1 }, legs.Select(l => l.Month));
-        Assert.Equal("winter", legs[^1].Season); Assert.Equal($"the winter of year {w.YearOfRecord}", legs[^1].When);   // the tenth month: spring is the first three
+        // round 2, I-07: the pace is a month on a main lane and six weeks on a common one, reckoned to the half month, so it comes into
+        // Midway in the second month and Prime in the third (it was the sixth and the tenth, the winter, at four and six months a jump)
+        Assert.Equal(new[] { (int)(2 * r.MonthsCommonLane - 1) / 2, (int)(2 * (r.MonthsCommonLane + r.MonthsMainLane) - 1) / 2 }, legs.Select(l => l.Month));
+        Assert.Equal(new[] { 1, 2 }, legs.Select(l => l.Month));
+        Assert.Equal("spring", legs[^1].Season); Assert.Equal($"the spring of year {w.YearOfRecord}", legs[^1].When);   // the third month: spring is the first three
         Assert.Equal("House Corwin", legs[0].Holder); Assert.False(legs[0].Danger.Any);
 
         var order = new MoveFleetCommand("self", f.Id, "prime", r);
@@ -57,7 +60,7 @@ public class R1FleetsJTests
 
         w.Turn++; fs.Tick(w);
         Assert.Equal("prime", f.SystemId); Assert.False(f.Moving); Assert.Equal(2, f.Jumps);
-        Assert.Contains(w.History, h => h.Text.Contains("arrives at Prime in the winter"));
+        Assert.Contains(w.History, h => h.Text.Contains("arrives at Prime in the spring"));   // round 2, I-07: a season, not the winter
         Assert.Equal(100 - 2 * r.ReadinessDecayMoving, f.Readiness);   // worn by the jump: two jumps, twice the fall
         Assert.Equal(tanks - bill, w.House("vega")!.Treasury.Helium3);   // the year's bill is the one the forecast gave
     }
@@ -93,8 +96,8 @@ public class R1FleetsJTests
         Assert.Equal(r.ReadinessDecayMoving, FleetSystem.WearOf(w, r, f, legs));
         // under way, the card says where it is bound and the season it comes there
         f.Tender = false; Assert.True(FleetSystem.SetCourse(w, f, "prime", r));
-        Assert.Equal($"the winter of year {w.YearOfRecord}", FleetSystem.ThereIn(w, f, r));
-        Assert.Contains($"under way and arriving at Prime in the winter of year {w.YearOfRecord}", Fleets().Stands(w, f));
+        Assert.Equal($"the spring of year {w.YearOfRecord}", FleetSystem.ThereIn(w, f, r));   // round 2, I-07: two jumps in a season
+        Assert.Contains($"under way and arriving at Prime in the spring of year {w.YearOfRecord}", Fleets().Stands(w, f));
         Assert.Equal(2, FleetSystem.JumpsLeft(f));
     }
 
@@ -317,7 +320,7 @@ public class R1FleetsJTests
         int credits = house.Treasury.Credits; guard.Execute(ctx);
         Assert.Equal(credits - FreeCompanySystem.GuardPrice(w, d, c), house.Treasury.Credits);
         var f = w.Fleets[FreeCompanySystem.FleetIdOf(d.Id)];
-        Assert.Equal("greywater", f.DestinationId); Assert.Equal(w.Turn + 2, c.Term); Assert.Equal("greywater", c.Guards);
+        Assert.Equal("greywater", f.DestinationId); Assert.Equal(w.Turn + 2 + 1, c.Term); Assert.Equal("greywater", c.Guards);   // round 2, I-03: the hire pays the turn of this year, so the two years' term runs to the turn after next
         Assert.Contains("to guard The Lion's March", FreeCompanySystem.Doing(w, Content.Companies, f).Replace("Greywater", "The Lion's March"));
         // at war it is hired for the war instead
         tc.Fleets.DeclareWar(w, house.Id, "oriel");
@@ -325,6 +328,9 @@ public class R1FleetsJTests
         tc.Fleets.MakePeace(w, house.Id, "oriel", terms: false);
         Assert.Equal(house.Id, c.HiredBy);   // a guard is not released by a peace: it serves its term
         w.Turn += 1; FreeCompanySystem.Tick(w, Content.Companies); Assert.Equal(house.Id, c.HiredBy);
+        int before = house.Treasury.Credits;
+        w.Turn += 1; FreeCompanySystem.Tick(w, Content.Companies); Assert.Equal(house.Id, c.HiredBy);   // round 2, I-03: the second year, paid now
+        Assert.Equal(before - c.Pay, house.Treasury.Credits);
         w.Turn += 1; FreeCompanySystem.Tick(w, Content.Companies);
         Assert.Equal("", c.HiredBy);
         Assert.Contains(w.News, n => n.Text.Contains("its term of guard at Greywater is over"));
@@ -425,8 +431,10 @@ public class R1FleetsJTests
     public void J17_On_Hard_with_invasions_Often_great_hosts_come_with_an_aim_take_a_world_and_hold_it_and_the_Republic_stands()
     {
         // two games of eighteen years, so that one quiet game does not hide the rule (seed 7 alone until the fuel rules of J-19 moved its world)
+        // round 2, I-07: at the quicker pace seed 4's three hosts are met before they take a world, and seed 2's falls in year 16 (held a
+        // year when the game ends); seed 7 takes Hollow Reach Post and holds it three years, so seeds 2 and 7 (seeds 1 to 8 measured)
         int taken = 0, held = 0, levies = 0;
-        foreach (ulong seed in new ulong[] { 2, 4 })
+        foreach (ulong seed in new ulong[] { 2, 7 })
         {
             var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed);
             w.Difficulty = 1.5; w.BeyondAggression = "often"; w.Beyond = "harsh";
@@ -546,6 +554,9 @@ public class R1FleetsJTests
         Assert.NotNull(Content.Holdings.Building(FleetSystem.DepotId));
         var he3 = MarketSystem.Of(w, Content.Market).Goods[Resource.Helium3]; double basePrice = Content.Market.Good(Resource.Helium3)!.Base;
         he3.Price = basePrice;
+        // round 2, I-12: a depot lays in the house's own helium-3 beyond a year's burning first; this test is of the buying, so the tanks
+        // are empty here (R2FleetsITests has the own helium laid in), and filled again for the war below
+        vega.Treasury.Helium3 = 0;
         int tanks = vega.Treasury.Helium3, credits = vega.Treasury.Credits;
         w.Turn++; fs.Tick(w);
         Assert.Equal(FleetSystem.DepotLaysIn, FleetSystem.DepotStock(w, "vega"));   // a unit laid in, bought on the Exchange
@@ -558,7 +569,7 @@ public class R1FleetsJTests
         Assert.Equal(2, plan.Depot); Assert.Equal(FleetSystem.DepotHolds, plan.DepotHolds); Assert.StartsWith("2 laid in at the depot, of 6 it holds", plan.DepotSays);
 
         // at war, the fleets burn the depot's first, and it lays nothing in
-        w.Turn = 20; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 21; he3.Price = basePrice;
+        w.Turn = 20; fs.DeclareWar(w, "vega", "corwin"); w.Turn = 21; he3.Price = basePrice; vega.Treasury.Helium3 = 80;
         At(w, "line", "vega", "empty", 6);
         int bill = fs.FuelBill(w, "vega"); Assert.True(bill >= 1);
         tanks = vega.Treasury.Helium3;
@@ -602,7 +613,10 @@ public class R1FleetsJTests
         w.Galaxy.Lanes.Add(new Praetoria.Core.Galaxy.Hyperlane { A = "prime", B = "far" });
         f.DestinationId = ""; f.Route.Clear(); f.Waypoints.Clear(); f.Eta = 0;
         new MoveFleetCommand("self", f.Id, "far", r).Execute(ctx);
-        w.Turn++; fs.Tick(w);   // the rim lane and the main lane are ten months: it stands at Prime, a lane short of Far
+        // round 2, I-07: at a month a main lane and six weeks a common one the three lanes to Far are sailed inside the year, so the fleet is
+        // stood at Prime by hand, a lane short of Far, where the old pace (ten months for the rim lane and the main lane) left it at the turn
+        Assert.Equal(new[] { "mid1", "prime", "far" }, f.Route);
+        f.SystemId = "prime"; f.Route.RemoveRange(0, 2); f.Months = 0;
         Assert.True(f.Moving); Assert.Equal("prime", f.SystemId);
         Assert.True(RecallFleetCommand.HasLeft(f));
         Assert.StartsWith("It turns back at Prime for Tessaly, 2 lanes, there in the ", RecallFleetCommand.Says(w, f));

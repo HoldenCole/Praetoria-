@@ -111,8 +111,17 @@ public static class ServiceSystem
     public static string? AuthorityOver(World w, OfficeCatalog offices, Character holder, Fleet f) => Authorities(w, offices, holder).FirstOrDefault(a => Under(w, offices, holder, a, f));
     /// <summary>The fleets of a house that it may give to an officer of another house.</summary>
     public static IEnumerable<Fleet> HouseFleets(World w, string houseId) => w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Office && Serviceable(f));
-    /// <summary>The house a house at war is fighting: the oldest of its wars.</summary>
-    public static string? EnemyOf(World w, string houseId) => w.Wars.Where(x => x.Involves(houseId)).OrderBy(x => x.Since).ThenBy(x => x.Other(houseId), StringComparer.Ordinal).Select(x => x.Other(houseId)).FirstOrDefault();
+    /// <summary>The house a house at war is fighting: the oldest of its wars, or else a nation on the map it is at war with (round 2, I-09: a
+    /// house fighting only a nation was told it was "at war with nobody").</summary>
+    public static string? EnemyOf(World w, string houseId) =>
+        w.Wars.Where(x => x.Involves(houseId)).OrderBy(x => x.Since).ThenBy(x => x.Other(houseId), StringComparer.Ordinal).Select(x => x.Other(houseId)).FirstOrDefault()
+        ?? w.EnemiesOf(houseId).FirstOrDefault();
+    /// <summary>An enemy the two houses share, a house or a nation, or null (round 2, I-09): a house in the same war lends an officer at 0.</summary>
+    public static string? CommonEnemy(World w, string a, string b)
+    {
+        var theirs = w.EnemiesOf(b).ToHashSet(StringComparer.Ordinal);
+        return w.EnemiesOf(a).FirstOrDefault(e => e != a && e != b && theirs.Contains(e));
+    }
 
     // ---------------- who may serve ----------------
 
@@ -235,7 +244,8 @@ public static class ServiceSystem
         if (officer.Id == lenderHead.Id) return $"{officer.Name} is the head of {lenderName}: a head is not lent, though {Pronoun.He(officer)} may offer {Pronoun.His(officer)} own service";
         if (w.AtWar(lenderHead.HouseId, borrowerHead.HouseId)) return $"{lenderName} is at war with {Nm(w, borrowerHead.HouseId)}";
         if (enemyId == lenderHead.HouseId) return $"the war is with {lenderName} itself";
-        bool ally = enemyId.Length > 0 && w.AtWar(lenderHead.HouseId, enemyId); int need = ally ? 0 : LeaveRegard, regard = Regard(w, lenderHead, borrowerHead);
+        bool ally = (enemyId.Length > 0 && w.AtWar(lenderHead.HouseId, enemyId)) || CommonEnemy(w, lenderHead.HouseId, borrowerHead.HouseId) != null;   // the same war, against a house or a nation (round 2, I-09)
+        int need = ally ? 0 : LeaveRegard, regard = Regard(w, lenderHead, borrowerHead);
         if (regard < need) return $"{lenderHead.Name} thinks {Fig(regard)} of {Who(w, borrowerHead)}, and lends an officer at {need}" + (ally ? "" : " (at 0 to a house in the same war)");
         if (!ally && w.Wars.Any(x => x.Involves(lenderHead.HouseId))) return $"{lenderName} is at war itself, and keeps its officers";
         int will = Regard(w, officer, borrowerHead);

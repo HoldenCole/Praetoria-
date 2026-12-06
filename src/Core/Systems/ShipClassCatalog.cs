@@ -13,8 +13,17 @@ public sealed class ShipClassDef
     public Resources Upkeep { get; init; } = new();
     /// <summary>Minimum title rank of the building house (0 = anyone).</summary>
     public int MinTitleRank { get; init; }
-    /// <summary>Specialization the laying-down holding must have, or null for any.</summary>
+    /// <summary>Specialization the laying-down holding must have, or null for any. Several may be given, split by "|": a carrier is laid
+    /// down at a shipyard world or an orbital yard (round 2, I-08: "the yard is an orbital yard and it will not lay down a carrier").</summary>
     public string? Requires { get; init; }
+    /// <summary>The specializations any one of which lays the class down; empty for any world.</summary>
+    public IReadOnlyList<string> RequiresAny => Requires == null ? Array.Empty<string>() : Requires.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    /// <summary>May a holding of this specialization lay the class down?</summary>
+    public bool BuiltAt(string specialization) => Requires == null || RequiresAny.Contains(specialization);
+    /// <summary>The kinds of world that lay the class down, in words: "a shipyard world or an orbital yard". <paramref name="name"/> gives
+    /// a specialization's name; without it the id is said in words.</summary>
+    public string NeedSays(Func<string, string?>? name = null) =>
+        string.Join(" or ", RequiresAny.Select(id => Counted.A((name?.Invoke(id) ?? id.Replace('_', ' ')).ToLowerInvariant())));
     /// <summary>The months a hull of the class takes on the slips (docs/MILITARY.md, "The shipyard"): it joins its fleet at the turn of the
     /// year it is launched in. 0 for a class laid down and ready at once (a class written before the yards kept a queue).</summary>
     public int BuildMonths { get; init; }

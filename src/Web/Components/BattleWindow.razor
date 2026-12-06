@@ -156,10 +156,11 @@
         int left = Math.Max(0, s.Left - (rec?.ScatteredBy(s.HouseId) ?? 0));
         <div class="bt-side @(ours ? "mine" : "theirs")" data-side="@(ours ? "ours" : "theirs")">
             @if (c != null) { <Portrait Id="@c.Id" Name="@c.Name" Sex="@c.Sex" Age="@c.Age" Alive="@c.Alive" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
+            else if (s.CaptainName.Length > 0) { <Portrait Id="@("captain:" + s.CaptainName)" Name="@("Captain " + s.CaptainName)" Sex="@s.CaptainSex" Age="45" Career="military" Accent="@(house?.AccentColor ?? "#888")" Size="72" Height="88" Opens="false" /> }
             else { <span class="bt-noface"><Icon Name="fleet" Tone="steel" Size="34" /></span> }
             <div class="bt-who">
                 <b>@(ours ? "Yours" : house?.Name ?? s.HouseId)</b>
-                <span>@(c != null ? c.Name : "No admiral aboard")@(c != null ? ", tactics " + s.Tactics : "")</span>
+                <span>@(c != null ? c.Name : s.CaptainName.Length > 0 ? "Captain " + s.CaptainName + ", the company's captain" : "No admiral aboard")@(c != null || s.CaptainName.Length > 0 ? ", tactics " + s.Tactics : "")</span>
                 @if (fallen != null) { <span class="bt-fallen">@fallen.Name @(s.Killed ? "is killed" : "is wounded")</span> }
                 <span class="bt-bar" data-hulls="@left" data-of="@s.Hulls"><Meter Label="Hulls" Value="@left" Max="@Math.Max(1, s.Hulls)" Text="@($"{left} of {s.Hulls}")" Color="@(ours ? "" : "#b8452f")" Tip="@($"{Counted.Hulls(left)} left of the {s.Hulls} that joined the battle")" /></span>
             </div>

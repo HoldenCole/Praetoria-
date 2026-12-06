@@ -644,10 +644,10 @@ house at war for ten years, sending its fleets at the enemy and buying what its 
 Round 1 of the persona loop, J-01 and J-02 ("One jump a year is far too slow ... a war beyond the Reach is one battle a decade").
 A fleet now sails by the month, lane by lane (`FleetSystem.Plan`, `FleetSystem.Pace.cs`; the months in content/fleets/rules.json):
 
-- **The lanes.** A main lane between two systems of the core or the middle ring takes four months; a common lane (on the rim,
-  beyond the Reach, or into a world held by an enemy) six; a hard lane (into a system where an enemy fleet lies, or a lawless
-  region) twelve. A fleet worn under 50 readiness or short of supply goes half as slow again. So a fleet goes three lanes a year
-  between the inner worlds, two on the rim and one into hostile space.
+- **The lanes.** A main lane between two systems of the core or the middle ring takes a month; a common lane (on the rim,
+  beyond the Reach, or into a world held by an enemy) a month and a half; a hard lane (into a system where an enemy fleet lies, or
+  a lawless region) four months. A fleet worn under 50 readiness or short of supply goes half as slow again. The pace is reckoned
+  to the half month (round 2, I-07, below; it was four, six and twelve months, and four jumps took a year or two).
 - **Seasons.** The year has four: spring, summer, autumn and winter. Each leg is reached in one ("there in the winter of year
   9"), and a fleet arrives in the season the route says. Readiness is worn by the jump, not the year, and a fleet with a supply
   ship is worn half as fast. Fuel is by the jump too (above).
@@ -1271,6 +1271,74 @@ the question's lapse, the carried battle, the burning hull in the sums, `ChanceO
 strength"; the captains' read), `CombatTests` (a beaten fleet over its seat shelters; the fortress's ground and its siege) and
 `NavyTests` (the war's count is the record's). `tools/browser/battle.js` also checks the field (a silhouette a hull, the height of
 round 0 kept), the read's two forms, the result in one line and the final strip, and pictures `battle-fire.png` mid-round.
+
+## Fleets and fuel: round 2
+
+Built 2026-12 for round 2 of the persona loop (brief I: I-01 to I-15). The war gamer was told his tanks were dry while his only
+fleets were two free companies that fuel themselves; a company's captain was named in the list and nowhere else; a company hired
+with just enough left at the turn of that same year; its arrival drifted from year to year; a fleet under way could not be turned;
+four jumps took a year; and helium-3 cost more than twice its base in a long war, with the depot that would have helped never shown.
+
+### Free companies
+- **Dry tanks** (I-01). `FleetSystem.DryTanks` is what the alert, the marshal's report and the Military window's helium line read:
+  the tanks are empty and a fleet the house fuels is held. A free company, an office fleet, a fleet laid up or one on the Senate's
+  ration is fuelled elsewhere. A house with nothing to burn has its old mark cleared at the year's reckoning.
+- **Its captain commands it** (I-02). With no admiral or captain of the employer aboard, the company's own captain leads it in
+  battle with the company's tactics (`FleetSystem.CompanyCaptain`, `LeadTactics`; the battle window names and pictures him or her),
+  the card names the captain with a portrait, and a company keeps and feeds itself: it is never out of supply (`KeepsItself`).
+- **Its pay** (I-03, I-04). The hire pays the first year, which carries the company through the turn of the year it is hired in;
+  the next year's pay falls due at the turn after (`FreeCompanySystem.PayDue`, read by the charge, the year's known outgoings and
+  the check before the year ends). A hire to guard at peace runs its whole term. The check warns by name before a company would
+  leave unpaid ("will leave your service as the year turns"). A company that leaves at the peace may be hired again; one left
+  unpaid never serves the house again.
+- **Its arrival** (I-05). The hire box says how long the voyage is ("two months' sail if hired now"), never a year that drifts.
+
+### Courses under way, and what comes after (I-06)
+A fleet under way may be given a new course: it finishes the jump it is making, keeping what it has sailed of it, and the new
+route runs from that next stop (`FleetSystem.Redirect`, `PlansFrom`). Any course may also say what the fleet does when it comes
+there (`Fleet.Then`, `FleetSystem.ThenSays`): hold that system; sail home to the house's seat (`HomeOf`); patrol between there and
+another system, a season at each end, holding each (`Fleet.Patrol`, `PatrolHold`); or sail on to meet a known enemy fleet under
+way. A new order, a recall or a beating clears it. A course given keeps its promised season (`Fleet.Promised`); when something
+named moves it (worn readiness, short supply, an enemy or lawless space on the way) the card says so (`FleetSystem.DelaySays`,
+"Delayed: there in the summer of year 9, not the spring of year 9 as first given"). The houses of the Reach do not turn a fleet
+under way.
+
+### The pace (I-07)
+A month on a main lane, six weeks on a common one, four months on a hard one (content/fleets/rules.json), sailed half a month at
+a time. Four jumps take a season or two, and about ten cross the Reach in a year. Before: four, six and twelve months a jump, so
+four jumps took sixteen to twenty-four months. A house war's length is still set by the siege clock and the suing for peace ("The
+pace of a house war", above): a besieger now comes to the world inside the year it sails, and the clock of two or three years runs
+from there. Measured with `praetoria simulate --scenario all --seeds 2` (which ran `the_fallen_house`, 40 years a run): 106 house wars
+ended, lasting 8.8 years on average, the longest 25.
+
+### The card, the admiral and the yard
+- **Keep and fuel on the card** (I-10). Each fleet card reads its keep from the ledger's own line for it, to the single credit
+  (`FleetCard`, `Economy.FleetLines`), and spells out its fuel ("4 shares of the house's 16, which come to 2 units of helium-3 a
+  year"). The header's upkeep is the same sum.
+- **An admiral relieved** (I-11). The admiral picker offers every grown member of the house with tactics and age, what each would
+  leave (another fleet, a captaincy) and whether the command is away and stops them standing for office; and "No admiral: its
+  captain commands" for free (`RelieveAdmiralCommand`).
+- **A carrier at an orbital yard** (I-08). The carrier is laid down at a shipyard world or an orbital yard (`ShipClassDef.RequiresAny`).
+- **An officer lent against a nation** (I-09). Two houses at war with the same enemy, a house or a nation on the map, are in the
+  same war, and an officer is lent at 0 (`ServiceSystem.CommonEnemy`).
+
+### Helium-3 in a long war (I-12)
+Helium-3's price is held at twice its base (`capPct` in content/market/goods.json, the market's aim and every purchase); the
+price note says "at its cap: the factors will not ask more than twice the base". A helium depot now lays in the house's own
+helium-3 beyond a year's burning first, then buys while it is cheap (counter `helium_laid_in_own`). The Military window's fuel
+line, the fuel planner and a holding's build list (first, for a house with fleets that burn) all name it.
+
+### The map and the window
+- **The Military mode at the Reach's scale** (I-13). Away from close to, each region's name carries one badge a side (yours, your
+  enemies', the rest) with its hulls summed, in place of the fleets' tokens; a host bound for a world is drawn as an arrow to it with
+  its hulls (yours always, an enemy's when its course is known). M, or the console's spyglass, folds the docked window and the
+  reports column aside for a clear map.
+- **Strength unknown** (I-14). A fleet whose size is not known says "about 4" or "strength unknown", never a bare "?".
+- **Short ledes** (I-15). Each Military tab opens on one line in the window's own type; the rest is behind "More".
+
+### Tests
+`tests/R2FleetsITests.cs`. Moved, each with a comment: `R1FleetsJTests` (the pace's months and seasons; a guard's term; the depot
+test buys with empty tanks), `WishFleetBTests` (the pay the turn after the hire) and `ShipClassAndAdmiralTests` (the carrier's yard).
 
 ## Flags and counters for content
 `battle_won`, `battle_lost`, `fought_at_the_front`, `hulls_captured`, `became_achilles`, `fleet_deserts`, `out_of_supply`,

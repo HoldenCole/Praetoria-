@@ -67,7 +67,7 @@ public sealed class FleetRules
     /// <summary>The months a jump takes: on a main lane (both ends in the core or middle ring), on a common one (the rim, beyond the Reach,
     /// or into a world an enemy holds), and on a hard one (into a system where an enemy fleet lies, or a lawless region): three jumps a year,
     /// two, and one.</summary>
-    public int MonthsMainLane { get; init; } = 4; public int MonthsCommonLane { get; init; } = 6; public int MonthsHardLane { get; init; } = 12;
+    public double MonthsMainLane { get; init; } = 1; public double MonthsCommonLane { get; init; } = 1.5; public double MonthsHardLane { get; init; } = 4;
     /// <summary>A fleet under <see cref="SlowReadiness"/>, or short of supply (under <see cref="SupplyLow"/>), takes this many months in a
     /// hundred of the usual for each jump.</summary>
     public int SlowReadiness { get; init; } = 50; public int SlowPct { get; init; } = 150;
@@ -250,7 +250,7 @@ public sealed partial class FleetSystem
             {
                 f.Eta -= 1;
                 f.Readiness = Math.Max(0, f.Readiness - Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f)));   // a captain keeps the crews to their work under way
-                if (f.Eta <= 0) { f.SystemId = f.DestinationId; f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; Arrive(w, f); SailOn(w, f); }
+                if (f.Eta <= 0) { f.SystemId = f.DestinationId; f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; Arrive(w, f); SailOn(w, f); ThenOn(w, f); }
             }
             else if (f.LaidUp) f.Readiness = 0;   // no crews: it gains nothing while it lies there
             else f.Readiness = Math.Clamp(f.Readiness + _rules.ReadinessRecovery + CaptainDrills(w, f) + GreatWorks.Readiness(w, f.OwnerId) + PolicySystem.Modifier(w, Policies, f.OwnerId, "readiness") + PolicySystem.ReachModifierFor(w, Policies, "readiness", f.OwnerId), 0, 100);   // the Reach's law, for the fleets of the Reach: not the raiders', the nations' or a house's that has broken away (docs/SENATE.md, docs/BREAKAWAY.md)
@@ -267,7 +267,9 @@ public sealed partial class FleetSystem
             foreach (var f in w.Fleets.Values.Where(f => BilledTo(f, chairId) == house.Id)) { var keep = Upkeep(f); bill.Add(keep); odd += keep.Coin; if (!f.LaidUp) keptAtWar += keep.Credits; kept.Add((Presentation.BookCauses.FleetName(f), "fleet", -((long)keep.Credits * Money.PerUnit + keep.Coin))); }
             Presentation.BookCauses.Booked(w, house, "upkeep", kept, null, this);   // each fleet against what the top bar foretold of it, with why (J-02)
             if (odd != 0) house.Treasury.AddCoin(-odd);
-            if (bill.IsEmpty()) continue;
+            // a house with nothing to keep has nothing to burn: its dry tanks are reckoned all the same, so a mark left from fleets since
+            // lost or laid up does not stand over free companies that keep and fuel themselves (round 2, I-01)
+            if (bill.IsEmpty()) { Refuel(w, house, bills.GetValueOrDefault(house.Id)); continue; }
             int tanks = house.Treasury.Helium3;
             foreach (var r in Resource.All) house.Treasury.Add(r, -bill.Get(r));
             house.Treasury.ClampNonCredit();
@@ -410,7 +412,10 @@ public sealed partial class FleetSystem
     /// <summary>Whether a fleet is fed at a system: its house's supply (<see cref="InSupply"/>), or, for the Reach's own squadron (an
     /// office's fleet), the capital's, within the supply range of it, whatever worlds the house of the one who holds the office has (the
     /// playtest of 2026-12, C12: the Reach Squadron, stationed at the capital, lost supply).</summary>
-    public bool Fed(World w, Fleet f, string systemId) => InSupply(w, f.OwnerId, systemId) || (f.Office && ByTheCapital(w, systemId));
+    public bool Fed(World w, Fleet f, string systemId) => KeepsItself(f) || InSupply(w, f.OwnerId, systemId) || (f.Office && ByTheCapital(w, systemId));
+    /// <summary>A free company keeps, feeds and fuels itself out of its pay (round 2, I-02: "'Out of supply (85, falling 15 a year)' for a company
+    /// that 'keeps and fuels itself'"): it is never out of supply.</summary>
+    public static bool KeepsItself(Fleet f) => f.Company.Length > 0;
     private bool ByTheCapital(World w, string systemId) =>
         w.Galaxy is { Capital.Length: > 0 } g && (g.Capital == systemId || g.Hops(g.Capital, systemId) is > 0 and var d && d <= _rules.SupplyRange);
 
@@ -419,6 +424,7 @@ public sealed partial class FleetSystem
     public string SupplySays(World w, Fleet f, string systemId)
     {
         string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
+        if (KeepsItself(f)) return $"A free company keeps and feeds itself out of its pay: its supply is its own wherever it lies, at {where} as anywhere, and stays at 100.";
         if (!InSupply(w, f.OwnerId, systemId) && f.Office && ByTheCapital(w, systemId))
             return $"{where} is in supply: the capital feeds the Reach's own squadron within {Counted.Lanes(_rules.SupplyRange)} of it. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
         if (InSupply(w, f.OwnerId, systemId))
@@ -627,7 +633,15 @@ public sealed partial class FleetSystem
 
     // ---------------- the helium depot (round 1, J-19) ----------------
 
-    public const string DepotId = "helium_depot", DepotKeyPrefix = "helium_depot:", DepotLaidInCounter = "helium_laid_in", DepotDrawnCounter = "helium_drawn";
+    public const string DepotId = "helium_depot", DepotKeyPrefix = "helium_depot:", DepotLaidInCounter = "helium_laid_in", DepotDrawnCounter = "helium_drawn", DepotOwnCounter = "helium_laid_in_own";
+    /// <summary>The fuel line's word on depots (round 2, I-12: "nothing on the fuel line says a depot exists"): what one does, and how many the
+    /// house has and what they hold.</summary>
+    public static string DepotSays(World w, string houseId)
+    {
+        int n = Depots(w, houseId), stock = DepotStock(w, houseId);
+        string what = $"A helium depot on a world of yours lays in helium-3 at peace, a unit a year up to {DepotHolds}, from your own beyond a year's burning or bought while it is cheap, and the fleets burn it first in war";
+        return n == 0 ? what + ": none built." : $"{what}: {Counted.Of(n, "depot")} built, holding {stock} of {n * DepotHolds}.";
+    }
     /// <summary>What a depot holds, what it lays in a year, the dearest it buys at (in the hundred of the good's base price), and the
     /// credits it leaves in the treasury.</summary>
     public const int DepotHolds = 6, DepotLaysIn = 1, DepotCheapPct = 120, DepotFloor = 20;
@@ -638,14 +652,24 @@ public sealed partial class FleetSystem
     /// <summary>A house at war with a house of the Reach or a nation: its depots lay nothing in, and its fleets burn from them first.</summary>
     public static bool AtWarAny(World w, string houseId) => w.EnemiesOf(houseId).Any();
 
-    /// <summary>At peace, while helium-3 is cheap (at most <see cref="DepotCheapPct"/> in the hundred of its base price), each depot buys
-    /// <see cref="DepotLaysIn"/> unit a year on the Exchange at the year's price, up to <see cref="DepotHolds"/> a depot, and keeps it apart
-    /// from the tanks for a war.</summary>
+    /// <summary>At peace each depot lays in <see cref="DepotLaysIn"/> unit a year, up to <see cref="DepotHolds"/> a depot, and keeps it
+    /// apart from the tanks for a war: first from the house's own helium-3, what its skimmers have brought up beyond a year's burning
+    /// (round 2, I-12: "the depot should store my own skimmers' yield"), then, while helium-3 is cheap (at most <see cref="DepotCheapPct"/>
+    /// in the hundred of its base price), bought on the Exchange at the year's price.</summary>
     private void LayIn(World w, House house)
     {
-        if (Trade == null || AtWarAny(w, house.Id)) return;
+        if (AtWarAny(w, house.Id)) return;
         int depots = Depots(w, house.Id); if (depots == 0) return;
         int units = Math.Min(depots * DepotLaysIn, depots * DepotHolds - DepotStock(w, house.Id)); if (units <= 0) return;
+        int own = Math.Min(units, Math.Max(0, house.Treasury.Helium3 - FuelBill(w, house.Id)));
+        if (own > 0)
+        {
+            house.Treasury.Helium3 -= own; units -= own;
+            w.WorldCounters[DepotKey(house.Id)] = DepotStock(w, house.Id) + own;
+            w.WorldCounters[DepotLaidInCounter] = w.Counter(DepotLaidInCounter) + own;
+            w.WorldCounters[DepotOwnCounter] = w.Counter(DepotOwnCounter) + own;
+        }
+        if (units <= 0 || Trade == null) return;
         if (Trade.Market.Good(Resource.Helium3) is not { } he3 || MarketSystem.PriceOf(w, Trade.Market, Resource.Helium3) > he3.Base * DepotCheapPct / 100.0) return;
         var q = MarketSystem.QuoteBuy(w, Trade, house.Id, Resource.Helium3, units);
         if (q.Refusal != null || house.Treasury.Credits - q.Credits < DepotFloor) return;
@@ -672,6 +696,10 @@ public sealed partial class FleetSystem
 
     /// <summary>A house whose tanks have run dry: its fleets ride at anchor (GDD §17 fuel). Counter <c>fuel_short:&lt;house&gt;</c> counts the turns.</summary>
     public static bool Unfuelled(World w, string houseId) => w.Counter(FuelShortKey(houseId)) > 0 && (w.House(houseId)?.Treasury.Helium3 ?? 0) == 0;
+    /// <summary>The house's tanks are dry and a fleet it fuels is held by it (round 2, I-01: "'Your fleets cannot sail. The tanks are dry' while my
+    /// only fleets are two free companies that keep and fuel themselves, and sail"): what the dry-tanks line, its alert and the marshal say.
+    /// A free company, an office fleet, a fleet laid up or one on the Senate's ration is fuelled from elsewhere and is not held.</summary>
+    public static bool DryTanks(World w, string houseId) => Unfuelled(w, houseId) && w.Fleets.Values.Any(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f));
 
     /// <summary>The fleet burns helium-3 (GDD §17 "fuel is the other thing you run out of"): paid in full the tanks are fine; short,
     /// readiness slides, the fleets cannot sail, and the player hears of it through <c>fuel_short</c>.</summary>
@@ -917,6 +945,7 @@ public sealed partial class FleetSystem
             : f.Moving ? $"In commission at {Sys(f.SystemId)}, under way and {ArrivalSays(w, f, _rules)}."
             : $"In commission at {Sys(f.SystemId)}{(f.Orders == "hold" && Holds(w, f) ? ", holding the system: an enemy fleet that comes into it is stopped there and must fight" : "")}.");
         if (f.IsAway) parts.Add($"Its supply ({f.Supply}) is the expedition's own, and falls each season abroad.");
+        else if (KeepsItself(f)) parts.Add($"In supply ({f.Supply}): a free company keeps and feeds itself out of its pay, wherever it lies.");
         else if (w.Galaxy != null && f.OwnerId != PirateSystem.HouseId)
         {
             string at = f.Moving ? f.DestinationId : f.SystemId; string where = f.Moving ? " where it is bound" : "";
@@ -1484,6 +1513,7 @@ public sealed partial class FleetSystem
         int scattered = 0; FallBack said = FallBack.None;
         foreach (var f in survivors)
         {
+            ClearPlans(f);   // beaten, it gives up what it meant to do next, and any patrol (round 2, I-06)
             string? to = havens.Select(x => x.s).FirstOrDefault(s => SetCourse(w, f, s, _rules));
             if (to != null)
             {

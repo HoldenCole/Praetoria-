@@ -41,6 +41,7 @@ public static class ShellKeys
         ("Page Up, Page Down", "zoom in and out"),
         ("Home or H", "back to your seat"),
         ("F", "pick your next fleet (Shift with it: the one before)"),
+        ("M", "fold the window and the reports column aside for a clear map; again to bring the reports back"),
         ("Ctrl+F", "find a system or a world"),
         ("Right-click", "send the picked fleet to a world"),
     };
