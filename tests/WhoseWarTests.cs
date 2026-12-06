@@ -2,6 +2,7 @@ using Praetoria.Core.Commands;
 using Praetoria.Core.Data;
 using Praetoria.Core.Galaxy;
 using Praetoria.Core.State;
+using Praetoria.Core.Presentation;
 using Praetoria.Core.Systems;
 using Xunit;
 
@@ -214,6 +215,9 @@ public class WhoseWarTests
     public void ThePeace_IsPutToThePlayerByAReport_AndTheAnswerIsCarriedOut_InARealGame()
     {
         var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), 7); w.BeyondVaries = false; var tc = new TurnController(w, Content);
+        // the head lives through the years the answer is waited for: at 68 the Old Lion may die in them, and the report is then not his to answer
+        // (once the Reach's past came into the reports, docs/LORE.md "Paced through a life", seed 7 had him die at 70 in year 2)
+        w.Protagonist!.Age = Math.Min(w.Protagonist.Age, 45);
         var me = w.Protagonist!; var mine = w.House(me.HouseId)!; var n = w.Nation("vashti")!; var other = w.Houses.Values.Where(h => w.OfTheReach(h.Id) && h.Id != mine.Id).OrderBy(h => h.Id, StringComparer.Ordinal).First();
         bool asked = false;
         for (int t = 0; t < 6 && !n.Defied; t++)
@@ -223,6 +227,10 @@ public class WhoseWarTests
                 if (i.Fired.Def.Id == "the_senate_votes_peace") { asked = true; tc.Resolve(i, "fight_on"); continue; }
                 var c = tc.Offer(i).FirstOrDefault(x => x.Available); if (c != null) tc.Resolve(i, c.Choice.Id);
             }
+            // a year draws one report: when another wins the draw (a host through the march, once fleets sail at the pace, round 1, J-04), the
+            // peace is asked as a question of the year instead, with the same answers (Questions.PeaceAbroad)
+            if (Questions.Of(tc, Content).FirstOrDefault(q => q.Kind == Questions.Peace) is { } pq)
+            { asked = true; Assert.True(tc.Executor.TryExecute(pq.Answers.Single(a => a.Id == "defy").Command!, new CommandContext(w, TestContent.Rng()))); }
             if (t == 1)
             {   // a war, the player's fleet in their space, and the Senate's vote for peace (as its passing does it)
                 NationSystem.DeclareWar(w, Content.Nations, "vashti", other.Id); HomeFleets(w, Khans, "khal_orda"); Post(w, "mine", mine.Id, "the_long_grass", 30, me.Id);

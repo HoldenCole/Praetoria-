@@ -15,6 +15,9 @@ public sealed class ShipClassDef
     public int MinTitleRank { get; init; }
     /// <summary>Specialization the laying-down holding must have, or null for any.</summary>
     public string? Requires { get; init; }
+    /// <summary>The months a hull of the class takes on the slips (docs/MILITARY.md, "The shipyard"): it joins its fleet at the turn of the
+    /// year it is launched in. 0 for a class laid down and ready at once (a class written before the yards kept a queue).</summary>
+    public int BuildMonths { get; init; }
 }
 
 /// <summary>The battle in words (docs/MILITARY.md, "The battle as a scene"), from /content/fleets/battle_words.json: the names hulls are

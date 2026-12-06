@@ -96,7 +96,7 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Battle + ":" + b.Id, Kind = Battle, Title = "Battle at " + b.Place, Scene = "battle", Due = w.Turn,
-                Body = $"Your fleet and {foe}'s are joined at {b.Place}. Fight it yourself, round by round, in the battle window, or leave it to the admiral.{fought}",
+                Body = $"Your fleet and {Counted.Whose(foe)} are joined at {b.Place}. Fight it yourself, round by round, in the battle window, or leave it to the admiral.{fought}",
                 Facts = $"Your {Counted.Hulls(mine.Left)} against {Counted.Hulls(theirs.Left)}. Before a shot was fired the staff gave you {chance} in 100.",
                 Lapse = "Left unfought, the admiral fights it as the year ends.",
                 Cast = Roles(("their_admiral", theirs.CommanderId.Length > 0 ? theirs.CommanderId : null), ("our_admiral", mine.CommanderId.Length > 0 ? mine.CommanderId : null)),

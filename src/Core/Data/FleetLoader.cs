@@ -56,6 +56,8 @@ public static class FleetLoader
                     CommandCapBase = ConditionParser.Int(rules, "commandCapBase", d.CommandCapBase), CommandCapPerRank = ConditionParser.Int(rules, "commandCapPerRank", d.CommandCapPerRank), OverCapPenalty = Dbl(rules, "overCapPenalty", d.OverCapPenalty),
                     SupplyRange = ConditionParser.Int(rules, "supplyRange", d.SupplyRange), DepotRange = ConditionParser.Int(rules, "depotRange", d.DepotRange), SupplyRecover = ConditionParser.Int(rules, "supplyRecover", d.SupplyRecover),
                     SupplyDrain = ConditionParser.Int(rules, "supplyDrain", d.SupplyDrain), SupplyDrainNear = ConditionParser.Int(rules, "supplyDrainNear", d.SupplyDrainNear), SupplyLow = ConditionParser.Int(rules, "supplyLow", d.SupplyLow), SupplyLowPower = Dbl(rules, "supplyLowPower", d.SupplyLowPower),
+                    MonthsMainLane = ConditionParser.Int(rules, "monthsMainLane", d.MonthsMainLane), MonthsCommonLane = ConditionParser.Int(rules, "monthsCommonLane", d.MonthsCommonLane), MonthsHardLane = ConditionParser.Int(rules, "monthsHardLane", d.MonthsHardLane),
+                    SlowReadiness = ConditionParser.Int(rules, "slowReadiness", d.SlowReadiness), SlowPct = ConditionParser.Int(rules, "slowPct", d.SlowPct), LawlessPassage = ConditionParser.Int(rules, "lawlessPassage", d.LawlessPassage),
                     CampaignCost = ConditionParser.Int(rules, "campaignCost", d.CampaignCost), CampaignTurns = ConditionParser.Int(rules, "campaignTurns", d.CampaignTurns), CampaignRange = ConditionParser.Int(rules, "campaignRange", d.CampaignRange), CampaignBonus = Dbl(rules, "campaignBonus", d.CampaignBonus),
                     LoyaltyStart = ConditionParser.Int(rules, "loyaltyStart", d.LoyaltyStart), LoyaltyRefuse = ConditionParser.Int(rules, "loyaltyRefuse", d.LoyaltyRefuse), LoyaltyMutiny = ConditionParser.Int(rules, "loyaltyMutiny", d.LoyaltyMutiny),
                     LoyaltyWin = ConditionParser.Int(rules, "loyaltyWin", d.LoyaltyWin), LoyaltyLoss = ConditionParser.Int(rules, "loyaltyLoss", d.LoyaltyLoss), LoyaltyDrift = ConditionParser.Int(rules, "loyaltyDrift", d.LoyaltyDrift), LoyaltyUnpaid = ConditionParser.Int(rules, "loyaltyUnpaid", d.LoyaltyUnpaid)
@@ -90,6 +92,7 @@ public static class FleetLoader
                         Cost = HoldingCatalogLoader.ParseResources(el, "cost"),
                         Upkeep = HoldingCatalogLoader.ParseResources(el, "upkeep"),
                         MinTitleRank = ConditionParser.Int(el, "minTitleRank", 0),
+                        BuildMonths = ConditionParser.Int(el, "buildMonths", 0),
                         Requires = ConditionParser.OptStrOrNull(el, "requires")
                     });
             }

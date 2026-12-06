@@ -11,38 +11,42 @@ namespace Praetoria.Core.Presentation;
 /// </summary>
 public static class StaffEstimate
 {
-    /// <summary>The years of a route: from where the fleet lies to the destination, then each stop after it.</summary>
-    public static int Years(World w, Fleet f, string destinationId, IReadOnlyList<string>? stops = null)
-    {
-        if (w.Galaxy == null) return 0;
-        int years = w.Galaxy.Hops(f.SystemId, destinationId, MoveFleetCommand.Barred(w, f.OwnerId)); if (years <= 0) return 0;
-        string from = destinationId;
-        foreach (var s in stops ?? Array.Empty<string>()) { int h = w.Galaxy.Hops(from, s); if (h <= 0) return 0; years += h; from = s; }
-        return years;
-    }
+    /// <summary>The route as the staff reckons it, system by system at the fleet's pace (docs/MILITARY.md, "Several jumps a year").</summary>
+    public static IReadOnlyList<FleetSystem.Leg> Legs(World w, Fleet f, string destinationId, IReadOnlyList<string>? stops = null, FleetRules? rules = null) =>
+        FleetSystem.Plan(w, rules ?? FleetRules.Default, f, destinationId, stops);
 
-    /// <summary>What readiness falls a year under way for this fleet: the rule, less what its captain keeps back.</summary>
-    public static int FallAYear(FleetRules rules, World w, Fleet f) => Math.Max(0, rules.ReadinessDecayMoving - FleetSystem.CaptainHolds(w, f));
+    /// <summary>The years of a route: from this year to the year it comes to its last stop, this year counted (round 1, J-01: a fleet makes
+    /// several jumps a year, by the lanes).</summary>
+    public static int Years(World w, Fleet f, string destinationId, IReadOnlyList<string>? stops = null, FleetRules? rules = null) =>
+        FleetSystem.YearsOf(Legs(w, f, destinationId, stops, rules));
 
-    /// <summary>The readiness on arrival after <paramref name="years"/> under way, and the line that says it: "Readiness 80 now (dry tanks −15);
-    /// under way it falls 5 a year for 3 years: 65 when it comes there."</summary>
-    public static (int Arrive, string Says) Readiness(World w, FleetRules rules, Fleet f, int years)
+    /// <summary>The jumps of a route.</summary>
+    public static int Jumps(World w, Fleet f, string destinationId, IReadOnlyList<string>? stops = null, FleetRules? rules = null) => Legs(w, f, destinationId, stops, rules).Count;
+
+    /// <summary>What readiness falls a jump under way for this fleet: the rule, less what its captain keeps back, halved with a supply ship.</summary>
+    public static int FallAJump(FleetRules rules, World w, Fleet f) => Math.Max(0, rules.ReadinessDecayMoving - FleetSystem.CaptainHolds(w, f)) / (FleetSystem.Tender(f) ? 2 : 1);
+
+    /// <summary>The readiness on arrival after a route, and the line that says it: "Readiness 80 now (dry tanks −15); under way it falls
+    /// 5 a jump for 3 jumps: 65 when it comes there."</summary>
+    public static (int Arrive, string Says) Readiness(World w, FleetRules rules, Fleet f, IReadOnlyList<FleetSystem.Leg> legs)
     {
-        int fall = FallAYear(rules, w, f), arrive = Math.Max(0, f.Readiness - fall * Math.Max(0, years));
+        int fall = FallAJump(rules, w, f), wear = FleetSystem.WearOf(w, rules, f, legs), arrive = Math.Max(0, f.Readiness - wear);
         string why = ReadinessBook.Short(w, f);
         string now = $"Readiness {f.Readiness} now" + (why.Length > 0 ? $" ({why} in the years kept)" : "");
-        if (years <= 0) return (f.Readiness, now + ".");
-        string held = FleetSystem.CaptainHolds(w, f) > 0 ? $" ({rules.ReadinessDecayMoving}, less {FleetSystem.CaptainHolds(w, f)} its captain keeps back)" : "";
-        return (arrive, $"{now}; under way it falls {fall} a year{held} for {Counted.Years(years)}: {arrive} when it comes there.");
+        if (legs.Count == 0) return (f.Readiness, now + ".");
+        string held = FleetSystem.CaptainHolds(w, f) > 0 ? $", less {FleetSystem.CaptainHolds(w, f)} its captain keeps back" : "";
+        string tender = FleetSystem.Tender(f) ? ", halved by its supply ship" : "";
+        string idle = wear > fall * legs.Count ? $", and {wear - fall * legs.Count} more for a year spent on a long jump" : "";
+        return (arrive, $"{now}; under way it falls {fall} a jump{held}{tender} for {Counted.Jumps(legs.Count)}{idle}: {arrive} when it comes there.");
     }
 
-    /// <summary>The estimate for a move: the years, the readiness on arrival, and the fuel.</summary>
+    /// <summary>The estimate for a move: the readiness on arrival, and the fuel.</summary>
     public static string Move(World w, FleetRules rules, Fleet f, string destinationId, IReadOnlyList<string>? stops = null)
     {
-        int years = Years(w, f, destinationId, stops); if (years <= 0) return "";
-        var (_, ready) = Readiness(w, rules, f, years);
+        var legs = Legs(w, f, destinationId, stops, rules); if (legs.Count == 0) return "";
+        var (_, ready) = Readiness(w, rules, f, legs);
         string last = stops is { Count: > 0 } ? stops[^1] : destinationId;
-        return ready + " " + FuelPlan.VoyageOf(w, rules, f, last, years).Says;
+        return ready + " " + FuelPlan.VoyageOf(w, rules, f, last, FleetSystem.YearsOf(legs), FleetSystem.JumpsByYear(legs)).Says;
     }
 
     /// <summary>The estimate before a war: each fleet's readiness and its two largest causes, and what a year of war burns.</summary>

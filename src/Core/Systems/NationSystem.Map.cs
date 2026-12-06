@@ -21,7 +21,7 @@ public sealed partial class NationSystem
     /// these are not cleared with <see cref="TurnFlags"/>: each is stamped with its year and struck out at the tick of the year after.</summary>
     public static readonly string[] MapFlags = { "nation_host_sails", "reach_world_occupied", "our_world_occupied", "world_freed_by_us", "world_freed_for_us", "reach_world_ceded", "steppe_world_restless", "steppe_world_lost", "steppe_world_rose", GivenUpFlag, CapitalTakenFlag, FallenFlag, "host_beaten_by_us",
         "peace_negotiated", "peace_negotiated_by_us", "nation_client", "client_breaks", "reach_pays_tribute", "white_peace", "great_ruler_raised", "great_ruler_dead", "great_ruler_strikes", "world_sacked", "world_sacked_by_us", "private_war", "private_war_by_us", "peace_awaits_us", "peace_defied", "peace_defied_by_us", "peace_made",
-        "nation_hires", "ransom_offered", "city_ransomed", "tribute_stopped", "world_plundered_by_us", "nation_bought_peace", "nation_strikes", "nation_comes_back", "world_yields_to_us", "nation_decays", "treasure_taken", "treasure_taken_by_us", WarOverFlag, OurWarOverFlag };
+        "nation_hires", "ransom_offered", "city_ransomed", "tribute_stopped", "world_plundered_by_us", "nation_bought_peace", "nation_strikes", "nation_comes_back", "world_yields_to_us", "nation_decays", "treasure_taken", "treasure_taken_by_us", InvasionFlag, WarOverFlag, OurWarOverFlag };
     /// <summary>A war with a nation has ended this year, however it ended: won, lost, negotiated, voted or guttered out.</summary>
     public const string WarOverFlag = "nation_war_over";
     /// <summary>A world of the nation's that the player's house held was given up to it at the peace. Not "steppe_world_lost", which is
@@ -265,11 +265,11 @@ public sealed partial class NationSystem
             // a nation that never leaves home turns out everything it has when it is invaded: its guard meets an intruder in its own space
             // beside the militia, and goes back to the capital when there is none
             bool turnsOut = IsGuard(n, f) && d.Sorties == "never" && n.AtWar && !Great(n);
-            string? to = turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound);
+            string? to = f.Id == n.Invasion ? InvasionOrder(w, n, f)   // an invasion's host goes for its world and holds it (docs/BEYOND.md, "Invasions")
+                : turnsOut ? HostOrder(w, n, d, f, null, n.CapitalSystemId) : IsGuard(n, f) ? (f.SystemId == n.CapitalSystemId ? null : n.CapitalSystemId) : HostOrder(w, n, d, f, bound);
             if (!IsGuard(n, f)) bound.Add(to ?? f.SystemId);
             if (to == null || to == f.SystemId) continue;
-            int eta = w.Galaxy!.Hops(f.SystemId, to, Commands.MoveFleetCommand.Barred(w, house.Id)); if (eta <= 0) continue;
-            f.DestinationId = to; f.Eta = eta; f.Voyage = eta;
+            if (!FleetSystem.SetCourse(w, f, to, _fleets.Rules)) continue;   // at the pace, as every fleet sails (docs/MILITARY.md, "Several jumps a year")
             if (!IsGuard(n, f) && !Own(w, d).Contains(to))
             {
                 Bump(w, HostsCounter, n); Mark(w, "nation_host_sails", n);

@@ -70,7 +70,7 @@ three lanes, a world of your own, a title rank, a planet class, a specialization
 | Merchant Bank | your own world, a count's rank | credits, influence; holds other houses' loans |
 | Salvage Guild | a barren, frozen or belt world | materials, an exotic |
 | Spice Syndicate | a research world | credits, an exotic |
-| Free Company | a peopled world | credits; costs people |
+| Convoy Guard | a peopled world | credits; costs people |
 | Academy Patronage | your own peopled world | influence |
 
 The two landless houses of the Reach each start with one. NPC stewards found one where the catalog lets them when they
@@ -250,11 +250,11 @@ twice the goods for, and with the dearer heavy hulls it raises as many hulls as 
 ### Fuel and travel
 
 In the glossary (content/academy/academy.json, under War): *Lane* (one of the few ways between two stars; a ship climbs far out of a
-star's pull before it can take one and falls as far in at the other end, so a fleet goes a lane a year, and what the house knows
+star's pull before it can take one and falls as far in at the other end, so a fleet goes a lane in a season or more, two or three a year and one into hostile space, and what the house knows
 of a far system is as old as the last ship from there) and *Helium-3* (the fuel of the fusion drives and of the reactors that keep a
 crew alive, burned every year in port or under way because a ship's reactor is never let go cold, none for a hull laid up; it comes
 only from the clouds of the few gas giants that hold it, or from the Exchange). The engine bears both out, and the test reads it: a
-fleet's voyage is the lanes it crosses, a year each (`MoveFleetCommand`), and the fuel bill counts every hull in commission and none
+fleet's voyage is the lanes it crosses, each in the months its lane takes (`FleetSystem.Plan`, docs/MILITARY.md, "Several jumps a year"), and the fuel bill counts every hull in commission and none
 laid up (`FleetSystem.FuelBillFor`).
 
 ## What comes next

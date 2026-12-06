@@ -110,6 +110,7 @@ public class MapAndKeysTests
         var ctx = new CommandContext(w, TestContent.Rng()); var cls = Content.ShipClasses.Resolve("corvette");
         var three = new RaiseFleetCommand("self", "barony", Content.Fleets, Content.ShipClasses, "corvette", null, 3);
         Assert.Null(three.Refusal(ctx)); three.Execute(ctx);
+        new FleetSystem(Content.Fleets, null, Content.ShipClasses).Yards(w);   // round 1, J-05: a corvette takes a season on the slips
         var fleet = w.Fleets.Values.Single(f => f.OwnerId == "vega"); Assert.Equal(3, fleet.Ships["corvette"]); Assert.Equal(3, fleet.Strength);
         Assert.Equal(100 - 3 * cls.Cost.Credits, house.Treasury.Credits); Assert.Equal(3, w.Counter("ships_raised"));
         house.Treasury.Credits = 2 * cls.Cost.Credits;

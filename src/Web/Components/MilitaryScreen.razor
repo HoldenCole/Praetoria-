@@ -64,6 +64,7 @@
     var near = mapFleets.Where(f => !f.IsPlayer && jumps.TryGetValue(f.SystemId, out var j) && j.d <= 3)
         .Select(f => (f, j: jumps[f.SystemId], hostile: Hostile(f))).OrderByDescending(x => x.hostile).ThenBy(x => x.j.d).ThenByDescending(x => x.f.Strength).ThenBy(x => x.f.FleetId, StringComparer.Ordinal).ToList();
     var danger = near.FirstOrDefault(x => x.hostile); bool anyDanger = danger.f != null;
+    var threat = Threat.Largest(w, house.Id, c.Nations);   /* the largest danger on the march, for the header (round 1, J-18) */
     var fleetsOf = w.Houses.Values.Where(h => h.Id != PirateSystem.HouseId).Select(h => (id: h.Id, name: h.Name, accent: h.AccentColor, hulls: FleetSystem.StrengthOf(w, h.Id), mine: h.Id == house.Id)).Where(x => x.hulls > 0 || x.mine)
         .OrderByDescending(x => x.hulls).ThenByDescending(x => x.mine).ThenBy(x => x.id, StringComparer.Ordinal).ToList();
     int navyRank = 1 + fleetsOf.Count(r => r.hulls > ours), navies = fleetsOf.Count; int strongest = fleetsOf.Count == 0 ? ours : Math.Max(ours, fleetsOf[0].hulls);
@@ -103,13 +104,16 @@
         story = $"At war beyond the Reach with {warAbroad.Name} since year {warAbroad.WarSince}. The tally stands {warAbroad.ScoreReach} to {warAbroad.ScoreNation}, and {warAbroad.Threshold} ahead wins it; your {Counted.Hulls(ours)} are in commission{laidSays}." + (abroad > 1 ? $" And {Counted.OtherWars(abroad - 1)} beyond the Reach." : "");
         storyTone = warAbroad.ScoreReach >= warAbroad.ScoreNation ? "warn" : "bad";
     }
-    else if (anyDanger && danger.j.d <= 2) { story = $"{Who(danger.f!)}: {Counted.Hulls(danger.f!.Strength)} {JumpWord(danger.j.d)} {danger.j.from}. You have {ours}."; storyTone = "warn"; }
+    else if (threat != null && threat.Jumps <= 2) { story = $"{threat.Says} You have {ours}."; storyTone = "warn"; }
     else { story = $"At peace. Your {Counted.Hulls(ours)} in commission{laidSays} {(ours == 1 && laidHulls == 0 ? "makes" : "make")} the {Ordinal(navyRank)} navy of {navies}" + (anyDanger ? $"; the nearest hostile sail is {danger.j.d} jumps off." : "; nothing hostile sails within three jumps of your worlds."); storyTone = "good"; }
     if (!dry && m.Fleets.Count > 0 && firstBattle == null && ours > 0 && (avgLoyal < 40 || avgSupply < 50 || avgReady < 50)) { story += avgLoyal < 40 ? " The crews are wavering." : avgSupply < 50 ? " The fleets are short of supply." : " The fleets are not ready to fight."; }
     string condition = m.Fleets.Count == 0 ? "No fleet" : avgLoyal < 30 ? "Will not sail" : avgSupply < 40 ? "Short of supply" : avgReady < 50 ? "Not ready" : avgLoyal < 50 ? "Wavering" : "Ready";
     string conditionTone = condition == "Ready" ? "good" : condition is "Wavering" or "Not ready" ? "warn" : "bad";
-    string StatusOf(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf) && lf.LaidUp ? "laid up" : f.Away.Length > 0 ? "beyond the Reach" : f.Loyalty < 30 ? "will not sail" : dry ? "cannot sail" : f.Moving ? $"under way · {Counted.Jumps(f.Eta)}" : f.Supply < 40 ? "short of supply" : f.Readiness < 50 ? "not ready" : "ready";
-    string StatusTone(FleetLine f) => f.Away.Length > 0 || f.Moving ? "" : f.Loyalty < 30 || dry ? "bad" : f.Supply < 40 || f.Readiness < 50 ? "warn" : "good";
+    string StatusOf(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf) && lf.LaidUp ? "laid up" : f.Away.Length > 0 ? "beyond the Reach" : f.Loyalty < 30 ? "will not sail" : dry && Burns(f) ? "cannot sail" : f.Moving ? $"under way · {Counted.Jumps(Left(f))}" : f.Supply < 40 ? "short of supply" : f.Readiness < 50 ? "not ready" : "ready";
+    bool Burns(FleetLine f) => !w.Fleets.TryGetValue(f.Id, out var bf) || FleetSystem.Burns(bf);   /* a free company keeps and fuels itself: dry tanks of the house do not hold it (round 1, J-15) */
+    int Left(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var lf2) ? FleetSystem.JumpsLeft(lf2) : f.Eta;
+    string There(FleetLine f) => w.Fleets.TryGetValue(f.Id, out var tf) && FleetSystem.ThereIn(w, tf, c.Fleets) is { Length: > 0 } t ? "there in " + t : Counted.Years(f.Eta);
+    string StatusTone(FleetLine f) => f.Away.Length > 0 || f.Moving ? "" : f.Loyalty < 30 || (dry && Burns(f)) ? "bad" : f.Supply < 40 || f.Readiness < 50 ? "warn" : "good";
     bool atWar = m.Wars.Count > 0 || nations.Any(n => n.AtWar) || firstBattle != null || w.CivilWar != null;
     int hostileNear = near.Count(x => x.hostile), freshBattles = w.Battles.Count(b => b.Involves(house.Id) && b.Turn >= w.Turn - 1), asks = w.ServiceAsks.Count(a => a.Turn >= w.Turn - 1);
     var hiredOut = MercenarySystem.HiredOutBy(w, house.Id).ToList();
@@ -125,7 +129,7 @@
             Tip: $"[heart-beats] Condition: {condition}\n" + (m.Fleets.Count == 0 ? "You have no fleet." : $"On average across {Counted.Fleets(m.Fleets.Count)}: readiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply}.") + "\nReadiness under 50 fights badly. Loyalty under 30 will not sail, under 15 deserts. Supply under 40 fights at four-fifths."),
         new("helium3", dry ? "0" : fuelBurn == 0 || fuel.Years < 0 ? he3.ToString() : fuelYears.ToString(), dry ? "Fuel, dry" : fuelBurn == 0 ? "Helium-3" : fuel.Years < 0 ? "Helium-3, holds" : fuelYears == 1 ? "Year of fuel" : "Years of fuel",
             dry || (fuelBurn > 0 && fuelYears < 3) ? "ember" : "steel",
-            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {c.Fleets.FuelHullsPerUnit} hulls at rest near home, every {c.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way or far off (the planner below sums it). The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
+            Tip: $"[helium3] Helium-3: {he3} in the tanks\n{(dry ? "No fleet may sail." : fuel.Says)}\nFleets burn helium-3 every year: one for every {2 * c.Fleets.FuelHullsPerUnit} hulls in port, every {c.Fleets.FuelHullsPerUnit} at rest near home, every {c.Fleets.FuelHullsPerUnit / FleetSystem.FuelAtSea} under way or far off (the planner below sums it). The state fuels a fleet on the Reach's own war beyond. The figure is how long the tanks last when what the house brings up in a year is set against what its fleets burn. With none, readiness falls and nothing sails."),
         new("credits", Money.Show(upkeep), "Upkeep", net < 0 ? "ember" : "brass",
             Tip: $"[credits] Upkeep: {Money.Show(upkeep)} a year\nWhat the fleets cost in credits each year: " + (upkeep > gross ? $"more than the {Money.Show(gross)} the house takes in before it" : $"{upkeepPct}% of the {Money.Show(gross)} the house takes in before it") + (net < 0 ? ". The house is losing money." : "."))
     };
@@ -150,7 +154,7 @@
         <Facts>
             <span class="@conditionTone" title="@($"[heart-beats] {condition}\nReadiness {avgReady}, loyalty {avgLoyal}, supply {avgSupply} on average.")"><Icon Name="checked-shield" Tone="ivory" Size="16" />@condition</span>
             <span class="@(m.Wars.Count > 0 || warAbroad != null ? "bad" : "")" title="The wars your house is in and how each stands. At peace, the house whose head thinks worst of yours.@(abroadTip + (coldest != null && m.Wars.Count == 0 ? $"\n{coldest.Name} thinks worst of you ({Signed(RegardOf(coldest.Id))})" : ""))"><Icon Name="@(m.Wars.Count > 0 ? "crossed-sabres" : "dove")" Tone="ivory" Size="16" />@(m.Wars.Count == 0 ? (warAbroad != null ? "War beyond the Reach" : "At peace") : m.Wars.Count == 1 ? "At war with " + m.Wars[0].EnemyName : Counted.Wars(m.Wars.Count))</span>
-            <span class="@(!anyDanger ? "" : danger.j.d <= 1 ? "bad" : "warn")" title="The nearest fleet of raiders or of a house you are at war with, counted in jumps from the nearest world of yours."><Icon Name="@(anyDanger ? "threat" : "checked-shield")" Tone="@(anyDanger ? "ember" : "good")" Size="16" />@(anyDanger ? $"{Who(danger.f!)}, {JumpWord(danger.j.d)} {danger.j.from}" : "Nothing hostile near")</span>
+            <span class="@(threat == null ? "" : threat.Jumps <= 1 ? "bad" : "warn")" title="@(threat == null ? "Nothing hostile sails within three jumps of your worlds, as your captains report." : threat.Says + "\nThe largest hostile force within three jumps of your worlds: raiders, a house you are at war with, or a host from beyond, its hulls as your captains report them.")"><Icon Name="@(threat != null ? "threat" : "checked-shield")" Tone="@(threat != null ? "ember" : "good")" Size="16" />@(threat?.Short ?? "Nothing hostile near")</span>
         </Facts>
     </WindowHeader>
     <Tabs Items="tabs" Active="@_view" OnPick="Pick" Class="mil-tabs" />
@@ -515,7 +519,7 @@
                         bool hostile = Hostile(f); var (x, y) = spots[f.FleetId];   /* beside its system, clear of every system and every other fleet */
                         <g class="fleet @(f.IsPlayer ? "mine" : hostile ? "enemy" : "other")" transform="translate(@F(x),@F(y))" style="--fc:@(hostile ? "#e0553f" : f.AccentColor)">
                             <path d="M-9 6 L0 -13 L9 6 L0 1 Z" style="fill:@(hostile ? "#c4472f" : f.AccentColor)" /><rect x="-13" y="9" width="26" height="21" rx="1.5" class="flp" />@((MarkupString)$"<text y=\"25.5\" class=\"fl\">{f.Strength}</text>")
-                            <title>@f.Name · @f.OwnerHouseName · @Counted.Hulls(f.Strength)@(f.IsPlayer ? "" : $" · confidence {f.Confidence}%")@(f.Moving ? $" · under way, {Counted.Jumps(f.Eta)}" : "")</title>
+                            <title>@f.Name · @f.OwnerHouseName · @Counted.Hulls(f.Strength)@(f.IsPlayer ? "" : $" · confidence {f.Confidence}%")@(f.Moving ? $" · under way, {Counted.Jumps(w.Fleets.TryGetValue(f.FleetId, out var pf) ? FleetSystem.JumpsLeft(pf) : f.Eta)}" : "")</title>
                         </g>
                     }
                     @* the names, most wanted first, each where it overlaps no other name and no fleet's mark; a name with no clear place is
@@ -661,7 +665,7 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                         @Token(m.HouseAccent, fleet.LaidUp)
                         <div class="mf-id">
                             <div class="mf-nm"><b>@f.Name</b><span class="mil-st @StatusTone(f)">@StatusOf(f)</span></div>
-                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {Counted.Years(f.Eta)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")<span class="mf-rs"> · readiness <b class="@(f.Readiness < 50 ? "ui-down" : "")">@f.Readiness</b> · supply <b class="@(f.Supply < 40 ? "ui-down" : "")">@f.Supply</b></span></div>
+                            <div class="mf-sub">@f.Composition · @(f.Away.Length > 0 ? $"beyond the Reach, against {f.AwayName}, {AwayWord(f.AwayPhase)} ({f.AwayTurns})" : f.Moving ? $"bound for {f.Destination}, {There(f)}" : "at " + f.Where)@(f.Office ? " · held by office" : "")<span class="mf-rs"> · readiness <b class="@(f.Readiness < 50 ? "ui-down" : "")">@f.Readiness</b> · supply <b class="@(f.Supply < 40 ? "ui-down" : "")">@f.Supply</b></span></div>
                         </div>
                         <span class="mf-adm" title="@(f.AdmiralName == null ? NoAdmiralSays(f) : $"Admiral {f.AdmiralName}: {admSays}")">
                             @if (adm != null) { <Portrait Id="@adm.Id" Name="@adm.Name" Sex="@adm.Sex" Age="@adm.Age" Alive="@adm.Alive" Accent="@(w.House(adm.HouseId)?.AccentColor ?? m.HouseAccent)" Size="40" Height="48" Titled="false" /> } else { <Portrait Size="40" Height="48" EmptyGlyph="office-chair" Name="No admiral" /> }
@@ -709,14 +713,23 @@ The battle window opens: three rounds, a card each round" OnClick='() => OnGo.In
                         @if (f.Recall != null) { <Plate Label="@f.Recall.Label" Small="true" Icon="anticlockwise-rotation" Locked="@(f.Recall.Refusal != null)" Disabled="@(f.Recall.Refusal != null)" ShowNeed="false" Need="@Cap(f.Recall.Refusal ?? "")" Tip="[anticlockwise-rotation] Recall\nTurn for home before the season is done" OnClick="() => G.Execute(new RecallExpeditionCommand(pid, fid, c.Nations))" /> }
                         @if (fleet.Moving && !fleet.IsAway)
                         {
-                            var rc = new RecallFleetCommand(pid, f.Id); var why = rc.Refusal(G.Ctx); int back = RecallFleetCommand.YearsBack(fleet);
-                            <Plate Label="@(back == 0 ? "Strike out the order" : "Call it back")" Small="true" Icon="anticlockwise-rotation" CostIcon="@(back == 0 ? "" : "hourglass")" CostText="@(back == 0 ? "" : back + " yr")" Locked="@(why != null)" Disabled="@(why != null)" ShowNeed="false" Need="@Cap(why ?? "")" data-recall="@f.Id"
-                                   Tip="@(back == 0 ? "[anticlockwise-rotation] Strike out the order\nThe order was given this year: it is struck out and the fleet stays" : $"[anticlockwise-rotation] Call it back\nIt has sailed {Counted.Years(back)}: it takes as long to come back")" OnClick="() => G.Execute(rc)" />
+                            var rc = new RecallFleetCommand(pid, f.Id); var why = rc.Refusal(G.Ctx); bool left = RecallFleetCommand.HasLeft(fleet); int back = RecallFleetCommand.YearsBack(w, fleet);
+                            <Plate Label="@(left ? "Call it back" : "Strike out the order")" Small="true" Icon="anticlockwise-rotation" CostIcon="@(left ? "hourglass" : "")" CostText="@(left ? back + " yr" : "")" Locked="@(why != null)" Disabled="@(why != null)" ShowNeed="false" Need="@Cap(why ?? "")" data-recall="@f.Id"
+                                   Tip="@((left ? "[anticlockwise-rotation] Call it back\n" : "[anticlockwise-rotation] Strike out the order\n") + RecallFleetCommand.Says(w, fleet))" OnClick="() => G.Execute(rc)" />
                         }
                         @if (!fleet.Moving && !fleet.IsAway && !fleet.LaidUp) { <Plate Label="Move" Small="true" Icon="compass" Class="@(drawer == "move" ? "lit" : "")" data-move-open="@f.Id" Tip="[compass] Move\nChoose where it sails from a list, with stops on the way, or pick it on the map; the staff say how long it takes, its readiness when it comes there and what the voyage burns." OnClick='() => Toggle(fid, "move")' /> }
                         @{ bool fullReady = f.Refit.Refusal == "already at full readiness"; }
-                        <Plate Label="Refit" Small="true" Icon="gears" CostIcon="materials" CostText="@((RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
-                               Tip="@($"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
+                        @{ var (refitTo, refitMats) = RefitFleetCommand.Terms(w, fleet); bool field = refitTo > 0 && refitTo < 100; }
+                        <Plate Label="@(field ? "Refit at sea" : "Refit")" Small="true" Icon="gears" CostIcon="materials" CostText="@((refitMats > 0 ? refitMats : RefitFleetCommand.MaterialsPerHull * f.Strength).ToString())" Locked="@(f.Refit.Refusal != null)" Disabled="@(f.Refit.Refusal != null)" ShowNeed="@(!fullReady)" Need="@Cap(f.Refit.Refusal ?? "")"
+                               Tip="@(field ? $"[gears] Refit {f.Name} at sea\n{refitMats} materials: its supply ship brings readiness to {refitTo} where it lies. In port a refit brings it to 100." : $"[gears] Refit {f.Name}\n{RefitFleetCommand.MaterialsPerHull * f.Strength} materials, and readiness is back to 100 at once.")" OnClick="() => G.Execute(new RefitFleetCommand(pid, fid))" />
+                        @if (fleet.Company.Length == 0 && !fleet.IsAway)
+                        {
+                            /* a supply ship (round 1, J-12): readiness falls half as fast under way and out of supply, and the fleet refits where it lies */
+                            var tender = new FitTenderCommand(pid, fid); string? noTender = fleet.Tender ? null : tender.Refusal(G.Ctx); var tp = FitTenderCommand.Price;
+                            if (fleet.Tender) { <span class="mf-note" data-tender="@f.Id" title="Its supply ship: under way and out of supply its readiness falls half as fast, and it may be refitted where it lies, to @RefitFleetCommand.FieldReadiness">with a supply ship</span> }
+                            else { <Plate Label="Supply ship" Small="true" Icon="cargo-crate" CostIcon="materials" CostText="@tp.Materials.ToString()" Locked="@(noTender != null)" Disabled="@(noTender != null)" ShowNeed="false" Need="@Cap(noTender ?? "")" data-tender-fit="@f.Id"
+                                          Tip="@($"[cargo-crate] Give {f.Name} a supply ship\n{tp.Materials} materials, {Money.Credits(tp.Credits)} and {tp.Manpower} manpower, once. It does not fight; under way and out of supply the fleet's readiness falls half as fast, and it may be refitted where it lies, to {RefitFleetCommand.FieldReadiness}." + (noTender != null ? "\n" + Cap(noTender) + "." : ""))" OnClick="() => G.Execute(tender)" /> }
+                        }
                         @if (fullReady) { <span class="mf-note" title="Refit brings readiness back to 100 at once: there is nothing to bring back">at full readiness</span> }
                         @if (!fleet.Office && fleet.LevyOf.Length == 0) { string yardAt = fleet.SystemId; <Plate Label="Shipyard" Small="true" Icon="orbital_yard" data-fleet-yard="@f.Id" Tip="[orbital_yard] The shipyard\nLay hulls down at the yard where it lies (they join it there), or at another world of yours; refit from there" OnClick='() => OnGo.InvokeAsync("shipyard:" + yardAt)' /> }
                         @* the one plate for the rest of the fleet's orders (4.7): drill, lay up, and the drawers (rename, admiral, captain,

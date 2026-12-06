@@ -158,24 +158,28 @@ public class WishBattleATests
         // the same battle many times over, by other seeds: our admiral in the line, then at the front; and our side outnumbered, then not
         var (w, tc, mine, foe, ours, theirs) = JoinedAtSea(ourHulls: 3, theirHulls: 9);
         var b = w.Joined.Single(); var adm = w.Char(ours.AdmiralId)!;
+        // counted against the hulls the side lost: at the front the fleet fights a tenth harder and loses fewer hulls (the Old Lion, who
+        // commands his own fleet since round 1, J-09, loses 0.39 a battle at the front against 0.66 in the line), so the rule is a fall the more
+        // likely for each hull lost, not more falls whatever is lost
+        int lostIn = 0;
         int Falls(bool front, int hulls)
         {
             if (front) adm.Flags.Add(FleetSystem.FrontFlag); else adm.Flags.Remove(FleetSystem.FrontFlag);
-            ours.Strength = hulls; int n = 0;
+            ours.Strength = hulls; int n = 0; lostIn = 0;
             for (ulong seed = 1; seed <= 600; seed++)
             {
                 var again = tc.Fleets.Engage(w, b.SystemId, b.Attacker.HouseId, b.Defender.HouseId, seed * 104729);
                 var me = again.Side(mine.Id); Assert.Equal(adm.Id, me.CommanderId); Assert.Equal(front ? "front" : "", me.Style);
-                tc.Fleets.FightOutAlone(again, w);
+                tc.Fleets.FightOutAlone(again, w); lostIn += me.Lost;
                 if (me.FallenId.Length == 0) continue;
                 n++; Assert.True(me.Command < 1.0);   // the side fights the rest at what the one who takes over is worth against the fallen
                 var at = again.Rounds.First(r => r.Fell.Length > 0); Assert.Contains(adm.Name, at.Fell);
             }
             return n;
         }
-        int line = Falls(false, 3), front = Falls(true, 3), even = Falls(false, 9);
-        _out.WriteLine($"fell in 600 battles: outnumbered three to one, in the line {line}, at the front {front}; at even odds, in the line {even}");
-        Assert.True(line > 0); Assert.True(front > line); Assert.True(line > even);
+        int line = Falls(false, 3); int lineLost = lostIn; int front = Falls(true, 3); int frontLost = lostIn; int even = Falls(false, 9);
+        _out.WriteLine($"fell in 600 battles: outnumbered three to one, in the line {line} ({lineLost} hulls lost), at the front {front} ({frontLost} hulls lost); at even odds, in the line {even}");
+        Assert.True(line > 0); Assert.True(front / (double)Math.Max(1, frontLost) > line / (double)Math.Max(1, lineLost)); Assert.True(line > even);
     }
 
     [Fact]

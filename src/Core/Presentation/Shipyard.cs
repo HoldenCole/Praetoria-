@@ -8,7 +8,17 @@ namespace Praetoria.Core.Presentation;
 /// <summary>A class of hull as the shipyard shows it (persona playtest, wish 11): what one costs, what it brings to a fight, what it
 /// costs to keep a year, and what a house needs to lay one down (<see cref="Needs"/>, "" when anyone may). <see cref="RankBars"/> is true
 /// when the house's rank is short of it, wherever the yard.</summary>
-public sealed record YardClass(string Id, string Name, int Attack, int Defense, Resources Cost, Resources Upkeep, string Needs, bool RankBars);
+public sealed record YardClass(string Id, string Name, int Attack, int Defense, Resources Cost, Resources Upkeep, string Needs, bool RankBars)
+{
+    /// <summary>How long a hull takes and how it is paid, said for the yard ("half a year to build: ready in the summer of year 9, paid now"),
+    /// and the months it takes (0: it joins at once).</summary>
+    public string Build { get; init; } = "";
+    public int Months { get; init; }
+}
+
+/// <summary>Hulls on the slips (docs/MILITARY.md, "The shipyard"): what they are, at which yard, when they will be ready if the yard works
+/// on, the yearly shares paid of all, what the next share is, and why the yard did no work last year ("" when it worked).</summary>
+public sealed record YardSlip(string Id, string What, string YardName, string Ready, int Paid, int Instalments, Resources Next, string Stopped);
 
 /// <summary>One class at one yard: why a hull of it cannot be laid down there now (null when it can, said as the order would say it),
 /// and how many the treasury pays for now, up to <see cref="Shipyard.MostInOneOrder"/>. <see cref="Unmet"/> is what of the class's
@@ -38,6 +48,8 @@ public sealed record YardFleet(string FleetId, string Name, int Hulls, int Readi
 /// Read only; the orders are the engine's own (<see cref="RaiseFleetCommand"/>, <see cref="RefitFleetCommand"/>).</summary>
 public sealed record ShipyardView(IReadOnlyList<Yard> Yards, IReadOnlyList<YardClass> Classes, IReadOnlyList<YardFleet> Fleets, IReadOnlyList<string> ThisYear, int ShipwrightPct, int FuelHullsPerUnit)
 {
+    /// <summary>The hulls on the house's slips, oldest first.</summary>
+    public IReadOnlyList<YardSlip> Slips { get; init; } = Array.Empty<YardSlip>();
     /// <summary>The yard to open on: the one in <paramref name="systemId"/> (the fleet's own system, when the shipyard is opened from a
     /// fleet), else the first where some class can be laid down now, else the first.</summary>
     public Yard? Pick(string? systemId) =>
@@ -51,8 +63,8 @@ public static class Shipyard
     /// <summary>The most hulls of a class one order lays down (the House window's shipyard had the same cap).</summary>
     public const int MostInOneOrder = 20;
 
-    /// <summary>How long a hull takes, said once: the engine lays hulls down at once, so nothing waits in a queue.</summary>
-    public const string HowLong = "A hull is laid down at once: it joins the squadron in that system this year, and there is no queue to wait in.";
+    /// <summary>How long a hull takes, said once (round 1, J-05): each class its months on the slips, worked as the year turns.</summary>
+    public const string HowLong = "Each class takes its time on the slips: a corvette a season, a frigate half a year, a cruiser a year, a carrier a year and a half, a battleship two. Hulls laid down this year are built as the year turns and join the squadron in that system in the season they are done; a build of more than a year is paid in yearly shares. No hull is laid down at a yard under an enemy's guns.";
 
     /// <summary>What a squadron founded by the order starts at (RaiseFleetCommand).</summary>
     public const int NewSquadronReadiness = 60;
@@ -69,7 +81,7 @@ public static class Shipyard
             var needs = new List<string>();
             if (cls.MinTitleRank > 0) needs.Add(RankNeed(w, cls));
             if (cls.Requires != null) needs.Add(SpecNeed(content, cls));
-            return new YardClass(cls.Id, cls.Name, cls.Attack, cls.Defense, cls.Cost, cls.Upkeep, string.Join(" and ", needs), cls.MinTitleRank > 0 && rank < cls.MinTitleRank);
+            return new YardClass(cls.Id, cls.Name, cls.Attack, cls.Defense, cls.Cost, cls.Upkeep, string.Join(" and ", needs), cls.MinTitleRank > 0 && rank < cls.MinTitleRank) { Build = RaiseFleetCommand.BuildSays(w, cls), Months = cls.BuildMonths };
         }).ToList();
 
         var yards = new List<Yard>();
@@ -96,11 +108,13 @@ public static class Shipyard
             {
                 bool atYard = !f.Moving && yardSystems.Contains(f.SystemId);
                 string where = f.Moving ? "under way to " + (w.Galaxy?.System(f.DestinationId)?.Name ?? f.DestinationId) : "at " + (w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId);
-                return new YardFleet(f.Id, f.Name, f.Strength, f.Readiness, f.SystemId, where, atYard, RefitFleetCommand.MaterialsPerHull * f.Strength, new RefitFleetCommand(p.Id, f.Id).Refusal(ctx));
+                return new YardFleet(f.Id, f.Name, f.Strength, f.Readiness, f.SystemId, where, atYard, Math.Max(RefitFleetCommand.Terms(w, f).Materials, RefitFleetCommand.MaterialsPerHull * f.Strength), new RefitFleetCommand(p.Id, f.Id).Refusal(ctx));
             })
             .OrderBy(f => f.AtYard ? 0 : 1).ThenBy(f => f.Name, StringComparer.Ordinal).ToList();
 
-        return new ShipyardView(yards, classes, fleets, ThisYear(w, house), CourtSystem.ShipwrightPct(w, house.Id), content.Fleets.FuelHullsPerUnit);
+        var slips = FleetSystem.OnSlips(w, house.Id).Select(o => new YardSlip(o.Id, o.Count == 1 ? "a " + o.ClassName.ToLowerInvariant() : Counted.Of(o.Count, o.ClassName.ToLowerInvariant()),
+            w.Holding(o.HoldingId)?.Name ?? o.HoldingId, FleetSystem.ReadyWhen(w, o), o.Paid, o.Instalments, o.Paid < o.Instalments ? o.Instalment : new Resources(), o.Stopped)).ToList();
+        return new ShipyardView(yards, classes, fleets, ThisYear(w, house), CourtSystem.ShipwrightPct(w, house.Id), content.Fleets.FuelHullsPerUnit) { Slips = slips };
     }
 
     /// <summary>A class's need of rank, in words: "the rank of Legate".</summary>
@@ -113,7 +127,7 @@ public static class Shipyard
     public static IReadOnlyList<string> ThisYear(World w, House house)
     {
         var names = w.Fleets.Values.Where(f => f.OwnerId == house.Id).Select(f => f.Name).Distinct().ToList();
-        bool Ours(string t) => t.StartsWith(house.Name + " lays down a squadron at ", StringComparison.Ordinal)
+        bool Ours(string t) => t.StartsWith(house.Name + " lays down ", StringComparison.Ordinal)
             || names.Any(n => t.StartsWith(n + " takes on ", StringComparison.Ordinal) || t.StartsWith(n + " is refitted at ", StringComparison.Ordinal));
         return w.History.Where(e => e.Turn == w.Turn && Ours(e.Text)).Select(e => e.Text).ToList();
     }

@@ -124,6 +124,7 @@
 .mo-l { font: 600 .8rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; }
 .mf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5333rem; margin: .6667rem 0 0; }
 .mf-acts .ui-btn.lit { color: var(--brass-hi); box-shadow: var(--sh-plate), inset 0 -2px 0 var(--brass); }
+.mf-guard { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }   /* a company hired at peace: the system, the term and the order (round 1, J-13) */
 .mf-more { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1333rem; margin-left: auto; }
 .mf-tg { height: 1.8667rem; padding: 0 .5333rem; border: 0; background: none; font: 600 .8667rem/1 var(--f-ui); color: var(--brass-ink); cursor: pointer; border-radius: 2px; white-space: nowrap; }
 .mf-tg:hover { color: var(--brass-hi); background: rgba(201,162,74,.08); }
@@ -405,6 +406,18 @@
 .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin: 0 var(--g-r) .5333rem calc(var(--g-l) + 3.6rem + .9333rem); }
 .mil-fleet.company > .mf-acts { margin-bottom: .9333rem; }
 .mf-move .mf-route { gap: .3rem .4rem; } .mf-route .mil-chip .ui-link { margin-left: .3rem; }
+/* the route system by system (round 1, J-02): name, who holds it, the danger there, and the season it comes there */
+.mf-legs { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 46rem; display: grid; gap: .1333rem; }
+.mf-legs li { display: grid; grid-template-columns: minmax(7rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1.2fr) minmax(8rem, 1fr); gap: .5333rem; align-items: baseline; padding: .2rem .5333rem; border-left: 2px solid rgba(201, 166, 92, .25); font: 400 .8667rem/1.35 var(--f-ui); color: var(--ink-dim); }
+.mf-legs li.stop { border-left-color: var(--brass, #c9a65c); }
+.mf-legs li.danger { border-left-color: #c4472f; }
+.mf-legs .lg-n { color: var(--ink); display: inline-flex; align-items: center; gap: .3rem; }
+.mf-legs .lg-w { text-align: right; }
+.mf-say { flex: 1 1 18rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+@media (max-width: 760px) {
+  .mf-legs li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mf-legs .lg-w { text-align: left; }
+}
 .mil-table.fuel td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 @container mil (max-width: 46rem) {
   .mil-fleet.company > .mf-standing, .mil-fleet.company > .mf-acts { margin-left: var(--g-l); }

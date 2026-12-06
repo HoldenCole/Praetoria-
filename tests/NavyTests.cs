@@ -217,7 +217,8 @@ public class NavyTests
         // one lane off a world of the house is in supply; two is not, and the line says what would feed it
         f.SystemId = "mid1"; Assert.Contains("In supply (100): Barony, a world of the house, is 1 lane off.", fs.Stands(w, f)); Assert.True(fs.InSupply(w, "vega", "mid1"));
         f.SystemId = "prime"; f.Supply = 55; Assert.False(fs.InSupply(w, "vega", "prime")); Assert.Null(fs.SupplyWhy(w, "vega", "prime"));
-        Assert.Contains($"Out of supply (55, falling {Content.Fleets.SupplyDrainNear} a year): no world of the house is within 1 lane, no supply depot within 2, and no campaign's object within 2.", fs.Stands(w, f));
+        // round 1, J-06: a holding of the house in the system feeds a fleet there too, and the line says it was looked for
+        Assert.Contains($"Out of supply (55, falling {Content.Fleets.SupplyDrainNear} a year): no holding of the house is in the system, no world of it within 1 lane, no supply depot within 2, and no campaign's object within 2.", fs.Stands(w, f));
         // a depot reaches two lanes, and a campaign feeds the fleets about its object
         w.Holding("barony")!.Buildings.Add("supply_depot"); Assert.Contains("In supply (55): the supply depot at Barony is 2 lanes off, and a depot reaches 2.", fs.Stands(w, f)); w.Holding("barony")!.Buildings.Remove("supply_depot");
         w.Wars.Add(new War { HouseA = "vega", HouseB = "aurelian", Since = 1 }); w.WorldFlags.Add(FleetSystem.CampaignPrefix("vega") + "prime"); w.WorldCounters[FleetSystem.CampaignUntilKey("vega")] = w.Turn + 5;
@@ -233,13 +234,14 @@ public class NavyTests
         self.Flags.Add(LifeSystem.WoundedChar); cap.Skills["tactics"] = 5; Assert.Contains("self, its admiral, is wounded: the captain, Officer cap, commands. 4 hulls against a cap of 8.", fs.Stands(w, f));
         cap.Skills["tactics"] = 0; self.Skills["tactics"] = 6; Assert.Contains("self commands as admiral, wounded, with Officer cap as captain.", fs.Stands(w, f)); self.Flags.Remove(LifeSystem.WoundedChar);
         // under way, and laid up
-        f.DestinationId = "mid1"; f.Eta = 1; Assert.StartsWith("In commission, under way to Midway (1 year). In supply where it is bound (100):", fs.Stands(w, f)); f.DestinationId = ""; f.Eta = 0;
+        f.DestinationId = "mid1"; f.Eta = 1; Assert.StartsWith($"In commission at Tessaly, under way and arriving at Midway in year {w.Turn}. In supply where it is bound (100):", fs.Stands(w, f));   // round 1, J-01: where it is and when it comes there f.DestinationId = ""; f.Eta = 0;
         f.LaidUp = true; Assert.StartsWith($"Laid up at Tessaly: the hulls are kept and the crews paid off, at {Content.Fleets.LaidUpUpkeepPct} in a hundred of the keep.", fs.Stands(w, f));
 
         // and the card carries it, with the captain and the officers who could be one
         var (sw, tc, house, me, ctx) = Start(); tc.BeginTurn(); var mine = sw.Fleets.Values.Where(x => x.OwnerId == house.Id).OrderBy(x => x.Id, StringComparer.Ordinal).First();
         var officer = new Character { Id = "an_officer", Name = "Test Officer", HouseId = house.Id, Age = 30, Alive = true, Sex = "male", CareerTrack = "military", CareerRank = 2 }; sw.Characters[officer.Id] = officer; house.Members.Add(officer.Id);
         ctx.PoolsOf(me.Id).Agents = 2; if (mine.AdmiralId == officer.Id) mine.AdmiralId = "";
+        mine.CaptainId = "";   // round 1, J-09: the Old Lion's son is his flag captain now; this is of a fleet with none
         var line = CourtProjection.Build(tc, Content).Fleets.Single(l => l.Id == mine.Id);
         Assert.Equal(tc.Fleets.Stands(sw, mine), line.Standing); Assert.Null(line.CaptainName); Assert.Equal("it has no captain", line.RelieveCaptain!.Refusal);
         var pick = line.CaptainOptions!.Single(o => o.Id == officer.Id); Assert.Null(pick.Refusal); Assert.StartsWith("Make Test Officer captain (Lieutenant, 30 · discipline 0, gunnery 0)", pick.Label); Assert.EndsWith("1 agent", pick.Label);

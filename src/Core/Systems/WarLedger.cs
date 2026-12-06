@@ -208,7 +208,7 @@ public static class WarLedger
         bool first = a == war.HouseA; var ours = first ? y.ServedA : y.ServedB; var theirs = first ? y.ServedB : y.ServedA; var parts = new List<string>();
         string Names(List<string> ids) => string.Join(" and ", ids.Select(id => w.Char(id) is { } c ? $"{c.Name} of {w.House(c.HouseId)?.Name ?? c.HouseId}" : id));
         if (ours.Count > 0) parts.Add($"{Names(ours)} commanded {(mine ? "your" : Nm(w, war, a) + "'s")} fleets by service.");
-        if (theirs.Count > 0) parts.Add($"{Names(theirs)} commanded {Nm(w, war, war.Other(a))}'s by service.");
+        if (theirs.Count > 0) parts.Add($"{Names(theirs)} commanded {Counted.Whose(Nm(w, war, war.Other(a)))} by service.");
         return string.Join(" ", parts);
     }
 

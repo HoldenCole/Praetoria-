@@ -166,7 +166,7 @@ public sealed partial class FleetSystem
                 besieger.Treasury.Manpower -= men;
                 int roll = SiegeRoll(w, h, s, Storm); bool carried = roll < chance;
                 int loss = StormLoss(walls, carried, hulls); LoseHulls(w, s.BesiegerId, h.SystemId, loss);
-                foreach (var f in Stormers(w, h, s.BesiegerId)) f.Readiness = Math.Max(0, f.Readiness - StormReadiness);
+                foreach (var f in Stormers(w, h, s.BesiegerId)) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - StormReadiness); ReadinessBook.Note(w, f, ReadinessBook.StormOf(h.Name), was); }
                 w.WorldCounters[carried ? StormsCarriedCounter : StormsFailedCounter] = w.Counter(carried ? StormsCarriedCounter : StormsFailedCounter) + 1;
                 if (carried)
                 {
@@ -198,9 +198,9 @@ public sealed partial class FleetSystem
                 if (taken)
                 {
                     if (gov != null) h.GovernorId = "";   // the governor goes with the purse
-                    w.Log($"{whom} takes {bn}'s purse and opens {h.Name} to it.");
+                    w.Log($"{whom} takes {Counted.Whose(bn)} purse and opens {h.Name} to it.");
                     if (mine) w.Tell("good", $"{Cap(whom)} took your purse of {Money.Credits(price)}, at {chance} in 100, and has opened {h.Name} to your fleet.", "galaxy:" + h.SystemId, h.Id);
-                    else if (theirs) w.Tell("warn", $"{Cap(whom)} has sold {h.Name} to {bn} and opened it to {bn}'s fleet.", "galaxy:" + h.SystemId, h.Id);
+                    else if (theirs) w.Tell("warn", $"{Cap(whom)} has sold {h.Name} to {bn} and opened it to {Counted.Whose(bn)} fleet.", "galaxy:" + h.SystemId, h.Id);
                     return true;
                 }
                 s.BribeRefused = true;
@@ -216,7 +216,7 @@ public sealed partial class FleetSystem
         if (starve > 0 && SiegeRoll(w, h, s, Starve) < starve)
         {
             w.WorldCounters[StarvedOutCounter] = w.Counter(StarvedOutCounter) + 1;
-            w.Log($"{h.Name}, starved by {bn}'s blockade, yields before its stores are spent.");
+            w.Log($"{h.Name}, starved by {Counted.Whose(bn)} blockade, yields before its stores are spent.");
             if (mine) w.Tell("good", (told != null ? told + " But the blockade held: " : "") + $"{h.Name} has yielded to your blockade, at {starve} in 100, with {Counted.Years(walls)} of siege still to run.", "galaxy:" + h.SystemId, h.Id);
             return true;
         }
@@ -230,7 +230,8 @@ public sealed partial class FleetSystem
     /// <see cref="NpcBribeReserve"/> in hand; else it starves the world. A nation beyond the rim starves it.</summary>
     public static string NpcSiegeWay(World w, Holding h, Siege s)
     {
-        var house = w.House(s.BesiegerId); if (house == null || !w.OfTheReach(s.BesiegerId) || s.Turns < 2) return Starve;
+        var house = w.House(s.BesiegerId); if (house == null || s.Turns < 2) return Starve;
+        if (!w.OfTheReach(s.BesiegerId) && w.NationOfHouse(s.BesiegerId)?.InvasionTarget != h.Id) return Starve;   // a host from beyond starves a world out, but an invasion's host storms the world it came for (docs/BEYOND.md, "Invasions")
         int walls = Math.Max(0, s.Required - s.Turns); if (walls <= 0) return Starve;
         var (hulls, _, _, _, storm) = StormOdds(w, h, s.BesiegerId, walls);
         if (hulls >= 3 && storm >= NpcStormAt && house.Treasury.Manpower >= StormManpower(walls)) return Storm;

@@ -9,7 +9,7 @@
     int burning = plan.Rows.Where(r => r.Burns).Sum(r => r.Hulls);
 }
 <Section Title="Fuel" Count="@(plan.BillNow > 0 ? plan.BillNow + " a year" : "")" Class="mil-fuel"
-         Info="@($"Each hull is a share of the fuel bill: one at rest within two lanes of a world of yours, two under way, abroad or lying further off. The house burns a unit of helium-3 a year for every {plan.PerUnit} shares, rounded up, once it has two hulls or more. Office fleets are fuelled by the state, laid-up hulls burn nothing, and a free company fuels itself. With dry tanks no fleet sails and readiness falls {FleetSystem.FuelReadinessLoss} a year.")">
+         Info="@($"Each hull is a share of the fuel bill: half a share in port at a world of yours, one at rest within two lanes of one, two under way, abroad or lying further off. The house burns a unit of helium-3 a year for every {plan.PerUnit} shares, rounded up, once it has two hulls or more. Office fleets and a fleet sent on the Reach's own war beyond are fuelled by the state, laid-up hulls burn nothing, and a free company fuels itself. A helium depot lays in helium-3 at peace while it is cheap, and the fleets burn that first in war. With dry tanks no fleet sails and readiness falls {FleetSystem.FuelReadinessLoss} a year.")">
     <Right><Link Label="Buy helium-3" Tip="@($"[helium3] Helium-3 on the Exchange\nA unit costs {Money.Show(price)} now (its base is {Money.Show(baseP)}).")" OnClick='() => OnGo.InvokeAsync(Alerts.Fuel)' /></Right>
     <ChildContent>
     <p class="ui-lede mil-lede @(plan.Now.Years is >= 0 and <= 2 ? "bad" : "")" data-fuel-plan="1">
@@ -18,7 +18,7 @@
     @if (plan.Rows.Count > 0)
     {
         <DataTable Class="mil-table fuel" data-fuel-rows="1">
-            <Head><th title="The fleet">Fleet</th><th title="Its hulls">Hulls</th><th title="Where it lies, and so what each hull counts">Where</th><th title="Its shares of the bill as it lies now">Now</th><th title="Its shares at rest within two lanes of a world of yours: one a hull">At rest</th><th title="Its shares under way or far off: two a hull">Under way</th></Head>
+            <Head><th title="The fleet">Fleet</th><th title="Its hulls">Hulls</th><th title="Where it lies, and so what each hull counts">Where</th><th title="Its shares of the bill as it lies now">Now</th><th title="Its shares at rest in port at a world of yours: two hulls a share">At rest</th><th title="Its shares under way or far off: two a hull">Under way</th></Head>
             <ChildContent>
             @foreach (var r in plan.Rows)
             {
@@ -36,6 +36,7 @@
             </ChildContent>
         </DataTable>
     }
+    @if (plan.DepotSays.Length > 0) { <div class="mil-line" data-fuel-depot="1"><Icon Name="helium3" Tone="steel" Size="16" /><span>@plan.DepotSays</span></div> }
     <div class="mil-line" data-fuel-war="1"><Icon Name="crossed-sabres" Tone="steel" Size="16" /><span>@plan.WarSays</span></div>
     <div class="mil-line" data-fuel-price="1"><Icon Name="helium3" Tone="steel" Size="16" /><span>A unit costs @Money.Show(price) on the Exchange now (its base is @Money.Show(baseP)): a year at rest costs @Money.Show(plan.BillAtRest * price), a year at war @Money.Show(plan.BillAtWar * price), if it is all bought.</span></div>
     </ChildContent>

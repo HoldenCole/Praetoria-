@@ -587,7 +587,7 @@ more of each (hard cap 3). Everything is validated against the catalogs — an u
 
 ## 4i. Fleets — `/content/fleets/rules.json` and scenario `fleets` (§6, §8, §19)
 
-Strength is an abstract hull count; one jump per turn along lanes. A scenario seeds fleets:
+Strength is an abstract hull count; several jumps a year along lanes, by the lanes' pace (docs/MILITARY.md). A scenario seeds fleets:
 ```jsonc
 "fleets": [
   { "id": "fleet_imperial_home", "name": "The Imperial Home Fleet", "owner": "aurelian",

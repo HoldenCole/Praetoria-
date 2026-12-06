@@ -101,6 +101,8 @@ static (string, Options) ParseArgs(string[] args)
             case "--years" when i + 1 < args.Length: o.Years = int.Parse(args[++i]); break;
             case "--act": o.Act = true; break;
             case "--difficulty" when i + 1 < args.Length: o.Difficulty = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+            case "--aggression" when i + 1 < args.Length: o.Aggression = args[++i]; break;
+            case "--beyond" when i + 1 < args.Length: o.Beyond = args[++i]; break;
             case "--name" when i + 1 < args.Length: o.Creation.Name = args[++i]; break;
             case "--sex" when i + 1 < args.Length: o.Creation.Sex = args[++i]; break;
             case "--background" when i + 1 < args.Length: o.Creation.BackgroundId = args[++i]; break;
@@ -119,7 +121,7 @@ static int Help()
 {
     Console.WriteLine($"praetoria {Praetoria.Core.PraetoriaVersion.Current} — <command> [options]");
     Console.WriteLine("  play [--seed N] [--turns N] [--auto] [--scenario id] [--save file] [--load file] [--continue]");
-    Console.WriteLine("       [--name N] [--sex male|female] [--background id] [--nature A,B] [--aptitude A,B] [--track t] [--ambition a] [--difficulty 0.5..2]");
+    Console.WriteLine("       [--name N] [--sex male|female] [--background id] [--nature A,B] [--aptitude A,B] [--track t] [--ambition a] [--difficulty 0.5..2] [--aggression seldom|often] [--beyond gentle|harsh]");
     Console.WriteLine("  create                         list character-creation choices (backgrounds, traits, tracks, ambitions)");
     Console.WriteLine("  map [--scenario id]            the galaxy: systems, lanes, and who holds what");
     Console.WriteLine("  epilogue --load file           the saga epilogue of a saved game");
@@ -167,6 +169,8 @@ sealed class Options
     public string? Load;    // resume from a save instead of a fresh scenario
     public bool Continue;   // GDD §14 continue mode: a sworn house takes up the banner on dynasty death
     public double Difficulty = 1.0;   // GDD §14 one knob
+    public string Aggression = "default";   // invasions from beyond: seldom | default | often (docs/BEYOND.md)
+    public string Beyond = "default";       // the powers beyond: gentle | default | harsh
     public string Size = "small";   // docs/GALAXY_SIZE.md: small | medium | large | extra_large
     public string Intensity = "default";   // GDD §20 crisis intensity: off | low | default | dominant
     public double Autonomy = 1.0;          // GDD §20 family autonomy

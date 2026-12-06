@@ -8,7 +8,9 @@ namespace Praetoria.Core.Systems;
 /// Reach wait at their harbours (content/fleets/companies.json). A house at war may hire one: it pays the first year at once and then
 /// each year, and the company sails as a fleet of the house, at its orders and in its battles, under its own captain. It keeps and
 /// fuels itself. Its losses are its own: each hull lost adds <see cref="ScarCredits"/> to its price, and it rebuilds at its harbour a
-/// hull a year. It leaves at the peace, or the year its pay is not found (and will not serve that house again). A greedy company goes
+/// hull a year. It leaves at the peace with the enemies it was hired against, the moment it is made, or the year its pay is not found (and
+/// will not serve that house again). At peace a house may hire one for a term of years, at half as much again, to guard a system it names
+/// (<see cref="HireToGuard"/>): it sails there, holds it, and leaves when the term ends. A greedy company goes
 /// to a house that bids a quarter more, a fickle one for a tenth more; a steady one never changes sides. Another house hires by a simple
 /// rule (<see cref="HireForOthers"/>). RNG-free.
 /// </summary>
@@ -27,6 +29,8 @@ public static class FreeCompanySystem
     /// <summary>A company's crews come to their employer this ready, and this veteran.</summary>
     public const int ReadinessOnHire = 90, VeterancyOnHire = 1;
     public const string FleetPrefix = "fc_";
+    /// <summary>What a company asks a year to guard a system at peace, of a hundred of its war price, and the terms a house may hire it for.</summary>
+    public const int PeacePct = 150, TermLeast = 1, TermMost = 5;
 
     public static string FleetIdOf(string companyId) => FleetPrefix + companyId;
     /// <summary>Why a company's name, captain and hulls are not the employer's to change.</summary>
@@ -40,7 +44,7 @@ public static class FreeCompanySystem
         {
             if (!w.FreeCompanies.ContainsKey(d.Id) && w.Galaxy.System(d.Harbour) != null)
                 w.FreeCompanies[d.Id] = new FreeCompany { Id = d.Id, Ships = d.Ships.ToDictionary(k => k.Key, k => k.Value), HullsKnown = d.Hulls };
-            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) c.CaptainFactor = CaptainFactor(d);
+            if (w.FreeCompanies.TryGetValue(d.Id, out var c)) { c.CaptainFactor = CaptainFactor(d); c.Captain = CaptainSays(d); c.Harbour = d.Harbour; }
         }
     }
 
@@ -91,7 +95,16 @@ public static class FreeCompanySystem
     /// <summary>The terms, said before it is hired: what it costs and what it does.</summary>
     public static string Terms(World w, FreeCompanyDef d, FreeCompany c) =>
         $"Paid a year at a time, the first year when it is hired. It sails under your colours and orders and fights your battles; it keeps and fuels itself. "
-        + $"Its losses are its own: each hull lost adds {Money.Show(ScarCredits)} to its price. It leaves at the peace, or the year its pay is not found, and then never serves your house again. {TemperSays(d)}";
+        + $"Its losses are its own: each hull lost adds {Money.Show(ScarCredits)} to its price. It leaves at the peace, the moment it is made, or the year its pay is not found, and then never serves your house again. {TemperSays(d)}";
+
+    /// <summary>The terms of a hire at peace: the price, the term, where it guards and what it does there.</summary>
+    public static string GuardTerms(World w, FreeCompanyDef d, FreeCompany c, int years, string systemId) =>
+        $"At peace it asks half as much again as in a war: {Money.Credits(GuardPrice(w, d, c))} a year, the first year when it is hired, for {Counted.Years(years)}. "
+        + $"It sails from {Harbour(w, d)} to {w.Galaxy?.System(systemId)?.Name ?? systemId} and holds it: a raider or an enemy that comes into it is stopped there and must fight. "
+        + $"It keeps and fuels itself, and leaves when the term ends, or the year its pay is not found. {TemperSays(d)}";
+
+    /// <summary>What a year of the company costs to guard a system at peace: half as much again as its price.</summary>
+    public static int GuardPrice(World w, FreeCompanyDef d, FreeCompany c) => (Price(w, d, c) * PeacePct + 99) / 100;
 
     /// <summary>Why the house of <paramref name="actor"/> cannot hire the company now, or null.</summary>
     public static string? HireRefusal(World w, FreeCompanyCatalog cat, Character? actor, string companyId)
@@ -102,12 +115,31 @@ public static class FreeCompanySystem
         return Refusal(w, d, c, house);
     }
 
+    /// <summary>Why the house of <paramref name="actor"/> cannot hire the company to guard a system at peace, or null.</summary>
+    public static string? GuardRefusal(World w, FreeCompanyCatalog cat, Character? actor, string companyId, int years, string systemId)
+    {
+        if (actor?.Alive != true) return "no one to give the order";
+        var house = w.House(actor.HouseId); if (house == null || !w.OfTheReach(house.Id)) return "no house of the Reach to hire it";
+        var d = cat.Def(companyId); if (d == null || !w.FreeCompanies.TryGetValue(companyId, out var c)) return "no such company";
+        if (SenateActs.CompaniesForbidden(w, house.Id)) return $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies while it stands";
+        if (w.EnemiesOf(house.Id).Any()) return "your house is at war: hire it for the war";
+        if (c.HiredBy == house.Id) return "it serves your house already";
+        if (c.HiredBy.Length > 0) return $"it serves {w.House(c.HiredBy)?.Name ?? c.HiredBy}";
+        if (c.Spurned == house.Id) return "your house left it unpaid once, and it will not serve your house again";
+        if (years < TermLeast || years > TermMost) return $"a term of {TermLeast} to {TermMost} years";
+        if (w.Galaxy?.System(systemId) == null) return "choose the system it is to guard";
+        if (!w.Holdings.Values.Any(h => h.OwnerId == house.Id && h.SystemId.Length > 0 && (h.SystemId == systemId || w.Galaxy.Hops(h.SystemId, systemId) is > 0 and <= 2))) return "it guards a system of your house's, or one within two lanes of it";
+        if (Hulls(w, c) == 0) return $"it has no hulls left: it is rebuilding at {Harbour(w, d)}";
+        int cost = GuardPrice(w, d, c);
+        return house.Treasury.Credits >= cost ? null : $"the first year is {Money.Credits(cost)}, and the house has {Money.Held(house.Treasury)}";
+    }
+
     private static string? Refusal(World w, FreeCompanyDef d, FreeCompany c, House house)
     {
         if (SenateActs.CompaniesForbidden(w, house.Id)) return $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies while it stands";
         if (c.HiredBy == house.Id) return "it serves your house already";
         if (c.Spurned == house.Id) return "your house left it unpaid once, and it will not serve your house again";
-        if (!w.EnemiesOf(house.Id).Any()) return "a free company is hired for a war, and your house is at war with no one";
+        if (!w.EnemiesOf(house.Id).Any()) return "your house is at war with no one: at peace a company is hired for a term, to guard a system";
         int hulls = Hulls(w, c); if (hulls == 0) return $"it has no hulls left: it is rebuilding at {Harbour(w, d)}";
         int cost = CostFor(w, d, c);
         if (c.HiredBy.Length > 0)
@@ -131,9 +163,9 @@ public static class FreeCompanySystem
         if (FleetOf(w, c) is { } f)
         {
             var old = w.House(c.HiredBy); string oldName = old?.Name ?? c.HiredBy;
-            f.OwnerId = house.Id; f.LevyOf = d.Id; f.Errand = ""; f.Waypoints.Clear(); w.Intel.Remove(f.Id);
+            f.OwnerId = house.Id; f.LevyOf = d.Id; f.Errand = ""; f.Waypoints.Clear(); f.Orders = ""; w.Intel.Remove(f.Id);
             ReadinessBook.Begin(w, f, ReadinessBook.Raised, f.Readiness);
-            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay;
+            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = w.EnemiesOf(house.Id).ToList(); c.Term = 0; c.Guards = "";
             w.Log($"{d.Name} leave {oldName}'s service for {house.Name}'s, which pays {Money.Credits(pay)} a year against {oldName}'s lesser pay.");
             if (old?.Id == w.Protagonist?.HouseId) w.Tell("bad", $"{d.Name} have gone over to {house.Name}, which bid {Money.Credits(pay)} a year for them. Their {Counted.Hulls(f.Strength)} sail for {house.Name} now.", "military", house.Id);
             if (house.Id == w.Protagonist?.HouseId) w.Tell("good", $"{d.Name} leave {oldName} for your pay: {Money.Credits(pay)} a year. Their {Counted.Hulls(f.Strength)} lie at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.", "military", house.Id);
@@ -148,11 +180,72 @@ public static class FreeCompanySystem
             fleet.Recount();
             w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
             ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
-            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay;
+            c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = w.EnemiesOf(house.Id).ToList(); c.Term = 0; c.Guards = "";
             w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Money.Credits(pay)} a year. They wait at {Harbour(w, d)} for orders.");
         }
         w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1;
         FleetSystem.RefreshAdmiralFlags(w);
+    }
+
+    /// <summary>Hire the company at peace for a term, to guard a system (round 1, J-13: "Let me hire them at peace for defence, at a price"):
+    /// the first year is paid now, at half as much again as its war price; it sails from its harbour to the system and holds it.</summary>
+    public static void HireToGuard(World w, FreeCompanyDef d, FreeCompany c, House house, int years, string systemId, FleetRules? rules = null)
+    {
+        int pay = GuardPrice(w, d, c); house.Treasury.Credits -= pay;
+        var fleet = new Fleet
+        {
+            Id = FleetIdOf(d.Id), Name = d.Name, OwnerId = house.Id, Company = d.Id, LevyOf = d.Id, SystemId = d.Harbour, ArrivedTurn = w.Turn,
+            Ships = c.Ships.Where(k => k.Value > 0).ToDictionary(k => k.Key, k => k.Value), Readiness = ReadinessOnHire, Veterancy = VeterancyOnHire, Loyalty = 70, Supply = 100
+        };
+        fleet.Recount();
+        w.Fleets[fleet.Id] = fleet; c.FleetId = fleet.Id; c.Ships.Clear(); c.HullsKnown = fleet.Strength;
+        ReadinessBook.Begin(w, fleet, ReadinessBook.Raised, fleet.Readiness);
+        c.HiredBy = house.Id; c.Since = w.Turn; c.Pay = pay; c.Against = new(); c.Term = w.Turn + years; c.Guards = systemId;
+        string where = w.Galaxy?.System(systemId)?.Name ?? systemId;
+        if (fleet.SystemId == systemId) fleet.Orders = "hold"; else FleetSystem.SetCourse(w, fleet, systemId, rules, "guard");
+        w.Log($"{house.Name} hires {d.Name}, {Counted.Hulls(fleet.Strength)} under Captain {d.Captain}, for {Counted.Years(years)} at {Money.Credits(pay)} a year, to guard {where}.");
+        w.WorldCounters["free_companies_hired"] = w.Counter("free_companies_hired") + 1; w.WorldCounters["free_companies_hired_at_peace"] = w.Counter("free_companies_hired_at_peace") + 1;
+        FleetSystem.RefreshAdmiralFlags(w);
+    }
+
+    /// <summary>Is the company's employer still at war with any of the enemies it was hired against? (A company hired before it kept them:
+    /// with anyone at all.)</summary>
+    public static bool AtWarFor(World w, FreeCompany c) => c.Against.Count == 0 ? w.EnemiesOf(c.HiredBy).Any() : c.Against.Any(e => w.AtWar(c.HiredBy, e));
+
+    /// <summary>A peace is made (FleetSystem.MakePeace, a war beyond the Reach ended): every company hired for a war that is over leaves
+    /// at once, as the hire box said, and its pay stops (round 1, J-11).</summary>
+    public static void Released(World w)
+    {
+        foreach (var c in w.FreeCompanies.Values.Where(c => c.HiredBy.Length > 0 && c.Term == 0).OrderBy(c => c.Id, StringComparer.Ordinal).ToList())
+        {
+            if (FleetOf(w, c) is { IsAway: true }) continue;   // abroad with its employer: it comes home first
+            if (w.House(c.HiredBy) == null || !AtWarFor(w, c)) LeaveNow(w, c, "the war it was hired for is over");
+        }
+    }
+
+    /// <summary>The company leaves its employer at once (what <see cref="Leave"/> does, from what its state keeps).</summary>
+    private static void LeaveNow(World w, FreeCompany c, string why)
+    {
+        var employer = w.House(c.HiredBy); string name = employer?.Name ?? c.HiredBy, harbour = w.Galaxy?.System(c.Harbour)?.Name ?? (c.Harbour.Length > 0 ? c.Harbour : "its harbour"), company = c.Id;
+        if (FleetOf(w, c) is { } f)
+        {
+            company = f.Name;
+            c.Ships = f.Ships.Count > 0 ? f.Ships.Where(k => k.Value > 0).ToDictionary(k => k.Key, k => k.Value) : new Dictionary<string, int> { ["frigate"] = f.Strength };
+            w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id);
+        }
+        w.Log($"{company} leave {name}'s service ({why}) and sail for {harbour}.");
+        if (c.HiredBy == w.Protagonist?.HouseId) w.Tell("info", $"{company} have left your service: {why}. Their pay stops, and they sail for {harbour}", "military", c.HiredBy);
+        c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.HullsKnown = c.Ships.Values.Sum(); c.Against = new(); c.Term = 0; c.Guards = "";
+        FleetSystem.RefreshAdmiralFlags(w);
+    }
+
+    /// <summary>Where the company lies and how far it is from a system (round 1, J-14: "The free company list never shows how far each company
+    /// is from my worlds"): the route at a hired company's pace, from its harbour or wherever its fleet is.</summary>
+    public static IReadOnlyList<FleetSystem.Leg> Reach(World w, FleetRules r, FreeCompanyDef d, FreeCompany c, string toSystem)
+    {
+        var from = FleetOf(w, c) ?? new Fleet { Id = FleetIdOf(d.Id), OwnerId = c.HiredBy.Length > 0 ? c.HiredBy : w.Protagonist?.HouseId ?? "", SystemId = d.Harbour, Readiness = ReadinessOnHire, Supply = 100, Company = d.Id };
+        if (from.Moving || from.IsAway || from.SystemId == toSystem) return Array.Empty<FleetSystem.Leg>();
+        return FleetSystem.Plan(w, r, from, toSystem);
     }
 
     /// <summary>Why the company cannot be let go, or null: only a house it serves lets it go.</summary>
@@ -176,7 +269,7 @@ public static class FreeCompanySystem
         if (spurned) c.Spurned = c.HiredBy;
         w.Log($"{d.Name} leave {name}'s service ({why}) and sail for {Harbour(w, d)}.");
         if (c.HiredBy == w.Protagonist?.HouseId) w.Tell(spurned ? "bad" : "info", $"{d.Name} have left your service: {why}. They sail for {Harbour(w, d)}.", "military", c.HiredBy);
-        c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.HullsKnown = c.Ships.Values.Sum();
+        c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.HullsKnown = c.Ships.Values.Sum(); c.Against = new(); c.Term = 0; c.Guards = "";
         FleetSystem.RefreshAdmiralFlags(w);
     }
 
@@ -198,13 +291,14 @@ public static class FreeCompanySystem
                 {
                     w.Log($"{d.Name} are broken in {employer?.Name ?? c.HiredBy}'s war: Captain {d.Captain} takes the survivors home to {Harbour(w, d)} to build again.");
                     if (c.HiredBy == mine) w.Tell("bad", $"{d.Name} were destroyed in your war. Captain {d.Captain} goes home to {Harbour(w, d)} to build again, and will ask more next time", "military", c.HiredBy);
-                    c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.Ships.Clear(); c.HullsKnown = 0; continue;
+                    c.HiredBy = ""; c.FleetId = ""; c.Pay = 0; c.Ships.Clear(); c.HullsKnown = 0; c.Against = new(); c.Term = 0; c.Guards = ""; continue;
                 }
                 c.HullsKnown = now;
                 if (f.IsAway) continue;   // abroad with its employer: the reckoning waits
                 if (employer == null) { Leave(w, d, c, "the house that hired it is no more"); continue; }
                 if (SenateActs.CompaniesForbidden(w, employer.Id)) { Leave(w, d, c, $"{SenateActs.LawName(w, SenateActs.CompanyBan)} forbids hired companies"); continue; }
-                if (!w.EnemiesOf(employer.Id).Any()) { Leave(w, d, c, "the war is over"); continue; }
+                if (c.Term > 0) { if (w.Turn >= c.Term) { Leave(w, d, c, $"its term of guard at {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} is over"); continue; } }
+                else if (!AtWarFor(w, c)) { Leave(w, d, c, "the war it was hired for is over"); continue; }
                 if (w.Turn <= c.Since) continue;   // the first year was paid when it was hired
                 if (employer.Id != mine && employer.Treasury.Credits < c.Pay * OthersKeepYears) { Leave(w, d, c, $"{employer.Name} would not spend the last of its treasury on its pay"); continue; }
                 if (employer.Treasury.Credits < c.Pay) { Leave(w, d, c, $"its pay of {Money.Credits(c.Pay)} was not found", spurned: true); continue; }
@@ -245,6 +339,8 @@ public static class FreeCompanySystem
     public static string Doing(World w, FreeCompanyCatalog cat, Fleet f)
     {
         var d = cat.Def(f.Company); if (d == null || !w.FreeCompanies.TryGetValue(f.Company, out var c)) return "A free company.";
-        return $"A free company under {CaptainSays(d)}, hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} for {Money.Credits(c.Pay)} a year. {TemperSays(d)}";
+        string hired = c.Term > 0 ? $"hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} to guard {w.Galaxy?.System(c.Guards)?.Name ?? c.Guards} until year {c.Term}, for {Money.Credits(c.Pay)} a year"
+            : $"hired by {w.House(f.OwnerId)?.Name ?? f.OwnerId} in year {c.Since} for {Money.Credits(c.Pay)} a year" + (c.Against.Count > 0 ? $", for the war with {string.Join(" and ", c.Against.Select(e => w.House(e)?.Name ?? e))}: it leaves at that peace" : "");
+        return $"A free company under {CaptainSays(d)}, who commands it in battle, {hired}. It keeps and fuels itself. {TemperSays(d)}";
     }
 }

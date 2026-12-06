@@ -140,7 +140,7 @@ public static class MercenarySystem
         var port = f.SystemId.Length == 0 || w.Galaxy == null ? null : w.Holdings.Values.Where(h => h.OwnerId == home.Id && h.SystemId.Length > 0 && h.SystemId != f.SystemId)
             .Select(h => (s: h.SystemId, hops: w.Galaxy.Hops(f.SystemId, h.SystemId))).Where(x => x.hops > 0).OrderBy(x => x.hops).ThenBy(x => x.s, StringComparer.Ordinal).Select(x => (string?)x.s).FirstOrDefault();
         bool there = w.Holdings.Values.Any(h => h.OwnerId == home.Id && h.SystemId == f.SystemId);
-        if (!there && port != null && !f.Moving) { f.DestinationId = port; f.Eta = w.Galaxy!.Hops(f.SystemId, port); f.Voyage = f.Eta; }
+        if (!there && port != null && !f.Moving) FleetSystem.SetCourse(w, f, port);
         w.Log($"{f.Name} leaves {employerName}'s service ({why}) and is {home.Name}'s again.");
         if (home.Id == w.Protagonist?.HouseId) w.Tell("info", $"{f.Name} has left {employerName}'s service: {why}. It is yours again, with {Counted.Hulls(f.Strength)}{(f.Moving ? $", and is {Counted.Years(f.Eta)} from home" : "")}", "military", f.OwnerId);
         FleetSystem.RefreshAdmiralFlags(w);

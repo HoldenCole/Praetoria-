@@ -8,7 +8,7 @@ namespace Praetoria.Core.Commands;
 // cost-gated and flow through the shared bus, so NPC houses move fleets exactly as the player does.
 
 /// <summary>Order a fleet along the lanes to a system. Legal when the actor's house commands the fleet, the
-/// target is reachable, and the Treasury pool covers the order. One jump per turn; readiness erodes en route.</summary>
+/// target is reachable, and the Treasury pool covers the order. Several jumps a year at the lanes' pace (docs/MILITARY.md, "Several jumps a year"); readiness erodes by the jump.</summary>
 public sealed class MoveFleetCommand : ICommand
 {
     private readonly string _fleetId, _targetSystemId;
@@ -44,7 +44,7 @@ public sealed class MoveFleetCommand : ICommand
         if (f.Moving || f.SystemId == _targetSystemId || f.LaidUp) return false;
         if (FleetSystem.InBattle(w, f) != null) return false;   // a battle is joined: it is fought first (docs/MILITARY.md, "A battle in three rounds")
         if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0) return false;
-        if (FleetSystem.Unfuelled(w, f.OwnerId)) return false;   // the tanks are dry (GDD §17 fuel)
+        if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return false;   // the tanks are dry (GDD §17 fuel); a free company or the Reach's squadron is fuelled from elsewhere
         if (f.Loyalty < _rules.LoyaltyRefuse) return false;      // the crews will not sail (docs/MILITARY.md loyalty)
         if (BrokenLeg(w) != null) return false;
         return ctx.PoolsOf(ActorId).CanAfford(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
@@ -60,7 +60,7 @@ public sealed class MoveFleetCommand : ICommand
         if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
         if (w.Galaxy.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)) <= 0)
             return w.Galaxy.Hops(f.SystemId, _targetSystemId) > 0 ? "no way through: an enemy's fleet holds a gate on the road, and a gate that is held must be taken first" : "no lane runs there from where the fleet lies";
-        if (FleetSystem.Unfuelled(w, f.OwnerId)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";
+        if (FleetSystem.Unfuelled(w, f.OwnerId) && FleetSystem.Burns(f)) return "the tanks are dry: helium-3 is bought on the Exchange, and no fleet of the house sails without it";
         if (f.Loyalty < _rules.LoyaltyRefuse) return "the crews will not sail: loyalty " + f.Loyalty;
         if (BrokenLeg(w) is { } broken) return $"no lane runs on to {w.Galaxy.System(broken)?.Name ?? broken} from the stop before it";
         return ctx.PoolsOf(ActorId).Short(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
@@ -77,10 +77,9 @@ public sealed class MoveFleetCommand : ICommand
         var w = ctx.World;
         ctx.PoolsOf(ActorId).Spend(new Dictionary<string, int> { [Pool.Treasury] = _rules.MovePoolCost });
         var f = w.Fleets[_fleetId];
-        f.DestinationId = _targetSystemId;
-        f.Eta = w.Galaxy!.Hops(f.SystemId, _targetSystemId, Barred(w, f.OwnerId)); f.Voyage = f.Eta; f.Errand = "";
+        FleetSystem.SetCourse(w, f, _targetSystemId, _rules); f.Errand = "";   // several jumps a year, by the lanes' pace (docs/MILITARY.md, "Several jumps a year")
         f.Waypoints = _then.Count == 0 ? new() : new List<string> { _targetSystemId }.Concat(_then).ToList();   // the route, the leg now sailed first
-        w.Log($"{f.Name} sets course for {w.Galaxy.System(_targetSystemId)?.Name ?? _targetSystemId} ({f.Eta} jump{(f.Eta == 1 ? "" : "s")})"
+        w.Log($"{f.Name} sets course for {w.Galaxy!.System(_targetSystemId)?.Name ?? _targetSystemId} ({Counted.Jumps(f.Route.Count)}, {FleetSystem.ArrivalSays(w, f, _rules)})"
             + (_then.Count == 0 ? "." : ", then " + string.Join(", then ", _then.Select(s => w.Galaxy.System(s)?.Name ?? s)) + "."));
     }
 }
@@ -151,8 +150,27 @@ public sealed class RecallFleetCommand : ICommand
     public RecallFleetCommand(string actorId, string fleetId) { ActorId = actorId; _fleetId = fleetId; }
     public string ActorId { get; }
     public string Describe() => $"recall {_fleetId}";
-    /// <summary>The years it would take to be home again: what it has sailed.</summary>
+    /// <summary>The years it would take to be home again: what it has sailed. A fleet under way at the pace turns back from the system it
+    /// has come to, to where the leg began, and takes as long as that way takes (<see cref="YearsBack(World, Fleet)"/>).</summary>
     public static int YearsBack(Fleet f) => f.Voyage > 0 ? Math.Max(0, f.Voyage - f.Eta) : 0;
+    public static int YearsBack(World w, Fleet f)
+    {
+        if (f.Route.Count == 0) return YearsBack(f);
+        if (f.From.Length == 0 || f.From == f.SystemId || w.Galaxy == null) return 0;
+        var legs = FleetSystem.Plan(w, FleetRules.Default, new Fleet { OwnerId = f.OwnerId, SystemId = f.SystemId, Readiness = f.Readiness, Supply = f.Supply }, f.From);
+        return FleetSystem.YearsOf(legs);
+    }
+    /// <summary>Has it left where its order found it: then it is called back, else the order is struck out.</summary>
+    public static bool HasLeft(Fleet f) => f.Route.Count > 0 ? f.From.Length > 0 && f.From != f.SystemId : YearsBack(f) > 0;
+    /// <summary>What calling it back does, for the order's tooltip: "It turns back at Midway for Tessaly, 1 lane, there in the summer of year 9."</summary>
+    public static string Says(World w, Fleet f)
+    {
+        if (!HasLeft(f)) return "The order was given this year: it is struck out and the fleet stays.";
+        if (f.Route.Count == 0) { int back = YearsBack(f); return $"It has sailed {Counted.Years(back)}: it takes as long to come back."; }
+        string Name(string id) => w.Galaxy?.System(id)?.Name ?? id;
+        var legs = w.Galaxy == null ? new List<FleetSystem.Leg>() : FleetSystem.Plan(w, FleetRules.Default, new Fleet { OwnerId = f.OwnerId, SystemId = f.SystemId, Readiness = f.Readiness, Supply = f.Supply }, f.From);
+        return legs.Count == 0 ? $"It turns back at {Name(f.SystemId)} for {Name(f.From)}." : $"It turns back at {Name(f.SystemId)} for {Name(f.From)}, {Counted.Lanes(legs.Count)}, there in {legs[^1].When}.";
+    }
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId);
@@ -160,14 +178,20 @@ public sealed class RecallFleetCommand : ICommand
         if (!w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
         if (f.IsAway) return "it is beyond the Reach: recall the expedition";
         if (!f.Moving) return "it is not under way";
-        if (f.DestinationId == f.SystemId) return "it is already coming home";
+        if (f.DestinationId == f.SystemId || f.Orders == "home") return "it is already coming home";
         return null;
     }
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var f = w.Fleets[_fleetId]; int back = YearsBack(f); string home = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId;
+        var w = ctx.World; var f = w.Fleets[_fleetId]; int back = YearsBack(w, f); string home = w.Galaxy?.System(f.Route.Count > 0 && f.From.Length > 0 ? f.From : f.SystemId)?.Name ?? f.SystemId;
         f.Waypoints.Clear();   // the rest of its route goes with the order
+        if (f.Route.Count > 0)
+        {   // under way at the pace: it stands at the last system it came to, and turns back from there
+            if (f.From.Length == 0 || f.From == f.SystemId) { f.DestinationId = ""; f.Route.Clear(); f.Months = 0; f.Eta = 0; f.Voyage = 0; f.From = ""; w.Log($"{f.Name}'s orders are struck out before it has left {home}."); return; }
+            string from = f.From, at = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId; f.DestinationId = ""; f.Route.Clear(); f.Months = 0;
+            FleetSystem.SetCourse(w, f, from, orders: "home"); w.Log($"{f.Name} is called back to {home} from {at} ({Counted.Years(Math.Max(1, back))} to come about and return)."); return;
+        }
         if (back <= 0) { f.DestinationId = ""; f.Eta = 0; f.Voyage = 0; w.Log($"{f.Name}'s orders are struck out before it has left {home}."); }
         else { f.DestinationId = f.SystemId; f.Eta = back; f.Voyage = back; w.Log($"{f.Name} is called back to {home} ({back} year{(back == 1 ? "" : "s")} to come about and return)."); }
     }
@@ -209,7 +233,7 @@ public sealed class RaiseFleetCommand : ICommand
     /// <summary>How many hulls of a class the house's treasury can pay for now, up to <paramref name="cap"/>.</summary>
     public static int Affordable(Resources treasury, ShipClassDef cls, int cap)
     {
-        int n = 0; while (n < cap && treasury.CanAfford(PriceOf(cls, n + 1))) n++;
+        int n = 0; while (n < cap && treasury.CanAfford(DueNow(cls, n + 1))) n++;
         return n;
     }
 
@@ -234,8 +258,43 @@ public sealed class RaiseFleetCommand : ICommand
         var house = w.House(actor.HouseId);
         if (house == null) return "no house";
         if (cls.MinTitleRank > 0 && (_titles?.RankOf(house.Title) ?? 0) < cls.MinTitleRank) return $"needs the rank of {Progression.Title.StyleOf(Progression.Title.OfRank(cls.MinTitleRank), ctx.World.Era)}";
-        var price = PriceOf(cls, _count);
+        if (FleetSystem.UnderGuns(w, h) is { } guns) return guns;   // round 1, J-05: no hull is laid down into a besieged yard
+        var price = DueNow(cls, _count);
         return house.Treasury.CanAfford(price) ? null : house.Treasury.Short(price);
+    }
+
+    /// <summary>What an order pays as it is laid down: the whole price for a build of a year or less, else the first year's share of it
+    /// (docs/MILITARY.md, "The shipyard").</summary>
+    public static Resources DueNow(ShipClassDef cls, int count) => FleetSystem.Share(PriceOf(cls, count), FleetSystem.InstalmentsFor(cls.BuildMonths));
+
+    /// <summary>How long a class takes to build and how it is paid, said for the shipyard: "half a year: ready in the summer of year 9, paid
+    /// now", "two years: ready in the winter of year 10, paid in 2 yearly shares". A class with no build time joins at once.</summary>
+    public static string BuildSays(World w, ShipClassDef cls)
+    {
+        if (cls.BuildMonths <= 0) return "joins at once";
+        int m = cls.BuildMonths, at = m - 1, n = FleetSystem.InstalmentsFor(m);
+        string takes = m switch { 3 => "a season", 6 => "half a year", 9 => "three seasons", 12 => "a year", 18 => "a year and a half", 24 => "two years", _ => m % 12 == 0 ? Counted.Years(m / 12) : Counted.Of(m, "month") };
+        return $"{takes} to build: ready in the {FleetSystem.Season(at % 12)} of year {w.Turn + at / 12}, " + (n == 1 ? "paid now" : $"paid in {n} yearly shares, the first now");
+    }
+
+    /// <summary>Put <paramref name="count"/> hulls of a class into the house's squadron lying in the holding's system, or found one there:
+    /// the hulls an order lays down at once, and those the yard has built (<see cref="FleetSystem"/>, the yards' year).</summary>
+    public static Fleet Join(World w, House house, Holding h, string classId, int count, string defaultClass)
+    {
+        var fleet = Receiving(w, house.Id, h.SystemId);
+        if (fleet == null)
+        {
+            int n = w.Counter("fleets_raised") + 1;
+            w.WorldCounters["fleets_raised"] = n;
+            fleet = new Fleet { Id = $"fleet_{house.Id}_{n}", Name = FleetNames.Squadron(w, house), OwnerId = house.Id, Strength = 0, SystemId = h.SystemId, Readiness = 60 };
+            w.Fleets[fleet.Id] = fleet;
+            w.Log($"{house.Name} lays down a squadron at {h.Name}.");
+        }
+        if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[defaultClass] = fleet.Strength;   // materialise the default composition
+        fleet.Ships[classId] = fleet.Ships.GetValueOrDefault(classId) + count;
+        fleet.Recount();
+        w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + count;
+        return fleet;
     }
 
     public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
@@ -247,6 +306,18 @@ public sealed class RaiseFleetCommand : ICommand
         var house = w.House(actor.HouseId)!;
         var h = w.Holding(_holdingId)!;
         var cls = Cls;
+        if (cls.BuildMonths > 0)   // to the slips: built through the year's months as it turns, and paid by the year (docs/MILITARY.md, "The shipyard")
+        {
+            int n = w.Counter(FleetSystem.YardOrdersCounter) + 1; w.WorldCounters[FleetSystem.YardOrdersCounter] = n;
+            int shares = FleetSystem.InstalmentsFor(cls.BuildMonths);
+            var o = new YardOrder { Id = $"yard_{n}", HouseId = house.Id, HoldingId = h.Id, SystemId = h.SystemId, ClassId = cls.Id, ClassName = cls.Name, Count = _count,
+                Months = cls.BuildMonths, Laid = w.Turn, Instalments = shares, Paid = 1, Instalment = FleetSystem.Share(PriceOf(cls, _count), shares) };
+            FleetSystem.PayShare(w, house, o);
+            w.YardOrders.Add(o);
+            string what = _count == 1 ? $"a {cls.Name.ToLowerInvariant()}" : Counted.Of(_count, cls.Name.ToLowerInvariant());
+            w.Log($"{house.Name} lays down {what} at {h.Name}: ready in {FleetSystem.ReadyWhen(w, o)}.");
+            return;
+        }
         for (int i = 0; i < _count; i++)   // hull by hull, so that the shipwright's saving is the same for three hulls at once as for three orders
         {
             house.Treasury.Spend(cls.Cost);
@@ -255,21 +326,9 @@ public sealed class RaiseFleetCommand : ICommand
             house.Treasury.ClampNonCredit();
         }
 
-        var fleet = Receiving(w, house.Id, h.SystemId);
-        if (fleet == null)
-        {
-            int n = w.Counter("fleets_raised") + 1;
-            w.WorldCounters["fleets_raised"] = n;
-            fleet = new Fleet { Id = $"fleet_{house.Id}_{n}", Name = FleetNames.Squadron(w, house), OwnerId = house.Id, Strength = 0, SystemId = h.SystemId, Readiness = 60 };
-            w.Fleets[fleet.Id] = fleet;
-            w.Log($"{house.Name} lays down a squadron at {h.Name}.");
-        }
-        if (fleet.Ships.Count == 0 && fleet.Strength > 0) fleet.Ships[_rules.DefaultClass] = fleet.Strength;   // materialise the default composition
-        fleet.Ships[cls.Id] = fleet.Ships.GetValueOrDefault(cls.Id) + _count;
-        fleet.Recount();
+        var fleet = Join(w, house, h, cls.Id, _count, _rules.DefaultClass);
         w.Log(_count == 1 ? $"{fleet.Name} takes on {Counted.A(cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)})."
             : $"{fleet.Name} takes on {Counted.Of(_count, cls.Name.ToLowerInvariant())} at {h.Name} ({Counted.Hulls(fleet.Strength)}).");
-        w.WorldCounters["ships_raised"] = w.Counter("ships_raised") + _count;
     }
 }
 
@@ -428,7 +487,7 @@ public sealed class AskFleetToLeaveCommand : ICommand
         var w = ctx.World; var actor = w.Char(ActorId)!; var f = w.Fleets[_fleetId]; ctx.PoolsOf(ActorId).Spend(CostMap);
         string home = Home(w, f)!; string them = w.House(f.OwnerId)?.Name ?? f.OwnerId, where = w.Galaxy!.System(f.SystemId)?.Name ?? f.SystemId, to = w.Galaxy.System(home)?.Name ?? home;
         foreach (var x in w.Fleets.Values.Where(x => x.OwnerId == f.OwnerId && !x.Moving && !x.Office && x.SystemId == f.SystemId).ToList())
-        { x.DestinationId = home; x.Eta = w.Galaxy.Hops(x.SystemId, home); x.Voyage = x.Eta; x.Errand = "home, asked out of " + (w.House(actor.HouseId)?.Name ?? actor.HouseId) + "'s space"; }
+        { FleetSystem.SetCourse(w, x, home); x.Errand = "home, asked out of " + (w.House(actor.HouseId)?.Name ?? actor.HouseId) + "'s space"; }
         w.WorldCounters[FleetSystem.AskedOffKey(f.OwnerId, actor.HouseId)] = w.Turn + FleetSystem.AskedOffYears;
         w.Log($"{actor.Name} asks {them} to take its fleet out of {where}, and it goes: it sails for {to}.");
         w.Tell("good", $"{them} takes its fleet out of {where} as you asked. It sails for {to}, and {them} will not send one to stand over you for {FleetSystem.AskedOffYears} years.", "galaxy:" + f.SystemId, f.OwnerId);
@@ -646,39 +705,44 @@ public sealed class PayOffHullsCommand : ICommand
     }
 }
 
-/// <summary>Refit a fleet at one of the house's own systems (GDD §6 readiness): pays materials per hull from the
-/// treasury and restores readiness to full. Cannot refit underway or in foreign space.</summary>
+/// <summary>Refit a fleet (GDD §6 readiness; docs/MILITARY.md, "A refit away from home"): at any world, claim, station or captured yard of
+/// the house's own, materials by the hull bring it to full readiness; anywhere else, a fleet with a supply ship aboard refits in the field,
+/// to <see cref="FieldReadiness"/>, at a materials more a hull. A free company in the house's pay is refitted as the house's own fleets are.
+/// Not under way, laid up or in a battle joined.</summary>
 public sealed class RefitFleetCommand : ICommand
 {
-    public const int MaterialsPerHull = 2;
+    public const int MaterialsPerHull = 2, FieldMaterialsPerHull = 3, FieldReadiness = 80;
     private readonly string _fleetId;
     public RefitFleetCommand(string actorId, string fleetId) { ActorId = actorId; _fleetId = fleetId; }
     public string ActorId { get; }
     public string Describe() => $"refit {_fleetId}";
-    public bool CanExecute(CommandContext ctx)
-    {
-        var w = ctx.World; var actor = w.Char(ActorId);
-        if (actor?.Alive != true || !w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return false;
-        if (f.Moving || f.Readiness >= 100 || f.LaidUp) return false;
-        if (!w.Holdings.Values.Any(h => h.OwnerId == actor.HouseId && h.SystemId == f.SystemId)) return false;
-        return (w.House(actor.HouseId)?.Treasury.Materials ?? 0) >= MaterialsPerHull * f.Strength;
-    }
+
+    /// <summary>Whether the fleet lies at a holding of its house's own (a port), and so refits to full.</summary>
+    public static bool InPort(World w, Fleet f) => w.Holdings.Values.Any(h => h.OwnerId == f.OwnerId && h.SystemId == f.SystemId);
+    /// <summary>The readiness a refit where it lies brings it to, and what it costs in materials; (0, 0) when it may not refit there.</summary>
+    public static (int To, int Materials) Terms(World w, Fleet f) =>
+        InPort(w, f) ? (100, MaterialsPerHull * f.Strength) : FleetSystem.Tender(f) ? (FieldReadiness, FieldMaterialsPerHull * f.Strength) : (0, 0);
+
+    public bool CanExecute(CommandContext ctx) => Refusal(ctx) == null;
     /// <summary>Why a refit would be refused: the one thing that is in the way (docs/PLAYTHROUGH.md, "Refusals that say the wrong thing").</summary>
     public string? Refusal(CommandContext ctx)
     {
         var w = ctx.World; var actor = w.Char(ActorId);
         if (actor?.Alive != true || !w.Fleets.TryGetValue(_fleetId, out var f) || f.OwnerId != actor.HouseId) return "not your fleet";
-        if (f.Moving) return "it is under way: a fleet is refitted in port"; if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid; if (f.Readiness >= 100) return "already at full readiness"; if (f.Company.Length > 0) return FreeCompanySystem.KeepsItsOwn;
-        if (!w.Holdings.Values.Any(h => h.OwnerId == actor.HouseId && h.SystemId == f.SystemId)) return $"only at a world or station of your own: {w.Galaxy?.System(f.SystemId)?.Name ?? "this system"} is not";
-        int have = w.House(actor.HouseId)?.Treasury.Materials ?? 0, need = MaterialsPerHull * f.Strength;
+        if (f.Moving) return "it is under way: a fleet is refitted where it lies"; if (f.IsAway) return "it is beyond the Reach"; if (FleetSystem.LaidUpRefusal(f) is { } laid) return laid;
+        if (FleetSystem.InBattleRefusal(w, f) is { } fighting) return fighting;
+        var (to, need) = Terms(w, f);
+        if (to == 0) return $"only at a world, claim or station of your own, or with a supply ship aboard: {w.Galaxy?.System(f.SystemId)?.Name ?? "this system"} is none of yours, and it has none";
+        if (f.Readiness >= to) return to == 100 ? "already at full readiness" : $"a refit in the field brings a fleet to {FieldReadiness}, and it is at {f.Readiness}: bring it to a port of yours for more";
+        int have = w.House(actor.HouseId)?.Treasury.Materials ?? 0;
         return have >= need ? null : $"{need - have} materials short (it takes {need}, the house has {have})";
     }
     public void Execute(CommandContext ctx)
     {
-        var w = ctx.World; var f = w.Fleets[_fleetId]; var house = w.House(w.Char(ActorId)!.HouseId)!;
-        house.Treasury.Materials -= MaterialsPerHull * f.Strength;
-        int was = f.Readiness; f.Readiness = 100; ReadinessBook.Note(w, f, ReadinessBook.Refit, was);
-        w.Log($"{f.Name} is refitted at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}.");
+        var w = ctx.World; var f = w.Fleets[_fleetId]; var house = w.House(w.Char(ActorId)!.HouseId)!; var (to, need) = Terms(w, f);
+        house.Treasury.Materials -= need;
+        int was = f.Readiness; f.Readiness = Math.Max(f.Readiness, to); ReadinessBook.Note(w, f, ReadinessBook.Refit, was);
+        w.Log(to == 100 ? $"{f.Name} is refitted at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId}." : $"{f.Name} is refitted in the field at {w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId} from its supply ship, to readiness {to}.");
     }
 }
 
@@ -724,6 +788,7 @@ public sealed class MergeFleetsCommand : ICommand
         if (a.Ships.Count == 0 && a.Strength > 0) a.Ships[def] = a.Strength;
         if (b.Ships.Count == 0 && b.Strength > 0) b.Ships[def] = b.Strength;
         foreach (var kv in a.Ships) b.Ships[kv.Key] = b.Ships.GetValueOrDefault(kv.Key) + kv.Value;
+        b.Tender |= a.Tender;   // a supply ship goes with the hulls
         b.Recount();
         int was = b.Readiness; b.Readiness = (a.Readiness * a.Strength + b.Readiness * (b.Strength - a.Strength)) / Math.Max(1, b.Strength); ReadinessBook.Note(w, b, ReadinessBook.Merged, was);
         b.Veterancy = Math.Max(a.Veterancy, b.Veterancy);

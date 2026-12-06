@@ -215,6 +215,8 @@ public sealed class World
     public List<TriumphVote> TriumphVotes { get; set; } = new();
     /// <summary>Commands by service standing now: fleets commanded by somebody of another house (docs/MILITARY.md, "A command by service").</summary>
     public List<ServiceCommand> Service { get; set; } = new();
+    /// <summary>Hulls laid down at the yards and not yet built (docs/MILITARY.md, "The shipyard").</summary>
+    public List<YardOrder> YardOrders { get; set; } = new();
     /// <summary>Commands by service that have ended, newest last, kept forty deep.</summary>
     public List<ServiceCommand> PastService { get; set; } = new();
     /// <summary>What is put to the player's head about a command by service this year, to be answered on the Military window.</summary>

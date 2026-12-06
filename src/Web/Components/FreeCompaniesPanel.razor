@@ -1,30 +1,38 @@
 @inject GameClient G
 @* The free companies on Military's Fleets tab (docs/MILITARY.md, "Free companies"): each with its captain and skill, its hulls, its
-   harbour, its temper, what it asks a year and why, who has it, and the order: hire it, bid it away from the house that has it, or let
-   it go. *@
+   harbour and how far it lies from your nearest world (round 1, J-14), its temper, what it asks a year and why, who has it, and the
+   order: hire it, bid it away from the house that has it, or let it go; at peace, hire it for a term to guard a system (J-13). *@
 @{
     var w = G.World!; var c = G.Content!; var pid = w.ProtagonistId; var house = w.House(w.Protagonist!.HouseId)!; var fs = G.Turn!.Fleets;
     var all = FreeCompanySystem.All(w, c.Companies).ToList();
     bool atWar = w.EnemiesOf(house.Id).Any(); int ours = all.Count(x => x.State.HiredBy == house.Id);
+    var worlds = w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.SystemId.Length > 0).Select(h => h.SystemId).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
+    string seatSys = w.Holding(house.SeatHoldingId)?.SystemId is { Length: > 0 } ss ? ss : worlds.FirstOrDefault() ?? "";
+    string SysName(string id) => w.Galaxy?.System(id)?.Name ?? id;
+    /* what a company may be hired to guard at peace: a system of yours, or one within two lanes of it */
+    var guardable = w.Galaxy == null ? new List<Select.Option>() : worlds.Select(s => new Select.Option(s, SysName(s), Group: "Your worlds"))
+        .Concat(w.Galaxy.Systems.Keys.Where(s => !worlds.Contains(s) && worlds.Any(m => w.Galaxy.Hops(m, s) is > 0 and <= 2)).OrderBy(s => SysName(s), StringComparer.Ordinal).Select(s => new Select.Option(s, SysName(s), Note: w.Galaxy.RingOf(s) == Praetoria.Core.Galaxy.Ring.Rim ? "the rim" : "", Group: "Within two lanes"))).ToList();
+    var terms = Enumerable.Range(FreeCompanySystem.TermLeast, FreeCompanySystem.TermMost - FreeCompanySystem.TermLeast + 1).Select(y => new Select.Option(y.ToString(), Counted.Years(y))).ToList();
 }
 @if (all.Count > 0)
 {
 <Section Title="Free companies" Count="@(ours > 0 ? ours + " yours" : all.Count.ToString())" Class="mil-companies"
          Info="@($"Hulls and a captain for hire, for a house at war. The first year is paid when one is hired, then each year. It sails under your colours and orders and fights your battles as your own; it keeps and fuels itself. Its losses are its own: each hull lost adds {Money.Show(FreeCompanySystem.ScarCredits)} to its price, and it rebuilds at its harbour a hull a year. It leaves at the peace, or the year its pay is not found, and then never serves that house again. A greedy company goes over to a house that bids a quarter more than its pay, a fickle one for a tenth more; a steady one never changes sides. Other houses at war hire them too, when their navy is under three quarters of their enemy's and they can pay five years.")">
     <ChildContent>
-    @if (!atWar) { <div class="mil-line" data-companies-peace="1"><Icon Name="dove" Tone="steel" Size="16" /><span>A free company is hired for a war, and your house is at war with no one.</span></div> }
+    @if (!atWar) { <div class="mil-line" data-companies-peace="1"><Icon Name="dove" Tone="steel" Size="16" /><span>At peace a free company is hired for a term, to guard a system of yours or one within two lanes of it, at half as much again as in a war.</span></div> }
     @foreach (var (d, s) in all)
     {
         var fleet = FreeCompanySystem.FleetOf(w, s); int hulls = FreeCompanySystem.Hulls(w, s); string did = d.Id;
         var hire = new HireFreeCompanyCommand(pid, d.Id, c.Companies); string? no = s.HiredBy == house.Id ? null : hire.Refusal(G.Ctx);
         int cost = FreeCompanySystem.CostFor(w, d, s); string employer = s.HiredBy.Length > 0 ? w.House(s.HiredBy)?.Name ?? s.HiredBy : "";
         string where = fleet != null ? (fleet.IsAway ? "beyond the Reach" : fleet.Moving ? $"bound for {w.Galaxy?.System(fleet.DestinationId)?.Name ?? fleet.DestinationId}" : $"at {w.Galaxy?.System(fleet.SystemId)?.Name ?? fleet.SystemId}") : $"waiting at {FreeCompanySystem.Harbour(w, d)}";
+        var far = Far(d, s, worlds);
         <div class="mil-fleet company @(s.HiredBy == house.Id ? "mine" : "")" data-company="@d.Id">
             <div class="mf-top">
                 <span class="mil-tok @(s.HiredBy == house.Id ? "" : "faint")" aria-hidden="true"><Icon Name="swap-bag" Tone="@(s.HiredBy == house.Id ? "brass" : "ivory")" Size="26" /></span>
                 <div class="mf-id">
                     <div class="mf-nm"><b>@d.Name</b><span class="mil-st @(d.Temper == "steady" ? "good" : d.Temper == "greedy" ? "warn" : "bad")" title="@FreeCompanySystem.TemperSays(d)">@d.Temper</span></div>
-                    <div class="mf-sub">@(hulls == 0 ? "no hulls: rebuilding" : string.Join(", ", (fleet != null ? fs.Composition(fleet).Select(x => (x.cls.Name, x.count)) : s.Ships.Where(k => k.Value > 0).OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => (c.ShipClasses.Resolve(k.Key).Name, k.Value))).Select(x => x.Item2 + " " + x.Item1.ToLowerInvariant() + (x.Item2 == 1 ? "" : "s")))) · @where · @FreeCompanySystem.CaptainSays(d)</div>
+                    <div class="mf-sub">@(hulls == 0 ? "no hulls: rebuilding" : string.Join(", ", (fleet != null ? fs.Composition(fleet).Select(x => (x.cls.Name, x.count)) : s.Ships.Where(k => k.Value > 0).OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => (c.ShipClasses.Resolve(k.Key).Name, k.Value))).Select(x => x.Item2 + " " + x.Item1.ToLowerInvariant() + (x.Item2 == 1 ? "" : "s")))) · @(where + (far.Length > 0 ? " · " + far : "")) · @FreeCompanySystem.CaptainSays(d)</div>
                 </div>
                 <span class="mf-fig" title="@($"[credits] {FreeCompanySystem.PriceSays(w, d, s)}")"><b>@Money.Show(s.HiredBy.Length > 0 ? s.Pay : FreeCompanySystem.Price(w, d, s))</b><small>a year</small></span>
             </div>
@@ -46,6 +54,19 @@
                            Tip="@($"[swap-bag] {label}\n" + (no != null ? Cap(no) + "." : $"{Money.Credits(cost)} now for the first year, and as much each year after. ") + "\n" + FreeCompanySystem.Terms(w, d, s))"
                            OnClick="() => AskHire(did, label, cost)" />
                     @if (no != null && atWar) { <small class="ui-mute">@Cap(no)</small> }
+                    @if (!atWar && s.HiredBy.Length == 0 && guardable.Count > 0)
+                    {
+                        /* at peace, for a term, to guard a system (round 1, J-13): half as much again as in a war */
+                        var (gSys, gYears) = _guard.TryGetValue(d.Id, out var gv) ? gv : (guardable.Any(o => o.Key == seatSys) ? seatSys : guardable[0].Key, 2);
+                        var guard = new HireFreeCompanyToGuardCommand(pid, d.Id, gYears, gSys, c.Companies, c.Fleets); string? gNo = guard.Refusal(G.Ctx); int gCost = FreeCompanySystem.GuardPrice(w, d, s);
+                        <span class="mf-guard" data-company-guard="@d.Id">
+                            <Select Options="guardable" Value="@gSys" Pick="guard-system" Tip="The system it is to hold: a raider or an enemy that comes into it is stopped there and must fight" OnChange="v => _guard[did] = (v, gYears)" />
+                            <Select Options="terms" Value="@gYears.ToString()" Pick="guard-term" Tip="How long it serves: it leaves when the term ends" OnChange="v => _guard[did] = (gSys, int.TryParse(v, out var y) ? y : gYears)" />
+                            <Plate Label="Hire to guard" Small="true" Icon="checked-shield" CostIcon="credits" CostText="@Money.Show(gCost)" Locked="@(gNo != null)" Disabled="@(gNo != null)" ShowNeed="false" Need="@Cap(gNo ?? "")" data-company-guard-hire="@d.Id"
+                                   Tip="@($"[checked-shield] Hire {d.Name} to guard {SysName(gSys)}\n" + (gNo != null ? Cap(gNo) + ".\n" : "") + FreeCompanySystem.GuardTerms(w, d, s, gYears, gSys))"
+                                   OnClick="() => AskGuard(did, gSys, gYears, gCost)" />
+                        </span>
+                    }
                 }
             </div>
         </div>
@@ -56,6 +77,25 @@
 @code {
     [Parameter] public EventCallback<string> OnGo { get; set; }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /* the system and term picked for a hire at peace, by company */
+    private readonly Dictionary<string, (string sys, int years)> _guard = new();
+    /* how far the company lies from the nearest world of yours, at a hired company's pace: "4 lanes from Greywater, there in the summer of year 12" */
+    private string Far(FreeCompanyDef d, FreeCompany s, IReadOnlyList<string> worlds)
+    {
+        var w = G.World!; var c = G.Content!; var fleet = FreeCompanySystem.FleetOf(w, s);
+        if (fleet is { IsAway: true } || fleet is { Moving: true } || worlds.Count == 0) return "";
+        string at = fleet?.SystemId ?? d.Harbour; if (worlds.Contains(at)) return "at a world of yours";
+        var best = worlds.Select(sys => (sys, legs: FreeCompanySystem.Reach(w, c.Fleets, d, s, sys))).Where(x => x.legs.Count > 0)
+            .OrderBy(x => x.legs[^1].Month).ThenBy(x => x.legs.Count).ThenBy(x => x.sys, StringComparer.Ordinal).FirstOrDefault();
+        if (best.legs == null) return "";
+        return $"{Counted.Lanes(best.legs.Count)} from {w.Galaxy?.System(best.sys)?.Name ?? best.sys}, there in {best.legs[^1].When}";
+    }
+    private void AskGuard(string companyId, string systemId, int years, int cost)
+    {
+        var w = G.World!; var c = G.Content!; var d = c.Companies.Def(companyId); if (d == null || !w.FreeCompanies.TryGetValue(companyId, out var s)) return; string pid = w.ProtagonistId;
+        G.Ask($"Hire {d.Name} to guard {w.Galaxy?.System(systemId)?.Name ?? systemId}?", FreeCompanySystem.GuardTerms(w, d, s, years, systemId),
+            "Hire to guard", () => G.Execute(new HireFreeCompanyToGuardCommand(pid, companyId, years, systemId, c.Companies, c.Fleets)));
+    }
     /* hiring costs a year's pay at once: say it all before it is done */
     private void AskHire(string companyId, string label, int cost)
     {

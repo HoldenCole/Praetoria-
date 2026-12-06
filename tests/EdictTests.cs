@@ -16,7 +16,7 @@ public class EdictTests
     private static EdictCatalog Cat => Content.Edicts;
     private static (TurnController tc, World w, Character me, House mine) Start(int seed = 7)
     {
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), (ulong)seed);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), (ulong)seed); R1FleetsJTests.TheSonCommands(w);   // these tests begin as the Old Lion did before round 1, J-09: his son commands the Lion's Fleet, he none
         var tc = new TurnController(w, Content); tc.BeginTurn();
         var me = w.Protagonist!; var mine = w.House(me.HouseId)!;
         Clear(w, mine);

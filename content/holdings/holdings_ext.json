@@ -119,6 +119,10 @@
     // a supply depot keeps the house's fleets in supply two lanes out instead of one (docs/MILITARY.md)
     { "id": "supply_depot", "name": "Fleet Supply Depot",
       "cost": { "materials": 6, "credits": 4 }, "yield": { }, "upkeep": { "credits": 1 }, "defense": 0.1 },
+    // a helium depot lays in helium-3 at peace while it is cheap, a unit a year up to six, kept apart from the tanks; the fleets burn it
+    // first in war (docs/MILITARY.md, "Fuel"; round 1, J-19)
+    { "id": "helium_depot", "name": "Helium Depot",
+      "cost": { "materials": 6, "credits": 6 }, "yield": { }, "upkeep": { "credits": 1 } },
     {
       "id": "deep_drill",
       "name": "Deep-Core Drill",

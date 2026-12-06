@@ -59,6 +59,16 @@ public sealed class FleetRules
     public int SupplyRange { get; init; } = 1; public int DepotRange { get; init; } = 2; public int SupplyRecover { get; init; } = 25; public int SupplyDrain { get; init; } = 15; public int SupplyDrainNear { get; init; } = 8;
     public int SupplyLow { get; init; } = 40; public double SupplyLowPower { get; init; } = 0.8;
     public int CampaignCost { get; init; } = 2; public int CampaignTurns { get; init; } = 8; public int CampaignRange { get; init; } = 2; public double CampaignBonus { get; init; } = 0.10;
+    // ---- pace (docs/MILITARY.md, "Several jumps a year") ----
+    /// <summary>The months a jump takes: on a main lane (both ends in the core or middle ring), on a common one (the rim, beyond the Reach,
+    /// or into a world an enemy holds), and on a hard one (into a system where an enemy fleet lies, or a lawless region): three jumps a year,
+    /// two, and one.</summary>
+    public int MonthsMainLane { get; init; } = 4; public int MonthsCommonLane { get; init; } = 6; public int MonthsHardLane { get; init; } = 12;
+    /// <summary>A fleet under <see cref="SlowReadiness"/>, or short of supply (under <see cref="SupplyLow"/>), takes this many months in a
+    /// hundred of the usual for each jump.</summary>
+    public int SlowReadiness { get; init; } = 50; public int SlowPct { get; init; } = 150;
+    /// <summary>A region at least this lawless is a hard passage.</summary>
+    public int LawlessPassage { get; init; } = 60;
     // ---- loyalty ----
     public int LoyaltyStart { get; init; } = 70; public int LoyaltyRefuse { get; init; } = 30; public int LoyaltyMutiny { get; init; } = 15;
     public int LoyaltyWin { get; init; } = 8; public int LoyaltyLoss { get; init; } = 8; public int LoyaltyDrift { get; init; } = 2; public int LoyaltyUnpaid { get; init; } = 4;
@@ -180,6 +190,8 @@ public sealed partial class FleetSystem
     /// <summary>Per-turn upkeep of a fleet from its classes.</summary>
     /// <summary>Laws and estates (PolicySystem): the household guard, the Admiral's doctrine, the officers' regard.</summary>
     public PolicyCatalog Policies { get; set; } = PolicyCatalog.Empty;
+    /// <summary>The Exchange, where a helium depot lays in its helium-3 at peace (round 1, J-19). Null: no depot lays anything in.</summary>
+    public TradeRules? Trade { get; set; }
     private World? _world;
     /// <summary>The game this is the navy of. Set when the game is taken up, so that what the laws do to a fleet's keep shows in the
     /// first year's forecast and not only after a year has turned (docs/LAWS_REVIEW.md).</summary>
@@ -211,15 +223,23 @@ public sealed partial class FleetSystem
         // the opening of a campaign is news in the year it is declared and the next, as a declaration of war is (C6: "The Campaign Opens" came four years late)
         if (w.HasFlag(CampaignDeclaredFlag) && w.Counter("mark:" + CampaignDeclaredFlag) < w.Turn - 1) { w.WorldFlags.Remove(CampaignDeclaredFlag); w.WorldCounters.Remove("mark:" + CampaignDeclaredFlag); }
         if (w.Galaxy == null) { UpdateIntel(w); return; }
+        // the year's fuel is what the forecast said: the fleets as they lie as the year turns, each under way charged by the jumps it makes
+        // (docs/MILITARY.md, "Fuel"), so the bill and the forecast before it agree
+        var bills = w.Houses.Values.ToDictionary(h => h.Id, h => FuelBill(w, h.Id), StringComparer.Ordinal);
+        Yards(w);   // the hulls on the slips are worked, paid and launched (docs/MILITARY.md, "The shipyard")
         Supply(w);
         Campaigns(w);
+        Advance(w);   // the fleets under way at the pace make their jumps, month by month (docs/MILITARY.md, "Several jumps a year")
 
         foreach (var f in w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal))
         {
             if (f.IsAway) continue;   // off the map (docs/FOREIGN_NATIONS.md)
-            int was = f.Readiness; string why = f.Moving ? ReadinessBook.UnderWay : f.LaidUp ? ReadinessBook.LaidUp : ReadinessBook.Anchor;
+            bool paced = f.Jumps > 0 || (f.Moving && f.Route.Count > 0);
+            int was = f.Readiness; string why = f.Moving || paced ? ReadinessBook.UnderWay : f.LaidUp ? ReadinessBook.LaidUp : ReadinessBook.Anchor;
             if (!f.Moving && f.Waypoints.Count > 0) f.Waypoints.Clear();   // a route whose fleet was stopped short of it by anything but its arrival
-            if (f.Moving)
+            if (paced)   // under way at the pace: worn by the jump, not the year (a year spent on one long jump wears it as one)
+                f.Readiness = Math.Max(0, f.Readiness - Math.Max(1, f.Jumps) * Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f)) / (Tender(f) ? 2 : 1));
+            else if (f.Moving)
             {
                 f.Eta -= 1;
                 f.Readiness = Math.Max(0, f.Readiness - Math.Max(0, _rules.ReadinessDecayMoving - CaptainHolds(w, f)));   // a captain keeps the crews to their work under way
@@ -243,9 +263,10 @@ public sealed partial class FleetSystem
             foreach (var r in Resource.All) house.Treasury.Add(r, -bill.Get(r));
             house.Treasury.ClampNonCredit();
             Desert(w, house);
-            Refuel(w, house);
+            Refuel(w, house, bills.GetValueOrDefault(house.Id));
             WarLedger.Cost(w, house.Id, keptAtWar, tanks - house.Treasury.Helium3);
         }
+        foreach (var house in w.Houses.Values.Where(h => w.OfTheReach(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal)) LayIn(w, house);
         Loyalty(w);
 
         RefreshAdmiralFlags(w);
@@ -363,15 +384,20 @@ public sealed partial class FleetSystem
     public bool InSupply(World w, string houseId, string systemId)
     {
         var g = w.Galaxy; if (g == null) return true;
-        foreach (var h in w.HoldingsOf(houseId).Where(h => h.IsPlanet && h.SystemId.Length > 0))
+        foreach (var h in w.HoldingsOf(houseId).Where(h => h.SystemId.Length > 0))
         {
-            int range = h.Buildings.Contains("supply_depot") || (SystemWorks.Any(w) && SystemWorks.Depot(w, _catalog, h.SystemId)) ? _rules.DepotRange : _rules.SupplyRange;
-            if (h.SystemId == systemId || g.Hops(h.SystemId, systemId) is > 0 and var d && d <= range) return true;
+            if (h.SystemId == systemId) return true;   // a world, claim or station of the house feeds its own system (the playtest of round 1, J-06)
+            int range = SupplyReach(w, h); if (range > 0 && g.Hops(h.SystemId, systemId) is > 0 and var d && d <= range) return true;
         }
         var target = CampaignTarget(w, houseId);
         if (target != null && (target == systemId || g.Hops(target, systemId) is > 0 and var cd && cd <= _rules.CampaignRange)) return true;
         return false;
     }
+    /// <summary>How many lanes a holding of the house feeds beyond its own system: a supply depot's reach, a world's supply range, and a
+    /// claim or station without a depot none (it feeds its own system only).</summary>
+    private int SupplyReach(World w, Holding h) =>
+        h.Buildings.Contains("supply_depot") || (h.IsPlanet && SystemWorks.Any(w) && SystemWorks.Depot(w, _catalog, h.SystemId)) ? _rules.DepotRange : h.IsPlanet ? _rules.SupplyRange : 0;
+
     /// <summary>Whether a fleet is fed at a system: its house's supply (<see cref="InSupply"/>), or, for the Reach's own squadron (an
     /// office's fleet), the capital's, within the supply range of it, whatever worlds the house of the one who holds the office has (the
     /// playtest of 2026-12, C12: the Reach Squadron, stationed at the capital, lost supply).</summary>
@@ -387,12 +413,12 @@ public sealed partial class FleetSystem
         if (!InSupply(w, f.OwnerId, systemId) && f.Office && ByTheCapital(w, systemId))
             return $"{where} is in supply: the capital feeds the Reach's own squadron within {Counted.Lanes(_rules.SupplyRange)} of it. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
         if (InSupply(w, f.OwnerId, systemId))
-            return $"{where} is in supply: a world of yours is within {Counted.Lanes(_rules.SupplyRange)}, or a supply depot within {_rules.DepotRange}, or your campaign's target within {_rules.CampaignRange}. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
+            return $"{where} is in supply: {SupplyWhy(w, f.OwnerId, systemId) ?? $"a world of yours is within {Counted.Lanes(_rules.SupplyRange)}"}. Supply recovers {_rules.SupplyRecover} a year there, to 100.";
         bool near = NearHome(w, f.OwnerId, systemId); int drain = near ? _rules.SupplyDrainNear : _rules.SupplyDrain;
         int toLow = f.Supply < _rules.SupplyLow ? 0 : (f.Supply - _rules.SupplyLow) / drain + 1, toNone = (f.Supply + drain - 1) / drain;
         return $"{where} is out of supply ({(near ? "within two lanes of a world of yours, so the drain is the gentler one" : "more than two lanes from any world of yours")}): supply falls {drain} a year from {f.Supply}. "
             + (toLow == 0 ? $"It is already under {_rules.SupplyLow}: the fleet fights at {_rules.SupplyLowPower * 100:0}% and loses 5 readiness a year. " : $"In {Counted.Years(toLow)} it is under {_rules.SupplyLow}, and the fleet fights at {_rules.SupplyLowPower * 100:0}% and loses 5 readiness a year. ")
-            + $"In {Counted.Years(toNone)} it is at nought, and from the year after a hull deserts each year. A supply depot on a world of yours within {_rules.DepotRange} lanes, or a campaign declared on a system within {_rules.CampaignRange}, would feed it.";
+            + $"In {Counted.Years(toNone)} it is at nought, and from the year after a hull deserts each year. A holding of yours in the system, a supply depot within {_rules.DepotRange} lanes, or a campaign declared on a system within {_rules.CampaignRange}, would feed it.";
     }
 
     /// <summary>Within two lanes of a world of the house: out of supply, but near enough that the drain is gentler.</summary>
@@ -411,8 +437,8 @@ public sealed partial class FleetSystem
             else
             {
                 bool starved = f.Supply == 0;   // a fleet that begins the turn with nothing loses a hull; the turn it runs dry it only goes hungry
-                f.Supply = Math.Max(0, f.Supply - (NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain));
-                if (f.Supply < _rules.SupplyLow) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - 5); ReadinessBook.Note(w, f, ReadinessBook.Supply, was); }
+                f.Supply = Math.Max(0, f.Supply - (NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain) / (Tender(f) ? 2 : 1));   // a supply ship with the fleet halves it
+                if (f.Supply < _rules.SupplyLow) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - (Tender(f) ? 2 : 5)); ReadinessBook.Note(w, f, ReadinessBook.Supply, was); }
                 if (starved && f.Strength > 1) { ShedHull(w, f); w.Log($"{f.Name}, out of supply at {w.Galaxy?.System(at)?.Name ?? at}, loses a hull to desertion."); if (f.OwnerId == mine) w.WorldFlags.Add("fleet_deserts"); }
             }
         }
@@ -423,6 +449,10 @@ public sealed partial class FleetSystem
             else if (w.Fleets.Values.Any(f => f.OwnerId == mine && f.Supply < _rules.SupplyLow)) w.WorldFlags.Add("supply_low");
         }
     }
+
+    /// <summary>A supply ship sails with the fleet (docs/MILITARY.md, "A refit away from home"): its readiness falls half as fast under way and
+    /// out of supply, and it may be refitted in the field.</summary>
+    public static bool Tender(Fleet f) => f.Tender;
 
     internal static void ShedHull(World w, Fleet f)
     {
@@ -549,16 +579,73 @@ public sealed partial class FleetSystem
     public static int FuelBillFor(World w, string houseId, int hullsPerUnit)
     {
         if (World.Outsider(houseId)) return 0;
-        var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f)).ToList();   // the state's bunkers fuel the office fleets, a hull laid up burns nothing, and a free company fuels itself
+        var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && Burns(f) && !OnTheRation(w, f)).ToList();   // the state's bunkers fuel the office fleets and the Senate's war beyond, a hull laid up burns nothing, and a free company fuels itself
         int hulls = fleets.Sum(f => f.Strength);
-        return hulls < 2 ? 0 : (fleets.Sum(f => f.Strength * FuelWeight(w, f)) + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
+        return hulls < 2 ? 0 : (fleets.Sum(f => Shares(w, f)) + hullsPerUnit - 1) / Math.Max(1, hullsPerUnit);
     }
 
-    /// <summary>Does this fleet burn its house's helium-3? Not an office fleet, a laid-up one, or a free company.</summary>
+    /// <summary>A fleet's shares of the year's fuel bill (docs/MILITARY.md, "Fuel"): its hulls times <see cref="FuelWeight"/>; but in port,
+    /// at rest at a world of its house, two hulls make a share, rounded up (round 1, J-19: a lower burn at rest).</summary>
+    public static int Shares(World w, Fleet f) => InPort(w, f) ? (f.Strength + 1) / 2 : f.Strength * FuelWeight(w, f);
+    /// <summary>The shares <paramref name="hulls"/> would be at rest in <paramref name="systemId"/>: in port half a share a hull, near home
+    /// one, further off two.</summary>
+    public static int SharesAt(World w, string houseId, string systemId, int hulls) => Port(w, houseId, systemId) ? (hulls + 1) / 2 : hulls * FuelWeightAt(w, houseId, systemId, false);
+    /// <summary>At rest at a world of its house, where its own tanks and crews are: the lower burn at rest.</summary>
+    public static bool InPort(World w, Fleet f) => !f.IsAway && !f.Moving && Port(w, f.OwnerId, f.SystemId);
+    private static bool Port(World w, string houseId, string systemId) => systemId.Length > 0 && w.Holdings.Values.Any(h => h.OwnerId == houseId && h.SystemId == systemId);
+
+    /// <summary>The Senate's ration (round 1, J-19): a fleet of a house of the Reach sent on the Reach's own war beyond (one the Senate voted
+    /// or the nation began, not one house's own): on an expedition against that nation, or lying in or bound for a system beyond the
+    /// Reach while such a war stands. The state's bunkers fuel it, as they do the office fleets.</summary>
+    public static bool OnTheRation(World w, Fleet f)
+    {
+        if (!w.OfTheReach(f.OwnerId) || !Burns(f)) return false;
+        if (f.IsAway) return w.Nation(f.Away) is { AtWar: true, WarOf.Length: 0 };
+        return RationAt(w, f.OwnerId, f.SystemId) || (f.Moving && RationAt(w, f.OwnerId, f.DestinationId));
+    }
+    /// <summary>A fleet of the house lying in <paramref name="systemId"/> would be on the Senate's ration: a system beyond the Reach, while
+    /// the Reach's own war with a nation on the map stands.</summary>
+    public static bool RationAt(World w, string houseId, string systemId) =>
+        w.Galaxy is { } g && systemId.Length > 0 && w.OfTheReach(houseId) && g.RingOf(systemId) == Galaxy.Ring.Beyond && w.Nations.Any(n => n.AtWar && n.WarOf.Length == 0 && n.OnMap);
+
+    // ---------------- the helium depot (round 1, J-19) ----------------
+
+    public const string DepotId = "helium_depot", DepotKeyPrefix = "helium_depot:", DepotLaidInCounter = "helium_laid_in", DepotDrawnCounter = "helium_drawn";
+    /// <summary>What a depot holds, what it lays in a year, the dearest it buys at (in the hundred of the good's base price), and the
+    /// credits it leaves in the treasury.</summary>
+    public const int DepotHolds = 6, DepotLaysIn = 1, DepotCheapPct = 120, DepotFloor = 20;
+    public static string DepotKey(string houseId) => DepotKeyPrefix + houseId;
+    /// <summary>The helium-3 a house has laid in at its depots: kept apart from the tanks, and burned first in war.</summary>
+    public static int DepotStock(World w, string houseId) => w.Counter(DepotKey(houseId));
+    public static int Depots(World w, string houseId) => w.Holdings.Values.Count(h => h.OwnerId == houseId && h.Buildings.Contains(DepotId));
+    /// <summary>A house at war with a house of the Reach or a nation: its depots lay nothing in, and its fleets burn from them first.</summary>
+    public static bool AtWarAny(World w, string houseId) => w.EnemiesOf(houseId).Any();
+
+    /// <summary>At peace, while helium-3 is cheap (at most <see cref="DepotCheapPct"/> in the hundred of its base price), each depot buys
+    /// <see cref="DepotLaysIn"/> unit a year on the Exchange at the year's price, up to <see cref="DepotHolds"/> a depot, and keeps it apart
+    /// from the tanks for a war.</summary>
+    private void LayIn(World w, House house)
+    {
+        if (Trade == null || AtWarAny(w, house.Id)) return;
+        int depots = Depots(w, house.Id); if (depots == 0) return;
+        int units = Math.Min(depots * DepotLaysIn, depots * DepotHolds - DepotStock(w, house.Id)); if (units <= 0) return;
+        if (Trade.Market.Good(Resource.Helium3) is not { } he3 || MarketSystem.PriceOf(w, Trade.Market, Resource.Helium3) > he3.Base * DepotCheapPct / 100.0) return;
+        var q = MarketSystem.QuoteBuy(w, Trade, house.Id, Resource.Helium3, units);
+        if (q.Refusal != null || house.Treasury.Credits - q.Credits < DepotFloor) return;
+        if (!MarketSystem.Buy(w, Trade, house.Id, Resource.Helium3, units)) return;
+        house.Treasury.Helium3 -= units;
+        w.WorldCounters[DepotKey(house.Id)] = DepotStock(w, house.Id) + units;
+        w.WorldCounters[DepotLaidInCounter] = w.Counter(DepotLaidInCounter) + units;
+    }
+
+    /// <summary>Does this fleet burn its house's helium-3? Not an office fleet, a laid-up one, or a free company (nor one on the Senate's
+    /// ration, <see cref="OnTheRation"/>, which needs the world to tell).</summary>
     public static bool Burns(Fleet f) => !f.Office && !f.LaidUp && f.Company.Length == 0;
     /// <summary>What a hull of this fleet counts toward the fuel bill (docs/MILITARY.md, "Fuel"): one at rest within two lanes of a world
-    /// of its house, two under way, abroad, or lying further off. <see cref="FuelWeightAt"/> is the same for a place and a state.</summary>
-    public static int FuelWeight(World w, Fleet f) => FuelWeightAt(w, f.OwnerId, f.IsAway ? "" : f.SystemId, f.Moving || f.IsAway);
+    /// of its house, two abroad or lying further off; under way, one and one more for each jump it makes in the year (two for a year of one
+    /// jump or less), so that the fuel of a voyage is by its jumps, not its years. <see cref="FuelWeightAt"/> is the same for a place and a
+    /// state at rest or under way a jump a year.</summary>
+    public static int FuelWeight(World w, Fleet f) => f.IsAway ? FuelAtSea : f.Moving ? FuelAtRest + Math.Max(1, f.Route.Count > 0 ? f.JumpsNext : 1) : FuelWeightAt(w, f.OwnerId, f.SystemId, false);
     public static int FuelWeightAt(World w, string houseId, string systemId, bool underWay) =>
         !underWay && systemId.Length > 0 && (w.Galaxy == null || NearHome(w, houseId, systemId)) ? FuelAtRest : FuelAtSea;
     /// <summary>A hull's share of the bill at rest near home and under way or far off.</summary>
@@ -569,9 +656,16 @@ public sealed partial class FleetSystem
 
     /// <summary>The fleet burns helium-3 (GDD §17 "fuel is the other thing you run out of"): paid in full the tanks are fine; short,
     /// readiness slides, the fleets cannot sail, and the player hears of it through <c>fuel_short</c>.</summary>
-    private void Refuel(World w, House house)
+    private void Refuel(World w, House house, int need)
     {
-        int need = FuelBill(w, house.Id); string key = FuelShortKey(house.Id); bool mine = house.Id == w.Protagonist?.HouseId;
+        string key = FuelShortKey(house.Id); bool mine = house.Id == w.Protagonist?.HouseId;
+        int stock = DepotStock(w, house.Id);
+        if (stock > 0 && need > 0 && (AtWarAny(w, house.Id) || house.Treasury.Helium3 < need))
+        {   // in war, or with the tanks short, the fleets burn what the depots laid in at peace first (round 1, J-19)
+            int take = Math.Min(stock, need); need -= take;
+            if (stock - take > 0) w.WorldCounters[DepotKey(house.Id)] = stock - take; else w.WorldCounters.Remove(DepotKey(house.Id));
+            w.WorldCounters[DepotDrawnCounter] = w.Counter(DepotDrawnCounter) + take;
+        }
         if (need == 0 || house.Treasury.Helium3 >= need)
         {
             house.Treasury.Helium3 -= need;
@@ -644,15 +738,15 @@ public sealed partial class FleetSystem
         string next = f.Waypoints[0], here = w.Galaxy?.System(f.SystemId)?.Name ?? f.SystemId, there = w.Galaxy?.System(next)?.Name ?? next;
         int hops = w.Galaxy!.Hops(f.SystemId, next, Commands.MoveFleetCommand.Barred(w, f.OwnerId));
         string? why = w.Fleets.Values.Any(x => x.SystemId == f.SystemId && !x.Moving && x.OwnerId != f.OwnerId && w.AtWar(x.OwnerId, f.OwnerId)) ? "finds the enemy there and holds to fight"
-            : hops <= 0 ? $"finds no way on to {there}" : Unfuelled(w, f.OwnerId) ? "has dry tanks and cannot sail on" : f.Loyalty < _rules.LoyaltyRefuse || f.LaidUp ? "has crews that will not sail on" : null;
+            : hops <= 0 ? $"finds no way on to {there}" : Unfuelled(w, f.OwnerId) && Burns(f) ? "has dry tanks and cannot sail on" : f.Loyalty < _rules.LoyaltyRefuse || f.LaidUp ? "has crews that will not sail on" : null;
         if (why != null) { f.Waypoints.Clear(); w.Log($"{f.Name} comes to {here} and {why}: the rest of its route is struck out."); return; }
-        f.DestinationId = next; f.Eta = hops; f.Voyage = hops;
+        SetCourse(w, f, next, _rules);   // the next leg at the pace, from the month it came to this stop
         w.Log($"{f.Name} comes to {here} and sails on for {there} ({Counted.Jumps(hops)}).");
     }
 
-    private static void Arrive(World w, Fleet f)
+    private static void Arrive(World w, Fleet f, string season = "")
     {
-        f.ArrivedTurn = w.Turn;
+        f.ArrivedTurn = w.Turn; string when = season.Length > 0 ? $" in the {season}" : "";
         string? owner = TerritoryOwner(w, f.SystemId);
         var sys = w.Galaxy!.System(f.SystemId);
         if (f.OwnerId == PirateSystem.HouseId)   // raiders roam every turn; the chronicle hears of them only when they reach someone's world
@@ -664,10 +758,10 @@ public sealed partial class FleetSystem
         {
             w.WorldCounters[IncursionsCounter] = w.Counter(IncursionsCounter) + 1;
             w.WorldFlags.Add(IncursionFlag(owner));
-            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}, in {Counted.Whose(w.House(owner)?.Name ?? owner)} space.");
+            w.Log($"{Commands.FleetNames.Whose(w, f)} arrives at {sys?.Name ?? f.SystemId}{when}, in {Counted.Whose(w.House(owner)?.Name ?? owner)} space.");
             if (owner == w.Protagonist?.HouseId) w.Tell(w.AtWar(owner, f.OwnerId) ? "warn" : "info", $"{Commands.FleetNames.Whose(w, f)} ({Counted.Hulls(f.Strength)}) has come into your space at {sys?.Name ?? f.SystemId}" + (w.AtWar(owner, f.OwnerId) ? ": you are at war with it" : ". You are not at war with it"), "galaxy:" + f.SystemId, f.OwnerId);
         }
-        else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}.");
+        else w.Log($"{f.Name} arrives at {sys?.Name ?? f.SystemId}{when}.");
     }
 
     /// <summary>A house asked to take its fleet out of another's space is not sent back to stand over it for this many years.</summary>
@@ -721,7 +815,7 @@ public sealed partial class FleetSystem
         {
             if (admirals.Contains(c.Id) && c.Alive) c.Flags.Add(AdmiralFlag); else c.Flags.Remove(AdmiralFlag);
         }
-        foreach (var f in w.Fleets.Values) if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is not { Alive: true }) f.AdmiralId = "";
+        foreach (var f in w.Fleets.Values.OrderBy(f => f.Id, StringComparer.Ordinal)) if (f.AdmiralId.Length > 0 && w.Char(f.AdmiralId) is not { Alive: true }) Succeed(w, f);
         // captains: a dead one leaves the post, one made an admiral has left it, and nobody is captain of two fleets or of another house's
         var flags = w.Fleets.Values.Select(f => f.AdmiralId).Where(a => a.Length > 0).ToHashSet(); var captains = new HashSet<string>();
         foreach (var f in w.Fleets.Values.Where(f => f.CaptainId.Length > 0).OrderBy(f => f.Id, StringComparer.Ordinal))
@@ -729,6 +823,17 @@ public sealed partial class FleetSystem
             var c = w.Char(f.CaptainId);
             if (c is not { Alive: true } || flags.Contains(c.Id) || (c.HouseId != f.OwnerId && c.HouseId != f.HiredFrom && !ServiceSystem.CommandedBy(w, f, c.HouseId)) || !captains.Add(c.Id)) f.CaptainId = "";
         }
+    }
+
+    /// <summary>A fleet whose admiral is dead (round 1, J-09: "the dead admiral's fleet sat with 'no admiral' until I did"): its captain,
+    /// the second, has the command as the rules already have it, and the card says so; with no captain to take it, the player's house is
+    /// told at once, with the way to name an admiral, rather than finding the fleet leaderless later.</summary>
+    private static void Succeed(World w, Fleet f)
+    {
+        var dead = w.Char(f.AdmiralId); f.AdmiralId = "";
+        if (f.OwnerId != w.Protagonist?.HouseId || f.Company.Length > 0) return;
+        if (CaptainOf(w, f) is { } cap && cap.Alive && !Captive(cap)) return;   // the captain commands (Commander)
+        w.Tell("warn", $"{f.Name} has lost its admiral, {dead?.Name ?? "who is dead"}, and has no captain to take the command. Name an admiral (Orders, Admiral) or it fights at 85 in a hundred", "military", f.Id);
     }
 
     // ---------------- captains (docs/MILITARY.md, "Commanding a navy") ----------------
@@ -790,18 +895,20 @@ public sealed partial class FleetSystem
         var parts = new List<string>();
         parts.Add(f.LaidUp ? $"Laid up at {Sys(f.SystemId)}: the hulls are kept and the crews paid off, at {_rules.LaidUpUpkeepPct} in a hundred of the keep."
             : f.IsAway ? "In commission, beyond the Reach."
-            : f.Moving ? $"In commission, under way to {Sys(f.DestinationId)} ({Counted.Years(Math.Max(1, f.Eta))})."
-            : $"In commission at {Sys(f.SystemId)}.");
+            : f.Moving ? $"In commission at {Sys(f.SystemId)}, under way and {ArrivalSays(w, f, _rules)}."
+            : $"In commission at {Sys(f.SystemId)}{(f.Orders == "hold" && Holds(w, f) ? ", holding the system: an enemy fleet that comes into it is stopped there and must fight" : "")}.");
         if (f.IsAway) parts.Add($"Its supply ({f.Supply}) is the expedition's own, and falls each season abroad.");
         else if (w.Galaxy != null && f.OwnerId != PirateSystem.HouseId)
         {
             string at = f.Moving ? f.DestinationId : f.SystemId; string where = f.Moving ? " where it is bound" : "";
             string? why = SupplyWhy(w, f.OwnerId, at) ?? (f.Office && ByTheCapital(w, at) ? $"the capital feeds the Reach's own squadron within {Counted.Lanes(_rules.SupplyRange)} of it" : null);
             parts.Add(why != null ? $"In supply{where} ({f.Supply}): {why}."
-                : $"Out of supply{where} ({f.Supply}, falling {(NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain)} a year): no world of the house is within {Counted.Lanes(_rules.SupplyRange)}, no supply depot within {_rules.DepotRange}, and no campaign's object within {_rules.CampaignRange}.");
+                : $"Out of supply{where} ({f.Supply}, falling {(NearHome(w, f.OwnerId, at) ? _rules.SupplyDrainNear : _rules.SupplyDrain) / (Tender(f) ? 2 : 1)} a year{(Tender(f) ? ", halved by its supply ship" : "")}): no holding of the house is in the system, no world of it within {Counted.Lanes(_rules.SupplyRange)}, no supply depot within {_rules.DepotRange}, and no campaign's object within {_rules.CampaignRange}.");
         }
         var adm = AdmiralOf(w, f); var cap = CaptainOf(w, f); var cmd = Commander(w, f);
-        parts.Add(adm == null && cap == null ? "It has no admiral and no captain: it fights at 85 in a hundred."
+        var company = adm == null && cap == null && f.Company.Length > 0 && w.FreeCompanies.TryGetValue(f.Company, out var fc) ? fc : null;
+        parts.Add(company != null ? $"{(company.Captain.Length > 0 ? company.Captain : "The company's own captain")} commands it, as the company's captain: it fights at {company.CaptainFactor * 100:0} in a hundred for the captain's skill."
+            : adm == null && cap == null ? "It has no admiral and no captain: it fights at 85 in a hundred."
             : adm == null ? $"It has no admiral: its captain, {cap!.Name}, commands."
             : cmd != adm ? $"{adm.Name}, its admiral, is wounded: the captain, {cap!.Name}, commands."
             : $"{adm.Name} commands as admiral{(adm.Flags.Contains(LifeSystem.WoundedChar) ? ", wounded" : "")}{(cap != null ? $", with {cap.Name} as captain" : "; it has no captain")}.");
@@ -811,7 +918,7 @@ public sealed partial class FleetSystem
             parts.Add(f.Strength <= limit ? $"{Counted.Hulls(f.Strength)} against a cap of {limit}."
                 : $"{Counted.Hulls(f.Strength)} against a cap of {limit}: {f.Strength - limit} more than {cmd.Name} leads without strain, and it fights at {_rules.OverCapPenalty * 100:0} in a hundred.");
         }
-        else parts.Add($"{Counted.Hulls(f.Strength)}, and nobody whose cap they would strain.");
+        else parts.Add(company != null ? $"{Counted.Hulls(f.Strength)}, the company's own." : $"{Counted.Hulls(f.Strength)}, and nobody whose cap they would strain.");
         return string.Join(" ", parts);
     }
 
@@ -820,13 +927,14 @@ public sealed partial class FleetSystem
     {
         var g = w.Galaxy; if (g == null) return null;
         (int d, string says)? best = null;
-        foreach (var h in w.HoldingsOf(houseId).Where(h => h.IsPlanet && h.SystemId.Length > 0).OrderBy(h => h.Id, StringComparer.Ordinal))
+        foreach (var h in w.HoldingsOf(houseId).Where(h => h.SystemId.Length > 0).OrderByDescending(h => h.IsPlanet).ThenBy(h => h.Id, StringComparer.Ordinal))
         {
-            bool depot = h.Buildings.Contains("supply_depot") || (SystemWorks.Any(w) && SystemWorks.Depot(w, _catalog, h.SystemId));
+            int reach = SupplyReach(w, h); bool depot = h.Buildings.Contains("supply_depot") || (h.IsPlanet && SystemWorks.Any(w) && SystemWorks.Depot(w, _catalog, h.SystemId));
             int d = h.SystemId == systemId ? 0 : g.Hops(h.SystemId, systemId);
-            if (d < 0 || (d == 0 && h.SystemId != systemId) || d > (depot ? _rules.DepotRange : _rules.SupplyRange)) continue;
+            if (d < 0 || (d == 0 && h.SystemId != systemId) || (d > 0 && d > reach)) continue;
             if (best != null && best.Value.d <= d) continue;
-            best = (d, d == 0 ? $"it lies at {h.Name}, a world of the house" : depot ? $"the supply depot at {h.Name} is {Counted.Lanes(d)} off, and a depot reaches {_rules.DepotRange}" : $"{h.Name}, a world of the house, is {Counted.Lanes(d)} off");
+            string what = h.IsPlanet ? "a world of the house" : HoldingKind(h) + " of the house";
+            best = (d, d == 0 ? $"it lies at {h.Name}, {what}" : depot ? $"the supply depot at {h.Name} is {Counted.Lanes(d)} off, and a depot reaches {_rules.DepotRange}" : $"{h.Name}, {what}, is {Counted.Lanes(d)} off");
         }
         if (best != null) return best.Value.says;
         var target = CampaignTarget(w, houseId);
@@ -834,6 +942,9 @@ public sealed partial class FleetSystem
             return $"the campaign's object, {g.System(target)?.Name ?? target}, is {(target == systemId ? "here" : Counted.Lanes(g.Hops(target, systemId)) + " off")}, and a campaign feeds the fleets within {_rules.CampaignRange}";
         return null;
     }
+
+    /// <summary>"the mining claim", "a station": what a holding that is not a world is called in a line about supply.</summary>
+    private string HoldingKind(Holding h) => _catalog.Spec(h.Specialization)?.Name is { Length: > 0 } n ? "the " + Counted.Lower(n) : h.Id.Contains("claim", StringComparison.OrdinalIgnoreCase) ? "a claim" : "a station";
 
     /// <summary>Long wars grind: past the weariness threshold, every holding of a warring house grows restless each turn.</summary>
     public const int ExhaustionTurns = 12;   // a war between rivals with no battle this long ends in a white peace
@@ -970,6 +1081,7 @@ public sealed partial class FleetSystem
         RefreshSiegeFlag(w);
         w.Log($"{w.House(a)?.Name ?? a} and {w.House(b)?.Name ?? b} make peace.");
         if (w.Protagonist?.HouseId is { } mine && war.Involves(mine)) { w.WorldFlags.Add(OurPeaceFlag); w.WorldCounters["mark:" + OurPeaceFlag] = w.Turn; }   // news for the year, for the reports of the peace (docs/events/war.md)
+        FreeCompanySystem.Released(w);   // a free company hired for the war leaves at its peace, as the hire box says (round 1, J-11)
         WarLedger.Finish(w, war, "peace was made");
     }
 
@@ -1035,7 +1147,7 @@ public sealed partial class FleetSystem
         if ((w.Wars.Count == 0 && !w.Nations.Any(n => n.AtWar && n.OnMap)) || w.Galaxy == null) return;   // a war with a nation on the map is fought on it (docs/BEYOND.md)
         var player = w.Protagonist?.HouseId; var met = new HashSet<string>();
 
-        foreach (var systemId in w.Fleets.Values.Where(f => !f.Moving && !f.IsAway).Select(f => f.SystemId).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList())
+        foreach (var systemId in w.Fleets.Values.Where(f => !f.Moving && !f.IsAway).Select(f => f.SystemId).Distinct().OrderBy(s => MetMonth(w, s)).ThenBy(s => s, StringComparer.Ordinal).ToList())   // in the order the fleets met (docs/MILITARY.md, "Several jumps a year")
         {
             var houses = w.Fleets.Values.Where(f => !f.Moving && f.SystemId == systemId).Select(f => f.OwnerId).Distinct().OrderBy(h => h, StringComparer.Ordinal).ToList();
             for (int i = 0; i < houses.Count; i++)
@@ -1268,7 +1380,8 @@ public sealed partial class FleetSystem
     private void ApplyLosses(World w, string houseId, string systemId, int losses, int readinessCost)
     {
         var fleets = w.Fleets.Values.Where(f => f.OwnerId == houseId && !f.Moving && f.SystemId == systemId).ToList();
-        foreach (var f in fleets) f.Readiness = Math.Max(0, f.Readiness - readinessCost);
+        string place = w.Galaxy?.System(systemId)?.Name ?? systemId;
+        foreach (var f in fleets) { int was = f.Readiness; f.Readiness = Math.Max(0, f.Readiness - readinessCost); ReadinessBook.Note(w, f, ReadinessBook.BattleAt(place), was); }   // booked by name (round 1, J-07)
         while (losses > 0 && fleets.Any(f => f.Strength > 0))
         {
             var f = fleets.Where(f => f.Strength > 0).OrderByDescending(f => f.Strength).ThenBy(f => f.Id, StringComparer.Ordinal).First();
@@ -1303,7 +1416,7 @@ public sealed partial class FleetSystem
         foreach (var f in survivors)
         {
             if (havens.Count == 0) { scattered += f.Strength; w.Fleets.Remove(f.Id); w.Intel.Remove(f.Id); w.Log($"{f.Name}, with no port to run to, scatters and is lost."); continue; }
-            f.DestinationId = havens[0].s; f.Eta = havens[0].hops; f.Voyage = f.Eta;
+            if (!SetCourse(w, f, havens[0].s)) { f.DestinationId = havens[0].s; f.Eta = havens[0].hops; f.Voyage = f.Eta; }
             w.Log($"{f.Name} falls back toward {w.Galaxy!.System(havens[0].s)?.Name ?? havens[0].s}.");
         }
         return scattered;
@@ -1401,7 +1514,7 @@ public sealed partial class FleetSystem
             }
             if (!w.Sieges.TryGetValue(h.Id, out var siege) || siege.BesiegerId != besieger)
             {
-                siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md)
+                siege = new Siege { HoldingId = h.Id, BesiegerId = besieger, Turns = 0, Required = sack ? NationSystem.SackTurns(w, h) : SiegeRequired(w, h) + (w.Foreign(besieger) && w.NationOfHouse(besieger)?.InvasionTarget != h.Id ? NationSystem.SiegeSlow : 0) + (w.NationOfHouse(h.OwnerId)?.Walls ?? 0) };   // a host from beyond the rim is slow at walls (docs/BEYOND.md), but not an invasion's at the world it came for
                 w.Sieges[h.Id] = siege;
                 w.Log($"{w.House(besieger)?.Name ?? besieger} lays siege to {h.Name} ({Counted.Years(siege.Required)} to fall).");
             }

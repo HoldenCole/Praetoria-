@@ -473,7 +473,7 @@ internal static class Commands
         var scenario = ScenarioLoader.LoadFromContent(contentRoot, o.Scenario);
         var world = WorldBuilder.FromScenario(scenario, o.Seed);
         if (o.Continue) world.Mode = Praetoria.Core.State.World.ModeContinue;
-        world.Difficulty = o.Difficulty;
+        world.Difficulty = o.Difficulty; world.BeyondAggression = o.Aggression; world.Beyond = o.Beyond;
         world.CrisisIntensity = o.Intensity;
         world.FamilyAutonomy = o.Autonomy;
         if (!o.Creation.IsEmpty) Console.WriteLine(CharacterCreation.Apply(world, content, o.Creation) + "\n");
@@ -526,7 +526,7 @@ internal static class Commands
             for (int seed = 1; seed <= o.Seeds; seed++)
             {
                 var world = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(contentRoot, sid), (ulong)seed);
-                world.Difficulty = o.Difficulty; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
+                world.Difficulty = o.Difficulty; world.BeyondAggression = o.Aggression; world.Beyond = o.Beyond; world.CrisisIntensity = o.Intensity; world.FamilyAutonomy = o.Autonomy; Praetoria.Core.Galaxy.GalaxyGrowth.Grow(world, content, o.Size);
                 var tc = new TurnController(world, content);
                 for (int t = 0; t < turns && !world.IsDynastyDead; t++)
                 {

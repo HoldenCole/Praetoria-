@@ -113,6 +113,8 @@ WORKS = {
     "sensor_array": "five huge white radio telescope dishes in a row on a desert plateau, dusk, first stars",
     "arsenal": "a vast arsenal hall of stacked munitions and artillery, armoured doors, soldiers small in the distance, brazier light",
     "supply_depot": "a military supply base on a plain at night, rows of fuel tanks and stacked crates, landing pads with transport spacecraft loading under floodlights",
+    # round 1, J-19: until it is painted, the supply depot's picture stands for it (src/Web/wwwroot/img/works/helium_depot.webp is a copy)
+    "helium_depot": "a helium-3 depot on an airless plain at night, rows of insulated spherical fuel tanks behind blast walls, pipework and a loading gantry under floodlights",
     "deep_drill": "a colossal drilling rig boring into the crust of a rocky world, a pillar of dust and fire, gantries, night",
     "orbital_foundry": "the interior of a huge space foundry, giant crucibles pouring glowing molten metal, a starship hull under construction, a big window onto a planet",
     "conscription_hall": "a stern marble muster hall with ranks of recruits drawn up before it, banners, officers on the steps, dawn",

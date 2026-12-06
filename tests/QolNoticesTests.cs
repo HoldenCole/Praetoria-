@@ -271,8 +271,10 @@ public class QolNoticesTests
         Assert.Equal("the door is open already", new HouseholdCommand(me.Id, HouseholdCommand.OpenDoor, "").Refusal(ctx));
         Assert.True(tc.Executor.TryExecute(new HouseholdCommand(me.Id, HouseholdCommand.DeclineNever, p.Id), ctx));
         Assert.Empty(mine.Petitions); Assert.Equal(int.MaxValue, HouseholdSystem.DoorShutUntil(w, mine)); Assert.NotNull(HouseholdSystem.DoorSays(w, mine));
-        for (int y = 0; y < 12 && !w.IsDynastyDead && w.ProtagonistId == me.Id; y++) { tc.EndTurn(); tc.BeginTurn(); Assert.Empty(mine.Petitions); }
-        Assert.True(tc.Executor.TryExecute(new HouseholdCommand(me.Id, HouseholdCommand.OpenDoor, ""), ctx)); Assert.Equal(0, HouseholdSystem.DoorShutUntil(w, mine));
+        for (int y = 0; y < 12 && !w.IsDynastyDead && w.Protagonist?.HouseId == mine.Id; y++) { tc.EndTurn(); tc.BeginTurn(); Assert.Empty(mine.Petitions); }
+        // the door is the house's: whoever heads it by then opens it (the Old Lion is 68, and may not live the twelve years; persona loop, round 1)
+        var head = w.Protagonist!; Assert.Equal(mine.Id, head.HouseId);
+        Assert.True(tc.Executor.TryExecute(new HouseholdCommand(head.Id, HouseholdCommand.OpenDoor, ""), ctx)); Assert.Equal(0, HouseholdSystem.DoorShutUntil(w, mine));
         HouseholdSystem.ShutDoor(w, mine, HouseholdSystem.DoorShutYears); Assert.Equal(w.Turn + HouseholdSystem.DoorShutYears, HouseholdSystem.DoorShutUntil(w, mine));
         w.Turn += HouseholdSystem.DoorShutYears; Assert.Equal(0, HouseholdSystem.DoorShutUntil(w, mine));
     }

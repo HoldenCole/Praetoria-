@@ -248,7 +248,8 @@ public sealed class Economy
         // the men raised last year past what the worlds can muster were hired out to the free companies and the houses: what they fetch,
         // at the market's price less the brokers' cut, is this year's (docs/ECONOMY_MARKET.md, "Manpower past the cap"). Known before the
         // year is foretold, so the reckoning and the books agree to the credit whatever the worlds grow by as the year turns.
-        if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && HireFetch(world, men) is > 0 and var fetch)
+        // priced when they were hired out, so a price the exchange moves to as the year turns does not move it (round 1: foretold 1520, booked 1850)
+        if (house != null && !World.Outsider(houseId) && world.Counter(HiredKey(houseId)) is > 0 and var men && (world.Counter(HiredFetchKey(houseId)) is > 0 and var at ? at : HireFetch(world, men)) is > 0 and var fetch)
             ledger.Add($"{(men == 1 ? "1 man" : $"{men} men")} raised past the muster cap last year, hired out", HireKind, new Resources { Credits = fetch });
         // a boost the game was begun with: the player's house takes in its credits twice (docs/MONEY.md, "Settings")
         if (world.Boosts.Contains(MoneySettings.DoubleIncome) && world.Protagonist?.HouseId == houseId)
@@ -455,6 +456,8 @@ public sealed class Economy
     public const string HireKind = "hire"; public const int HirePct = 85;
     /// <summary>The men a house's worlds raised past the muster cap in the last year's reckoning, to be hired out this year.</summary>
     public static string HiredKey(string houseId) => "hired:" + houseId;
+    /// <summary>What those men fetched, at the price of the day they were hired out: this year's ledger line pays that, whatever the price does since.</summary>
+    public static string HiredFetchKey(string houseId) => "hired_fetch:" + houseId;
     /// <summary>What hiring out so many men fetches: the market's price of manpower, less the brokers' cut, a man.</summary>
     public static int HireFetch(World world, int units) => units <= 0 ? 0 : (int)Math.Round(units * (world.Market?.Good(Resource.Manpower)?.Price ?? 0) * HirePct / 100.0);
     /// <summary>The men the house's worlds raise this year past what they can muster (none kept above the cap, none lost), and what hiring
@@ -612,7 +615,8 @@ public sealed class Economy
             }
             Presentation.TheStart.Booked(world, house.Id, ledger);   // the first turn's ledger, line by line, for the start explained (E-10)
             // and hired out: what they fetch is next year's ledger line (above)
-            if (unmusteredHere > 0 && !World.Outsider(house.Id)) world.WorldCounters[HiredKey(house.Id)] = unmusteredHere; else world.WorldCounters.Remove(HiredKey(house.Id));
+            if (unmusteredHere > 0 && !World.Outsider(house.Id)) { world.WorldCounters[HiredKey(house.Id)] = unmusteredHere; world.WorldCounters[HiredFetchKey(house.Id)] = HireFetch(world, unmusteredHere); }
+            else { world.WorldCounters.Remove(HiredKey(house.Id)); world.WorldCounters.Remove(HiredFetchKey(house.Id)); }
             if (house.Id == world.Protagonist?.HouseId) { Booked = ledger; BookedTurn = world.Turn; }   // the year's books by source, for the charts (AnnalsSystem)
             if (house.Id == world.Protagonist?.HouseId) foreach (var r in Resource.All) world.WorldCounters[Presentation.YearInBrief.LedgerKey(r)] = ledger.Net.Get(r);   // what the standing ledger really brought this year: last year's accounts read it
             if (house.Debt > 0) house.Debt = Math.Max(0, house.Debt - Lending.InstalmentOf(world, house, _ventures.Finance));

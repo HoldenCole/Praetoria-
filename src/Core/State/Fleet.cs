@@ -3,7 +3,7 @@ namespace Praetoria.Core.State;
 /// <summary>
 /// A fleet (BuildSpec §3; GDD §8 the office/house split; GDD §19 fleets as map markers). Strength is an
 /// abstract ship count — the military layer stays at "curated scale" (no hull classes yet). A fleet sits in a
-/// system or is in transit along lanes (one jump per turn). <see cref="Office"/> marks an Imperial-office
+/// system or is in transit along lanes (several jumps a year, by the lanes' pace). <see cref="Office"/> marks an Imperial-office
 /// fleet the owner commands but does not own (lose the post, lose the fleet); a house fleet is the dynasty's
 /// own and survives any office. Serialised with the World.
 /// </summary>
@@ -102,6 +102,29 @@ public sealed class Fleet
 
     public bool Moving => DestinationId.Length > 0;
 
+    /// <summary>The systems still to be entered on the leg now sailed, in order, the last of them <see cref="DestinationId"/>
+    /// (docs/MILITARY.md, "Several jumps a year"). A fleet under way stands at the last system it came to, and makes jumps through the
+    /// year by the lanes' pace (FleetSystem.MonthsPerJump). Empty for a fleet on the old reckoning of one jump a year (a save from
+    /// before the seasons, or a fleet set under way by hand), which counts <see cref="Eta"/> down a year at a time.</summary>
+    public List<string> Route { get; set; } = new();
+    /// <summary>The months already sailed toward the next system of <see cref="Route"/>, carried from one year into the next.</summary>
+    public int Months { get; set; }
+    /// <summary>Where the leg now sailed began: what a recall turns back to.</summary>
+    public string From { get; set; } = "";
+    /// <summary>The jumps it made at the last turn of the year, and the month (0 to 11) it came to where it lies (-1 when it lay there
+    /// all year): what the year's readiness and fuel are charged by, and the order the year's battles are fought in.</summary>
+    public int Jumps { get; set; }
+    public int CameMonth { get; set; } = -1;
+    /// <summary>The jumps it will make in the coming year at the pace it has now: what the fuel forecast and the year's bill count.</summary>
+    public int JumpsNext { get; set; }
+    /// <summary>Its standing order (docs/MILITARY.md, "Hold and intercept"): "" for none, "hold" to hold the system it lies in (an enemy
+    /// fleet that comes into it is stopped there and must fight), or "intercept:&lt;fleet id&gt;" while it sails to meet an enemy fleet on
+    /// that fleet's route, which becomes "hold" when it comes there.</summary>
+    public string Orders { get; set; } = "";
+    /// <summary>A supply ship sails with the fleet (docs/MILITARY.md, "A refit away from home"; round 1, J-12): it is no hull of the line and
+    /// does not fight, but under way and out of supply the fleet's readiness falls half as fast, and it can be refitted where it lies.</summary>
+    public bool Tender { get; set; }
+
     /// <summary>The stops still to come after <see cref="DestinationId"/> (docs/MILITARY.md, "Orders and waypoints"): system ids, in order.
     /// On arrival the fleet sails on to the first of them if it may, and the route is struck out when it may not.</summary>
     public List<string> Waypoints { get; set; } = new();
@@ -150,6 +173,15 @@ public sealed class FreeCompany
     public double CaptainFactor { get; set; } = 1.0;
     /// <summary>The house that left it unpaid last: it will not serve that house again.</summary>
     public string Spurned { get; set; } = "";
+    /// <summary>Its captain as the fleet card names them ("Captain Bryn Ashe (tactics 6, gunnery 3, leadership 2)"), and its harbour's
+    /// system: kept with its state, so the card and the peace can say them without the content at hand.</summary>
+    public string Captain { get; set; } = "";
+    public string Harbour { get; set; } = "";
+    /// <summary>What it was hired for (docs/MILITARY.md, "Free companies"): the enemies of its employer when it was hired, for a war (it
+    /// leaves at the peace with them); or, hired at peace, the year its term ends (<see cref="Term"/>) and the system it guards.</summary>
+    public List<string> Against { get; set; } = new();
+    public int Term { get; set; }
+    public string Guards { get; set; } = "";
 }
 
 /// <summary>
@@ -173,4 +205,30 @@ public sealed class FleetIntel
     public int Strength { get; set; }
     public int Confidence { get; set; }
     public int TurnObserved { get; set; }
+}
+
+/// <summary>Hulls laid down at a yard and not yet built (docs/MILITARY.md, "The shipyard"; round 1, J-05). Each class takes its
+/// <see cref="Months"/> to build; a build of more than a year is paid by the year, one <see cref="Instalment"/> as it is laid down and one
+/// as each year of work begins. The yard works only while the holding is the house's and no enemy's guns are on it.</summary>
+public sealed class YardOrder
+{
+    public string Id { get; set; } = "";
+    public string HouseId { get; set; } = "";
+    public string HoldingId { get; set; } = "";
+    public string SystemId { get; set; } = "";
+    public string ClassId { get; set; } = "";
+    public string ClassName { get; set; } = "";
+    public int Count { get; set; }
+    /// <summary>The months the hulls take to build, and the months of work done on them.</summary>
+    public int Months { get; set; }
+    public int Done { get; set; }
+    /// <summary>The year they were laid down.</summary>
+    public int Laid { get; set; }
+    /// <summary>The yearly payments the order is paid in, and how many are paid.</summary>
+    public int Instalments { get; set; } = 1;
+    public int Paid { get; set; }
+    /// <summary>What one year's payment is.</summary>
+    public Resources Instalment { get; set; } = new();
+    /// <summary>Why the yard did no work in the year just gone ("" when it worked): an unpaid instalment or the enemy's guns.</summary>
+    public string Stopped { get; set; } = "";
 }

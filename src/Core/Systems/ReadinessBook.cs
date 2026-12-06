@@ -19,8 +19,19 @@ public static class ReadinessBook
         Refit = "refit", LaidUp = "laidup", Commission = "commission", Merged = "merged", Raised = "raised", Office = "office",
         Yard = "yard", Committee = "committee", Crisis = "crisis", Other = "other";
 
-    /// <summary>The words for a cause, as they follow the figure's name on the fleet card ("dry tanks −45").</summary>
-    public static string Words(string cause) => cause switch
+    /// <summary>A battle, named by where it was fought (round 1, J-07: "'other causes −20'. The cause was the battle of Ember Shoal"):
+    /// "battle:Ember Shoal", said "the battle of Ember Shoal".</summary>
+    public static string BattleAt(string place) => place.Length == 0 ? Battle : Battle + ":" + place;
+    /// <summary>A storm of a world, named by the world: "storm:Ember Shoal", said "the storm of Ember Shoal".</summary>
+    public static string StormOf(string place) => "storm:" + place;
+    /// <summary>A battle beyond the Reach, named by the power fought: "abroad:the Vashti", said "a battle beyond the Reach against the Vashti".</summary>
+    public static string AbroadAgainst(string power) => "abroad:" + power;
+
+    /// <summary>The words for a cause, as they follow the figure's name on the fleet card ("dry tanks −45", "the battle of Ember Shoal −20").</summary>
+    public static string Words(string cause) => cause.StartsWith(Battle + ":", StringComparison.Ordinal) ? "the battle of " + cause[(Battle.Length + 1)..]
+        : cause.StartsWith("storm:", StringComparison.Ordinal) ? "the storm of " + cause[6..]
+        : cause.StartsWith("abroad:", StringComparison.Ordinal) ? "a battle beyond the Reach against " + cause[7..]
+        : cause switch
     {
         UnderWay => "under way",
         Anchor => "rest and drill at anchor",

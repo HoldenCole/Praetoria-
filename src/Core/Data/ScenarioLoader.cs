@@ -193,6 +193,7 @@ public static class ScenarioLoader
                     Readiness = ConditionParser.Int(f, "readiness", 100),
                     Office = ConditionParser.Bool(f, "office", false),
                     AdmiralId = ConditionParser.OptStr(f, "admiral", ""),
+                    CaptainId = ConditionParser.OptStr(f, "captain", ""),
                     Ships = IntMap(f, "ships")
                 });
         foreach (var f in list) f.Recount();

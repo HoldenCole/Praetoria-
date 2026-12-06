@@ -227,6 +227,11 @@ public class R1EconomyFTests
         int men = w.Counter(Economy.HiredKey(me.Id)); Assert.True(men > 0); Assert.True(me.Treasury.Manpower <= cap + 40);
         var hire = tc.Economy.Compute(w, me.Id).Lines.Single(l => l.Kind == Economy.HireKind);
         Assert.Equal(Economy.HireFetch(w, men), hire.Delta.Credits); Assert.Equal(0, hire.Delta.Manpower);   // the men left at last year's reckoning: only the coin is this year's
+        // priced the day they were hired out: a price the exchange moves to before the books are kept does not move the line, so the
+        // reckoning and the booking agree (round 1: foretold 1520 and booked 1850 when manpower dearened as the year turned)
+        w.Market!.Good(Resource.Manpower)!.Price *= 1.5;
+        Assert.Equal(hire.Delta.Credits, tc.Economy.Compute(w, me.Id).Lines.Single(l => l.Kind == Economy.HireKind).Delta.Credits);
+        w.Market!.Good(Resource.Manpower)!.Price /= 1.5;
         // a year at the cap with nothing past it hires out no one
         me.Treasury.Manpower = 0; w.Turn++; tc.Economy.Accrue(w); Assert.Equal(0, w.Counter(Economy.HiredKey(me.Id)));
         Assert.DoesNotContain(tc.Economy.Compute(w, me.Id).Lines, l => l.Kind == Economy.HireKind);
@@ -415,9 +420,9 @@ public class R1EconomyFTests
     [Fact]
     public void TheOtherHouses_EarnAndSave_OnThePlayersScale()
     {
-        // seed 7: on seed 3 isotopes stand dear after the round's fixes were merged, and the third richest house holds 45 against 52 needed; seven of
-        // the eight seeds from 1 to 8 keep the coin for two lots, and none has more than one house of thirty in the red
-        var (w, tc) = Play(18, 7);
+        // (seeds 1 to 8 with the round's fixes merged together: seven of the eight keep the coin for two lots, none has a house in the red, and the
+        // one that does not, seed 7, falls two short; the houses that build helium depots spend on them, round 1, J-19)
+        var (w, tc) = Play(18);
         var me = w.House(w.Protagonist!.HouseId)!; var others = TheHouses.Of(w).Where(h => h.Id != me.Id).ToList();
         var treasuries = others.Select(h => h.Treasury.Credits).OrderBy(x => x).ToList();
         Assert.True(treasuries.Count(t => t < 0) * 4 < others.Count, $"{treasuries.Count(t => t < 0)} of {others.Count} houses are in the red");

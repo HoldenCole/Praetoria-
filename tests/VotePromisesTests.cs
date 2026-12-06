@@ -61,7 +61,7 @@ public partial class VotePromisesTests
     /// standing anywhere, influence to move a motion, and a tongue for the whip's report.</summary>
     private static G Start(ulong seed = 7)
     {
-        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed);
+        var w = WorldBuilder.FromScenario(ScenarioLoader.LoadFromContent(ContentLocator.FindContentDir(), "the_old_lion"), seed); R1FleetsJTests.TheSonCommands(w);   // these tests begin as the Old Lion did before round 1, J-09: his son commands the Lion's Fleet, he none
         var tc = new TurnController(w, Content); tc.BeginTurn(); w.Turn = 4;
         w.Motions.Clear(); w.VotePledges.Clear(); w.News.Clear();
         foreach (var k in w.WorldCounters.Keys.Where(k => k.StartsWith(WealthSystem.FavourPrefix, StringComparison.Ordinal)).ToList()) w.WorldCounters.Remove(k);

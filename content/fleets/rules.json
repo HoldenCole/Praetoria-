@@ -1,6 +1,6 @@
 {
   // THE FLEET LAYER (GDD §6 military pillar · §8 office vs house fleets · §19 fleets as map markers with
-  // reported intel). Strength is an abstract hull count at curated scale. One jump per turn along lanes.
+  // reported intel). Strength is an abstract hull count at curated scale. Several jumps a year along lanes (the pace, below).
   // shipCost is paid from the HOUSE treasury (Materials → fleet, GDD §17); upkeep is per hull per turn.
   // Intel: a rival fleet in your territory is seen at full confidence, one lane out at `confidenceAdjacent`;
   // unseen reports lose `intelDecay` a turn while the last-known position stands.
@@ -72,6 +72,13 @@
     // campaignRange of it fight at ×(1 + campaignBonus) and count as supplied for campaignTurns.
     "supplyRange": 1, "depotRange": 2, "supplyRecover": 25, "supplyDrain": 15, "supplyDrainNear": 8, "supplyLow": 40, "supplyLowPower": 0.8,
     "campaignCost": 2, "campaignTurns": 8, "campaignRange": 2, "campaignBonus": 0.10,
+
+    // PACE (docs/MILITARY.md, "Several jumps a year"; the war gamer of round 1: "One jump a year is far too slow"). The months a jump
+    // takes: monthsMainLane between two systems of the core and middle rings (three a year), monthsCommonLane on the rim, beyond the Reach
+    // or into a world an enemy holds (two a year), monthsHardLane into a system where an enemy fleet lies or through a region lawlessPassage
+    // lawless or more (one a year). A fleet under slowReadiness, or short of supply, takes slowPct in a hundred of that. Readiness and fuel
+    // are charged by the jump.
+    "monthsMainLane": 4, "monthsCommonLane": 6, "monthsHardLane": 12, "slowReadiness": 50, "slowPct": 150, "lawlessPassage": 60,
 
     // LOYALTY (GDD §6 "loyalty-vs-orders"). A fleet's loyalty to its house drifts with pay, fuel, victories and the officers'
     // regard; under loyaltyRefuse the crews will not sail on orders, under loyaltyMutiny a hull deserts each turn.

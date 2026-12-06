@@ -27,8 +27,11 @@ public class WishLedgerDTests
     private static readonly string[] Household = { "keep", "tutors", "allowances", "holders" };
     /// <summary>What the household and the works will take as the year turns, line by line: when it is the same at the year's close as when
     /// the head ended it, nothing in the year changed what those items read.</summary>
+    // the ventures held by a relative are in it too: one founded or given to a relative in the year is paid over at its end, and the bar at the
+    // year's opening could not have foretold it (persona loop, round 1: a kinsman's venture founded in year 19 of the_fallen_house, seed 5)
     private static string Signature(World w, House h) =>
-        string.Join("|", HouseAccounts.Keeps(w, h, null).Concat(HouseAccounts.Works(w, Content.Holdings, h)).Select(o => $"{o.what}:{o.cost.Credits}.{o.cost.Coin}"));
+        string.Join("|", HouseAccounts.Keeps(w, h, null).Concat(HouseAccounts.Works(w, Content.Holdings, h)).Select(o => $"{o.what}:{o.cost.Credits}.{o.cost.Coin}")
+            .Concat(w.Businesses.Values.Where(b => b.OwnerId == h.Id && b.HeldById.Length > 0).OrderBy(b => b.Id, StringComparer.Ordinal).Select(b => $"held:{b.Id}:{b.HeldById}")));
     private static string Fleets(World w, string houseId) =>
         string.Join("|", w.Fleets.Values.Where(f => f.OwnerId == houseId).OrderBy(f => f.Id, StringComparer.Ordinal).Select(f => $"{f.Id}:{f.Ships.Values.Sum()}:{f.LaidUp}"));
 

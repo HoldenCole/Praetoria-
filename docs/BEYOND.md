@@ -1240,3 +1240,29 @@ general who comes home from it (stage 3). A foreign court to flee to and a forei
 - **Subduing is not conquering.** Today a subdued nation pays tribute for twenty years; taking a world gives it to
   one house. A province is neither, and is new.
 - **Saves.** Fleets away on expedition, war bonds and events are keyed to a nation that is off the map.
+
+## Invasions
+
+Round 1 of the persona loop, J-17 ("'Often' on Hard did not feel like an invasion ... a host that lands and holds a world I must
+take back"). On Hard or harder with invasions from beyond Often (`NationSystem.InvasionsOn`), a nation invades every three to five
+years (`NationSystem.Invasion.cs`):
+
+- **Who and where.** A nation on the map that is at peace, not subdued or paid off, not mercantile and strong enough
+  (`InvasionLeast` hulls) comes through one of its marches for the nearest world of the Reach within a host's reach, by a way that
+  does not pass through the capital; never the capital, nor a house's last world.
+- **Its aim**, said in the chronicle and the alert: to take the world and hold it, for tribute (it holds the world until the Reach
+  pays), or to make the march its own and the world with it.
+- **Its host**, "The Great Host", is sized to beat what the Reach could bring against the world within a year (its fleets within
+  two lanes and the whole navy of the house that holds it) by a quarter and two, or two-thirds of the nation's strength if that is
+  more, at most forty (`InvasionHulls`). It sails the lanes at the pace, besieges without the slowness of a foreign host at walls,
+  takes the world and holds it.
+- **The Senate** is asked to answer it: the levy is moved as the next motion (`SenateSystem.Invaded`, counter
+  `invasion_levies_moved`).
+- **It ends** when its host is destroyed, or when it has spent six years in the Reach without taking the world (it is beaten and
+  sues), or at a peace: then the worlds it holds may be ceded. An invasion never ends the Republic.
+- **At most two at once**: a second comes no sooner than three years into the first war beyond.
+- Counters: `invasions`, `invasion_worlds_taken`, `invasion_years_held`. The tools take `--aggression` and `--beyond` to play it.
+
+Measured with the tools' scenario (The Old Lion, Hard, Often, harsh, 18 years, seeds 1 to 5 and 7): one to three invasions a game,
+a world taken in five of six games and held one to seven years, 9 to 17 battles a game; the Republic stood in every one. Tested in
+`tests/R1FleetsJTests.cs`.
