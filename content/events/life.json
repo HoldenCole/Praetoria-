@@ -406,7 +406,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} stood beside {spouse.name} at the rites for a kinsman of {spouse.his} who had been {self.name}'s enemy for years, and said nothing that was not true. {spouse.name} noticed what it cost."
+              "text": "{self.name} stood beside {spouse.name} at the funeral of a kinsman of {spouse.his} who had long been {self.first}'s enemy, and said nothing that was not true. {spouse.first} noticed what it cost."
             }
           ]
         },
@@ -420,7 +420,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent a wreath, correctly worded, to {spouse.name}'s family. {spouse.name} did not know what to make of it, which was partly the point."
+              "text": "{self.name} sent a wreath, correctly worded, to {spouse.name}'s family. {spouse.first} did not know what to make of it, which was partly the point."
             }
           ]
         },

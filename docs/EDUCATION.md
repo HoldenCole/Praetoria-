@@ -148,3 +148,12 @@ From the playthroughs (docs/PLAYTHROUGH.md, Medium, Family, F102). `EducationSys
 upbringing does to a child's regard for the head: +1 brought up as their own bent runs, +1 more for a tutor, -1 set
 against their bent. An upbringing alone takes it no higher than `RaisedCap` (40). The year's turn applies the list and
 the Upbringing panel shows it. It is for children of the player's house, six to fifteen.
+
+## A child raised in another house (2026-12-06)
+
+The persona playtest's first round (I-14) found Upbringing still offering a bent and a tutor for an heir gone to be raised in another
+house. A child with the `fostered` mark who has a parent of another house is raised there until 16 (`EducationSystem.FosteredIn`):
+the head of that house sets the child's course, the group of the head's own best skill, and keeps a good tutor for the child at that
+house's charge. The Upbringing row says so ("Raised in House Marrow until 16: ...") and offers no choices; the bent and the tutor are
+refused with why, a tutor the house had hired for the child is let go rather than paid for nothing, and the schooling moves no regard.
+At 16 the child comes home and the choices are the head's again. Checked in `tests/R1PeopleITests.cs`.

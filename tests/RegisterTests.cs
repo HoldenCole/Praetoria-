@@ -191,7 +191,8 @@ public class RegisterTests
 
         var bride = Kin(w, mine, me, "bride"); bride.Sex = "female"; bride.Age = 22; bride.Purse = 12; mine.Treasury.Credits = 100; mine.DowryFromPurse = false;
         var groom = w.Characters.Values.First(c => c.Alive && c.Sex == "male" && c.Age >= 18 && c.HouseId != mine.Id && w.House(c.HouseId) is { } h && h.Id != PirateSystem.HouseId && w.MarriageOf(c.Id) == null);
-        int due = CourtshipSystem.DowryAmount(w, mine.Id, CourtshipSystem.Customary), hers = Math.Min(6, due / 2);
+        // the world changed (round 1, people and marriage, I-08): the customary dowry is set by the match, bride and groom, and counts the coin in the bride's house as it is at the wedding
+        int due = CourtshipSystem.DowryAmount(w, bride, groom, CourtshipSystem.Customary), hers = Math.Min(6, due / 2);
         var m = CourtshipSystem.Wed(w, bride, groom, CourtshipSystem.Arranged, CourtshipSystem.Customary);
         Assert.Equal(12 - hers, bride.Purse); Assert.Equal(100 - (due - hers), mine.Treasury.Credits); Assert.Equal(due, m.Dowry);
     }

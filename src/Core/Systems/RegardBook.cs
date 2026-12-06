@@ -28,7 +28,9 @@ public static class RegardBook
         Schooling = "schooling", Office = "office", Feud = "feud", Family = "family", Ambition = "ambition", Disowned = "disowned", Court = "court", Academy = "academy",
         Life = "life", OldFriend = "old_friend", Risen = "risen", Report = "report",
         // the lasting ties (docs/LIFE.md, "Kin by marriage, and loyalty to the bench"): held while their cause stands
-        Kin = "kin", BenchLoyal = "bench_loyal";
+        Kin = "kin", BenchLoyal = "bench_loyal",
+        // schemes against a person (docs/LIFE.md, "Schemes"): one found out or traced, and a hold won by befriending them
+        Scheme = "scheme", Hold = "hold";
 
     /// <summary>The deeds told one by one under a note (a slight, a visit): the latest this many.</summary>
     public const int DeedsKept = 6;
@@ -96,6 +98,8 @@ public static class RegardBook
         Risen => "Resentment of the risen",
         Report => "A report answered",
         Kin => "Kin by marriage",
+        Scheme => "Schemes against them, found out",
+        Hold => "Befriended, and held",
         BenchLoyal => "Loyal to the bench",
         _ => "Other things",
     };

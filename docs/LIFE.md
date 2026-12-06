@@ -311,3 +311,75 @@ for a disposition read in a window's own code), and every window that shows one 
 - Two of the seven events (the wound, the elder at the table) were not seen to fire in the soak.
 - The numbers are first guesses. Health makes the hale live a little longer and the very old die a little sooner; what
   that does to the length of a reign has only been checked for not breaking a line.
+
+## People and marriage, round 1 (2026-12-06)
+
+The persona playtest's first round (area I) found regard that only ever fell: a marriage into a house bought nothing from its head,
+votes with the bench earned nothing, a wife took up her family's quarrel with her own husband, and "Slights 5 times" never said what
+a slight was. What follows is what changed.
+
+### Kin by marriage, and loyalty to the bench
+
+`LastingRegard` keeps two ties that last while their cause stands, each a line of its own in the breakdown.
+
+- **Kin by marriage.** A marriage between someone of your house (by blood or by birth) and someone of another house makes you and the
+  head of that house kin: each thinks 20 the better of the other, 5 more for a customary dowry paid and 10 more for a rich one, half
+  of it while the couple live apart, and 5 more for each further marriage between the houses, to 30. The line reads "Kin by marriage:
+  {the one married in}" and lasts "held while the marriage stands". It is reckoned again at a wedding, a divorce, a death and every
+  year, so a new head of either house is kin at once and a marriage that ends takes it away exactly (a divorce sours the head
+  besides, as it did).
+- **Loyal to the bench.** Each vote you cast with the line of your bench's leader makes the leader's head think a point the better of
+  you, to 15; each vote against takes 3 of it away. The whip's own cost stands besides. The vote's buttons say where it stands.
+- **A word kept** on a vote is worth +5 now, not +3, and is remembered for the eight years a broken one is.
+- **No quarrel taken up.** One who comes to head a house and is your spouse, your child or your parent does not take up the old head's
+  quarrel with you (`InheritedRegard.Close`): the tie handed down is of kin, and the report says so ("does not take up"). An old
+  enemy of yours who dies in your spouse's family is told as that, by its own report (`the_enemy_is_dead_in_the_family`), not as a
+  death to drink to.
+- **The risen** are resented only by the grown of a higher house, never its children, and never past 15 in all from one person.
+
+### Why they think it
+
+Every slight is one deed drawn from a pool of the small cruelties of the capital ("had your name left off the list for the consul's
+dinner"), by a hash of the two people, the year and how many have been told: a reloaded game says the same. The sentence is kept
+under the note it moved, with its year, on both sides (the last 6), and shows on hover under the breakdown's row: "Year 5: Lucius
+Aurelian sent your letter back unopened." A slight that touches your house is written into the chronicle, quietly. A slight you send
+is written the same way, with "you".
+
+A visit or amends is kept the same way, and named for who paid it: on the card of one who visited you it is "Her own visits to you",
+never "Your visits and amends", which is only on the card of one you visited. Visits paid to the same person again soon are worth
+less, +10, +6, +3, then +1, and the whole again after five years with none; to one who thinks −50 of the visitor or worse a visit is
+worth half (deep hatred wants a deed). The button shows the figure and why.
+
+### Schemes
+
+A person of another house, grown, has a second tab on their card: **Schemes** (`SchemeSystem`, `SchemeCommand`, `SchemesPanel`). Your
+agents can be set on them, one agent to begin, three schemes in hand at most and one on each person:
+
+| Scheme | When it works |
+| --- | --- |
+| Discredit | A story against them goes round the Reach: a disgrace in their life, and their house loses 4 legitimacy. |
+| Befriend | They count you a friend and you hold them (+15 of you). Called in once, from the card, their house speaks for you: its head thinks 15 better of you and its family's yes in your courtships with it is 20 higher. |
+| Unearth a secret | A misdeed of theirs, never answered for, goes on the record, where a court of yours may hear it. |
+
+A scheme grows each year toward 100, as a courtship does: 20 a year, 4 more for each point of your intrigue (6 more for a schemer),
+3 less for each point of the watch their house keeps (the best intrigue of its head and its spymaster, and its guard at court), between
+8 and 45. At 100 it comes to its end: it works by a chance set by your intrigue against that watch (10 to 90 in a hundred), and is
+traced to you by another (more when it fails). In any year before its end it may be found out (1 to 20 in a hundred). Traced or
+found out, the target and the head of their house think 25 worse of you ("Schemes against them, found out") and your house loses 2
+legitimacy. Every draw is a hash of the scheme, the year and the thing drawn, never chance. The card shows each chance, the years it
+would take and the cost before it is begun, and a running scheme as a meter with a plate to call it off. The knife (`AssassinateCommand`)
+stands beside them, as it was.
+
+The houses of the Reach do the same to you: the head of a house who thinks −30 of you or worse, or is your old enemy, sets agents to
+discredit you or unearth a secret, one house in six a year and two schemes against you at most. You are told when one is found out,
+and when one works, though not by whom.
+
+### Finding a person
+
+"Find a person" (from Dynasty, or the go key `finder`) searches everyone known in the Reach (`Finder`, `FinderBox`): filters for age,
+sex, house, unmarried, a skill above a figure, a trait, what they think of you and the office they hold, and ready searches for a
+spouse, a governor, an admiral and a friend. The table sorts by any column and shows the portrait, the best skill, the skill asked,
+what they think of you and their office. A row opens the card, begins a courtship (with which of yours) or names one of your own to a
+post.
+
+Checked in `tests/R1PeopleITests.cs`.

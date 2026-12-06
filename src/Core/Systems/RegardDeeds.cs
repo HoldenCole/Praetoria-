@@ -25,7 +25,7 @@ public static class RegardDeeds
         "{By} called {to} a clerk's child in the hearing of the Senate's ushers.",
         "{By} turned away from {to} on the Senate's steps, before witnesses.",
         "{By} toasted everyone at the table but {to}.",
-        "{By} gave out that {to} owes money all over the capital.",
+        "{By} spread word of {to's} debts all over the capital.",
         "{By} repeated a cruel joke about {to's} family at the baths.",
         "{By} cut {to} dead at the games.",
     };

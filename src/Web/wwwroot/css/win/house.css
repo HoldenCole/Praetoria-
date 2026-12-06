@@ -445,3 +445,18 @@ div.hs-buy { display: block; margin: 0; }   /* the WealthPanel's buy row only: t
 .hs-fall-subs-hd { grid-column: 1 / -1; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: .1333rem; cursor: help; }
 .hs-fall-sub-l { color: var(--ink-dim); cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hs-fall-sub-n { text-align: right; font-variant-numeric: tabular-nums; }
 .hs-idle .icon { vertical-align: -2px; }
+
+/* Fill the empty posts (FillPostsBox.razor; the persona playtest, round 1, I-15): one row a post, the proposed person's face, a select */
+.fill-box .fill-lede { margin: 0 0 .6rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); }
+.fill-box .fill-post { margin: 0 0 .2667rem; }
+.fill-box .fill-why { display: block; margin-top: .1333rem; }
+.fill-box .fill-pick { min-width: 15rem; }
+
+/* Schemes on a person's card (SchemesPanel.razor; the persona playtest, round 1, I-18) */
+.pc .pc-tabs { margin: .6rem 0 .4rem; }
+.sch { display: flex; flex-direction: column; gap: .4rem; margin: .4rem 0 .8rem; }
+.sch .sch-lede { margin: 0 0 .2rem; font: 400 .9333rem/1.45 var(--f-ui); color: var(--ink-dim); } .sch .sch-lede b { color: var(--ink); font-weight: 600; }
+.sch .sch-sec { margin: .6rem 0 .1333rem; font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.sch .sch-ic { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; }
+.sch .sch-opt.no { opacity: .78; }
+.sch .sch-knife { border-top: 1px dashed rgba(224, 85, 63, .35); padding-top: .2667rem; }

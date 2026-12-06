@@ -270,3 +270,14 @@ table.prospects th.sortable.here { color: var(--gold, #d8b25a); text-decoration:
   .dyn-win .ui-row.dy-up.acts-under > div:nth-child(4) > span.dy-up-ctl { gap: .4rem .6rem; }
 }
 @container dw (max-width: 44rem) { .dy-studying.work .lg { display: none; } }
+
+/* Find a person (FinderBox.razor; the persona playtest, round 1, I-17): ready searches, the filters, then the shared table */
+.finder .fd-ready { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: 0 0 .5rem; font: 500 .9333rem/1.3 var(--f-ui); }
+.finder .fd-k { font: 600 .7333rem/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.finder .fd-sp { flex: 1 1 auto; }
+.finder .fd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 .5rem; }
+.finder .fd-count { margin: .2rem 0 .4rem; font: 400 .9333rem/1.4 var(--f-ui); color: var(--ink-dim); }
+.finder .fd-table td.fd-who { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.finder .fd-table tr.fd-row { cursor: pointer; } .finder .fd-table tr.fd-row.yours td.fd-who span { color: var(--brass); }
+.finder .fd-table .fd-sk { margin-right: .3rem; font-style: normal; font-size: .8rem; color: var(--ink-dim); }
+.dyn-win .dy-shut { padding-top: .3rem; }

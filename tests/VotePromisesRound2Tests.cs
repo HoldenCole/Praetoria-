@@ -53,7 +53,8 @@ public partial class VotePromisesTests
         g.Senate.Tick(g.W);
         Assert.True(m.Resolved); Assert.Equal(m.Votes[leader.Id], m.Votes[g.Mine.Id]);
         Assert.True(g.Told($"You kept your word to {leader.Name}: your house was on its feet at the vote."));
-        Assert.Equal(regard, g.Regard(leader)); Assert.Equal(affinity + 1, Affinity(g, leader)); Assert.False(g.Told("it stayed in its seat"));   // +1 for voting alike (FactionSystem.RecordVotes), no -2
+        // the world changed (round 1, people and marriage, I-01): a vote with the bench is a point of lasting regard with its leader
+        Assert.Equal(regard + LastingRegard.BenchGain, g.Regard(leader)); Assert.Equal(affinity + 1, Affinity(g, leader)); Assert.False(g.Told("it stayed in its seat"));   // +1 for voting alike (FactionSystem.RecordVotes), no -2
     }
 
     // ------------------------------------------------------------------ only a vote you cast breaks the whip (SenateSystem.Resolve, !undeclared)

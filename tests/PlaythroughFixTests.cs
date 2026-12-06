@@ -722,8 +722,9 @@ public class PlaythroughFixTests
         var (w, tc, house, me, ctx) = Start();
         var bride = w.LivingCharacters().First(c => c.Sex == "female" && c.Age is >= 18 and <= 35 && c.HouseId != house.Id && !World.Outsider(c.HouseId) && DynastySystem.Spouse(w, c) == null);
         var groom = w.LivingCharacters().First(c => c.Sex == "male" && c.Age >= 18 && c.HouseId == house.Id && DynastySystem.Spouse(w, c) == null);
-        var from = w.House(bride.HouseId)!; int due = CourtshipSystem.DowryAmount(w, from.Id, CourtshipSystem.Customary); Assert.True(due > 3);
-        from.Treasury.Credits = 3; bride.Purse = 0;
+        // the world changed (round 1, people and marriage, I-08): the customary dowry is set by the match, bride and groom, and counts the coin in the bride's house as it is at the wedding
+        var from = w.House(bride.HouseId)!; from.Treasury.Credits = 3; bride.Purse = 0;
+        int due = CourtshipSystem.DowryAmount(w, bride, groom, CourtshipSystem.Customary); Assert.True(due > 3);
         var m = CourtshipSystem.Wed(w, bride, groom, CourtshipSystem.Arranged, CourtshipSystem.Customary);
         Assert.Equal(due, m.DowryAgreed); Assert.Equal(3, m.Dowry);
         Assert.Contains(w.News, n => n.Text.Contains($"agreed a dowry of {Money.Show(due)}") && n.Text.Contains("only 300"));

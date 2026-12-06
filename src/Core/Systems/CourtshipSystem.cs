@@ -988,6 +988,7 @@ public static class CourtshipSystem
         }
 
         LastingRegard.Tick(w);   // kin by marriage reckoned again for the year, and loyalty to the bench kept (docs/LIFE.md)
+        SchemeSystem.Tick(w);   // schemes against a person go a year further (docs/LIFE.md, "Schemes")
 
         // what content may read
         if (p == null) return;

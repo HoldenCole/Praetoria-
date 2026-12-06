@@ -284,7 +284,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the patron speak for the suit {self.name} had pressed for years. {match.name}'s family said yes to the patron in an evening, and {self.name} married {match.name} of {match.house} within the year. It is the patron who will be thanked for it."
+              "text": "{self.name} let the patron speak for the suit {self.he} had pressed for years. The family of {match.name} of {match.house} said yes to the patron in an evening, and {self.first} married {match.first} within the year. It is the patron who will be thanked for it."
             }
           ]
         },

@@ -50,6 +50,10 @@ public class PostsAndAimsTests
         return (tc, w, head, house, steward, physician, planet);
     }
 
+    /// <summary>The keys of the squadron commands of the house the given people hold, which their deaths empty.</summary>
+    private static List<string> Commanded(World w, House house, params Character[] who) =>
+        w.Fleets.Values.Where(f => f.OwnerId == house.Id && who.Any(c => c.Id == f.AdmiralId)).Select(f => Vacancies.Admiral + ":" + f.Id).ToList();
+
     [Fact]
     public void The_posts_of_the_dead_are_empty_the_day_they_die_in_every_house()
     {
@@ -60,6 +64,8 @@ public class PostsAndAimsTests
                 && w.LivingCharacters().Count(c => c.HouseId == h.OwnerId && c.Id != g.Id && c.Age >= DynastySystem.AgeOfMajority && !c.Flags.Contains(DynastySystem.HiddenFlag)) > 0)
             .OrderBy(h => h.Id, StringComparer.Ordinal).First();
         var theirGovernor = w.Char(theirs.GovernorId)!;
+        // the world changed (round 1, people and marriage, I-15): a squadron of the house whose admiral dies has its command empty too
+        var commands = Commanded(w, house, steward, physician);
 
         DynastySystem.Die(w, steward.Id); DynastySystem.Die(w, physician.Id); DynastySystem.Die(w, theirGovernor.Id);
 
@@ -70,7 +76,7 @@ public class PostsAndAimsTests
         Assert.True(w.Char(theirs.GovernorId) is { Alive: true } next && next.HouseId == theirs.OwnerId);
         Assert.DoesNotContain(w.Holdings.Values, h => h.GovernorId.Length > 0 && w.Char(h.GovernorId) is { Alive: false });
         var open = Vacancies.Open(w).Select(EmptyPosts.KeyOf).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        Assert.Equal(new[] { "council:steward", "court:physician", "governor:" + planet.Id }, open);
+        Assert.Equal(new[] { "council:steward", "court:physician", "governor:" + planet.Id }.Concat(commands).OrderBy(k => k, StringComparer.Ordinal), open);
         // and the death report names the seat and the place as what they are
         var rec = w.Deaths.Last(d => d.PersonId == physician.Id);
         Assert.Contains(rec.Posts, p => p.What.Contains("physician") && p.Target == "house:court");
@@ -107,9 +113,12 @@ public class PostsAndAimsTests
     public void Each_post_a_death_empties_is_one_alert_offering_the_best_in_one_click()
     {
         var (tc, w, head, house, steward, physician, planet) = Staffed();
+        // the world changed (round 1, people and marriage, I-15): a squadron of the house whose admiral dies has its command empty too,
+        // one alert and one click like the rest
+        var keys = new[] { "council:steward", "court:physician", "governor:" + planet.Id }.Concat(Commanded(w, house, steward, physician)).ToList();
         DynastySystem.Die(w, steward.Id); DynastySystem.Die(w, physician.Id);
         var alerts = AlertsNow(tc);
-        foreach (var key in new[] { "council:steward", "court:physician", "governor:" + planet.Id })
+        foreach (var key in keys)
         {
             var a = Assert.Single(alerts, x => x.Go == EmptyPosts.Go + key);
             var post = EmptyPosts.Find(w, Content, key)!;
@@ -120,7 +129,7 @@ public class PostsAndAimsTests
         Assert.Equal(Alerts.Danger, alerts.Single(x => x.Go == EmptyPosts.Go + "governor:" + planet.Id).Severity);
 
         // one click names them, and the alert goes
-        foreach (var key in new[] { "council:steward", "court:physician", "governor:" + planet.Id })
+        foreach (var key in keys)
         {
             var post = EmptyPosts.Find(w, Content, key)!;
             Assert.True(Run(tc, post.Fill!), key);
@@ -129,7 +138,11 @@ public class PostsAndAimsTests
         Assert.DoesNotContain(AlertsNow(tc), a => a.Go.StartsWith(EmptyPosts.Go, StringComparison.Ordinal));
         Assert.True(w.Char(planet.GovernorId) is { Alive: true });
         // the succession's checklist still lists them, ticked, for the year they were emptied
-        Assert.Equal(3, EmptyPosts.Of(w, Content, filled: true, turn: w.Turn).Count(p => p.Filled));
+        Assert.Equal(keys.Count, EmptyPosts.Of(w, Content, filled: true, turn: w.Turn).Count(p => p.Filled));
+        // the world changed (round 1, people and marriage): the year's draws moved, and on this seed the Old Lion (68) died at this
+        // year's end, emptying his own posts, and so did one just named; a house that sees the year out, as the test is about filled
+        // posts being let go
+        foreach (var k in w.LivingCharacters().Where(c => c.HouseId == house.Id)) { k.Age = Math.Min(k.Age, 50); k.Health = 100; }
         tc.EndTurn(); tc.BeginTurn();
         Assert.Empty(w.Vacancies);   // filled posts are let go at the year's end
     }

@@ -214,3 +214,31 @@ be matched with one of the house, the head may look further afield (`SeekMatchCo
 for `AfieldInfluence` (2): the house at peace whose head thinks best of the head brings forward a new person of a
 lesser branch of its name (flag `lesser_branch`), of the other sex and of an age to marry. Once every `AfieldEvery` (3)
 years for the same person. Other houses do not do this for their own.
+
+## The contract set by the match, and suits that are seen (2026-12-06)
+
+The persona playtest's first round (area I) found a customary dowry that was the same for every suitor and followed wealth held in
+goods, a leave to marry fixed at the customary sum, a match list that shrank with no word why, a patron who married you over a dinner
+to the person you had courted for three years, and a suit for the head's own hand that lapsed in the chronicle unseen.
+
+- **The dowry is set by the match** (`CourtshipSystem.DowryParts`): custom's least (6), the rank of the two houses (3 a step each),
+  the coin in the bride's house's treasury (1 for each 20, to 15), the worlds that pay it (2 each, to 8) and the groom's own standing
+  (his career rank and renown, to 10, and 4 more for the head of a house). The parts add up to it, held between 6 and 60; goods in
+  store never count. Two suitors ask two sums, and the terms say how the sum is made. The dowry is reckoned at the wedding, from the
+  treasury as it is then.
+- **No dowry offered** for a bride of yours costs 16 of her family's yes with an equal house, 4 more for each step their house stands
+  above yours and 4 less for each below, between 6 and 28.
+- **Leave to marry** is given with the customary dowry, with none or with a rich one, as a courtship's own terms are (the answers
+  `give`, `give_none`, `give_rich`, then `wait` and `forbid`).
+- **Who is not on the match list** is said under it, the most first: "wed already", "promised to another", "too young to be promised
+  (from 6)", "of a house at war with yours", "of a house in blood with yours", "too close in blood", "too far apart in years",
+  "fostered away" and "courted already", each with how many it shuts out.
+- **A rival's suit** says whose suit it stands against and how that figure is made, from figures the page shows: "His suit stands at
+  33 against Dorn's 32, which is half of Fenna's favour (38) and the family's yes (26) together."
+- **The patron speaks**: where you are courting someone, the patron's match stands aside (the `courted` mark on a role), and a report
+  of its own offers to have the patron speak for your suit, or to win it yourself.
+- **Suitors**: a suit for the head's own hand is a question in the reports and under Dynasty, Marriages, and an alert besides, which
+  says when it is withdrawn if left unanswered. The head of the suitor's house asks for it; a second asking while the first stands is
+  refused ("your suit is already before them").
+
+Checked in `tests/R1PeopleITests.cs`.
