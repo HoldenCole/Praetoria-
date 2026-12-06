@@ -140,7 +140,11 @@ public class WishLedgerDTests
         // the house's worth counts the stores at the same price, and its parts add up to it
         var parts = Wealth.Parts(w, house, Content.Holdings, Content.Businesses, tc.Economy);
         Assert.Equal(Wealth.Of(w, house, Content.Holdings, Content.Businesses, tc.Economy), parts.Sum(p => p.worth));
-        Assert.Equal((int)goods, parts.Single(p => p.what.StartsWith("goods")).worth);
+        // one rounding rule (persona loop round 1, E-08: "goods worth 2,593 shown as 2,500"): each good to the credit at the one price, the part to the nearest hundred
+        long goodsExact = Resource.All.Where(r => r != Resource.Credits).Sum(r => (long)Math.Round(house.Treasury.Get(r) * Economy.WorthOf(w, r) * Money.PerUnit));
+        int goodsPart = parts.Single(p => p.what.StartsWith("goods")).worth;
+        Assert.Equal((int)Math.Round(goodsExact / (double)Money.PerUnit, MidpointRounding.AwayFromZero), goodsPart);
+        Assert.True(Math.Abs(goods - goodsPart) < 1, $"{goods} against {goodsPart}");
         tc.Economy!.Reckon(w); Assert.Equal(house.Wealth, parts.Sum(p => p.worth));
         // the ledger's goods and the Exchange: a venture's earnings are its line at the same prices, single credits and all
         foreach (var b in w.BusinessesOf(house.Id).Take(4)) Assert.Equal((int)Math.Round(Economy.WorthOf(w, tc.Economy.VentureLine(w, b))), tc.Economy.VentureEarnings(w, b));

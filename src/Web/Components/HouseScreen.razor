@@ -226,7 +226,11 @@
             // what the treasury will hold at the year's end if nothing else is done, to the single credit as the treasury is shown
             long yearEnd = house.Treasury.Total + yearX;
             var lastRulings = w.Judgments.Where(j => j.Turn == w.Turn - 1).ToList(); var suits = LadderSystem.SuitsNaming(w, house.Id).ToList();
-            int ledMax = Math.Max(maxAbs, outs.Select(o => o.cost.Credits).DefaultIfEmpty(0).Max());
+            // every bar measures the whole of its line to the single credit, credits and goods at this year's prices together (E-14: "the
+            // claims that earn most show an empty bar at 0"); the credits drawn solid, the goods hatched beside them
+            var ledLines = lg.Lines.Select(l => (l, worth: Economy.LineWorthExact(w, l.Delta))).OrderByDescending(x => x.worth.whole).ThenByDescending(x => x.worth.credits).ToList();
+            long allGoods = ledLines.Sum(x => x.worth.goods), allWhole = netX + allGoods;
+            long ledMax = Math.Max(1, new[] { ledLines.Select(x => Math.Abs(x.worth.whole)).DefaultIfEmpty(0).Max(), outs.Select(o => Math.Abs(X(o.cost))).DefaultIfEmpty(0).Max(), Math.Abs(netX), Math.Abs(allWhole), Math.Abs(yearX) }.Max());
             @* the year in one signed ledger (docs/VISUAL_SYSTEM.md 4.10): every standing line, what the house clears a year, then what goes out
                this year only and the year ahead (the top bar's figure), and at its foot what the treasury holds at the year's end if nothing
                else is done. Each figure under a rule adds up from the lines above it (docs/STEAM_REVIEW.md 8). *@
@@ -234,24 +238,27 @@
                 <Right><span>The house clears <b class="@(netX > 0 ? "ui-up" : netX < 0 ? "ui-down" : "")">@SgX(netX)</b> a year · the year ahead <b class="@(yearX > 0 ? "ui-up" : yearX < 0 ? "ui-down" : "")">@SgX(yearX)</b></span></Right>
                 <ChildContent>
                 <div class="hs-led">
-                    @foreach (var l in lg.Lines.OrderByDescending(x => x.Delta.Credits))
+                    @foreach (var (l, lw) in ledLines)
                     {
-                        int v = l.Delta.Credits; var (_, lGoods, lWhole) = Economy.LineWorth(w, l.Delta);
+                        long lCredits = lw.credits, lGoods = lw.goods, lWhole = lw.whole;
+                        // the bar: the whole, on its side; the credits that go the same way drawn solid, the rest of it (the goods) hatched
+                        long solid = lWhole > 0 ? Math.Clamp(lCredits, 0, lWhole) : lWhole < 0 ? Math.Clamp(-lCredits, 0, -lWhole) : 0, hatched = Math.Abs(lWhole) - solid;
+                        string barTip = lGoods != 0 ? $"{SgX(lCredits)} in credits and {SgX(lGoods)} in goods at this year's prices: {SgX(lWhole)} in all" : $"{SgX(lCredits)} in credits";
                         string lTip = Cap(l.Source) + ": " + Delta(l.Delta) + (lGoods != 0 ? WorthSays(lGoods, lWhole, l.Kind == "venture") : "");
-                        <span class="hs-led-src" title="@lTip"><Icon Name="@LineIcon(l.Kind)" Tone="ivory" Size="15" /><span class="hs-led-t">@LedLabel(l.Source)</span>@if (lGoods != 0) { <small class="hs-led-worth @(lGoods > 0 ? "ui-up" : "ui-down")" data-led-worth="@lWhole" data-led-goods="@lGoods">@(v == 0 ? $"{Sg(lGoods)} in goods" : $"goods {Sg(lGoods)}, {Sg(lWhole)} in all")</small> }</span>
-                        <span class="hs-led-neg">@if (v < 0) { <i style="width:@Pc(100.0 * -v / ledMax)"></i> }</span>
-                        <span class="hs-led-pos">@if (v > 0) { <i style="width:@Pc(100.0 * v / ledMax)"></i> }</span>
-                        <span class="hs-led-amt @(X(l.Delta) > 0 ? "ui-up" : X(l.Delta) < 0 ? "ui-down" : "ui-mute")">@SgX(X(l.Delta))</span>
+                        <span class="hs-led-src" title="@lTip"><Icon Name="@LineIcon(l.Kind)" Tone="ivory" Size="15" /><span class="hs-led-t">@LedLabel(l.Source)</span>@if (lGoods != 0) { <small class="hs-led-worth @(lGoods > 0 ? "ui-up" : "ui-down")" data-led-worth="@lWhole" data-led-goods="@lGoods">@(lCredits == 0 ? $"{SgX(lGoods)} in goods" : $"goods {SgX(lGoods)}, {SgX(lWhole)} in all")</small> }</span>
+                        <span class="hs-led-neg" title="@barTip" data-led-bar="@lWhole">@if (lWhole < 0) { @if (solid > 0) { <i style="width:@Pc(100.0 * solid / ledMax)"></i> }@if (hatched > 0) { <i class="goods" style="right:@Pc(100.0 * solid / ledMax);width:@Pc(100.0 * hatched / ledMax)"></i> } }</span>
+                        <span class="hs-led-pos" title="@barTip">@if (lWhole > 0) { @if (solid > 0) { <i style="width:@Pc(100.0 * solid / ledMax)"></i> }@if (hatched > 0) { <i class="goods" style="left:@Pc(100.0 * solid / ledMax);width:@Pc(100.0 * hatched / ledMax)"></i> } }</span>
+                        <span class="hs-led-amt @(lCredits > 0 ? "ui-up" : lCredits < 0 ? "ui-down" : "ui-mute")">@SgX(lCredits)</span>
                     }
                     <span class="hs-led-src net" data-led-clears="@netX" title="Every line above, added up: what the standing ledger clears each year while nothing changes@(instalYear > 0 ? $", the loan's instalment of {Money.Show(instalYear)} among them ({SgX(netX + instalYear * (long)Money.PerUnit)} before it)" : "")">Clears a year</span>
-                    <span class="hs-led-neg netbar">@if (net < 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * -net / ledMax))"></i> }</span>
-                    <span class="hs-led-pos netbar">@if (net > 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * net / ledMax))"></i> }</span>
+                    <span class="hs-led-neg netbar">@if (netX < 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * -netX / ledMax))"></i> }</span>
+                    <span class="hs-led-pos netbar">@if (netX > 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * netX / ledMax))"></i> }</span>
                     <span class="hs-led-amt net @(netX > 0 ? "ui-up" : netX < 0 ? "ui-down" : "ui-mute")">@SgX(netX)</span>
-                    @if ((long)Math.Round((Economy.WorthOf(w, lg.Net) - lg.Net.Credits) * Money.PerUnit) is var allGoods && allGoods != 0)
+                    @if (allGoods != 0)
                     {
-                        long allWhole = netX + allGoods;
-                        <span class="hs-led-src worth" data-led-whole="@allWhole" title="@($"What the house clears a year with the goods it brings up and burns at this year's prices, as the Exchange values them: {SgX(netX)} in credits and {SgX(allGoods)} in goods ({Goods(lg.Net)}). Prices move; the treasury counts only the credits.")">With the goods at this year's prices</span>
-                        <span class="hs-led-neg"></span><span class="hs-led-pos"></span>
+                        <span class="hs-led-src worth" data-led-whole="@allWhole" data-led-goods-sum="@allGoods" title="@($"What the house clears a year with the goods it brings up and burns at this year's prices, as the Exchange values them: {SgX(netX)} in credits and {SgX(allGoods)} in goods ({Goods(lg.Net)}), the lines' goods added up. Prices move; the treasury counts only the credits.")">With the goods at this year's prices</span>
+                        <span class="hs-led-neg">@if (allWhole < 0) { <i class="goods" style="width:@Pc(Math.Min(100.0, 100.0 * -allWhole / ledMax))"></i> }</span>
+                        <span class="hs-led-pos">@if (allWhole > 0) { <i class="goods" style="width:@Pc(Math.Min(100.0, 100.0 * allWhole / ledMax))"></i> }</span>
                         <span class="hs-led-amt worth @(allWhole > 0 ? "ui-up" : allWhole < 0 ? "ui-down" : "ui-mute")">@SgX(allWhole)</span>
                     }
                     @{ var orders = ya?.Orders ?? Array.Empty<(string what, Resources delta)>(); }
@@ -265,7 +272,7 @@
                             <span class="hs-led-cap" data-outgoings="@list.Sum(o => X(o.cost))" data-outgoings-kind="@kind">@cap</span>
                             @foreach (var o in list)
                             {
-                                int v = o.cost.Credits;
+                                long v = X(o.cost);
                                 <span class="hs-led-src once" title="@($"{Cap(o.what)}: −{CourtProjection.Bundle(o.cost)}, {(kind == "keep" ? "each year until it is changed" : "this year only")}")"><Icon Name="@(kind == "keep" ? "three-friends" : "hourglass")" Tone="ivory" Size="15" /><span class="hs-led-t">@Cap(o.what)</span></span>
                                 <span class="hs-led-neg">@if (v > 0) { <i class="once" style="width:@Pc(Math.Min(100.0, 100.0 * v / ledMax))"></i> }</span>
                                 <span class="hs-led-pos"></span>
@@ -278,7 +285,7 @@
                             <span class="hs-led-cap" data-led-orders="@orders.Sum(o => X(o.delta))">Standing orders, each year</span>
                             @foreach (var o in orders)
                             {
-                                int v = o.delta.Credits;
+                                long v = X(o.delta);
                                 <span class="hs-led-src once" title="@($"{Cap(o.what)}: {Delta(o.delta)}, at this year's price, every year until it is stopped on the Exchange")"><Icon Name="trade" Tone="ivory" Size="15" /><span class="hs-led-t">@Cap(o.what)</span></span>
                                 <span class="hs-led-neg">@if (v < 0) { <i class="once" style="width:@Pc(Math.Min(100.0, 100.0 * -v / ledMax))"></i> }</span>
                                 <span class="hs-led-pos">@if (v > 0) { <i class="once" style="width:@Pc(Math.Min(100.0, 100.0 * v / ledMax))"></i> }</span>
@@ -286,8 +293,8 @@
                             }
                         }
                         <span class="hs-led-src net" data-led-ahead="@yearX" title="What the house clears a year, less what the household takes each year and what goes out this year only: the top bar's small figure, before anything you do in the year">The year ahead</span>
-                        <span class="hs-led-neg netbar">@if (yearNet < 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * -yearNet / ledMax))"></i> }</span>
-                        <span class="hs-led-pos netbar">@if (yearNet > 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * yearNet / ledMax))"></i> }</span>
+                        <span class="hs-led-neg netbar">@if (yearX < 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * -yearX / ledMax))"></i> }</span>
+                        <span class="hs-led-pos netbar">@if (yearX > 0) { <i style="width:@Pc(Math.Min(100.0, 100.0 * yearX / ledMax))"></i> }</span>
                         <span class="hs-led-amt net @(yearX > 0 ? "ui-up" : yearX < 0 ? "ui-down" : "ui-mute")">@SgX(yearX)</span>
                     }
                     <span class="hs-led-src end @(yearEnd < 0 ? "bad" : "")" data-yearend="@yearEnd" title="@($"What the treasury will hold at the year's end if nothing else is done: what it holds now and the year ahead ({SgX(yearX)}). It holds {Money.Held(house.Treasury)} now{(w.Protagonist!.Purse > 0 ? ", and your own purse " + Money.Show(w.Protagonist.Purse) : "")}.")"><Icon Name="credits" Tone="brass" Size="15" /><span class="hs-led-t">At the year's end</span></span>
@@ -346,8 +353,10 @@
                             @foreach (var it in items)
                             {
                                 string off = it.Off == 0 ? "as foretold" : it.Unpaid > 0 && it.Changed == 0 ? $"{Money.Exact(it.Unpaid)} the treasury could not pay" : it.Unpaid > 0 ? $"{Money.Exact(it.Unpaid)} unpaid, {Money.SignedExact(it.Changed)} changed in the year" : $"{Money.SignedExact(it.Off)} changed in the year";
-                                <span class="hs-fall-sub-l" title="@it.What" data-item="@it.Key" data-item-off="@it.Off">@it.Says</span>
-                                <span class="hs-fall-sub-n @(it.Off == 0 ? "ui-mute" : it.Off > 0 ? "ui-up" : "ui-down")" title="@($"Foretold {Money.SignedExact(it.AsForetold)}, booked {Money.SignedExact(it.AsBooked)}: {off}")">@Money.SignedExact(it.AsBooked)@if (it.Off != 0) { <small> of @Money.SignedExact(it.AsForetold)</small> }</span>
+                                @* each item opens into who and what (E-02): what was foretold in it by name, and what was done in it as the year did it *@
+                                string named = string.Concat(it.Foretold.Select(f => $"\n{Cap(f.What)}: {Money.SignedExact(f.By)} foretold")) + string.Concat(it.Did.Select(d => $"\n{Cap(d.What)}: {Money.SignedExact(d.By)}"));
+                                <span class="hs-fall-sub-l" title="@(it.What + named)" data-item="@it.Key" data-item-off="@it.Off" data-item-named="@(it.Foretold.Count + it.Did.Count)">@it.Says</span>
+                                <span class="hs-fall-sub-n @(it.Off == 0 ? "ui-mute" : it.Off > 0 ? "ui-up" : "ui-down")" title="@($"Foretold {Money.SignedExact(it.AsForetold)}, booked {Money.SignedExact(it.AsBooked)}: {off}")">@Money.SignedExact(it.AsBooked)@if (it.Off != 0) { <small>@(it.AsForetold == 0 ? " not foretold" : $" of {Money.SignedExact(it.AsForetold)} foretold")</small> }</span>
                             }
                         </div>
                     }
@@ -362,7 +371,43 @@
                             }
                         </div>
                     }
+                    @* the self-check (E-03): the year's book adds up to the credit, and the close is what the treasury held as this year opened; if it ever
+                       does not, the gap is named in red. The same for the head's own purse. *@
+                    @foreach (var bk in new[] { YearInBrief.Closes(w), YearInBrief.PurseCloses(w) })
+                    {
+                        if (bk == null) continue;
+                        <p class="hs-note hs-check @(bk.Closes ? "" : "ui-warn-t")" data-book-closes="@(bk.Closes ? 1 : 0)" data-book-account="@bk.Account"><Icon Name="@(bk.Closes ? "checked-shield" : "alert")" Tone="@(bk.Closes ? "brass" : "ember")" Size="14" /> @bk.Says(TopBar.Roman(bk.Year), TopBar.Roman(bk.Year + 1))</p>
+                    }
                     <p class="hs-note">The same for the goods: @string.Join("; ", new[] { Resource.Materials, Resource.Manpower, Resource.Helium3 }.Select(r => YearInBrief.Accounts(w, r) is { } g ? $"{Resource.Label(r).ToLowerInvariant()} {g.Open} to {g.Close} ({YearInBrief.SaysBy(r, g.Change)}: your own acts {YearInBrief.SaysBy(r, g.Acts)}, the turn as foretold {YearInBrief.SaysBy(r, g.AsForetold)}, besides {YearInBrief.SaysBy(r, g.Besides)})" : "").Where(x => x.Length > 0)).</p>
+                    </ChildContent>
+                </Section>
+                </div>
+            }
+            else if (TheStart.Of(w) is { } st)
+            {
+                @* the start explained (E-10): what the house was made with, what the start gave it, and what the turn that opened year I
+                   brought, the ledger's lines and the rest of that turn; they add up to the treasury as year I opened, to the credit *@
+                var ssteps = new List<(string what, string says, long from, long to, string kind)> { ("Made with", "What the treasury held as the house was made", 0, st.Made, "open") };
+                long srun = st.Made;
+                foreach (var gl in st.Given) { ssteps.Add((gl.What, "Given as the house was made", srun, srun + gl.By, gl.By > 0 ? "up" : "down")); srun += gl.By; }
+                foreach (var ll in st.Ledger) { ssteps.Add((ll.What, "The turn that opened year I: what the ledger booked of it", srun, srun + ll.By, ll.By > 0 ? "up" : "down")); srun += ll.By; }
+                if (st.Rest != 0) { ssteps.Add(("The rest of that turn", "What else the turn that opened year I moved: the year's events, raiders, prizes and the like", srun, srun + st.Rest, st.Rest > 0 ? "up" : "down")); srun += st.Rest; }
+                ssteps.Add(("Opened year I at", "What the treasury held as year I opened, before anything you did in it", 0, st.Opened, "close"));
+                long slo = Math.Min(0, ssteps.Min(x => Math.Min(x.from, x.to))), shi = Math.Max(1, ssteps.Max(x => Math.Max(x.from, x.to))); double sspan = Math.Max(1, shi - slo);
+                <div data-start="@st.Opened" data-start-turn="@st.Turn" data-start-sum="@(st.Made + st.Given.Sum(x => x.By) + st.Ledger.Sum(x => x.By) + st.Rest)">
+                <Section Title="The start" Info="Where the treasury you opened year I with came from: what the house was made with, what the start gave it besides, and the turn that opened year I, which booked the first year's income from the worlds, ventures and provinces as every turn does. From year II this place shows last year's accounts.">
+                    <Right><span>@YearInBrief.SaysAt(Resource.Credits, st.Made) to <b>@YearInBrief.SaysAt(Resource.Credits, st.Opened)</b></span></Right>
+                    <ChildContent>
+                    <div class="hs-fall">
+                    @foreach (var ss in ssteps)
+                    {
+                        long sby = ss.to - ss.from; double sleft = 100.0 * (Math.Min(ss.from, ss.to) - slo) / sspan, swidth = 100.0 * Math.Abs(sby) / sspan;
+                        <span class="hs-fall-l @ss.kind" title="@ss.says">@ss.what</span>
+                        <span class="hs-fall-t">@if (slo < 0) { <i class="hs-fall-zero" style="left:@Pc(100.0 * -slo / sspan)"></i> }<i class="hs-fall-b @ss.kind" style="left:@Pc(sleft);width:@Pc(Math.Max(swidth, 0.6))"></i></span>
+                        <span class="hs-fall-v @ss.kind @(ss.kind == "up" ? "ui-up" : ss.kind == "down" ? "ui-down" : "")">@(ss.kind is "open" or "close" ? YearInBrief.SaysAt(Resource.Credits, ss.to) : YearInBrief.SaysBy(Resource.Credits, sby))</span>
+                    }
+                    </div>
+                    <p class="hs-note">The turn that opened year I: @st.TurnSays.</p>
                     </ChildContent>
                 </Section>
                 </div>
@@ -584,7 +629,7 @@
                                     @if (h.MaxPopulation > 0)
                                     {
                                         <Meter Label="@(h.Population >= h.MaxPopulation ? "Pop, full" : "Population")" Value="@h.Population" Max="@Math.Max(1, h.MaxPopulation)" Color="#8fa3bd" Text="@Short(cz)"
-                                               Tip="@($"[population] Population\n{Census.Say(cz)} citizens. {GalaxyMap.CitizensTip(G.World!, holding, h.MaxPopulation)}\nOn the rules' scale: {h.Population} of {h.MaxPopulation}\n{(h.Population >= h.MaxPopulation ? "The world is full. Habitats, laid on the world from the map (its system, then the body), make room for more." : "Habitats laid on the world make room for more.")}")" />
+                                               Tip="@($"[population] Population\n{Census.Say(cz)} citizens. {GalaxyMap.CitizensTip(G.World!, holding, h.MaxPopulation, G.Turn?.Economy)}\nOn the rules' scale: {h.Population} of {h.MaxPopulation}\n{(h.Population >= h.MaxPopulation ? "The world is full. Habitats, laid on the world from the map (its system, then the body), make room for more." : "Habitats laid on the world make room for more.")}")" />
                                     }
                                 </div>
                                 @{
@@ -864,8 +909,8 @@
     private static string KindName(string k) => k == "other" ? "Other: defence, room, calm" : "Brings " + Resource.Label(k).ToLowerInvariant();
     /// <summary>What a ledger line's goods are worth, for its tooltip: the goods at this year's prices and the line in all; a venture's whole
     /// is what the Exchange says it earns.</summary>
-    private static string WorthSays(int goods, int whole, bool venture) =>
-        $"\nThe goods are worth {Sg(goods)} a year at this year's prices: {Sg(whole)} in all" + (venture ? ", what the Exchange says it earns." : ".");
+    private static string WorthSays(long goods, long whole, bool venture) =>
+        $"\nThe goods are worth {SgX(goods)} a year at this year's prices: {SgX(whole)} in all" + (venture ? ", what the Exchange says it earns." : ".");
     /// <summary>A bundle in words, or "nothing".</summary>
     private static string Bundle0(Resources r) => Resource.All.Any(k => r.Get(k) != 0) ? Delta(r) : "nothing";
     /// <summary>A bundle in words without signs ("400 credits, 1 materials"), or "nothing": what a thing yields or costs to keep.</summary>

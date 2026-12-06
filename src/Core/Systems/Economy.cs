@@ -300,12 +300,64 @@ public sealed class Economy
     /// gains more than <see cref="MostGrowthPctOfPeople"/> in the hundred of its points a year, whatever its laws, estates and edicts add.</summary>
     public static int Grow(Holding holding, int growth)
     {
-        int share = growth * GrowthShare(holding);
-        if (holding.Population * GrowthPctOfPeople > GrowthFloor) share = Math.Min(share, holding.Population * MostGrowthPctOfPeople);
+        int share = GrowthHundredths(holding, growth);
         int carried = Math.Clamp(holding.GrowthCarry, 0, 99) + share;
         int whole = (int)Math.Floor(carried / 100.0);
         holding.GrowthCarry = carried - whole * 100;
         return whole;
+    }
+
+    /// <summary>What a world's people grow by in a year at <paramref name="growth"/>, in hundredths of a point of its scale: each point of
+    /// growth is <see cref="GrowthShare"/>, a settled world never more than <see cref="MostGrowthPctOfPeople"/> in the hundred. Read only.</summary>
+    public static int GrowthHundredths(Holding holding, int growth)
+    {
+        int share = growth * GrowthShare(holding);
+        if (holding.Population * GrowthPctOfPeople > GrowthFloor) share = Math.Min(share, holding.Population * MostGrowthPctOfPeople);
+        return share;
+    }
+
+    /// <summary>The points of growth a world has this year (the persona loop's E-15: "3.66 million to 7.17 million in seventeen years, about
+    /// 4 in the hundred a year, more than the 1 in the hundred promised"): its kind's, halved while it is restless, with the laws of its
+    /// house, of the Reach and of the world itself, one more on a thriving world, none under a siege. The accrual grows the world by
+    /// this, and the world's panel says it.</summary>
+    public int GrowthPoints(World world, Holding holding, string houseId, HoldingSpec spec)
+    {
+        string? lawRegion = world.Galaxy?.System(holding.SystemId)?.RegionId;
+        int growth = holding.Unrest > 50 ? spec.PopGrowth / 2 : spec.PopGrowth;      // the restless do not settle
+        growth += Law(world, houseId, "pop_growth", lawRegion) + ReachLaw(world, "pop_growth", houseId) + LocalLawSystem.Effect(Policies, holding, "pop_growth");   // homesteads, bonded labour, the commons' regard, the law of this one world
+        if (holding.Prosperity >= 75 && spec.PopGrowth > 0) growth += 1;             // a thriving world draws people
+        if (world.Sieges.ContainsKey(holding.Id)) growth = Math.Min(growth, 0);       // a blockaded world takes in nobody and raises fewer
+        return growth;
+    }
+
+    /// <summary>The most people a world of this kind holds on its scale, with the colonies of its moons and sister-worlds; int.MaxValue
+    /// for a kind with no ceiling.</summary>
+    public int MostPeople(World world, Holding holding, HoldingSpec spec) =>
+        spec.MaxPopulation <= 0 ? int.MaxValue : spec.MaxPopulation + (holding.IsPlanet && SystemWorks.Any(world) ? SystemWorks.Population(world, _catalog, holding.SystemId) : 0);
+
+    /// <summary>How a world's people grow this year, as it will be applied: the hundredths of a point of its scale it gains, and what that
+    /// is in the hundred of its citizens (the census goes by the square of the scale, so a point in the hundred of the scale is about two
+    /// of the citizens). Null for a world with no people or no kind.</summary>
+    public (int growth, int hundredths, double citizensPct, bool full)? GrowthAYear(World world, Holding holding)
+    {
+        var spec = _catalog.Spec(holding.Specialization); if (spec == null || holding.Population <= 0) return null;
+        int growth = GrowthPoints(world, holding, holding.OwnerId, spec), share = GrowthHundredths(holding, growth);
+        bool full = share > 0 && holding.Population >= MostPeople(world, holding, spec); if (full) share = 0;
+        double p = holding.Population, after = p + share / 100.0;
+        return (growth, share, (after * after / (p * p) - 1) * 100, full);
+    }
+
+    /// <summary>A world's growth in words, as the accrual applies it: "Its people grow by about 4 in the hundred a year: 2 points of growth,
+    /// each 1 in the hundred of its scale, and the citizens go by the square of the scale."</summary>
+    public string GrowthSays(World world, Holding holding)
+    {
+        if (GrowthAYear(world, holding) is not { } g) return "";
+        if (g.full) return "It holds as many people as it can: it grows no more until it can hold more.";
+        if (g.hundredths == 0) return g.growth < 0 ? "Its people are not growing: it has no growth this year." : "Its people are not growing this year.";
+        string pct = Math.Abs(g.citizensPct) < 1 ? "less than 1" : Math.Round(Math.Abs(g.citizensPct)).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        string scale = (Math.Abs(g.hundredths) / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        string besides = (world.Sieges.ContainsKey(holding.Id) ? " Under the siege it loses a twentieth of its scale a year besides." : "") + (holding.Unrest >= 80 ? " People flee its revolt besides, 2 points of its scale a year." : "");
+        return $"Its people {(g.hundredths > 0 ? "grow" : "shrink")} by about {pct} in the hundred a year: {scale} of a point of its scale of {holding.Population}, from {Praetoria.Core.Counted.Of(Math.Abs(g.growth), "point")} of growth{(g.hundredths < g.growth * GrowthShare(holding) ? ", held to " + MostGrowthPctOfPeople + " in the hundred of the scale" : "")}; the citizens go by the square of the scale.{besides}";
     }
 
     /// <summary>What a unit of a resource is worth in credits now: the market's price where the market trades it, a fixed weight where it does not.</summary>
@@ -325,6 +377,15 @@ public sealed class Economy
     {
         double whole = WorthOf(world, delta);
         return (delta.Credits, (int)Math.Round(whole - delta.Credits), (int)Math.Round(whole));
+    }
+    /// <summary>The same to the single credit (the persona loop's E-14: "numbers round to hundreds except some (+227, +330, +880)"): the
+    /// line's credits with its single credits, its goods at this year's prices rounded once to the credit, and the two together. The
+    /// ledger's lines, its bars and its goods are all said by this one rule.</summary>
+    public static (long credits, long goods, long whole) LineWorthExact(World world, Resources delta)
+    {
+        long credits = (long)delta.Credits * Praetoria.Core.Money.PerUnit + delta.Coin;
+        long goods = (long)Math.Round((WorthOf(world, delta) - delta.Credits) * Praetoria.Core.Money.PerUnit, MidpointRounding.AwayFromZero);
+        return (credits, goods, credits + goods);
     }
 
     /// <summary>A venture's earnings this year at this year's prices, in credits: every resource it nets, valued on the market.</summary>
@@ -452,17 +513,13 @@ public sealed class Economy
                 if (spec.Populated || holding.Population > 0)
                 {
                     int ringDrift = world.Galaxy != null && holding.SystemId.Length > 0 ? world.Galaxy.RulesFor(world.Galaxy.RingOf(holding.SystemId)).UnrestDrift : 0;
-                    string? lawRegion = world.Galaxy?.System(holding.SystemId)?.RegionId;
                     holding.Unrest = Math.Clamp(holding.Unrest + UnrestCauses(world, holding, house, insolvent).Sum(x => x.by), 0, 100);   // one reckoning: the screen shows the same causes
-                    int growth = holding.Unrest > 50 ? spec.PopGrowth / 2 : spec.PopGrowth;      // the restless do not settle
-                    growth += Law(world, house.Id, "pop_growth", lawRegion) + ReachLaw(world, "pop_growth", house.Id) + LocalLawSystem.Effect(Policies, holding, "pop_growth");                        // homesteads, bonded labour, the commons' regard, the law of this one world
-                    if (holding.Prosperity >= 75 && spec.PopGrowth > 0) growth += 1;             // a thriving world draws people
+                    int growth = GrowthPoints(world, holding, house.Id, spec);                        // one reckoning: the world's panel says the same (E-15)
                     bool besieged = world.Sieges.ContainsKey(holding.Id);
-                    if (besieged) growth = Math.Min(growth, 0);                                       // a blockaded world takes in nobody and raises fewer
                     int pop = holding.Population + Grow(holding, growth);                             // a share of the people it has, not whole points
                     if (besieged) pop -= Math.Max(1, pop / 20);                                       // a blockade starves (GDD §6)
                     if (holding.Unrest >= 80) pop -= 2;                                               // flight from a world in revolt
-                    if (spec.MaxPopulation > 0) pop = Math.Min(pop, spec.MaxPopulation + (holding.IsPlanet && SystemWorks.Any(world) ? SystemWorks.Population(world, _catalog, holding.SystemId) : 0));   // colonies on its moons and sister-worlds hold more (docs/SYSTEMS.md)
+                    if (spec.MaxPopulation > 0) pop = Math.Min(pop, MostPeople(world, holding, spec));   // colonies on its moons and sister-worlds hold more (docs/SYSTEMS.md)
                     holding.Population = Math.Max(0, pop); if (holding.Population == 0) holding.GrowthCarry = 0;
                 }
             }
@@ -485,6 +542,7 @@ public sealed class Economy
                 int unmustered = house.Treasury.Manpower - settled; if (unmustered > 0) world.WorldCounters[UnmusteredKey(world.Turn)] = world.Counter(UnmusteredKey(world.Turn)) + unmustered;
                 house.Treasury.Manpower = settled;
             }
+            Presentation.TheStart.Booked(world, house.Id, ledger);   // the first turn's ledger, line by line, for the start explained (E-10)
             if (house.Id == world.Protagonist?.HouseId) foreach (var r in Resource.All) world.WorldCounters[Presentation.YearInBrief.LedgerKey(r)] = ledger.Net.Get(r);   // what the standing ledger really brought this year: last year's accounts read it
             if (house.Debt > 0) house.Debt = Math.Max(0, house.Debt - Lending.InstalmentOf(world, house, _ventures.Finance));
             if (house.Debt == 0) { house.LenderId = ""; house.LoanInstalment = 0; }

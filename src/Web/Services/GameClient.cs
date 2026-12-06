@@ -204,6 +204,8 @@ public sealed class GameClient
         if (!_blank.TryGetValue(imperium, out var w)) _blank[imperium] = w = WorldBuilder.FromScenario(Scenario(imperium ? CharacterWorkshop.ImperiumBase : CharacterWorkshop.RepublicBase), 1);
         return w;
     }
+    /// <summary>A blank world of its own, to be changed: the start as the first day will find it (CharacterWorkshop.StartWorld).</summary>
+    public World FreshBlank(bool imperium) => WorldBuilder.FromScenario(Scenario(imperium ? CharacterWorkshop.ImperiumBase : CharacterWorkshop.RepublicBase), 1);
 
     /// <summary>Start a run with a character of the player's own making.</summary>
     public void StartCustom(CustomCharacter spec, ulong seed, string mode, double difficulty, string intensity, double autonomy, string beyond = "default", string aggression = "default", string size = "small", string ease = "standard", IEnumerable<string>? boosts = null)

@@ -62,6 +62,9 @@
         {
             @* the purse's year just ended in the treasury's three parts, which add up to its change (docs/MONEY.md, "One ledger") *@
             <p class="hs-note" data-purse-last="@purseLast.Change" data-purse-besides="@purseLast.Besides">@PurseBook.Says(purseLast)</p>
+            @* the turn besides by name (E-02: "Her purse of 900 credits comes to you"), and the purse's own self-check (E-03) *@
+            @if (PurseBook.Besides(w, purseLast) is { Count: > 0 } pb) { <p class="hs-note" data-purse-besides-lines="@pb.Count" data-purse-besides-sum="@pb.Sum(l => l.By)">The turn besides: @string.Join("; ", pb.Select(l => $"{l.What} {Money.Signed(l.By)}")).</p> }
+            @if (YearInBrief.PurseCloses(w) is { } pc) { <p class="hs-note @(pc.Closes ? "" : "ui-warn-t")" data-purse-closes="@(pc.Closes ? 1 : 0)">@pc.Says(TopBar.Roman(pc.Year), TopBar.Roman(pc.Year + 1))</p> }
         }
         <div class="hs-order hs-move" data-purse-any="1">
             <span class="ui-step-wrap hs-move-sum" title="Any sum, in credits. The books move whole hundreds, so it is taken to the nearest hundred."><span class="ui-seg-l">Sum</span>

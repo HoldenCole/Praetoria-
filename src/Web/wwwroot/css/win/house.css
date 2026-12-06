@@ -179,6 +179,9 @@ details.borrow .lender-amt { min-width: 2.4rem; text-align: center; font-variant
 .hs-led-neg i, .hs-led-pos i { position: absolute; top: 2px; bottom: 2px; border-radius: 1px; }
 .hs-led-neg i { right: 0; background: linear-gradient(#f08a6d 0 1px, #c4472f 1px, #8e2c1b); }
 .hs-led-pos i { left: 0; background: linear-gradient(#f6e2a0 0 1px, #c9a24a 1px, #8a6a2a); }
+/* the goods share of a line's whole value, hatched beside its credits (E-14) */
+.hs-led-pos i.goods { background: repeating-linear-gradient(135deg, #c9a24a 0 4px, #6e5422 4px 7px); opacity: .85; }
+.hs-led-neg i.goods { background: repeating-linear-gradient(135deg, #c4472f 0 4px, #7a2516 4px 7px); opacity: .85; }
 .hs-led-amt { font: 600 .9333rem/1 var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .hs-led-amt.net { font-size: 1rem; }
 .hs-led > .net { padding-top: .4rem; border-top: 1px solid rgba(201,162,74,.3); }

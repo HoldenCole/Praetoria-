@@ -61,6 +61,17 @@
                         <span class="yb-acc-l sum">In all, over year @Roman(year)</span>
                         <span class="yb-acc-v sum @(acc.Change > 0 ? "ui-up" : acc.Change < 0 ? "ui-down" : "ui-mute")">@YearInBrief.SaysBy(Resource.Credits, acc.Change)</span>
                     </div>
+                    @if (TurnStages.Besides(w, acc.Besides) is { Count: > 0 } besideLines)
+                    {
+                        @* the turn besides opens into its lines, as the ledger's does (E-02); they add up to it *@
+                        <p class="yb-ahead" data-brief-besides="@besideLines.Count" data-brief-besides-sum="@besideLines.Sum(l => l.By)" title="@YearInBrief.TurnBesidesSays"><Icon Name="scroll-unfurled" Tone="brass" Size="15" />The year's turn besides: @string.Join("; ", besideLines.Select(l => $"{l.What} {YearInBrief.SaysBy(Resource.Credits, l.By)}")).</p>
+                    }
+                    @foreach (var bk in new[] { YearInBrief.Closes(w), YearInBrief.PurseCloses(w) })
+                    {
+                        @* the self-check (E-03), the same line the House window's ledger gives *@
+                        if (bk == null) continue;
+                        <p class="yb-ahead @(bk.Closes ? "" : "ui-warn-t")" data-brief-closes="@(bk.Closes ? 1 : 0)" data-book-account="@bk.Account"><Icon Name="@(bk.Closes ? "checked-shield" : "alert")" Tone="@(bk.Closes ? "brass" : "ember")" Size="15" />@bk.Says(Roman(bk.Year), Roman(bk.Year + 1))</p>
+                    }
                     @if (ya != null)
                     {
                         <p class="yb-ahead" data-brief-ahead="@ya.Exact"><Icon Name="sundial" Tone="brass" Size="15" />The top bar's small figures are year @Roman(w.Turn)'s, the year ahead, before anything you do in it: credits <b class="@(ya.Exact > 0 ? "ui-up" : ya.Exact < 0 ? "ui-down" : "")">@ya.Says(Resource.Credits)</b>.</p>

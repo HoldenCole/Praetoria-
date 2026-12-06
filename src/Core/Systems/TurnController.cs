@@ -257,6 +257,7 @@ public sealed class TurnController
     {
         World.MidYear = null;   // a year that begins is no longer the middle of one: whoever loaded a save made mid-year and did not Resume it starts the next
         if (World.InAcademy) return BeginTerm();
+        Presentation.TheStart.Open(World);   // the treasury as the start left it, before the turn that opens year I (E-10)
         World.Turn++;
         World.Turning = true;   // what happens as the year turns is the year that ended's, and the chronicle dates it so (World.YearOfRecord)
         Presentation.TurnStages.Resume(World);   // the second half of the year's turn is watched as the first was
@@ -319,6 +320,7 @@ public sealed class TurnController
         Presentation.TurnStages.End(World);
         Presentation.YearInBrief.Mark(World); Presentation.PurseBook.Mark(World);   // where the treasury and the purse stand as the year opens, and how they moved over the last (the year in brief)
         TreasuryTrend.Record(World);   // and the same figure year on year, for the warning before ruin: the treasury the top bar shows as each year opens, its income in (docs/PERSONA_PLAYTEST.md B9) — RNG-free
+        Presentation.TheStart.Opened(World);   // and what the turn that opened year I brought, all told (E-10)
         Phase = TurnPhase.Action;
         _questions.Clear();   // the year's questions are gathered when they are asked for
         SyncRng();

@@ -65,6 +65,7 @@ public static class CharacterCreation
             house.Legitimacy = Math.Max(0, house.Legitimacy + bg.Legitimacy);
             house.Treasury.Add(bg.Treasury);
             house.Treasury.ClampNonCredit();
+            Presentation.TheStart.Gave(world, $"{bg.Name}, your background", bg.Treasury.Total);   // the start explained (E-10)
             foreach (var t in bg.Nature) p.NatureTraits.Add(t);                        // a background adds on top
             foreach (var t in bg.Aptitude) p.AptitudeTraits.Add(t);
             foreach (var kv in bg.Skills) p.Skills[kv.Key] = Math.Max(0, p.Skill(kv.Key) + kv.Value);
