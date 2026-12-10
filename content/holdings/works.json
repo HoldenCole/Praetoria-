@@ -178,7 +178,7 @@
   {
    "id": "defence_grid",
    "name": "Defence Grid",
-   "description": "Pickets, sensors and guns between the worlds, so an enemy is fought before he reaches one.",
+   "description": "Pickets, sensors and guns strung between the worlds, so an enemy is fought before it reaches one.",
    "maxLevel": 5,
    "cost": {
     "credits": 10,
@@ -395,7 +395,7 @@
     "manpower": 1
    },
    "population": 4,
-   "description": "A few domes and a landing field: the first thing put on any rock.",
+   "description": "A few domes and a landing field: the first thing put on any rock. A little ore, and a few hands.",
    "notHome": true
   },
   {
@@ -424,7 +424,7 @@
    },
    "population": 12,
    "prosperity": 2,
-   "description": "A town under glass. Its people are the house's people, and its sons the house's soldiers.",
+   "description": "A town under glass, its gardens lit all night. Its people pay the house's dues and fill the house's levies.",
    "notHome": true
   },
   {
@@ -450,7 +450,7 @@
    },
    "population": 16,
    "prosperity": 3,
-   "description": "A second living world in the same sun's light, settled from the first.",
+   "description": "A second living world under the same sun, settled from the first: more people, dues and recruits.",
    "notHome": true
   },
   {
@@ -473,7 +473,7 @@
     "credits": 2
    },
    "population": 6,
-   "description": "Hillsides cut into steps and planted to the sky. Grain for the system, and sons for its levies."
+   "description": "Hillsides cut into steps and planted to the sky. Grain to sell, and the farms' young for the levies."
   },
   {
    "id": "game_parks",
@@ -495,7 +495,7 @@
     "influence": 1
    },
    "prosperity": 3,
-   "description": "A continent left wild for the great to hunt across. Who is asked, and who is not, is noticed."
+   "description": "A continent left wild for the great to hunt across. An invitation is a favour, and whoever is left off the list notices."
   },
   {
    "id": "sea_farms",
@@ -517,7 +517,7 @@
     "credits": 2
    },
    "population": 6,
-   "description": "Kelp and shoals penned by the square mile."
+   "description": "Kelp and fish penned by the square mile: food, coin and crews."
   },
   {
    "id": "tidal_mills",
@@ -538,7 +538,7 @@
     "materials": 2,
     "credits": 2
    },
-   "description": "A sea that rises forty feet twice a day, put to work."
+   "description": "A sea that rises forty feet twice a day, turning mills that crush ore for sale."
   },
   {
    "id": "deep_harbour",
@@ -559,7 +559,7 @@
     "credits": 3
    },
    "prosperity": 2,
-   "description": "A roadstead where a hull can come down to the water itself and load at a quay."
+   "description": "Water deep enough for a hull to come down and load at the quay. The dues come in, and the dockside thrives."
   },
   {
    "id": "sun_fields",
@@ -578,7 +578,7 @@
    "yield": {
     "credits": 3
    },
-   "description": "Collectors to the horizon under a sky that never clouds."
+   "description": "Collectors to the horizon under a sky that never clouds, and power sold by the hour."
   },
   {
    "id": "caravanserai",
@@ -598,7 +598,7 @@
     "credits": 2
    },
    "prosperity": 3,
-   "description": "Wells, walls and a market where the desert roads meet."
+   "description": "Wells, walls and a market where the desert roads meet. Caravans pay to rest."
   },
   {
    "id": "strip_mine",
@@ -621,7 +621,7 @@
    "yield": {
     "materials": 3
    },
-   "description": "The crust taken off in sheets and sent up the well."
+   "description": "The crust peeled off a valley a year and sent up the well as ore."
   },
   {
    "id": "smelter_row",
@@ -642,7 +642,7 @@
    "yield": {
     "materials": 4
    },
-   "description": "Furnaces fed straight from the pit, a mile of them."
+   "description": "A mile of furnaces fed straight from the pit, and metal out of the far end."
   },
   {
    "id": "geothermal_tap",
@@ -662,7 +662,7 @@
    "yield": {
     "credits": 3
    },
-   "description": "Heat for nothing, for whoever drills deep enough to reach it."
+   "description": "Heat for nothing, for whoever drills deep enough to reach it, and power sold off the top."
   },
   {
    "id": "ice_works",
@@ -683,7 +683,7 @@
     "credits": 2,
     "materials": 1
    },
-   "description": "Water and air for every station in the system, cut from the ice and sold by the ton."
+   "description": "Saws the size of houses cut the ice into blocks: water and air for every station in the system, sold by the ton."
   },
   {
    "id": "cold_granaries",
@@ -789,7 +789,7 @@
     "manpower": 1
    },
    "population": 8,
-   "description": "A city that floats where the air is thick enough to hold it.",
+   "description": "A city afloat where the air is thick enough to hold it: crowded, rich, and paying dues.",
    "notHome": true
   },
   {
@@ -811,7 +811,7 @@
     "materials": 2,
     "credits": 2
    },
-   "description": "Cracking towers hung under balloons the size of towns."
+   "description": "Cracking towers hung under balloons the size of towns, refining the air for sale."
   },
   {
    "id": "belt_foundry",
@@ -851,7 +851,7 @@
    "yield": {
     "credits": 3
    },
-   "description": "Where every claim in the belt is bought, sold, mortgaged and fought over."
+   "description": "Where every claim in the belt is bought, sold, mortgaged and fought over, for a fee to the house."
   },
   {
    "id": "hidden_dock",
@@ -868,7 +868,7 @@
     "credits": 4
    },
    "unrest": 1,
-   "description": "A berth among the rocks where no customs man comes. It pays well, and it teaches a world to break the law."
+   "description": "A berth among the rocks where no customs officer comes. It pays well, and it teaches a world to break the law."
   },
   {
    "id": "rare_earth_diggings",
@@ -892,7 +892,7 @@
    "yield": {
     "rare_earths": 1
    },
-   "description": "Narrow seams, followed a long way down."
+   "description": "Narrow seams of rare earths, followed a long way down."
   },
   {
    "id": "isotope_pits",
@@ -1005,7 +1005,7 @@
    "yield": {
     "influence": 1
    },
-   "description": "Far from any lamp, the sky is clear. Learned men come, and they talk."
+   "description": "Far from any lamp, the sky is clear. Scholars come to look, and go home talking of the house."
   },
   {
    "id": "listening_post",
@@ -1052,7 +1052,7 @@
     "materials": 1
    },
    "defense": 0.5,
-   "description": "Guns in high orbit over a sister-world, pointed outward."
+   "description": "Guns in high orbit over a sister-world, every one of them pointed outward."
   },
   {
    "id": "fleet_anchorage",
@@ -1301,7 +1301,7 @@
     "manpower": 2
    },
    "defense": 0.25,
-   "description": "A standing garrison, its drill fields and its armouries, inside the walls."
+   "description": "Bugles at dawn inside the walls: a standing garrison, its drill fields and its armouries."
   },
   {
    "id": "spaceport",
@@ -1562,7 +1562,7 @@
     "materials": 8
    },
    "glory": 6,
-   "description": "Mirrors by the square mile, turned on a furnace that hangs in the sun's own light."
+   "description": "Mirrors by the square mile, turned on a furnace that hangs in the sun's own light. Steel pours from it without end."
   },
   {
    "id": "sky_harbour",
@@ -1638,7 +1638,7 @@
    },
    "defense": 1.5,
    "glory": 4,
-   "description": "A moon tunnelled through and armed. A besieger must take it before he may so much as look at the world."
+   "description": "A moon tunnelled through and armed. Whoever comes for the world must take the moon before they can so much as look at it."
   },
   {
    "id": "house_mausoleum",
@@ -1848,7 +1848,7 @@
     "materials": 8,
     "credits": 4
    },
-   "description": "The dead fleets cut up for their steel, hull by hull.",
+   "description": "The dead fleets cut up hull by hull: good steel by the ton, and scrap for sale.",
    "megastructure": true,
    "glory": 4,
    "minTitleRank": 1
@@ -1875,7 +1875,7 @@
     "rare_earths": 2,
     "exotics": 2
    },
-   "description": "A whole asteroid of metal, eaten from the inside.",
+   "description": "An asteroid of metal eaten from within, with rarer things in the slag.",
    "megastructure": true,
    "glory": 4,
    "minTitleRank": 1
@@ -1904,7 +1904,7 @@
     "exotics": 2
    },
    "glory": 6,
-   "description": "The ruins opened, room by room. What comes out of them is talked of in every court.",
+   "description": "The ruins opened room by room, with the praetor's clerk writing down every find. What comes out is talked of in every court.",
    "megastructure": true,
    "minTitleRank": 1
   },
@@ -2074,7 +2074,7 @@
    },
    "population": 14,
    "prosperity": 3,
-   "description": "Towns grown into the living stone, a new street every year.",
+   "description": "Towns grown into the living stone of the reef, a new street every year.",
    "megastructure": true,
    "glory": 4,
    "minTitleRank": 1
@@ -2336,7 +2336,7 @@
     "manpower": 1
    },
    "defense": 0.6,
-   "description": "The fortress the city grew up under. Only a garrison city has one."
+   "description": "The fortress the city grew up under, its gate still shut at sunset. Only a garrison city has one."
   },
   {
    "id": "collegium",
@@ -2356,7 +2356,7 @@
    },
    "prosperity": 2,
    "unrest": -1,
-   "description": "The old schools, endowed and enlarged. Only a university town has one."
+   "description": "The old schools endowed and enlarged, the house's arms on the new wing. Only a university town has one."
   },
   {
    "id": "deep_workings",
@@ -2655,7 +2655,7 @@
    },
    "effect": "muster",
    "amount": 10,
-   "description": "Barracks, drill yards and a recruiting office. The house's worlds may muster more men before the rest go unmustered, and the men past the cap can still be hired out."
+   "description": "Barracks, drill yards and a recruiting office with a queue at the door. The house's worlds may muster more before the rest go unmustered, and those past the cap can still be hired out."
   },
   {
    "id": "fortress",

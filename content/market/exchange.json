@@ -46,10 +46,10 @@
   ],
   "chartered": [
     { "id": "reach_fuel_exchange", "name": "The Reach Fuel Exchange", "imperialName": "The Imperial Fuel Monopoly", "sector": "extraction", "income": 30, "good": "helium3",
-      "description": "Buys every skimmer's helium-3 and sells it to every yard. Chartered by the Senate so that no house may corner the fleet's fuel." },
+      "description": "Tank farms in every system, all painted the same colour. It buys every skimmer's helium-3 and sells it to every yard, chartered by the Senate so that no house may corner the fleet's fuel." },
     { "id": "lanes_company", "name": "The Lanes Company", "imperialName": "The Imperial Post", "sector": "shipping", "income": 26, "good": "",
-      "description": "Keeps the beacons lit and the lanes charted, and takes a fee from every hull that uses them. It earns less when the raiders are out." },
+      "description": "A keeper in every beacon and a chart in every wheelhouse. It keeps the beacons lit and the lanes charted, takes a fee from every hull that uses them, and earns less when the raiders are out." },
     { "id": "bank_of_the_reach", "name": "The Bank of the Reach", "imperialName": "The Imperial Treasury Bank", "sector": "finance", "income": 28, "good": "",
-      "description": "Holds the Reach's deposits and lends to its houses. Dull in peace, frightened in war." }
+      "description": "Marble halls and very slow clerks. It holds the Reach's deposits and lends to its houses: dull in peace, frightened in war." }
   ]
 }

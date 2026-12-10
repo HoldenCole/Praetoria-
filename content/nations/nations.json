@@ -11,8 +11,8 @@
       ],
       "holdYears": 0, "hosts": 2, "strikes": true, "campaigns": true, "hostName": "The Concord Line", "guardName": "The Home Fleet of Concordia",
       "marches": ["valmont_anvils", "ironhold"], "depth": 2, "rulerTitle": "First Admiral", "commanderTitle": "Admiral", "names": ["Soren Halvard", "Ilse Marrek", "Tomas Brandt", "Katrin Voss", "Anders Kell", "Maren Stahl", "Viktor Lund", "Elsa Rhen", "Henrik Dahl", "Sigrid Ormann", "Lukas Varn", "Greta Holm"], "exports": { "materials": 4, "helium3": 2 }, "imports": { "rare_earths": 1, "isotopes": 1 }, "name": "The Ardent Concord", "culture": "concordant", "adjective": "Concordant", "temper": "aggressive", "strength": 26, "regen": 2, "wealth": 6, "distance": 3, "disposition": -25, "tribute": 6, "threshold": 10,
-      "holds": "the Ardent gate and three forge-worlds",
-      "description": "The one strong neighbour: a unified state under a council of admirals, with a fleet the size of half the Reach's and a habit of raiding the rim when the Reach looks divided. Beating it would make a general's name for a generation." },
+      "holds": "the Ardent Gate and three forge-worlds",
+      "description": "A council of admirals at one table, a single state behind them, and a fleet the size of half the Reach's: the one strong neighbour. It raids the rim when the Reach looks divided. Beating it would make a general's name for a generation." },
     { "id": "thessar",
       "house": { "name": "The Free Cities of Thessar", "accent": "#2EC4B6", "title": "count", "legitimacy": 60 },
       "worlds": [
@@ -33,7 +33,7 @@
       ],
       "marches": ["anvil", "the_veil"], "depth": 1, "rulerTitle": "Khan of Khans", "greatTitle": "Great Khan", "greatOneIn": 8, "commanderTitle": "Noyan", "names": ["Temur Vash", "Borte Khal", "Jochi Arak", "Sorgha Tul", "Batu Erkin", "Altani Dzu", "Kublai Orda", "Mandu Khai", "Berke Sain", "Checheg Uul", "Subedei Narn", "Oyun Tarkh"], "exports": { "manpower": 3 }, "imports": { "materials": 3, "helium3": 1 }, "name": "The Vashti Khanates", "culture": "vashti", "adjective": "Vashti", "temper": "aggressive", "strength": 14, "regen": 2, "wealth": 4, "distance": 2, "disposition": -40, "tribute": 3, "threshold": 6,
       "holds": "the lanes the raiders use, and little else worth taking",
-      "description": "Horse-lords of the void: a dozen khans who raid the rim for crews and cargo and unite only when someone comes for them. Easy to beat in a season; impossible to hold." },
+      "description": "Herds on the grass-worlds and raiders on the lanes: a dozen khans who take crews and cargo from the rim, and unite only when someone comes for them. Easy to beat in a season; impossible to hold." },
     { "id": "compact",
       "house": { "name": "The Outer Compact", "accent": "#7FD1AE", "title": "count", "legitimacy": 65 },
       "worlds": [
@@ -57,6 +57,6 @@
       "holdYears": 0, "treasure": 120, "titles": 8, "regalia": "the diadem of the Autokrators", "mettle": 70, "hostName": "The Tagmata", "guardName": "The Palace Guard of Porphyra",
       "marches": ["last_harbour", "hollow_reach"], "depth": 2, "rulerTitle": "Autokrator", "greatTitle": "Basileus", "greatOneIn": 12, "commanderTitle": "Grand Domestic", "names": ["Manuel Kantakes", "Theodora Vrana", "Isaak Doukan", "Eudokia Laskar", "Andronik Melis", "Zoe Paleon", "Bardas Skler", "Irene Komnas", "Nikeph Botan", "Anna Dalass", "Alexi Tornik", "Helena Argyr"], "exports": { "exotics": 1, "rare_earths": 1 }, "imports": { "materials": 2, "helium3": 1 }, "name": "The Hollow Crown", "culture": "crownish", "adjective": "Hollow Crown", "temper": "decaying", "strength": 10, "regen": 0, "wealth": 8, "distance": 3, "disposition": -5, "tribute": 5, "threshold": 5,
       "holds": "the treasuries and titles of an empire that was",
-      "description": "An old empire past its strength, all ceremony and debt. Its fleets are fewer every decade; its vaults are not. The first general to break it will come home very rich." }
+      "description": "The old kings' empire, past its strength: all ceremony and debt. Its fleets are fewer every decade; its vaults are not. The first general to break it will come home very rich." }
   ]
 }
