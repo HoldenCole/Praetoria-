@@ -162,11 +162,11 @@
       "imperium": "One house holds the throne, and with it every office of the Reach: the consulships ended with the Republic, no consul is elected, and no election is held. The Senate still sits and votes by weight, and a motion still waits a year on the docket, but what it carries goes to the throne to confirm or strike. The parties remain as habits of voting, and the Imperial Edict sets the throne's temper toward the houses."
     },
     "houses_and_rank": {
-      "summary": "A house has a rank that outlives everyone in it, from Citizen to First Citizen; a person has a career in one of three services, which starts again with every generation. Legitimacy says how much rank a house can carry, and a rank above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you.",
-      "imperium": "A house has a noble title that outlives everyone in it, from Knight to Archduke and the throne itself; a person has a career in one of three services, which starts again with every generation. Legitimacy says how much title a house can carry, and a title above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you; past that, the throne asks whose strength yours is."
+      "summary": "A house has a rank that outlives everyone in it, from Citizen to First Citizen; a person has a career in one of three services, which is their own and does not pass with the seat. Legitimacy says how much rank a house can carry, and a rank above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you.",
+      "imperium": "A house has a noble title that outlives everyone in it, from Knight to Archduke and the throne itself; a person has a career in one of three services, which is their own and does not pass with the seat. Legitimacy says how much title a house can carry, and a title above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you; past that, the throne asks whose strength yours is."
     },
     "estates_and_law": {
-      "summary": "Six estates, from the Commons to the Frontier, judge your house by the laws it sets, each on a scale from 0 to 100. A loyal estate pays you a bonus; a hostile one costs you, and its people make trouble on your worlds. Changing a law costs influence, and an estate hostile in an eighth of the houses of the Reach takes its case to the Senate."
+      "summary": "Six estates, from the Commons to the Frontier, judge your house by the laws it sets, each on a scale from −100 to 100. A loyal estate pays you a bonus; a hostile one costs you, and its people make trouble on your worlds. Changing a law costs influence, and an estate hostile in an eighth of the houses of the Reach takes its case to the Senate."
     },
     "coin": {
       "summary": "A house lives on credits, materials, manpower and influence, from the worlds it holds and the ventures it owns. Helium-3 fuels the fleets, rare earths build the heavy hulls and isotopes arm battleships and torpedoes, and not every world has the deposits. The ledger in the House window shows every line of what comes in and goes out."
@@ -184,7 +184,7 @@
       "summary": "Everything a house makes or burns has a price on the Exchange, and war and scarcity move it, so buy before you need to. A venture is a business the house owns, worth about 6 years of what it earns, and it can be listed as a company of 100 shares. Whoever holds more than half the shares directs the company, whoever founded it."
     },
     "the_dynasty": {
-      "summary": "“You are one life,” the lecturer says. When you die you play your heir, who keeps all the house holds and starts a career from the first rung; marriage brings allies, claims and children, and kin with ambition and no prospects are a danger. The cadets of your year are the houses you will sit beside in the Senate for the rest of your life."
+      "summary": "“You are one life,” the officer at the lectern says. When you die you play your heir, who keeps all the house holds and the career they already have; marriage brings allies, claims and children, and kin with ambition and no prospects are a danger. The cadets of your year are the houses you will sit beside in the Senate for the rest of your life."
     }
   },
   "tips": {

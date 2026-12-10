@@ -70,14 +70,14 @@ public sealed partial class SenateSystem
     }
 
     /// <summary>The door by which a house sits in the Senate (docs/REPUBLIC.md stage 3): land (a Prefect or better), the bench (a head who
-    /// is a Judge or better), the purse (enrolled by the census) or the sword (great in Arms). None: it votes, but may not move.</summary>
+    /// is a Justice or better), the purse (enrolled by the census) or the sword (great in Arms). None: it votes, but may not move.</summary>
     public string? Door(World w, House h) => OrderSystem.Door(w, h, _titles, ProposerTitleRank, ProposerLawRank);
 
     /// <summary>The title a house must hold to be heard by land, by name in the era ("Prefect", "Baron"): what "a house of rank" is
     /// (docs/QOL_PLAYTEST.md, item 25).</summary>
     public static string VoiceTitle(World w, TitleCatalog titles) =>
         titles.ByRank.FirstOrDefault(t => t.Rank == ProposerTitleRank)?.NameIn(w.Era) ?? Title.StyleOf(Title.OfRank(ProposerTitleRank), w.Era);
-    /// <summary>The rank on the bench that gives a house's head a voice, by name ("Judge").</summary>
+    /// <summary>The rank on the bench that gives a house's head a voice, by name ("Justice").</summary>
     public static string VoiceBench(World w, Careers.CareerCatalog careers) => careers.RankName("law", ProposerLawRank, w.Era) ?? "Judge";
     /// <summary>Who the Senate hears under a throne, for a refusal where no catalog is to hand: the title by its plain style, and the
     /// bench's rank as content/careers names it at <see cref="ProposerLawRank"/>.</summary>

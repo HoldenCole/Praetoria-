@@ -9,7 +9,7 @@
       "The War Game Term",
       "Examination Term"
     ],
-    "blurb": "A year of lectures, examinations and friendly rivalry among the sons and daughters of the Republic's houses. The world waits outside the gates: no Senate, no fleets, no ledgers until you pass out."
+    "blurb": "A year of lectures, examinations and friendly rivalry among the sons and daughters of the Republic's houses. The world waits outside the gates: no Senate, no fleets, no ledgers until you pass out. The worst that happens here is a bad mark or a lost regatta."
   },
   "imperium": {
     "name": "The Institute",
@@ -20,7 +20,7 @@
       "The Long Night",
       "The Last Banner"
     ],
-    "blurb": "A year of war in miniature. The Institute sorts its cadets under four Standards and lets them take each other's banners. Those who command here are remembered. Not everyone who enters leaves."
+    "blurb": "A year of war in miniature. The Institute sorts its cadets under four Standards and lets them take each other's banners: after the second and third terms, the weakest Standard loses its banner to the strongest, and its cadets serve the victor. Those who command here are remembered. Not everyone who enters leaves."
   },
   "subjects": [
     {
@@ -28,49 +28,49 @@
       "name": "Fleet Tactics",
       "skill": "tactics",
       "track": "military",
-      "description": "The line, the press and the skirmish; how a fleet a third the size wins. Every point is five per cent of a fleet's power under your command."
+      "description": "Counters on the tactical table, and the old question of how a fleet a third the size wins: the line, the press and the skirmish. Every point is five per cent of a fleet's power under your command."
     },
     {
       "id": "gunnery",
       "name": "Gunnery and Ordnance",
       "skill": "gunnery",
       "track": "military",
-      "description": "Batteries, torpedoes and what isotopes are for. Three per cent of a fleet's power a point."
+      "description": "Battery drill, torpedo spreads, and what the isotopes in the magazine are for. Three per cent of a fleet's power a point."
     },
     {
       "id": "leadership",
       "name": "Command",
       "skill": "leadership",
       "track": "military",
-      "description": "Why crews follow, and when they stop. Two per cent a point, and the difference between a restive fleet and a loyal one."
+      "description": "Why crews follow, and the morning they stop. Two per cent a point, and the difference between a restive fleet and a loyal one."
     },
     {
       "id": "economics",
       "name": "Political Economy",
       "skill": "economics",
       "track": "stewardship",
-      "description": "Dues, tariffs, ventures and the exchange: where a house's credits come from and where they go."
+      "description": "Dues, tariffs, ventures and the Exchange, line by line down a house's ledger: where its credits come from and where they go."
     },
     {
       "id": "administration",
       "name": "Administration",
       "skill": "administration",
       "track": "stewardship",
-      "description": "Governing a world so that it pays and does not rise: unrest, prosperity, the governor's writ."
+      "description": "Governing a world so that it pays and does not rise: unrest, prosperity and the governor's writ."
     },
     {
       "id": "law",
       "name": "The Law of the Reach",
       "skill": "law",
       "track": "law",
-      "description": "Statute, custom and the Senate's Acts; what a magistrate may do and what a house may be made to do."
+      "description": "Statute, custom and the Senate's Acts, argued case by case: what a magistrate may do, and what a house may be made to do."
     },
     {
       "id": "oratory",
       "name": "Rhetoric",
       "skill": "oratory",
       "track": "law",
-      "description": "The speech that moves a bench. The Senate votes by weight, and weight can be talked round."
+      "description": "The speech that moves a bench, and the pause that loses it. The Senate votes by weight, and weight can be talked round."
     }
   ],
   "standards": [
@@ -146,7 +146,7 @@
           "id": "company_and_shares",
           "group": "Money",
           "term": "Company and shares",
-          "means": "A company is a business owned in shares. Shares are bought and sold on the Exchange, and a company that does well pays a dividend on each.",
+          "means": "A company is a business owned in shares, a hundred when it is listed. Shares change hands on the Exchange, each earns a dividend when the company does well, and whoever holds more than half of them directs it.",
           "where": "exchange"
       },
       {
@@ -167,28 +167,28 @@
           "id": "the_strategic_three",
           "group": "Money",
           "term": "The strategic three",
-          "means": "Helium-3, rare earths and isotopes. They are found only where the galaxy put them. Helium-3 fuels a fleet, rare earths build the heavy hulls and the advanced buildings, and isotopes arm battleships and bastions and are never sold on the open market.",
+          "means": "Helium-3, rare earths and isotopes, found only where the galaxy put them. Helium-3 fuels the fleets, rare earths build the heavy hulls and the advanced buildings, and isotopes arm battleships and bastions. The Exchange buys isotopes but sells them only once the Senate licenses the arms market.",
           "where": "exchange"
       },
       {
           "id": "manpower",
           "group": "Money",
           "term": "Manpower",
-          "means": "The people your worlds can muster for crews and for work gangs. It is capped by the worlds the house holds and cannot be bought or sold.",
+          "means": "The people your worlds can muster for crews and work gangs, capped by your worlds and muster grounds. You can hire crews on the Exchange and hire your own men out to the brokers there, but manpower is never sold outright.",
           "where": "house"
       },
       {
           "id": "wealth",
           "group": "Money",
           "term": "Wealth",
-          "means": "Where a house ranks among the houses of the Reach by what it owns: the top sixth are called opulent, the next quarter rich, and the bottom quarter poor.",
+          "means": "Where a house ranks among the houses of the Reach by what it owns: the top sixth are opulent, the next quarter rich, the next third comfortable and the rest poor. A house worth less than nothing is destitute.",
           "where": "houses"
       },
       {
           "id": "dues",
           "group": "Money",
           "term": "Dues",
-          "means": "What a house that holds a province pays each year to the house that holds the world above it.",
+          "means": "What a house that holds a province pays each year to the house that holds the world. The Dues is also the house law that sets how much a house takes from its own worlds.",
           "where": "house"
       },
       {
@@ -202,14 +202,14 @@
           "id": "influence_treasury_actions_and_agents",
           "group": "Standing",
           "term": "Influence, treasury actions and agents",
-          "means": "The three things you can spend in a year. Influence is for politics, treasury actions are for orders that take the house's officers (a fleet order, or seizing a rank by force; building and the market cost credits alone), and agents are people sent on quiet business. Reading is free. All three come back each year.",
+          "means": "The three things you spend in a year. Influence is for politics, treasury actions for orders that take the house's officers (a fleet order, or seizing a rank by force; building and the market cost credits alone), and agents for quiet business. Reading is free, and all three come back each year, to six at most.",
           "where": "office"
       },
       {
           "id": "clout",
           "group": "Standing",
           "term": "Clout",
-          "means": "The house's political capital kept in store, shown at the left of the top bar. It is not the influence you spend within the year.",
+          "means": "The house's political capital kept in store, shown in the top bar beside its credits and materials. Seats and standing earn it. It is not the influence you spend within the year.",
           "where": "house"
       },
       {
@@ -223,35 +223,35 @@
           "id": "favour",
           "group": "Standing",
           "term": "Favour",
-          "means": "A debt of honour between two houses. A favour you owe is called in as your vote for that house's next motion; a favour owed to you can be called in the same way.",
+          "means": "A debt of honour between two houses, made by a gift or a kept pledge. A favour owed to you is called in as that house's vote for your next motion, and one you owe is called in the same way.",
           "where": "senate"
       },
       {
           "id": "glory",
           "group": "Standing",
           "term": "Glory",
-          "means": "The victories of a house that are still talked about: battles won, triumphs. It fades slowly.",
+          "means": "The victories of a house that are still talked about: battles won, triumphs. It weighs in the house's standing in arms, and fades by a point every eight years.",
           "where": "military"
       },
       {
           "id": "renown",
           "group": "Standing",
           "term": "Renown",
-          "means": "A person's fame, made of the deeds written in the record of their life: commands, offices, victories, a year at the Academy.",
+          "means": "A person's fame: their rank, and the deeds written in the record of their life, such as commands, offices, victories and a year at the Academy. It counts at elections, with suitors, and with those who might join the household.",
           "where": "character"
       },
       {
           "id": "title",
           "group": "Standing",
           "term": "Title",
-          "means": "The rung a house stands on. In the Republic: Citizen, Warden, Prefect, Legate, Proconsul, First Citizen. Under the Imperium: knight, baron, count, duke, archduke, and the throne. Each rung asks for worlds held, legitimacy and strength.",
+          "means": "The rung a house stands on. In the Republic: Citizen, Warden, Prefect, Legate, Proconsul, First Citizen. Under the Imperium: Knight, Baron, Count, Duke, Archduke, and the throne. Each rung asks for legitimacy, and from the fourth rung up for worlds or seats in the Senate as well.",
           "where": "house"
       },
       {
           "id": "rank",
           "group": "Standing",
           "term": "Rank",
-          "means": "How far a person has risen in their own service: the Navy, the Administration or the Courts. A rank belongs to the person and not to the house, so an heir starts again from the bottom.",
+          "means": "How far a person has risen in their own service: the Navy, the Administration or the Courts. A rank belongs to the person and not to the house, so an heir keeps their own and does not take yours.",
           "where": "character"
       },
       {
@@ -272,21 +272,21 @@
           "id": "the_senate",
           "group": "The Senate",
           "term": "The Senate",
-          "means": "The chamber of the houses. It votes motions, passes Acts that bind every house, elects the magistrates and declares the wars of the Reach.",
+          "means": "The chamber of the houses. It votes motions, passes Acts that bind every house, elects the magistrates and declares the wars of the Reach. Under a throne it advises, and the throne confirms or strikes what it carries.",
           "where": "senate"
       },
       {
           "id": "weight",
           "group": "The Senate",
           "term": "Weight",
-          "means": "How much a house's vote counts: its influence in the Senate, plus its title's rung, plus one if its head is a Justice or better. A motion passes when the weight for it is the greater.",
+          "means": "How much a house's vote counts: its influence in the Senate, its title's rung, any office it holds, and one more if its head is a Justice or better. A motion passes only when the weight for it is greater; a tie fails.",
           "where": "senate"
       },
       {
           "id": "motion",
           "group": "The Senate",
           "term": "Motion",
-          "means": "A proposal put to the Senate. Each house declares for or against, and at the year's end the weights are counted.",
+          "means": "A proposal put to the Senate. It waits a year on the docket while each house declares for or against, and at the end of the next year the weights are counted.",
           "where": "senate"
       },
       {
@@ -300,14 +300,14 @@
           "id": "consul",
           "group": "The Senate",
           "term": "Consul",
-          "means": "One of the two heads of the Republic, elected for a term from those who have been praetor. A consul has a veto, a yearly charge and the fleet of the state.",
+          "means": "One of the two heads of the Republic, elected every ten years from those who have been praetor and are forty or older. A consul has a veto once a term, a motion of their own each year, and in a crisis may command the Reach's fleet for a year.",
           "where": "senate"
       },
       {
           "id": "the_ladder_of_offices",
           "group": "The Senate",
           "term": "The ladder of offices",
-          "means": "Quaestor, aedile, praetor, then consul. The offices are held by people, not by houses, and are filled by election.",
+          "means": "Quaestor first, then aedile or praetor, and the consulship above them, which asks a praetorship. The offices are held by people, not by houses, and are filled by election, the lower rungs every fifth year.",
           "where": "senate"
       },
       {
@@ -335,7 +335,7 @@
           "id": "patron_and_client",
           "group": "The Senate",
           "term": "Patron and client",
-          "means": "A patron is a greater house that pays a lesser one's debts and takes it as its client. The client's votes lean the patron's way from then on.",
+          "means": "A patron is a greater house that pays a lesser one's debts, with a gift besides, and takes it as its client. The client's votes lean the patron's way from then on.",
           "where": "senate"
       },
       {
@@ -349,7 +349,7 @@
           "id": "emergency_powers",
           "group": "The Senate",
           "term": "Emergency powers",
-          "means": "When the Reach is in danger the Senate may vote one consul powers above the other for a term.",
+          "means": "When the Reach is in danger the Senate may vote one consul powers above the other for a term: no colleague's veto, a levy without a vote, and no election while they last.",
           "where": "senate"
       },
       {
@@ -377,21 +377,21 @@
           "id": "province",
           "group": "Worlds",
           "term": "Province",
-          "means": "A part of a world. There are three to a world, and each may be held by a different house for the life of its holder, under the house that holds the world.",
+          "means": "A part of a world, three to a world. The seat always stays with the world's holder; each of the other two may be held by another house for its holder's life, paying dues to the world's holder.",
           "where": "planets"
       },
       {
           "id": "development",
           "group": "Worlds",
           "term": "Development",
-          "means": "How built-up a system is. It sets how many slots there are and how high a building may be raised.",
+          "means": "How built-up a system is. It sets how many slots there are and how high a building may be raised, and the system's panel on the map shows it.",
           "where": "planets"
       },
       {
           "id": "slot",
           "group": "Worlds",
           "term": "Slot",
-          "means": "A place to put a building. Slots come from development, from the house's rank, and from ground cleared for a price.",
+          "means": "A place to put a building. Slots come from the world's kind and development, the holder's rank, and ground cleared for a price.",
           "where": "planets"
       },
       {
@@ -405,14 +405,14 @@
           "id": "city",
           "group": "Worlds",
           "term": "City",
-          "means": "Some worlds have a city of a particular kind, with its own bonus and its own building. Four are the great cities of the Reach.",
+          "means": "Every province has a chief city of some kind, with its own bonus and its own building. Four are the great cities of the Reach.",
           "where": "planets"
       },
       {
           "id": "colony",
           "group": "Worlds",
           "term": "Colony",
-          "means": "A new holding planted in an empty system within reach of a fleet.",
+          "means": "A new holding planted in an empty system one lane from a world of yours, or where one of your fleets stands.",
           "where": "planets"
       },
       {
@@ -426,14 +426,14 @@
           "id": "hull",
           "group": "War",
           "term": "Hull",
-          "means": "One ship. Twelve hulls at rest near home burn one helium-3 a year; under way or far off, six do.",
+          "means": "One ship. A unit of helium-3 runs twenty-four hulls a year in port at the house's worlds, twelve at rest within two lanes of home, or six under way or further off.",
           "where": "military"
       },
       {
           "id": "lane",
           "group": "War",
           "term": "Lane",
-          "means": "One of the few ways between two stars that a ship can take; where there is no lane, there is no way. A lane is a season's journey or more: a ship must climb far out of a star's pull before it can take one, and fall as far in at the other end, and the crossing between is the shortest part. So a fleet goes three lanes a year between the inner worlds, two on the rim and one into hostile, lawless or foreign space, and what the house knows of a far system is as old as the last ship from there.",
+          "means": "One of the few ways between two stars that a ship can take; where there is no lane, there is no way. A ship must climb far out of a star's pull before it can take one, and fall as far in at the other end, and the crossing between is the shortest part. So a lane between worlds of the core and middle rings takes a month, one on the rim, beyond the Reach or into a world an enemy holds takes six weeks, and one into a system where an enemy fleet lies, or through a lawless region, takes a season. What the house knows of a far system is as old as the last ship from there.",
           "where": "galaxy"
       },
       {
@@ -447,7 +447,7 @@
           "id": "stance_and_loadout",
           "group": "War",
           "term": "Stance and loadout",
-          "means": "How a fleet fights. Each stance does well against some and badly against others, and a torpedo loadout spends isotopes.",
+          "means": "How a fleet fights. A battle on the map is three rounds of tactic cards, and the stance is the card its admiral leans to. A torpedo loadout lets the fleet play torpedoes once a battle, for an isotope.",
           "where": "military"
       },
       {
@@ -468,28 +468,28 @@
           "id": "command_cap",
           "group": "War",
           "term": "Command cap",
-          "means": "How many hulls a commander can lead without strain: two, and three more for each rank in the Navy. A fleet above the cap fights worse.",
+          "means": "How many hulls a commander can lead without strain: two, and three more for each rank in the Navy. A fleet above the cap fights at nine-tenths.",
           "where": "military"
       },
       {
           "id": "supply",
           "group": "War",
           "term": "Supply",
-          "means": "Every fleet carries supply. Within a lane of one of its house's worlds (two of a supply depot) it fills; further out it drains, and a fleet short of supply fights worse and in the end loses hulls.",
+          "means": "Every fleet carries supply. Within a lane of one of its house's worlds, or two of a supply depot, it fills; further out it drains. Under 40 the fleet fights worse, and at nothing it loses hulls.",
           "where": "military"
       },
       {
           "id": "loyalty",
           "group": "War",
           "term": "Loyalty",
-          "means": "What the crews and the commander of a fleet feel toward the house. A fleet low in loyalty will not sail on orders, and lower still its hulls desert.",
+          "means": "What the crews and the commander of a fleet feel toward the house, from 0 to 100. Under 30 the fleet will not sail on orders, and under 15 a hull deserts each year.",
           "where": "military"
       },
       {
           "id": "war_score",
           "group": "War",
           "term": "War score",
-          "means": "The war's tally, yours to theirs: points for battles won and worlds taken. So many ahead wins the war and so many behind loses it; between, the lead decides what terms the other side will take.",
+          "means": "The war's tally, yours to theirs: two points for each battle won and three for each world taken. So many ahead wins the war and so many behind loses it; between, the lead decides what terms the other side will take.",
           "where": "military"
       },
       {
@@ -531,7 +531,7 @@
           "id": "feud",
           "group": "War",
           "term": "Feud",
-          "means": "A killing binds the dead person's house to answer it: that house is owed blood by the house that did it.",
+          "means": "A killing binds the dead person's house to answer it: that house is owed blood by the house that did it. Your house's feuds are listed in the You window.",
           "where": "houses"
       },
       {
@@ -608,7 +608,7 @@
           "id": "stress",
           "group": "Family",
           "term": "Strain",
-          "means": "From 0 to 100: what a life is costing the person living it. It rises when someone acts against their nature.",
+          "means": "From 0 to 100: what a life is costing the person living it. It rises when someone acts against their nature, and with grief.",
           "where": "character"
       },
       {
@@ -622,14 +622,14 @@
           "id": "health",
           "group": "Family",
           "term": "Health",
-          "means": "From 0 to 100. Wounds and illness lower it, and for the old a low figure raises the chance of dying in the year.",
+          "means": "From 0 to 100. Age, wounds, illness and strain lower it, and for the old a low figure raises the chance of dying in the year.",
           "where": "character"
       },
       {
           "id": "year",
           "group": "Time",
           "term": "Year",
-          "means": "One turn is one year. Pressing End Turn passes it.",
+          "means": "One turn is one year. Pressing End Year passes it.",
           "where": "office"
       },
       {
@@ -701,42 +701,46 @@
       "id": "the_senate",
       "term": 1,
       "title": "The Republic and its Senate",
-      "brief": "Houses vote in the Senate by weight; four parties; two consuls elected every ten years, each with a veto.",
+      "brief": "Houses vote in the Senate by weight, four parties sit in it, and two consuls elected every ten years each hold a veto.",
       "imperiumTitle": "The Imperium and its Senate",
-      "imperiumBrief": "The Emperor holds every office; the Senate still votes by weight; the parties remain as habits of voting.",
+      "imperiumBrief": "The Emperor holds every office, and the Senate still votes by weight, as advice the throne confirms or strikes.",
       "full": [
-        "The Reach is a republic of houses. Every house has a voice in the Senate and votes by weight: its influence in the chamber, its rank, and any office it holds. The house that holds the capital is called the chair, and its vote counts for two more.",
-        "Business comes before the Senate as motions. A house of standing (a Prefect, or a head who is a Judge or better) may move one for a few points of influence: to censure a house or recognise it, to levy the Reach, to send relief to a lawless region, to impose peace, to commission an officer, to close the exchanges to a house, to pass an Act that changes the law everywhere, or to make war beyond the Reach. A motion sits on the docket for a year while houses are lobbied, and is voted at the end of the next.",
-        "Four parties sit in the chamber. The Optimates stand for the old order and the chair; the Populares for the squares and the frontier; the Sword for the fleets and their wars; the Factors for trade. Every house belongs to the one its own laws fit best, votes with it more often than not, and may cross the floor. You may found a party of your own.",
-        "Every tenth year the parties elect two consuls. A consul weighs more in every vote, draws a stipend, and may veto one motion a term: strike it from the docket before it is voted. No house is consul two terms running. Other offices are commissioned by motion: the Admiral of the Reach commands the state's fleet, the Treasurer its purse, the Speaker its order of business.",
-        "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, the consulship and its nominees."
+        "“Every house in the Reach has a voice in that chamber,” the lecturer says. “No two have the same voice.” A house votes by weight: its influence in the Senate, its rank, and any office it holds, with one more if its head is a Justice or better. The house that holds the capital is called the chair, and its vote counts two more. A motion carries only when the weight for it is greater; a tie fails.",
+        "Business comes before the Senate as motions. Only a house that sits in the Senate may move one, and there are four doors in: the land, for a Prefect or better; the bench, for a house whose head is a Justice or better; the purse, for a house the census has enrolled; and the sword, for a house great in arms. A motion costs two to four points of influence. It may censure a house or recognise it, levy the Reach, send relief to a lawless region, impose peace, commission an officer, close the exchanges to a house, pass an Act that changes the law everywhere, or make war beyond the Reach.",
+        "A motion waits a year on the docket while houses are lobbied, and is voted at the end of the next. Say you move a censure in year 5: it sits on the docket through year 6 and is counted as year 6 ends. The docket holds two motions at a time, and only one of them may be yours.",
+        "Four parties sit in the chamber. The Optimates stand for the old order and the chair, the Populares for the squares and the frontier, the Sword for the fleets and their wars, and the Factors for trade. Every house belongs to the party its own laws fit best and votes with it more often than not, but it may cross the floor. You may found a party of your own.",
+        "Every tenth year the parties elect two consuls, from those who have been praetor and are forty or older. A consul weighs more in every vote, draws a stipend, moves one motion a year of their own, heard first and outside the docket, and may veto one motion a term: strike it from the docket before it is voted. No house holds a consulship two terms running. Other offices are commissioned by motion: the Admiral of the Reach commands the state's fleet, the Treasurer its purse, the Speaker its order of business.",
+        "You will find all of this in the Senate window: the chamber by seats, the motions on the docket with each one's count, the parties, the offices and the consulship."
       ],
       "imperiumFull": [
-        "The Reach is an Imperium. Twenty years ago Gaius Aurelian came home from the rim with a fleet that would not disband and held the capital's orbit; the Senate, with his guns over the chamber, named him Emperor and voted him every office of the Reach. House Sabran and House Ilvane, which had stood against him, were proscribed: their heads fled the Reach, their worlds went to the throne's friends, and neither name sits in the Senate now. His son Octavian holds the throne today.",
-        "One house holds the throne and with it every office of the Reach: the fleet, the purse and the order of business are the throne's. There are no consuls: the consulships ended with the Republic, no consul is elected, and no election is held.",
-        "The Senate kept its seats, its vote by weight and its Acts, and it advises: what it carries goes to the throne, which confirms it or strikes it. It grants no powers, commissions nobody and votes no triumphs: honours and commands are the throne's. Motions still come before it: censure, recognition, a levy, relief for a lawless region, peace imposed on a war, an embargo, an Act that changes the law everywhere, war beyond the Reach. A motion sits on the docket for a year and is voted at the end of the next.",
-        "The parties remain as habits of voting: the Optimates for the throne and the old order, the Populares for the squares and the frontier, the Sword for the fleets, the Factors for trade. The Emperor's own law, the Imperial Edict, sets the throne's temper toward the houses: clemency or proscription.",
-        "You will find all of this on the Senate screen: the chamber by seats, the docket with each motion's count, the parties, and who holds the throne."
+        "“The Senate still sits,” the instructor says. “Learn what it is for now.” The Reach is an Imperium. Twenty years ago Gaius Aurelian came home from the rim with a fleet that would not disband and held the capital's orbit. The Senate, with his guns over the chamber, named him Emperor and voted him every office of the Reach. House Sabran and House Ilvane, which had stood against him, were proscribed: their heads fled the Reach, their worlds went to the throne's friends, and neither name sits in the Senate now. His son Octavian holds the throne today.",
+        "One house holds the throne, and with it every office of the Reach: the fleet, the purse and the order of business are the throne's. There are no consuls. The consulships ended with the Republic, no consul is elected, and no election is held.",
+        "The Senate kept its seats, its vote by weight and its Acts, and it advises: what it carries goes to the throne, which confirms it or strikes it. It grants no powers, commissions nobody and votes no triumphs; honours and commands are the throne's. Motions still come before it: censure, recognition, a levy, relief for a lawless region, peace imposed on a war, an embargo, an Act that changes the law everywhere, war beyond the Reach.",
+        "A motion still waits a year on the docket and is voted at the end of the next. Then the throne answers. It strikes a censure or an embargo aimed at its own house, and confirms whatever its own house moved. Anything else it confirms, unless the Emperor's regard for the head of the house that moved it is below −20. Say that regard for your head stands at −25: your motion carries in the Senate and is struck all the same.",
+        "The parties remain as habits of voting: the Optimates for the throne and the old order, the Populares for the squares and the frontier, the Sword for the fleets, the Factors for trade. The Emperor's own law, the Imperial Edict, sets the throne's temper toward the houses: clemency, custom or proscription.",
+        "You will find all of this in the Senate window: the chamber by seats, the motions on the docket with each one's count, the parties, and who holds the throne."
       ]
     },
     {
       "id": "houses_and_rank",
       "term": 1,
       "title": "Houses, rank and standing",
-      "brief": "A house climbs a ladder of rank; legitimacy says how much rank it can carry; a person climbs a career.",
+      "brief": "A house climbs a ladder of rank, legitimacy says how much rank it can carry, and each person climbs a career of their own.",
       "imperiumTitle": "Houses, titles and standing",
-      "imperiumBrief": "A house climbs a ladder of noble titles; legitimacy says how much title it can carry; a person climbs a career.",
+      "imperiumBrief": "A house climbs a ladder of noble titles, legitimacy says how much title it can carry, and each person climbs a career of their own.",
       "full": [
-        "Two ladders matter, and they are different things. A house has a rank, which outlives everyone in it. A person has a career, which starts again with every generation.",
-        "The Republic has no nobles. A house's rank says what the Republic trusts it with: a Citizen house holds no world, a Warden keeps a station, a Prefect a world, a Legate several, a Proconsul a province, and the First Citizen is the greatest house of all. A rank can be taken three ways: by force, by merit (petitioning the Senate), or by blood and marriage (pressing a claim).",
-        "Legitimacy is the measure of how much rank a house can carry. Each rung has a requirement. You may hold a rank above your legitimacy, but the gap breeds instability every year until your standing catches up. Merit raises legitimacy cleanly; force does not raise it at all.",
-        "A career is one of three services. The Navy runs from Cadet to Fleet Admiral, the Administration from Clerk to High Treasurer, the Courts from Aspirant to High Justice. Rank in a service opens doors: a Commander may lead from the flag, a Judge may move motions, and the hulls a commander can lead without strain grow with every rung.",
-        "A house that grows too strong is noticed. The other houses read your threat and, past a point, form a coalition against you. Rising is a matter of how fast you can climb without uniting everyone below."
+        "“You will climb two ladders,” the lecturer says, “and only one of them is yours.” A house has a rank, which outlives everyone in it. A person has a career, which belongs to that person alone and does not pass to the heir.",
+        "The Republic has no nobles. A house's rank says what the Republic trusts it with, from Citizen through Warden, Prefect, Legate and Proconsul to First Citizen. Each rung asks for legitimacy: 10 for a Warden, 25 for a Prefect, 40 for a Legate, 60 for a Proconsul, 80 for the First Citizen. From Legate up, a rung also stands on land or seats: one world or eight seats in the Senate for a Legate, two worlds or twelve seats for a Proconsul, three or sixteen for the First Citizen.",
+        "A rank can be taken three ways, one rung a year at most. By merit, you petition the Senate; from Legate up, it votes on the petition at the end of next year. By blood and marriage, you press a claim. By force, you seize it with your own hulls. Say your house is a Prefect with legitimacy 45 and one world: it may petition to become a Legate, since 45 passes the 40 asked and one world is enough.",
+        "The three ways treat legitimacy differently. A petition asks for the legitimacy first and adds none. A pressed claim adds twelve. Force ignores it: you may hold a rank above your legitimacy, but the gap breeds instability every year until your standing catches up.",
+        "A career is one of three services. The Navy runs from Cadet to Fleet Admiral, the Administration from Clerk to High Treasurer, the Courts from Aspirant to High Justice. Rank in a service opens doors: a Commander may lead from the flag, a head who is a Justice or better opens the Senate to the house and adds a point of weight, and the hulls a commander can lead without strain grow with every rung.",
+        "A house that grows too strong is noticed. The other houses read your threat and, past a point, form a coalition against you. Rising is a matter of how fast you can climb without uniting everyone below you."
       ],
       "imperiumFull": [
-        "Two ladders matter, and they are different things. A house has a title, which outlives everyone in it. A person has a career, which starts again with every generation.",
-        "Under the Imperium a house's title is noble: Knight, Baron, Count, Duke, Archduke, and the throne itself. A title can be taken three ways: by force, by merit (petitioning the throne), or by blood and marriage (pressing a claim).",
-        "Legitimacy is the measure of how much title a house can carry. Each rung has a requirement. You may hold a title above your legitimacy, but the gap breeds instability every year until your standing catches up. Merit raises legitimacy cleanly; force does not raise it at all.",
+        "“You will climb two ladders,” the instructor says, “and only one of them is yours.” A house has a title, which outlives everyone in it. A person has a career, which belongs to that person alone and does not pass to the heir.",
+        "Under the Imperium a house's title is noble: Knight, Baron, Count, Duke, Archduke, and the throne itself. Each rung asks for legitimacy: 10 for a Knight, 25 for a Baron, 40 for a Count, 60 for a Duke, 80 for an Archduke. From Count up, a rung also stands on land or seats: one world or eight seats in the Senate for a Count, two worlds or twelve seats for a Duke, three or sixteen for an Archduke.",
+        "A title can be taken three ways, one rung a year at most. By merit, you petition; from Count up, the Senate votes on the petition at the end of next year, and the throne confirms or strikes what it carries. By blood and marriage, you press a claim. By force, you seize it with your own hulls. Say your house is a Baron with legitimacy 45 and one world: it may petition to become a Count, since 45 passes the 40 asked and one world is enough.",
+        "The three ways treat legitimacy differently. A petition asks for the legitimacy first and adds none. A pressed claim adds twelve. Force ignores it: you may hold a title above your legitimacy, but the gap breeds instability every year until your standing catches up.",
         "A career is one of three services. The Imperial Navy runs from Cadet to Grand Admiral, the Imperial Administration from Clerk to Grand Intendant, the Imperial Courts from Aspirant to Lord Justice. Rank in a service opens doors: a Commander may lead from the flag, and the hulls a commander can lead without strain grow with every rung.",
         "A house that grows too strong is noticed. The other houses read your threat and, past a point, form a coalition against you; past that, the throne itself asks whose strength yours is."
       ]
@@ -745,65 +749,70 @@
       "id": "estates_and_law",
       "term": 2,
       "title": "The estates and the law",
-      "brief": "Six estates judge the laws you set; a loyal estate pays, a hostile one costs, and one hostile everywhere petitions the Senate.",
+      "brief": "Six estates judge the laws you set: a loyal one pays, a hostile one costs, and one hostile across the Reach petitions the Senate.",
       "full": [
-        "A house does not rule alone. Six estates watch it: the Commons, the Old Blood, the Magistrates, the Officers, the Merchants and the Frontier. Each has an opinion of your house from zero to a hundred, and each wants different things.",
-        "What they judge is the law. Every law has a handful of options, one of which is in force. Some laws are your house's own: the dues, justice, the franchise, how open your hall is. Others belong to a position: a law for a region you dominate, for the chair, for an office you hold. Changing a law costs influence and cannot be changed again for some years.",
-        "Each option pleases some estates and galls others, and has effects of its own: more credits and more unrest, more order and less prosperity. An estate that becomes loyal pays you a bonus; one that becomes hostile costs you, and its people make trouble on your worlds.",
-        "When an estate is hostile in an eighth of the houses of the Reach it stops asking houses and petitions the Senate for an Act. If the Senate carries it, the estate warms to every house; if the Senate turns it away, it sours in every house that already distrusted it, and their worlds stir.",
-        "The Laws screen shows the estates, what each wants, and every law in your gift."
+        "A house does not rule alone. Six estates watch it: the Commons, the Old Blood, the Magistrates, the Officers, the Merchants and the Frontier. Each holds an opinion of your house from −100 to 100. At 30 or above an estate is loyal; at −30 or below it is hostile.",
+        "What they judge is the law. Every law has a few options, and one of them is in force. Some laws are your house's own: the dues, the levies, the hall and the household guard. Some go with each world you hold: tariffs, labour, justice and the franchise. Others belong to a position: a region you dominate, the chair, an office you hold. Changing a law costs a point or two of influence, more for the greatest, and it cannot be changed again for six years or more.",
+        "Each option pleases some estates and galls others, and each estate's opinion drifts three points a year toward what your laws imply. Say the Commons stand at 0, no other law of yours touches them, and you set harsh dues. Your worlds pay more, and the Commons slide three points a year toward −25: in nine years they stand five points from hostile. The Merchants slide toward −10, and the Magistrates warm toward +5.",
+        "A loyal estate pays you a bonus; a hostile one costs you, and its people make trouble on your worlds. Loyal Merchants add fifteen per cent to your ventures' yield. Hostile Merchants take a quarter off it and charge you a quarter more at the market. Hostile Commons make your worlds restless faster.",
+        "When an estate is hostile in an eighth of the houses of the Reach, and never fewer than three, it stops asking houses and petitions the Senate for an Act. If the Senate carries it, the estate's opinion rises ten in every house. If the Senate turns it away, the opinion falls six in every house, and the worlds of the houses where it was already hostile grow restless. It will not petition again for twelve years.",
+        "The Laws window shows the estates, what each wants, and every law in your gift."
       ]
     },
     {
       "id": "coin",
       "term": 2,
       "title": "Coin, worlds and the strategic three",
-      "brief": "Worlds and ventures feed the treasury; helium-3 fuels fleets, rare earths build heavy hulls, isotopes arm them.",
+      "brief": "Worlds and ventures fill the treasury, helium-3 fuels the fleets, rare earths build the heavy hulls, and isotopes arm them.",
       "full": [
-        "A house lives on four things: credits, materials, manpower and influence. They come from the worlds it holds and the ventures it owns, and they are spent on fleets, buildings, and the favours that move the Senate.",
-        "A world has a specialisation: farms feed manpower, forges make materials, trade hubs make credits, fortresses hold the line. Buildings add to it. Its people have unrest and prosperity, and a world pushed too hard rises against its holder. Each world has a governor, and who you trust with it matters.",
-        "Ventures are businesses: you found one on a world, yours or another's, for a price, and it pays a yield each year and a charter to whoever holds the world. Belts can be claimed. A house short of credits can borrow; a house that stays in debt stops being able to pay its crews.",
-        "Three strategic resources are scarce, because not every world has the deposit. Helium-3 is fuel: fleets burn it every year, and a house whose tanks run dry cannot sail. Rare earths build the heavy hulls. Isotopes arm torpedoes. What you lack you buy on the exchange, at a price that moves, unless the Senate has closed the exchange to you.",
-        "The House screen is the ledger: every line of income and cost, your worlds, your ventures, and what the exchange is asking."
+        "A house lives on four things: credits, materials, manpower and clout, the political capital it keeps in store. The first three come mostly from the worlds it holds and the ventures it owns; clout comes from its seats and its standing. All four are spent on fleets, buildings, and the favours that move the Senate.",
+        "Each world has a specialisation. An Agri-World musters manpower, a Forge-World makes materials, a Trade Hub makes credits, and a Fortress World holds the line. Buildings add to it. Each world has a governor, and who you trust with it matters. Its people have unrest and prosperity, and a world pushed too hard rises against its holder.",
+        "A venture is a business. You found one on a world, yours or another's, for a price. It pays you a yield each year, and pays a charter to whoever holds the world. Belts can be claimed for a small income too.",
+        "A house short of credits can borrow. A house whose treasury falls below zero cannot pay its crews: every fleet's readiness slides, its worlds grow restless, and deep in debt a hull deserts each year.",
+        "Three strategic resources are scarce, because not every world has the deposit. Helium-3 is fuel. Twelve hulls at rest within two lanes of home burn one unit a year; the same twelve under way burn two, and a hull laid up burns none. A house whose tanks run dry cannot sail. Rare earths build the heavy hulls. Isotopes arm battleships, bastions and torpedoes.",
+        "What you lack you can buy on the Exchange, at a price that moves, unless the Senate has closed the exchanges to you. Isotopes are the exception: the Exchange will buy them from you, but sells them only once the Senate has licensed the arms market.",
+        "The House window's Ledger tab shows every line of income and cost. Your worlds are in the Worlds window, and your ventures and the prices in the Exchange window."
       ]
     },
     {
       "id": "fleets",
       "term": 3,
       "title": "Fleets and how they fight",
-      "brief": "Hulls, readiness, an admiral, a stance, supply and loyalty decide a battle before it starts.",
+      "brief": "Hulls, readiness, the admiral, supply and loyalty weigh before a battle; then it is fought in three rounds of tactics.",
       "full": [
-        "A fleet is a number of hulls of one or more classes, under an admiral or without one. Its power in a battle is its hulls, weighed by their class, by readiness, by the admiral's skill, by veterancy, and by the choices below. The battle itself is a roll in proportion to the two sides' power.",
-        "Stance is the first choice. The line beats the press, the press beats the skirmish, the skirmish beats the line. The press hits harder and loses more; the skirmish hits softer and loses far less; boarding is a press that takes prizes if you have the manpower. Torpedoes add a quarter to a fleet's power and burn an isotope a battle.",
-        "Where you command from is the second. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to die with the line. Three victories at the front and the Reach speaks your name the way it speaks of the Outrider's captain. From the flag (a Commander or better) every fleet of your house fights a little better and you are never lost with the line.",
-        "Supply is the third. A fleet is supplied within a lane of a world you hold, two with a depot. Beyond that its supply drains; low, it fights at four-fifths; at nothing, hulls desert. A campaign names an enemy world as the war's object for eight years: fleets near it are supplied and fight harder.",
-        "Loyalty is the last. Crews are paid in credits and fuel and victories. Under thirty they will not sail; under fifteen they desert a hull a year. A commander can lead only so many hulls without strain, and that number grows with rank.",
-        "Fleets move on the Galaxy map, two or three lanes a year. Everything else is on the Military screen."
+        "“A battle is mostly won before the first shot,” the officer at the lectern says. “The rest is three rounds.” A fleet is a number of hulls of one or more classes, under an admiral or without one. Its power is its hulls, weighed by their class, their readiness, the admiral's skill and their veterancy.",
+        "A battle on the map is fought in three rounds. Each round both sides play a tactic: press, line, skirmish, boarding, torpedoes or withdraw. The line beats the press, the press beats the skirmish, and the skirmish beats the line. The press hits harder and takes more; the skirmish hits softer and takes far less. Boarding is a press that takes prizes, if you have the manpower. Torpedoes are played once a battle and spend an isotope, and the skirmish beats them too. You may fight a battle yourself or leave it to the admiral.",
+        "Where you command from matters next. From the front, your own fleet fights a tenth harder, the crews love you, each victory is a point of valour, and you are twice as likely to fall. Three points of valour and the Reach speaks your name the way it speaks of the Outrider's captain. From the flag, a Commander or better makes every fleet of the house fight three per cent harder for each point of tactics, up to fifteen per cent in all, and is never lost with the line.",
+        "Then supply. A fleet is in supply within one lane of a world you hold, or two with a supply depot. Beyond that its supply drains. Under 40 it fights at four-fifths, and a fleet that begins a year with none loses a hull. A campaign names an enemy world as the war's object for eight years, for two influence: your fleets within two lanes of it count as supplied and fight a tenth harder.",
+        "Loyalty is the last. Crews are paid in credits, fuel and victories, and each victory adds eight. Under 30 they will not sail; under 15 a hull deserts each year. A commander leads two hulls without strain, and three more for each rank in the Navy: a Lieutenant eight, a Captain fourteen. A fleet above that fights at nine-tenths.",
+        "Fleets move on the map lane by lane. A lane between worlds of the core and middle rings takes a month. One on the rim, beyond the Reach or into a world an enemy holds takes six weeks. One into a system where an enemy fleet lies, or through a lawless region, takes four months. A fleet under 50 readiness, or short of supply, takes half as long again. Everything else is in the Military window."
       ]
     },
     {
       "id": "beyond_the_reach",
       "term": 3,
       "title": "The rings, the raiders and the nations beyond",
-      "brief": "The rim is lawless and breaks away; five nations lie beyond it on the map, and the Senate makes war on them by vote.",
+      "brief": "The rim is lawless and may break away; five nations lie beyond it on the map, and the Senate makes war on them by vote.",
       "full": [
-        "The Reach is three rings. The core is rich and loyal to the capital; the middle leans either way; the rim is poor, lawless and restless. Each region has a lawlessness and an allegiance. Where lawlessness is high, raiders gather on the lanes and plunder. Where allegiance is low and a world is pushed too hard, it rises, and a risen world may break away as a Free March.",
-        "Beyond the rim are five nations, each with worlds and fleets of its own on the map's edge and a march where it meets the Reach. The Ardent Concord is the one strong neighbour, and begins wars of its own. The Free Cities of Thessar are rich and would rather pay than fight. The Vashti Khanates raid for crews and cargo. The Outer Compact is small and far and fights hard at home. The Hollow Crown is an old empire in decay with full vaults.",
-        "Aggressive nations raid the rim when their regard for the Reach falls. The Senate may make war on a nation by motion, one war at a time, and a house may make war on its own account. Then fleets sail through the march to the nation's worlds: another house sacks a world and goes home, or, in a war the nation began, takes it and holds it, and your own fleets take and hold, or raid, as you order.",
-        "A war abroad ends by its score. Won outright, the nation sues for peace and pays tribute to the chair for twenty years, and the house whose fleets won most takes the triumph. Lost outright, the Reach cedes what the nation holds, or pays it for ten years. Between the two a peace can be made on the terms the score allows. If nobody fights for twelve years, it gutters out.",
-        "Generals who win abroad come home with a name, and a name is a kind of power. Every state that has fallen to one man fell to a general first."
+        "“The map does not stop at the rim,” the officer at the lectern says. “It only stops being ours.” The Reach is three rings. The core is rich and loyal to the capital, the middle leans either way, and the rim is poor, lawless and restless.",
+        "Each region has a lawlessness and an allegiance. Where lawlessness is high, raiders gather on the lanes and plunder. Where allegiance is low and a world is pushed too hard, it rises, and a rising that runs long breaks the world away from its holder. A whole region can go too: when its allegiance falls low, the house that dominates it may walk out of the capital's order as a Free March.",
+        "Beyond the rim are five nations, each with worlds and fleets of its own at the map's edge and a march where it meets the Reach. The Ardent Concord is the one strong neighbour, and begins wars of its own. The Free Cities of Thessar are rich and would rather pay than fight. The Vashti Khanates raid for crews and cargo. The Outer Compact is small and far, and fights hard at home. The Hollow Crown is an old empire in decay, with full vaults.",
+        "Some nations raid the rim when their regard for the Reach falls. The Senate may make war on a nation by motion, one war at a time, and a house may make war on its own account. Then fleets sail through the march to the nation's worlds. In a war the nation began, other houses take its worlds and hold them; in one the Reach began, they sack a world and go home. Your own fleets take and hold, or raid, as you order.",
+        "A war abroad ends by its score: two points for each battle won, three for each world taken. Won outright, the nation sues for peace and pays tribute to the chair for twenty years, and the house whose fleets won most takes the triumph. Lost outright, the Reach cedes what the nation holds, or pays it for ten years. Between the two, a peace can be made on the terms the score allows. If nobody fights for twelve years, the war gutters out.",
+        "Generals who win abroad come home with a name, and a name is a kind of power. Every republic that has fallen to one ruler fell to a general first."
       ]
     },
     {
       "id": "the_turn",
       "term": 4,
-      "title": "A year in the chair",
-      "brief": "Each round is a year: read the briefing, spend from three pools, end the year.",
+      "title": "A year at your desk",
+      "brief": "Each turn is a year: read the reports, spend from three pools, and end the year.",
       "full": [
-        "When you leave here, time moves a year at a time. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free. Acting is not. A report you do not answer is set aside when the year ends.",
-        "What acting costs comes from three pools. Influence pays for plots, favours and the Senate. Treasury actions pay for fleet orders and for seizing a rank by force; building and the exchange cost credits alone. Agents pay for schemes and training. Each refills a little every year and holds six at most. The strip at the top of the screen shows what is left.",
-        "Between the briefing and the end of the year you may do anything you can afford on any screen: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you end the year. The other houses act, the Senate votes, the estates weigh the laws, the year turns.",
-        "The panel on the right lists what needs you: unanswered reports, wars, sieges, motions against you, a vote you have not declared. The Chronicle keeps everything that has happened, by year.",
+        "When you leave here, time moves a year at a time. Each year opens in your Office with a briefing: your advisors bring reports, which are the cards on the desk. Some are news. Some are decisions, with choices that cost something. Reading is free; acting is not.",
+        "A report you do not answer is set aside when you press End Year. Some reports are questions, and each says plainly by when it must be answered. Silence is an answer too: a house that asks you to step down from a world takes silence for defiance, and that is war.",
+        "What acting costs comes from three pools. Influence pays for plots, favours and the Senate. Treasury actions pay for orders that take the house's officers, such as a fleet order or seizing a rank by force; building and the market cost credits alone. Agents pay for schemes and training. Each year influence and treasury actions come back by two and agents by one, and each pool holds six at most. The top bar shows what is left.",
+        "Between the briefing and the end of the year you may do anything you can afford in any window: move a motion, change a law, lay down a hull, order a fleet, found a venture, propose a marriage. Then you press End Year. The other houses act, the Senate votes, the estates weigh the laws, and the year turns.",
+        "The panel on the right lists what needs you: unanswered reports, wars, sieges, motions against you, a vote you have not declared. The Chronicle keeps everything that has happened, year by year.",
         "A great clock runs behind all of it. The houses of the Reach are drifting toward a war for the whole of it, in stages. You will see the stages arrive. Be somewhere worth being when the last one does."
       ]
     },
@@ -811,24 +820,24 @@
       "id": "the_exchange",
       "term": 4,
       "title": "Coin, goods and paper",
-      "brief": "Goods have prices that follow war and scarcity; ventures can be bought, sold and listed as companies; shares pay dividends and more than half of them directs a company.",
+      "brief": "Prices follow war and scarcity, ventures can be bought, sold and listed as companies, and more than half the shares directs one.",
       "full": [
-        "Everything a house makes or burns has a price on the Exchange, and the price moves. War lifts fuel, isotopes and rare earths, because yards and magazines buy ahead. A blockaded world sends half of what it made. A large order moves the price against the house that places it, so buy before you need to.",
-        "A venture is a business the house owns that is not land: a trading company, a mine, a shipping line. It takes a year or two to build and is paid for by the year. It is worth about six years of what it earns, and it can be sold: to the open market, to a house that bids for it, or to the holder of the world it works, who may match any price.",
-        "A venture can be listed as a company: a hundred shares, all yours to begin with. Float new shares and the coin goes into the company to build with; your part of it shrinks. A company pays its holders a dividend each year. Whoever holds more than half the shares directs it, whoever founded it. A founder may refuse a takeover once.",
-        "A share is priced on what the company earns, how its trade looks in this year's Reach, and how confident the Reach is. War is good for the arms houses and bad for the banks. When houses in debt must sell, prices fall for everyone: that is a crash. In a Republic the Senate may tax every trade, break a company up, or open the Reach's purse under a falling market. Under an Emperor the throne grants a great company's monopoly to a house it favours, and under proscriptions declares a house's shares forfeit."
+        "Everything a house makes or burns has a price on the Exchange, and the price moves. War lifts the price of what fleets burn, isotopes most, then helium-3 and rare earths, because yards and magazines buy ahead. A blockaded world sends half of what it makes. A large order moves the price against the house that places it, so buy before you need to.",
+        "A venture is a business the house owns that is not land: a trading company, a mine, a shipping line. It takes a year or two to build, and is paid for by the year. Once it has run five years it is worth about six years of what it earns. It can be sold to the open market, to a house that bids for it, or to the holder of the world it works, who may match any price.",
+        "A venture can be listed as a company of a hundred shares, all yours to begin with. Float new shares and the coin goes into the company to build with, while your part of it shrinks. You may float once a year, never more than a quarter of the shares. Say you float twenty: the company has a hundred and twenty shares, and your hundred are five-sixths of it. A company pays its holders a dividend each year. Whoever holds more than half the shares directs it, whoever founded it, though a founder may refuse a takeover once.",
+        "A share is priced on what the company earns, how its trade looks in this year's Reach, and how confident the Reach is. War is good for the arms houses and bad for the banks. When houses in debt must sell, prices fall for everyone: that is a crash. In the Republic the Senate may tax every trade, break a company up, or open the Reach's purse under a falling market. Under an Emperor the throne grants a great company's monopoly to a house it favours, and under proscriptions declares a house's shares forfeit."
       ]
     },
     {
       "id": "the_dynasty",
       "term": 4,
       "title": "The house outlives you",
-      "brief": "You are one life in a dynasty; when you die you play the heir, who starts their career from the bottom.",
+      "brief": "You are one life in a dynasty: when you die you play your heir, who takes the house and keeps their own career.",
       "full": [
-        "You are one life. The thing you are playing is the house: its rank, its worlds, its fleets, its name. When you die, you continue as your heir. The heir keeps everything the house holds and starts their own career from the first rung, as you are starting yours now.",
-        "So the house needs an heir. Marriage is an alliance and a bloodline at once: a spouse from a greater house brings claims, and children bring a future. Children grow, come of age at sixteen, and have wills of their own; kin with ambition and no prospects are a danger inside the walls. If the head of a house is under sixteen, a regent rules in their name.",
+        "“You are one life,” the officer at the lectern says. “The house is the thing you are playing.” Its rank, its worlds, its fleets and its name outlast you. When you die, you continue as your heir. The heir keeps everything the house holds, and their own career wherever it stands: your rank in the service does not pass to them.",
+        "So the house needs an heir, and you may name which one. Marriage is an alliance and a bloodline at once: a spouse from a greater house brings a claim and five legitimacy, and children bring a future. Children grow, come of age at sixteen, and have wills of their own. Kin with ambition and no prospects are a danger inside the walls. If the head of a house is under sixteen, a regent rules in their name.",
         "The people you meet this year are real. They are the sons and daughters of the houses you will sit beside in the Senate for the rest of your life. A friend made here is a vote later. So is an enemy.",
-        "If the line ends, the run ends, unless you chose to continue: then a house sworn to yours takes up the banner and the story goes on under another name."
+        "If the line ends, the run ends, unless you chose to continue. Then someone of another house who was sworn to you takes up the banner, and the story goes on under another name."
       ]
     }
   ]

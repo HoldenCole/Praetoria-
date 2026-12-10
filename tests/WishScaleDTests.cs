@@ -137,7 +137,7 @@ public class WishScaleDTests
     }
 
     [Fact]
-    public void The_glossary_says_why_a_lane_takes_a_year_and_what_helium_3_is_for_and_the_engine_bears_it_out()
+    public void The_glossary_says_why_a_lane_takes_a_month_and_what_helium_3_is_for_and_the_engine_bears_it_out()
     {
         var lane = Assert.Single(Content.Academy.Glossary, t => t.Id == "lane");
         var helium = Assert.Single(Content.Academy.Glossary, t => t.Id == "helium_3");
@@ -149,7 +149,7 @@ public class WishScaleDTests
             foreach (var word in new[] { "god", "temple", "priest", "faith", "pray", "holy", "sacred", "church", "worship", "divine" })
                 Assert.DoesNotContain(word, t.Means.Split(' ', ',', '.', ';', ':').Select(x => x.ToLowerInvariant()));
         }
-        Assert.Contains("a fleet goes three lanes a year between the inner worlds, two on the rim and one into hostile", lane.Means);   // round 1, J-01: several jumps a year
+        Assert.Contains("a lane between worlds of the core and middle rings takes a month", lane.Means);   // round 1, J-01, and the pace of content/fleets/rules.json (monthsMainLane)
         Assert.Contains("a hull laid up burns none", helium.Means);
 
         // a fleet sent one lane is there within the year, and one sent two lanes takes the months of both lanes (round 1, J-01: the pace;
