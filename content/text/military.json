@@ -57,7 +57,7 @@
       "choices": {
         "wear_it": "Wear it. Let the fleet love it, and the Senate count your hulls.",
         "refuse_it": "Refuse it in public, and let the old families admire the modesty.",
-        "turn_it_on_the_senate": "Let the Senate know whose fleets love whom."
+        "turn_it_on_the_senate": "Let the Senate know whose fleets love whom (1 influence)."
       }
     },
     {
@@ -135,7 +135,7 @@
       "title": "The General's Sway",
       "body": "The fleet loves you, the Senate knows the fleet loves you, and there is a war on. Others have become more than consuls with less. An old senator who has watched you since your first command stops you on the Senate steps and keeps hold of your sleeve. “They are counting,” the senator says, slowly. “The wardroom is counting which way you lean, and so is the chamber. I would lean carefully, if I were you.”",
       "choices": {
-        "court_the_senate": "Go to the Senate as a soldier asking leave, not a conqueror.",
+        "court_the_senate": "Go to the Senate as a soldier asking leave, not a conqueror (1 influence).",
         "court_the_fleet": "Spend the season with the fleet, and let the Senate wonder.",
         "stay_above_it": "Stay above the talk of swords and chambers, and lean neither way."
       }
