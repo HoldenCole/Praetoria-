@@ -1,38 +1,108 @@
 {
   "texts": [
-    { "id": "the_whip", "title": "The Whip",
-      "body": "{whip.name} of {whip.house} finds you in the galleries of the Senate before the session with a purse and a smile. {whip.house} has a motion before the Senate, {fact:whip_motion@whip|one of its own}, and {self.house}'s vote has a weight. The purse is six hundred credits. The smile says there are other purses.",
+    {
+      "id": "the_whip",
+      "title": "The Whip",
+      "body": "{whip.name} of {whip.house} finds you in the gallery before the session and sets a purse on the rail between you, as if putting down a glove. {whip.house} has a motion before the Senate, {fact:whip_motion@whip|one of its own}, and wants {self.house}'s vote for it. “Six hundred credits,” {whip.he} says. “Count it if you like. Nobody thinks it strange; everybody counts.” {whip.He} smiles. “There are other purses on the benches today. This one is yours, if you want it.”",
+      "choices": {
+        "take_the_coin": "Take the purse and promise {whip.house} your vote. Six hundred credits.",
+        "name_your_price": "“No coin.” Promise your vote for a favour, to be named later.",
+        "show_them_the_door": "Show {whip.first} the door, with the purse still in {whip.his} hand."
+      },
       "versions": [
-        { "body": "{whip.name} of {whip.house} sends a clerk ahead and comes after, which is how a whip says the matter is large. The motion is {fact:whip_motion@whip|the house's own}, and {whip.he} wants {self.house} for it. {whip.He} has brought six hundred credits in a plain purse, and says it is the first offer, not the last." },
-        { "body": "{whip.name} of {whip.house} sits down beside you in the gallery as if by chance. {whip.house} wants the Senate to carry {fact:whip_motion@whip|its motion}, and is buying the votes to do it. Six hundred credits lie on the bench between you. Nobody watching would call it a bribe, and everybody watching knows." }
-      ],
-      "choices": { "take_the_coin": "Take the purse and promise your vote for the motion of {whip.house}. Six hundred credits.", "name_your_price": "No coin. Your vote for the motion of {whip.house}, for a favour to be named later.", "show_them_the_door": "Show the whip the door, purse and all." } },
-    { "id": "a_censure_on_the_docket", "title": "A Motion Against the House",
-      "body": "The clerk reads the docket and {self.house}'s name is in it: a motion of censure or embargo, moved by a rival, to be voted next session. The benches are already counting. So should you.",
-      "choices": { "answer_in_the_chamber": "Answer it from the floor.", "call_in_favours": "Spend the night calling in favours (2 influence): the houses that owe yours one vote against it.", "let_them_talk": "Let it stand unanswered. Contempt is an argument." } },
-    { "id": "censured", "title": "The Censure Carries",
-      "body": "The Senate has censured {self.house}. The clerk's copy is delivered with the seal still warm. Legitimacy bleeds from it; so does the question of what you do with the chamber's verdict in hand.",
-      "choices": { "bow_to_it": "Bow to it and say the words.", "defy_it": "Tear it in half on the floor. Proud.", "remember_who_voted": "Say nothing. Write down every name." } },
-    { "id": "recognised_by_the_senate", "title": "Recognised",
-      "body": "The Senate has recognised {self.house}'s title and standing. For a season no one will call the house upjumped where a clerk can hear. The houses that voted it are waiting to see whether the gratitude comes with wine.",
-      "choices": { "a_feast": "Give a feast for the houses that voted it. Six hundred credits.", "bank_it": "Accept it with a nod and go back to work." } },
-    { "id": "the_levy_falls_due", "title": "The Levy Falls Due",
-      "body": "The Senate's levy has carried: three hundred credits from every landed house to the chair, for the common defence. The chair's collector is polite and early.",
-      "choices": { "pay_with_grace": "Pay, and be seen paying.", "pay_and_complain": "Pay, and speak for an hour about it.", "pass_it_on": "Pass it down to the worlds as dues." } },
-    { "id": "the_act_carries", "title": "The Act Carries",
-      "body": "An Act of the Senate has carried, and the law of the Reach has changed under {self.house}'s feet. The clerk's copy arrives for the house's worlds. How loudly it is read is yours to decide.",
-      "choices": { "proclaim_it": "Have it read in every square, seal first (1 influence).", "drag_your_feet": "File it where Acts go. The old blood will approve." } },
-    { "id": "the_petitioners", "title": "The Petitioners",
-      "body": "An estate has come to the Senate's door with a petition, an Act of its own, to be voted next session, and its delegation has come to {self.house}'s too, because the house's vote has weight. They are polite, and numerous, and they are counting who receives them.",
-      "choices": { "receive_them": "Receive the delegation and hear them out.", "send_them_away": "Send them away unseen. The old blood will approve.", "pay_their_lodging": "Pay their lodging at the capital for the session (400 credits)." } },
-    { "id": "the_petition_heard", "title": "The Petition Heard",
-      "body": "The Senate has heard the estate's petition and carried it. The law of the Reach moves their way, and their regard for every house moves with it. You can take some of the credit, or none.",
-      "choices": { "proclaim_the_answer": "Have the answer read in every square, seal beside it (1 influence).", "say_nothing": "Let the clerks announce it. Say nothing." } },
-    { "id": "the_petition_refused", "title": "The Petition Refused",
-      "body": "The Senate has turned the petition away, and the estate that brought it is hostile in houses across the Reach, {self.house}'s among them, or near enough. The news will reach the squares by evening. The guard is asking what you want done.",
-      "choices": { "hold_the_squares": "Put the guard in the squares before the news arrives (400 credits).", "blame_the_senate": "Stand on the steps and blame the Senate by name. Oratory.", "let_it_burn": "Let the squares have their night." } },
-    { "id": "the_motion_carried", "title": "The Motion Carried",
-      "body": "{self.house}'s motion has carried the Senate. The chamber is still deciding whether that makes you a statesman or a nuisance.",
-      "choices": { "press_the_advantage": "Make sure every house knows whose motion it was (1 influence).", "be_gracious": "Thank the opposition for the quality of its opposition." } }
+        {
+          "body": "{whip.name} of {whip.house} sends a clerk ahead to ask whether you are at home, and comes up the stairs behind the clerk, which is how a whip says a matter is large. The motion is {fact:whip_motion@whip|the house's own}, and {whip.he} wants {self.house} for it. {whip.He} sets six hundred credits on the table in a plain leather purse. “A first offer,” {whip.he} says, “not a last one. Or, if you would rather not touch coin, a favour, to be named whenever you like.”"
+        },
+        {
+          "body": "{whip.name} of {whip.house} sits down beside you in the gallery as if by chance, and talks about the weather in the capital for a while. {whip.house} wants the Senate to carry {fact:whip_motion@whip|its motion}, and is buying the votes to do it. When {whip.he} gets up, a purse has been left on the bench between you. “Six hundred,” {whip.he} says, without looking down. “Nobody watching would call it a bribe. Everybody watching knows.”"
+        }
+      ]
+    },
+    {
+      "id": "a_censure_on_the_docket",
+      "title": "A Motion Against the House",
+      "body": "The clerk of the Senate reads the docket for the next session in the same voice for every item, and halfway down comes {self.house}: a motion of censure or embargo, moved by a rival house. Heads turn along the benches, then turn back. By the time the clerk reaches the end, senators are counting on their fingers. A friend leans over from the row behind. “They have the numbers, or think they do,” your friend says. “You have until the vote to change that.”",
+      "choices": {
+        "answer_in_the_chamber": "Rise and answer it from the floor, while the benches are still listening.",
+        "call_in_favours": "Call in favours tonight (2 influence): every house that owes yours one votes against it.",
+        "let_them_talk": "Let it stand unanswered. Contempt is an argument too."
+      }
+    },
+    {
+      "id": "censured",
+      "title": "The Censure Carries",
+      "body": "The Senate has censured {self.house}, and the clerk's copy comes to your door within the hour, the wax of the seal still soft enough to take a thumbprint. It runs to one page. The clerk waits on the step, because a censure is read to the house it names, and reads it. “It is customary,” the clerk says, not looking up, “for the house to say the words of acceptance in the chamber. Customary. Not required.” Across the street, people have stopped to watch.",
+      "choices": {
+        "bow_to_it": "Go into the chamber, bow, and say the words of acceptance.",
+        "defy_it": "Tear the censure in half on the floor of the Senate.",
+        "remember_who_voted": "Say nothing, and write down every house that voted for it."
+      }
+    },
+    {
+      "id": "recognised_by_the_senate",
+      "title": "Recognised by the Senate",
+      "body": "The Senate has recognised {self.house}'s title and standing by a vote of the full chamber, and the clerk has entered it in the roll in red ink. For a season nobody will call the house jumped-up where a clerk can hear. On the steps afterwards, a senator who voted for it shakes your hand a little longer than needed. “We drank to you at lunch,” the senator says. “Out of our own cellars. I expect yours are better.”",
+      "choices": {
+        "a_feast": "Open your cellars to the houses that voted it. Six hundred credits.",
+        "bank_it": "Thank them with a nod, and go back to work."
+      }
+    },
+    {
+      "id": "the_levy_falls_due",
+      "title": "The Levy Falls Due",
+      "body": "The Senate's levy has carried: three hundred credits from every landed house to the chair, for the common defence. The chair's collector is at your gate before breakfast, polite and early, with a ledger under one arm and a receipt already written out but for the seal. “Most houses pay on the day,” the collector says. “Some pay with a speech. One or two pass it down to their worlds as dues, and then I hear about it from the worlds.”",
+      "choices": {
+        "pay_with_grace": "Pay on the day, and let the chair see it paid.",
+        "pay_and_complain": "Pay, and then speak for an hour in the chamber about paying.",
+        "pass_it_on": "Pass the levy down to your worlds as dues, and let them grumble."
+      }
+    },
+    {
+      "id": "the_act_carries",
+      "title": "The Act Carries",
+      "body": "An Act of the Senate has carried, and the law of the Reach has changed under {self.house}'s feet. The clerk's copies for the house's worlds come in a sealed case, one for each forum, tied in the Senate's green ribbon. The courier who brought them waits for a receipt. “Some houses have them read the same day, in every square,” the courier says. “Some put them in a drawer. The law is the law either way. It is only a question of how loud.”",
+      "choices": {
+        "proclaim_it": "Have it read in every square of your worlds, seal first (1 influence).",
+        "drag_your_feet": "Put the case in a drawer, where Acts go. The old blood will approve."
+      }
+    },
+    {
+      "id": "the_petitioners",
+      "title": "The Petitioners",
+      "body": "An estate has brought a petition to the Senate's door, an Act of its own to be voted next session, and this morning its delegation is at {self.house}'s door too: forty of them, in their best coats, dusty from the road. The one at the front holds the petition rolled in oilcloth, and speaks for all of them. “Your house's vote has weight. We are asking every house that has one to hear us out. We are also writing down which ones do.”",
+      "choices": {
+        "receive_them": "Have the delegation in, and hear them out to the end.",
+        "send_them_away": "Send them away unseen. The old blood will approve.",
+        "pay_their_lodging": "Pay their lodging at the capital for the session (400 credits)."
+      }
+    },
+    {
+      "id": "the_petition_heard",
+      "title": "The Petition Heard",
+      "body": "The Senate has heard the estate's petition and carried it, and the delegates went home singing on the public road. The law of the Reach moves their way, and their regard for every house moves with it. Your secretary has a proclamation drafted already, with the house's seal set beside the Senate's at the foot. “Nobody will ask who moved it,” the secretary says, “if it is read loudly enough. Or we can let the clerks announce it, and take none of the credit.”",
+      "choices": {
+        "proclaim_the_answer": "Have the answer read in every square, your seal beside the Senate's (1 influence).",
+        "say_nothing": "Tear up the draft. Let the clerks announce it, and say nothing."
+      }
+    },
+    {
+      "id": "the_petition_refused",
+      "title": "The Petition Refused",
+      "body": "The Senate has turned the estate's petition away, and the estate is hostile now in houses across the Reach, {self.house}'s among them, or near enough. The news will reach the squares of your worlds by evening. The captain of your guard comes in with the duty roster in one hand. “We can be in the squares before the news is,” the captain says. “It means paying the night shift. Or we let them have their night, and sweep up after.”",
+      "choices": {
+        "hold_the_squares": "Put the guard in the squares before the news arrives (400 credits).",
+        "blame_the_senate": "Stand on the steps and blame the Senate, by name, for the refusal.",
+        "let_it_burn": "“Let them have their night.” Sweep up in the morning."
+      }
+    },
+    {
+      "id": "the_motion_carried",
+      "title": "The Motion Carried",
+      "body": "{self.house}'s motion has carried the Senate. The tellers' slate by the doors still shows the count in chalk, and a knot of clerks is copying it down for their houses. On the steps, a senator who voted against you stops to offer a hand. “Well moved,” the senator says. “The chamber has not yet decided whether that makes you a statesman or a nuisance. I expect you will help it decide.”",
+      "choices": {
+        "press_the_advantage": "Spend the evening making sure every house knows whose motion it was (1 influence).",
+        "be_gracious": "Take the hand, and thank the opposition for the quality of its opposition."
+      }
+    }
   ]
 }
