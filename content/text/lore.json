@@ -3,100 +3,100 @@
     {
       "id": "the_unsigned_ledger",
       "title": "The Unsigned Ledger",
-      "body": "Your steward has found a way to save the house a clerk: the engine that keeps the house's books could sign its small orders itself, the wages, the stores and the dues of the worlds. It would never get a sum wrong. It would also go against the Signed Hand, the Senate's first law: nothing binds a person until a living person has signed it, and the one who signed it answers for it. An order an engine gives that nobody signed is the order of the head of the house that kept the engine. That is how the old kings lost the Reach, and how more than one house since has lost a world.",
+      "body": "Your steward sets a stack of orders on your desk a hand thick: wages, stores, the dues of the worlds, each waiting to be signed. “The engine could sign these itself,” the steward says. “It never gets a sum wrong, and it would save us a clerk.” It would also break the Signed Hand, the Senate's first law: nothing binds a person until a living person has signed it and answers for it. An order an engine gives that nobody signed is the order of the head who kept the engine. The old kings lost the Reach that way. The steward holds out the pen.",
       "choices": {
-        "sign_them_yourself": "Go on signing them yourself, every one.",
-        "hire_a_clerk": "Hire a clerk to sign them. Three hundred credits.",
-        "let_the_engine_sign": "Let the engine sign the small ones. Nobody will look."
+        "sign_them_yourself": "Take the pen. Sign every one yourself, if it takes an hour a day.",
+        "hire_a_clerk": "Hire a clerk to sign them and answer for them. Three hundred credits.",
+        "let_the_engine_sign": "“Let the engine sign the small ones. Nobody will look.”"
       }
     },
     {
       "id": "a_letter_from_the_spire",
       "title": "A Letter From the Spire",
-      "body": "The scholars of the Southern Spire write to ask that {self.house} speak for them in the Senate. They want leave to open another room of the ruins older than the Reach: walls cut before the first ships came, by hands nobody can name. Under the Clause of the Answer nobody digs there without the Senate's leave and a praetor's clerk on the site, because if those hands were not human, the meeting is the whole Reach's to answer and never one house's. Nobody has met such a mind. The scholars have argued for three hundred years over whether anyone ever will.",
+      "body": "The letter from the scholars of the Southern Spire is on paper gone soft from the road. They want leave to open one more room of the ruins older than the Reach: walls cut before the Keel came in, by hands nobody can name. “Under the Clause of the Answer we may not lift a spade without the Senate's leave and a praetor's clerk on the site,” the senior scholar writes, “for if those hands were not human, the meeting is the whole Reach's. We ask only that your house say so in the chamber.” They have been arguing about the hands for three hundred years.",
       "choices": {
-        "speak_for_the_dig": "Speak for them in the Senate (1 clout).",
+        "speak_for_the_dig": "Rise in the Senate and speak for the scholars' dig (1 clout).",
         "ask_what_they_found": "Write back and ask what they have found so far.",
-        "leave_it_to_the_senate": "Leave it to the Senate. It is the Senate's business."
+        "leave_it_to_the_senate": "Leave the letter unanswered. The ruins are the Senate's business."
       }
     },
     {
       "id": "under_the_terraces",
       "title": "Under the Terraces",
-      "body": "The diggers cutting new terraces on {self.house}'s world have struck stone that was cut before them: a wall, square and smooth, a yard under the old soil, and on it marks nobody can read. It is older than the Keel. Under the Clause of the Answer a find that may have been made by a mind not human is the Senate's, never one house's: the house that finds it tells the Senate and keeps away. Nobody has ever met such a mind, and it is most likely nothing of the kind.",
+      "body": "The foreman of the terrace gang on one of your worlds has walked up from the cut with mud to the knee and a lump of stone wrapped in a coat. A yard under the old soil the diggers have struck a wall: square, smooth, and marked with signs nobody can read. “Older than the Keel, I'd say,” the foreman says. “I've stopped the gang. I know the law.” Under the Clause of the Answer, a find that a mind not human may have made is the Senate's, never one house's: the house tells the Senate and keeps away. It is most likely nothing of the kind.",
       "choices": {
         "tell_the_senate": "Tell the Senate, and pay a praetor's clerk to watch the site (200 credits).",
-        "keep_it_quiet": "Fill in the trench and say nothing.",
-        "sell_to_the_spire": "Sell the finds to the scholars of the Spire (+500 credits)."
+        "keep_it_quiet": "Have the trench filled in, and the gang told to say nothing.",
+        "sell_to_the_spire": "Crate the finds and sell them to the scholars of the Spire (+500 credits)."
       }
     },
     {
       "id": "the_keels_captain",
       "title": "The Keel's Captain",
-      "body": "{rival.name} of {rival.house} has asked the Senate to record that the house descends from the captain of the Keel, the first of the seven ships to come into the Reach. It is a claim to standing and nothing else: the Senate grants no rank for a forebear. But the old houses count such things, and a house that counts as old carries a vote further. {self.house}'s archivist thinks the claim is a generation out.",
+      "body": "{rival.name} of {rival.house} has asked the Senate to enter in its rolls that {rival.his} house descends from the captain of the Keel, the first of the seven ships to come into the Reach. It buys no rank: the Senate grants none for a forebear. But the old houses count such things, and a house counted old carries a vote further. Your archivist has brought the Keel's landing roll up from the vault and unrolled it down the table. “{rival.first}'s forebear is here,” the archivist says, a finger on the line. “Third boat. Not the first.”",
       "choices": {
-        "contest_the_line": "Put the Keel's landing roll before the Senate (1 clout).",
-        "let_it_stand": "Let the claim stand. Forebears pay no fleets.",
-        "find_your_own": "Pay a genealogist to look into the house's own line (300 credits)."
+        "contest_the_line": "Put the landing roll before the Senate, third boat and all (1 clout).",
+        "let_it_stand": "Roll it up again. Forebears pay no fleets.",
+        "find_your_own": "Pay a genealogist to find the Keel in your own line, and outdo {rival.first} (300 credits)."
       }
     },
     {
       "id": "the_engine_in_the_wall",
       "title": "The Engine in the Wall",
-      "body": "Workmen opening an old cellar on one of {self.house}'s worlds have found an engine of the Ledger walled up behind it, still running. It was one of the old kings' counting engines, the kind that set every tax and posted every officer until it struck the Reach from the Crown's lists. It still answers the queries it was set four hundred years ago, in the Crown's figures. A machine may think, says the Signed Hand; it may not decide.",
+      "body": "Workmen opening an old cellar on one of your worlds broke through a wall into warm air and a low hum. Behind it is an engine of the Ledger, one of the old kings' counting engines, walled up long ago and still running. The foreman has written down what it said when asked: a tax assessment in the Crown's figures, four hundred years overdue. “It wants an answer,” the foreman writes. “I didn't give it one.” A machine may think, says the Signed Hand. It may not decide. It could still do the house's sums.",
       "choices": {
         "seal_it": "Wall it up again, with a praetor's clerk to sign for it (200 credits).",
-        "put_it_to_work": "Put it to work on the house's sums (+400 credits).",
-        "sell_what_it_knows": "Copy out its old surveys and sell them (+600 credits)."
+        "put_it_to_work": "Put it to work on the house's sums, and answer for it (+400 credits).",
+        "sell_what_it_knows": "Have its old surveys copied out by hand and sold (+600 credits)."
       }
     },
     {
       "id": "a_deed_from_porphyra",
       "title": "A Deed From Porphyra",
-      "body": "In a suit over a province, {rival.name} of {rival.house} has brought out a deed of the old kings, made at Porphyra when the Crown still held the Reach: a grant of the province to {rival.house}'s forebears, sealed by an Autokrator four centuries dead. The seal is real. The praetor has asked both houses what they make of it before the case is heard.",
+      "body": "In the suit over a province, {rival.name} of {rival.house} has laid a parchment on the praetor's bench: a deed of the old kings, made at Porphyra when the Crown still held the Reach, granting the province to {rival.his} forebears. The seal of an Autokrator four centuries dead hangs from it on a purple cord. “The seal is not in question,” the praetor says, turning it to the light. “What it binds is. I will hear both houses on that before the case.” {rival.first} is smiling, and has not looked at you once.",
       "choices": {
         "nobody_signed_it": "Argue that the Ledger wrote it and nobody signed it (1 clout).",
-        "buy_the_deed": "Buy the deed from {rival.name} (500 credits).",
-        "let_the_praetors_read_it": "Let the praetors read it for themselves."
+        "buy_the_deed": "Offer {rival.first} a price for the parchment, and hang it in your hall (500 credits).",
+        "let_the_praetors_read_it": "Let the praetors read it for themselves, however long they take."
       }
     },
     {
       "id": "word_of_the_outrider",
       "title": "Word of the Outrider",
-      "body": "A Vashti envoy, passing through to the Senate, has asked to call on {self.house}. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Western Marches when the other six stayed; the steppe is theirs, and not the Reach's. The envoy wants nothing, says the steward, except to talk about the ship.",
+      "body": "A Vashti envoy on the way to the Senate has stopped at your gate in a long coat grey with road dust, and asks to be let in. The Vashti came into the Reach on the Outrider, the seventh ship, which went on past the Western Marches when the other six stayed; the steppe is theirs, and not the Reach's. Your steward has seen the envoy's papers. “They want nothing, by their own account,” the steward says, “only to talk about the ship. They have brought a map of the Reach as it was eleven hundred years ago, and it is mostly blank.”",
       "choices": {
-        "host_the_envoy": "Keep the envoy at the house's table (200 credits).",
-        "ask_for_the_log": "Ask for a copy of the Outrider's log (1 clout).",
-        "send_them_to_the_senate": "Send the envoy on to the Senate."
+        "host_the_envoy": "Keep the envoy at your table a month, and listen (200 credits).",
+        "ask_for_the_log": "Ask the envoy for a copy of the Outrider's log (1 clout).",
+        "send_them_to_the_senate": "Give the envoy a guide to the Senate, and send them on."
       }
     },
     {
       "id": "landing_day",
       "title": "Landing Day",
-      "body": "The chief city of {self.house}'s world keeps Landing Day, the day its forebears' ship came in: the landing roll is read in the square, every family's first name in it, and lamps are lit along the old landing field. The council writes that the city's purse is thin this year, and that the house has paid for the day before.",
+      "body": "A letter from the council of your chief city, in its clerk's best hand. Landing Day is a month off: the day the city's forebears' ship came in, when the landing roll is read in the square, every family's first name in it, and lamps are lit along the old landing field until morning. “The city's purse is thin this year,” the council writes. “We do not ask. We only note that the house has paid for the day before, and that the city remembers it.”",
       "choices": {
-        "pay_for_the_day": "Pay for the day (300 credits).",
-        "send_a_speech": "Send a speech to be read after the roll (1 clout).",
-        "let_the_city_pay": "Let the city pay for its own day."
+        "pay_for_the_day": "Pay for the day: the roll, the square and every lamp (300 credits).",
+        "send_a_speech": "Send a short speech, to be read after the roll (1 clout).",
+        "let_the_city_pay": "“The city can light its own lamps.” Send nothing."
       }
     },
     {
       "id": "a_hand_that_was_not_there",
       "title": "A Hand That Was Not There",
-      "body": "A merchant who has dealt with {self.house} for years has been found out: the clerk who signed his contracts was an engine made to pass for a person, and signed for him, in a clerk's hand, for a decade. Under the Signed Hand a machine made to pass for a person is a forgery, and its maker is tried as a forger. Every contract it signed with the house binds nobody, which suits the house in some of them and not in others.",
+      "body": "A merchant who has dealt with your house for ten years has been found out. The clerk who signed the merchant's contracts, in a neat clerk's hand, was no clerk: it was an engine made to pass for a person. Your steward has every contract it signed with the house in a box on the floor. “None of these binds anybody,” the steward says. “Some we'd be glad to be rid of. Some we wouldn't.” Under the Signed Hand such an engine is a forgery, and its maker is tried as a forger.",
       "choices": {
-        "try_the_maker": "Have the maker tried as a forger (1 clout).",
-        "void_them_quietly": "Undo the contracts quietly (400 credits).",
-        "sign_them_again": "Sign every one again in your own hand: the good ones stand (+200 credits)."
+        "try_the_maker": "Lay the charge: have the engine's maker tried as a forger (1 clout).",
+        "void_them_quietly": "Buy your way out of the contracts one by one, and tell nobody (400 credits).",
+        "sign_them_again": "Sit up three nights signing the good ones again in your own hand (+200 credits)."
       }
     },
     {
       "id": "a_crown_hull_in_the_belts",
       "title": "A Crown Hull in the Belts",
-      "body": "Salvagers working the wreck fields in {self.house}'s space have found a hull of the Crown's last fleet, the one the Senate's houses met in the belts four hundred years ago, when both fleets broke and nobody won. Its armour is whole. Its log is legible. The salvagers want to know whose it is.",
+      "body": "The salvagers' captain has sent a picture from the wreck fields: a long hull, black against the rocks, the Crown's mark still on its bow. It is one of the old kings' last fleet, the one the Senate's houses met in the belts four hundred years ago, when both fleets broke and nobody won. Its armour is whole and its log can be read. “It lies in your space, so I'm asking you first,” the captain writes. “Others will ask after.”",
       "choices": {
-        "claim_the_salvage": "Claim it and break it up for its armour (25 materials).",
-        "give_it_to_the_senate": "Give it to the Senate.",
+        "claim_the_salvage": "Claim it and have it broken up for its armour (25 materials).",
+        "give_it_to_the_senate": "Give it to the Senate, to moor where every captain must pass it.",
         "sell_its_log": "Sell its log to the admirals of the Concord (+400 credits)."
       }
     }

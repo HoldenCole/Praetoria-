@@ -54,7 +54,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took a house with a garden at the edge of a foreign capital and was seen at nobody's table. In the Reach it was said that exile suited them. It was meant unkindly, and it was true."
+              "text": "{self.name} took a house with a garden at the edge of a foreign capital and was seen at nobody's table. In the Reach it was said that exile suited {self.him}. It was meant unkindly, and it was true."
             }
           ]
         },

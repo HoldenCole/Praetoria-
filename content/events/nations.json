@@ -1427,7 +1427,7 @@
             },
             {
               "type": "log",
-              "text": "The Free Cities were hiring: a hull a year into their harbours for as long as the war lasted. {self.name} thought sellswords fought like men who meant to be paid again, and let the Cities spend."
+              "text": "The Free Cities were hiring: a hull a year into their harbours for as long as the war lasted. {self.name} thought hired crews fought like people who meant to be paid again, and let the Cities spend."
             }
           ]
         }
@@ -2323,7 +2323,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "The Great Khan was dead, and the khans who had ridden behind him were khans again, each with his own camp. {self.name} had it noted. What the host had taken it still held; but nobody was holding the host."
+              "text": "The Great Khan was dead, and the khans who had ridden behind the Great Khan were khans again, each with a camp of their own. {self.name} had it noted. What the host had taken it still held; but nobody was holding the host."
             }
           ]
         },
@@ -2472,7 +2472,7 @@
             },
             {
               "type": "log",
-              "text": "The Senate had voted peace and a general had not come home. {self.name} said in the chamber what everyone was thinking: a fleet that does not answer the Senate answers to one man, and the Reach has seen where that road goes."
+              "text": "The Senate had voted peace and a general had not come home. {self.name} said in the chamber what everyone was thinking: a fleet that does not answer to the Senate answers to one general, and the Reach has seen where that road goes."
             }
           ]
         },
@@ -2481,7 +2481,7 @@
           "effects": [
             {
               "type": "log",
-              "text": "The Senate had voted peace and a general had not come home. {self.name} said nothing against him. If he won, there would be plunder and a quiet border; if he lost, it would be his house that paid."
+              "text": "The Senate had voted peace and a general had not come home. {self.name} said nothing against the general. A win would bring plunder and a quiet border; a loss would be paid for by the general's own house."
             }
           ]
         }

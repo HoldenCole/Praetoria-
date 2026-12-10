@@ -4,31 +4,31 @@
     {
       "id": "the_road_abroad",
       "title": "The Road Abroad",
-      "body": "The charge will not be heard now. You have left the Reach before the verdict, with what was in your own purse and a few of the household, for a court that has agreed to take you in. The house is still yours. Everything else is not, until the Senate says otherwise.",
+      "body": "The court that has taken you in has given you rooms over a stable yard and a chair at the far end of its table. You left the Reach before the verdict, with what was in your own purse and the few of the household who would come. The house is still yours. Nothing else is, until the Senate votes you home. Your secretary sets the writing desk on the sill and looks at the empty courier's satchel. “They will forget you in a year if you let them,” the secretary says. “Or you can make them read you every week.”",
       "choices": {
-        "keep_the_house_by_letter": "Run the house by letter, every week.",
-        "live_quietly": "Live quietly, and wait.",
-        "make_friends_at_court": "Make friends at the court that took you in."
+        "keep_the_house_by_letter": "Keep a courier on retainer and write home every week, however it wears on you.",
+        "live_quietly": "Take a house with a garden, sit at nobody's table, and wait.",
+        "make_friends_at_court": "Spend freely at your hosts' court until its ministers ask you to dine."
       }
     },
     {
       "id": "called_home",
       "title": "Called Home",
-      "body": "The Senate has voted, and the exile of the house may come home. The motion was read out to a chamber that had spent years forgetting the name, and remembered it in an afternoon.",
+      "body": "The motion comes over from the Senate still smelling of the clerk's press: the exile of the house is called home, and may stand and command again. The house's agent was in the gallery for the count. “Nobody had said the name in that chamber for years,” the agent says. “This afternoon they all remembered it, and most of them voted for it. Not all. I have the roll, if you want it.” At the port, the shuttle is fuelled and waiting to be told when to come down, and where.",
       "choices": {
-        "come_home_quietly": "Come home at night, and quietly.",
-        "come_home_in_state": "Come home in state.",
-        "remember_who_voted": "Make a note of who voted, and how."
+        "come_home_quietly": "Bring the shuttle down at night, at a field outside the capital. Tell nobody.",
+        "come_home_in_state": "Land at the capital's port by day, to banners and a crowd the house pays for.",
+        "remember_who_voted": "Have the roll of the vote copied out and locked in the house's strongbox."
       }
     },
     {
       "id": "the_charge_thrown_back",
       "title": "The Charge Thrown Back",
-      "body": "The praetor has let the house's own go, and the house that brought the charge has been made to look foolish in front of the whole Reach. A charge against one of the powerful is a gamble. This one was lost by somebody else.",
+      "body": "The praetor reads the verdict in a flat voice without looking up: the charge against your house is thrown back, and the Reach will think the more of the house for it. Across the floor the accuser's head is putting papers away very slowly. Your advocate leans over. “A charge against the powerful is a gamble,” the advocate says. “They staked their name on this one, and the whole Reach watched them lose it. The Reach is watching you now, to see what you do with that.”",
       "choices": {
-        "say_nothing": "Say nothing. The verdict is enough.",
-        "have_it_cried_in_the_squares": "Have the verdict cried in the squares.",
-        "offer_the_accuser_a_hand": "Offer the accuser a hand, in public."
+        "say_nothing": "Say nothing to anyone. Let the verdict speak for the house.",
+        "have_it_cried_in_the_squares": "Have the verdict cried at every corner of the capital, with the accuser's name.",
+        "offer_the_accuser_a_hand": "Cross the floor while the gallery watches, and offer the accuser's head your hand."
       }
     }
   ]
