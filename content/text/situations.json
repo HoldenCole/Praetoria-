@@ -2,68 +2,68 @@
   "texts": [
     {
       "id": "the_motion_thrown_out",
-      "title": "The Motion Thrown Out",
-      "body": "{self.house}'s motion has been thrown out by the Senate. The clerk reads the tally without expression; the benches that beat it are already talking about something else. You have the evening to decide what kind of loser to be.",
+      "title": "The Noes Have It",
+      "body": "The clerk reads the tally in the flat voice the clerks keep for losing motions, and {self.house}'s motion is thrown out. The benches that beat it are already talking about something else. On your way to the door a member of your own bench falls into step beside you. “Nobody minds losing,” the member says. “They mind how you lose. Half that chamber is waiting to see if you sulk, and the other half is waiting to see if you count.” The roll of the division lies open on the clerk's table.",
       "choices": {
-        "take_it_well": "Thank the chamber for its attention.",
-        "note_who_voted": "Write down every name that voted it down.",
-        "buy_the_house_a_round": "Stand the chamber a round (300 credits). The houses that voted it down will lean your way at the count of your next motion."
+        "take_it_well": "Rise and thank the chamber for its attention, without a trace of sulk.",
+        "note_who_voted": "Copy every name that voted no into your book, where people can see you do it.",
+        "buy_the_house_a_round": "Stand the chamber a round (300 credits); the noes will lean your way next motion."
       }
     },
     {
       "id": "the_act_falls",
-      "title": "The Act Falls",
-      "body": "{fact:act_fell|An Act of the Senate} has been thrown out, and the estates that wanted it are reading the tally in every square of {self.house}'s worlds. They will remember who spoke for it and who did not; they are less clear on what you did.",
+      "title": "The Squares Have the Tally",
+      "body": "{fact:act_fell|An Act of the Senate} has been thrown out, and the news is in the squares of {self.house}'s worlds before your courier is. Your steward brings up the morning's letters in two piles. The commons want to know who let it fall; the factors want to know what it will cost them; the old families have not written at all. “The squares have the names of everyone who spoke,” the steward says. “Yours is not among them, either way. They are waiting to hear which way you meant.”",
       "choices": {
-        "console_the_estates": "Tell the estates it will come again (1 influence).",
-        "let_it_lie": "Say nothing."
+        "console_the_estates": "Write to the commons and the factors: the Act will come again (1 influence).",
+        "let_it_lie": "Say nothing. The old families will take your silence for agreement."
       }
     },
     {
       "id": "the_closed_exchanges",
       "title": "The Closed Exchanges",
-      "body": "The Senate's embargo stands and the exchanges of the Reach are closed to {self.house}. The factors have stopped calling. A cousin with a ship and a rim port has started.",
+      "body": "The Senate's embargo stands, and the exchanges of the Reach are shut to {self.house}. The factors who used to call every week have stopped calling. A cousin with a fast ship and friends at a rim port has started. “Nobody reads a manifest out there,” the cousin says, turning a cup on your table. “Five hundred credits, and your name is never on anything. Mine is. I don't mind.” Your steward, at the door, is pretending not to listen, and doing it badly.",
       "choices": {
-        "smuggle": "Run goods through a cousin's name.",
-        "petition_the_senate": "Ask the chamber how long, politely (1 influence).",
-        "ride_it_out": "Ride it out on stores and pride."
+        "smuggle": "Let your cousin run the goods, and hope nobody asks whose they are.",
+        "petition_the_senate": "Go to the Senate's door and ask, politely, how long (1 influence).",
+        "ride_it_out": "Live on what is in the warehouses, and on pride, until it lifts."
       }
     },
     {
       "id": "the_speakers_gavel",
       "title": "The Speaker's Gavel",
-      "body": "The gavel is yours this session and the docket is a list in your hand. Three houses have asked, with varying subtlety, where their business falls on it.",
+      "body": "The Speaker's gavel lies on the desk in front of you, its head worn pale where a hundred hands have held it, and beside it the docket for the session. Three houses have sent to ask where their business falls on it, with varying subtlety. The clerk of the chamber waits with a pen. “The order of the day is the chair's to set, Speaker,” the clerk says. “It always has been. Some chairs take matters in the order they came in. Most do not.”",
       "choices": {
-        "order_of_the_day": "Set the order of the day to suit the house (1 influence).",
-        "favour_a_friend": "Do a friend a favour from the chair.",
-        "fair_dealing": "Run the docket in the order it came."
+        "order_of_the_day": "Put the house's own business at the top of the day (1 influence).",
+        "favour_a_friend": "Move a friend's petition up the list, and ignore the clerk's face.",
+        "fair_dealing": "“In the order they came in.” Hand the clerk the docket as it stands."
       }
     },
     {
       "id": "the_leaders_table",
       "title": "The Leader's Table",
-      "body": "{self.house} leads a bench, and a bench wants leading. The members are at the door with grievances, requests, and a quarrel about who sits nearest the leader at the vote.",
+      "body": "{self.house} leads a bench, and this morning the bench is in your anteroom: a grievance about committee places, a request for a word in the right ear, and a long quarrel about who sits nearest the leader at the vote. The eldest member, who has sat under more leaders than anyone can count, takes the chair by the fire without being asked. “A bench is like a household,” the old member says. “Feed it, or rule it, or let it talk. It follows whichever you did last.”",
       "choices": {
-        "a_dinner": "Feed the bench at the house's table (400 credits). It follows your vote the more closely at the next count.",
-        "the_whip": "Remind them, one by one, who leads. They follow your vote the more closely at the next count.",
-        "let_them_talk": "Let them argue it out and take the sense of the room."
+        "a_dinner": "Feed the bench at your table (400 credits); it follows your vote more closely next count.",
+        "the_whip": "Remind each member, one by one, who leads; they follow your vote more closely next count.",
+        "let_them_talk": "Let them argue it out by the fire, and take the sense of the room."
       },
       "versions": [
         {
           "title": "The Bench Before the Session",
-          "body": "The session opens in a week, and the members of your bench want an evening with the house that leads them. One wants a word in the right ear, one wants a better seat, and all of them want to hear that the bench is going somewhere.",
+          "body": "The session opens in a week, and the members of your bench want an evening with the house that leads them. One wants a word in the right ear, one wants a better seat, and all of them want to hear that the bench is going somewhere. A note from the most restless of them is waiting on your desk. “Tell us we are going somewhere,” the note says. “We will believe it more over dinner. We will believe it most of all if you mean it.”",
           "choices": {
-            "a_dinner": "Give them the evening, at the house's table (400 credits). They follow your vote the more closely at the next count.",
-            "the_whip": "See them one at a time, and remind each who leads. They follow your vote the more closely at the next count.",
-            "let_them_talk": "Hear them out together, and promise nothing."
+            "a_dinner": "Give them an evening at your table (400 credits); they follow your vote more closely next count.",
+            "the_whip": "See each alone and remind them who leads; they follow your vote more closely next count.",
+            "let_them_talk": "Hear them out together, and promise nothing at all."
           }
         },
         {
           "title": "A Bench Out of Step",
-          "body": "A member of your bench has voted against it twice this year, and the others are waiting to see what the house that leads them will do about it, if anything.",
+          "body": "A member of your bench has voted against it twice this year, once on a motion the bench had sworn to carry. The others have come to your anteroom and are very carefully not mentioning it. At last the member who keeps the bench's tally lays it on your desk with the two votes marked. “Nobody minds a stray vote,” the tally-keeper says. “They mind a leader who does not notice one. They are waiting to see if you have.”",
           "choices": {
-            "a_dinner": "Bring the bench to dinner, the one who strayed too (400 credits). They follow your vote the more closely at the next count.",
-            "the_whip": "Make an example of the one who strayed. They follow your vote the more closely at the next count.",
+            "a_dinner": "Dine the bench, the stray too (400 credits); they follow your vote more closely next count.",
+            "the_whip": "Make an example of the stray; the rest follow your vote more closely next count.",
             "let_them_talk": "Let it pass, and let the bench draw its own lesson."
           }
         }
@@ -72,204 +72,204 @@
     {
       "id": "the_commons_feast",
       "title": "The Commons' Feast",
-      "body": "The commons of {self.house}'s worlds are holding a feast in the house's honour and have sent up an invitation written in a careful hand. The old blood think the head of a house does not eat in the square.",
+      "body": "The commons of {self.house}'s worlds are holding a feast in the house's honour, in the long square below the hall, and have sent up an invitation written out in a careful, borrowed hand. The trestles are going up already; you can hear the hammering from your window. Your steward reads the card twice. “The old families will say the head of a house does not eat in the square,” the steward says. “The square will say nothing. It will count the chairs, and see whose is empty.”",
       "choices": {
-        "attend": "Go down and eat what is put in front of you.",
-        "send_wine": "Send wine (300 credits).",
-        "stay_home": "Stay home. A {era:senator|lord} does not eat in the square."
+        "attend": "Go down to the square and eat whatever is put in front of you.",
+        "send_wine": "Send down wine for every table (300 credits), and stay in the hall.",
+        "stay_home": "Stay in the hall. A {era:senator|lord} does not eat in the square."
       }
     },
     {
       "id": "the_officers_toast",
       "title": "The Officers' Toast",
-      "body": "The officers of {self.house}'s fleet have asked you to the wardroom to drink the house's health. They will also, inevitably, mention hulls.",
+      "body": "The officers of {self.house}'s fleet have asked you down to the wardroom to drink the house's health, and the card is signed by every captain in order of seniority. Your flag captain brings it in person. “It is a toast, nothing more,” the captain says, and then, at the door: “Though if hulls were mentioned, nobody would faint. Two of ours are older than I am.” The wardroom silver, you are told, has been polished for the occasion.",
       "choices": {
-        "raise_the_cup": "Drink the toast standing.",
-        "promise_hulls": "Promise the wardroom new hulls, and mean it (500 credits).",
-        "decline": "Send regrets."
+        "raise_the_cup": "Go down and drink the house's health standing, among the captains.",
+        "promise_hulls": "Promise the wardroom new hulls, and put the money down (500 credits).",
+        "decline": "Send your regrets. The captains can drink the toast without you."
       }
     },
     {
       "id": "the_merchants_gift",
       "title": "The Merchants' Gift",
-      "body": "The factors of {self.house}'s worlds have sent a purse and a letter. The letter is about gratitude. The purse is about six hundred credits. Neither mentions what they will want later.",
+      "body": "The factors of {self.house}'s worlds have sent a purse and a letter. The letter is three pages about gratitude. The purse is six hundred credits, counted and sealed, and says nothing at all. The factor who brought them waits in the anteroom, turning a hat round by its brim. “It is only thanks for a good year,” the factor says. “Nobody asks anything for it.” Your clerk looks past the purse to the public ledger on its stand, and says nothing either.",
       "choices": {
-        "accept": "Accept the purse.",
-        "refuse": "Send it back unopened.",
-        "accept_and_declare": "Accept it and enter it in the public ledger (1 influence)."
+        "accept": "Take the purse with the house's thanks, and ask no questions.",
+        "refuse": "Send the purse back to the factors with its seal unbroken.",
+        "accept_and_declare": "Take it, and have the clerk enter it in the public ledger (1 influence)."
       }
     },
     {
       "id": "the_old_bloods_invitation",
       "title": "The Old Blood's Invitation",
-      "body": "The old families of {self.house}'s worlds have asked you to a dinner where the silver is older than the house. It is an honour. It is also, the commons will say, a side.",
+      "body": "The old families of {self.house}'s worlds have asked you to dine, at a table where the silver is older than your house. The card is engraved, and whoever addressed it has written out your title in full, every word. Your steward turns it over twice. “It is an honour,” the steward says. “It is also a side. The dinner falls on market night, and by morning every square will know where you ate, and with whom.”",
       "choices": {
-        "attend": "Dine with the old blood.",
-        "decline": "Decline."
+        "attend": "Dine with the old families, and hear who is whose cousin.",
+        "decline": "Send your regrets, and let the squares hear that you sent them."
       }
     },
     {
       "id": "the_press_gang",
       "title": "The Press Gang",
-      "body": "Under {self.house}'s conscription law the levy sergeants have the right to take, and the harvest is in. The villages have sent word, carefully phrased, about who can be spared.",
+      "body": "Under {self.house}'s conscription law the levy sergeants may take whom they need, and the harvest is in, so the sergeants have come for their quota. The villages have sent a letter, very carefully phrased, about who can be spared. The sergeant major stands at your desk with the muster roll. “Three companies, if we take the hands,” the sergeant says. “Two, if we pay bounties for volunteers. None, if the reapers are let off. The roll is yours to sign.”",
       "choices": {
-        "let_the_gang_work": "Let the gang take its quota.",
-        "exempt_the_harvest": "Exempt the harvest hands.",
-        "pay_bounties": "Pay bounties instead (400 credits)."
+        "let_the_gang_work": "Sign the roll, and let the gang take its quota from the villages.",
+        "exempt_the_harvest": "Strike the harvest hands from the roll, and take a thin muster.",
+        "pay_bounties": "Pay bounties for volunteers instead (400 credits)."
       }
     },
     {
       "id": "the_runaway",
       "title": "The Runaway",
-      "body": "Under {self.house}'s bonded-labour law a dozen quarry hands have broken their bonds and gone into the hills. The quarry master wants riders. The villages want you to find something better to do.",
+      "body": "Under {self.house}'s bonded-labour law a dozen quarry hands have broken their bonds and gone up into the hills, with a mule and the foreman's coat. The quarry master is in your hall by noon, red from the ride. “Give me riders and they'll be back by the week's end,” the quarry master says. “Let them go and the whole pit walks.” Outside, a crowd from the villages has gathered at the gate, very quiet, to hear what you say.",
       "choices": {
-        "hunt_them": "Send riders after them.",
-        "let_them_go": "Let them go.",
-        "free_them_publicly": "Free them in the square and say why."
+        "hunt_them": "Give the quarry master riders, and bring the runaways back.",
+        "let_them_go": "Send no riders. The quarry can fall behind.",
+        "free_them_publicly": "Go out to the gate, free them before the crowd, and say why."
       }
     },
     {
       "id": "the_barred_door",
       "title": "The Barred Door",
-      "body": "{self.house} keeps closed doors, and a deputation of townsfolk has been standing at the barred door since dawn with a grievance about water rights. The steward asks whether the law has a side door.",
+      "body": "{self.house} keeps closed doors, by its own law, and a deputation of townsfolk has stood outside the barred door since dawn with a grievance about water rights and a map drawn on sacking. They have not knocked. They do not need to. Your steward has been to look at them three times. “The law says the doors are closed,” the steward says. “It says nothing about the kitchen door. Nobody would ever know, except the ones who'd tell.”",
       "choices": {
-        "hear_them_privately": "Hear them through the side door.",
-        "turn_them_away": "The doors are closed. Turn them away."
+        "hear_them_privately": "Have them brought round to the kitchen door, and hear them out.",
+        "turn_them_away": "“The doors are closed.” Have them sent away from the gate."
       }
     },
     {
       "id": "the_open_hall",
       "title": "The Open Hall",
-      "body": "{self.house} keeps an open hall, and this morning it is full to the doors: a boundary, a dowry, a well, a dog. Every one of them wants you and no one else.",
+      "body": "{self.house} keeps an open hall, and this morning it is full to the doors: a boundary, a dowry, a well, a dog that bit a magistrate's nephew. The usher handed out numbered tallies at the gate and ran out of them an hour ago. “There are more in the yard,” the usher says, “and they've all walked a long way to see you and nobody else. Shall I tell the ones past noon to come back next month?” Your back aches from the chair already.",
       "choices": {
-        "the_long_queue": "Sit until the last petitioner.",
-        "cut_it_short": "Close the hall at noon."
+        "the_long_queue": "Sit on until the last petitioner has been heard, however late.",
+        "cut_it_short": "Close the hall at noon, and send the rest home."
       }
     },
     {
       "id": "the_ballot_box",
       "title": "The Ballot Box",
-      "body": "Under {self.house}'s open ballot a town has elected its council, and the wrong people have won. The returning officer is loyal and has asked, delicately, how loyal you want the count to be.",
+      "body": "Under {self.house}'s open ballot a town has elected its council, and the wrong people have won: a carter, a schoolteacher, and someone who once threw a cabbage at your steward. The returning officer has brought the box up to the hall, still sealed. “The count is the count,” the officer says, very carefully. “Of course, a count can always be made again, if there were doubts. Are there doubts?” In the corner, the magistrates' clerk has stopped writing.",
       "choices": {
-        "certify_the_result": "Certify the result as it fell.",
-        "lean_on_the_count": "Lean on the count."
+        "certify_the_result": "Certify the result as it fell, carter and cabbage and all.",
+        "lean_on_the_count": "Tell the officer there are doubts, and have it counted again."
       }
     },
     {
       "id": "the_iron_law_bites",
       "title": "The Iron Law Bites",
-      "body": "Under {self.house}'s iron law three granary thieves have been sentenced to hang, and the sentence is yours to confirm. The magistrates want consistency. The square wants mercy. Both are watching.",
+      "body": "Under {self.house}'s iron law three granary thieves have been sentenced to hang, and the warrant lies on your desk waiting for your hand. The magistrate who tried them has come up to see it signed. “The law does not care how hungry they were,” the magistrate says. “That is the point of it.” At the gate a crowd has stood since the sentence was read. The file on the case is thin, and nobody has opened it.",
       "choices": {
-        "hang_them": "Let the law take its course.",
-        "commute": "Commute the sentence.",
-        "review_the_case": "Reopen the case and read the file (1 influence)."
+        "hang_them": "Sign the warrant, and let the law take its course.",
+        "commute": "Strike out the rope, and write in a lesser sentence.",
+        "review_the_case": "Open the file yourself and read every page (1 influence)."
       }
     },
     {
       "id": "the_marque_captains",
       "title": "The Marque Captains",
-      "body": "The letters of marque {self.house} sanctions as chair have attracted the kind of captain who reads them loosely. One has taken a hull that was, by most accounts, friendly. The prize money is on the table.",
+      "body": "The letters of marque {self.house} sanctions have drawn the kind of captain who reads them loosely. One has brought in a hull that was, by most accounts, friendly, and the prize money sits on your table in a strongbox. The captain's lieutenant stands beside it with a hat under one arm. “Its papers were not in order,” the lieutenant says. “We think. The house's share is counted out.” The factors' agent is waiting downstairs, and has been told nothing yet.",
       "choices": {
-        "take_your_cut": "Take the house's share.",
-        "hang_the_worst": "Hang the worst of them.",
-        "look_away": "Look away."
+        "take_your_cut": "Take the house's share from the strongbox, and ask nothing.",
+        "hang_the_worst": "Hang the captain who took the hull, as a lesson to the rest.",
+        "look_away": "Take a quieter share, and let the factors complain to someone else."
       }
     },
     {
       "id": "the_siege_bell",
       "title": "The Siege Bell",
-      "body": "{fact:besieged|A world of your house's} is under siege and the bell has not stopped since dawn. The garrison commander wants to sally; {fact:steward|the steward} wants the grain locked; the clerk wants a letter sent to the chair.",
+      "body": "{fact:besieged|A world of your house's} is under siege, and the citadel bell has rung since dawn. The garrison commander has come straight from the walls, still in harness. “Give me three companies and one dark hour,” the commander says, “and I'll put fire in their lines and the heart back in the town.” Behind the commander, {fact:steward|the steward} wants the granaries locked and the siege waited out, and the clerk wants only your seal on a letter to the chair.",
       "choices": {
-        "sally": "Sally from the walls.",
-        "hoard_the_grain": "Lock the granaries for the siege.",
-        "appeal_to_the_chair": "Send word to the chair, in the Senate's hearing (1 influence)."
+        "sally": "Give the commander three companies, and sally from the walls.",
+        "hoard_the_grain": "Put the granaries under guard, and let the town go short.",
+        "appeal_to_the_chair": "Seal the letter to the chair, to be read in the Senate's hearing (1 influence)."
       }
     },
     {
       "id": "after_the_raid",
       "title": "After the Raid",
-      "body": "Raiders have plundered {self.house}'s shipping and the harbour is counting what is left. The harbour-master has three requests and the courtesy to make only one of them a demand.",
+      "body": "Raiders have been at {self.house}'s shipping. A warehouse is burned to its frame, a loading crane lies in the water, and the port is counting what is left. The harbour-master comes up to the hall with a list in a hand still black with soot. “I'll not ask for much,” the harbour-master says. “Rebuild the docks, or put a price on their heads. Or do nothing, and we'll all know what that means, and remember it.”",
       "choices": {
-        "rebuild": "Pay to rebuild what was burned (500 credits).",
-        "post_a_bounty": "Post a bounty on the raiders (400 credits).",
-        "let_it_lie": "Let it lie."
+        "rebuild": "Pay to rebuild what the raiders burned (500 credits).",
+        "post_a_bounty": "Post a bounty on the raiders' heads (400 credits).",
+        "let_it_lie": "Let it lie. The port can rebuild itself, in its own time."
       }
     },
     {
       "id": "the_lost_province",
       "title": "The Lost Province",
-      "body": "A world has risen and thrown off {self.house}'s banner. The news arrived with the governor, who arrived with very little else. The household is waiting to hear what the house means to do about it.",
+      "body": "A world has risen and thrown off {self.house}'s banner. The news came with the governor, who came with very little else: one trunk, two guards, and a coat burned at the hem. The household has gathered in the hall to hear what the house will do. The governor stands before you and will not sit. “They had the port before I knew they had the town,” the governor says. “I will answer for it, if someone must. I would rather you took it back.”",
       "choices": {
-        "vow_reconquest": "Swear it will come back.",
-        "let_them_go": "Let them go.",
-        "blame_the_governor": "Lay it at the governor's door."
+        "vow_reconquest": "Swear before the household that the world will come back to the house.",
+        "let_them_go": "Let the world go, and let the others see the house can be reasoned with.",
+        "blame_the_governor": "Lay the loss at the governor's door, publicly and in detail."
       }
     },
     {
       "id": "the_free_march",
       "title": "The Free March",
-      "body": "{self.house} rides under the free march's banner, no {era:senator|lord} above it and every {era:senator|lord} against it. The disaffected of the old houses' worlds are drifting in. So are the old houses' letters.",
+      "body": "{self.house} rides under the free march's banner, with no {era:senator|lord} above it and every {era:senator|lord} against it. The disaffected of the old houses' worlds are drifting in by every lane: deserters, debtors, younger children with no portion. So are the old houses' letters. Your captain of the march reads one aloud and folds it. “‘The lanes are {era:the Senate's|the throne's}, and the march would do well to remember it,’” the captain reads. “They want order. We can give them that, or a home to their deserters. Not both.”",
       "choices": {
-        "recruit_the_disaffected": "Take in the disaffected.",
-        "court_the_court": "Send the chair compliments and ask nothing (1 influence).",
-        "hold_the_lanes": "Put the hulls on the lanes."
+        "recruit_the_disaffected": "Take in the deserters and debtors, and give them the march's colours.",
+        "court_the_court": "Send the chair the march's compliments, and ask for nothing (1 influence).",
+        "hold_the_lanes": "Put the march's hulls on the lanes, and keep them clear."
       }
     },
     {
       "id": "the_isotope_broker",
       "title": "The Isotope Broker",
-      "body": "A broker has come for {self.house}'s isotopes with a purse and no questions about where they go. The fleet's magazines want them too, and the chair's arsenal pays less and asks more.",
+      "body": "A broker has come for {self.house}'s isotopes with a purse, a pleasant smile and no interest at all in where they are going. Two casks would do, and fourteen hundred credits is the price. Your master of ordnance, who has been keeping those same two casks for the fleet's magazines, stands very straight by the door. The chair's arsenal would buy them too, for less. “Nobody asks where coin goes,” the broker says. “Why ask after anything else?”",
       "choices": {
-        "sell": "Sell to the broker, no questions.",
-        "refuse": "Keep them for the magazines.",
-        "sell_to_the_chair": "Sell to the chair's arsenal at the chair's price."
+        "sell": "Sell the broker the two casks, and ask nothing.",
+        "refuse": "Keep them for the fleet's magazines, and see the broker out.",
+        "sell_to_the_chair": "Sell them to the chair's arsenal instead, at the chair's price."
       }
     },
     {
       "id": "the_helium_glut",
       "title": "The Helium Glut",
-      "body": "{self.house}'s tanks are full and the exchanges are paying less for helium-3 than they did last year. The steward wants to sell before it falls further; the admiral wants it kept; the officers would simply like some.",
+      "body": "{self.house}'s tanks are full to the gauges, and the exchanges are paying less for helium-3 than they did a year ago. Your steward has the price sheets fanned out on the desk. “Sell four tanks now, before it falls further,” the steward says. The admiral, at the window, does not turn round. “Fuel is cheap until the year it is not. Keep it.” From the wardroom comes a third view, in writing: the officers would simply like some.",
       "choices": {
-        "sell_cheap": "Sell four tanks into the glut.",
-        "stockpile": "Keep the tanks full.",
-        "gift_the_fleet": "Give three tanks to the fleet."
+        "sell_cheap": "Sell four tanks into the falling market, at whatever the exchanges give.",
+        "stockpile": "Keep the tanks full against a dry year, as the admiral says.",
+        "gift_the_fleet": "Give three tanks to the fleet outright, with the house's compliments."
       }
     },
     {
       "id": "the_empty_hall",
       "title": "The Empty Hall",
-      "body": "{fact:fallen_house|A house} has passed out of the rolls of the Reach, and its retainers have come to {self.house}'s gate with a cart, a crest they no longer have the right to, and the house's archive in a chest.",
+      "body": "{fact:fallen_house|A house} has passed out of the rolls of the Reach, and what was left of it has come to {self.house}'s gate: a cart, a dozen retainers in coats with the crest unpicked, and an iron-bound chest. The last clerk of the fallen house sits on the chest. “These are the letters,” the clerk says. “Debts, promises, who owed whom for three generations. No use to us now. And these are the people. No use to anybody, they tell me, except that they work.”",
       "choices": {
-        "take_them_in": "Take them in (200 credits).",
-        "take_the_archive": "Buy the archive from the last clerk.",
-        "turn_them_away": "Turn them from the gate."
+        "take_them_in": "Take the retainers into the house's service (200 credits).",
+        "take_the_archive": "Take the chest of letters off the clerk's hands, and read every one.",
+        "turn_them_away": "Turn them from the gate. The house does not take in strays."
       }
     },
     {
       "id": "the_portrait",
       "title": "The Portrait",
-      "body": "A painter of some reputation has offered to take your likeness for the hall. Four hundred credits and three afternoons. The hall, the painter observes, has a gap.",
+      "body": "A painter of some reputation has offered to take your likeness for the hall: four hundred credits, and three afternoons in the long gallery, sitting very still. The painter walks the gallery once and stops before a pale square on the panelling where some earlier head of the house used to hang. “A hall with a gap in it,” the painter says, “looks like a house that has lost something. People notice. They will not say so, but they notice.”",
       "choices": {
-        "sit_for_it": "Sit for it (400 credits).",
-        "refuse": "Refuse. The gap can wait."
+        "sit_for_it": "Sit for it (400 credits), and give up three afternoons to the gallery.",
+        "refuse": "Refuse, and spend the afternoons doing nothing whatever."
       }
     },
     {
       "id": "the_comet",
       "title": "The Comet",
-      "body": "A comet hangs over {self.house}'s worlds and everyone has an opinion about what it means. The astronomers say nothing. The squares are waiting to be told.",
+      "body": "A comet hangs over {self.house}'s worlds, a smear of white that grows a little every night, and everyone has an opinion about what it means. The observatory says it means a comet. The squares want more than that. Your herald has a proclamation drafted, very fine, with the house's name in it twice. “Somebody is going to tell them what it means,” the herald says. “If we say it came for us, and say it first, they will believe it.”",
       "choices": {
-        "proclaim_an_omen": "Proclaim it a sign of the house's favour (1 influence).",
-        "ignore_it": "Read nothing into it."
+        "proclaim_an_omen": "Have the herald cry it in every square: the comet is the house's (1 influence).",
+        "ignore_it": "Let it be a comet. Read nothing into the sky."
       }
     },
     {
       "id": "the_old_retainer",
       "title": "The Old Retainer",
-      "body": "The steward's steward, who has served {self.house} since before you were born, has asked to be let go. He has a cottage in mind. He has also, he mentions, a friend at the capital who owes him a favour.",
+      "body": "The steward's steward, who has served {self.house} since before you were born, has asked to be let go. The asking is done standing, with a ring of keys laid on your desk, each labelled in a hand that has begun to shake. “There is a cottage by the river I have had my eye on for years,” the old retainer says. “And a friend at the capital who still owes me a favour. I could carry one last letter on the way, if the house has one.”",
       "choices": {
-        "a_pension": "Pension him (300 credits).",
-        "a_last_task": "Give him one last task: the letter to the capital."
+        "a_pension": "Pension the old retainer off to the cottage (300 credits).",
+        "a_last_task": "Give the old retainer one last task: your letter to the capital."
       }
     }
   ]

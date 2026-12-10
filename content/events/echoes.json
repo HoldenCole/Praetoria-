@@ -302,7 +302,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} called on the old academy oath, and {comrade.name} of {comrade.house} answered it without being asked twice. Blood you are given; this was chosen, and it held."
+              "text": "{self.name} called on the old academy oath, and {comrade.name} of {comrade.house} answered it without being asked twice. Blood is given; this was chosen, and it held."
             }
           ]
         },
@@ -521,7 +521,7 @@
             },
             {
               "type": "log",
-              "text": "What had been a quarrel between {self.name} and {friend.name} of {friend.house} became, by slow degrees and one honest evening, something the old academy would have recognised as an oath. Enemies make the best allies; they already know where you are weak."
+              "text": "What had been a quarrel between {self.name} and {friend.name} of {friend.house} became, by slow degrees and one honest evening, something the old academy would have recognised as an oath. Old enemies make the best allies; each already knows where the other is weak."
             }
           ]
         },
@@ -1230,7 +1230,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} proclaimed the conquest from the steps of the taken world's own council hall, with the fleet overhead for emphasis. The galaxy heard. The galaxy took note of exactly how large the house had decided to be."
+              "text": "{self.name} proclaimed the conquest from the steps of the taken world's own council hall, with the fleet overhead for emphasis. The Reach heard, and took note of exactly how large the house had decided to be."
             }
           ]
         }

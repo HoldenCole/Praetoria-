@@ -395,7 +395,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went down to the commons' feast and ate what was put in front of them. The squares were quiet for a season."
+              "text": "{self.name} went down to the commons' feast and ate what was put in front of {self.him}. The squares were quiet for a season."
             }
           ]
         },
