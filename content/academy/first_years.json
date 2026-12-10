@@ -9,8 +9,8 @@
     "the House ledger and the Exchange"
   ],
   "notYet": {
-    "vote": "Nothing is before the Senate this year. What the houses move now is voted next year.",
-    "fleet": "Your house has no fleet.",
+    "vote": "Nothing is before the Senate yet. What the houses move this year comes to the vote next year.",
+    "fleet": "Your house has no fleet to order.",
     "build": "Your house holds no world to build on."
   },
   "waits": {
@@ -20,123 +20,123 @@
   },
   "starts": {
     "the_old_lion": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. After forty-six years in the seat, the house still waits on your word.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "heir", "title": "See who comes after you", "text": "You are sixty-eight. Open Dynasty: your heir, the grandchildren, and the brother who thinks the seat should have been his.",
+      { "id": "heir", "title": "See who comes after you", "text": "You are sixty-eight. Open Dynasty: Corvin your heir, his two children, and your brother Bastien, who thinks the seat should have been his.",
         "done": "seen:dynasty", "show": "", "ring": ["rail:dynasty"] },
-      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on one of your two worlds: it says what can be begun now and what each costs.",
+      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on one of your two worlds, Castellan Keep or the Lion's March: it lists what can be begun now and what each costs. Whatever you begin, Corvin may be the one to finish it.",
         "done": "did:build", "show": "house:estate", "ring": ["rail:house", "build"] },
-      { "id": "fleet", "title": "Order your fleet", "text": "Pick The Lion's Fleet in the list on the right, click a world on the map, then press Send. Nothing is ordered until you do.",
+      { "id": "fleet", "title": "Order your fleet", "text": "Pick The Lion's Fleet in the list on the right, then click a world on the map: the fleet's bar shows the way there and what is known to wait. It sails when you press Send it, for one treasury action.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"] },
-      { "id": "ledger", "title": "Read the House ledger", "text": "Every line of what House Castellan takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what House Castellan takes in and pays out, and what the treasury will hold at the year's end if nothing else is done. It is the purse Corvin will inherit.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. A duke's seats weigh heavily; left alone, your house votes as it leans.",
+      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. A Proconsul's house weighs heavily in the chamber; left alone, yours is counted as it leans.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_fallen_house": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. House Voss can pay for very little, so read the costs first.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "ledger", "title": "Read the House ledger", "text": "House Voss has little coin. The ledger says where the treasury will stand when the year ends, and which lines cost the most.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what House Voss takes in and pays out, and what the treasury will hold at the year's end. There is almost nothing to spare, so find the lines that cost most.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "laws", "title": "Open the Laws", "text": "The dues and the other laws of your house. Six estates judge them, and an estate that is loyal to you pays.",
+      { "id": "laws", "title": "Open the Laws", "text": "The dues and the other laws of your house, and the six estates that judge them. An estate loyal to you pays the house a bonus, and House Voss needs every credit of it.",
         "done": "seen:laws", "show": "", "ring": ["rail:laws"] },
-      { "id": "fleet", "title": "Order your fleet", "text": "Pick the Greywater Remnant in the list on the right, click a world on the map, then press Send. Nothing is ordered until you do.",
+      { "id": "fleet", "title": "Order your fleet", "text": "Pick the Greywater Remnant in the list on the right, then click a world on the map: the fleet's bar shows the way there and what is known to wait. It sails when you press Send it. The fines left the house nothing else.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Two seats are few, but they count. Open the Senate and vote for or against a motion.",
+      { "id": "vote", "title": "Declare your vote", "text": "Two seats are few, but a close vote turns on fewer. Open the Senate and vote for or against a motion.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_circling_heir": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. Vera runs most of the house still, but the answers are yours to give.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "kin", "title": "See who circles", "text": "Open Dynasty: who stands next in the line, and which of your kin would rather stand first.",
+      { "id": "kin", "title": "See who circles", "text": "Open Dynasty: the line of succession, and the kin who would rather stand first in it. Castor is five years older than you, and was sure the seat would be his.",
         "done": "seen:dynasty", "show": "", "ring": ["rail:dynasty"] },
-      { "id": "houses", "title": "Open Houses", "text": "Every house of the Reach, how strong it is, and what its head thinks of you.",
+      { "id": "houses", "title": "Open Houses", "text": "Every house of the Reach, how strong it is, and what its head thinks of you. Look for House Thalen: Rowena Thalen wants Highmarch, and has Castor's ear.",
         "done": "seen:houses", "show": "", "ring": ["rail:houses"] },
-      { "id": "build", "title": "Begin a building", "text": "House Serval is rich. Open House and press Build on one of your two worlds.",
+      { "id": "build", "title": "Begin a building", "text": "The market at Highmarch never sleeps, and House Serval is rich. Open House and press Build on one of your two worlds, Highmarch or the Spire, to see what can be begun now and what each costs.",
         "done": "did:build", "show": "house:estate", "ring": ["rail:house", "build"] },
-      { "id": "ledger", "title": "Read the House ledger", "text": "Every line of what the house takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what House Serval takes in and pays out, and what the treasury will hold at the year's end. A rich house is a target, so know where its money goes.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. Left alone, your house votes as it leans.",
+      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. Left alone, your house is counted as it leans; a vote you declare yourself shows the chamber who heads House Serval now.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_risen_officer": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. The house is new and carries your name: every answer it gives is yours.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "you", "title": "Open the You window", "text": "Your rank in the Navy, your skills, and your ambition: to earn a command of your own.",
+      { "id": "you", "title": "Open the You window", "text": "Your rank in the Navy, your skills, and your ambition, Earn a Command: at least four hulls under your own flag, a command in the Reach's service, or a battle won in command.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },
-      { "id": "military", "title": "Open Military", "text": "The fleets of the Reach, its wars, and the commands an officer of your rank could seek.",
+      { "id": "military", "title": "Open Military", "text": "The fleets of the Reach, its wars, and the commands an officer of your rank could seek. Your house owns no ships, so the nearest command is one by service: a fleet another house owns.",
         "done": "seen:military", "show": "", "ring": ["rail:military"] },
-      { "id": "ladder", "title": "See the ladder of offices", "text": "Open the Senate's ladder: the offices you could stand for, what each asks, and when the next election falls.",
+      { "id": "ladder", "title": "See the ladder of offices", "text": "Open the Senate's Ladder: the offices you could stand for, what each asks, and when the next election falls. An office is won at a count, not by birth, which suits a house with no old name behind it.",
         "done": "seen:senate:ladder", "show": "senate", "ring": ["tab:ladder", "rail:senate"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Your house has a seat. Open the Senate and vote for or against a motion.",
+      { "id": "vote", "title": "Declare your vote", "text": "Your house has a seat, and House Calderon has far more weight. Open the Senate and vote for or against a motion.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_imperial_court": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. You have pleaded other people's cases for six years; these are your own.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "senate", "title": "Open the Senate", "text": "Who holds the throne, who sits in the chamber, and how many seats each house holds.",
+      { "id": "senate", "title": "Open the Senate", "text": "Who holds the throne, who sits in the chamber, and how many seats each house holds. Under the throne the Senate advises: what it carries goes to the Emperor, who confirms it or strikes it.",
         "done": "seen:senate", "show": "", "ring": ["rail:senate"] },
-      { "id": "laws", "title": "Open the Laws", "text": "The Emperor's edict and the laws of your own house. Six estates judge them.",
+      { "id": "laws", "title": "Open the Laws", "text": "The Imperial Edict, the laws of your own house, and the six estates that judge them. The Edict sets the throne's temper toward the houses, from clemency to proscriptions.",
         "done": "seen:laws", "show": "", "ring": ["rail:laws"] },
-      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on Lesser Marrow, your fief: it says what can be begun now and what each costs.",
+      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on Lesser Marrow, your one fief, held at the Emperor's pleasure: it lists what can be begun now and what each costs.",
         "done": "did:build", "show": "house:estate", "ring": ["rail:house", "build"] },
-      { "id": "ledger", "title": "Read the House ledger", "text": "Every line of what House Thorne takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what House Thorne takes in and pays out, and what the treasury will hold at the year's end. A single fief leaves little over, so every line counts.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Even under a throne the Senate votes. Open it and vote for or against a motion.",
+      { "id": "vote", "title": "Declare your vote", "text": "Even under a throne the Senate votes. Open it and vote for or against a motion: a knight's house has little weight there, but it is counted.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_new_man": [
-      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose.",
+      { "id": "report", "title": "Answer a report", "text": "Reports wait in the list on the right and in your Office. Open one, read what each answer costs and gives, and choose. Count the credits first: every one an answer spends is one the census fee still wants.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "you", "title": "Open the You window", "text": "Your skills, your career, and what you want for yourself: an office of the Reach, once the house has its seat.",
+      { "id": "you", "title": "Open the You window", "text": "Your skills, your career in the Administration, and your ambition, Master the Senate. A seat by the census is the first step toward it.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },
-      { "id": "ledger", "title": "Read the House ledger", "text": "What the trading company earns, what the house pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: what the trading company earns, what the house pays out, and what the treasury will hold at the year's end. That last figure is how near you are to the census fee.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "census", "title": "See what a seat would take", "text": "Your aim is a seat by the census: a standing of 20 in commerce, and its fee of 6,000 credits. Open the Senate's Orders to see where the house stands.",
+      { "id": "census", "title": "See what a seat would take", "text": "Your aim is a seat by the census: a standing of 20 in commerce, and a fee of 6,000 credits. Open the Senate's Orders to see where the house stands. Enrol by the census is there, locked until both are met.",
         "done": "seen:senate:orders", "show": "senate", "ring": ["tab:orders", "rail:senate"] },
-      { "id": "coin", "title": "Look over the Exchange", "text": "Ventures, companies and shares raise the house's standing in commerce. Spend nothing yet that the census fee will want: the treasury must reach 6,000 credits.",
+      { "id": "coin", "title": "Look over the Exchange", "text": "Ventures, companies and shares all raise the house's standing in commerce. Spend nothing yet that the census fee will want: the treasury must reach 6,000 credits.",
         "done": "seen:exchange", "show": "", "ring": ["rail:exchange"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Your house has one seat. Vote for or against a motion: your patron will notice which.",
+      { "id": "vote", "title": "Declare your vote", "text": "Your house has one seat: it votes, but may not move a motion of its own yet. Open the Senate and vote for or against one; Octavia Lucent notes how you vote on what touches her house.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ],
     "the_academy": [
-      { "id": "report", "term": 1, "title": "Answer a report", "text": "As at the Academy, reports wait for you: in the list on the right and in your Office. Open one and choose.",
+      { "id": "report", "term": 1, "title": "Answer a report", "text": "Reports still come as they did at the Academy, now to the list on the right and to your Office. Open one, read what each answer costs and gives, and choose.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "you", "term": 1, "title": "Open the You window", "text": "Your rank in the service you passed into, your skills, and your ambition.",
+      { "id": "you", "term": 1, "title": "Open the You window", "text": "Your rank in the service you passed into, your skills, and your ambition. Every rung of a service opens doors: a Commander, for one, may lead from the flag.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },
-      { "id": "vote", "term": 2, "title": "Declare your vote", "text": "The Senate of the lectures is real now. Open it and vote for or against a motion.",
+      { "id": "vote", "term": 2, "title": "Declare your vote", "text": "The Senate of the lectures is real now. Open it and vote for or against a motion; left alone, your house is counted as it leans.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] },
-      { "id": "laws", "term": 2, "title": "Open the Laws", "text": "The laws your house sets, and the six estates that judge them.",
+      { "id": "laws", "term": 2, "title": "Open the Laws", "text": "The laws your house sets, and the six estates that judge them. A loyal estate pays the house; a hostile one costs it, and its people make trouble on your worlds.",
         "done": "seen:laws", "show": "", "ring": ["rail:laws"] },
-      { "id": "fleet", "term": 3, "title": "Order your squadron", "text": "Pick the Vega Household Squadron in the list on the right, click a world on the map, then press Send.",
+      { "id": "fleet", "term": 3, "title": "Order your squadron", "text": "Pick your house's squadron in the list on the right, then click a world on the map: the fleet's bar shows the way there and what is known to wait. It sails when you press Send it.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"], "needs": "fleet" },
-      { "id": "map", "term": 3, "title": "Find your world on the map", "text": "Click your world in the list on the right, or any star on the map: its card says who holds it and what it makes.",
+      { "id": "map", "term": 3, "title": "Find your world on the map", "text": "Click any star on the map, or a world under Holdings in the list on the right. Its window opens at the left: who holds it, its citizens and loyalty, and what could be built there.",
         "done": "seen:map", "show": "galaxy", "ring": ["holdings"], "needs": "!fleet" },
-      { "id": "military", "term": 3, "title": "Open Military", "text": "Your fleets, the wars of the Reach and the navies of the other houses.",
+      { "id": "military", "term": 3, "title": "Open Military", "text": "Your fleets, the wars of the Reach, the navies of the other houses and, under Beyond, the nations past the rim.",
         "done": "seen:military", "show": "", "ring": ["rail:military"] },
-      { "id": "ledger", "term": 4, "title": "Read the House ledger", "text": "Every line of what the house takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "term": 4, "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what your house takes in and pays out, and what the treasury will hold at the year's end. It is the lecture on coin, with your own figures in it.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "buy", "term": 4, "title": "Buy on the Exchange", "text": "Pick a good, set how many, and press Buy. War and scarcity move the prices, so buy before you need to.",
+      { "id": "buy", "term": 4, "title": "Buy on the Exchange", "text": "Pick a good, set how many, and press Buy. War and scarcity move the prices, and a large order moves them against you, so buy before you need to.",
         "done": "did:buy", "show": "exchange:goods", "ring": ["rail:exchange", "goods"] }
     ],
     "the_institute": [
-      { "id": "report", "term": 1, "title": "Answer a report", "text": "As at the Institute, reports wait for you: in the list on the right and in your Office. Open one and choose.",
+      { "id": "report", "term": 1, "title": "Answer a report", "text": "Reports still come as they did at the Institute, now to the list on the right and to your Office. Open one, read what each answer costs and gives, and choose.",
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
-      { "id": "you", "term": 1, "title": "Open the You window", "text": "Your rank in the service you passed into, your skills, and your ambition.",
+      { "id": "you", "term": 1, "title": "Open the You window", "text": "Your rank in the service you passed into, your skills, and your ambition. Every rung of a service opens doors: a Commander, for one, may lead from the flag.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },
-      { "id": "vote", "term": 2, "title": "Declare your vote", "text": "Even under the throne the Senate votes. Open it and vote for or against a motion.",
+      { "id": "vote", "term": 2, "title": "Declare your vote", "text": "Even under the throne the Senate votes. Open it and vote for or against a motion; what it carries goes to the Emperor to confirm or strike.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] },
-      { "id": "laws", "term": 2, "title": "Open the Laws", "text": "The Emperor's edict, the laws of your house, and the six estates that judge them.",
+      { "id": "laws", "term": 2, "title": "Open the Laws", "text": "The Imperial Edict, the laws of your house, and the six estates that judge them. The Edict sets the throne's temper toward the houses, from clemency to proscriptions.",
         "done": "seen:laws", "show": "", "ring": ["rail:laws"] },
-      { "id": "fleet", "term": 3, "title": "Order your fleet", "text": "Pick your fleet in the list on the right, click a world on the map, then press Send.",
+      { "id": "fleet", "term": 3, "title": "Order your fleet", "text": "Pick your fleet in the list on the right, then click a world on the map: the fleet's bar shows the way there and what is known to wait. It sails when you press Send it.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"], "needs": "fleet" },
-      { "id": "map", "term": 3, "title": "Find your world on the map", "text": "Click Lesser Marrow in the list on the right, or any star on the map: its card says who holds it and what it makes.",
+      { "id": "map", "term": 3, "title": "Find your world on the map", "text": "Click any star on the map, or a world under Holdings in the list on the right. Its window opens at the left: who holds it, its citizens and loyalty, and what could be built there.",
         "done": "seen:map", "show": "galaxy", "ring": ["holdings"], "needs": "!fleet" },
-      { "id": "military", "term": 3, "title": "Open Military", "text": "The Imperial Navy, the wars of the Reach and the fleets of the great houses.",
+      { "id": "military", "term": 3, "title": "Open Military", "text": "The Imperial Navy, the wars of the Reach, the fleets of the great houses and, under Beyond, the nations past the rim.",
         "done": "seen:military", "show": "", "ring": ["rail:military"] },
-      { "id": "ledger", "term": 4, "title": "Read the House ledger", "text": "Every line of what House Thorne takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "term": 4, "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what your house takes in and pays out, and what the treasury will hold at the year's end. It is the lecture on coin, with your own figures in it.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "buy", "term": 4, "title": "Buy on the Exchange", "text": "Pick a good, set how many, and press Buy. War and scarcity move the prices, so buy before you need to.",
+      { "id": "buy", "term": 4, "title": "Buy on the Exchange", "text": "Pick a good, set how many, and press Buy. War and scarcity move the prices, and a large order moves them against you, so buy before you need to.",
         "done": "did:buy", "show": "exchange:goods", "ring": ["rail:exchange", "goods"] }
     ],
     "custom": [
@@ -144,56 +144,56 @@
         "done": "report", "show": "office", "ring": ["report", "rail:office"] },
       { "id": "you", "title": "Open the You window", "text": "Your traits, your career and your ambition: what you are after in this life.",
         "done": "seen:character", "show": "", "ring": ["rail:character"] },
-      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on one of your worlds: it says what can be begun now and what each costs.",
+      { "id": "build", "title": "Begin a building", "text": "Open House and press Build on one of your worlds: it lists what can be begun now and what each costs.",
         "done": "did:build", "show": "house:estate", "ring": ["rail:house", "build"], "needs": "world" },
-      { "id": "coin", "title": "Put your coin to work", "text": "You hold no world. On the Exchange, buy goods or a share in a company, or found a venture.",
+      { "id": "coin", "title": "Put your coin to work", "text": "You hold no world, so the house lives on what its money earns. On the Exchange, buy goods or a share in a company, or found a venture.",
         "done": "did:buy|did:venture", "show": "exchange:goods", "ring": ["rail:exchange", "goods"], "needs": "!world" },
-      { "id": "fleet", "title": "Order your fleet", "text": "Pick your fleet in the list on the right, click a world on the map, then press Send.",
+      { "id": "fleet", "title": "Order your fleet", "text": "Pick your fleet in the list on the right, then click a world on the map: the fleet's bar shows the way there and what is known to wait. It sails when you press Send it.",
         "done": "did:fleet", "show": "fleet", "ring": ["order", "fleet"], "needs": "fleet" },
-      { "id": "ledger", "title": "Read the House ledger", "text": "Every line of what the house takes in and pays out, and where the treasury will stand when the year ends.",
+      { "id": "ledger", "title": "Read the House ledger", "text": "Open House and its Ledger: every line of what the house takes in and pays out, and what the treasury will hold at the year's end.",
         "done": "seen:house:ledger", "show": "house", "ring": ["tab:ledger", "rail:house", "top:treasury"] },
-      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. Left alone, your house votes as it leans.",
+      { "id": "vote", "title": "Declare your vote", "text": "Open the Senate and vote for or against a motion. Left alone, your house is counted as it leans.",
         "done": "did:vote", "show": "senate:chamber", "ring": ["rail:senate", "vote"] }
     ]
   },
   "lectures": {
     "the_senate": {
-      "summary": "The houses govern the Reach through the Senate, and each votes by its weight: its influence in the chamber, its rank and any office it holds. A motion waits a year on the docket while the houses are lobbied, and is voted at the end of the next. Four parties sit in the chamber, and every tenth year they elect two consuls, each with a veto.",
-      "imperium": "One house holds the throne, and with it every office of the Reach: the consulships have ended, no consul is elected, and no election is held. The Senate still sits and votes by weight, and a motion still waits a year on the docket before it is voted. The parties remain as habits of voting, and the Emperor's own edict sets the throne's temper toward the houses."
+      "summary": "The houses govern the Reach through the Senate, and each votes by its weight: its influence in the chamber, its rank and any office it holds. A motion sits a year on the docket while the houses are lobbied, and is voted at the end of the next. Four parties sit in the chamber, and every tenth year they elect two consuls, each with a veto.",
+      "imperium": "One house holds the throne, and with it every office of the Reach: the consulships ended with the Republic, no consul is elected, and no election is held. The Senate still sits and votes by weight, and a motion still waits a year on the docket, but what it carries goes to the throne to confirm or strike. The parties remain as habits of voting, and the Imperial Edict sets the throne's temper toward the houses."
     },
     "houses_and_rank": {
-      "summary": "A house climbs a ladder of rank that outlives everyone in it, from Citizen to First Citizen; a person climbs a career in one of three services, which starts again with every generation. Legitimacy says how much rank a house can carry, and holding more than it supports breeds trouble every year. Rise too fast and the other houses join against you.",
-      "imperium": "A house climbs a ladder of noble titles, from Knight to Archduke and the throne; a person climbs a career in one of three services, which starts again with every generation. Legitimacy says how much title a house can carry, and holding more than it supports breeds trouble every year. Rise too fast and the houses, then the throne itself, take notice."
+      "summary": "A house has a rank that outlives everyone in it, from Citizen to First Citizen; a person has a career in one of three services, which starts again with every generation. Legitimacy says how much rank a house can carry, and a rank above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you.",
+      "imperium": "A house has a noble title that outlives everyone in it, from Knight to Archduke and the throne itself; a person has a career in one of three services, which starts again with every generation. Legitimacy says how much title a house can carry, and a title above it breeds instability every year until the house's standing catches up. Rise too fast and the other houses form a coalition against you; past that, the throne asks whose strength yours is."
     },
     "estates_and_law": {
-      "summary": "Six estates, from the Commons to the Frontier, judge your house by the laws it sets, on a scale from 0 to 100. A loyal estate pays you; a hostile one costs you and stirs up your worlds. Changing a law costs influence, and an estate hostile across the Reach takes its case to the Senate."
+      "summary": "Six estates, from the Commons to the Frontier, judge your house by the laws it sets, each on a scale from 0 to 100. A loyal estate pays you a bonus; a hostile one costs you, and its people make trouble on your worlds. Changing a law costs influence, and an estate hostile in an eighth of the houses of the Reach takes its case to the Senate."
     },
     "coin": {
-      "summary": "A house lives on credits, materials, manpower and influence, from the worlds it holds and the ventures it owns. Helium-3 fuels the fleet, rare earths build the heavy hulls and isotopes arm them, and not every world has them. The House window's ledger shows every line of what comes in and goes out."
+      "summary": "A house lives on credits, materials, manpower and influence, from the worlds it holds and the ventures it owns. Helium-3 fuels the fleets, rare earths build the heavy hulls and isotopes arm battleships and torpedoes, and not every world has the deposits. The ledger in the House window shows every line of what comes in and goes out."
     },
     "fleets": {
-      "summary": "A fleet's power is its hulls, weighed by their class, readiness, the admiral, veterancy and your orders: its stance, where you command from, its supply and its crews' loyalty. The line beats the press, the press beats the skirmish, and the skirmish beats the line. Fleets cross the map two or three lanes a year, one into hostile space; everything else about them is in the Military window."
+      "summary": "A fleet's power is its hulls, weighed by their class, readiness, the admiral and veterancy, and by four things you answer for: its stance, where you command from, its supply and its crews' loyalty. The line beats the press, the press beats the skirmish, and the skirmish beats the line. A lane takes a fleet a month or six weeks, and four months where an enemy fleet lies or the region is lawless; everything else is in the Military window."
     },
     "beyond_the_reach": {
-      "summary": "The Reach is three rings: a rich and loyal core, a middle that leans either way, and a poor, lawless rim where raiders gather and worlds break away. Five nations lie beyond the rim, and the Senate makes war on them by vote. A house may send a fleet abroad for plunder, and a general who wins abroad comes home with a name."
+      "summary": "The Reach is three rings: a rich and loyal core, a middle that leans either way, and a poor, lawless rim where raiders gather and worlds break away. Five nations lie beyond the rim, each with worlds and fleets on the map, and the Senate makes war on them by vote, or a house on its own account. A general who wins abroad comes home with a name, and a name is a kind of power."
     },
     "the_turn": {
-      "summary": "Once you pass out, a turn is a year: reports come to your Office, you answer what you can afford, act in any window, and end the year. Influence, treasury actions and agents refill a little each year and hold 6 at most. The list on the right shows what waits for you."
+      "summary": "Once you pass out, each turn is a year: reports come to your Office, you answer what you can afford, act in any window, and end the year. Influence, treasury actions and agents pay for most of what you do, and each refills a little every year and can hold 6 at most. The list on the right shows what still waits on you."
     },
     "the_exchange": {
-      "summary": "Everything a house makes or burns has a price on the Exchange, and war and scarcity move it. A venture is a business the house owns, worth about 6 years of what it earns, and it can be listed as a company of 100 shares. Whoever holds more than half the shares directs the company."
+      "summary": "Everything a house makes or burns has a price on the Exchange, and war and scarcity move it, so buy before you need to. A venture is a business the house owns, worth about 6 years of what it earns, and it can be listed as a company of 100 shares. Whoever holds more than half the shares directs the company, whoever founded it."
     },
     "the_dynasty": {
-      "summary": "You are one life in a house that outlives you: when you die you play your heir, who keeps what the house holds and starts a career from the first rung. Marriage brings allies, claims and children, and kin with ambition and no prospects are a danger. The cadets of your year are the heads you will sit beside in the Senate for the rest of your life."
+      "summary": "“You are one life,” the lecturer says. When you die you play your heir, who keeps all the house holds and starts a career from the first rung; marriage brings allies, claims and children, and kin with ambition and no prospects are a danger. The cadets of your year are the houses you will sit beside in the Senate for the rest of your life."
     }
   },
   "tips": {
-    "banner": "A Standard that loses its banner costs each of its cadets 2 standing. Answers that win your Standard strength keep its banner up.",
-    "marks": "Read what you already know: a subject gives 3 marks and 1 more for each point of its skill you have, up to 3 more. {subject} would give you {marks}.",
-    "standing": "Standing counts twice in the order of merit. Bold answers before the instructors raise it; careless ones lower it.",
-    "first": "Hold the lead: the other cadets gained {low} to {high} marks each this term, so a lead melts unless your standing keeps rising.",
-    "rising": "You are climbing. Keep earning standing: each point of it is worth 2 marks, and the other cadets gain {low} to {high} a term.",
+    "banner": "A lost banner costs you 2 standing. After the second and third terms the weakest Standard loses its banner, so choose answers that win your Standard strength.",
+    "marks": "Read what you already know. A subject gives 3 marks, 1 more for each point you have in its skill up to 3 more, and 1 more again if you are Brilliant: {subject} would give you {marks}.",
+    "standing": "Standing counts twice in the order of merit: each point of it is worth 2 marks on your score. Bold answers before the instructors raise it; careless ones lower it.",
+    "first": "You lead the year. The other cadets gained {low} to {high} marks each this term, so a lead shrinks unless your standing keeps rising.",
+    "rising": "You are climbing the order of merit. Keep earning standing: each point of it is worth 2 marks, and the other cadets gained {low} to {high} marks each this term.",
     "pace": "The other cadets gained {low} to {high} marks each this term. To climb past them, earn standing: each point of it is worth 2 marks.",
-    "last": "The top third of the year pass out with honours, and the first of the year lifts the house's legitimacy by 3."
+    "last": "The top third of the year pass out with honours, and the first of the year also lifts the house's legitimacy by 3."
   }
 }
