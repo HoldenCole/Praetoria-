@@ -53,7 +53,7 @@ public static class Epilogue
         if (crises > 0) lines.Add($"The Reach's weather was never still: {Plural(crises, "crisis")} broke over it.");
 
         lines.Add("");
-        if (w.HasFlag(ThroneSystem.SeizedFlag)) lines.Add($"In the end {name} took the throne itself, by force, and ruled a powder keg: Emperor in name, and in the Reach's memory a usurper until the generations forget.");
+        if (w.HasFlag(ThroneSystem.SeizedFlag)) lines.Add($"In the end {name} took the throne itself, by force, and ruled a powder keg: crowned in law, and in the Reach's memory a usurper until the generations forget.");
         else if (w.HasFlag(ThroneSystem.ProclaimedFlag)) lines.Add($"In the end {name} proclaimed the Imperium and the houses knelt, some gladly, some not, and an age that had no name was given one.");
         else if (w.IsDynastyDead) lines.Add($"And then there was no one left to carry the name. {name} ends here, in the {Ordinal(w.Turn)} year. What it built passes to others; what it was, this chronicle keeps.");
         else if (w.HasFlag(DynastySystem.DynastyAdoptedFlag)) lines.Add($"The blood of the old house failed, and a sworn house took up its banner. The name goes on; the family does not.");

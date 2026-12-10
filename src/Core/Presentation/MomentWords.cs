@@ -321,6 +321,42 @@ public static class MomentWords
             "The chamber has spoken, at length.",
             "The canvassers are paid off at the door, and go on to the next house.",
         },
+        [YearMoments.OfAge] = new[]
+        {
+            "The tailor is sent for, and the old coats go to a younger cousin.",
+            "There is a place at the long table now, and it is no longer at the far end.",
+            "The steward begins to address the letters to a new name.",
+            "The tutors are paid off. The lessons from here on are set by the Reach.",
+            "Somewhere in the Reach, another house is already thinking about a match.",
+            "Nobody is asked whether they are ready. Nobody ever was.",
+        },
+        [YearMoments.Friend] = new[]
+        {
+            "A letter of condolence goes to another house. It takes three drafts.",
+            "There was one door in the Reach that opened without a reason. It is shut now.",
+            "The last letter between you is still on the desk, unanswered.",
+            "The other house will mourn in its own way. Yours waits to be told how.",
+            "Friendships across two houses are rare in the Reach. This one is over.",
+            "Your own household hardly knew the face. You notice that, tonight.",
+        },
+        [YearMoments.RankLost] = new[]
+        {
+            "The clerks of the Senate move the house's name down the roll.",
+            "The old rank is struck through in the register, neatly, as clerks do.",
+            "Invitations that came by courier now come with the ordinary post.",
+            "Nobody mentions it at dinner. Everybody mentions it everywhere else.",
+            "The rank went in a year. Getting it back will take longer.",
+            "The house's neighbours are very kind about it, which is worse.",
+        },
+        [YearMoments.Suit] = new[]
+        {
+            "The advocates are sent for, and arrive already knowing what it will cost.",
+            "A summons is one sheet of paper. It weighs more than it looks.",
+            "The other side has already taken the better rooms near the court.",
+            "Until the judgment, every letter the house writes may be read out in court.",
+            "The house's clerks begin to look for papers nobody thought would matter.",
+            "Nobody in the Reach goes to law for the money alone.",
+        },
         [YearMoments.Verdict] = new[]
         {
             "The praetor rises, and the court empties into the street.",
@@ -356,12 +392,8 @@ public static class MomentWords
     /// <summary>The kinds told like another, for their closing line.</summary>
     private static string PoolOf(string kind) => kind switch
     {
-        YearMoments.Friend => YearMoments.Death,
         YearMoments.SeatLost => YearMoments.WorldLost,
-        YearMoments.RankLost => YearMoments.WarLost,
         YearMoments.Battle or YearMoments.Siege => YearMoments.War,
-        YearMoments.Suit => YearMoments.Verdict,
-        YearMoments.OfAge => YearMoments.Birth,
         _ => kind,
     };
 
