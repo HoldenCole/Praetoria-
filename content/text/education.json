@@ -3,51 +3,51 @@
     {
       "id": "not_made_for_it",
       "title": "Not Made for It",
-      "body": "{child.name}'s tutor has asked for a word. The child is not stupid and not idle, the tutor says carefully, but the course you set is not where {child.first}'s mind goes. Every lesson is a hill. {child.first} has started to dread the schoolroom, and to look at you as the reason for it.",
+      "body": "{child.name}'s tutor has asked for a word, and stands in your study turning a slate over in both hands. “The child is not slow,” the tutor says carefully. “Nor idle. But the course you set is not where {child.first}'s mind goes. Every lesson is a hill. Yesterday {child.he} hid in the stables until supper rather than come to the schoolroom.” The slate is covered in sums, half of them crossed out by a small, furious hand. “And {child.he} has started to say it is your doing.”",
       "choices": {
-        "let_them_follow_their_bent": "Let {child.him} follow {child.his} own bent.",
-        "they_will_learn_it": "{child.He} will learn it all the same.",
-        "find_a_better_teacher": "Find a better teacher."
+        "let_them_follow_their_bent": "Let {child.first} put the books away and follow {child.his} own bent.",
+        "they_will_learn_it": "“{child.He} will learn it all the same.” Send {child.him} back to the schoolroom.",
+        "find_a_better_teacher": "Dismiss the tutor, and pay for one who can make the subject live."
       }
     },
     {
       "id": "far_ahead_of_their_years",
       "title": "Far Ahead of {child.His} Years",
-      "body": "The tutor has run out of things to teach {child.name}. It is said without pride, almost with alarm: the child is doing work that grown students stumble over, and asking for more. People will hear of it. What matters is what you make of it first.",
+      "body": "The tutor brings you a sheaf of {child.name}'s work and lays it on the desk as if it might go off. “I have nothing left to teach {child.him},” the tutor says. “I mean that exactly. This is work I set students twice {child.his} age, and {child.he} did it before breakfast and asked for more.” The hand is a child's, round and blotted. The working is not. People will hear of this soon enough. The tutor is waiting to hear what you mean to make of it first.",
       "choices": {
-        "let_them_be_a_child": "Let {child.him} be a child a while longer.",
-        "give_them_the_best": "Give {child.him} the best teacher there is.",
-        "let_it_be_known": "Let it be known."
+        "let_them_be_a_child": "Tell the tutor to ease off. {child.first} has a whole life to be remarkable in.",
+        "give_them_the_best": "Send for the best teacher that money can bring to the house.",
+        "let_it_be_known": "Let it be known, and have {child.first} show the guests what {child.he} can do."
       }
     },
     {
       "id": "the_work_of_years",
       "title": "The Work of Years",
-      "body": "It does not arrive as a moment. You simply notice, in the middle of an ordinary day's business, that something which used to be hard is no longer hard, and that people have begun to defer to you on it without being asked. Years went into that.",
+      "body": "It does not come as a moment. A clerk brings you a question in the middle of an ordinary morning, and you answer it before the clerk has finished asking. The answer goes down in the clerk's book unchecked, the way people once wrote down what your teachers said. “Thank you,” the clerk says. “Nobody else could have told me that.” It was hard once, this thing. You cannot now remember when it stopped being hard. Years went into it, and nobody marked the day.",
       "choices": {
-        "pass_it_on": "Begin to pass it on.",
-        "keep_at_it": "Keep at it.",
-        "allow_yourself_the_evening": "Allow yourself the evening."
+        "pass_it_on": "Begin teaching it to whoever of the house will sit still for it.",
+        "keep_at_it": "Note it, and go back to work. There is further to go.",
+        "allow_yourself_the_evening": "Put the work down for one evening, and enjoy what you know."
       }
     },
     {
       "id": "their_study_is_their_own",
       "title": "{kin.His} Study Is {kin.His} Own",
-      "body": "You asked {kin.rel}, {kin.first}, to give {kin.his} time to something the house has need of, and {kin.he} said no: that what a grown person studies is their own affair, and that {kin.he} had not asked the head of the house what the head read in the evenings.",
+      "body": "You asked {kin.rel}, {kin.first}, to give {kin.his} time to something the house has need of. {kin.He} has come to give you the answer in person, which is a courtesy, and the answer is no. “What I study is my own affair,” {kin.he} says. “I'm grown, {self.first}. I never asked the head of the house what the head reads in the evenings.” There is a book under {kin.his} arm. It is not the one you suggested.",
       "choices": {
-        "let_it_be": "Let it be. {kin.He} is right.",
-        "say_what_the_house_needs": "Say what the house needs, and leave {kin.him} to think on it.",
-        "offer_to_pay_for_a_teacher": "Offer to pay for a teacher in what {kin.he} does study."
+        "let_it_be": "“You're right.” Let it drop, and say that you have.",
+        "say_what_the_house_needs": "Say once what the house will need of its people in ten years, and leave it.",
+        "offer_to_pay_for_a_teacher": "Ask what that book is, and offer to pay for a good teacher in it."
       }
     },
     {
       "id": "brought_on_by_one_of_the_house",
-      "title": "Brought On by One of the House",
-      "body": "{kin.Rel}, {kin.first}, has had a younger one of the house in hand for some years, and it has begun to show: the pupil can do this year what they could not do last. Nobody asked the head of the house for anything. The work was done in the evenings, by somebody who had {kin.his} own work in the day.",
+      "title": "The Teacher in the House",
+      "body": "At supper a younger one of the house answers a question about the lanes that would have stumped half the grown people at the table, and then, flushed, explains the answer as well. Everyone turns to {kin.rel}, {kin.first}, who looks at {kin.his} plate. “{kin.He} made me do it over until I could,” the pupil says. “Every evening, for years.” Nobody asked the head of the house for any of it. The work was done after {kin.first}'s own day's work was over.",
       "choices": {
-        "thank_them_before_the_house": "Thank {kin.him} before the house.",
-        "a_purse_for_their_trouble": "Send {kin.him} a purse for {kin.his} trouble.",
-        "take_it_as_their_duty": "Take it as {kin.his} duty to the house."
+        "thank_them_before_the_house": "Thank {kin.first} at table, by name, before the whole house.",
+        "a_purse_for_their_trouble": "Send {kin.first} a purse, with a line saying what it is for.",
+        "take_it_as_their_duty": "Say nothing. It is no more than one of the house owes the house."
       }
     }
   ]

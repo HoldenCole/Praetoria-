@@ -3,59 +3,59 @@
     {
       "id": "the_year_sends_for_its_first",
       "title": "The Year Sends for Its First",
-      "body": "A letter from the instructors, in the hand that used to mark your papers. A new year has mustered. They would like the cadets to hear from someone whose name is on the wall, and yours is the name they thought of.",
+      "body": "A letter from your old school, in the same cramped hand that used to cover your papers in red ink. “A new year has mustered,” it says. “Sixteen or near it, every one of them, and sure of everything. We should like them to hear from someone whose name is on the wall, and yours was the name we thought of. Come and stand where the instructors stand for an hour, and tell them what the place was. Or write, if you cannot.” Under the signature, smaller: “They will not listen. Come anyway.”",
       "choices": {
-        "go_and_speak": "Go back, and speak to them.",
-        "send_a_letter": "Send something to be read at muster.",
-        "decline": "Decline. That was a long time ago."
+        "go_and_speak": "Go back, stand where the instructors stood, and tell them what it was.",
+        "send_a_letter": "Send a letter to be read out at muster, and stay where you are.",
+        "decline": "Write back that it was all a long time ago, and decline."
       }
     },
     {
       "id": "the_banner_you_took",
       "title": "The Banner You Took",
-      "body": "{fallen.name} of {fallen.house} is across the room. You were cadets together, and it was your Standard that took {fallen.hers}: {fallen.he} finished the year serving under your colours. {fallen.He} has risen since, and has not forgotten, and is watching to see whether you have.",
+      "body": "At a reception in the capital, {fallen.name} of {fallen.house} is across the room with a glass {fallen.he} has not touched. You were cadets together. It was your Standard that took {fallen.hers}, and {fallen.he} finished the year serving under your colours. {fallen.He} has risen a long way since. A guest at your elbow follows your look. “Wasn't that the one whose banner you brought down?” the guest asks, not quietly. {fallen.first} has heard, and is watching to see what you say.",
       "choices": {
-        "offer_a_hand": "Say, before others, that it was a banner well kept.",
-        "remind_them": "Let the room remember whose Standard took whose.",
-        "say_nothing": "Say nothing of it."
+        "offer_a_hand": "Say, loud enough to carry, that it was a banner well kept and hard to take.",
+        "remind_them": "“It was.” Let the room remember whose Standard took whose.",
+        "say_nothing": "Say nothing of it, and talk about something else."
       }
     },
     {
       "id": "the_ranks_that_won",
       "title": "The Ranks That Won",
-      "body": "{comrade.name} of {comrade.house} stood with you when the last banner was held. This year has gone badly for {comrade.him}, and {comrade.he} has come to see you without quite saying why.",
+      "body": "{comrade.name} of {comrade.house} stood beside you on the wall when the last banner was held. This year has gone badly for {comrade.him}, and the coat {comrade.he} is wearing was a good one some years ago. {comrade.He} sits in your study and talks about the Institute for an hour without coming to the point. “I was passing,” {comrade.he} says at last, which is not true. “I thought I'd see how you did.” {comrade.He} has not asked for anything. {comrade.He} is waiting to see whether {comrade.he} has to.",
       "choices": {
-        "stand_by_them": "Give what is needed, and do not make {comrade.him} ask.",
-        "call_on_them": "Remind {comrade.him} who stood beside whom. You need something too.",
-        "let_the_year_lie": "The Institute was a long time ago."
+        "stand_by_them": "Give {comrade.first} what is needed, and do not make {comrade.him} ask for it.",
+        "call_on_them": "Remind {comrade.first} who stood beside whom, and ask for something in return.",
+        "let_the_year_lie": "Talk about the Institute for another hour, and offer nothing."
       }
     },
     {
       "id": "second_of_the_year",
       "title": "Second of the Year",
-      "body": "The board put you first and {second.name} of {second.house} second, by a margin nobody could afterwards explain. {second.first} has spent the years since proving the board wrong, and is now somewhere it matters what you say about {second.him}.",
+      "body": "The order of merit put you first of your year and {second.name} of {second.house} second, by a margin nobody could afterwards explain. {second.first} has spent every year since proving the board wrong, and has come a long way doing it. Tonight you are at the same table, and your host, who knows the story, leans across. “Tell us honestly,” the host says, smiling. “Was it close?” {second.first} puts down {second.his} fork to hear the answer.",
       "choices": {
-        "give_them_their_due": "Say it could as well have been {second.him}.",
-        "stay_first": "Make sure the measure still comes out your way."
+        "give_them_their_due": "“The board could as well have put {second.first} first.” Say it plainly.",
+        "stay_first": "“It was not close.” Make sure the measure still comes out your way."
       }
     },
     {
       "id": "the_captain_calls_the_year",
       "title": "The Captain Calls the Year",
-      "body": "{captain.name} of {captain.house} held the last banner at the Institute, and has never stopped being the year's captain. Word has gone round to everyone who was a cadet with {captain.him}: {captain.first} wants the year behind {captain.him} in a matter, and expects to have it.",
+      "body": "{captain.name} of {captain.house} held the last banner at the Institute, and has never quite stopped being the year's captain. A letter has gone round to everyone who was a cadet with {captain.him}, in the same hand that used to post the watch lists. “I have a matter before the houses this year,” {captain.first} writes, “and I shall want the year behind me, as it was on the wall. I know I can count on you.” It is not phrased as a question.",
       "choices": {
-        "answer": "Answer. The year is the year.",
-        "refuse": "Refuse. The Institute ended when you passed out of it."
+        "answer": "Write back that {captain.first} has your support. The year is the year.",
+        "refuse": "Write back that the Institute ended on the day you passed out of it."
       }
     },
     {
       "id": "where_you_passed_out",
       "title": "Where You Passed Out",
-      "body": "{senior.name} of {senior.house} has looked up your place in the order of merit. It was not a good one, and {senior.he} has found a way to mention it.",
+      "body": "{senior.name} of {senior.house} outranks you, and has taken the trouble to look up where you passed out in your year. It was near the bottom. {senior.He} mentions it at a crowded table, pleasantly, the way one mentions the weather. “I had the order of merit sent over,” {senior.he} says. “I like to know what I'm working with. Don't let it trouble you. I'm sure the board had a poor year.” Somebody further down the table laughs, and then stops.",
       "choices": {
-        "prove_them_wrong": "Spend the year making the figure look like a mistake.",
-        "laugh": "Agree that the board had a poor year.",
-        "resent_it": "Remember who brought it up."
+        "prove_them_wrong": "Spend the year making that place look like a clerk's mistake.",
+        "laugh": "Laugh, and agree that the board had a very poor year.",
+        "resent_it": "Smile, say nothing, and remember exactly who brought it up."
       }
     }
   ]

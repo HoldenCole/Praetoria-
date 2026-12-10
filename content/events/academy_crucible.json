@@ -169,7 +169,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} offered {rival.name} a hand instead of an answer. A rival who outranks you is also a ladder. {rival.first} took it, wary."
+              "text": "{self.name} offered {rival.name} a hand instead of an answer, and the warm bed with it. A rival who outranks a cadet is also a ladder. {rival.first} took the hand, wary."
             }
           ]
         },
@@ -188,7 +188,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it pass. The cohort marked it. Some wounds you carry because the bill, paid now, costs more."
+              "text": "{self.name} let it pass. The cohort marked it, and so did {self.he}."
             }
           ]
         }
@@ -648,7 +648,7 @@
             },
             {
               "type": "log",
-              "text": "When the trial came, {self.name} sent {comrade.name} into the worst of it: the debt, called. {comrade.first} survived, and came back changed toward {self.him}, and {self.first} was changed as well. The crucible names what you are: Ruthless."
+              "text": "When the trial came, {self.name} sent {comrade.name} through first, under the guns: the debt, called. {comrade.first} survived, and came back changed towards {self.him}, and {self.first} was changed as well. The Institute had named {self.him}: Ruthless."
             }
           ]
         },
@@ -681,7 +681,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took {comrade.name}'s place in the trial and the wounds that came with it. The debt was never called; it was forgiven. The crucible names what you are: Honourable."
+              "text": "{self.name} went through first in {comrade.name}'s place and took the wounds that came with it. The debt was never called; it was forgiven. The Institute had named {self.him}: Honourable."
             }
           ]
         },
@@ -708,7 +708,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went in beside {comrade.name}, shoulder to shoulder, and let the debt dissolve into the smoke. They came out together. The crucible names what you are: Loyal."
+              "text": "{self.name} went through beside {comrade.name}, shoulder to shoulder, and the debt went up in the smoke. They came out together. The Institute had named {self.him}: Loyal."
             }
           ]
         }
@@ -820,7 +820,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} declined the great {mentor.name}'s shadow. To rise on no one's favour is slower, and lonelier, and entirely your own. The cohort respected it. {mentor.first} did not forget it."
+              "text": "{self.name} kept out of {mentor.name}'s rooms and rose on nobody's favour. It was slower, and lonelier. The cohort respected it. {mentor.first} did not forget it."
             }
           ]
         }
@@ -955,7 +955,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent {junior.name} back to find {junior.his} own feet. Not cruelty, a kindness shaped like a refusal. A banner you are carried to is not yours."
+              "text": "{self.name} sent {junior.name} back, kindly, to find {junior.his} own feet. A banner one is carried to is not one's own."
             }
           ]
         }
@@ -1016,7 +1016,7 @@
             },
             {
               "type": "log",
-              "text": "The final trial, the whole cohort watching. {self.name} beat {best.name} of {best.house} fairly, and {best.first}, outdone, saluted. The best enemies are the ones who know your worth. {self.first} graduated first."
+              "text": "The final trial, the whole cohort watching. {self.name} beat {best.name} of {best.house} fairly, and {best.first}, outdone, saluted. {self.first} graduated first."
             }
           ]
         },
@@ -1252,7 +1252,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said nothing and did nothing, and let the wound sit. {rival.name}, emboldened, will go further. Some quarrels you starve; this one, {self.first} chose to feed."
+              "text": "{self.name} said nothing and did nothing, and let the wound sit. {rival.name}, emboldened, will go further. Some quarrels are starved; this one, {self.first} let feed."
             }
           ]
         }
@@ -1320,7 +1320,7 @@
             },
             {
               "type": "log",
-              "text": "{rival.name} of {rival.house} came back smaller than before, the shame still on {rival.him}. {self.name} offered, quietly and with no audience, a way to stand up straight again. A rival you humble can be ruined, or rebuilt into the most grateful ally you own. {self.first} chose to rebuild."
+              "text": "{rival.name} of {rival.house} came back smaller than before, the shame still on {rival.him}. {self.name} offered, quietly and with no audience, a way to stand up straight again. A humbled rival can be ruined, or rebuilt into the most grateful of allies. {self.first} chose to rebuild."
             }
           ]
         },
@@ -1444,7 +1444,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} came to the infirmary where {rival.name} of {rival.house} lay mending, and brought no triumph, only an arm, and an end to it. The rival you beat fairly and then forgave is the one who will hold the line beside you when it matters. Steel made the wound; this healed something older."
+              "text": "{self.name} came to the infirmary where {rival.name} of {rival.house} lay mending, and brought no triumph, only a hand, and an end to it. A rival beaten fairly and then forgiven is the one who will hold the line beside {self.him} when it matters."
             }
           ]
         },
@@ -1568,7 +1568,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} paid {proctor.name} of {proctor.house} what the rank was quietly worth, and the marks came back exactly as needed. A rung climbed in the dark is still a rung, and the proctor who sold it remembers the price, and that you were willing to pay it."
+              "text": "{self.name} paid {proctor.name} of {proctor.house} what the rank was quietly worth, and the marks came back exactly as needed. A rung climbed in the dark is still a rung, and the proctor who sold it remembers the price, and that {self.first} was willing to pay it."
             }
           ]
         },
@@ -1653,7 +1653,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} wrote home plainly, the rivals, the cold nights, the slow climb. To set the truth down is to be, for a moment, a child writing to a house that existed before you and will outlast you. The reply, when it comes, will weigh more than any drill."
+              "text": "{self.name} wrote home plainly: the rivals, the cold nights, the slow climb. The reply, when it came, weighed more than any drill."
             }
           ]
         },
@@ -1817,7 +1817,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did neither, only watched, and waited, and slept lighter. {enemy.name}'s hatred is a fact of the world now, carried out the academy gates into whatever comes next. Some debts you do not settle. You only live alongside them, eyes open."
+              "text": "{self.name} did neither, only watched, and waited, and slept lighter. {enemy.name}'s hatred went out of the Institute's gates with them both, into whatever came next. Some debts are not settled, only lived alongside."
             }
           ]
         }

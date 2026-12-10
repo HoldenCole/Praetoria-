@@ -232,7 +232,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} came to the rival keep under a white cloth and offered {enemy.name} of {enemy.house} a bargain: your banner stays up if your spears march with mine. It held, for as long as it suited both."
+              "text": "{self.name} came to the rival keep under a white cloth and offered {enemy.name} of {enemy.house} a bargain: “Your banner stays up if your spears march with mine.” It held, for as long as it suited both."
             }
           ]
         }

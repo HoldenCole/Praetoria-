@@ -3,181 +3,181 @@
     {
       "id": "first_formation",
       "title": "The First Morning",
-      "body": "Dawn over the academy, and a thousand young {era:cadets|nobles} arranged into something the instructors will spend years breaking and remaking. The cohort stands in the cold, breath fogging, every house's pride packed into one shivering line. They are watching each other already. This is where the rivals and friends of a lifetime are made, and it has not yet been five minutes.",
+      "body": "Snow on the yard of the Institute, and the whole year in one line before dawn, every cadet in a new coat that does not fit. The instructor walks the line slowly and stops at each face in turn. “By spring, half of you will be giving orders to the other half,” the instructor says. “I don't know which half yet. Neither do you. That is what this morning is for.” A few places down, someone's teeth are chattering loud enough to hear. Nobody looks round. Everybody is looking.",
       "choices": {
-        "stand_tall": "Stand the line without a flicker. Let them see nothing to exploit.",
-        "measure_them": "Say nothing. Watch everyone. Learn who breaks first."
+        "stand_tall": "Stand the line without a flicker, eyes front, until the instructor has passed.",
+        "measure_them": "Keep still and watch the others: who shivers, who fidgets, who looks away."
       }
     },
     {
       "id": "barracks_slight",
       "title": "Words in the Barracks",
-      "body": "The cohort falls quiet as {rival.name} of {rival.house} stops in your path. The words are perfectly courteous, a remark about your house, your rise, your right to stand among the old blood, and perfectly designed to wound, delivered with a smile the whole barracks can see. To answer is to begin something. To not answer is also to begin something. There is no version of this where nothing begins.",
+      "body": "The barracks go quiet when {rival.name} of {rival.house} steps into the aisle between the cots and stops at yours, smiling. “I asked the proctor who had the bed by the stove,” {rival.first} says, pleasantly, so the whole room can hear. “I was told {self.house}. I said, surely not. In my house we let the guests have the warm places.” {rival.He} waits. Nobody on any cot is pretending to sleep now. Answer and something begins; say nothing, and something begins all the same.",
       "choices": {
-        "humiliate": "Cut {rival.name} down so cleanly the whole cohort remembers it.",
-        "cold_courtesy": "Thank {rival.name} warmly. Let the silence do the cutting.",
-        "extend_hand": "Offer a hand. A rival who outranks you is also a ladder.",
-        "swallow_it": "Let it pass. Some bills cost less paid later, or more."
+        "humiliate": "Cut {rival.first} down with one line the barracks will repeat for a month.",
+        "cold_courtesy": "“How kind of you to think of my comfort.” Smile, and say no more.",
+        "extend_hand": "Offer {rival.first} the bed by the stove, and your hand with it. Rivals make good ladders.",
+        "swallow_it": "Let it pass, lie down, and listen to the room decide what that means."
       }
     },
     {
       "id": "the_reckoning",
       "title": "The Reckoning",
-      "body": "It has been coming since the barracks. {rival.name} of {rival.house} has nursed this quarrel like a coal, and now the cohort expects an ending, they always do. The thing about a feud in a place like this is that everyone is watching to see what you are made of, and the answer, whatever it is, will follow you out the gates and into every command you ever hold.",
+      "body": "It has been coming since the barracks. A cadet you barely know brings a message from {rival.name} of {rival.house} to your table in the mess, loud enough to carry. “The long hall, after the proctors' last round,” they say. “Edges, not blunts. And if you don't come, {rival.first} says {rival.he} will tell the year why.” Every spoon on the table has stopped. The proctors will not stop a fight in the long hall. At the Institute they only write down who won it, and how.",
       "choices": {
-        "duel": "Steel, under the lights, in front of everyone. End it the old way.",
-        "duel_just": "Best {rival.name}, then lower the blade where all can see. Mercy, witnessed.",
-        "ruin_quietly": "No blade. A word in the right ear. Let {rival.name} fall and never know your hand.",
-        "make_peace": "Go to {rival.name} alone, unarmed, and ask what the quarrel ever bought."
+        "duel": "Go to the long hall with edges, and leave {rival.first} on the floor.",
+        "duel_just": "Go, disarm {rival.first}, and lower your blade where the whole year can see.",
+        "ruin_quietly": "Stay in your bunk. Have a forged lapse slipped into {rival.first}'s record instead.",
+        "make_peace": "Find {rival.first} alone and unarmed, and ask what this has bought either of you."
       }
     },
     {
       "id": "night_watch_lapse",
       "title": "The Empty Post",
-      "body": "Third watch, the dead hours, and {comrade.name}'s post is empty. You find {comrade.him} dead asleep in the bunkroom: a punishable offence if the instructors catch it, and they will catch it. {comrade.He} is no one important yet. But no one is born important here; they are made it, by who stands where, on cold nights like this one.",
+      "body": "Third watch, the dead hours, and the post on the wall walk is empty where {comrade.name} should be standing. You find {comrade.him} in the guardroom, asleep sitting up, boots off, a heel of bread in {comrade.his} lap. “Five minutes,” {comrade.he} mumbles, when you say {comrade.his} name. “I'm on next.” {comrade.He} is on now. The duty proctor walks the wall at the turn of the watch with a lamp and a book, and writes down every empty post. That is in a quarter of an hour.",
       "choices": {
-        "cover_for_them": "Stand the watch twice. Say nothing. Let {comrade.him} wake owing you.",
-        "report_them": "Report the lapse. A line that bends once bends always.",
-        "wake_them": "Kick the cot until {comrade.he} stands. No record, no debt, no drama."
+        "cover_for_them": "Take {comrade.first}'s post yourself, stand both watches, and tell nobody.",
+        "report_them": "Wake the duty proctor and report the empty post. A watch is a watch.",
+        "wake_them": "Kick the bench until {comrade.first} is on {comrade.his} feet and out the door."
       }
     },
     {
       "id": "the_oath",
       "title": "The Old Words",
-      "body": "It is late and you and {comrade.name} are the last two awake, and the conversation has drifted to the place such conversations drift, to the question of who, in all of this, you can actually trust. {comrade.first} means it. You can hear that {comrade.he} means it. Blood you are given; this you choose. The old oath is not spoken lightly in this academy, because here, more than anywhere, people remember what was sworn.",
+      "body": "The barrack stove is down to red, and you and {comrade.name} are the last two awake. {comrade.He} has been quiet a long time. Then {comrade.he} takes out the little knife every cadet is issued and lays it on the blanket between you, handle towards you. “My mother told me nobody here would be my friend,” {comrade.first} says. “I'd like her to be wrong. The old words, if you'll say them. Blade, blood and name.” You can hear that {comrade.he} means every one of them. The knife waits.",
       "choices": {
-        "swear": "Swear the old oath. Blade, blood, and name.",
-        "swear_deep": "Swear it to the marrow, and mean every word past the point of safety.",
-        "decline_gently": "Clasp {comrade.his} arm. Name no oath. Keep your hands free."
+        "swear": "Take the knife, cut your palm, and say the old words with {comrade.first}.",
+        "swear_deep": "Cut deep, say every word slowly, and mean it past the point of safety.",
+        "decline_gently": "Hand back the knife and grip {comrade.his} arm: a friend, but no oath."
       }
     },
     {
       "id": "the_blooding",
       "title": "The Blooding",
-      "body": "The trial they do not warn you about: the one where the academy stops pretending to be a school. Live ordnance, real stakes, and a moment where the only way through puts someone in the fire, and {comrade.name}, who owes you for the watch you stood, is standing right where you'd send {comrade.him}. The crucible is about to name what you are. It always does. That is the point of it.",
+      "body": "The trial nobody warns you about. The range guns have been turned on the cut below the keep with live rounds, and the instructor has handed you the order of march. “Someone goes through first, under the guns,” the instructor says. “The rest follow when it goes quiet. Your choice, cadet. I'll be on the wall.” {comrade.name} is beside you in the snow. {comrade.He} has not forgotten the night you stood {comrade.his} watch, and you can see {comrade.him} working out what you are about to say.",
       "choices": {
-        "call_the_debt": "Send {comrade.name} into the worst of it. The debt, called. (Names you: Ruthless)",
-        "shield_them": "Take {comrade.name}'s place and the wounds with it. The debt, forgiven. (Names you: Honourable)",
-        "share_the_fire": "Go in beside {comrade.name}, shoulder to shoulder. (Names you: Loyal)"
+        "call_the_debt": "Send {comrade.first} through first: the watch you stood is paid for now. (Names you: Ruthless)",
+        "shield_them": "Go through first yourself, in {comrade.first}'s place, and take what comes. (Names you: Honourable)",
+        "share_the_fire": "Go through side by side with {comrade.first}, and call it even. (Names you: Loyal)"
       }
     },
     {
       "id": "the_instructors_eye",
       "title": "The Instructor's Eye",
-      "body": "You have been noticed. {mentor.name} of {mentor.house}, who has forgotten more war than the cohort will ever learn, has begun to watch you the way a buyer watches a blade. In a place built to grind {era:the children of great houses|nobles} into uniformity, being seen is the rarest currency there is. It is also a door that, once opened, is very hard to choose how far to walk through.",
+      "body": "{mentor.name} of {mentor.house} has commanded more hulls than most cadets have seen, and does not usually trouble to learn names. This term {mentor.he} has learned yours. A problem left on your bench after the lecture, harder than anyone else's; your answer handed back under a crust of red ink. At the door {mentor.he} stops you. “Wrong,” {mentor.first} says, “but wrong in an interesting way. My rooms, Thursday evenings. Or not. I won't ask twice.” Half the year saw the stop at the door.",
       "choices": {
-        "earn_it": "Meet the harder problems head-on. Earn the eye by deserving it.",
-        "court_it": "Make the climb deliberate. Court the patronage, and the price.",
-        "keep_distance": "Decline the great one's shadow. Rise on no one's favour but your own."
+        "earn_it": "Go on Thursdays, take the hardest problems, and expect no kindness for it.",
+        "court_it": "Make yourself {mentor.first}'s protégé on purpose, and owe {mentor.him} for it later.",
+        "keep_distance": "Thank {mentor.first} and stay away. Rise on nobody's favour but your own."
       }
     },
     {
       "id": "mess_hall",
       "title": "The Mess",
-      "body": "An hour of bad food and worse company, the one stretch of the day the instructors don't own. The cohort sprawls and argues and brags. You could lose yourself in it, or use it.",
+      "body": "The evening meal: long tables, grey stew, and the noise of the whole year talking at once. At the end of your bench a cadet is telling the story of the night march again, and it has grown a river since the last telling. “Up to here,” they say, a hand at the chin. “Freezing.” It was ankle deep. Somebody throws a crust. This is the one hour of the day the proctors do not own. There is room on the bench beside the noise, and a corner by the stove with light enough to read.",
       "choices": {
-        "trade_stories": "Trade stories. Laugh. Be, for an hour, one of them.",
-        "study_alone": "Take a corner and a primer. Sharpen while they rest."
+        "trade_stories": "Stay at the table, tell a story of your own, and laugh at the river.",
+        "study_alone": "Take your bowl and a tactics primer to the corner by the stove."
       }
     },
     {
       "id": "the_petitioner",
       "title": "A Banner to Follow",
-      "body": "A junior cadet, {junior.name}, younger, nervous, earnest in the way that has not yet been beaten out of {junior.him}, asks to serve under your banner. {junior.He} says {junior.he} watched you stand the first formation and has wanted nothing else since. It is a small thing. Every great house was once a small thing, and someone's first yes.",
+      "body": "{junior.name} has been waiting outside the armoury for some time, by the look of {junior.his} hands, which are blue. {junior.He} looks younger than {junior.he} is. “I saw you stand the line the first morning,” {junior.he} says, all at once, as if it had been rehearsed on the way. “I want to be in your file. I'll clean your kit. I'll stand any watch you like. I'm not much good yet, but I will be.” Every great house began with somebody's first yes. So did a few disasters.",
       "choices": {
-        "accept": "Accept. A small loyalty, a small obligation, the way houses begin.",
-        "test_first": "Set a hard task first. Loyalty offered cheap is worth what it cost.",
-        "decline": "Send {junior.him} to find {junior.his} own feet. A banner you're carried to is not yours."
+        "accept": "Say yes, and make room for {junior.first} in your file.",
+        "test_first": "Set {junior.first} a hard task first, and see whether {junior.he} means it.",
+        "decline": "Tell {junior.first}, kindly, to find {junior.his} own feet, and send {junior.him} off."
       }
     },
     {
       "id": "the_deciding_trial",
       "title": "The Deciding Trial",
-      "body": "The last trial, and the whole cohort in the gallery to watch it. It comes down, as everyone knew it would, to you and {best.name} of {best.house}, the one rival the academy could never decide was beneath you. Whoever takes this graduates first, and first means the first command, the first eyes of the great houses, the first rung of everything after. {best.first} is very, very good. That is what makes it worth winning.",
+      "body": "The last trial of the year, in the long hall, with every cadet of the Institute along the gallery rail and the instructors at a table with their books open. It has come down to you and {best.name} of {best.house}, as everyone said it would, and whoever takes it passes out first. {best.first} is very good, and knows that you know it. While the proctor chalks the floor, {best.he} leans close. “Don't hold back on my account,” {best.he} says. “I shan't on yours.”",
       "choices": {
-        "win_clean": "Beat {best.name} fairly, on the merits, in the open.",
-        "win_dirty": "Take it by methods the rules don't cover. First is first.",
-        "yield_to_better": "Name {best.name} the better, this day, aloud. Some things cost more than losing."
+        "win_clean": "Beat {best.first} fairly, in the open, inside the chalk.",
+        "win_dirty": "Win by a means the rules never thought to forbid. First is first.",
+        "yield_to_better": "Say aloud, before the whole gallery, that {best.first} is the better today."
       }
     },
     {
       "id": "the_sabotage",
       "title": "The Spoiled Kit",
-      "body": "Your kit fails inspection, straps cut where they shouldn't fray, your orders gone from a locker only you and the proctors hold keys to. The instructors mark you down cold; they do not care who did it, only that it was done. But you know. Everyone in the cohort knows. {rival.name} of {rival.house} is careful enough to leave no proof and careless enough to let you see the satisfaction. A feud has graduated from words to deeds. So, now, must your answer.",
+      "body": "Your kit is laid out on the inspection table, and the straps of the pack have been cut, neatly, just where they would have held. The orders from your locker are gone. The proctor writes in the book without looking up. “I don't care who did it, cadet,” the proctor says. “It's your kit. It goes against your name.” Across the room {rival.name} of {rival.house} is buckling {rival.his} own pack with great care, and does not once look your way, which is how you know.",
       "choices": {
-        "prove_it": "Trace it, prove it, lay it before the proctors. Patience as a weapon.",
-        "answer_in_kind": "Don't complain. Arrange that {rival.name}'s next inspection fails worse, untraceably.",
-        "endure_and_excel": "Repair it in silence, pass anyway, name no one. Be unbreakable.",
-        "let_it_fester": "Say nothing, do nothing. Let the wound sit, and the quarrel grow."
+        "prove_it": "Have it traced, strap by strap, and lay the proof before the proctors.",
+        "answer_in_kind": "Say nothing, and see to it that {rival.first}'s next inspection goes worse.",
+        "endure_and_excel": "Mend the straps tonight, pass the next inspection, and name nobody.",
+        "let_it_fester": "Take it against your name, do nothing at all, and let it rankle."
       }
     },
     {
       "id": "the_humiliated_returns",
       "title": "The One You Broke",
-      "body": "{rival.name} of {rival.house} carries the shame you put on {rival.him} like a limp; the cohort sees it, and so, every morning, do you. {rival.He} is diminished now, a rival reduced to a cautionary tale told about you. Which is precisely the dangerous moment. A person with nothing left to protect is a person who can do anything. What you do with someone you've already broken decides whether {rival.he} becomes your most loyal ally or your most patient enemy.",
+      "body": "{rival.name} of {rival.house} has come back to the mess, smaller than before. Since what you did, the year has a name for {rival.him}, and uses it when it thinks {rival.he} cannot hear. {rival.He} can. When someone calls down the table, “Room for one more joke, {rival.first}?”, {rival.he} goes on eating, fast, eyes on the bowl. A cadet with nothing left to lose is the most dangerous person in any room. Then {rival.he} looks up, and it is at you.",
       "choices": {
-        "offer_a_door": "Offer {rival.him}, quietly, a way to stand up straight again. Rebuild what you broke.",
-        "grind_them": "Let {rival.him} reach for dignity, then take it again. Break {rival.him} for good.",
-        "ignore_them": "Walk past as though {rival.he} were already forgotten. The cruellest answer."
+        "offer_a_door": "Sit down beside {rival.first}, quietly, and give {rival.him} a way to stand up straight.",
+        "grind_them": "Make the next joke yourself, louder, and take what dignity {rival.he} has left.",
+        "ignore_them": "Look straight through {rival.first}, as if {rival.he} were already forgotten."
       }
     },
     {
       "id": "the_wounded_mercy",
       "title": "The Infirmary",
-      "body": "{rival.name} of {rival.house} is mending in the academy infirmary, your work, fairly done, before the whole cohort. The feud is over; you won it clean. What remains is the question the victory left behind, the one no instructor will grade: a beaten rival is a resource or a reservoir of hatred, and which one is decided not on the duelling floor but here, in a quiet room, by whether you come at all.",
+      "body": "{rival.name} of {rival.house} has been in the infirmary a week with the wound you gave {rival.him}, fairly, by the Institute's rules and before the year. Whatever was between you is settled, and you won. The surgeon catches you in the passage. “{rival.first} keeps asking whether you will come,” the surgeon says. “I can't tell if {rival.he} wants you to. I don't think {rival.he} can either.” The door to the ward stands open. From here you can see the foot of {rival.his} bed.",
       "choices": {
-        "visit_the_infirmary": "Come in person. Bring no triumph, only an arm, and an end to it.",
-        "send_word": "Send a formal note of respect. Correct, cold, complete.",
-        "say_nothing": "Let the silence stand. A victory unsoftened keeps its enemy."
+        "visit_the_infirmary": "Go in, sit by the bed, bring no triumph, and offer {rival.first} your hand.",
+        "send_word": "Send in a short, correct note of respect, and do not go in.",
+        "say_nothing": "Walk on past the open door. A victory unsoftened keeps its enemy."
       }
     },
     {
       "id": "the_proctors_offer",
       "title": "A Quiet Arrangement",
-      "body": "{proctor.name} of {proctor.house} finds you after the evening drill, all warmth and confidence, an arm around the shoulder. The academy, the proctor explains in the tone of someone doing you a favour, has always understood that talent and patronage walk together; that a rank can be recognised early, for those wise enough to recognise the recogniser. The offer is never stated outright. It does not need to be. The proctor smiles, and waits, and the whole weight of how things really work leans on the silence.",
+      "body": "{proctor.name} of {proctor.house} falls into step beside you after evening drill and puts an arm round your shoulders, as if the two of you were old friends. “The Institute has always understood that talent wants a little help,” {proctor.first} says. “Marks go into a book. Books are kept by people. People have expenses.” A squeeze of the shoulder, and the arm comes away. “A rung early, for a cadet who understands how things are done. Think it over. Not for too long.”",
       "choices": {
-        "take_the_offer": "Pay what the rank is quietly worth. A rung climbed in the dark is still a rung.",
-        "refuse_clean": "Decline to buy what should be earned. Close the door, keep your name.",
-        "expose_it": "Take it to those above the proctor. Watch a powerful proctor fall, and be remembered for it."
+        "take_the_offer": "Pay what {proctor.first} asks, and take the rung early.",
+        "refuse_clean": "Thank {proctor.first} politely and buy nothing. Earn the rung or go without.",
+        "expose_it": "Take what {proctor.first} said to the instructors, word for word, and be remembered for it."
       }
     },
     {
       "id": "the_letter_home",
       "title": "A Letter Home",
-      "body": "A rare quiet hour, and a blank page, and the weight of the name at the top of it. Somewhere out among the stars your house waits to hear how its blood fares in the crucible, the house that existed before you, that will go on after, that you carry whether you chose to or not. What you write, and what you leave out, is its own small act of who you intend to be.",
+      "body": "A quiet hour after lights, a stub of candle, and a sheet of the Institute's grey paper. The letter from home that came with the last wagon is under your elbow, read so often the folds have gone soft. “Write and tell us how you do,” it ends. “Everyone asks. We say you are well, and then we wonder.” Whatever you send will be read aloud at the long table at home, more than once. The page is blank. The candle is not long.",
       "choices": {
-        "honest_account": "Write it plainly, the rivals, the cold, the slow climb. The truth.",
-        "burnished_account": "Write the version where the victories shine and the doubts don't appear.",
-        "no_letter": "Write nothing. Some things the page can't hold. Carry the name alone a while."
+        "honest_account": "Write it plainly: the rivals, the cold, the slow climb, all of it.",
+        "burnished_account": "Write the version where every victory shines and no doubt appears.",
+        "no_letter": "Pinch out the candle and write nothing. Some things the page will not hold."
       }
     },
     {
       "id": "the_marked_man",
       "title": "Marked for Death",
-      "body": "There is someone in this academy who wants you dead. Not the figurative wanting of rivals, the literal kind, earned by something you did or chose, and now {enemy.name} of {enemy.house} watches you the way you have learned to watch exits. It cannot go on. One of you will end it, one way or another, before the term does. The only choice left is which kind of person walks out the gates: the one who finished it, the one who unmade it, or the one who learned to sleep with one eye open.",
+      "body": "Someone at the Institute wants you dead, and it is not a figure of speech. {enemy.name} of {enemy.house} has had a reason since what was done to {enemy.him}, and has worked out whose doing it was. A cadet of your file sits down beside you at the range and does not look at you. “{enemy.first} has been asking which way you walk back from here,” they say. “And at what time.” It will end before the year passes out, one way or another.",
       "choices": {
-        "finish_it": "End it where the lights don't reach. A made enemy, unmade, and a weight that stays.",
-        "disarm_the_grudge": "Walk to {enemy.him} unarmed. Refuse to make it simple. Unmake the reason to fight.",
-        "outlast_it": "Neither. Watch, wait, sleep lighter. Live alongside the hatred, eyes open."
+        "finish_it": "End it first, out past the range where the lamps do not reach.",
+        "disarm_the_grudge": "Walk to {enemy.first} unarmed, in the open, and refuse to make it simple.",
+        "outlast_it": "Do neither. Change your way back, sleep lightly, and keep your eyes open."
       }
     },
     {
       "id": "drills",
       "title": "The Drill Yard",
-      "body": "The yard again, the same forms, the same aching repetition the academy believes turns {era:civilians|nobles} into officers. It mostly does. The only variable the instructors leave you is how much of yourself you spend on it.",
+      "body": "The drill yard again, in sleet, the same movements of the boarding pike that you did yesterday and will do tomorrow. The instructor walks the ranks, hands clasped behind the back. “Your arms will stop hurting in a month,” the instructor says. “After that it will be your heads, because you will start to think you know this. You don't. Again.” The bell for the end of drill is ten minutes off. Nobody will stop a cadet who goes on past it.",
       "choices": {
-        "push_hard": "Run it past where they call it. Make skill the hard way.",
-        "pace_yourself": "Do it well and no more. Save something for the long war."
+        "push_hard": "Go on past the bell, alone in the sleet, until the movements are yours.",
+        "pace_yourself": "Do the drill well, stop at the bell, and save something for tomorrow."
       }
     },
     {
       "id": "the_frame_unravels",
       "title": "The Frame Unravels",
-      "body": "A cut strap mended with the wrong thread. A locker key that was in two places at once. The proctors have been pulling at the loose end of {rival.name}'s failed inspection, and the thread leads, slowly, somewhere you would rather it did not. {rival.first} has already guessed. The question is no longer whether you did it, it is what you are prepared to do about having done it.",
+      "body": "A cut strap mended with the wrong thread. A locker key signed out twice in the same hour. The proctors have reopened {rival.name}'s failed inspection, and the thread they are pulling leads, slowly, towards your cot. {rival.first} has worked it out already, and stops you on the stair. “I know,” {rival.he} says, very quietly. “They don't, yet. I want to see what you do when they do.” The inquiry sits on the first day of next week.",
       "choices": {
-        "brazen_it_out": "Deny everything. Let them prove it. Let {rival.name} hate you in the open.",
-        "confess_it": "Go to the proctors yourself. Take the marks. Clear {rival.name}'s name.",
-        "bury_it_deeper": "Make the thread lead nowhere. Whatever that takes."
+        "brazen_it_out": "Deny everything to the proctors, and let {rival.first} hate you in the open.",
+        "confess_it": "Go to the proctors yourself, take the marks, and clear {rival.first}'s name.",
+        "bury_it_deeper": "Have the witness moved and the record corrected, whatever that takes."
       }
     }
   ]
