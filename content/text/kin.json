@@ -13,7 +13,7 @@
         }
       ],
       "choices": {
-        "a_naming_feast": "Open the hall and pay for a naming feast the city will talk of.",
+        "a_naming_feast": "Open the hall and pay for a naming feast the city will talk of. {spouse.first} is glad of it.",
         "a_name_from_their_side": "Give it as a name from {spouse.first}'s side, and say so in front of everyone.",
         "a_name_of_your_line": "Give it as a name of your own line, as the house expects, whatever {spouse.first} hoped.",
         "the_two_of_you_alone": "Send the household away, and say the name with nobody else in the room."
@@ -34,9 +34,9 @@
       "title": "They Ask for the Child",
       "body": "{child.Rel}, {child.first}, is six, and has told the table that the schoolroom is for babies. It begins this year regardless. A letter has come from {in_law.name} of {in_law.house}, head of {spouse.first}'s family, asking to raise the child in {in_law.his} house until sixteen, as the old families do. “I was fostered,” {spouse.first} says. “It did me no harm.” {spouse.He} reads the letter again. “I cried for a month, mind.” If {child.first} goes, you will see {child.him} at feasts and not otherwise for ten years.",
       "choices": {
-        "let_them_go": "Let {child.first} go to {in_law.first} until sixteen, and pack the trunk yourself.",
-        "keep_them_home": "Thank {in_law.first} for the offer, and keep {child.first} at home.",
-        "bring_the_tutor_here": "Keep {child.first} home, and pay for {in_law.first}'s tutor to come here instead.",
+        "let_them_go": "Let {child.first} go to {in_law.first} until sixteen, and pack the trunk yourself. {spouse.first} is glad.",
+        "keep_them_home": "Thank {in_law.first} for the offer, and keep {child.first} at home. {spouse.first} is not glad.",
+        "bring_the_tutor_here": "Keep {child.first} home, and pay for {in_law.first}'s tutor to come here instead. {spouse.first} is content.",
         "ask_something_in_return": "Let {child.first} go, and make sure {in_law.first} knows {in_law.he} owes you for it."
       }
     },
@@ -56,10 +56,10 @@
       "title": "Left Behind",
       "body": "{winner.Rel}, {winner.first}, has what {winner.he} wanted, and the house has talked of nothing else all week. {other.Rel}, {other.first}, wanted as much and has nothing to show for it yet, and has stopped coming down to dinner. You find {other.him} in the library with a book {other.he} is not reading. “I'm glad for {winner.first},” {other.he} says. “Truly. Please stop asking me whether I'm glad.” Whatever you say next, {other.first} will hear it as said of {other.himself}.",
       "choices": {
-        "stand_with_the_one_who_has_it": "Stand with {winner.first} before the house. {other.first} may take it as {other.he} likes.",
+        "stand_with_the_one_who_has_it": "Stand with {winner.first} before the house. {other.first} will take it as a slight.",
         "something_for_the_other": "Find something from the house's purse for {other.first}, to be going on with.",
         "tell_them_to_stand_together": "Sit the two of them down and tell them they are to stand by each other.",
-        "leave_them_to_it": "Close the library door, and leave them to sort it out between them."
+        "leave_them_to_it": "Close the library door, and leave them to it. {other.first} will think the worse of {winner.first}."
       }
     },
     {
@@ -77,7 +77,7 @@
       "title": "The Day Comes Round Again",
       "body": "It is {years:wedding_years} since you were married to {spouse.name}, and the house remembers even when you do not: the steward has been asking the kitchen questions. {spouse.first} has not mentioned the day at all, which is how you know {spouse.he} has been counting. At breakfast {spouse.he} says, to the bread, “I suppose you have a great deal on this week.” Everyone else at the table is suddenly very busy with their plates.",
       "choices": {
-        "a_feast_for_both_families": "Give a feast for both families, and let the Reach see it (800 credits).",
+        "a_feast_for_both_families": "Give a feast for both families, and let the Reach see it (800 credits). {spouse.first} is glad of it.",
         "a_gift_between_the_two_of_you": "Buy {spouse.first} something fine, and keep the evening for the two of you.",
         "a_day_like_any_other": "“Rather a lot, yes.” Let the day go by like any other.",
         "say_what_has_gone_wrong": "Say out loud what has gone wrong between you, and listen to the answer."
@@ -99,8 +99,8 @@
       "title": "A Family Divided",
       "body": "Your house is at war with {in_law.house}, the house {spouse.rel}, {spouse.first}, was born to. {spouse.He} has not said a word of it at table. The letters still come and go, though: the porter has counted four this month in {in_law.name}'s hand, and told the steward, who has told you. Tonight {spouse.first} lays the newest beside your plate, unopened. “Read it first, {self.first}, if you want,” {spouse.he} says. “I would rather that than have you wonder.”",
       "choices": {
-        "let_them_write_home": "Hand the letter back unread. {spouse.first} may write home, and people may talk.",
-        "no_letters_while_it_lasts": "Stop the letters until the war is over, and have the porter see to it.",
+        "let_them_write_home": "Hand the letter back unread, and let {spouse.him} write home. {spouse.He} is grateful, and people will talk.",
+        "no_letters_while_it_lasts": "Stop the letters until the war is over, and have the porter see to it. {spouse.first} will not forgive it soon.",
         "ask_them_to_carry_a_peace": "Ask {spouse.first} to carry an offer of peace home: nothing given on either side."
       }
     },
@@ -142,8 +142,8 @@
       "choices": {
         "lay_the_house_down": "Lay the house down to {keeper.first} from today, and stay on as its elder.",
         "name_a_day": "Name a day for it, a day to come, but not this one.",
-        "not_yet": "“Not yet.” Promise {keeper.him} nothing more than that.",
-        "not_while_you_live": "“Not while I live.” Say it so that {keeper.he} remembers it."
+        "not_yet": "“Not yet.” Promise {keeper.him} nothing more than that. {keeper.He} will be disappointed.",
+        "not_while_you_live": "“Not while I live.” Say it to {keeper.his} face. {keeper.He} will not forget it."
       }
     },
     {
@@ -153,7 +153,7 @@
       "choices": {
         "keep_your_word": "Keep your word. The house is {keeper.first}'s from today, and you are its elder.",
         "one_more_year": "Take the arm, and ask {keeper.him} for one more year.",
-        "break_it": "Break it. The seat is yours while you live, and {keeper.he} can wait."
+        "break_it": "Break it. The seat is yours while you live, and {keeper.he} will not forget it."
       }
     },
     {

@@ -172,7 +172,7 @@
     {
       "id": "the_favor_called",
       "title": "A Name in Pencil",
-      "body": "{debtor.Who} owes you a turn, and has owed it long enough that neither of you mentions it. Your secretary has not forgotten. The motions before the Senate this year are pinned to the board in your study, and beside one of them the secretary has pencilled {debtor.first}'s house, with a question mark. “{debtor.He} would bring {debtor.his} house's vote to us on this if you asked,” the secretary says. “Once. After that the debt is spent, and whatever warmth came with it.”",
+      "body": "{debtor.Who} owes you a favour, and has owed it long enough that neither of you mentions it. Your secretary has not forgotten. The motions before the Senate this year are pinned to the board in your study, and beside one of them the secretary has pencilled {debtor.first}'s house, with a question mark. “{debtor.He} would bring {debtor.his} house's vote to us on this if you asked,” the secretary says. “Once. After that the debt is spent, and whatever warmth came with it.”",
       "choices": {
         "call_it_in": "Call the debt in: {debtor.his} house's vote, on a motion where you need it.",
         "forgive_it": "Write to {debtor.first} that the debt is forgiven, and nothing is asked.",
