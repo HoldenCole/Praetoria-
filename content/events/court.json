@@ -190,7 +190,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} doubled the watch on every door {spared.name} used. It cost ten credits and bought a little sleep."
+              "text": "{self.name} doubled the watch on every door {spared.name} used. It cost five hundred credits and bought a little sleep."
             }
           ]
         },
@@ -339,7 +339,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let it be known that nobody who had given the house their working life would be turned out at the end of it. Twenty credits were set aside. The whole household heard."
+              "text": "{self.name} let it be known that nobody who had given the house their working life would be turned out at the end of it. A thousand credits were set aside. The whole household heard."
             }
           ]
         },
@@ -477,7 +477,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not go down to the yard. A pupil learns better without a parent at the rail."
+              "text": "{self.name} did not go down to the yard. A pupil learns better without family at the rail."
             }
           ]
         }
@@ -620,7 +620,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said that anyone who would leave over two lean years was no loss. The rest of the household counted how long they themselves had waited."
+              "text": "{self.name} said that anyone who would leave over a few lean years was no loss. The rest of the household counted how long they themselves had waited."
             }
           ]
         }

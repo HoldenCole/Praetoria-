@@ -255,7 +255,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} could not pay in coin, so {creditor.name} of {creditor.house} named the other price: the house's vote. The debt is cleared, and in its place your house owes {creditor.house} a favour, called in on the next motion it moves, or in coin if it is ever short."
+              "text": "{self.name} could not pay in coin, so {creditor.name} of {creditor.house} named the other price: a vote. The debt is cleared, and in its place {self.house} owes {creditor.house} a favour, called in on the next motion it moves, or in coin if it is ever short."
             }
           ]
         },
@@ -393,7 +393,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sold the dying reactor to a buyer who did not ask questions, and let the forge-world become someone else's problem before it became a disaster. A clean profit, taken at exactly the right moment. The thousands who worked it woke to a new flag and an old fear."
+              "text": "{self.name} sold the failing reactor's lease to a buyer who did not ask to see the log. A clean profit, taken at the right moment. The foundry-hands woke to a new master and the same old fear."
             }
           ]
         }
@@ -792,7 +792,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} bought {auditor.name} of {auditor.house} the way the rot is always bought, quietly, expensively, and only ever for a while. The books came back clean. The price of a clean book is one more person who knows it isn't, and now owns you a little."
+              "text": "{self.name} bought {auditor.name} of {auditor.house} the way such things are always bought: quietly, expensively, and only for a while. The books came back clean. The price of a clean book is one more person who knows it is not."
             }
           ]
         },
@@ -876,7 +876,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} called for volunteers, and a world that remembers being treated fairly answered with its sons and daughters. Goodwill is the only resource that converts directly into the willingness to die for you. {self.He} spent some of it, knowing it does not refill on command."
+              "text": "{self.name} called for volunteers, and a world that remembered being treated fairly answered with its sons and daughters. {self.He} spent some of its goodwill doing it, and goodwill does not refill on command."
             }
           ]
         },
@@ -900,7 +900,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} asked, and a grateful world gave, freely, which is the only kind of giving that doesn't breed resentment. They will give again, if {self.he} remembers not to ask too often. The art of being loved by those you tax is the whole art of lasting rule."
+              "text": "{self.name} asked, and a grateful world gave freely, which is the only kind of giving that breeds no resentment. It will give again, if {self.he} remembers not to ask too often."
             }
           ]
         },
@@ -959,7 +959,7 @@
             },
             {
               "type": "log",
-              "text": "A surveyor's report, a strange seam in a worthless rock, a thing the markets call exotic because they cannot agree what else to call it. {self.name} sold the find to a collector who paid in the kind of coin that does not ask where things come from. Profit, clean and immediate. Some doors, once you take the money, you can no longer choose not to have opened."
+              "text": "The surveyors brought back a crate, and in it something warm to the touch that no assayer could name. {self.name} sold it to a collector who paid well and asked nothing. Profit, clean and immediate."
             }
           ]
         },
@@ -1056,7 +1056,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} filled the thinned ranks the fast way: the press-gangs went out, and the field-towns gave up sons they had not offered. The garrison is whole again. Each man in it is a family that did not choose this, and remembers, and waits."
+              "text": "{self.name} filled the thinned ranks the fast way: the press-gangs went out, and the field-towns gave up sons and daughters they had not offered. The garrison is whole again. Every soldier in it has a family that did not choose this, and remembers."
             }
           ]
         },
@@ -1075,7 +1075,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} paid for swords instead of pressing them. Mercenaries fight well and ask no questions and stay exactly as long as the coin does, which is the entire problem with them, discovered always at the worst possible moment, never the bill's."
+              "text": "{self.name} paid for soldiers instead of pressing them. Mercenaries fight well and ask no questions, and stay exactly as long as the money does."
             }
           ]
         },
@@ -1282,7 +1282,7 @@
             },
             {
               "type": "log",
-              "text": "{claimant.name} of {claimant.house} produced a debt {self.name}'s grandfather had sworn and never paid, old paper, faded ink, binding all the same. {self.first} honoured it. A name is the one possession that crosses the grave, and a house that pays its dead's debts is a house whose word, living, is worth something."
+              "text": "{claimant.name} of {claimant.house} produced a note of debt signed by a head of {self.house} two generations back, and never paid. {self.name} paid it. A house that pays its dead's debts has a word worth something while it lives."
             }
           ]
         },

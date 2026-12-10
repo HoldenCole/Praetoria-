@@ -168,7 +168,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said the man was nothing to do with the house. {watched.name} said that was very likely. Neither believed the other."
+              "text": "{self.name} said the clerk had been nothing to do with the house. {watched.name} said that was very likely. Neither believed the other."
             }
           ]
         },
@@ -219,7 +219,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} told {spymaster.name} that a man lost at that work is the price of the work, and to send another."
+              "text": "{self.name} told {spymaster.name} that an informer lost at that work is the price of the work, and to send another."
             }
           ]
         }

@@ -1,19 +1,50 @@
 {
   "texts": [
-    { "id": "the_commission", "title": "The Commission",
-      "body": "The Senate has commissioned {self.house} to an office of the Reach. The seals are heavy, the oath is short, and the thing the office commands is not the house's, it is the state's, lent to a hand the chamber trusts for now.",
-      "choices": { "swear_it_gladly": "Swear the oath and mean it.", "swear_it_and_count": "Swear it, and count what the office commands." } },
-    { "id": "the_office_lost", "title": "Relieved of Office",
-      "body": "The Senate has commissioned another to the office {self.house} held. The seals are to be handed over at the session's end. The successor is already in the anteroom.",
-      "choices": { "hand_over_the_seals": "Hand over the seals with a bow.", "take_what_you_can": "Leave the ledgers thinner. Eight hundred credits.", "remember_the_vote": "Say nothing. Write down who moved it." } },
-    { "id": "the_admirals_temptation", "title": "The Admiral's Temptation",
-      "body": "{self.house} is at war, and {self.house} holds the Admiralty. The Reach Squadron rides at anchor under the state's colours with the chair paying its crews. The admirals ask, carefully, whose quarrel it is not allowed to join.",
-      "choices": { "the_fleet_is_the_reachs": "The fleet is the Reach's. Keep it out of the house's war.", "the_guns_are_in_my_hand": "The guns are in my hand. Send it in." } },
-    { "id": "the_treasurers_books", "title": "The Treasurer's Books",
-      "body": "The Reach's books are open on your desk, because {self.house} holds the Treasury. There is a margin in them that only a careful eye would find.",
-      "choices": { "keep_them_honest": "Keep them honest and open.", "a_quiet_margin": "Keep the margin. Seven hundred credits. Economics." } },
-    { "id": "the_vacant_admiralty", "title": "The Vacant Admiralty",
-      "body": "No one holds the Admiralty of the Reach, and the Reach Squadron sits at the capital under the chair's colours, commanded by no one in particular. You are an officer of rank. Officers of rank are being talked about.",
-      "choices": { "put_your_name_forward": "Let the right corridors of the capital station hear whose hand wants it.", "let_it_lie": "Let it lie. A fleet nobody commands threatens nobody." } }
+    {
+      "id": "the_commission",
+      "title": "A Case Lined with Green",
+      "body": "The clerk of the Senate brings the seals of the office in a case lined with faded green cloth, and reads the oath aloud first, so that you will know it. It is short. The office commands what is not the house's: it is the Reach's, lent to {self.house} for as long as the chamber trusts the hand that holds it. “Most swear it and mean it,” the clerk says, closing the case. “Some swear it and start counting. The chamber learns which, in the end.”",
+      "choices": {
+        "swear_it_gladly": "Swear the oath before the chamber, and mean every word of it.",
+        "swear_it_and_count": "Swear it, and on the way out count what the office commands."
+      }
+    },
+    {
+      "id": "the_office_lost",
+      "title": "Everything on the List",
+      "body": "The office {self.house} held has gone from it, and the seals are to be handed back by the session's end. The clerk of the Senate has come for them with a list, and stands in your study reading it off: the seals, the ledgers, the keys to the archive, the cipher book. “Everything on the list, please,” the clerk says. “Whoever has it next will check it against the list, and so will the chamber.” One drawer of the archive is not on the list. The clerk has not noticed.",
+      "choices": {
+        "hand_over_the_seals": "Hand over everything on the list, with a bow.",
+        "take_what_you_can": "Empty the drawer that is not on the list. Eight hundred credits.",
+        "remember_the_vote": "Say nothing at the handover, and write down who had a hand in it."
+      }
+    },
+    {
+      "id": "the_admirals_temptation",
+      "title": "Guns Fired at Nothing",
+      "body": "Your house is at war, and your house holds the Admiralty. The Reach Squadron rides at its moorings off the capital under the state's colours, its crews paid by the chair, its guns run out for inspection every morning and fired at nothing. The squadron's flag captain brings the morning report and lingers. “The crews are asking whose war this is,” the flag captain says. “I tell them it isn't theirs. If you mean to make it theirs, I would rather have the order in writing, and signed.”",
+      "choices": {
+        "the_fleet_is_the_reachs": "“The fleet is the Reach's.” Keep the squadron out of the house's war.",
+        "the_guns_are_in_my_hand": "Write the order, sign it, and send the squadron into your war."
+      }
+    },
+    {
+      "id": "the_treasurers_books",
+      "title": "Nobody Checks This Column",
+      "body": "The Reach's books come to your desk once a year, because your house holds the Treasury, and once a year you read them. This year a clerk of the Treasury has marked one page with a slip of paper, unsigned. On it is a sum, and beneath the sum: “Nobody checks this column.” You check it. Nobody has. The margin is real, large enough to matter and small enough to miss. Somewhere in the building the clerk who left the slip is waiting to see what you do with it.",
+      "choices": {
+        "keep_them_honest": "Close the margin, and leave the books open for every clerk to see.",
+        "a_quiet_margin": "Keep the margin, as the slip suggests. Seven hundred credits."
+      }
+    },
+    {
+      "id": "the_vacant_admiralty",
+      "title": "Signed by Nobody",
+      "body": "No one holds the Admiralty of the Reach. The Reach Squadron sits at its moorings off the capital under the chair's colours, its orders signed by nobody in particular, and in every wardroom of {self.service} officers of rank are being talked about. Yours is one of the names. An old shipmate tells you so over a drink at the capital station. “They're asking who wants it,” the shipmate says. “Not who deserves it. Who wants it enough to say so. Nobody has said so yet.”",
+      "choices": {
+        "put_your_name_forward": "Let the right corridors of the capital station hear that you want it.",
+        "let_it_lie": "Let it lie. A fleet nobody commands threatens nobody."
+      }
+    }
   ]
 }
