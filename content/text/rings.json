@@ -2,177 +2,177 @@
   "texts": [
     {
       "id": "raiders_on_the_lanes",
-      "title": "Raiders on the Lanes",
-      "body": "The lanes around the house's holdings have gone bad. Freighters arrive late, or light, or not at all, and the ones that do carry a polite note naming a price for the next run. No fleet has been seen in the region for a season. The raiders know it; so does everyone who ships through it.",
+      "title": "A Price for the Next Run",
+      "body": "The freighter came in four days late and a third light, with a note tucked inside the cargo hatch: a price for the next run, set out politely and signed with a drawing of a knife. Your factor lays it on the desk beside the manifest. “That is the third this season,” the factor says. “No fleet has shown its colours on these lanes in months, and they know it. So does everyone who ships through here.” The next convoy is loading now.",
       "choices": {
-        "pay_the_toll": "Pay the toll and call it a convoy fee.",
-        "arm_the_freighters": "Put guns on the freighters and veterans behind them.",
-        "hire_the_raiders": "Buy the raiders. Better they fly your colours than no one's."
+        "pay_the_toll": "Pay what the note asks, and book it as a convoy fee.",
+        "arm_the_freighters": "Put guns on the freighters and old hands behind them, and let the lanes see it.",
+        "hire_the_raiders": "Buy the raiders outright: your colours, their terms, nothing in the books."
       }
     },
     {
       "id": "a_world_in_revolt",
       "title": "A World in Revolt",
-      "body": "A world of {self.house} has stopped paying. The governor's writ ends at the palace gate; beyond it the square is full every night and the toll-houses are shuttered. The region has not loved the Core in years and does not love the house now. Nothing comes off that world until the rising ends, by gift, by steel, or by a fleet in orbit.",
+      "body": "The dispatch from the governor of one of your worlds came out on a grain hauler, because the port is in the rebels' hands. “My writ ends at the palace gate,” the governor writes. “The square is full every night and the toll-houses are shuttered. They want the dues forgiven and their own people on the council.” The garrison commander has added a line at the foot, in different ink: one order, and the square is clear by morning. Nothing comes off that world until this ends.",
       "choices": {
-        "concede": "Go down to the square unguarded. Forgive the dues. Make councillors of the ringleaders.",
-        "break_them": "Give the order. The square will be quiet by morning.",
-        "wait_for_the_fleet": "Send for the fleet and wait. A garrison ends a rising."
+        "concede": "Go down to the square without a guard. Forgive the dues; seat the ringleaders.",
+        "break_them": "Send the garrison the order, and carry what it costs you.",
+        "wait_for_the_fleet": "Send for the fleet and wait. The world stays shut, and sullen, until it comes."
       }
     },
     {
       "id": "whispers_of_secession",
-      "title": "Whispers of Secession",
-      "body": "A delegation from the region's towns waits in the hall: merchants, a guild-master, two schoolmasters and a very old soldier. They have come to say what everyone already knows. The region holds {self.house} in a way it has never held the Core, and if the house were to declare a Free March tonight the squares would fill in its favour. The Core would not forget it. Neither would the region, either way.",
+      "title": "A Free March, Tonight",
+      "body": "A delegation from the region's towns waits in your hall: two merchants, a guild-master, a schoolmaster, and a very old soldier holding a petition rolled in a leather tube. The soldier speaks for them. “The region was never the Core's. It is yours. Say it from that balcony tonight, a Free March, and the squares will be full for you by morning.” One of the merchants coughs. “The Core will not forget it,” the merchant says. “Neither will we, whichever way you go.”",
       "choices": {
-        "declare_the_march": "Stand on the balcony and say the words.",
-        "stay_loyal": "Send them home with gifts and a refusal.",
-        "keep_them_guessing": "Promise the region everything and the Core nothing."
+        "declare_the_march": "Step out on the balcony and say the words. Let the Core hear them.",
+        "stay_loyal": "Send them home with gifts and a refusal. The Core will be pleased; the region will not.",
+        "keep_them_guessing": "Promise the region everything and the Core nothing, and take money from both."
       }
     },
     {
       "id": "the_courts_favour",
       "title": "{era:The Chair Receives|The Court Convenes}",
-      "body": "The capital is {self.house}'s, and the capital is where the Reach comes to be seen. Envoys, petitioners, cousins and creditors fill the marble halls, each with a request and a gift of carefully calculated size. {era:To hold open audience|To hold court} costs coin and buys influence. To close the doors keeps the coin and buys something else.",
+      "body": "Your chamberlain brings the list of those waiting to be received, and it runs onto a second sheet: envoys, petitioners, three cousins and a creditor, each with a request and a gift of carefully judged size. “The capital is where the Reach comes to be seen,” the chamberlain says. “{era:Hold open audience|Hold court}, and it costs us the wine and the lamps and buys us friends in every house. Close the doors, and we keep the money. They will go home and talk about it.”",
       "choices": {
-        "hold_court": "{era:Hold open audience.|Hold court.} Let them come and be heard.",
-        "close_the_doors": "Close the doors. Keep the coin."
+        "hold_court": "{era:Hold open audience.|Hold court.} Pay for the wine, and hear every one of them.",
+        "close_the_doors": "Close the doors and keep the money. Let the houses talk."
       }
     },
     {
       "id": "the_rim_remembers",
       "title": "The Rim Remembers",
-      "body": "The house's seat is on the Rim, where the lanes end and the law thins. Out here a {era:senator|lord} is a rumour unless they come in person, and dues are an insult unless they are collected by someone who has shared the hall's bread. The season is right for a ride along the frontier; the ledger says a steward would do.",
+      "body": "The house's seat is on the Rim, where the lanes end and the law thins out. A headman from the far halls has sent a notched tally stick in place of this year's dues, and a courier to say why, word for word: “Out here a {era:senator|lord} is a story, until one comes in person.” Your steward turns the stick over and is not amused. “A ledger travels more cheaply than you do,” the steward says. “The dues can be fetched without anyone riding anywhere.”",
       "choices": {
-        "ride_out": "Ride the frontier yourself. Sleep in their halls.",
-        "send_a_steward": "Send a steward with a ledger."
+        "ride_out": "Ride the frontier yourself this season, and sleep in their halls.",
+        "send_a_steward": "Send the steward with a ledger. The dues will come; the halls will cool."
       }
     },
     {
       "id": "the_enemys_envoy",
       "title": "The Enemy's Envoy",
-      "body": "An envoy of {enemy.name}, from {enemy.house}, with whom you are at war, waits in the antechamber under a flag of parley. The terms are in a sealed case; the smile is unsealed. To hear him is to admit the war could end on someone else's words; to refuse him is to say it will end on yours; and the man himself, it is whispered, has a price.",
+      "body": "An envoy from {enemy.name} of {enemy.house}, with whom you are at war, waits in your anteroom under a flag of parley, a sealed case across the envoy's knees. Your secretary has spent an hour with the envoy's clerk. “The terms are in the case,” the secretary says. “The envoy has been very pleasant, and has asked twice about the wine. I am told there is a price, and that it is not high.” To hear the terms is to allow that the war could end on someone else's words.",
       "choices": {
-        "hear_terms": "Hear the terms. Send him back with wine and no answer.",
-        "send_him_back": "Read the terms aloud to the household, then burn them.",
-        "buy_him": "Buy the envoy. Have a friend at the enemy's table."
+        "hear_terms": "Hear the terms, and send the envoy back with wine and no answer.",
+        "send_him_back": "Read the terms aloud to the household, then burn them in front of it.",
+        "buy_him": "Pay the envoy's price, and have a friend at {enemy.house}'s table."
       }
     },
     {
       "id": "the_knife_traced_home",
       "title": "The Knife Traced Home",
-      "body": "The assassin is dead and the household is counting itself lucky, but the steward has done more than count. A seal on the hilt, a letter in a lining, a payment through a counting-house that keeps records: the knife has been traced to {sender.name} of {sender.house}, and you now hold a proof that could be read aloud in the chamber, kept for a better day, or answered in the only language its senders respect.",
+      "body": "The assassin is dead and the household is counting itself lucky. Your steward has done more than count. On the table lie a seal cut from the hilt's wrapping, a letter found sewn into a coat lining, and a counting-house receipt for a payment nobody should ever have written down. “It is enough,” the steward says. “The knife is traced to {sender.name} of {sender.house}. Read it in the chamber, or keep it for a better day. Or answer it the way it came.”",
       "choices": {
         "name_them": "Lay the proof before the chamber and name {sender.house}.",
-        "keep_the_proof": "Keep it. A proof is worth most on the day it is needed.",
-        "answer_in_kind": "Answer in kind."
+        "keep_the_proof": "Lock the proof away. It is worth most on the day it is needed.",
+        "answer_in_kind": "Pay for a knife of your own, and send it back the same way."
       }
     },
     {
       "id": "the_coalition_gathers",
       "title": "The Coalition Gathers",
-      "body": "The envoys of four houses have taken the same inn on the same world and are not pretending otherwise. The rise of {self.house} has frightened them into each other's company. You can break the seam before it sets, show them the fleet and let fear do the rest, or give them something large enough to send them home satisfied and the house diminished.",
+      "body": "The envoys of four houses have taken rooms at the same inn on the same world, and are not troubling to hide it. Your agent there sends their names, and the bill for the wine they drank together. “They are frightened of you,” the agent writes. “The rise of your house is the only thing they agree on. One of them would go home tomorrow for the right price. The other three are waiting to see what you do first.”",
       "choices": {
-        "divide_them": "Find the weakest seam and pay for it.",
-        "show_strength": "Hold a fleet review within sight of their envoys.",
-        "bend": "Concede something they can see from orbit."
+        "divide_them": "Find the one who would go home, and pay the price.",
+        "show_strength": "Hold a fleet review where their envoys can watch. Let them be afraid.",
+        "bend": "Give them something big enough to see from orbit, and let the fear ebb."
       }
     },
     {
       "id": "the_keys_of_the_capital",
       "title": "The Keys of the Capital",
-      "body": "The capital is {self.house}'s. The marble is older than the title, the counting-houses older than the marble, and every house in the Reach is already composing the letter it will send. What you do in the first week will be the first thing anyone says about {era:the new holder of the chair|the new master of the court}.",
+      "body": "The capital is {self.house}'s. The keeper of the city brings the keys up on a cushion that has carried them for longer than any house has held them, and hands them over with an exact little bow. The marble is older than the title; the counting-houses are older than the marble. “Every house in the Reach is writing a letter today,” the keeper says. “What you do this first week is what the letters will say of {era:the new holder of the chair|the new master of the court}.”",
       "choices": {
-        "open_court": "{era:Open the capital|Open the court} to every house that will come.",
-        "garrison_it": "Put the household troops on every gate first.",
-        "tax_it": "Levy the capital's dues within the week."
+        "open_court": "{era:Open the capital|Open the court} to every house that will come, and pay for the welcome.",
+        "garrison_it": "Put the household troops on every gate before the first envoy lands.",
+        "tax_it": "Levy the capital's dues within the week. The squares will remember it."
       }
     },
     {
       "id": "the_capital_falls",
       "title": "The Capital Falls",
-      "body": "The capital is lost. Whether by siege, by rising or by a treaty signed in a hurry, {era:the chair|the court} is someone else's now, and {self.house} is a house that used to hold it. There is a ship waiting, a treasury half-emptied, and a household watching you to learn how this is to be borne.",
+      "body": "The capital is lost. {era:The chair|The court} is someone else's now, and {self.house} is a house that used to hold it. A shuttle waits on the palace pad with its hatch open. The strongroom stands half emptied, and your household is lined up in the hall with its bags, watching you to learn how this is to be borne. “The new masters land at noon,” your captain of the guard says. “There is time to clear the strongroom, or to hand over the keys. Not both.”",
       "choices": {
-        "swear_to_return": "Swear, before the household, to see it again.",
-        "salvage_the_treasury": "Empty what can be emptied before the gates close.",
-        "leave_with_grace": "Hand over the keys in person and walk out the great doors."
+        "swear_to_return": "Swear before the household that you will see the capital again.",
+        "salvage_the_treasury": "Empty the strongroom into the shuttle before the gates close.",
+        "leave_with_grace": "Hand over the keys yourself, and walk out through the great doors."
       }
     },
     {
       "id": "the_free_hold_sends_word",
       "title": "The Free Hold Sends Word",
-      "body": "A world that was {self.house}'s has sent an envoy: not a rebel's defiance but a free hold's terms. They will swear again, for a price that reflects how they were governed; or they will keep their militia drilling and their market open to anyone but you. The envoy is polite, unarmed, and entirely unafraid.",
+      "body": "A world that was {self.house}'s has sent an envoy: unarmed, in a plain coat, carrying a list. It is not a rebel's defiance but a free hold's terms. “We will swear to the house again,” the envoy says, “at a price that reflects how we were governed: lower dues, our own magistrates, no garrison in the town. Or we go on drilling our militia, and our market stays open to everyone but you.” The envoy is polite, and entirely unafraid.",
       "choices": {
-        "hear_their_price": "Receive the envoy as an equal and hear the price.",
-        "send_the_fleet": "Send them home with a date, and a fleet to follow it.",
-        "let_them_go": "Recognise the free hold and ask only for trade."
+        "hear_their_price": "Receive the envoy as an equal, and hear the whole price.",
+        "send_the_fleet": "Send the envoy home with a date, and a fleet to follow it.",
+        "let_them_go": "Recognise the free hold, and ask only for trade."
       }
     },
     {
       "id": "raiders_at_the_gate",
       "title": "Raiders at the Gate",
-      "body": "The raiders have come within a lane of {self.house}'s worlds. Freighters are running dark, the orbital towns are asking for guns, and the squadron's captains are asking for orders. Raiders are not an enemy that can be made peace with; they can be fought, paid, or made someone else's problem.",
+      "body": "The raiders have come within a lane of your worlds. Freighters are running dark into port, the orbital towns are asking for guns, and the squadron's senior captain is in your study with a chart. “Four hulls, maybe five. Fast, light, no colours,” the captain says. “They will not treat; they are not that sort. We go out and fight them, or we pay them to work someone else's lanes, or we put guns on the towns and let them learn the range. Your order.”",
       "choices": {
-        "sail_against_them": "Take the squadron out against them.",
-        "buy_them_off": "Pay them to work another house's lanes.",
-        "arm_the_towns": "Put guns on the orbital towns."
+        "sail_against_them": "Take the squadron out against them, and bring back prizes.",
+        "buy_them_off": "Pay them to work another house's lanes, and keep it out of the books.",
+        "arm_the_towns": "Put guns on the orbital towns, and crews to serve them."
       }
     },
     {
       "id": "the_pirate_kings_offer",
       "title": "The Pirate King's Offer",
-      "body": "A raider captain who calls himself a king has sent an envoy to {self.house}'s seat. The offer is the oldest on the rim: a share of his takings for a blind eye, a letter of marque if the house prefers to point him at an enemy, and a hanging if the house prefers to make an example. The envoy seems content with any of the three.",
+      "body": "A raider captain the Rim calls a king has sent an envoy to your seat. The envoy wears three rings and no colours, and puts the offer as it has been put on the Rim for centuries. “A share of the takings, for a blind eye. Or a letter of marque, and we take from your enemies instead. Or you hang me from the customs mast, as an example.” The envoy smiles. “My captain is content with any of the three. I would prefer the first.”",
       "choices": {
-        "take_the_tithe": "Take the share and ask no questions.",
-        "hang_the_envoy": "Hang the envoy from the customs mast.",
-        "offer_a_letter_of_marque": "Give him a letter and a list of enemy lanes."
+        "take_the_tithe": "Take the share, and ask nobody where it was earned.",
+        "hang_the_envoy": "Hang the envoy from the customs mast, where every raider can see.",
+        "offer_a_letter_of_marque": "Give the captain a letter of marque and a list of enemy lanes."
       }
     },
     {
       "id": "the_governors_petition",
       "title": "The Governor's Petition",
-      "body": "A world of {self.house}'s is languishing, and its governor has written to say so: the markets are thin, the roads unmended, and a little coin from the house would go a long way. The letter is respectful. It is also, read a second time, a note of what the governor will say if nothing comes.",
+      "body": "A letter from the governor of one of your worlds, on good paper, in a careful hand. “The markets are thin,” the governor writes, “the roads have not been mended in years, and the grain barges come in half empty. A little coin from the house would go a long way, and I should be glad to tell the town where it came from.” Your secretary has underlined the last sentence. Read twice, it also says what the governor will tell the town if nothing comes.",
       "choices": {
-        "send_coin": "Send the coin and a kind letter.",
-        "send_a_steward": "Send a steward with authority to look at the books.",
-        "refuse": "Write that the house has its own debts."
+        "send_coin": "Send the coin, with a kind letter that does not say what it cost.",
+        "send_a_steward": "Send a steward instead, with authority to open the governor's books.",
+        "refuse": "Write back that the house has debts of its own."
       }
     },
     {
       "id": "the_governors_revolt",
       "title": "The Governor's Revolt",
-      "body": "A governor of {self.house}'s has declared a world for themselves. The proclamation was read from the palace steps, the garrison swore to the new banner, and the house's dues went into a treasury with another name on the door. Ambition, long nursed and poorly watched, has done what no enemy fleet managed.",
+      "body": "A governor of yours has declared a world for themselves. Ambition, long nursed and poorly watched, has done what no enemy fleet managed. The proclamation was read from the palace steps, the garrison swore to the new banner the same afternoon, and the dues now go into a treasury with another name on the door. The courier brought you a copy and nothing else. “No letter,” your secretary says, turning it over. “Not even an apology. They will be waiting to hear what you mean to do.”",
       "choices": {
         "swear_vengeance": "Swear before the household that the new house will not outlive the year.",
-        "name_the_price": "Send word the world can be bought back, and name a figure.",
-        "let_it_go": "Recognise the new house and ask only for the dues owed to the day of the revolt."
+        "name_the_price": "Send word that the world can be bought back, and name a price.",
+        "let_it_go": "Recognise the new house, and ask only for the dues owed to the day of the revolt."
       }
     },
     {
       "id": "the_fief",
       "title": "{era:The Prefecture|The Fief}",
-      "body": "{era:The chair|The court} has {era:given|granted} {self.house} a world. It is the least of {era:the chair's|the court's} worlds and the whole of yours, and the ceremony requires {era:an oath|a knee}. The hall is full; every house that ever called {self.house} landless is watching to see how the knee is bent.",
+      "body": "{era:The chair|The court} has {era:given|granted} {self.house} a world. It is the least of {era:the chair's|the court's} worlds and the whole of yours, and the ceremony requires {era:an oath|a knee}. The hall is full. Every house that ever called {self.house} landless has sent someone to watch. The herald at the foot of the dais shows you the words on a single card. “They are short,” the herald says quietly. “Most say them looking at the floor. A few look up.”",
       "choices": {
-        "kneel_gladly": "{era:Swear gladly, and rise a Prefect.|Kneel gladly, and rise a baron.}",
-        "kneel_and_plan": "{era:Swear, and count the chair's guards while doing it.|Kneel, and count the court's guards while doing it.}"
+        "kneel_gladly": "{era:Swear gladly, looking up, and rise a Prefect.|Kneel gladly, looking up, and rise a baron.}",
+        "kneel_and_plan": "{era:Swear, and count the chair's guards while you do it.|Kneel, and count the court's guards while you do it.}"
       }
     },
     {
       "id": "the_terms_of_peace",
       "title": "The Terms of Peace",
-      "body": "The war is over and the terms are signed: a world has changed hands, and it is now {self.house}'s. Its people did not ask for a new banner. Its governor is still the old {era:senator|lord}'s man. Its customs house has already written to ask whose dues it collects this season.",
+      "body": "The war is over and the terms are signed: a world has changed hands, and it is {self.house}'s now. Its people did not ask for a new banner. Its governor still keeps the old {era:senator's|lord's} portrait behind the desk. Its customs house has already written, very correctly, to ask whose dues it is to collect this season. The letter ends: “We await your instructions, and your garrison, if you intend to send one.”",
       "choices": {
-        "garrison_the_prize": "Put a garrison on it before the ink dries.",
-        "leave_its_customs": "Leave it its customs and its governor, and tax it lightly."
+        "garrison_the_prize": "Put a garrison on the world before the ink is dry.",
+        "leave_its_customs": "Leave it its customs, its governor and its grudges, and tax it lightly."
       }
     },
     {
       "id": "the_ceded_world",
       "title": "The Ceded World",
-      "body": "The war is over and the terms are signed: a world of {self.house}'s has gone to the victor. The chancellor presents the instrument for a seal. The household is watching to see what kind of {era:senator|lord} signs away a world.",
+      "body": "The war is over and the terms are signed: a world of {self.house}'s has gone to the victor. The chancellor lays the instrument of cession on your desk, open at the last page, with the wax already warm. “Every house in the Reach will hear how you took this,” the chancellor says, and holds out the pen. Your household stands along the wall, watching to see what kind of {era:senator|lord} signs away a world.",
       "choices": {
-        "swear_to_retake_it": "Sign, and swear in the same breath to unsign it.",
-        "bear_it": "Sign, and say nothing."
+        "swear_to_retake_it": "Sign it, and swear in the same breath that you will unsign it.",
+        "bear_it": "Sign it, and say nothing at all."
       }
     }
   ]

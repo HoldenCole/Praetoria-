@@ -3,141 +3,141 @@
     {
       "id": "war_is_declared_on_you",
       "title": "War Is Declared on You",
-      "body": "A herald has read it at the door, in the old form: a house of the Reach holds itself at war with {self.house}, from this day, until it is satisfied or beaten. There is no law against it. The Senate does not make war between houses, though it may impose its peace on one: the Peace of the Reach, which a house breaks at the peril of a charge in the courts. What it is over, and what it would take to end it, is written below.",
+      "body": "A herald read it at your door at first light, in the old form: a house of the Reach holds itself at war with {self.house}, from this day, until it is satisfied or beaten. Your secretary copies it into the book while the herald waits for a receipt. “There is no law against it,” the secretary says. “The Senate does not make war between houses. It may lay its peace on one, the Peace of the Reach, and a house that breaks that answers for it in the courts.” Who declared, and why, and what would end it, is written below.",
       "choices": {
-        "answer_it_in_the_senate": "Answer it in the Senate, where the benches can hear.",
-        "go_to_the_fleet": "Say nothing, and go to the fleet.",
-        "let_it_stand": "Let it stand. They have declared; let them come."
+        "answer_it_in_the_senate": "Answer it in the Senate, where the benches can hear who broke the peace.",
+        "go_to_the_fleet": "Say nothing in public, and go down to the yards and the fleet.",
+        "let_it_stand": "File it with the others. They have declared; let them come."
       }
     },
     {
       "id": "the_front_or_the_flag",
       "title": "The Front or the Flag",
-      "body": "Your first command asks a question every officer answers once: where will you stand when the shooting starts? On the flagship's bridge, where the crews can see you, or at the plot table, where you can see the battle.",
+      "body": "Your first command comes with a question every officer answers once. The flag captain puts it to you over the plot table on your first watch, plainly. “Where will you stand when the shooting starts? On the bridge, where the crews can see you, and the enemy can too. Or here, at the table, where you can see the battle.” The captain waits a moment. “Some leave the line to us, of course. The crews notice that as well.”",
       "choices": {
-        "the_front": "Lead from the front.",
-        "the_flag": "Command from the flag. Needs the rank of Commander.",
-        "leave_it_to_the_captains": "Leave the line to the captains."
+        "the_front": "Lead from the front, on the bridge, where the crews can see you.",
+        "the_flag": "Command from the flag, at the plot table. Needs the rank of Commander.",
+        "leave_it_to_the_captains": "Leave the line to the captains, and keep to the staff work."
       }
     },
     {
       "id": "the_mention_in_dispatches",
       "title": "Mentioned in Dispatches",
-      "body": "{self.house}'s fleet has won with you on the bridge, and the dispatch is being written. A dispatch is a small thing that decides careers. You are asked what it should say.",
+      "body": "{self.house}'s fleet has won with you on the bridge, and the flag lieutenant is writing the dispatch to the Admiralty. A dispatch is a small thing that makes and breaks careers. The lieutenant reads you the draft with the ink still wet. “Your name heads it. Then the captains. The Admiralty usually answers a dispatch like this with a step in rank.” A pause, pen lifted. “Or with whatever else is asked for, if it is asked for first.”",
       "choices": {
-        "accept_the_promotion": "Let the dispatch speak for you. A promotion.",
-        "share_the_credit": "Put the captains' names before your own.",
-        "ask_for_hulls_instead": "Ask the Admiralty for hulls, not honours."
+        "accept_the_promotion": "Let the dispatch stand as written, and take the step.",
+        "share_the_credit": "Put the captains' names above your own. The wardroom will remember.",
+        "ask_for_hulls_instead": "Ask the Admiralty for steel for the yards, not honours."
       }
     },
     {
       "id": "the_line_holds",
       "title": "The Line Holds",
-      "body": "{self.house}'s fleet has won a battle. The enemy is falling back, the wrecks are still venting, and the signal lamp is asking for orders.",
+      "body": "{self.house}'s fleet has won the day. The enemy's line is falling back in pieces, and the wrecks between the fleets are still venting air. The admiral's signal comes in by relay, and your secretary reads it off the slip. “Enemy in retreat. Stragglers in range one hour more. Survivors in the wrecks, theirs and ours. Can pursue, recover, or hold the field. Request orders.” The relay is held open. The fleet is waiting on your answer.",
       "choices": {
-        "pursue": "Pursue. Make them pay for the day.",
-        "rescue_the_survivors": "Stop and pull survivors from the wrecks.",
-        "hold_the_field": "Hold the field. Let the record say victory."
+        "pursue": "Pursue. Make them pay for the day, and push the war on.",
+        "rescue_the_survivors": "Stop the fleet and pull survivors from the wrecks, theirs too.",
+        "hold_the_field": "Hold the field, and let the record call it a victory."
       }
     },
     {
       "id": "the_line_breaks",
       "title": "The Line Breaks",
-      "body": "{self.house}'s fleet has lost a battle. The chronicle is sharpening its pen, and the wardroom is waiting to see whose fault it was.",
+      "body": "{self.house}'s fleet has lost a battle. What is left of the line is limping home on reduced drive, and the lists of the dead are still being added up. The house's chronicler has already asked for an account. In the wardroom the captains sit apart from one another, and the flag captain does not sit at all. “They want to know whose fault it was,” the captain says. “So will the Reach. Somebody has to be the answer, or nobody does.”",
       "choices": {
-        "court_martial": "Convene a court-martial.",
-        "own_it": "Take the defeat as your own, before the fleet.",
-        "rebuild_quietly": "Say nothing; rebuild (4 materials)."
+        "court_martial": "Convene a court-martial, and let it find a captain to break.",
+        "own_it": "Take the defeat as your own, in front of the fleet.",
+        "rebuild_quietly": "Say nothing, and put the steel into the yards (4 materials)."
       }
     },
     {
       "id": "the_achilles_name",
       "title": "A Name the Reach Speaks",
-      "body": "Three victories with you on the bridge, and the Reach has started to say your name the way it says the Outrider's captain. The crews chant it. The Senate's clerks write it down. Names like that are not given back.",
+      "body": "Three victories with you on the bridge, and the Reach has started to say your name the way it says the Outrider's captain. The crews chant it in the dockside taverns. A broadsheet has printed it under a woodcut of a flagship that is not yours. The Senate's clerks have begun writing it in the margins of the record. Your oldest captain hands you a copy. “Names like that are not given back,” the captain says. “You can only decide how to wear them.”",
       "choices": {
-        "wear_it": "Wear it.",
-        "refuse_it": "Refuse it in public.",
+        "wear_it": "Wear it. Let the fleet love it, and the Senate count your hulls.",
+        "refuse_it": "Refuse it in public, and let the old families admire the modesty.",
         "turn_it_on_the_senate": "Let the Senate know whose fleets love whom (1 influence)."
       }
     },
     {
       "id": "the_prize_crews",
       "title": "The Prize Crews",
-      "body": "The boarding parties have done their work and enemy hulls ride under {self.house}'s guard, crews under hatches. The prize-master wants to know what they are for.",
+      "body": "The boarding parties have done their work. The enemy's hulls ride under {self.house}'s guns with prize crews aboard, their own crews shut below hatches, their colours folded on your table. The prize-master stands beside them, cap under one arm. “Good hulls, lightly holed,” the prize-master says. “The yards will pay well for them. Their house will pay to have them back, crews and all. Or we keep them, and they fly our colours by the month's end.”",
       "choices": {
-        "keep_the_prizes": "Keep them under the house's colours.",
+        "keep_the_prizes": "Keep them, and put them under the house's colours.",
         "sell_them": "Sell them to the yards (+800 credits).",
-        "return_them_for_ransom": "Ransom hulls and crews back (+500 credits)."
+        "return_them_for_ransom": "Ransom hulls and crews back to their house (+500 credits)."
       }
     },
     {
       "id": "the_long_supply_line",
       "title": "The Long Supply Line",
-      "body": "A fleet of {self.house}'s has outrun its supply. The quartermaster's signal is brief: no stores, no spares, crews on half rations. The lane home is long.",
+      "body": "A fleet of {self.house}'s has outrun its supply. The quartermaster's signal came in this morning, as brief as they always are: “Stores out. Spares out. Crews on half rations from today. Local factors will sell, at their price. Worlds below have grain. Advise.” The lane home is long. Each of the fleet's captains has sent a separate note saying the same thing at greater length, and all of them are waiting for an answer.",
       "choices": {
-        "buy_from_the_locals": "Buy stores from the local factors (600 credits).",
-        "forage": "Let the fleet forage.",
-        "fall_back": "Order the fleet back toward supply."
+        "buy_from_the_locals": "Buy stores from the local factors at their price (600 credits).",
+        "forage": "Let the fleet take what it needs from the worlds below.",
+        "fall_back": "Order the fleet back down the lane towards supply."
       }
     },
     {
       "id": "the_restive_crews",
       "title": "The Restive Crews",
-      "body": "The crews of a fleet of {self.house}'s are muttering. Pay is late, or the tanks are dry, or the officers' estate has been telling them whose fault it is. The captains report that orders are being obeyed slowly.",
+      "body": "The crews of a fleet of {self.house}'s are muttering. Pay is late, or the tanks are dry, or someone in the wardroom has been telling them whose fault it is. The senior captain's report is careful. “Orders are being obeyed,” the captain writes. “Slowly. Twice this week a watch came late to stations, and nobody will say who kept it. I can name three who talk loudest. I would rather not have to.”",
       "choices": {
-        "pay_arrears": "Pay the arrears from the house's coin (600 credits).",
-        "address_the_fleet": "Address the fleet. Leadership.",
-        "hang_the_ringleaders": "Hang the ringleaders."
+        "pay_arrears": "Pay the arrears out of the house's own money (600 credits).",
+        "address_the_fleet": "Go aboard and speak to the crews from the flagship's deck.",
+        "hang_the_ringleaders": "Have the three who talk loudest hanged from the yard."
       }
     },
     {
       "id": "the_mutiny",
       "title": "The Mutiny",
-      "body": "A fleet of {self.house}'s has mutinied: the crews hold the ships, the officers hold the bridge, and neither will fire on the other yet. Hulls are slipping away in the night.",
+      "body": "A fleet of {self.house}'s has mutinied. The crews hold the ships and the officers hold the bridges, and neither side has fired on the other yet. Two hulls slipped their moorings in the night and went dark. The flag captain's message came out on a cutter, in plain words, not in cipher. “They will talk to the head of the house,” it reads. “Nobody else. They have asked for you by name. I cannot hold the rest past a week.”",
       "choices": {
-        "go_aboard_yourself": "Go aboard alone and hear them out. Leadership.",
-        "send_the_guard": "Send the household guard aboard.",
+        "go_aboard_yourself": "Go aboard alone, unarmed, and hear the crews out.",
+        "send_the_guard": "Send the household guard aboard to end it.",
         "let_them_go": "Let the mutineers take their hulls and go."
       }
     },
     {
       "id": "the_campaign_opens",
       "title": "The Campaign Opens",
-      "body": "{self.house} has named the war's object and the fleet knows where it is going. A campaign is a promise the house makes to its own sailors; the steward wants to know how loudly to make it.",
+      "body": "{self.house} has named the war's object, and the fleet knows where it is going. The sailing orders are on your desk, waiting for your signature. Your steward stands beside them with a draft proclamation in one hand and a list of requisitions in the other. “A campaign is a promise the house makes its own sailors,” the steward says. “The only question is how loudly to make it. Or whether to make it at all, before the first broadside.”",
       "choices": {
-        "proclaim_it": "Proclaim the campaign from the steps.",
-        "requisition": "Requisition stores and crews.",
-        "keep_it_quiet": "Tell no one the object until the first broadside."
+        "proclaim_it": "Proclaim the campaign from the steps of the house.",
+        "requisition": "Requisition stores and crews from the factors, and sail full.",
+        "keep_it_quiet": "Sign the orders, and tell no one the object until the first broadside."
       }
     },
     {
       "id": "the_campaign_ends",
       "title": "The Campaign Ends",
-      "body": "The season's campaign is over: the fleet is recalled to its stations and the object either taken or not. The crews want a triumph. The squares want the crews home.",
+      "body": "The season's campaign is over. The fleet has been recalled to its stations, and the object was taken or it was not; either way the crews are tired. The flag captain's last report ends with a request in the crews' own words. “They ask for a triumph through the capital,” the captain writes. “They have earned one.” Your steward has written too. The squares want the crews home for the harvest, and the steward would like to know what a triumph costs.",
       "choices": {
-        "a_triumph": "Give the fleet a triumph (500 credits).",
-        "stand_down": "Stand the fleet down.",
-        "plan_the_next": "Have the next campaign on the plot table."
+        "a_triumph": "Give the fleet a triumph through the capital (500 credits).",
+        "stand_down": "Stand the fleet down, and send the crews home to the harvest.",
+        "plan_the_next": "Have the next campaign on the plot table before this one is done."
       }
     },
     {
       "id": "the_torpedo_run",
       "title": "The Torpedo Run",
-      "body": "{self.house} is at war and has isotopes in the vault. The gunnery officer has a proposal involving warheads; the steward has a proposal involving the vault staying shut.",
+      "body": "{self.house} is at war, and there are isotopes in the vault. The gunnery officer has come to dinner with a proposal and a drawing of a warhead, which lies on the tablecloth between the plates. “One in every tube,” the gunnery officer says. “The next broadside would be the one they remember.” Your steward, at the far end of the table, proposes that the vault stay shut. A third guest mentions a house that hates the same enemy, and pays well.",
       "choices": {
-        "load_the_tubes": "Load the tubes (1 isotope).",
-        "hold_the_stock": "Keep the isotopes in the vault.",
-        "sell_to_the_enemys_enemy": "Sell two isotopes to the enemy's enemy."
+        "load_the_tubes": "Load the tubes with a warhead each (1 isotope).",
+        "hold_the_stock": "Keep the isotopes in the vault, where the Treasury likes them.",
+        "sell_to_the_enemys_enemy": "Sell two isotopes to the enemy's enemy, and let nobody ask aloud."
       }
     },
     {
       "id": "the_generals_sway",
       "title": "The General's Sway",
-      "body": "The fleet loves you; the Senate knows the fleet loves you; and there is a war on. Others have become more than consuls with less. Both the wardroom and the chamber are watching which way you lean.",
+      "body": "The fleet loves you, the Senate knows the fleet loves you, and there is a war on. Others have become more than consuls with less. An old senator who has watched you since your first command stops you on the Senate steps and keeps hold of your sleeve. “They are counting,” the senator says, slowly. “The wardroom is counting which way you lean, and so is the chamber. I would lean carefully, if I were you.”",
       "choices": {
-        "court_the_senate": "Go to the Senate as a soldier asking leave (1 influence).",
-        "court_the_fleet": "Spend the season with the fleet.",
-        "stay_above_it": "Stay above it."
+        "court_the_senate": "Go to the Senate as a soldier asking leave, not a conqueror (1 influence).",
+        "court_the_fleet": "Spend the season with the fleet, and let the Senate wonder.",
+        "stay_above_it": "Stay above the talk of swords and chambers, and lean neither way."
       }
     }
   ]

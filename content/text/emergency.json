@@ -3,74 +3,74 @@
     {
       "id": "emergency_powers_voted",
       "title": "Emergency Powers",
-      "body": "The Senate has voted {holder.name} of {holder.house} its emergency powers. For three years the other consul's veto is set aside, no election will be held, the Senate will lean toward whatever {holder.first} moves, and money can be levied from every house without a vote. It was done lawfully, because the Reach is in danger. Everyone in the chamber knows how such things have ended elsewhere.",
+      "body": "The count was taken by hand and aloud, as always, and it took all afternoon. The Senate has voted {holder.name} of {holder.house} its emergency powers. An old senator on the bench beside you counts them off on thin fingers as the clerk reads. “Three years. The other consul's veto set aside. No election held. The Senate leaning to whatever {holder.first} moves. Money levied from every house, without a vote.” The hand comes down. “All lawful, because the Reach is in danger. Everyone here knows how such things have ended elsewhere.”",
       "choices": {
-        "stand_with_them": "Say {holder.he} should be helped to carry it.",
-        "warn_the_senate": "Say what three years has a way of becoming.",
-        "keep_counsel": "Say nothing on the floor."
+        "stand_with_them": "Rise and say {holder.first} has been given a hard thing to carry, and should be helped.",
+        "warn_the_senate": "Rise and say what three years has a way of becoming.",
+        "keep_counsel": "Vote as the house votes, and say nothing on the floor."
       }
     },
     {
       "id": "the_powers_are_yours",
       "title": "The Powers Are Yours",
-      "body": "The Senate has voted you its emergency powers. For three years your colleague's veto is set aside and you may strike a motion every year; the Senate leans toward what you move; you may levy on the houses without a vote; and no election will be held. When the term is up, or the danger is past, you are to lay them down.",
+      "body": "The Senate has voted you its emergency powers. The clerk of the chamber brings the instrument to your bench and reads the terms aloud before you sign. “For three years your colleague's veto is set aside, and you may strike a motion every year. The Senate leans towards what you move. You may levy on the houses without a vote, and no election will be held.” The clerk turns the page. “When the term is up, or the danger is past, you are to lay them down.” The pen is held out to you.",
       "choices": {
-        "swear_to_lay_them_down": "Swear, unasked, to lay them down when it is over.",
-        "take_them_and_say_nothing": "Thank the Senate, and say nothing about when."
+        "swear_to_lay_them_down": "Swear, before anyone asks, to lay them down when it is over.",
+        "take_them_and_say_nothing": "Sign, thank the Senate briefly, and say nothing about when."
       }
     },
     {
       "id": "the_term_is_up",
       "title": "The Term Is Up",
-      "body": "The powers are due to be laid down. You can lay them down, and be remembered for it. You can ask the Senate for more time, if the danger is still there. Or you can simply keep them: each year you do costs you the Reach's trust and the regard of every house, and after three the Senate will take them. One who has held them past the first term may also put it to the Senate that they be held for life.",
+      "body": "The powers are due to be laid down. Your secretary has put the instrument on the desk beside a draft letter to the Senate asking for more time. “You can lay them down, and be remembered for it,” the secretary says. “You can ask for more time, if the danger is still there. Or you can simply keep them. Each year you do costs the house the Reach's trust and every house's regard, and after three the Senate will take them.” A pause. “One who has held them past a first term may also ask to hold them for life.”",
       "choices": {
-        "lay_them_down": "Lay them down.",
-        "not_yet": "Not yet."
+        "lay_them_down": "Send word that the powers will be laid down at the year's end.",
+        "not_yet": "“Not yet.” Let the day go by."
       }
     },
     {
       "id": "a_year_past_leave",
       "title": "A Year Past Leave",
-      "body": "You have held the emergency powers a year past the Senate's leave. Nobody has been sent to take them from you. A delegation has come instead, to ask when.",
+      "body": "You have held the emergency powers a year past the Senate's leave. Nobody has been sent to take them from you. A delegation has come instead: senators in their plain grey, who have waited an hour in your anteroom and refused the chairs. The eldest speaks for the rest. “We have not come to threaten,” the senator says. “We have come to ask when. The chamber would like a date. So would the Reach.” The others wait behind, watching the officers by your door.",
       "choices": {
-        "face_them_down": "Receive them standing, and give no answer.",
+        "face_them_down": "Receive them standing, with officers in the room, and give no answer.",
         "give_way": "Tell them: at the year's end."
       }
     },
     {
       "id": "the_levy_without_a_vote",
       "title": "A Levy Without a Vote",
-      "body": "{holder.name} of {holder.house} has levied on every house of the Reach by the emergency powers, for the fleets. No vote was taken. The collectors have been to your house and gone.",
+      "body": "{holder.name} of {holder.house} has levied on every house of the Reach by the emergency powers, for the fleets. No vote was taken. The collectors came to your house this morning with a warrant in {holder.first}'s own hand, counted the strongroom with great politeness, and left a receipt. Your steward has pinned it to the ledger. “It is lawful,” the steward says. “The powers allow it. I only wanted you to see whose signature it bears.”",
       "choices": {
-        "pay_and_say_so": "Let it be known you paid gladly.",
-        "pay_and_protest": "Enter a protest in the record."
+        "pay_and_say_so": "Let it be known that the house paid, and paid gladly.",
+        "pay_and_protest": "Pay, and enter a protest in the Senate's record."
       }
     },
     {
       "id": "the_powers_laid_down",
       "title": "The Powers Laid Down",
-      "body": "{holder.name} of {holder.house} has laid down the emergency powers and taken a consul's chair again, one of two. The Republic has what it lent back.",
+      "body": "{holder.name} of {holder.house} has laid down the emergency powers and come down to the Senate floor to take a consul's chair again, one of two. The clerk reads the return of the powers into the record. For a moment nobody moves. Then, along the benches, a few senators begin to rise. Your neighbour on the bench glances at you. “The Republic lent it and has it back,” the neighbour says. “That does not happen every century.”",
       "choices": {
-        "honour_them": "Rise with the rest.",
-        "note_it": "Note that it can be done."
+        "honour_them": "Rise with the others, and let {holder.first} see you do it.",
+        "note_it": "Stay in your seat, and note that it can be done."
       }
     },
     {
       "id": "you_laid_them_down",
       "title": "You Laid Them Down",
-      "body": "It is done. The powers are the Senate's again, the other consul's veto is restored, and an election will be called. You held all of it and gave it back.",
+      "body": "It is done. The powers are the Senate's again, the other consul's veto is restored, and an election will be called. You held all of it and gave it back. In the anteroom your secretary is packing the emergency seals into their box. One attendant waits with your coat. Outside, people who have been afraid since the vote have gathered in the street to see you come out. “Home?” the attendant asks. “Or the chair again, in the morning?”",
       "choices": {
-        "go_home": "Go home.",
-        "stay_and_serve": "Take your chair again in the morning."
+        "go_home": "Go home on foot, with one attendant, and let them watch.",
+        "stay_and_serve": "Take the consul's chair again in the morning, as if nothing had happened."
       }
     },
     {
       "id": "stripped_of_the_powers",
       "title": "Stripped of the Powers",
-      "body": "The Senate has ended the emergency powers itself. It was not your doing and everyone knows it. Your house has lost standing, the heads of the others think worse of you, and it will be a long time before a Senate trusts your house with them again.",
+      "body": "The Senate has ended the emergency powers itself. It was not your doing, and everyone knows it. Your house has lost standing, the heads of the others think worse of you, and it will be a long time before a Senate trusts your house with them again. The clerk who brings you the instrument does not meet your eye. “The roll of the division is in the record,” the clerk says, “if you wish to see who voted, and how.”",
       "choices": {
-        "accept_it": "Accept it.",
-        "remember_who_voted": "Ask for the roll of the vote."
+        "accept_it": "Accept it, and contest nothing.",
+        "remember_who_voted": "Ask for the roll of the division, and read it twice."
       }
     }
   ]

@@ -3,170 +3,170 @@
     {
       "id": "out_of_the_line",
       "title": "Out of the Line",
-      "body": "Your fleet has won the day, and the dispatches all say the same thing: {officer.name} did not wait for the signal. {officer.He} took {officer.his} ships out of the line, round the enemy's flank, and the enemy broke. It won the battle. It was also against orders, and the whole fleet saw it. What you write now is what the Reach will read.",
+      "body": "Your fleet has won the day, and every dispatch from the line says the same thing. {officer.Rel}, {officer.first}, did not wait for the signal. {officer.He} took {officer.his} ships out of the line and round the enemy's flank, and the enemy broke. Your flag captain lays the signal log on the table with the entry marked. “Won us the battle,” the captain says. “Also against orders, with the whole fleet watching. What the dispatch says now is what the Reach will read.”",
       "choices": {
-        "name_them": "Name {officer.name} in the dispatch.",
-        "promote_them": "Promote {officer.name} (1 clout).",
-        "rebuke_them": "Rebuke {officer.name} for breaking the line.",
-        "take_the_credit": "Let the dispatch say it was your plan."
+        "name_them": "Write {officer.first}'s name into the dispatch, and what {officer.he} did.",
+        "promote_them": "Promote {officer.name} for the day {officer.he} broke the line (1 clout).",
+        "rebuke_them": "Have {officer.first} told, before the wardroom, that a battle won against orders is luck.",
+        "take_the_credit": "Let the dispatch say the turn of the flank was your plan."
       }
     },
     {
       "id": "ran_from_the_battle",
       "title": "The Officer Who Ran",
-      "body": "The battle is lost, and the reports agree on one thing. Before the line broke, {officer.name} pulled {officer.his} ships out of it and made for home. The line broke after. Whether it would have held if {officer.he} had stayed, nobody can say; the crews are already saying it would.",
+      "body": "The battle is lost, and the reports agree on one thing. Before the line broke, {officer.rel}, {officer.first}, pulled {officer.his} ships out of it and made for home. The line broke after. Whether it would have held with {officer.him} in it, nobody can say. “The crews say it would have,” your flag captain says. “They are saying it loudly, and the wardroom is waiting to hear what you say.” {officer.first} has asked to see you, and is standing outside the door.",
       "choices": {
-        "strip_them": "Dress {officer.name} down before the fleet.",
-        "cover_for_them": "Write the report so the line broke somewhere else.",
-        "ask_them_why": "Ask {officer.name} why."
+        "strip_them": "Dress {officer.first} down on the quarterdeck, in front of the crews.",
+        "cover_for_them": "Write the report so the line broke somewhere {officer.he} was not.",
+        "ask_them_why": "Have {officer.first} in, shut the door, and ask why."
       }
     },
     {
       "id": "a_laurel_at_the_peace",
       "title": "A Laurel at the Peace",
-      "body": "The war is over, and the Senate is drawing up its list of those who served. Each house puts its own names forward. {officer.name} is owed something for the war, and everyone in the house knows it, {officer.first} most of all.",
+      "body": "The war is over, and the Senate is drawing up its list of those who served. Each house puts its own names forward, and the clerk of the list has sent round a blank sheet with a space for yours. {officer.Rel}, {officer.first}, is owed something for the war, and everyone in the house knows it. {officer.He} has been home a month and has not once mentioned the list. “{officer.He} will not ask,” your steward says. “{officer.He} will only notice.”",
       "choices": {
-        "name_them_to_the_senate": "Put {officer.name}'s name to the Senate (1 clout).",
-        "a_purse": "Give {officer.him} a purse from the house (300 credits).",
-        "thank_them": "Thank {officer.him}, and no more."
+        "name_them_to_the_senate": "Put {officer.name}'s name on the Senate's list (1 clout).",
+        "a_purse": "Give {officer.him} a purse from the house for the war (300 credits).",
+        "thank_them": "Thank {officer.him} warmly for the war, and leave it there."
       }
     },
     {
       "id": "the_other_dispatch",
       "title": "The Other Dispatch",
-      "body": "The war is over, and {officer.name} has written {officer.his} own account of the battle. It does not say what yours said. Whatever has passed between you since, {officer.he} has not forgotten what was said of {officer.him} then. It is being copied and read in the city, in the wardrooms and in the Senate's corridors, and people are asking you which one is true.",
+      "body": "The war is over, and {officer.name} has written {officer.his} own account of the battle. It does not say what your dispatch said. A copy lies on your desk, cheaply bound, the pages already thumbed; your secretary bought it in the street. “It is being read in the wardrooms and in the Senate's corridors,” the secretary says. “People are asking which account is true. At present they are asking me. Soon they will be asking you.”",
       "choices": {
-        "answer_it": "Answer it in the Senate (1 clout).",
-        "make_amends": "Make it up with {officer.name}.",
-        "pay_for_silence": "Pay for {officer.his} silence (400 credits).",
-        "let_it_stand": "Let it stand."
+        "answer_it": "Answer {officer.first}'s account in the Senate, point by point (1 clout).",
+        "make_amends": "Go to {officer.first} in private and say the account is fair.",
+        "pay_for_silence": "Pay for {officer.his} silence, and have the copying stop (400 credits).",
+        "let_it_stand": "Let it stand, and let people draw their own conclusions."
       }
     },
     {
       "id": "a_place_in_the_fleet",
       "title": "A Place in the Fleet",
-      "body": "{kin.Rel}, {kin.first}, is young, and the war is all anyone in the house talks about. {kin.He} has come to ask you for a place aboard the house's fleet. {kin.He} has it all worked out: what {kin.he} will do, who {kin.he} will serve under. {kin.He} has not worked out what you will feel when the reports come in.",
+      "body": "{kin.Rel}, {kin.first}, has come to your study with a list in {kin.his} own hand: the ships of the house's fleet, their captains, the berths, and which one {kin.he} would take. The war is all anyone in the house talks about. “I have it all worked out,” {kin.first} says. “I only need your word.” {kin.He} has worked out everything but what you will feel when the lists of the dead come in.",
       "choices": {
-        "send_them": "Send {kin.first} aboard the house's fleet. A battle lost may cost {kin.him}.",
+        "send_them": "Find {kin.first} a berth in the fleet. A battle lost may cost {kin.him}.",
         "take_them_on_your_staff": "Take {kin.first} onto your own staff. A battle lost may cost {kin.him}.",
-        "a_safe_post": "Find {kin.him} a post at the yards (1 clout).",
-        "forbid_it": "Forbid it."
+        "a_safe_post": "Find {kin.him} a post at the yards, nowhere near the guns (1 clout).",
+        "forbid_it": "Tell {kin.him} no, and leave it at no."
       }
     },
     {
       "id": "blooded_in_battle",
       "title": "Blooded in Battle",
-      "body": "The house's fleet has been in action, and {kin.rel}, {kin.first}, was in it. {kin.He} came through. What {kin.he} says of it is short, and {kin.he} does not say it the way {kin.he} did when {kin.he} went.",
+      "body": "The house's fleet has been in action, and {kin.rel}, {kin.first}, was in it. {kin.He} came through. {kin.His} letter came by the same courier as the dispatch, and is shorter. “We engaged at first light. I was at my station throughout. I am well. Do not send anyone.” It is in {kin.his} hand, and does not sound like {kin.him}. The dispatch says only that {kin.he} did well. The fleet will be in action again before the year is out.",
       "choices": {
         "a_step_up": "Ask the Admiralty to give {kin.first} a step. {kin.He} stays with the fleet.",
-        "bring_them_home": "Bring {kin.first} home now {kin.he} has seen it.",
-        "leave_them_with_the_fleet": "Leave {kin.him} with the fleet. A battle lost may still cost {kin.him}."
+        "bring_them_home": "Bring {kin.first} home, now that {kin.he} has seen it.",
+        "leave_them_with_the_fleet": "Leave {kin.him} at {kin.his} station. A battle lost may still cost {kin.him}."
       }
     },
     {
       "id": "wounded_aboard_the_fleet",
       "title": "Wounded Aboard the Fleet",
-      "body": "The house's fleet has lost a battle, and {kin.name}, whom you sent to the front, is among the wounded. The dispatch is short. It says {kin.he} is asking to stay at {kin.his} post, and that the fleet's surgeons have more wounded than they can see to.",
+      "body": "The house's fleet has lost a battle, and {kin.rel}, {kin.first}, whom you sent to the front, is on the list of wounded. The dispatch gives it a single line: splinter wounds, left side, condition fair. The fleet's surgeon has added a note beneath. “{kin.first} asks to stay at {kin.his} post. I have more wounded than I have hands. I will not send {kin.him} off, and I cannot promise {kin.him} much of my time.”",
       "choices": {
         "bring_them_home_to_mend": "Bring {kin.first} home to mend. {kin.He} will not thank you for it.",
         "send_the_house_physician": "Send the house's own physician out to {kin.him} (300 credits). {kin.He} stays with the fleet.",
-        "leave_them_to_the_surgeons": "Leave {kin.him} to the fleet's surgeons, like everyone else's. A battle lost may cost {kin.him} again."
+        "leave_them_to_the_surgeons": "Leave {kin.him} to the fleet's surgeons, like every other family's wounded. A battle lost may cost {kin.him} again."
       }
     },
     {
       "id": "kin_home_from_the_war",
       "title": "Home From the War",
-      "body": "The war is over, and {kin.rel}, {kin.first}, is home. {kin.He} went out young and eager, and has come back thinner and quieter, with the habits of the fleet and nothing yet to put them to. The house is glad to have {kin.him}. What {kin.he} wants from you now, {kin.he} has not said.",
+      "body": "The war is over, and {kin.rel}, {kin.first}, is home. {kin.He} went out young and eager, and has come back thinner and quieter, with a kit bag {kin.he} has not unpacked and the habit of waking for a watch bell that no longer rings. The house is glad to have {kin.him}. At dinner {kin.he} eats fast and says little. “It was a war,” is all {kin.he} will say when asked. What {kin.he} wants from you now, {kin.he} has not said.",
       "choices": {
         "a_feast_for_them": "Give a feast for {kin.his} homecoming (400 credits).",
         "a_place_in_the_service": "Ask the Admiralty to give {kin.him} a step (1 clout).",
-        "let_them_be": "Let {kin.him} be, and ask nothing.",
-        "ask_what_they_saw": "Ask {kin.him} what {kin.he} saw, all of it. It will not be easy for {kin.him}."
+        "let_them_be": "Let {kin.him} sleep for a week, and ask nothing about it.",
+        "ask_what_they_saw": "Sit {kin.him} down and have all of it, battle by battle. It will not be easy for {kin.him}."
       }
     },
     {
       "id": "taken_in_battle",
       "title": "Taken in Battle",
-      "body": "Among those pulled from the wrecks of {prisoner.house}'s line is {prisoner.name}, {prisoner.rankName}, who commanded one of its ships. {prisoner.He} is held under guard aboard the house's flagship. {prisoner.house} will want {prisoner.him} back, and will remember how {prisoner.he} came home.",
+      "body": "Among those pulled from the wrecks of {prisoner.house}'s line is {prisoner.name}, {prisoner.rankName}, who commanded one of its ships. {prisoner.He} is under guard in a cabin aboard your flagship, and has asked for paper, a clean shirt, and the name of the officer who took {prisoner.him}. The flag captain has allowed the paper. “{prisoner.house} will want {prisoner.him} back,” the captain says. “They will also remember how {prisoner.he} came home.”",
       "choices": {
         "ransom_them": "Ransom {prisoner.name} back to {prisoner.house} for 400 credits.",
-        "exchange_them": "Exchange {prisoner.him} for your own crews {prisoner.house} holds.",
-        "parole_them": "Let {prisoner.him} go on {prisoner.his} word not to fight you again in this war.",
-        "parade_them": "Parade {prisoner.name} through your capital."
+        "exchange_them": "Exchange {prisoner.him} for the crews of yours that {prisoner.house} holds.",
+        "parole_them": "Let {prisoner.him} go home on {prisoner.his} word not to fight you again in this war.",
+        "parade_them": "Parade {prisoner.first} through your capital in chains, and hold {prisoner.him} to the peace."
       }
     },
     {
       "id": "the_parole_broken",
       "title": "The Parole Broken in the Line",
-      "body": "{parolee.name} gave you {parolee.his} word not to fight you again in this war, and you let {parolee.him} go on it. {parolee.house} has given {parolee.him} a fleet, and it is in the line against yours.",
+      "body": "{parolee.name} gave you {parolee.his} word not to fight you again in this war, and you let {parolee.him} go home on it. Your scouts have just sent in the enemy's order of battle. {parolee.first}'s name is on it, at the head of a fleet {parolee.house} has given {parolee.him}, in the line against yours. “I have the parole here, with {parolee.his} signature,” your secretary says. “Would you have it read to the Senate, or to {parolee.him}?”",
       "choices": {
-        "denounce_them": "Denounce {parolee.name} in the Senate (1 clout).",
-        "send_a_herald": "Send a herald to say it to {parolee.his} face.",
-        "let_it_go": "Let it go: it is a war."
+        "denounce_them": "Denounce {parolee.first} in the Senate, and {parolee.house} with {parolee.him} (1 clout).",
+        "send_a_herald": "Send a herald to read {parolee.him} the parole on {parolee.his} own quarterdeck.",
+        "let_it_go": "Let it go. It is a war, and words are the first thing it breaks."
       }
     },
     {
       "id": "deserters_from_the_fleet",
       "title": "Deserters From the Fleet",
-      "body": "Crews have left one of the house's fleets this year: a hull's worth of them, gone over the side at a port of call with whatever they could carry. A good many have been taken since, at ports of your own, and they are in the cells waiting to hear what the house will do with them. The crews still aboard are waiting to hear it too.",
+      "body": "A hull's worth of crew went over the side at a port of call this year, with whatever they could carry. A good many have been taken since, at ports of your own. The provost's list is on your desk, a column of names, each with a port and a date. “They are in the cells,” the provost says. “The crews still aboard are waiting to hear what happens to them. So is every town they came from.”",
       "choices": {
-        "hang_them": "Hang them where they were taken. The officers will approve; the commons will not.",
-        "take_them_back": "Take them back into the fleet, flogged and unpaid. The officers will think it soft.",
-        "pay_what_they_were_owed": "Pay them what they were owed and let them go (300 credits). The commons will think the better of the house for it.",
-        "send_them_to_the_yards": "Send them to work in the house's yards under guard. The towns will grumble."
+        "hang_them": "Hang them at the port where they were taken. The officers will approve; the commons will not.",
+        "take_them_back": "Take them back aboard, flogged and with their pay stopped. The officers will think it soft.",
+        "pay_what_they_were_owed": "Pay them what they were owed and let them go home (300 credits).",
+        "send_them_to_the_yards": "Send them to work out their years in the house's yards, under guard."
       }
     },
     {
       "id": "a_parley_before_the_guns",
       "title": "A Parley Before the Fleets Meet",
-      "body": "{foe.name} of {foe.house} has a fleet a year out from yours, under way and coming. {foe.His} herald is aboard the house's flagship with a request: before the guns, will you meet {foe.him}? Commanders have talked before battles for as long as there have been battles. Sometimes there is no battle afterwards.",
+      "body": "{foe.name} of {foe.house} has a fleet under way and coming, a year out from yours. {foe.His} herald came aboard your flagship this morning under a white pennant and gave the message standing. “My commander asks whether you will meet before the guns. An hour, between the fleets.” Your flag captain waits until the herald has gone. “Commanders have talked before battles for as long as there have been battles,” the captain says. “Sometimes there is no battle afterwards.”",
       "choices": {
-        "offer_a_white_peace": "Offer a white peace: nothing changes hands.",
-        "meet_under_a_truce": "Meet under a flag of truce, and fight when the fleets close. The wardroom will not like it.",
-        "count_their_ships": "Use the parley to count {foe.his} ships. {foe.His} fleet will fight the worse for it.",
+        "offer_a_white_peace": "Meet {foe.first}, and offer a white peace: nothing changes hands.",
+        "meet_under_a_truce": "Meet under a flag of truce, drink to each other, and fight when the fleets close. The wardroom will not like it.",
+        "count_their_ships": "Use the hour to count {foe.his} ships. {foe.His} fleet will fight the worse for it.",
         "send_the_herald_back": "Send the herald back unheard. The wardroom will cheer it."
       }
     },
     {
       "id": "plunder_on_the_exchange",
       "title": "Plunder on the Exchange",
-      "body": "{sacker.house}'s fleet is home from beyond the rim. It sacked a world out there and came back with its holds full, and {sacker.name} is selling what it carried: metals, stores, worked things from a world that was never the house's. Plunder sells fast and cheap. {sacker.first} has sent word that {sacker.house} will sail again, and has room for a partner.",
+      "body": "{sacker.house}'s fleet is home from beyond the rim with its holds full. It sacked a world out there, and {sacker.name} is selling what it carried on the floor of the Exchange: ingots, stores, crates of worked things from a world that was never the Reach's. Plunder sells fast and cheap. {sacker.first}'s factor has brought you a list, and a letter. “We sail again within the year,” {sacker.first} writes. “There is room for a partner, and no questions asked of one.”",
       "choices": {
         "buy_from_the_plunder": "Buy from the plunder (500 credits): 2 materials and 1 exotic, at half what the Exchange asks.",
-        "put_money_into_the_next_raid": "Put money into {sacker.his} next raid (300 credits).",
-        "call_for_a_tax_on_plunder": "Ask the Senate for a tax on plunder (1 clout).",
-        "have_nothing_to_do_with_it": "Have nothing to do with it."
+        "put_money_into_the_next_raid": "Put money into {sacker.his} next raid, quietly, through a factor (300 credits).",
+        "call_for_a_tax_on_plunder": "Rise in the Senate and ask for a tax on plunder (1 clout).",
+        "have_nothing_to_do_with_it": "Buy nothing, and say nothing about it."
       }
     },
     {
       "id": "a_scandal_in_the_accounts",
       "title": "A Scandal in the Accounts",
-      "body": "The war beyond the rim is over, and the money you put into {partner.house}'s raids has come back, with a good deal more. So have the Senate's auditors, who are going through the plunder of the war, house by house. Your name is in {partner.name}'s books.",
+      "body": "The war beyond the rim is over, and the money you put into {partner.house}'s raids has come back with a good deal more. So have the Senate's auditors, who are going through the plunder of the war house by house. One of them called this morning, left a card, and will call again tomorrow. “Your name is in {partner.name}'s books,” the auditor told your secretary, pleasantly. “I thought you would rather hear it from me first.”",
       "choices": {
         "keep_it": "Keep the 800 credits, and say nothing.",
-        "give_it_to_the_crews": "Give it to the families of the crews.",
-        "share_it_with_the_auditor": "Share it with the auditor, and keep 500 credits. An auditor of the Senate will know what the house is."
+        "give_it_to_the_crews": "Give every credit of it to the families of the crews who sailed.",
+        "share_it_with_the_auditor": "Split it with the auditor and keep 500 credits. The auditor will remember the house."
       }
     },
     {
       "id": "the_fleet_paid_off",
       "title": "The Crews Want Paying",
-      "body": "The war is over and the crews are coming home: men and women who have done nothing for years but fight, more of them than the peace has work for. The quays are full of them. They are owed their pay, and someone has to find it: the house's treasury, the people of its worlds, or nobody.",
+      "body": "The war is over and the crews are coming home: men and women who have done nothing for years but fight, more of them than the peace has work for. The quays are full of them, sitting on their kit. Your paymaster brings the muster book with the sum at the foot. “They are owed, every one,” the paymaster says. “The treasury, the people of our worlds, or nobody. If it is nobody, I would not walk the quays after dark.”",
       "choices": {
-        "pay_them_off": "Pay them off in full from the treasury (600 credits). The officers will drink to it.",
-        "settle_them": "Settle them on the house's worlds (200 credits). The commons will be glad of them.",
-        "a_war_tax": "Lay a war tax on the people of your worlds to pay them. The crews are paid; the commons will hate it.",
+        "pay_them_off": "Pay them off in full on the quay (600 credits). The officers will drink to it.",
+        "settle_them": "Settle them on land on the house's worlds (200 credits). The commons will be glad of them.",
+        "a_war_tax": "Lay a war tax on your worlds to pay them. The crews are paid; the commons will hate it.",
         "turn_them_loose": "Turn them loose unpaid. Neither the officers nor the towns will forgive it."
       }
     },
     {
       "id": "the_victors_terms",
       "title": "The Victor's Terms",
-      "body": "{envoy.name} of {envoy.house} comes under a flag of truce and does not trouble to look humble. {envoy.house} is ahead in this war, and has been long enough that its own worlds grumble at the cost. It will stop, for a price: the tribute the score says you owe, or a world. Or you can send {envoy.him} home and go on with a war you are losing.",
+      "body": "{envoy.name} of {envoy.house} comes aboard under a flag of truce and does not trouble to look humble. {envoy.house} is ahead in this war, and has been long enough that its own worlds grumble at the cost. {envoy.first} lays two papers on the table, side by side. “The tribute the score says you owe,” {envoy.he} says, “or a world. Either ends it today. Or you send me home, and we go on with a war you are losing.”",
       "choices": {
         "pay_tribute": "Pay the tribute the score asks, and end it.",
         "give_a_world": "Give up a world, and keep the treasury.",
-        "fight_on": "Send {envoy.him} home. The war goes on."
+        "fight_on": "Send {envoy.him} home with no answer. The war goes on."
       }
     }
   ]
