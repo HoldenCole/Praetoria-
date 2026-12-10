@@ -3,168 +3,168 @@
     {
       "id": "a_seat_by_the_purse",
       "title": "A Seat by the Purse",
-      "body": "The census has enrolled the house. It holds no land that carries a seat and its head is no judge, but it paid the fee and its books were found sufficient. You may now move motions and stand for office. The roll does not record how a seat was come by. The chamber remembers.",
+      "body": "The census clerk brings the letter of enrolment in person, and stays to watch you read it. The house holds no land that carries a seat, and its head sits on no bench of judges, but the fee was paid and the books were found sufficient. From today the house may move motions and stand for office. “The roll does not say how a seat was come by,” the clerk says, folding the receipt. “It is a name in a column. The chamber, of course, keeps a longer memory than the roll.”",
       "choices": {
-        "take_the_seat_quietly": "Take the seat and say nothing.",
-        "give_a_dinner_for_it": "Mark it with a dinner."
+        "take_the_seat_quietly": "Take the seat on the back benches, and say nothing at all.",
+        "give_a_dinner_for_it": "Give a dinner the capital will talk about, and invite the old names."
       }
     },
     {
       "id": "the_doorkeeper",
       "title": "The Doorkeeper",
-      "body": "The house has no seat in the Senate. It votes from the gallery when the chamber divides, and that is all. There are four doors in: land of sufficient rank, a head who sits as a judge, a name great in arms, or enrolment by the census for a house of account in commerce that can pay the fee.",
+      "body": "The house has no seat in the Senate. When the chamber divides you vote from the gallery, and when it debates you listen. The doorkeeper at the bronze doors knows your face by now and is kind about it, which is worse. “There are four ways through these doors,” the doorkeeper says. “Land of sufficient rank. A head who sits as a judge. A name great in arms. Or the census, for a house of account in commerce that can pay the fee. I have seen houses come in by every one of them.”",
       "choices": {
-        "wait_outside": "Wait outside.",
-        "ask_the_price": "Ask the census clerk the price.",
+        "wait_outside": "Stand at the doors while the seated houses go in, and wait.",
+        "ask_the_price": "Find the census clerk, and ask what a seat costs a house like yours.",
         "ask_a_seated_friend": "Ask {fact:seated_friend|a seated house} to speak for you."
       }
     },
     {
       "id": "a_client_at_the_door",
       "title": "A Client at the Door",
-      "body": "The house has paid another's debts and taken it as a client. Its head will call at first light with the others. At an election it gives its seats to the house's candidate whatever its bench says, unless one of its own is standing, and whenever the chamber divides it leans the way you vote. A client costs a hundred credits a year to keep, and expects to be kept.",
+      "body": "The house has paid another house's debts and taken it as a client, and its head is in the yard at first light with a ledger under one arm, as clients come. The steward sets out the terms while you dress. “At an election their seats go to our candidate, whatever their bench says, unless one of their own is standing. When the chamber divides, they lean the way you vote. They cost a hundred credits a year to keep,” the steward adds, “and they expect to be kept.” Below, the client has waited long enough to notice.",
       "choices": {
-        "receive_him_well": "Receive them in the hall.",
-        "set_out_what_is_owed": "Set out plainly what each owes the other."
+        "receive_him_well": "Have them shown into the hall, not left standing in the yard.",
+        "set_out_what_is_owed": "Go down and set out plainly what each house owes the other."
       }
     },
     {
       "id": "under_protection",
       "title": "Under Protection",
-      "body": "The house has put itself under a greater one's protection. Whenever the chamber divides, the patron and the patron's other clients lean the way you vote, and there are a hundred credits a year in it. In return the house's seats go to the patron at an election, unless one of your own stands or you pledge them elsewhere, and the patron will ask for things.",
+      "body": "The morning after the agreement is sealed, the patron's secretary calls and reads you the terms from a card, quickly, like someone who has read them many times. “When the chamber divides, the patron and the patron's other clients lean the way you vote. There are a hundred credits a year in it. At an election your seats go to the patron, unless one of your own is standing or you pledge them elsewhere.” The card is turned over. “And from time to time the patron will ask for things. The other clients call at first light.”",
       "choices": {
-        "be_a_good_client": "Call at first light with the others.",
-        "keep_your_own_counsel": "Take the protection and keep your own ledger."
+        "be_a_good_client": "Be at the patron's door at first light tomorrow, with the others.",
+        "keep_your_own_counsel": "Take the protection, and start a private ledger of what it costs."
       }
     },
     {
       "id": "the_patrons_request",
       "title": "The Patron Asks",
-      "body": "A message from the patron, courteously put. There is a small matter in which the house could be of use.",
+      "body": "A letter from the patron, in the secretary's hand under the patron's own signature, and courteously put. A third house is short this quarter, and a loan on easy terms would oblige everyone. The sum is not named, which means it is small enough not to need naming. “The patron is sure,” the letter ends, “that a friend of the house will see the use of it.” The courier who brought it is waiting in the hall for an answer, eating the steward's biscuits, in no hurry at all.",
       "choices": {
-        "oblige": "Oblige.",
-        "plead_poverty": "Plead an empty purse.",
-        "ask_something_back": "Do it, and name something wanted in return."
+        "oblige": "Make the loan on the patron's terms, and send the courier back with it.",
+        "plead_poverty": "Send word back that the house's purse is empty this year.",
+        "ask_something_back": "Make the loan, and name something the house wants in return."
       }
     },
     {
       "id": "a_client_asks",
       "title": "A Client Asks",
-      "body": "One of the house's clients is at the door with a difficulty: a suit they cannot fund, a creditor they cannot face. They do not say that their house leans the way you vote. They do not need to.",
+      "body": "One of the house's clients is in the anteroom with a difficulty: a suit they cannot fund, an advocate who will not begin without a fee, a creditor they cannot face. The papers are in a bundle tied with string, and the client keeps both hands on it. “I would not ask,” the client says, “if there were anybody else to ask.” Nothing is said about the way their house leans when the chamber divides. Nothing needs to be. The bundle stays on the client's knee, waiting to be taken or handed back.",
       "choices": {
-        "help_him": "Pay for it, and their house owes yours a vote.",
-        "send_him_to_the_steward": "Send them to the steward.",
-        "make_an_example_of_generosity": "Settle it in the open forum."
+        "help_him": "Pay the advocate's fee. Their house will owe yours a vote for it.",
+        "send_him_to_the_steward": "Send them down to the steward, who is good at listening.",
+        "make_an_example_of_generosity": "Settle the debt in the open forum, where every poor house can see."
       }
     },
     {
       "id": "a_client_goes",
       "title": "A Client Goes",
-      "body": "A house that was your client is a client no longer. It has grown richer than its patron could stay ahead of, or the house's own purse ran too low to keep it.",
+      "body": "A letter in the client house's own hand, very correct, says it will not be calling at your door again. Either it has grown richer than its patron could stay ahead of, or the house's own purse ran too low to keep it; the letter does not say which, and takes care not to. The steward reads it and writes the house's name on a short list at the back of the ledger. “We paid its debts,” the steward says. “It will remember that for exactly as long as it suits it.”",
       "choices": {
-        "let_him_go": "Let the tie lapse.",
-        "remind_him": "Remind the house, before witnesses, who paid its debts."
+        "let_him_go": "Let the tie lapse, and send no answer to the letter.",
+        "remind_him": "Remind the house, before witnesses, whose coin paid its debts."
       }
     },
     {
       "id": "without_a_patron",
       "title": "Without a Patron",
-      "body": "The house's patron is its patron no longer: fallen, at war with it, or simply outgrown. The backing in the chamber goes with the tie, and so does the obligation.",
+      "body": "The house's patron is its patron no longer: fallen, at war with the house, or simply outgrown. On the clients' bench this morning there is a gap where the house used to sit, and the patron's other clients have already closed it up. The steward strikes the patron's hundred credits off the year's receipts with a single ruled line. “No backing in the chamber now,” the steward says, “and nobody to answer to. We shall find out which of the two we miss.”",
       "choices": {
-        "stand_alone": "Stand alone.",
-        "look_for_another": "Start calling on the great houses again."
+        "stand_alone": "Sit apart from any bench of clients, and let the house speak for itself.",
+        "look_for_another": "Start calling on the great houses again, this week."
       }
     },
     {
       "id": "a_name_in_arms",
       "title": "A Name in Arms",
-      "body": "The house is now counted great in arms: by its hulls, its officers and the victories still talked about. A house like that is heard in the Senate whatever its rank, and the chamber thinks of it first when a command falls vacant.",
+      "body": "The Reach now counts the house great in arms: by its hulls, its officers and the victories still told in the wardrooms. An old admiral stops you on the steps of the Senate to say so, gruffly. “A house like yours is heard in that chamber whatever its rank,” the admiral says. “And when a command falls vacant, yours is the name they think of first. Some of them will hate that.” The admiral goes in ahead of you. Inside, senators who have never spoken to you nod as you pass.",
       "choices": {
-        "let_the_fleet_speak": "Let the fleet speak.",
-        "claim_the_hearing": "Let it be known the house expects to be heard."
+        "let_the_fleet_speak": "Say nothing about it. The hulls in the roads say enough.",
+        "claim_the_hearing": "Let it be known the house expects to be heard in peace as well as war."
       }
     },
     {
       "id": "a_name_in_commerce",
       "title": "A Name in Commerce",
-      "body": "The house is now counted great in commerce: by its wealth, its ventures and its paper. Its voice in the Senate is larger for it, and every house that owes it, or holds a tenth or more of a company it controls, leans its way when the chamber divides.",
+      "body": "The Reach now counts the house great in commerce: by its wealth, its ventures and its paper. Your factor brings the news up from the Exchange with the morning's prices. “It makes your voice larger in the Senate,” the factor says. “And every house that owes us money, or holds a tenth or more of a company we control, will lean our way when the chamber divides. Debt is a kind of loyalty, and cheaper than most.” The factor has brought a list as well: houses with seats and no coin.",
       "choices": {
-        "stay_in_the_counting_house": "Go on as before.",
-        "lend_where_it_matters": "Lend to houses with seats and no coin: 600 credits, at no interest."
+        "stay_in_the_counting_house": "Go on as before. Coin is quietest when there is most of it.",
+        "lend_where_it_matters": "Lend to the houses on the factor's list: 600 credits, at no interest."
       }
     },
     {
       "id": "a_name_in_the_senate",
       "title": "A Name in the Senate",
-      "body": "The house is now counted great in the Senate: by its rank, its offices and its standing in the chamber. That is the oldest of the three orders, and the one the other two are always trying to buy or frighten.",
+      "body": "The Reach now counts the house great in the Senate: by its rank, its offices and its standing in the chamber. You notice before anyone tells you. When you rise, the benches are quiet before you have opened your mouth. An old senator who has sat there longer than you have been alive explains it afterwards in the lobby, slowly. “That is the oldest of the three orders,” the senator says. “The other two are always trying to buy it or frighten it. Now they will try both on you.”",
       "choices": {
-        "wear_it_lightly": "Rise seldom.",
-        "gather_the_benches": "Hold a morning of your own."
+        "wear_it_lightly": "Rise seldom, so that the quiet is worth having when you do.",
+        "gather_the_benches": "Hold a morning of your own, as the leaders of benches do."
       }
     },
     {
       "id": "two_orders",
       "title": "Great in Two Orders",
-      "body": "Most families are known for one thing: the law, the fleet or the counting-house. The house is now great in two. The capital has noticed, and is deciding whether to be impressed or afraid.",
+      "body": "Most families are known for one thing: the law, the fleet or the counting-house. The house is now great in two of them. At dinner an old senator says so to the whole table, without looking at you. “One order makes a family,” the senator says. “Two makes a family with plans. I only mention it.” Somebody laughs, and stops. The capital has noticed, and has not yet decided whether to be impressed or afraid. The deciding is being done this week, at tables like this one.",
       "choices": {
-        "say_nothing": "Say nothing.",
-        "reassure_the_chamber": "Reassure the chamber."
+        "say_nothing": "Say nothing, and let the capital work out what that makes the house.",
+        "reassure_the_chamber": "Tell the chamber that the house's fleets and coin are the Senate's to call on."
       }
     },
     {
       "id": "three_orders",
       "title": "Great in All Three",
-      "body": "The house is great in the Senate, in arms and in commerce at once. A party, a fleet and a bank under one name: the Republic was built so that no house should hold all three, and has no law against it.",
+      "body": "The house is great in the Senate, in arms and in commerce at once: a party, a fleet and a bank under one name. The Republic was built so that no house should hold all three, and has no law against it. An old senator stops you on the forum steps, with a crowd near enough to hear. “The capital has a word for a house like yours,” the senator says pleasantly, “and it is not ‘citizen’. What does a house want with all three?” The crowd waits for your answer.",
       "choices": {
-        "deny_any_ambition": "Deny any ambition, in the forum.",
-        "let_them_wonder": "Let them wonder."
+        "deny_any_ambition": "Deny any ambition, at length, there on the forum steps.",
+        "let_them_wonder": "“The house wants nothing it does not already have.” Let them wonder."
       }
     },
     {
       "id": "first_of_the_name",
       "title": "The First of the Name",
-      "body": "You sit in a consul's chair, and no one of the name has sat there before. The old families have a phrase for such a person. They are using it more quietly than they did.",
+      "body": "You sit in a consul's chair, and nobody of your name has sat in it before. From here you can see the whole front bench: every old name that looked through the house for years. The old families have a phrase for such a person, and you heard it often on the way up. They use it more quietly now. Your secretary, laying out the papers of the day, speaks under the noise of the chamber. “The first motion is yours, Consul. They are all waiting to see how you hold it.”",
       "choices": {
-        "thank_the_voters": "Thank the voters, by name.",
-        "remember_the_sneers": "Look along the front bench."
+        "thank_the_voters": "Go down to the forum and thank the voters, by name where you can.",
+        "remember_the_sneers": "Look slowly along the front bench, at every face that once looked through you."
       }
     },
     {
       "id": "the_corner",
-      "title": "A Quarter of the Reach's Supply",
-      "body": "A quarter or more of the {fact:corner_good|strategic good} the Reach brings up now comes from the house's own works. {fact:corner_use|Every fleet that needs it depends on the house a little}, and their owners know it when the chamber divides.",
+      "title": "A Quarter of the Supply",
+      "body": "A quarter or more of the {fact:corner_good|strategic good} the Reach brings up now comes from the house's own works. {fact:corner_use|Every fleet that needs it depends on the house a little}. The factor brings the year's contracts to your study in a box that needs both hands. “Every yard and every admiral in the Reach has signed one of these,” the factor says. “They will all remember whose seal is at the bottom when the chamber divides. The question is whether you want them to.”",
       "choices": {
-        "sell_to_all_comers": "Sell to all comers at the market's price.",
-        "remember_who_asks": "Keep a list of who depends on it."
+        "sell_to_all_comers": "Sell to every yard that asks, at the market's price, and no more.",
+        "remember_who_asks": "Keep a list of every house that depends on the house's works."
       }
     },
     {
       "id": "the_old_names",
       "title": "The Old Names",
-      "body": "The house is a new name. Nobody's grandfather sat with it in the chamber. The old families are perfectly civil about this, and it comes up at every dinner.",
+      "body": "The house is a new name. Nobody's grandfather sat with it in the chamber, and the old families are perfectly civil about this at every dinner. Tonight it comes from your left, over the fish, from an old senator with a famous name and a mortgaged estate. “One used to know every family in the chamber,” the senator says, to the room. “Where is it your people are from, again?” The table goes quiet to listen. The senator holds out a hand for the salt.",
       "choices": {
-        "endure_it": "Pass the salt.",
-        "answer_with_figures": "Answer with their own mortgage.",
-        "marry_into_one": "Be seen at the tables of old families with debts."
+        "endure_it": "Pass the salt, and say nothing at all.",
+        "answer_with_figures": "“From the same place as your mortgage, Senator.” Then name the interest.",
+        "marry_into_one": "Start accepting invitations from old families with children to marry and debts to pay."
       }
     },
     {
       "id": "the_patron_noticed",
       "title": "The Patron Noticed",
-      "body": "The Senate has voted on a matter that touched the house's patron, and you voted the other way. A patron does not count votes; a patron's steward does, and reports. The house's standing with its protector is lower this morning than it was yesterday.",
+      "body": "The Senate has voted on a matter that touched the house's patron, and you voted the other way. A patron does not count votes; a patron's steward does, and reports. At first light the patron's door opens for every client on the step but you. The porter finds your name on a list and reads it carefully, as if it were new. “The patron is not receiving the house this morning,” the porter says. “The patron looks forward to the next vote.” The other clients look anywhere but at you.",
       "choices": {
-        "explain_yourself": "Call on the patron and explain.",
-        "stand_by_it": "Stand by the vote.",
-        "send_a_gift": "Send a gift and no note."
+        "explain_yourself": "Call again tomorrow, and explain the vote to the patron in person.",
+        "stand_by_it": "Stand by the vote, and do not pretend otherwise to anyone.",
+        "send_a_gift": "Send the patron a gift, and no note with it."
       }
     },
     {
       "id": "the_patron_is_pleased",
       "title": "As the Patron Wished",
-      "body": "The Senate has voted on a matter that touched the house's patron, and you voted as a client should. It has been noticed, in the way such things are: without a word.",
+      "body": "The Senate has voted on a matter that touched the house's patron, and you voted as a client should. It has been noticed, in the way such things are noticed: without a word. At first light the porter lets you in ahead of two clients who were on the step before you. The patron's secretary meets you in the passage. “The patron asked me to say nothing at all,” the secretary says, “and to be sure you noticed.” Somewhere, a credit has gone into a ledger nobody keeps on paper.",
       "choices": {
-        "say_nothing": "Say nothing.",
-        "mention_a_need": "Mention a need of the house's own."
+        "say_nothing": "Say nothing in return. It is understood on both sides.",
+        "mention_a_need": "Mention, in passing, a matter of the house's own coming before the chamber."
       }
     }
   ]

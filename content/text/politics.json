@@ -3,68 +3,68 @@
     {
       "id": "the_commons_march",
       "title": "The Commons March",
-      "body": "The square below your windows is full and it is not a feast day. The commons of {self.house}'s worlds have a petition and a grievance, the dues, the levies, the courts, the labour laws, and they have brought both to the gate.",
+      "body": "The square below your windows is full, and it is not a feast day. The commons of {self.house}'s worlds have come with a petition and a grievance: the dues, the levies, the courts, the labour laws, all of it written out on a roll that takes two people to hold. Somebody at the front is reading it aloud and has got as far as the courts. The captain of the guard stands at your elbow, a hand on the window frame. “They are peaceful now,” the captain says. “Give the word, and they need not be here at all.”",
       "choices": {
-        "hear_the_petition": "Go down and hear the petition read to the end.",
+        "hear_the_petition": "Go down into the square and hear the petition read to the end.",
         "bread_and_a_holiday": "Declare a holiday and pay for the bread. Eight hundred credits.",
-        "clear_the_square": "Have the guard clear the square."
+        "clear_the_square": "Give the captain the word, and have the guard clear the square."
       }
     },
     {
       "id": "the_merchants_delegation",
       "title": "The Merchants' Delegation",
-      "body": "The factors of {self.house}'s worlds have sent a delegation, and they have brought their ledgers. The tariffs, the tolls, the labour law, something the house has set is costing them, and they have closed the warehouses to say so.",
+      "body": "The factors of {self.house}'s worlds have sent a delegation, and every one of them has brought a ledger. They open them on your table, one after another, each at the page that hurts. The tariffs, the tolls, the labour law: something the house has set is costing them money, and they have shut the warehouses to say so. “We are not asking for charity,” says the eldest, keeping a finger on a column of figures. “We are asking you to read this. Then we will open the doors.”",
       "choices": {
-        "a_concession": "A concession on the customs house. Four hundred credits of duty.",
-        "show_them_the_law": "Read them the law and show them the door."
+        "a_concession": "Grant a concession on the customs house. Four hundred credits of duty.",
+        "show_them_the_law": "Read them the law, and show them the door."
       }
     },
     {
       "id": "the_officers_grievance",
       "title": "The Officers' Grievance",
-      "body": "The wardroom has drafted a letter, and the admiral has quietly let you see it before it is sent. The officers of {self.house}'s hulls want a guard kept, pay that arrives, and a house that values those who crew its guns.",
+      "body": "The wardroom has drafted a letter, and the admiral has quietly let you see it before it is sent. Four pages in a captain's careful hand, signed by most of the officers of {self.house}'s hulls. They want a guard kept, pay that arrives on the day it is owed, and a house that values those who crew its guns. “It is a fair letter,” the admiral says. “That is the trouble with it. If it is sent, every house in the Reach will have read it by the end of the month.”",
       "choices": {
-        "dine_the_wardroom": "Dine the wardroom and listen. Five hundred credits.",
+        "dine_the_wardroom": "Dine the wardroom and hear every grievance. Five hundred credits.",
         "promote_the_loudest": "Promote the loudest of them over an old-blood captain.",
-        "remind_them_who_pays": "Remind them who pays for the hulls."
+        "remind_them_who_pays": "Remind the wardroom, plainly, who pays for the hulls."
       }
     },
     {
       "id": "the_old_bloods_letter",
       "title": "The Old Blood's Letter",
-      "body": "A letter signed by the oldest houses of the Reach, in the oldest form, regrets that {self.house} has set aside the customs a house of standing should keep, an open hall, an open ballot, courts too lenient, a franchise too wide. It is copied to the Senate.",
+      "body": "A letter comes signed by the oldest houses of the Reach, a column of old names in the oldest form. “We regret,” it begins, “that {self.house} has set aside the customs a house of standing should keep.” Then the list: an open hall, an open ballot, courts too lenient, a franchise too wide. At the foot, in a smaller hand, a line says that it has been copied to the Senate. The steward reads that line twice. “They mean it to be read in the chamber,” the steward says, “before you have answered it.”",
       "choices": {
-        "a_ceremony": "A ceremony of the old form, with the old houses in the old order. Six hundred credits.",
-        "let_them_write": "Let them write. The commons like a house the old blood dislikes."
+        "a_ceremony": "Hold a ceremony of the old form, every house in its old place. Six hundred credits.",
+        "let_them_write": "Let them write. The commons will like the house the better for it."
       }
     },
     {
       "id": "the_magistrates_bench",
       "title": "The Magistrates' Find",
-      "body": "The magistrates of {self.house}'s worlds, who approve of how the house keeps its law, have found six hundred credits the collectors missed, and bring them to you with a bow and a question in their eyes.",
+      "body": "The senior magistrate of {self.house}'s worlds comes in person, with a clerk carrying a small iron box. The bench approves of how the house keeps its law, and wishes to show it: the box holds six hundred credits the collectors missed, found by the magistrates' own auditors. “A small thing,” the magistrate says, with a bow, and sets the box on your desk. “The bench thought you should have it.” Nobody says out of whose purses the six hundred came. Nobody on the bench has asked.",
       "choices": {
-        "take_the_gift": "Take the gift. Six hundred credits.",
-        "return_it": "Send it back to the worlds it came from."
+        "take_the_gift": "Take the box, with thanks. Six hundred credits.",
+        "return_it": "Send it back to the worlds it came from, box and all."
       }
     },
     {
       "id": "the_frontier_rides_in",
       "title": "The Frontier Rides In",
-      "body": "A delegation of belt-rats and free-company captains has come in from the rim to tell you, loudly, what the march law and the patrols are costing the people who live on the lanes. They have not come to be told no.",
+      "body": "A delegation of belt-rats and free-company captains has come in from the rim, and has brought the rim with it: rough coats, cheap spirits, boots on the furniture. One of the captains does the talking, loudly. “Your march law and your patrols,” the captain says, “cost the people who live on the lanes a cargo a month. We fly without papers, or we do not eat.” The others nod and look at you. They have come a long way, and they have not come to be told no.",
       "choices": {
-        "ease_the_patrols": "Ease the patrols for a season.",
-        "hang_a_few": "Hang a few of the loudest. Ruthless.",
-        "buy_them_a_drink": "Stand them a night's drinking. Three hundred credits."
+        "ease_the_patrols": "Ease the patrols for a season, and let them fly without papers.",
+        "hang_a_few": "Hang a few of the loudest, and watch the rest go quiet. Ruthless.",
+        "buy_them_a_drink": "Stand the free companies a night's drinking. Three hundred credits."
       }
     },
     {
       "id": "the_exiles",
       "title": "The Exiles",
-      "body": "A ship of exiles has come in from a rival's worlds, commons who have had enough of harsher dues, a harder labour law, a court with no mercy, asking {self.house} for a berth. The port is full of them, and of opinions about them.",
+      "body": "A ship of exiles has come in from a rival's worlds and rides in the roads with its hatches open, because the air inside has gone bad. They are commons who have had enough: harsher dues, a harder labour law, a court with no mercy. The port master has come up in person. “They are asking {self.house} for a berth,” the port master says. “A shipload of them, and more to come if these are taken in. The whole port has an opinion. I should like yours.”",
       "choices": {
-        "take_them_in": "Take them in. Hands for the yards, grumbling for a season.",
-        "turn_them_back": "Turn them back at the port.",
-        "sell_them_passage": "Sell them passage onward. Greedy."
+        "take_them_in": "Take them in. Hands for the yards, and grumbling for a season.",
+        "turn_them_back": "Turn them back at the port, in good order.",
+        "sell_them_passage": "Sell them passage onward, at a price. Greedy."
       }
     }
   ]

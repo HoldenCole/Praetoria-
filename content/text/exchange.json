@@ -3,120 +3,120 @@
     {
       "id": "exchange_crash",
       "title": "The Exchange Falls",
-      "body": "The index has lost a tenth of its value in a year. Houses short of coin are selling their paper for what it will fetch, and each sale sinks the price for the next. Nothing has changed in the mines or the yards. What has changed is what people will pay for a share of them.",
+      "body": "The index has lost a tenth of its value in a year. Houses short of coin are selling their paper for whatever it will fetch, and each sale sinks the price for the next. Your factor comes up from the floor at noon with the morning's prices chalked on a slate, and wipes it clean in front of you. “Nothing has changed in the mines or the yards,” the factor says. “What has changed is what people will pay for a share of them. The ones selling now are the ones who have to.”",
       "choices": {
-        "hold_your_nerve": "Sell nothing. The mines are where they were.",
-        "stand_before_the_floor": "Go down to the floor and be seen to buy.",
-        "buy_what_others_sell": "Send a factor with a full purse."
+        "hold_your_nerve": "Sell nothing. The mines are where they were yesterday.",
+        "stand_before_the_floor": "Go down to the floor yourself, and be seen to buy.",
+        "buy_what_others_sell": "Send the factor back with a full purse: buy from whoever must sell."
       }
     },
     {
       "id": "exchange_boom",
       "title": "A Rising Board",
-      "body": "Every price on the Exchange is up. Factors who have never met a payroll are explaining the Reach's prospects to anyone who will stand still. The earnings behind the prices have not risen as far as the prices have.",
+      "body": "Every price on the Exchange is up. Factors who have never met a payroll explain the Reach's prospects to anyone who will stand still, and the house's own factor is one of them. “Everything is going up,” the factor says, spreading the day's sheets across your breakfast, “and everything will keep going up. Everybody says so.” You run a finger down the columns. The earnings behind the prices have not risen as far as the prices have. The household, meanwhile, is in a mood to spend.",
       "choices": {
-        "say_nothing": "Let them enjoy it.",
-        "warn_the_house": "Tell the household what a rising board is.",
-        "give_a_dinner": "Give a dinner while everyone feels rich."
+        "say_nothing": "Let them enjoy it, and finish your breakfast.",
+        "warn_the_house": "Tell the household what a rising board is, and be thanked by nobody.",
+        "give_a_dinner": "Give a dinner for the houses that did well, while everyone feels rich."
       }
     },
     {
       "id": "dividend_passed",
       "title": "No Dividend",
-      "body": "A company whose shares the house holds has declared no dividend this year. It earned too little, or its board kept what it earned. The price of the share will say which the Exchange believes.",
+      "body": "The board's letter runs to two pages and says, on the second, that there will be no dividend this year. A company whose shares the house holds has paid nothing. Either it earned too little, or its board kept what it earned. “Prudence in uncertain times,” the letter calls it. Your factor reads it over your shoulder. “The price of the share will tell us by the end of the week which the Exchange believes,” the factor says. “I have never yet seen a board call it greed.”",
       "choices": {
-        "accept_it": "File the letter.",
-        "write_to_the_board": "Write to the board as a holder."
+        "accept_it": "Read the letter twice, and file it.",
+        "write_to_the_board": "Write to the board as a holder, and ask where the year's earnings went."
       }
     },
     {
       "id": "the_board_changes_hands",
       "title": "The Board Changes Hands",
-      "body": "Another house now holds more than half the shares of a company you directed. The ventures answer to its board from today. The house keeps whatever shares it still holds, and their dividend.",
+      "body": "The new board's secretary arrives before noon with a letter and an empty case for the company's seals. Another house now holds more than half the shares of a company you directed, and from today its ventures answer to that board. “The house keeps whatever shares it still holds,” the secretary says, “and their dividend, of course. Nobody is taking anything that is yours.” The secretary waits by the cabinet where the seals are kept, politely not looking at it. Your clerks have stopped work to watch.",
       "choices": {
-        "concede_with_grace": "Send the keys and a civil note.",
-        "call_it_theft": "Call it theft, in public."
+        "concede_with_grace": "Hand over the keys and the seals, with a civil note to the board.",
+        "call_it_theft": "Call it theft, in public, though everyone knows it was a purchase."
       }
     },
     {
       "id": "a_company_taken",
       "title": "A Company Taken",
-      "body": "The house now holds more than half of a company another house founded. Its ventures are yours to direct, its cash the board's to spend, and its founder a minority holder in what was theirs.",
+      "body": "You take the chair at the head of the board table for the first time. The house now holds more than half of a company another house founded: its ventures are yours to direct, and its cash is the board's to spend. Halfway down the table sit the founder's people, holders still, and now a minority in what was theirs. The company's secretary sets the agenda in front of you. “The first business of the board,” the secretary says, very evenly, “is whether the board stays as it is.”",
       "choices": {
-        "keep_its_people": "Keep its people. Change only the signature.",
-        "put_in_your_own": "Put the house's own people on the board."
+        "keep_its_people": "Keep its clerks and its captains, and change nothing but the signature.",
+        "put_in_your_own": "Put the house's own people on the board within the month."
       }
     },
     {
       "id": "a_stake_in_your_company",
       "title": "A Name on the Register",
-      "body": "A rival house now holds a tenth or more of a company you direct. A stake that size is public. It may be an investment. It may be the first tenth of six.",
+      "body": "The public register is read on the Exchange stair each quarter, and this quarter there is a new name in it. A rival house now holds a tenth or more of a company you direct. A stake that size cannot be hidden, and was never meant to be. Your factor copies the line out and brings it up the stair. “It may be an investment,” the factor says. “Houses do invest.” A pause, while the factor folds the paper in half. “Or it may be the first tenth of six.”",
       "choices": {
-        "watch_them": "Have the register read each quarter.",
-        "ask_what_they_want": "Ask their factor to dinner."
+        "watch_them": "Have the register read to you every quarter from now on.",
+        "ask_what_they_want": "Ask the rival's factor to dinner, and ask what their house is after."
       }
     },
     {
       "id": "the_company_fails",
       "title": "Wound Up",
-      "body": "A company in which the house held shares could not pay its way. Its ventures have been broken up and sold on the open market, and its holders have been paid what the sale fetched.",
+      "body": "A company in which the house held shares could not pay its way. Its ventures have been broken up and sold on the open market, and its holders paid what the sale fetched, which was not much. The notice is pinned up on the Exchange stair. Beneath it somebody has chalked a list of names: the company's clerks and captains, and where each can be found. “They have families,” the steward says, back from the market, “and nobody is taking people on this year.”",
       "choices": {
-        "take_the_loss": "Write the paper off.",
-        "look_after_its_people": "Find places for the people who worked it."
+        "take_the_loss": "Write the paper off, and say no more about it.",
+        "look_after_its_people": "Find places for the clerks and captains who worked it."
       }
     },
     {
       "id": "a_rival_lists",
       "title": "New Paper",
-      "body": "Another house has floated shares in one of its companies. The coin goes into the company, to build with. The house that floated them holds a smaller part of a larger thing, and anyone with credits may now hold the rest.",
+      "body": "The prospectus comes with the morning post, on heavy paper with a ribbon round it. Another house has floated shares in one of its companies. The coin goes into the company, to build with; the house that floated it now holds a smaller part of a larger thing, and anyone with credits may hold the rest. “They are selling the minority, of course,” your factor says, turning to the back pages. “Nobody floats the majority. The question is who buys, and how much.”",
       "choices": {
-        "note_it": "Read the prospectus.",
-        "send_a_factor": "Send a factor to see who buys."
+        "note_it": "Read the prospectus through, and the part about who keeps the majority twice.",
+        "send_a_factor": "Send the factor to the first day of trading to see who buys."
       }
     },
     {
       "id": "the_founders_share",
       "title": "The Founder's Share",
-      "body": "An order that would have passed control of a company was turned away by its board: the founder invoked the one refusal a founder is allowed. It cost the founder standing. It cannot be done again.",
+      "body": "An order that would have passed control of a company has been turned away by its board. The founder invoked the one refusal a founder is allowed, and at noon the clerk of the register reads the notice out on the Exchange stair. “The founder's share is spent,” the clerk reads, “and may not be used again.” It cost the founder standing, as it always does. On the stair, people are already working out what the company will be worth to whoever tries next year.",
       "choices": {
-        "let_it_stand": "So be it.",
-        "remember_it": "Enter it in the house's books, with the date."
+        "let_it_stand": "Let it stand. It is done, and it cannot be done twice.",
+        "remember_it": "Enter the refusal in the house's own books, with the date."
       }
     },
     {
       "id": "war_bonds_offered",
       "title": "The Reach Borrows",
-      "body": "The chair is selling bonds to pay for the war beyond the Reach. A bond pays a coupon each year the war lasts and is repaid when it ends: a tenth over if the nation is subdued, at a discount if the war ends any other way. They are sold on the Exchange.",
+      "body": "The chair is selling bonds to pay for the war beyond the Reach, and the broker who brings the terms has learned them by heart. “A coupon every year the war lasts,” the broker says. “Repaid when it ends: a tenth over, if the nation is subdued. At a discount, if the war ends any other way.” They are sold on the Exchange, to anyone who will buy. The coupon is good. “It is good,” the broker adds, more quietly, “because the war might be lost.”",
       "choices": {
-        "consider_it": "Consider it.",
-        "urge_the_houses": "Speak for the loan."
+        "consider_it": "Thank the broker, and say you will consider it.",
+        "urge_the_houses": "Speak for the loan: houses that vote for a war should lend to it."
       }
     },
     {
       "id": "bonds_repaid",
       "title": "The Loan Repaid",
-      "body": "The war beyond the Reach has ended and the chair has settled its bonds. The house's are paid.",
+      "body": "The war beyond the Reach has ended, and the chair has settled its bonds. A treasury clerk brings the house's share in person, in sealed bags, with a receipt to sign for each. The steward counts every bag twice, and the clerk waits without complaint. “The chair asked me to say that the Reach is grateful,” the clerk says, when the last receipt is signed, “and that it will very likely need to be grateful again.” The bags sit stacked on the counting-house table.",
       "choices": {
-        "bank_it": "Count it and enter it.",
-        "lend_it_again": "Let it be known the house would lend again."
+        "bank_it": "Have it counted, entered, and locked away.",
+        "lend_it_again": "Tell the clerk the house would lend again, when the Reach asks."
       }
     },
     {
       "id": "shares_forfeit",
       "title": "Forfeit by Edict",
-      "body": "The throne has proscribed the house's holdings. Every share it held on the Exchange has passed to the crown by edict. The ventures the house owns outright are untouched. The paper is gone.",
+      "body": "The edict is read on the Exchange stair by a herald of the court, and the clerk of the register strikes the house's name from every page while the herald is still reading. The throne has proscribed the house's holdings, and every share it held has passed to the crown. “The ventures you own outright are untouched,” your factor says afterwards, as if that were a comfort. “It is only the paper.” The factor has a copy of the register as it stood this morning, folded small, in an inside pocket.",
       "choices": {
-        "bow_to_the_edict": "Bow to it.",
-        "protest_at_court": "Protest at court, register in hand."
+        "bow_to_the_edict": "Bow to the edict. There is nothing else to bow to.",
+        "protest_at_court": "Go to court in person, with the register in your hand, and protest."
       }
     },
     {
       "id": "purse_opened",
       "title": "The Purse Opened",
-      "body": "The Reach's purse has been opened under a falling market. The chair paid, companies in the red were made whole, and for a year or two the Exchange will believe that someone stands behind it.",
+      "body": "At noon the prices on the Exchange stop falling, all at once, as if somebody had put a hand under them. Somebody has. The Reach's purse has been opened under the market: the chair paid, and the companies in the red have been made whole. “For a year or two,” your factor says, “the Exchange will believe that someone stands behind it. That is worth a great deal.” The factor taps the slate. “Whose credits, though, and for whose shares? Nobody on the floor is asking.”",
       "choices": {
-        "approve": "Approve.",
-        "ask_who_pays": "Ask whose credits, and whose shares."
+        "approve": "Approve, as a holder of paper would.",
+        "ask_who_pays": "Ask in the {era:Senate|court} whose credits held the market up, and for whose shares."
       }
     }
   ]

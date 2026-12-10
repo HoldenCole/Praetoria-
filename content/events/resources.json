@@ -46,7 +46,7 @@
             { "type": "log", "text": "{self.name} bought two cases of weapons-grade isotopes from a broker who used a false name. The Senate's inspectors did not look; the Senate's gossips did." } ] },
         { "id": "report_him", "effects": [ { "type": "adjustCounter", "key": "legitimacy", "delta": 2 }, { "type": "adjustResource", "resource": "influence", "delta": 1 },
             { "type": "log", "text": "{self.name} turned the broker over to the Senate's inspectors. The house's name was read out as the one that would not buy." } ] },
-        { "id": "send_him_away", "effects": [ { "type": "log", "text": "{self.name} sent the broker away unanswered. He will find a buyer; he always does." } ] }
+        { "id": "send_him_away", "effects": [ { "type": "log", "text": "{self.name} sent the broker away unanswered. The broker will find a buyer; brokers always do." } ] }
       ]
     },
     {

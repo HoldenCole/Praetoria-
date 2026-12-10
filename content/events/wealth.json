@@ -1381,7 +1381,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} said the house was its people and not its plate. The older members of the family looked at the empty place on the wall and said nothing."
+              "text": "{self.name} said the house was its people and not its plate. The older members of the family said nothing, which in that house is a way of saying a good deal."
             }
           ]
         }
@@ -1478,7 +1478,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} sent it back with the seals unbroken. Nobody can say the house was bought, and {giver.name} will not try it twice."
+              "text": "{self.name} had it packed as it came and sent back. Nobody can say the house was bought, and {giver.name} will not try it twice."
             }
           ]
         }

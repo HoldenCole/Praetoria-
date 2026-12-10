@@ -69,7 +69,7 @@
           "effects": [
             { "type": "adjustCounter", "key": "corruption", "delta": 1 },
             { "type": "adjustStress", "role": "self", "delta": 8 },
-            { "type": "log", "text": "{self.name} let the creditor wait in the hall for a day and a night, and sent him away with nothing. The ledger did not improve. The reputation did not either." }
+            { "type": "log", "text": "{self.name} let the creditor's clerk wait in the hall for a day and a night, and sent them away with nothing. The ledger did not improve. The reputation did not either." }
           ]
         }
       ]
@@ -131,7 +131,7 @@
           "id": "refuse",
           "effects": [
             { "type": "adjustLegitimacy", "delta": 1 },
-            { "type": "log", "text": "{self.name} sent the consortium's envoy away with his offer unopened. Word went round that the house was not for sale." }
+            { "type": "log", "text": "{self.name} handed the consortium's envoy back the draft. Word went round that the house was not for sale." }
           ]
         }
       ]
@@ -194,7 +194,7 @@
             { "type": "adjustResource", "resource": "influence", "delta": -1 },
             { "type": "adjustResource", "resource": "credits", "delta": 2 },
             { "type": "adjustStress", "role": "self", "delta": 1 },
-            { "type": "log", "text": "{self.name} had the books gone through. Some of it was the times and some of it was a factor who had been paying himself first. A little came back, and a name was struck off a list." }
+            { "type": "log", "text": "{self.name} had the books gone through. Some of it was the times and some of it was a factor who had been paid before the house was. A little came back, and a name was struck off a list." }
           ]
         }
       ]
@@ -243,7 +243,7 @@
           "id": "sign_and_say_nothing",
           "effects": [
             { "type": "adjustStress", "role": "self", "delta": 3 },
-            { "type": "log", "text": "{self.name} signed where the lender's clerk pointed and saw him to the door. It was done in a morning." }
+            { "type": "log", "text": "{self.name} signed where the lender's clerk pointed and saw the clerk to the door. It was done in a morning." }
           ]
         },
         {
