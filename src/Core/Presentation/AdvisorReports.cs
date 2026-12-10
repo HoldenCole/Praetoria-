@@ -51,13 +51,13 @@ public static class AdvisorReports
         var steward = Seat("stewardship");
         var t = house.Treasury;
         int upkeepHint = w.HoldingsOf(house.Id).Count();
-        string stewardLine = upkeepHint == 0 ? $"We hold no land. The house lives on what it has banked, {Money.Held(t)} credits, until a {(w.IsImperium ? "fief" : "world")} is won, granted or married into."
-            : t.Credits < 0 ? $"We are insolvent: {Money.Held(t)} credits. Unrest climbs on every populated world until the ledger turns."
-            : t.Credits < 5 ? $"The coffers are thin ({Money.Held(t)} credits). One bad season and we borrow."
-            : w.Sieges.Values.Any(s => w.Holding(s.HoldingId)?.OwnerId == house.Id) ? "A world of ours is blockaded; its yield reaches us halved."
-            : house.Debt > 0 ? $"We owe {Money.Credits(house.Debt)}{(house.LenderId.Length > 0 ? $" to the bank of {w.House(house.LenderId)?.Name}" : "")}; {(EdictSystem.Stay(w) is { } stay ? $"nothing falls due while {EdictSystem.Lower(stay.Name)} stands, until year {stay.Until}" : "the instalments fall due each year")}. {Money.Held(t)} credits banked."
-            : w.HoldingsOf(house.Id).Any(h => h.IsPlanet && h.Prosperity < 35) ? $"{w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Prosperity < 35).OrderBy(h => h.Prosperity).First().Name} languishes; coin invested there would lift it. {Money.Held(t)} credits banked."
-            : $"The domain yields; {Money.Held(t)} credits banked, {t.Materials} materials, {t.Manpower} manpower. We stand {Wealth.RankOf(w, house.Id)}{(Wealth.RankOf(w, house.Id) == 1 ? "st" : Wealth.RankOf(w, house.Id) == 2 ? "nd" : Wealth.RankOf(w, house.Id) == 3 ? "rd" : "th")} in wealth among {TheHouses.Count(w)} houses. {(house.TaxPolicy switch { "harsh" => "The dues are harsh.", "lenient" => "The dues are lenient.", _ => "The dues are customary." })}";
+        string stewardLine = upkeepHint == 0 ? $"We hold no land. Until a {(w.IsImperium ? "fief" : "world")} is won, granted or married into, the house lives on what it has banked: {Money.Held(t)} credits."
+            : t.Credits < 0 ? $"We are insolvent: {Money.Held(t)} credits. Until the ledger turns, unrest climbs on every populated world."
+            : t.Credits < 5 ? $"The coffers are thin: {Money.Held(t)} credits. One bad season and we are at the bankers' door."
+            : w.Sieges.Values.Any(s => w.Holding(s.HoldingId)?.OwnerId == house.Id) ? "A world of ours is under blockade, and only half its yield gets through to us."
+            : house.Debt > 0 ? $"We owe {Money.Credits(house.Debt)}{(house.LenderId.Length > 0 ? $" to the bank of {w.House(house.LenderId)?.Name}" : "")}, and {(EdictSystem.Stay(w) is { } stay ? $"nothing falls due while {EdictSystem.Lower(stay.Name)} stands, until year {stay.Until}" : "the instalments fall due each year")}. We have {Money.Held(t)} credits banked."
+            : w.HoldingsOf(house.Id).Any(h => h.IsPlanet && h.Prosperity < 35) ? $"{w.HoldingsOf(house.Id).Where(h => h.IsPlanet && h.Prosperity < 35).OrderBy(h => h.Prosperity).First().Name} is in a poor way, and money spent there would lift it. We have {Money.Held(t)} credits banked."
+            : $"The domain yields. We have {Money.Held(t)} credits banked, {t.Materials} materials and {t.Manpower} manpower, and stand {Wealth.RankOf(w, house.Id)}{(Wealth.RankOf(w, house.Id) == 1 ? "st" : Wealth.RankOf(w, house.Id) == 2 ? "nd" : Wealth.RankOf(w, house.Id) == 3 ? "rd" : "th")} in wealth among {TheHouses.Count(w)} houses. {(house.TaxPolicy switch { "harsh" => "We take harsh dues.", "lenient" => "We take lenient dues.", _ => "We take the customary dues." })}";
         list.Add(new AdvisorReport("Steward", steward?.Name, stewardLine, t.Credits < 5) { Role = HouseholdSystem.Steward, Vacant = house.Duty(HouseholdSystem.Steward) == null, AdvisorId = steward?.Id, Urgent = t.Credits < 0 || (upkeepHint > 0 && t.Credits < 5) });
 
         // Admiral — from intel, not truth (GDD §19 mixed visibility)
@@ -66,14 +66,14 @@ public static class AdvisorReports
         var seen = GalaxyProjection.Fleets(w).Where(f => !f.IsPlayer).ToList();
         var biggest = seen.GroupBy(f => f.OwnerHouseName).Select(g => (name: g.Key, hulls: g.Sum(f => f.Strength), conf: (int)g.Average(f => f.Confidence))).OrderByDescending(x => x.hulls).FirstOrDefault();
         int laidUpHulls = w.Fleets.Values.Where(f => f.OwnerId == house.Id && f.LaidUp).Sum(f => f.Strength);
-        string admiralLine = ours == 0 && laidUpHulls > 0 ? $"We have no hull in commission: {laidUpHulls} lie laid up, with no crews aboard. Until they are put back in commission any house with a squadron can dictate to us."
+        string admiralLine = ours == 0 && laidUpHulls > 0 ? $"Not one hull in commission: {Counted.Hulls(laidUpHulls)} {(laidUpHulls == 1 ? "lies" : "lie")} laid up, with no crews aboard. Until they are put back in commission, any house with a squadron can dictate to us."
             : ours == 0 ? "We keep no ships. Any house with a squadron can dictate to us."
-            : biggest.name == null ? $"We field {Counted.Hulls(ours)}. Of the rivals' fleets we have no reliable picture."
-            : $"We field {Counted.Hulls(ours)}; {biggest.name} is reported at {(biggest.conf >= 90 ? "" : "perhaps ")}{biggest.hulls}{(biggest.conf < 60 ? ", an old report, trust it lightly" : "")}.";
+            : biggest.name == null ? $"We field {Counted.Hulls(ours)}. Of the rivals' fleets, no reliable picture."
+            : $"We field {Counted.Hulls(ours)}. {biggest.name} is reported at {(biggest.conf >= 90 ? "" : "perhaps ")}{biggest.hulls}{(biggest.conf < 60 ? ", but the report is old: trust it lightly" : "")}.";
         var enemies = w.EnemiesOf(house.Id).Select(e => w.House(e)?.Name ?? e).ToList();
         if (enemies.Count > 0) admiralLine += $" We are at war with {string.Join(", ", enemies)}.";
         bool dryTanks = FleetSystem.DryTanks(w, house.Id);   /* only a fleet the house fuels is held by dry tanks (round 2, I-01) */
-        if (dryTanks) admiralLine += " The tanks are dry: no fleet of ours can sail until we find helium-3: a skimmer, the exchange or the open market.";
+        if (dryTanks) admiralLine += " The tanks are dry. No fleet of ours sails until we find helium-3, from a skimmer, the exchange or the open market.";
         else if (ours >= 2 && Helium3Outlook(w, content, house, ahead) is { Years: >= 0 and <= 2 } fuel)
             admiralLine += $" The tanks hold {fuel.InTanks} helium-3 and run {-fuel.Net} short a year: {(fuel.Years == 0 ? "dry within the year" : fuel.Years == 1 ? "dry in a year" : "two years at most")}. Buy or skim.";
         list.Add(new AdvisorReport("Admiral", admiral?.Name, admiralLine, enemies.Count > 0 || (biggest.name != null && biggest.hulls > ours * 2)) { Role = HouseholdSystem.Marshal, Vacant = house.Duty(HouseholdSystem.Marshal) == null, AdvisorId = admiral?.Id, Urgent = dryTanks || (ours == 0 && enemies.Count > 0) });
@@ -81,17 +81,17 @@ public static class AdvisorReports
         // Chancellor — standing and the realm
         var chancellor = Seat("law");
         int inst = w.Counter("title_instability"), pressure = w.Counter("coalition_pressure");
-        string chanLine = w.HasFlag("motion_against_me") ? "A motion against our house is on the Senate's docket; the vote is at the session's end. Whip the benches, or answer it from the floor."
-            : w.HasFlag("embargoed") ? "The Senate's embargo closes the exchanges to us. Our factors sell at half and the open market will not deal."
-            : inst > 0 ? $"Our rank of {content.Titles.NameOf(house.Title, w.Era)} outstrips our standing by {inst}; {(w.IsImperium ? "the vassals grumble" : "our clients grumble")} and rivals take note."
-            : pressure >= 3 ? "The houses are drawing together against us. Our rise frightens them."
-            : w.Crises.Count > 0 ? $"A crisis is upon the Reach: {string.Join(", ", w.Crises.Keys.Select(k => content.Crises.FirstOrDefault(d => d.Id == k)?.Name ?? k))}. Dampers may be available."
-            : p.Flags.Contains(DynastySystem.ParvenuFlag) ? "The old blood looks down on us still. Standing, not coin, will change that."
-            : $"Our standing is sound at legitimacy {house.Legitimacy}. The chambers are quiet.";
-        if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) chanLine += " Our own motion stands on the docket.";
-        else if (w.Motions.Any(x => x.Open && x.ProposedTurn < w.Turn && !x.Votes.ContainsKey(house.Id))) chanLine += " A motion is decided this session and our vote is not yet declared.";
-        else if (w.HasFlag("petition_open")) chanLine += " An estate petitions the Senate; turned away, it will remember every house.";
-        else if (w.HasFlag("motion_open") && !w.HasFlag("motion_against_me")) chanLine += " A motion is before the Senate; our vote has weight.";
+        string chanLine = w.HasFlag("motion_against_me") ? "There is a motion against our house on the Senate's docket, and it is voted at the session's end. Whip the benches, or answer it from the floor."
+            : w.HasFlag("embargoed") ? "The Senate's embargo closes the exchanges to us. Our factors sell at half price, and the open market will not deal with us at all."
+            : inst > 0 ? $"Our rank of {content.Titles.NameOf(house.Title, w.Era)} outstrips our standing by {inst}. {(w.IsImperium ? "The vassals grumble" : "Our clients grumble")}, and our rivals are keeping count."
+            : pressure >= 3 ? "The other houses are drawing together against us. We have risen faster than they like."
+            : w.Crises.Count > 0 ? $"The Reach is in crisis: {string.Join(", ", w.Crises.Keys.Select(k => content.Crises.FirstOrDefault(d => d.Id == k)?.Name ?? k))}. There may be something we can do to damp it."
+            : p.Flags.Contains(DynastySystem.ParvenuFlag) ? "The old families look down on us still. Coin will not change that; standing will."
+            : $"Our standing is sound, at legitimacy {house.Legitimacy}, and the chamber is quiet.";
+        if (w.Motions.Any(m => m.Open && m.ProposerHouseId == house.Id)) chanLine += " Our own motion is on the docket.";
+        else if (w.Motions.Any(x => x.Open && x.ProposedTurn < w.Turn && !x.Votes.ContainsKey(house.Id))) chanLine += " A motion is voted this session, and we have not yet declared our vote.";
+        else if (w.HasFlag("petition_open")) chanLine += " An estate is petitioning the Senate. Turned away, it will remember every house in the chamber.";
+        else if (w.HasFlag("motion_open") && !w.HasFlag("motion_against_me")) chanLine += " A motion is before the Senate, and our vote carries weight.";
         list.Add(new AdvisorReport("Chancellor", chancellor?.Name, chanLine, inst > 0 || pressure >= 3 || w.Crises.Count > 0 || w.HasFlag("motion_against_me") || w.HasFlag("embargoed")) { Role = HouseholdSystem.Chancellor, Vacant = house.Duty(HouseholdSystem.Chancellor) == null, AdvisorId = chancellor?.Id, Urgent = w.HasFlag("motion_against_me") || w.HasFlag("embargoed") });
 
         // The three that follow speak only if somebody holds the post: nobody keeps watch, calls or pleads for a house by default.
@@ -100,8 +100,8 @@ public static class AdvisorReports
         // Spymaster — what the house knows of the others, and how old it is
         var spy = Post(HouseholdSystem.Spymaster);
         int stale = seen.Count(f => f.Confidence < 50), atWarStale = seen.Count(f => f.Confidence < 50 && w.AtWar(house.Id, f.OwnerHouseId));
-        string spyLine = spy == null ? (seen.Count == 0 ? "Nobody keeps watch for the house, and we have no report of any fleet but our own." : $"Nobody keeps watch for the house. Of {Counted.Fleets(seen.Count)} we have reports of, {stale} {(stale == 1 ? "is" : "are")} old.")
-            : atWarStale > 0 ? $"Our reports on {Counted.Fleets(atWarStale)} of a house we are at war with are old. Watch that house, and they will be exact."
+        string spyLine = spy == null ? (seen.Count == 0 ? "Nobody keeps watch for the house, and we have no report of any fleet but our own." : $"Nobody keeps watch for the house. Of the {Counted.Fleets(seen.Count)} we have reports of, {stale} {(stale == 1 ? "is" : "are")} old.")
+            : atWarStale > 0 ? $"Our reports on {Counted.Fleets(atWarStale)} of a house we are at war with are old. Set me to watch that house, and you will have them exact."
             : house.Duty(HouseholdSystem.Spymaster)!.LastReport.Length > 0 ? house.Duty(HouseholdSystem.Spymaster)!.LastReport
             : "The watch is set. The first reports come when the year turns.";
         list.Add(new AdvisorReport("Spymaster", spy?.Name, spyLine, atWarStale > 0) { Role = HouseholdSystem.Spymaster, Vacant = spy == null, AdvisorId = spy?.Id, Urgent = atWarStale > 0 && spy != null });
@@ -111,7 +111,7 @@ public static class AdvisorReports
         var coldest = HouseholdSystem.EnvoyChoice(w, house, p); var coldHead = coldest != null ? Economy.HeadOf(w, coldest) : null; int cold = coldHead != null ? Opinion.Of(w, coldHead.Id, p.Id) : 0;
         int illWishers = TheHouses.Of(w).Count(h => h.Id != house.Id && Economy.HeadOf(w, h) is { } oh && Opinion.Of(w, oh.Id, p.Id) <= -30);
         string envoyLine = coldest == null ? "There is no house to call on."
-            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({Regard.Signed(cold)}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more think ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name}, who {Regard.Thinks(cold)} ({Regard.Signed(cold)}).")
+            : (cold <= -30 ? $"{coldHead!.Name} of {coldest.Name} thinks worst of you ({Regard.Signed(cold)}){(illWishers > 1 ? $", and {Counted.Houses(illWishers - 1)} more {(illWishers == 2 ? "thinks" : "think")} ill of you" : "")}." : $"No head of a house thinks very ill of you. The coolest is {coldHead!.Name} of {coldest.Name}, who {Regard.Thinks(cold)} ({Regard.Signed(cold)}).")
               + (envoy == null ? " Nobody calls on anybody for the house." : house.Duty(HouseholdSystem.Envoy)!.LastReport.Length > 0 ? " " + house.Duty(HouseholdSystem.Envoy)!.LastReport : "");
         list.Add(new AdvisorReport("Envoy", envoy?.Name, envoyLine, cold <= -50 && envoy == null) { Role = HouseholdSystem.Envoy, Vacant = envoy == null, AdvisorId = envoy?.Id });
 

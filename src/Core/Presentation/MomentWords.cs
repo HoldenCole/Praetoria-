@@ -19,28 +19,30 @@ public static class MomentWords
         {
             "The Senate will be told of it before nightfall, and will do nothing.",
             "Somewhere a clerk is already writing down what it will cost.",
-            "Wars between houses are begun in a sentence and ended in years.",
+            "The yards keep the night shift on, and nobody has to ask why.",
             "The crews will hear of it in the morning, and the creditors by noon.",
             "There is no court to appeal to now, only the fleets.",
-            "The quarrel was old. Only the declaration is new.",
+            "The steward starts a fresh page in the ledger, headed with the enemy's name.",
+            "The charts come up from the archive, and the lamps stay lit over them.",
         },
         [YearMoments.PeaceBroken] = new[]
         {
-            "The ink on the last peace was hardly dry.",
-            "A peace is a promise, and promises are cheap in the Reach.",
+            "Their seal is on the treaty and on the declaration, in the same red wax.",
+            "The crews paid off at the peace are sent for again.",
             "The same quarrel, the same house, and a new year to bleed in.",
             "Nobody in the chamber is surprised. Nobody says so.",
             "They kept the peace exactly as long as it suited them.",
             "The treaty is still in the archive, for what it was worth.",
+            "The envoys who made the peace pass in the Senate's lobby and do not look up.",
         },
         [YearMoments.WarWon] = new[]
         {
-            "The bells ring along the lanes, and the bill comes after.",
-            "The house is thought the more of tonight. Tomorrow it will be asked for more.",
+            "The house hangs out its colours, and the bill comes after.",
+            "Tonight the house is toasted across the Reach. Tomorrow it is asked for loans.",
             "The Senate sends its congratulations, and counts the house's hulls.",
-            "Victory has many authors. The Senate is already counting them.",
+            "Victory has many authors, and by morning most of them have written to say so.",
             "Enjoy the evening. The Reach remembers victories for about a year.",
-            "A war won is a war the Reach will measure the house by.",
+            "The admiral's report is long. Its last page is the names of the dead.",
         },
         // the closing line of a war won, by what it cost against what the house had (round 2, H-16; WarLedger.Toll)
         [WarWonCostly] = new[]
@@ -50,7 +52,7 @@ public static class MomentWords
             "The names of the lost are read out before the toasts.",
             "The house won the war and paid for every year of it.",
             "The yards will be busy for years making good what it cost.",
-            "The bells ring along the lanes, and the bill comes after.",
+            "The house hangs out its colours, and the bill comes after.",
         },
         [WarWonCheap] = new[]
         {
@@ -58,13 +60,13 @@ public static class MomentWords
             "The fleet comes home with nearly every hull it took out.",
             "Few wars are won so lightly. The other houses have noticed.",
             "The bill for it is a small one, and the Senate knows it.",
-            "Victory has many authors. The Senate is already counting them.",
+            "Victory has many authors, and by morning most of them have written to say so.",
             "Enjoy the evening. The Reach remembers victories for about a year.",
         },
         // the march on the capital, by how it ended (round 2, H-16: "the civil war its own words")
         [CivilCrowned] = new[]
         {
-            "Five centuries of the Republic end in a single dispatch.",
+            "Four centuries of the Republic end in a single dispatch.",
             "The Senate house is quiet tonight. Tomorrow it will be told what it is for.",
             "The fasces are carried to a new door.",
             "The houses count who stood where, and so does the throne.",
@@ -77,7 +79,7 @@ public static class MomentWords
             "The Senate votes thanks to its fleets, and fines to the rest.",
             "The capital's orbit is the Senate's again.",
             "The consuls sleep tonight. The general's friends do not.",
-            "The march is over, and the Republic is older by one more danger.",
+            "The general's standards are carried into the Senate house, furled, and counted.",
             "The houses that wavered are remembered as carefully as those that marched.",
         },
         [YearMoments.WarLost] = new[]
@@ -88,12 +90,13 @@ public static class MomentWords
             "The Senate offers its regrets, and then its terms.",
             "It could have been worse, people say, which is not a comfort.",
             "The lists of the fallen are posted, and read, and taken down.",
+            "Old friends of the house find they are busy this season.",
         },
         [YearMoments.WarOver] = new[]
         {
             "Nobody won it, which is how most wars end.",
             "The fleets stand down. The grudge does not.",
-            "A peace without a victor is still a peace.",
+            "Each admiral writes home that the other one blinked first.",
             "Both houses will tell it as a win. Neither will believe the other.",
             "The cost is in the ledger. The reason is already forgotten.",
             "It ended the way it began: over less than anyone admits.",
@@ -103,8 +106,8 @@ public static class MomentWords
             "The house is quieter tonight.",
             "An empty chair stays at the table for a while.",
             "The name goes into the family roll, in a careful hand.",
-            "Those left behind do the small things that have to be done.",
-            "Grief keeps no hours. The house keeps its own.",
+            "Someone has to answer the letters. Someone always does.",
+            "The steward puts off the dinner, and then the one after it.",
             "The household speaks of the dead in the present tense, and corrects itself.",
         },
         [YearMoments.Succession] = new[]
@@ -112,7 +115,7 @@ public static class MomentWords
             "The house is yours. So is everything it owes.",
             "The seal passes to a new hand, and the clerks bow to it.",
             "The old head's last orders are on the desk, half done.",
-            "Everyone in the Reach is waiting to see what kind of head you are.",
+            "The letters of condolence come in by the sackful. Most of them want something.",
             "The name is the same. The house is not.",
             "You sit in the chair, and it does not yet fit.",
         },
@@ -120,7 +123,7 @@ public static class MomentWords
         {
             "Two houses drink to it. Their ledgers will have to be introduced.",
             "The musicians play until the lamps are low.",
-            "A marriage is a treaty that has to be kept every day.",
+            "By midnight the two families share one table. It took a month of letters.",
             "Someone's cousin made a speech. It was too long, and nobody minded.",
             "The couple are toasted until the toasts run out of words.",
             "The house has one more at its table, and one more name to remember.",
@@ -140,7 +143,7 @@ public static class MomentWords
             "The lictors wait at the door. They will be waiting every morning now.",
             "The Reach does not trust its consuls. It votes for them anyway.",
             "Your colleague smiles at you across the dais. Watch the smile.",
-            "There is no higher chair in the Republic, and no lonelier one.",
+            "By noon the anteroom is full of people who were always your friends.",
             "Every house that voted for you will want a word by the end of the week.",
         },
         [YearMoments.RankWon] = new[]
@@ -148,7 +151,7 @@ public static class MomentWords
             "The heralds will need new banners, and the house a larger door.",
             "Higher seats are draughtier. Nobody climbs down for that.",
             "The houses that were your equals are learning to say so less.",
-            "The rank is earned. Now it has to be held.",
+            "The seal-cutter is sent for. The old seal goes into a drawer.",
             "A new line is cut into the house's arms, and gilded.",
             "Invitations arrive from people who did not know your name last year.",
         },
@@ -188,7 +191,7 @@ public static class MomentWords
             "The name is written into the rolls of the Reach in a fair hand.",
             "Recognition costs the chamber nothing, and is worth a great deal.",
             "The other houses will treat the matter as settled. Most of them.",
-            "A vote of the Senate is a kind of witness, and this one is on record.",
+            "The other houses' clerks copy it down, whether their heads like it or not.",
         },
         [ActPetition] = new[]
         {
@@ -212,7 +215,7 @@ public static class MomentWords
         {
             "The Senate has voted for a war. Others will fight it.",
             "The fleets will want ships, and the treasury will want reasons.",
-            "The chamber is brave tonight. The lanes will be braver.",
+            "The chamber is brave tonight. The crews will have to be braver.",
             "War beyond the Reach is cheaper to vote for than to pay for.",
             "The houses that voted for it will be asked to send hulls.",
             "The vote was loud. The war will be long.",
@@ -249,7 +252,7 @@ public static class MomentWords
         [YearMoments.Fallen] = new[]
         {
             "The Reach goes into black for the day, and goes back to business by evening.",
-            "The house that leads now will be watched by every other.",
+            "By evening the clients of the dead are writing to the heir.",
             "Everything you built with the dead must be built again with the living.",
             "A great chair is empty, and someone is already measuring it.",
             "The funeral will be grand. What follows will be grander, or worse.",
@@ -270,7 +273,7 @@ public static class MomentWords
             "The quarrel ends at the graveside, or it passes to the heirs.",
             "Nobody in the Reach will say you are glad. Some will think it.",
             "An enemy of years, and now a name in someone else's family roll.",
-            "There is a gap in the Reach where the hostility used to stand.",
+            "Out of habit, you still look for the name in the dispatches.",
             "You find you have nothing to say about it, and say nothing.",
         },
         [YearMoments.Reign] = new[]   // the new reign (round 2, F-06)
@@ -287,7 +290,7 @@ public static class MomentWords
             "What you wanted for years is yours. It is quieter than you thought.",
             "The thing is done. The wanting takes longer to go.",
             "Nobody else marks the day. You do.",
-            "Every ambition achieved makes room for another.",
+            "The next morning there is an hour you do not know what to do with.",
             "You wanted it, you worked for it, and now you have it. Few can say as much.",
             "The house will remember the head who did this.",
         },
@@ -297,8 +300,8 @@ public static class MomentWords
             "In the Reach a knife is also a message.",
             "Nobody saw anything. Everybody has a theory.",
             "The household locks doors it used to leave open.",
-            "Blood is cheap to spill and dear to settle.",
-            "The house will remember the name of whoever sent it.",
+            "A taster is hired for the kitchens. Nobody mentions it at dinner.",
+            "Somewhere a purse is paid out in a back room, in coin that cannot be traced.",
         },
         [YearMoments.WorldLost] = new[]
         {
@@ -316,14 +319,14 @@ public static class MomentWords
             "Office in the Reach is a year of work and a lifetime of favours owed.",
             "The losers are gracious in public.",
             "The chamber has spoken, at length.",
-            "Every seat won is a promise to someone.",
+            "The canvassers are paid off at the door, and go on to the next house.",
         },
         [YearMoments.Verdict] = new[]
         {
             "The praetor rises, and the court empties into the street.",
             "The law has spoken. It does not always speak clearly.",
             "The clerks file the judgment, and the houses file their grudges.",
-            "Justice in the Reach is slow, and costs more than it should.",
+            "Each side's counsel bills by the day, and the days are long.",
             "The advocates are paid either way.",
             "The record of the court will say it so for ever.",
         },
@@ -425,7 +428,7 @@ public static class MomentWords
             bool crowned = war.Ending.Contains("took the capital", StringComparison.Ordinal);
             bool throne = ThroneSystem.Emperor(w)?.Id == house.Id;
             return crowned
-                ? (throne ? "The capital's orbit is yours. The Republic is ended." : kind == YearMoments.WarWon ? "The general took the capital, and your house stood with the general. The Republic is ended." : "The general took the capital. Your house stood for the Senate, and the Senate is no more.")
+                ? (throne ? "The capital's orbit is yours. The Republic is ended." : kind == YearMoments.WarWon ? "The general took the capital, and your house stood with the general. The Republic is ended." : "The general took the capital. Your house stood for the Senate, and the Senate sits under a throne now.")
                 : kind == YearMoments.WarWon ? "The march on the capital was broken, and your house stood with the Senate. The Republic stands." : "The march on the capital was broken. The Republic stands.";
         }
         // the terms were set only where a peace was made on terms (round 2, H-16: "the terms were yours to set, though no terms box was shown")

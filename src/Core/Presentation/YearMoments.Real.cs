@@ -64,7 +64,7 @@ public static partial class YearMoments
                 who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {chair.Name}{votes}.", "senate:offices")
             {
                 Why = you ? $"{SatSays(w, head)}the Reach has put the ivory chair under a {(F(head) ? "woman" : "man")} of {house.Name}."
-                    : $"{who.Name} takes the ivory chair your house has worked for, and takes it for {house.Name}.",
+                    : $"{who.Name} takes the ivory chair your house has worked for. The lictors wait at {Pronoun.His(who)} door now, but the year is {house.Name}'s.",
             });
         }
     }

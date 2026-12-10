@@ -36,8 +36,8 @@ public static partial class YearMoments
             new[] { new MomentFace(now.Id, Join(style, now.Age > 0 ? $"{now.Age}" : "", w.House(now.HouseId)?.Name ?? "")) }, around, now.HouseId,
             now.Id, YearInBrief.Senate, "info", $"{how}: {now.Name} holds the throne as {style}, and thinks {Counted.Signed(regard)} of you.{favour}", "houses")
         {
-            Why = old.Alive ? $"The throne has a new master. The court that knew your name answers to someone who has never heard it."
-                : $"The one who sat on the throne when you came to court is dead. {now.Name} has heard your name, or has not; the court will learn which by the first audience.",
+            Why = old.Alive ? "The throne has a new master. The court that opened its doors to your name answers now to someone who may never have heard it."
+                : $"The one who sat on the throne when you came to court is dead. Whether {now.Name} has ever heard your name, the court will learn at the first audience.",
         });
     }
 

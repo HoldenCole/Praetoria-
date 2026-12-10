@@ -150,8 +150,8 @@ public static partial class YearMoments
             house.Id, YearInBrief.Senate, "good", (giver != null ? given : "") + (was > 0 ? $"Your house rose from the rank of {wasName} to {nowName}." : $"Your house rose to the rank of {nowName}."), "senate")
         {
             Arms = true,
-            Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house as the year opened; the Reach names it {Article(nowName)} {nowName.ToLowerInvariant()}'s now, and will remember who raised it."
-                : $"{house.Name} had no rank as the year opened; the Reach names it among the ranked houses now, and will remember who raised it.",
+            Why = was > 0 ? $"{house.Name} was {Article(wasName)} {wasName.ToLowerInvariant()}'s house when the year opened. By its end the rolls had it as {Article(nowName)} {nowName.ToLowerInvariant()}'s, and the Reach will remember who raised it."
+                : $"{house.Name} had no rank when the year opened. Its name is on the roll of the ranked houses now, in fresh ink, and the Reach will remember who put it there.",
         });
     }
 
