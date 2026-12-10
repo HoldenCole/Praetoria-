@@ -3,81 +3,81 @@
     {
       "id": "the_regents_hand",
       "title": "The Regent's Hand",
-      "body": "You are too young to rule, and the house knows it. {regent.name} rules in your name, signs what must be signed, receives whom must be received, decides what you will be told. A regency is a loan of power, and like any loan it accrues interest to the lender.",
+      "body": "You are too young to rule, and the whole house knows it. {regent.Who} rules in your name: signs what must be signed, receives whoever must be received, and decides what you will be told. This morning {regent.first} has the seal again, and the ink, and a stack of letters you have not seen. “Sit up and listen,” {regent.he} says, not unkindly. “You will be doing this yourself one day. Better to watch how it goes wrong first.”",
       "choices": {
-        "defer_to_them": "Let {regent.name} rule. Learn what a house looks like from the inside.",
-        "assert_yourself": "Overrule {regent.him} once, publicly, on something small. Let it be known you can.",
-        "learn_at_their_elbow": "Sit through every audience and every ledger. Say nothing. Miss nothing."
+        "defer_to_them": "Let {regent.first} rule, and watch how a house is run from the inside.",
+        "assert_yourself": "Overrule {regent.first} once, in front of everyone, on something small.",
+        "learn_at_their_elbow": "Sit at {regent.his} elbow through every audience and ledger. Say nothing; miss nothing."
       }
     },
     {
       "id": "the_coming_of_age",
       "title": "Coming of Age",
-      "body": "{heir.name} is sixteen. The child who was a liability to hide is now a person with a path to choose, and the choosing, in this house, as in every house, is yours to make first.",
+      "body": "{heir.Rel}, {heir.first}, is sixteen today, and has been told so by everyone in the house, twice. The child who was underfoot for sixteen years is now somebody with a road to choose, and in this house, as in every house, you choose first. {heir.first} has been hovering at your door since breakfast. “I'm not asking,” {heir.he} says. “I only wondered whether you had thought about it. At all. Even slightly.”",
       "choices": {
-        "send_to_the_academy": "The Academy, as the heirs have always gone. Break {heir.him} among the children of rivals.",
-        "keep_them_close": "Keep {heir.him} at your side. Teach {heir.him} the house from the inside.",
-        "grant_them_a_command": "Give {heir.him} a ship. The household will call it early."
+        "send_to_the_academy": "Pay the fees, and send {heir.him} to the Academy among the children of rivals.",
+        "keep_them_close": "Keep {heir.him} at your side, and teach {heir.him} the house from the inside.",
+        "grant_them_a_command": "Give {heir.him} a ship of the house's own. The household will call it early."
       }
     },
     {
       "id": "the_old_blood_sneers",
       "title": "The Old Blood",
-      "body": "{grandee.name} of {grandee.house} does not need to say it; the way the greeting is delayed says it. Your house rose. {grandee.Hers} was always there. Nothing you hold will make that untrue, and {grandee.he} intends you to know it every time you meet.",
+      "body": "{grandee.name} of {grandee.house} does not need to say anything; the way the greeting comes a moment late says it. Your house rose. {grandee.Hers} was always there. At the reception {grandee.he} admires your coat aloud. “Quite new,” {grandee.he} says. “Everything of yours is so wonderfully new.” The people nearest laugh, then look at you to see whether they should have. Nothing you hold will make {grandee.first} think otherwise, and {grandee.he} means you to know it.",
       "choices": {
-        "outwork_them": "Let it lie. Work. The old blood never learns to answer that.",
-        "answer_the_slight": "Answer in the register {grandee.he} respects. Make it a feud.",
-        "buy_a_welcome": "Find what {grandee.he} wants and give it. Be, for a season, almost welcome."
+        "outwork_them": "Let it lie, and outwork {grandee.him}. The old blood never learns to answer that.",
+        "answer_the_slight": "Answer {grandee.him} in kind, before everyone, and make a feud of it.",
+        "buy_a_welcome": "Find what {grandee.first} wants and quietly give it. Be, for a season, almost welcome."
       }
     },
     {
       "id": "the_knife_turned",
-      "title": "The Knife, Turned",
-      "body": "The attempt failed, a poison tasted, a window that would not open, a servant who talked. Someone reached for your blood, and the trail runs to {plotter.name} of {plotter.house}. The household has gone quiet in the way households do when they have understood that the walls are not as thick as they looked.",
+      "title": "The Knife That Missed",
+      "body": "The attempt failed: a cup that was tasted, a window that would not open, a hired hand who talked when caught. Somebody reached for your blood, and the trail runs back to {plotter.name} of {plotter.house}. The household has gone quiet in the way households do when they find the walls are thinner than they looked. Your steward has had the locks changed twice. “I don't know what else to change,” the steward says. “Tell me, and I'll change it.”",
       "choices": {
-        "scatter_the_seed": "Send the children away under other names. Sleep no better.",
-        "demand_satisfaction": "Name {plotter.him} before every court that will listen.",
-        "return_the_knife": "Say nothing in public. Begin to arrange {plotter.his} accident."
+        "scatter_the_seed": "Send the children away to cousins, under other names, and sleep no better.",
+        "demand_satisfaction": "Name {plotter.first} before every court that will listen.",
+        "return_the_knife": "Say nothing in public, and begin to arrange {plotter.first}'s accident."
       }
     },
     {
       "id": "the_plot_exposed",
-      "title": "The Plot, Exposed",
-      "body": "It was supposed to be an accident. It was not, and now {era:the whole capital|the whole court} knows whose purse the knife came from. Yours. There are three ways out of a room like this one.",
+      "title": "The Plot Exposed",
+      "body": "It was supposed to look like an accident. It did not, and now {era:the whole capital|the whole court} knows whose purse paid for it. Yours. The broadsheets have it this morning; your secretary brings them in folded, as if that would help. “They have the name of the go-between,” the secretary says, “and the sum, and the day. They have it right, mostly.” There are three ways out of a room like this one, and none of them is clean.",
       "choices": {
-        "deny_everything": "Deny it until the denial becomes a fact {era:the Senate|the court} agrees to believe.",
-        "offer_a_scapegoat": "A steward confesses and hangs. The matter closes.",
-        "own_it": "Own it before the household. Say it would have been deserved."
+        "deny_everything": "Deny it, and go on denying it until {era:the Senate|the court} agrees to believe you.",
+        "offer_a_scapegoat": "Let a steward confess to it and hang for it. The matter closes.",
+        "own_it": "Own it before the household, and say it would have been deserved."
       }
     },
     {
       "id": "the_defiant_kin",
       "title": "A Will of {kin.His} Own",
-      "body": "{kin.name} has stopped pretending to agree with you. It shows in the small things first, a seat taken without asking, a letter sent to a rival house, a silence at the table where support used to be. Family with ambitions of its own is the oldest danger a house has, and the one it can least afford to answer badly.",
+      "body": "{kin.Who} has stopped pretending to agree with you. It showed in the small things first: a seat taken without asking, a letter sent to a rival house, a silence at table where support used to be. Last night {kin.he} said it aloud, over the fish. “You run this house as if the rest of us were furniture. Some of us would like a say.” Family with ambitions of its own is the oldest danger a house has, and the one it can least afford to answer badly.",
       "choices": {
-        "indulge_them": "Give {kin.him} some of what {kin.he} wants. End the sulk; feed the appetite.",
-        "discipline_them": "Remind {kin.him}, before the household, who is head of it.",
-        "send_them_away": "A post at the far end of the Reach. Honours, no power."
+        "indulge_them": "Give {kin.first} some of it, at the house's expense: a command, a seat, a say.",
+        "discipline_them": "Remind {kin.first}, before the whole household, who is head of it.",
+        "send_them_away": "Find {kin.him} a post at the far end of the Reach: honours, and no power."
       }
     },
     {
       "id": "the_kin_who_left",
       "title": "The Kin Who Left",
-      "body": "{traitor.name} is gone, to {traitor.house}, with your blood in {traitor.his} veins and, by the oldest law, a claim to what your blood holds. The household says the name carefully now, or not at all.",
+      "body": "{traitor.name} is gone, to {traitor.house}, with your blood in {traitor.his} veins and, by the oldest law, a claim to what your blood holds. {traitor.His} room has not been touched; nobody will say whose job that is. A letter came yesterday, very correct. “I have not left the family,” {traitor.he} writes. “Only the house. You will find the difference matters less to me than it does to you.” The household says the name carefully now, or not at all.",
       "choices": {
-        "disown_them": "Strike the name from the rolls. The claim will not care.",
-        "buy_them_back": "Gold and a pardon. Blood bought back cannot be trusted again.",
-        "end_the_matter": "Say nothing in public. Make the problem smaller."
+        "disown_them": "Strike {traitor.first}'s name from the rolls of the house. The claim will not care.",
+        "buy_them_back": "Send money and a pardon. Bought back is not the same as trusted.",
+        "end_the_matter": "Say nothing in public, and in private make the problem smaller."
       }
     },
     {
       "id": "the_suit",
-      "title": "The Suit",
-      "body": "{suitor.name} of {suitor.house} has asked for your hand, formally, through the proper channels, with the house's seal on the letter. A marriage is an alliance, a bloodline, a claim, and occasionally a person; the councils have already priced the first three. Only you can price the fourth.",
+      "title": "A Formal Offer",
+      "body": "{suitor.name} of {suitor.house} has asked for your hand, formally, through the proper channels, with the house's seal on the letter. A marriage is an alliance, a bloodline, a claim, and now and then a person; the councils of both houses have priced the first three already. Your steward reads the letter twice and hands it over. “They have spelt your name right,” the steward says. “It is a start.” Only you can price the fourth.",
       "choices": {
-        "accept": "Accept. Bind the houses; let the heralds call it love.",
+        "accept": "Accept, and bind the houses. Let the heralds call it love.",
         "refuse_kindly": "Refuse, with every courtesy the forms allow.",
-        "refuse_coldly": "Refuse in a way {era:the capital|the court} will enjoy and {suitor.his} house will not forget."
+        "refuse_coldly": "Refuse in a way {era:the capital|the court} will enjoy and {suitor.first}'s house will not forget."
       }
     }
   ]

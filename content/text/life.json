@@ -2,92 +2,92 @@
   "texts": [
     {
       "id": "the_wound",
-      "title": "The Wound",
-      "body": "It will heal, the physicians say, and it will always show. You have looked at it in the glass. A person is not quite the same afterwards: slower on one side, and aware for the first time of having a body that can be broken.",
+      "title": "It Will Always Show",
+      "body": "It will heal, the physicians say, and it will always show. You have looked at it in the glass, which they told you not to do yet. You are slower on one side now, and aware for the first time of having a body that can be broken. The senior physician packs a bag with great care. “Six weeks off your feet,” the physician says. “You will take three, I expect. Please make it four.”",
       "choices": {
-        "carry_on_as_before": "Carry on as before, and be seen to.",
-        "take_the_time_it_needs": "Take the time it needs.",
-        "make_light_of_it": "Make light of it."
+        "carry_on_as_before": "Be back at work before the dressings are off, and be seen there.",
+        "take_the_time_it_needs": "Take the full six weeks, and let things get done without you.",
+        "make_light_of_it": "“It looks worse than it is.” Make light of it to everyone."
       }
     },
     {
       "id": "the_physicians_verdict",
       "title": "The Physicians' Verdict",
-      "body": "They are careful how they put it. You are not dying, they say; you are simply not going to get better. The strength that was there last year is not coming back. There is time. It would be wise to use it.",
+      "body": "They are careful how they put it. You are not dying, they say; you are simply not going to get better. The strength that was there last year is not coming back. The eldest of them sits down on the end of your bed, which none of them has done before. “There is time,” the physician says. “Years, perhaps. It would be wise to decide what you want to do with them.”",
       "choices": {
-        "put_the_house_in_order": "Put the house in order.",
-        "tell_no_one": "Tell no one.",
-        "spend_the_time_with_the_family": "Spend the time with the family."
+        "put_the_house_in_order": "Send for the steward and the lawyers, and put the house in order.",
+        "tell_no_one": "Thank them, see them out, and tell no one what they said.",
+        "spend_the_time_with_the_family": "Let the house's business go where it will for a season, and sit with the family."
       }
     },
     {
       "id": "an_old_friend",
       "title": "An Old Friend",
-      "body": "{friend.name} of {friend.house} is in the city and has sent word, the way {friend.he} always does: no title, no business, a time and a place. You have known each other longer than either of you has held any office. There are not many people you can say that of.",
+      "body": "{friend.name} of {friend.house} is in the city and has sent word the way {friend.he} always does: no title, no business, a time and a place, and at the bottom, “Bring nothing. I mean it this time.” You have known each other longer than either of you has held any office. There are not many people you can say that of, and fewer every year.",
       "choices": {
-        "an_evening_of_it": "Make an evening of it.",
-        "ask_what_they_hear": "Ask what {friend.he} is hearing.",
-        "ask_a_favour": "Ask a favour."
+        "an_evening_of_it": "Go, bring a bottle anyway, and sit up until the lamps fail.",
+        "ask_what_they_hear": "Ask {friend.first} what is being said in {friend.house}, and hear all of it.",
+        "ask_a_favour": "Ask {friend.first} for a favour, knowing {friend.he} will not refuse."
       }
     },
     {
       "id": "a_friend_is_buried",
       "title": "A Friend Is Buried",
-      "body": "The news came by an ordinary messenger on an ordinary day. You had been friends for longer than you have been most of the things you are. The house goes on around you as if nothing had happened.",
+      "body": "The news came by an ordinary messenger on an ordinary day, folded in with the post. You had been friends for longer than you have been most of the things you are now. The house goes on around you as if nothing had happened: the steward wants a decision about the roof, and somebody is laughing in the kitchen. The burial is tomorrow. The family have written to say you would be welcome to speak, “if you can bear it.”",
       "choices": {
-        "speak_at_the_grave": "Speak at the grave.",
-        "go_and_say_nothing": "Go, and say nothing.",
-        "see_to_their_family": "See to their family."
+        "speak_at_the_grave": "Speak at the grave, briefly, and without notes.",
+        "go_and_say_nothing": "Go, stand at the back, and leave before the end.",
+        "see_to_their_family": "See quietly that the family want for nothing this season, and tell nobody."
       }
     },
     {
       "id": "the_enemy_is_dead",
       "title": "The Enemy Is Dead",
-      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. {dead.name} is dead, of nothing you did. A part of how you have arranged a life was arranged against {dead.him}.",
+      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. {dead.name} is dead, of nothing you did. Your secretary brings the notice in and waits, plainly unsure whether this is good news. “Shall I send something?” the secretary asks. You are not sure either. A good part of how you have arranged a life was arranged against {dead.him}.",
       "choices": {
-        "feel_nothing": "Feel nothing, and go on.",
-        "send_a_wreath": "Send a wreath.",
-        "drink_to_it": "Drink to it."
+        "feel_nothing": "Go on with the day, and notice how little there is to feel.",
+        "send_a_wreath": "Send a wreath, correctly worded, and let the family make of it what they will.",
+        "drink_to_it": "Have the good wine opened, and let it be heard of."
       }
     },
     {
       "id": "the_enemy_is_dead_in_the_family",
-      "title": "The Enemy Is Dead",
-      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. {fact:enemy_dead|That person} is dead, of nothing you did, and was of {spouse.first}'s own family. {spouse.first} mourns a kinsman; the family of the dead is {spouse.his} family, and they will watch to see what you do.",
+      "title": "An Enemy in the Family",
+      "body": "For years there was someone whose first thought on hearing your name was how to do you harm. {fact:enemy_dead|That person} is dead, of nothing you did, and was of {spouse.first}'s own family. {spouse.first} has been crying in the next room and has stopped now. {spouse.He} comes out with the funeral notice in {spouse.his} hand. “I know what you thought of each other,” {spouse.he} says. “I am only asking what you are going to do.”",
       "choices": {
-        "stand_beside_them": "Stand beside {spouse.first} at the funeral.",
-        "send_a_wreath": "Send a wreath to {spouse.first}'s family.",
-        "drink_to_it": "Drink to it."
+        "stand_beside_them": "Stand beside {spouse.first} at the funeral, and say nothing that is not true.",
+        "send_a_wreath": "Send a wreath to {spouse.first}'s family, correctly worded.",
+        "drink_to_it": "Drink to it, quietly, though perhaps not quietly enough."
       }
     },
     {
       "id": "a_death_in_the_house",
       "title": "A Death in the House",
-      "body": "{dead.name} is dead, and the house must bury its own. What was said at the graveside is written below, and in the book. How it is done is yours to decide, and everyone who was there will remember it.",
+      "body": "{dead.name} is dead, and the house must bury its own. What was said at the graveside is written below, and in the book. The steward has the arrangements half made and a list of who must be told, and keeps stopping halfway down it. “I'm sorry,” the steward says. “I keep thinking {dead.he} would know who I've missed.” How it is done is yours to decide, and everyone who comes will remember it.",
       "choices": {
-        "a_funeral_the_city_sees": "A funeral the city will see.",
-        "the_family_only": "The family only.",
+        "a_funeral_the_city_sees": "Pay for a funeral with every honour, and let the city come and watch.",
+        "the_family_only": "The family only, and nobody there who did not mean it.",
         "as_the_dead_would_have_wanted": "As {dead.name} would have wanted."
       }
     },
     {
       "id": "the_elder_at_the_table",
       "title": "The Elder at the Table",
-      "body": "{elder.Rel}, {elder.first}, laid the house down and has not quite laid it down. At dinner {elder.he} has an opinion on the matter before you, and the household has turned to hear it before you have spoken. {elder.first} ran this house for a long time.",
+      "body": "{elder.Rel}, {elder.first}, laid the house down, and has not quite laid it down. At dinner {elder.he} has an opinion on the matter before you, and the household has turned to hear it before you have spoken. “Of course, in my day,” {elder.he} begins, and the youngest cousin mouths the rest of the sentence along with {elder.him}. {elder.first} ran this house for a long time, and is not wrong as often as the cousins would like.",
       "choices": {
-        "ask_their_counsel": "Ask {elder.his} counsel.",
-        "decide_it_yourself": "Decide it yourself.",
-        "let_them_tell_it_their_way": "Let {elder.him} tell it {elder.his} way."
+        "ask_their_counsel": "Ask {elder.first} what {elder.he} would have done, and hear all of it.",
+        "decide_it_yourself": "Thank {elder.him} for the thought, and decide the matter yourself.",
+        "let_them_tell_it_their_way": "Let {elder.him} tell the whole story again, {elder.his} way. The house likes it."
       }
     },
     {
       "id": "the_elder_makes_peace",
       "title": "The Elder Makes Peace",
-      "body": "Two of the house had not spoken civilly in a year, {kin.name} one of them. The old head, who gave the house up and kept the chair by the window, had them both in one afternoon and shut the door. Nobody has said what passed. They came down to dinner together.",
+      "body": "Two of the house had not spoken civilly in a year, {kin.who} one of them. The old head, who gave the house up and kept the chair by the window, had them both up one afternoon and shut the door. Nobody knows what was said. There was no shouting, which the household found more alarming than shouting. They came down to dinner together, and {kin.first} passed the other the salt without being asked.",
       "choices": {
-        "thank_the_elder": "Thank the old head for it.",
-        "ask_what_was_said": "Ask what was said in that room.",
-        "say_it_was_yours_to_settle": "Say that it was yours to settle."
+        "thank_the_elder": "Thank the old head for it, and mean it.",
+        "ask_what_was_said": "Ask {kin.first} what was said in that room.",
+        "say_it_was_yours_to_settle": "Let it be known that quarrels in the house are the head's to settle."
       }
     }
   ]
