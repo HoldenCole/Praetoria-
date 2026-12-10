@@ -2,42 +2,42 @@
   "texts": [
     {
       "id": "the_rumblings",
-      "title": "Rumblings",
-      "body": "{informant.name} of {informant.house} says it quietly, over the second cup: the great houses are refitting. No orders, no declaration, no reason anyone will admit to, only yards working nights and old alliances being read again in the light. Something is shifting under the Reach. It has not decided what it is yet.",
+      "title": "Yards Working Nights",
+      "body": "{informant.who} says it quietly, over the second cup: the great houses are refitting. No orders, no declarations, no reason anyone will give. {informant.first} takes a folded list of yards working nights from {informant.his} sleeve and slides it across the table. “Old treaties are being read again,” {informant.he} says. “Nobody has decided anything. That is what worries me. By the time a thing like this decides what it is, it is generally too late to argue with it.”",
       "choices": {
-        "refit_quietly": "Refit, quietly. Tell no one why.",
-        "sound_the_alarm": "Say it aloud in the chambers. Ask why the Reach is arming.",
-        "ignore_it": "The Reach has always settled. Believe it will again."
+        "refit_quietly": "Refit the house's ships too, quietly, and tell nobody why.",
+        "sound_the_alarm": "Say it aloud in the chamber: the Reach is arming, and somebody should ask why.",
+        "ignore_it": "“The Reach has always settled.” Believe it will again."
       }
     },
     {
       "id": "the_blocs_form",
-      "title": "The Blocs",
-      "body": "There are two Reaches now. {hegemon.name} of {hegemon.house} stands over one, the order, the power, the fleets that mean to impose a shape on the galaxy, and the other has drawn together against it out of fear, principle, or arithmetic. Every house must be in one. No house may be in neither. Yours has been counted already; the question is whether the count is right.",
+      "title": "The Blocs Form",
+      "body": "There are two Reaches now. {hegemon.who} stands over one: the strongest fleets, and a plan to put the rest in order. The other has drawn together against {hegemon.him} out of fear, principle or arithmetic. Every house must be in one, and none may be in neither. Yours has been counted already, by both: two envoys are waiting in two anterooms of your house, and neither knows the other is there. “They each have us on their list,” your chamberlain says. “Only one of the lists is right.”",
       "choices": {
-        "stand_with_the_hegemon": "Stand with {hegemon.name}. Order, power, the winning side as it appears today.",
-        "stand_with_the_alliance": "Stand against. Weaker, and right, and the houses that would not kneel.",
-        "sell_your_sword": "Let both believe you can be bought. Be paid by both for the belief."
+        "stand_with_the_hegemon": "Declare for {hegemon.first}, and the order {hegemon.he} means to impose.",
+        "stand_with_the_alliance": "Declare against {hegemon.first}, with the houses that will not kneel.",
+        "sell_your_sword": "Let both envoys believe the house can be bought, and take both payments."
       }
     },
     {
       "id": "the_war_of_the_reach",
       "title": "The War of the Reach",
-      "body": "Every lane is a front. The squabbles of a generation have become one war, and it will not end until one bloc is broken. Your yards, your barracks, your treasury, your house's name, the war will take whatever you give it, and something of what you don't.",
+      "body": "Every lane is a front. The quarrels of a generation have become one war, and nobody in your war room thinks it will be short. Your admiral has pinned the order of battle to the wall, and the house's squadrons are on it with everyone else's, in the bloc's colours. “It will take whatever we give it,” the admiral says, “and something of what we do not. I need to know how much of the house you mean to put in.”",
       "choices": {
-        "muster_everything": "Empty the yards and the barracks. Spend everything here.",
-        "guard_the_home_lanes": "Keep the fleet in the home lanes. Be there afterward.",
-        "profiteer": "Sell to whoever pays. Both will."
+        "muster_everything": "Empty the yards and the barracks. Whatever the house has, spend it here.",
+        "guard_the_home_lanes": "Keep the fleet in the home lanes, and be there afterwards.",
+        "profiteer": "Sell hulls, grain and lanes to whoever pays. Both sides will."
       }
     },
     {
       "id": "the_reckoning_of_the_reach",
       "title": "After the War",
-      "body": "The fleets that remain have stood down. The Reach is counting its dead and learning whose it is now. Your house is still standing, which, after a war like that, is already a kind of answer. The first season of peace will say what kind of house came through it.",
+      "body": "The fleets that remain have stood down. The Reach is counting its dead and learning whose it is now. The rolls came in this morning, bound in grey, and your chamberlain has laid them on your desk unopened. {self.house} is still standing, which after a war like that is already a kind of answer. “The towns want to know what happens now,” the chamberlain says. “So do the yards. So does everyone who fought for us.”",
       "choices": {
-        "claim_your_share": "Your bloc held the field. Take a victor's share.",
-        "bind_the_wounds": "Whoever won, the towns lost. Rebuild first.",
-        "nurse_the_grudge": "The war was lost. Lay down hulls the week the peace is signed."
+        "claim_your_share": "Your bloc held the field. Take the share a victor takes.",
+        "bind_the_wounds": "Whoever won, the towns lost. Pay to rebuild them first.",
+        "nurse_the_grudge": "The war was lost. Start laying down hulls the week the peace is signed."
       }
     }
   ]

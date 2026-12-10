@@ -3,42 +3,42 @@
     {
       "id": "the_hustings",
       "title": "The Hustings",
-      "body": "The consuls are elected at the year's end and the Reach's houses are talking on the concourse: promises to the squares, promises to the salons, wine for the undecided. You are asked what {self.house} stands for.",
+      "body": "The consuls are elected at the year's end, and the houses are out on the concourse: promises to the squares, promises to the salons, wine for the undecided. A ward captain with a ledger under one arm has found you by the fountain. “My streets vote how they are asked,” the ward captain says. “But they like to be asked. What does {self.house} stand for this year? The salons will want to know as well, and they will not like the same answer.”",
       "choices": {
-        "promise_the_commons": "Speak for the squares.",
-        "promise_the_old_blood": "Speak for order and the old families.",
+        "promise_the_commons": "Speak for the squares: lighter dues and an open hall.",
+        "promise_the_old_blood": "Speak for order, and for the old families.",
         "buy_the_hall": "Hire the hall, the wine and the band (800 credits).",
-        "stay_away": "Stay away and let the record speak."
+        "stay_away": "Stay away from the hustings, and let the record speak."
       }
     },
     {
       "id": "the_consulship",
       "title": "The Consulship",
-      "body": "The Senate has elected you consul. The lictors, such as the Reach has, fall in at the door; the clerk brings the seal; the parties that did not vote for {self.house} are already composing their objections.",
+      "body": "The Senate has elected you consul. The lictors, such as the Reach still keeps, fall in at the door with their rods; the clerk brings the seal of the office on a cushion and holds it out in both hands. Across the chamber, the parties that did not vote for {self.house} are already drafting their objections. “The first session is the one they remember, Consul,” the clerk says. “Most consuls use it to say what they mean to do. Some use it to pay their debts.”",
       "choices": {
-        "a_programme": "Read a programme aloud (1 influence).",
-        "reward_the_party": "Spend the first session rewarding your voters.",
-        "a_quiet_term": "Take the chair quietly."
+        "a_programme": "Read out a programme: the laws to move, the wars to end (1 influence).",
+        "reward_the_party": "Spend the first session rewarding the houses that voted you in.",
+        "a_quiet_term": "Take the chair quietly, and mean to keep it quietly."
       }
     },
     {
       "id": "the_veto_falls",
       "title": "The Veto Falls",
-      "body": "A consul has struck {self.house}'s motion from the docket before the vote. The clerk is apologetic; the consul is not. The chamber is watching to see how you take it.",
+      "body": "A consul has struck {self.house}'s motion from the docket before it could come to a vote. The clerk brings you the docket with a single red line ruled through it. “I am sorry,” the clerk says, and is. The consul is not, and has said so to three people in the lobby. A veto stands for the term, and the term has a while yet to run. The chamber is watching to see how you take it.",
       "choices": {
-        "take_it_to_the_squares": "Read the vetoed motion in the squares.",
-        "wait_for_the_term": "Wait for the consul's term to end.",
-        "court_the_other_consul": "Dine with the other consul (1 influence)."
+        "take_it_to_the_squares": "Take the vetoed motion to the squares, and read it out there.",
+        "wait_for_the_term": "Let the veto stand, and mark the day the consul's term ends.",
+        "court_the_other_consul": "Dine with the other consul, who sees things differently (1 influence)."
       }
     },
     {
       "id": "the_term_ends",
       "title": "The Term Ends",
-      "body": "{self.house}'s consulship is over: the seal goes back to the clerk and the chair to whoever the parties have chosen. A consul who leaves well is remembered; one who leaves badly is remembered longer.",
+      "body": "The consulship of {self.house} is over. At the end of the last session the clerk comes for the consul's seal, and holds out the same cushion as before. Your lictors stand by the door, waiting to hear whether they are dismissed. “A consul who leaves well is remembered,” the clerk says. “One who leaves badly is remembered longer.” Behind you an attendant is already dusting the chair for whoever the parties have chosen.",
       "choices": {
-        "a_triumph_of_sorts": "A procession through the capital (500 credits).",
-        "back_to_the_benches": "Sit down among the benches.",
-        "keep_the_lictors": "Keep the lictors on, out of habit."
+        "a_triumph_of_sorts": "Leave the chair with a procession through the capital (500 credits).",
+        "back_to_the_benches": "Sit down among the benches, as if nothing had happened.",
+        "keep_the_lictors": "Keep the lictors on after the term. You have grown used to them."
       }
     }
   ]

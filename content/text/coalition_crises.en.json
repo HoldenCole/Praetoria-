@@ -3,79 +3,79 @@
     {
       "id": "the_navy_grows",
       "title": "The Fleet Grows",
-      "body": "Another commission lands on your desk, more hulls, a wider mandate, the navy tilting a degree further toward your house's hand. Each yard that builds for you is a yard that does not build for {rival_house.name} of {rival_house.house}, and {rival_house.he} keeps that ledger as carefully as you keep yours. Power in the fleet is the most visible kind, and the most frightening: everyone can count ships.",
+      "body": "The commission is on your desk under the navy's seal: more hulls, a wider mandate, and the great yards building for your house first. The yard master who brought it is pleased with the work and uneasy about the rest. “Every yard that builds for you is one that does not build for {rival_house.who},” the yard master says. “That house keeps the count as carefully as you do. Everyone can count ships, and nobody likes this sum.”",
       "choices": {
-        "press_advantage": "Take it all. Let the fleet, and the fear, grow.",
-        "share_the_yards": "Let {rival_house.name} into the contract. Buy calm, rise slower.",
-        "refuse_growth": "Decline the expansion. Stay beneath the ceiling that frightens."
+        "press_advantage": "Take the commission, the hulls and the mandate. Let {rival_house.first} count.",
+        "share_the_yards": "Let {rival_house.house} into the contract. Rise slower, and buy calm.",
+        "refuse_growth": "Decline the expansion, and let the commission go elsewhere."
       }
     },
     {
       "id": "the_treasury_tightens",
       "title": "The Threads of Money",
-      "body": "A fund to administer, a debt to hold, a disbursement that now waits on your signature, the Reach's money runs a little more through your hands this season. Control of coin is quieter than control of ships, and no less feared: {rival_house.name} of {rival_house.house}, like everyone who needs paying, watches the hand that holds the note. To own the treasury is to be needed by all and trusted by none.",
+      "body": "A fund to administer, a debt to hold, a payment that waits on your signature: the Reach's money runs a little more through your hands this season. The papers are stacked on your desk, each one flagged for your seal. Control of money is quieter than control of ships, and no less feared. “{rival_house.name} came to the counting-house today to ask after a payment,” your treasurer says. “I said it was waiting on you. I have never seen anyone so polite about anything.”",
       "choices": {
-        "tighten_grip": "Draw another thread through your hands. Be the one who signs.",
-        "loosen_purse": "Let the coin flow easier than advantage demands. Velvet over iron."
+        "tighten_grip": "Take the fund and the debt, and let every payment wait on your seal.",
+        "loosen_purse": "Let the money go out more freely than you need to, and buy goodwill."
       }
     },
     {
       "id": "the_senate_listens",
       "title": "The Growing Bloc",
-      "body": "Another senator is ready to come over to your side: another vote for what you move, whichever way their house would lean, unless your motion strikes at it. The bloc grows the way blocs grow, one quiet promise at a time, until the day the chamber looks up and finds you can carry a motion alone. {rival_house.name} of {rival_house.house} is counting heads now, and the sum is beginning to alarm {rival_house.him}. Influence in the Senate is invisible until, suddenly, it is the only thing in the room.",
+      "body": "Another senator is ready to come over to your side. The terms are on a folded card left at your place in the chamber: their house's vote for the next motion you move, whichever way it would lean, unless the motion strikes at it. The bloc grows the way blocs grow, one quiet promise at a time. {rival_house.who} has noticed. “You can nearly carry a motion alone now,” {rival_house.he} said to you in the lobby this morning, smiling. “Do be careful with it.”",
       "choices": {
-        "build_bloc": "Add their vote. Let them count heads and worry.",
-        "spread_credit": "Let others wear your wins. Grow a bloc no one can see the shape of."
+        "build_bloc": "Bring the senator over openly, and let {rival_house.first} count the heads.",
+        "spread_credit": "Bring the senator over, and let others wear the credit for your motions."
       }
     },
     {
       "id": "the_whisper_of_fear",
       "title": "A Word in the Dark",
-      "body": "{informant.name} comes to you quietly, with news worth more than flattery. {fact:who_fears|Your name is being spoken in rooms you are not in, and in lowered voices}. Nobody is doing anything yet. They are only finding out who else is afraid.",
+      "body": "{informant.who} comes to you late, by the garden door, with news worth more than flattery. {fact:who_fears|Your name is being spoken in rooms you are not in, and in lowered voices}. “Nobody is doing anything yet,” {informant.first} says. “They are only finding out who else is afraid of you. When they have finished counting, they will do something.” {informant.He} waits to see whether you want to hear the rest.",
       "choices": {
-        "heed_it": "Listen, and decide whether to ease the fear or earn it.",
-        "dismiss_it": "Let them whisper."
+        "heed_it": "Hear all of it, and thank {informant.first} for coming.",
+        "dismiss_it": "Thank {informant.first}, and let them whisper."
       }
     },
     {
       "id": "the_coalition_moves",
       "title": "The Coalition Moves",
-      "body": "It has finally happened, the thing every over-mighty house eventually faces: the fearful have found each other. {coalition_head.name} of {coalition_head.house} stands at the head of a bloc of houses who, alone, feared you, and together, have decided they need not. The demand is dressed in the language of balance and the common good, but beneath the courtesies it is the oldest message in politics: you have grown too large, and we have agreed to make you smaller.",
+      "body": "The fearful have found each other. {coalition_head.who} stands at the head of a bloc of houses that each feared you alone and together have decided they need not. Their demand came this morning with a column of seals at the foot of it, dressed in the language of balance and the common good. {coalition_head.first} brought it in person. “Nobody in that room wishes your house harm,” {coalition_head.he} says. “We wish it smaller. We have agreed that it will be, one way or another.”",
       "choices": {
-        "face_them_down": "Yield nothing. Make them break you, not merely warn you.",
-        "divide_them": "Don't fight the bloc, dissolve it. Empty {coalition_head.name}'s table.",
-        "appease_them": "Give ground. Be smaller, safer, and remember every face in the room.",
-        "bend_then_strike": "Kneel convincingly. Begin that same night to ensure there's no second coalition."
+        "face_them_down": "Yield nothing. If they want the house smaller, let them try to break it.",
+        "divide_them": "Break the bloc from inside: a private word here, a richer offer there.",
+        "appease_them": "Give up the contracts and the votes, and remember every face in the room.",
+        "bend_then_strike": "Kneel where they can see it, and see that {coalition_head.first} never leads another."
       }
     },
     {
       "id": "the_coalition_holds",
       "title": "The Coalition Holds",
-      "body": "You faced them down, and they did not scatter. {coalition_head.name} of {coalition_head.house} has held the bloc together past the first confrontation, a real and standing alliance now, arrayed against you, no longer a momentary fright but a fact of the political map. A coalition that survives its first test becomes something that must be actively unmade, or outlasted, or met head-on.",
+      "body": "You faced them down, and they did not scatter. {coalition_head.who} still holds the bloc together, and its members still dine at {coalition_head.his} table on the first of every month. A friend who dines there too has sent you the guest list. “It is not a fright any more,” your friend writes. “It is part of the map. A thing like that has to be taken apart, or waited out, or fought.” The next dinner is on the first, and every name on the list has accepted.",
       "choices": {
-        "peel_off_weakest": "Go to the weakest member. Ask what {coalition_head.name} really offers them.",
-        "outlast_them": "Give them nothing to strike at. Let shared fear curdle into a grudge.",
-        "open_war": "Stop pretending it can be talked down. Strike first, become mightier still."
+        "peel_off_weakest": "Go to the bloc's weakest member, and offer more than {coalition_head.first} does.",
+        "outlast_them": "Give a little ground, give them nothing to strike at, and wait them out.",
+        "open_war": "Stop pretending it can be talked down. Strike at {coalition_head.first} first."
       }
     },
     {
       "id": "the_humbled_house",
       "title": "After the Kneeling",
-      "body": "You gave ground, and the coalition went home satisfied, and your house is smaller now than it was. The fear has cooled. {rival_house.name} of {rival_house.house} believes the matter settled, believes you settled. What you do with that belief, in the quiet after a humbling, decides whether the kneeling was an ending or merely an intermission.",
+      "body": "You gave ground, and the coalition went home satisfied, and the house is smaller than it was. The fear has cooled. At a reception this week {rival_house.who} raised a glass to you across the room, and a few people laughed, not unkindly. “{rival_house.first} thinks the matter settled,” your secretary says on the way home. “{rival_house.He} thinks you settled.” What you do with that belief decides whether the kneeling was an ending or only a pause.",
       "choices": {
-        "rebuild_quietly": "Rebuild beneath notice. Their belief that you're broken is your treasure.",
-        "swear_vengeance": "Bank the humiliation like a coal. Collect it, with interest, later.",
-        "accept_the_lesson": "Take it as a correction. Rebuild the slow way that provokes no second coalition.",
-        "endure_it": "Endure it. Be smaller for a while. Let time, not design, do the mending."
+        "rebuild_quietly": "Rebuild beneath notice. Let them go on believing you broken.",
+        "swear_vengeance": "Keep the humbling like a banked coal, and repay {rival_house.first} in time.",
+        "accept_the_lesson": "Take it as a correction, and rise again the slow, lawful way.",
+        "endure_it": "Endure it. Be smaller for a while, and go on."
       }
     },
     {
       "id": "the_crowns_eye",
       "title": "{era:The Chair's Eye|The Crown's Eye}",
-      "body": "You have grown beyond the reach of coalitions, large enough that the only power left to question yours {era:sits in the chair itself|sits on the throne itself}. {sovereign.name} of {sovereign.house} summons you, and the audience has one unspoken question beneath all its ceremony: is this great strength of yours {era:the Republic's|the crown's}, or its own? There is no neutral answer. The mighty serve, or the mighty are, in time, unmade.",
+      "body": "You have grown past the reach of coalitions; the only power left to question yours {era:sits in the chair itself|sits on the throne itself}. {sovereign.who} has sent for you, and the audience is short. {sovereign.He} asks after your health and your fleets in the same breath, and then sets down the cup. “I have one question,” {sovereign.he} says, “and I shall ask it once. Is the strength of your house {era:the Republic's|the throne's}, or its own?” There is no answer that is neither.",
       "choices": {
-        "pledge_fealty": "{era:Swear and mean it.|Kneel and mean it.} Bind your strength to {era:the Republic|the throne}. Safety, at the price of a loyalty never again questioned.",
-        "remain_independent": "Every courtesy, no oath. Be the most powerful unsworn house in the Reach, magnificent, precarious, rarely for long."
+        "pledge_fealty": "{era:Swear to the Republic|Kneel to the throne}, and mean it. Bind the house's strength to it.",
+        "remain_independent": "Give every courtesy, and no oath. The house answers to its own head."
       }
     }
   ]

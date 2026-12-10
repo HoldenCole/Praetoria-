@@ -3,151 +3,151 @@
     {
       "id": "the_senates_triumph",
       "title": "The Triumph",
-      "body": "The Senate has voted it. For one day the capital belongs to you: the route is cleared, the crews are in their best, and the crowd along the way has been waiting since before light. How a general rides on this day is remembered longer than the battles were.",
+      "body": "The Senate has voted it. For one day the capital belongs to you: the road from the landing field to the chamber is swept and hung with the standards you took, and the crowd along it has been waiting since before light. The master of the procession hands you the order of march and stands back. “They will remember how you rode today longer than they remember the battles,” the master says. “Everyone does. Where would you like the crews?”",
       "choices": {
-        "ride_as_one_who_served": "Ride as one who served.",
-        "give_the_city_a_day": "Give the city a day to remember.",
-        "share_it_with_the_crews": "Put the crews in front."
+        "ride_as_one_who_served": "Ride in a plain coat, and say the victory was the Reach's.",
+        "give_the_city_a_day": "Pay for a day to remember: prize hulls overhead, wine in every square.",
+        "share_it_with_the_crews": "Put the crews in front, and ride behind them."
       }
     },
     {
       "id": "a_kinsmans_triumph",
       "title": "A Triumph in the House",
-      "body": "The Senate has voted a triumph to {kin.name}. It is {kin.his} victories it honours and {kin.his} name the crowd is shouting, and the crews who march behind know exactly whom they followed. The house is raised by it. The house's head is not the one being cheered.",
+      "body": "The Senate has voted a triumph to {kin.who}. Tomorrow it is {kin.his} victories the city honours and {kin.his} name the crowd will shout, and the crews who march behind know exactly whom they followed. The house is raised by it. The master of the procession has sent over the order of march: {kin.first} first, then the captured standards, then the crews, then the family. A note is pinned to it. “Where the head of the house walks,” it reads, “is for the head of the house to say.”",
       "choices": {
-        "walk_behind_them": "Walk in the procession, behind.",
-        "remind_the_city_whose_house": "Remind the city whose house it is.",
-        "let_them_have_the_day": "Let {kin.him} have the day."
+        "walk_behind_them": "Walk in the procession with the rest of the house, a few steps behind.",
+        "remind_the_city_whose_house": "Have the house's colours carried ahead of {kin.first}'s standards.",
+        "let_them_have_the_day": "Watch from a window, and let the day be {kin.hers} alone."
       }
     },
     {
       "id": "the_triumph_refused",
       "title": "No Triumph",
-      "body": "The Senate has thrown it out. The victories were won, the standards were taken, and the benches have decided that the general of {self.house} shall not ride through the capital for them. Some voted from envy and some from fear, and a few perhaps from principle. The crews have already heard.",
+      "body": "The Senate has thrown it out. The victories were won and the standards taken, and the benches have decided that the general of {self.house} shall not ride through the capital for them. The count was close. Some voted from envy, some from fear, a few perhaps from principle. Your flag captain brings the news aboard and does not sit down. “The crews have heard already,” the captain says. “They are asking me what they did wrong. I did not know what to tell them.”",
       "choices": {
-        "swallow_it": "Swallow it.",
-        "learn_who_voted": "Learn who voted against.",
-        "tell_the_crews_plainly": "Tell the crews plainly."
+        "swallow_it": "Say the Senate is the judge of such things, and go back to the fleet.",
+        "learn_who_voted": "Have the division list copied out, and read every name on it.",
+        "tell_the_crews_plainly": "Tell the crews plainly what the Senate thinks their victories are worth."
       }
     },
     {
       "id": "the_recall",
       "title": "The Recall",
-      "body": "The order has come under the Senate's seal: you are to lay down the command and return to the capital to answer to the chamber. It gives a date. It does not say what the questions will be. The command is yours until it is laid down, and the crews know it.",
+      "body": "The order came under the Senate's seal, and the courier waited to see it opened. You are to lay down the command and return to the capital to answer to the chamber. It gives a date. It does not say what the questions will be. Your flag lieutenant has read it over your shoulder, which is not allowed. “The command is yours until you lay it down,” the lieutenant says quietly. “The crews know that. So does the Senate. So, I think, does the courier.”",
       "choices": {
-        "read_it_to_the_officers": "Read it to the officers.",
-        "write_to_friends_in_the_capital": "Write to friends in the capital.",
-        "keep_it_in_a_drawer": "Keep it in a drawer."
+        "read_it_to_the_officers": "Have the order read aloud in the wardroom, and watch the faces.",
+        "write_to_friends_in_the_capital": "Write to everyone in the capital who may still be a friend.",
+        "keep_it_in_a_drawer": "Put the order in a drawer, and go on with the day's work."
       }
     },
     {
       "id": "a_kinsman_recalled",
-      "title": "They Have Recalled One of Yours",
-      "body": "The Senate has ordered {kin.name} to lay down the command and come home. {kin.first} has sent the order on to the head of the house, with a short note that asks nothing and means a great deal. The crews are {kin.hers}. The fleets are the house's. What the house does next is yours to say.",
+      "title": "One of Yours Is Recalled",
+      "body": "The Senate has ordered {kin.who} to lay down the command and come home. {kin.first} has sent the order on to you with a note of three lines. “I have read it,” {kin.he} writes. “The crews have not, yet. I will do what the house says.” The crews are {kin.hers}; the fleets are the house's. Whatever you answer, the capital will take it as the house's answer and not {kin.his}. The courier who brought the note is waiting to carry yours back.",
       "choices": {
-        "counsel_obedience": "Counsel obedience.",
-        "say_the_house_is_behind_them": "Say the house is behind {kin.him}.",
-        "say_it_is_theirs_to_weigh": "Say it is {kin.hers} to weigh."
+        "counsel_obedience": "Write back that the house keeps the law. A command can be taken up again.",
+        "say_the_house_is_behind_them": "Tell {kin.first} the house will not leave its general to face the Senate alone.",
+        "say_it_is_theirs_to_weigh": "Write that it is {kin.his} command and {kin.his} name, and ask what {kin.he} thinks."
       }
     },
     {
       "id": "the_line_is_crossed",
       "title": "The Line Is Crossed",
-      "body": "It is done. The fleet has left the station the law allowed it and is on the lanes to the capital, and by the Senate's own statute everyone aboard is now an enemy of the Reach. There is no order that can recall this. It ends on the capital's orbit with the Republic finished, or it ends with you dead.",
+      "body": "The fleet has left the station the law allowed it and is on the lanes to the capital. By the Senate's own statute everyone aboard is now an enemy of the Reach, and your flag captain has had the statute pinned up in the wardroom so that nobody can say they were not told. “There is no order that recalls this,” the captain says. “It ends over the capital with the Republic finished, or it ends with you dead. The crews would like to hear it from you.”",
       "choices": {
-        "speak_to_the_crews": "Speak to the crews.",
-        "write_to_the_senate_once_more": "Write to the Senate once more.",
-        "say_nothing_and_sail": "Say nothing, and sail."
+        "speak_to_the_crews": "Speak to the crews: what was done for the Reach, and where they go.",
+        "write_to_the_senate_once_more": "Write to the Senate once more: you will lay everything down if they do.",
+        "say_nothing_and_sail": "Give the order to sail, and nothing else."
       }
     },
     {
       "id": "a_general_marches",
       "title": "A General Marches on the Capital",
-      "body": "A general has taken up arms against the Senate with the fleets that follow, and is on the lanes to the capital. The Senate has named a house to carry its war. Every house in the Reach is being asked the same question this week, and silence is also an answer: for the general, for the Senate, or aside. It will be remembered either way.",
+      "body": "A general has taken up arms against the Senate and is on the lanes to the capital with every fleet that would follow. The Senate has named a house to carry its war. This week every house in the Reach is being asked the same question, and three letters on your desk ask it of yours: one from the general, one from the Senate, one from a neighbour who wants to know what you will say. “Silence is an answer too,” your secretary says. “It will be remembered either way.”",
       "choices": {
-        "call_the_house_together": "Call the house together.",
-        "put_the_fleets_in_order": "Put the fleets in order.",
-        "go_on_as_before": "Go on as before."
+        "call_the_house_together": "Call in everyone of the house who can be reached, and hear them out.",
+        "put_the_fleets_in_order": "Pay the crews to date and provision the fleets, whatever is decided.",
+        "go_on_as_before": "Go on with the season's business, as if the lanes were quiet."
       }
     },
     {
       "id": "the_republic_saved",
       "title": "The Republic Stands",
-      "body": "The march is over. The general who took up arms against the Senate is dead and the fleets that followed are scattered or have come back to their oaths. {self.house} stood with the Senate when it was not certain the Senate would stand at all. The chamber is in session again, and remembers who did what.",
+      "body": "The march is over. The general who took up arms against the Senate is dead, and the fleets that followed are scattered or have come back to their oaths. {self.house} stood with the Senate when it was not certain the Senate would stand at all. The chamber sits again this morning, with scorch marks still on the portico. An old senator stops you on the steps. “We have a long memory for this sort of thing,” the old senator says. “Both sorts. Your name is going to be read out.”",
       "choices": {
-        "take_the_thanks": "Take the Senate's thanks.",
-        "ask_what_it_is_worth": "Ask what it is worth.",
-        "go_home_quietly": "Go home quietly."
+        "take_the_thanks": "Stand in the chamber, and be thanked by name.",
+        "ask_what_it_is_worth": "Let the Senate know that thanks can take other forms than a vote.",
+        "go_home_quietly": "Leave the capital before the speeches, and go home."
       }
     },
     {
       "id": "the_republic_falls",
       "title": "The Republic Falls",
-      "body": "The general holds the capital and the Senate's fleets are broken or have gone over. There will be no more consuls who matter. The chamber met once more, under guard, to vote the victor everything it had refused before and a title it had no power to give. The Reach has a throne, and every house must decide how to stand in front of it.",
+      "body": "The general holds the capital, and the Senate's fleets are broken or have gone over. The chamber met once more, under guard, to vote the victor everything it had refused before and a title it had no power to give. The summons comes with a note from a friend in the chamber: every house is to come to the capital and kneel. “There will be no more consuls who matter,” your friend writes. “The first houses to arrive will be remembered. So will the last. I am going on the second day.”",
       "choices": {
-        "kneel_among_the_first": "Kneel among the first.",
-        "kneel_when_it_cannot_be_helped": "Kneel when it cannot be helped.",
-        "stay_on_your_own_worlds": "Stay on your own worlds."
+        "kneel_among_the_first": "Go at once, and kneel among the first, where the throne can see.",
+        "kneel_when_it_cannot_be_helped": "Kneel when the summons can no longer be ignored, and say only the words.",
+        "stay_on_your_own_worlds": "Stay on your own worlds, and send a letter instead."
       }
     },
     {
       "id": "the_throne_is_yours",
       "title": "The Capital Is Yours",
-      "body": "The fleet holds the capital's orbit and there is nobody left to dispute it. The Senate is waiting in its chamber to be told what it is to be now. Everything the Republic was is in your hands this morning, and so is everyone who fought to keep it.",
+      "body": "The fleet holds the capital's orbit, and there is nobody left to dispute it. The Senate sits in its chamber, waiting to be told what it is to be now. Your flag captain has brought the list of the houses that fought for it, and of their heads already under guard. “They are expecting the worst,” the captain says. “Most of them would have done the worst to you.” Everything the Republic was is in your hands this morning, and so is everyone who fought to keep it.",
       "choices": {
-        "clemency": "Clemency, for everyone.",
-        "settle_accounts": "Settle accounts.",
-        "say_the_republic_is_restored": "Say the Republic is restored."
+        "clemency": "Forgive everyone who stood against the march, and give some their commands back.",
+        "settle_accounts": "Have lists drawn up. The houses that fought the Senate's war will pay for it.",
+        "say_the_republic_is_restored": "Announce that the Republic is restored. Keep every office, and hold them all."
       }
     },
     {
       "id": "the_march_fails",
       "title": "The March Has Failed",
-      "body": "It is over, and it was lost. The general is dead. {self.house} stood on the side that marched on the capital, and the Senate has a list of the houses that did. There are fines, and worse than the fines is the silence when the house's name is read in the chamber.",
+      "body": "It is over, and it was lost. The general is dead. {self.house} stood on the side that marched on the capital, and the Senate has a list of the houses that did. The fines are set out on two closely written pages, and your treasurer has read them twice. “We can pay these,” the treasurer says. “It is the other thing. When the house's name was read in the chamber yesterday, nobody said anything at all. I have never heard the chamber so quiet.”",
       "choices": {
-        "bow_to_the_senate": "Bow to the Senate.",
-        "keep_the_grudge": "Pay, and keep the grudge.",
-        "sell_what_can_be_spared": "Sell what can be spared."
+        "bow_to_the_senate": "Go to the chamber yourself, and say what has to be said.",
+        "keep_the_grudge": "Say nothing in the chamber, and write down every name.",
+        "sell_what_can_be_spared": "Sell what can be spared, at the buyers' price, to keep the fleets crewed."
       }
     },
     {
       "id": "the_crews_are_theirs",
       "title": "The Crews Are {kin.Hers}",
-      "body": "It is said aboard the house's fleets, and now ashore as well, that the crews under {kin.name} would follow {kin.him} anywhere. They are paid by {self.house} and they sail under its colours. Asked whose they are, they give the commander's name.",
+      "body": "It is said aboard the house's fleets, and now ashore as well, that the crews under {kin.who} would follow {kin.him} anywhere. They are paid by {self.house} and sail under its colours. The story going round the docks is of a gunner in a tavern, asked whose ship it was. “{kin.first}'s,” the gunner said, and then, after a moment, “and the house's, I suppose.” {kin.first} has heard the story too, and is waiting to see how you take it.",
       "choices": {
-        "be_glad_of_it": "Be glad of it.",
-        "keep_an_eye_on_it": "Keep an eye on it.",
-        "give_them_more_to_do": "Give {kin.him} more to do."
+        "be_glad_of_it": "Tell {kin.first} a commander the crews will follow is worth three.",
+        "keep_an_eye_on_it": "Have a quiet word with two of {kin.his} captains about how things stand aboard.",
+        "give_them_more_to_do": "Give {kin.first} a freer hand with the fleet."
       }
     },
     {
       "id": "the_republic_falters",
       "title": "The Republic Falters",
-      "body": "More than one thing is wrong at once, and the Senate is seen not to be mending any of it. In the squares they have begun to say that what the Reach needs is one strong hand. It is the kind of talk that means nothing for years and then, in a particular season, means everything. It depends who is there to hear it.",
+      "body": "More than one thing is wrong at once, and the Senate is seen not to be mending any of it. Overnight someone chalked four words on the forum wall, and the sweepers have not washed them off: one strong hand wanted. The member who shares your bench saw them on the way in. “It is the kind of talk that means nothing for years,” your neighbour says, “and then, one season, means everything. It depends who is there to hear it. Half the chamber walked past that wall this morning.”",
       "choices": {
-        "speak_for_the_senate": "Speak for the Senate.",
-        "say_what_everyone_is_thinking": "Say what everyone is thinking.",
-        "keep_your_own_counsel": "Keep your own counsel."
+        "speak_for_the_senate": "Rise in the chamber and say the Republic has come through worse.",
+        "say_what_everyone_is_thinking": "Say at dinner, where it will be repeated, that the Senate has failed.",
+        "keep_your_own_counsel": "Listen to the talk, and add nothing to it."
       }
     },
     {
       "id": "a_name_on_every_lip",
       "title": "A Name on Every Lip",
-      "body": "{general.name} of {general.house} has won too often for it to be luck, has been voted a triumph, and is liked: by the crews, who would follow, and by people who have never met a general in their lives. The Reach has many good commanders. It very rarely has one of these. If the Republic were ever in real trouble, it is {general.first} they would send for, or {general.first} they would have to stop.",
+      "body": "{general.who} has won too often for it to be luck, has been voted a triumph, and is liked: by the crews, who would follow {general.him}, and by people who have never met a general in their lives. A print-seller by the forum cannot keep {general.his} likeness in stock. “The Reach has many good commanders,” an old admiral says to you on the chamber steps. “It very rarely has one of these. If the Senate is ever in real trouble, it is {general.first} they will send for. Or {general.first} they will have to stop.”",
       "choices": {
-        "make_a_friend_of_them": "Make a friend of {general.him}.",
-        "warn_the_senate": "Warn the Senate.",
-        "watch_and_wait": "Watch, and wait."
+        "make_a_friend_of_them": "Spend a little to be of use to {general.first}: a contract, an introduction.",
+        "warn_the_senate": "Tell the chamber plainly what such a commander becomes if nobody watches.",
+        "watch_and_wait": "Have {general.his} dispatches copied as they come in. Nothing more, yet."
       }
     },
     {
       "id": "the_hour",
-      "title": "They Are Saying It of Your House",
-      "body": "The Republic is in trouble and everyone knows it. {self.house} has a general of the first rank with a triumph behind them, crews who would follow anywhere, and a name the squares like the sound of. People who would not have said it a year ago are saying it now, and they are saying it about this house. Nothing has been done. Everything that would be needed is in place.",
+      "title": "They Say It of Your House",
+      "body": "The Republic is in trouble and everyone knows it. Your house has a general of the first rank, a triumph already ridden, crews who would follow anywhere, and a name the squares like the sound of. Your secretary brings the week's talk from the wine shops by the forum: that the Reach needs one hand on it, and that {self.house} has the hand. “Last year they said it of other houses,” the secretary says. “This year it is yours. Nothing has been done. Everything that would be needed is in place.”",
       "choices": {
-        "let_it_be_said": "Let it be said.",
-        "deny_it_in_the_chamber": "Deny it in the chamber.",
-        "put_it_out_of_mind": "Put it out of mind."
+        "let_it_be_said": "Hear what is being said, and do nothing to stop it.",
+        "deny_it_in_the_chamber": "Tell the Senate the house's general serves the Republic and wants nothing more.",
+        "put_it_out_of_mind": "Go back to the season's work, and put it out of mind."
       }
     }
   ]

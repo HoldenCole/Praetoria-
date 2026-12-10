@@ -307,7 +307,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} kept the fleet in the home lanes while the Reach burned around it. A house that guards its own is not loved by its bloc. It is, however, still there afterward."
+              "text": "{self.name} kept the fleet in the home lanes while the Reach burned around it. A house that guards its own is not loved by its bloc. It is, however, still there afterwards."
             }
           ]
         },

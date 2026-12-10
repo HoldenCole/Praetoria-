@@ -81,7 +81,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took the new commission, the extra hulls, the wider mandate, every yard that builds for {self.him} a yard that does not build for {rival_house.name} of {rival_house.house}. The fleet grows. So does the cold arithmetic in rival wardrooms: a house that holds the navy holds the knife over every other."
+              "text": "{self.name} took the new commission: the extra hulls, the wider mandate, and the yards that would otherwise have built for {rival_house.name} of {rival_house.house}. The fleet grew. In the wardrooms of other houses, so did the count of it."
             }
           ]
         },
@@ -110,7 +110,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let {rival_house.name} of {rival_house.house} into the contract, a slower path to dominance, but one that buys a rival's calm instead of their fear. The shrewd accumulate power quietly enough that no one thinks to combine against it until too late. {self.He} is learning that patience."
+              "text": "{self.name} let {rival_house.name} of {rival_house.house} into the contract. It was the slower road, and it bought a rival's calm instead of a rival's fear."
             }
           ]
         },
@@ -124,7 +124,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} declined the expansion, and watched the commission go elsewhere. There is a ceiling a careful house sets on its own rise, high enough to matter, low enough not to frighten. {self.He} chose, this once, to stay beneath it. The fearful slept easy, and so, for now, did {self.first}."
+              "text": "{self.name} declined the expansion and watched the commission go elsewhere. A house that rises too fast frightens the others; {self.he} chose, this once, not to."
             }
           ]
         }
@@ -207,7 +207,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} drew another thread of the Reach's money through {self.his} own hands: a fund administered, a debt held, a disbursement that now waits on {self.his} signature. {rival_house.name} of {rival_house.house} noticed, as the indebted always notice the one who holds the note. To control the treasury is to be feared by everyone who needs paying, which is everyone."
+              "text": "{self.name} drew more of the Reach's money through {self.his} own hands: a fund administered, a debt held, a payment that waited on {self.his} seal. {rival_house.name} of {rival_house.house} noticed, as a debtor always notices who holds the note."
             }
           ]
         },
@@ -232,7 +232,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let the coin flow easier than strict advantage demanded, buying with generosity what could not be bought with grip: the goodwill of houses who might otherwise count {self.his} growing hold and grow afraid of it. Largesse is the velvet over the iron. {rival_house.name} felt only the velvet, this season."
+              "text": "{self.name} let the money go out more freely than advantage asked, and bought with it the goodwill of houses that might otherwise have grown afraid. {rival_house.name} of {rival_house.house} noticed only the generosity, that season."
             }
           ]
         }
@@ -310,7 +310,7 @@
             },
             {
               "type": "log",
-              "text": "Another senator came over to {self.name}'s side, and their house owes the house a vote: for its next motion, whichever way that house leans, unless the motion strikes at it. The bloc grows the way blocs grow, one quiet promise at a time, until the chamber looks up one day and finds {self.first} can carry a motion alone. {rival_house.name} of {rival_house.house} is counting heads now, and not liking the sum."
+              "text": "Another senator came over to {self.name}'s side, and that senator's house owes {self.house} a vote: for its next motion, whichever way the house leans, unless the motion strikes at it. {rival_house.name} of {rival_house.house} began counting heads in the chamber, and did not like the sum."
             }
           ]
         },
@@ -329,7 +329,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} let others take the public credit for {self.his} motions: a rival's name on {self.his} policy, a friend's face on {self.his} win. The friend's house owes the house a vote for it, for its next motion, whichever way that house leans, unless the motion strikes at it. The bloc grows and no one fears it, because no one can quite see its shape. The most dangerous power is the kind that has arranged not to look like power at all."
+              "text": "{self.name} let others take the credit for {self.his} motions, and a friend's house owes {self.house} a vote for it: for its next motion, whichever way that house leans, unless the motion strikes at it. The bloc grew, and nobody feared it, because nobody could quite see its shape."
             }
           ]
         }
@@ -506,7 +506,7 @@
             },
             {
               "type": "log",
-              "text": "{coalition_head.name} of {coalition_head.house} came at the head of the frightened, a bloc of houses who individually feared {self.name} and together believed they need not. {self.first} did not yield an inch. The coalition held, for now, and so did {self.he}, and the Reach learned that the over-mighty house would have to be broken, not merely warned. The lines are drawn. The war, if it comes, will have a name on each side."
+              "text": "{coalition_head.name} of {coalition_head.house} came at the head of a bloc of frightened houses, and {self.name} did not give an inch. The coalition held, and so did {self.house}, and the Reach understood that the house would have to be broken, not warned. The lines are drawn."
             }
           ]
         },
@@ -544,7 +544,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not fight the coalition; {self.he} dissolved it: a private assurance here, a planted suspicion there, a richer offer to the weakest member than loyalty to {coalition_head.name} of {coalition_head.house} could match. By the time the bloc met to act, it was no longer a bloc, only a room of houses who no longer trusted each other. {coalition_head.first} sat at the head of nothing, and knew exactly whose hand had emptied the table."
+              "text": "{self.name} did not fight the coalition; {self.he} took it apart: a private assurance here, a suspicion planted there, a richer offer to its weakest member than {coalition_head.name} of {coalition_head.house} could make. When the bloc met to act, it was a room of houses that no longer trusted one another. {coalition_head.first} knew whose work it was."
             }
           ]
         },
@@ -580,7 +580,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} gave ground, surrendered the contracts, freed the votes, loosened the grip that had frightened them, and let {coalition_head.name} of {coalition_head.house} carry the victory home. The coalition dissolved, satisfied, having unmade the thing it feared. {self.first} is smaller now, and safer, and will remember every house that stood in that room. Power surrendered under threat is a debt the threatened do not know they have incurred."
+              "text": "{self.name} gave ground: the contracts surrendered, the votes freed, the grip loosened. {coalition_head.name} of {coalition_head.house} carried the victory home, and the coalition went its ways, satisfied. {self.first} is smaller now, and safer, and remembers every house that was in that room."
             }
           ]
         },
@@ -624,7 +624,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} knelt, publicly, convincingly, gave the coalition its win and its comfort. And began, that same night, the quiet work of ensuring {coalition_head.name} of {coalition_head.house} would not live to lead a second one. A bent knee is the cheapest disguise a patient enemy can wear. The coalition celebrated a victory it did not have, over a house it had not beaten."
+              "text": "{self.name} knelt to the coalition in public and gave it its win. That same night {self.he} began the quiet work of making sure {coalition_head.name} of {coalition_head.house} would not live to lead a second one."
             }
           ]
         }
@@ -699,7 +699,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} went to the coalition's weakest member with the oldest question in politics: what is {coalition_head.name} of {coalition_head.house} really offering you, against what {self.first} can? One house left the bloc, then another, each departure making the next easier. A coalition is only ever as strong as its most frightened member's nerve, and nerve, {self.he} has learned, is for sale."
+              "text": "{self.name} went to the coalition's weakest member with the oldest question in politics: what is {coalition_head.name} of {coalition_head.house} really offering, against what {self.first} can? One house left the bloc, then another, and each going made the next easier."
             }
           ]
         },
@@ -723,7 +723,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} simply endured, gave the coalition nothing to strike at and nothing to fear afresh, and let the slow rot of shared purpose do its work. Alliances of the frightened curdle when the fear cools; what was a bloc becomes a grudge, then a memory. {self.He} paid for the waiting in sleepless months, and outlasted them, which is its own kind of victory and a colder one."
+              "text": "{self.name} gave the coalition nothing to strike at and nothing new to fear, and let its shared purpose go stale. What was a bloc became a grudge, then a memory. {self.He} paid for the waiting in sleepless months, and outlasted them."
             }
           ]
         },
@@ -761,7 +761,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} stopped pretending the coalition could be talked down and met it as what it was: an enemy in all but the declaring. {self.He} struck first, hard, at {coalition_head.name} of {coalition_head.house}, and the Reach understood that the over-mighty house had chosen to become mightier still rather than be diminished. There is no road back from this. There was never meant to be."
+              "text": "{self.name} stopped pretending the coalition could be talked down, and struck first, hard, at {coalition_head.name} of {coalition_head.house}. The Reach understood that the house had chosen to grow mightier rather than be made smaller. There is no road back from it."
             }
           ]
         }
@@ -830,7 +830,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} rebuilt the way a humbled house must: beneath notice, one recovered thread at a time, careful never again to grow fast enough to frighten before {self.he} has grown strong enough to ignore the fear. {rival_house.name} of {rival_house.house} believes {self.first} broken. That belief is the most valuable thing {self.first} owns, and it is guarded like treasure."
+              "text": "{self.name} rebuilt the way a humbled house must: beneath notice, one thread at a time, careful to frighten nobody before {self.he} was strong enough not to care. {rival_house.name} of {rival_house.house} believes {self.first} broken, and {self.first} means to keep it that way."
             }
           ]
         },
@@ -865,7 +865,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} did not forget the room, or the faces in it, or {rival_house.name} of {rival_house.house} at the head of them. The kneeling was real; the surrender was not. {self.first} keeps the humiliation like a coal, banked and tended, against the season it can be repaid with interest. A house that has been made to kneel learns the precise value of standing, and this one means to collect it."
+              "text": "{self.name} did not forget the room, or the faces in it, or {rival_house.name} of {rival_house.house} at the head of them. The kneeling was real; the surrender was not. {self.first} keeps the humbling banked like a coal, for the season it can be repaid."
             }
           ]
         },
@@ -891,7 +891,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} took the humbling for what it honestly was: a correction. {self.He} HAD grown frightening; the fearful HAD been right to combine. {self.He} rebuilt with that lesson held close, accumulating power the slow and legitimate way that does not provoke the next coalition. {rival_house.name} of {rival_house.house}, watching, revised {rival_house.his} estimate of {self.first} upward, for there is nothing more dangerous, or more rare, than a powerful house that has learned restraint."
+              "text": "{self.name} took the humbling for what it was: a correction. The house had grown frightening, and the frightened had been right to combine. {rival_house.name} of {rival_house.house} watched {self.first} rebuild the slow and lawful way, and thought the better of {self.him} for it."
             }
           ]
         },
@@ -916,7 +916,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} endured the humbling the way most houses endure most things: by going on. No plan, no vengeance, no lesson taken, only the slow work of being smaller for a while, and the knowledge that {rival_house.name} of {rival_house.house} was watching to see if it would last."
+              "text": "{self.name} endured the humbling the way most houses endure most things: by going on. No plan, no vengeance, no lesson, only the slow work of being smaller for a while, with {rival_house.name} of {rival_house.house} watching to see if it would last."
             }
           ]
         }
@@ -990,7 +990,7 @@
             },
             {
               "type": "log",
-              "text": "{sovereign.name} of {sovereign.house}, who sits above even the coalitions, summoned {self.name} to answer a single unspoken question: is this great power mine, or its own? {self.first} {era:swore|knelt}, and meant the words, and bound the house's strength to {era:the Republic's|the throne's}. Safety, bought with a loyalty that can never again be fully questioned, nor fully withdrawn. The mighty serve, or the mighty are unmade. {self.He} chose to serve."
+              "text": "{sovereign.name} of {sovereign.house} sent for {self.name} with one question: was the strength of {self.house} {era:the Republic's|the throne's}, or its own? {self.first} {era:swore|knelt}, and meant it. The house is safe now, and bound, and will not easily be unbound."
             }
           ]
         },
@@ -1019,7 +1019,7 @@
             },
             {
               "type": "log",
-              "text": "{self.name} gave {sovereign.name} of {sovereign.house} every courtesy and no oath. The meaning was not lost on either of them: the power of {self.house} now answers to its own head alone, and {era:a strength that answers to no Senate is a strength the Senate must eventually confront|a strength that kneels to no crown is a strength a crown must eventually confront}. {self.first} walked out of the audience the most powerful unsworn house in the Reach, which is a magnificent and precarious thing to be, and rarely for long."
+              "text": "{self.name} gave {sovereign.name} of {sovereign.house} every courtesy and no oath, and both of them understood it: the strength of {self.house} answers to its own head, and {era:a strength that answers to no Senate is one the Senate must one day face|a strength that kneels to no crown is one the crown must one day face}."
             }
           ]
         }
