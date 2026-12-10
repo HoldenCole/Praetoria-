@@ -460,3 +460,41 @@ middle of the screen and rightly stays open under a pointer resting on it.
 **The loop ends here.** At the owner's word (2026-12-06) the persona loop closed after round 2: no round 3, no further
 improvements. Round 2's scores (Paradox 8, war 7, science fiction 8, economy 7, politics 8) are the last, and every fix from the
 round is merged, checked and pushed (5af2141).
+
+## The persona loop, round 3 (2026-12-10)
+
+The owner reopened the loop after the writing pass (docs/WRITING.md): every event report, description, Academy lesson, council
+line and year's card rewritten. The same players played the build at main bf1a607 in a browser, each on a start new to them, for
+19 or 20 years. Their reports (a running log, then the scored report, with 146 numbered bugs between them, each with its year,
+screen and exact text) are in the session's scratchpad (persona3/paradox.md, war.md, scifi.md, politics.md), with screenshots.
+The economic player was stopped a few minutes in by the model provider's safeguards and has no score this round.
+
+| Player | Start | Years | Round 2 | Round 3 | In a line |
+|---|---|---|---|---|---|
+| The Paradox veteran | The Imperial Court | 20 | 8 | **8.5** | "The best ledger and the best Senate in the genre, and now a war that adds up; but under an Empress it still talks about consuls, and its own year-end report contradicts itself." |
+| The war gamer | The Risen Officer, Hard, invasions Often | 20 | 7 | **7** | "The battles finally have reads, splits and honest sums, and one of them was a real fight; but the Reach still forgets who won its wars, and the ships that sail to a battle don't always get into it." |
+| The reader of science fiction | The Academy | 19 | 8 | **8** | "The best-written start in the game, and lines I would quote from a good novel, stitched to a ledger that still files my wedding, my wife's lost election and her mother's death as figures." |
+| The economic player | The New Man | | 7 | | Stopped early; not scored. |
+| The political player | The Fallen House | 19 | 8 | **9** | "The Senate finally fights back, and I beat it with its own rules: a canvassing law, a clerk's record and one leader's whip. Fix the hidden results, the courtroom and the insult table, and it's a 10." |
+
+What moved the scores up: the treasury closed to the credit in every year of every game; battle and siege odds came out as shown;
+the opposition censures, sues, charges and bids for offices, each for a cause the player could trace; a whip on a bench's leader
+moves a hundred seats; big moments are cards; and the authored reports did not repeat once in nineteen years. The science-fiction
+reader called the writing pass "the biggest single improvement since I started".
+
+Five themes held the scores down:
+
+- **Words that contradict the count.** The year's brief says a whip "did not hold" and that the same whip "turned it" (two players,
+  the same year); "counts your slights against him: nine times" gives the year's number for every house (two players); "The war with
+  House Thorne is over" names the player's own house; the vote screen says the throne keeps no account of a vote the Empress then
+  thanks you for.
+- **The Imperium still speaks the Republic.** Motions to recall the Consul and for emergency powers, "the consul's dinner", two
+  different Speakers, so an aim to hold an office never ticks for the first of the Empress's council.
+- **War's bookkeeping above the battle.** The triumph of two invasion wars the player won given to another house; ships arriving at a
+  battle under way not counted in it; the battle's leader the first card in the list, not the best or the one named the flag; a war's
+  cost without the companies' wages.
+- **The game does not report what the player's own hand did.** An audit that removed a magistrate, a sister's lost office, a broken
+  truce: each learnt a year later or never. Two reports repeated word for word in one life.
+- **The writing stops where the authored events end.** The hearing before the bench (eighteen times in one life), suits, wards,
+  agents, the suitor, the courtship and the wedding are still forms; the rival never speaks; the generated cards' choices are two or
+  three words.
