@@ -4,7 +4,7 @@
     {
       "id": "old_blood",
       "name": "Old Blood",
-      "description": "Born to a name the old houses still bow to. Standing comes easily; so does the expectation that you will not have to earn anything.",
+      "description": "The ushers at the Senate know your name before you give it, and the old houses still bow to it. Standing comes easily; so does the belief that you will never have to earn anything.",
       "legitimacy": 12,
       "treasury": {
         "influence": 3,
@@ -22,7 +22,7 @@
     {
       "id": "upjumped",
       "name": "The Upjumped",
-      "description": "Low-born, raised by talent and a patron's whim. The old houses despise you for it, and you are better than every one of them at the actual work.",
+      "description": "Born low, raised by talent and a patron's whim. The old houses call you “upjumped” where you can hear it, and despise you for it. You are better than every one of them at the actual work.",
       "legitimacy": -10,
       "treasury": {
         "credits": -2
@@ -41,7 +41,7 @@
     {
       "id": "merchant_scion",
       "name": "Merchant Scion",
-      "description": "Your family bought its way into the company of the great houses a generation ago and never stopped counting. The ledger is the only book you were raised on.",
+      "description": "Your family bought its way into the company of the great houses a generation ago and has not stopped counting since. You learned to read from a ledger, and it is still the only book you trust.",
       "legitimacy": -3,
       "treasury": {
         "credits": 10,
@@ -59,7 +59,7 @@
     {
       "id": "soldiers_child",
       "name": "Soldier's Child",
-      "description": "Raised in barracks and on troop-ships, among people who kept you alive and expected the same. You know how a force is fed, moved, and lied to.",
+      "description": "You grew up in barracks and on troop-ships, among people who kept you alive and expected the same of you. You know how a force is fed, how it is moved, and how it is lied to.",
       "legitimacy": 0,
       "treasury": {
         "manpower": 4
@@ -78,7 +78,7 @@
     {
       "id": "scholar",
       "name": "Scholar of the Enclave",
-      "description": "Years in a research enclave among things the markets call exotic because they cannot agree what else to call them. You see patterns; you have not learned to stop.",
+      "description": "You spent years in a research enclave, among things the markets call exotic because they cannot agree what else to call them. You see patterns everywhere, and you have not learned to stop.",
       "legitimacy": 0,
       "treasury": {
         "exotics": 2,
@@ -97,7 +97,7 @@
     {
       "id": "court_ward",
       "name": "Ward of the Court",
-      "description": "Fostered at a great house as a child, half hostage, half heir. You learned every corridor, every whisper, and exactly how little blood guarantees.",
+      "description": "A great house fostered you as a child, half hostage and half heir, and sat you halfway down its table. You learned every corridor, every whisper, and exactly how little blood guarantees.",
       "legitimacy": 4,
       "treasury": {
         "influence": 5
@@ -118,7 +118,7 @@
     {
       "id": "clerks_child",
       "name": "Clerk's Child",
-      "description": "Your mother kept another house's ledgers for thirty years and taught you to read one before you could ride. Nobody knows your name. A great many people know your handwriting.",
+      "description": "Your mother kept another house's ledgers for thirty years, and taught you to read one at her elbow before you could ride. Nobody knows your name. A great many people know your handwriting.",
       "legitimacy": -4,
       "treasury": {
         "credits": 4
@@ -136,7 +136,7 @@
     {
       "id": "rim_born",
       "name": "Rim-born",
-      "description": "From a world the core cannot find on a chart, where the law was whoever stood nearest. You learned to count, to bargain and to shoot, in that order, and you have never once been taken for a gentleman.",
+      "description": "You come from a world the Core cannot find on its charts, where the law was whoever stood nearest. You learned to count, to bargain and to shoot, in that order, and not one of the old houses has ever taken you for one of its own.",
       "legitimacy": -6,
       "treasury": {
         "materials": 4,

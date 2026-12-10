@@ -2,7 +2,7 @@
   "//": "SCENARIO 6, THE OLD LION (GDD §5/§14: the dynasty outlives the man). You are Duke Aurel Castellan, sixty-eight, with a married heir, two grandchildren, a brother who thinks the seat should have been his, and a court of rivals waiting for the funeral. Succession, regency, family autonomy and the title ladder all fire in the first generation. era fractured_stars; galaxy the_reach.",
   "id": "the_old_lion",
   "protagonist": "aurel_castellan",
-  "came": "Your father named you heir over Bastien when you were eight and he was four, and you have held the seat for forty-six years. You commanded the house fleet for thirty of them and won the Lion's March from House Oriel in the Senate, which Maren Oriel's father never forgave. Helene has run your court since the year you married. Corvin commands the fleet now, and is tired of waiting; Bastien has never stopped counting. Every house that matters is waiting to see what the seat is worth once you are not in it.",
+  "came": "You have held the seat for forty-six years, and the lion carved on your chair's arm is worn smooth where your hand rests. Your father named you heir over Bastien when you were eight and he was four. You commanded the house fleet for thirty of those years, and won the Lion's March from House Oriel in the Senate, which Maren Oriel's father never forgave. Helene has run your court since the year you married. Corvin commands the fleet now, and is tired of waiting; Bastien has never stopped counting. “They all came to dinner,” Helene says, “to see how you looked.” Every house that matters is waiting to see what the seat is worth once you are not in it.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -57,7 +57,7 @@
   "characters": [
     {
       "id": "aurel_castellan",
-      "parentage": "son of the old duke Teodor Castellan",
+      "parentage": "son of Teodor Castellan, who held the seat before him",
       "name": "Aurel Castellan",
       "house": "castellan",
       "age": 68,

@@ -4,104 +4,104 @@
     {
       "id": "Ambitious",
       "name": "Ambitious",
-      "description": "Reaches always for the next rung; unlocks bold, self-advancing options."
+      "description": "Looks past every rung to the one above it. Opens the bold choices that put one's own rise first."
     },
     {
       "id": "Arrogant",
       "name": "Arrogant",
-      "description": "Overrates self, underrates others; aggressive and contemptuous of rivals."
+      "description": "Has never met an equal, and does not expect to. Pushes hard, and holds rivals in open contempt."
     },
     {
       "id": "Cruel",
       "name": "Cruel",
-      "description": "Inflicts more than the situation requires; comfortable with others' pain as a tool."
+      "description": "Does more harm than the matter needs, and sleeps soundly after. Uses other people's pain as a tool."
     },
     {
       "id": "Honorable",
       "name": "Honourable",
-      "description": "Keeps oaths and the rules of the game; breaking one brings strain."
+      "description": "A word given is a word kept. Holds to oaths and the rules of the game; breaking one brings strain."
     },
     {
       "id": "Just",
       "name": "Just",
-      "description": "Weighs fairness over advantage; bears strain to do right when wrong would be easier."
+      "description": "Asks what is fair before asking what pays. Bears strain to do right when wrong would be easier."
     },
     {
       "id": "Loyal",
       "name": "Loyal",
-      "description": "Holds to people and bonds past self-interest; betrayal is near-unthinkable."
+      "description": "Stands by friends and kin long after it stops paying. Betrayal is all but unthinkable."
     },
     {
       "id": "Proud",
       "name": "Proud",
-      "description": "Will not be slighted; defends standing even at cost; struggles to yield or apologise."
+      "description": "Will not be slighted, and will pay to prove it. Defends standing even at a cost; slow to yield, slower to apologise."
     },
     {
       "id": "Ruthless",
       "name": "Ruthless",
-      "description": "Removes obstacles by any means; ends justify means without hesitation."
+      "description": "Sees obstacles where others see people, and removes them by any means. The end is reason enough."
     },
     {
       "id": "Vengeful",
       "name": "Vengeful",
-      "description": "Remembers every wrong; carries grudges into debts that must be repaid."
+      "description": "Forgets no wrong. Keeps grudges as a ledger keeps debts, and means to see every one repaid."
     }
   ],
   "aptitude": [
     {
       "id": "Administrator",
       "name": "Administrator",
-      "description": "Delegation and institutional options; running things efficiently."
+      "description": "Makes an office run on time. Opens choices that delegate, or that work through the institutions."
     },
     {
       "id": "Brilliant",
       "name": "Brilliant",
-      "description": "Insight options, study, invent, see what others miss."
+      "description": "Sees at once what others miss. Opens the choices of insight: study, invention."
     },
     {
       "id": "Diplomat",
       "name": "Diplomat",
-      "description": "Negotiation, alliance, de-escalation paths."
+      "description": "Finds terms both can sign: bargains, alliances, climb-downs."
     },
     {
       "id": "Duelist",
       "name": "Duelist",
-      "description": "Personal-combat options; the blade as answer."
+      "description": "Answers an insult one way, and it is sharp. Opens personal combat."
     },
     {
       "id": "Greedy",
       "name": "Greedy",
-      "description": "Tempting corrupt or profitable options others don't see, usually with a corruption cost."
+      "description": "Smells money through a closed door. Sees the corrupt or profitable choices others miss, and usually pays for them in corruption."
     },
     {
       "id": "Orator",
       "name": "Orator",
-      "description": "Persuasion of crowds and chambers; winning on the popular, not the sound, argument."
+      "description": "Can make a full chamber hold its breath. Persuades crowds and senators, and wins on the popular argument, not the sound one."
     },
     {
       "id": "Paranoid",
       "name": "Paranoid",
-      "description": "Surveillance, distrust, watch-your-back options."
+      "description": "Bolts the door twice. Opens ways to spy, distrust and guard one's back."
     },
     {
       "id": "Quartermaster",
       "name": "Quartermaster",
-      "description": "Supply, logistics, keeping a force fed and equipped."
+      "description": "Knows what is in every hold, and what is not. Keeps a force fed and equipped."
     },
     {
       "id": "Schemer",
       "name": "Schemer",
-      "description": "Indirect, manipulative options; winning by arranging rather than confronting."
+      "description": "Never in the room when it happens, always the reason. Indirect, manipulative choices: arrange, never confront."
     },
     {
       "id": "Strategist",
       "name": "Strategist",
-      "description": "Large-scale planning; doing more with less."
+      "description": "Plays the whole board, and does more with less."
     },
     {
       "id": "Tactician",
       "name": "Tactician",
-      "description": "Battlefield and immediate-engagement cleverness."
+      "description": "Reads a fight as it unfolds. Clever in battle and in the moment."
     }
   ],
   "temperament//": "Personality chosen in the creator besides the natures above: each moves the attributes a little, and stands against its opposite (one may not have both). Never dealt to the houses' people by the dice.",
@@ -132,7 +132,7 @@
     {
       "id": "Calm",
       "name": "Calm",
-      "description": "Slow to anger; the hard years sit lighter.",
+      "description": "The last to raise a voice; the hard years sit lighter.",
       "mods": {
         "resolve": 1
       },
@@ -178,7 +178,7 @@
     {
       "id": "Gregarious",
       "name": "Gregarious",
-      "description": "At home in any crowd, and the life of it.",
+      "description": "Knows every name at the table by the second course.",
       "mods": {
         "presence": 1
       },
@@ -248,7 +248,7 @@
     {
       "id": "Generous",
       "name": "Generous",
-      "description": "Gives freely, and is remembered for it.",
+      "description": "Lets no guest leave empty-handed, and is remembered.",
       "mods": {
         "presence": 1
       },
@@ -332,7 +332,7 @@
     {
       "id": "resolve",
       "name": "Resolve",
-      "description": "Strain sits lighter: what weighs on you weighs less."
+      "description": "Bends without breaking: strain sits lighter on you."
     }
   ],
   "gifts//": "Gifts of birth (docs/CHARACTER.md, 'Mind and body'): what a person was born with, good or ill. Each moves the attributes; a good one costs points in a standard start and an ill one gives points back. One of a group at most. Chosen only in the creator.",
@@ -384,7 +384,7 @@
     {
       "id": "slight",
       "name": "Slight",
-      "description": "Small and light, and easily overlooked.",
+      "description": "Small and light, and gone before anyone looks twice.",
       "mods": {
         "valour": -1,
         "vigour": -1,
@@ -471,42 +471,42 @@
     {
       "id": "amass_a_fortune",
       "name": "Amass a Fortune",
-      "description": "Wealth above all, credits, holdings, leverage."
+      "description": "Wealth above all: credits, holdings, and the leverage they buy."
     },
     {
       "id": "command_a_fleet",
       "name": "Command a Fleet",
-      "description": "A real command: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
+      "description": "Your own bridge, and hulls that answer to it. A real command: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
     },
     {
       "id": "earn_a_command",
       "name": "Earn a Command",
-      "description": "A real command, won by merit: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
+      "description": "A command nobody can say was given for the name. A real command, won by merit: a squadron of at least four hulls under your own flag, a command in the Reach's service, or a battle won in command."
     },
     {
       "id": "master_the_senate",
       "name": "Master the Senate",
-      "description": "Political dominance in the chambers of power."
+      "description": "Mastery of the chambers: the vote every motion is counted against."
     },
     {
       "id": "outshine_all_rivals",
       "name": "Outshine All Rivals",
-      "description": "Being recognised as the best, relative to peers."
+      "description": "To be the best of your generation, and have your peers say so."
     },
     {
       "id": "restore_house_fortunes",
       "name": "Restore the House",
-      "description": "Returning a fallen or diminished house to greatness."
+      "description": "A fallen or diminished house made great again, and the name worth what it was."
     },
     {
       "id": "seize_the_throne",
       "name": "Take the Seat of the House",
-      "description": "The highest seat within reach: the house's own for one of its people, and for its head the highest rank there is."
+      "description": "Nobody seated above you. The highest seat within reach: the house's own for one of its people, and for its head the highest rank there is."
     },
     {
       "id": "win_a_great_love",
       "name": "Win a Great Love",
-      "description": "A personal, romantic, or familial bond above ambition."
+      "description": "Someone worth more than the seat: a bond of love or kin, above ambition."
     }
   ],
   "later//": "Ambitions offered to a head whose ambition is won, three at a time and suited to what is held (Presentation.OwnAim.Offered, round 2, B-21). Never chosen at creation nor drawn for a relative.",
@@ -524,27 +524,27 @@
     {
       "id": "an_act_that_stands",
       "name": "An Act That Stands",
-      "description": "To see an Act your house moved stand ten years, not overturned."
+      "description": "To leave a law behind you: an Act your house moved, standing ten years and not overturned."
     },
     {
       "id": "win_a_battle_in_command",
       "name": "Win a Battle in Command",
-      "description": "To win a battle with a fleet under your own command."
+      "description": "To give the order that wins the day, with a fleet under your own command."
     },
     {
       "id": "command_the_reach",
       "name": "Command the Reach's Fleet",
-      "description": "To be Admiral of the Reach, the office that commands its fleets."
+      "description": "The Reach's fleets on your word: to be Admiral of the Reach, the office that commands them."
     },
     {
       "id": "hold_three_worlds",
       "name": "Hold Three Worlds",
-      "description": "To see the house hold three worlds at once."
+      "description": "To see the house's banner over three worlds at once."
     },
     {
       "id": "double_the_fortune",
       "name": "A Fortune Twice Over",
-      "description": "To make your own purse a fortune twice over."
+      "description": "To make your own purse, not the house's, a fortune twice over."
     },
     {
       "id": "raise_an_heir",

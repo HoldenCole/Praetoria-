@@ -2,7 +2,7 @@
   "//": "SCENARIO 2 of 3, THE CIRCLING HEIR (inheritance path). Fantasy: born to power, but the wealth makes you a target, relatives and vassals already maneuvering. Treasury rich (the OPPOSITE economic game from the fallen house: influence-heavy, the intrigue economy). VOCAB FLAGGED (§8 strawman): nature Ambitious/Proud/Cruel/Loyal; aptitudes Schemer/Orator/Paranoid/Diplomat; skills charisma/oratory/intrigue/tactics; ambitions 'seize_the_throne'/'master_the_senate'/'outshine_all_rivals'. era 'fractured_stars'. Confirm/swap at §8 lock.",
   "id": "the_circling_heir",
   "protagonist": "lucia_serval",
-  "came": "Your father died when you were fourteen and left the seat to you, not to Castor, who is five years older and was sure it would be his. Your aunt Vera ran the house until you came of age and runs most of it still. Oren was raised in your household and swore himself to you at fifteen. Now you are twenty-two, Highmarch has a market that never sleeps, and everyone who wanted it when you were a child still wants it: Castor inside the walls, and Rowena Thalen outside them with Castor's ear.",
+  "came": "The market under your windows at Highmarch never sleeps. Your father died when you were fourteen and left the seat to you, not to your cousin Castor, who is five years older and was sure it would be his. Your aunt Vera ran the house until you came of age, and runs most of it still. Oren was raised in your household and swore himself to you at fifteen; he stands at your door now. You are twenty-two, and everyone who wanted Highmarch when you were a child still wants it: Castor inside the walls, and Rowena Thalen outside them with Castor's ear. “He will smile at you all through dinner,” Vera says. “Watch who he passes the wine to.”",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -40,7 +40,7 @@
   "characters": [
     {
       "id": "lucia_serval",
-      "parentage": "daughter of the late Count Aurek Serval",
+      "parentage": "daughter of the late Aurek Serval",
       "name": "Lucia Serval",
       "house": "serval",
       "age": 22,
@@ -66,7 +66,7 @@
     },
     {
       "id": "serval_castor",
-      "parentage": "Lucia Serval's cousin, son of the late count's brother",
+      "parentage": "Lucia Serval's cousin, son of her late father's brother",
       "name": "Castor Serval",
       "house": "serval",
       "age": 27,
@@ -90,7 +90,7 @@
     },
     {
       "id": "serval_aunt_vera",
-      "parentage": "the late count's sister",
+      "parentage": "the late Aurek Serval's sister",
       "name": "Vera Serval",
       "house": "serval",
       "age": 51,

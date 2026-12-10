@@ -1,13 +1,13 @@
 {
   "//": "ANCESTRY (docs/ART_DIRECTION.md, 'Portraits'; the owner, 2026-11-20: 'certain houses will have certain genetics ... the portraits match with what you would imagine the house to look like'). A house has one ancestry and its people are painted from it. Someone who marries in keeps the ancestry of the house they were born to; a child takes after its father or its mother. The ids are what the painter is told (tools/art/portraits.py); the names are what the game shows and are the owner's to change: the ship each family's forebears came into the Reach on (docs/LORE.md, 'The Landing'), never a place on Earth, whose words stay in the ids and the painter's tags. 'weight' is the share of houses not named below that fall to it. 'beyond' marks an ancestry met only beyond the Reach.",
   "ancestries": [
-    { "id": "mediterranean", "name": "Constant", "note": "Of the Constant's people: olive-skinned and dark-haired. The old senatorial families of the Core, whose forebears governed Aurelia for the old kings.", "weight": 26 },
-    { "id": "northern", "name": "Lodestar", "note": "Of the Lodestar's people: pale, with fair, brown or red hair. The marcher and lane houses.", "weight": 24 },
-    { "id": "levantine", "name": "Tally", "note": "Of the Tally's people: tan-skinned and dark-haired. The trading houses of the old routes; the old kings were of the Tally.", "weight": 14 },
-    { "id": "african", "name": "Keel", "note": "Of the Keel's people: dark-skinned. The Keel came into the Reach first, and its names are among the oldest.", "weight": 14 },
-    { "id": "east_asian", "name": "Assay", "note": "Of the Assay's people: the yard and foundry houses.", "weight": 12 },
-    { "id": "south_asian", "name": "Wayfarer", "note": "Of the Wayfarer's people: brown-skinned and dark-haired. The houses of the long lanes.", "weight": 10 },
-    { "id": "steppe", "name": "Outrider", "note": "Of the Outrider's people, who went on past the Reach: the riders of the Vashti Khanates.", "weight": 0, "beyond": true }
+    { "id": "mediterranean", "name": "Constant", "note": "Of the Constant's people: olive-skinned and dark-haired. The old senatorial families of the Core, whose forebears governed Aurelia for the old kings, and who still speak as though they did.", "weight": 26 },
+    { "id": "northern", "name": "Lodestar", "note": "Of the Lodestar's people: pale, with fair, brown or red hair. The marcher and lane houses, who keep the Reach's edges and its roads.", "weight": 24 },
+    { "id": "levantine", "name": "Tally", "note": "Of the Tally's people: tan-skinned and dark-haired. The trading houses of the old routes. The old kings were of the Tally, and kept the best accounts of anyone.", "weight": 14 },
+    { "id": "african", "name": "Keel", "note": "Of the Keel's people: dark-skinned. The Keel came into the Reach first, a generation ahead of the rest, and its names are among the oldest.", "weight": 14 },
+    { "id": "east_asian", "name": "Assay", "note": "Of the Assay's people: the yard and foundry houses, who build the hulls.", "weight": 12 },
+    { "id": "south_asian", "name": "Wayfarer", "note": "Of the Wayfarer's people: brown-skinned and dark-haired. The houses of the long lanes, at home a month out from any port.", "weight": 10 },
+    { "id": "steppe", "name": "Outrider", "note": "Of the Outrider's people, the seventh ship's, which went on past the Reach: the riders of the Vashti Khanates.", "weight": 0, "beyond": true }
   ],
   "houses": {
     "castellan": "mediterranean", "aurelian": "mediterranean", "valmont": "mediterranean", "severin": "mediterranean", "lucent": "mediterranean", "calderon": "mediterranean",

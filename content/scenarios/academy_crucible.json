@@ -2,7 +2,7 @@
   "id": "academy_crucible",
   "hidden": true,
   "protagonist": "vega_marcus",
-  "came": "House Vega is a baron's house with one world, Tessaly Reach, and it has spent what it had to send you to the Academy of the Reach. The great houses send their heirs to be trained; the lesser houses send theirs to be seen. Lucan Corwin, a count's son a year older, decided on the first day what a baron's son is worth. Sela Drake sat beside you on the ship out and has been civil since.",
+  "came": "The clerk reads the roll by house, the greatest first, and it is a long while before anyone says Vega. House Vega is a Prefect's house with one world, Tessaly Reach, and it has spent what it had to send you to the Academy of the Reach. The great houses send their heirs to be trained; the lesser houses send theirs to be seen. Lucan Corwin, a Legate's son a year older, decided on the first day what a Prefect's son is worth, and said it loud enough for the hall. Sela Drake sat beside you on the ship out and has been civil since.",
   "era": "fractured_stars",
   "galaxy": "the_reach",
 
@@ -68,8 +68,8 @@
   ],
 
   "relationships": [
-    { "from": "vega_marcus", "to": "corwin_lucan", "why": "He decided on the first day what a baron's son is worth.", "disposition": -5 },
-    { "from": "corwin_lucan", "to": "vega_marcus", "why": "A count's son a year older, he decided on the first day what a baron's son is worth.", "disposition": -10 },
+    { "from": "vega_marcus", "to": "corwin_lucan", "why": "He decided on the first day what a Prefect's son is worth.", "disposition": -5 },
+    { "from": "corwin_lucan", "to": "vega_marcus", "why": "A Legate's son a year older, he decided on the first day what a Prefect's son is worth.", "disposition": -10 },
     { "from": "vega_marcus", "to": "drake_sela", "why": "She sat beside you on the ship out.", "disposition": 5 },
     { "from": "drake_sela", "to": "vega_marcus", "why": "She sat beside you on the ship out and has been civil since.", "disposition": 5 }
   ]
