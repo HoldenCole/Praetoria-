@@ -2,7 +2,7 @@
   "//": "THE ACADEMY, the Republic's opening and the game's tutorial (docs/ACADEMY.md). You are Marcus Vega, sixteen, sent by a Prefect's house to the Academy of the Reach. The run opens with the Academy year: four terms apart from the world, then a commission and the first turn. The world is the Academy Crucible fixture's: four houses with a world each on the Reach's map.",
   "id": "the_academy",
   "protagonist": "vega_marcus",
-  "came": "The clerk reads the roll by house, the greatest first, and it is a long while before anyone says Vega. House Vega is a Prefect's house with one world, Tessaly Reach, and it has spent what it had to send you to the Academy of the Reach. The great houses send their heirs to be trained; the lesser houses send theirs to be seen. You are sixteen. Lucan Corwin, a Legate's son two years older, decided on the first day what a Prefect's son is worth, and said it loud enough for the hall. Sela Drake sat beside you on the ship out and has been civil since. “Four terms,” the clerk says, closing the roll. “Then a commission, then the world.”",
+  "came": "The clerk reads the roll by house, the greatest first, and it is a long while before anyone says Vega. House Vega is a Prefect's house with one world, Tessaly Reach, and you are all of it that is left. Your father, Aulus Vega, was lost with his ship on the Tessaly lanes when you were nine, and your mother, Livia, died of the winter fever two years after. Since then the house's old steward has kept Tessaly for you, signed what a child could not, and spent what the house had to send you to the Academy of the Reach. He will hand you the keys the day you pass out. The great houses send their heirs to be trained; the lesser houses send theirs to be seen. You are sixteen. Lucan Corwin, a Legate's son two years older, decided on the first day what a Prefect's son is worth, and said it loud enough for the hall. Sela Drake sat beside you on the ship out and has been civil since. “Four terms,” the clerk says, closing the roll. “Then a commission, then the world.”",
   "era": "fractured_stars",
   "galaxy": "the_reach",
   "houses": [
@@ -126,6 +126,7 @@
   "characters": [
     {
       "id": "vega_marcus",
+      "parentage": "the only child of the late Aulus and Livia Vega",
       "sex": "male",
       "name": "Marcus Vega",
       "house": "vega",

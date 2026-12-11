@@ -126,15 +126,23 @@ public static partial class YearInBrief
             // the rung's true seats, and those left empty when too few stood (persona playtest, round 2, D-04: "Quaestor, 2 seats" for a four-seat rung)
             int all = content.Offices.Rung(rung.Key)?.Seats ?? chosen.Count, open = Math.Max(0, all - chosen.Count);
             string name = field[0].Rung, seats = (all == 1 ? "one seat" : Praetoria.Core.Counted.Of(all, "seat")) + (open > 0 ? $", {Praetoria.Core.Counted.Word(open)} of them left empty for want of candidates" : "");
-            string who = string.Join(", ", chosen.Take(4).Select(c => $"{c.Name}{Mark(c, mine)} {Praetoria.Core.Counted.Figure(c.Votes)}")) + (chosen.Count > 4 ? $", and {Praetoria.Core.Counted.Of(chosen.Count - 4, "other")}" : "");
-            string outOf = first != null ? $" The last seat went at {Praetoria.Core.Counted.Figure(last)}; {first.Name}{Mark(first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, was {Place(field.IndexOf(first) + 1)} of {Praetoria.Core.Counted.Word(field.Count)}." : $" Nobody else stood.";
-            var mineOut = field.Where(c => !c.Won && c.HouseId == mine && c != first).Select(c => $"{c.Name} of your house had {Praetoria.Core.Counted.Figure(c.Votes)}, {Place(field.IndexOf(c) + 1)}.").ToList();
+            string who = string.Join(", ", chosen.Take(4).Select(c => $"{c.Name}{Mark(w, c, mine)} {Praetoria.Core.Counted.Figure(c.Votes)}")) + (chosen.Count > 4 ? $", and {Praetoria.Core.Counted.Of(chosen.Count - 4, "other")}" : "");
+            string outOf = first != null ? $" The last seat went at {Praetoria.Core.Counted.Figure(last)}; {first.Name}{Mark(w, first, mine)}, with {Praetoria.Core.Counted.Figure(first.Votes)}, was {Place(field.IndexOf(first) + 1)} of {Praetoria.Core.Counted.Word(field.Count)}." : $" Nobody else stood.";
+            var mineOut = field.Where(c => !c.Won && c.HouseId == mine && c != first).Select(c => $"{c.Name}{(Ties.WorthAfter(w, c.CharacterId) is { Length: > 0 } t ? t : " of your house")} had {Praetoria.Core.Counted.Figure(c.Votes)}, {Place(field.IndexOf(c) + 1)}.").ToList();
             var ours = field.FirstOrDefault(c => c.HouseId == mine);
             yield return new BriefLine(Senate, ours == null ? "info" : ours.Won ? "good" : "info", $"{name}, {seats}: {who}.{outOf}{(mineOut.Count > 0 ? " " + string.Join(" ", mineOut) : "")}", "senate:ladder", ours?.CharacterId ?? "", Bold: ours != null, Part: TheCount);
         }
     }
     private static string Of(World w, CountRecord c, string mine) => c.HouseId == mine ? " of your house" : c.CharacterId.Length > 0 && w.House(c.HouseId) is { } h ? " of " + h.Name : "";
-    private static string Mark(CountRecord c, string mine) => c.HouseId == mine ? " (your house)" : "";
+    /// <summary>Who one in the count is to the head, in brackets after the name: kin first ("your wife"), then the house, then an enemy of
+    /// record, the Academy year or a friend (round 3: "Lucan Corwin and Tavish Thalen, my rival and my rival in love, were both elected
+    /// quaestor the same year. Nobody says so.").</summary>
+    private static string Mark(World w, CountRecord c, string mine)
+    {
+        var tie = w.Protagonist is { } me && w.Char(c.CharacterId) is { } who ? Ties.Of(w, me, who) : default;
+        string worth = w.Protagonist is { } p && w.Char(c.CharacterId) is { } o ? Ties.Worth(w, p, o) : "";
+        return tie.Kin && worth.Length > 0 ? $" ({worth})" : c.HouseId == mine ? " (your house)" : worth.Length > 0 ? $" ({worth})" : "";
+    }
     private static string Place(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth", 11 => "eleventh", 12 => "twelfth", _ => n + "th" };
 
     // ---------------- the wars beyond ----------------

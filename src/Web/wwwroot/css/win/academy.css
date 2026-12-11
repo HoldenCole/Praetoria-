@@ -233,3 +233,5 @@
 .ac-cards .ac-card { margin-right: .8rem; }
 /* on the passing-out card the last term's report stands inside the box */
 .box .ac-card.last { margin: .4rem 0 .8rem; }
+/* how you came here, on the first term's first screen (round 3) */
+.ac .ac-came-p { margin: .4rem 0 .2rem; padding: .1rem 0 .1rem .9333rem; border-left: 2px solid rgba(165,129,58,.55); font: italic 400 1.0667rem/1.55 var(--f-prose); color: var(--ink-dim); max-width: 52rem; text-wrap: pretty; }

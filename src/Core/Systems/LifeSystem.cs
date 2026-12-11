@@ -196,6 +196,10 @@ public static class LifeSystem
         }
         Presentation.YearMoments.NoteFoe(w, c);   // the head's chief enemy dead is a moment of the year (the persona playtest, B-04)
         Presentation.YearMoments.NoteFallen(w, c);   // a death that changes the player's world, or of one the head had a tie with, and why (round 2, B-01)
+        // the spouse's parent, sibling or grandparent: told as the spouse takes it (round 3). A head of a house is told with the house's new
+        // head (HeadSystem.Passed), in one line
+        if (c.Id != p.Id && w.House(c.HouseId)?.HeadId != c.Id && Presentation.Ties.Grief(w, p, c) is { Length: > 0 } grief && DynastySystem.Spouse(w, p) is { } mourner)
+            w.Tell("info", grief, "person:" + mourner.Id, mourner.Id);
         if (c.Id == p.Id || p.Life == null) return;
         // an old friend lost is written into the life with whom it was, for the year's moments (docs/EVENTS.md, "The big moments")
         if (p.Life.Friends.TryGetValue(c.Id, out int since) && w.Turn - since >= OldTieYears)

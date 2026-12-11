@@ -351,11 +351,20 @@ a slight was. What follows is what changed.
 
 ### Why they think it
 
-Every slight is one deed drawn from a pool of the small cruelties of the capital ("had your name left off the list for the consul's
-dinner"), by a hash of the two people, the year and how many have been told: a reloaded game says the same. The sentence is kept
-under the note it moved, with its year, on both sides (the last 6), and shows on hover under the breakdown's row: "Year 5: Lucius
-Aurelian sent your letter back unopened." A slight that touches your house is written into the chronicle, quietly. A slight you send
-is written the same way, with "you".
+Every slight is one deed drawn from a pool of twenty-four small cruelties of the capital, each with the words that went with it, in
+the voice of the one who did it ("had your name left off the list for the Landing Day dinner. “The table seats forty,” he told the
+steward, “and I counted.”"), by a hash of the two people, the year and how many have been told: a reloaded game says the same. A
+slight that touches your house is not drawn again between the same two within ten years (`RegardDeeds.SlightRestYears`), nor twice
+against one person in a year, while the pool allows. The sentence is kept under the note it moved, with its year, on both sides (the
+last 6), and shows on hover under the breakdown's row: "Year 5: Lucius Aurelian sent your letter back unopened." A reason that quotes
+the deed quotes it without the speech (`RegardDeeds.Deed`). A slight that touches your house is written into the chronicle, quietly,
+in the third person; the alert says it with "you". A slight you send is written the same way.
+
+A slight is a grievance of the one who suffered it, never of the one who dealt it (round 3: the war's stated reason "was the rival's
+own insult at the baths"). The reason given for a rival's war, censure or other deed (`Reasons.IllOfYou`, `MomentWords.Grudge`) leaves
+out the rival's own slights of you; where they are all there is, it says so: "Lucan Corwin has slighted you nine times, and has never
+once said why." The rival speaks for himself when he acts: a war's letter, a censure's speech and a suit's note in the margin
+(`Presentation/RivalWords.cs`).
 
 A visit or amends is kept the same way, and named for who paid it: on the card of one who visited you it is "Her own visits to you",
 never "Your visits and amends", which is only on the card of one you visited. Visits paid to the same person again soon are worth

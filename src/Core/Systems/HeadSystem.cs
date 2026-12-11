@@ -121,7 +121,10 @@ public static class HeadSystem
         var made = InheritedRegard.Pass(w, old, now);
         if (w.Protagonist is not { } p) return;
         int was = w.GetRelationship(old.Id, p.Id)?.Disposition ?? 0, stands = w.GetRelationship(now.Id, p.Id)?.Disposition ?? 0;
-        if (was == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
+        // the old head was the spouse's parent, sibling or grandparent: the death is told as the spouse takes it first, then the house (round 3)
+        string grief = old.Alive ? "" : Presentation.Ties.Grief(w, p, old);
+        if (grief.Length > 0) line = grief + $" {now.Name}{(Presentation.Ties.Closest(w, p, now) is { Length: > 0 } nt ? ", " + nt + "," : "")} now leads {h.Name}.";
+        if (was == 0 && grief.Length == 0 && !w.Dealings.Any(d => d.FromHouseId == h.Id || d.ToHouseId == h.Id)) return;
         string where = $" You stand at {Counted.Figure(stands)} with {now.Name}, where {old.Name} stood at {Counted.Figure(was)} toward you.";
         bool stepLost = throne && Presentation.Goals.FavourStep(w) != null && was >= Presentation.Goals.FavourAt && stands < Presentation.Goals.FavourAt;
         string lost = stepLost ? $" The step of your aim, {Presentation.Goals.FavourStep(w, old)}, is undone: {now.Name} is to be won over afresh." : "";

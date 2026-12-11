@@ -175,6 +175,14 @@ the house** whatever the law says (+8 from the house, −6 with the estate; trus
 **find for the petitioners** (+6 with the estate, −8 from the house; the squares do not mind a ruling bent their way). The
 estate's approval is the same number the Chancery shows (docs/POLITICS.md).
 
+The hearing is told as a case (round 3, `Systems/LadderSystem.Hearing.cs`): each estate brings one of three, with the people who
+bring it, what it is about, the thing on the table and the verdict a judge would speak for each side ("“The grain was taken. It will
+be paid for.”"). One of three people tells it, the clerk of the court, the claimants' advocate or the house's advocate, and the card
+says who in the gallery has a tie to the judge (`Ties`): "Lucan Corwin, your old enemy, sits in the gallery, and does not look away
+when you take your seat." Every telling says where the plain law is. A choice is the verdict and the finding in sixteen words at most
+("“Half the sacks were wet. Nothing is owed.” Find for House Varga, against the law."). Which case and which telling is a hash of the
+hearing. The chronicle's line is in the third person, in three tellings, and always says whom the judge "finds for".
+
 **A Justice's appeal.** A praetor's ruling that went against the plain law is appealed the next year before a
 Justice who is of none of the houses in it: one of your house if there is one, otherwise a Justice of another house,
 who decides by nature (the honourable overturn; one obliged to the praetor's house upholds). **Overturn** (the house

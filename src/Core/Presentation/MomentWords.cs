@@ -193,6 +193,25 @@ public static class MomentWords
             "The other houses will treat the matter as settled. Most of them.",
             "The other houses' clerks copy it down, whether their heads like it or not.",
         },
+        // a vote on raising a house to the first rung (round 3): carried, or the Republic held
+        [GreatVoteCarried] = new[]
+        {
+            "The roll of the Reach has a name at its head now, and every house reads it.",
+            "The house that is first will be asked for everything, and will expect to be.",
+            "The heralds have a new style to learn. The other houses have a new habit.",
+            "It is only a rank. Ranks have a way of not staying only that.",
+            "The chamber empties slowly. Nobody wants to be seen hurrying to offer congratulations.",
+            "Every vote cast against it was noted, by the house it was cast against.",
+        },
+        [GreatVoteHeld] = new[]
+        {
+            "The roll of the Reach has no name at its head, and the chamber means to keep it so.",
+            "The house that asked goes home a house like any other. It will not forget who sent it.",
+            "Nobody cheers in the Senate. A good many people dine well tonight.",
+            "The clerks file the count. The generals read it.",
+            "A republic is kept by votes like this one, and lost by the ones nobody bothered to count.",
+            "It was close. The next one may not be.",
+        },
         [ActPetition] = new[]
         {
             "The estate that asked for it has its answer, and will ask again.",
@@ -370,6 +389,7 @@ public static class MomentWords
 
     /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
     public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
+        GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
         ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
         WeddingNoDowry = "wedding_no_dowry", WeddingSmallDowry = "wedding_small_dowry", WeddingLavishDowry = "wedding_lavish_dowry";
 
@@ -447,8 +467,23 @@ public static class MomentWords
         string said = love ? (you ? $"Nobody arranged it: you chose {whom}, and {Pronoun.He(theirs)} chose you." : $"Nobody arranged it: {ours.Name} chose {whom}, and was chosen back.")
             : th != null && th.Id != house.Id ? $"The match binds {house.Name} to {th.Name}{(m.Dowry > 0 ? ", and the dowry says how much each house wanted it" : "")}."
             : $"{Cap(who)} and {whom} are married within the house.";
+        if (CourtedWhy(w, m, ours, theirs, you) is { Length: > 0 } courted) said += " " + courted;
         string thread = Thread(w, ours, theirs, theirs.Id); if (thread.Length == 0) thread = Thread(w, theirs, ours, ours.Id);
         return thread.Length > 0 ? said + " " + thread : said;
+    }
+
+    /// <summary>The courtship the wedding ended, remembered on its card (round 3): who asked and when, or that the two were promised as
+    /// children. "" where the wedding ended no suit the game kept.</summary>
+    public static string CourtedWhy(World w, Marriage m, Character ours, Character theirs, bool you)
+    {
+        if (!w.Facts.TryGetValue(CourtshipSystem.CourtedFact + m.A + ":" + m.B, out var kept) || kept.Split('|') is not [var sinceText, var suitorId, var promised] || !int.TryParse(sinceText, out int since)) return "";
+        if (promised == "1") return you ? $"You and {theirs.Name} were promised to each other as children." : $"{ours.Name} and {theirs.Name} were promised to each other as children.";
+        int years = Math.Max(0, m.Since - since);
+        bool weAsked = suitorId == ours.Id; var asker = weAsked ? ours : theirs; var asked = weAsked ? theirs : ours;
+        string who = asker.Id == w.ProtagonistId ? "You" : asker.Name, whom = asked.Id == w.ProtagonistId ? "you" : asked.Name;
+        return years == 0 ? $"{who} first asked for {whom} the same year, and did not have to ask twice."
+            : years == 1 ? $"{who} first asked for {whom} the year before."
+            : $"{who} first asked for {whom} in year {since}, {Counted.Word(years)} years before, and kept asking.";
     }
     private static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -494,7 +529,7 @@ public static class MomentWords
         var notes = RegardBook.Notes(w, from.Id, head.Id).Where(n => n.Amount < 0 && !(n.Cause == RegardBook.Slight && n.Detail == from.Id)).OrderBy(n => n.Amount).ThenBy(n => n.Turn).ToList();
         var worst = notes.FirstOrDefault();
         if ((worst == null || worst.Amount > -5) && Reasons.OwnSlights(w, from, head) is { Amount: <= -5, Times: > 0 } own)
-            return $"{from.Name} has slighted you {(own.Times == 1 ? "once" : Counted.Times(own.Times))}, the last in year {own.Turn}, and has never once said why.";
+            return $"{from.Name} has slighted you {(own.Times == 1 ? "once" : own.Times == 2 ? "twice" : Counted.Word(own.Times) + " times")}, the last in year {own.Turn}, and has never once said why.";
         if (worst == null || worst.Amount > -5) return "";
         if (RefusedSays(w, worst, from, head) is { Length: > 0 } refused) return refused;   // the whip shown the door, said as such (B-09, B-18)
         string he = Pronoun.He(from), his = Pronoun.His(from), him = Pronoun.Him(from), when = worst.Turn > 0 ? $" in year {worst.Turn}" : "";

@@ -73,7 +73,10 @@ public static class Speeches
         // one sentence from a pool kept by the outcome, naming the motion and the one who answered (persona playtest, round 2, C-15: "a
         // speech produces no line anywhere"): in the chronicle by name, and to you in the alerts. Quiet: no pop-up
         string movedNames = SenateSystem.AndList(moved.Select(x => w.House(x.houseId)?.Name ?? x.houseId).ToList());
-        string Line(bool you) => Said(Pool(shift, moved.Count, rival), Pick(w, m, speaker), you ? "You" : speaker.Name, you ? "you" : speaker.Name, side, motionName, rival?.Name ?? "", movedNames);
+        // and the speech itself, a sentence or two in the speaker's own voice (round 3: "'Rise to speak against it' produced no speech, not
+        // one line"), kept by the motion and the house so the year's card quotes the same words
+        string words = Words(w, m, speaker.HouseId, side);
+        string Line(bool you) => Said(Pool(shift, moved.Count, rival), Pick(w, m, speaker), you ? "You" : speaker.Name, you ? "you" : speaker.Name, side, motionName, rival?.Name ?? "", movedNames) + " " + Quoted(words, you ? "you" : speaker.Name);
         w.Log(Line(false));
         w.WorldCounters["speeches"] = w.Counter("speeches") + 1;
         if (speaker.Id == w.ProtagonistId) w.Tell(moved.Count > 0 ? "good" : "info", Line(true) + (shift >= 2 ? $" A great speech: your house gains {GreatLegitimacy} legitimacy." : ""), "senate:chamber", rival?.HouseId ?? "");
@@ -124,6 +127,139 @@ public static class Speeches
     private static int Pick(World w, Motion m, Character speaker) => (int)(Presentation.FaceCast.Hash(m.Id + "|" + speaker.Id + "|" + w.Turn) % 6);
     public static string Said(string[] pool, int pick, string speakerStart, string speakerMid, int side, string motion, string rival, string moved) =>
         pool[pick % pool.Length].Replace("{S}", speakerStart).Replace("{s}", speakerMid).Replace("{side}", side > 0 ? "for" : "against").Replace("{motion}", motion).Replace("{rival}", rival).Replace("{moved}", moved);
+
+    /// <summary>The words of a speech (round 3), by what the motion is and the side it is spoken on: a hash of the motion and the house, so a
+    /// speech is quoted the same way in the alert, the chronicle and the year's card. {target} is the house the motion names.</summary>
+    public static string Words(World w, Motion m, string houseId, int side)
+    {
+        var pool = WordsFor(w, m, side);
+        string target = w.House(m.TargetId)?.Name ?? "the house it names";
+        return pool[(int)(Presentation.FaceCast.Hash(m.Id + "|" + houseId + "|words") % (uint)pool.Length)].Replace("{target}", target);
+    }
+
+    /// <summary>Words as the one who spoke them said them: "“The case is plain,” you told the chamber."</summary>
+    public static string Quoted(string words, string who)
+    {
+        string said = words.EndsWith('.') ? words[..^1] + "," : words;
+        return $"“{said}” {who} told the chamber.";
+    }
+
+    /// <summary>The pool of a speech's words, by the motion's kind and the side: a rank for a house (the first of the Republic apart), a
+    /// blow at a house, a war, a peace, a grant of power or a command, a law, and the rest.</summary>
+    public static string[] WordsFor(World w, Motion m, int side)
+    {
+        bool top = m.Kind == "elevation" && Progression.Title.RankOf(m.TitleId) >= AmbitionSystem.FirstCitizenRank;
+        return m.Kind switch
+        {
+            "elevation" when top => side > 0 ? FirstCitizenFor : FirstCitizenAgainst,
+            "elevation" or "recognition" => side > 0 ? RankFor : RankAgainst,
+            "censure" or "embargo" or "breakup" or "recall" or SenateSystem.RecallConsulKind => side > 0 ? StrikeFor : StrikeAgainst,
+            "foreign_war" or "reconquest" => side > 0 ? WarFor : WarAgainst,
+            "peace" or "foreign_peace" => side > 0 ? PeaceFor : PeaceAgainst,
+            "commission" or "triumph" or "emergency" or "for_life" or TriumphSystem.LeaveKind or ChargeSystem.HomeKind => side > 0 ? PowersFor : PowersAgainst,
+            "act" or "annul" or "levy" or "relief" or "rescue" or "petition" or SenateSystem.LiftKind => side > 0 ? LawFor : LawAgainst,
+            _ => side > 0 ? PlainFor : PlainAgainst,
+        };
+    }
+
+    public static readonly string[] FirstCitizenFor =
+    {
+        "{target} has carried the Reach's fleets and its debts. Let the roll say what everyone in this chamber already knows.",
+        "A republic may honour its best house without kneeling to it. I trust this chamber to know the difference.",
+        "Somebody will be first. Better a house that has earned it than one that means to take it.",
+        "The rank asks a great deal of the house that holds it. {target} has given more.",
+    };
+    public static readonly string[] FirstCitizenAgainst =
+    {
+        "Every republic that has fallen to one ruler fell to a general first. I do not mean to watch ours learn it.",
+        "The old kings left us a Senate and no king. Let us not make one tonight and call it a rank.",
+        "No house in this chamber is first. That was the whole point of the chamber.",
+        "{target} has served the Reach well. That is a reason to thank it, not to put it above us.",
+    };
+    public static readonly string[] RankFor =
+    {
+        "{target} has the worlds and the name for it. The roll should catch up.",
+        "I have watched {target} earn this for years. Vote it through.",
+        "Rank is this chamber's to give. Give it where it has been earned.",
+    };
+    public static readonly string[] RankAgainst =
+    {
+        "A rank is earned slowly. {target} is in a hurry.",
+        "Raise every house that asks, and the roll means nothing.",
+        "I would see {target} raised in time. Not this year.",
+    };
+    public static readonly string[] StrikeFor =
+    {
+        "A house that breaks the Reach's peace answers to the Reach. That is what this chamber is for.",
+        "{target} has had every warning. This is the last.",
+        "If we let this pass, every house will know the price of doing it again: nothing.",
+    };
+    public static readonly string[] StrikeAgainst =
+    {
+        "A censure is a blade. Draw it for every quarrel and it is blunt when we need it.",
+        "Today it is {target}. Ask yourselves whose name is on the next motion.",
+        "This is a quarrel between two houses. The chamber should not be anyone's second.",
+    };
+    public static readonly string[] WarFor =
+    {
+        "They have taken our ships and laughed at our letters. Let them read this one.",
+        "A frontier that is not held is a frontier that moves.",
+        "We can fight them on their lanes this year or on ours the next.",
+    };
+    public static readonly string[] WarAgainst =
+    {
+        "War is cheap in this chamber. It is paid for on the lanes.",
+        "Count the hulls before you count the glory.",
+        "Every house that votes for this should say how many of its own ships it will send.",
+    };
+    public static readonly string[] PeaceFor =
+    {
+        "We have proved what we came to prove. Let the yards build for trade again.",
+        "The dead do not vote. If they did, they would vote for this.",
+        "A peace is not a defeat. It is the end of paying for one.",
+    };
+    public static readonly string[] PeaceAgainst =
+    {
+        "A peace signed now is a war put off for our children to fight.",
+        "They will sign anything this year, and keep none of it the next.",
+        "We are winning. Let us finish it, so nobody has to begin it again.",
+    };
+    public static readonly string[] PowersFor =
+    {
+        "Give the work to the one who can do it, and judge them by it after.",
+        "The Reach asked for a steady hand. Here is one.",
+        "We can debate it until the danger is past, or we can vote.",
+    };
+    public static readonly string[] PowersAgainst =
+    {
+        "Powers given in a crisis are hard to take back when it ends.",
+        "I have nothing against the one it names. I have a great deal against the habit.",
+        "The chamber gives too easily what it cannot recall.",
+    };
+    public static readonly string[] LawFor =
+    {
+        "Every house in this room will be glad of this law the day it needs it.",
+        "The law as it stands serves the few who wrote it. This serves the Reach.",
+        "It is a small change on paper. It will not be small on the worlds.",
+    };
+    public static readonly string[] LawAgainst =
+    {
+        "The law is good enough as it stands. Most of us have done well under it.",
+        "Read the third clause again, and ask who wrote it.",
+        "A law made in a hurry is mended at leisure, and at great cost.",
+    };
+    public static readonly string[] PlainFor =
+    {
+        "The case is plain, and I will not keep the chamber long. Vote for it.",
+        "I have read it twice. It is sound.",
+        "Nobody has said a word against it that survives a second reading.",
+    };
+    public static readonly string[] PlainAgainst =
+    {
+        "Look at who gains by it, and vote accordingly.",
+        "It sounds well. So did the last one.",
+        "If it is so good, why is it in such a hurry?",
+    };
 
     /// <summary>What the player's speech on a motion did, said at its count (C-15): "Your speech turned House Cask"; "House Vey heard your
     /// speech and voted the other way all the same"; "Your speech moved no house". "" where the player's house did not speak to it.</summary>

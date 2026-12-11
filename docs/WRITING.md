@@ -89,6 +89,39 @@ A description (a trait, a gift, a building, a world, a law, an office) says firs
 would remember, then what it does, with its figures exactly as the data holds them. "Brave. Walks towards the noise. Valour +1."
 is better than "This character has courage." Keep every figure and every claim about the rules; change the words around them.
 
+## The generated cards (round 3)
+
+The cards the engine writes from the state of the world, not from a report's text, are held to the same voice (the persona loop,
+round 3: "the writing pass has not reached the generated cards"). Each is a scene with a speaker and a thing on the table, told in
+one of two or three versions by a hash of what it is about, so a reloaded game says the same; the figures stay in the card's Facts and
+chips, exactly as they were.
+
+- **The hearing before the bench** (`Systems/LadderSystem.Hearing.cs`; docs/LADDER.md): a case with its facts, told by the clerk or
+  either advocate; choices are the spoken verdict and the finding, 4 to 16 words.
+- **The suit, the suitor, the ward and the place at the door, the agents** (`Presentation/Questions.cs`: `SuitSigned`, `SuitorSays`,
+  `DoorSays`, `AgentsSay`): the plaintiff's note in the margin, the suitor's head at the door, a letter or an envoy with a portrait,
+  the ward's letter, the spymaster at a shut door. "A Proconsul house with a legitimacy of 76" is now "a Proconsul house whose name
+  nobody questions"; the figure is in the Facts.
+- **The rival speaks** (`Presentation/RivalWords.cs`, `RegardDeeds.Slights`): see docs/LIFE.md, "Why they think it".
+- **The speech in the chamber and the vote on the first rung** (`Speeches.Words`, `YearMoments.GreatVote`): docs/SENATE.md.
+- **The courtship and the wedding** (`CourtshipSystem.Act`, `CourtedSays`; `MomentWords.CourtedWhy`): each act told as a small scene;
+  the wedding's line remembers the suit ("three years after Marcus Vega first asked, over Tavish Thalen's suit"), and still says who
+  pays the dowry to whom.
+- **The death of a spouse's parent, sibling or grandparent** (`Ties.Grief`): told as the spouse takes it, before the house's new head
+  and the figures: "Octavia Lucent, your wife's mother, is dead at 71. Valeria has lost her mother. She keeps the last letter from
+  her mother on the desk, unanswered, and nobody moves it."
+
+**The closest true tie** (`Presentation/Ties.cs`): given two people, the nearest thing between them in words, "your wife", "your
+wife's mother", "sworn to you", "your old enemy", "of your year at the Academy", "your friend since year 4", "of your wife's family".
+Blood and marriage first, then an oath, an enemy, the Academy year, a friend, a mentor. It is said where the record matters and no
+card said it: the gallery at a hearing, the praetor who hears your suit, the suitor, the one at the door, the agents' master, the
+first left out of a count ("the first left out was Valeria Vega, your wife, with 9"), the names of a count in the year in brief. In
+a list of names (`Ties.Worth`) only a tie of record is said, never a bare "no friend of yours".
+
+**The chronicle's headline** (`ChronicleNotable.Weight`, `Headline`): the lede of the Chronicle says the year's weightiest line, not
+its last: a death, then a war or a peace, then a conviction, a birth or a wedding, an office or a succession, then a line a report
+wrote, an ordinary line, and a routine verdict or a receipt last ("finds for", "pays").
+
 ## Checking
 
 After a batch: `dotnet run --project src/Tools -c Release --no-build -- validate` and `python3 validate_praetoria.py`, both with

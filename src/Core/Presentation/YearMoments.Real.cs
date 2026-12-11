@@ -31,6 +31,7 @@ public static partial class YearMoments
     {
         Consulship(w, content, head, house, year, list);
         MotionsCarried(w, content, head, house, year, list);
+        GreatVotes(w, content, head, house, year, list);
         EnemyDead(w, head, year, list);
         AmbitionDone(w, head, house, year, list);
     }
@@ -103,6 +104,61 @@ public static partial class YearMoments
                 Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
             });
         }
+    }
+
+    // ---------------- the first of the Republic, voted on ----------------
+
+    /// <summary>What a vote on raising another house to the first rung weighs (round 3: "the stopping of a would-be First Citizen is a
+    /// paragraph of tallies"): a card, beside the consulship.</summary>
+    public const int GreatVote = 83;
+
+    /// <summary>A petition to raise another house to the first rung (First Citizen under the Republic), carried or thrown out in the year,
+    /// on which the head's house voted or spoke: a card with the count, the head's part in it, and the speech in the head's own words.</summary>
+    private static void GreatVotes(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
+    {
+        var senate = SenateFor(content);
+        foreach (var m in w.Motions.Where(m => m.Resolved && !m.Vetoed && m.ResolvedTurn == year && m.Kind == "elevation" && m.TargetId != house.Id
+                     && Progression.Title.RankOf(m.TitleId) >= AmbitionSystem.FirstCitizenRank).OrderBy(m => m.Id, StringComparer.Ordinal))
+        {
+            bool spoke = w.WorldCounters.ContainsKey(Speeches.SpokeKey(m.Id, house.Id));
+            int vote = Math.Sign(m.Votes.GetValueOrDefault(house.Id)), side = Math.Sign(w.Counter(Speeches.SideKey(m.Id, house.Id)));
+            if (vote == 0 && !spoke) continue;
+            var target = w.House(m.TargetId); var theirHead = target != null ? Economy.HeadOf(w, target) : null;
+            string rank = content.Titles.NameOf(m.TitleId, w.Era), targetName = target?.Name ?? "the house";
+            string title = m.Passed ? $"{targetName} is {rank}" : !w.IsImperium && Progression.Title.RankOf(m.TitleId) == AmbitionSystem.FirstCitizenRank ? "The Republic holds" : $"{targetName} is not raised";
+            string count = $"{MotionTitle(w, content, senate, m)}: {(m.Passed ? "carried" : "thrown out")} {m.ForWeight} to {m.AgainstWeight}.";
+            var lead = Lead(theirHead, target != null ? $"head of {target.Name} · {(m.Passed ? rank + " now" : "refused")}" : "");
+            list.Add(new Moment(Act, "act:" + m.Id, GreatVote, "The Senate", title, count, m.Passed ? "So be it" : "Let it stand", "columns",
+                lead, new[] { new MomentFace(head.Id, vote > 0 ? "you · voted for it" : vote < 0 ? "you · voted against it" : "you") }, m.TargetId,
+                house.Id, YearInBrief.Senate, vote == 0 ? "info" : m.Passed == vote > 0 ? "good" : "warn",
+                count[..^1] + (vote > 0 ? "; your house voted for it." : vote < 0 ? "; your house voted against it." : "."), "senate:chamber")
+            {
+                Why = GreatVoteWhy(w, m, house, vote, spoke, side),
+                CloseFrom = m.Passed ? MomentWords.GreatVoteCarried : MomentWords.GreatVoteHeld,
+                Figures = Figs(("for", m.ForWeight.ToString()), ("against", m.AgainstWeight.ToString())),
+            });
+        }
+    }
+
+    /// <summary>The head's part in a vote on the first rung, in words: how the house voted and against whom, the margin, the speech in the
+    /// head's own words and what it turned ("You voted against your own bench's leader, rose to speak against it, and the Republic held by
+    /// 7 seats. “No house in this chamber is first,” you told the chamber. Your speech turned House Ishida.").</summary>
+    public static string GreatVoteWhy(World w, Motion m, House house, int vote, bool spoke, int side)
+    {
+        var bench = FactionSystem.Of(w, house.Id);
+        string whose = bench != null && bench.LeaderHouseId == m.TargetId ? "your own bench's leader" : bench != null && bench.Members.Contains(m.TargetId) ? "a house of your own bench" : "";
+        int margin = Math.Abs(m.ForWeight - m.AgainstWeight);
+        var parts = new List<string>();
+        if (vote != 0) parts.Add($"voted {(vote > 0 ? "for" : "against")} {(whose.Length > 0 ? whose : "it")}");
+        if (spoke) parts.Add($"rose to speak {(side > 0 ? "for" : "against")} it");
+        bool republic = !w.IsImperium && Progression.Title.RankOf(m.TitleId) == AmbitionSystem.FirstCitizenRank;
+        string outcome = m.Passed ? (vote < 0 ? $"it carried all the same, by {Counted.Seats(margin)}" : $"it carried by {Counted.Seats(margin)}")
+            : republic ? $"the Republic held by {Counted.Seats(margin)}" : $"it was thrown out by {Counted.Seats(margin)}";
+        string you = parts.Count == 0 ? "" : $"You {string.Join(", ", parts)}, and {outcome}.";
+        if (you.Length == 0) you = Cap(outcome) + ".";
+        if (spoke && side != 0) you += " " + Speeches.Quoted(Speeches.Words(w, m, house.Id, side), "you");
+        if (Speeches.AtTheCount(w, m, house.Id) is { Length: > 0 } did) you += " " + did;
+        return you;
     }
 
     /// <summary>A motion's title, as the year in brief and its card say it: an Act by its law and what it is to be ("The Levy of the Reach:

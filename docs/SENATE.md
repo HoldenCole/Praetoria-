@@ -432,7 +432,14 @@ Built 2026-12-06 for the persona playtest, round 1, area C (the Senate and the r
   next election. A bench that values peace leans to censure such a house.
 - **A speech** (`Systems/Speeches.cs`, `SpeakCommand`): once a year on a motion, for 1 influence, your oratory against the best
   speaker on the other side; a lead turns the houses that waver (against by one, or abstaining) one your way, a lead of four two,
-  and a great speech gives 1 legitimacy. The forecast before and after is shown before you speak.
+  and a great speech gives 1 legitimacy. The forecast before and after is shown before you speak. The speech is said in the speaker's
+  own words (round 3: "'Rise to speak' produced no speech, not one line"), from a pool by what the motion is and the side
+  (`Speeches.WordsFor`): a rank for a house, the first rung apart, a blow at a house, a war, a peace, a grant of power, a law. The
+  alert and the chronicle quote it ("“No house in this chamber is first,” you told the chamber."), and the year's card quotes the same.
+- **A vote on the first rung** (round 3): a petition to raise another house to the first rung (First Citizen under the Republic),
+  carried or thrown out, on which your house voted or spoke, is a card of the year (`YearMoments.GreatVote`, 83): "The Republic
+  holds", the count, and your part in it in a sentence: how you voted and against whom, the margin, your speech in your own words,
+  and what it turned.
 - **A vote for a vote** (`DealingsSystem.TradeVotes`): your vote for a house's motion for its vote for yours, two words judged at
   each count; the house takes it if its head thinks no ill of you and it leans no more than three against your motion. Break yours
   and its word goes with it.

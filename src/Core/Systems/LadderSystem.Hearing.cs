@@ -138,14 +138,21 @@ public static partial class LadderSystem
     public static string HearingLabel(World w, OfficeBusiness b, string choice)
     {
         var k = CaseOf(b); var (claimants, house, _) = Sides(w, b); bool rightIsHouse = b.RightId != Estate;
+        // a choice is said in sixteen words at most (round 3): the verdict, then the finding; a finding against the law that would run
+        // longer names no side, since the verdict before it says which
+        static string Short(string verdict, string side) =>
+            $"{verdict} Find for {side}, against the law." is var full && full.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= LabelWords ? full : $"{verdict} Set the law aside.";
         return choice switch
         {
             Law => $"{(rightIsHouse ? k.ForHouse : k.ForClaimants)} Rule on the law.",
-            ForHouse => $"{k.ForHouse} Find for {house}, against the law.",
-            ForEstate => $"{k.ForClaimants} Find for {claimants}, against the law.",
+            ForHouse => Short(k.ForHouse, house),
+            ForEstate => Short(k.ForClaimants, claimants),
             _ => DutyLabel(choice),
         };
     }
+
+    /// <summary>The most words a hearing's choice is said in.</summary>
+    public const int LabelWords = 16;
 
     /// <summary>The title of the hearing's card: "The Grain Factors Against House Varga".</summary>
     public static string HearingTitle(World w, OfficeBusiness b)

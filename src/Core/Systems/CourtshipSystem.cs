@@ -45,6 +45,8 @@ public static class CourtshipSystem
     public const int WaitRegard = 3;
     /// <summary>A rival suit at one of the house's weddings: "rival_suit:{the one sued for}:{the rival}" (YearMoments, the wedding's words).</summary>
     public const string RivalSuitPrefix = "rival_suit:";
+    /// <summary>The courtship a wedding of the house ended, kept for the wedding's card (round 3): "since|suitor|promised as children".</summary>
+    public const string CourtedFact = "courted:";
     /// <summary>How the chronicle says a love match was glad, in one of several ways, the same for the same couple (the persona playtest,
     /// B-21: "and by every account gladly" came at every love match in the same words).</summary>
     public static string Gladly(string a, string b)
@@ -326,6 +328,49 @@ public static class CourtshipSystem
         }
     }
 
+    /// <summary>The courtship a wedding ends, as the chronicle remembers it (round 3: "the wedding chronicle line lists the dowry like a
+    /// receipt"): how long the suit ran, or that the two were promised as children, and whose suit it beat. "" where there was no suit.</summary>
+    public static string CourtedSays(World w, Character a, Character b)
+    {
+        var c = w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault();
+        if (c == null || w.Char(c.SuitorId) is not { } s) return "";
+        int years = Math.Max(0, w.Turn - c.Since);
+        string span = c.Betrothed ? ", as they were promised as children"
+            : years == 0 ? $", the same year {s.Name} first asked" : years == 1 ? $", a year after {s.Name} first asked" : $", {Counted.Word(years)} years after {s.Name} first asked";
+        var rival = w.Char(c.RivalId) ?? w.Courtships.Where(x => x.TargetId == c.TargetId && x.SuitorId != c.SuitorId).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x => w.Char(x.SuitorId)).FirstOrDefault();
+        return rival != null && rival.Id != a.Id && rival.Id != b.Id ? $"{span}, over {rival.Name}'s suit" : span;
+    }
+
+    /// <summary>The ways a year's act for a courtship is told (round 3: a scene, not a figure): by the act, a hash of the suit and the year.
+    /// {S} the suitor, {T} the one courted, {TH} the courted one's house, {SH} the suitor's house, {R} a rival, {his} the suitor's.</summary>
+    private static readonly string[] TimeSays =
+    {
+        "{S} spent what time the year allowed with {T}.",
+        "{S} and {T} walked the long gallery together most evenings of the season, and were seen to.",
+        "{S} sat beside {T} at three dinners running, which none of the hosts had arranged.",
+        "{S} wrote to {T} through the year, and {T} wrote back, at length.",
+    };
+    private static readonly string[] GiftSays =
+    {
+        "A gift went from {SH} to {T}'s family, and was noticed.",
+        "A gift of plate went from {SH} to {TH}, with a letter in {S}'s own hand.",
+        "{SH} sent old star charts in a cedar case to {T}'s family. They were hung in the hall.",
+    };
+    private static readonly string[] HiddenSays =
+    {
+        "Word was put about against {R}'s suit. It did the suit no good.",
+        "A story about {R} went round the dinners of the season. Nobody could say where it began.",
+    };
+    private static readonly string[] TracedSays =
+    {
+        "Word was put about against {R}'s suit, and it was traced to {SH}. {T}'s family did not like it.",
+        "A story about {R} went round the dinners of the season, and came back with {SH}'s name on it. {T}'s family did not like it.",
+    };
+    private static string ActSays(World w, Courtship c, string act, string[] pool, Character s, Character t, Character? rival) =>
+        pool[(int)(Hash(c.Id + ":" + act + ":" + w.Turn) % (uint)pool.Length)]
+            .Replace("{SH}", w.House(s.HouseId)?.Name ?? s.Name).Replace("{TH}", w.House(t.HouseId)?.Name ?? "their house")
+            .Replace("{S}", s.Name).Replace("{T}", t.Name).Replace("{R}", rival?.Name ?? "the other").Replace("{his}", Pronoun.His(s));
+
     /// <summary>The year's one act for a courtship. Returns a line saying what came of it.</summary>
     public static string Act(World w, Courtship c, string act)
     {
@@ -335,17 +380,20 @@ public static class CourtshipSystem
             case ActTime:
                 int gain = 6 + s.Skill("charisma") * 2 + (Spark(s.Id, t.Id) > 8 ? 3 : 0);
                 c.Favour = Math.Min(100, c.Favour + gain);
-                line = $"{s.Name} spent what time the year allowed with {t.Name}."; break;
+                line = ActSays(w, c, act, TimeSays, s, t, null); break;
             case ActGift:
                 w.TreasuryOf(s.Id)!.Credits -= GiftCredits;
                 if (!IsChildMatch(w, c)) c.Favour = Math.Min(100, c.Favour + 5);
                 c.Consent = Math.Min(100, c.Consent + 4);
-                line = $"A gift went from {w.House(s.HouseId)?.Name} to {t.Name}'s family, and was noticed."; break;
+                line = ActSays(w, c, act, GiftSays, s, t, null); break;
             case ActFamily:
                 var head = Head(w, s.HouseId) ?? s;
                 c.Consent = Math.Min(100, c.Consent + 6 + Math.Max(head.Skill("oratory"), head.Skill("diplomacy")) * 2);
                 // whose match it was, named (the persona playtest, B-22: "made the case for the match to House Ashkar" named nobody)
-                line = head.Id == s.Id ? $"{head.Name} made {Pronoun.His(head)} own case to {w.House(t.HouseId)?.Name} for the match with {t.Name}." : $"{head.Name} made the case to {w.House(t.HouseId)?.Name} for {s.Name}'s match with {t.Name}."; break;
+                bool sat = Hash(c.Id + ":family:" + w.Turn) % 2 == 1;
+                line = head.Id == s.Id
+                    ? (sat ? $"{head.Name} called on {w.House(t.HouseId)?.Name} in person and made {Pronoun.His(head)} own case for the match with {t.Name}, over a long afternoon." : $"{head.Name} made {Pronoun.His(head)} own case to {w.House(t.HouseId)?.Name} for the match with {t.Name}.")
+                    : (sat ? $"{head.Name} dined with the head of {w.House(t.HouseId)?.Name} and spoke for {s.Name}'s match with {t.Name} between the courses." : $"{head.Name} made the case to {w.House(t.HouseId)?.Name} for {s.Name}'s match with {t.Name}."); break;
             default:
                 var actor = Head(w, s.HouseId) ?? s; var rival = w.Char(c.RivalId);
                 c.RivalStanding = Math.Max(0, c.RivalStanding - 10 - actor.Skill("intrigue") * 3);
@@ -353,9 +401,9 @@ public static class CourtshipSystem
                 if (exposed)
                 {
                     c.Consent = Math.Max(0, c.Consent - 10); Sour(w, rival, s, -25); Mark(w, ExposedFlag);
-                    line = $"Word was put about against {rival?.Name}'s suit, and it was traced to {w.House(s.HouseId)?.Name}. {t.Name}'s family did not like it.";
+                    line = ActSays(w, c, act, TracedSays, s, t, rival);
                 }
-                else line = $"Word was put about against {rival?.Name}'s suit. It did the suit no good.";
+                else line = ActSays(w, c, act, HiddenSays, s, t, rival);
                 break;
         }
         w.Log(line); return line;
@@ -769,12 +817,15 @@ public static class CourtshipSystem
         {
             w.WorldFlags.Remove(RivalFlag); foreach (var ch in w.Characters.Values) ch.Flags.Remove(RivalChar);
         }
+        string courted = log ? CourtedSays(w, a, b) : "";   // the courtship the wedding ends, before its suits go (round 3)
+        if (ourWedding && w.Courtships.Where(x => x.SuitorId == a.Id && x.TargetId == b.Id || x.SuitorId == b.Id && x.TargetId == a.Id).OrderBy(x => x.Since).FirstOrDefault() is { } suit)
+            w.Facts[CourtedFact + m.A + ":" + m.B] = $"{suit.Since}|{suit.SuitorId}|{(suit.Betrothed ? 1 : 0)}";   // for the wedding's card
         // every other suit for either hand is over
         w.Courtships.RemoveAll(c => c.SuitorId == a.Id || c.SuitorId == b.Id || c.TargetId == a.Id || c.TargetId == b.Id);
         foreach (var c in w.Courtships.Where(c => c.RivalId == a.Id || c.RivalId == b.Id)) { c.RivalId = ""; c.RivalStanding = 0; }
         // who pays the dowry, and to whom: "House Vane pays a dowry of 4,200 credits", not "4,200 credits pass with the bride", which read
         // as though she were paid (docs/PERSONA_PLAYTEST.md, round 1, A-21); a house is named as a house
-        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id) : "")}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
+        if (log) w.Log($"{a.Name} of {HouseSaid(ha)} weds {b.Name} of {HouseSaid(hb)}{(kind == Love ? Gladly(a.Id, b.Id) : "")}{courted}{(paid > 0 ? $"; {HouseSaid(w.House(bride.HouseId))} pays a dowry of {Money.Credits(paid)} to {HouseSaid(w.House(groom.HouseId))}" : "")}.");
         LifeSystem.Note(w, a, kind == Love ? "love" : "wed", $"Married {b.Name} of {hb?.Name}{(kind == Love ? ", for love" : "")}."); LifeSystem.Note(w, b, kind == Love ? "love" : "wed", $"Married {a.Name} of {ha?.Name}{(kind == Love ? ", for love" : "")}.");
         if (ourWedding)
         {

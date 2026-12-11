@@ -191,7 +191,7 @@ public static partial class YearMoments
             else
             {
                 var chosen = rivals.Where(x => x.Won).OrderByDescending(x => x.Votes).ThenBy(x => x.CharacterId, StringComparer.Ordinal).ToList();
-                string names = string.Join(" and ", chosen.Take(2).Select(x => $"{x.Name} with {Counted.Figure(x.Votes)}"));
+                string names = string.Join(" and ", chosen.Take(2).Select(x => $"{x.Name}{Ties.WorthAfter(w, x.CharacterId)} with {Counted.Figure(x.Votes)}"));
                 list.Add(new Moment(Election, "election:" + c.CharacterId + ":" + c.RungId + ":" + c.Turn, HeadNotElected, "The count", "The count goes against you",
                     $"You stood for {office} and were not chosen, with {Counted.Of(c.Votes, "vote")}.{(chosen.Count > 0 ? $" Chosen: {names}{(chosen.Count > 2 ? $", and {Counted.Of(chosen.Count - 2, "other")}" : "")}." : "")}", "Bear it", "vote",
                     new[] { new MomentFace(head.Id, "you · not chosen") },
@@ -210,7 +210,9 @@ public static partial class YearMoments
         string at = seats > 1 ? $", {Ordinal(place)} of {field.Count} for {Counted.Of(seats, "seat")}" : "";
         if (next == null) return at;
         int last = field.Where(x => x.Won).Min(x => x.Votes);
-        return $"{at}; the first left out was {next.Name}, with {Counted.Figure(next.Votes)}{(seats > 1 ? $", where the last seat went at {Counted.Figure(last)}" : "")}";
+        // who the first left out is to you, where it is worth saying (round 3: "my wife stood for quaestor against me and lost by one vote")
+        string tie = Ties.WorthAfter(w, next.CharacterId, close: false);
+        return $"{at}; the first left out was {next.Name}{tie}, with {Counted.Figure(next.Votes)}{(seats > 1 ? $", where the last seat went at {Counted.Figure(last)}" : "")}";
     }
     private static string Ordinal(int n) => n switch { 1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth", _ => n + "th" };
 

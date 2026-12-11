@@ -15,6 +15,12 @@ creator read `Scenario.AgeAtStart` (the entry age for a start here), making "six
 from the file while its words said sixteen (docs/STEAM_REVIEW.md 8). `tests/FactsTests.cs` holds the three together. The old `academy_crucible` scenario stays as a plain-world fixture for tests and tools
 (`"hidden": true`; the title screen does not list it).
 
+How the cadet came to the gates (`World.Came`, the scenario's `came`) is the first section of This term in the first term, as the
+other starts show their past on the start plate (round 3: "the best opening paragraph in the start, hidden in a tab I found after
+passing out"); it stays under the You window after. The Academy's cadet is not alone without a word why: the paragraph names the
+parents, Aulus and Livia Vega, both dead, and the old steward who has kept Tessaly and signed for the cadet since, and the cadet's
+parentage says "the only child of the late Aulus and Livia Vega".
+
 ## The year
 - **Four terms.** `TurnController.BeginTurn` and `EndTurn` call `AcademySystem.BeginTerm` and `EndTerm` in place of
   every world system. `World.Turn` stays 0. Nothing in the world moves: no economy, fleets, Senate, estates, births.

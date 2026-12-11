@@ -57,6 +57,14 @@
             @if (_tab == "term")
             {
                 <p class="ui-lede">@if (open > 0) { <text><b>@Counted.Matters(open)</b> @(open == 1 ? "waits" : "wait") for you at the door. </text> } else { <text>Nothing waits at the door. </text> }You are reading <b>@(reading?.Name ?? "nothing")</b> this term@(a.FinalTerm ? ", the last before the board commissions you." : $", with {Counted.Terms(termsLeft)} after it.")</p>
+                @* how you came here, on the first screen of the first term (round 3: "the best opening paragraph in the start, hidden in a tab I
+                   found after passing out"): the start's past, as the other starts show theirs on the start plate; under the You window after *@
+                @if (a.Term == 1 && w.Came.Length > 0 && w.CameOf == p.Id)
+                {
+                    <Section Title="How you came here" Class="ac-came" Info="Where your story begins: who sent you, who you met on the first day, and what they made of you. It is kept under the You window after.">
+                        <ChildContent>@foreach (var para in w.Came.Split("\n\n", StringSplitOptions.RemoveEmptyEntries)) { <p class="ac-came-p" data-start-past="@w.Start">@para</p> }</ChildContent>
+                    </Section>
+                }
                 @if (a.Reports.LastOrDefault() is { } card && card.Term == a.Term - 1)
                 {
                     <Section Title="Last term's report" Info="What moved your place in the order of merit last term, and a tip for this one. Every report is kept under So far." data-term-report="@card.Term">

@@ -216,23 +216,42 @@ public static class Questions
             list.Add(new Question
             {
                 Key = Scheme + ":" + f.Id, Kind = Scheme, Title = "Agents of " + oh.Name, Scene = "audience", Due = f.Turn + 1,
-                Body = $"{owner.Name} of {oh.Name} set agents to {SchemeSystem.Verb(f.Kind)} {(f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house")}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
-                Facts = $"{owner.Name} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
+                Body = AgentsSay(w, me, house, owner, f) + $" {owner.Name} of {oh.Name} set agents to {SchemeSystem.Verb(f.Kind)} {(f.TargetId == me.Id ? "you" : w.Char(f.TargetId) is { } t ? SchemeSystem.NameOf(w, t) : "your house")}, and they were found in year {f.Turn}.\n{SchemeSystem.AfterSays(w, f)}",
+                Facts = $"{owner.Name}{(Ties.Closest(w, me, owner) is { Length: > 0 } ot ? ", " + ot + "," : "")} thinks {Counted.Figure(Opinion.Of(w, owner, me))} of you.",
                 Lapse = $"Left unanswered by the end of {YearSays(f.Turn + 1, w.Turn)}, it is let lie, and nothing more is said of it.",
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
                 Answers = new[]
                 {
-                    new QuestionAnswer("expose", "Expose it in the Senate", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), Legitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
+                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), Legitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
-                    new QuestionAnswer("buy", "Buy the witness", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
+                    new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
-                    new QuestionAnswer("kind", "Answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost) },
+                    new QuestionAnswer("kind", $"Send your own agents after {owner.Name}, and answer in kind", inKind, inKind.Refusal(ctx), new[] { PoolCost(w, me, Pool.Agents, SchemeSystem.AgentCost) },
                         $"Your agents on {owner.Name}: {SchemeSystem.Name(kind).ToLowerInvariant()}. {SchemeSystem.In100(works)} that it works; {SchemeSystem.In100(traced)} that it is traced to you."),
-                    new QuestionAnswer("known", "Let it be known you know", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
+                    new QuestionAnswer("known", $"Let {owner.Name} know you know, and leave it there", known, known.Refusal(ctx), new[] { Regard(w, owner, me, SchemeSystem.KnownRegard) },
                         $"Free. {owner.Name} thinks the worse of you, and until the end of year {w.Turn + SchemeSystem.KnownYears} the next scheme of {oh.Name} against yours is {SchemeSystem.KnownFound} in 100 likelier found each year."),
                 },
             });
         }
+    }
+
+    /// <summary>Who brings the news of the agents, and what they say (round 3: "'Agents of House Corwin' is still a form"): the house's
+    /// spymaster, or a clerk where it has none, in one of three tellings by a hash of the scheme.</summary>
+    public static string AgentsSay(World w, Character me, House house, Character owner, SchemeFound f)
+    {
+        var spy = house.Duties.FirstOrDefault(d => d.Role == HouseholdSystem.Spymaster) is { } duty ? w.Char(duty.HolderId) : null;
+        if (spy != null && (!spy.Alive || spy.Id == me.Id)) spy = null;
+        string first = owner.Name.Split(' ')[0];
+        string[] says =
+        {
+            $"“We took one of them on the back stair. {first}'s people, and not much ashamed of it.”",
+            $"“They paid in their own house's coin, which was careless of them. It was {first}.”",
+            $"“The one we caught talked before anyone asked a thing. They always do, the cheap ones.”",
+        };
+        string said = says[(int)(FaceCast.Hash(f.Id + ":agents") % (uint)says.Length)];
+        return spy != null
+            ? $"{spy.Name}, your spymaster, shuts the door before {Pronoun.He(spy)} speaks. {said}"
+            : $"A clerk of the household brings you a name and a written confession. {said}";
     }
 
     // ---------------- one of the house is charged, as one of the powerful ----------------

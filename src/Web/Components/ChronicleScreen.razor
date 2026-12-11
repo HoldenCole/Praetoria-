@@ -26,8 +26,8 @@
     int battles = w.Counter(FleetSystem.BattlesCounter), won = w.Counter(FleetSystem.BattlesWonCounter), gen = w.Counter("generation") + 1;
     int wars = w.Counter(FleetSystem.WarsDeclaredCounter), motions = w.Counter("motions_passed"), fallen = w.Counter("houses_fallen");
     string story = w.History.Count == 0 ? "Nothing is written yet. The chronicle fills as the years pass: what your house did, and what the Reach did around it."
-        : ownThis.Count > 0 ? $"Year {lastYear}, of your house: {ownThis[^1].Text}{(ownThis.Count > 1 ? $" And {ownThis.Count - 1} more." : "")} Of the rest of the Reach, {Counted.Things(thisYear.Count - ownThis.Count)} {Counted.Were(thisYear.Count - ownThis.Count)} written."
-        : $"Year {lastYear}: nothing was written of your house. Of the Reach, {Counted.Things(thisYear.Count)}; the latest: {thisYear[^1].Text}";
+        : ownThis.Count > 0 ? $"Year {lastYear}, of your house: {ChronicleNotable.Headline(ownThis)!.Text}{(ownThis.Count > 1 ? $" And {ownThis.Count - 1} more." : "")} Of the rest of the Reach, {Counted.Things(thisYear.Count - ownThis.Count)} {Counted.Were(thisYear.Count - ownThis.Count)} written."
+        : $"Year {lastYear}: nothing was written of your house. Of the Reach, {Counted.Things(thisYear.Count)}; chief among them: {ChronicleNotable.Headline(thisYear)!.Text}";   // the year's weightiest line, not its last (round 3)
     bool now = _whose == "now";
     var turns = now ? w.History.Where(h => h.Turn == lastYear && lastYear > 0).GroupBy(h => h.Turn).ToList()
         : w.History.Where(h => vol.key != null && h.Turn >= vol.from && h.Turn <= vol.to).GroupBy(h => h.Turn).OrderByDescending(g => g.Key).ToList();
@@ -185,10 +185,10 @@
     };
     /// <summary>The lede of Your house: how much was written of it, this year and in all.</summary>
     private string HouseLede { get { var w = G.World!; var h = w.House(w.Protagonist!.HouseId)!; string sn = h.Name.StartsWith("House ") ? h.Name[6..] : h.Name; int last = w.History.Count > 0 ? w.History.Max(x => x.Turn) : 0; var mine = w.History.Where(x => x.Text.Contains(sn, StringComparison.Ordinal)).ToList(); int now = mine.Count(x => x.Turn == last);
-        return mine.Count == 0 ? "Nothing is written of your house yet." : $"Of your house, {Counted.Things(mine.Count)} {Counted.Were(mine.Count)} written in all, {now} of them in year {last}{(now > 0 ? ": " + mine.Last(x => x.Turn == last).Text : ".")}"; } }
-    /// <summary>The lede of The Reach: how much was written of the rest of it this year, and the latest.</summary>
+        return mine.Count == 0 ? "Nothing is written of your house yet." : $"Of your house, {Counted.Things(mine.Count)} {Counted.Were(mine.Count)} written in all, {now} of them in year {last}{(now > 0 ? ": " + ChronicleNotable.Headline(mine.Where(x => x.Turn == last).ToList())!.Text : ".")}"; } }
+    /// <summary>The lede of The Reach: how much was written of the rest of it this year, and the chief line among them.</summary>
     private string ReachLede { get { var w = G.World!; var h = w.House(w.Protagonist!.HouseId)!; string sn = h.Name.StartsWith("House ") ? h.Name[6..] : h.Name; int last = w.History.Count > 0 ? w.History.Max(x => x.Turn) : 0; var rest = w.History.Where(x => x.Turn == last && !x.Text.Contains(sn, StringComparison.Ordinal)).ToList();
-        return rest.Count == 0 ? $"Of the rest of the Reach, nothing was written in year {last}." : $"Of the rest of the Reach, {Counted.Things(rest.Count)} {Counted.Were(rest.Count)} written in year {last}. The latest: {rest[^1].Text}"; } }
+        return rest.Count == 0 ? $"Of the rest of the Reach, nothing was written in year {last}." : $"Of the rest of the Reach, {Counted.Things(rest.Count)} {Counted.Were(rest.Count)} written in year {last}. Chief among them: {ChronicleNotable.Headline(rest)!.Text}"; } }
     private static readonly IReadOnlyList<(string key, string text, string tip)> Kinds = new[]
     {
         ("all", "All", "Every kind of line"), ("war", "War", "Wars, battles, raids, peace and campaigns"), ("dynasty", "Dynasty", "Births, deaths, weddings, coming of age and the seat"),

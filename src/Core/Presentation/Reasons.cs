@@ -75,7 +75,7 @@ public static class Reasons
         string c = Clause(w, who, head, content, grievance: true);
         // nothing held against the head but the slights they dealt the head: said as theirs, with no reason (round 3)
         if (c.Length == 0 && OwnSlights(w, who, head) is { Times: > 0 } own)
-            return $"{who.Name} has slighted you {(own.Times == 1 ? "once" : Counted.Times(own.Times))}, and has never once said why";
+            return $"{who.Name} has slighted you {(own.Times == 1 ? "once" : own.Times == 2 ? "twice" : Counted.Word(own.Times) + " times")}, and has never once said why";
         if (c.StartsWith("who ", StringComparison.Ordinal) && !c.StartsWith("who has ", StringComparison.Ordinal)) return $"{who.Name} {c[4..]}";
         if (c.StartsWith("whom you ", StringComparison.Ordinal))
         {

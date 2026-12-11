@@ -93,6 +93,17 @@ public static class Ties
         return "";
     }
 
+    /// <summary>The tie worth naming in a list of names (a count, a field of candidates): blood or marriage, an oath, an enemy of record,
+    /// the Academy year, a friend; never the bare dislike of "no friend of yours", nor a house's family or a mentor. "" otherwise.</summary>
+    public static string Worth(World w, Character me, Character other)
+    {
+        var t = Of(w, me, other);
+        return t.Any && t.Kind is not (Household or Family or Mentor) && t.Words != "no friend of yours" ? t.Words : "";
+    }
+    /// <summary><see cref="Worth"/> for one named by id, between commas after the name (", your wife,"); "" for none.</summary>
+    public static string WorthAfter(World w, string id, bool close = true) =>
+        w.Protagonist is { } me && w.Char(id) is { } other && Worth(w, me, other) is { Length: > 0 } t ? ", " + t + (close ? "," : "") : "";
+
     /// <summary>A tie said after a name between commas, or the name alone: "Lucan Corwin, your old enemy," ("" closes it with no comma).</summary>
     public static string Named(World w, Character me, Character other, bool more = true) =>
         Closest(w, me, other) is { Length: > 0 } t ? $"{other.Name}, {t}{(more ? "," : "")}" : other.Name;
@@ -117,6 +128,30 @@ public static class Ties
             if (DynastySystem.Spouse(w, child) is { } cs && Parents(cs).Contains(other.Id))
                 return $"your {(F(child) ? "daughter" : "son")}'s {(F(other) ? "mother" : "father")}-in-law";
         return "";
+    }
+
+    /// <summary>The death of the spouse's parent, sibling or grandparent, as the spouse takes it (round 3: "Octavia Lucent's death is 'You
+    /// stand at 0 with Lucius Lucent', a death as a change in a regard figure. Nothing for Valeria."): "Octavia Lucent, your wife's mother,
+    /// is dead at 71. Valeria has lost her mother. She had the news before you did, and has hardly spoken since the courier left." A
+    /// sentence of the spouse's, by a hash of the dead; "" where the dead is none of these, or the head has no living spouse.</summary>
+    public static string Grief(World w, Character me, Character dead)
+    {
+        if (DynastySystem.Spouse(w, me) is not { Alive: true } sp || sp.Id == dead.Id || dead.Id == me.Id) return "";
+        bool parent = Parents(sp).Contains(dead.Id), sibling = Siblings(sp, dead), grand = Parents(sp).Select(w.Char).OfType<Character>().SelectMany(Parents).Contains(dead.Id);
+        if (!parent && !sibling && !grand) return "";
+        string rel = parent ? (F(dead) ? "mother" : "father") : sibling ? (F(dead) ? "sister" : "brother") : (F(dead) ? "grandmother" : "grandfather");
+        string his = Pronoun.His(sp), he = Pronoun.He(sp), He = Pronoun.HeCap(sp), first = sp.Name.Split(' ')[0];
+        string[] pool =
+        {
+            $"{He} had the news before you did, and has hardly spoken since the courier left.",
+            $"{He} goes home for the funeral, and comes back quieter than {he} went.",
+            $"{He} keeps the last letter from {his} {rel} on the desk, unanswered, and nobody moves it.",
+            $"{He} says {he} is quite well, and sits up past midnight with the old letters.",
+            $"{He} asks for the dark coats to be brought out, and wears one for the rest of the year.",
+        };
+        string says = pool[(int)(FaceCast.Hash(dead.Id + ":grief") % (uint)pool.Length)];
+        string tie = Closest(w, me, dead);
+        return $"{dead.Name}{(tie.Length > 0 ? ", " + tie + "," : "")} is dead at {dead.Age}. {first} has lost {his} {rel}. {says}";
     }
 
     /// <summary>Whether no one living outside the house thinks worse of <paramref name="me"/> than <paramref name="other"/> does.</summary>
