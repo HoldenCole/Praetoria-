@@ -25,7 +25,7 @@
             <Icon Name="@(aim ? "laurels" : "threat")" Tone="@(aim ? "brass" : "ember")" Size="18" />
         </button>
         <div class="aim-body">
-            <div class="aim-kick"><span class="aim-k">@kickName</span>@if (kickWhen.Length > 0) { <span class="aim-when" data-aim-year>· @kickWhen</span> }@if (g.Steps.Count > 1) { <span class="aim-count" title="@($"{g.Done} of the {g.Steps.Count} steps done")">@g.Done of @g.Steps.Count</span> }</div>
+            <div class="aim-kick"><span class="aim-k">@kickName</span>@if (kickWhen.Length > 0) { <span class="aim-when" data-aim-year>· @kickWhen</span> }@if (g.Steps.Count > 1) { <span class="aim-count" title="@($"{g.Done} of the {g.Steps.Count} steps done")">@g.Done of @g.Steps.Count done</span> }</div>
             <div class="aim-title" title="@g.Why">@g.Title</div>
             @if (!_folded)
             {
