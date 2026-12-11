@@ -479,7 +479,7 @@ public static partial class WealthSystem
             if (c.Id == p.Id) { c.Purse += income; c.OwesHead = 0; c.OwesSince = -1; c.LentHead = 0; c.LentSince = -1; c.Flags.Remove(HeadOwesChar); continue; }   // one who has the house now owes its head nothing
             // the allowance, as far as the treasury goes
             if (give > 0) Presentation.TurnStages.Settled(w, house, "allowances", c, -(long)give * Money.PerUnit);
-            if (give > 0) using (Praetoria.Core.Diagnostics.Perf.Time("book:allowances")) { if (house.Treasury.Credits >= give) { house.Treasury.Credits -= give; income += give; } else { Regard(w, c, p, -1, floor: -40); Presentation.TurnStages.Unpaid(w, "allowances", (long)give * Money.PerUnit); } }   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
+            if (give > 0) using (Praetoria.Core.Diagnostics.Perf.Time("book:allowances")) { if (house.Treasury.Credits >= give) { house.Treasury.Credits -= give; income += give; } else { Regard(w, c, p, -1, floor: -40); Presentation.TurnStages.Unpaid(w, "allowances", (long)give * Money.PerUnit); Presentation.TurnStages.Otherwise(w, house, "allowances", $"The allowance of {c.Name}, unpaid: the treasury was short", (long)give * Money.PerUnit); } }   // booked apart, as the top bar foretells it (docs/MONEY.md, "One ledger")
             c.Purse += income;
             if (house.Allowance == Mean) { Regard(w, c, p, CourtshipSystem.Wilful(c) ? -2 : -1, floor: -40); if (c.Purse <= 0) w.WorldFlags.Add(ResentedFlag); }
             else if (house.Allowance == Generous) Regard(w, c, p, 1, ceiling: 60);

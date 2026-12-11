@@ -1167,7 +1167,8 @@ public sealed class NpcAi
             // Wren insults me yearly")
             string patron = world.House(npc.HouseId)?.PatronId ?? "";
             var target = others.Where(c => patron.Length == 0 || c.HouseId != patron).OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
-            if (target != null) return new NeedleRivalCommand(npc.Id, target.Id);
+            // one slighted enough this year is let be: the rest hold their tongues (NeedleRivalCommand.MostAYear)
+            if (target != null && NeedleRivalCommand.SlightedThisYear(world, target.Id) < NeedleRivalCommand.MostAYear) return new NeedleRivalCommand(npc.Id, target.Id);
         }
         if (conciliatory)
         {

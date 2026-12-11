@@ -138,7 +138,9 @@ public static partial class WealthSystem
             if (h.Treasury.Credits < keep)
             {
                 bool first = !w.WorldCounters.ContainsKey(SeatShutKey(h.Id)); w.WorldCounters[SeatShutKey(h.Id)] = w.Turn;
-                if (h.Id == mine) Presentation.TurnStages.Unpaid(w, "allowances", (long)keep * Money.PerUnit);
+                // said as a line of its own, as an unpaid keep of the household is (round 3: an allowance or a seat the treasury could not pay
+                // stood in the year's book as "The allowances and your seat cost less than foretold", with nothing to say why)
+                if (h.Id == mine) { Presentation.TurnStages.Unpaid(w, "allowances", (long)keep * Money.PerUnit); Presentation.TurnStages.Otherwise(w, h, "allowances", $"The keep of the {name}, unpaid: the treasury was short", (long)keep * Money.PerUnit); }
                 if (h.Id == mine && first) w.Log($"{h.Name} cannot pay the {Money.Credits(keep)} its {name} costs a year. The house is shut up, and gives nothing until its keep is paid.");
                 continue;
             }

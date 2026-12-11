@@ -51,10 +51,18 @@ public sealed class NeedleRivalCommand : ICommand
 
     public const int TheyThink = 10, YouThink = 5;
 
+    /// <summary>The most slights the Reach deals one person in a year. Past it the others hold their tongues till next year (round 3: after a
+    /// seizure, twenty houses each slighted the new Emperor in one year, and the chronicle was a page of insults).</summary>
+    public const int MostAYear = 3;
+    private const string SlightedKey = "slighted_this_year:";
+    /// <summary>How many slights have been dealt to this person this year.</summary>
+    public static int SlightedThisYear(World w, string id) => w.Counter(SlightedKey + id) is var v && v / 100 == w.Turn ? v % 100 : 0;
+
     public void Execute(CommandContext ctx)
     {
         ctx.PoolsOf(ActorId).Spend(CostMap);
         var w = ctx.World; var by = w.Char(ActorId)!; var to = w.Char(_targetId)!;
+        w.WorldCounters[SlightedKey + _targetId] = w.Turn * 100 + SlightedThisYear(w, _targetId) + 1;
         var (deed, record) = Systems.RegardDeeds.SlightTold(w, by, to);   // kept with "you"; the chronicle's in the third person
         Systems.RegardBook.Move(w, _targetId, ActorId, -TheyThink, Systems.RegardBook.Slight, ActorId, deed);
         Systems.RegardBook.Move(w, ActorId, _targetId, -YouThink, Systems.RegardBook.Slight, ActorId, deed);
