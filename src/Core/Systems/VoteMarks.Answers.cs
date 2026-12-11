@@ -154,6 +154,7 @@ public static partial class VoteMarks
     /// of its own still before the Senate that was moved before the word could be kept.</summary>
     private static string? RepealBlocked(World w, SenateSystem senate, string mine, int from)
     {
+        if (SenateSystem.Censured(w, mine)) return "your house was under the Senate's censure, and moved nothing";
         if (!senate.MayPropose(w, mine)) return "your house had no voice in the Senate";
         if (EdictSystem.Cowed(w, mine) != null) return "the Senate heard nothing moved while the holder ruled by decree";
         var docket = SenateSystem.Docket(w).ToList();

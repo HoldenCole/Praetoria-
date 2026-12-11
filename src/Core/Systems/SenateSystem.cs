@@ -140,8 +140,13 @@ public sealed partial class SenateSystem
         ? $"a house that holds the rank of {VoiceTitle(w, titles)} or higher, or has a {VoiceBench(w, careers)} or higher at its head"
         : $"land of the rank of {VoiceTitle(w, titles)} or higher, the bench (a {VoiceBench(w, careers)} or higher at the head of the house), the sword (a name great in arms) or the purse (enrolment by the census)";
 
-    /// <summary>May this house move a motion at all: a baron or better, or a head who is a Judge or better.</summary>
-    public bool MayPropose(World w, string houseId)
+    /// <summary>May this house move a motion at all: a baron or better, or a head who is a Judge or better, and not under the Senate's
+    /// censure. A censured house moves nothing until its censure runs out, whoever would have it moved and whatever it is (persona
+    /// playtest, round 3: "three of three censured houses moved motions"). Every house's business passes through this, the player's
+    /// command through <see cref="HasVoice"/> and its own refusal, so that the censure is said in so many words.</summary>
+    public bool MayPropose(World w, string houseId) => HasVoice(w, houseId) && !Censured(w, houseId);
+    /// <summary>Whether a house has a voice in the Senate at all, its censure aside: a door, in the Reach, its head at home.</summary>
+    public bool HasVoice(World w, string houseId)
     {
         var h = w.House(houseId); if (h == null || !PolitySystem.InReach(w, houseId)) return false;
         if (ChargeSystem.HeadAbroad(w, h)) return false;   // a head in exile moves nothing but the return (docs/LADDER.md, "A charge against the powerful")
@@ -149,8 +154,19 @@ public sealed partial class SenateSystem
     }
 
     public static IEnumerable<Motion> Docket(World w) => w.Motions.Where(m => m.Open).OrderBy(m => m.Consular ? 0 : 1).ThenBy(m => m.ProposedTurn).ThenBy(m => m.Id, StringComparer.Ordinal);   // a consul's own motion is heard first (D-01)
-    /// <summary>The places taken on the docket: a consul's own motion, moved from the chair, takes none (ConsulSystem).</summary>
-    public static int Places(World w) => Docket(w).Count(m => !m.Consular);
+    /// <summary>The places taken on the docket: a consul's own motion, moved from the chair, takes none (ConsulSystem), nor does a house's
+    /// petition for its own rank, which the chamber hears apart from its business (persona playtest, round 3).</summary>
+    public static int Places(World w) => Docket(w).Count(TakesAPlace);
+    /// <summary>A full docket in words, with how long the wait is: the year the first place opens and what is voted then, and that a
+    /// petition for the house's own rank waits for none (round 3: "show how long it will wait").</summary>
+    public static string FullSays(World w)
+    {
+        var first = Docket(w).Where(TakesAPlace).OrderBy(m => m.ProposedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).FirstOrDefault();
+        int year = first == null ? w.Turn : Math.Max(w.Turn, first.ProposedTurn + 1);
+        return $"the docket is full: the Senate hears {Counted.Word(DocketSize)} matters at a time, and the first place opens at the end of {(year == w.Turn ? "this year" : $"year {year}")}; a petition for the house's own rank takes no place, and waits for none";
+    }
+    /// <summary>Whether a motion takes one of the docket's places: not the consul's own, not a petition for a rank.</summary>
+    public static bool TakesAPlace(Motion m) => !m.Consular && m.Kind != ProgressionSystem.PetitionKind;
 
     /// <summary>How a rival house leans on a motion before lobbying: positive for, negative against, zero abstain. Deterministic.</summary>
     public int Lean(World w, Motion m, string houseId) => ReadCache.Active ? ReadCache.Get("lean:" + m.Id + ":" + houseId, () => LeanNow(w, m, houseId)) : LeanNow(w, m, houseId);
@@ -316,13 +332,17 @@ public sealed partial class SenateSystem
         Add(houseId != m.ProposerHouseId ? EmergencySystem.HolderLean(w, m.ProposerHouseId) : 0, pn + " holds emergency powers");
         // sway (docs/REPUBLIC.md stage 3): a house leans with whoever it depends on — its patron, its creditor, the house whose fuel
         // its fleets burn — for what that house wants, and against what is aimed at it
-        if (proposerHouseForSway != null && proposerHouseForSway.Id != houseId) Add(Math.Min(2, OrderSystem.Sway(w, h, proposerHouseForSway).lean), "it depends on " + pn);
+        // a house that moves a motion naming itself is one house to depend on, said on one line with both its parts (persona playtest,
+        // round 3, bug 4: "it depends on House Voss (+2); it depends on House Voss (+2)", the same words twice)
+        int bySwayOfMover = proposerHouseForSway != null && proposerHouseForSway.Id != houseId ? Math.Min(2, OrderSystem.Sway(w, h, proposerHouseForSway).lean) : 0;
+        int bySwayOfTarget = 0;
         if (targetHouse != null && targetHouse.Id != houseId)
         {
             int sway = OrderSystem.Sway(w, h, targetHouse).lean;
-            if (def.Interest is "commission" or "recognition" or "peace") Add(sway, "it depends on " + tn);
-            else if (def.Interest is "censure" or "embargo" or "breakup") Add(-sway, "it depends on " + tn);
+            bySwayOfTarget = def.Interest is "commission" or "recognition" or "peace" ? sway : def.Interest is "censure" or "embargo" or "breakup" ? -sway : 0;
         }
+        if (targetHouse != null && targetHouse.Id == proposerHouseForSway?.Id) Add(bySwayOfMover + bySwayOfTarget, "it depends on " + pn);
+        else { Add(bySwayOfMover, "it depends on " + pn); Add(bySwayOfTarget, "it depends on " + tn); }
         if (yourWay) Add(YourWay(w, m, def, h, out var yourWaySaid), yourWaySaid);   // a house that depends on yours (your client, your patron, your debtor, ...): the way you vote, on every division (docs/REPUBLIC.md stage 3)
         Add(FactionSystem.RemembersWhip(w, m, houseId, out var remembers), remembers);   // a bench the player voted against at the last count remembers it at this one: its leader too, so its members follow what it is for, in the forecast as at the count
         Add(VoteMarks.RoundLean(w, m, houseId, out var round), round);   // a house stood a round after your last motion was thrown out leans your way at the count of your next (the_motion_thrown_out)
@@ -1103,7 +1123,7 @@ public sealed partial class SenateSystem
         uint hash = 2166136261; foreach (var ch in "senate:" + w.Turn) hash = (hash ^ ch) * 16777619;
         if (hash % 3 != 0) return;
         var g = w.Galaxy;
-        foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && MayPropose(w, h.Id) && !Censured(w, h.Id) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id))
+        foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && MayPropose(w, h.Id) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id))
                  .OrderByDescending(h => h.SphereInfluence.GetValueOrDefault("senate")).ThenByDescending(h => _titles.RankOf(h.Title)).ThenBy(h => h.Id, StringComparer.Ordinal))
         {
             var head = Economy.HeadOf(w, h); if (head == null) continue;
@@ -1269,6 +1289,7 @@ public sealed partial class SenateSystem
         int n = w.Counter("motions_proposed") + 1; w.WorldCounters["motions_proposed"] = n;
         w.WorldCounters[$"motion_cd:{proposerHouseId}:{kind}:{(lawId.Length > 0 ? lawId + ":" + lawOption : officeId.Length > 0 ? targetId + ":" + officeId : titleId.Length > 0 ? targetId + ":" + titleId : targetId)}"] = w.Turn + RepeatTurns;
         var m = new Motion { Id = $"motion_{n}", Kind = kind, ProposerHouseId = proposerHouseId, TargetId = targetId, OfficeId = officeId, LawId = lawId, LawOption = lawOption, TitleId = titleId, ProposedTurn = w.Turn };
+        if (Censured(w, proposerHouseId)) w.WorldCounters[CensuredMovedKey] = w.Counter(CensuredMovedKey) + 1;   // never: every road to the docket asks MayPropose (round 3); the soak counts it
         w.Motions.Add(m);
         w.Log($"Before the Senate: {Describe(w, m)} The vote is next session.");
         if (kind == "foreign_peace") SenatePeace.Moved(w, Nations, m);   // the house that moved the war is asked before the vote (docs/BEYOND.md)

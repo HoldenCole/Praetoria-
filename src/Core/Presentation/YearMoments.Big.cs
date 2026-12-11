@@ -31,7 +31,7 @@ public static partial class YearMoments
         OwnKnives(w, head, year, list);
         FriendsLost(w, head, year, list);
         Counts(w, head, house, year, list);
-        Verdicts(w, head, house, year, list);
+        Verdicts(w, content, head, house, year, list);
         WarsEnded(w, head, house, year, list);
     }
 
@@ -226,7 +226,7 @@ public static partial class YearMoments
         other == null ? "" : string.Join(" ", new[] { MomentWords.Praetor(w, other), MomentWords.Thread(w, other, head, courtBefore: year) }.Where(x => x.Length > 0));
 
     /// <summary>A charge against one of the house heard (proved or let go) or lapsed; a suit ruled or settled; a charge the house brought proved.</summary>
-    private static void Verdicts(World w, Character head, House house, int year, List<Moment> list)
+    private static void Verdicts(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
         foreach (var c in w.Indictments.Where(c => c.HouseId == house.Id
             && ((c.Outcome is LadderSystem.Proved or LadderSystem.LetGo && c.HeardTurn == year) || (c.Outcome == LadderSystem.Lapsed && c.Turn == year - 1))).OrderBy(c => c.Id, StringComparer.Ordinal))
@@ -239,7 +239,9 @@ public static partial class YearMoments
             string by = accuser?.Name ?? "another house", name = you ? "you" : who.Name, tie = Tie(w, head, who), judged = judge != null ? judge.Name + ", praetor," : "The praetor";
             string named = you ? "you" : tie.StartsWith("your ", StringComparison.Ordinal) ? tie : who.Name;
             string title = proved ? (you ? "You are convicted" : $"{Cap(named)} is convicted") : lapsed ? "The charge lapses" : you ? "The court lets you go" : $"The court lets {who.Name} go";
-            string text = proved ? $"{judged} found the charge {by} brought against {name} proved. {(you ? "You" : who.Name)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}, and the house was fined."
+            // what it was for, what was lost with it and what was paid, and how the trial stood (the persona loop, round 3: proper verdict cards)
+            var paidFine = w.Judgments.LastOrDefault(j => j.Turn == year && j.Kind == "charge" && j.WinnerId == c.AccuserId && j.LoserId == house.Id);
+            string text = proved ? $"{judged} found the charge {by} brought against {name} proved. {(you ? "You" : who.Name)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}{(c.Lost.Length > 0 ? $", and {(you ? "lose" : "loses")} {c.Lost}" : "")}. {(paidFine != null ? $"The house paid {by} {LadderSystem.PaidOf(paidFine.Sum, paidFine.Owed)}" : "The house was fined")}, and loses {LadderSystem.ConvictLegitimacy} legitimacy.{Commands(w, c, who, you)}"
                 : lapsed ? (w.NewsNow().FirstOrDefault(n => n.Text.StartsWith($"The charge against {who.Name} has lapsed", StringComparison.Ordinal)) is { } told
                     ? $"The charge {by} brought against {name} will not be heard: {told.Text[(told.Text.IndexOf(": ", StringComparison.Ordinal) + 2)..]}"
                     : $"The charge {by} brought against {name} has lapsed and will not be heard.")
@@ -252,7 +254,7 @@ public static partial class YearMoments
                 // the house's alert says a verdict about the one charged; a lapse is said without them
                 lapsed ? "" : who.Id, YearInBrief.Senate, proved ? "warn" : lapsed ? "info" : "good",
                 proved ? $"The charge {by} brought against {who.Name} was proved." : lapsed ? $"The charge {by} brought against {who.Name} lapsed." : $"{who.Name} was let go: the charge {by} brought was not proved.", "senate:ladder")
-                { Why = Threaded(w, accuserHead, head, year) });
+                { Why = lapsed ? Threaded(w, accuserHead, head, year) : TrialWhy(w, content, c, who, you ? "you" : who.Name, false), CloseFrom = lapsed ? "" : proved ? MomentWords.KinConvicted : MomentWords.KinLetGo });
         }
         foreach (var j in w.Judgments.Where(j => j.Turn == year && (j.WinnerId == house.Id || j.LoserId == house.Id)).Select((j, i) => (j, i)))
         {
@@ -268,13 +270,28 @@ public static partial class YearMoments
                 { Why = Threaded(w, otherHead, head, year) });
             }
         }
-        Prosecutions(w, head, house, year, list);
+        Prosecutions(w, content, head, house, year, list);
     }
+
+    /// <summary>What a charge was for and how its trial stood when heard, as the verdict's card says it first (the persona loop, round 3: the
+    /// card's words were the two houses' history, and nothing of what was charged): "Drusus Harrow bought votes to be made praetor in year 14,
+    /// and your house charged him with it. It was heard at 38 in 100, the prosecution pleading with law and oratory 4 against the defence's 6."</summary>
+    public static string TrialWhy(World w, ContentDatabase content, Indictment c, Character who, string named, bool ours)
+    {
+        var d = LadderSystem.DeedOf(w, c); string by = ours ? "your house" : w.House(c.AccuserId)?.Name ?? "another house";
+        string what = d != null ? $"{Cap(named)} {LadderSystem.DeedSays(w, content.Offices, d)}, and {by} charged {(named == "you" ? "you" : Pronoun.Him(who))} with it." : "";   // the past tense is the same said of "you"
+        string stood = c.HeardAt > 0 || c.HeardProsecution > 0 || c.HeardDefence > 0
+            ? $" It was heard at {SchemeSystem.In100(c.HeardAt)}, the prosecution pleading with law and oratory {c.HeardProsecution} against the defence's {c.HeardDefence}." : "";
+        return (what + stood).Trim();
+    }
+    /// <summary>One convicted while in command must lay it down: said on the verdict's card, with the year.</summary>
+    private static string Commands(World w, Indictment c, Character who, bool you) =>
+        c.Sentence == ChargeSystem.LayDown && c.AnswerBy > 0 ? $" {(you ? "You command, and must" : $"{who.Name} commands, and must")} lay the command down by the end of year {c.AnswerBy}, or take up arms against the Senate." : "";
 
     /// <summary>A charge the house brought, heard at the end of the year (or proved in the absence of one who fled): the verdict with the faces
     /// of the accused and of the praetor who heard it. A card when the accused is the head of a house or sits as a magistrate; otherwise a line
     /// of the year in brief (round 2, E-05).</summary>
-    private static void Prosecutions(World w, Character head, House house, int year, List<Moment> list)
+    private static void Prosecutions(World w, ContentDatabase content, Character head, House house, int year, List<Moment> list)
     {
         foreach (var c in w.Indictments.Where(c => c.AccuserId == house.Id && c.HouseId != house.Id && c.HeardTurn == year
             && c.Outcome is LadderSystem.Proved or LadderSystem.LetGo or ChargeSystem.Exiled).OrderBy(c => c.Id, StringComparer.Ordinal))
@@ -288,15 +305,15 @@ public static partial class YearMoments
             string title = fled ? $"{who.Name} flees the Reach" : proved ? $"{who.Name} is convicted" : "Your charge fails";
             string fine = paid != null ? $" {of} paid your house {LadderSystem.PaidOf(paid.Sum, paid.Owed)}." : "";
             string text = fled ? $"{who.Name} of {of} fled the Reach rather than face the court, and {judged.TrimEnd(',')} found the charge your house brought proved in {Pronoun.His(who)} absence.{fine}"
-                : proved ? $"{judged} found proved the charge your house brought against {who.Name} of {of}. {Pronoun.HeCap(who)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}.{fine}"
-                : $"{judged} let {who.Name} of {of} go: the charge your house brought was not proved.";
+                : proved ? $"{judged} found proved the charge your house brought against {who.Name} of {of}. {Pronoun.HeCap(who)} may not stand for office for {Counted.Years(LadderSystem.BarYears)}{(c.Lost.Length > 0 ? $", and {Pronoun.Verb(who, "lose", "loses")} {c.Lost}" : "")}, and {of} loses {LadderSystem.ConvictLegitimacy} legitimacy.{fine}{Commands(w, c, who, false)}"
+                : $"{judged} let {who.Name} of {of} go: the charge your house brought was not proved. Your house loses 1 legitimacy for bringing it, and the head of {of} thinks {LadderSystem.LetGoRegard} the worse of you.";
             var around = new List<MomentFace>();
             if (judge is { Alive: true }) around.Add(new MomentFace(judge.Id, "praetor"));
             around.Add(new MomentFace(head.Id, "you brought the charge"));
             list.Add(new Moment(Verdict, "prosecuted:" + c.Id, great ? TheGreatTried : Prosecuted, "The verdict", title, text, proved ? "Raise a glass" : "Bear it", "scales",
                 new[] { new MomentFace(who.Id, Join("of " + of, fled ? "fled" : proved ? "convicted" : "let go")) }, around, c.HouseId, who.Id, YearInBrief.Courts, proved ? "good" : "warn",
                 fled ? $"{who.Name} fled the Reach: the charge your house brought is proved in {Pronoun.His(who)} absence." : proved ? $"{judged} found proved the charge your house brought against {who.Name}." : $"{who.Name} was let go: the charge your house brought was not proved.", "senate:ladder")
-                { Why = Threaded(w, who, head, year) });
+                { Why = fled ? Threaded(w, who, head, year) : TrialWhy(w, content, c, who, who.Name, true), CloseFrom = fled || proved ? MomentWords.ConvictionWon : MomentWords.ConvictionLost });
         }
     }
 

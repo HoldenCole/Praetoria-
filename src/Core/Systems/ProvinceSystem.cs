@@ -214,6 +214,7 @@ public static class ProvinceSystem
         {
             if (cast == 0 || World.Outsider(houseId) || w.House(houseId) is not { } under) continue;
             if (houseId == mine && !playerCast) continue;   // the player left the vote alone and the house was counted by its lean: no vote of theirs to note, as the patron notes none (SenateSystem.Resolve)
+            if (m.TargetId == houseId && cast < 0) continue;   // a house that votes against a motion aimed at itself defends itself, and defies nobody (persona playtest, round 3: −15 and a step toward losing the province for voting against its own censure)
             foreach (var over in Overs(w, houseId).ToList())
             {
                 int want = Wish(m, over, interest, aimedAtHouse); if (want == 0) continue;

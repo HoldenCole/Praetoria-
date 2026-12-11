@@ -43,8 +43,8 @@ public static class RegardDeeds
         "{By} named a racing yacht after {to}, and saw to it that it lost. “It runs true to its name,” {he} said at the finish.",
         "{By} had {to's} portrait in the Senate's gallery moved to a corridor by the kitchens. “The light is better there,” {he} said.",
     };
-    /// <summary>A slight is not drawn again between the same two people within this many years, nor twice against one person in a year,
-    /// while the pool allows (the persona loop, round 3: "his slights repeat word for word ... 'sent your letter back unopened' in X, XI, XII").</summary>
+    /// <summary>A slight is not drawn again between the same two people within this many years, nor twice against one person within
+    /// <see cref="FreshYears"/>, while the pool allows (the persona loop, round 3: "his slights repeat word for word ... 'sent your letter back unopened' in X, XI, XII").</summary>
     public const int SlightRestYears = 10;
     private const string SaidKey = "slight_said:", AtKey = "slight_at:";
 
@@ -102,7 +102,7 @@ public static class RegardDeeds
     {
         // and the slights long rested, or of a year gone, are let go
         foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(SaidKey, StringComparison.Ordinal) && w.Turn - w.WorldCounters[k] >= SlightRestYears
-                     || k.StartsWith(AtKey, StringComparison.Ordinal) && w.WorldCounters[k] < w.Turn).ToList())
+                     || k.StartsWith(AtKey, StringComparison.Ordinal) && w.Turn - w.WorldCounters[k] >= FreshYears).ToList())
             w.WorldCounters.Remove(key);
         foreach (var key in w.WorldCounters.Keys.Where(k => k.StartsWith(VisitedKey, StringComparison.Ordinal)).ToList())
         {
@@ -111,29 +111,47 @@ public static class RegardDeeds
         }
     }
 
-    /// <summary>The slight <paramref name="by"/> deals <paramref name="to"/> this year, in a sentence: one of <see cref="Slights"/>, drawn
-    /// by a hash and never the same as the last between the two.</summary>
+    /// <summary>The slight <paramref name="by"/> deals <paramref name="to"/> this year, in a sentence: one of <see cref="Slights"/> that
+    /// could be true of the two, drawn by a hash and never the same as the last between the two.</summary>
     public static string Slight(World w, Character by, Character to) => SlightTold(w, by, to).Deed;
 
-    /// <summary>The slight, as it is kept (with "you" for the player) and as the chronicle writes it (in the third person). One the two have
-    /// not had between them in <see cref="SlightRestYears"/> years, nor dealt anyone against the one slighted this year, while the pool has
-    /// one; a slight that touches the player's house is remembered for it.</summary>
+    /// <summary>The slight, as it is kept (with "you" for the player) and as the chronicle writes it (in the third person). Only one that
+    /// could be true of the two (<see cref="Fits"/>; the persona loop, round 3: "laughed aloud at your speech" every year with no speech made,
+    /// "word of your debts" with a full treasury); of those, one the two have not had between them in <see cref="SlightRestYears"/> years,
+    /// nor dealt anyone against the one slighted in the last <see cref="FreshYears"/> years (a client repeating word for word the joke a war
+    /// was declared over), while the pool has one; a slight that touches the player's house is remembered for it.</summary>
     public static (string Deed, string Record) SlightTold(World w, Character by, Character to)
     {
         int told = w.Counter(ToldKey); w.WorldCounters[ToldKey] = told + 1;
         uint h = 2166136261; foreach (char ch in by.Id + ">" + to.Id + ":" + w.Turn + ":" + told) h = (h ^ ch) * 16777619;
         bool ours = Ours(w, by, to);
-        var fresh = Enumerable.Range(0, Slights.Length).ToList();
+        var fresh = Enumerable.Range(0, Slights.Length).Where(i => Fits(w, i, by, to)).ToList();
         if (ours)
         {
             bool Rested(int i) => !w.WorldCounters.TryGetValue(SaidKey + by.Id + ">" + to.Id + ":" + i, out int y) || w.Turn - y >= SlightRestYears;
-            bool NotThisYear(int i) => !(w.WorldCounters.TryGetValue(AtKey + to.Id + ":" + i, out int y) && y == w.Turn);
-            var both = fresh.Where(i => Rested(i) && NotThisYear(i)).ToList(); var rested = fresh.Where(Rested).ToList();
+            bool NotLately(int i) => !(w.WorldCounters.TryGetValue(AtKey + to.Id + ":" + i, out int y) && w.Turn - y < FreshYears);
+            var both = fresh.Where(i => Rested(i) && NotLately(i)).ToList(); var rested = fresh.Where(Rested).ToList();
             fresh = both.Count > 0 ? both : rested.Count > 0 ? rested : fresh;
         }
         int pick = fresh[(int)(h % (uint)fresh.Count)];
         if (ours) { w.WorldCounters[SaidKey + by.Id + ">" + to.Id + ":" + pick] = w.Turn; w.WorldCounters[AtKey + to.Id + ":" + pick] = w.Turn; }
         return (Fill(w, Slights[pick], by, to), Fill(w, Slights[pick], by, to, third: true));
+    }
+    /// <summary>The years a slight dealt to someone is not dealt to them again, by anybody, while another fits (round 3).</summary>
+    public const int FreshYears = 3;
+    /// <summary>The year a person last spoke in the Senate, plus one; 0 for never (Speeches.Give).</summary>
+    public static string SpokeKey(string characterId) => "spoke_last:" + characterId;
+    /// <summary>Whether a slight could be true of the two (round 3): one about a speech, or about being talked over in the chamber, only of one
+    /// who has spoken there in the last two years; about debts only of a house that owes; about bought seats only of a house on the record
+    /// for buying votes. The rest could be of anybody.</summary>
+    public static bool Fits(World w, int slight, Character by, Character to)
+    {
+        string t = Slights[slight]; var house = w.House(to.HouseId);
+        if (t.Contains("speech", StringComparison.Ordinal) || t.Contains("in the chamber", StringComparison.Ordinal))
+            return w.Counter(SpokeKey(to.Id)) > 0 && w.Turn + 1 - w.Counter(SpokeKey(to.Id)) <= 2;
+        if (t.Contains("debts", StringComparison.Ordinal)) return house != null && (house.Debt > 0 || house.Treasury.Credits < 0 || w.HouseLoans.Any(l => l.BorrowerId == house.Id && l.Owed > 0));
+        if (t.Contains("bought its seats", StringComparison.Ordinal)) return w.OfficeRecord.Any(d => d.HouseId == to.HouseId && d.What == LadderSystem.BoughtElection);
+        return true;
     }
 
     /// <summary>A visit in a sentence: "Vera Serval paid you a visit.", or amends made where the one visited thought ill of the visitor.</summary>

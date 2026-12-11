@@ -171,6 +171,10 @@ public sealed record MotionCard(string Id, string KindId, string KindName, strin
   public string DeclaredSays { get; init; } = "";
   /// <summary>The houses within one of turning, and their seats (C-02): "Within one of turning: House A, House B (41 seats)." An open motion only.</summary>
   public string Waverers { get; init; } = "";
+  /// <summary>The whips you laid on it that may not hold at the count, said before it (round 3), or "". An open motion only.</summary>
+  public string SoftWhips { get; init; } = "";
+  /// <summary>What it would take from your house if it carries, an office or a consul's chair, said in red (round 3), or "".</summary>
+  public string TakesOffice { get; init; } = "";
   /// <summary>The way your whips lean a house on it (C-23): your declared vote, or against a motion aimed at your house, or the way your house
   /// is counted if you say nothing; never the motion's own side.</summary>
   public int WhipSide { get; init; } = 1;
@@ -843,10 +847,14 @@ public static class CourtProjection
             var h = w.House(kv.Key); string mark = m.Marks.GetValueOrDefault(kv.Key) ?? ""; bool me = kv.Key == mine;
             int vote = m.Votes.GetValueOrDefault(kv.Key);
             // a house fallen since the count is no longer in the world: named from its id, never the bare id (round 3: "kessler")
-            string name = h?.Name ?? (kv.Key.Length > 0 ? "House " + char.ToUpperInvariant(kv.Key[0]) + kv.Key[1..].Replace('_', ' ') : kv.Key);
+            string name = h?.Name ?? GoneName(kv.Key);
             return new RollLine(kv.Key, name, h?.AccentColor ?? "#888", kv.Value, vote, mark, mark == SenateSystem.MarkWhipped && vote == 0 ? "moved by your whip to stand aside" : MarkSays(mark, me), FactionSystem.Of(w, kv.Key)?.Name, me);
         }).ToList();
     }
+    /// <summary>A house that has fallen since the roll was called, named as a house from its id: "House Kessler", not "kessler" (persona
+    /// playtest, round 3: a raw lowercase id in the roll call).</summary>
+    public static string GoneName(string houseId) =>
+        "House " + string.Join(" ", houseId.Split('_', '-', ' ').Where(p => p.Length > 0).Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
     /// <summary>A roll call's mark in words, said of the house to the player (or of the player's own house).</summary>
     public static string MarkSays(string mark, bool mine = false) => mark switch
     {
@@ -882,7 +890,7 @@ public static class CourtProjection
                 m.Open ? new VetoCommand(p.Id, m.Id, senate.Offices, senate).Refusal(ctx) : "decided", m.Vetoed, m.Vetoed ? w.House(m.VetoedBy)?.Name ?? m.VetoedBy : null)
                 { Swing = m.Swing, Default = dv.Stance, DefaultBy = dv.By, Close = m.Open && senate.IsClose(w, m, house.Id), Narrow = m.Open && SenateSystem.Narrow(f, a), Decides = m.Open && senate.Decides(w, m, house.Id),
                   Year = m.Open ? m.ProposedTurn : m.ResolvedTurn, Roll = m.Open ? Array.Empty<RollLine>() : RollOf(w, m, house.Id),
-                  DeclaredSays = SenateSystem.DeclaredSays(m, house.Id), Waverers = m.Open ? senate.WaverersSays(w, m) : "", WhipSide = Side(m), Withdrawn = m.Withdrawn };
+                  DeclaredSays = SenateSystem.DeclaredSays(m, house.Id), Waverers = m.Open ? senate.WaverersSays(w, m) : "", SoftWhips = m.Open ? senate.SoftWhipsSays(w, m, house.Id) : "", TakesOffice = senate.TakesOfficeSays(w, m, house.Id), WhipSide = Side(m), Withdrawn = m.Withdrawn };
         }
         var docket = SenateSystem.Docket(w).Select(Card).ToList();
         var history = w.Motions.Where(m => m.Resolved).OrderByDescending(m => m.ResolvedTurn).ThenBy(m => m.Id, StringComparer.Ordinal).Take(8).Select(Card).ToList();
@@ -951,7 +959,7 @@ public static class CourtProjection
                 }).OrderByDescending(x => x.Item6).ToList(),
                 w.HasFlag(ElectionSystem.StandFlag(house.Id)), new StandForConsulCommand(p.Id, senate.Offices).Refusal(ctx), ElectionSystem.IsConsul(w, senate.Offices, house.Id), ElectionSystem.MayVeto(w, senate.Offices, house.Id));
         }
-        return new SenateCard(docket, history, proposals, senate.Weight(w, house.Id), total, senate.MayPropose(w, house.Id), SenateSystem.Embargoed(w, house.Id), Math.Max(0, w.Counter("embargo:" + house.Id) - w.Turn), offices,
+        return new SenateCard(docket, history, proposals, senate.Weight(w, house.Id), total, senate.HasVoice(w, house.Id), SenateSystem.Embargoed(w, house.Id), Math.Max(0, w.Counter("embargo:" + house.Id) - w.Turn), offices,
             factions, new FoundFactionCommand(p.Id).Refusal(ctx), new LeaveFactionCommand(p.Id).Refusal(ctx), FoundFactionCommand.Followers(w, house.Id).Count, election,
             ChargeSystem.HeadAbroadSays(w, house, p.Id), ProposeMotionCommand.Barred(w, house, senate));
     }

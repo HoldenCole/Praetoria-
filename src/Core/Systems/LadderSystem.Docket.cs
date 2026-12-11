@@ -417,7 +417,8 @@ public static partial class LadderSystem
     {
         var d = DeedOf(w, c); var judge = JudgeOf(w, c); int ours = DefenceOf(w, pleader); if (d == null || judge == null) return $"law and oratory {ours}";
         string why = Verdict(w, d, c.AccuserId, judge, ours).why;
-        return $"law and oratory {ours}: " + (why.StartsWith("upright", StringComparison.Ordinal) ? "the praetor is upright and will go by the record, and pleading will not move it"
+        int theirs = ProsecutionAt(w, c), with = ChargeChance(w, d, c.AccuserId, judge, ours + c.DefenceHired + c.DefenceWitnesses, ProsecutionEdge(c)), none = ChargeChance(w, d, c.AccuserId, judge, c.DefenceHired + c.DefenceWitnesses, ProsecutionEdge(c));
+        return $"law and oratory {ours}: " + (why == UprightWhy ? $"the praetor is upright and goes by the record, which weighs, and by the pleading: against the prosecution's {theirs}, about {with} in a hundred that it is found proved ({none} with nobody to answer)"
             : why.StartsWith("bought", StringComparison.Ordinal) ? "the praetor has been bought, and pleading will not move it"
             : why.StartsWith("a friend", StringComparison.Ordinal) ? "the praetor is a friend of your house and will let them go, whoever pleads"
             : why.StartsWith("known", StringComparison.Ordinal) ? $"the praetor is for sale and will find for {RicherHouse(w.House(c.AccuserId), w.House(c.HouseId))}; it would take {AdvocateHolds} to keep the verdict from being sold"

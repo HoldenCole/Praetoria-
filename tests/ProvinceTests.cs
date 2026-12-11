@@ -458,6 +458,20 @@ public class ProvinceTests
     }
 
     [Fact]
+    public void A_house_that_votes_against_a_motion_aimed_at_itself_defies_nobody()
+    {
+        // the persona playtest, round 3: voting against a censure of the player's own house was charged as voting against its province lord
+        var (w, _, house, _, _) = Start(); w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false; string me = house.Id;
+        var world = w.Holdings.Values.Where(h => h.IsPlanet && !World.Outsider(h.OwnerId) && h.OwnerId != me && ProvinceSystem.HolderOf(h, 1) != me && ProvinceSystem.HolderOf(h, 1) != h.OwnerId).OrderBy(h => h.Id, StringComparer.Ordinal).First();
+        var over = w.House(world.OwnerId)!; var under = w.House(ProvinceSystem.HolderOf(world, 1))!; string key = ProvinceSystem.DefiedKey(over.Id, under.Id);
+        var censure = new Motion { Id = "self1", Kind = "censure", ProposerHouseId = over.Id, TargetId = under.Id }; censure.Votes[under.Id] = -1;
+        ProvinceSystem.NoteVotes(w, Cat, censure, "censure", true, me, SenateSystem.ObligeRegard, SenateSystem.DefyRegard); Assert.Equal(0, w.Counter(key));
+        // the same vote on another house's censure the lord moved is counted, as before
+        var other = new Motion { Id = "self2", Kind = "k", ProposerHouseId = over.Id, TargetId = "" }; other.Votes[under.Id] = -1;
+        ProvinceSystem.NoteVotes(w, Cat, other, "", false, me, SenateSystem.ObligeRegard, SenateSystem.DefyRegard); Assert.Equal(1, w.Counter(key));
+    }
+
+    [Fact]
     public void RivalsVotesAreCountedToo_AndRivalsForgiveDuesToWinAHouseOver()
     {
         var (w, tc, house, _, _) = Start(); var rules = Cat.Provinces; w.Wars.Clear(); foreach (var n in w.Nations) n.AtWar = false; string me = house.Id;

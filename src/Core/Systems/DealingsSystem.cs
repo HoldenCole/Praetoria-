@@ -449,6 +449,16 @@ public sealed class DealingsSystem
             w.Tell("info", $"The motion of {mover.Name} was struck before the count, so the favour you owe it was not called in. It waits for the next motion {mover.Name} moves.", "houses", mover.Id);
     }
 
+    /// <summary>The other house's half of a vote for a vote, while it is still to come: its word on a motion of yours not yet counted
+    /// (persona playtest, round 3: "the bargain is done both ways" said before the other house's vote, a year off, was cast). Null when
+    /// nothing of it waits.</summary>
+    private static string? TheirHalf(World w, House to, House by)
+    {
+        var q = w.VotePledges.FirstOrDefault(x => x.ByHouseId == to.Id && x.ToHouseId == by.Id && w.Motions.Any(mm => mm.Id == x.MotionId && mm.Open));
+        var mo = q == null ? null : w.Motions.First(mm => mm.Id == q.MotionId);
+        return mo == null ? null : $"its own half, its word on your motion, is kept or broken at that motion's count at the end of {(mo.ProposedTurn + 1 <= w.Turn ? "this year" : $"year {mo.ProposedTurn + 1}")}";
+    }
+
     /// <summary>A motion is counted (called by the Senate when it is). Every vote pledged on it was kept or broken; and a
     /// house that voted against the motion of one that had threatened it has defied it. <paramref name="playerCast"/>: the player
     /// declared their house's vote before the count; a house left alone and counted by its lean has cast no vote of the player's,
@@ -471,7 +481,7 @@ public sealed class DealingsSystem
             {
                 // a vote bought was paid for, and a word given in a bargain was the price of the vote that house owes already: nothing more is owed for either
                 Regard(w, to, by, PledgeKeptRegard, RegardBook.Pledge); if (!p.Paid && !p.Bargain) WealthSystem.OweFor(w, to.Id, by.Id); Remember(w, PledgeKeptKind, by.Id, to.Id);
-                if (by.Id == mine && p.Bargain) { w.Tell("good", $"You voted as you gave {to.Name} your word you would. Its head thinks {Signed(PledgeKeptRegard)} of you, and {(WealthSystem.FavourOwed(w, to.Id, by.Id) ? "the vote it owes your house for it stands" : "the bargain is done both ways")}.", "houses", to.Id); w.Log($"{by.Name} gave {to.Name} its word on a vote, and kept it."); }
+                if (by.Id == mine && p.Bargain) { w.Tell("good", $"You voted as you gave {to.Name} your word you would. Its head thinks {Signed(PledgeKeptRegard)} of you, and {(WealthSystem.FavourOwed(w, to.Id, by.Id) ? "the vote it owes your house for it stands" : TheirHalf(w, to, by) is { } half ? half : "the bargain is done both ways")}.", "houses", to.Id); w.Log($"{by.Name} gave {to.Name} its word on a vote, and kept it."); }
                 else if (by.Id == mine && p.Paid) { w.Tell("good", $"You voted for the motion of {to.Name}, as it had bought your vote. Its head thinks {Signed(PledgeKeptRegard)} of you, and the bargain is done.", "houses", to.Id); w.Log($"{by.Name} gave {to.Name} the vote it had bought."); }
                 else if (by.Id == mine) { w.Tell("good", $"You voted as you gave {to.Name} your word you would. Its head thinks {Signed(PledgeKeptRegard)} of you, and it owes your house a favour.", "houses", to.Id); w.Log($"{by.Name} gave {to.Name} its word on a vote, and kept it."); }
             }

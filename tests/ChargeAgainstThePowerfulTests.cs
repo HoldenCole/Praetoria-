@@ -573,6 +573,7 @@ public class ChargeAgainstThePowerfulTests
         Legion(w, them, head);
         Assert.True(Do(tc, ctx, new ProsecutionCommand(me.Id, ProsecutionCommand.Prosecute, d.Id, Offices)));
         var c = Assert.Single(w.Indictments); Assert.Equal(mine.Id, c.AccuserId);
+        c.ProsecutionHired = 10;   // before an upright praetor a prosecution that out-pleads the defence by four or more is sure (round 3: the upright weigh the pleading)
         Year(tc, w);
         Assert.Equal(LadderSystem.Proved, c.Outcome); Assert.Equal(ChargeSystem.LayDown, c.Sentence);
         string says = ChargeSystem.ConvictedSays(w, c, head);
@@ -580,6 +581,10 @@ public class ChargeAgainstThePowerfulTests
             + $"Left alone, the court's officers take it and {them.Name} loses {ChargeSystem.TakenLegitimacy} legitimacy.", says);
         Assert.Contains(w.News, n => n.Text == says);                                                                                  // the house that brought it is told whose command it is
         Assert.DoesNotContain(w.News, n => n.Text.Contains("the house crosses") || n.Text.Contains("the house loses"));
+        // and how it was answered, the year it is (the persona loop, round 3: nothing was ever said of which was chosen)
+        for (int i = 0; i < 3 && c.Sentence == ChargeSystem.LayDown; i++) Year(tc, w);
+        Assert.NotEqual(ChargeSystem.LayDown, c.Sentence);
+        Assert.Contains(w.News, n => n.Text.EndsWith("your charge is answered.", StringComparison.Ordinal) || n.Text.Contains("has taken up arms against the Senate rather than lay the command down"));
     }
 
     [Fact]

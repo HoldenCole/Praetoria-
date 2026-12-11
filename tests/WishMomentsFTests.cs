@@ -229,7 +229,7 @@ public class WishMomentsFTests
         var moments = YearMoments.For(w, Content).Where(x => x.Kind == YearMoments.Verdict).ToList();
         var proved = Assert.Single(moments, x => x.Lead[0].Id == me.Id);
         Assert.Equal("You are convicted", proved.Title); Assert.Equal(YearMoments.HeadConvicted, proved.Weight); Assert.True(proved.Bad); Assert.Equal("court", proved.Scene);
-        Assert.Equal($"{judge.Name}, praetor, found the charge {foe.Name} brought against you proved. You may not stand for office for 5 years, and the house was fined.", proved.Text);
+        Assert.Equal($"{judge.Name}, praetor, found the charge {foe.Name} brought against you proved. You may not stand for office for 5 years. The house was fined, and loses {LadderSystem.ConvictLegitimacy} legitimacy.", proved.Text);   // round 3: what it cost, said
         Assert.Contains(proved.Around, f => f.Id == judge.Id && f.Says == "praetor");
         Assert.Contains(proved.Around, f => f.Id == foeHead.Id && f.Says == "brought the charge");
         var letGo = Assert.Single(moments, x => x.Lead[0].Id == "corvin_castellan");

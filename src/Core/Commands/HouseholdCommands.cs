@@ -417,7 +417,7 @@ public sealed class ProsecutionCommand : ICommand
 /// <see cref="Counter"/>: bring a counter-suit on the same matter, which doubles what turns on it (docs/LADDER.md, "The docket").</summary>
 public sealed class SuitCommand : ICommand
 {
-    public const string Settle = "settle", Plead = "plead", Counter = "counter";
+    public const string Settle = "settle", Plead = "plead", Counter = "counter", Hire = LadderSystem.Hire, Witnesses = LadderSystem.Witnesses;
     private static readonly Dictionary<string, int> Cost = new() { [Pool.Influence] = LadderSystem.PleadInfluence };
     private readonly string _what, _suitId, _advocateId;
     public SuitCommand(string actorId, string what, string suitId, string advocateId = "") { ActorId = actorId; _what = what; _suitId = suitId; _advocateId = advocateId; }
@@ -433,6 +433,8 @@ public sealed class SuitCommand : ICommand
         {
             Settle => $"come to terms with {other} in the suit over {over}",
             Counter => $"counter-sue {other} over {over}",
+            Hire => $"hire an advocate for the suit with {other} over {over}",
+            Witnesses => $"gather witnesses for the suit with {other} over {over}",
             _ => _advocateId == ActorId || _advocateId.Length == 0 ? $"plead the suit with {other} over {over} yourself" : $"send {w.Char(_advocateId)?.Name ?? "one of the house"} to plead the suit with {other} over {over}",
         };
     }
@@ -441,6 +443,7 @@ public sealed class SuitCommand : ICommand
         var w = ctx.World; var head = w.Char(ActorId); var b = w.OfficeWork.FirstOrDefault(x => x.Id == _suitId);
         if (_what == Settle) return LadderSystem.SettleRefusal(w, head, b);
         if (_what == Counter) return LadderSystem.CounterRefusal(w, head, b);
+        if (_what is Hire or Witnesses) return LadderSystem.SuitActRefusal(w, head, b, _what, ctx.PoolsOf(ActorId));
         if (_what != Plead) return "no such thing";
         return LadderSystem.PleadRefusal(w, head, b, w.Char(_advocateId)) ?? (ctx.PoolsOf(ActorId).Short(Cost));
     }
@@ -450,6 +453,7 @@ public sealed class SuitCommand : ICommand
         var w = ctx.World; var head = w.Char(ActorId)!; var b = w.OfficeWork.First(x => x.Id == _suitId);
         if (_what == Settle) { LadderSystem.SettleOut(w, head, b); return; }
         if (_what == Counter) { LadderSystem.Counter(w, head, b); return; }
+        if (_what is Hire or Witnesses) { LadderSystem.SuitAct(w, head, b, _what, ctx.PoolsOf(ActorId)); return; }
         ctx.PoolsOf(ActorId).Spend(Cost); LadderSystem.SendPleader(w, head, b, w.Char(_advocateId)!);
     }
 }

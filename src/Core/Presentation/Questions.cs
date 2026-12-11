@@ -222,7 +222,7 @@ public static class Questions
                 Cast = Roles(("schemer", owner.Id)), Go = "person:" + owner.Id, GoSays = "See " + owner.Name,
                 Answers = new[]
                 {
-                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy) },
+                    new QuestionAnswer("expose", $"Lay it before the Senate, witness and all, and let {oh.Name} answer", expose, expose.Refusal(ctx), new[] { PoolCost(w, me, Pool.Influence, SchemeSystem.ExposeInfluence), TheirLegitimacy(oh, -SchemeSystem.ExposeLegitimacy), Regard(w, owner, me, -SchemeSystem.TracedRegard / 2) },
                         $"{oh.Name} loses {SchemeSystem.ExposeLegitimacy} legitimacy, and the chamber leans a little away from its motions until the end of year {w.Turn + SchemeSystem.ExposeYears}. {owner.Name} thinks the worse of you for it."),
                     new QuestionAnswer("buy", "Pay the witness, say nothing, and let it end quietly", buy, buy.Refusal(ctx), new[] { Credits(house, -SchemeSystem.BuyCredits) },
                         $"Nothing is said, and it ends{(f.DeedId.Length > 0 ? ": what they dug up is struck from the record" : "")}. {owner.Name} sets no agents on your house until the end of year {w.Turn + SchemeSystem.BoughtYears}."),
@@ -893,7 +893,7 @@ public static class Questions
     {
         var past = w.Judgments.Where(j => j.Kind == "suit" && ((j.WinnerId == otherId && j.LoserId == mineId) || (j.WinnerId == mineId && j.LoserId == otherId))).OrderBy(j => j.Turn).ToList();
         if (past.Count == 0) return "";
-        var last = past[^1]; string went = last.WinnerId == mineId ? "your house won it" : "your house lost it";
+        var last = past[^1]; string went = LadderSystem.WentSays(w, last, mineId);
         return past.Count == 1 ? $" It is the second suit between your houses; the first, in year {last.Turn}, {went}."
             : $" It is the {Counted.Nth(past.Count + 1)} suit between your houses; the last, in year {last.Turn}, {went}.";
     }

@@ -275,6 +275,7 @@ public class R2RivalsETests
         var deed = Deed(w, head, LadderSystem.TookGift, LadderSystem.Praetor, others.First(h => h.Id != them.Id && h.Id != bench.Id).Id);
         them.Treasury.Credits = Math.Max(them.Treasury.Credits, 200); w.PoolsFor(me.Id).Influence = 5;
         var trial = LadderSystem.Indict(w, Offices, me, deed); Assert.Equal(w.Turn, trial.HearTurn);
+        trial.ProsecutionHired = 10;   // before an upright praetor a prosecution that out-pleads the defence by four or more is sure (round 3: the upright weigh the pleading)
         LadderSystem.HearDue(w, Offices); Assert.Equal(LadderSystem.Proved, trial.Outcome);
         w.Turn++;
         var m = Assert.Single(YearMoments.For(w, Content), x => x.Key == "prosecuted:" + trial.Id);

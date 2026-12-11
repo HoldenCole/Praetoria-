@@ -140,8 +140,10 @@ public sealed class ProgressionSystem
         if (ChargeSystem.HeadAbroadSays(w, h, actorId) is { } abroad) return abroad;   // a head in exile (docs/LADDER.md, "A charge against the powerful")
         if (!PolitySystem.InReach(w, h.Id)) return "a house that has left the Reach does not petition its Senate";
         if (PetitionOf(w, h.Id) is { } asked) return $"the house's petition is before the Senate already: it is voted at the end of {(asked.ProposedTurn < w.Turn ? "this" : "next")} year";
+        if (SenateSystem.CensureBars(w, h.Id) is { } censured) return censured;   // a censured house moves nothing, a petition for its rank with the rest (round 3)
         if (w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id)) return "the house has a motion before the Senate already: one at a time";
-        if (SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize) return $"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end";   // as the chamber says it (persona playtest, round 2, C-08)
+        // a petition for the house's own rank takes no place on the docket, as the consul's own motion takes none (round 3: "the docket is
+        // full" three years running while the petition's forecast slid): the chamber hears a house's rank apart from its business
         int wait = w.Counter(AskedKey(h.Id, next.Id)) - w.Turn;
         return wait > 0 ? $"the Senate has heard the house on this lately: it may ask again in {Counted.Years(wait)}" : null;
     }

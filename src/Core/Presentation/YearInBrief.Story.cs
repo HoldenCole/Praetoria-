@@ -81,19 +81,30 @@ public static partial class YearInBrief
     private static IEnumerable<string> Whips(World w, Motion m, string mine)
     {
         string prefix = mine + "→"; var turned = new List<string>(); var anyway = new List<string>(); var not = new List<string>(); var moved = new List<string>(); var aside = new List<string>();
+        var benchOnly = new List<(string leader, List<string> members, int seats)>();
         foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).OrderBy(x => x, StringComparer.Ordinal))
         {
             if (m.BoughtBy.GetValueOrDefault(t) == mine && !m.Lobby.ContainsKey(t)) continue;   // a purse, said below
             int pushed = Math.Sign(m.Lobby.GetValueOrDefault(t)), voted = Math.Sign(m.Votes.GetValueOrDefault(t)); string name = w.House(t)?.Name ?? t;
-            bool whipped = m.Marks.GetValueOrDefault(t) == SenateSystem.MarkWhipped;
             if (pushed == 0) continue;   // whipped both ways, to nothing: there is no whip to say
-            if (voted == pushed) (whipped || m.Marks.Count == 0 && !m.Seats.ContainsKey(t) ? turned : anyway).Add(name);
-            else if (voted == 0) (whipped ? moved : aside).Add(name);
+            var held = WhipHeld(m, t, pushed, voted);
+            // a whip on a bench's leader that did not turn the leader may still have turned its bench, which leans half its lobbying
+            // with it: said as such, not as a whip that failed (round 3: "Your whips on House Harker did not hold", on a count that
+            // matched the forecast with Harker's whip counted)
+            var bench = held == Held.Not && FactionSystem.Of(w, t) is { } f && f.LeaderHouseId == t
+                ? f.Members.Where(x => x != t && !m.Lobbied.Contains(prefix + x) && m.Marks.GetValueOrDefault(x) == SenateSystem.MarkWhipped).OrderBy(x => x, StringComparer.Ordinal).ToList() : new List<string>();
+            if (bench.Count > 0) { benchOnly.Add((name, bench.Select(x => w.House(x)?.Name ?? x).ToList(), bench.Sum(x => m.Seats.GetValueOrDefault(x)))); continue; }
+            if (held == Held.Turned) turned.Add(name);
+            else if (held == Held.Anyway) anyway.Add(name);
+            else if (held == Held.Aside) moved.Add(name);
+            else if (voted == 0) aside.Add(name);
             else not.Add(name);
         }
         static string It(List<string> l) => l.Count == 1 ? "it" : "them";
         static string Its(List<string> l) => l.Count == 1 ? "it" : "they";
         static string Whip(List<string> l) => l.Count == 1 ? "whip" : "whips";
+        foreach (var (leader, members, seats) in benchOnly)
+            yield return $"Your whip on {leader} did not turn it, but its bench followed the whip: {Join(members)} ({Praetoria.Core.Counted.Seats(seats)}) came your way.";
         if (turned.Count > 0) yield return $"Your {Whip(turned)} turned {Join(turned)}.";
         if (moved.Count > 0) yield return $"Your {Whip(moved)} moved {Join(moved)} to stand aside, though not to vote your way.";
         if (anyway.Count > 0) yield return $"{Join(anyway)} voted your way of {(anyway.Count == 1 ? "its" : "their")} own accord: the {(anyway.Count == 1 ? "whip was" : "whips were")} not needed.";
@@ -102,6 +113,21 @@ public static partial class YearInBrief
         var bought = m.BoughtBy.Where(kv => kv.Value == mine).Select(kv => w.House(kv.Key)?.Name ?? kv.Key).OrderBy(x => x, StringComparer.Ordinal).ToList();
         if (bought.Count > 0) yield return $"Your purse bought the {(bought.Count == 1 ? "vote" : "votes")} of {Join(bought)}.";
     }
+    /// <summary>How a whip did at the count.</summary>
+    public enum Held { Turned, Anyway, Aside, Not }
+    /// <summary>Whether a whip held, by the roll call (persona playtest, round 3: "did not hold" said of a whip that turned a house from
+    /// against to standing aside, and of a count that matched the forecast with the whip holding). The vote went the whip's way: it turned
+    /// the house (the roll marks it so: without the whip it would have voted otherwise) or the house came of its own accord. The vote fell
+    /// short of the whip's way but the roll marks it turned: the whip moved it as far as standing aside, and held. Anything else did not
+    /// hold: the house voted the other way, or stood aside where it would have stood aside anyway.</summary>
+    public static Held WhipHeld(Motion m, string houseId, int pushed, int voted)
+    {
+        bool marked = m.Marks.GetValueOrDefault(houseId) == SenateSystem.MarkWhipped;
+        if (pushed != 0 && voted == pushed) return marked || m.Marks.Count == 0 && !m.Seats.ContainsKey(houseId) ? Held.Turned : Held.Anyway;
+        if (pushed != 0 && marked && voted != -pushed) return Held.Aside;
+        return Held.Not;
+    }
+
     /// <summary>Who struck a motion with a veto: the consul by name and office ("Quintus Harker, Junior Consul"), or the house.</summary>
     private static string Vetoer(World w, ContentDatabase content, Motion m)
     {

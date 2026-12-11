@@ -36,8 +36,9 @@ public static partial class LadderSystem
         string title = $"Bring the charge against {who?.Name ?? "them"}?";
         string when = powerful ? "at the end of next year" : "at the end of this year";
         string text = $"{ProsecuteInfluence} influence. {theirs?.Name ?? "Their house"} will think {Counted.Figure(-ProvedRegard)} of you if it is proved, {Counted.Figure(-LetGoRegard)} if not. "
-            + (judge != null ? $"The trial is before {judge.Name}, praetor, who is {Verdict(w, d, accuserId, judge).why}, {when}." : $"The trial is {when}.")
-            + " Until then you may lean on the judge, hire an advocate, or gather witnesses, and the accused's house may do the same.";
+            + (judge != null ? $"The trial is before {judge.Name}, praetor, who is {Verdict(w, d, accuserId, judge).why}, {when}. As it stands, {SchemeSystem.In100(ChargeChance(w, d, accuserId, judge))} that it is found proved: "
+                + $"{(Advocate(w, accuserId) is { } ours ? $"your best pleader, {ours.Name}, has law and oratory {Craft(ours)}" : "your house has nobody of age to plead")}, and {OpposingSays(w, d.HouseId)}." : $"The trial is {when}.")
+            + " Until then you may lean on the judge, hire an advocate, or gather witnesses under Trials at the year's end, and the accused's house may do the same.";
         return (title, text);
     }
     /// <summary>One the player's house had convicted: within <see cref="ReplyYears"/> years they answer it once (E-10, "the long reply").</summary>
@@ -64,8 +65,7 @@ public static partial class LadderSystem
     {
         var d = DeedOf(w, c); var judge = JudgeOf(w, c); if (d == null || judge == null) return (0, "no praetor sits who could hear it");
         int defence = DefenceAt(w, c), prosecution = ProsecutionEdge(c);
-        var (guilty, why) = Verdict(w, d, c.AccuserId, judge, defence, prosecution);
-        return why.StartsWith("neither", StringComparison.Ordinal) ? (ProvedChance(w, c.AccuserId, defence, prosecution), why) : (guilty ? 100 : 0, why);
+        return (ChargeChance(w, d, c.AccuserId, judge, defence, prosecution), Verdict(w, d, c.AccuserId, judge, defence, prosecution).why);
     }
     /// <summary>The odds in words, as the panel and the tells say them: "55 in 100 that it is found proved".</summary>
     public static string TrialOddsSays(World w, Indictment c) => $"{SchemeSystem.In100(TrialOdds(w, c).chance)} that it is found proved";

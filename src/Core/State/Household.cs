@@ -218,6 +218,10 @@ public sealed class OfficeBusiness
     public string PlaintiffId { get; set; } = "";
     /// <summary>The defendant has brought a counter-suit on the same matter: the stake was doubled when it did.</summary>
     public bool Countered { get; set; }
+    /// <summary>For a held case: what the player's house added to its pleading beyond whoever it sent, an advocate hired and witnesses
+    /// its agents gathered (the persona loop, round 3: the courts get the Senate's treatment).</summary>
+    public int Hired { get; set; }
+    public int Witnesses { get; set; }
     /// <summary>For a case: the house the ruling went for. A ruling against the law may be appealed.</summary>
     public string WinnerId { get; set; } = "";
     /// <summary>For a judge's hearing: the estate on the other side. For an appeal: nothing.</summary>

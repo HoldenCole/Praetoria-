@@ -634,7 +634,8 @@ public class R2SenateCTests
         Assert.StartsWith("your house has a motion before the Senate already: the levy", ProposeMotionCommand.Barred(g.W, g.Mine, g.Senate));
         Assert.Contains($"voted at the end of year {mine.ProposedTurn + 1}", ProposeMotionCommand.Barred(g.W, g.Mine, g.Senate));
         while (SenateSystem.Docket(g.W).Count() < SenateSystem.DocketSize) g.Senate.Add(g.W, o[SenateSystem.Docket(g.W).Count()].Id, "levy", "");
-        Assert.Equal($"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end", ProposeMotionCommand.Barred(g.W, o[5], g.Senate));
+        // the year the first place opens, and that a rank petition waits for none (round 3; this asserted "a place opens at the year's end")
+        Assert.StartsWith($"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and the first place opens at the end of year {g.W.Turn + 1}", ProposeMotionCommand.Barred(g.W, o[5], g.Senate));
     }
 
     // ------------------------------------------------------------------ C-15: a speech is told

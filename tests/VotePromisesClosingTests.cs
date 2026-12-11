@@ -321,7 +321,7 @@ public partial class VotePromisesTests
         int by = from + VoteMarks.RepealYears - 1;
         YearOf(g, by - 1); g.W.Turn = by;   // the last year comes; the docket is full with two other houses' business all of it
         var a = Others(g).Where(h => h.Id != theirs.Id).ToList(); var one = g.Senate.Add(g.W, a[0].Id, "levy", ""); var two = g.Senate.Add(g.W, a[1].Id, "relief", g.W.Galaxy!.ReachRegions.OrderBy(r => r.Id, StringComparer.Ordinal).First().Id);
-        Assert.Equal("the docket is full: the Senate hears two matters at a time, and a place opens at the year's end", RepealOf(g, law, act).Refusal(g.Ctx));
+        Assert.StartsWith($"the docket is full: the Senate hears two matters at a time, and the first place opens at the end of year {g.W.Turn + 1}", RepealOf(g, law, act).Refusal(g.Ctx));   // round 3: says the year
         int regard = g.Regard(theirs); g.W.News.Clear(); YearEnds(g);
         Assert.Equal(regard, g.Regard(theirs)); Assert.True(g.Told($"Your word to {theirs.Name} waits a year more: move it by year {by + 1}."));
         g.W.News.Clear(); Only(g); YearOf(g, by + 1);   // a year more, and the docket open: let it pass

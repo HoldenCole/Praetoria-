@@ -48,6 +48,13 @@ public sealed class Indictment
     /// for nothing.</summary>
     public string DefenceDid { get; set; } = "";
     public string ProsecutionDid { get; set; } = "";
+    /// <summary>How the trial stood when it was heard (the persona loop, round 3: the verdict's card said nothing of the trial): the chance in a
+    /// hundred that it was found proved, and the two sides' law and oratory, all told; 0 before it is heard, or in a save from before.</summary>
+    public int HeardAt { get; set; }
+    public int HeardProsecution { get; set; }
+    public int HeardDefence { get; set; }
+    /// <summary>What the one convicted lost with it, in words ("the seat of praetor and the office of Treasurer of the Reach"), or "".</summary>
+    public string Lost { get; set; } = "";
 }
 
 /// <summary>One who went into exile beyond the Reach rather than wait for a verdict (docs/LADDER.md, "A charge against the

@@ -80,7 +80,9 @@ public static partial class LadderSystem
     public static (bool guilty, string why) Verdict(World w, OfficeDeed d, string accuserHouseId, Character judge, int? defence = null, int prosecution = 0)
     {
         bool honest = judge.NatureTraits.Contains("Honorable") || judge.NatureTraits.Contains("Just");
-        if (honest) return (true, "upright, and will go by the record");
+        // the upright go by the record, and the record weighs: but a defence that out-pleads the prosecution can still raise a doubt
+        // (the persona loop, round 3: "Now 100 in 100" while the defence out-pleaded the prosecution 2 to 0)
+        if (honest) return (UprightChance(Craft(Advocate(w, accuserHouseId)) + prosecution, defence ?? Craft(Advocate(w, d.HouseId))) > (int)(Hash(d.Id + ":verdict") % 100), UprightWhy);
         var accused = w.House(d.HouseId); var accuser = w.House(accuserHouseId); var bench = w.House(judge.HouseId);
         if (BoughtBy(w, judge) is { } buyer && (buyer == d.HouseId || buyer == accuserHouseId)) return (buyer == accuserHouseId, "bought, and will find for whoever paid");
         if (Regard(w, bench, accused) >= 30) return (false, "a friend of the accused's house");
@@ -89,6 +91,22 @@ public static partial class LadderSystem
         if (grasping && !held) return ((accuser?.Treasury.Credits ?? 0) >= (accused?.Treasury.Credits ?? 0), "known to be for sale, and will find for " + RicherHouse(accuser, accused));
         int plead = Craft(Advocate(w, accuserHouseId)) + prosecution, defend = defence ?? Craft(Advocate(w, d.HouseId));
         return (40 + EdictSystem.CourtLean(w) + plead * 6 - defend * 4 > (int)(Hash(d.Id + ":verdict") % 100), held ? "neither free to sell it against such a pleader nor a friend: it will go by who pleads better" : "neither upright nor a friend: it will go by who pleads better");
+    }
+
+    /// <summary>What an upright praetor is said to do, in the verdict's words.</summary>
+    public const string UprightWhy = "upright, and will go by the record and the pleading";
+    /// <summary>Before an upright praetor the record counts for much: from 80 in 100, 5 more for each point the prosecution out-pleads the
+    /// defence (sure at 4 points) and 5 less for each point the defence out-pleads it, never under 20.</summary>
+    public const int UprightBase = 80, UprightStep = 5, UprightLeast = 20, UprightMost = 100;
+    /// <summary>In a hundred, how likely a charge is found proved before an upright praetor, from the two sides' law and oratory, all told.</summary>
+    public static int UprightChance(int prosecution, int defence) => Math.Clamp(UprightBase + (prosecution - defence) * UprightStep, UprightLeast, UprightMost);
+    /// <summary>In a hundred, how likely a charge is found proved before this praetor, as the verdict reckons it: the upright and those who go
+    /// by the pleading by the two sides' law and oratory; the bought, a friend and one for sale surely one way.</summary>
+    public static int ChargeChance(World w, OfficeDeed d, string accuserHouseId, Character judge, int? defence = null, int prosecution = 0)
+    {
+        var (guilty, why) = Verdict(w, d, accuserHouseId, judge, defence, prosecution); int defend = defence ?? Craft(Advocate(w, d.HouseId));
+        return why == UprightWhy ? UprightChance(Craft(Advocate(w, accuserHouseId)) + prosecution, defend)
+            : why.StartsWith("neither", StringComparison.Ordinal) ? ProvedChance(w, accuserHouseId, defend, prosecution) : guilty ? 100 : 0;
     }
 
     /// <summary>Which house a praetor for sale finds for, named, with both treasuries to the single credit: "the richer house, House Serval
@@ -116,7 +134,10 @@ public static partial class LadderSystem
         var accuser = w.House(head.HouseId)!; var who = w.Char(d.CharacterId)!; var accused = w.House(d.HouseId);
         var defender = held != null ? PleaderOf(w, held) : null;
         if (held != null) AiLeans(w, held, judge);   // a house of the Reach against the player's leans on the praetor before the verdict, if it can (E-05)
-        var (guilty, why) = Verdict(w, d, accuser.Id, judge, held != null ? DefenceAt(w, held) : null, held != null ? ProsecutionEdge(held) : 0); bool bent = !guilty && !why.StartsWith("neither", StringComparison.Ordinal);
+        var (guilty, why) = Verdict(w, d, accuser.Id, judge, held != null ? DefenceAt(w, held) : null, held != null ? ProsecutionEdge(held) : 0); bool bent = !guilty && !why.StartsWith("neither", StringComparison.Ordinal) && why != UprightWhy;
+        // the trial as it stood when heard, and the praetor who heard it, kept for the verdict's card (the persona loop, round 3: the card named
+        // the praetor the charge was given to, and the brief the one who heard it)
+        if (held != null) { held.JudgeId = judge.Id; held.HeardAt = ChargeChance(w, d, accuser.Id, judge, DefenceAt(w, held), ProsecutionEdge(held)); held.HeardProsecution = ProsecutionAt(w, held); held.HeardDefence = DefenceAt(w, held); }
         d.Answered = true; if (held == null) { w.WorldCounters[TriedKey(accuser.Id)] = w.Turn + 1; ChargeSystem.Brought(w, accuser.Id, d, null); } w.WorldCounters["prosecutions"] = w.Counter("prosecutions") + 1;
         var mine = w.Protagonist; bool ours = mine != null && accuser.Id == mine.HouseId, theirs = mine != null && d.HouseId == mine.HouseId;
         var pleader = Advocate(w, accuser.Id) ?? head;
@@ -134,10 +155,15 @@ public static partial class LadderSystem
             else if (ours) w.Tell(guilty ? "good" : "warn", (guilty ? $"{judge.Name}, praetor, finds your charge against {who.Name} of {accused?.Name} proved. {accused?.Name} pays you {pays}" : $"{judge.Name}, praetor, lets {who.Name} of {accused?.Name} go: your charge is not proved")
                 + (held.DefenceDid.Length > 0 ? $". {accused?.Name} {held.DefenceDid}" : ""), "senate:ladder", who.Id);
         }
+        // a charge heard the year it was brought that touches the house is told as well, so that every verdict the year's brief counts
+        // is in its news once (the persona loop, round 3: the court's line and the treasury's said one fine twice)
+        else if (theirs) w.Tell(guilty ? "warn" : "good", guilty ? $"{judge.Name}, praetor, finds the charge {accuser.Name} brought against {who.Name} proved. {who.Name} may not stand for {BarYears} years, and the house pays {pays}. The fine goes to {accuser.Name}." : $"{judge.Name}, praetor, lets {who.Name} go: the charge {accuser.Name} brought is not proved.", "senate:ladder", who.Id);
+        else if (ours) w.Tell(guilty ? "good" : "warn", guilty ? $"{judge.Name}, praetor, finds your charge against {who.Name} of {accused?.Name} proved. {accused?.Name} pays you {pays}" : $"{judge.Name}, praetor, lets {who.Name} of {accused?.Name} go: your charge is not proved", "senate:ladder", who.Id);
         if (guilty)
         {
             // a seat won at this year's count is lost again, and said in the same line: the brief tells it in order (persona playtest round 1, H-13)
             var lost = Seat(w, who.Id) is { } sat ? offices.Rung(sat.OfficeId)?.Name.ToLowerInvariant() : null; bool fresh = Seat(w, who.Id)?.SinceTurn == w.Turn;
+            if (held != null) held.Lost = string.Join(" and ", new[] { lost != null ? $"the seat of {lost}" : "" }.Concat(w.Offices.Where(o => o.CharacterId == who.Id).Select(o => offices.Def(o.OfficeId)?.Name ?? "").Where(n => n.Length > 0).Select(n => $"the office of {n}")).Where(x => x.Length > 0));
             Unseat(w, who.Id); PutOut(w, who, offices.Rung(d.RungId)?.Name.ToLowerInvariant() ?? "", d.Turn); OfficeSystem.Barred(w, offices, who); w.WorldCounters[ScandalKey(d.HouseId)] = w.Turn;
             if (accused != null)
             {

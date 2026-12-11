@@ -290,17 +290,19 @@ public static class Alerts
             var card = docket.FirstOrDefault(c => c.Id == x.Id);
             bool aimed = x.TargetId == house.Id && x.ProposerHouseId != house.Id, upstairs = w.WorldCounters.ContainsKey(HouseholdSystem.UpstairsKey(x.Id));
             bool close = card is { Close: true } && card.DefaultBy != SenateSystem.ByChancellor;
-            if (!aimed && !upstairs && !close) continue;
+            bool takes = card is { TakesOffice.Length: > 0 };   // a motion that would put the house out of an office (round 3)
+            if (!aimed && !upstairs && !close && !takes) continue;
             string name = card?.KindName ?? x.Kind, when = x.ProposedTurn < w.Turn ? "counted at this year's end" : "counted next year";
             string left = card == null ? "" : $"; left alone, your house {(card.Default > 0 ? "votes for it" : card.Default < 0 ? "votes against it" : "stands aside")}{(card.DefaultBy == SenateSystem.ByChancellor ? ", as your chancellor is told" : ", as it leans")}";
             // "against" only for a motion that strikes at the house; a recognition or a commission of it is a motion on it (persona playtest,
             // round 1, C-09: "A motion against your house ... Recognition", moved by an ally)
             bool hostile = card?.AgainstMe == true || SenateSystem.StrikesKinds.Contains(x.Kind);
             string what = card == null ? name : FirstSentence(card.Text);
-            string text = aimed ? (hostile ? $"A motion against your house is before the Senate: {name}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
+            string text = takes && !(aimed && hostile) ? $"A motion would put your house out of an office: {name}, moved by {card!.ProposerName}, {when}. {card.TakesOffice.TrimEnd('.')}{left}"
+                : aimed ? (hostile ? $"A motion against your house is before the Senate: {name}, moved by {card?.ProposerName ?? x.ProposerHouseId}, {when}{left}" : $"A motion on your house is before the Senate: {what}, {when}{left}")
                 : upstairs ? $"Your chancellor brings you the vote on {name}, {when}{left}"
                 : $"{(card!.Narrow ? "A close vote in the Senate" : "A vote your house could turn in the Senate")}: {name}, {card.ForWeight} to {card.AgainstWeight}, {when}{left}";   // a wide count is not called close (persona playtest E8)
-            yield return (aimed && hostile ? Danger : Decision, text);
+            yield return (aimed && hostile || takes ? Danger : Decision, text);
         }
     }
     /// <summary>A motion's words to their first full stop, without it: "House Aurelian moves that the Senate recognise the title and standing of House Serval".</summary>

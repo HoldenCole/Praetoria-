@@ -108,7 +108,8 @@ public class R1StoryBTests
         NextYear(w);
         var card = Assert.Single(YearMoments.Cards(w, Content), m => m.Kind == YearMoments.Consul);
         Assert.Equal("You are consul", card.Title); Assert.Equal("The consulship", card.Kicker); Assert.Equal(YearMoments.ConsulElected, card.Weight);
-        Assert.StartsWith("You are elected Senior Consul with 61 votes.", card.Text);
+        Assert.StartsWith($"You are elected Senior Consul with 61 votes, to sit until the count of year {w.Turn - 1 - (w.Turn - 1) % ElectionSystem.Every + ElectionSystem.Every}.", card.Text);   // round 3: the term and what the chair brings
+        Assert.Contains("From the chair you move a motion of your own each year, heard first and taking no place on the docket", card.Text);
         Assert.Contains($"{other.Name} of {foe.Name} sits beside you as Junior Consul, with 40.", card.Text);
         Assert.Contains($"The first left out was {third.Name}", card.Text);
         Assert.Contains(card.Around, f => f.Id == other.Id); Assert.Equal("consuls", card.Scene); Plain(card.Text);
@@ -552,10 +553,14 @@ public class R1StoryBTests
         var opens = Enumerable.Range(0, 30).Select(i => Questions.SuitOpens(w, "suit_" + i, foe.Name, "the March", "1,000 credits")).Distinct().ToList();
         Assert.Equal(3, opens.Count); foreach (var o in opens) { Assert.Contains(foe.Name, o); Assert.Contains("the March", o); Plain(o); }
         Assert.Equal("", Questions.SuitBefore(w, foe.Id, house.Id));
-        w.Judgments.Add(new JudgmentRecord { Turn = 4, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id });
+        // a finding has a praetor; a record with none is terms out of court, and is said as terms (round 3: one story of the last suit;
+        // these records had no praetor until then)
+        w.Judgments.Add(new JudgmentRecord { Turn = 4, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "Cassia Sato" });
         Assert.Equal(" It is the second suit between your houses; the first, in year 4, your house lost it.", Questions.SuitBefore(w, foe.Id, house.Id));
-        w.Judgments.Add(new JudgmentRecord { Turn = 9, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id });
+        w.Judgments.Add(new JudgmentRecord { Turn = 9, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id, Judge = "Cassia Sato" });
         Assert.Equal(" It is the third suit between your houses; the last, in year 9, your house won it.", Questions.SuitBefore(w, foe.Id, house.Id));
+        w.Judgments.Add(new JudgmentRecord { Turn = 11, Kind = "suit", WinnerId = house.Id, LoserId = foe.Id });
+        Assert.Equal($" It is the fourth suit between your houses; the last, in year 11, it ended in terms, and {foe.Name} paid.", Questions.SuitBefore(w, foe.Id, house.Id));
     }
 
     // ---------------- B-23: a name pool with no clashes among the living ----------------
@@ -645,8 +650,12 @@ public class R1StoryBTests
         w.Courtships.Add(suit); CourtshipSystem.RefuseSuit(w, suit);
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me));
         // a verdict between the houses comes first, but a moment about a matter in court does not tell its own verdict back
-        w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id });
+        w.Judgments.Add(new JudgmentRecord { Turn = 5, Kind = "suit", WinnerId = suitorHouse.Id, LoserId = house.Id, Judge = "Cassia Sato" });   // a finding, with its praetor (round 3)
         Assert.Equal($"{suitorHouse.Name} had the better of {house.Name} when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));   // both houses named (round 2, A-01), each once (round 3)
+        // terms are said as terms, with who paid them (round 3: terms House Harrow paid were said as "House Harrow won")
+        w.Judgments[^1].Judge = "";
+        Assert.Equal($"{house.Name} paid {suitorHouse.Name} terms when they last met in court, in year 5.", MomentWords.Thread(w, suitorHead, me));
+        w.Judgments[^1].Judge = "Cassia Sato";
         Assert.Equal($"{suitorHead.Name} has not forgotten the suit you turned down in year 5.", MomentWords.Thread(w, suitorHead, me, courtBefore: 5));
         // a marriage that binds the two houses; the pair's own marriage is not a thread between them
         var other = Foe(w, house, 3); var otherHead = Economy.HeadOf(w, other)!;

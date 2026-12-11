@@ -105,7 +105,7 @@ public sealed class FamilySystem
         if (from.Title != "landless") to.Claims.Add(from.Title);
         w.WorldCounters["defections"] = w.Counter("defections") + 1;
         w.WorldFlags.Add("kin_defected");
-        w.Log($"{kin.Name} abandons {from.Name} for {to.Name}, and takes {from.Name}'s blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");
+        w.Log($"{kin.Name} abandons {from.Name} for {to.Name}, and takes the old house's blood, and a claim to its rank of {Progression.Title.StyleOf(from.Title, w.Era)}, with {Pronoun.Him(kin)}.");   // each house named once (R3TruthWords)
         if (ours) w.Tell("warn", DefectedSays(w, kin, who, patron, from, to), "dynasty", kin.Id);
     }
 

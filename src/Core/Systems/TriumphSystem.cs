@@ -301,7 +301,7 @@ public static class TriumphSystem
     /// nothing but its own exile's return (docs/LADDER.md, "Exile").</summary>
     public static bool MayMove(World w, Character? mover, MotionDef? def) =>
         mover is { Alive: true } && def != null && def.Interest is TriumphKind or LeaveKind && !w.IsImperium && PolitySystem.InReach(w, mover.HouseId) && HeldMagistracy(w, mover)
-        && !ChargeSystem.Abroad(w, mover) && !ChargeSystem.HeadAbroad(w, w.House(mover.HouseId));
+        && !ChargeSystem.Abroad(w, mover) && !ChargeSystem.HeadAbroad(w, w.House(mover.HouseId)) && !SenateSystem.Censured(w, mover.HouseId);   // a censured house moves nothing (round 3)
     public static bool HeldMagistracy(World w, Character c) => c.Cursus.Count > 0 || LadderSystem.Seat(w, c.Id) != null;
     /// <summary>The refusal for a house with no voice that would move the generals' business when the mover has held no magistracy, or null:
     /// for any other motion, for one who has held one (the door is shut to them for another reason, said by the caller), and under a throne,
@@ -409,7 +409,7 @@ public static class TriumphSystem
     private static void MoveLeave(World w, SenateSystem senate)
     {
         var def = senate.Motions.Def(LeaveKind); var offices = senate.Offices; var mine = w.Protagonist?.HouseId;
-        if (def == null || w.IsImperium || w.CivilWar != null || SenateSystem.Docket(w).Count() >= SenateSystem.DocketSize || w.Motions.Any(m => m.Open && m.Kind == LeaveKind) || EdictSystem.Cowed(w, "") != null) return;
+        if (def == null || w.IsImperium || w.CivilWar != null || SenateSystem.Places(w) >= SenateSystem.DocketSize || w.Motions.Any(m => m.Open && m.Kind == LeaveKind) || EdictSystem.Cowed(w, "") != null) return;
         bool ladder = LadderSystem.Active(w, offices) && LadderSystem.CountIn(w, offices) is 1 or 2, consul = ElectionSystem.ConsulOffices(offices).Any() && w.Emergency == null && ElectionSystem.CountIn(w) is 1 or 2;
         if (!ladder && !consul) return;
         foreach (var h in w.Houses.Values.Where(h => h.Id != mine && !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && !HasLeave(w, h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal))

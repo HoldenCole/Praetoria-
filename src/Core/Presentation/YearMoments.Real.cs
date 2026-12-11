@@ -59,8 +59,13 @@ public static partial class YearMoments
             if (other.c != null) around.Add(new MomentFace(other.c.Id, Join(w.House(other.c.HouseId)?.Name ?? "", chairs.First(d => d.Id == other.o.OfficeId).Name.ToLowerInvariant())));
             if (!you) around.Add(new MomentFace(head.Id, "you"));
             string named = you ? "You are" : $"{who.Name}, your heir, is";
-            list.Add(new Moment(Consul, "consul:" + who.Id + ":" + year, ConsulElected, "The consulship", you ? "You are consul" : "Your heir is consul",
-                $"{named} elected {chair.Name}{votes}.{colleague}{field}", "Take the chair", "laurels",
+            // a suffect is said as one, for the rest of the term; and what the chair brings, as the Consul tab offers it (the persona loop,
+            // round 3: a proper card for the consulship won)
+            bool suffect = mine?.Suffect == true; int next = year - year % ElectionSystem.Every + ElectionSystem.Every;
+            string term = suffect ? $", to sit out the term to the count of year {next}" : $", to sit until the count of year {next}";
+            string chairGives = $" From the chair {(you ? "you" : Pronoun.He(who))} {(you ? "move" : Pronoun.Verb(who, "move", "moves"))} a motion of {(you ? "your" : Pronoun.His(who))} own each year, heard first and taking no place on the docket{(chair.Veto ? $", and {(you ? "hold" : Pronoun.Verb(who, "hold", "holds"))} a veto for the term" : "")}.";
+            list.Add(new Moment(Consul, "consul:" + who.Id + ":" + year, ConsulElected, "The consulship", you ? (suffect ? "You are suffect consul" : "You are consul") : (suffect ? "Your heir is suffect consul" : "Your heir is consul"),
+                $"{named} elected {(suffect ? "suffect " : "")}{chair.Name}{votes}{term}.{colleague}{field}{chairGives}", "Take the chair", "laurels",
                 new[] { new MomentFace(who.Id, Join(you ? "you" : Tie(w, head, who), chair.Name.ToLowerInvariant())) }, around, "",
                 who.Id, YearInBrief.Senate, "good", $"{who.Name} was elected {chair.Name}{votes}.", "senate:offices")
             {

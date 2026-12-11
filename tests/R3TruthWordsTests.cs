@@ -171,7 +171,7 @@ public class R3TruthWordsTests
     {
         var (w, _, house, me) = Start();
         var foe = Foe(w, house); var foeHead = Economy.HeadOf(w, foe)!;
-        w.Judgments.Add(new JudgmentRecord { Turn = 3, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id });
+        w.Judgments.Add(new JudgmentRecord { Turn = 3, Kind = "suit", WinnerId = foe.Id, LoserId = house.Id, Judge = "Cassia Sato" });   // a finding: with no praetor it was terms (round 3)
         string said = MomentWords.Thread(w, foeHead, me);
         Assert.Equal($"{foe.Name} had the better of {house.Name} when they last met in court, in year 3.", said);
         Assert.StartsWith("Before this, ", MomentWords.Thread(w, foeHead, me, courtBefore: 4));

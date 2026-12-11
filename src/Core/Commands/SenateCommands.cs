@@ -37,10 +37,10 @@ public sealed class ProposeMotionCommand : ICommand
         if (EdictSystem.Cowed(w, house.Id) is { } cowed) return cowed;   // rule by decree (docs/EDICTS.md)
         if (SenateSystem.Censured(w, house.Id)) return $"{who} is under the Senate's censure until year {SenateSystem.CensuredUntil(w, house.Id)}, and moves no motion until then";   // C-18
         if (offices != null && ConsulSystem.FromChair(w, offices, house.Id)) return null;   // the consul's own motion, once a year: no place on the docket (D-01)
-        // the motion named, and the year it is voted; a full docket said with when a place opens (persona playtest, round 2, C-08)
+        // the motion named, and the year it is voted; a full docket said with the year its first place opens (persona playtest, round 2, C-08; round 3)
         if (w.Motions.FirstOrDefault(m => m.Open && m.ProposerHouseId == house.Id && !m.Consular) is { } own)
             return $"{who} has a motion before the Senate already{(senate?.Motions.Def(own.Kind) is { } od ? ": " + Counted.Lower(Counted.The(od.Name)) + (senate.TargetName(w, own) is { Length: > 0 } on ? " on " + on : "") : "")}, voted at the end of {(own.ProposedTurn < w.Turn ? "this year" : $"year {own.ProposedTurn + 1}")}";
-        return SenateSystem.Places(w) >= SenateSystem.DocketSize ? $"the docket is full: the Senate hears {Counted.Word(SenateSystem.DocketSize)} matters at a time, and a place opens at the year's end" : null;
+        return SenateSystem.Places(w) >= SenateSystem.DocketSize ? SenateSystem.FullSays(w) : null;
     }
 
     /// <summary>What is still to be chosen before the motion can be moved at all, or null: the house, the region, the nation or the edict it
@@ -63,7 +63,8 @@ public sealed class ProposeMotionCommand : ICommand
         if (def.Rank) return "a rank is asked for by petition, from the ladder of titles";
         if (def.Law && SenateActs.Dormant(w, _lawId) is { } dormant) return dormant;   // a law on elections, where none is held (round 2, F-02)
         if ((def.Interest != ChargeSystem.HomeKind || _targetId != house.Id) && ChargeSystem.HeadAbroadSays(w, house, ActorId) is { } abroad) return abroad;   // only its own exile's return
-        if (!_senate.MayPropose(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
+        if (SenateSystem.CensureBars(w, house.Id) is { } censured) return censured;   // whatever the motion, and before the door is asked (round 3)
+        if (!_senate.HasVoice(w, house.Id) && !TriumphSystem.MayMove(w, actor, def) && !(def.Interest == ChargeSystem.HomeKind && ChargeSystem.MayMoveHome(w, _senate, house, _targetId))) return TriumphSystem.NoVoice(w, actor, def) ?? (w.IsImperium ? SenateSystem.ThroneHears(w) : "the house has its votes but no voice in the Senate: it may not move a motion");
         if (SenateSystem.ThroneBars(w, _kind) is { } throne) return throne;   // for a house the Senate hears: under a throne it advises; it does not grant powers, offices or honours (round 2, F-10)
         if (Barred(w, house, _senate) is { } barred) return barred;
         if (Unchosen(def, _targetId, _officeId, _lawId, _optionId) is { } choose) return choose;   // a form half filled is not "no such house" (C-10)

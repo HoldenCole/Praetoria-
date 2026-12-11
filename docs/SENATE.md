@@ -503,3 +503,48 @@ Records on the world: `counts_forecast_made`, `counts_within_ten`, `declared_vot
 `line_broke_last:<house>`, `line_broke_prev:<house>`, the flags `bench_nominee:<bench>:<house>` and `embargo_by:<house>:<mover>`,
 `committee_chair_acts`, `embargoes_lifted`, `embargoes_bought_off`, and the facts `senate_seats_open`, `senate_seats_last`,
 `senate_seats_change`.
+
+## The chamber as the persona playtest asked for it (round 3)
+
+Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the courts and the opposition). Each rule has its test in
+`tests/R3SenateCourtsTests.cs`.
+
+- **A censure is a full stop** (`SenateSystem.MayPropose`, `CensureBars`): a house under the Senate's censure moves no motion until it
+  runs out, whoever would move it for it and whatever it is (a censure, a leave, a triumph, a charge, a petition, a repeal). The
+  player's own refusal says so in so many words ("your house is under the Senate's censure until year 9, and moves no motion until
+  then"). The world keeps `censured_moved`, bumped if a censured house ever gets a motion onto the docket; the soak expects nought.
+- **The middle-game docket** (`SenateSystem.TakesAPlace`, `FullSays`): a house's petition for its own rank takes no place on the docket
+  and waits for none: the chamber hears it apart from its business, as it hears a consul's own motion. A full docket says when its
+  first place opens ("the first place opens at the end of year 12"). The leader of a bench is given no precedence: its motion waits
+  for a place as any house's does, and the wait is said.
+- **A whip that may not hold is said before the count** (`SoftWhips`, `SoftWhipsSays`): on the motion card, each house you whipped,
+  not declared, whose lean after the whip is one or less your way, or the other way already, with the seats that ride on it (a
+  leader's bench too). The Whip button's figure and its words are one reckoning (`WhipSays`): the swing, the lean before and after,
+  whether the vote turns or the bench moves without it.
+- **Whether a whip held is read from the roll** (`YearInBrief.WhipHeld`): the house voted the whip's way (turned, or of its own
+  accord); or it was marked turned and stood aside rather than vote against (held as far as it would go); or the whip on a leader did
+  not turn the leader but turned its bench. Only a house that voted the other way, or stood aside where it would have anyway, "did not
+  hold".
+- **A motion that would put your house out of an office says so in red** on the docket (`TakesOfficeSays`): a commission of another
+  house to an office yours holds, a recall of your consul; and it is an alert. When it carries, or when a court bars the holder, the
+  office lost is a line in the year's brief (`OfficeSystem.LostSays`).
+- **One line for one house depended on**: a house that moves a motion naming itself is one house to depend on, said once with both
+  parts summed ("it depends on House Voss (+4)"), not twice.
+- **Ask the leader to move it** shows both forecasts, before you ask: moved in your name, and moved by the house above in its own
+  (`AskForecastsSays`), on the button, its question and beside it.
+- **Smaller truths**: a suffect election to one empty chair says one is chosen (`Consulship.Chances`); a censure's ground
+  names the ill will and says nothing of a count it may not have ("and means the chamber to hear it", not "has the votes to say so"); a house
+  fallen since a roll was called is named as a house there ("House Kessler", not "kessler"); a house that votes against a motion aimed
+  at itself defies nobody, its province lord included (`ProvinceSystem.NoteVotes`); a scheme found names whose legitimacy the exposing
+  costs and the regard it costs you, and says "spy on your house", "it was you they dug into".
+- **The commission composer** offers no house an office it holds already, and a house nobody of which could take the office is said
+  so ("no one could take it", "holds it already") and put last, with no forecast. A commission of a house to one office does not bar
+  a commission of the same house to another: it is another motion. The count for asking the bench to choose its leader is in the
+  button's words whether or not the house has the influence to ask. A vote for a vote kept on your side is not "done both ways"
+  while the other house's word on your motion waits for its count: the brief says when that half is kept or broken.
+- **Slights from real events** (`RegardDeeds.Fits`): a slight, in the rival's own words, is chosen only from what could have happened
+  (laughing at a speech, or talking over one in the chamber, only if a speech was made there in the last two years; word of debts
+  only if the house owes; bought seats only if it bought them), and the same slight is not dealt to the same person twice in three
+  years, by anybody, while another fits. "Counts your slights against him" is said only of slights you dealt him; the slights he dealt you, kept in his own book under
+  the same cause, are said as his ("has slighted you ten times, and thinks the less of you for each"). A client does not needle its
+  patron.

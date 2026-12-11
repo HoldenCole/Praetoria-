@@ -284,8 +284,10 @@ public class DocketTests
         var kept = LadderSystem.Verdict(w, deed, accuser.Id, judge, LadderSystem.DefenceOf(w, pleader)); Assert.False(kept.guilty); Assert.StartsWith("neither", kept.why);
         accuser.Treasury.Credits = 0; Assert.False(LadderSystem.Verdict(w, deed, accuser.Id, judge, 0).guilty); accuser.Treasury.Credits = 500;   // and the richer house may be the accused's
         judge.NatureTraits.Remove("Ruthless");
-        // and before an upright one pleading moves nothing, which the docket says
-        judge.NatureTraits.Add("Just"); Assert.Contains("pleading will not move it", LadderSystem.ChargePleadSays(w, charge, pleader)); judge.NatureTraits.Remove("Just");
+        // and before an upright one the record weighs, and the pleading moves it, which the docket says (the persona loop, round 3: "100 in 100"
+        // while the defence out-pleaded the prosecution 2 to 0; was "pleading will not move it")
+        judge.NatureTraits.Add("Just"); Assert.Contains("goes by the record, which weighs, and by the pleading", LadderSystem.ChargePleadSays(w, charge, pleader));
+        Assert.Contains($"about {LadderSystem.UprightLeast} in a hundred", LadderSystem.ChargePleadSays(w, charge, pleader)); Assert.Contains($"({LadderSystem.UprightBase} with nobody to answer)", LadderSystem.ChargePleadSays(w, charge, pleader)); judge.NatureTraits.Remove("Just");
 
         Assert.True(tc.Executor.TryExecute(Cmd(me.Id, charge.Id, pleader.Id), ctx), Cmd(me.Id, charge.Id, pleader.Id).Refusal(ctx));
         Assert.Equal(pleader.Id, charge.PleaderId); Assert.Equal(5 - LadderSystem.PleadInfluence, w.PoolsFor(me.Id).Influence);

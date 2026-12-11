@@ -264,6 +264,7 @@
                             <span class="sn-verdict @(carries ? "up" : "down")">@(carries ? "Carries" : "Fails")</span>
                         </div>
                         <div class="sn-tx">@mo.Text</div>
+                        @if (mo.TakesOffice.Length > 0) { <div class="sn-note bad" data-takes-office="@mo.Id"><Icon Name="crisis" Tone="ember" Size="15" /><b class="ui-down">@mo.TakesOffice</b></div> }   @* an office it would take from your house, in red (round 3) *@
                         @* the card's summary is its title, mover, forecast and your vote; the rest is folded under "The detail" (persona playtest, round 2, C-29) *@
                         <details class="sn-det sn-mo-detail" data-motion-detail="@mo.Id"><summary><Icon Name="chev" Size="11" Class="flat" />The detail<span class="ui-mute"> · the law, the benches, who minds how you vote</span></summary>
                         @if (motionNow is { LawId.Length: > 0 } && m.Chancery?.Laws.FirstOrDefault(l => l.Id == motionNow.LawId) is { } actLaw && actLaw.Options.FirstOrDefault(o => o.Id == motionNow.LawOption) is { } proposed && actLaw.Options.FirstOrDefault(o => o.InForce) is { } nowOpt)
@@ -308,6 +309,7 @@
                         }
                         </details>
                         @if (mo.Waverers.Length > 0) { <div class="sn-note" data-waverers="@mo.Id"><Icon Name="scales" Tone="brass" Size="15" /><span>@mo.Waverers</span></div> }   @* the houses a whip or a word could turn (C-02) *@
+                        @if (mo.SoftWhips.Length > 0) { <div class="sn-note bad" data-soft-whips="@mo.Id"><Icon Name="scales" Tone="ember" Size="15" /><span>@mo.SoftWhips</span></div> }   @* a whip that may not hold says so before the count (round 3) *@
                         <div class="sn-tally" title="@($"For {mo.ForWeight}, against {mo.AgainstWeight}, by weight of seats, as the benches lean. It carries with more for it than against, of those who vote: an abstention counts for neither side.")">
                             <b class="f">@mo.ForWeight</b>
                             <span class="sn-tally-trk"><i class="for" style="width:@Pc(100.0 * mo.ForWeight / total)"></i><i class="against" style="width:@Pc(100.0 * mo.AgainstWeight / total)"></i><i class="half"></i></span>
@@ -575,9 +577,12 @@
                             /* your patron or your bench's leader may move it in its own name: the way a house with no voice gets a
                                motion onto the floor (docs/PLAYTHROUGH.md, Medium, The Senate, P6) */
                             var askMove = AskMoveCmd(pr, ab.Id); string? askMoveNo = askMove.Refusal(G.Ctx); string abName = ab.Name;
+                            @* both forecasts, in your name and in theirs, before you ask (the persona loop, round 3) *@
+                            string both = AskForecastSays(pr, ab.Id);
                             <div class="sn-acts" data-ask-move="@(pr.KindId + "|" + ab.Id)">
-                                <Plate Label="@("Ask " + ab.Name + " to move it")" Small="true" Icon="shaking-hands" Locked="@(askMoveNo != null)" Disabled="@(askMoveNo != null)" Tip="@(askMoveNo ?? $"{ab.Name}, {asWhat}, moves it in its own name and at its own cost in influence, with the choices made here. It is counted as that house's motion: the houses lean as they think of {ab.Name}, not of you. You owe it a favour for it.")" OnClick='() => G.Ask("Ask " + abName + " to move it?", abName + " moves this motion in its own name, with the choices made here. The houses lean as they think of " + abName + ", not of you. You owe it a favour: not on this motion, but on the next it moves of its own that does not strike at your house. Vote for that one and the account is even.", "Ask", () => G.Execute(askMove))' />
+                                <Plate Label="@("Ask " + ab.Name + " to move it")" Small="true" Icon="shaking-hands" Locked="@(askMoveNo != null)" Disabled="@(askMoveNo != null)" Tip="@(askMoveNo ?? $"{ab.Name}, {asWhat}, moves it in its own name and at its own cost in influence, with the choices made here. It is counted as that house's motion: the houses lean as they think of {ab.Name}, not of you. You owe it a favour for it." + (both.Length > 0 ? " " + both : ""))" OnClick='() => G.Ask("Ask " + abName + " to move it?", abName + " moves this motion in its own name, with the choices made here. The houses lean as they think of " + abName + ", not of you." + (both.Length > 0 ? " " + both : "") + " You owe it a favour: not on this motion, but on the next it moves of its own that does not strike at your house. Vote for that one and the account is even.", "Ask", () => G.Execute(askMove))' />
                                 @if (askMoveNo != null) { <span class="sn-no">@Cap(askMoveNo).</span> }
+                                else if (both.Length > 0) { <span class="sn-say ui-dim" data-ask-forecast="@ab.Id">@both</span> }
                             </div>
                         }
                         </div>
@@ -1180,6 +1185,10 @@
         var rows = targets.Select(t =>
         {
             string o = _office.GetValueOrDefault(pr.KindId) is { Length: > 0 } chosen ? chosen : pr.NeedsOffice && Taker(pr, t.Id) is { } tk ? G.Turn!.Senate.Offices.Defs.FirstOrDefault(d => d.Name == tk.office)?.Id ?? "" : "";
+            // a commission nobody of the house could take, or of an office it holds already, is no motion: said so, and put last (round 3:
+            // "carries 135" beside "No one of the house has the rank for it")
+            if (pr.NeedsOffice && (o.Length == 0 || OfficeSystem.Holds(w, t.Id, o) || Taker(pr, t.Id) == null))
+                return (t, margin: int.MinValue, odds: o.Length > 0 && OfficeSystem.Holds(w, t.Id, o) ? "holds it already" : "no one could take it");
             var (f, a) = senate.Forecast(w, mine, pr.KindId, t.Id, o);
             return (t, margin: f - a, odds: f > a ? $"carries {f} to {a}" : f < a ? $"fails {f} to {a}" : $"tied {f} to {a}");
         }).OrderByDescending(x => x.t.Id == mine).ThenByDescending(x => x.margin).ThenBy(x => x.t.Name, StringComparer.Ordinal).ToList();
@@ -1196,6 +1205,7 @@
     private string TakerSays(MotionProposal pr, string houseId)
     {
         var w = G.World!; var me = w.Protagonist!; bool chosen = !string.IsNullOrEmpty(_office.GetValueOrDefault(pr.KindId));
+        if (chosen && OfficeSystem.Holds(w, houseId, _office.GetValueOrDefault(pr.KindId)!)) return "The house holds it already";
         if (Taker(pr, houseId) is not { } t) return chosen ? "No one of the house has the rank for it" : "";
         string who = t.who.Id == me.Id ? "you" : houseId == me.HouseId && Kinship.OfOrKin(w, me, t.who) is { Length: > 0 } kin ? $"{t.who.Name}, {kin}," : t.who.Name;
         return Cap($"{who} would take {(chosen ? "it" : "the office of " + t.office)}");
@@ -1237,6 +1247,17 @@
         else if (pr.TargetType != "none" && (t.Length == 0 || pr.NeedsOffice && o.Length == 0)) return "";
         var (f, a) = senate.Forecast(w, mine, pr.KindId, t, o, law, opt);
         return $"If it were moved now it would {(f > a ? $"carry by {f - a}" : f < a ? $"fail by {a - f}" : "be tied, and a tie fails unless the chair is for it")}: for {f}, against {a}, your own seats counted for. The vote is at the end of next year, year {w.Turn + 1}, and the benches can be whipped and will shift before then.";
+    }
+    /* the two forecasts of a motion asked of a house above: moved in your name, and moved in its own (the persona loop, round 3: "Ask the
+       leader to move it" said nothing of how either would stand) */
+    private string AskForecastSays(MotionProposal pr, string byHouseId)
+    {
+        var w = G.World!; var senate = G.Turn!.Senate; string mine = w.Protagonist!.HouseId;
+        string t = _target.GetValueOrDefault(pr.KindId) ?? "", o = _office.GetValueOrDefault(pr.KindId) ?? "", law = _law.GetValueOrDefault(pr.KindId) ?? "", opt = _lawOpt.GetValueOrDefault(pr.KindId) ?? "";
+        if (pr.NeedsLaw) { if (law.Length == 0 || opt.Length == 0) return ""; t = ""; }
+        else if (pr.TargetType == "self") t = mine;
+        else if (pr.TargetType != "none" && (t.Length == 0 || pr.NeedsOffice && o.Length == 0)) return "";
+        return senate.AskForecastsSays(w, mine, byHouseId, pr.KindId, t, o, law, opt);
     }
     /* the motion as chosen in the form, to be moved by a house above yours in its own name */
     private AskToMoveCommand AskMoveCmd(MotionProposal pr, string byHouseId)

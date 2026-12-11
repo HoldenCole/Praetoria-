@@ -322,6 +322,8 @@ public static partial class YearInBrief
         {
             bool won = j.WinnerId == mine;
             if (j.Kind == "charge" && j.Judge.Length == 0) { lines.Add(new BriefLine(Courts, "warn", $"The charge {Nm(j.WinnerId)} brought was admitted before it was heard. {Praetoria.Core.Money.Credits(j.Sum)} left the house.", "senate:ladder")); continue; }
+            // a verdict on a charge is in the year's news already, with the fine: said once (the persona loop, round 3, a fine shown twice)
+            if (j.Kind == "charge" && !j.How.Contains("fled the Reach", StringComparison.Ordinal)) continue;
             // terms are said as terms, and what was paid as what was paid, with why when it fell short (persona playtest E1)
             string other = Nm(won ? j.LoserId : j.WinnerId), who = !LadderSystem.OnTerms(j) ? $"{j.Judge}, praetor, ruled {(won ? "for you against " : "against you for ")}{other}"
                 : (j.Judge.Length > 0 ? $"{j.Judge}, praetor, brought you to terms with {other}" : $"You came to terms with {other}") + LadderSystem.TermsHalf(j);   // half of the stake after a counter-suit (H-15)

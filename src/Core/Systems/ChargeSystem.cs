@@ -201,7 +201,7 @@ public sealed class ChargeSystem
     public static bool MoveHome(World w, SenateSystem senate, string? mine)
     {
         if (senate.Motions.Def(HomeKind) == null || w.Motions.Any(m => m.Open && m.Kind == HomeKind)) return false;
-        bool Can(House h) => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && senate.Door(w, h) != null && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && Economy.HeadOf(w, h) is { } hd && !Abroad(w, hd);
+        bool Can(House h) => Door(senate, w, h) && !w.Motions.Any(m => m.Open && m.ProposerHouseId == h.Id) && Economy.HeadOf(w, h) is { } hd && !Abroad(w, hd);
         foreach (var x in w.Exiles.OrderBy(x => x.Since).ThenBy(x => x.CharacterId, StringComparer.Ordinal).ToList())
         {
             var target = w.House(x.HouseId); var who = w.Char(x.CharacterId); if (target == null || who is not { Alive: true } || w.Turn - x.Since < HomeAfterYears) continue;
@@ -217,7 +217,7 @@ public sealed class ChargeSystem
         return false;
     }
     /// <summary>A house whose head is abroad may still move its exile's return: its people at home ask it in the head's name.</summary>
-    private static bool Door(SenateSystem senate, World w, House h) => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && senate.Door(w, h) != null;
+    private static bool Door(SenateSystem senate, World w, House h) => !World.Outsider(h.Id) && PolitySystem.InReach(w, h.Id) && senate.Door(w, h) != null && !SenateSystem.Censured(w, h.Id);   // a censured house moves nothing (round 3)
     /// <summary>May this house move the return of <paramref name="targetId"/>'s exile although its head is abroad? Only its own: its
     /// people at home ask it in the head's name.</summary>
     public static bool MayMoveHome(World w, SenateSystem senate, House h, string targetId) => HeadAbroad(w, h) && targetId == h.Id && Door(senate, w, h);
@@ -357,12 +357,21 @@ public sealed class ChargeSystem
         if (late && w.House(c.HouseId) is { } h) LegitimacyBook.Move(w, h, -TakenLegitimacy, LegitimacyBook.Courts, "The court's officers took a command that was not laid down");
         LifeSystem.Note(w, who, LifeSystem.Disgrace, "Was convicted while in command, and laid the command down.");
         w.Log(late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down." : $"{who.Name} of {Nm(w, who.HouseId)} lays the command down, as the court ordered.");
+        Answered(w, c, late ? $"The court's officers take the command from {who.Name} of {Nm(w, who.HouseId)}, who had not laid it down by the end of year {c.AnswerBy}: your charge is answered."
+            : $"{who.Name} of {Nm(w, who.HouseId)} lays the command down, as the court ordered: your charge is answered.", "good");
+    }
+    /// <summary>How a convicted commander answered the court, told to the house that brought the charge the year it is settled (persona
+    /// playtest, round 3: "must lay the command down by the end of year 17", and nothing was ever said of which was chosen).</summary>
+    private static void Answered(World w, Indictment c, string text, string tone)
+    {
+        string? mine = w.Protagonist?.HouseId; if (mine == null || c.AccuserId != mine || c.HouseId == mine) return;
+        w.Tell(tone, text, "senate:ladder", c.AccusedId);
     }
 
     /// <summary>The house has crossed the line: whatever waited against its people is not heard by the Republic's courts.</summary>
     private static void Settle(World w, Indictment c, House house)
     {
-        if (c.Sentence == LayDown) c.Sentence = Crossed;
+        if (c.Sentence == LayDown) { c.Sentence = Crossed; Answered(w, c, $"{house.Name} has taken up arms against the Senate rather than lay the command down: your charge will not be answered in the Republic's courts.", "warn"); }
         if (c.Outcome.Length == 0) { c.Outcome = Crossed; c.HeardTurn = w.Turn; }
         Bump(w, CrossedKey);
         w.Log($"The charge against {w.Char(c.AccusedId)?.Name ?? "the general"} will not be heard: {house.Name} has taken up arms against the Senate.");
@@ -377,8 +386,7 @@ public sealed class ChargeSystem
         bool proud = who.NatureTraits.Contains("Proud") || who.NatureTraits.Contains("Arrogant") || who.NatureTraits.Contains("Vengeful") || who.AptitudeTraits.Contains("Paranoid");
         if (!proud) return false;
         int defence = LadderSystem.DefenceOf(w, LadderSystem.PleaderOf(w, c));
-        var (guilty, why) = LadderSystem.Verdict(w, d, c.AccuserId, judge, defence);
-        return why.StartsWith("neither", StringComparison.Ordinal) ? LadderSystem.ProvedChance(w, c.AccuserId, defence) >= 50 : guilty;
+        return LadderSystem.ChargeChance(w, d, c.AccuserId, judge, defence) >= 50;
     }
 
     // ---------------- the threat ----------------
@@ -459,7 +467,7 @@ public sealed class ChargeSystem
             else if (c.Sentence == LayDown)
             {
                 if (marching) { Settle(w, c, house); continue; }
-                if (!HoldsCommand(w, who)) { c.Sentence = LaidDown; continue; }   // a fleet held for them while they are home is a command still
+                if (!HoldsCommand(w, who)) { c.Sentence = LaidDown; Answered(w, c, $"{who.Name} of {house.Name} holds no command now, and there is none to lay down: your charge is answered.", "good"); continue; }   // a fleet held for them while they are home is a command still
                 bool ours = house.Id == mine;
                 if (!ours) LaidDownBy(w, who, c, late: false);   // had they meant to cross, they would have crossed with the year's generals
                 else if (who.Id != w.ProtagonistId && w.FamilyAutonomy > 0 && !CourtshipSystem.Wilful(who)) LaidDownBy(w, who, c, late: false);   // it is the court's order, and they keep the law

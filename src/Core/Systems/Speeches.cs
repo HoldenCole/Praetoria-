@@ -63,7 +63,7 @@ public static class Speeches
     public static void Give(World w, SenateSystem senate, Motion m, Character speaker, int side, string motionName)
     {
         var (_, _, _, shift, moved) = Forecast(w, senate, m, speaker, side);
-        w.WorldCounters[SpokeKey(m.Id, speaker.HouseId)] = w.Turn + 1;
+        w.WorldCounters[SpokeKey(m.Id, speaker.HouseId)] = w.Turn + 1; w.WorldCounters[RegardDeeds.SpokeKey(speaker.Id)] = w.Turn + 1;   // one who spoke can be laughed at for it (round 3)
         foreach (var x in moved) m.Speech[x.houseId] = m.Speech.GetValueOrDefault(x.houseId) + side * shift;
         if (moved.Count > 0) m.SpeechSaid = $"it heard {speaker.Name} speak {(side > 0 ? "for" : "against")} it";
         w.WorldCounters[SideKey(m.Id, speaker.HouseId)] = side;

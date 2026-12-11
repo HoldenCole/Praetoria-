@@ -455,9 +455,10 @@ public static partial class LadderSystem
                 string asJustice = Seat(w, who.Id) is { } held && offices.Rung(held.OfficeId) is { } heldRung ? heldRung.Name.ToLowerInvariant() + ", sitting as a justice" : "justice";
                 if (choice == Overturn)
                 {
+                    int owed = PaidBack(b), back = 0;   // and the house is told what came back of what (round 3)
                     if (wronged != null && winner != null)
                     {
-                        int back = Math.Min(PaidBack(b), Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
+                        back = Math.Min(PaidBack(b), Math.Max(0, winner.Treasury.Credits)); winner.Treasury.Credits -= back; wronged.Treasury.Credits += back;
                         if (back > 0) Presentation.TurnStages.Note(w, winner, $"Paid back to {wronged.Name}, the ruling you won overturned on appeal", -back);
                         if (back > 0) Presentation.TurnStages.Note(w, wronged, $"Paid back by {winner.Name}, the ruling against you overturned on appeal", back);
                         // the ruling on the record says so (persona round 3, politics 19)
@@ -468,7 +469,7 @@ public static partial class LadderSystem
                     if (ours || b.HouseA == mine || b.HouseB == mine || praetor?.HouseId == mine)
                     {
                         w.Log($"{who.Name}, {asJustice}, overturns {praetor?.Name ?? "the praetor"}'s ruling for {winner?.Name}. {winner?.Name} pays {wronged?.Name} back, and the ruling is struck from the rolls.");
-                        if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, {asJustice}, has overturned the ruling against you: {winner?.Name} pays you back" : $"{who.Name}, {asJustice}, has overturned the ruling you won: you pay {wronged?.Name} back", "senate:ladder");
+                        if (b.HouseA == mine || b.HouseB == mine) w.Tell(b.HouseA == mine ? "good" : "warn", b.HouseA == mine ? $"{who.Name}, {asJustice}, has overturned the ruling against you: {winner?.Name} pays you back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed))}" : $"{who.Name}, {asJustice}, has overturned the ruling you won: you pay {wronged?.Name} back {(owed <= 0 ? "nothing, for nothing was paid" : PaidOf(back, owed, "your"))}", "senate:ladder");
                     }
                     if (who.Life?.Marks.Add("bench:overturn") != false) LifeSystem.Note(w, who, "office", "Sat as a justice and overturned a bent ruling.");
                 }
@@ -583,10 +584,12 @@ public static partial class LadderSystem
                             x.Seen = true; if (Hash(x.Id + ":account") % 2 != 0) continue;
                             var thief = w.Char(x.HolderId)!; w.Log($"{who.Name}, {title.ToLowerInvariant()}, calls the magistrates to account, and {thief.Name} cannot answer.");
                             Expose(w, offices, thief, x); MoveTrust(w, 2); Shift(w, w.House(thief.HouseId), house, -10, RegardBook.Duty); caught++;
+                            if (ours) w.Tell("good", CaughtSays(w, offices, who, thief, x, "calls the magistrates to account", 10), "person:" + thief.Id, thief.Id);   // what the player's own hand did, the year it did it (round 3)
                         }
                         foreach (var m in w.Magistrates.Where(m => m.HouseId != who.HouseId).Select(m => m.HouseId).Distinct().ToList()) Shift(w, w.House(m), house, -2, RegardBook.Duty);
                         if (ours && caught > 0) Mark(w, AuditFoundFlag);
                         if (ours && caught == 0) w.Log($"{who.Name} calls the magistrates to account. Nothing is proved against any of them, and all of them resent being asked.");
+                        if (ours && caught == 0) w.Tell("info", $"{(who.Id == w.ProtagonistId ? "You call" : who.Name + " calls")} the magistrates to account. Nothing is proved against any of them, and all of them resent being asked.", "senate:ladder", who.Id);   // said in the year's brief (round 3)
                         break;
                     case Sweep:
                     {
@@ -651,7 +654,7 @@ public static partial class LadderSystem
                         found.Seen = true; var thief = w.Char(found.HolderId)!; var theirs = w.House(thief.HouseId);
                         w.Log($"{who.Name}, reading the year's accounts in the Senate, follows the money to {thief.Name} of {theirs?.Name}.");
                         Expose(w, offices, thief, found); MoveTrust(w, 2); Shift(w, theirs, house, -15, RegardBook.Duty); w.PoolsFor(who.Id).Influence += 1; Legit(1);
-                        if (ours) Mark(w, AuditFoundFlag);
+                        if (ours) { Mark(w, AuditFoundFlag); w.Tell("good", CaughtSays(w, offices, who, thief, found, "reads the year's accounts in the Senate", 15), "person:" + thief.Id, thief.Id); }   // the audit's catch, said the year it is made (round 3, bug 7)
                         if (who.Life?.Marks.Add("audit:found") != false) LifeSystem.Note(w, who, "office", "Followed stolen money to a magistrate, in the Senate.");
                     }
                     else
@@ -661,6 +664,10 @@ public static partial class LadderSystem
                         var own = w.OfficeWork.Where(x => x.Turn == b.Turn && Took(x) && w.Char(x.HolderId) is { } t && t.HouseId == who.HouseId).OrderBy(x => x.Id, StringComparer.Ordinal).Select(x => w.Char(x.HolderId)!).FirstOrDefault();
                         string blind = own == null ? "" : own.Id == who.Id ? $", and does not look into the money {Pronoun.He(who)} took" : $", and does not look into the money {own.Name} of the house took";
                         if (ours) w.Log(found != null ? $"{who.Name} reads the year's accounts and finds something that smells, and nothing that can be proved{blind}." : own != null ? $"{who.Name} reads the year's accounts and finds nothing against the magistrates of other houses{blind}." : $"{who.Name} reads the year's accounts and finds them in order.");
+                        // and said in the year's brief, found or not (round 3: "a duty that silently does nothing")
+                        bool you = who.Id == w.ProtagonistId; string reader = you ? "You read" : who.Name + " reads", finds = you ? "find" : "finds";
+                        string blindTold = own == null ? "" : own.Id == who.Id ? (you ? ", and do not look into the money you took" : blind) : (you ? $", and do not look into the money {own.Name} of the house took" : blind);
+                        if (ours) w.Tell("info", found != null ? $"{reader} the year's accounts and {finds} something that smells, and nothing that can be proved{blindTold}." : own != null ? $"{reader} the year's accounts and {finds} nothing against the magistrates of other houses{blindTold}." : $"{reader} the year's accounts and {finds} them in order.", "senate:ladder", who.Id);
                     }
                 }
                 else if (choice == SpeakRegion)
@@ -679,6 +686,16 @@ public static partial class LadderSystem
                 break;
             }
         }
+    }
+
+    /// <summary>A magistrate of another house caught by the hand of one of the player's house, in a sentence for the year's brief (persona
+    /// playtest, round 3: "Read the accounts" removed Sef Ashkar and nothing said so until a disinheritance a year later): who read what,
+    /// who it led to and in which office, what it cost them, and that their house will not forgive it.</summary>
+    public static string CaughtSays(World w, OfficeCatalog offices, Character who, Character thief, OfficeBusiness work, string did, int regard)
+    {
+        var p = w.Protagonist; string reader = who.Id == p?.Id ? "You" : who.Name, verb = who.Id == p?.Id ? did.Replace("reads ", "read ").Replace("calls ", "call ") : did;
+        string rung = offices.Rung(work.RungId)?.Name.ToLowerInvariant() ?? "magistrate"; var theirs = w.House(thief.HouseId);
+        return $"{reader} {verb}, and the money leads to {thief.Name} of {theirs?.Name ?? "another house"}, {rung}, who took it this year. {Pronoun.HeCap(thief)} {Pronoun.Is(thief)} put out of office and may not stand for {BarYears} years; {theirs?.Name ?? "the house"} loses 5 legitimacy, and its head thinks {regard} the worse of your house for it.";
     }
 
     /// <summary>What someone other than the player does with a hearing or an appeal: by their nature.</summary>

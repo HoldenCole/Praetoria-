@@ -1089,8 +1089,11 @@ public sealed class NpcAi
 
         if (aggressive)
         {
-            var target = others.OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).First();
-            return new NeedleRivalCommand(npc.Id, target.Id);
+            // not one of the house one's own is client to: a client does not slight its patron (the persona loop, round 3: "my own client
+            // Wren insults me yearly")
+            string patron = world.House(npc.HouseId)?.PatronId ?? "";
+            var target = others.Where(c => patron.Length == 0 || c.HouseId != patron).OrderBy(c => Disp(c.Id)).ThenBy(c => c.Id, StringComparer.Ordinal).FirstOrDefault();
+            if (target != null) return new NeedleRivalCommand(npc.Id, target.Id);
         }
         if (conciliatory)
         {

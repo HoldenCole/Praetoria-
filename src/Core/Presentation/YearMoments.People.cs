@@ -108,7 +108,7 @@ public static partial class YearMoments
             : was >= 10 && now <= -10 ? $"{He_} thought well of you from {seat}. {next.Name} does not."
             : was >= 10 && now < 10 ? $"{He_} heard your name from {seat}. {nextHe} never has."
             : was >= 10 ? $"{He_} thought well of you from {seat}, and so, it seems, does {next.Name}."
-            : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {nextHe} has nothing yet to forgive."
+            : was <= -10 && now > was + 10 ? $"{He_} never forgave you anything from {seat}. {next.Name} has nothing yet to forgive."
             : was <= -10 ? $"{He_} did not like you, and left the dislike to {next.Name} with the rest."
             : $"{He_} hardly knew your name. Nor does {next.Name}.";
         // the step of the start's aim that was this head's favour goes with them (Goals.FavourStep)

@@ -185,6 +185,44 @@ public static class MomentWords
             "It was carried by votes, and votes were carried by favours.",
             "Tomorrow it is merely the law, and someone will want it changed.",
         },
+        // the verdicts on charges, by which way they went for the house (the persona loop, round 3: "Each side's counsel bills by the day"
+        // under a conviction won with no counsel hired)
+        [ConvictionWon] = new[]
+        {
+            "The clerk enters the verdict in the rolls. The ink is dry before the other house has finished counting what it cost.",
+            "Five years is a long time to stand outside the chamber and watch others go in.",
+            "Your house is thanked in public by people who are glad it was not them.",
+            "The record of the court will say it so for ever, and the other house will remember who read it out.",
+            "There is no shouting in the court. There will be plenty of it elsewhere tonight.",
+            "Somewhere a seat in the chamber is empty, and your house knows why.",
+        },
+        [ConvictionLost] = new[]
+        {
+            "The accused leaves by the front steps, slowly, so that everyone can see.",
+            "A charge that fails is remembered longer than one that is proved.",
+            "Your house paid to be seen to fail, and the Reach saw it.",
+            "The other house will not bring it up again. It will not need to.",
+            "The praetor was not persuaded. The Reach was watching to see whether it would be.",
+            "The fee is paid, the day is lost, and the quarrel goes on.",
+        },
+        [KinConvicted] = new[]
+        {
+            "The name is struck from the roll of those who may stand. It will be written back, in time.",
+            "The house pays, and the house remembers whom it paid.",
+            "Five years out of office is a long time, and those who did this will be watching every one of them.",
+            "The verdict is read out once. It is repeated for years.",
+            "The fine is the smaller part of it.",
+            "Letters of sympathy arrive from houses that were in the court to watch.",
+        },
+        [KinLetGo] = new[]
+        {
+            "The charge is struck from the rolls. The other house will look for another.",
+            "Acquitted is not the same as forgotten, but tonight it will do.",
+            "The praetor rises, and your people leave the court together, which is the point.",
+            "The other house paid for a charge that came to nothing, and the Reach noticed.",
+            "Nobody from the other house stays to watch your people leave.",
+            "The charge is answered. The grudge behind it is not.",
+        },
         // the closing line of a motion carried, by its kind (the persona loop, round 2, B-07: "a censure is not a law"; "Tomorrow it is
         // merely the law" for an appointment)
         [ActCensure] = new[]
@@ -410,6 +448,7 @@ public static class MomentWords
 
     /// <summary>Pools of closing lines that are not a kind's own (<see cref="Moment.CloseFrom"/>).</summary>
     public const string WarLostBloodless = "war_lost_bloodless";
+    public const string ConvictionWon = "conviction_won", ConvictionLost = "conviction_lost", KinConvicted = "kin_convicted", KinLetGo = "kin_let_go";
     public const string WarWonCostly = "war_won_costly", WarWonCheap = "war_won_cheap", CivilCrowned = "civil_crowned", CivilSaved = "civil_saved",
         GreatVoteCarried = "great_vote_carried", GreatVoteHeld = "great_vote_held",
         ActCensure = "act_censure", ActCommission = "act_commission", ActRecognition = "act_recognition", ActPetition = "act_petition", ActPeace = "act_peace", ActWar = "act_war",
@@ -649,7 +688,12 @@ public static class MomentWords
         if (j != null && a.HouseId != b.HouseId && w.House(a.HouseId) is { } ha && w.House(b.HouseId) is { } hb)
         {
             var (won, lost) = j.WinnerId == hb.Id ? (hb, ha) : (ha, hb);
-            return courtBefore != int.MaxValue ? $"Before this, {won.Name} had the better of {lost.Name} in court, in year {j.Turn}." : $"{won.Name} had the better of {lost.Name} when they last met in court, in year {j.Turn}.";
+            // terms are said as terms, with the house that paid them, and a ruling overturned as overturned: one story of a suit wherever it
+            // is told (the persona loop, round 3: terms House Harrow paid were said as "House Harrow won")
+            if (LadderSystem.OnTerms(j))
+                return courtBefore != int.MaxValue ? $"Before this, {lost.Name} paid {won.Name} terms in court, in year {j.Turn}." : $"{lost.Name} paid {won.Name} terms when they last met in court, in year {j.Turn}.";   // each named once
+            string over = j.Overturned > 0 ? $", until the ruling was overturned on appeal in year {j.Overturned}" : "";
+            return courtBefore != int.MaxValue ? $"Before this, {won.Name} had the better of {lost.Name} in court, in year {j.Turn}{over}." : $"{won.Name} had the better of {lost.Name} when they last met in court, in year {j.Turn}{over}.";
         }
         // an offer refused: a whip shown the door, a gift sent back, a suit turned down (the persona playtest, B-18)
         var refused = RegardBook.Notes(w, a.Id, b.Id).Where(n => n.Amount < 0 && (n.Cause == RegardBook.Report && RefusedReports.ContainsKey(n.Detail)

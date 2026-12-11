@@ -148,8 +148,12 @@ public class EarnedTitlesTests
         var mine = senate.Add(w, "vega", "levy", ""); Assert.Equal("the house has a motion before the Senate already: one at a time", cmd.Refusal(ctx)); w.Motions.Remove(mine);
         // the docket holds two
         senate.Add(w, "aurelian", "levy", ""); Assert.Null(cmd.Refusal(ctx)); senate.Add(w, "corwin", "relief", "rim");
-        Assert.Equal("the docket is full: the Senate hears two matters at a time, and a place opens at the year's end", cmd.Refusal(ctx));
+        // a petition for the house's own rank takes no place on the docket, and waits for none (the persona loop, round 3: three years of
+        // "the docket is full" in the middle game); this asserted the old refusal until round 3 changed the rule
+        Assert.Null(cmd.Refusal(ctx));
         w.Motions.Clear(); Assert.Null(cmd.Refusal(ctx));
+        // a house under the Senate's censure moves nothing, a petition for its rank with the rest (round 3)
+        w.WorldCounters[SenateSystem.CensuredKey("vega")] = w.Turn + 3; Assert.Contains($"under the Senate's censure until year {w.Turn + 3}, and moves no motion until then", cmd.Refusal(ctx)); w.WorldCounters.Remove(SenateSystem.CensuredKey("vega"));
         // a house that has left the Reach does not petition its Senate
         w.House("vega")!.PolityId = "gone"; Assert.Equal("a house that has left the Reach does not petition its Senate", cmd.Refusal(ctx));
     }

@@ -59,6 +59,14 @@ public sealed partial class SenateSystem
     /// <summary>A censure is the easier for a member of the house removed for taking money within these years.</summary>
     public const int CensureScandalYears = 5;
     public static string CensuredKey(string houseId) => "censured_until:" + houseId;
+    /// <summary>A motion put on the docket by a house under censure: never, and the soak and the tests count it to be sure (round 3).</summary>
+    public const string CensuredMovedKey = "censured_moved";
+    /// <summary>Why a house under censure may move nothing, in the chamber's words, or null: "your house is under the Senate's censure until
+    /// year 9, and moves no motion until then" (the player's), "House Harker is under ..." (another's).</summary>
+    public static string? CensureBars(World w, string houseId) =>
+        !Censured(w, houseId) ? null : houseId == w.Protagonist?.HouseId
+            ? $"your house is under the Senate's censure until year {CensuredUntil(w, houseId)}, and moves no motion until then"
+            : $"{w.House(houseId)?.Name ?? "that house"} is under the Senate's censure until year {CensuredUntil(w, houseId)}, and moves no motion until then";
     /// <summary>Whether the house is under the Senate's censure: it moves no motion, may not stand for consul, its bench keeps its distance
     /// on what it asks, and its head speaks the weaker.</summary>
     public static bool Censured(World w, string houseId) => w.Counter(CensuredKey(houseId)) > w.Turn;
@@ -292,6 +300,76 @@ public sealed partial class SenateSystem
         else if (swing > 0 && Lean(w, m, houseId) + side * WhipWeight(w, mine, houseId) is var leanAfter && Math.Abs(leanAfter) <= 1) says.Add($"After the whip it would lean only {Counted.Signed(leanAfter)}: little would turn it back before the count.");
         return string.Join(" ", says);
     }
+
+
+    // ---------------- a whip that may not hold, said before the count (round 3) ----------------
+
+    /// <summary>The player's whips on an open motion that may not hold at the count (persona playtest, round 3: "a whip that won't hold says
+    /// so before the count"; a forecast of 27 to 74 was counted 50 to 51): each house whipped and not declared whose lean, the whip counted,
+    /// is no more than one its way, or is the other way already; with the seats that ride on it (its own, and where it leads a bench, the
+    /// members that follow it on this motion). The heaviest first.</summary>
+    public List<(string houseId, int lean, int side, int seats)> SoftWhips(World w, Motion m, string mine)
+    {
+        var list = new List<(string, int, int, int)>(); if (!m.Open || _motions.Def(m.Kind) is not { } def) return list;
+        string prefix = mine + "→";
+        foreach (var t in m.Lobbied.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).Select(x => x[prefix.Length..]).Distinct().OrderBy(x => x, StringComparer.Ordinal))
+        {
+            if (t == mine || m.Votes.ContainsKey(t) || Owes(w, m, t) || m.Lobby.GetValueOrDefault(t) is var pushed && pushed == 0 || w.House(t) == null) continue;
+            int side = Math.Sign(pushed), lean = Lean(w, m, t), seats = Weight(w, t);
+            bool leads = FactionSystem.Of(w, t) is { } f && f.LeaderHouseId == t;
+            int stance = leads ? Math.Min(lean * side, LeaderLean(w, m, t) * side) : lean * side;   // a leader's bench follows what it is for of itself
+            if (stance > 1) continue;
+            if (leads && FactionSystem.Of(w, t) is { } bench)
+                foreach (var x in bench.Members.Where(x => x != t && x != m.TargetId && x != m.ProposerHouseId && !m.Votes.ContainsKey(x) && !Owes(w, m, x) && w.House(x) != null && !World.Outsider(x)))
+                    if (Math.Abs(RawLean(w, m, x, true) + PlatformLean(bench, def)) <= FollowWindow(w, m, bench)) seats += Weight(w, x);
+            list.Add((t, stance * side, side, seats));
+        }
+        return list.OrderByDescending(x => x.Item4).ThenBy(x => x.Item1, StringComparer.Ordinal).ToList();
+    }
+    /// <summary>The same in words for the motion card: "Your whip on House Thalen may not hold: it leans only +1 your way after it, and 46
+    /// seats go with it; little would turn it back before the count." "" when every whip holds firm.</summary>
+    public string SoftWhipsSays(World w, Motion m, string mine)
+    {
+        var says = new List<string>();
+        foreach (var (id, lean, side, seats) in SoftWhips(w, m, mine))
+        {
+            string name = w.House(id)?.Name ?? id; int own = Weight(w, id);
+            string with = seats > own ? $", and {Counted.Seats(seats)} go with it, its bench's with its own" : $", and its {Counted.Seats(seats)} with it";
+            says.Add(lean * side < 0 ? $"Your whip on {name} does not hold as the houses lean now: it leans {Counted.Signed(lean)}, the other way{with}."
+                : lean == 0 ? $"Your whip on {name} may not hold: it leans nought after it, and would only stand aside{with}; little would turn it back before the count."
+                : $"Your whip on {name} may not hold: it leans only {Counted.Signed(lean)} your way after it{with}; little would turn it back before the count.");
+        }
+        return string.Join(" ", says);
+    }
+
+    // ---------------- a motion asked of a house above, both ways (round 3) ----------------
+
+    /// <summary>How a motion would stand moved in the player's own name and moved by a house above in its own, both read as the docket's
+    /// count reads them, for the "Ask {house} to move it" button and its question (persona playtest, round 3: the button said nothing of how
+    /// either would stand). "Moved in your name now, it would fail by 12, 40 to 52; moved by House Harrow in its own, it would carry by 6,
+    /// 49 to 43."</summary>
+    public string AskForecastsSays(World w, string mine, string byHouseId, string kind, string targetId, string officeId = "", string lawId = "", string lawOption = "")
+    {
+        static string Stands((int f, int a) x) => (x.f > x.a ? $"carry by {x.f - x.a}" : x.f < x.a ? $"fail by {x.a - x.f}" : "be tied") + $", {x.f} to {x.a}";
+        string by = w.House(byHouseId)?.Name ?? "that house";
+        return $"Moved in your name now, it would {Stands(Forecast(w, mine, kind, targetId, officeId, lawId, lawOption))}; moved by {by} in its own, it would {Stands(Forecast(w, byHouseId, kind, targetId, officeId, lawId, lawOption))}.";
+    }
+
+    // ---------------- a motion that would put the house out of an office (round 3) ----------------
+
+    /// <summary>What a motion would take from the player's house if it carries, in words for the docket, said in red: a commission of
+    /// another house to an office the house holds, or the recall of its consul (persona playtest, round 3: Thalen's commission to the
+    /// Admiralty "never said it would unseat me"). "" for a motion that takes nothing.</summary>
+    public string TakesOfficeSays(World w, Motion m, string? mine)
+    {
+        if (mine == null || !m.Open || _motions.Def(m.Kind) is not { } def) return "";
+        if (def.Office && m.TargetId != mine && OfficeSystem.Holding(w, m.OfficeId) is { } h && h.HouseId == mine && _offices.Def(m.OfficeId) is { } od)
+            return $"If it carries, {Holder(w, h)} put out of the office of {od.Name}.";
+        if (m.Kind == RecallConsulKind && m.TargetId == mine && ElectionSystem.ConsulOffices(_offices).FirstOrDefault(d => OfficeSystem.Holding(w, d.Id)?.HouseId == mine) is { } cd && OfficeSystem.Holding(w, cd.Id) is { } ch)
+            return $"If it carries, {Holder(w, ch)} put out of the {cd.Name}'s chair, and it stands empty until the next election.";
+        return "";
+    }
+    private static string Holder(World w, OfficeHolding h) => h.CharacterId == w.Protagonist?.Id ? "you are" : $"{w.Char(h.CharacterId)?.Name ?? "your holder"} of your house is";
 
     // ---------------- the roll of a motion struck by a veto (C-22) ----------------
 

@@ -70,7 +70,7 @@ public static class OfficeSystem
         var old = Holding(w, def.Id);
         // a commission carried that undoes the player's own: the player is told (persona playtest, round 2, C-07)
         if (old != null && old.HouseId == mine && houseId != mine) w.Tell("warn", $"The Senate commissions {w.House(houseId)?.Name ?? "another house"} as {def.Name}, and that undoes yours: {w.Char(old.CharacterId)?.Name ?? "your holder"} is relieved of the office{(w.Turn - old.SinceTurn < 1 ? ", held for less than a year, and not counted as held" : "")}.", "senate:offices", houseId);
-        if (old != null) Strip(w, def, "the Senate commissions another", false);
+        if (old != null) Strip(w, def, "the Senate commissions another", false, told: old.HouseId == mine && houseId != mine);
         w.Offices.Add(new OfficeHolding { OfficeId = def.Id, HouseId = houseId, CharacterId = who.Id, SinceTurn = w.Turn, FirstHeld = !who.Flags.Contains(AmbitionSystem.HeldPrefix + def.Id) });
         var house = w.House(houseId); if (house != null) LegitimacyBook.Move(w, house, GrantLegitimacy, LegitimacyBook.Offices, "An office granted: " + def.Name);
         who.Flags.Add("office:" + def.Id); who.Flags.Add(AmbitionSystem.HeldPrefix + def.Id);   // kept when the office is gone: the ladder of an ambition counts it (C-16)
@@ -80,8 +80,10 @@ public static class OfficeSystem
         w.Log($"{who.Name} is commissioned {def.Name}{(def.CommandsFleets ? "; the office fleets sail under the colours of " + (house?.Name ?? houseId) : "")}.");
     }
 
-    /// <summary>Vacate an office. The fleets go back to the chair; the holder's house loses the grant's legitimacy, and more for treason.</summary>
-    public static void Strip(World w, OfficeDef def, string reason, bool treason)
+    /// <summary>Vacate an office. The fleets go back to the chair; the holder's house loses the grant's legitimacy, and more for treason.
+    /// An office the player's house loses is said in the year's brief the year it goes, with why (persona playtest, round 3: "a sister's
+    /// loss of the Treasury was never reported"), unless the caller has said it already (<paramref name="told"/>).</summary>
+    public static void Strip(World w, OfficeDef def, string reason, bool treason, bool told = false)
     {
         var mine = w.Protagonist?.HouseId; var h = Holding(w, def.Id); if (h == null) return;
         w.Offices.Remove(h);
@@ -90,9 +92,21 @@ public static class OfficeSystem
         if (house != null) LegitimacyBook.Move(w, house, -(treason ? TreasonLegitimacy : GrantLegitimacy), LegitimacyBook.Offices, (treason ? "An office taken away for treason: " : "An office lost: ") + def.Name);
         if (def.CommandsFleets) { var back = FleetsDefaultOwner(w); foreach (var f in w.Fleets.Values.Where(f => f.Office && f.OwnerId == h.HouseId)) f.OwnerId = back ?? f.OwnerId; }
         if (h.HouseId == mine) { w.WorldFlags.Add("office_lost"); if (treason) w.WorldFlags.Add("treason"); }
+        if (h.HouseId == mine && !told) w.Tell("warn", LostSays(w, def, h, reason, treason), "senate:offices", h.CharacterId);
         w.Log(treason
             ? $"{house?.Name ?? h.HouseId} turns the Reach's guns on the chair: {who?.Name ?? "its admiral"} is stripped of the {def.Name} for treason, and the office fleets return to the chair."
             : $"{who?.Name ?? "The holder"} is relieved of the {def.Name}: {reason}.");
+    }
+
+    /// <summary>An office the player's house has lost, in a sentence: "Mira Voss of your house is put out of the office of Treasurer of the
+    /// Reach: a court has barred her from office until year 24, and the office falls vacant."</summary>
+    public static string LostSays(World w, OfficeDef def, OfficeHolding h, string reason, bool treason)
+    {
+        var who = w.Char(h.CharacterId); string name = who?.Name ?? "the holder";
+        string whose = who?.Id == w.Protagonist?.Id ? "You are" : $"{name} of your house is";
+        string office = def.Elected ? $"the {def.Name}'s chair" : $"the office of {def.Name}";
+        return treason ? $"{whose} stripped of {office} for treason: the house is at war with the chair, and the office fleets return to it."
+            : $"{whose} put out of {office}: {reason}.";
     }
 
     /// <summary>The flag of a consul's chair whose holder died in the term: a suffect is elected at the year's end

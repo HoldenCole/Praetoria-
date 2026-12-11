@@ -492,7 +492,7 @@ can hear it.
 
 | The praetor | Finds |
 |---|---|
-| Upright (honourable, or just) | Guilty. It is on the record. |
+| Upright (honourable, or just) | By the record, which weighs, and by the pleading: 80 in a hundred, 5 more for each point of law and oratory the prosecution has over the defence (sure at four), 5 fewer for each the defence has over it, never under 20. |
 | Bought by one of the two houses | For whoever paid. |
 | Of a house that thinks 30 or better of the accused's | Not guilty. |
 | Known to be for sale (ruthless, cruel, or set on a fortune) | For the richer of the two houses. |
@@ -596,7 +596,8 @@ conviction would cost. In that year the head may:
 It is then heard by the rule of "The courts" above, with two differences. The accused's house is answered for only by
 whoever was sent: nobody sent counts as no law and no oratory at all. And a pleader with 8 or more of law and oratory
 keeps a praetor who is for sale from selling the verdict in open court: it then goes by who pleads better. Before an
-upright praetor the record is enough and pleading moves nothing, which the docket says, so that is when to admit.
+upright praetor the record weighs, and the pleading moves it (the table above): the docket says the odds with the
+pleader chosen and with nobody to answer, so it says too when to admit.
 
 If the praetor named no longer sits, whoever would hear it now hears it; if nobody could, the charge lapses, the
 house is told, and what was done stays on the record. Charges between two other houses, and charges the player
@@ -1248,3 +1249,34 @@ Justice. The estate called the Magistrates is unchanged.
 - No bribery, no prosecution of a former magistrate, no law on the order of offices that the Senate could change.
 - The censorship, the tribunate and provincial commands after office are not here.
 - The numbers (seats, ages, votes for backing, the weight of merit) are first guesses.
+
+## The courts after the persona playtest (round 3)
+
+Built 2026-12-11 for the persona playtest, round 3 (the Senate, votes, the courts and the opposition). Each rule has its test in
+`tests/R3SenateCourtsTests.cs`.
+
+- **The upright weigh the pleading** (`LadderSystem.UprightChance`, `ChargeChance`): 80 in a hundred, 5 more for each point of law
+  and oratory the prosecution has over the defence (sure at four), 5 fewer for each the defence has over it, never under 20. The
+  verdict, the odds on the docket and the trial panel, and whether one of the powerful flees, all read the same figure. Before: an
+  upright praetor convicted whatever the pleading, and the screen said "100 in 100" with the defence out-pleading the prosecution 2 to 0.
+- **The odds before the choice.** A charge you might bring says, on its button and its line, the chance it is found proved, your best
+  pleader and the other house's best (`BringSays`, `OpposingSays`). A suit says the chance it goes your way before you bring it, and a
+  suit brought says it again with the other house's best pleader (`SuitOdds`, `SuitOddsSays`).
+- **Your side of a suit** (`SuitCommand.Hire`, `SuitCommand.Witnesses`): hire an advocate (500 credits: 2 more law and oratory for your
+  side) or gather witnesses (an agent for the year: 2 more; one time in four it is seen whose agents they were, and the other house thinks
+  10 the worse of yours); or lean on the judge, as on a charge. Each says what it costs and what it does to the odds before it is done.
+  A charge's three (an advocate, witnesses, the judge) are under Trials at the year's end, now just below the docket, and the docket
+  and the charge's card point there.
+- **The praetor who heard it** is the one the verdict's card names: the charge records the judge who heard it, the odds it was heard
+  at, both sides' law and oratory, and what the one convicted lost (a seat, an office), for the card.
+- **An appeal pays back what was paid** on the ruling, no more (`OfficeBusiness.Paid`; before, twice the stake whatever was paid), and
+  the ruling on the court's record says it was overturned and what was paid back (`JudgmentRecord.Overturned`, `PaidBack`).
+- **One story of a suit**: terms are said as terms and who paid them, not as one house winning (`LadderSystem.WentSays`); the moments'
+  thread line and the next suit's report read the same words.
+- **Said once**: a fine on a charge is in the year's brief once (the court's line), not again under the treasury.
+- **What your hand did is reported the year it is done**: reading the accounts or calling the magistrates to account says what was
+  found, or that nothing was; an office lost to a conviction or a motion is a line in the brief.
+- **A convicted commander's answer is told** to the house that brought the charge the year it comes: the command laid down, taken by
+  the court's officers, none left to lay down, or arms taken up against the Senate (`ChargeSystem.Answered`).
+- **Verdict cards** for a charge proved or let go, the player's or against the player's own, say the trial as it stood (the odds, both
+  sides' law and oratory), what was lost, the fine and the legitimacy; they close from their own pools (`MomentWords`).
