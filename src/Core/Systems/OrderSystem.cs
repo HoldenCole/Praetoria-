@@ -21,7 +21,7 @@ public sealed class OrderSystem
     public const string Senate = "senate", Arms = "arms", Commerce = "commerce";
     public static readonly string[] All = { Senate, Arms, Commerce };
     public const int NotableAt = 20, GreatAt = 44, DominantAt = 64, CallingMargin = 8, CornerPct = 25, CensusFee = 60, ClientGift = 10, ClientStipend = 1,
-        CanvassCredits = 10, CanvassCap = 5, GloryFadeEvery = 8, SwayCap = 4;
+        CanvassCredits = 10, CanvassCap = 5, GloryFadeEvery = 8, SwayCap = 4, HullsMost = 40;
     public const string SeatBoughtFlag = "seat_bought", ClientTakenFlag = "client_taken", BecameClientFlag = "became_client", ClientLeftFlag = "client_left", PatronLostFlag = "patron_lost",
         TwoOrdersFlag = "house_of_two_orders", ThreeOrdersFlag = "house_of_three_orders", NewManConsulFlag = "new_man_consul", CornerFlag = "cornered_a_good";
     public static string GreatFlag(string order) => "order_great:" + order;
@@ -63,6 +63,21 @@ public sealed class OrderSystem
             : $"Standing {counted} of 100, as last counted at the end of the year; it is counted again at this year's end, and as things stand it would be {now}: {made}.";
     }
 
+    /// <summary>Why the hulls a house's standing in arms counts differ from the hulls every screen counts for it (<see cref="FleetSystem.StrengthOf"/>,
+    /// the Houses screen's Hulls), or "" when they agree (round 3: the Admiralty's ships were in one and not the other, unsaid). The Reach's
+    /// fleets it holds by office are not its own (under a throne, the throne's are, and are counted); laid-up hulls are its own but out of
+    /// commission.</summary>
+    public static string ArmsCountSays(World w, House h)
+    {
+        bool throne = ThroneSystem.Emperor(w)?.Id == h.Id;
+        int office = throne ? 0 : w.Fleets.Values.Where(f => f.OwnerId == h.Id && f.Office && !f.LaidUp).Sum(f => f.Strength);
+        int laid = w.Fleets.Values.Where(f => f.OwnerId == h.Id && !f.Office && f.LaidUp).Sum(f => f.Strength);
+        var said = new List<string>();
+        if (office > 0) said.Add($"The {Counted.Hulls(office)} it holds by office {Counted.Are(office)} the Reach's, not its own: the hull count has {(office == 1 ? "it" : "them")}, and its standing in arms counts {(office == 1 ? "it" : "them")} only as a command of the Reach.");
+        if (laid > 0) said.Add($"Its {Counted.Hulls(laid)} laid up {Counted.Are(laid)} its own and counted here, though not among the hulls in commission.");
+        return string.Join(" ", said);
+    }
+
     /// <summary>A house's standing in an order and what it is made of, largest part first.</summary>
     public (int score, List<(string what, int points)> parts) Measure(World w, House h, string order)
     {
@@ -84,8 +99,12 @@ public sealed class OrderSystem
                 Add("clients", Math.Min(6, ClientsOf(w, h.Id).Count() * 2));
                 break;
             case Arms:
-                int hulls = w.Fleets.Values.Where(f => f.OwnerId == h.Id && !f.Office).Sum(f => f.Strength);
-                Add($"{Counted.Hulls(hulls)} of its own", Math.Min(40, hulls * 4));
+                int hulls = w.Fleets.Values.Where(f => f.OwnerId == h.Id && !f.Office).Sum(f => f.Strength), own = Math.Min(HullsMost, hulls * 4);
+                Add($"{Counted.Hulls(hulls)} of its own", own);
+                // under a throne the state's fleets are the throne's own command, counted as its hulls are (round 3: "Arms 0, of no account"
+                // for the Emperor's house with six hulls, which the great-war clock said overshadowed every other house in arms)
+                if (ThroneSystem.Emperor(w)?.Id == h.Id && w.Fleets.Values.Where(f => f.OwnerId == h.Id && f.Office && !f.LaidUp).Sum(f => f.Strength) is > 0 and var crown)
+                    Add($"{Counted.Hulls(crown)} of the throne's", Math.Min(HullsMost - own, crown * 4));
                 Add("rank in the Navy", Best("military") * 5);
                 Add("victories beyond the Reach", Math.Min(10, w.Fleets.Values.Where(f => f.OwnerId == h.Id).Sum(f => f.ExpeditionWins) * 2));
                 Add("victories still talked about", Math.Min(24, h.Glory * 4));

@@ -64,8 +64,12 @@ each, reckoned every year from what it holds and has done. Nothing grants it.
 | Order | What it is made of |
 |---|---|
 | The Senate | rank ×6, legitimacy ÷6, influence in the chamber, offices held, leading a party, a name at the bar, an old name, clients |
-| Arms | hulls of its own ×4, rank in the Navy ×5, victories still talked about, victories abroad, a command of the Reach, veteran crews |
+| Arms | hulls of its own ×4 (and, under a throne, the throne's fleets ×4 for the Emperor's house; 40 at most together), rank in the Navy ×5, victories still talked about, victories abroad, a command of the Reach, veteran crews |
 | Commerce | wealth tier ×5, ventures, companies directed, paper on the Exchange, houses in its debt, a cornered good, rank in the Administration, the Reach's purse |
+
+On a house's page (Houses) each standing's tooltip says what it is made of, the parts adding to it, and the one in arms says why it
+differs from the Hulls figure: the Reach's fleets a house holds by office are in the hull count but are not its own, and count only
+as a command of the Reach; laid-up hulls are its own but out of commission (round 3).
 
 Standing is **notable** at 20, **great** at 44, **dominant** at 64. A house's **calling** is its strongest order and is
 slow to change (another must lead by 8). A house is an **old name** if it held the rank of Prefect or better when the

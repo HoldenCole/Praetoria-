@@ -216,6 +216,9 @@ public class TradeBetweenHousesTests
         Assert.Equal($"{theirs.Name} has no use for more materials: it holds 8, and buys only to have 8 in store, against whatever comes, since it burns none", g.No(HouseTradeCommand.Sell, theirs, Mat, 1));
         // a house that burns a good wants two years of it besides
         var burner = g.Burner(He); int burn = g.T.Flow(g.W, burner, He).burn; burner.Treasury.Helium3 = 0; Assert.Equal(4 + 2 * burn, g.T.Wants(g.W, burner, He));
+        // and says the figure it buys up to, then what it is made of (round 3: "buys up to 8 and 2 years of the 1 it burns a year")
+        burner.Treasury.Helium3 = 4 + 2 * burn; g.Mine.Treasury.Helium3 = 10; g.SetRegard(burner, 0);
+        Assert.Equal($"{burner.Name} has no use for more {Resource.Label(He)}: it holds {4 + 2 * burn}, and buys only to have {4 + 2 * burn} in store: 4 against whatever comes and 2 years of the {burn} it burns a year", g.No(HouseTradeCommand.Sell, burner, He, 1));
     }
 
     [Fact]
